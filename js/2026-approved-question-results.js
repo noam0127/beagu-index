@@ -6,7 +6,7 @@
 const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
 
   const safe=(result)=>{
-    if(result?.questionId==='Q31'||result?.questionId==='Q51')return null;
+    if(result?.questionId==='Q31'||result?.questionId==='Q50'||result?.questionId==='Q51')return null;
     const m=window.Beagu2026Questionnaire?.[result?.questionId];
     if(!m||!Number.isInteger(result.row)||!Array.isArray(result.values)||!result.values.length)return null;
     if(m.kind==='grid'?(result.row<0||result.row>=m.rows.length):result.row!==-1)return null;
@@ -17,7 +17,7 @@ const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace
   };
   function filterResults(results){
     return (Array.isArray(results)?results:[]).flatMap(r=>{
-      const catalog=window.Beagu2026Questionnaire;if(!catalog||typeof r?.questionId!=='string'||!Object.hasOwn(catalog,r.questionId)||r.questionId==='Q31'||r.questionId==='Q51')return [];
+      const catalog=window.Beagu2026Questionnaire;if(!catalog||typeof r?.questionId!=='string'||!Object.hasOwn(catalog,r.questionId)||r.questionId==='Q31'||r.questionId==='Q50'||r.questionId==='Q51')return [];
       const m=catalog[r.questionId];if(!Array.isArray(r.values))return [];
       if(r.questionId==='Q19'||r.questionId==='Q20'){
         const label=r.questionId==='Q19'?'오전':'오후';
@@ -26,7 +26,7 @@ const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace
       }
       const allowed=m.kind==='grid'?m.columns:m.options;
       const clean={questionId:r.questionId,row:r.row,values:[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&!isNonAnswer2026(v)&&allowed.includes(v))))]};
-      return safe(clean)?[clean]:[];
+      return safe(clean)?[displayResult(clean,m)]:[];
     });
   }
   // Presentation only: ordinal positions, not scores or all-response means.
