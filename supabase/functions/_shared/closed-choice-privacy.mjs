@@ -39,7 +39,22 @@ export {isNonAnswer2026};
     Q12:4,Q13:4,Q14:5,Q15:5,Q16:5,Q17:5,Q18:5,Q21:5,Q22:5,
     Q23:4,Q24:4,Q25:4,Q30:4,Q34:4,Q39:4,Q41:3,Q42:4,Q47:3,Q49:5
   });
+  // A verified positive choice overrides the mutually exclusive absence label
+  // within this question (and, for Q45, within this grid row) only.
+  const exclusiveNone2026=Object.freeze({
+    Q26:'위 업무 중 교사가 담당하는 업무가 없다',
+    Q35:'위 항목에 해당하는 행사·활동이 없다',
+    Q36:'위 항목에 해당하는 행사·활동이 없다',
+    Q37:'교직원 스포츠활동을 운영하지 않는다',
+    Q45:'이용 가능한 비품·통신시설 없음'
+  });
   function displayResult(r,m){
+    if(m.kind==='multi'||r.questionId==='Q45'){
+      const absent=exclusiveNone2026[r.questionId];
+      const isNone=v=>v===absent||v==='하나도 없음';
+      const hasPositive=r.values.some(v=>!isNone(v)&&!isNonAnswer2026(v)&&v!=='기타');
+      return hasPositive?{...r,values:r.values.filter(v=>!isNone(v))}:r;
+    }
     if(!['choice','grid'].includes(m.kind)||r.questionId==='Q45'||r.values.length<2)return r;
     const options=m.kind==='grid'?m.columns:m.options;
     const count=ordinalCounts[r.questionId];
