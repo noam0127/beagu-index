@@ -10,6 +10,7 @@ const compare=read('js/statistics-compare.js');
 const report=read('school-report.html');
 const view=read('js/2026-approved-question-results.js');
 const api=read('supabase/functions/beagu-level-api/index.ts');
+const manual=JSON.parse(read('release-candidate.json')).version==='v1.12.09';
 const lv1Release=read('supabase/migrations/20261120213000_beagu_2026_publication_basis_fail_closed.sql');
 const lv2Release=read('supabase/migrations/20261121100000_beagu_2026_lv2_immediate_approved.sql');
 
@@ -34,8 +35,14 @@ assert.match(read('statistics.html'),/js\/statistics-compare\.js\?v=11205-privac
 for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);
 assert.match(api,/'Cache-Control':'no-store'/);
-assert.match(api,/level===2&&Array.isArray\(lv2Approved2026\)/);
+if(manual){
+ assert.match(api,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ assert.match(api,/if\(tier!==2\)return await sendSchoolProfiles\(\{\},\{\}\)/);
+ assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results/);
+}else{
+ assert.match(api,/level===2&&Array.isArray\(lv2Approved2026\)/);
 assert.match(api,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
+}
 for(const release of [lv1Release,lv2Release]){
   assert.match(release,/r\.approval_status='APPROVED'/);
   assert.match(release,/b\.review_status='VERIFIED'/);
@@ -95,6 +102,32 @@ const autoSql=read('supabase/2026-auto-opening-v1.sql');
 const cultureApi=read('supabase/functions/beagu-school-culture-v1/index.ts');
 assert.match(autoSql,/where p_level=2 and cardinality/);
 assert.match(autoSql,/'auto_lv1',0/);
+if(manual){
+ assert.match(api,/tier>verifiedTier/);
+ assert.match(api,/level>verifiedLevel/);
+ assert.doesNotMatch(api,/beagu_2026_released_question_results|beagu_2026_percentile_v13_values|beagu_2026_level_school_published/);
+ const editedSql=read('supabase/2026-edited-upload-v11209.sql');
+ assert.match(editedSql,/p_level=2/);
+ assert.match(editedSql,/beagu_2026_civic_publication_hold h where h.school_id=r.school_id and h.active/);
+ assert.match(editedSql,/d.decision='REVOKE'/);
+ assert.match(cultureApi,/if\(Number\(session.access_level\)!==2\)return send/);
+ assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
+ const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
+ assert.ok(begin>0&&end>begin);
+ const runGate=new Function('session','body','admin','send','origin','id','return (async()=>{'+api.slice(begin,end)+';return {level,edited};})()');
+ for(const scenario of [
+  {verified:0,view:1,denied:true},{verified:1,view:2,denied:true},{verified:1,view:1},{verified:2,view:1},
+  {verified:2,view:2,active:true,schools:{ABC1234:{percentile:82.34}}},
+  {verified:2,view:2,active:true,schools:{}},{verified:2,view:2,active:false,schools:{}},{verified:2,view:2,error:true}
+ ]){
+  const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);assert.equal(name,'beagu_2026_edited_read_v1');assert.equal(params.p_level,2);return scenario.error?{data:null,error:{message:'fixture'}}:{data:{active:scenario.active,schools:scenario.schools},error:null};}};
+  const result=await runGate({access_level:scenario.verified},{viewLevel:scenario.view},admin,(body,status)=>({body,status}),'fixture','ABC1234');
+  if(scenario.denied){assert.equal(result.status,403);assert.equal(calls.length,0);}
+  else if(scenario.view===1){assert.equal(calls.length,0);assert.deepEqual(result.edited.data,{active:false,schools:{}});}
+  else {assert.equal(calls.length,1);if(scenario.error)assert.equal(result.status,503);else assert.deepEqual(result.edited.data.schools,scenario.schools);}
+ }
+ console.log('PASS manual edition verified Lv2 only; empty, held, unavailable, and lower-tier requests never fall back');
+}else{
 assert.match(api,/p_level:tier/); assert.match(api,/tier>verifiedTier/);
 assert.match(api,/if\(level===1&&tierPublished2026\)/);
 assert.match(api,/admin\.rpc\('beagu_2026_released_question_results'/);
@@ -131,3 +164,5 @@ for(const scenario of [{active:true,schools:{ABC1234:{percentile:82.34}},error:n
  else{assert.equal(result.tierPublished2026,false);assert.equal(result.lv1Approved2026,null);assert.equal(result.lv2Approved2026,null);}
 }
 console.log('PASS final edited edition uses verified downward scope only, no legacy fallback after hold or read failure');
+
+}
