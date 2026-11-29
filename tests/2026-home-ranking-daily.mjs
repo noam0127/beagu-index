@@ -19,8 +19,19 @@ const html=read('index.html'),api=read('supabase/functions/beagu-level-api/index
 assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Ranking"'));
 assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);assert.match(js,/if\(!root\|\|root.hidden\)return/);
 assert.ok(api.indexOf('const session=await check(req)')>api.indexOf("if(body.action==='home_ranking_2026')"));
-assert.ok(api.includes('readPercentileProjection(ids,tier,sendSchoolProfiles)'));assert.ok(api.includes('rows.length>10'));assert.ok(api.includes('const tier=1;'));assert.ok(!js.includes('X-Beagu-Session'));
+assert.ok(!js.includes('X-Beagu-Session'));
+if(JSON.parse(read('release-candidate.json')).version==='v1.12.09'){
+ const start=api.indexOf("if(body.action==='home_ranking_2026')");
+ const end=api.indexOf("if(body.action!=='verify'",start);
+ assert.ok(start>=0&&end>start);
+ const route=api.slice(start,end);
+ assert.match(route,/return send\(\{day:null,rows:\[\]\},200,origin\)/,'Public ranking must not disclose Lv2-only survey results');
+ assert.doesNotMatch(route,/admin\.rpc|readPercentileProjection|percentile_v13_values/,'Public route must not load protected 2026 data');
+ assert.ok(api.includes("if(tier!==2)return await sendSchoolProfiles({},{})"));
+}else{
+ assert.ok(api.includes('readPercentileProjection(ids,tier,sendSchoolProfiles)'));assert.ok(api.includes('rows.length>10'));assert.ok(api.includes('const tier=1;'));
 assert.ok(api.includes('current.values?.[r.school_id]!==r.percentile'));
+}
 assert.ok(sql.includes('beagu_2026_percentile_v13_values(b.ids,tier)'));
 assert.ok(sql.includes('c.source_version=cfg.source_version and c.percentile_method=cfg.percentile_method'));
 assert.ok(sql.includes("0 15 * * *"));
