@@ -1,7 +1,7 @@
 name: 2026 edited snapshot contract (private candidate)
 on:
   push:
-    branches: ['dev/v1.12.09-thousand-promises', 'fix/v1.12.09.1-edited-sheet-size']
+    branches: ['dev/v1.12.09-thousand-promises', 'fix/v1.12.09.1-edited-sheet-size', 'fix/v1.12.09.2-response-privacy-ui']
     paths:
       - 'development-roadmap.json'
       - 'release-candidate.json'
@@ -36,6 +36,7 @@ jobs:
           node-version: '22'
       - run: node --check scripts/beagu-2026-edited-snapshot-v1.mjs
       - run: node tests/2026-edited-snapshot-contract.mjs
+      - run: node tests/closed-choice-privacy-v1.mjs
 
       - run: node --check js/beagu-2026-edited-admin-v1.js
       - run: node --check supabase/functions/_shared/edited-snapshot-google-v1.mjs
