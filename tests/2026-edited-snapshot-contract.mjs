@@ -35,3 +35,12 @@ const changed=structuredClone(meta);changed.find(r=>r[0]==='matched')[1]=5;asser
 assert.equal(parseEditedSheetUrl('https://docs.google.com/spreadsheets/d/abcdefghijklmnopqrst/edit?gid=0'),'abcdefghijklmnopqrst');
 for(const x of ['http://docs.google.com/spreadsheets/d/abcdefghijklmnopqrst/edit','https://docs.google.com.evil.test/spreadsheets/d/abcdefghijklmnopqrst/edit','https://docs.google.com/forms/d/abcdefghijklmnopqrst/edit'])assert.throws(()=>parseEditedSheetUrl(x),/INVALID_SHEET_URL/);
 console.log('v1.12.09 edited snapshot synthetic contract PASS; no authorization or environment writes');
+
+import {projectEditedSnapshot} from '../supabase/functions/_shared/edited-snapshot-projection-v1.mjs';
+const projected=projectEditedSnapshot(matrix,meta,cat,basics);
+assert.equal(projected.rows.length,2);
+assert.equal(projected.rows[0].percentile,0);
+assert.equal(projected.rows[1].percentile,100);
+assert.ok(projected.rows.every(r=>Object.keys(r).sort().join(',')==='percentile,questions,school_id'));
+assert.ok(projected.rows[0].questions.some(q=>q.questionId==='Q01'&&q.values.includes('매우 그렇다')));
+assert.ok(projected.rows.every(r=>r.questions.every(q=>!['Q31','Q50','Q51'].includes(q.questionId)&&!q.values.includes('기타'))));
