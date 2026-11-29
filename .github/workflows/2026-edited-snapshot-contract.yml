@@ -9,6 +9,11 @@ on:
       - 'supabase/functions/beagu-2026-review-admin/index.ts'
       - 'js/beagu-2026-edited-admin-v1.js'
       - 'admin.html'
+      - 'school-report.html'
+      - 'js/beagu-edited-sheet-v1.js'
+      - 'supabase/functions/beagu-level-api/index.ts'
+      - 'supabase/2026-edited-upload-v11209.sql'
+      - 'tests/2026-edited-manual-lv2-fixture.sql'
       - 'docs/2026-edited-edition-archive-candidate.sql'
       - 'docs/2026-edited-edition-restore-candidate.sql'
       - 'tests/2026-edited-edition-archive-fixture.sql'
@@ -51,3 +56,23 @@ jobs:
         env:
           PGPASSWORD: fixture_only
         run: psql -h 127.0.0.1 -U postgres -d beagu_fixture -v ON_ERROR_STOP=1 -f tests/2026-edited-edition-archive-fixture.sql
+  manual-lv2-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: beagu_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d beagu_fixture"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test manual Lv2 edition in disposable database only
+        env:
+          PGPASSWORD: fixture_only
+        run: psql -h 127.0.0.1 -U postgres -d beagu_fixture -v ON_ERROR_STOP=1 -f tests/2026-edited-manual-lv2-fixture.sql
