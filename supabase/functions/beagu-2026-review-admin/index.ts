@@ -2,6 +2,11 @@
 // Reads are allowed only for allowlisted Supabase Auth AAL2 sessions.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
 import {edited2026Rows} from "../_shared/edited-2026.mjs";
+import {catalog} from "../_shared/questionnaire-2026.mjs";
+import {readEditedSnapshot} from "../_shared/edited-snapshot-google-v1.mjs";
+import {validateEditedSnapshot} from "../_shared/edited-snapshot-v1.mjs";
+import certifiedBasics from "../../../data/public-school-basics-2026-v1.json" with {type:"json"};
+
 const url=Deno.env.get("SUPABASE_URL")||"";
 const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const db=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -41,7 +46,7 @@ Deno.serve(async(request:Request)=>{
   input=JSON.parse(text);if(input?.action!=="edited_2026_publish"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish","edited_2026_validate_link"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -89,6 +94,36 @@ Deno.serve(async(request:Request)=>{
   }
   // Review decisions may only be made by the owner, never a viewer or editor.
   if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
+  if(input.action==="edited_2026_validate_link"){
+   // Candidate preview only: no writes, no activation, and no credentials in the browser.
+   if(typeof input.link!=="string"||input.link.length>500||
+      Object.keys(input).some(k=>!["action","link"].includes(k)))return send(origin,400,{error:"invalid_sheet_link"});
+   try{
+    const {matrix,metadata}=await readEditedSnapshot(input.link,Deno.env.get("BEAGU_GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON"));
+    if(certifiedBasics.version!=="schoolinfo-2026-certified-v1"||certifiedBasics.source_year!==2026||
+       certifiedBasics.rows.length!==6277)throw Error("BASICS_SOURCE");
+    const basics=new Map(certifiedBasics.rows.map(row=>[String(row[0]),row]));
+    const result=validateEditedSnapshot(matrix,metadata,catalog,basics);
+    // Compare all school identity fields against the official operating directory, never sheet text alone.
+    // Normalize only whitespace around fields; no fuzzy school matching.
+    const trim=(v:unknown)=>String(v??"").trim();
+    const ids=matrix.slice(1).map(r=>String(r[0]));
+    for(let i=0;i<ids.length;i+=150){
+      const {data,error}=await db.from("schools").select("school_id,sido_standard,support_office,school_name,establishment,address,status").in("school_id",ids.slice(i,i+150));
+      if(error||!data||data.length!==Math.min(150,ids.length-i))throw Error("DIRECTORY_UNAVAILABLE");
+      const byId=new Map(data.map(s=>[String(s.school_id),s]));
+      for(const r of matrix.slice(i+1,Math.min(i+151,matrix.length))){
+       const s=byId.get(String(r[0]));
+       if(!s||s.status!=="운영"||[s.sido_standard,s.support_office,s.school_name,s.establishment,s.address].some((v,j)=>trim(v)!==trim(r[j+1])))throw Error("DIRECTORY_MISMATCH");
+      }
+    }
+    return send(origin,200,{ok:true,...result,activation:"BLOCKED_PENDING_SERVER_AND_PRIVACY_CI"});
+   }catch(e){
+    const reason=e instanceof Error?e.message:"";
+    const safe=/^(?:EDITED_SNAPSHOT_[A-Z0-9_]+|GOOGLE_[A-Z0-9_]+|INVALID_SHEET_URL|BASICS_SOURCE|DIRECTORY_UNAVAILABLE|DIRECTORY_MISMATCH)$/.test(reason);
+    return send(origin,422,{error:safe?reason:"edited_validation_failed",publicationAuthorized:false});
+   }
+  }
   if(input.action==="edited_2026_publish"){
    if(input.confirmation!=="FINAL_EDITED_FILE")return send(origin,400,{error:"invalid_confirmation"});
    let rows;try{rows=edited2026Rows(input.table);}catch(e){return send(origin,400,{error:e instanceof Error?e.message:"invalid_file"});}
