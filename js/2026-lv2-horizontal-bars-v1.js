@@ -82,7 +82,11 @@
       multi?'체크된 보기 · 비율 미공개':'대표 보기 · 비율 미공개');
     group.append(caption);
     const list=make('ul','beagu-lv2-choice-list');
+    const absence={Q26:'위 업무 중 교사가 담당하는 업무가 없다',Q35:'위 항목에 해당하는 행사·활동이 없다',Q36:'위 항목에 해당하는 행사·활동이 없다',Q37:'교직원 스포츠활동을 운영하지 않는다',Q45:'이용 가능한 비품·통신시설 없음'}[result.questionId];
+    const isNone=v=>v===absence||v==='하나도 없음';
+    const hasPositive=multi&&result.values.some(v=>!isNone(v)&&v!=='잘 모르겠다'&&v!=='기타');
     for(const option of options){
+      if(hasPositive&&isNone(option))continue;
       if(typeof option!=='string'||option.length>240)continue;
       const active=selected.has(option);
       const item=make('li','beagu-lv2-choice'+(active?' is-selected':''));

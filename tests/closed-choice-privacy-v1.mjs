@@ -93,19 +93,21 @@ for(const [id,m] of Object.entries(catalog)){
 assert.equal(sourceVM.beagu26Selections('A, '+canary+', B',['A','B'],true),null);
 assert.deepEqual(Array.from(sourceVM.beagu26Selections('A, B',['A','B'],true)),[0,1]);
 
-// Q19/Q20: API and all shared browser summaries must emit only fixed labels.
-for(const [id,label,legacy] of [['Q19','오전','08:23'],['Q20','오후','17:27']]){
- for(const values of [[label],[legacy],[legacy,label,canary]]){
+// School-level verified aggregate only; old label-only editions are not invented.
+for(const [id,label,clock,shown,wrongHalf] of [
+ ['Q19','오전','08:23','오전 8시 23분','20:23'],['Q20','오후','17:27','오후 5시 27분','05:27']
+]){
+ for(const [values,expected] of [[[label],label],[[clock],shown],[[wrongHalf],shown],[[shown],shown]]){
   const input=[{questionId:id,row:-1,values}];
-  assert.deepEqual(filterEdited2026Results(input),[{questionId:id,row:-1,values:[label]}]);
-  assert.equal(context.window.Beagu2026ApprovedResults.summary(input)[id],label);
+  assert.deepEqual(filterEdited2026Results(input),[{questionId:id,row:-1,values:[expected]}]);
+  assert.equal(context.window.Beagu2026ApprovedResults.summary(input)[id],expected);
  }
- for(const row of [{questionId:id,row:0,values:[label]},{questionId:id,row:-1,values:[canary]},{questionId:id,row:-1,values:[]}]){
+ for(const row of [{questionId:id,row:0,values:[label]},{questionId:id,row:-1,values:[canary]},{questionId:id,row:-1,values:[]},{questionId:id,row:-1,values:[clock,label,canary]}]){
   assert.deepEqual(filterEdited2026Results([row]),[]);
   assert.equal(context.window.Beagu2026ApprovedResults.summary([row])[id],undefined);
  }
 }
-console.log('PASS Q19/Q20 server/browser parity, no precise time in public answers');
+console.log('PASS Q19/Q20 approved school aggregate, normalization and server/browser parity');
 
 const nonanswers=new Set(['잘 모르겠다','판단하기 어렵다','해당하지 않거나 판단하기 어렵다','잘 모르거나 당시 참여하지 않았다','담임교사가 아니다','동료교사들의 사용 현황을 잘 모르겠다','경험이 없거나 판단하기 어렵다','대상 학생이 없다','자동차로 출근하지 않는다','미정·잘 모르겠다','해당 없음']);
 let count=0;

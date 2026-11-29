@@ -5,12 +5,24 @@
   const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);
 const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
 
+function normalizeSchoolTime2026(id,value){
+  if(id!=='Q19'&&id!=='Q20'||typeof value!=='string')return null;
+  const label=id==='Q19'?'오전':'오후';
+  if(value===label)return label; // historic editions contain only this label
+  const clock=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  const shown=/^(오전|오후) (1[0-2]|[1-9])시 ([0-5]\d)분$/.exec(value);
+  if(!clock&&!shown)return null;
+  const hour=clock?Number(clock[1])%12||12:Number(shown[2]);
+  const minute=clock?clock[2]:shown[3];
+  return label+' '+hour+'시 '+minute+'분';
+}
+
   const safe=(result)=>{
     if(result?.questionId==='Q31'||result?.questionId==='Q50'||result?.questionId==='Q51')return null;
     const m=window.Beagu2026Questionnaire?.[result?.questionId];
     if(!m||!Number.isInteger(result.row)||!Array.isArray(result.values)||!result.values.length)return null;
     if(m.kind==='grid'?(result.row<0||result.row>=m.rows.length):result.row!==-1)return null;
-    if(result.questionId==='Q19'||result.questionId==='Q20')return result.values.length===1&&result.values[0]===(result.questionId==='Q19'?'오전':'오후')?m:null;
+    if(result.questionId==='Q19'||result.questionId==='Q20')return result.values.length===1&&normalizeSchoolTime2026(result.questionId,result.values[0])===result.values[0]?m:null;
     const allowed=m.kind==='grid'?m.columns:m.options;
     if(result.values.some(v=>typeof v!=='string'||(m.kind==='time'?!/^([01]\d|2[0-3]):[0-5]\d$/.test(v):!allowed.includes(v))))return null;
     return m;
@@ -20,8 +32,8 @@ const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace
       const catalog=window.Beagu2026Questionnaire;if(!catalog||typeof r?.questionId!=='string'||!Object.hasOwn(catalog,r.questionId)||r.questionId==='Q31'||r.questionId==='Q50'||r.questionId==='Q51')return [];
       const m=catalog[r.questionId];if(!Array.isArray(r.values))return [];
       if(r.questionId==='Q19'||r.questionId==='Q20'){
-        const label=r.questionId==='Q19'?'오전':'오후';
-        const clean={questionId:r.questionId,row:r.row,values:r.values.some(v=>typeof v==='string'&&(v===label||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))?[label]:[]};
+        const value=r.values.length===1?normalizeSchoolTime2026(r.questionId,r.values[0]):null;
+        const clean={questionId:r.questionId,row:r.row,values:value?[value]:[]};
         return safe(clean)?[clean]:[];
       }
       const allowed=m.kind==='grid'?m.columns:m.options;
@@ -80,7 +92,7 @@ const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace
     for(const r of filterResults(results)){const m=safe(r);if(!m)continue;if(!groups.has(r.questionId))groups.set(r.questionId,[]);groups.get(r.questionId).push(r);}
     if(!groups.size)return false;
     const section=document.createElement('section');section.className='beagu-approved-section';
-    const note=document.createElement('p');note.className='beagu-source-caption';note.textContent='학교별 공개 집계입니다. 단일선택은 대표 보기, 복수선택은 선택된 항목, 출근·퇴근 시각은 각각 오전·오후로 표시합니다. 응답 수·비율은 표시하지 않으며 학교 전체 교사의 의견을 대표하지 않습니다.';section.append(note);
+    const note=document.createElement('p');note.className='beagu-source-caption';note.textContent='학교별 공개 집계입니다. 단일선택은 대표 보기, 복수선택은 선택된 항목, 출근·퇴근 시각은 학교별 집계 시각을 각각 오전·오후로 표시합니다. 응답 수·비율은 표시하지 않으며 학교 전체 교사의 의견을 대표하지 않습니다.';section.append(note);
     for(const [id,answers] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
       const m=window.Beagu2026Questionnaire[id], block=document.createElement('article');block.className='beagu-question-block';
       const heading=document.createElement('h4');heading.textContent=id+'. '+m.question;block.append(heading);

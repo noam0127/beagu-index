@@ -32,6 +32,6 @@ for(const project of [filterEdited2026Results,browser]){
  const row0={questionId:'Q45',row:0,values:['이용 가능한 비품·통신시설 없음']};
  const row1={questionId:'Q45',row:1,values:['교실']};
  assert.deepEqual(JSON.parse(JSON.stringify(project([row0,row1]))),[row0,row1]);
- assert.deepEqual(JSON.parse(JSON.stringify(project([{questionId:'Q19',row:-1,values:['08:30']},{questionId:'Q20',row:-1,values:['16:30']}]))),[{questionId:'Q19',row:-1,values:['오전']},{questionId:'Q20',row:-1,values:['오후']}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(project([{questionId:'Q19',row:-1,values:['08:30']},{questionId:'Q20',row:-1,values:['16:30']}]))),[{questionId:'Q19',row:-1,values:['오전 8시 30분']},{questionId:'Q20',row:-1,values:['오후 4시 30분']}]);
 }
-console.log('PASS: mutually exclusive absence, Q45 row isolation, original inputs and existing time privacy preserved');
+console.log('PASS: mutually exclusive absence, Q45 row isolation, original inputs and school-level time normalization preserved');

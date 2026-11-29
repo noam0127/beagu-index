@@ -31,6 +31,18 @@ export const historicalChoice=(year,id,value)=>closedChoice(historical,year,id,v
 const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);
 const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
 export {isNonAnswer2026};
+function normalizeSchoolTime2026(id,value){
+  if(id!=='Q19'&&id!=='Q20'||typeof value!=='string')return null;
+  const label=id==='Q19'?'오전':'오후';
+  if(value===label)return label; // historic editions contain only this label
+  const clock=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  const shown=/^(오전|오후) (1[0-2]|[1-9])시 ([0-5]\d)분$/.exec(value);
+  if(!clock&&!shown)return null;
+  const hour=clock?Number(clock[1])%12||12:Number(shown[2]);
+  const minute=clock?clock[2]:shown[3];
+  return label+' '+hour+'시 '+minute+'분';
+}
+export {normalizeSchoolTime2026};
   // Presentation only: ordinal positions, not scores or all-response means.
   // Only explicitly ordered prefixes may be averaged. For nominal ties, choose
   // an actual tied option in questionnaire order, never an invented category.
@@ -76,8 +88,8 @@ export function filterEdited2026Results(results){
     const m=questionnaire2026[id];
     if(!Number.isInteger(r.row)||(m.kind==='grid'?(r.row<0||r.row>=m.rows.length):r.row!==-1)||!Array.isArray(r.values))return [];
     if(id==='Q19'||id==='Q20'){
-      const label=id==='Q19'?'오전':'오후';
-      return r.values.some(v=>typeof v==='string'&&(v===label||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))?[{questionId:id,row:r.row,values:[label]}]:[];
+      const value=r.values.length===1?normalizeSchoolTime2026(id,r.values[0]):null;
+      return value?[{questionId:id,row:r.row,values:[value]}]:[];
     }
     const options=m.kind==='grid'?m.columns:m.options;
     const values=[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&!isNonAnswer2026(v)&&options.includes(v))))];

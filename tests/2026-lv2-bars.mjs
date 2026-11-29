@@ -110,7 +110,7 @@ assert.equal(reader.summary([{questionId:'Q28',row:-1,values:[q28[2],q28[0]]}]).
 const q22=browser.window.Beagu2026Questionnaire.Q22;
 assert.equal(reader.summary([{questionId:'Q22',row:0,values:[q22.columns[0],q22.columns[4]]}]).Q22,q22.rows[0]+': '+q22.columns[2]);
 assert.equal(reader.summary([{...tied,values:[q13[4],q13[5]]}]).Q13,undefined);
-assert.equal(reader.summary([{questionId:'Q19',row:-1,values:['08:00']}]).Q19,'오전');
+assert.equal(reader.summary([{questionId:'Q19',row:-1,values:['08:00']}]).Q19,'오전 8시 00분');
 assert.equal(reader.summary([{questionId:'Q31',row:-1,values:['있는 것으로 알고 있다']}]).Q31,undefined);
 
 // Use the real 2026 year rendering fragment to verify that only a server-verified
