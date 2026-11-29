@@ -1,7 +1,7 @@
 // Only the already approved closed-choice format is sent to the school API.
 // No response counts, raw text or verification metadata leave the archive.
 import {validateEditedSnapshot} from './edited-snapshot-v1.mjs';
-import {isNonAnswer2026} from './closed-choice-privacy.mjs';
+import {isNonAnswer2026,normalizeSchoolTime2026} from './closed-choice-privacy.mjs';
 export function projectEditedSnapshot(matrix,metadata,catalog,basics){
  const verification=validateEditedSnapshot(matrix,metadata,catalog,basics);
  const rows=matrix.slice(1).map(r=>{
@@ -13,9 +13,7 @@ export function projectEditedSnapshot(matrix,metadata,catalog,basics){
    groups.forEach((g,j)=>{
     if(!g.n)return;
     let values;
-    if(id==='Q19')values=['오전'];
-    else if(id==='Q20')values=['오후'];
-    else if(c.kind==='time'){const n=Math.round(g.sum/g.n);values=[String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')];}
+    if(c.kind==='time'){const n=Math.round(g.sum/g.n);const clock=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');const value=normalizeSchoolTime2026(id,clock);values=value?[value]:[];}
     else if(c.kind==='multi'||id==='Q45')values=options.filter((v,k)=>v!=='기타'&&g.c[k]>0);
     else {const max=Math.max(...g.c);values=options.filter((v,k)=>v!=='기타'&&max>0&&g.c[k]===max);}
     values=values.filter(v=>!isNonAnswer2026(v));

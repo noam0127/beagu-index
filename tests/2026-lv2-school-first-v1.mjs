@@ -14,10 +14,18 @@ for(const [tier,status,available,expected] of [[0,'published',2026,2025],[1,'pub
 }
 assert.match(source,/연도별 상세자료/);
 assert.match(source,/응답 1건인 학교도 승인 대상이지만/);
-assert.match(source,/공개 근거·소표본 재식별 검토가 완료된 학교별 결과만 표시합니다/);
+assert.match(source,/학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다/);
 assert.match(source,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
-assert.match(backend,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4'].includes(JSON.parse(read('release-candidate.json')).version);
+if(manual){
+ assert.match(backend,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ assert.match(backend,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
+ assert.match(backend,/level===2\?filterEdited2026Results\(finalRow\?\.questions\)/);
+ assert.doesNotMatch(backend,/beagu_2026_lv2_released_question_results/);
+}else{
+ assert.match(backend,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
 assert.match(backend,/level>=2&&lv2Approved2026!==null/);
+}
 assert.doesNotMatch(source,/\.from\('beagu_2026_results_snapshot'\)/);
 assert.doesNotMatch(source,/\.from\('beagu_2026_qa_ingest_staging'\)/);
 assert.match(html,/js\/level-search\.js\?v=[A-Za-z0-9-]+/);

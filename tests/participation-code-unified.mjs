@@ -64,7 +64,7 @@ assert.ok(referral.includes("identity_campaign: '2026', identity_visitor_id: vis
 assert.ok(migration.includes('p.valid_referrals>=1')&&migration.includes('p.upgraded_at is not null')
  &&migration.includes('p.disabled=false'),'Credential checks real earned credit');
 assert.ok(migration.includes('to service_role'),'RPCs are service-role only');
-if(['v1.12.09','v1.12.09.1'].includes(JSON.parse(read('release-candidate.json')).version)){
+if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4'].includes(JSON.parse(read('release-candidate.json')).version)){
  assert.ok(server.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"),'Only verified Lv2 may read registered 2026 edition');
  assert.ok(server.includes("if(tier!==2)return await sendSchoolProfiles({},{})"),'Lower tiers receive no 2026 percentile');
  assert.ok(!server.includes("beagu_2026_lv2_released_question_results"),'No fallback to retired automatic publication');

@@ -93,19 +93,21 @@ for(const [id,m] of Object.entries(catalog)){
 assert.equal(sourceVM.beagu26Selections('A, '+canary+', B',['A','B'],true),null);
 assert.deepEqual(Array.from(sourceVM.beagu26Selections('A, B',['A','B'],true)),[0,1]);
 
-// Q19/Q20: API and all shared browser summaries must emit only fixed labels.
-for(const [id,label,legacy] of [['Q19','오전','08:23'],['Q20','오후','17:27']]){
- for(const values of [[label],[legacy],[legacy,label,canary]]){
+// School-level verified aggregate only; old label-only editions are not invented.
+for(const [id,label,clock,shown,wrongHalf] of [
+ ['Q19','오전','08:23','오전 8시 23분','20:23'],['Q20','오후','17:27','오후 5시 27분','05:27']
+]){
+ for(const [values,expected] of [[[label],label],[[clock],shown],[[wrongHalf],shown],[[shown],shown]]){
   const input=[{questionId:id,row:-1,values}];
-  assert.deepEqual(filterEdited2026Results(input),[{questionId:id,row:-1,values:[label]}]);
-  assert.equal(context.window.Beagu2026ApprovedResults.summary(input)[id],label);
+  assert.deepEqual(filterEdited2026Results(input),[{questionId:id,row:-1,values:[expected]}]);
+  assert.equal(context.window.Beagu2026ApprovedResults.summary(input)[id],expected);
  }
- for(const row of [{questionId:id,row:0,values:[label]},{questionId:id,row:-1,values:[canary]},{questionId:id,row:-1,values:[]}]){
+ for(const row of [{questionId:id,row:0,values:[label]},{questionId:id,row:-1,values:[canary]},{questionId:id,row:-1,values:[]},{questionId:id,row:-1,values:[clock,label,canary]}]){
   assert.deepEqual(filterEdited2026Results([row]),[]);
   assert.equal(context.window.Beagu2026ApprovedResults.summary([row])[id],undefined);
  }
 }
-console.log('PASS Q19/Q20 server/browser parity, no precise time in public answers');
+console.log('PASS Q19/Q20 approved school aggregate, normalization and server/browser parity');
 
 const nonanswers=new Set(['잘 모르겠다','판단하기 어렵다','해당하지 않거나 판단하기 어렵다','잘 모르거나 당시 참여하지 않았다','담임교사가 아니다','동료교사들의 사용 현황을 잘 모르겠다','경험이 없거나 판단하기 어렵다','대상 학생이 없다','자동차로 출근하지 않는다','미정·잘 모르겠다','해당 없음']);
 let count=0;
@@ -139,3 +141,29 @@ const report=fs.readFileSync('school-report.html','utf8');
 assert.match(report,/typeof data\?\.display==='string'\?data\.display:verifiedModalOption/);
 assert.match(report,/Beagu2026ApprovedResults\?\.filterResults/);
 console.log('PASS all 2026 questionnaire nonanswers, normal options, mixed rows, closed admin lists and common school result UI');
+
+// Public payload and UI must be indistinguishable for equivalent single/tied modes.
+const reader=context.window.Beagu2026ApprovedResults;
+for(const [id,m] of Object.entries(catalog)){
+ if(['Q19','Q20','Q31','Q50','Q51'].includes(id))continue;
+ const row=m.kind==='grid'?0:-1, opts=(m.kind==='grid'?m.columns:m.options).filter(v=>v!=='기타'&&!isNonAnswer2026(v));
+ for(let i=0;i<opts.length;i++)for(let j=i+1;j<opts.length;j++){
+  const original={questionId:id,row,values:[opts[i],opts[j]],respondents:2,tie:true};
+  const input=[original],out=filterEdited2026Results(input);
+  assert.deepEqual(JSON.parse(JSON.stringify(reader.filterResults(input))),out,id+' parity');
+  assert.deepEqual(filterEdited2026Results(out),out,id+' idempotent');
+  assert.deepEqual(filterEdited2026Results([{...original,values:[opts[j],opts[i]]}]).map(x=>({...x,values:[...x.values].sort()})),out.map(x=>({...x,values:[...x.values].sort()})),id+' order');
+  assert.deepEqual(Object.keys(out[0]).sort(),['questionId','row','values']);
+  if(m.kind==='multi'||id==='Q45'){
+   const absent={Q26:'위 업무 중 교사가 담당하는 업무가 없다',Q35:'위 항목에 해당하는 행사·활동이 없다',Q36:'위 항목에 해당하는 행사·활동이 없다',Q37:'교직원 스포츠활동을 운영하지 않는다',Q45:'이용 가능한 비품·통신시설 없음'}[id];
+   assert.deepEqual(out[0].values,original.values.filter(v=>v!==absent&&v!=='하나도 없음'));
+  }
+  else {assert.equal(out[0].values.length,1);assert.deepEqual(out,filterEdited2026Results([{questionId:id,row,values:out[0].values,respondents:1}]));}
+  assert.equal(original.values.length,2);
+ }
+}
+const opts13=catalog.Q13.options;
+assert.deepEqual(filterEdited2026Results([{questionId:'Q13',row:-1,values:[opts13[0],opts13[2]]}]),[{questionId:'Q13',row:-1,values:[opts13[1]]}]);
+assert.deepEqual(filterEdited2026Results([{questionId:'Q50',row:-1,values:[catalog.Q50.options[0]]}]),[]);
+assert.equal(reader.summary([{questionId:'Q50',row:-1,values:[catalog.Q50.options[0]]}]).Q50,undefined);
+console.log('PASS uniform representative payload, exhaustive option pairs, browser parity, no count or tie fields, multi preserved');

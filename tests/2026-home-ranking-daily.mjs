@@ -20,7 +20,7 @@ assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Rank
 assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);assert.match(js,/if\(!root\|\|root.hidden\)return/);
 assert.ok(api.indexOf('const session=await check(req)')>api.indexOf("if(body.action==='home_ranking_2026')"));
 assert.ok(!js.includes('X-Beagu-Session'));
-if(['v1.12.09','v1.12.09.1'].includes(JSON.parse(read('release-candidate.json')).version)){
+if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4'].includes(JSON.parse(read('release-candidate.json')).version)){
  const start=api.indexOf("if(body.action==='home_ranking_2026')");
  const end=api.indexOf("if(body.action!=='verify'",start);
  assert.ok(start>=0&&end>start);

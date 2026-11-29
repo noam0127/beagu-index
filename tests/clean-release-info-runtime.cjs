@@ -15,5 +15,5 @@ async function run({meta=base,host='baeguindex.com',path='/',game=false,embedded
  for(const t of cases){const r=await run(t.args);assert.equal(r.summary,t.expected);if(t.expected===undefined)assert.equal(r.fetchCount,0)}
  for(const version of ['v1.11.13.1','v1.11.14']){const r=await run({meta:{...prod,version}});assert.equal(r.summary,version+' · 정돈');}
  for(const version of ['v1.11.13.1.2','v1.11.13.','v1.11.13.bad'])assert.equal((await run({meta:{...prod,version}})).summary,'버전 확인 불가');
- const r=await run({meta:prod});assert.match(r.panel.children[0].textContent,/aaaaaaaaaaaa/);assert.match(r.panel.children[1].textContent,/2026/);assert.equal(r.panel.children.at(-1).children[1].tag,'li');assert.equal(r.panel.children.at(-1).children[1].textContent,'<img src=x onerror=alert(1)>');console.log('PASS: version metadata 13 groups; mock DOM, no network');
+ const r=await run({meta:prod});assert.match(r.panel.children[0].textContent,/aaaaaaaaaaaa/);assert.match(r.panel.children[1].textContent,/2026/);assert.ok(r.panel.children.every(x=>x.tag==='p'));assert.doesNotMatch(JSON.stringify(r.body),/UI 개선|onerror=alert/);console.log('PASS: version metadata 13 groups; mock DOM, no network');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -84,6 +84,35 @@ assert.equal(byClass(r2,'beagu-lv2-choice-group').length,1);
 const privateResult=new Node('div');reader.render(privateResult,[{questionId:'Q31',row:-1,values:['비밀']}],{level:2});
 assert.equal(byClass(privateResult,'beagu-question-block').length,0);
 
+// Real questionnaire: identical public rendering for single and tied ordinal modes.
+vm.runInContext(read('js/2026-questionnaire-options-v1.2.js'),browser);
+const q13=browser.window.Beagu2026Questionnaire.Q13.options;
+const tied={questionId:'Q13',row:-1,values:[q13[0],q13[2]]};
+const single={...tied,values:[q13[1]]};
+const tieHost=new Node('div'),singleHost=new Node('div');
+reader.render(tieHost,[tied],{level:2});reader.render(singleHost,[single],{level:2});
+assert.deepEqual(tieHost,singleHost,'Do not distinguish ties from single representative choices');
+const highlighted=byClass(tieHost,'beagu-lv2-choice').filter(n=>n.className.includes('is-selected'));
+assert.equal(highlighted.length,1);
+assert.equal(highlighted[0].children[0].textContent,q13[1]);
+assert.equal(highlighted[0].children[1].textContent,'대표 보기');
+assert.equal(reader.summary([tied]).Q13,q13[1]);
+assert.equal(reader.summary([{...tied,values:[q13[0],q13[1]]}]).Q13,q13[1]);
+assert.equal(reader.summary([{...tied,values:[q13[0],q13[2],q13[4],q13[5]]}]).Q13,q13[1]);
+assert.equal(reader.summary([{...tied,values:[q13[2],q13[0]]}]).Q13,q13[1]);
+assert.equal(reader.filterResults([tied])[0].values.join('|'),q13[1]);
+assert.equal(tied.values.join('|'),[q13[0],q13[2]].join('|'));
+assert.equal(reader.summary([{...tied,values:[q13[0]]}]).Q13,q13[0]);
+const q26=browser.window.Beagu2026Questionnaire.Q26.options;
+assert.equal(reader.summary([{questionId:'Q26',row:-1,values:[q26[0],q26[2]]}]).Q26,q26[0]+' · '+q26[2]);
+const q28=browser.window.Beagu2026Questionnaire.Q28.options;
+assert.equal(reader.summary([{questionId:'Q28',row:-1,values:[q28[2],q28[0]]}]).Q28,q28[0]);
+const q22=browser.window.Beagu2026Questionnaire.Q22;
+assert.equal(reader.summary([{questionId:'Q22',row:0,values:[q22.columns[0],q22.columns[4]]}]).Q22,q22.rows[0]+': '+q22.columns[2]);
+assert.equal(reader.summary([{...tied,values:[q13[4],q13[5]]}]).Q13,undefined);
+assert.equal(reader.summary([{questionId:'Q19',row:-1,values:['08:00']}]).Q19,'오전 8시 00분');
+assert.equal(reader.summary([{questionId:'Q31',row:-1,values:['있는 것으로 알고 있다']}]).Q31,undefined);
+
 // Use the real 2026 year rendering fragment to verify that only a server-verified
 // Lv2 tier switches from approved metric text to a horizontal score chart.
 const a=search.indexOf('  function renderYear(');

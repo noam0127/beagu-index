@@ -618,7 +618,7 @@
     }
     if(year===2026&&Number(viewerTier)>=2){
       host.append(make('p','beagu-year-release-note',
-        'Lv.2 · 2026년 최신 조사: 유효 응답이 1건인 학교도 최종 공개 승인 대상입니다. 다만 공개 근거·소표본 재식별 검토가 완료된 학교별 결과만 표시합니다.'));
+        'Lv.2 · 2026년 최신 조사: 학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다.'));
     }
     // Fail closed on refresh errors. Never preserve an old 2026 school answer
     // after the signed API cannot re-confirm that the exact version is approved.
