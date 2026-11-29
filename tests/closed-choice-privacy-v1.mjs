@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {historicalChoice,filterEdited2026Results,storySignalChoice} from '../supabase/functions/_shared/closed-choice-privacy.mjs';
+import {historicalChoice,filterEdited2026Results,storySignalChoice,isNonAnswer2026} from '../supabase/functions/_shared/closed-choice-privacy.mjs';
 import {catalog} from '../supabase/functions/_shared/questionnaire-2026.mjs';
 const canary='SYNTHETIC_PRIVATE_OTHER_TEXT';
 const context=vm.createContext({window:{}});
@@ -67,7 +67,7 @@ for(const year of [2023,2024,2025]){
 }
 for(const [id,m] of Object.entries(catalog)){
  const opts=m.kind==='grid'?m.columns:m.options;
- for(const v of opts)assert.equal(storySignalChoice(2026,id,v),id==='Q31'||id==='Q51'||v==='기타'?null:v);
+ for(const v of opts)assert.equal(storySignalChoice(2026,id,v),id==='Q31'||id==='Q51'||v==='기타'||isNonAnswer2026(v)?null:v);
  assert.equal(storySignalChoice(2026,id,canary),null);
 }
 assert.equal(storySignalChoice(2026,'Q19','08:30'),'08:30');
@@ -106,3 +106,36 @@ for(const [id,label,legacy] of [['Q19','오전','08:23'],['Q20','오후','17:27'
  }
 }
 console.log('PASS Q19/Q20 server/browser parity, no precise time in public answers');
+
+const nonanswers=new Set(['잘 모르겠다','판단하기 어렵다','해당하지 않거나 판단하기 어렵다','잘 모르거나 당시 참여하지 않았다','담임교사가 아니다','동료교사들의 사용 현황을 잘 모르겠다','경험이 없거나 판단하기 어렵다','대상 학생이 없다','자동차로 출근하지 않는다','미정·잘 모르겠다','해당 없음']);
+let count=0;
+for(const [id,m] of Object.entries(catalog)){
+ if(id==='Q31'||id==='Q51'||id==='Q50')continue;
+ const opts=m.kind==='grid'?m.columns:m.options;
+ for(const v of opts){
+  const row=m.kind==='grid'?0:-1;
+  const input=[{questionId:id,row,values:[v]}];
+  const omit=nonanswers.has(v)||v==='기타';
+  assert.equal(isNonAnswer2026(v),nonanswers.has(v),id+' '+v);
+  const expected=omit?[]:input;
+  assert.deepEqual(filterEdited2026Results(input),expected,id+' '+v);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.window.Beagu2026ApprovedResults.filterResults(input))),expected,id+' browser '+v);
+  if(nonanswers.has(v))count++;
+ }
+}
+assert.ok(count>=40);
+assert.equal(isNonAnswer2026('잘모르겠다'),true);
+assert.equal(isNonAnswer2026('자동차로 출근하지 않는다.'),true);
+assert.equal(isNonAnswer2026('학교에서 공식 소통수단으로 지정하여 사용하고 있다(개인별 자율성은 판단하기 어렵다)'),false);
+const mixed=[{questionId:'Q27',row:0,values:['잘 모르겠다']},{questionId:'Q27',row:1,values:['없다']},{questionId:'Q26',row:-1,values:['잘 모르겠다','교과서 구입']}];
+assert.deepEqual(filterEdited2026Results(mixed),[{questionId:'Q27',row:1,values:['없다']},{questionId:'Q26',row:-1,values:['교과서 구입']}]);
+const admin=fs.readFileSync('admin.html','utf8');
+for(const id of ['adminSchoolRanking','adminReferralFunnelRows','adminMembersRows','adminGameScores']){
+ const at=admin.indexOf('id="'+id+'"');assert.ok(at>=0);
+ const before=admin.slice(0,at);assert.ok(before.lastIndexOf('<details')>before.lastIndexOf('</details>'),id);
+ assert.doesNotMatch(before.slice(before.lastIndexOf('<details'),before.lastIndexOf('<details')+120),/\sopen(?:\s|>)/);
+}
+const report=fs.readFileSync('school-report.html','utf8');
+assert.match(report,/typeof data\?\.display==='string'\?data\.display:verifiedModalOption/);
+assert.match(report,/Beagu2026ApprovedResults\?\.filterResults/);
+console.log('PASS all 2026 questionnaire nonanswers, normal options, mixed rows, closed admin lists and common school result UI');
