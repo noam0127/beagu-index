@@ -4,7 +4,7 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
 import {edited2026Rows} from "../_shared/edited-2026.mjs";
 import {catalog} from "../_shared/questionnaire-2026.mjs";
 import {readEditedSnapshot} from "../_shared/edited-snapshot-google-v1.mjs";
-import {validateEditedSnapshot} from "../_shared/edited-snapshot-v1.mjs";
+import {validateEditedSnapshot,parseEditedSheetUrl} from "../_shared/edited-snapshot-v1.mjs";
 import certifiedBasics from "../../../data/public-school-basics-2026-v1.json" with {type:"json"};
 
 const url=Deno.env.get("SUPABASE_URL")||"";
@@ -46,7 +46,7 @@ Deno.serve(async(request:Request)=>{
   input=JSON.parse(text);if(input?.action!=="edited_2026_publish"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish","edited_2026_validate_link"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -94,8 +94,22 @@ Deno.serve(async(request:Request)=>{
   }
   // Review decisions may only be made by the owner, never a viewer or editor.
   if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
-  if(input.action==="edited_2026_validate_link"){
-   // Candidate preview only: no writes, no activation, and no credentials in the browser.
+  if(input.action==="edited_2026_history"){
+   const offset=input.offset??0;
+   if(typeof offset!=="number"||!Number.isSafeInteger(offset)||offset<0||offset>10000||Object.keys(input).some(k=>!["action","offset"].includes(k)))return send(origin,400,{error:"invalid_page"});
+   const args={p_actor:actor,p_session:claims.session_id};
+   const [history,selection]=await Promise.all([db.rpc("beagu_2026_edition_archive_history_v1",{...args,p_limit:20,p_offset:offset}),db.rpc("beagu_2026_edition_selection_status_v1",args)]);
+   if(history.error||selection.error||!Array.isArray(history.data?.items)||selection.data?.publicationAuthorized!==false)return send(origin,503,{error:"archive_unavailable"});
+   return send(origin,200,{ok:true,items:history.data.items,selection:selection.data,publicationAuthorized:false});
+  }
+  if(input.action==="edited_2026_restore_private"){
+   if(input.confirmation!=="RESTORE_PRIVATE_EDITION"||typeof input.edition!=="string"||!/^[a-f0-9]{64}$/.test(input.edition)||typeof input.revision!=="number"||!Number.isSafeInteger(input.revision)||input.revision<0||Object.keys(input).some(k=>!["action","edition","revision","confirmation"].includes(k)))return send(origin,400,{error:"invalid_selection"});
+   const {data,error}=await db.rpc("beagu_2026_edition_select_private_v1",{p_actor:actor,p_session:claims.session_id,p_edition:input.edition,p_expected_revision:input.revision});
+   if(error||data?.ok!==true||data.publicationAuthorized!==false)return send(origin,409,{error:"selection_failed"});
+   return send(origin,200,data);
+  }
+  if(input.action==="edited_2026_validate_link"||input.action==="edited_2026_stage_link"){
+   // The validation branch remains read-only. Staging archives one verified read; never activates public data.
    if(typeof input.link!=="string"||input.link.length>500||
       Object.keys(input).some(k=>!["action","link"].includes(k)))return send(origin,400,{error:"invalid_sheet_link"});
    try{
@@ -116,6 +130,13 @@ Deno.serve(async(request:Request)=>{
        const s=byId.get(String(r[0]));
        if(!s||s.status!=="운영"||[s.sido_standard,s.support_office,s.school_name,s.establishment,s.address].some((v,j)=>trim(v)!==trim(r[j+1])))throw Error("DIRECTORY_MISMATCH");
       }
+    }
+    if(input.action==="edited_2026_stage_link"){
+     const meta=new Map(metadata),name=meta.get("release_name");
+     if(typeof name!=="string"||!name.trim()||name.length>100||/[\r\n\t]/.test(name))return send(origin,422,{error:"invalid_release_name",publicationAuthorized:false});
+     const {data,error}=await db.rpc("beagu_2026_edition_archive_stage_v1",{p_actor:actor,p_session:claims.session_id,p_source_id:parseEditedSheetUrl(input.link),p_release_name:name,p_matrix:matrix,p_manifest:result});
+     if(error||data?.ok!==true||data.publicationAuthorized!==false)return send(origin,409,{error:"archive_failed",publicationAuthorized:false});
+     return send(origin,200,{ok:true,...result,archive:data,activation:"BLOCKED_PENDING_SERVER_AND_PRIVACY_CI"});
     }
     return send(origin,200,{ok:true,...result,activation:"BLOCKED_PENDING_SERVER_AND_PRIVACY_CI"});
    }catch(e){
