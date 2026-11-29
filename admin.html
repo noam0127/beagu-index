@@ -154,7 +154,7 @@
         <div class="chart-card"><h4>검색과 상세 진입 추이</h4>
           <div class="bar-chart" id="adminSearchChart" role="img" aria-label="학교 검색 및 상세 진입 이벤트 추이"><p class="empty">불러오는 중</p></div>
         </div>
-        <div class="ranking-card">
+        <details class="ranking-card admin-review-disclosure"><summary>학교별 순위 펼치기</summary>
           <div class="ranking-controls">
             <label for="adminSchoolRankingMode">학교별 순위</label>
             <select id="adminSchoolRankingMode">
@@ -168,7 +168,7 @@
             <input id="adminSchoolRankingSearch" type="search" placeholder="학교명 찾기" autocomplete="off">
           </div>
           <div class="ranking-list" id="adminSchoolRanking"><p class="empty">통계를 불러오는 중입니다.</p></div>
-        </div>
+        </details>
       </section>
 
       <section class="dash-section" aria-labelledby="adminGamesHeading">
@@ -181,7 +181,7 @@
         <div class="chart-card"><h4>게임 플레이 추이</h4>
           <div class="bar-chart" id="adminGameChart" role="img" aria-label="게임별 플레이 횟수의 날짜별 추이"><p class="empty">불러오는 중</p></div></div>
         <div class="ranking-card"><h4>난이도별 시작 횟수</h4><div id="adminGameDifficulty" class="pill-list"><p class="empty">불러오는 중</p></div></div>
-        <div class="ranking-card"><h4>게임 최고점 · 보관 기록</h4><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></div>
+        <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
       </section>
 
       <section class="dash-section" aria-labelledby="adminLevelHeading">
@@ -266,7 +266,7 @@
           <h3 id="adminReferralFunnelHeading">전용 조사 링크 · 단계별 현황</h3>
           <small>전용코드별 추정 접속·설문 이동·유효 추천</small>
         </div>
-        <div class="ranking-card">
+        <details class="ranking-card admin-review-disclosure"><summary>전용코드별 상세 목록 펼치기</summary>
           <div class="ranking-controls">
             <label for="adminReferralCodeSearch">전용코드 찾기</label>
             <input id="adminReferralCodeSearch" type="search" placeholder="예: iQbnIaqI" autocomplete="off" maxlength="8">
@@ -295,7 +295,7 @@
             유효 추천은 서버가 Google Forms 제출을 검증한 건수입니다.
             접속 계측은 2026년 11월 21일 설치 이후부터, 최대 최근 30일까지만 제공됩니다.
             ‘전체’ 선택 시에도 접속 단계는 최근 30일 기준이며, 과거 링크 방문 수는 복원할 수 없습니다.</p>
-        </div>
+        </details>
       </section>
 
       <section class="dash-section" aria-labelledby="adminReview2026Heading">
