@@ -1,0 +1,22 @@
+name: 2026 edited snapshot contract (private candidate)
+on:
+  push:
+    branches: ['dev/v1.12.09-thousand-promises']
+    paths:
+      - 'scripts/beagu-2026-edited-snapshot-v1.mjs'
+      - 'tests/2026-edited-snapshot-contract.mjs'
+      - '.github/workflows/2026-edited-snapshot-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/beagu-2026-edited-snapshot-v1.mjs
+      - run: node tests/2026-edited-snapshot-contract.mjs
