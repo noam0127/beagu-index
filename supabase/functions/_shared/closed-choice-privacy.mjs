@@ -28,6 +28,9 @@ const closedChoice=(catalog,year,id,value)=>{
 };
 
 export const historicalChoice=(year,id,value)=>closedChoice(historical,year,id,value);
+const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);
+const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
+export {isNonAnswer2026};
 export function filterEdited2026Results(results){
   if(!Array.isArray(results))return [];
   return results.flatMap(r=>{
@@ -40,7 +43,7 @@ export function filterEdited2026Results(results){
       return r.values.some(v=>typeof v==='string'&&(v===label||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))?[{questionId:id,row:r.row,values:[label]}]:[];
     }
     const options=m.kind==='grid'?m.columns:m.options;
-    const values=[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&options.includes(v))))];
+    const values=[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&!isNonAnswer2026(v)&&options.includes(v))))];
     return values.length?[{questionId:id,row:r.row,values}]:[];
   });
 }
@@ -54,5 +57,5 @@ export function storySignalChoice(year,id,value){
   const v=value.trim();
   if(m.kind==='time')return /^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
   const options=m.kind==='grid'?m.columns:m.options;
-  return v!=='기타'&&options.includes(v)?v:null;
+  return v!=='기타'&&!isNonAnswer2026(v)&&options.includes(v)?v:null;
 }
