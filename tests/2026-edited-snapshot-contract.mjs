@@ -58,3 +58,22 @@ assert.equal(JSON.stringify(timeMatrix),before);
 assert.ok(!timeProjection.rows[1].questions.some(q=>['Q19','Q20'].includes(q.questionId)));
 assert.doesNotMatch(JSON.stringify(timeProjection.rows),/08:23|17:27/);
 console.log('PASS Q19/Q20 private minute sums unchanged, public fixed labels, unanswered omitted');
+
+const privacyMatrix=structuredClone(matrix);
+function selected(q,counts,rowIndex=0){
+ const m=cat[q],i=27+Number(q.slice(1))-1,groups=JSON.parse(privacyMatrix[1][i]);
+ const opts=m.kind==='grid'?m.columns:m.options;
+ groups[rowIndex]={n:5,c:opts.map(v=>counts[v]||0)};
+ privacyMatrix[1][i]=JSON.stringify(groups);
+}
+selected('Q23',{'담임교사가 아니다':4,'22시간':1});
+selected('Q39',{'자동차로 출근하지 않는다':5});
+selected('Q27',{'잘 모르겠다':5},0);
+selected('Q27',{'없다':5},1);
+const unchanged=JSON.stringify(privacyMatrix);
+const privacy=projectEditedSnapshot(privacyMatrix,meta,cat,basics);
+assert.equal(JSON.stringify(privacyMatrix),unchanged);
+assert.equal(privacy.rows[0].percentile,projected.rows[0].percentile);
+assert.ok(!privacy.rows[0].questions.some(q=>['Q23','Q39'].includes(q.questionId)));
+assert.deepEqual(privacy.rows[0].questions.filter(q=>q.questionId==='Q27'),[{questionId:'Q27',row:1,values:['없다']}]);
+console.log('PASS unknown modal does not promote runner-up, private source preserved, grid rows independently filtered');
