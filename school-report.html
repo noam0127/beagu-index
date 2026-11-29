@@ -1219,7 +1219,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
   }
 }</script>
 <script src="js/2026-questionnaire-options-v1.2.js?v=20261124-q45-wording1"></script>
-<script src="js/2026-approved-question-results.js?v=11209-time-label"></script>
+<script src="js/2026-approved-question-results.js?v=112092-privacy"></script>
 <link rel="stylesheet" href="styles/school-facilities-v11126.css?v=112011">
 <script src="js/school-facilities-v11126.js?v=closed-choice-privacy1"></script>
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
@@ -1545,7 +1545,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         };
       }
       if(!latestOnly){state.facilityModes=Array.isArray(r.schoolQuestionModes)?r.schoolQuestionModes:[];state.facilitySelections=Array.isArray(r.schoolQuestionSelections)?r.schoolQuestionSelections:[];}
-      state.facilityResults=requested===2&&Array.isArray(r.schoolQuestionResults2026)?r.schoolQuestionResults2026:[];
+      state.facilityResults=requested===2?(window.Beagu2026ApprovedResults?.filterResults(r.schoolQuestionResults2026)||[]):[];
       const releasedQuestions=requested===2?(window.Beagu2026ApprovedResults?.summary(r.schoolQuestionResults2026)||{}):{};
       // Replace the previous 2026 answer snapshot, including when withdrawn.
       for(const [qid,display] of Object.entries(releasedQuestions)){
@@ -2032,7 +2032,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     ]){
       const cell=document.createElement('div');cell.className='question-visual-value '+role;
       const cap=document.createElement('span');cap.textContent=label;
-      const val=document.createElement('strong');val.textContent=value||(role==='school'?'학교별 문항 결과 미공개':'비교 자료 없음');
+      const val=document.createElement('strong');val.textContent=value||(role==='school'&&year===2026?'—':role==='school'?'학교별 문항 결과 미공개':'비교 자료 없음');
       cell.append(cap,val);values.append(cell);
     }
     root.append(values);
@@ -2097,7 +2097,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       choices.append(desc);
     }
     row.append(choices);
-    const majority=itemApproved?(state.selected===2026?(typeof data?.modeOption==='string'?data.modeOption:verifiedModalOption(data?.distribution)):(window.BeaguHistoricalClosedChoice?.(state.selected,item.id,data?.modeOption)??null)):null;
+    const majority=itemApproved?(state.selected===2026?(typeof data?.display==='string'?data.display:verifiedModalOption(data?.distribution)):(window.BeaguHistoricalClosedChoice?.(state.selected,item.id,data?.modeOption)??null)):null;
     const area=canonicalRegion(state.school?.sido_standard||state.school?.sido);
     const historical=geographyComparisonCache[area+'|'+state.selected]?.items?.[item.id]||{};
     const sourceNation=historical.national||null,sourceRegion=historical.regional||null;
