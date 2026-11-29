@@ -3,6 +3,9 @@ on:
   push:
     branches: ['dev/v1.12.09-thousand-promises']
     paths:
+      - 'release-candidate.json'
+      - 'release-info.json'
+      - '.github/workflows/clean-release-validation.yml'
       - 'scripts/beagu-2026-edited-snapshot-v1.mjs'
       - 'tests/2026-edited-snapshot-*.mjs'
       - 'supabase/functions/_shared/edited-snapshot-*.mjs'
