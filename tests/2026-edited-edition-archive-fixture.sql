@@ -41,3 +41,53 @@ begin
  exception when others then if sqlerrm<>'invalid row' then raise;end if;end;
 end $$;
 reset role;
+
+-- Verify restore changes only the candidate pointer and preserves current legacy restrictions.
+create table beagu_private.beagu_2026_civic_publication_hold(school_id text primary key,active boolean);
+insert into beagu_private.beagu_2026_civic_publication_hold values ('TEST001',true);
+create table beagu_private.beagu_2026_percentile_v13_decisions(school_id text,access_level integer,decision text);
+insert into beagu_private.beagu_2026_percentile_v13_decisions values ('TEST002',2,'REVOKE');
+\ir ../docs/2026-edited-edition-restore-candidate.sql
+do $$
+begin
+ if has_function_privilege('anon','public.beagu_2026_edition_select_private_v1(uuid,uuid,text,bigint)','EXECUTE') or has_function_privilege('authenticated','public.beagu_2026_edition_selection_status_v1(uuid,uuid)','EXECUTE') then raise exception 'restore leaked to public';end if;
+ if has_table_privilege('authenticated','beagu_private.beagu_2026_edition_selection_v1','SELECT') or has_table_privilege('service_role','beagu_private.beagu_2026_edition_selection_log_v1','DELETE') then raise exception 'unexpected selection access';end if;
+end $$;
+set role service_role;
+do $$
+declare old_id text; new_id text; x jsonb; s jsonb;
+ owner_id uuid:='00000000-0000-4000-8000-000000000001';session_id uuid:='00000000-0000-4000-8000-000000000003';
+begin
+ select edition_sha256 into old_id from beagu_private.beagu_2026_edition_archive_v1 where release_name='최초';
+ select edition_sha256 into new_id from beagu_private.beagu_2026_edition_archive_v1 where release_name='2차';
+ x:=public.beagu_2026_edition_selection_status_v1(owner_id,session_id);
+ if x->>'revision'<>'0' or x->>'edition_sha256' is not null then raise exception 'unexpected initial selection';end if;
+ x:=public.beagu_2026_edition_select_private_v1(owner_id,session_id,old_id,0);
+ if x->>'revision'<>'1' or x->'publicationAuthorized'<>'false'::jsonb then raise exception 'initial select failed';end if;
+ x:=public.beagu_2026_edition_select_private_v1(owner_id,session_id,new_id,1);
+ if x->>'revision'<>'2' then raise exception 'next select failed';end if;
+ begin
+  perform public.beagu_2026_edition_select_private_v1(owner_id,session_id,old_id,1);
+  raise exception 'unexpected success';
+ exception when others then if sqlerrm<>'stale selection' then raise;end if;end;
+ x:=public.beagu_2026_edition_select_private_v1(owner_id,session_id,old_id,2);
+ if x->>'revision'<>'3' or x->>'edition_sha256'<>old_id then raise exception 'restore failed';end if;
+ x:=public.beagu_2026_edition_select_private_v1(owner_id,session_id,old_id,3);
+ if x->'changed'<>'false'::jsonb or x->>'revision'<>'3' then raise exception 'restore not idempotent';end if;
+ begin
+  perform public.beagu_2026_edition_select_private_v1(owner_id,session_id,repeat('0',64),3);
+  raise exception 'unexpected success';
+ exception when others then if sqlerrm<>'unknown edition' then raise;end if;end;
+ begin
+  perform public.beagu_2026_edition_select_private_v1('00000000-0000-4000-8000-000000000002',session_id,new_id,3);
+  raise exception 'unexpected success';
+ exception when others then if sqlerrm<>'owner MFA required' then raise;end if;end;
+ s:=public.beagu_2026_edition_selection_status_v1(owner_id,session_id);
+ if s->>'edition_sha256'<>old_id or s->>'revision'<>'3' then raise exception 'failure modified pointer';end if;
+ if (select count(*) from beagu_private.beagu_2026_edition_archive_v1)<>2 or (select count(*) from beagu_private.beagu_2026_edition_selection_log_v1)<>3 then raise exception 'history not preserved';end if;
+end $$;
+reset role;
+do $$
+begin
+ if not exists(select 1 from beagu_private.beagu_2026_civic_publication_hold where school_id='TEST001' and active) or not exists(select 1 from beagu_private.beagu_2026_percentile_v13_decisions where school_id='TEST002' and access_level=2 and decision='REVOKE') then raise exception 'legacy restrictions changed';end if;
+end $$;
