@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {publicQuestionResults} from '../_shared/results-2026.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
@@ -149,27 +148,8 @@ Deno.serve(async(req:Request)=>{
    return send({token:v,level,provisional,expires_at:expiry},200,origin);
   }
   if(body.action==='home_ranking_2026'){
-   // Public exception: only the fixed TOP 10 snapshot, never caller-selected IDs or tier.
-   const tier=1;
-   const {data,error}=await admin.rpc('beagu_2026_home_ranking_read_v1',{p_level:tier});
-   if(error||!data)return send({error:'RANKING_UNAVAILABLE'},503,origin);
-   if(data.day===null&&Array.isArray(data.rows)&&data.rows.length===0)return send({day:null,rows:[]},200,origin);
-   const rows=data.rows;
-   if(typeof data.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.day)||!Array.isArray(rows)||rows.length>10||
-     rows.some((r:any)=>!r||typeof r.school_id!=='string'||!/^[A-Z0-9]{7}$/.test(r.school_id)||
-       typeof r.school_name!=='string'||!r.school_name.trim()||r.school_name.length>120||
-       typeof r.region!=='string'||r.region.length>100||!Number.isInteger(r.rank)||r.rank<1||r.rank>10||
-       typeof r.percentile!=='number'||!Number.isFinite(r.percentile)||r.percentile<0||r.percentile>100)||
-     new Set(rows.map((r:any)=>r.school_id)).size!==rows.length)return send({error:'RANKING_UNAVAILABLE'},503,origin);
-   if(rows.length){
-     const ids=rows.map((r:any)=>r.school_id);
-     const checked=await readPercentileProjection(ids,tier,async values=>send({values},200,origin));
-     if(!checked.ok)return send({error:'RANKING_REVALIDATION_UNAVAILABLE'},503,origin);
-     const current=await checked.json();
-     // An approval revocation or a changed score invalidates the entire snapshot.
-     if(rows.some((r:any)=>current.values?.[r.school_id]!==r.percentile))return send({error:'RANKING_REVALIDATION_REQUIRED'},503,origin);
-   }
-   return send({day:data.day,rows:rows.map((r:any)=>({school_id:r.school_id,school_name:r.school_name,region:r.region,rank:r.rank,percentile:r.percentile}))},200,origin);
+   // 2026 survey results are Lv2-only. Public ranking must not expose them.
+   return send({day:null,rows:[]},200,origin);
   }
   if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons')return send({error:'UNKNOWN_ACTION'},400,origin);
   const session=await check(req);
@@ -182,62 +162,12 @@ Deno.serve(async(req:Request)=>{
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.
   async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>)=>Promise<Response>){
-   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:tier});
+   if(tier!==2)return await sendSchoolProfiles({},{});
+   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:2});
    if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
-   if(edited.data.active===true){
-    const values:Record<string,number>={};
-    for(const id of ids){const p=edited.data.schools?.[id]?.percentile;if(typeof p==='number'&&p>=0&&p<=100)values[id]=p;}
-    // Only include a 2026 value in the shared mean if the same value is permitted at both tiers.
-    const other=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:tier===1?2:1});
-    const common2026:Record<string,number>={};
-    if(!other.error&&other.data?.active===true)for(const id of ids){const p=other.data.schools?.[id]?.percentile;if(Object.hasOwn(values,id)&&p===values[id])common2026[id]=p;}
-    return await sendSchoolProfiles(values,common2026);
-   }
-   const [metrics,catalog]=await Promise.all([
-    admin.from('beagu_release_metrics_v2')
-     .select('school_id,survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence')
-     .in('school_id',ids).eq('survey_year',2026).eq('question_id','percentile')
-     .eq('approval_status','APPROVED').eq('access_level',1).limit(200),
-    admin.from('beagu_metric_catalog')
-     .select('*').eq('survey_year',2026).eq('question_id','percentile').eq('verified',true).limit(10)
-   ]);
-   if(metrics.error||catalog.error)return send({error:'DATA_UNAVAILABLE'},503,origin);
-   // Only recently approved Lv2 percentiles need the independent snapshot gate.
-   // Avoid extra RPC calls for the normal 24-hour release path.
-   const recentIds=new Set<string>();
-   if(tier>=2){
-     const pendingIds=[...new Set((metrics.data||[]).filter((m:any)=>
-       m.approved_at&&Date.parse(m.approved_at)>Date.now()-24*60*60*1000)
-       .map((m:any)=>String(m.school_id)))];
-     const reviewed=await Promise.all(pendingIds.map(async (schoolId:string)=>({
-       schoolId,...await admin.rpc('beagu_2026_lv2_released_question_results',{p_school_id:schoolId})
-     })));
-     if(reviewed.some(r=>r.error))return send({error:'APPROVED_RESULTS_UNAVAILABLE'},503,origin);
-     for(const r of reviewed)if(Array.isArray(r.data))recentIds.add(r.schoolId);
-   }
-   const {data:publishedIds,error:publishedError}=await admin.rpc(
-    'beagu_2026_level_released_school_ids',
-    {p_ids:ids,p_level:tier});
-   if(publishedError||!Array.isArray(publishedIds))
-     return send({error:'PUBLICATION_GATE_UNAVAILABLE'},503,origin);
-   const publishedSet=new Set(publishedIds);
-   const out:Record<string,number>={};
-   for(const id of ids){
-    if(!publishedSet.has(id))continue;
-    const approved=releaseMetrics((metrics.data||[]).filter((m:any)=>m.school_id===id),catalog.data||[],1,recentIds.has(id))
-     .filter((m:any)=>m.year===2026&&m.key==='percentile'&&typeof m.value==='number'&&m.value>=0&&m.value<=100);
-    if(approved.length)out[id]=approved[0].value;
-   }
-   // Separate exact percentile-only approval; never relax the legacy question gate.
-   // Staggered rollout: absent/unavailable new RPC returns no new percentiles.
-   const narrow=await admin.rpc('beagu_2026_percentile_v13_values',{p_ids:ids,p_level:tier});
-   if(!narrow.error&&narrow.data&&typeof narrow.data==='object'&&!Array.isArray(narrow.data)){
-     for(const id of ids){
-       const n=narrow.data[id];
-       if(!Object.hasOwn(out,id)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100)out[id]=n;
-     }
-   }
-   return await sendSchoolProfiles(out);
+   const values:Record<string,number>={};
+   if(edited.data.active===true)for(const id of ids){const p=edited.data.schools?.[id]?.percentile;if(typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100)values[id]=p;}
+   return await sendSchoolProfiles(values,{});
   }
   if(body.action==='percentiles'){
    // Batch only a vetted 2026 percentile, never raw survey rows, counts or metadata.
@@ -359,34 +289,12 @@ Deno.serve(async(req:Request)=>{
   const verifiedLevel=Number(session.access_level);
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
-  const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:level});
+  // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
+  const edited=level===2?await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2}):{data:{active:false,schools:{}},error:null};
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
-  // Before the first edited file, preserve legacy publication rules.
-  let tierPublished2026=false;
-  if([1,2].includes(level)&&edited.data.active!==true){
-    const {data:schoolReleased,error:schoolReleasedError}=await admin.rpc(
-      'beagu_2026_level_school_published',{p_school_id:id,p_level:level});
-    if(schoolReleasedError||typeof schoolReleased!=='boolean')
-      return send({error:'PUBLICATION_GATE_UNAVAILABLE'},503,origin);
-    tierPublished2026=schoolReleased===true;
-  }
-  // Separate Lv2 access from the existing public/Lv1 24-hour release path.
-  // A null result means the exact snapshot failed independent publication review.
-  let lv2Approved2026:null|unknown[]=null;
-  if(level>=2&&tierPublished2026){
-    const {data,error}=await admin.rpc('beagu_2026_lv2_released_question_results',{p_school_id:id});
-    if(error)return send({error:'APPROVED_RESULTS_UNAVAILABLE'},503,origin);
-    if(Array.isArray(data))lv2Approved2026=data;
-  }
-  let lv1Approved2026:null|unknown[]=null;
-  if(level===1&&tierPublished2026){
-    const {data,error}=await admin.rpc('beagu_2026_released_question_results',{p_school_id:id});
-    if(error)return send({error:'APPROVED_RESULTS_UNAVAILABLE'},503,origin);
-    if(Array.isArray(data))lv1Approved2026=data;
-  }
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
-   admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
+   admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
    admin.from('beagu_metric_catalog').select('*').eq('verified',true).limit(1000),
    admin.from('beagu_level_data').select('survey_year,access_level,respondents,summary,release_status')
      .eq('school_id',id).eq('survey_year',2025).eq('access_level',1)
@@ -394,8 +302,8 @@ Deno.serve(async(req:Request)=>{
   ]);
   if(legacy.error||metrics.error||catalog.error||curated2025.error)return send({error:'DATA_UNAVAILABLE'},503,origin);
   const rows=legacyRows(legacy.data||[],level);
-  const safe=releaseMetrics(metrics.data||[],catalog.data||[],level,level>=2&&lv2Approved2026!==null)
-    .filter((m:any)=>(m.year!==2026||([1,2].includes(level)&&tierPublished2026))&&
+  const safe=releaseMetrics(metrics.data||[],catalog.data||[],level,false)
+    .filter((m:any)=>m.year!==2026&&
       !(level===1&&m.year<2025&&m.key==='percentile'));
   // School facts are independently reviewed, not teacher survey observations.
   // Return only per-tier, per-year allowlisted facts from the server after validating session.
@@ -662,9 +570,9 @@ Deno.serve(async(req:Request)=>{
   for(const year of [...new Set(safe.map((m:any)=>m.year))]){
    rows.push({year,access_level:year===2026?1:2,summary:{metrics:safe.filter((m:any)=>m.year===year)}});
   }
-  const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
-  const schoolQuestionResults2026=edited.data.active===true?filterEdited2026Results(finalRow?.questions):level===2&&Array.isArray(lv2Approved2026)?publicQuestionResults(lv2Approved2026):level===1&&Array.isArray(lv1Approved2026)?publicQuestionResults(lv1Approved2026):[];
-  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,participationYears,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  const finalRow=level===2&&edited.data.active===true?edited.data.schools?.[id]:null;
+  const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
+  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
 });
 
