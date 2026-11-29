@@ -17,6 +17,6 @@
   line('빌드 커밋',verified?m.commit.slice(0,12):'확인 전');
   line('배포 날짜',live&&validDate(m.deployedAt)?new Date(m.deployedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'확인 전');
   if(validDate(m.builtAt))line('빌드 시각',new Date(m.builtAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}));
-  if(Array.isArray(m.changes)){const ul=document.createElement('ul');for(const s of m.changes.slice(0,8)){if(typeof s==='string'){const li=document.createElement('li');li.textContent=s.slice(0,160);ul.append(li)}}panel.append(ul)}
+  // Release descriptions are retained in metadata for administration, not rendered in the public footer.
  }).catch(()=>{summary.textContent='버전 확인 불가';line('상태','배포 정보 확인 전')});
 })();

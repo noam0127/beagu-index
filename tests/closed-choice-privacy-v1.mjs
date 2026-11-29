@@ -139,3 +139,26 @@ const report=fs.readFileSync('school-report.html','utf8');
 assert.match(report,/typeof data\?\.display==='string'\?data\.display:verifiedModalOption/);
 assert.match(report,/Beagu2026ApprovedResults\?\.filterResults/);
 console.log('PASS all 2026 questionnaire nonanswers, normal options, mixed rows, closed admin lists and common school result UI');
+
+// Public payload and UI must be indistinguishable for equivalent single/tied modes.
+const reader=context.window.Beagu2026ApprovedResults;
+for(const [id,m] of Object.entries(catalog)){
+ if(['Q19','Q20','Q31','Q50','Q51'].includes(id))continue;
+ const row=m.kind==='grid'?0:-1, opts=(m.kind==='grid'?m.columns:m.options).filter(v=>v!=='기타'&&!isNonAnswer2026(v));
+ for(let i=0;i<opts.length;i++)for(let j=i+1;j<opts.length;j++){
+  const original={questionId:id,row,values:[opts[i],opts[j]],respondents:2,tie:true};
+  const input=[original],out=filterEdited2026Results(input);
+  assert.deepEqual(JSON.parse(JSON.stringify(reader.filterResults(input))),out,id+' parity');
+  assert.deepEqual(filterEdited2026Results(out),out,id+' idempotent');
+  assert.deepEqual(filterEdited2026Results([{...original,values:[opts[j],opts[i]]}]).map(x=>({...x,values:[...x.values].sort()})),out.map(x=>({...x,values:[...x.values].sort()})),id+' order');
+  assert.deepEqual(Object.keys(out[0]).sort(),['questionId','row','values']);
+  if(m.kind==='multi'||id==='Q45')assert.deepEqual(out[0].values,original.values);
+  else {assert.equal(out[0].values.length,1);assert.deepEqual(out,filterEdited2026Results([{questionId:id,row,values:out[0].values,respondents:1}]));}
+  assert.equal(original.values.length,2);
+ }
+}
+const opts13=catalog.Q13.options;
+assert.deepEqual(filterEdited2026Results([{questionId:'Q13',row:-1,values:[opts13[0],opts13[2]]}]),[{questionId:'Q13',row:-1,values:[opts13[1]]}]);
+assert.deepEqual(filterEdited2026Results([{questionId:'Q50',row:-1,values:[catalog.Q50.options[0]]}]),[]);
+assert.equal(reader.summary([{questionId:'Q50',row:-1,values:[catalog.Q50.options[0]]}]).Q50,undefined);
+console.log('PASS uniform representative payload, exhaustive option pairs, browser parity, no count or tie fields, multi preserved');

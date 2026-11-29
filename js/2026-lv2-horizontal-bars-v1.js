@@ -79,7 +79,7 @@
       '원본 선택지와 승인된 선택 항목');
     if(result.row>=0)group.append(make('h5','beagu-lv2-choice-subject',meta.rows[result.row]));
     const caption=make('p','beagu-lv2-choice-caption',
-      multi?'체크된 보기 · 비율 미공개':'최빈 보기(동률 포함) · 비율 미공개');
+      multi?'체크된 보기 · 비율 미공개':'대표 보기 · 비율 미공개');
     group.append(caption);
     const list=make('ul','beagu-lv2-choice-list');
     for(const option of options){
@@ -87,7 +87,7 @@
       const active=selected.has(option);
       const item=make('li','beagu-lv2-choice'+(active?' is-selected':''));
       item.append(make('span','beagu-lv2-choice-name',option),
-        make('span','beagu-lv2-choice-status',active?(multi?'선택됨':'최빈 선택'):'비율 미공개'));
+        make('span','beagu-lv2-choice-status',active?(multi?'선택됨':'대표 보기'):'비율 미공개'));
       list.append(item);
     }
     group.append(list);

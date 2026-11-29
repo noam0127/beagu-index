@@ -31,11 +31,33 @@ export const historicalChoice=(year,id,value)=>closedChoice(historical,year,id,v
 const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);
 const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
 export {isNonAnswer2026};
+  // Presentation only: ordinal positions, not scores or all-response means.
+  // Only explicitly ordered prefixes may be averaged. For nominal ties, choose
+  // an actual tied option in questionnaire order, never an invented category.
+  const ordinalCounts=Object.freeze({
+    Q01:5,Q02:5,Q03:5,Q04:5,Q05:5,Q06:5,Q07:5,Q08:5,Q09:5,Q10:5,Q11:5,
+    Q12:4,Q13:4,Q14:5,Q15:5,Q16:5,Q17:5,Q18:5,Q21:5,Q22:5,
+    Q23:4,Q24:4,Q25:4,Q30:4,Q34:4,Q39:4,Q41:3,Q42:4,Q47:3,Q49:5
+  });
+  function displayResult(r,m){
+    if(!['choice','grid'].includes(m.kind)||r.questionId==='Q45'||r.values.length<2)return r;
+    const options=m.kind==='grid'?m.columns:m.options;
+    const count=ordinalCounts[r.questionId];
+    const ordered=count?options.slice(0,count):[];
+    const positions=r.values.map(v=>ordered.indexOf(v));
+    const canAverage=count&&ordered.length===count&&positions.every(i=>i>=0)&&
+      ordered.every(v=>v!=='기타'&&!isNonAnswer2026(v));
+    const chosen=canAverage
+      ?ordered[Math.round(positions.reduce((sum,i)=>sum+i,0)/positions.length)]
+      :options.find(v=>r.values.includes(v));
+    return chosen===undefined?r:{...r,values:[chosen]};
+  }
+
 export function filterEdited2026Results(results){
   if(!Array.isArray(results))return [];
   return results.flatMap(r=>{
     const id=r?.questionId;
-    if(typeof id!=='string'||id==='Q31'||id==='Q51'||!Object.hasOwn(questionnaire2026,id))return [];
+    if(typeof id!=='string'||id==='Q31'||id==='Q50'||id==='Q51'||!Object.hasOwn(questionnaire2026,id))return [];
     const m=questionnaire2026[id];
     if(!Number.isInteger(r.row)||(m.kind==='grid'?(r.row<0||r.row>=m.rows.length):r.row!==-1)||!Array.isArray(r.values))return [];
     if(id==='Q19'||id==='Q20'){
@@ -44,7 +66,7 @@ export function filterEdited2026Results(results){
     }
     const options=m.kind==='grid'?m.columns:m.options;
     const values=[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&!isNonAnswer2026(v)&&options.includes(v))))];
-    return values.length?[{questionId:id,row:r.row,values}]:[];
+    return values.length?[displayResult({questionId:id,row:r.row,values},m)]:[];
   });
 }
 

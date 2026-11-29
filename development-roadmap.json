@@ -1365,6 +1365,44 @@
         "clean-release-validation.yml",
         "2026-edited-snapshot-contract.yml"
       ]
+    },
+    {
+      "order": 61,
+      "version": "v1.12.09.2",
+      "name": "안전한 보기",
+      "scope": "2026 비해당 보기 비노출, 관리자 목록 접기, 역대 문항 카드 통일, 공개 하단 업데이트 설명 비노출",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/v1.12.09.2-response-privacy-ui",
+      "pr": 343,
+      "baseline_sha": "b8f1d5096f4e75085b2a8902294d47f5f57e9617",
+      "dependencies": [
+        "v1.12.09.1"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "2026-edited-snapshot-contract.yml"
+      ]
+    },
+    {
+      "order": 62,
+      "version": "v1.12.09.3",
+      "name": "평등한 보기",
+      "scope": "2026 공개 API 및 화면 대표 보기 통일, 순서형 공동 최빈 보기 평균·반올림, 원본·백분위·복수선택 보존",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/v112093-representative-choice",
+      "pr": 344,
+      "baseline_sha": "63fd12fe46be1584e83e79cb01b011a388609dfe",
+      "dependencies": [
+        "v1.12.09.2"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "2026-edited-snapshot-contract.yml"
+      ]
     }
   ],
   "source_manifest": {
