@@ -1329,6 +1329,24 @@
         "clean-release-validation.yml",
         "school-first-landing.yml"
       ]
+    },
+    {
+      "order": 59,
+      "version": "v1.12.09",
+      "name": "천 명의 약속",
+      "scope": "구글시트 편집본 수동 등록, Lv.2 상세조회 및 2026 역대 배구지수 반영, Lv.2 전용 조회",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.12.09-thousand-promises",
+      "baseline_sha": "c75e27de6f5c9f6897365d6bd148fc74d11c8fd0",
+      "dependencies": [
+        "v1.12.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "2026-edited-snapshot-contract.yml"
+      ]
     }
   ],
   "source_manifest": {
