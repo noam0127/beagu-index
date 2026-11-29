@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "version": "v1.12.09.1",
-  "name": "천 명의 약속",
+  "version": "v1.12.09.2",
+  "name": "안전한 보기",
   "environment": "candidate",
   "commit": null,
   "builtAt": null,
   "deployedAt": null,
   "changes": [
+    "관리자 학교·추천코드·게임 기록 목록 기본 접힘",
+    "2026 비해당·판단불가 보기 공개 결과 제외",
+    "기존 정상 보기와 원본 및 배구지수 백분위 보존",
+    "역대 공통 문항 카드에 2026 학교별 응답 표시",
     "Google Sheets 응답의 불필요한 JSON 공백 제거",
     "대용량 읽기 상한 32MB · 등록 전송 제한 유지",
     "기존 OAuth·검증·공개 권한 유지",
