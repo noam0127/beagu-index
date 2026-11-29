@@ -3,6 +3,7 @@ on:
   push:
     branches: ['dev/v1.12.09-thousand-promises', 'fix/v1.12.09.1-edited-sheet-size']
     paths:
+      - 'development-roadmap.json'
       - 'release-candidate.json'
       - 'release-info.json'
       - '.github/workflows/clean-release-validation.yml'

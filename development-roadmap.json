@@ -1347,6 +1347,24 @@
         "clean-release-validation.yml",
         "2026-edited-snapshot-contract.yml"
       ]
+    },
+    {
+      "order": 60,
+      "version": "v1.12.09.1",
+      "name": "천 명의 약속",
+      "scope": "Google Sheets 응답 용량 초과 긴급 수정 · compact JSON · 제한된 대용량 읽기 · 기존 공개 기준 유지",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/v1.12.09.1-edited-sheet-size",
+      "baseline_sha": "ab496ca3c4dc886a64ebc6e46e28bab20afa5244",
+      "dependencies": [
+        "v1.12.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "2026-edited-snapshot-contract.yml"
+      ]
     }
   ],
   "source_manifest": {
