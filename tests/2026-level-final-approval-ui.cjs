@@ -50,6 +50,17 @@ assert.match(sql,/grant execute on function public.beagu_2026_level_school_publi
 assert.doesNotMatch(sql,/grant.*to anon|grant.*to authenticated/i);
 assert.match(gateSql,/beagu_2026_level_school_published\(r\.school_id,1\)/);
 assert.match(gateSql,/beagu_2026_level_school_published\(r\.school_id,2\)/);
+if(JSON.parse(read('release-candidate.json')).version==='v1.12.09'){
+ assert.match(schoolApi,/tier>verifiedTier/);
+ assert.match(schoolApi,/level>verifiedLevel/);
+ assert.match(schoolApi,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ assert.match(schoolApi,/if\(tier!==2\)return await sendSchoolProfiles\(\{\},\{\}\)/);
+ assert.doesNotMatch(schoolApi,/beagu_2026_level_released_school_ids|beagu_2026_level_school_published|beagu_2026_lv2_released_question_results|beagu_2026_released_question_results/);
+ const manualSql=read('supabase/2026-edited-upload-v11209.sql');
+ assert.match(manualSql,/p_level=2/);
+ assert.match(manualSql,/beagu_2026_civic_publication_hold h where h.school_id=r.school_id and h.active/);
+ assert.match(manualSql,/d.decision='REVOKE'/);
+}else{
 assert.match(schoolApi,/beagu_2026_level_released_school_ids/);
 assert.match(schoolApi,/beagu_2026_level_school_published/);
 assert.match(schoolApi,/m\.year!==2026\|\|\(\[1,2\]\.includes\(level\)&&tierPublished2026\)/);
@@ -58,6 +69,7 @@ assert.match(schoolApi,/tier>verifiedTier/);
 assert.match(schoolApi,/beagu_2026_edited_read_v1/);
 assert.match(schoolApi,/level>verifiedLevel/);
 assert.match(schoolApi,/level===2&&Array.isArray\(lv2Approved2026\)\?publicQuestionResults\(lv2Approved2026\):level===1&&Array\.isArray\(lv1Approved2026\)\?publicQuestionResults\(lv1Approved2026\):\[\]/);
+}
 assert.match(cultureApi,/beagu_2026_level_released_school_ids/);
 assert.match(cultureApi,/releasedSet\.has\(id\)/);
 console.log('PASS: independent Lv0/Lv1/Lv2 owner-MFA approvals, no default publication, all known 2026 response paths gated');
