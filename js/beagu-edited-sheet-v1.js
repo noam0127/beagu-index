@@ -45,20 +45,29 @@ async function get(url,token){
  return JSON.parse(s+d.decode());
 }
 async function read(ref,token){
- const base="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(ref.id);
- const meta=await get(base+"?fields="+encodeURIComponent("sheets(properties(sheetId,title,sheetType))"),token);
- const sheets=(meta.sheets||[]).map(s=>s.properties).filter(p=>p&&p.sheetType==="GRID"&&typeof p.title==="string");
- const sheet=ref.gid!==null?sheets.find(s=>s.sheetId===ref.gid):sheets.find(s=>s.title==="2026")||(sheets.length===1?sheets[0]:null);
- if(!sheet)throw Error("최종 편집본 시트를 열고 해당 탭의 링크를 복사하세요.");
- const range="'"+sheet.title.replaceAll("'","''")+"'";
- const data=await get(base+"/values/"+encodeURIComponent(range)+"?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE",token);
- const table=data.values;
- if(!Array.isArray(table)||table.length<2||table.length>7001||!table.every(r=>Array.isArray(r)&&r.length<=140))throw Error("학교 자료는 7000행, 140열 이하여야 합니다.");
- const h=table[0];
- if(h[0]!=="학교ID"||h[1]!=="백분위"||new Set(h).size!==h.length||h.slice(2).some(x=>typeof x!=="string"||!/^Q(?:0[1-9]|[1-4]\d|50|51)(?:[._-]\d+)?$/.test(x)))throw Error("최종 편집본의 열 제목을 확인하세요. 학교ID, 백분위, Q01 등만 허용됩니다.");
- if(table.some(r=>r.length>h.length))throw Error("제목 없는 자료 열이 있습니다.");
- const keep=h.map((v,i)=>/^Q(?:31|51)(?:[._-]\d+)?$/.test(v)?-1:i).filter(i=>i>=0);
- return table.filter((r,i)=>i===0||r.some(v=>v!==""&&v!==null&&v!==undefined)).map(r=>keep.map(i=>r[i]??""));
+ const base=new URL("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(ref.id));
+ for(const name of ["등록검증","등록정보"])base.searchParams.append("ranges","'"+name+"'");
+ base.searchParams.set("fields","spreadsheetId,sheets(properties(title,sheetType,gridProperties(rowCount,columnCount)),data(startRow,startColumn,rowData(values(userEnteredValue))))");
+ const payload=await get(base.toString(),token);
+ if(payload.spreadsheetId!==ref.id||!Array.isArray(payload.sheets)||payload.sheets.length!==2)throw Error("등록 탭이 올바르지 않습니다.");
+ return ["등록검증","등록정보"].map((name,k)=>{
+  const width=k===0?79:2,maxRows=k===0?10001:100;
+  const matches=payload.sheets.filter(s=>s.properties?.title===name),s=matches[0],p=s?.properties;
+  if(matches.length!==1||p.sheetType!=="GRID"||p.gridProperties?.columnCount!==width||p.gridProperties?.rowCount>maxRows||s.data?.length!==1)throw Error("등록 탭 구조를 확인하세요.");
+  const grid=s.data[0];if((grid.startRow??0)!==0||(grid.startColumn??0)!==0||!Array.isArray(grid.rowData)||grid.rowData.length>maxRows)throw Error("등록 탭 구조를 확인하세요.");
+  const rows=grid.rowData.map(r=>{if(!Array.isArray(r.values??[])||(r.values??[]).length>width)throw Error("등록 셀 구조 오류");
+   return Array.from({length:width},(_,i)=>{const v=r.values?.[i]?.userEnteredValue;
+    if(!v||Object.keys(v).length===0)return null;
+    if(Object.keys(v).length!==1||Object.hasOwn(v,"formulaValue"))throw Error("편집본에는 수식이 아닌 확정값만 사용하세요.");
+    if(typeof v.stringValue==="string"&&v.stringValue.length<=40000)return v.stringValue;
+    if(typeof v.numberValue==="number"&&Number.isFinite(v.numberValue))return v.numberValue;
+    throw Error("등록 셀 형식 오류");
+   });
+  });
+  while(rows.length&&rows.at(-1).every(v=>v===null||v===""))rows.pop();
+  if(rows.length<2||rows.some(r=>r.every(v=>v===null||v==="")))throw Error("빈 등록 행이 있습니다.");
+  return rows;
+ });
 }
 window.BeaguEditedSheet={source,prepare,authorize,read,validClientId};
 })();
