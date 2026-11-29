@@ -1,6 +1,7 @@
 // Only the already approved closed-choice format is sent to the school API.
 // No response counts, raw text or verification metadata leave the archive.
 import {validateEditedSnapshot} from './edited-snapshot-v1.mjs';
+import {isNonAnswer2026} from './closed-choice-privacy.mjs';
 export function projectEditedSnapshot(matrix,metadata,catalog,basics){
  const verification=validateEditedSnapshot(matrix,metadata,catalog,basics);
  const rows=matrix.slice(1).map(r=>{
@@ -17,6 +18,7 @@ export function projectEditedSnapshot(matrix,metadata,catalog,basics){
     else if(c.kind==='time'){const n=Math.round(g.sum/g.n);values=[String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')];}
     else if(c.kind==='multi'||id==='Q45')values=options.filter((v,k)=>v!=='기타'&&g.c[k]>0);
     else {const max=Math.max(...g.c);values=options.filter((v,k)=>v!=='기타'&&max>0&&g.c[k]===max);}
+    values=values.filter(v=>!isNonAnswer2026(v));
     if(values.length)questions.push({questionId:id,row:c.kind==='grid'?j:-1,values});
    });
   }
