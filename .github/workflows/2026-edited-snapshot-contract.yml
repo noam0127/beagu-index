@@ -10,6 +10,7 @@ on:
       - 'js/beagu-2026-edited-admin-v1.js'
       - 'admin.html'
       - 'docs/2026-edited-edition-archive-candidate.sql'
+      - 'docs/2026-edited-edition-restore-candidate.sql'
       - 'tests/2026-edited-edition-archive-fixture.sql'
       - '.github/workflows/2026-edited-snapshot-contract.yml'
   workflow_dispatch:
