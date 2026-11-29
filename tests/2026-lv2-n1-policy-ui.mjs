@@ -17,8 +17,16 @@ assert.match(js,/const allowedYears=\[1,2\]\.includes\(viewerTier\)\?YEARS:\[\]/
 assert.match(js,/if\(!allowedYears\.includes\(year\)\)return/);
 assert.match(js,/choose\(\[1,2\]\.includes\(viewerTier\)&&\(current2026\.get\(String\(school\.school_id\)\)\?\.status==='published'\|\|firstAvailable===2026\)\?2026:2025\)/);
 assert.match(js,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
-assert.match(server,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2'].includes(JSON.parse(read('release-candidate.json')).version);
+if(manual){
+ assert.match(server,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ assert.match(server,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
+ assert.match(server,/level===2\?filterEdited2026Results\(finalRow\?\.questions\)/);
+ assert.doesNotMatch(server,/beagu_2026_lv2_released_question_results/);
+}else{
+ assert.match(server,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
 assert.match(server,/level>=2&&lv2Approved2026!==null/);
+}
 assert.match(lv2,/r\.approval_status='APPROVED'/);
 assert.match(lv2,/b\.review_status='VERIFIED'/);
 assert.match(policy,/coalesce\(r\.school_response_rows,0\)<1/);

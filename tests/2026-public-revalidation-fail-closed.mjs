@@ -10,7 +10,7 @@ const compare=read('js/statistics-compare.js');
 const report=read('school-report.html');
 const view=read('js/2026-approved-question-results.js');
 const api=read('supabase/functions/beagu-level-api/index.ts');
-const manual=['v1.12.09','v1.12.09.1'].includes(JSON.parse(read('release-candidate.json')).version);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2'].includes(JSON.parse(read('release-candidate.json')).version);
 const lv1Release=read('supabase/migrations/20261120213000_beagu_2026_publication_basis_fail_closed.sql');
 const lv2Release=read('supabase/migrations/20261121100000_beagu_2026_lv2_immediate_approved.sql');
 
