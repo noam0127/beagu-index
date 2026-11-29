@@ -1,7 +1,7 @@
 // Private reviewer endpoint. No authentication by participation code.
 // Reads are allowed only for allowlisted Supabase Auth AAL2 sessions.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
-import {edited2026Rows} from "../_shared/edited-2026.mjs";
+import {projectEditedSnapshot} from "../_shared/edited-snapshot-projection-v1.mjs";
 import {catalog} from "../_shared/questionnaire-2026.mjs";
 import {readEditedSnapshot} from "../_shared/edited-snapshot-google-v1.mjs";
 import {validateEditedSnapshot,parseEditedSheetUrl} from "../_shared/edited-snapshot-v1.mjs";
@@ -43,10 +43,10 @@ Deno.serve(async(request:Request)=>{
  let input:Record<string,unknown>;
  try{
   const text=await request.text();if(text.length>8000000)throw Error();
-  input=JSON.parse(text);if(input?.action!=="edited_2026_publish"&&text.length>4096)throw Error();
+  input=JSON.parse(text);if(input?.action!=="edited_2026_publish_snapshot"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -145,11 +145,20 @@ Deno.serve(async(request:Request)=>{
     return send(origin,422,{error:safe?reason:"edited_validation_failed",publicationAuthorized:false});
    }
   }
-  if(input.action==="edited_2026_publish"){
-   if(input.confirmation!=="FINAL_EDITED_FILE")return send(origin,400,{error:"invalid_confirmation"});
-   let rows;try{rows=edited2026Rows(input.table);}catch(e){return send(origin,400,{error:e instanceof Error?e.message:"invalid_file"});}
-   const {data,error}=await db.rpc("beagu_2026_edited_publish_v1",{p_actor:actor,p_session:claims.session_id,p_rows:rows});
-   return error||!data?send(origin,409,{error:"edited_file_rejected"}):send(origin,200,data);
+  if(input.action==="edited_2026_publish_snapshot"){
+   if(Object.keys(input).some(k=>!["action","matrix","metadata"].includes(k)))return send(origin,400,{error:"invalid_file"});
+   try{
+    if(certifiedBasics.version!=="schoolinfo-2026-certified-v1"||certifiedBasics.source_year!==2026||certifiedBasics.rows.length!==6277)throw Error("BASICS_SOURCE");
+    const basics=new Map(certifiedBasics.rows.map(row=>[String(row[0]),row]));
+    const {rows,verification}=projectEditedSnapshot(input.matrix,input.metadata,catalog,basics);
+    // Existing owner/MFA check above; existing transactional publish RPC below.
+    const {data,error}=await db.rpc("beagu_2026_edited_publish_v1",{p_actor:actor,p_session:claims.session_id,p_rows:rows});
+    if(error||data?.ok!==true||data.schools!==verification.schools)return send(origin,409,{error:"edited_file_rejected"});
+    return send(origin,200,{ok:true,schools:data.schools,eligible:verification.eligible});
+   }catch(e){
+    const reason=e instanceof Error?e.message:"";
+    return send(origin,422,{error:/^EDITED_SNAPSHOT_[A-Z0-9_]+$/.test(reason)?reason:"edited_validation_failed"});
+   }
   }
   // Percentile-only review and decision routes use the existing verified owner MFA.
   if(String(input.action).startsWith("percentile_v13_")){
