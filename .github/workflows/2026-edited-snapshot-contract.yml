@@ -9,6 +9,8 @@ on:
       - 'supabase/functions/beagu-2026-review-admin/index.ts'
       - 'js/beagu-2026-edited-admin-v1.js'
       - 'admin.html'
+      - 'docs/2026-edited-edition-archive-candidate.sql'
+      - 'tests/2026-edited-edition-archive-fixture.sql'
       - '.github/workflows/2026-edited-snapshot-contract.yml'
   workflow_dispatch:
 permissions:
@@ -28,3 +30,23 @@ jobs:
       - run: node --check js/beagu-2026-edited-admin-v1.js
       - run: node --check supabase/functions/_shared/edited-snapshot-google-v1.mjs
       - run: node tests/2026-edited-snapshot-google.mjs
+  archive-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: beagu_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d beagu_fixture"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test disposable archive database only
+        env:
+          PGPASSWORD: fixture_only
+        run: psql -h 127.0.0.1 -U postgres -d beagu_fixture -v ON_ERROR_STOP=1 -f tests/2026-edited-edition-archive-fixture.sql
