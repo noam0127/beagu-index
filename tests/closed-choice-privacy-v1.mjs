@@ -92,3 +92,17 @@ for(const [id,m] of Object.entries(catalog)){
 }
 assert.equal(sourceVM.beagu26Selections('A, '+canary+', B',['A','B'],true),null);
 assert.deepEqual(Array.from(sourceVM.beagu26Selections('A, B',['A','B'],true)),[0,1]);
+
+// Q19/Q20: API and all shared browser summaries must emit only fixed labels.
+for(const [id,label,legacy] of [['Q19','오전','08:23'],['Q20','오후','17:27']]){
+ for(const values of [[label],[legacy],[legacy,label,canary]]){
+  const input=[{questionId:id,row:-1,values}];
+  assert.deepEqual(filterEdited2026Results(input),[{questionId:id,row:-1,values:[label]}]);
+  assert.equal(context.window.Beagu2026ApprovedResults.summary(input)[id],label);
+ }
+ for(const row of [{questionId:id,row:0,values:[label]},{questionId:id,row:-1,values:[canary]},{questionId:id,row:-1,values:[]}]){
+  assert.deepEqual(filterEdited2026Results([row]),[]);
+  assert.equal(context.window.Beagu2026ApprovedResults.summary([row])[id],undefined);
+ }
+}
+console.log('PASS Q19/Q20 server/browser parity, no precise time in public answers');

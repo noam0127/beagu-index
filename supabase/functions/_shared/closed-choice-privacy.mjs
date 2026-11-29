@@ -35,6 +35,10 @@ export function filterEdited2026Results(results){
     if(typeof id!=='string'||id==='Q31'||id==='Q51'||!Object.hasOwn(questionnaire2026,id))return [];
     const m=questionnaire2026[id];
     if(!Number.isInteger(r.row)||(m.kind==='grid'?(r.row<0||r.row>=m.rows.length):r.row!==-1)||!Array.isArray(r.values))return [];
+    if(id==='Q19'||id==='Q20'){
+      const label=id==='Q19'?'오전':'오후';
+      return r.values.some(v=>typeof v==='string'&&(v===label||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))?[{questionId:id,row:r.row,values:[label]}]:[];
+    }
     const options=m.kind==='grid'?m.columns:m.options;
     const values=[...new Set(r.values.filter(v=>typeof v==='string'&&(m.kind==='time'?/^([01]\d|2[0-3]):[0-5]\d$/.test(v):v!=='기타'&&options.includes(v))))];
     return values.length?[{questionId:id,row:r.row,values}]:[];

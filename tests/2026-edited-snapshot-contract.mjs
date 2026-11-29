@@ -44,3 +44,17 @@ assert.equal(projected.rows[1].percentile,100);
 assert.ok(projected.rows.every(r=>Object.keys(r).sort().join(',')==='percentile,questions,school_id'));
 assert.ok(projected.rows[0].questions.some(q=>q.questionId==='Q01'&&q.values.includes('매우 그렇다')));
 assert.ok(projected.rows.every(r=>r.questions.every(q=>!['Q31','Q50','Q51'].includes(q.questionId)&&!q.values.includes('기타'))));
+
+// Q19/Q20: retain private minute sums, publish only the mandated labels.
+const timeMatrix=structuredClone(matrix);
+timeMatrix[1][27+18]=JSON.stringify([{n:5,sum:5*503}]);
+timeMatrix[1][27+19]=JSON.stringify([{n:5,sum:5*1047}]);
+const before=JSON.stringify(timeMatrix);
+const timeProjection=projectEditedSnapshot(timeMatrix,meta,cat,basics);
+assert.deepEqual(timeProjection.rows[0].questions.filter(q=>['Q19','Q20'].includes(q.questionId)),[
+ {questionId:'Q19',row:-1,values:['오전']},{questionId:'Q20',row:-1,values:['오후']}
+]);
+assert.equal(JSON.stringify(timeMatrix),before);
+assert.ok(!timeProjection.rows[1].questions.some(q=>['Q19','Q20'].includes(q.questionId)));
+assert.doesNotMatch(JSON.stringify(timeProjection.rows),/08:23|17:27/);
+console.log('PASS Q19/Q20 private minute sums unchanged, public fixed labels, unanswered omitted');

@@ -12,7 +12,9 @@ export function projectEditedSnapshot(matrix,metadata,catalog,basics){
    groups.forEach((g,j)=>{
     if(!g.n)return;
     let values;
-    if(c.kind==='time'){const n=Math.round(g.sum/g.n);values=[String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')];}
+    if(id==='Q19')values=['오전'];
+    else if(id==='Q20')values=['오후'];
+    else if(c.kind==='time'){const n=Math.round(g.sum/g.n);values=[String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')];}
     else if(c.kind==='multi'||id==='Q45')values=options.filter((v,k)=>v!=='기타'&&g.c[k]>0);
     else {const max=Math.max(...g.c);values=options.filter((v,k)=>v!=='기타'&&max>0&&g.c[k]===max);}
     if(values.length)questions.push({questionId:id,row:c.kind==='grid'?j:-1,values});
