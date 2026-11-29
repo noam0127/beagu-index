@@ -154,7 +154,10 @@ for(const [id,m] of Object.entries(catalog)){
   assert.deepEqual(filterEdited2026Results(out),out,id+' idempotent');
   assert.deepEqual(filterEdited2026Results([{...original,values:[opts[j],opts[i]]}]).map(x=>({...x,values:[...x.values].sort()})),out.map(x=>({...x,values:[...x.values].sort()})),id+' order');
   assert.deepEqual(Object.keys(out[0]).sort(),['questionId','row','values']);
-  if(m.kind==='multi'||id==='Q45')assert.deepEqual(out[0].values,original.values);
+  if(m.kind==='multi'||id==='Q45'){
+   const absent={Q26:'위 업무 중 교사가 담당하는 업무가 없다',Q35:'위 항목에 해당하는 행사·활동이 없다',Q36:'위 항목에 해당하는 행사·활동이 없다',Q37:'교직원 스포츠활동을 운영하지 않는다',Q45:'이용 가능한 비품·통신시설 없음'}[id];
+   assert.deepEqual(out[0].values,original.values.filter(v=>v!==absent&&v!=='하나도 없음'));
+  }
   else {assert.equal(out[0].values.length,1);assert.deepEqual(out,filterEdited2026Results([{questionId:id,row,values:out[0].values,respondents:1}]));}
   assert.equal(original.values.length,2);
  }

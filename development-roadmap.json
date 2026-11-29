@@ -1403,6 +1403,25 @@
         "clean-release-validation.yml",
         "2026-edited-snapshot-contract.yml"
       ]
+    },
+    {
+      "order": 63,
+      "version": "v1.12.09.4",
+      "name": "바른 응답",
+      "scope": "2026 Q19·Q20 학교별 집계 시각 표시 및 복수선택 부재 보기 중복 표시 수정",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/2026-exclusive-none-display",
+      "pr": 345,
+      "baseline_sha": "d55b1173a52d52256d86709d693e28eb03cb40b7",
+      "dependencies": [
+        "v1.12.09.3"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "2026-edited-snapshot-contract.yml"
+      ]
     }
   ],
   "source_manifest": {
