@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../js/beagu-edited-sheet-v1.js',import.meta.url),'utf8');
+const admin=fs.readFileSync(new URL('../js/beagu-2026-edited-admin-v1.js',import.meta.url),'utf8');
+assert.ok(admin.includes('7900000'));
+const id='FIXTURE_TEST_ONLY_123456789';
+let payload,mode='normal',calls=0,encoding=new TextEncoder();
+const ctx={window:{},URL,URLSearchParams,TextDecoder,fetch:async(url,opts)=>{
+ const u=new URL(url);
+ assert.equal(u.origin,'https://sheets.googleapis.com');
+ assert.equal(u.pathname,'/v4/spreadsheets/'+id);
+ assert.deepEqual(u.searchParams.getAll('ranges'),["'등록검증'","'등록정보'"]);
+ assert.equal(u.searchParams.get('prettyPrint'),'false');
+ assert.equal(opts.method,'GET');
+ assert.equal(opts.headers.Authorization,'Bearer fixture-only');
+ calls++;
+ if(mode==='header')return {ok:true,headers:{get:()=>String(32000001)}};
+ if(mode==='stream') {
+  let cancelled=false;
+  return {ok:true,headers:{get:()=>null},body:{getReader:()=>({read:async()=>({done:false,value:new Uint8Array(32000001)}),cancel:async()=>{cancelled=true;ctx.cancelled=cancelled;}})}};
+ }
+ const bytes=encoding.encode(JSON.stringify(payload));
+ return {ok:true,headers:{get:()=>String(bytes.byteLength)},body:{getReader:()=>{let offset=0;return {read:async()=>{if(offset===bytes.length)return {done:true};const value=bytes.subarray(offset,offset+65536);offset+=value.length;return {done:false,value};},cancel:async()=>{}};}}};
+}};
+vm.runInNewContext(source,ctx);
+const cell=v=>({userEnteredValue:typeof v==='number'?{numberValue:v}:{stringValue:v}});
+const grid=(title,width,rows)=>({properties:{title,sheetType:'GRID',gridProperties:{columnCount:width,rowCount:rows.length}},data:[{rowData:rows}]});
+const row=(n)=>({values:Array.from({length:79},(_,j)=>cell(j===0?'T'+String(n).padStart(6,'0'):j===1?'서울':('x'.repeat(53))))});
+function fixture(n){return {spreadsheetId:id,sheets:[grid('등록검증',79,Array.from({length:n+1},(_,i)=>row(i))),grid('등록정보',2,[{values:[cell('key'),cell('value')]},{values:[cell('submitted'),cell(n)]}])]};}
+const ref=ctx.window.BeaguEditedSheet.source('https://docs.google.com/spreadsheets/d/'+id+'/edit');
+payload=fixture(769);
+assert.ok(encoding.encode(JSON.stringify(payload,null,2)).length>8000000);
+assert.ok(encoding.encode(JSON.stringify(payload)).length<8000000);
+let result=await ctx.window.BeaguEditedSheet.read(ref,'fixture-only');
+assert.equal(result[0].length,770);assert.equal(result[0][769][0],'T000769');assert.equal(result[1][1][1],769);
+payload=fixture(1500);
+const largeBytes=encoding.encode(JSON.stringify(payload)).length;
+assert.ok(largeBytes>8000000&&largeBytes<32000000);
+result=await ctx.window.BeaguEditedSheet.read(ref,'fixture-only');
+assert.equal(result[0].length,1501);assert.equal(result[0][1500][0],'T001500');
+assert.ok(encoding.encode(JSON.stringify({action:'edited_2026_publish_snapshot',matrix:result[0],metadata:result[1]})).length<7900000);
+payload=fixture(2);payload.sheets[0].data[0].rowData[1].values[0]={userEnteredValue:{formulaValue:'=1+1'}};
+await assert.rejects(ctx.window.BeaguEditedSheet.read(ref,'fixture-only'),/수식/);
+payload=fixture(2);payload.sheets[0].data[0].rowData[1]={values:[]};
+await assert.rejects(ctx.window.BeaguEditedSheet.read(ref,'fixture-only'),/빈 등록 행/);
+payload=fixture(2);payload.sheets[0].properties.gridProperties.columnCount=80;
+await assert.rejects(ctx.window.BeaguEditedSheet.read(ref,'fixture-only'),/등록 탭 구조/);
+mode='header';await assert.rejects(ctx.window.BeaguEditedSheet.read(ref,'fixture-only'),/너무 큽니다/);
+mode='stream';await assert.rejects(ctx.window.BeaguEditedSheet.read(ref,'fixture-only'),/너무 큽니다/);assert.equal(ctx.cancelled,true);
+assert.equal(calls,7);
+console.log('PASS: compact JSON, 769/1500 school fixtures, bounded read, unchanged publish cap, formula and shape rejection');

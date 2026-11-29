@@ -1,12 +1,15 @@
 {
   "schema": 1,
-  "version": "v1.12.09",
+  "version": "v1.12.09.1",
   "name": "천 명의 약속",
   "environment": "candidate",
   "commit": null,
   "builtAt": null,
   "deployedAt": null,
   "changes": [
+    "Google Sheets 응답의 불필요한 JSON 공백 제거",
+    "대용량 읽기 상한 32MB · 등록 전송 제한 유지",
+    "기존 OAuth·검증·공개 권한 유지",
     "관리자 구글 스프레드시트 편집본 수동 등록 및 2026 학교별 상세조회 반영",
     "Lv.2 역대 배구지수 기록에 2026 백분위 반영",
     "2026 조사자료 Lv.2 전용 열람 및 기존 공개중단 유지",

@@ -37,7 +37,8 @@ function authorize(clientId){
 async function get(url,token){
  const r=await fetch(url,{method:"GET",headers:{Authorization:"Bearer "+token},cache:"no-store",credentials:"omit",redirect:"error"});
  if(!r.ok)throw Error(r.status===401||r.status===403?"Google 계정의 읽기 권한 또는 Sheets API 설정을 확인하세요.":r.status===404?"스프레드시트 또는 시트를 찾을 수 없습니다.":"Google 스프레드시트 조회 실패: "+r.status);
- const max=8000000;
+ // Request compact JSON first; allow bounded grid overhead without changing the publish-body limit.
+ const max=32000000;
  if(Number(r.headers.get("content-length")||0)>max)throw Error("편집본이 너무 큽니다.");
  const reader=r.body?.getReader();if(!reader)throw Error("Google 응답 없음");
  const d=new TextDecoder();let total=0,s="";
@@ -47,6 +48,7 @@ async function get(url,token){
 async function read(ref,token){
  const base=new URL("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(ref.id));
  for(const name of ["등록검증","등록정보"])base.searchParams.append("ranges","'"+name+"'");
+ base.searchParams.set("prettyPrint","false");
  base.searchParams.set("fields","spreadsheetId,sheets(properties(title,sheetType,gridProperties(rowCount,columnCount)),data(startRow,startColumn,rowData(values(userEnteredValue))))");
  const payload=await get(base.toString(),token);
  if(payload.spreadsheetId!==ref.id||!Array.isArray(payload.sheets)||payload.sheets.length!==2)throw Error("등록 탭이 올바르지 않습니다.");
