@@ -29,8 +29,17 @@ assert.doesNotMatch(search,/Preserve the last server-approved result on transien
 assert.match(search,/\.querySelector\('\.year-tabs button\[data-year="2026"\]\[aria-selected="true"\]'\)/);
 assert.match(search,/window\.BeaguSchoolMBTI\.invalidateCache\?\.\(\)/);
 assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
-assert.ok(api.includes('releaseMetrics(metrics.data||[],catalog.data||[],level,level>=2&&lv2Approved2026!==null)'), 'Lv2 2026 immediate release must depend on separately verified snapshot');
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2'].includes(JSON.parse(read('release-candidate.json')).version);
+if(manual){
+ assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"),'Registered edition is server-only and Lv2-only');
+ assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"),'Only the active edition can supply data');
+ assert.ok(api.includes("level===2?filterEdited2026Results(finalRow?.questions)"),'Every released answer passes the privacy filter');
+ assert.ok(api.includes('releaseMetrics(metrics.data||[],catalog.data||[],level,false)'));
+ assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results/,'No legacy automatic release fallback');
+}else{
+ assert.ok(api.includes('releaseMetrics(metrics.data||[],catalog.data||[],level,level>=2&&lv2Approved2026!==null)'), 'Lv2 2026 immediate release must depend on separately verified snapshot');
 assert.ok(api.includes("admin.rpc('beagu_2026_lv2_released_question_results'"), 'Lv2 exact snapshot review gate must be server-only');
+}
 assert.match(api,/rows\.push\(\{year,access_level:year===2026\?1:2/);
 assert.match(policy,/approved2026ReleaseIsOldEnough\(r\.approved_at\)/);
 assert.match(policy,/RELEASE_DELAY_MS=24\*60\*60\*1000/);
