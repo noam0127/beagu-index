@@ -17,11 +17,13 @@ await assert.rejects(serviceAccountToken(undefined),/GOOGLE_SERVICE_ACCOUNT_NOT_
 await assert.rejects(serviceAccountToken('{"type":"other"}'),/GOOGLE_SERVICE_ACCOUNT_INVALID/);
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const edge=read('supabase/functions/beagu-2026-review-admin/index.ts');
-const route=edge.indexOf('if(input.action==="edited_2026_validate_link")');
+const route=edge.indexOf('if(input.action==="edited_2026_validate_link"||input.action==="edited_2026_stage_link")');
 assert.ok(route>edge.indexOf('account.role!=="owner"'));assert.ok(route>edge.indexOf('beagu_admin_active_mfa_session'));
 const segment=edge.slice(route,edge.indexOf('if(input.action==="edited_2026_publish")',route));
-assert.ok(segment.includes('publicationAuthorized:false'));assert.ok(segment.includes('readEditedSnapshot'));assert.ok(!/\.insert\(|\.upsert\(|\.update\(|\.delete\(|\.rpc\(/.test(segment));
+assert.ok(segment.includes('publicationAuthorized:false'));assert.ok(segment.includes('readEditedSnapshot'));assert.ok(!/\.insert\(|\.upsert\(|\.update\(|\.delete\(/.test(segment));
+const stage=segment.indexOf('if(input.action==="edited_2026_stage_link")');assert.ok(stage>segment.indexOf('validateEditedSnapshot'));assert.ok(stage>segment.indexOf('DIRECTORY_MISMATCH'));assert.ok(!segment.slice(0,stage).includes('db.rpc('));assert.ok(segment.includes('beagu_2026_edition_archive_stage_v1'));assert.ok(!segment.includes('beagu_2026_edited_publish_v1'));
+for(const action of ['edited_2026_history','edited_2026_restore_private'])assert.ok(edge.indexOf('if(input.action==="'+action+'")')>edge.indexOf('account.role!=="owner"'));
 const ui=read('js/beagu-2026-edited-admin-v1.js');
-assert.ok(ui.includes('edited_2026_validate_link'));assert.ok(!ui.includes('edited_2026_publish'));assert.ok(ui.includes('registration.disabled=true'));
+assert.ok(ui.includes('edited_2026_stage_link'));assert.ok(ui.includes('edited_2026_restore_private'));assert.ok(ui.includes('edited_2026_history'));assert.ok(!ui.includes('edited_2026_publish'));assert.ok(ui.includes('registration.disabled=true'));
 assert.ok(!ui.includes('localStorage'));assert.ok(!ui.includes('GoogleSheetsClientId'));assert.ok(!ui.includes('private_key'));
 console.log('Google snapshot decoder, read-only owner route and candidate UI contract PASS');
