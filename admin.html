@@ -209,7 +209,7 @@
           <article><h4>이메일 미인증</h4><strong id="adminMembersUnconfirmed">—</strong></article>
           <article><h4>이용 정지</h4><strong id="adminMembersSuspended">—</strong></article>
         </div>
-        <div class="ranking-card">
+        <details class="ranking-card admin-review-disclosure"><summary>회원 상세 목록 펼치기</summary>
           <form id="adminMembersSearchForm" class="admin-members-search">
             <label for="adminMembersSearch">회원 검색</label>
             <input id="adminMembersSearch" type="search" maxlength="100"
@@ -236,7 +236,7 @@
             <span id="adminMembersPage" aria-live="polite">1 / 1</span>
             <button type="button" class="secondary" id="adminMembersNext" disabled>다음</button>
           </div>
-        </div>
+        </details>
         <div class="ranking-card" id="adminMemberDetailPanel" hidden>
           <div class="chart-title">
             <h4>회원 상세</h4>
