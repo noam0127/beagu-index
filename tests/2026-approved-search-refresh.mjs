@@ -59,7 +59,10 @@ assert.match(publicSearch,/locked:true,viewerTier:0/);
 assert.doesNotMatch(publicSearch,/\.select\('school_id,percentile'\).*\.eq\('survey_year',2026\)/);
 assert.match(report,/state\.years\['2026'\]\.approved=false/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\}/);
-assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
+if(manual){
+ assert.match(report,/state\.tier===2&&Object\.values\(current\.items/);
+ assert.match(report,/const releasedQuestions=requested===2\?/);
+}else assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
 assert.match(compare,/state\.public2026\.delete\(id\)/);
 assert.match(compare,/void loadApprovedSchool\(id,true\)/);
 console.log('PASS: legacy Lv2 redirects; visible unified search refreshes 2026 approved-only releases every minute');
