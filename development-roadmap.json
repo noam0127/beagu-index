@@ -1543,6 +1543,24 @@
         "clean-release-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 70,
+      "version": "v1.13.04",
+      "name": "열린 지능형 코트",
+      "scope": "사용자 승인 AI 활용 정책 원문 및 레벨별 직접 복사 안내·개인화 질문 반영",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11304-open-intelligent-court",
+      "baseline_sha": "140b443516fb05c0534ab4fe849b5febca8c7825",
+      "dependencies": [
+        "v1.13.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
