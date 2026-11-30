@@ -260,7 +260,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
 <link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
-<script defer src="js/beagu-ai-questions-v1.js?v=11303-school"></script>
+<script defer src="js/beagu-ai-questions-v1.js?v=11304-policy"></script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -1297,7 +1297,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     $('tier1').querySelector('strong').textContent=state.authLevel===2?'Lv.2 참여자':'Lv.1 참여자';
     $('tierCodePanel').hidden=state.requestedTier===0 || state.tier===state.requestedTier;
     $('copyCurrentSchool').textContent='Lv.'+state.tier+' 학교정보 제공 · 복사';
-    $('copyCurrentSchool').title=state.tier===0?'공개 자료 복사':'인증 자료 개인 열람용 · 외부 AI 입력 금지';
+    $('copyCurrentSchool').title='현재 Lv.'+state.tier+' 자료 복사 · 개인 맞춤형 AI 분석 가능';
     $('schoolCopyStatus').textContent='';$('schoolCopyStatus').hidden=true;
     $('accessTag').textContent=state.demo?'가상 자료 · 시연':'Lv.'+state.tier+(state.tier===0?' 공개 정보':' 인증된 승인 통계');
   }
@@ -2211,11 +2211,11 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         lines.splice(surveyStart,0,...facts);
       }
       if(tier===0)lines.push('','[세부 조사자료]','열람 권한 제한');
-      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 상위 약 1%이다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.','열람 제한 자료는 외부 AI에 입력하지 마세요. 해석 안내: https://baeguindex.com/ai-guide.html',tier===0?'AI 분석 지시: 제공된 공개 자료만으로 공식 학교정보와 인식조사를 구분하여 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 설명해 주세요. 미확인 값과 개인 또는 학교의 우열을 추정하지 마세요.':'개인 열람용: 이 복사본의 인증 제한 자료는 외부 AI에 입력하지 마세요. AI 분석에는 Lv.0 공개 자료와 공개 자료용 질문만 사용하세요.');
+      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 상위 약 1%이다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 지시: 내가 제공한 현재 레벨의 자료만 사용하여 공식 학교정보와 자발적 인식조사를 구분하고 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 정리해 주세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항은 입력하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
       await navigator.clipboard.writeText(lines.join('\n'));
-      status.textContent=tier===0?'현재 학교정보를 복사했습니다.':'개인 열람용 학교정보를 복사했습니다. 외부 AI에 입력하지 마세요.';
+      status.textContent='Lv.'+tier+' 학교정보를 복사했습니다. 개인 맞춤형 AI 분석에 사용할 수 있습니다.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
     finally{button.disabled=false;}
   });
