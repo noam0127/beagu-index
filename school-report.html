@@ -259,6 +259,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 </style>
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
+<link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
+<script defer src="js/beagu-ai-questions-v1.js?v=11211"></script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -290,6 +292,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       <div id="emptyQuestions" class="empty-questions" hidden>입력한 검색어와 일치하는 문항이 없습니다.</div>
       <details class="beagu-inline-disclosure"><summary>자료 해석 기준</summary><p>같은 연도의 학교 수치를 비교합니다. 수치형은 평균, 2026년 단일선택은 대표 보기, 이전 연도 선택형은 최빈값입니다. 미확인 값은 0이 아닙니다.</p><p>자발적 참여 결과는 학교 전체 교사의 의견을 대표하지 않을 수 있습니다. 연도별 문항과 산식이 달라 직접 비교에 주의가 필요합니다.</p></details>
     </section>
+    <details class="beagu-ai-panel" data-beagu-ai-panel><summary>AI에게 질문하기</summary><p>질문 문장만 복사합니다. 학교 자료나 인증정보는 자동 전송하지 않습니다. 공개 자료만 필요한 만큼 직접 입력하세요.</p><div class="beagu-ai-actions"><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
     <div id="reportDataFlag" class="school-report-footer"></div>
   </div>
   <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><a href="?demo=1" class="demo-link">가상 학교 미리보기 (예시 자료) →</a></section>
