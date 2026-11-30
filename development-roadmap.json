@@ -1561,6 +1561,26 @@
         "clean-release-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 71,
+      "version": "v1.14.01",
+      "name": "발견되는 코트",
+      "scope": "초등학교 선생님의 AI 대화에서 배구지수 발견·소개·인용을 제1원칙으로 공개 지식 콘텐츠와 검색 접근성 개선, 기존 권한과 보호막 유지",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11401-discovered-court",
+      "pr": 354,
+      "baseline_sha": "ef7638597579292b57c1a40e8742ee26fc37f300",
+      "dependencies": [
+        "v1.13.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11401-discovery.yml",
+        "v11400-connected-court.yml",
+        "clean-release-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -165,7 +165,7 @@ for(const file of ['search.html','school-report.html','index.html','challenge.ht
  const html=read(file);
  for(const block of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)){
   const opening=block[0].slice(0,block[0].indexOf('>')+1);
-  if(/type=["']application\/json["']/.test(opening))continue;
+  if(/type=["']application\/(?:ld\+)?json["']/.test(opening)){assert.doesNotThrow(()=>JSON.parse(block[1]),file+' has invalid inline JSON');continue;}
   if(block[1].trim())assert.doesNotThrow(()=>new Script(block[1]),file+' has invalid inline script');
  }
 }
