@@ -1,0 +1,21 @@
+name: AI open court isolated validation
+on:
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check js/beagu-ai-questions-v1.js
+          node tests/ai-open-court-v11211.mjs
+          node tests/direct-pages-release-contract.cjs
