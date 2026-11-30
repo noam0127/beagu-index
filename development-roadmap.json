@@ -1422,6 +1422,23 @@
         "clean-release-validation.yml",
         "2026-edited-snapshot-contract.yml"
       ]
+    },
+    {
+      "order": 64,
+      "version": "v1.12.10",
+      "name": "열린 코트",
+      "scope": "학교 기본카드 클릭 상세조회 및 카리브해매너티 YouTube 커뮤니티 직접 연결",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v11210-open-court",
+      "baseline_sha": "ba95d8d59e30e76628e5c51b6329232e9fb97a8a",
+      "dependencies": [
+        "v1.12.09.4"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

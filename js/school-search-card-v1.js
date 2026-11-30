@@ -4,6 +4,7 @@
  */
 (function(){
  'use strict';
+ const activationEvents=new WeakMap();
  const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
  function el(tag,cls,value){
   const n=document.createElement(tag);
@@ -225,7 +226,7 @@
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
   mbti.append(badge);
-  const open=el(level===0?'a':'button','view-button','상세조회');
+  const open=el(level===0?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;
   if(level===0){
    open.classList.add('school-button');
@@ -246,7 +247,20 @@
   const game=level===0?'teacher-volleyball.html':'teacher-run.html';
   experience.href=game+'?school_id='+encodeURIComponent(String(school.school_id));
   experience.setAttribute('aria-label',String(school.school_name||'학교')+' 학교체험 · '+(level===0?'선생님배구':'험난한 교직생활'));
-  actions.append(mbti,open,experience);
+  const nameText=card.querySelector('.school-name-text');
+  open.classList.add('school-name-text');
+  nameText.replaceWith(open);
+  const arrow=el('span','school-card-chevron','›');
+  arrow.setAttribute('aria-hidden','true');
+  open.append(arrow);
+  card.classList.add('school-card-clickable');
+  card.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[contenteditable],.school-detail'))return;
+   if(window.getSelection?.()?.toString())return;
+   activationEvents.set(open,event);
+   try{open.click();}finally{activationEvents.delete(open);}
+  });
+  actions.append(mbti,experience);
   card.append(actions);
   const points=el('div','glory-points');
   const ranked=Object.prototype.hasOwnProperty.call(school,'game_points');
@@ -263,5 +277,5 @@
   card.append(el('p','beagu-survey-limit',"본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다."));
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,STATES});
 })();

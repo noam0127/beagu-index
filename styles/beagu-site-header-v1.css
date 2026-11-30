@@ -157,3 +157,10 @@
     letter-spacing:-.035em;
   }
 }
+
+/* v1.12.10: integrated external community menu, independent of level. */
+.beagu-unified-header .beagu-unified-nav.beagu-core-nav>.beagu-community-link{gap:5px;text-align:left;padding:6px 9px;white-space:normal}
+.beagu-community-icon,.beagu-community-external{width:16px;height:16px;flex:none}
+.beagu-community-text{display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.beagu-community-text small{font-size:10px;font-weight:500;white-space:nowrap}
+@media(max-width:900px){.beagu-unified-header .beagu-unified-inner{flex-wrap:wrap;gap:8px}.beagu-unified-header .beagu-unified-nav.beagu-core-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.beagu-unified-header .beagu-unified-nav.beagu-core-nav>.beagu-community-link{grid-column:1/-1;justify-content:center;min-height:40px}.beagu-community-text{flex-direction:row;align-items:center;gap:6px}}

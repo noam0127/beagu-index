@@ -141,13 +141,16 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const today=await ids();assert.equal(new Set(today).size,2);
  const experienceLinks=()=>page.locator('#beaguTodaySchools .court-school-experience').evaluateAll(nodes=>nodes.map(n=>({id:new URL(n.href).searchParams.get('school_id'),path:new URL(n.href).pathname,text:n.textContent})));
  assert.deepEqual((await experienceLinks()).map(n=>n.id),today);assert.ok((await experienceLinks()).every(n=>n.path==='/teacher-volleyball.html'&&n.text==='학교체험'));
- const detailLinks=()=>page.locator('#beaguTodaySchools .court-school-detail').evaluateAll(nodes=>nodes.map(n=>({id:new URL(n.href).searchParams.get('school_id'),path:new URL(n.href).pathname,text:n.textContent})));
- assert.deepEqual((await detailLinks()).map(n=>n.id),today);assert.ok((await detailLinks()).every(n=>n.path===(tier?'/search-lv1.html':'/school-report.html')&&n.text==='상세보기'));
- const cardLayout=await page.locator('#beaguTodaySchools .beagu-home-school').evaluateAll(cards=>cards.map(card=>{const rect=s=>card.querySelector(s).getBoundingClientRect();const c=card.getBoundingClientRect(),y=rect('.beagu-home-school-year'),d=rect('.court-school-detail'),e=rect('.court-school-experience');return {year:card.querySelector('.beagu-home-school-year').textContent,inside:d.left>=c.left&&e.right<=c.right&&e.bottom<=c.bottom,right:d.left>=y.right&&e.left>=d.right,aligned:Math.abs(d.top-e.top)<1,sameRow:y.top<d.bottom&&y.bottom>d.top}}));
- assert.ok(cardLayout.every(x=>x.year==='2025년 기준'&&x.inside&&x.right&&x.aligned&&x.sameRow),JSON.stringify(cardLayout));
+ assert.equal(await page.locator('#beaguTodaySchools .court-school-detail').count(),0);
+ const detailLinks=()=>page.locator('#beaguTodaySchools .beagu-home-school-name').evaluateAll(nodes=>nodes.map(n=>({id:new URL(n.href).searchParams.get('school_id'),path:new URL(n.href).pathname,text:n.textContent})));
+ assert.deepEqual((await detailLinks()).map(n=>n.id),today);assert.ok((await detailLinks()).every(n=>n.path===(tier?'/search-lv1.html':'/school-report.html')&&n.text.trim().length>0));
+ const cardLayout=await page.locator('#beaguTodaySchools .beagu-home-school').evaluateAll(cards=>cards.map(card=>{const rect=s=>card.querySelector(s).getBoundingClientRect();const c=card.getBoundingClientRect(),y=rect('.beagu-home-school-year'),e=rect('.court-school-experience');return {year:card.querySelector('.beagu-home-school-year').textContent,inside:y.left>=c.left&&e.right<=c.right&&e.bottom<=c.bottom,right:e.left>=y.right,sameRow:y.top<e.bottom&&y.bottom>e.top}}));
+ assert.ok(cardLayout.every(x=>x.year==='2025년 기준'&&x.inside&&x.right&&x.sameRow),JSON.stringify(cardLayout));
  assert.equal(await page.getByText('학교별 근무난이도 게임으로 확인하기',{exact:true}).count(),0);
  assert.equal(await page.getByText('새로고침마다 변경',{exact:true}).count(),0);
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),5);
+ assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
+ assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
  assert.equal(await page.locator('.light-touch-visit.card').count(),1);
  const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').bottom,notice:box('.beagu-home-notice').top,columns:getComputedStyle(document.querySelector('.light-touch-visit>div')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
  assert.ok(layout.actions<=layout.schools+1&&layout.visits<=layout.notice+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
@@ -195,7 +198,9 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  await page.goto(origin+(tier?'/search-lv1.html':'/search.html'));
  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
  assert.equal(await page.locator('#beaguInterest li').count(),10);assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),5);
+ assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
+ assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
  assert.equal(await page.locator('#beaguTodaySchools').count(),0);
  assert.equal(await page.getByText('2026 자료 공개 기준',{exact:true}).count(),0);
  if(!tier){assert.equal(await page.locator('.beagu-interest-number').count(),0);assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);}
