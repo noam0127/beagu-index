@@ -16,7 +16,7 @@ assert.match(source,/연도별 상세자료/);
 assert.match(source,/응답 1건인 학교도 승인 대상이지만/);
 assert.match(source,/학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다/);
 assert.match(source,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
-const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11'].includes(JSON.parse(read('release-candidate.json')).version);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00'].includes(JSON.parse(read('release-candidate.json')).version);
 if(manual){
  assert.match(backend,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
  assert.match(backend,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
