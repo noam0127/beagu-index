@@ -10,7 +10,7 @@ const compare=read('js/statistics-compare.js');
 const report=read('school-report.html');
 const view=read('js/2026-approved-question-results.js');
 const api=read('supabase/functions/beagu-level-api/index.ts');
-const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00'].includes(JSON.parse(read('release-candidate.json')).version);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00','v1.13.01'].includes(JSON.parse(read('release-candidate.json')).version);
 const lv1Release=read('supabase/migrations/20261120213000_beagu_2026_publication_basis_fail_closed.sql');
 const lv2Release=read('supabase/migrations/20261121100000_beagu_2026_lv2_immediate_approved.sql');
 
@@ -31,7 +31,7 @@ assert.match(compare,/if\(epoch!==state\.authEpoch\|\|token!==state\.sessionToke
 assert.match(report,/if\(latestOnly\)\{\s*\/\/ A withdrawn 2026 publication[\s\S]*?state\.years\['2026'\]\.percentile=null/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
-assert.match(read('statistics.html'),['v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00'].includes(JSON.parse(read('release-candidate.json')).version)?/js\/statistics-compare\.js\?v=representative-v2"/:/js\/statistics-compare\.js\?v=11205-privacy-deferred/);
+assert.match(read('statistics.html'),['v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00','v1.13.01'].includes(JSON.parse(read('release-candidate.json')).version)?/js\/statistics-compare\.js\?v=representative-v2"/:/js\/statistics-compare\.js\?v=11205-privacy-deferred/);
 for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);
 assert.match(api,/'Cache-Control':'no-store'/);
