@@ -1036,7 +1036,7 @@
         // Keep the school name visible; aria-expanded communicates the detail state.
         trigger.setAttribute('aria-label',String(school.school_name||'학교')+' 역대 조사결과 '+(opening?'접기':'펼치기'));
         if(!opening||detail.dataset.loaded||detail.dataset.loading==='1')return;
-        const action=window.BeaguSearchTelemetry?.selected(String(school.school_id),1,'search-lv1',event);
+        const action=window.BeaguSearchTelemetry?.selected(String(school.school_id),1,'search-lv1',BeaguSchoolSearchCard.activationEvent(trigger,event));
         detail.dataset.loading='1';
         detail.setAttribute('aria-busy','true');
         detail.replaceChildren(make('p','beagu-detail-feedback','상세 결과를 불러오는 중…'));
