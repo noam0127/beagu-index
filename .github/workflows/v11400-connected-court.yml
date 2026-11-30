@@ -23,3 +23,7 @@ jobs:
           node tests/v11300-intelligent-court.mjs
           node tests/v11300-school-copy-layout.mjs
           node tests/v11400-connected-court.mjs
+      - name: Install pinned official MCP client for test only
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @modelcontextprotocol/client@2.4.0
+      - name: Verify official SDK dual-era and automatic negotiation
+        run: timeout 90s node tests/v11400-official-sdk.mjs
