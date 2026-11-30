@@ -1587,6 +1587,23 @@
         "source_sha": "78a2b04344f21b71cffa1a17706ca281441d7554",
         "mode": "FILE_INTEGRATION_NOT_PRODUCTION_MERGE"
       }
+    },
+    {
+      "order": 72,
+      "version": "v1.14.02",
+      "name": "측정하는 코트",
+      "scope": "AI 유입·기기 자동 통계, 관리자 UI 정리, 문답 및 수동 관리 제외",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11402-measurement-court",
+      "baseline_sha": "3ebda3087051451d411824a49a3c08fe70417ac8",
+      "dependencies": [
+        "v1.14.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11402-measurement.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -27,6 +27,7 @@
   window.beaguVisitor = visitor;
 
   const event = crypto.randomUUID();
+  const dimensions=window.BeaguMeasurement?.current()||{};
   const rawPage = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/,'');
   // Preserve the existing server page categories and original visit events.
   const page = ['index','search','result','survey','challenge'].includes(rawPage)
@@ -94,7 +95,7 @@
       try {
         if (typeof supabaseClient === 'undefined') throw new Error('CLIENT_UNAVAILABLE');
         // Reuse the same event UUID on retries, preventing duplicate visit events.
-        const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page});
+        const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page,...dimensions,entry_page:rawPage});
         if (error) throw error;
         if (display(data)) {visitConfirmed=true;return data;}
         throw new Error('INVALID_VISIT_STATS');
