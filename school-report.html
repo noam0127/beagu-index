@@ -276,8 +276,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false"><strong>Lv.1 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><form id="tierCodeForm"><label for="tierCode">해당 등급의 참여코드 또는 교사 인증코드를 입력하세요.</label><div style="display:flex;gap:8px"><input id="tierCode" type="password" autocomplete="off" autocapitalize="off" minlength="8" maxlength="120" placeholder="인증코드" required><button id="tierSubmit" type="submit">레벨1 인증</button></div></form><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
     <section id="schoolAiTools" aria-label="AI 활용 도구">
-    <section class="beagu-ai-panel" id="schoolCopyPanel"><div class="beagu-ai-actions"><button id="copyCurrentSchool" type="button" style="width:100%;font-weight:700">현재 학교정보 복사</button></div><p>현재 열람 등급의 학교정보를 개인 열람용으로 복사합니다. 외부 AI에는 Lv.0 공개 자료만 입력하세요. 자동 전송하지 않습니다.</p><p id="schoolCopyStatus" role="status" aria-live="polite"></p></section>
-    <details class="beagu-ai-panel" data-beagu-ai-panel><summary>AI에게 질문하기</summary><p>질문 문장만 복사합니다. 학교 자료나 인증정보는 자동 전송하지 않습니다. 공개 자료만 필요한 만큼 직접 입력하세요.</p><div class="beagu-ai-actions"><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
+    <section class="beagu-ai-panel" id="schoolCopyPanel"><div class="beagu-ai-actions"><button id="copyCurrentSchool" type="button" style="width:100%;font-weight:700">Lv.0 학교정보 제공 · 복사</button></div><p><span id="schoolCopyScope">Lv.0 공개 학교정보를 복사합니다.</span> 외부 AI에는 Lv.0 공개 자료만 입력하세요. 자동 전송하지 않습니다.</p><p id="schoolCopyStatus" role="status" aria-live="polite"></p></section>
+    <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions"><summary>AI에게 질문하기</summary><p>선택한 학교에 관한 질문 문장만 복사합니다. 위 학교정보 제공 버튼을 이용하세요. 인증 제한 자료는 외부 AI에 입력하지 마세요.</p><div class="beagu-ai-actions"><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="reportBasicCard" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
@@ -1297,6 +1297,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     for(const level of [0,1])$('tier'+level).setAttribute('aria-pressed',String(level===0?state.tier===0:state.tier>=1));
     $('tier1').querySelector('strong').textContent=state.authLevel===2?'Lv.2 참여자':'Lv.1 참여자';
     $('tierCodePanel').hidden=state.requestedTier===0 || state.tier===state.requestedTier;
+    $('copyCurrentSchool').textContent='Lv.'+state.tier+' 학교정보 제공 · 복사';
+    $('schoolCopyScope').textContent=state.tier===0?'Lv.0 공개 학교정보를 복사합니다.':'Lv.'+state.tier+' 인증 학교정보를 개인 열람용으로 복사합니다.';
     $('accessTag').textContent=state.demo?'가상 자료 · 시연':'Lv.'+state.tier+(state.tier===0?' 공개 정보':' 인증된 승인 통계');
   }
 
@@ -1809,6 +1811,9 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function render(){if(!state.school)return;
     const s=state.school;
+    const promptPanel=$('schoolAiQuestions');
+    promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
+    promptPanel.dataset.schoolId=!state.demo&&/^[A-Z0-9]{7}$/.test(String(s.school_id))?String(s.school_id):'';
     $('schoolName').textContent=s.school_name||'학교명 미확인';
     $('regionText').textContent=(s.sido_standard||s.sido||'지역 정보 없음')+(state.demo?' · 가상 자료 미리보기':'');
     $('schoolAddress').textContent=s.address||'주소 정보 없음';
