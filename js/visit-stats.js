@@ -27,6 +27,7 @@
   window.beaguVisitor = visitor;
 
   const event = crypto.randomUUID();
+  const dimensions=window.BeaguMeasurement?.current()||{};
   const rawPage = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/,'');
   // Preserve the existing server page categories and original visit events.
   const page = ['index','search','result','survey','challenge'].includes(rawPage)
@@ -51,8 +52,9 @@
   let presencePending=false;
   let lastPresenceAttempt=-Infinity;
   const presencePage=/^[a-z0-9-]{1,48}$/.test(rawPage)?rawPage:'other';
+  const guidePage=['about','school-culture','teacher-transfer','work-environment','democratic-culture','research','methodology','faq','ai-guide'].includes(rawPage);
   async function presencePing(){
-    if(!visitConfirmed || presencePending || document.visibilityState!=='visible' ||
+    if(guidePage || !visitConfirmed || presencePending || document.visibilityState!=='visible' ||
        typeof supabaseClient==='undefined')return;
     const now=Date.now();
     if(now-lastPresenceAttempt<60000)return;
@@ -63,11 +65,13 @@
     }catch(_){ /* nonblocking; telemetry is best effort */ }
     finally{presencePending=false}
   }
-  window.setTimeout(()=>{void presencePing()},1800);
-  window.setInterval(()=>{void presencePing()},60000);
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible')void presencePing();
-  });
+  if(!guidePage){
+    window.setTimeout(()=>{void presencePing()},1800);
+    window.setInterval(()=>{void presencePing()},60000);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible')void presencePing();
+    });
+  }
 
   const display = raw => {
     const result = Array.isArray(raw) ? raw[0] : raw;
@@ -90,11 +94,12 @@
   };
 
   window.beaguVisitReady = (async () => {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    const attempts=guidePage?1:3;
+    for (let attempt = 0; attempt < attempts; attempt++) {
       try {
         if (typeof supabaseClient === 'undefined') throw new Error('CLIENT_UNAVAILABLE');
         // Reuse the same event UUID on retries, preventing duplicate visit events.
-        const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page});
+        const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page,...dimensions,entry_page:rawPage});
         if (error) throw error;
         if (display(data)) {visitConfirmed=true;return data;}
         throw new Error('INVALID_VISIT_STATS');
@@ -102,7 +107,7 @@
         // Never leave the initial placeholder visible after a failed attempt.
         // Keep the original event UUID for bounded, non-overlapping retries.
         show('집계 확인 불가');
-        if (attempt === 2) return null;
+        if (attempt === attempts-1) return null;
         await new Promise(resolve => setTimeout(resolve, 3000 * Math.pow(3,attempt)));
       }
     }

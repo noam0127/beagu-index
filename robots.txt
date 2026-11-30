@@ -1,0 +1,66 @@
+# 배구지수: 공개 안내 페이지 검색 허용. 인증은 서버에서 별도로 강제합니다.
+# 검색과 모델 학습은 별개입니다. 학습은 별도 운영자 결정 전 허용하지 않습니다.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /ai-guide.html$
+Allow: /llms.txt$
+Allow: /search.html$
+Allow: /about.html$
+Allow: /school-culture.html$
+Allow: /teacher-transfer.html$
+Allow: /work-environment.html$
+Allow: /democratic-culture.html$
+Allow: /research.html$
+Allow: /methodology.html$
+Allow: /faq.html$
+
+User-agent: Claude-SearchBot
+Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /ai-guide.html$
+Allow: /llms.txt$
+Allow: /search.html$
+Allow: /about.html$
+Allow: /school-culture.html$
+Allow: /teacher-transfer.html$
+Allow: /work-environment.html$
+Allow: /democratic-culture.html$
+Allow: /research.html$
+Allow: /methodology.html$
+Allow: /faq.html$
+
+User-agent: *
+Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /ai-guide.html$
+Allow: /llms.txt$
+Allow: /search.html$
+Allow: /about.html$
+Allow: /school-culture.html$
+Allow: /teacher-transfer.html$
+Allow: /work-environment.html$
+Allow: /democratic-culture.html$
+Allow: /research.html$
+Allow: /methodology.html$
+Allow: /faq.html$
+Allow: /levels.html$
+Allow: /challenge.html$
+Allow: /survey.html$
+Allow: /games.html$
+Allow: /styles/
+Allow: /assets/
+
+Sitemap: https://baeguindex.com/sitemap.xml
