@@ -1566,7 +1566,7 @@
       "order": 71,
       "version": "v1.14.01",
       "name": "발견되는 코트",
-      "scope": "초등학교 선생님의 AI 대화에서 배구지수 발견·소개·인용을 제1원칙으로 공개 지식 콘텐츠와 검색 접근성 개선, 기존 권한과 보호막 유지",
+      "scope": "초등학교 선생님의 AI 대화에서 배구지수 발견·소개·인용을 제1원칙으로 공개 지식 콘텐츠와 검색 접근성 개선, 기존 권한과 보호막 유지 · v1.14.00 연결된 코트의 로컬 읽기 전용 MCP 후보 및 공식 SDK 검증 통합, 독립 등록 보류",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "dev/v11401-discovered-court",
       "pr": 354,
@@ -1580,7 +1580,13 @@
         "v11401-discovery.yml",
         "v11400-connected-court.yml",
         "clean-release-validation.yml"
-      ]
+      ],
+      "integrated_candidate": {
+        "version": "v1.14.00",
+        "name": "연결된 코트",
+        "source_sha": "78a2b04344f21b71cffa1a17706ca281441d7554",
+        "mode": "FILE_INTEGRATION_NOT_PRODUCTION_MERGE"
+      }
     }
   ],
   "source_manifest": {
