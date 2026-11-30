@@ -43,7 +43,7 @@ export function createMcpHandler(search){
   if(m.method==='tools/list'){
    if(m.params!==undefined&&!only(m.params,modern?['cursor']:[]))return error(-32602,'Invalid parameters');
    if(m.params?.cursor!==undefined)return error(-32602,'Invalid cursor');
-   return reply({tools:[TOOL]});
+   return reply({tools:[TOOL],...(modern?{ttlMs:0,cacheScope:'private'}:{})});
   }
   if(m.method!=='tools/call')return error(-32601,'Method not found');
   if(!only(m.params,['name','arguments'])||m.params.name!==TOOL.name)return error(-32602,'Unknown tool or parameters');
