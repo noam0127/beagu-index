@@ -17,7 +17,8 @@ for(const page of ['index.html','search.html','search-lv1.html','statistics.html
 const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.indexOf('  async function restoreReportTier('));
 const source=verifier+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));
 assert.ok(tools<html.indexOf('id="reportFacilities"')&&tools<html.indexOf('class="year-overview"'));
-const participant=read('search-lv1.html');assert.ok(participant.indexOf('data-beagu-ai-panel')<participant.indexOf('id="results"'));
+const participant=read('search-lv1.html');assert.doesNotMatch(participant,/data-beagu-ai-panel/);assert.doesNotMatch(read('search.html'),/data-beagu-ai-panel/);
+assert.match(html,/학교정보 제공 · 복사/);assert.match(read('js/level-search.js'),/detail\.prepend\(schoolTools\)/);
 assert.ok(source.includes("addEventListener('click'"));
 const token='a'.repeat(64), expires_at=new Date(Date.now()+60000).toISOString();
 async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
