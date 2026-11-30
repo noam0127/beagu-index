@@ -77,7 +77,7 @@ begin
  v_perf_start:=greatest(v_start,now()-interval '30 days');
  with measured as materialized(select visitor_id,visited_at,measurement_source as source,measurement_device as device,measurement_os as os,measurement_page as page from beagu_private.visits where visited_at>=v_start and measurement_device is not null),
  ai as materialized(select * from measured where source in ('chatgpt','gemini','claude','perplexity','copilot')),
- dev as (select device,count(*) visits,count(distinct visitor_id) visitors from measured group by device),
+ dev as (select device,count(*) visits,count(distinct visitor_id) visitors,count(distinct visitor_id) filter(where page in ('search','search-lv1','search-lv2')) search_visitors from measured group by device),
  os_rows as (select os,count(*) visits,count(distinct visitor_id) visitors from measured group by os),
  ai_dev as (select source,device,count(*) visits,count(distinct visitor_id) visitors from ai group by source,device),
  ai_src as (select source,count(*) visits,count(distinct visitor_id) visitors from ai group by source),

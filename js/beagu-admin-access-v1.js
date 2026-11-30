@@ -108,7 +108,6 @@
     for(const [name,code] of named){
       const card=make("article","game-stat");card.append(make("h4","",name));
       const data=(dashboard?.games||[]).find(g=>g.game===code);
-      if(code==="visual_novel"){card.append(make("p","empty","영구 이용 통계 미수집"));root.append(card);continue;}
       card.append(make("strong","game-value",num(data?.plays??0)+"회"));
       const details=make("dl");
       for(const [k,v] of [["완료한 게임",num(data?.completed??0)+"회"],
@@ -335,8 +334,9 @@
     const labels={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity',copilot:'Copilot',mobile:'모바일',desktop:'데스크톱',tablet:'태블릿',unknown:'미확인',ios:'iOS/iPadOS',android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',chromeos:'ChromeOS'};
     const label=x=>Object.hasOwn(labels,x)?labels[x]:String(x||'미확인');
     function rows(id,list,format){const root=$(id);if(!root)return;root.replaceChildren();if(!Array.isArray(list)||!list.length){root.append(make('p','empty','계측 기록 없음'));return;}for(const item of list.slice(0,366))root.append(make('p','subtle',format(item)));}
-    rows('adminAiRows',data?.ai_sources,x=>label(x.source)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회 · '+(x.devices||[]).map(d=>label(d.device)+' '+val(d.visits)+'회').join(' · '));
-    rows('adminDeviceRows',data?.devices,x=>label(x.device)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회 ('+pct(x.visits,data.visits)+')');
+    const sourceRows=ready?['chatgpt','gemini','claude','perplexity','copilot'].map(source=>(data.ai_sources||[]).find(x=>x.source===source)||{source,visits:0,visitors:0,devices:[]}):[];
+    rows('adminAiRows',sourceRows,x=>label(x.source)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회'+(x.devices?.length?' · '+x.devices.map(d=>label(d.device)+' '+val(d.visits)+'회').join(' · '):''));
+    rows('adminDeviceRows',data?.devices,x=>label(x.device)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회 ('+pct(x.visits,data.visits)+') · 학교검색 페이지 방문 '+pct(x.search_visitors,x.visitors));
     rows('adminOsRows',data?.os,x=>label(x.os)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회');
     rows('adminAiPages',data?.pages,x=>String(x.page)+' · '+val(x.visits)+'회');
     rows('adminAiTrend',data?.trend,x=>String(x.day)+' · '+val(x.visits)+'회');

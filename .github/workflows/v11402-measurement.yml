@@ -8,6 +8,14 @@ permissions:
 jobs:
   measurement:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: measurement_fixture
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -16,3 +24,7 @@ jobs:
       - run: node tests/v11402-measurement.cjs
       - run: node tests/telemetry-gateway-client-smoke.cjs
       - run: node tests/admin-page-performance-static.cjs
+      - name: Verify candidate SQL in disposable PostgreSQL only
+        env:
+          PGPASSWORD: fixture_only
+        run: psql -h 127.0.0.1 -U postgres -d measurement_fixture -v ON_ERROR_STOP=1 -f tests/fixtures/v11402-measurement-db.sql
