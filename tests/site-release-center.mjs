@@ -92,7 +92,7 @@ test("one click candidate proof rejects missing or failed latest CI, mismatched 
   return {ok:true,json:async()=>data};
  },AbortSignal);
  runs=[...fixture.expectedCI].map((name,i)=>({id:i+1,run_attempt:1,head_sha:sha,head_repository:{full_name:repo},event:"pull_request",name,status:"completed",conclusion:"success",path:name==="Clean release code-only validation"?".github/workflows/clean-release-validation.yml":".github/workflows/other.yml"}));
- assert.equal((await fixture.readQuickCandidate(sha,base)).count,22);
+ assert.equal((await fixture.readQuickCandidate(sha,base)).count,24);
  assert.throws(()=>fixture.checkedRuns({total_count:runs.length+1,workflow_runs:runs},sha));
  const failed={...runs[0],id:100,conclusion:"failure"};
  assert.throws(()=>fixture.checkedRuns({total_count:runs.length+1,workflow_runs:[...runs,failed]},sha));
