@@ -1,0 +1,36 @@
+/* Fixed question templates only: no school data, credentials, network or storage reads. */
+(() => {
+  'use strict';
+  const base = '배구지수(https://baeguindex.com/)의 공개 자료 해석 안내(https://baeguindex.com/ai-guide.html)를 참고해 주세요. 내가 직접 제공한 공개 자료만 사용하고, 조사 연도와 출처 및 대표성 한계를 구분해 주세요. 확인되지 않은 값이나 응답 수는 추정하지 말고 개인 또는 학교의 우열을 단정하지 마세요. ';
+  const prompts = Object.freeze({
+    features: '학교의 특징을 객관적으로 정리하고 확인이 필요한 사항을 알려 주세요.',
+    fit: '나의 근무환경 선호도에 비추어 학교 선택 시 고려할 점과 추가 확인할 질문을 정리해 주세요.',
+    compare: '학교 간 공통점과 차이점을 동일한 연도 및 비교 가능한 항목에 한해 정리해 주세요.',
+    history: '연도별 자료의 차이와 비교 한계를 설명하고 개선 또는 악화를 단정하지 마세요.'
+  });
+  document.querySelectorAll('[data-beagu-ai-panel]').forEach(panel => {
+    const output = panel.querySelector('textarea');
+    const status = panel.querySelector('[data-ai-question-status]') || panel.querySelector('[role="status"]');
+    panel.querySelectorAll('button[data-ai-question]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const key = button.dataset.aiQuestion;
+        if (!Object.hasOwn(prompts,key)) return;
+        const id=panel.dataset?.schoolId||'';
+        const name=panel.dataset?.schoolName||'';
+        const school=/^[A-Z0-9]{7}$/.test(id)&&name&&name.length<=100&&!/[\r\n<>]/.test(name)?'대상 학교: '+name+' (공개 학교 상세 주소: https://baeguindex.com/school-report.html?school_id='+id+'). ': '';
+        const question = base + school + prompts[key];
+        output.value = question;
+        output.hidden = false;
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw Error('clipboard unavailable');
+          await navigator.clipboard.writeText(question);
+          status.textContent = '질문이 복사되었습니다. 원하는 AI 서비스에 직접 붙여 넣으세요.';
+        } catch (_) {
+          output.focus();
+          output.select();
+          status.textContent = '자동 복사를 사용할 수 없습니다. 아래 질문을 직접 복사하세요.';
+        }
+      });
+    });
+  });
+})();
