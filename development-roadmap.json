@@ -1506,6 +1506,25 @@
         "clean-release-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 68,
+      "version": "v1.13.02",
+      "name": "원클릭 코트",
+      "scope": "관리자 간편 업데이트 및 학교별 AI 도구, 커뮤니티 연결",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11302-one-click-court",
+      "baseline_sha": "1d1adb8cf8f24c1b5ea72f4a785fc232bbf55063",
+      "dependencies": [
+        "v1.13.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "site-release-manager-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
