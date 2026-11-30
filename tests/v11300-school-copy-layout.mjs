@@ -7,7 +7,7 @@ const html=read('school-report.html');
 const copy=html.indexOf('id="copyCurrentSchool"'), tools=html.indexOf('id="schoolAiTools"'), question=html.indexOf('data-ai-question="features"'), lastQuestion=html.indexOf('data-ai-question="history"'), latest=html.indexOf('class="latest-year-status"'), report=html.indexOf('class="report-body"');
 assert.ok(tools>=0&&tools<copy&&copy<question&&question<lastQuestion&&lastQuestion<latest&&latest<report);
 assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
-const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions">[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);
+const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);
 for(const page of ['index.html','search.html','search-lv1.html','statistics.html','games.html','challenge.html','school-report.html']){
  const s=read(page);
  const notice=/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>/.exec(s);
