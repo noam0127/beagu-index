@@ -10,7 +10,7 @@
   });
   document.querySelectorAll('[data-beagu-ai-panel]').forEach(panel => {
     const output = panel.querySelector('textarea');
-    const status = panel.querySelector('[role="status"]');
+    const status = panel.querySelector('[data-ai-question-status]') || panel.querySelector('[role="status"]');
     panel.querySelectorAll('button[data-ai-question]').forEach(button => {
       button.addEventListener('click', async () => {
         const key = button.dataset.aiQuestion;
