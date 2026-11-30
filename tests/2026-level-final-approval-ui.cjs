@@ -50,7 +50,7 @@ assert.match(sql,/grant execute on function public.beagu_2026_level_school_publi
 assert.doesNotMatch(sql,/grant.*to anon|grant.*to authenticated/i);
 assert.match(gateSql,/beagu_2026_level_school_published\(r\.school_id,1\)/);
 assert.match(gateSql,/beagu_2026_level_school_published\(r\.school_id,2\)/);
-if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00'].includes(JSON.parse(read('release-candidate.json')).version)){
+if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00','v1.13.01'].includes(JSON.parse(read('release-candidate.json')).version)){
  assert.match(schoolApi,/tier>verifiedTier/);
  assert.match(schoolApi,/level>verifiedLevel/);
  assert.match(schoolApi,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
