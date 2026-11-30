@@ -1,0 +1,25 @@
+name: v1.14.00 local MCP candidate
+on:
+  push:
+    branches: [dev/v11400-connected-court]
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Validate local MCP and inherited public search
+        run: |
+          node --check ai/public-school-mcp-v1.mjs
+          node --check ai/local-mcp-server-v1.mjs
+          node tests/v11300-intelligent-court.mjs
+          node tests/v11300-school-copy-layout.mjs
+          node tests/v11400-connected-court.mjs
