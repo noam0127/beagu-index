@@ -1487,6 +1487,25 @@
       "last_verified_candidate_sha": "2248807a6a61b31cdf7cda1baf98f545dbead1da",
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED"
+    },
+    {
+      "order": 67,
+      "version": "v1.13.01",
+      "name": "정확한 지능형 코트",
+      "scope": "AI 도구 상단 배치, 서버 재인증 Lv.2 동기화, 공식정보와 인식조사 구분 및 자료 상태·해석·외부 AI 안내",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11301-accurate-intelligent-court",
+      "pr": 350,
+      "baseline_sha": "8740f810de47a3a7844d2afa03d9ec1ebf09dd0d",
+      "dependencies": [
+        "v1.13.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
