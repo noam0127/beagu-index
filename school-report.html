@@ -1580,6 +1580,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       for(const [qid,display] of Object.entries(releasedQuestions)){
         state.years['2026'].items[qid]={display,serverApproved:true};
       }
+      state.yearLookupError=false;
       if(latestOnly){render();return}
       if(requested===2){
         try{
@@ -1629,6 +1630,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         $('tierError').textContent='인증 유효기간이 끝났습니다. 코드를 다시 입력해 주세요.';
       }else{
         state.facilityResults=[];
+        state.yearLookupError=true;
         // Fail closed: the old school-level answers might have been revoked
         // since they were first displayed. Leave older verified years intact.
         state.years['2026'].items={};
@@ -1824,7 +1826,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     // hidden must win against legacy page display rules.
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),2025);
-    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),common2026:yearData(2026).commonPercentile??null}));}
+    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier===2?num(yearData(2026).percentile):null,common2026:yearData(2026).commonPercentile??null,status2026:state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
     if(anonymous){
       $('yearGrid').replaceChildren();$('beaguYearGraph').replaceChildren();$('sections').replaceChildren();$('categoryNav').replaceChildren();$('approvedSummary').replaceChildren();$('schoolSurveySnapshot').replaceChildren();$('metricRow').replaceChildren();
       return;
@@ -2153,7 +2155,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       const basics=await window.BeaguPublicSchoolBasics2026.load([id]).catch(()=>null);
       const b=basics?.[id];lines.push('', '[2026 공식 학교 기본정보 · 학교알리미 기반]');
       for(const [label,key,unit] of [['학생 수','student_count','명'],['교원 수','teacher_total','명'],['남교사 비율','male_teacher_ratio','%'],['2급 정교사 비율','second_grade_teacher_ratio','%']]){
-        const v=b?.[key];if(b?.source_year===2026&&typeof v==='number'&&Number.isFinite(v)&&v>=0&&(unit!=='%'||v<=100))lines.push(label+': '+v+unit);
+        const v=b?.[key];if(b?.source_year===2026){if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&(unit!=='%'||v<=100))lines.push(label+': '+v+unit);else lines.push(label+': 확인된 자료 없음');}
       }
       if(!b)lines.push(basics===null?'조회 실패':'자료 없음');else if(b.source_year!==2026)lines.push('2026년 출처 미확인');
       const p2025=number(yearData(2025).percentile);lines.push('', '[2025 자발적 인식조사 · 공개 종합 백분위]',p2025===null?'확인된 공개 백분위 없음':p2025.toFixed(1)+'백분위 (비교집단 1,458개교)');
@@ -2197,6 +2199,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
               const value=safe(v);if(label&&value)lines.push(qid+' '+label+': '+value);
             }
           }
+          lines.splice(start,lines.length-start,...new Set(lines.slice(start)));
           if(lines.length===start)lines.push(year===2026?(r.edited2026===true?'등록 편집본에서 복사 가능한 학교 결과 없음 (미응답·미공개 구분 미확인)':'활성 편집본 미확인'):'복사 가능한 승인 자료 없음 (미응답·미공개 구분 미확인)');
         }
         const facts=[];for(const [year,values] of official)facts.push('', '[공식 학교정보 · '+year+(year==='기준 연도 미확인'?'':'년 기준')+']',...values);
@@ -2206,7 +2209,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 상위 약 1%이다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.','열람 제한 자료는 외부 AI에 입력하지 마세요. 해석 안내: https://baeguindex.com/ai-guide.html',tier===0?'AI 분석 지시: 제공된 공개 자료만으로 공식 학교정보와 인식조사를 구분하여 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 설명해 주세요. 미확인 값과 개인 또는 학교의 우열을 추정하지 마세요.':'개인 열람용: 이 복사본의 인증 제한 자료는 외부 AI에 입력하지 마세요. AI 분석에는 Lv.0 공개 자료와 공개 자료용 질문만 사용하세요.');
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
-      await navigator.clipboard.writeText([...new Set(lines)].join('\n'));
+      await navigator.clipboard.writeText(lines.join('\n'));
       status.textContent=tier===0?'현재 학교정보를 복사했습니다.':'개인 열람용 학교정보를 복사했습니다. 외부 AI에 입력하지 마세요.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
     finally{button.disabled=false;}
