@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - dev/v11300-intelligent-court
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,12 +14,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - name: Run public API regression tests
         run: |
           node --check ai/public-school-search-v1.mjs
           node --check ai/public-school-http-v1.mjs
           node --check ai/local-server-v1.mjs
           node tests/v11300-intelligent-court.mjs
+          node tests/v11300-school-copy-layout.mjs
       - name: Verify loopback HTTP endpoint
         shell: bash
         run: |
