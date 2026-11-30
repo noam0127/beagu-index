@@ -1,5 +1,6 @@
 // First-party capability hint only; existing server remains the authorization authority.
-// Never serialize credentials or protected survey data to external AI.
+// Automated capability flags remain public-only; never automatically serialize credentials or protected survey data.
+// Separate manual clipboard policy permits personal analysis of user-authorized projections, not automated access.
 export async function resolveSiteAccess({readToken,verify,now=Date.now}){
  const closed=(status)=>({status,level:0,siteHistorical:false,site2026:false,externalScope:"public",externalSurvey:false});
  let token;
