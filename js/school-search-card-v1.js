@@ -225,7 +225,7 @@
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
   mbti.append(badge);
-  const open=el(level===0?'a':'button','view-button','상세조회');
+  const open=el(level===0?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;
   if(level===0){
    open.classList.add('school-button');
@@ -246,7 +246,19 @@
   const game=level===0?'teacher-volleyball.html':'teacher-run.html';
   experience.href=game+'?school_id='+encodeURIComponent(String(school.school_id));
   experience.setAttribute('aria-label',String(school.school_name||'학교')+' 학교체험 · '+(level===0?'선생님배구':'험난한 교직생활'));
-  actions.append(mbti,open,experience);
+  const nameText=card.querySelector('.school-name-text');
+  open.classList.add('school-name-text');
+  nameText.replaceWith(open);
+  const arrow=el('span','school-card-chevron','›');
+  arrow.setAttribute('aria-hidden','true');
+  open.append(arrow);
+  card.classList.add('school-card-clickable');
+  card.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[contenteditable],.school-detail'))return;
+   if(window.getSelection?.()?.toString())return;
+   open.click();
+  });
+  actions.append(mbti,experience);
   card.append(actions);
   const points=el('div','glory-points');
   const ranked=Object.prototype.hasOwnProperty.call(school,'game_points');
