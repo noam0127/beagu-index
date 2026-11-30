@@ -1439,6 +1439,25 @@
       "tests": [
         "clean-release-validation.yml"
       ]
+    },
+    {
+      "order": 65,
+      "version": "v1.12.11",
+      "name": "AI에게 열린 코트",
+      "scope": "AI 공개 안내·검색 로봇 정책·질문 복사, 기존 권한과 자료 보존",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v11211-ai-open-court",
+      "pr": 347,
+      "baseline_sha": "183d1efb6e8b36417d7d08cd6ec07d6138358fa4",
+      "dependencies": [
+        "v1.12.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
