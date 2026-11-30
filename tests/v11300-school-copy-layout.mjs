@@ -39,10 +39,10 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  },navigator:{clipboard:{writeText:async v=>{output=v;}}}});
  await handler();assert.equal(button.disabled,false);
  if(denied||changed||(tier===2&&provisional)){assert.equal(output,undefined);return;}
- assert.ok(output.includes('테스트초등학교'));assert.ok(output.includes('학생 수: 100명'));
+ assert.ok(output.includes("AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다."));assert.ok(output.includes("AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요."));assert.ok(output.includes('AI 분석 지시:'));assert.doesNotMatch(output,/외부 AI에 입력하지 마세요|Lv\.0 공개 자료와 공개 자료용 질문만/);assert.ok(output.includes('테스트초등학교'));assert.ok(output.includes('학생 수: 100명'));
  assert.ok(!output.includes(token)&&!output.includes('RAW_SECRET')&&!output.includes('123456789')&&!output.includes('금지값'));
  if(tier===0){assert.equal(calls.length,0);assert.ok(!output.includes('승인보기'));assert.ok(output.includes('AI 분석 지시:'));}
- if(tier===1){assert.ok(output.includes('개인 열람용'));assert.ok(output.includes('열람 권한 제한'));assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
+ if(tier===1){assert.ok(output.includes('개인 맞춤형 분석'));assert.ok(output.includes('열람 권한 제한'));assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
  if(tier===2){assert.ok(output.includes('승인된 2026 문항')&&output.includes('공시가격'));assert.ok(output.indexOf('[공식 학교정보 ·')<output.indexOf('[2023년 자발적 인식조사'));assert.ok(output.includes('점수 해석:'));}
 }
 await exercise(0);await exercise(1);await exercise(2);await exercise(1,{denied:true});await exercise(2,{provisional:true});await exercise(2,{changed:true});
