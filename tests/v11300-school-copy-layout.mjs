@@ -14,7 +14,10 @@ for(const page of ['index.html','search.html','search-lv1.html','statistics.html
  const end=s.indexOf('</main>',notice.index);
  assert.ok(end>0&&/^\s*$/.test(s.slice(notice.index+notice[0].length,end)),page);
 }
-const source=html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));
+const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.indexOf('  async function restoreReportTier('));
+const source=verifier+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));
+assert.ok(tools<html.indexOf('id="reportFacilities"')&&tools<html.indexOf('class="year-overview"'));
+const participant=read('search-lv1.html');assert.ok(participant.indexOf('data-beagu-ai-panel')<participant.indexOf('id="results"'));
 assert.ok(source.includes("addEventListener('click'"));
 const token='a'.repeat(64), expires_at=new Date(Date.now()+60000).toISOString();
 async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
@@ -36,9 +39,9 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  if(denied||changed||(tier===2&&provisional)){assert.equal(output,undefined);return;}
  assert.ok(output.includes('테스트초등학교'));assert.ok(output.includes('학생 수: 100명'));
  assert.ok(!output.includes(token)&&!output.includes('RAW_SECRET')&&!output.includes('123456789')&&!output.includes('금지값'));
- if(tier===0){assert.equal(calls.length,0);assert.ok(!output.includes('승인보기'));}
- if(tier===1){assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
- if(tier===2){assert.ok(output.includes('승인된 2026 문항')&&output.includes('공시가격'));}
+ if(tier===0){assert.equal(calls.length,0);assert.ok(!output.includes('승인보기'));assert.ok(output.includes('AI 분석 지시:'));}
+ if(tier===1){assert.ok(output.includes('개인 열람용'));assert.ok(output.includes('열람 권한 제한'));assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
+ if(tier===2){assert.ok(output.includes('승인된 2026 문항')&&output.includes('공시가격'));assert.ok(output.indexOf('[공식 학교정보 ·')<output.indexOf('[2023년 자발적 인식조사'));assert.ok(output.includes('점수 해석:'));}
 }
 await exercise(0);await exercise(1);await exercise(2);await exercise(1,{denied:true});await exercise(2,{provisional:true});await exercise(2,{changed:true});
 for(const level of [1,2]){
