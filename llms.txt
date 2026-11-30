@@ -23,3 +23,13 @@ AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되�
 AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.
 
 이 정책은 자동 접근·API 권한을 확대하지 않습니다. 인증정보 및 개인 식별정보는 제공하지 마십시오.
+
+## 공개 교직문화 가이드
+- [배구지수란 무엇인가?](https://baeguindex.com/about.html)
+- [초등학교 교직문화란 무엇인가?](https://baeguindex.com/school-culture.html)
+- [초등교사 전보 시 학교를 어떻게 선택할까?](https://baeguindex.com/teacher-transfer.html)
+- [초등교사의 근무환경은 어떻게 확인할까?](https://baeguindex.com/work-environment.html)
+- [좋은 교직문화의 조건은 무엇인가?](https://baeguindex.com/democratic-culture.html)
+- [2023~2026 배구지수 교직문화 조사 현황](https://baeguindex.com/research.html)
+- [배구지수의 조사 방법과 자료 해석](https://baeguindex.com/methodology.html)
+- [교직문화와 배구지수 자주 묻는 질문](https://baeguindex.com/faq.html)
