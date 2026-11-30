@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
+<link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
+<script defer src="js/beagu-ai-questions-v1.js?v=11211"></script>
 </head>
 <body class="beagu-ui-page beagu-page-compare">
   <a class="skip-link" href="#compareHeading">학교 비교하기로 건너뛰기</a>
@@ -132,17 +134,19 @@
              aria-label="선택한 학교들의 항목별 비교표, 좌우 스크롤 가능" hidden>
           <table id="compareTable" class="compare-table"></table>
         </div>
+        <details class="beagu-ai-panel" data-beagu-ai-panel><summary>AI에게 질문하기</summary><p>질문 문장만 복사합니다. 학교 자료나 인증정보는 자동 전송하지 않습니다. 공개 자료만 필요한 만큼 직접 입력하세요.</p><div class="beagu-ai-actions"><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
         <p class="beagu-survey-limit">본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다.</p><details class="beagu-inline-disclosure"><summary>비교 기준</summary><p>공동주택 평균 공시가격은 학교 자체의 가격이 아니라 해당 학교가 위치한 행정동의 공동주택 평균값입니다. 승인된 공식자료가 있는 경우 Lv.2에서만 열람할 수 있습니다.</p><p>자료 없음은 0점이 아닙니다. 세부 통계는 인증 후 표시됩니다.</p><p>연도별 문항과 산식이 달라 백분위만으로 변화를 판단할 수 없습니다. 2026년 결과는 최종 편집본의 값으로 표시되며 공개중단 자료는 제외됩니다.</p></details>
       </section>
     </section>
     
     <span id="snapshotLabel" hidden>2023—2026</span>
-  <section class="beagu-home-notice" data-notice-state="loading" hidden aria-labelledby="site-notice-title">
+  <details class="light-touch-opinion"><summary aria-label="의견 보내기" title="의견 보내기">?</summary><div class="light-touch-opinion-panel"><strong>의견 보내기</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="mailto:manatee09@kakao.com?subject=2026%20%EB%B0%B0%EA%B5%AC%EC%A7%80%EC%88%98%20%EC%9D%98%EA%B2%AC">이메일 작성</a></div></details>
+<section class="beagu-home-notice" data-notice-state="loading" hidden aria-labelledby="site-notice-title">
  <h2 id="site-notice-title">공지사항</h2>
 <div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div>
 <div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div>
 <p id="beaguNoticeError" role="status" hidden></p>
-</section><details class="light-touch-opinion"><summary aria-label="의견 보내기" title="의견 보내기">?</summary><div class="light-touch-opinion-panel"><strong>의견 보내기</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="mailto:manatee09@kakao.com?subject=2026%20%EB%B0%B0%EA%B5%AC%EC%A7%80%EC%88%98%20%EC%9D%98%EA%B2%AC">이메일 작성</a></div></details>
+</section>
 </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
