@@ -1,0 +1,39 @@
+name: v1.13.00 public AI search candidate
+on:
+  push:
+    branches:
+      - dev/v11300-intelligent-court
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run public API regression tests
+        run: |
+          node --check ai/public-school-search-v1.mjs
+          node --check ai/public-school-http-v1.mjs
+          node --check ai/local-server-v1.mjs
+          node tests/v11300-intelligent-court.mjs
+          node tests/v11300-school-copy-layout.mjs
+      - name: Verify loopback HTTP endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ai/local-server-v1.mjs > /tmp/beagu-ai.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          endpoint=http://127.0.0.1:8787/api/v1/schools/search
+          curl --retry 4 --retry-connrefused --retry-delay 1 --fail --silent --show-error --get --data-urlencode 'q=부산 공립 초등학교' "$endpoint" > /tmp/beagu-ai-result.json
+          node -e 'const a=require("/tmp/beagu-ai-result.json"); if(a.scope!=="public" || a.survey_data_included!==false || !a.results.length || a.results.some(r=>r.region!=="부산"||r.type!=="공립")) process.exit(1)'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$endpoint")" = 405
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Beagu-Session: test-only' "$endpoint")" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$endpoint?q=busan&scope=level2")" = 403
