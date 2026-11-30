@@ -1525,6 +1525,24 @@
         "site-release-manager-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 69,
+      "version": "v1.13.03",
+      "name": "안전한 AI 코트",
+      "scope": "학교별 AI 상자 통합 및 공통 서버 조회 예산 보호 후보",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11303-safe-ai-court",
+      "baseline_sha": "003354fef686f2945c8fed24e7fd3edcbc6a089b",
+      "dependencies": [
+        "v1.13.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
