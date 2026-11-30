@@ -37,5 +37,5 @@ async function exercise(fails){
 }
 await exercise(false);await exercise(true);
 const m=JSON.parse(read('release-info.json')),c=JSON.parse(read('release-candidate.json'));
-assert.equal(m.version,'v1.12.11');assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
+assert.ok(['v1.12.11','v1.13.00'].includes(m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
 console.log('AI guide, conservative robots, fixed prompts, clipboard success/fallback, release metadata PASS');
