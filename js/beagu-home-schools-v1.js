@@ -40,10 +40,17 @@
   };
   function paint(host,school,label){
     host.replaceChildren();
+    host.onclick=null;
+    host.style.cursor='';
     if(!school){host.append(el('p','',label+' 공개 학교 자료 없음'));return;}
     const anchor=el('a','beagu-home-school-name',school.name);
     anchor.href=linkFor(school.id);
     anchor.setAttribute('aria-label',school.name+' 학교 상세페이지 보기');
+    host.style.cursor='pointer';
+    host.onclick=event=>{
+      if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[role="link"]')||window.getSelection?.()?.toString())return;
+      anchor.click();
+    };
     const header=el('div','beagu-home-school-top');
     const value=el('span','beagu-home-school-value');
     value.append(el('span','beagu-home-percentile-label','공개'),
@@ -53,13 +60,10 @@
     identity.append(anchor,el('span','beagu-home-school-region',[school.region,school.office].filter(Boolean).join(' · ')));
     const footer=el('div','beagu-home-school-footer');
     const actions=el('div','beagu-home-school-actions');
-    const detail=el('a','court-school-detail','상세보기');
-    detail.href=linkFor(school.id);
-    detail.setAttribute('aria-label',school.name+' 상세보기');
     const experience=el('a','court-school-experience','학교체험');
     experience.href='teacher-volleyball.html?school_id='+encodeURIComponent(school.id);
     experience.setAttribute('aria-label',school.name+' 학교체험 · 선생님배구');
-    actions.append(detail,experience);
+    actions.append(experience);
     footer.append(el('span','beagu-home-school-year','2025년 기준'),actions);
     host.append(header,identity,footer,el('p','beagu-survey-meta',"2025년 백분위 비교 모집단: 1,458개교"),el('p','beagu-survey-limit',"본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다."));
   }
