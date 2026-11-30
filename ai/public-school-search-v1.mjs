@@ -20,7 +20,7 @@ export function createSchoolSearch(directory){
   const q=normalize(query);
   if(!q||/[^\p{L}\p{N}\s.,?!·-]/u.test(q))return response(400,{error:"INVALID_QUERY"});
   if(/교직문화|배구지수|백분위|점수|순위|만족|업무|관리자|교장|교감|출퇴근|출근|퇴근|학생수|학생 수|교원수|교원 수|좋은|좋은데|평판|설문|응답|202[3-6]|추천|통근|거리|근처|가까운|행복|워라밸/.test(q))return response(422,{error:"UNSUPPORTED_CRITERIA",message:"현재 공개 학교명·지역·교육지원청·설립유형 검색만 지원합니다."});
-  const terms=q.replace(/[.,?!·]/g," ").split(/\s+/).filter(Boolean).map(w=>w.replace(/(?:에서|에 있는|의)$/,"")).map(w=>aliases[w]||w).filter(w=>!filler.has(w));
+  const terms=q.replace(/[.,?!·]/g," ").split(/\s+/).filter(Boolean).map(w=>w.replace(/(?:에서|에는|에|의)$/,"")).map(w=>aliases[w]||w).filter(w=>!filler.has(w));
   if(!terms.length||terms.length>8)return response(400,{error:"SPECIFY_SCHOOL_OR_REGION"});
   const matching=schools.filter(s=>terms.every(t=>allowed.has(t)?s.region===t:["국립","공립","사립"].includes(t)?s.type===t:[s.name,s.office,s.id].some(v=>normalize(v).includes(t))));
   matching.sort((a,b)=>a.name.localeCompare(b.name,"ko")||a.id.localeCompare(b.id));
