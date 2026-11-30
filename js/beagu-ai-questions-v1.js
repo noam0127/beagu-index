@@ -1,7 +1,7 @@
 /* Fixed question templates only: no school data, credentials, network or storage reads. */
 (() => {
   'use strict';
-  const base = '배구지수(https://baeguindex.com/)의 공개 자료 해석 안내(https://baeguindex.com/ai-guide.html)를 참고해 주세요. 내가 직접 제공한 공개 자료만 사용하고, 조사 연도와 출처 및 대표성 한계를 구분해 주세요. 확인되지 않은 값이나 응답 수는 추정하지 말고 개인 또는 학교의 우열을 단정하지 마세요. ';
+  const base = "배구지수(https://baeguindex.com/)의 AI 활용·자료 해석 안내(https://baeguindex.com/ai-guide.html)를 참고해 주세요. 내가 직접 제공한 현재 열람 레벨의 자료만 사용하고, 공식 학교정보와 자발적 인식조사를 구분해 주세요. 인증 권한을 우회하거나 추가 자료를 자동 수집하지 마세요.\n\nAI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.\n\nAI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.\n\n";
   const prompts = Object.freeze({
     features: '학교의 특징을 객관적으로 정리하고 확인이 필요한 사항을 알려 주세요.',
     fit: '나의 근무환경 선호도에 비추어 학교 선택 시 고려할 점과 추가 확인할 질문을 정리해 주세요.',
