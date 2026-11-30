@@ -1033,7 +1033,7 @@
         const opening=detail.hidden;
         detail.hidden=!opening;
         trigger.setAttribute('aria-expanded',String(opening));
-        trigger.textContent=opening?'접기':'상세조회';
+        // Keep the school name visible; aria-expanded communicates the detail state.
         trigger.setAttribute('aria-label',String(school.school_name||'학교')+' 역대 조사결과 '+(opening?'접기':'펼치기'));
         if(!opening||detail.dataset.loaded||detail.dataset.loading==='1')return;
         const action=window.BeaguSearchTelemetry?.selected(String(school.school_id),1,'search-lv1',event);
