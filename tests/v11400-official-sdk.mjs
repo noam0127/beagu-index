@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {Client} from '@modelcontextprotocol/client';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
-for(const [mode,era] of [[{pin:'2025-11-25'},'legacy'],[{pin:'2026-07-28'},'modern'],['auto','modern']]){
+for(const [mode,era] of [['legacy','legacy'],[{pin:'2026-07-28'},'modern'],['auto','modern']]){
  const client=new Client({name:'beagu-sdk-ci',version:'1.0.0'},{versionNegotiation:{mode,probe:{timeoutMs:10000,maxRetries:0}}});
  const transport=new StdioClientTransport({command:process.execPath,args:['ai/local-mcp-server-v1.mjs'],stderr:'pipe'});
  try{
