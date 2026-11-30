@@ -15,7 +15,10 @@
       button.addEventListener('click', async () => {
         const key = button.dataset.aiQuestion;
         if (!Object.hasOwn(prompts,key)) return;
-        const question = base + prompts[key];
+        const id=panel.dataset.schoolId||'';
+        const name=panel.dataset.schoolName||'';
+        const school=/^[A-Z0-9]{7}$/.test(id)&&name&&name.length<=100&&!/[\r\n<>]/.test(name)?'대상 학교: '+name+' (공개 학교 상세 주소: https://baeguindex.com/school-report.html?school_id='+id+'). ': '';
+        const question = base + school + prompts[key];
         output.value = question;
         output.hidden = false;
         try {
