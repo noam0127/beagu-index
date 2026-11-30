@@ -45,3 +45,11 @@ body:is(.beagu-page-search,.beagu-page-lv1) #results .school-glory-card .glory-a
 .glory-facts,.school-glory-card>.glory-facts,.public-official-basics .glory-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:2px 0 8px}
 .glory-facts [data-fact-key="student_count"]{order:1}.glory-facts [data-fact-key="teacher_total"]{order:2}.glory-facts [data-fact-key="male_teacher_ratio"]{order:3}.glory-facts [data-fact-key="junior_teacher_ratio"],.glory-facts [data-fact-key="second_grade_teacher_ratio"]{order:4}.glory-facts [data-fact-key="housing_price_won"]{order:5;grid-column:1/-1}
 .glory-fact-year{color:inherit;opacity:.75}
+
+/* v1.12.10: native school-name link/button and card click affordance. */
+.school-card-clickable{cursor:pointer}
+.school-card-clickable .school-detail{cursor:auto}
+body.beagu-ui-page .school-glory-card .school-name .school-name-link{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:normal;text-decoration:none;box-shadow:none;cursor:pointer;overflow-wrap:anywhere}
+.school-name-link:focus-visible{outline:2px solid #2563eb;outline-offset:3px;border-radius:4px}
+.school-card-chevron{font-size:1.25em;color:#64748b;flex:none}
+.school-name-link[aria-expanded="true"] .school-card-chevron{transform:rotate(90deg)}
