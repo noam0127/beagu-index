@@ -22,7 +22,7 @@ export function createMcpHandler(search){
   }
   if(modern){
    if(!object(meta)||typeof meta[NS+'protocolVersion']!=='string'||!object(meta[NS+'clientCapabilities']))return error(-32602,'Invalid protocol metadata');
-   if(m.method!=='server/discover'&&meta[NS+'protocolVersion']!==MODERN)return {jsonrpc:'2.0',id,error:{code:-32022,message:'Unsupported protocol version',data:{supportedVersions:[MODERN,VERSION]}}};
+   if(meta[NS+'protocolVersion']!==MODERN)return {jsonrpc:'2.0',id,error:{code:-32022,message:'Unsupported protocol version',data:{supported:[MODERN,VERSION],requested:meta[NS+'protocolVersion']}}};
    const ci=meta[NS+'clientInfo'];
    if(ci!==undefined&&(!object(ci)||typeof ci.name!=='string'||typeof ci.version!=='string'))return error(-32602,'Invalid client info');
    if(m.method==='server/discover'){
