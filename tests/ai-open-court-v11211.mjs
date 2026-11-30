@@ -15,7 +15,7 @@ const policy1="AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따
 for(const path of ['ai-guide.html','llms.txt']){assert.ok(read(path).includes(policy1));assert.ok(read(path).includes(policy2));}
 assert.match(guide,/학교 전체 교직원을 대표하지 않/);
 assert.match(guide,/자동 수집하거나 외부 AI에 전송하지 않습니다/);
-assert.doesNotMatch(guide,/<script|<iframe|<form/i);
+const jsonld=/<script type="application\/ld\+json">(.*?)<\/script>/gs; for(const match of guide.matchAll(jsonld)) JSON.parse(match[1]); assert.doesNotMatch(guide.replace(jsonld,''),/<script|<iframe|<form/i);
 for(const page of ['school-report.html','statistics.html']){
  const html=read(page);
  assert.equal((html.match(/data-beagu-ai-panel/g)||[]).length,1);
@@ -40,5 +40,5 @@ async function exercise(fails,question='features'){
 }
 for(const question of ['features','fit','compare','history']){await exercise(false,question);await exercise(true,question);}
 const m=JSON.parse(read('release-info.json')),c=JSON.parse(read('release-candidate.json'));
-assert.ok(['v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04'].includes(m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
+assert.ok(['v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04','v1.14.01'].includes(m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
 console.log('AI guide, conservative robots, fixed prompts, clipboard success/fallback, release metadata PASS');

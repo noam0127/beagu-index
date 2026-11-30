@@ -10,6 +10,21 @@ User-agent: Google-Extended
 Disallow: /
 
 User-agent: OAI-SearchBot
+Disallow: /
+Allow: /$
+Allow: /index.html$
+Allow: /ai-guide.html$
+Allow: /llms.txt$
+Allow: /search.html$
+Allow: /about.html$
+Allow: /school-culture.html$
+Allow: /teacher-transfer.html$
+Allow: /work-environment.html$
+Allow: /democratic-culture.html$
+Allow: /research.html$
+Allow: /methodology.html$
+Allow: /faq.html$
+
 User-agent: Claude-SearchBot
 Disallow: /
 Allow: /$
