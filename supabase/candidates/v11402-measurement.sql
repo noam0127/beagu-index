@@ -82,7 +82,7 @@ begin
  ai_dev as (select source,device,count(*) visits,count(distinct visitor_id) visitors from ai group by source,device),
  ai_src as (select source,count(*) visits,count(distinct visitor_id) visitors from ai group by source),
  pages as (select page,count(*) visits from ai group by page order by visits desc,page limit 10),
- trend as (select (visited_at at time zone 'Asia/Seoul')::date day,count(*) visits from ai group by 1 order by day desc limit 366),
+ trend as (select (visited_at at time zone 'Asia/Seoul')::date as day,count(*) visits from ai group by 1 order by day desc limit 366),
  perf_rows as (select device,operation,count(*) samples,count(*) filter(where not succeeded) failures,round(avg(duration_ms) filter(where succeeded))::integer avg_ms from beagu_private.beagu_page_perf_samples_v1 where recorded_at>=v_perf_start and device is not null group by device,operation)
  select jsonb_build_object('visits',(select count(*) from measured),'visitors',(select count(distinct visitor_id) from measured),'ai_visitors',(select count(distinct visitor_id) from ai),
  'devices',coalesce((select jsonb_agg(to_jsonb(d) order by d.visits desc,d.device) from dev d),'[]'::jsonb),
