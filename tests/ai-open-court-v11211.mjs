@@ -40,5 +40,5 @@ async function exercise(fails,question='features'){
 }
 for(const question of ['features','fit','compare','history']){await exercise(false,question);await exercise(true,question);}
 const m=JSON.parse(read('release-info.json')),c=JSON.parse(read('release-candidate.json'));
-assert.ok(['v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04','v1.14.01','v1.14.02','v1.14.03','v1.14.04','v1.14.05','v1.14.06'].includes(m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
+assert.ok(['v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04','v1.14.01','v1.14.02','v1.14.03','v1.14.04','v1.14.05','v1.14.06','v1.14.07'].includes(m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
 console.log('AI guide, conservative robots, fixed prompts, clipboard success/fallback, release metadata PASS');

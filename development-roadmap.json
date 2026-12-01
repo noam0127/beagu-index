@@ -1682,6 +1682,25 @@
         "v11406-communication-court.yml",
         "clean-release-validation.yml"
       ]
+    },
+    {
+      "order": 77,
+      "version": "v1.14.07",
+      "name": "이야기하는 코트",
+      "scope": "인간용·로봇용 98편 발행, 비공개 질문 작성 UI 삭제, 버전 표시 우측 최하단",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.14.07-story-court",
+      "pr": 360,
+      "baseline_sha": "3e45fda3fa163ccdd855fe52077473126375a46b",
+      "dependencies": [
+        "v1.14.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11407-story-court.yml",
+        "clean-release-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

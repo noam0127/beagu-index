@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   citation:
-    if: github.head_ref == 'release/v1.14.03-citation' || github.head_ref == 'dev/v11405-transfer-court' || github.head_ref == 'dev/v11406-communication-court'
+    if: github.head_ref == 'release/v1.14.03-citation' || github.head_ref == 'dev/v11405-transfer-court' || github.head_ref == 'dev/v11406-communication-court' || github.head_ref == 'release/v1.14.07-story-court'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -82,3 +82,25 @@ jobs:
           node -e 'const a=require("node:assert/strict"),m=require("/tmp/beagu-live-release.json");a.equal(m.environment,"production");a.equal(m.commit,"21a70cfc05289c7f45a7fec6736dffdab8e2fa19");a.equal(m.version,"v1.14.05");console.log("PASS: actual live baseline",m.version,m.commit)'
           git merge-base --is-ancestor 21a70cfc05289c7f45a7fec6736dffdab8e2fa19 HEAD
           test "$(git diff --name-only 21a70cfc05289c7f45a7fec6736dffdab8e2fa19 HEAD | wc -l)" -lt 300
+
+      - name: Verify v1.14.07 inherited citations and actual production ancestry (read-only)
+        if: github.head_ref == 'release/v1.14.07-story-court'
+        run: |
+          set -euo pipefail
+          node tests/v11405-transfer-court.cjs
+          node tests/v11401-discovery.mjs
+          node tests/ai-open-court-v11211.mjs
+          node tests/v11407-editorial-release.mjs
+          node <<'JS'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
+          const base='3e45fda3fa163ccdd855fe52077473126375a46b';
+          const read=p=>fs.readFileSync(p,'utf8'),before=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8'});
+          for(const p of ['research.html','methodology.html','ai-guide.html','llms.txt','robots.txt','sitemap.xml','js/beagu-admin-updates-v1.js'])assert.equal(read(p),before(p),p);
+          const files=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});
+          assert.doesNotMatch(files,/^(data\/|supabase\/|vercel\.json)/m);
+          console.log('PASS: inherited citations, public data, server source and administrator gate unchanged');
+          JS
+          curl --fail --silent --show-error --max-time 12 --retry 2 --retry-delay 2 --header 'Cache-Control: no-cache' "https://baeguindex.com/release-info.json?check=${GITHUB_RUN_ID}" -o /tmp/beagu-live-release.json
+          node -e 'const a=require("node:assert/strict"),m=require("/tmp/beagu-live-release.json");a.equal(m.environment,"production");a.equal(m.commit,"3e45fda3fa163ccdd855fe52077473126375a46b");a.equal(m.version,"v1.14.06");console.log("PASS: actual live baseline",m.version,m.commit)'
+          git merge-base --is-ancestor 3e45fda3fa163ccdd855fe52077473126375a46b HEAD
+          test "$(git diff --name-only 3e45fda3fa163ccdd855fe52077473126375a46b HEAD | wc -l)" -lt 300
