@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   citation:
-    if: github.head_ref == 'release/v1.14.03-citation' || github.head_ref == 'dev/v11405-transfer-court' || github.head_ref == 'dev/v11406-communication-court' || github.head_ref == 'release/v1.14.07-story-court'
+    if: github.head_ref == 'release/v1.14.03-citation' || github.head_ref == 'dev/v11405-transfer-court' || github.head_ref == 'dev/v11406-communication-court' || github.head_ref == 'release/v1.14.07-story-court' || github.head_ref == 'release/v1.15.00-harmonious-court'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -104,3 +104,13 @@ jobs:
           node -e 'const a=require("node:assert/strict"),m=require("/tmp/beagu-live-release.json");a.equal(m.environment,"production");a.equal(m.commit,"3e45fda3fa163ccdd855fe52077473126375a46b");a.equal(m.version,"v1.14.06");console.log("PASS: actual live baseline",m.version,m.commit)'
           git merge-base --is-ancestor 3e45fda3fa163ccdd855fe52077473126375a46b HEAD
           test "$(git diff --name-only 3e45fda3fa163ccdd855fe52077473126375a46b HEAD | wc -l)" -lt 300
+
+      - name: Verify inherited public citation and privacy contracts for harmonious court
+        if: github.head_ref == 'release/v1.15.00-harmonious-court'
+        run: |
+          node tests/v11405-transfer-court.cjs
+          node tests/v11401-discovery.mjs
+          node tests/ai-open-court-v11211.mjs
+          node tests/v11407-editorial-release.mjs
+          node tests/v11500-harmonious-navigation.mjs
+          node tests/participation-code-unified.mjs
