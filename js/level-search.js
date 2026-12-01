@@ -9,6 +9,7 @@
   const base = `${SUPABASE_URL}/functions/v1/beagu-level-api`;
   const $ = id => document.getElementById(id);
   const key = 'beagu-level-session-v1';
+  const homeEmbed=window.parent!==window&&document.documentElement.dataset.homeSearchEmbed==='1';
   const arcadeTargetId = new URLSearchParams(window.location.search).get('school_id');
   const homeSearchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
   if(homeSearchQuery)$('searchInput').value=homeSearchQuery;
@@ -151,6 +152,7 @@
     viewerTier=1;
     $('loginMessage').textContent = message;
     // Auth is now in the shared header; never strand logged-out visitors on a blank protected page.
+    if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);return;}
     const target=new URL('search.html',location.href);if(homeSearchQuery)target.searchParams.set('q',homeSearchQuery);window.location.replace(target.href);
   }
   function loggedIn() {
@@ -159,7 +161,7 @@
     $('searchPanel').hidden = false;
     showUpgrade();
     if(arcadeTargetValid)void openArcadeTarget();
-    else if(homeSearchQuery && $('searchInput').value.trim())void search(true);
+    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed);
   }
   async function openArcadeTarget(){
     if(!arcadeTargetValid||arcadeTargetOpened||!session)return;
