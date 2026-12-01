@@ -155,8 +155,6 @@ jobs:
           node --check tests/v11116-ui-only-browser.cjs
           node --check js/school-search-card-v1.js
           node --check js/school-game-points-v1.js
-          node --check js/school-search-card-v1.js
-          node --check js/school-game-points-v1.js
           node tests/clean-release-info-runtime.cjs
           node tests/playground-contract.cjs
           node tests/playback-contract.cjs

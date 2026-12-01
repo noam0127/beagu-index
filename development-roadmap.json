@@ -1721,6 +1721,26 @@
         "clean-release-validation.yml",
         "v11403-citation-code-only.yml"
       ]
+    },
+    {
+      "order": 79,
+      "version": "v1.15.01",
+      "name": "정돈된 코트",
+      "scope": "정돈된 코트 · 검증 버전명 하드코딩을 공통 기능 도입 기준으로 전환 · CI 공통 운영 계보·후보 메타데이터 사전검증 · 미래 버전 격리 회귀검증 및 전수 감사 · 기존 공식 기록 유지 · 새 공식 기록 제출 보류 · 사용자 기능·개인정보·권한·운영 DB·서버 변경 없음",
+      "scope_type": "verification-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.01-tidy-court",
+      "baseline_sha": "03099b8174f1026079098a2d132650dd56930c0d",
+      "dependencies": [
+        "v1.15.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml"
+      ]
     }
   ],
   "source_manifest": {
