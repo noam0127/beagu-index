@@ -255,7 +255,7 @@
   open.append(arrow);
   card.classList.add('school-card-clickable');
   card.addEventListener('click',event=>{
-   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[contenteditable],.school-detail'))return;
+   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,details,[role="button"],[role="link"],[contenteditable],.school-detail'))return;
    if(window.getSelection?.()?.toString())return;
    activationEvents.set(open,event);
    try{open.click();}finally{activationEvents.delete(open);}

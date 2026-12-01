@@ -37,6 +37,9 @@
 <script defer src="js/beagu-participation-auth-v2.js?v=112061-stability"></script>
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-court">
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
+<link rel="alternate" type="application/json" href="https://baeguindex.com/agents/release-policy.json">
+<link rel="alternate" type="text/markdown" href="https://baeguindex.com/agents/release-policy.md">
 </head>
 <body class="beagu-ui-page beagu-page-policy">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -87,8 +90,8 @@
       
     </div>
   </section>
-  <footer>배구지수 · 데이터의 공개 승인 상태는 개별 학교 열람 화면에서 확인할 수 있습니다. 이 페이지는 공개 원칙을 설명하며 원자료를 포함하지 않습니다.</footer>
+  <footer>배구지수 · 데이터의 공개 승인 상태는 개별 학교 열람 화면에서 확인할 수 있습니다. 이 페이지는 공개 원칙을 설명하며 원자료를 포함하지 않습니다.</footer><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section><section class="light-touch-visit" aria-label="방문자 수"><h2>방문자 수</h2><dl><div><dt>오늘</dt><dd data-stat="today">집계 중</dd></div><div><dt>이번 달</dt><dd data-stat="month">집계 중</dd></div><div><dt>누적</dt><dd data-stat="total">집계 중</dd></div></dl></section></footer>
 </main>
-<!-- Static public policy page; no visit or school-event tracking so existing dashboard counts are not misclassified. -->
-</body>
+<!-- Policy page displays cached aggregate counts only; no visit or school-event tracking. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script><script defer src="js/visit-stats.js?v=11405"></script></body>
 </html>

@@ -44,6 +44,7 @@ for(const file of menuPages){
  assert.ok(nav,'shared nav on '+file);
  assert.doesNotMatch(nav,/href="postit\.html"/,'locker room hidden '+file);
  const links=['index.html','search.html','statistics.html','games.html','challenge.html'];
+ if(read(file).includes('beagu-communication-court-v11406.js'))links.push('culture-reports.html','faq.html');
  assert.deepEqual([...nav.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),links,'preserved five menu destinations '+file);
 }
 const headerCSS=read('styles/beagu-site-header-v1.css');

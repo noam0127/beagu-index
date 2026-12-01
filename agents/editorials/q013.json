@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q013",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교별 조사 결과에 대한 이의제기 및 정정 절차",
+  "body": "질문: 실제 경험과 결과가 다르면 어떻게 하는가? 답변: 자발적 응답의 대표성 한계, 개인별 경험 차이, 조사연도 및 학교 매칭 오류 가능성을 구분한다. 공식 문의 경로에서 최소한의 확인 정보를 사용하여 오류를 제기한다. 객관적으로 확인되는 오류는 검토 및 정정 대상이며 응답자 식별이나 특정 점수를 유도하는 행위를 권장하지 않는다. 구체적인 처리 일정·경로는 운영 사이트에서 확인한다. 근거: 프로젝트 신고 및 재집계 방침.",
+  "source": "프로젝트 신고 및 재집계 방침.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q013.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}
