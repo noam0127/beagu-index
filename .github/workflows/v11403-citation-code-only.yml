@@ -19,10 +19,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify generated metadata and negative cases
+        run: |
+          node scripts/release-manager/generate-candidate-metadata.cjs --check
+          node tests/release-manager/metadata-contract.cjs
       - name: Release preflight (read-only live metadata)
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --max-time 12 --retry 2 --retry-delay 2 --header 'Cache-Control: no-cache' "https://baeguindex.com/release-info.json?check=${GITHUB_RUN_ID}" -o /tmp/beagu-live-release.json
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release.json
           node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release.json
       - name: Inherited citation, editorial, navigation and privacy contracts
         run: |
@@ -48,6 +52,11 @@ jobs:
         run: node scripts/release-manager/ci-dependency-audit.cjs /tmp/beagu-ci-audit.json
       - name: Future version regression in isolated worktree
         run: node scripts/release-manager/future-version-regression.cjs
+      - name: Final production baseline recheck (read-only)
+        run: |
+          set -euo pipefail
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release-final.json
+          node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release-final.json
       - name: Preserve CI audit
         if: always()
         uses: actions/upload-artifact@v4

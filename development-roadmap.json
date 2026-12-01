@@ -1741,6 +1741,26 @@
         "clean-release-validation.yml",
         "v11500-harmonious-browser.yml"
       ]
+    },
+    {
+      "order": 80,
+      "version": "v1.15.02",
+      "name": "일관된 코트",
+      "scope": "일관된 코트 · 단일 후보 원본에서 버전·설명·로드맵 자동 생성 · 운영 SHA 읽기 전용 확인 및 사전·최종 계보 검증 · 오래된 후보와 메타데이터 불일치 차단 · 기존 공식 기록 유지 · 새 공식 기록 제출 보류 · 사용자 기능·개인정보·권한·운영 DB·서버 변경 없음",
+      "scope_type": "verification-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.02-consistent-court",
+      "baseline_sha": "eae21c0187dd32add45c751ab9b8fe547af527fb",
+      "dependencies": [
+        "v1.15.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml"
+      ]
     }
   ],
   "source_manifest": {
