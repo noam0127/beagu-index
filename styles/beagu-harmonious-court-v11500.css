@@ -123,3 +123,8 @@ body:has(> .beagu-unified-header) .beagu-common-footer .minimal-notice-toggle{mi
  body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#243c5d!important;color:#edf4ff!important;border-color:#7b91ae!important}
  body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#344f73!important;color:#fff!important}
 }
+
+/* Resolve the existing transfer-home !important title rule without changing layout or content. */
+body.beagu-page-home:has(> .beagu-unified-header) main.container > .beagu-landing-hero #beaguLandingTitle{
+ font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;
+}
