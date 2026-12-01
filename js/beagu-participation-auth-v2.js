@@ -8,7 +8,7 @@
  const ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
  const survey='https://forms.gle/TPyCakK6Sj2zchRy7';
  const badge=document.getElementById('beaguLevelState');
- if(!badge)return;
+ if(!badge||document.getElementById('beaguParticipationOverlay'))return;
  let rebindRequested=false,busy=false,expiresAt='',lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
  const el=(tag,cls,text)=>{
   const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;
@@ -65,15 +65,12 @@
  const hosts=[...document.querySelectorAll('#lv1QuickAuth,#loginPanel,#compareLv1AuthPanel,#challengeAccessPanel')];
  const header=badge.closest('.beagu-level-state-container');
  const core=document.body.matches('.beagu-page-home,.beagu-page-search,.beagu-page-lv1,.beagu-page-compare,.beagu-page-playground,.beagu-page-challenge');
- let headerUI=null;
- if(header&&document.querySelector('.beagu-unified-header')){
-  const inline=el('form','beagu-header-code');inline.autocomplete='off';inline.hidden=true;
-  const input=el('input');input.type='password';input.name='participation-code';input.minLength=8;input.maxLength=120;input.required=true;input.autocomplete='off';input.spellcheck=false;input.autocapitalize='off';input.placeholder='참여코드';input.setAttribute('aria-label','참여코드');
-  const action=el('button','','→');action.type='submit';action.setAttribute('aria-label','참여코드 인증');
-  const feedback=el('span','beagu-header-code-feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
-  inline.append(input,action,feedback);header.insertBefore(inline,badge);header.classList.add('beagu-header-auth');header.removeAttribute('aria-live');badge.setAttribute('aria-live','polite');headerUI={inline,input,action,feedback};
+ // A single shared dialog owns participation-code entry. The header is an entry button only.
+ const headerReady=!!(header&&document.querySelector('.beagu-unified-header'));
+ if(headerReady){
+  header.classList.add('beagu-header-auth');
+  header.removeAttribute('aria-live');badge.setAttribute('aria-live','polite');
   if(core)document.body.classList.add('beagu-header-auth-only');
-  inline.addEventListener('submit',e=>{e.preventDefault();if(!inline.hidden)return authenticate(input,action,feedback);});
  }
  const gameForms=[...document.querySelectorAll('[data-game-lv1-form],#tierCodeForm')];
  const labelFor=n=>n>=2?'♛ Lv2 · 챌린지 달성':n>=1?'✓ Lv1 · 설문 참여 완료':'참여코드 입력';
@@ -87,14 +84,6 @@
   badge.setAttribute('aria-label',level===1?'Lv.1 인증 완료 · Lv.2 참여코드 입력':level?'인증 정보 및 해제 · '+text:'참여코드 입력');
   badge.title=level===1?'Lv.2 참여코드 입력 또는 인증 해제':level?'인증 정보 확인 및 인증 해제':'참여코드 입력';
   badge.classList.toggle('beagu-participation-earned',level>=2);
-  if(headerUI){
-   const known=verifiedLevel!==null&&verifiedToken===stored();
-   headerUI.inline.hidden=!known||level>=2;
-   headerUI.input.placeholder=level===1?'Lv.2 코드':'참여코드';
-   headerUI.input.setAttribute('aria-label',level===1?'Lv.2 참여코드':'Lv.1 참여코드');
-   if(level>=2){headerUI.input.value='';headerUI.feedback.textContent='';}
-   header.classList.toggle('beagu-header-code-visible',!headerUI.inline.hidden);
-  }
   for(const host of hosts)host.dataset.beaguParticipationLevel=String(level);
   for(const item of document.querySelectorAll('[data-beagu-participation-game-trigger]'))
    item.hidden=level>=1;
@@ -148,7 +137,7 @@
    legacy.setAttribute('aria-hidden','true');
    legacy.inert=true;
   }
-  if(core&&headerUI)host.classList.add('beagu-retired-auth-card');
+  if(core&&headerReady)host.classList.add('beagu-retired-auth-card');
  }
  for(const legacy of gameForms){
   legacy.classList.add('beagu-participation-legacy');
@@ -298,7 +287,7 @@
  window.addEventListener('beagu:level-state-updated',event=>{
   const n=event.detail?.level;
   if(Number.isInteger(n)&&n>=0&&n<=2){verifiedToken=stored();verifiedLevel=n;verifiedProvisional=typeof event.detail?.provisional==='boolean'?event.detail.provisional:null;verifiedAccount=n===2&&event.detail?.accountLevel===3?3:n;paint(n);handleChallengeEntry(n);}
-  else {if(verifiedToken!==stored()){verifiedLevel=null;verifiedToken='';verifiedProvisional=null;verifiedAccount=0;}if(headerUI){headerUI.inline.hidden=true;header.classList.remove('beagu-header-code-visible');}badge.textContent=event.detail?.status==='checking'?'확인 중':'확인 불가';}
+  else {if(verifiedToken!==stored()){verifiedLevel=null;verifiedToken='';verifiedProvisional=null;verifiedAccount=0;}badge.textContent=event.detail?.status==='checking'?'확인 중':'확인 불가';}
  });
  window.addEventListener('beagu:participation-open',open);
  const level=Number(badge.dataset.level);
