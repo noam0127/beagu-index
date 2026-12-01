@@ -1761,6 +1761,27 @@
         "clean-release-validation.yml",
         "v11500-harmonious-browser.yml"
       ]
+    },
+    {
+      "order": 81,
+      "version": "v1.15.03",
+      "name": "스스로 검증하는 코트",
+      "scope": "스스로 검증하는 코트 · 동일 후보 SHA 기준 CI 자동 집계 및 누락·실패·대기·건너뛰기 구분 · 관리자 등록 적격성 자동 판정과 간편 업데이트 주소 생성 · 읽기 전용 결과 보고서 · 기존 공식 기록 유지 · 새 공식 기록 제출 보류 · 개인정보·권한·운영 DB·서버 변경 없음",
+      "scope_type": "verification-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.03-self-verifying-court",
+      "baseline_sha": "4049889a5e33fa78da4455ba5df04053951d3faf",
+      "dependencies": [
+        "v1.15.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml"
+      ]
     }
   ],
   "source_manifest": {
