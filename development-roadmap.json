@@ -1663,6 +1663,25 @@
         "clean-release-validation.yml",
         "school-first-landing.yml"
       ]
+    },
+    {
+      "order": 76,
+      "version": "v1.14.06",
+      "name": "소통하는 코트",
+      "scope": "독립 원고 발행 틀·좌측 메뉴·홈 간소화·공개 게시판; 신규 원고 없음",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11406-communication-court",
+      "pr": 359,
+      "baseline_sha": "21a70cfc05289c7f45a7fec6736dffdab8e2fa19",
+      "dependencies": [
+        "v1.14.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11406-communication-court.yml",
+        "clean-release-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

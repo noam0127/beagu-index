@@ -17,16 +17,16 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
     const hero=page.locator('.beagu-landing-hero');
     await hero.waitFor({state:'visible'});
-    assert.equal(await hero.locator('h1').innerText(),'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
+    const compact=await hero.locator('.beagu-home-quicklinks').count()>0;
+    assert.equal(await hero.locator('h1').innerText(),compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
     const fonts=await page.evaluate(async()=>{const faces=await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Pretendard','선생님 학교')));return faces.map(f=>f.some(x=>x.status==='loaded'))});
     assert.deepEqual(fonts,[true,true,true]);assert.deepEqual(failed,[]);
-    const metrics=await page.evaluate(()=>{
-     const selectors=['#beaguLandingTitle','.beagu-landing-lead','.beagu-landing-description','.beagu-landing-primary','#beaguQ50Title','.beagu-q50-question','.beagu-name-origin summary'];
+    const metrics=await page.evaluate(compact=>{
+     const selectors=compact?['#beaguLandingTitle','.beagu-home-quicklinks a:nth-child(1)','.beagu-home-quicklinks a:nth-child(2)','.beagu-home-quicklinks a:nth-child(3)','.beagu-home-quicklinks a:nth-child(4)']:['#beaguLandingTitle','.beagu-landing-lead','.beagu-landing-description','.beagu-landing-primary','#beaguQ50Title','.beagu-q50-question','.beagu-name-origin summary'];
      return selectors.map(selector=>{const el=document.querySelector(selector),s=getComputedStyle(el),b=el.getBoundingClientRect();return {selector,size:parseFloat(s.fontSize),family:s.fontFamily,x:b.x,right:b.right,scroll:el.scrollWidth,client:el.clientWidth,height:b.height}});
-    });
+    },compact);
     for(const m of metrics){assert(m.x>=-1&&m.right<=width+1,JSON.stringify(m));assert(m.scroll<=m.client+2,JSON.stringify(m));assert(m.family.includes('Pretendard'),JSON.stringify(m))}
-    assert(metrics[0].size>=26);assert(metrics[1].size>=15);assert(metrics[2].size>=15);assert(metrics[3].size>=20);assert(metrics[3].height>=48);
-    assert.equal(await page.locator('.beagu-q50-bars li').count(),11);
+    assert(metrics[0].size>=26);if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));assert.deepEqual(await hero.locator('.beagu-home-quicklinks a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['search.html','statistics.html','culture-reports.html','faq.html']);assert.equal(await page.locator('.beagu-q50-bars li').count(),0);assert.equal(await page.locator('.beagu-survey-purpose').count(),0);}else{assert(metrics[1].size>=15);assert(metrics[2].size>=15);assert(metrics[3].size>=20);assert(metrics[3].height>=48);assert.equal(await page.locator('.beagu-q50-bars li').count(),11);}
     // v1.14.04: validate the new explanation links and enlarged purpose heading
     if (await page.locator('#beagu-home-reading-v11404').count()) {
       const purpose=page.locator('.beagu-q50-purpose h3');
@@ -53,7 +53,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       console.log('PASS v1.14.04 reading cards',width,colorScheme,JSON.stringify(reading));
     }
 
-    const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();
+    if(compact){await page.goto(origin+'/about.html');assert.equal(await page.getByText(originText,{exact:true}).count(),1);await page.goto(origin+'/index.html');}else{const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();}
     for(const selector of ['#beaguLevelState','[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),1,selector);
     const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});

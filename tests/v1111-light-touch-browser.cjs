@@ -148,7 +148,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.ok(cardLayout.every(x=>x.year==='2025년 기준'&&x.inside&&x.right&&x.sameRow),JSON.stringify(cardLayout));
  assert.equal(await page.getByText('학교별 근무난이도 게임으로 확인하기',{exact:true}).count(),0);
  assert.equal(await page.getByText('새로고침마다 변경',{exact:true}).count(),0);
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
  assert.equal(await page.locator('.beagu-common-footer .light-touch-visit').count(),1);
@@ -198,7 +198,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  await page.goto(origin+(tier?'/search-lv1.html':'/search.html'));
  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
  assert.equal(await page.locator('#beaguInterest li').count(),10);assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
  assert.equal(await page.locator('#beaguTodaySchools').count(),0);
