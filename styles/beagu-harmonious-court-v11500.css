@@ -134,3 +134,10 @@ body:is(.beagu-page-search,.beagu-page-lv1):has(> .beagu-unified-header) > main.
 
 /* Detail page inherited a wider fullset layout; keep its grid and cap only the shell. */
 body.beagu-page-report:has(> .beagu-unified-header) > main.layout{max-width:1200px}
+
+/* Survey is the only shared page with its main nested in a dedicated shell.
+   Preserve the existing 850px shell and apply the common panel and heading rules. */
+body.beagu-page-survey:has(> .beagu-unified-header) .survey-shell > main.survey-panel{
+ box-sizing:border-box;max-width:100%;min-width:0;border-radius:var(--beagu-comfort-card-radius);padding:var(--beagu-comfort-padding);box-shadow:none;
+}
+body.beagu-page-survey:has(> .beagu-unified-header) .survey-panel h1{font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;word-break:keep-all;overflow-wrap:anywhere}
