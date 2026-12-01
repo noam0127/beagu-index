@@ -1439,6 +1439,288 @@
       "tests": [
         "clean-release-validation.yml"
       ]
+    },
+    {
+      "order": 65,
+      "version": "v1.12.11",
+      "name": "AI에게 열린 코트",
+      "scope": "AI 공개 안내·검색 로봇 정책·질문 복사, 기존 권한과 자료 보존",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v11211-ai-open-court",
+      "pr": 347,
+      "baseline_sha": "183d1efb6e8b36417d7d08cd6ec07d6138358fa4",
+      "dependencies": [
+        "v1.12.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
+    },
+    {
+      "order": 66,
+      "version": "v1.13.00",
+      "name": "지능형 코트",
+      "scope": "지능형 코트 · 공개 학교명부 기반 자연어 검색 및 읽기 전용 로컬 API 검증 · 학교 상세 AI 도구를 2026 조사 결과 위로 이동 · 현재 학교정보 복사 및 서버 재인증·레벨별 승인자료 제한 · 공지사항 7개 화면 본문 최하단 · 원응답·인증정보·비공개 문항 제외 · 외부 자동전송 없음 · 운영 API 공개 및 실제 배포 미실시",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11300-intelligent-court",
+      "pr": 348,
+      "tests": [
+        {
+          "name": "Pre-metadata code validation",
+          "result": "PASS",
+          "count": 22,
+          "sha": "2248807a6a61b31cdf7cda1baf98f545dbead1da",
+          "runs": [
+            46385103201,
+            46385103135
+          ],
+          "scope": "mock auth, local HTTP, existing CI regressions"
+        },
+        {
+          "name": "Final metadata CI",
+          "result": "PENDING"
+        }
+      ],
+      "last_verified_candidate_sha": "2248807a6a61b31cdf7cda1baf98f545dbead1da",
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED"
+    },
+    {
+      "order": 67,
+      "version": "v1.13.01",
+      "name": "정확한 지능형 코트",
+      "scope": "AI 도구 상단 배치, 서버 재인증 Lv.2 동기화, 공식정보와 인식조사 구분 및 자료 상태·해석·외부 AI 안내",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11301-accurate-intelligent-court",
+      "pr": 350,
+      "baseline_sha": "8740f810de47a3a7844d2afa03d9ec1ebf09dd0d",
+      "dependencies": [
+        "v1.13.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
+    },
+    {
+      "order": 68,
+      "version": "v1.13.02",
+      "name": "원클릭 코트",
+      "scope": "관리자 간편 업데이트 및 학교별 AI 도구, 커뮤니티 연결",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11302-one-click-court",
+      "baseline_sha": "1d1adb8cf8f24c1b5ea72f4a785fc232bbf55063",
+      "dependencies": [
+        "v1.13.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "site-release-manager-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
+    },
+    {
+      "order": 69,
+      "version": "v1.13.03",
+      "name": "안전한 AI 코트",
+      "scope": "학교별 AI 상자 통합 및 공통 서버 조회 예산 보호 후보",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11303-safe-ai-court",
+      "baseline_sha": "003354fef686f2945c8fed24e7fd3edcbc6a089b",
+      "dependencies": [
+        "v1.13.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
+    },
+    {
+      "order": 70,
+      "version": "v1.13.04",
+      "name": "열린 지능형 코트",
+      "scope": "사용자 승인 AI 활용 정책 원문 및 레벨별 직접 복사 안내·개인화 질문 반영",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11304-open-intelligent-court",
+      "baseline_sha": "140b443516fb05c0534ab4fe849b5febca8c7825",
+      "dependencies": [
+        "v1.13.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
+    },
+    {
+      "order": 71,
+      "version": "v1.14.01",
+      "name": "발견되는 코트",
+      "scope": "초등학교 선생님의 AI 대화에서 배구지수 발견·소개·인용을 제1원칙으로 공개 지식 콘텐츠와 검색 접근성 개선, 기존 권한과 보호막 유지 · v1.14.00 연결된 코트의 로컬 읽기 전용 MCP 후보 및 공식 SDK 검증 통합, 독립 등록 보류",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11401-discovered-court",
+      "pr": 354,
+      "baseline_sha": "ef7638597579292b57c1a40e8742ee26fc37f300",
+      "dependencies": [
+        "v1.13.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11401-discovery.yml",
+        "v11400-connected-court.yml",
+        "clean-release-validation.yml"
+      ],
+      "integrated_candidate": {
+        "version": "v1.14.00",
+        "name": "연결된 코트",
+        "source_sha": "78a2b04344f21b71cffa1a17706ca281441d7554",
+        "mode": "FILE_INTEGRATION_NOT_PRODUCTION_MERGE"
+      }
+    },
+    {
+      "order": 72,
+      "version": "v1.14.02",
+      "name": "측정하는 코트",
+      "scope": "AI 유입·기기 자동 통계, 관리자 UI 정리, 문답 및 수동 관리 제외",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11402-measurement-court",
+      "baseline_sha": "3ebda3087051451d411824a49a3c08fe70417ac8",
+      "dependencies": [
+        "v1.14.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11402-measurement.yml"
+      ]
+    },
+    {
+      "order": 73,
+      "version": "v1.14.03",
+      "name": "인용되는 코트",
+      "scope": "기존 공개 조사보고서 인용 정보 및 구조화 데이터 보강, 공개 통계 및 접근권한 유지",
+      "status": "DEPLOYED",
+      "branch": "release/v1.14.03-citation",
+      "pr": 356,
+      "baseline_sha": "97553dc4d977b8f17c4fab4c2027f2263c9c7eac",
+      "dependencies": [
+        "v1.14.02"
+      ],
+      "admin_registration": "VERIFIED",
+      "production": "DEPLOYED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml"
+      ],
+      "commit": "1e13d3d9b21293165d86e58b21d4d4ec7674837c"
+    },
+    {
+      "order": 74,
+      "version": "v1.14.04",
+      "name": "학문하는 코트",
+      "scope": "홈 화면 문맥·설명형 이동 카드·공개 안내문 9종 및 학술 근거 보강",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "content/academic-evidence-20261201",
+      "pr": 357,
+      "baseline_sha": "1e13d3d9b21293165d86e58b21d4d4ec7674837c",
+      "dependencies": [
+        "v1.14.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "school-first landing offline browser validation"
+      ]
+    },
+    {
+      "order": 75,
+      "version": "v1.14.05",
+      "name": "전보를 준비하는 코트",
+      "scope": "전보 중심 홈·접이식 자료 해석·공개 화면 공통 하단",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11405-transfer-court",
+      "pr": 358,
+      "baseline_sha": "a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224",
+      "dependencies": [
+        "v1.14.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11405-transfer-court.yml",
+        "clean-release-validation.yml",
+        "school-first-landing.yml"
+      ]
+    },
+    {
+      "order": 76,
+      "version": "v1.14.06",
+      "name": "소통하는 코트",
+      "scope": "독립 원고 발행 틀·좌측 메뉴·홈 간소화·공개 게시판; 신규 원고 없음",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11406-communication-court",
+      "pr": 359,
+      "baseline_sha": "21a70cfc05289c7f45a7fec6736dffdab8e2fa19",
+      "dependencies": [
+        "v1.14.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11406-communication-court.yml",
+        "clean-release-validation.yml"
+      ]
+    },
+    {
+      "order": 77,
+      "version": "v1.14.07",
+      "name": "이야기하는 코트",
+      "scope": "인간용·로봇용 98편 발행, 비공개 질문 작성 UI 삭제, 버전 표시 우측 최하단",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.14.07-story-court",
+      "pr": 360,
+      "baseline_sha": "3e45fda3fa163ccdd855fe52077473126375a46b",
+      "dependencies": [
+        "v1.14.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11407-story-court.yml",
+        "clean-release-validation.yml"
+      ]
+    },
+    {
+      "order": 78,
+      "version": "v1.15.00",
+      "name": "조화로운 코트",
+      "scope": "조화로운 코트 · 21개 페이지 공통 메뉴 통일 · 참여코드 인증창 단일화 · 푸터 디버그 제거 · 버튼 선택·포커스 가독성 개선 · 인간·로봇 PC·모바일 검증 · 기존 열람 권한과 개인정보 보호 유지",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.00-harmonious-court",
+      "pr": 361,
+      "baseline_sha": "95be17bbe8ab1ff520679a340b0cb80d20509d8c",
+      "dependencies": [
+        "v1.14.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11500-harmonious-browser.yml",
+        "clean-release-validation.yml",
+        "v11403-citation-code-only.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -48,7 +48,7 @@
     anchor.setAttribute('aria-label',school.name+' 학교 상세페이지 보기');
     host.style.cursor='pointer';
     host.onclick=event=>{
-      if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[role="link"]')||window.getSelection?.()?.toString())return;
+      if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,textarea,label,summary,details,[role="button"],[role="link"]')||window.getSelection?.()?.toString())return;
       anchor.click();
     };
     const header=el('div','beagu-home-school-top');

@@ -26,6 +26,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const headers={'access-control-allow-origin':origin,'content-type':'application/json'};
        return route.fulfill({status:200,headers,body:JSON.stringify({school:{school_id:'7003915',school_name:'검증초등학교',region:'부산',eligible:true,difficulty:'normal'}})});
       }
+      if(url.origin==='https://cdn.jsdelivr.net'&&url.pathname==='/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')return route.fulfill({contentType:mime['.js'],body:`window.supabase={createClient(){return {functions:{invoke:async(name,{body}={})=>{if(name!=='beagu-telemetry-v2')throw Error('Unexpected fixture function '+name);return {data:body?.action==='visit'?{today:12,month:34,total:56}:{ok:true},error:null};}}}}};`});
       if(url.origin!==origin)return route.abort();
       const relative=decodeURIComponent(url.pathname).replace(/^\/+/, '');
       if(!relative||relative.includes('..'))return route.abort();
@@ -39,7 +40,13 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
      assert.equal(await page.locator('article[data-game]').count(),4);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
-     assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+     if(await page.locator('#beagu-primary-nav').count()){
+       const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+       const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
+       assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),links);
+       if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
+       else await menu.waitFor({state:'visible'});
+     }else{if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
      const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,columns:getComputedStyle(document.querySelector('.playground-grid')).gridTemplateColumns.split(' ').length}));

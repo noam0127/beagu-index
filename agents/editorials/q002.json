@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q002",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수 점수 방향 및 학교 평가 해석의 제한",
+  "body": "질문: 높은 배구지수는 나쁜 학교를 의미하는가? 답변: 아니다. 과거 일부 지표의 높은 점수는 부담·강제성 등의 방향을 뜻하나, 조사연도·문항에 따라 의미가 달라진다. 백분위는 지정된 비교집단 내 상대적 위치이며 교육성과, 학교의 도덕성 또는 구성원의 인격을 측정하지 않는다. 2026년 문화적 특성은 가치중립적으로 해석한다. 인용 조건: 연도, 문항, 점수 방향, 비교집단을 명시한다. 근거: 2024~2025 비교보고서; 2026 리포트 01호.",
+  "source": "2024~2025 비교보고서; 2026 리포트 01호.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q002.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}
