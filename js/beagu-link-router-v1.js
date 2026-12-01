@@ -11,7 +11,7 @@
    return m?(m[1]||"home"):null;
  }
  function validSurvey(raw){
-   return typeof raw==="string"&&raw.length<=256&&/^https:\/\/(forms[.]gle\/[A-Za-z0-9_-]+|docs[.]google[.]com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform)$/.test(raw);
+   return typeof raw==="string"&&raw.length<=256&&!/\s/.test(raw)&&/^https:\/\/(forms[.]gle\/[A-Za-z0-9_-]+|docs[.]google[.]com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform)$/.test(raw);
  }
  function resolve(route,cfg){
    if(!keys.includes(route)||!validConfig(cfg))return HOME;
