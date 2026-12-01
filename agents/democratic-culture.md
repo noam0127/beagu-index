@@ -42,6 +42,10 @@
 
 - Ball, S. J. (2003). The teacher's soul and the terrors of performativity. Journal of Education Policy, 18, 215–228.
 
+- Morrison, E. W. (2014). Employee Voice and Silence. Annual Review of Organizational Psychology and Organizational Behavior, 1, 173–197.
+
+- Morrison, E. W., & Milliken, F. J. (2000). Organizational Silence: A Barrier to Change and Development in a Pluralistic World. Academy of Management Review, 25(4), 706–725.
+
 ## 이 내용을 어떻게 활용할까요?
 학교문화의 개선은 높은 지수를 얻는 데서 끝나지 않습니다. 의견을 듣고 갈등을 해결하며 합리적으로 함께 결정하는 실제 과정이 중요합니다.
 교직문화의 다양한 요소 살펴보기
@@ -61,6 +65,8 @@
 - Psychological safety and learning behavior in work teams: https://doi.org/10.2307/2666999
 
 - The teacher's soul and the terrors of performativity: https://doi.org/10.1080/0268093022000043065
+
+- Organizational Silence: A Barrier to Change and Development in a Pluralistic World: https://doi.org/10.5465/amr.2000.3707697
 
 - 교직문화의 다양한 요소 살펴보기: https://baeguindex.com/school-culture.html
 
