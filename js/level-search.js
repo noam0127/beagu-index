@@ -161,7 +161,7 @@
     $('searchPanel').hidden = false;
     showUpgrade();
     if(arcadeTargetValid)void openArcadeTarget();
-    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed);
+    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1');
   }
   async function openArcadeTarget(){
     if(!arcadeTargetValid||arcadeTargetOpened||!session)return;

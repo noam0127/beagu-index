@@ -102,7 +102,9 @@ const server=http.createServer((req,res)=>{
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
    const region=page.locator('#regionTab');
-   await region.click();
+   assert.equal(await region.isVisible(),false);
+   assert.equal(await page.locator('#regionPanel').isVisible(),true);
+   assert.equal(await page.locator('#schoolPanel').isVisible(),false);
    assert.equal(await region.getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');

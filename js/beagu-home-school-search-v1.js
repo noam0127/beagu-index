@@ -7,14 +7,14 @@ const form=document.querySelector('.beagu-home-school-search'),input=document.ge
 if(!form||!input||!section||!cards||!status||!pager||!prev||!next||!pageText)return;
 const frame=document.getElementById('homeSchoolProtected');if(!frame)return;
 const PAGE_SIZE=20,ID=/^[A-Z0-9]{7}$/;
-let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,submitted=false,shownTier=0;
+let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0;
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
-function protectedResults(q){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');frame.hidden=false;frame.src=u.href;}
+function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true);}});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
 function data(){if(!dataPromise)dataPromise=Promise.allSettled([read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x)),read('data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2').then(x=>x.schoolIdsByYear)]);return dataPromise;}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};
-function links(){for(const {school,open} of activeCards){open.href=(tier()>=1?'search-lv1.html':'school-report.html')+'?school_id='+encodeURIComponent(school.school_id);}}
+function links(){for(const {school,open} of activeCards){open.href=(shownTier>=1?'search-lv1.html':'school-report.html')+'?school_id='+encodeURIComponent(school.school_id);}}
 function levelChanged(){links();const n=tier();if(!section.hidden&&keyword&&n!==shownTier)void search(true,false);}
 window.addEventListener('beagu:level-state-updated',levelChanged);window.addEventListener('beagu:participation-authenticated',levelChanged);window.addEventListener('beagu:participation-logged-out',levelChanged);window.addEventListener('beagu:level-state-change',levelChanged);
 async function find(q,p){
@@ -40,7 +40,7 @@ async function search(reset,explicit=false,forcePublic=false){
  if(reset){page=0;keyword=input.value.trim().slice(0,80);}
  const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
  if(!keyword){section.hidden=true;return;}
- section.hidden=false;if(shownTier>=1){protectedResults(keyword);return;}status.textContent='학교를 찾는 중…';
+ section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}status.textContent='학교를 찾는 중…';
  try{const result=await find(keyword,page);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){status.textContent+=' · 검색 결과가 없습니다.';return;}
  if(explicit&&!fallback&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id)))window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');
  render(rows,new Map(),null,false);
