@@ -15,7 +15,7 @@
 
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
-    if(section!=="adminDashboard")window.BeaguHomeNoticeAdmin?.reset();
+    if(section!=="adminDashboard"){window.BeaguHomeNoticeAdmin?.reset();window.BeaguCultureBoardAdmin?.reset();}
     notice.textContent = message;
     notice.classList.toggle("error", error);
   }
@@ -404,6 +404,7 @@
      window.BeaguCivicAdmin?.mount(proof.role);
     window.BeaguMembersAdmin?.mount(proof.role);
     window.BeaguHomeNoticeAdmin?.mount(proof.role);
+    window.BeaguCultureBoardAdmin?.mount(proof.role);
     await loadMetrics();
     if(liveTimer===null)liveTimer=window.setInterval(()=>{
       if(!document.hidden&&!$("adminDashboard").hidden)refreshLiveSafely();

@@ -24,7 +24,7 @@ drawer.addEventListener('close',function(){document.body.style.overflow=previous
 })();
 (function(){
 'use strict';var input=document.getElementById('beagu-qna-search');if(!input)return;
-var entries=Array.from(document.querySelectorAll('[data-beagu-qna]'));var count=document.getElementById('beagu-qna-count');
-function filter(){var q=input.value.trim().toLocaleLowerCase('ko');var n=0;entries.forEach(function(e){var match=!q||e.textContent.toLocaleLowerCase('ko').includes(q);e.hidden=!match;if(match)n++;});if(count)count.textContent=n+'개 질문';}
-input.addEventListener('input',filter);filter();
+var count=document.getElementById('beagu-qna-count');
+function filter(){var q=input.value.trim().toLocaleLowerCase('ko');var n=0;Array.from(document.querySelectorAll('[data-beagu-qna]')).forEach(function(e){var match=!q||e.textContent.toLocaleLowerCase('ko').includes(q);e.hidden=!match;if(match)n++;});if(count)count.textContent=n+'개 질문';}
+input.addEventListener('input',filter);document.addEventListener('beagu-qna-updated',filter);filter();
 })();

@@ -16,7 +16,10 @@ jobs:
         with:
           node-version: '22'
       - run: node --check js/beagu-communication-court-v11406.js
+      - run: node --check js/beagu-culture-board-public-v1.js
+      - run: node --check js/beagu-culture-board-admin-v1.js
       - run: node tests/v11406-communication-court.cjs
+      - run: node --test tests/v11406-board-api.mjs
       - run: node tests/v11405-transfer-court.cjs
       - run: node tests/survey-disclosure-v11122.cjs
       - run: node tests/v11401-discovery.mjs

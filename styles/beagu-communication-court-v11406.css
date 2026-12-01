@@ -24,3 +24,5 @@
 .beagu-board-item>p{margin:12px 0 2px}
 .beagu-board-item[hidden]{display:none!important}
 .beagu-board-search{display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--paper,#fff);color:var(--ink,#173453);font:inherit}
+
+.beagu-board-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.beagu-board-button{display:inline-block;min-height:44px;padding:10px 16px;border:1px solid #174ca1;border-radius:9px;background:#174ca1;color:white;font:inherit;cursor:pointer;margin:10px 0}.beagu-board-button:disabled{opacity:.55;cursor:default}#beagu-question-form{display:grid;gap:10px}#beagu-question-form label{word-break:keep-all}#beagu-question-form input[type=checkbox]{width:18px;height:18px;vertical-align:middle} .beagu-board-article{overflow-wrap:anywhere}
