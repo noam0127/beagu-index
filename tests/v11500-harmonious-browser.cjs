@@ -28,6 +28,22 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),links,file+' static routes');
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
+   // v1.15.06: computed style on all public pages in both rendering modes.
+   const comfort=await page.evaluate(()=>{
+    const body=getComputedStyle(document.body),main=document.querySelector('body > main');
+    const heading=main?.querySelector('h1');
+    return {title:heading?parseFloat(getComputedStyle(heading).fontSize):null,
+      line:heading?parseFloat(getComputedStyle(heading).lineHeight):null,
+      radius:body.getPropertyValue('--beagu-comfort-card-radius').trim(),
+      button:body.getPropertyValue('--beagu-comfort-button-radius').trim(),
+      mainWidth:main?parseFloat(getComputedStyle(main).maxWidth):null,
+      inputFonts:[...document.querySelectorAll('.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input')].filter(el=>el.getClientRects().length).map(el=>parseFloat(getComputedStyle(el).fontSize))};
+   });
+   assert.equal(comfort.radius,'12px',file+' card token');
+   assert.equal(comfort.button,'8px',file+' button token');
+   assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=1200,file+' bounded main');
+   if(comfort.title!==null){assert.ok(comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
+   for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(robot){
     assert.equal(await page.locator('#beagu-nav-toggle,#beaguParticipationOverlay,.beagu-release-panel').count(),0,file+' no generated UI');
     await nav.waitFor({state:'visible'});
