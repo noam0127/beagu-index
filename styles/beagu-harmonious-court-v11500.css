@@ -49,3 +49,77 @@ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.se
 body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="true"]{background:#2458d3!important;color:#fff!important;border-color:#2458d3!important;box-shadow:none!important}
 body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#fff!important;color:#334155!important;border-color:#d7dee8!important}
 body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#eef3ff!important;color:#173d9a!important}
+
+/* v1.15.06: common public layout tokens. Keep existing content, states, charts
+   and navigation DOM; scope to the 21 pages with the shared semantic header. */
+body:has(> .beagu-unified-header){
+ --beagu-comfort-title:clamp(28px,3vw,32px);
+ --beagu-comfort-section:clamp(20px,2.2vw,24px);
+ --beagu-comfort-body:16px;
+ --beagu-comfort-note:14px;
+ --beagu-comfort-card-radius:12px;
+ --beagu-comfort-button-radius:8px;
+ --beagu-comfort-gap:clamp(24px,3vw,32px);
+ --beagu-comfort-padding:clamp(16px,2.5vw,24px);
+}
+body:has(> .beagu-unified-header) > main{
+ box-sizing:border-box;max-width:1200px;min-width:0;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main{
+ max-width:760px;
+}
+body:has(> .beagu-unified-header) > main :is(h1,h2,h3,p,li,label){word-break:keep-all;overflow-wrap:anywhere}
+body:has(> .beagu-unified-header) > main h1{
+ font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;
+}
+body:has(> .beagu-unified-header) > main h2{
+ font-size:var(--beagu-comfort-section);line-height:1.45;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-landing-note,.field-label,.school-meta,.percentile-note,.beagu-survey-meta,.beagu-card-interpretation>summary,.beagu-card-interpretation>p,.beagu-level-guide-note,.beagu-level-guide-disclaimer,.history-intro){
+ font-size:var(--beagu-comfort-note)!important;line-height:1.6!important;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main{
+ font-size:var(--beagu-comfort-body);line-height:1.7;
+}
+body.beagu-ui-page:has(> .beagu-unified-header){
+ --beagu-public-title:var(--beagu-comfort-title);
+ --beagu-public-section:var(--beagu-comfort-section);
+ --beagu-public-body:var(--beagu-comfort-body);
+ --beagu-public-note:var(--beagu-comfort-note);
+ --beagu-public-action:16px;
+ font-size:16px;line-height:1.65;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-search-hero,.playground-intro,.playground-card,.beagu-level-guide-card,.beagu-level-guide-flow,.school-card,.beagu-home-school,.content-card,.beagu-ai-panel,.beagu-board-item){
+ border-radius:var(--beagu-comfort-card-radius)!important;
+ box-shadow:none!important;
+}
+body:has(> .beagu-unified-header) > main :is(.playground-intro,.beagu-level-guide-card,.beagu-level-guide-flow,.beagu-board-item){
+ padding:var(--beagu-comfort-padding)!important;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-board-item,.beagu-level-guide-card,.playground-content) :is(p,li){
+ font-size:16px;line-height:1.7;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main > :is(section,aside){
+ border-radius:12px;padding:var(--beagu-comfort-padding);margin-block:var(--beagu-comfort-gap);box-shadow:none;
+}
+body:has(> .beagu-unified-header) :is(.beagu-nav-toggle,.search-tab,.beagu-sort-direction,.tier-button,.beagu-board-button,.beagu-level-guide-action,.playground-actions a,.view-button,.beagu-ai-actions button,#beaguParticipationSubmit,#beaguParticipationLogout,.beagu-home-quicklinks a){
+ border-radius:var(--beagu-comfort-button-radius)!important;min-height:44px;box-sizing:border-box;
+}
+body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode){
+ font-size:16px!important;min-height:44px;box-sizing:border-box;max-width:100%;border-radius:8px!important;
+}
+body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode):focus-visible{
+ outline:3px solid #2458d3!important;outline-offset:2px;
+}
+body:has(> .beagu-unified-header) .beagu-participation-dialog{border-radius:12px;padding:var(--beagu-comfort-padding)}
+body:has(> .beagu-unified-header) .beagu-participation-dialog h2{font-size:24px;line-height:1.4}
+body:has(> .beagu-unified-header) :is(#beaguParticipationDescription,#beaguParticipationForm label,#beaguParticipationMessage){font-size:14px;line-height:1.6}
+body:has(> .beagu-unified-header) .beagu-common-footer .minimal-notice-toggle{min-height:44px}
+@media(max-width:768px){
+ body:has(> .beagu-unified-header){--beagu-comfort-padding:16px;--beagu-comfort-gap:24px}
+ body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode){font-size:16px!important}
+}
+@media(prefers-color-scheme:dark){
+ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#243c5d!important;color:#edf4ff!important;border-color:#7b91ae!important}
+ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#344f73!important;color:#fff!important}
+}
