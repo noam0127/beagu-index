@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
 const {run}=require('./generate-candidate-metadata.cjs');
+const {assertScope}=require('./candidate-scope.cjs');
 const {fetchLive,validateLive}=require('./read-live-production.cjs');
 const {policy}=require('./ci-readiness.cjs');
 const {inspect}=require('./operation-agent.cjs');
@@ -21,7 +22,7 @@ async function main(){
  const live=validateLive(await fetchLive(),record,x=>JSON.parse(git('show',x+':release-info.json')));
  execFileSync('git',['merge-base','--is-ancestor',live.commit,sha]);
  const changed=git('diff','--name-only',live.commit,sha).split('\n').filter(Boolean);assert.ok(changed.length>0&&changed.length<300);
- if(record.scope_type==='verification-only')for(const p of changed)assert.match(p,/^(tests\/|\.github\/workflows\/|scripts\/release-manager\/|docs\/releases\/|release-info\.json$|release-candidate\.json$|development-roadmap\.json$)/);
+ assertScope(record.scope_type,changed);
  // Current collision audit is separate from archived evidence; do not overwrite downloaded files.
  process.env.BEAGU_OPERATION_AUDIT_PATH='/tmp/beagu-current-operation-audit-'+process.pid+'.json';
  try{await inspect(record,sha);}finally{fs.rmSync(process.env.BEAGU_OPERATION_AUDIT_PATH,{force:true});}

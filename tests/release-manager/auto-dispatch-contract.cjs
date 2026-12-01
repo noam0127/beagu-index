@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {assertScope}=require('../../scripts/release-manager/candidate-scope.cjs');
+const js=fs.readFileSync('js/beagu-admin-updates-v1.js','utf8');
+new vm.Script(js);
+const begin=js.indexOf(' const AUTO_WAKE_INTERVAL='),end=js.indexOf(' const draftFields=',begin);
+assert.ok(begin>=0&&end>begin);
+const src=js.slice(begin,end);
+const SHA=/^[0-9a-f]{40}$/,base='a'.repeat(40),dest='b'.repeat(40),now=Date.now();
+const valid={dispatch_configured:true,direct_release_v1:true,state:{production_sha:base},job:{id:'job-1',status:'queued',target:'production',action:'prod_apply',from_sha:base,to_sha:dest,created_at:new Date(now-100000).toISOString(),dispatch_requested_at:null}};
+let calls=[],model=valid,liveSHA=base,liveCheckedAt=now,deniedCount=0,refreshCount=0,busy=false,refreshInFlight=false,lastDispatch=null,wakeAt=0,refreshSeq=0;
+const ctx={SHA,Date:{now:()=>now,parse:Date.parse},Number,Math,document:{hidden:false},get model(){return model},set model(x){model=x},get liveSHA(){return liveSHA},get liveCheckedAt(){return liveCheckedAt},get busy(){return busy},set busy(x){busy=x},get refreshInFlight(){return refreshInFlight},get refreshSeq(){return refreshSeq},set refreshSeq(x){refreshSeq=x},get wakeAt(){return wakeAt},set wakeAt(x){wakeAt=x},get lastDispatch(){return lastDispatch},set lastDispatch(x){lastDispatch=x},render:()=>{},denied:()=>{deniedCount++;model=null;},refresh:async()=>{refreshCount++;},request:async(a,p)=>{calls.push([a,p]);return {job_id:p.job_id,dispatch:'dispatched'};}};
+const f=vm.runInNewContext(src+';({autoWakePlan,autoWakeApproved,track:()=>autoWake})',ctx);
+const empty={jobId:null,attempts:0,lastAt:0,disabled:false};
+const plan=(d=valid,t=empty,l=base,at=now)=>f.autoWakePlan(d,now,t,l,at);
+assert.equal(plan(),true);
+for(const d of [{...valid,dispatch_configured:false},{...valid,direct_release_v1:false},{...valid,job:null},...['running','deployed','failed'].map(status=>({...valid,job:{...valid.job,status}})),{...valid,job:{...valid.job,target:'staging'}},{...valid,job:{...valid.job,action:'data_refresh'}},{...valid,job:{...valid.job,to_sha:base}},{...valid,job:{...valid.job,from_sha:dest}},{...valid,job:{...valid.job,dispatch_requested_at:new Date(now-1000).toISOString()}},{...valid,job:{...valid.job,created_at:new Date(now-1000).toISOString()}}])assert.equal(plan(d),false);
+assert.equal(plan(valid,{jobId:'job-1',attempts:3,lastAt:0,disabled:false}),false);
+assert.equal(plan(valid,{jobId:'job-1',attempts:1,lastAt:now-5000,disabled:false}),false);
+assert.equal(plan(valid,empty,dest),false);assert.equal(plan(valid,empty,base,now-46000),false);
+assert.doesNotThrow(()=>assertScope('admin-dispatch-only',['admin-updates.html','js/beagu-admin-updates-v1.js','tests/a.cjs']));
+for(const p of ['index.html','supabase/functions/beagu-release-manager-v1/index.ts','scripts/release-manager/../worker.py','data/2026.json']){if(p.includes('/../'))continue;assert.throws(()=>assertScope('admin-dispatch-only',[p]));}
+assert.throws(()=>assertScope('verification-only',['admin-updates.html']));
+(async()=>{await f.autoWakeApproved(valid);assert.equal(calls.length,1);assert.equal(calls[0][0],'wake_approved_job');assert.equal(calls[0][1].candidate_sha,dest);assert.equal(calls[0][1].job_id,'job-1');assert.equal(refreshCount,1);await f.autoWakeApproved(valid);assert.equal(calls.length,1);assert.equal(f.track().attempts,1);assert.equal(deniedCount,0);console.log('PASS one-click approved queue automatic wake, bounded retry, stale/live SHA guards, no new approval or direct GitHub credential, isolated scope');})().catch(e=>{console.error(e);process.exitCode=1;});

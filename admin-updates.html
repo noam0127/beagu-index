@@ -91,10 +91,10 @@
       <div id="releaseJobProgress" class="release-steps" aria-label="배포 단계"><span data-phase="approved">승인</span><span data-phase="running">실행</span><span data-phase="deployed">게시</span><span data-phase="verified">웹 확인</span></div>
       <div class="release-metrics"><div><span>실행 대기</span><strong id="releaseWaitTime">—</strong></div><div><span>실행 경과</span><strong id="releaseRunTime">—</strong></div><div><span>실제 웹 코드</span><strong id="releaseLiveProof">확인 중</strong></div></div>
       <p id="releaseDispatchStatus" class="subtle">실행 연결 확인 중</p>
-      <div class="release-buttons"><button id="releaseWake" type="button" class="secondary" hidden disabled>승인된 작업 다시 실행 요청</button><a id="releaseManualDispatch" class="secondary release-link" href="https://github.com/noam0127/beagu-index/actions/workflows/beagu-release-controller.yml" target="_blank" rel="noopener noreferrer" hidden>GitHub 실행 화면 열기</a></div>
+      <div class="release-buttons"><button id="releaseWake" type="button" class="secondary" hidden disabled>승인된 작업 다시 실행 요청</button><a id="releaseManualDispatch" class="secondary release-link" href="https://github.com/noam0127/beagu-index/actions/workflows/beagu-release-controller.yml" target="_blank" rel="noopener noreferrer" hidden>비상용 GitHub 실행 화면</a></div>
       <p id="releaseJobWarning" class="subtle" role="status"></p>
       <details><summary>최근 작업 및 오류 기록</summary><div id="releaseRecentJobs" class="release-history-list"></div></details>
-      <p class="subtle">승인된 정확한 커밋만 실행합니다. 실행 요청과 실제 게시, 실제 웹 코드 확인은 구분합니다. 즉시 실행 인증이 설정되지 않았다면 GitHub 실행 화면에서 Run workflow를 선택하세요.</p>
+      <p class="subtle">승인된 정확한 커밋만 자동 실행합니다. 이 페이지에서 게시 및 실제 웹 SHA를 확인합니다. 연결이 일시 지연되면 승인된 대기 작업만 제한적으로 재요청합니다. 자동 실행 인증이 없거나 재요청이 종료된 경우에만 비상 실행 화면을 사용하세요.</p>
     </section>
     <section class="release-history" aria-labelledby="releaseHistoryHeading">
       <h2 id="releaseHistoryHeading">버전 기록</h2>

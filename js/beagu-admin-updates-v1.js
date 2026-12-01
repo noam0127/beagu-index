@@ -9,6 +9,34 @@
  const gate=SUPABASE_URL+"/functions/v1/beagu-admin-access";
  let busy=false,model=null,timer=null,cachedHead=null,cachedProposal=null,readyKey=null,lastKey=null,refreshSeq=0,liveSeq=0,liveSHA=null,liveVersion=null,liveCheckedAt=0,lastDispatch=null,wakeAt=0,refreshInFlight=false,refreshRequested=false;
  const SHA=/^[0-9a-f]{40}$/;
+ const AUTO_WAKE_INTERVAL=90000,AUTO_WAKE_LIMIT=3;
+ let autoWake={jobId:null,attempts:0,lastAt:0,disabled:false},dispatchJobId=null;
+ function autoWakePlan(data,now,track,live,checkedAt){
+  const j=data?.job,s=data?.state;
+  if(data?.dispatch_configured!==true||data?.direct_release_v1!==true||!j||j.status!=="queued"||j.target!=="production"||!["prod_apply","prod_rollback"].includes(j.action)||!s||!SHA.test(j.to_sha||"")||!SHA.test(j.from_sha||"")||j.to_sha===j.from_sha||j.from_sha!==s.production_sha||live!==s.production_sha||!Number.isFinite(checkedAt)||checkedAt<=0||now-checkedAt>45000||typeof j.id!=="string"||!j.id)return false;
+  const created=Date.parse(j.created_at),reserved=j.dispatch_requested_at?Date.parse(j.dispatch_requested_at):0;
+  if(!Number.isFinite(created)||!Number.isFinite(reserved))return false;
+  const same=track.jobId===j.id;
+  if(same&&(track.disabled||track.attempts>=AUTO_WAKE_LIMIT))return false;
+  return now-Math.max(created,reserved,same?track.lastAt:0)>=AUTO_WAKE_INTERVAL;
+ }
+ function rememberDispatch(result){lastDispatch=result.dispatch||null;dispatchJobId=result.job_id||null;}
+ async function autoWakeApproved(data){
+  if(busy||refreshInFlight||document.hidden||model!==data||!autoWakePlan(data,Date.now(),autoWake,liveSHA,liveCheckedAt))return;
+  const j=data.job;
+  if(autoWake.jobId!==j.id)autoWake={jobId:j.id,attempts:0,lastAt:0,disabled:false};
+  autoWake.attempts++;autoWake.lastAt=Date.now();wakeAt=autoWake.lastAt;
+  busy=true;++refreshSeq;render(data);
+  try{
+   const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});
+   rememberDispatch(r);
+   if(r.dispatch==="scheduled_only")autoWake.disabled=true;
+  }catch(e){
+   if(e.status===401||e.status===403){autoWake.disabled=true;denied("관리자 인증 필요: "+e.message);return;}
+   if(e.status===409)autoWake.disabled=true;
+   lastDispatch="dispatch_unavailable";dispatchJobId=j.id;
+  }finally{busy=false;if(model)await refresh(true);}
+ }
  const draftFields=["releaseCandidateSha","releaseVersionInput","releaseSummaryInput"];
  // Public GitHub metadata only. No admin token is sent to GitHub.
  const githubRepo="noam0127/beagu-index",githubBase="https://api.github.com/repos/"+githubRepo;
@@ -98,8 +126,8 @@
    const registered=await request("register_direct",{version:c.version,candidate_sha:c.sha,...(old&&old!==c.sha&&old!==c.base?{replace_draft_sha:old}:{})});
    if(registered.draft_sha!==c.sha||registered.version!==c.version||registered.summary!==c.summary)throw Error("서버 등록 정보 불일치 · 실제 웹 적용 중단");
    const result=await request("prod_direct_apply",{candidate_sha:c.sha,expected_production_sha:c.base,confirmed_direct:true});
-   lastDispatch=result.dispatch||null;quickCandidate=null;draftEditing=false;
-   message("배포 승인 등록 완료 · 실제 웹 게시 여부는 별도로 확인합니다.");
+   rememberDispatch(result);quickCandidate=null;draftEditing=false;
+   message("배포 승인 등록 완료 · 관리자 페이지에서 실행과 실제 웹 확인을 자동 진행합니다.");
   }catch(e){message((e.message||"간편 적용 실패")+" · 등록된 후보는 유지될 수 있습니다. 상태 확인 후 다시 승인하세요.",true);}
   finally{busy=false;await refresh(false);quickPaint();}
  }
@@ -193,10 +221,13 @@
   const stages={approved:!!job,running:!!job?.started_at,deployed:published,verified:targetVerified};
   for(const node of el("releaseJobProgress").querySelectorAll("[data-phase]"))node.dataset.done=String(!!stages[node.dataset.phase]);
   const dispatch=data.dispatch_configured===true;
-  write("releaseDispatchStatus",dispatch?(lastDispatch==="dispatch_rate_limited"?"재실행 요청 간격 제한 · 기존 요청 유지":lastDispatch==="dispatch_unavailable"?"즉시 실행 요청 실패 · 예약 실행 유지":lastDispatch==="dispatched"?"GitHub 즉시 실행 요청 전달 · 시작 대기":"즉시 실행 연결 사용 가능"):"즉시 실행용 서버 인증 미설정 · 예약 실행 또는 GitHub 수동 실행");
+  const tracked=autoWake.jobId===job?.id,exhausted=tracked&&(autoWake.disabled||autoWake.attempts>=AUTO_WAKE_LIMIT);
+  const result=dispatchJobId===job?.id?lastDispatch:null;
+  write("releaseDispatchStatus",targetVerified?"실제 웹 적용 완료 · 운영 SHA 일치":published?"게시 완료 · 실제 웹 코드 확인 중":failed?"배포 실패 · 중복 실행 중단":running?"GitHub 배포 자동 실행 중":!dispatch?"자동 실행 연결 미설정 · 서버 비밀키 설정 필요":waiting?(exhausted?"자동 재요청 종료 · 예약 실행 유지 및 비상 수동 실행 가능":result==="dispatch_rate_limited"?"서버 재요청 간격 제한 · 대기 유지":result==="dispatch_unavailable"?"실행 연결 일시 실패 · 승인된 작업 자동 재요청 대기":result==="dispatched"?"GitHub 실행 요청 전달 · 배포 시작 대기":"승인된 작업 자동 실행 대기"):"자동 실행 연결 설정됨 · 다음 승인부터 사용");
   const eligible=waiting&&["prod_apply","prod_rollback"].includes(job.action)&&job.from_sha===s.production_sha;
   el("releaseWake").hidden=!eligible||!dispatch;el("releaseWake").disabled=busy||!eligible||!dispatch||now-wakeAt<60000;
-  el("releaseManualDispatch").hidden=!eligible;
+  el("releaseManualDispatch").hidden=!eligible||(dispatch&&!exhausted);
+  el("releaseWake").hidden=!eligible||!dispatch||!exhausted;
   const reason=job?.error_code||"";
   write("releaseJobWarning",failed?"최근 작업 실패: "+reason+" · 다시 적용하기 전에 운영 코드 확인":waiting&&seconds(job.created_at)>=60?"승인 완료 · GitHub 실행 대기 중":running&&seconds(job.started_at)>=840?"실행 지연 · 중복 배포를 시작하지 마세요.":liveSHA&&liveSHA!==s.production_sha&&!current?"서버 기록과 실제 웹 코드가 다릅니다. 캐시 전파 또는 기록 오류 확인 필요":"");
   const list=el("releaseRecentJobs");list.replaceChildren();for(const j of recent){const item=document.createElement("article");item.className="release-history-item";const strong=document.createElement("strong");strong.textContent=j.version+" · "+({queued:"대기",running:"실행",deployed:"게시 완료",failed:"실패"}[j.status]||j.status);const p=document.createElement("p");p.textContent=short(j.from_sha)+" → "+short(j.to_sha)+" · "+date(j.created_at)+(j.error_code?" · "+j.error_code:"");item.append(strong,p);list.append(item);}
@@ -247,13 +278,13 @@
   if(busy)return;
   if(refreshInFlight){if(!quiet)refreshRequested=true;return;}
   refreshInFlight=true;
-  const seq=++refreshSeq;
+  const seq=++refreshSeq;let freshStatus=false;
   try{
    const data=await request("status",{check_latest:!quiet});
    if(seq!==refreshSeq||busy)return;
    el("releaseDashboard").hidden=false;el("releaseLogin").hidden=true;
-   render(data);
-   if(!quiet||!liveSHA||liveSHA!==data.state?.production_sha||Date.now()-liveCheckedAt>45000)void verifyLive();
+   render(data);freshStatus=true;
+   if(!quiet||!liveSHA||liveSHA!==data.state?.production_sha||Date.now()-liveCheckedAt>30000)await verifyLive();
    if(!quiet)message("업데이트 관리 연결 완료 · 서버 확인 상태");
    if(!quickLinkUsed){quickLinkUsed=true;const sha=new URLSearchParams(location.hash.slice(1)).get("candidate")||"";if(SHA.test(sha))void previewQuick(sha);}
   }catch(err){
@@ -261,7 +292,7 @@
    if(err.status===401||err.status===403){denied("관리자 인증 필요: "+err.message);return;}
    readyKey=null;if(model)render(model);
    if(!quiet)message("배포 상태 조회 실패: "+(err.message||String(err)),true);
-  }finally{refreshInFlight=false;if(refreshRequested&&!busy){refreshRequested=false;void refresh(false);}}
+  }finally{refreshInFlight=false;if(refreshRequested&&!busy){refreshRequested=false;void refresh(false);}else if(freshStatus&&seq===refreshSeq&&!busy&&model)void autoWakeApproved(model); }
  }
  async function command(action){
   if(busy)return;
@@ -281,8 +312,8 @@
   try{
    if(action==="prod_apply"&&model?.direct_release_v1!==true)throw Error("직접 적용 서버가 아직 활성화되지 않았습니다.");
    const result=action==="prod_apply"?await request("prod_direct_apply",{candidate_sha:snapshot.draft_sha,expected_production_sha:snapshot.production_sha,confirmed_direct:true}):await request(action,{expected_production_sha:snapshot.production_sha,expected_rollback_sha:rollback,confirmed_direct:true});
-   lastDispatch=result.dispatch||null;
-   message("배포 승인 등록 완료 ("+result.job_id.slice(0,8)+"). "+(lastDispatch==="dispatched"?"GitHub 실행 요청을 전달했습니다.":"예약 실행 대기 중입니다. 필요하면 GitHub에서 실행하세요."));
+   rememberDispatch(result);
+   message("배포 승인 등록 완료 ("+result.job_id.slice(0,8)+"). 관리자 페이지에서 실행 및 실제 웹 확인을 자동 진행합니다.");
   }catch(err){message(err.message,true)}
   finally{busy=false;await refresh(true);}
  }
@@ -324,7 +355,7 @@
   ["releaseProdApply","prod_apply"],["releaseProdRollback","prod_rollback"]])
     el(id).addEventListener("click",()=>void command(action));
  el("releaseRefresh").addEventListener("click",()=>void refresh(false));
- el("releaseWake").addEventListener("click",async()=>{const j=model?.job;if(busy||el("releaseWake").disabled||!j||j.status!=="queued")return;busy=true;++refreshSeq;wakeAt=Date.now();render(model);try{const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});lastDispatch=r.dispatch;message(r.dispatch==="dispatched"?"승인된 작업의 실행 요청 전달 완료":"실행 요청 미완료 · 예약 실행 유지",r.dispatch!=="dispatched");}catch(e){message(e.message,true)}finally{busy=false;await refresh(true)}});
+ el("releaseWake").addEventListener("click",async()=>{const j=model?.job;if(busy||el("releaseWake").disabled||!j||j.status!=="queued")return;busy=true;++refreshSeq;wakeAt=Date.now();render(model);try{const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});rememberDispatch(r);message(r.dispatch==="dispatched"?"승인된 작업의 실행 요청 전달 완료":"실행 요청 미완료 · 예약 실행 유지",r.dispatch!=="dispatched");}catch(e){message(e.message,true)}finally{busy=false;await refresh(true)}});
  (async()=>{
   try{
    const proof=await request("verify",{},gate);

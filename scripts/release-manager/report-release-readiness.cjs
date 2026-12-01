@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process'),{setTimeout:sleep}=require('node:timers/promises');
 const {run}=require('./generate-candidate-metadata.cjs');
+const {assertScope}=require('./candidate-scope.cjs');
 const {fetchLive,validateLive}=require('./read-live-production.cjs');
 const {policy,evaluate,registrationReport}=require('./ci-readiness.cjs');
 const {inspect,diagnose}=require('./operation-agent.cjs');
@@ -44,7 +45,7 @@ async function verifyBaseline(record,sha){
  assert.equal(git('rev-parse','HEAD'),sha);execFileSync('git',['merge-base','--is-ancestor',live.commit,sha]);
  const diff=git('diff','--name-only',live.commit,sha).split('\n').filter(Boolean);
  assert.ok(diff.length>0&&diff.length<300,'candidate diff bound');
- if(record.scope_type==='verification-only')for(const f of diff)assert.match(f,/^(tests\/|\.github\/workflows\/|scripts\/release-manager\/|docs\/releases\/|release-info\.json$|release-candidate\.json$|development-roadmap\.json$)/);
+ assertScope(record.scope_type,diff);
  return live.commit;
 }
 async function main(){

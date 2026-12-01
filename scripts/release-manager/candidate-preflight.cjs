@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
 const {validateCandidate,compare}=require('../../tests/helpers/release-contract.cjs');
+const {assertScope}=require('./candidate-scope.cjs');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:20*1024*1024}).trim();
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const info=validateCandidate(),entry=read('development-roadmap.json').versions.find(v=>v.version===info.version);
@@ -16,8 +17,5 @@ const head=git('rev-parse','HEAD');assert.notEqual(head,live.commit);
 execFileSync('git',['merge-base','--is-ancestor',live.commit,head]);
 const changed=git('diff','--name-only',live.commit,head).split('\n').filter(Boolean);
 assert.ok(changed.length>0&&changed.length<300,'candidate diff exceeds registration bounds');
-if(entry.scope_type==='verification-only'){
- const allowed=/^(tests\/|\.github\/workflows\/|scripts\/release-manager\/|docs\/releases\/|release-info\.json$|release-candidate\.json$|development-roadmap\.json$)/;
- for(const file of changed)assert.match(file,allowed,'unexpected production change: '+file);
-}
+assertScope(entry.scope_type,changed);
 console.log('PASS live baseline, version, predecessor, ancestry, diff and scope',JSON.stringify({version:info.version,sha:head,baseline:live.commit,changed:changed.length}));
