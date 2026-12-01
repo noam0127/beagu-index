@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q014",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교별 응답자 수 및 주관식 응답 비공개 정책",
+  "body": "질문: 응답자 수와 자유서술 자료를 볼 수 있는가? 답변: 학교별 응답자 수와 자유서술 자료는 참여자 재식별 위험을 고려하여 공개하지 않는 방침이다. 인증 레벨 상승이 보호대상 자료의 공개 권한을 부여하지 않는다. 안전한 범위에서 전국·지역 단위 집계 및 방법론을 설명할 수 있으나 학교별 비공개 값의 역추정을 시도하지 않는다. 근거: 프로젝트 개인정보 보호 및 공개 제외 정책.",
+  "source": "프로젝트 개인정보 보호 및 공개 제외 정책.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q014.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}
