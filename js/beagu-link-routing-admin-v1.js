@@ -19,6 +19,6 @@ form.addEventListener("input",render);history.addEventListener("change",render);
 reload.addEventListener("click",()=>void run("admin_read"));
 form.addEventListener("submit",e=>{e.preventDefault();if(!save.disabled&&window.confirm("외부 유입 목적지를 변경할까요?"))void run("admin_save",{expectedRevision:revision,config:value()});});
 restore.addEventListener("click",()=>{if(!restore.disabled&&window.confirm("선택한 설정을 새 버전으로 복원할까요?"))void run("admin_restore",{expectedRevision:revision,restoreRevision:Number(history.value)});});
-function reset(){mounted=false;busy=false;++serial;revision=null;versions=[];section.hidden=true;form.reset();history.replaceChildren();revText.textContent="";message("관리자 인증 후 표시됩니다.");render();}
-window.BeaguLinkRoutingAdmin={mount(role){if(!["owner","admin"].includes(role)){reset();return;}mounted=true;section.hidden=false;void run("admin_read");},reset};reset();
+function reset(){mounted=false;busy=false;++serial;revision=null;versions=[];section.hidden=true;el("adminLinkRoutingNav").hidden=true;form.reset();history.replaceChildren();revText.textContent="";message("관리자 인증 후 표시됩니다.");render();}
+window.BeaguLinkRoutingAdmin={mount(role){if(!["owner","admin"].includes(role)){reset();return;}mounted=true;section.hidden=false;el("adminLinkRoutingNav").hidden=false;void run("admin_read");},reset};reset();
 })();
