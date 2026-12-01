@@ -9,10 +9,11 @@ const date=s=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocal
 
 // Share only the published report already delivered by the public endpoint.
 function reportShare(item){
- const permalink='https://baeguindex.com/culture-reports.html?issue='+encodeURIComponent(item.issue);
- const heading='[배구지수 교직문화 리포트 '+issueLabel(item.issue)+'] '+item.title;
+ const permalink=item.slug?'https://baeguindex.com/'+(item.category==='qa'?'faq.html':'culture-reports.html')+'?article='+encodeURIComponent(item.slug):'https://baeguindex.com/culture-reports.html?issue='+encodeURIComponent(item.issue);
+ const label=item.slug?'배구지수 '+(item.category==='qa'?'Q&A':'교직문화 리포트'):'배구지수 교직문화 리포트 '+issueLabel(item.issue);
+ const heading='['+label+'] '+item.title;
  const full=[heading,'발행일: '+date(item.published_at),item.body,'[출처 및 분석 기준]',item.source,'[해석의 한계]',item.limitations,'출처: 배구지수 — 전국 초등학교 교직문화 및 근무환경 자발적 인식조사','원문: '+permalink,'배구지수: https://baeguindex.com/'].join('\n\n');
- const wrap=el('div',undefined,'beagu-share-footer');wrap.append(el('h3','출처 및 공유'),el('p','배구지수 교직문화 리포트 '+issueLabel(item.issue)+' · '+date(item.published_at),'note'));
+ const wrap=el('div',undefined,'beagu-share-footer');wrap.append(el('h3','출처 및 공유'),el('p',label+' · '+date(item.published_at),'note'));
  const link=el('a',permalink);link.href=permalink;wrap.append(link);
  const row=el('div',undefined,'beagu-share-actions'),status=el('p','','note');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const manual=el('textarea');manual.className='beagu-board-search';manual.readOnly=true;manual.rows=6;manual.hidden=true;manual.setAttribute('aria-label','수동 복사용 텍스트');
@@ -30,7 +31,24 @@ function reportShare(item){
 
 const show=(r,msg)=>r.replaceChildren(el('p',msg,'note'));
 const nextButton=(r,load)=>{const b=el('button','다음 30개');b.type='button';b.className='beagu-board-button';b.addEventListener('click',()=>{b.disabled=true;load();});r.append(b);};
-if(root){
+
+const articleSlug=new URLSearchParams(location.search).get('article');
+const humanCategory=qa?'qa':'nonqa';
+const editorialHost=root||qa;
+if(editorialHost){
+ const section=el('div',undefined,'beagu-board-list');editorialHost.before(section);
+ if(articleSlug!==null){
+  editorialHost.hidden=true;
+  show(section,'게시글을 불러오는 중입니다.');
+  void(async()=>{try{const {item}=await api('editorial',{slug:articleSlug,format:'human'});if(!item||item.audience!=='human'||(qa?item.category!=='qa':item.category==='qa'))throw Error('invalid');const article=el('article',undefined,'beagu-board-article');article.append(el('p',date(item.published_at),'note'),el('h2',item.title),el('p',item.body,'beagu-board-body'),el('h3','출처 및 분석 기준'),el('p',item.source,'beagu-board-body'),el('h3','해석의 한계'),el('p',item.limitations,'beagu-board-body'),reportShare(item));section.replaceChildren(article);document.title=item.title+' | 배구지수';}catch{show(section,'공개된 게시글을 찾을 수 없습니다.');}const back=el('a','전체 목록');back.href=qa?'faq.html':'culture-reports.html';section.prepend(back);})();
+ }else if(!new URLSearchParams(location.search).has('issue')){
+  let ePage=0;
+  const eLoad=async()=>{try{const {items,next_page}=await api('editorials',{format:'human',category:humanCategory,page:ePage});if(!Array.isArray(items))throw Error('invalid');section.querySelector('button')?.remove();for(const item of items){if(item.audience!=='human'||typeof item.slug!=='string')continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',item.title);a.href=(qa?'faq.html':'culture-reports.html')+'?article='+encodeURIComponent(item.slug);card.append(a,el('p',date(item.published_at),'note'));section.append(card);}if(next_page===ePage+1){ePage++;nextButton(section,eLoad);}}catch{if(ePage===0)show(section,'독립 원고 목록을 불러오지 못했습니다.');else nextButton(section,eLoad);}};
+  void eLoad();
+ }
+}
+
+if(root&&articleSlug===null){
  let page=0;
  const issue=new URLSearchParams(location.search).get('issue');
  if(issue!==null){
@@ -40,7 +58,7 @@ if(root){
   const load=async()=>{try{const {items}=await api('reports',{page});if(!Array.isArray(items))throw Error('invalid');root.querySelector('button')?.remove();if(page===0)root.replaceChildren();for(const item of items){if(!Number.isInteger(item.issue))continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',issueLabel(item.issue)+' · '+item.title);a.href='culture-reports.html?issue='+encodeURIComponent(item.issue);card.append(a,el('p',date(item.published_at),'note'));root.append(card);}if(!items.length&&page===0)show(root,'아직 발행 등록된 리포트가 없습니다.');if(items.length===30){page++;nextButton(root,load);}}catch{if(page===0)show(root,'리포트 서비스에 연결할 수 없습니다.');else nextButton(root,load);}};show(root,'발행 목록을 불러오는 중입니다.');void load();
  }
 }
-if(qa){
+if(qa&&articleSlug===null){
  let page=0;
  const load=async()=>{try{const {items}=await api('questions',{page});if(!Array.isArray(items))throw Error('invalid');qa.querySelector('button')?.remove();if(page===0)qa.replaceChildren();for(const item of items){const d=el('details',undefined,'beagu-board-item');d.setAttribute('data-beagu-qna','');d.append(el('summary',item.public_question),el('p',item.answer,'beagu-board-body'),el('p',date(item.published_at),'note'));qa.append(d);}if(!items.length&&page===0)show(qa,'새로 공개된 답변이 없습니다.');document.dispatchEvent(new Event('beagu-qna-updated'));if(items.length===30){page++;nextButton(qa,load);}}catch{if(page===0)show(qa,'새 질문 답변을 불러올 수 없습니다. 기존 FAQ는 이용할 수 있습니다.');else nextButton(qa,load);}};void load();
 }

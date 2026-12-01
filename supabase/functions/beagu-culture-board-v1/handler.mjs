@@ -20,6 +20,37 @@ const reportAgent=(r,detail=false)=>({...agentMeta(),type:'report',issue:r.issue
 const questionAgent=r=>({...agentMeta(),type:'public_question_answer',id:r.id,canonical_url:PUBLIC_SITE+'faq.html',question:r.public_question,answer:r.answer,published_at:r.published_at,provenance:'관리자가 검토하고 공개한 질문과 답변만 포함'});
 const agentList=(items,page,transform)=>({...agentMeta(),type:'collection',page,next_page:items.length===30&&page<1000?page+1:null,items:items.map(transform)});
 
+
+// Editorial manuscripts are separate rows by audience; legacy public reports and submitted Q&A remain unchanged.
+const EDITORIAL='beagu_editorial_publications_v1';
+const EDIT_CATEGORIES=new Set(['report','qa','history','analysis2026','research','column']);
+const EDIT_AUDIENCES=new Set(['human','agent']);
+const EDIT_PUBLIC='slug,audience,category,title,body,source,limitations,published_at,updated_at';
+const EDIT_LIST='slug,audience,category,title,published_at,updated_at';
+const EDIT_ADMIN=EDIT_PUBLIC+',status,revision';
+const slugOK=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(v);
+const editorialPII=v=>/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?82[-.\s]?)?(?:0?1[016789]|0[2-6][1-5]?)[-.\s]?\d{3,4}[-.\s]?\d{4}|\d{6}[-\s]?\d{7}/i.test(v);
+const allowedKeys=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k));
+const editorialFields=(v,status)=>{
+ if(!allowedKeys(v,['title','body','source','limitations']))return null;
+ const title=text(v.title,1,150),body=text(v.body,1,30000),source=text(v.source,1,2000),limitations=text(v.limitations,1,2000);
+ if(!title||!body||!source||!limitations)return null;
+ if(status==='published'&&[title,body,source,limitations].some(editorialPII))return null;
+ return {title,body,source,limitations};
+};
+function editorialRows(v){
+ if(!allowedKeys(v,['slug','category','audience','human','agent','status','reviewed']))return null;
+ const {slug,category,audience,status,reviewed}=v;
+ if(!slugOK(slug)||!EDIT_CATEGORIES.has(category)||!['human','agent','both'].includes(audience)||!['draft','published'].includes(status)||(status==='published'&&reviewed!==true))return null;
+ const wanted=audience==='both'?['human','agent']:[audience];
+ if(Object.keys(v).some(k=>EDIT_AUDIENCES.has(k)&&!wanted.includes(k)))return null;
+ const rows=[];
+ for(const a of wanted){const fields=editorialFields(v[a],status);if(!fields)return null;rows.push({slug,audience:a,category,...fields,status,revision:1,published_at:status==='published'?now():null,updated_at:now()});}
+ return rows;
+}
+const editorialURL=(r)=>PUBLIC_SITE+(r.category==='qa'?'faq.html':'culture-reports.html')+'?article='+encodeURIComponent(r.slug);
+const editorialAgent=(r,detail=false)=>({...agentMeta(),type:'editorial',slug:r.slug,category:r.category,title:r.title,canonical_url:'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=editorial&format=agent&slug='+encodeURIComponent(r.slug),published_at:r.published_at,updated_at:r.updated_at,...(detail?{content:r.body,source:r.source,limitations:r.limitations}:{}),provenance:'독립 원고: 배구지수 운영자가 검토하여 공개한 AI·에이전트용 원고'});
+
 async function bounded(req){const reader=req.body?.getReader();if(!reader)return null;let bytes=0;const decoder=new TextDecoder();let raw='';try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>131072){await reader.cancel();return null;}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();const v=JSON.parse(raw);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch{return null;}finally{reader.releaseLock();}}
 export function createBoardHandler(db,verifyAdmin){
 return async req=>{
@@ -35,6 +66,20 @@ return async req=>{
   if(!['human','agent'].includes(format))return reply(400,{error:'invalid_format'});
   const agent=format==='agent';
   if(!integer(page,0,1000))return reply(400,{error:'invalid_page'});
+  if(action==='editorials'||action==='editorial'){
+   // Explicit audience selector, never user-agent detection or a fallback to another audience.
+   const audience=agent?'agent':'human';
+   if(action==='editorial'){
+    const slug=params.get('slug');if(!slugOK(slug))return reply(400,{error:'invalid_slug'});
+    const {data,error}=await db.from(EDITORIAL).select(EDIT_PUBLIC).eq('audience',audience).eq('status','published').eq('slug',slug).maybeSingle();
+    return error?unavailable():data?reply(200,agent?editorialAgent(data,true):{item:data}):reply(404,{error:'not_found'});
+   }
+   const category=params.get('category');if(category!==null&&!EDIT_CATEGORIES.has(category)&&category!=='nonqa')return reply(400,{error:'invalid_category'});
+   let query=db.from(EDITORIAL).select(EDIT_LIST).eq('audience',audience).eq('status','published');
+   if(category==='nonqa')query=query.neq('category','qa');else if(category)query=query.eq('category',category);
+   const {data,error}=await query.order('published_at',{ascending:false}).order('slug',{ascending:true}).range(page*30,page*30+29);
+   return error?unavailable():reply(200,agent?agentList(data,page,r=>editorialAgent(r)):{items:data,next_page:data.length===30&&page<1000?page+1:null});
+  }
   if(action==='reports'){
    const {data,error}=await db.from(REPORTS).select(PUBLIC_SUMMARY).eq('status','published').order('issue',{ascending:false}).range(page*30,page*30+29);
    return error?unavailable():reply(200,agent?agentList(data,page,r=>reportAgent(r)): {items:data});
@@ -65,6 +110,35 @@ return async req=>{
  const gate=await verifyAdmin(token);
  if(!gate.userId)return reply(gate.status,{error:gate.error||'access_denied'});
  // The existing admin gate validates token, role, MFA and current session on EVERY request.
+ if(input.action==='admin_editorials'){
+  const page=input.page??0;if(!integer(page,0,1000))return reply(400,{error:'invalid_page'});
+  const {data,error}=await db.from(EDITORIAL).select(EDIT_ADMIN).order('updated_at',{ascending:false}).order('slug',{ascending:true}).order('audience',{ascending:true}).range(page*30,page*30+29);
+  return error?unavailable():reply(200,{items:data});
+ }
+ if(input.action==='create_editorials'){
+  // One INSERT statement: duplicate or invalid row rejects the whole batch. No overwrite.
+  if(!Array.isArray(input.items)||input.items.length<1||input.items.length>20)return reply(400,{error:'invalid_batch'});
+  const rows=[],keys=new Set();
+  for(let i=0;i<input.items.length;i++){const group=editorialRows(input.items[i]);if(!group)return reply(400,{error:'invalid_editorial',index:i});for(const row of group){const key=row.slug+'|'+row.audience;if(keys.has(key))return reply(400,{error:'duplicate_editorial',index:i});keys.add(key);rows.push(row);}}
+  const {data,error}=await db.from(EDITORIAL).insert(rows).select('slug,audience,status,revision');
+  return error?.code==='23505'?reply(409,{error:'edit_conflict'}):error?unavailable():reply(201,{items:data,created:rows.length});
+ }
+ if(input.action==='update_editorial'){
+  const {slug,audience,category,status,revision}=input;
+  if(!slugOK(slug)||!EDIT_AUDIENCES.has(audience)||!EDIT_CATEGORIES.has(category)||!['draft','published'].includes(status)||!integer(revision,1,2147483646)||(status==='published'&&input.reviewed!==true))return reply(400,{error:'invalid_editorial'});
+  const fields=editorialFields(input.content,status);if(!fields)return reply(400,{error:'invalid_editorial'});
+  const current=await db.from(EDITORIAL).select('published_at').eq('slug',slug).eq('audience',audience).eq('revision',revision).maybeSingle();
+  if(current.error)return unavailable();if(!current.data)return reply(409,{error:'edit_conflict'});
+  const row={...fields,category,status,revision:revision+1,updated_at:now(),published_at:status==='published'?(current.data.published_at||now()):current.data.published_at};
+  const {data,error}=await db.from(EDITORIAL).update(row).eq('slug',slug).eq('audience',audience).eq('revision',revision).select(EDIT_ADMIN).maybeSingle();
+  return error?unavailable():data?reply(200,{item:data}):reply(409,{error:'edit_conflict'});
+ }
+ if(input.action==='delete_editorial'){
+  const {slug,audience,revision}=input;
+  if(!slugOK(slug)||!EDIT_AUDIENCES.has(audience)||!integer(revision,1,2147483646))return reply(400,{error:'invalid_editorial'});
+  const {data,error}=await db.from(EDITORIAL).update({status:'deleted',revision:revision+1,updated_at:now()}).eq('slug',slug).eq('audience',audience).eq('revision',revision).select('slug,audience,status,revision').maybeSingle();
+  return error?unavailable():data?reply(200,{item:data}):reply(409,{error:'edit_conflict'});
+ }
  if(input.action==='admin_reports'||input.action==='admin_questions'){
   const page=input.page??0;if(!integer(page,0,1000))return reply(400,{error:'invalid_page'});
   const report=input.action==='admin_reports';
