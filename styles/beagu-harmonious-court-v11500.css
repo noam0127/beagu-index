@@ -128,3 +128,6 @@ body:has(> .beagu-unified-header) .beagu-common-footer .minimal-notice-toggle{mi
 body.beagu-page-home:has(> .beagu-unified-header) main.container > .beagu-landing-hero #beaguLandingTitle{
  font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;
 }
+
+/* Search pages previously inherited a 1600px cap; retain their responsive width. */
+body:is(.beagu-page-search,.beagu-page-lv1):has(> .beagu-unified-header) > main.container{max-width:1200px}
