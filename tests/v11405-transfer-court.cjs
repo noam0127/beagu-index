@@ -14,7 +14,7 @@ assert.match(read('js/beagu-survey-fold-v1.js'),/자료 해석 시 유의사항/
 assert.match(read('js/beagu-home-notice-public-v1.js'),/X-Beagu-Session/);
 assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직문화를 대표하지 않습니다/);
 const version=JSON.parse(read('release-info.json')).version;
-assert.ok(['v1.14.05','v1.14.06','v1.14.07'].includes(version));
+assert.ok(['v1.14.05','v1.14.06','v1.14.07','v1.15.00'].includes(version));
 assert.equal(JSON.parse(read('release-candidate.json')).version,version);
 for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){assert.equal(read(path),execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:'+path],{encoding:'utf8',maxBuffer:4*1024*1024}),path+' original game source');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
 const diff=execFileSync('git',['diff','--name-only','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
