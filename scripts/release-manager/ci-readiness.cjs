@@ -30,7 +30,7 @@ function evaluate(data,sha,{reporterRunId}={}){
  for(const path of [...paths].sort()){
   const run=latest.get(path),expected=required.get(path);
   if(path===policy.reporter.path&&reporterRunId!==undefined&&run?.id===reporterRunId&&run?.name===policy.reporter.name&&run?.status==='in_progress'){
-   rows.push({path,name:expected,required:true,state:'self_pending',id:run.id});continue;
+   rows.push({path,name:expected,required:true,state:'self_pending',id:run.id,attempt:run.run_attempt});continue;
   }
   if(!run){rows.push({path,name:expected,required:true,state:'missing'});continue;}
   let state;

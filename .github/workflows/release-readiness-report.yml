@@ -23,16 +23,20 @@ jobs:
         run: |
           node tests/release-manager/ci-readiness-contract.cjs
           node tests/release-manager/operation-agent-contract.cjs
+          node tests/release-manager/release-evidence-contract.cjs
       - name: Collect all upstream CI and recheck production (read-only)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release-manager/report-release-readiness.cjs --workflow
+      - name: Seal and verify exact-attempt evidence
+        run: node scripts/release-manager/verify-release-evidence.cjs --seal-workflow /tmp
       - name: Preserve read-only readiness result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: release-readiness
+          name: release-readiness-attempt-${{ github.run_attempt }}
           path: |
             /tmp/beagu-release-readiness.json
             /tmp/beagu-operation-audit.json
+            /tmp/beagu-release-evidence.json
           if-no-files-found: warn
