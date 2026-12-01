@@ -662,7 +662,7 @@
             ?'2026년 조사 자료를 확인 중입니다. 응답 1건인 학교도 승인 대상이지만, 이 학교는 아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아 결과가 표시되지 않습니다.'
             :'2026년 공개된 학교별 조사 결과가 없습니다. 아직 참여하지 않았거나 집계·검수 및 공개 대기 중일 수 있습니다.'));
         const survey=make('a','beagu-year-survey-link','2026 조사 참여하기');
-        survey.href='https://forms.gle/TPyCakK6Sj2zchRy7';
+        survey.href='/go/survey/';
         survey.target='_blank';
         survey.rel='noopener noreferrer';
         survey.setAttribute('aria-label','2026 배구지수 설문조사 참여하기 (새 창)');
