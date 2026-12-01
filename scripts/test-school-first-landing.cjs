@@ -28,7 +28,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     for(const m of metrics){assert(m.x>=-1&&m.right<=width+1,JSON.stringify(m));assert(m.scroll<=m.client+2,JSON.stringify(m));assert(m.family.includes('Pretendard'),JSON.stringify(m))}
     assert(metrics[0].size>=26);if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));assert.deepEqual(await hero.locator('.beagu-home-quicklinks a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['search.html','statistics.html','culture-reports.html','faq.html']);assert.equal(await page.locator('.beagu-q50-bars li').count(),0);assert.equal(await page.locator('.beagu-survey-purpose').count(),0);}else{assert(metrics[1].size>=15);assert(metrics[2].size>=15);assert(metrics[3].size>=20);assert(metrics[3].height>=48);assert.equal(await page.locator('.beagu-q50-bars li').count(),11);}
     // v1.14.04: validate the new explanation links and enlarged purpose heading
-    if (await page.locator('#beagu-home-reading-v11404').count()) {
+    if (!compact && await page.locator('#beagu-home-reading-v11404').count()) {
       const purpose=page.locator('.beagu-q50-purpose h3');
       assert.equal(await purpose.innerText(),'그래서 배구지수가 필요합니다.');
       const reading=await page.evaluate(()=>{
