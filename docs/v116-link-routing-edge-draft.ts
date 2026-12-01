@@ -6,7 +6,7 @@ const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SE
 const origins=new Set(["https://baeguindex.com","https://www.baeguindex.com"]);
 const keys=["home","survey","game","game-end","archive","legacy"];
 const modes=["individual","survey-open","home","survey-closed"];
-const validUrl=(s:unknown)=>typeof s==="string"&&s.length<=256&&/^https:\/\/(forms[.]gle\/[A-Za-z0-9_-]+|docs[.]google[.]com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform)$/.test(s);
+const validUrl=(s:unknown)=>typeof s==="string"&&s.length<=256&&!/\s/.test(s)&&/^https:\/\/(forms[.]gle\/[A-Za-z0-9_-]+|docs[.]google[.]com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform)$/.test(s);
 function validConfig(c:any){
  return !!c&&typeof c==="object"&&Object.keys(c).length===4&&c.schema===1&&modes.includes(c.mode)&&validUrl(c.surveyUrl)&&c.routes&&typeof c.routes==="object"&&Object.keys(c.routes).length===6&&keys.every(k=>Object.hasOwn(c.routes,k)&&["home","survey","game"].includes(c.routes[k]))&&c.routes.home==="home"&&c.routes.game==="game";
 }
