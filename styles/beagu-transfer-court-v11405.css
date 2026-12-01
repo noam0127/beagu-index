@@ -29,3 +29,7 @@ body.beagu-page-home .beagu-q50-purpose p{font-size:.92rem!important;line-height
 .beagu-common-footer dd{font-size:13px!important;font-weight:700;margin:3px 0 0!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 body:fullscreen .beagu-common-footer,:fullscreen .beagu-common-footer{display:none!important}
 @media(max-width:380px){.beagu-common-footer{padding:12px 8px 16px!important}.beagu-common-footer dd{font-size:12px!important}}
+
+.beagu-common-footer[hidden]{display:none!important}
+body:not(.beagu-ui-page)>.beagu-common-footer{max-width:760px}
+body.beagu-page-game>.beagu-common-footer{max-width:960px}

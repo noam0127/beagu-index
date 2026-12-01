@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if(window.self!==window.top)return;
+  if(window.self!==window.top){const footer=document.querySelector('.beagu-common-footer');if(footer)footer.hidden=true;return;}
   const key = 'beagu-visitor-v1';
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const cells = [...document.querySelectorAll('[data-stat]')];
