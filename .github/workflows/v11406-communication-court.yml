@@ -2,6 +2,8 @@ name: v1.14.06 communication court validation
 on:
   push:
     branches: ['dev/v11406-communication-court']
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -31,6 +34,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -59,8 +64,34 @@ jobs:
       PGDATABASE: postgres
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Create disposable test roles
         run: psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls;"
       - name: Install proposed schema ONLY in disposable CI database
         run: psql -v ON_ERROR_STOP=1 -f docs/releases/v11406-board-schema-approval.sql
       - run: psql -v ON_ERROR_STOP=1 -f tests/v11406-board-postgres.sql
+  live-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check current board read-only HTTP contract
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const cfg=fs.readFileSync('js/supabase-config.js','utf8');
+          const base=cfg.match(/const SUPABASE_URL = "([^"]+)"/)[1]+'/functions/v1/beagu-culture-board-v1';
+          const key=cfg.match(/const SUPABASE_PUBLISHABLE_KEY = "([^"]+)"/)[1];
+          const headers={apikey:key,origin:'https://baeguindex.com'};
+          for(const action of ['reports','questions']){
+            const r=await fetch(base+'?action='+action,{headers,signal:AbortSignal.timeout(15000)});
+            assert.equal(r.status,200,action);const data=await r.json();assert.ok(Array.isArray(data.items));console.log('PASS human HTTP',action,r.status);
+            const ag=await fetch(base+'?action='+action+'&format=agent',{headers,signal:AbortSignal.timeout(15000)});
+            const d=await ag.json();console.log('Agent HTTP compatibility:',action,ag.status,d.representation==='agent'?'agent-format-ready':'legacy-format-only (separate function update required)');
+          }
+          const denied=await fetch(base+'?action=admin_reports',{headers,signal:AbortSignal.timeout(15000)});assert.equal(denied.status,400);console.log('PASS public GET cannot invoke admin action');
+          JS
