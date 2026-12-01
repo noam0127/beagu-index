@@ -11,13 +11,10 @@
    return m?(m[1]||"home"):null;
  }
  function validSurvey(raw){
-   if(typeof raw!=="string")return false;
-   try{const u=new URL(raw);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&
-    ((u.hostname==="forms.gle"&&/^\/[A-Za-z0-9_-]+$/.test(u.pathname))||
-    (u.hostname==="docs.google.com"&&/^\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform$/.test(u.pathname)));}catch{return false;}
+   return typeof raw==="string"&&raw.length<=256&&/^https:\/\/(forms[.]gle\/[A-Za-z0-9_-]+|docs[.]google[.]com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform)$/.test(raw);
  }
  function resolve(route,cfg){
-   if(!keys.includes(route)||!cfg||cfg.schema!==1||!modes.includes(cfg.mode)||!validSurvey(cfg.surveyUrl))return HOME;
+   if(!keys.includes(route)||!validConfig(cfg))return HOME;
    const choices=["home","survey","game"];
    if(!cfg.routes||keys.some(k=>!Object.prototype.hasOwnProperty.call(cfg.routes,k)||!choices.includes(cfg.routes[k])))return HOME;
    let dest=cfg.routes[route];
@@ -28,7 +25,7 @@
    return dest==="survey"?cfg.surveyUrl:dest==="game"?HOME+"teacher-volleyball.html":HOME;
  }
  function validConfig(cfg){
-   return !!cfg&&cfg.schema===1&&modes.includes(cfg.mode)&&validSurvey(cfg.surveyUrl)&&!!cfg.routes&&
+   return !!cfg&&typeof cfg==="object"&&Object.keys(cfg).length===4&&cfg.schema===1&&modes.includes(cfg.mode)&&validSurvey(cfg.surveyUrl)&&!!cfg.routes&&
      Object.keys(cfg.routes).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(cfg.routes,k)&&["home","survey","game"].includes(cfg.routes[k]))&&cfg.routes.home==="home"&&cfg.routes.game==="game";
  }
  const api={HOME,FORM,keys,defaults,modes,routeFromPath,validSurvey,validConfig,resolve};
