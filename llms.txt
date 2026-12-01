@@ -35,3 +35,8 @@ AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성
 - [2026년 Q50 공개 집계](https://baeguindex.com/research.html#q50-2026-11-27): 2026년 11월 27일 확인 기준 기존 전국 단위 공개 집계 일부. 학교별 Q50 및 비공개 자료는 제공하지 않습니다.
 - [배구지수의 조사 방법과 자료 해석](https://baeguindex.com/methodology.html)
 - [교직문화와 배구지수 자주 묻는 질문](https://baeguindex.com/faq.html)
+
+## 공개 발행물의 AI·에이전트용 표현
+- [공개 발행물 구조화 목록](https://baeguindex.com/agents/index.json): 공개 가이드의 JSON·Markdown, 발행 리포트 및 공개 Q&A의 읽기 전용 조회 주소.
+- [에이전트용 문서 안내](https://baeguindex.com/agents/README.md): 인간용 원문과 같은 사실 및 해석 한계를 유지하는 별도 표현.
+- 이 읽기 전용 발행물 경로에 한해 공개 문서를 검색·인용할 수 있습니다. 학교별 자료, 초안, 비공개 질문, 인증정보 및 학습 목적 크롤링 정책은 종전과 같습니다. 공개된 내용의 출처와 인간용 원문 링크를 함께 인용하세요.

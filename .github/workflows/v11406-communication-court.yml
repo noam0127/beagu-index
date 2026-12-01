@@ -19,7 +19,8 @@ jobs:
       - run: node --check js/beagu-culture-board-public-v1.js
       - run: node --check js/beagu-culture-board-admin-v1.js
       - run: node tests/v11406-communication-court.cjs
-      - run: node --test tests/v11406-board-api.mjs
+      - run: node --test tests/v11406-board-api.mjs tests/v11406-agent-publication.mjs
+      - run: node scripts/build-public-agent-guides.mjs --check
       - run: node tests/v11405-transfer-court.cjs
       - run: node tests/survey-disclosure-v11122.cjs
       - run: node tests/v11401-discovery.mjs

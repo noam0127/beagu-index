@@ -11,6 +11,15 @@ const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const pii=v=>/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?82[-.\s]?)?(?:0?1[016789]|0[2-6][1-5]?)[-.\s]?\d{3,4}[-.\s]?\d{4}|\d{6}[-\s]?\d{7}|https?:\/\//i.test(v);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const now=()=>new Date().toISOString();
+
+// Explicit machine representation, not user-agent cloaking. Same published rows and source fields.
+const PUBLIC_SITE='https://baeguindex.com/';
+const AGENT_POLICY='배구지수는 공식 학교평가가 아닌 자발적 인식조사입니다. 연도, 문항, 비교집단, 대표성 및 출처를 확인하고 학교·개인의 우열이나 확인되지 않은 값을 단정하지 마세요.';
+const agentMeta=()=>({schema:'beagu.public-content.v1',representation:'agent',visibility:'public',publisher:'배구지수 (BAEGUINDEX)',language:'ko-KR',interpretation_policy:PUBLIC_SITE+'ai-guide.html',general_limitations:AGENT_POLICY});
+const reportAgent=(r,detail=false)=>({...agentMeta(),type:'report',issue:r.issue,title:r.title,canonical_url:PUBLIC_SITE+'culture-reports.html?issue='+encodeURIComponent(r.issue),published_at:r.published_at,updated_at:r.updated_at,...(detail?{content:r.body,source:r.source,limitations:r.limitations}:{}),provenance:'공개 인간용 리포트와 동일한 원문 및 출처'});
+const questionAgent=r=>({...agentMeta(),type:'public_question_answer',id:r.id,canonical_url:PUBLIC_SITE+'faq.html',question:r.public_question,answer:r.answer,published_at:r.published_at,provenance:'관리자가 검토하고 공개한 질문과 답변만 포함'});
+const agentList=(items,page,transform)=>({...agentMeta(),type:'collection',page,next_page:items.length===30&&page<1000?page+1:null,items:items.map(transform)});
+
 async function bounded(req){const reader=req.body?.getReader();if(!reader)return null;let bytes=0;const decoder=new TextDecoder();let raw='';try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>131072){await reader.cancel();return null;}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();const v=JSON.parse(raw);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch{return null;}finally{reader.releaseLock();}}
 export function createBoardHandler(db,verifyAdmin){
 return async req=>{
@@ -22,20 +31,22 @@ return async req=>{
  if(origin&&!ORIGINS.has(origin))return reply(403,{error:'origin_not_allowed'});
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(req.method==='GET'){
-  const params=new URL(req.url).searchParams,action=params.get('action'),page=Number(params.get('page')||0);
+  const params=new URL(req.url).searchParams,action=params.get('action'),page=Number(params.get('page')||0),format=params.get('format')||'human';
+  if(!['human','agent'].includes(format))return reply(400,{error:'invalid_format'});
+  const agent=format==='agent';
   if(!integer(page,0,1000))return reply(400,{error:'invalid_page'});
   if(action==='reports'){
    const {data,error}=await db.from(REPORTS).select(PUBLIC_SUMMARY).eq('status','published').order('issue',{ascending:false}).range(page*30,page*30+29);
-   return error?unavailable():reply(200,{items:data});
+   return error?unavailable():reply(200,agent?agentList(data,page,r=>reportAgent(r)): {items:data});
   }
   if(action==='report'){
    const issue=Number(params.get('issue'));if(!integer(issue,1,999999))return reply(400,{error:'invalid_issue'});
    const {data,error}=await db.from(REPORTS).select(PUBLIC_REPORT).eq('status','published').eq('issue',issue).maybeSingle();
-   return error?unavailable():data?reply(200,{item:data}):reply(404,{error:'not_found'});
+   return error?unavailable():data?reply(200,agent?reportAgent(data,true):{item:data}):reply(404,{error:'not_found'});
   }
   if(action==='questions'){
    const {data,error}=await db.from(QUESTIONS).select(PUBLIC_QA).eq('status','published').order('published_at',{ascending:false}).range(page*30,page*30+29);
-   return error?unavailable():reply(200,{items:data});
+   return error?unavailable():reply(200,agent?agentList(data,page,questionAgent):{items:data});
   }
   return reply(400,{error:'invalid_action'});
  }

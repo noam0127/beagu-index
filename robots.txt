@@ -24,6 +24,8 @@ Allow: /democratic-culture.html$
 Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
+Allow: /culture-reports.html$
+Allow: /agents/
 
 User-agent: Claude-SearchBot
 Disallow: /
@@ -40,6 +42,8 @@ Allow: /democratic-culture.html$
 Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
+Allow: /culture-reports.html$
+Allow: /agents/
 
 User-agent: *
 Disallow: /
@@ -56,6 +60,8 @@ Allow: /democratic-culture.html$
 Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
+Allow: /culture-reports.html$
+Allow: /agents/
 Allow: /levels.html$
 Allow: /challenge.html$
 Allow: /survey.html$
