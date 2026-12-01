@@ -1610,18 +1610,38 @@
       "version": "v1.14.03",
       "name": "인용되는 코트",
       "scope": "기존 공개 조사보고서 인용 정보 및 구조화 데이터 보강, 공개 통계 및 접근권한 유지",
-      "status": "CANDIDATE_CI_PENDING",
+      "status": "DEPLOYED",
       "branch": "release/v1.14.03-citation",
       "pr": 356,
       "baseline_sha": "97553dc4d977b8f17c4fab4c2027f2263c9c7eac",
       "dependencies": [
         "v1.14.02"
       ],
-      "admin_registration": "NOT_REGISTERED",
-      "production": "NOT_APPROVED",
+      "admin_registration": "VERIFIED",
+      "production": "DEPLOYED",
       "tests": [
         "v11403-citation-code-only.yml",
         "clean-release-validation.yml"
+      ],
+      "commit": "1e13d3d9b21293165d86e58b21d4d4ec7674837c"
+    },
+    {
+      "order": 74,
+      "version": "v1.14.04",
+      "name": "학문하는 코트",
+      "scope": "홈 화면 문맥·설명형 이동 카드·공개 안내문 9종 및 학술 근거 보강",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "content/academic-evidence-20261201",
+      "pr": 357,
+      "baseline_sha": "1e13d3d9b21293165d86e58b21d4d4ec7674837c",
+      "dependencies": [
+        "v1.14.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "school-first landing offline browser validation"
       ]
     }
   ],
