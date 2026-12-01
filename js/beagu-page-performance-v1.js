@@ -30,6 +30,7 @@
     }
   }
   if(!visitor)return;
+  const device=window.BeaguMeasurement?.current()?.device||'unknown';
   const allowedActions=new Set(['navigation','school_search','school_selection','compare_directory']);
   let pending=0;
   function record(operation,duration,ok){
@@ -41,10 +42,11 @@
     pending++;
     // The public RPC only writes into private tables, and may silently discard
     // a duplicate sample; failures never change the searched schools or gameplay.
-    Promise.resolve().then(()=>supabaseClient.rpc('beagu_perf_record_v1',{
-      p_visitor:visitor,p_page:page,p_operation:operation,
-      p_duration_ms:rounded,p_ok:ok
-    })).catch(()=>{}).finally(()=>{pending=Math.max(0,pending-1)});
+    const payload={p_visitor:visitor,p_page:page,p_operation:operation,p_duration_ms:rounded,p_ok:ok};
+    Promise.resolve().then(async()=>{
+      const result=await supabaseClient.rpc('beagu_perf_record_v2',{...payload,p_device:device});
+      if(['PGRST202','42883'].includes(result?.error?.code))await supabaseClient.rpc('beagu_perf_record_v1',payload);
+    }).catch(()=>{}).finally(()=>{pending=Math.max(0,pending-1)});
   }
   window.BeaguPerf=Object.freeze({record});
   function navigationSample(){

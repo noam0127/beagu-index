@@ -1,0 +1,19 @@
+name: v1.14.01 discovery code-only validation
+on:
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v11401-discovery.mjs
