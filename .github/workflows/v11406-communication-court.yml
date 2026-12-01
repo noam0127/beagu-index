@@ -21,6 +21,8 @@ jobs:
       - run: node tests/v11406-communication-court.cjs
       - run: node --test tests/v11406-board-api.mjs tests/v11406-agent-publication.mjs
       - run: node scripts/build-public-agent-guides.mjs --check
+      - run: node --test tests/v11406-editorial-files.mjs
+      - run: node scripts/publish-editorials.mjs --check
       - run: node tests/v11405-transfer-court.cjs
       - run: node tests/survey-disclosure-v11122.cjs
       - run: node tests/v11401-discovery.mjs
