@@ -1,0 +1,19 @@
+name: v1.14.03 citation code-only validation
+on:
+  pull_request:
+    branches: [release/base-pages-v11211-ai-open-court]
+permissions:
+  contents: read
+jobs:
+  citation:
+    if: github.head_ref == 'release/v1.14.03-citation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v11403-citation.cjs
