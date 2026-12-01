@@ -141,3 +141,23 @@ body.beagu-page-survey:has(> .beagu-unified-header) .survey-shell > main.survey-
  box-sizing:border-box;max-width:100%;min-width:0;border-radius:var(--beagu-comfort-card-radius);padding:var(--beagu-comfort-padding);box-shadow:none;
 }
 body.beagu-page-survey:has(> .beagu-unified-header) .survey-panel h1{font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;word-break:keep-all;overflow-wrap:anywhere}
+
+/* v1.15.06 integrated accessibility fixes: scoped to public shared UI. */
+body.beagu-page-compare:has(> .beagu-unified-header) > main.shell{max-width:1200px!important}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{min-height:44px!important;font-size:14px!important}
+body:has(> .beagu-unified-header) .beagu-inline-disclosure summary{min-height:44px;box-sizing:border-box;color:#334155;font-size:14px}
+body.beagu-page-home:has(> .beagu-unified-header) main.container > .survey-totals dt{color:#334155!important;font-size:14px!important}
+body:has(> .beagu-unified-header) .beagu-common-footer :is(dt,dd){font-size:13px!important;opacity:1}
+body.beagu-page-home:has(> .beagu-unified-header) #beaguTodaySchools :is(.beagu-home-school-value,.beagu-home-school-year,.beagu-home-school-region){font-size:13px;color:#475569}
+body.beagu-page-home:has(> .beagu-unified-header) #beaguTodaySchools a.beagu-home-school-name{display:flex;align-items:center;min-height:44px;box-sizing:border-box}
+body:has(> .beagu-unified-header) .history-shell :is(.history-intro,.history-kicker){color:#475569}
+body:has(> .beagu-unified-header) .history-shell .history-back{align-items:center;min-height:44px}
+body.beagu-page-challenge:has(> .beagu-unified-header) :is(.rank-label,.challenge-identity-feedback,.beagu-auth-help){color:#334155}
+body.beagu-page-challenge:has(> .beagu-unified-header) #challengeAccessTitle{font-size:var(--beagu-comfort-section);line-height:1.45;margin:0}
+body.beagu-page-challenge:has(> .beagu-unified-header) .certificate > h2{font-size:var(--beagu-comfort-title);line-height:1.35;letter-spacing:-.04em;margin:10px 0 5px}
+body.beagu-page-challenge .beagu-comfort-page-heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-color-scheme:dark){
+ body.beagu-page-home:has(> .beagu-unified-header) main.container > .survey-totals dt{color:inherit!important}
+ body:has(> .beagu-unified-header) .beagu-inline-disclosure summary{color:inherit}
+ body.beagu-page-challenge:has(> .beagu-unified-header) :is(.rank-label,.challenge-identity-feedback,.beagu-auth-help){color:inherit}
+}

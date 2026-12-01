@@ -37,7 +37,7 @@
        spellcheck="false" required>
     <button type="button" id="beaguParticipationToggle" aria-pressed="false">표시</button>
    </div>
-   <button type="submit" id="beaguParticipationSubmit">레벨1 인증</button>
+   <button type="submit" id="beaguParticipationSubmit">Lv.1 인증</button>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
   <nav class="beagu-participation-links" aria-label="참여 및 승급">
@@ -90,13 +90,13 @@
   detail.hidden=level<1;
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
-  heading.textContent=level===1?'레벨2에 도전하세요!':level>=2?'참여 인증 정보':'참여코드 입력';
+  heading.textContent=level===1?'Lv.2에 도전하세요!':level>=2?'참여 인증 정보':'참여코드 입력';
   description.hidden=level<2;
   description.textContent=canRebind?'개인 Lv.2 참여코드로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다.':'';
   modal.querySelector('[role="dialog"]').dataset.level=String(level);
   label.textContent=canRebind?'개인 Lv.2 참여코드':level===1?'Lv.2 참여코드':'참여코드';
   code.placeholder=canRebind?'개인 Lv.2 참여코드를 입력하세요':level===1?'Lv.2 참여코드를 입력하세요':'참여코드를 입력하세요';
-  submit.textContent=canRebind?'개인 코드 재인증':level===1?'Lv.2 인증하기':'레벨1 인증';
+  submit.textContent=canRebind?'개인 코드 재인증':level===1?'Lv.2 인증하기':'Lv.1 인증';
   if(level>=1){
    tierText.textContent=text;
    expiryText.textContent=expiresAt?

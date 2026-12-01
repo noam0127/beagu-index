@@ -1,7 +1,10 @@
 /* Real Chromium, four human/robot x desktop/mobile cases. All network except local fixtures is blocked. */
 'use strict';
 const {chromium}=require('playwright');
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),strictAssert=require('node:assert/strict');
+const failures=[];let current='startup';let visited=0;
+function record(e){const message=current+': '+(e?.message||String(e));failures.push(message);console.error('FAIL '+message);}
+const assert=Object.fromEntries(['equal','deepEqual','ok'].map(k=>[k,(...args)=>{try{strictAssert[k](...args)}catch(e){record(e)}}]));
 const root=path.resolve(__dirname,'..');
 const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
@@ -22,6 +25,8 @@ const server=http.createServer((req,res)=>{
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   const page=await context.newPage();
   for(const file of pages){
+   current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
+   try{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    const nav=page.locator('#beagu-primary-nav');
    assert.equal(await nav.count(),1,file+' single semantic nav');
@@ -34,11 +39,15 @@ const server=http.createServer((req,res)=>{
     const heading=main?.querySelector('h1');
     return {title:heading?parseFloat(getComputedStyle(heading).fontSize):null,
       line:heading?parseFloat(getComputedStyle(heading).lineHeight):null,
+      h1Count:main?.querySelectorAll('h1').length||0,
+      summaries:[...document.querySelectorAll('.beagu-inline-disclosure>summary')].filter(el=>el.getClientRects().length).map(el=>getComputedStyle(el).listStyleType),
       radius:body.getPropertyValue('--beagu-comfort-card-radius').trim(),
       button:body.getPropertyValue('--beagu-comfort-button-radius').trim(),
       mainWidth:main?(getComputedStyle(main).maxWidth.endsWith('%')?parseFloat(getComputedStyle(main).maxWidth)/100*main.parentElement.clientWidth:parseFloat(getComputedStyle(main).maxWidth)):null,
       inputFonts:[...document.querySelectorAll('.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input')].filter(el=>el.getClientRects().length).map(el=>parseFloat(getComputedStyle(el).fontSize))};
    });
+   assert.equal(comfort.h1Count,1,file+' one semantic H1 in main');
+   for(const type of comfort.summaries)assert.ok(['disclosure-closed','disclosure-open','none'].includes(type),file+' disclosure marker '+type);
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=1200,file+' bounded main '+comfort.mainWidth);
@@ -65,9 +74,11 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.beagu-header-code').count(),0,file+' no duplicate inline form');
     assert.equal(await page.locator('.beagu-release-panel').count(),0,file+' no debug panel');
    }
+   }catch(e){record(e)}
   }
   if(!robot){
    for(const file of ['index.html','search.html','statistics.html']){
+    current='auth '+width+'px '+file;try{
     await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
     const badge=page.locator('#beaguLevelState');
     await page.locator('#beaguParticipationOverlay').waitFor({state:'attached'});
@@ -86,7 +97,9 @@ const server=http.createServer((req,res)=>{
     assert.equal(await input.getAttribute('type'),'password');
     await page.locator('.beagu-release-label').waitFor({state:'visible'});
     assert.equal(await page.locator('.beagu-release-footer details,.beagu-release-panel').count(),0);
+    }catch(e){record(e)}
    }
+   current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
    const region=page.locator('#regionTab');
    await region.click();
@@ -94,9 +107,13 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 88, 211)');
+   }catch(e){record(e)}
   }
   await context.close();
   console.log((robot?'robot (JavaScript disabled)':'human (interactive Chromium)')+' '+width+'px: '+pages.length+' pages checked');
  }
+ strictAssert.equal(visited,84,'all page configurations attempted');
+ if(failures.length)throw new Error(failures.length+' failures across '+visited+' page configurations:\n'+failures.join('\n'));
+ console.log('PASS all '+visited+' page configurations and interactive auth regressions');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

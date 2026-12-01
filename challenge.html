@@ -45,7 +45,7 @@
   .trophy { font-size: 43px; line-height: 1.3; }
   .certificate-level-banner { display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:0 auto 14px;padding:9px 17px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:15px;font-weight:850;letter-spacing:-.025em; }
   #certificate[data-level="2"] .certificate-level-banner {background:#fff7e5;color:#795012;border-color:#e7c78c;}
-  .certificate h1 { font-size: 26px; line-height: 1.3; letter-spacing: -1px; margin: 10px 0 5px; }
+  .certificate > h2 { font-size: 26px; line-height: 1.3; letter-spacing: -1px; margin: 10px 0 5px; }
   .subtitle { color: #63728b; font-size: 14px; }
   .thanks { font-size: 14px; color: var(--muted); margin: 16px 0 0; }
   .rank { background: #eef4ff; border-radius: 16px; padding: 18px 12px; margin: 20px 0; }
@@ -165,7 +165,7 @@
   @media (max-width: 370px) {
     main { padding: 18px 14px 54px; }
     .certificate { padding: 24px 15px; }
-    .certificate h1 { font-size: 23px; }
+    .certificate > h2 { font-size: 23px; }
     .step-card { padding: 16px 14px; }
     .footer-grid { grid-template-columns: 1fr; }
   }
@@ -203,9 +203,10 @@
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">배구지수</span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">학교검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html" aria-current="page">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main id="main-content">
+  <h1 class="beagu-comfort-page-heading">2026 배구지수 챌린지</h1>
   <section id="challengeAccessPanel" class="challenge-access-panel beagu-auth-card beagu-levelup-card" aria-labelledby="challengeAccessTitle">
     <div class="beagu-auth-heading">
-      <h1 id="challengeAccessTitle">참여코드 입력</h1>
+      <h2 id="challengeAccessTitle">참여코드 입력</h2>
       <div class="beagu-auth-actions">
         <span id="challengeAccessBadge" class="beagu-auth-badge" role="status" aria-live="polite">확인 중</span>
         <button id="challengeLogout" class="beagu-auth-logout" type="button" hidden>로그아웃</button>
@@ -259,7 +260,7 @@
     <div id="certificateLevelBanner" class="certificate-level-banner" role="status" aria-live="polite">Lv.1 챌린지 달성</div>
     <div class="trophy" aria-hidden="true">🏆</div>
     <div id="certificateMedal" class="certificate-medal" hidden><span aria-hidden="true">🏅</span><strong>LV.2 CHALLENGE HONOR</strong></div>
-    <h1>2026 배구지수 챌린지</h1>
+    <h2>2026 배구지수 챌린지</h2>
     <div class="rank">
       <span class="rank-label">2026년 챌린지 참여 순번</span>
       <strong id="participantNo" aria-live="polite">순번 확인 중</strong>
