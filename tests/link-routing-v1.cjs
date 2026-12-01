@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict");
+const r=require("../js/beagu-link-router-v1.js");
+const c=require("../data/link-routing-v1.json");
+assert.equal(r.routeFromPath("/go/"),"home");
+assert.equal(r.routeFromPath("/go/game-end/index.html"),"game-end");
+assert.equal(r.routeFromPath("/go/unknown/"),null);
+assert.equal(r.resolve("survey",c),r.FORM);
+assert.equal(r.resolve("game-end",c),r.FORM);
+assert.equal(r.resolve("legacy",c),r.HOME);
+assert.equal(r.resolve("game",c),r.HOME+"teacher-volleyball.html");
+for(const mode of ["home","survey-closed"])assert.equal(r.resolve("game-end",{...c,mode}),r.HOME);
+assert.equal(r.resolve("game-end",{...c,mode:"individual",routes:{...c.routes,"game-end":"home"}}),r.HOME);
+for(const surveyUrl of ["https://evil.example/","https://forms.gle.evil.example/abc","https://forms.gle@evil.example/abc","https://forms.gle/abc?x=1","javascript:alert(1)","http://forms.gle/abc"])assert.equal(r.resolve("survey",{...c,surveyUrl}),r.HOME);
+assert.equal(r.resolve("survey",null),r.HOME);
+assert.equal(r.resolve("survey",{...c,routes:{...c.routes,home:"https://evil.example"}}),r.HOME);
+assert.equal(r.resolve("unknown",c),r.HOME);
+assert.equal(r.resolve("home",{...c,mode:"individual",routes:{...c.routes,home:"survey"}}),r.HOME);
+console.log("PASS: permanent link routing, closed mode, strict URL allowlist and safe fallback");
