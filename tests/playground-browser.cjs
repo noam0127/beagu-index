@@ -26,6 +26,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const headers={'access-control-allow-origin':origin,'content-type':'application/json'};
        return route.fulfill({status:200,headers,body:JSON.stringify({school:{school_id:'7003915',school_name:'검증초등학교',region:'부산',eligible:true,difficulty:'normal'}})});
       }
+      if(url.origin==='https://cdn.jsdelivr.net'&&url.pathname==='/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')return route.fulfill({contentType:mime['.js'],body:`window.supabase={createClient(){return {functions:{invoke:async(name,{body}={})=>{if(name!=='beagu-telemetry-v2')throw Error('Unexpected fixture function '+name);return {data:body?.action==='visit'?{today:12,month:34,total:56}:{ok:true},error:null};}}}}};`});
       if(url.origin!==origin)return route.abort();
       const relative=decodeURIComponent(url.pathname).replace(/^\/+/, '');
       if(!relative||relative.includes('..'))return route.abort();

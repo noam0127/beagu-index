@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
+const read=p=>fs.readFileSync(p,'utf8');
+const home=read('index.html'),title='전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?';
+const main=home.slice(home.indexOf('<main'));
+assert.ok(main.includes('<h1 id="beaguLandingTitle">'+title+'</h1>'));
+assert.ok(main.indexOf(title)<main.indexOf('beaguLandingBenefitsTitle'));
+assert.ok(main.indexOf('beaguLandingBenefitsTitle')<main.indexOf('<section class="beagu-survey-purpose"'));
+const pages=["index.html","search.html","search-lv1.html","school-report.html","statistics.html","games.html","challenge.html","levels.html","survey.html","result.html","about.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","research.html","methodology.html","faq.html","ai-guide.html","arcade-history.html","release-policy.html"];
+let footer;
+for(const path of pages){const html=read(path);assert.equal((html.match(/class="beagu-common-footer"/g)||[]).length,1,path);for(const stat of ['today','month','total'])assert.equal((html.match(new RegExp('data-stat="'+stat+'"','g'))||[]).length,1,path);assert.equal((html.match(/id="beaguHomeNoticeBody"/g)||[]).length,1,path);assert.ok(html.includes('beagu-transfer-court-v11405.css'),path);const m=html.match(/<footer class="beagu-common-footer"[\s\S]*?<\/footer>/);assert.ok(m,path);if(footer)assert.equal(m[0],footer,path);else footer=m[0];}
+for(const path of ['js/beagu-survey-fold-v1.js','js/beagu-home-notice-public-v1.js','js/visit-stats.js','js/beagu-release-info-v1.js','js/school-search-card-v1.js','js/beagu-home-schools-v1.js'])new vm.Script(read(path));
+assert.match(read('js/beagu-survey-fold-v1.js'),/tail\.textContent=value/);
+assert.match(read('js/beagu-survey-fold-v1.js'),/자료 해석 시 유의사항/);
+assert.match(read('js/beagu-home-notice-public-v1.js'),/X-Beagu-Session/);
+assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직문화를 대표하지 않습니다/);
+assert.equal(JSON.parse(read('release-info.json')).version,'v1.14.05');
+assert.equal(JSON.parse(read('release-candidate.json')).version,'v1.14.05');
+for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){assert.equal(read(path),execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:'+path],{encoding:'utf8',maxBuffer:4*1024*1024}),path+' original game source');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
+const diff=execFileSync('git',['diff','--name-only','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
+assert.doesNotMatch(diff,/^(supabase\/|data\/|robots\.txt|sitemap\.xml|vercel\.json)/m);
+console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');
