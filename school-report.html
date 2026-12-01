@@ -261,6 +261,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
 <link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
 <script defer src="js/beagu-ai-questions-v1.js?v=11304-policy"></script>
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -298,7 +299,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     <div id="reportDataFlag" class="school-report-footer"></div>
   </div>
   <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><a href="?demo=1" class="demo-link">가상 학교 미리보기 (예시 자료) →</a></section>
-<section class="beagu-home-notice" data-notice-state="loading" hidden aria-labelledby="report-notice-title"><h2 id="report-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status" hidden></p></section>
+
+<footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section><section class="light-touch-visit" aria-label="방문자 수"><h2>방문자 수</h2><dl><div><dt>오늘</dt><dd data-stat="today">집계 중</dd></div><div><dt>이번 달</dt><dd data-stat="month">집계 중</dd></div><div><dt>누적</dt><dd data-stat="total">집계 중</dd></div></dl></section></footer>
 </main>
 <dialog id="infoDialog" class="info-dialog" aria-labelledby="dialogTitle"><div class="dialog-header"><h2 id="dialogTitle">자료 해석 안내</h2><button id="closeDialog" type="button" aria-label="닫기">×</button></div><p>2023년은 관행과 빈도를, 2024년은 자율과 강요를 보다 직접적으로 구분하고, 2025년은 여러 조직환경 지표를, 2026년은 수직성·문화유형·업무·시설 등을 조사했습니다. 동일한 이름처럼 보이는 문항도 선택지와 조사 의도가 다를 수 있습니다.</p><p>2025년 전국 백분위는 편집본의 8개 영역 평균값을 1,458개교 안에서 재순위화(PERCENT_RANK)한 수치입니다. 99백분위는 상위 약 1% 수준입니다. 2023·2024년은 당시 검증 공개값이며 산식과 조사 문항이 달라 연도 간 직접 비교는 주의해야 합니다. 공개가 승인된 통계의 산식과 공개 상태를 우선 확인해 주세요.</p><button id="dialogOkay" class="primary-btn" type="button">확인했어요</button></dialog>
 <script>if(location.protocol==='http:' && /^(www\.)?baeguindex\.com$/.test(location.hostname)){location.replace('https:'+location.href.slice(5))}</script>
@@ -306,11 +308,11 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=11402"></script>
-<script src="js/visit-stats.js?v=11402"></script>
+<script src="js/visit-stats.js?v=11405"></script>
 <script src="js/search-telemetry-v1.js?v=11117-combined1-clean1"></script>
 <link rel="stylesheet" href="styles/school-likes-v1.css?v=11119-court">
 <script src="js/school-likes-v1.js?v=11117"></script>
-<script src="js/school-search-card-v1.js?v=20261127-price"></script>
+<script src="js/school-search-card-v1.js?v=11405"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -2227,6 +2229,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script defer src="js/postit-entry-links-v1.js?v=20261127-deferred"></script>
 <link rel="stylesheet" href="styles/beagu-2026-civic-v1.css?v=11119-court">
 <script defer src="js/beagu-2026-civic-v1.js?v=11119-court"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=11300-bottom"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script>
+<script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 </body>
 </html>
