@@ -87,9 +87,9 @@ jobs:
           test -f CNAME
           test "$(cat CNAME)" = "baeguindex.com"
           test -f teacher-class-diary-play.html
-          node scripts/test-class-diary-progress.cjs
-          node scripts/test-class-diary-play-page.cjs
-          node scripts/test-class-diary-semester.cjs
+          for internal in .github docs tests scripts supabase development-roadmap.json; do
+            test ! -e "$internal" && test ! -L "$internal" || exit 1
+          done
       - uses: actions/configure-pages@v5
         if: steps.job.outputs.has_job == 'true'
       - uses: actions/upload-pages-artifact@v3

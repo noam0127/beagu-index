@@ -101,7 +101,74 @@ def stamp_release_metadata(target, sha, environment):
     file.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 
-def build():
+
+# Keep source-control, QA and server implementation out of the public artifact.
+# The archive is local and private until build() has finished successfully.
+INTERNAL_ROOTS = (".github", "docs", "tests", "scripts", "supabase")
+INTERNAL_FILES = ("development-roadmap.json",)
+
+def prepare_public(target):
+    from html.parser import HTMLParser
+    from urllib.parse import urlsplit, unquote
+    import posixpath
+
+    class References(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.urls = []
+        def handle_starttag(self, tag, attrs):
+            self.urls.extend(v for k,v in attrs if k in ("href","src","action","poster","data") and v)
+        handle_startendtag = handle_starttag
+
+    blocked = set(INTERNAL_ROOTS) | set(INTERNAL_FILES)
+    # Fail rather than silently breaking an existing public page's dependency.
+    for page in target.rglob("*.html"):
+        relative = page.relative_to(target)
+        if relative.parts[0] in blocked:
+            continue
+        parser = References()
+        parser.feed(page.read_text(encoding="utf8"))
+        for url in parser.urls:
+            try:
+                parts = urlsplit(url)
+            except ValueError:
+                continue
+            if parts.scheme and parts.scheme not in ("http", "https"):
+                continue
+            if parts.netloc and parts.netloc.lower() not in ("baeguindex.com", "www.baeguindex.com"):
+                continue
+            if not parts.path:
+                continue
+            path = unquote(parts.path)
+            if path.startswith("/") or parts.netloc:
+                resolved = posixpath.normpath(path.lstrip("/"))
+            else:
+                resolved = posixpath.normpath(str(relative.parent / path))
+            if resolved.split("/")[0] in blocked:
+                raise RuntimeError("Public page requires excluded internal path: " + str(relative))
+    for name in blocked:
+        path = target / name
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+        elif path.is_dir():
+            shutil.rmtree(path)
+    for name in blocked:
+        if (target / name).exists() or (target / name).is_symlink():
+            raise RuntimeError("Internal path remains in public artifact: " + name)
+    if any(path.is_symlink() for path in target.rglob("*")):
+        raise RuntimeError("Symlink in public artifact")
+    print("PASS: internal development paths excluded from public artifact")
+
+
+def validate_diary_archive(target):
+    # Preserve the three pre-publication checks on the actual selected SHA.
+    # They require private server source, so run before removing it.
+    for name in ("test-class-diary-progress.cjs", "test-class-diary-play-page.cjs",
+                 "test-class-diary-semester.cjs"):
+        subprocess.run(["node", "scripts/" + name], cwd=target, check=True)
+
+
+def build(validate_diary=False):
     plan = read_plan()
     production = plan.get("production_sha")
     if plan.get("staging_sha") is not None:
@@ -111,8 +178,9 @@ def build():
     archive(production, OUTPUT)
     overlay_approved_directory(OUTPUT)
     stamp_release_metadata(OUTPUT, production, "production")
-    # Internal roadmap is not part of the public site artifact.
-    (OUTPUT / "development-roadmap.json").unlink(missing_ok=True)
+    if validate_diary:
+        validate_diary_archive(OUTPUT)
+    prepare_public(OUTPUT)
     if (OUTPUT / "CNAME").read_text(encoding="utf8").strip() != "baeguindex.com":
         raise RuntimeError("Production domain mismatch")
     (OUTPUT / ".nojekyll").touch()
@@ -136,7 +204,7 @@ def main():
         if plan.get("has_job"):
             print("Claimed", plan.get("action"), plan.get("job_id"))
     elif op == "build":
-        build()
+        build(validate_diary=True)
     elif op in ("complete", "fail"):
         plan = read_plan()
         if op == "complete":

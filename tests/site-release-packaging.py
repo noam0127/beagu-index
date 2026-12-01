@@ -21,4 +21,12 @@ with tempfile.TemporaryDirectory() as temp:
     assert (worker.OUTPUT / "index.html").exists()
     assert not (worker.OUTPUT / "_preview").exists()
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
+    for name in worker.INTERNAL_ROOTS + worker.INTERNAL_FILES:
+        assert not (worker.OUTPUT / name).exists(), name
+    for name in ("school-report.html", "ai-guide.html", "research.html", "agents/research.json", "llms.txt", "data/public-compare-school-directory-v1.json", "js/supabase-config.js"):
+        assert (worker.OUTPUT / name).is_file(), name
+        original = subprocess.check_output(["git", "show", sha + ":" + name], cwd=root)
+        assert (worker.OUTPUT / name).read_bytes() == original, name
+    assert (root / "scripts/release-manager/worker.py").exists()
+    assert (root / "tests/site-release-packaging.py").exists()
 print("PASS: immutable production snapshot, no preview")

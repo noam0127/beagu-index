@@ -1845,6 +1845,29 @@
         "v11500-harmonious-browser.yml",
         "release-readiness-report.yml"
       ]
+    },
+    {
+      "order": 85,
+      "version": "v1.15.07",
+      "name": "신뢰받는 코트",
+      "scope": "신뢰받는 코트 · Q50 사실 및 출처 정정 · 2025·2026 백분위 방향 안내 · 학술문헌 보강 · AI 복사 안내 개선 · 개인정보 신규 수집 금지 계획 · 공개 배포물의 내부 개발자료 제외 후보 · 기존 학교명 공개·권한·게임 기록 유지",
+      "scope_type": "public-ui-and-packaging",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.07-trusted-court",
+      "baseline_sha": "7a75d4757f99b15dddefa2d4806f004937ae4056",
+      "dependencies": [
+        "v1.15.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

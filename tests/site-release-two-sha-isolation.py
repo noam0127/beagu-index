@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory(prefix="beagu-preview-isolation-") as scratch:
     put(repo, "js/site.js", "window.mock='PROD_JS';")
     put(repo, "data/public-compare-school-directory-v1.json",
         '{"version":"OLD_APPROVED_DIRECTORY"}')
+    for name in worker.INTERNAL_ROOTS:
+        put(repo, name + "/private-fixture.txt", "INTERNAL_ONLY")
+    put(repo, "development-roadmap.json", "{}")
+    put(repo, "agents/public.md", "PUBLIC_AGENT")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "synthetic production")
     production = git(repo, "rev-parse", "HEAD")
@@ -100,6 +104,19 @@ with tempfile.TemporaryDirectory(prefix="beagu-preview-isolation-") as scratch:
     assert (out / ".nojekyll").exists()
     assert not (out / "_preview").exists()
     assert (out / "data/public-compare-school-directory-v1.json").read_text(encoding="utf-8") == '{"version":"LATEST_ALLOWED_DIRECTORY"}'
+    for name in worker.INTERNAL_ROOTS + worker.INTERNAL_FILES:
+        assert not (out / name).exists(), name
+        assert (repo / name).exists(), name
+    assert (out / "agents/public.md").read_text() == "PUBLIC_AGENT"
+    # Fail closed when a public page directly depends on an excluded file.
+    put(out, "broken.html", '<a href="/docs/private-fixture.txt">internal</a>')
+    try:
+        worker.prepare_public(out)
+    except RuntimeError as error:
+        assert "Public page requires excluded internal path" in str(error)
+    else:
+        raise AssertionError("Internal public dependency accepted")
+    (out / "broken.html").unlink()
     # Selecting the other SHA explicitly changes production, not a preview.
     worker.PLAN.write_text(json.dumps({"has_job":True,"production_sha":staging,"staging_sha":None}),encoding="utf-8")
     worker.build()
