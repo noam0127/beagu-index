@@ -1,9 +1,15 @@
 (() => {
   'use strict';
+  if(window.self!==window.top)return;
   const key = 'beagu-visitor-v1';
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const cells = [...document.querySelectorAll('[data-stat]')];
   const show = text => cells.forEach(el => { el.textContent = text; });
+  const aggregateKey='beagu-public-visit-aggregate-v11405';
+  if(location.pathname.endsWith('/release-policy.html')){
+    try{const saved=JSON.parse(sessionStorage.getItem(aggregateKey)||'null');if(saved&&['today','month','total'].every(k=>Number.isSafeInteger(saved[k])&&saved[k]>=0)){for(const el of cells)el.textContent=saved[el.dataset.stat].toLocaleString('ko-KR');return;}}catch(_){}
+    show('집계 확인 불가');return;
+  }
 
   // Use a stable anonymous visitor token; fall back to session storage when
   // persistent browser storage is blocked. Never invent aggregate figures.
@@ -86,6 +92,7 @@
       values[stat] = n;
     }
     if (!valid) return false;
+    try{sessionStorage.setItem(aggregateKey,JSON.stringify(values));}catch(_){}
     for (const el of cells) {
       const n = values[el.dataset.stat];
       if (Number.isSafeInteger(n)) el.textContent = n.toLocaleString('ko-KR');
