@@ -6,7 +6,7 @@ const read=path=>readFileSync(path,'utf8');
 const script=read('js/level-search.js');
 const page=read('search-lv1.html');
 const css=read('styles/beagu-search-details-v1.css');
-const url='https://forms.gle/TPyCakK6Sj2zchRy7';
+const url='/go/survey/';
 
 assert.doesNotThrow(()=>new vm.Script(script));
 assert.ok(read('index.html').includes(url),'Survey URL must match the official homepage link');
