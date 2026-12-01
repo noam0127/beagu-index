@@ -43,3 +43,9 @@ body.beagu-ui-page :is(.search-tab,.beagu-sort-direction,.tier-button){min-heigh
 .beagu-release-footer .beagu-release-label{font-size:11px;line-height:1.5;color:inherit;overflow-wrap:anywhere}
 @media(max-width:768px){body > .beagu-unified-header .beagu-unified-inner{grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto auto!important}body > .beagu-unified-header .beagu-header-auth{grid-column:1/-1;grid-row:2;justify-self:end}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:3}}
 @media(prefers-color-scheme:dark){body > .beagu-unified-header .beagu-nav-toggle{background:#243c5d;color:#fff!important;border-color:#7b91ae}body > .beagu-unified-header .beagu-nav-toggle[aria-expanded="true"]{background:#2458d3;border-color:#a1baff}body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]{background:#243c5d;color:#fff!important;border-color:#a1baff}body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]:hover{background:#344f73}}
+
+/* State changes must be immediately legible even when old button transition rules apply. */
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"]{transition:none!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="true"]{background:#2458d3!important;color:#fff!important;border-color:#2458d3!important;box-shadow:none!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#fff!important;color:#334155!important;border-color:#d7dee8!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#eef3ff!important;color:#173d9a!important}
