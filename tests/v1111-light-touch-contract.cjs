@@ -84,5 +84,4 @@ for(const [start,end] of [['  async function startMatch() {',"  function stopFor
 assert.match(fullVolley,/volley-touch-v1\.js\?v=11111/);assert.doesNotMatch(fullVolley,/volley-joystick|조이스틱/);
 
 // 4.0 replacement is explicitly approved; historical preservation checked above.
-const stripTransferFooter=s=>s.replace(/<link rel="stylesheet" href="styles\/beagu-transfer-court-v11405\.css\?v=11405">\n/,'').replace(/<footer class="beagu-common-footer"[\s\S]*?<\/footer>/,'').replace('<script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script><script defer src="js/visit-stats.js?v=11405"></script>','');
-assert.equal(stripTransferFooter(read("teacher-run.html")),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
+assert.equal(read("teacher-run.html"),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
