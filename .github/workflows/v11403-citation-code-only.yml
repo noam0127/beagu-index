@@ -17,3 +17,9 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/v11403-citation.cjs
+      - name: Confirm public production baseline (read-only)
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 12 --retry 2 --retry-delay 2 --header 'Cache-Control: no-cache' "https://baeguindex.com/release-info.json?check=${GITHUB_RUN_ID}" -o /tmp/beagu-live-release.json
+          node -e 'const assert=require("node:assert/strict"),m=require("/tmp/beagu-live-release.json"); assert.equal(m.environment,"production"); assert.equal(m.commit,"97553dc4d977b8f17c4fab4c2027f2263c9c7eac"); assert.equal(m.version,"v1.14.02"); console.log("PASS: actual public production metadata matches recorded base",m.commit,m.version)'
+          test "$(git merge-base HEAD 97553dc4d977b8f17c4fab4c2027f2263c9c7eac)" = 97553dc4d977b8f17c4fab4c2027f2263c9c7eac
