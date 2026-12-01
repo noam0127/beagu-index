@@ -255,8 +255,9 @@
     detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true}
    }));
    window.dispatchEvent(new Event('beagu:level-state-change'));
-   if(document.body.classList.contains('beagu-page-search'))
-    window.location.assign('search-lv1.html');
+   if(document.body.classList.contains('beagu-page-search')){
+    const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);
+   }
   }catch(err){
    message.textContent=err.message==='AUTH_TIMEOUT'||err.status>=500?'서버 응답이 지연됩니다. 기존 인증은 유지되며 잠시 후 다시 시도해 주세요.':err.status===429?'인증 요청이 많습니다. 잠시 후 다시 시도해 주세요.':
     err.status===401||err.status===403?'참여코드를 확인해 주세요.':

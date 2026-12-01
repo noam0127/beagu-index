@@ -59,6 +59,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
     const cta=hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),'search.html');
     await Promise.all([page.waitForURL(origin+'/search.html'),cta.click()]);
+    if(compact&&width===390){await page.goto(origin+'/index.html');const input=page.locator('#homeSchoolSearch');await input.fill('서울개원초등학교');await Promise.all([page.waitForURL(u=>u.pathname==='/search.html'&&u.searchParams.get('q')==='서울개원초등학교'),input.press('Enter')]);assert.equal(await page.locator('#searchInput').count(),1);}
     await ctx.close();console.log('PASS',width,colorScheme,JSON.stringify(metrics));
    }
   }
