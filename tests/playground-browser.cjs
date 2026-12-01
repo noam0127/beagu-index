@@ -53,7 +53,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      assert.ok(dims.scroll<=dims.width+1,'horizontal overflow '+JSON.stringify(dims));assert.equal(dims.columns,width<=600?1:2);
      await page.locator('#beaguLevelState').click();
      await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
-     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===1?'레벨2에 도전하세요!':tier===2?'참여 인증 정보':'참여코드 입력');
+     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===1?'Lv.2에 도전하세요!':tier===2?'참여 인증 정보':'참여코드 입력');
      await page.keyboard.press('Escape');
      await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
      for(const [game,route,history] of [['volleyball','teacher-volleyball.html','volleyball_25'],['survival','teacher-run.html','teacher_run_retirement']]){
