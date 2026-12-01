@@ -22,3 +22,6 @@ body:is(.beagu-page-search,.beagu-page-lv1) .search-tab[aria-selected="false"]:i
 body.beagu-page-report .year-card[aria-selected="true"]{border-color:#2458d3!important;box-shadow:inset 0 0 0 1px #2458d3}
 @media(prefers-reduced-motion:reduce){body > .beagu-unified-header :is(a,button){transition:none!important}}
 @media(prefers-color-scheme:dark){body > .beagu-unified-header.beagu-unified-header{background:#172334;color:#edf4ff;border-color:#46586d}body > .beagu-unified-header .beagu-unified-brand{color:#edf4ff!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{color:#d6e3f4!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:hover{background:#243c5d;color:#fff!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a[aria-current="page"],body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:active{background:#2458d3;color:#fff!important}}
+
+/* Keep embedded game history header hidden; the fullscreen game source is unchanged. */
+html.arcade-history-embedded body > .beagu-unified-header.beagu-unified-header,html.beagu-embedded body > .beagu-unified-header.beagu-unified-header{display:none!important}
