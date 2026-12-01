@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
@@ -40,6 +41,11 @@ Deno.serve(async(req:Request)=>{
  try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){await reader.cancel();return send({error:'TOO_LARGE'},413,origin);}raw+=decoder.decode(part.value,{stream:true});}body=JSON.parse(raw+decoder.decode());}catch{return send({error:'INVALID_JSON'},400,origin);}
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
  try{
+  // Anonymous public reads use a bounded shared pool, never a caller-chosen identity.
+  if(['public_school_basics_2026','public_school_like_search','school_like_state'].includes(String(body.action))){
+   const status=await readShield(admin,'public',readCost(body.action,body.schoolIds));
+   if(status!==200)return send({error:status===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},status,origin);
+  }
   if(body.action==='school_like_state'||body.action==='school_like_add'){
    const ids=body.action==='school_like_add'?[body.schoolId]:body.schoolIds;
    if(!Array.isArray(ids)||ids.length<1||ids.length>20||ids.some(id=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||new Set(ids).size!==ids.length)return send({error:'INVALID_SCHOOLS'},400,origin);
@@ -159,6 +165,11 @@ Deno.serve(async(req:Request)=>{
    return send(error?{error:'LOGOUT_UNAVAILABLE'}:{ok:true},error?503:200,origin);
   }
   if(body.action==='verify')return send({level:session.access_level,accountLevel:lv3Enabled()&&session.level3_account_id?3:session.access_level,provisional:Number(session.access_level)>=2&&!session.identity_visitor_id,expires_at:session.expires_at},200,origin);
+  // A valid session alone does not authorize unrestricted enumeration.
+  // Earned identities retain their budget across token renewal; others use a hashed session.
+  const subject=await hash('read-shield:'+(session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(req.headers.get('X-Beagu-Session')||'').trim()));
+  const readStatus=await readShield(admin,subject,readCost(body.action,body.schoolIds));
+  if(readStatus!==200)return send({error:readStatus===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},readStatus,origin);
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.
   async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>)=>Promise<Response>){

@@ -29,7 +29,7 @@ assert.doesNotMatch(search,/Preserve the last server-approved result on transien
 assert.match(search,/\.querySelector\('\.year-tabs button\[data-year="2026"\]\[aria-selected="true"\]'\)/);
 assert.match(search,/window\.BeaguSchoolMBTI\.invalidateCache\?\.\(\)/);
 assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
-const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10'].includes(JSON.parse(read('release-candidate.json')).version);
+const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04','v1.14.01','v1.14.02','v1.14.03'].includes(JSON.parse(read('release-candidate.json')).version);
 if(manual){
  assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"),'Registered edition is server-only and Lv2-only');
  assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"),'Only the active edition can supply data');
