@@ -75,3 +75,33 @@ test("anonymous admin commands are denied by server",async()=>{
  assert.equal(await request("register_direct"),401);
  assert.equal(await request("prod_direct_apply"),401);
 });
+
+test("one click candidate proof rejects missing or failed latest CI, mismatched repository and stale ancestry",async()=>{
+ const js=source("js/beagu-admin-updates-v1.js");
+ const html=source("admin-updates.html");
+ for(const id of ["releaseQuickSha","releaseQuickCheck","releaseQuickDiscover","releaseQuickChoices","releaseQuickPreview","releaseQuickApply"])assert.ok(html.includes('id="'+id+'"'),id);
+ const begin=js.indexOf(" const githubRepo="),end=js.indexOf(" function quickPaint()",begin);
+ assert.ok(begin>=0&&end>begin);
+ const SHA=/^[0-9a-f]{40}$/,sha="a".repeat(40),base="b".repeat(40),repo="noam0127/beagu-index";
+ let mode="ok",runs,comparison={status:"ahead",merge_base_commit:{sha:base},files:[{filename:"index.html"}]};
+ const sourceText=js.slice(begin,end);
+ const fn=new Function("SHA","fetch","AbortSignal",sourceText+";return {checkedRuns,readQuickCandidate,expectedCI};");
+ const fixture=fn(SHA,async(url,options)=>{
+  assert.equal(options.credentials,"omit");assert.equal(Object.hasOwn(options.headers,"Authorization"),false);
+  let data=url.includes("/actions/runs?")?{total_count:runs.length,workflow_runs:runs}:url.includes("/compare/")?comparison:{version:"v1.13.02",summary:"원클릭 코트"};
+  return {ok:true,json:async()=>data};
+ },AbortSignal);
+ runs=[...fixture.expectedCI].map((name,i)=>({id:i+1,run_attempt:1,head_sha:sha,head_repository:{full_name:repo},event:"pull_request",name,status:"completed",conclusion:"success",path:name==="Clean release code-only validation"?".github/workflows/clean-release-validation.yml":".github/workflows/other.yml"}));
+ assert.equal((await fixture.readQuickCandidate(sha,base)).count,24);
+ assert.throws(()=>fixture.checkedRuns({total_count:runs.length+1,workflow_runs:runs},sha));
+ const failed={...runs[0],id:100,conclusion:"failure"};
+ assert.throws(()=>fixture.checkedRuns({total_count:runs.length+1,workflow_runs:[...runs,failed]},sha));
+ assert.throws(()=>fixture.checkedRuns({total_count:runs.length-1,workflow_runs:runs.slice(1)},sha));
+ assert.throws(()=>fixture.checkedRuns({total_count:runs.length,workflow_runs:runs.map(r=>({...r,head_repository:{full_name:"other/repo"}}))},sha));
+ comparison={...comparison,status:"diverged"};await assert.rejects(fixture.readQuickCandidate(sha,base));
+ const start=js.indexOf(" async function applyQuick()"),stop=js.indexOf(" let draftEditing=",start);
+ const apply=js.slice(start,stop);
+ assert.ok(apply.includes("window.confirm("));assert.ok(apply.indexOf("window.confirm(")<apply.indexOf('request("register_direct"'));
+ assert.ok(apply.indexOf('request("register_direct"')<apply.indexOf('request("prod_direct_apply"'));
+ assert.match(apply,/expected_production_sha:c\.base,confirmed_direct:true/);
+});

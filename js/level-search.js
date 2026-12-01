@@ -1048,6 +1048,10 @@
           if(!detail.isConnected)return;
           showDetails(detail,data.rows,school,data.schoolQuestionModes,data.schoolQuestionSelections,data.schoolQuestionResults2026,Number(data.level));
           if(housing)detail.prepend(housing);
+          const schoolTools=make('a','beagu-school-ai-link','Lv.'+(Number(data.level)===2?2:1)+' 학교정보 제공 · AI 질문');
+          schoolTools.href='school-report.html?school_id='+encodeURIComponent(String(school.school_id));
+          schoolTools.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid #b9cce4;border-radius:9px;text-align:center;font-weight:700';
+          detail.prepend(schoolTools);
           const reportFooter=make('div','school-report-footer');reportFooter.append(BeaguSchoolSearchCard.createReportFlag(school));detail.append(reportFooter);
           detail.dataset.loaded='1';
           if(action)window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),1,'search-lv1',action);

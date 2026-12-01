@@ -1,0 +1,38 @@
+name: Release readiness report (read-only)
+on:
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readiness:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate readiness evaluator
+        run: |
+          node tests/release-manager/ci-readiness-contract.cjs
+          node tests/release-manager/operation-agent-contract.cjs
+      - name: Collect all upstream CI and recheck production (read-only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-manager/report-release-readiness.cjs --workflow
+      - name: Preserve read-only readiness result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-readiness
+          path: |
+            /tmp/beagu-release-readiness.json
+            /tmp/beagu-operation-audit.json
+          if-no-files-found: warn
