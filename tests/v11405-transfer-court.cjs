@@ -1,11 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
 const read=p=>fs.readFileSync(p,'utf8');
-const home=read('index.html'),title='전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?';
+const home=read('index.html'),title='나에게 맞는 학교를 찾으세요.';
 const main=home.slice(home.indexOf('<main'));
 assert.ok(main.includes('<h1 id="beaguLandingTitle">'+title+'</h1>'));
-assert.ok(main.indexOf(title)<main.indexOf('beaguLandingBenefitsTitle'));
-assert.ok(main.indexOf('beaguLandingBenefitsTitle')<main.indexOf('<section class="beagu-survey-purpose"'));
+assert.ok(main.indexOf(title)<main.indexOf('beagu-home-quicklinks'));assert.ok(!/<section class="(?:beagu-survey-purpose|card beagu-knowledge-v11401|beagu-landing-invitation)"/.test(main));for(const p of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.ok(main.includes('href="'+p+'"'));assert.ok(read('research.html').includes('유효 응답 785건'));assert.ok(read('about.html').includes('왜 이름이 배구지수인가요?'));
 const pages=["index.html","search.html","search-lv1.html","school-report.html","statistics.html","games.html","challenge.html","levels.html","survey.html","result.html","about.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","research.html","methodology.html","faq.html","ai-guide.html","arcade-history.html","release-policy.html"];
 let footer;
 for(const path of pages){const html=read(path);assert.equal((html.match(/class="beagu-common-footer"/g)||[]).length,1,path);for(const stat of ['today','month','total'])assert.equal((html.match(new RegExp('data-stat="'+stat+'"','g'))||[]).length,1,path);assert.equal((html.match(/id="beaguHomeNoticeBody"/g)||[]).length,1,path);assert.ok(html.includes('beagu-transfer-court-v11405.css'),path);const m=html.match(/<footer class="beagu-common-footer"[\s\S]*?<\/footer>/);assert.ok(m,path);if(footer)assert.equal(m[0],footer,path);else footer=m[0];}

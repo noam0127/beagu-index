@@ -51,6 +51,29 @@
 배구지수는 공식 학교평가가 아닙니다. 자발적 인식조사 결과는 학교 전체 또는 개인을 대표하지 않습니다. 기존 레벨별 열람 기준과 개인정보 보호 원칙이 적용됩니다.
 배구지수에서 학교 찾아보기
 
+## 왜 이름이 배구지수인가요?
+초등학교에서는 근무 중 직장 스포츠 활동으로 배구를 즐기고, 지역별 대회도 열리는 독특한 문화가 있습니다. 이러한 초등학교 교직문화의 특징을 상징하는 이름으로 배구지수를 선택했습니다.
+
+## 교직문화 자료 읽기
+
+- 교직문화
+
+- 전보 준비
+
+- 근무환경
+
+- 민주적 교직문화
+
+- 역대 조사 및 공개 집계
+
+- 조사 방법
+
+- Q&A
+
+- AI 활용
+
+- 교직문화 리포트
+
 ## 원문에서 연결한 참고자료
 
 - The Action Research Planner: https://doi.org/10.1007/978-981-4560-67-2
@@ -66,3 +89,21 @@
 - 교직문화가 무엇인지 알아보기: https://baeguindex.com/school-culture.html
 
 - 배구지수에서 학교 찾아보기: https://baeguindex.com/search.html
+
+- 교직문화: https://baeguindex.com/school-culture.html
+
+- 전보 준비: https://baeguindex.com/teacher-transfer.html
+
+- 근무환경: https://baeguindex.com/work-environment.html
+
+- 민주적 교직문화: https://baeguindex.com/democratic-culture.html
+
+- 역대 조사 및 공개 집계: https://baeguindex.com/research.html
+
+- 조사 방법: https://baeguindex.com/methodology.html
+
+- Q&A: https://baeguindex.com/faq.html
+
+- AI 활용: https://baeguindex.com/ai-guide.html
+
+- 교직문화 리포트: https://baeguindex.com/culture-reports.html
