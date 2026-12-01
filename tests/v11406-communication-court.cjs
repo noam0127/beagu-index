@@ -3,4 +3,4 @@ for(const p of ["index.html","search.html","statistics.html","games.html","chall
 const faq=read('faq.html');assert.equal((faq.match(/data-beagu-qna/g)||[]).length,9);assert.match(faq,/id="academic-faq"/);assert.doesNotMatch(faq,/id="beagu-question-form"|비공개 질문 접수|질문은 비공개 접수/);assert.match(faq,/id="beagu-qna-search"/);
 const reports=read('culture-reports.html');assert.match(reports,/id="beagu-published-reports"/);assert.match(reports,/공식 학교평가가 아닙니다/);assert.match(read('sitemap.xml'),/culture-reports\.html/);
 const js=read('js/beagu-communication-court-v11406.js');assert.ok(js.includes("matchMedia('(max-width: 768px)')"));assert.doesNotMatch(js,/createElement\('nav'\)/);assert.match(js,/aria-expanded/);assert.doesNotMatch(js,/\bfetch\s*\(|localStorage|sessionStorage|innerHTML/);
-assert.equal(JSON.parse(read('release-candidate.json')).version,'v1.14.07');console.log('v1.14.06 static contract passed');
+assert.ok(['v1.14.07','v1.15.00'].includes(JSON.parse(read('release-candidate.json')).version));console.log('v1.14.06 static contract passed');
