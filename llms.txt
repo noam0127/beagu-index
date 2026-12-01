@@ -31,5 +31,7 @@ AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성
 - [초등교사의 근무환경은 어떻게 확인할까?](https://baeguindex.com/work-environment.html)
 - [좋은 교직문화의 조건은 무엇인가?](https://baeguindex.com/democratic-culture.html)
 - [2023~2026 배구지수 교직문화 조사 현황](https://baeguindex.com/research.html)
+- [공개 조사보고서 인용 정보](https://baeguindex.com/research.html#citation): 발행 주체, 편집 버전, 공개 집계 기준일, 권장 인용 형식과 수정 이력.
+- [2026년 Q50 공개 집계](https://baeguindex.com/research.html#q50-2026-11-27): 2026년 11월 27일 확인 기준 기존 전국 단위 공개 집계 일부. 학교별 Q50 및 비공개 자료는 제공하지 않습니다.
 - [배구지수의 조사 방법과 자료 해석](https://baeguindex.com/methodology.html)
 - [교직문화와 배구지수 자주 묻는 질문](https://baeguindex.com/faq.html)
