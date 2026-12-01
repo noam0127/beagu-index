@@ -151,9 +151,9 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
- assert.equal(await page.locator('.light-touch-visit.card').count(),1);
- const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').bottom,notice:box('.beagu-home-notice').top,columns:getComputedStyle(document.querySelector('.light-touch-visit>div')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
- assert.ok(layout.actions<=layout.schools+1&&layout.visits<=layout.notice+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
+ assert.equal(await page.locator('.beagu-common-footer .light-touch-visit').count(),1);
+ const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').top,notice:box('.beagu-home-notice').bottom,columns:getComputedStyle(document.querySelector('.light-touch-visit>dl')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
+ assert.ok(layout.actions<=layout.schools+1&&layout.notice<=layout.visits+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
  assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
  await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'true');
  await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
