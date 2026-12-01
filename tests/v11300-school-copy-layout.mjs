@@ -13,7 +13,7 @@ for(const page of ['index.html','search.html','search-lv1.html','statistics.html
  const notice=/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>/.exec(s);
  assert.ok(notice,page);
  const end=s.indexOf('</main>',notice.index);
- assert.ok(end>0&&/^\s*$/.test(s.slice(notice.index+notice[0].length,end)),page);
+ const after=s.slice(notice.index+notice[0].length,end); assert.ok(end>0&&/^\s*<section class="light-touch-visit"[\s\S]*?<\/section>\s*<\/footer>\s*$/.test(after),page); assert.match(s.slice(0,notice.index),/<footer class="beagu-common-footer"[^>]*>\s*$/);
 }
 const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.indexOf('  async function restoreReportTier('));
 const source=verifier+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));

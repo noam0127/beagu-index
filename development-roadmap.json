@@ -1643,6 +1643,26 @@
         "clean-release-validation.yml",
         "school-first landing offline browser validation"
       ]
+    },
+    {
+      "order": 75,
+      "version": "v1.14.05",
+      "name": "전보를 준비하는 코트",
+      "scope": "전보 중심 홈·접이식 자료 해석·공개 화면 공통 하단",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v11405-transfer-court",
+      "pr": 358,
+      "baseline_sha": "a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224",
+      "dependencies": [
+        "v1.14.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11405-transfer-court.yml",
+        "clean-release-validation.yml",
+        "school-first-landing.yml"
+      ]
     }
   ],
   "source_manifest": {

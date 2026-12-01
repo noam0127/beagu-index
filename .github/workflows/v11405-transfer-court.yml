@@ -22,7 +22,7 @@ jobs:
       - run: node tests/v11401-discovery.mjs
       - run: node tests/ai-open-court-v11211.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
