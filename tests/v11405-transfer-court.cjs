@@ -14,9 +14,12 @@ assert.match(read('js/beagu-survey-fold-v1.js'),/tail\.textContent=value/);
 assert.match(read('js/beagu-survey-fold-v1.js'),/자료 해석 시 유의사항/);
 assert.match(read('js/beagu-home-notice-public-v1.js'),/X-Beagu-Session/);
 assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직문화를 대표하지 않습니다/);
-assert.equal(JSON.parse(read('release-info.json')).version,'v1.14.05');
-assert.equal(JSON.parse(read('release-candidate.json')).version,'v1.14.05');
+const version=JSON.parse(read('release-info.json')).version;
+assert.ok(['v1.14.05','v1.14.06'].includes(version));
+assert.equal(JSON.parse(read('release-candidate.json')).version,version);
 for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){assert.equal(read(path),execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:'+path],{encoding:'utf8',maxBuffer:4*1024*1024}),path+' original game source');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
 const diff=execFileSync('git',['diff','--name-only','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
-assert.doesNotMatch(diff,/^(supabase\/|data\/|robots\.txt|sitemap\.xml|vercel\.json)/m);
+assert.doesNotMatch(diff,/^(supabase\/|data\/|robots\.txt|vercel\.json)/m);
+const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
+assert.equal(read('sitemap.xml'),version==='v1.14.06'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap);
 console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');
