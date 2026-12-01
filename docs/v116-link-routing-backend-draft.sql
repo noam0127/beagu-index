@@ -27,6 +27,8 @@ begin
  else next_config:=p_config; end if;
  if next_config is null or jsonb_typeof(next_config) is distinct from 'object' or next_config->'schema' is distinct from '1'::jsonb
   or coalesce(next_config->>'mode','') not in ('individual','survey-open','home','survey-closed')
+  or length(coalesce(next_config->>'surveyUrl',''))>256
+  or coalesce(next_config->>'surveyUrl','') ~ '[[:space:]]'
   or coalesce(next_config->>'surveyUrl','') !~ '^https://(forms[.]gle/[A-Za-z0-9_-]+|docs[.]google[.]com/forms/d/e/[A-Za-z0-9_-]+/viewform)$'
   or jsonb_typeof(next_config->'routes') is distinct from 'object'
   or (select count(*) from jsonb_object_keys(next_config))<>4
