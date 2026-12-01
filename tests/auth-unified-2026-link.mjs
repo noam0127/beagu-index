@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(path,'utf8');
-const link='https://forms.gle/TPyCakK6Sj2zchRy7';
+const link='/go/survey/';
 const pages=[
   ['search.html','lv1QuickForm','lv1QuickCode','lv1QuickToggle','lv1QuickSubmit','lv1QuickBadge'],
   ['search-lv1.html','loginForm','levelCode','toggleCode','loginButton',null],
