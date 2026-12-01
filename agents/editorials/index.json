@@ -184,6 +184,33 @@
       "url": "https://baeguindex.com/agents/editorials/r001.json"
     },
     {
+      "slug": "r002",
+      "audience": "agent",
+      "category": "report",
+      "title": "2024~2025년 대한민국 초등학교 교직문화 변화 분석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r002.json"
+    },
+    {
+      "slug": "r003",
+      "audience": "agent",
+      "category": "report",
+      "title": "대한민국 초등학교 교직문화의 지역별 편차",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r003.json"
+    },
+    {
+      "slug": "r004",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사 근무 만족도와 조직문화의 관계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r004.json"
+    },
+    {
       "slug": "r005",
       "audience": "agent",
       "category": "report",
@@ -200,6 +227,15 @@
       "published_at": "2026-12-01",
       "updated_at": "2026-12-01",
       "url": "https://baeguindex.com/agents/editorials/r006.json"
+    },
+    {
+      "slug": "r007",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교직원 스포츠활동과 참여 강제성 변화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r007.json"
     },
     {
       "slug": "r008",
@@ -220,6 +256,69 @@
       "url": "https://baeguindex.com/agents/editorials/r009.json"
     },
     {
+      "slug": "r010",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 병가 사용 제약과 조직문화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r010.json"
+    },
+    {
+      "slug": "r011",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 조직 민주주의 및 교무회의 의사결정 문화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r011.json"
+    },
+    {
+      "slug": "r012",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 조퇴 구두보고 관행과 학교 규모별 차이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r012.json"
+    },
+    {
+      "slug": "r013",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 친목회 운영과 교직원의 참여 자율성",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r013.json"
+    },
+    {
+      "slug": "r014",
+      "audience": "agent",
+      "category": "report",
+      "title": "신규·전입·저경력 교사와 학교 업무분장의 공정성",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r014.json"
+    },
+    {
+      "slug": "r015",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 학생 분리 제도에 관한 교사 인식 및 운영 현황",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r015.json"
+    },
+    {
+      "slug": "r016",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 방학 중 근무 운영 현황과 지역별 차이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r016.json"
+    },
+    {
       "slug": "r017",
       "audience": "agent",
       "category": "report",
@@ -227,6 +326,15 @@
       "published_at": "2026-12-01",
       "updated_at": "2026-12-01",
       "url": "https://baeguindex.com/agents/editorials/r017.json"
+    },
+    {
+      "slug": "r018",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 행정업무 부담 및 수업시수 분석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r018.json"
     },
     {
       "slug": "r019",
