@@ -114,3 +114,14 @@ jobs:
           node tests/v11407-editorial-release.mjs
           node tests/v11500-harmonious-navigation.mjs
           node tests/participation-code-unified.mjs
+
+      - name: Confirm current live production ancestry (read-only)
+        if: github.head_ref == 'release/v1.15.00-harmonious-court'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 12 --retry 2 --retry-delay 2 --header 'Cache-Control: no-cache' "https://baeguindex.com/release-info.json?check=${GITHUB_RUN_ID}" -o /tmp/beagu-live-release.json
+          LIVE_SHA=$(node -e 'const a=require("node:assert/strict"),m=require("/tmp/beagu-live-release.json");a.equal(m.environment,"production");a.match(m.commit,/^[0-9a-f]{40}$/);process.stdout.write(m.commit)')
+          test "$LIVE_SHA" != "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$LIVE_SHA" HEAD
+          test "$(git diff --name-only "$LIVE_SHA" HEAD | wc -l)" -lt 300
+          node -e 'const m=require("/tmp/beagu-live-release.json");console.log("PASS current public production baseline",m.version,m.commit)'
