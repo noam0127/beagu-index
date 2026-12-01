@@ -1,0 +1,26 @@
+/* v1.14.06: progressive enhancement, no auth or data dependencies. */
+.beagu-drawer-toggle,.beagu-drawer-close{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;border:1px solid #cbd5e1!important;border-radius:10px!important;background:#fff!important;color:#173453!important;font:700 23px/1 system-ui,sans-serif!important;cursor:pointer!important}
+.beagu-drawer-toggle{margin-right:12px!important;vertical-align:middle}
+.beagu-drawer-close{margin-left:auto!important}
+.beagu-drawer-enabled .beagu-unified-nav.beagu-core-nav{display:none!important}
+.beagu-drawer-enabled .beagu-unified-inner{justify-content:flex-start!important;align-items:center!important;gap:0!important;flex-wrap:nowrap!important}
+.beagu-drawer-enabled .beagu-unified-brand{min-width:0!important}
+.beagu-drawer-simple-header{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.beagu-drawer-simple-header .beagu-drawer-toggle{margin-right:4px!important}
+#beagu-site-drawer{box-sizing:border-box;position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(330px,88vw);max-width:none;height:100%;height:100dvh;max-height:none;border:0;border-right:1px solid #dbe4ef;background:#fff;color:#173453;overflow:auto;overscroll-behavior:contain;z-index:2147483640;box-shadow:12px 0 32px #0003;font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+#beagu-site-drawer:not([open]){display:none}
+#beagu-site-drawer::backdrop{background:rgba(14,29,48,.45)}
+#beagu-site-drawer .beagu-drawer-head{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #dbe4ef;font-weight:850}
+#beagu-site-drawer nav{display:flex!important;position:static!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;margin:0!important;padding:12px!important;overflow:visible!important;width:auto!important;max-width:none!important;border:0!important}
+#beagu-site-drawer nav a{display:flex!important;align-items:center!important;min-height:48px!important;box-sizing:border-box!important;padding:10px 13px!important;color:#173453!important;background:transparent!important;border:0!important;border-radius:8px!important;font:600 16px/1.5 system-ui,sans-serif!important;text-decoration:none!important;white-space:normal!important;word-break:keep-all}
+#beagu-site-drawer nav a:hover,#beagu-site-drawer nav a[aria-current="page"]{background:#eaf2ff!important;color:#174ca1!important}
+#beagu-site-drawer .beagu-drawer-section{margin:10px 12px 3px;padding-top:10px;border-top:1px solid #dbe4ef;color:#52647d;font-size:12px;font-weight:750}
+.beagu-drawer-toggle:focus-visible,.beagu-drawer-close:focus-visible,#beagu-site-drawer a:focus-visible{outline:3px solid #2563eb!important;outline-offset:2px}
+@media(prefers-color-scheme:dark){#beagu-site-drawer{background:#172334;color:#edf4ff;border-color:#46586d}#beagu-site-drawer nav a{color:#edf4ff!important}#beagu-site-drawer nav a:hover,#beagu-site-drawer nav a[aria-current="page"]{background:#243c5d!important;color:#c5dbff!important}#beagu-site-drawer .beagu-drawer-section{color:#becfe4;border-color:#46586d}}
+.beagu-board-list{display:grid;gap:12px;margin:22px 0}
+.beagu-board-item{padding:16px 18px;border:1px solid var(--line,#dbe4ef);background:var(--paper,#fff);border-radius:12px}
+.beagu-board-item summary{cursor:pointer;font-weight:750;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.beagu-board-item summary:focus-visible{outline:3px solid var(--accent,#174ca1);outline-offset:4px}
+.beagu-board-item>p{margin:12px 0 2px}
+.beagu-board-item[hidden]{display:none!important}
+.beagu-board-search{display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--paper,#fff);color:var(--ink,#173453);font:inherit}

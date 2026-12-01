@@ -1,0 +1,20 @@
+name: v1.14.06 communication court validation
+on:
+  push:
+    branches: ['dev/v11406-communication-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check js/beagu-communication-court-v11406.js
+      - run: node tests/v11406-communication-court.cjs
+      - run: node tests/v11405-transfer-court.cjs
+      - run: node tests/survey-disclosure-v11122.cjs
+      - run: node tests/v11401-discovery.mjs
