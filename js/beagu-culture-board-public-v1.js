@@ -33,18 +33,28 @@ const show=(r,msg)=>r.replaceChildren(el('p',msg,'note'));
 const nextButton=(r,load)=>{const b=el('button','다음 30개');b.type='button';b.className='beagu-board-button';b.addEventListener('click',()=>{b.disabled=true;load();});r.append(b);};
 
 const articleSlug=new URLSearchParams(location.search).get('article');
-const humanCategory=qa?'qa':'nonqa';
-const editorialHost=root||qa;
-if(editorialHost){
- const section=el('div',undefined,'beagu-board-list');editorialHost.before(section);
+const humanHost=root||qa;
+const slugOK=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(s);
+async function staticHuman(path){const res=await fetch(path,{cache:'no-cache',credentials:'omit'});if(!res.ok)throw Error('not_found');return res.json();}
+if(humanHost){
+ const target=el('div',undefined,'beagu-board-list');humanHost.before(target);
+ const pageURL=qa?'faq.html':'culture-reports.html';
+ const categoryOK=r=>qa?r.category==='qa':r.category!=='qa';
  if(articleSlug!==null){
-  editorialHost.hidden=true;
-  show(section,'게시글을 불러오는 중입니다.');
-  void(async()=>{try{const {item}=await api('editorial',{slug:articleSlug,format:'human'});if(!item||item.audience!=='human'||(qa?item.category!=='qa':item.category==='qa'))throw Error('invalid');const article=el('article',undefined,'beagu-board-article');article.append(el('p',date(item.published_at),'note'),el('h2',item.title),el('p',item.body,'beagu-board-body'),el('h3','출처 및 분석 기준'),el('p',item.source,'beagu-board-body'),el('h3','해석의 한계'),el('p',item.limitations,'beagu-board-body'),reportShare(item));section.replaceChildren(article);document.title=item.title+' | 배구지수';}catch{show(section,'공개된 게시글을 찾을 수 없습니다.');}const back=el('a','전체 목록');back.href=qa?'faq.html':'culture-reports.html';section.prepend(back);})();
+  humanHost.hidden=true;show(target,'게시글을 불러오는 중입니다.');
+  void(async()=>{try{
+    if(!slugOK(articleSlug))throw Error('invalid');
+    const index=await staticHuman('publications/human/index.json');
+    if(index.audience!=='human'||!Array.isArray(index.items)||!index.items.some(r=>r.slug===articleSlug&&categoryOK(r)))throw Error('not_found');
+    const item=await staticHuman('publications/human/'+articleSlug+'.json');
+    if(item.audience!=='human'||item.slug!==articleSlug||!categoryOK(item))throw Error('invalid');
+    const article=el('article',undefined,'beagu-board-article');
+    article.append(el('p',date(item.published_at),'note'),el('h2',item.title),el('p',item.body,'beagu-board-body'),el('h3','출처 및 분석 기준'),el('p',item.source,'beagu-board-body'),el('h3','해석의 한계'),el('p',item.limitations,'beagu-board-body'),reportShare(item));
+    target.replaceChildren(article);document.title=item.title+' | 배구지수';
+  }catch{show(target,'공개된 게시글을 찾을 수 없습니다.');}const back=el('a','전체 목록');back.href=pageURL;target.prepend(back);})();
  }else if(!new URLSearchParams(location.search).has('issue')){
-  let ePage=0;
-  const eLoad=async()=>{try{const {items,next_page}=await api('editorials',{format:'human',category:humanCategory,page:ePage});if(!Array.isArray(items))throw Error('invalid');section.querySelector('button')?.remove();for(const item of items){if(item.audience!=='human'||typeof item.slug!=='string')continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',item.title);a.href=(qa?'faq.html':'culture-reports.html')+'?article='+encodeURIComponent(item.slug);card.append(a,el('p',date(item.published_at),'note'));section.append(card);}if(next_page===ePage+1){ePage++;nextButton(section,eLoad);}}catch{if(ePage===0)show(section,'독립 원고 목록을 불러오지 못했습니다.');else nextButton(section,eLoad);}};
-  void eLoad();
+  void(async()=>{try{const index=await staticHuman('publications/human/index.json');if(index.audience!=='human'||!Array.isArray(index.items))throw Error('invalid');
+  for(const item of index.items){if(item.audience!=='human'||!slugOK(item.slug)||!categoryOK(item))continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',item.title);a.href=pageURL+'?article='+encodeURIComponent(item.slug);card.append(a,el('p',date(item.published_at),'note'));target.append(card);}}catch{show(target,'발행 원고 목록을 불러오지 못했습니다.');}})();
  }
 }
 

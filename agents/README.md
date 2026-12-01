@@ -44,7 +44,7 @@ https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?act
 
 동적 컬렉션은 공개 상태를 매 요청마다 확인합니다. 승인된 서버 함수 및 홈페이지 후보 적용 후 사용할 수 있습니다. 인간용 글과 같은 사실·출처·해석 한계를 유지합니다.
 
-## 독립 AI·에이전트용 원고
-- 목록: https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=editorials&format=agent&page=0
-- 개별 원고: https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=editorial&format=agent&slug={slug}
-- 인간 전용 글은 제외합니다. 별도 원고는 동일 원고의 자동 변환이 아닐 수 있으며 발행 주체·조사 근거·해석 한계를 확인하세요.
+## 독립 AI·에이전트 원고
+- 발행 목록: https://baeguindex.com/agents/editorials/index.json
+- 개별 원고: 목록에 명시된 JSON 주소
+- 인간 전용 글은 포함하지 않습니다. 별도 원고도 출처와 해석 한계를 유지합니다.
