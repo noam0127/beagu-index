@@ -27,11 +27,18 @@
    else if(cfg.mode==="survey-open"&&(route==="survey"||route==="game-end"))dest="survey";
    return dest==="survey"?cfg.surveyUrl:dest==="game"?HOME+"teacher-volleyball.html":HOME;
  }
- const api={HOME,FORM,keys,defaults,routeFromPath,validSurvey,resolve};
+ function validConfig(cfg){
+   return !!cfg&&cfg.schema===1&&modes.includes(cfg.mode)&&validSurvey(cfg.surveyUrl)&&!!cfg.routes&&
+     Object.keys(cfg.routes).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(cfg.routes,k)&&["home","survey","game"].includes(cfg.routes[k]))&&cfg.routes.home==="home"&&cfg.routes.game==="game";
+ }
+ const api={HOME,FORM,keys,defaults,modes,routeFromPath,validSurvey,validConfig,resolve};
  if(typeof module==="object"&&module.exports)module.exports=api;
  if(!root||!root.document)return;
+ root.BeaguLinkPolicy=Object.freeze(api);
  const route=routeFromPath(root.location.pathname);
  if(!route)return;
+ // Never consume or forward arbitrary query parameters or referral proofs.
+ // The existing signed referral flow remains at /survey.html.
  const status=root.document.getElementById("route-status");
  const fallback=root.document.getElementById("route-fallback");
  const timer=new AbortController();
@@ -41,7 +48,7 @@
    status.textContent="연결 페이지로 이동합니다.";
    root.location.replace(url);
  };
- root.fetch("/data/link-routing-v1.json",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:timer.signal})
+ root.fetch("https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-link-routing-v1",{method:"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:timer.signal})
  .then(r=>{if(!r.ok)throw Error("CONFIG");return r.json();})
- .then(c=>finish(resolve(route,c))).catch(()=>finish(HOME)).finally(()=>root.clearTimeout(timeout));
+ .then(c=>finish(validConfig(c)?resolve(route,c):HOME)).catch(()=>finish(HOME)).finally(()=>root.clearTimeout(timeout));
 })(typeof window==="object"?window:null);
