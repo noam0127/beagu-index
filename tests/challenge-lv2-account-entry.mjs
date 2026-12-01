@@ -14,7 +14,8 @@ assert.doesNotMatch(html,/challengeMemberOverlay|challengeMemberForm|challengeMe
 assert.doesNotMatch(html,/challenge-member-auth-v1\.(?:js|css)/,'Account login/signup bundles not loaded');
 assert.doesNotMatch(ui,/beagu:challenge-account-open|challengeLogin\?/,'No dynamic Lv2 login action');
 assert.doesNotMatch(ui,/로그인하기/,'No login button label');
-assert.match(ui,/headerUI\.inline\.hidden=!known\|\|level>=2/,'Header input disappears at highest tier');
+assert.doesNotMatch(ui,/beagu-header-code/,'No separate header participation form at any level');
+assert.match(ui,/form\.hidden=level>=2&&!canRebind/,'Shared dialog still hides the form for completed Lv2 unless authorized rebind');
 assert.match(ui,/host\.classList\.add\('beagu-retired-auth-card'\)/,'Challenge legacy card retired');
 assert.match(ui,/badge\.addEventListener\('click',e=>\{e\.preventDefault\(\);open\(\)\}/,'Badge opens authentication details');
 assert.doesNotMatch(html,/Lv\.2 인증 후 이용/,'Redundant benefit copy removed');
