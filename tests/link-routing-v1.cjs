@@ -16,3 +16,16 @@ assert.equal(r.resolve("survey",{...c,routes:{...c.routes,home:"https://evil.exa
 assert.equal(r.resolve("unknown",c),r.HOME);
 assert.equal(r.resolve("home",{...c,mode:"individual",routes:{...c.routes,home:"survey"}}),r.HOME);
 console.log("PASS: permanent link routing, closed mode, strict URL allowlist and safe fallback");
+
+assert.equal(r.validConfig(c),true);
+assert.equal(r.resolve("survey",{...c,mode:"individual",routes:{...c.routes,survey:"game"}}),r.HOME+"teacher-volleyball.html");
+assert.equal(r.resolve("legacy",{...c,mode:"individual",routes:{...c.routes,legacy:"survey"}}),r.FORM);
+assert.equal(r.resolve("archive",{...c,mode:"survey-closed",routes:{...c.routes,archive:"survey"}}),r.HOME);
+assert.equal(r.resolve("survey",{...c,surveyUrl:"https://docs.google.com/forms/d/e/Abc_123/viewform"}),"https://docs.google.com/forms/d/e/Abc_123/viewform");
+for(const surveyUrl of ["https://docs.google.com/forms/d/abc/edit","https://forms.gle/abc\n","https://forms.gle/abc#fragment","https://forms.gle/abc%2fdef","https://forms.gle:443/abc","https://forms.gle/abc/","https://forms.gle/abc?ref=secret","https://docs.google.com/forms/d/e/abc/viewform?entry.1=test"])assert.equal(r.validConfig({...c,surveyUrl}),false);
+assert.equal(r.validConfig({...c,extra:"private"}),false);
+assert.equal(r.validConfig({...c,routes:{...c.routes,extra:"home"}}),false);
+assert.equal(r.validConfig({...c,routes:{...c.routes,game:"survey"}}),false);
+assert.equal(r.routeFromPath("/survey.html"),null);
+assert.equal(r.routeFromPath("/go/survey/../"),null);
+console.log("PASS: live policy schema, fixed routes, query isolation and strict input");
