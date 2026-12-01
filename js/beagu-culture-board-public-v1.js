@@ -6,6 +6,28 @@ const endpoint=()=>SUPABASE_URL+'/functions/v1/beagu-culture-board-v1';
 async function api(action,params={},body){const url=new URL(endpoint());url.searchParams.set('action',action);for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);const headers={apikey:SUPABASE_PUBLISHABLE_KEY};if(body)headers['Content-Type']='application/json';const res=await fetch(url,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});const d=await res.json();if(!res.ok){const err=Error('request_failed');err.status=res.status;throw err;}return d;}
 const issueLabel=n=>'제'+String(n).padStart(3,'0')+'호';
 const date=s=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'';};
+
+// Share only the published report already delivered by the public endpoint.
+function reportShare(item){
+ const permalink='https://baeguindex.com/culture-reports.html?issue='+encodeURIComponent(item.issue);
+ const heading='[배구지수 교직문화 리포트 '+issueLabel(item.issue)+'] '+item.title;
+ const full=[heading,'발행일: '+date(item.published_at),item.body,'[출처 및 분석 기준]',item.source,'[해석의 한계]',item.limitations,'출처: 배구지수 — 전국 초등학교 교직문화 및 근무환경 자발적 인식조사','원문: '+permalink,'배구지수: https://baeguindex.com/'].join('\n\n');
+ const wrap=el('div',undefined,'beagu-share-footer');wrap.append(el('h3','출처 및 공유'),el('p','배구지수 교직문화 리포트 '+issueLabel(item.issue)+' · '+date(item.published_at),'note'));
+ const link=el('a',permalink);link.href=permalink;wrap.append(link);
+ const row=el('div',undefined,'beagu-share-actions'),status=el('p','','note');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const manual=el('textarea');manual.className='beagu-board-search';manual.readOnly=true;manual.rows=6;manual.hidden=true;manual.setAttribute('aria-label','수동 복사용 텍스트');
+ function copy(label,value){
+  const b=el('button',label,'beagu-board-button');b.type='button';b.addEventListener('click',async()=>{
+   try{if(!navigator.clipboard?.writeText)throw Error('clipboard');await navigator.clipboard.writeText(value);manual.hidden=true;status.textContent='복사했습니다.';}
+   catch{manual.value=value;manual.hidden=false;manual.focus();manual.select();status.textContent='자동 복사를 사용할 수 없습니다. 선택된 텍스트를 직접 복사해 주세요.';}
+  });row.append(b);
+ }
+ copy('원문 전체 복사',full);copy('주소 복사',permalink);
+ const threads=el('a','Threads 공유','beagu-board-button');const url=new URL('https://www.threads.com/intent/post');url.searchParams.set('text',heading+'\n전국 초등학교 교직문화 및 근무환경 조사 · 배구지수');url.searchParams.set('url',permalink);threads.href=url.toString();threads.target='_blank';threads.rel='noopener noreferrer';threads.setAttribute('aria-label','Threads 공유 (새 탭)');row.append(threads);
+ const indi=el('a','인디스쿨 열기','beagu-board-button');indi.href='https://indischool.com/';indi.target='_blank';indi.rel='noopener noreferrer';indi.setAttribute('aria-label','인디스쿨 열기 (새 탭)');row.append(indi);
+ wrap.append(row,status,manual,el('p','인디스쿨에 공유하려면 원문 또는 주소를 복사한 뒤 게시판 운영 규칙에 맞는 공간에 직접 게시해 주세요. 홍보 목적의 게시물은 해당 규칙을 확인해 주세요.','note'));return wrap;
+}
+
 const show=(r,msg)=>r.replaceChildren(el('p',msg,'note'));
 const nextButton=(r,load)=>{const b=el('button','다음 30개');b.type='button';b.className='beagu-board-button';b.addEventListener('click',()=>{b.disabled=true;load();});r.append(b);};
 if(root){
@@ -13,7 +35,7 @@ if(root){
  const issue=new URLSearchParams(location.search).get('issue');
  if(issue!==null){
   show(root,'리포트를 불러오는 중입니다.');
-  (async()=>{try{const {item}=await api('report',{issue});if(!item||!Number.isInteger(item.issue))throw Error('invalid');const article=el('article',undefined,'beagu-board-article');article.append(el('p',issueLabel(item.issue)+' · '+date(item.published_at),'note'),el('h2',item.title),el('p',item.body,'beagu-board-body'),el('h3','출처 및 분석 기준'),el('p',item.source,'beagu-board-body'),el('h3','해석의 한계'),el('p',item.limitations,'beagu-board-body'));const a=el('a','전체 리포트 목록');a.href='culture-reports.html';root.replaceChildren(a,article);document.title=issueLabel(item.issue)+' '+item.title+' | 배구지수';}catch(e){show(root,e.status===404?'발행된 리포트가 없습니다.':'리포트를 불러오지 못했습니다. 다시 시도해 주세요.');const a=el('a','전체 리포트 목록');a.href='culture-reports.html';root.append(a);}})();
+  (async()=>{try{const {item}=await api('report',{issue});if(!item||!Number.isInteger(item.issue))throw Error('invalid');const article=el('article',undefined,'beagu-board-article');article.append(el('p',issueLabel(item.issue)+' · '+date(item.published_at),'note'),el('h2',item.title),el('p',item.body,'beagu-board-body'),el('h3','출처 및 분석 기준'),el('p',item.source,'beagu-board-body'),el('h3','해석의 한계'),el('p',item.limitations,'beagu-board-body'));article.append(reportShare(item));const a=el('a','전체 리포트 목록');a.href='culture-reports.html';root.replaceChildren(a,article);document.title=issueLabel(item.issue)+' '+item.title+' | 배구지수';}catch(e){show(root,e.status===404?'발행된 리포트가 없습니다.':'리포트를 불러오지 못했습니다. 다시 시도해 주세요.');const a=el('a','전체 리포트 목록');a.href='culture-reports.html';root.append(a);}})();
  }else{
   const load=async()=>{try{const {items}=await api('reports',{page});if(!Array.isArray(items))throw Error('invalid');root.querySelector('button')?.remove();if(page===0)root.replaceChildren();for(const item of items){if(!Number.isInteger(item.issue))continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',issueLabel(item.issue)+' · '+item.title);a.href='culture-reports.html?issue='+encodeURIComponent(item.issue);card.append(a,el('p',date(item.published_at),'note'));root.append(card);}if(!items.length&&page===0)show(root,'아직 발행 등록된 리포트가 없습니다.');if(items.length===30){page++;nextButton(root,load);}}catch{if(page===0)show(root,'리포트 서비스에 연결할 수 없습니다.');else nextButton(root,load);}};show(root,'발행 목록을 불러오는 중입니다.');void load();
  }
