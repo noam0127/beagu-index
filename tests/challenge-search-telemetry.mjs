@@ -124,7 +124,7 @@ assert.ok(challenge.indexOf('id="challengeAccessCode"')<challenge.indexOf('id="c
 assert.match(read('js/challenge.js'),/BeaguChallengeProgress\.refresh/);
 assert.match(read('js/visit-stats.js'),/beagu-telemetry-v2/,'Preserve preexisting visit accounting via Edge');
 assert.match(read('js/visit-stats.js'),/sessionStorage/,'Browser session fallback');
-assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page\}\)/,'Reuse one event for retries');
+assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\}\)/,'Reuse one event for retries');
 assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent visit totals');
 assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
 assert.doesNotMatch(home,/방문한 선생님/);
@@ -165,7 +165,7 @@ for(const file of ['search.html','school-report.html','index.html','challenge.ht
  const html=read(file);
  for(const block of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)){
   const opening=block[0].slice(0,block[0].indexOf('>')+1);
-  if(/type=["']application\/json["']/.test(opening))continue;
+  if(/type=["']application\/(?:ld\+)?json["']/.test(opening)){assert.doesNotThrow(()=>JSON.parse(block[1]),file+' has invalid inline JSON');continue;}
   if(block[1].trim())assert.doesNotThrow(()=>new Script(block[1]),file+' has invalid inline script');
  }
 }

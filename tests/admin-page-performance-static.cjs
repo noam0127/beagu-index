@@ -9,7 +9,7 @@ const pages=['index.html','search.html','search-lv1.html','statistics.html','cha
   'result.html','school-report.html','teacher-volleyball.html','teacher-run.html'];
 for(const page of pages){
   const html=read(page);
-  assert.match(html,/js\/beagu-page-performance-v1\.js\?v=20261120-rum1/);
+  assert.match(html,/js\/beagu-page-performance-v1\.js\?v=(?:20261120-rum1|11402)/);
   assert.ok(html.indexOf('js/supabase-config.js')<html.indexOf('js/beagu-page-performance-v1.js'));
 }
 const sql=read('supabase/migrations/20261120_admin_page_perf_v1.sql');

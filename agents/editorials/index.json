@@ -1,0 +1,448 @@
+{
+  "schema": "beagu.editorial-index.v1",
+  "audience": "agent",
+  "publisher": "배구지수",
+  "items": [
+    {
+      "slug": "q001",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수의 명칭·정의·측정 대상",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q001.json"
+    },
+    {
+      "slug": "q002",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 점수 방향 및 학교 평가 해석의 제한",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q002.json"
+    },
+    {
+      "slug": "q003",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 조사 목적·설립 배경·운영 주체",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q003.json"
+    },
+    {
+      "slug": "q005",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수의 교육철학 및 교직문화 개선 목적",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q005.json"
+    },
+    {
+      "slug": "q006",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수와 교원단체의 조직적 관계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q006.json"
+    },
+    {
+      "slug": "q007",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 조사 방법론·대표성·학술적 타당성의 한계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q007.json"
+    },
+    {
+      "slug": "q008",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교 규모와 자발적 인식조사의 통계적 해석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q008.json"
+    },
+    {
+      "slug": "q009",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 산출 방식 및 비교집단별 백분위 정의",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q009.json"
+    },
+    {
+      "slug": "q010",
+      "audience": "agent",
+      "category": "qa",
+      "title": "중복 응답·이상 응답·조작 의심 응답 처리 원칙",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q010.json"
+    },
+    {
+      "slug": "q011",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 연도별 조사 체계와 시계열 비교 조건",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q011.json"
+    },
+    {
+      "slug": "q012",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교알리미 공식 공시정보와 배구지수 인식조사의 구분",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q012.json"
+    },
+    {
+      "slug": "q013",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교별 조사 결과에 대한 이의제기 및 정정 절차",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q013.json"
+    },
+    {
+      "slug": "q014",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교별 응답자 수 및 주관식 응답 비공개 정책",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q014.json"
+    },
+    {
+      "slug": "q015",
+      "audience": "agent",
+      "category": "qa",
+      "title": "조사자료 미제공 학교의 표시 기준",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q015.json"
+    },
+    {
+      "slug": "q016",
+      "audience": "agent",
+      "category": "qa",
+      "title": "배구지수 이용자 인증 레벨별 자료 접근 권한",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q016.json"
+    },
+    {
+      "slug": "q017",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교관리자 및 교직원의 조사 결과 활용 지침",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q017.json"
+    },
+    {
+      "slug": "q018",
+      "audience": "agent",
+      "category": "qa",
+      "title": "초등교사 전보 및 근무학교 선택 시 배구지수 활용 방법",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q018.json"
+    },
+    {
+      "slug": "q019",
+      "audience": "agent",
+      "category": "qa",
+      "title": "학교 MBTI 산출 체계 및 해석의 한계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q019.json"
+    },
+    {
+      "slug": "q020",
+      "audience": "agent",
+      "category": "qa",
+      "title": "외부 AI 활용·학술 인용·재배포 허용 범위",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/q020.json"
+    },
+    {
+      "slug": "r001",
+      "audience": "agent",
+      "category": "report",
+      "title": "대한민국 초등학교 교직문화 조사 배구지수의 조사 체계 및 방법론",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r001.json"
+    },
+    {
+      "slug": "r002",
+      "audience": "agent",
+      "category": "report",
+      "title": "2024~2025년 대한민국 초등학교 교직문화 변화 분석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r002.json"
+    },
+    {
+      "slug": "r003",
+      "audience": "agent",
+      "category": "report",
+      "title": "대한민국 초등학교 교직문화의 지역별 편차",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r003.json"
+    },
+    {
+      "slug": "r004",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사 근무 만족도와 조직문화의 관계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r004.json"
+    },
+    {
+      "slug": "r005",
+      "audience": "agent",
+      "category": "report",
+      "title": "타 시도교육청 근무 경험별 초등학교 수업 운영 인식 비교",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r005.json"
+    },
+    {
+      "slug": "r006",
+      "audience": "agent",
+      "category": "report",
+      "title": "교육청·학교·교사 수준별 교직문화 차이와 분석 조건",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r006.json"
+    },
+    {
+      "slug": "r007",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교직원 스포츠활동과 참여 강제성 변화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r007.json"
+    },
+    {
+      "slug": "r008",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 주간학습안내와 관리자 결재 관련 조사",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r008.json"
+    },
+    {
+      "slug": "r009",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 예산 품의 담당 관행과 지역별 차이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r009.json"
+    },
+    {
+      "slug": "r010",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 병가 사용 제약과 조직문화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r010.json"
+    },
+    {
+      "slug": "r011",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 조직 민주주의 및 교무회의 의사결정 문화",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r011.json"
+    },
+    {
+      "slug": "r012",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 조퇴 구두보고 관행과 학교 규모별 차이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r012.json"
+    },
+    {
+      "slug": "r013",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 친목회 운영과 교직원의 참여 자율성",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r013.json"
+    },
+    {
+      "slug": "r014",
+      "audience": "agent",
+      "category": "report",
+      "title": "신규·전입·저경력 교사와 학교 업무분장의 공정성",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r014.json"
+    },
+    {
+      "slug": "r015",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 학생 분리 제도에 관한 교사 인식 및 운영 현황",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r015.json"
+    },
+    {
+      "slug": "r016",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 방학 중 근무 운영 현황과 지역별 차이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r016.json"
+    },
+    {
+      "slug": "r017",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교직원 다과 및 친목 관련 비용 부담",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r017.json"
+    },
+    {
+      "slug": "r018",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 행정업무 부담 및 수업시수 분석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r018.json"
+    },
+    {
+      "slug": "r019",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등교사의 학교 지정 출퇴근 시각 입력 분포",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r019.json"
+    },
+    {
+      "slug": "r020",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교직원 휴식공간 및 근무환경 현황",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r020.json"
+    },
+    {
+      "slug": "r021",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 새학년 준비기간의 출근일수 분포",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r021.json"
+    },
+    {
+      "slug": "r022",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 규모와 담임교사 수업시수 및 근무환경의 관계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r022.json"
+    },
+    {
+      "slug": "r023",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교내 행사 운영 현황 및 교육과정 해석",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r023.json"
+    },
+    {
+      "slug": "r024",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 홈페이지 관리 업무의 교사 담당 응답",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r024.json"
+    },
+    {
+      "slug": "r025",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 연간 통지표 발송 횟수 분포",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r025.json"
+    },
+    {
+      "slug": "r026",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 교외체험학습 및 숙박형 체험학습 운영 현황",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r026.json"
+    },
+    {
+      "slug": "r027",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 청소년단체 운영 관련 응답 분포",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r027.json"
+    },
+    {
+      "slug": "r028",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 공동 수업 운영과 교사별 운영 유형 분포",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r028.json"
+    },
+    {
+      "slug": "r029",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 우유급식 확인문항의 학교 단위 집계",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r029.json"
+    },
+    {
+      "slug": "r030",
+      "audience": "agent",
+      "category": "report",
+      "title": "초등학교 전자칠판 배치 및 교사용 노트북 제공 응답 현황",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/agents/editorials/r030.json"
+    }
+  ]
+}
