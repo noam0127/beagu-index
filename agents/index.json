@@ -1,0 +1,99 @@
+{
+  "schema": "beagu.public-content-index.v1",
+  "publisher": "배구지수 (BAEGUINDEX)",
+  "language": "ko-KR",
+  "canonical_site": "https://baeguindex.com/",
+  "representation": "agent",
+  "scope": "공개 발행된 리포트, 공개 답변과 정적 안내문. 인증 제한 자료는 제외.",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html",
+  "limitations": "정부 공식 학교평가가 아닌 자발적 인식조사입니다. 연도·문항·비교집단·대표성 한계를 확인하고 미확인 수치를 추정하지 마세요.",
+  "access": "검색·인용용 공개 발행물만 조회. 기존 학교 데이터의 접근 권한은 확대하지 않음.",
+  "guides": [
+    {
+      "title": "배구지수란 무엇인가? | 배구지수",
+      "canonical_url": "https://baeguindex.com/about.html",
+      "json_url": "https://baeguindex.com/agents/about.json",
+      "markdown_url": "https://baeguindex.com/agents/about.md"
+    },
+    {
+      "title": "초등학교 교직문화란 무엇인가? | 배구지수",
+      "canonical_url": "https://baeguindex.com/school-culture.html",
+      "json_url": "https://baeguindex.com/agents/school-culture.json",
+      "markdown_url": "https://baeguindex.com/agents/school-culture.md"
+    },
+    {
+      "title": "초등교사 전보 시 학교를 어떻게 선택할까? | 배구지수",
+      "canonical_url": "https://baeguindex.com/teacher-transfer.html",
+      "json_url": "https://baeguindex.com/agents/teacher-transfer.json",
+      "markdown_url": "https://baeguindex.com/agents/teacher-transfer.md"
+    },
+    {
+      "title": "초등교사의 근무환경은 어떻게 확인할까? | 배구지수",
+      "canonical_url": "https://baeguindex.com/work-environment.html",
+      "json_url": "https://baeguindex.com/agents/work-environment.json",
+      "markdown_url": "https://baeguindex.com/agents/work-environment.md"
+    },
+    {
+      "title": "좋은 교직문화의 조건은 무엇인가? | 배구지수",
+      "canonical_url": "https://baeguindex.com/democratic-culture.html",
+      "json_url": "https://baeguindex.com/agents/democratic-culture.json",
+      "markdown_url": "https://baeguindex.com/agents/democratic-culture.md"
+    },
+    {
+      "title": "2023~2026 배구지수 교직문화 조사 현황 | 배구지수",
+      "canonical_url": "https://baeguindex.com/research.html",
+      "json_url": "https://baeguindex.com/agents/research.json",
+      "markdown_url": "https://baeguindex.com/agents/research.md"
+    },
+    {
+      "title": "배구지수의 조사 방법과 자료 해석 | 배구지수",
+      "canonical_url": "https://baeguindex.com/methodology.html",
+      "json_url": "https://baeguindex.com/agents/methodology.json",
+      "markdown_url": "https://baeguindex.com/agents/methodology.md"
+    },
+    {
+      "title": "교직문화와 배구지수 자주 묻는 질문 | 배구지수",
+      "canonical_url": "https://baeguindex.com/faq.html",
+      "json_url": "https://baeguindex.com/agents/faq.json",
+      "markdown_url": "https://baeguindex.com/agents/faq.md"
+    },
+    {
+      "title": "AI 활용·자료 해석 안내 | 배구지수",
+      "canonical_url": "https://baeguindex.com/ai-guide.html",
+      "json_url": "https://baeguindex.com/agents/ai-guide.json",
+      "markdown_url": "https://baeguindex.com/agents/ai-guide.md"
+    },
+    {
+      "title": "자료 공개·열람 기준 | 배구지수",
+      "canonical_url": "https://baeguindex.com/release-policy.html",
+      "json_url": "https://baeguindex.com/agents/release-policy.json",
+      "markdown_url": "https://baeguindex.com/agents/release-policy.md"
+    },
+    {
+      "title": "레벨 안내 | 배구지수",
+      "canonical_url": "https://baeguindex.com/levels.html",
+      "json_url": "https://baeguindex.com/agents/levels.json",
+      "markdown_url": "https://baeguindex.com/agents/levels.md"
+    },
+    {
+      "title": "교직문화 리포트 | 배구지수",
+      "canonical_url": "https://baeguindex.com/culture-reports.html",
+      "json_url": "https://baeguindex.com/agents/culture-reports.json",
+      "markdown_url": "https://baeguindex.com/agents/culture-reports.md"
+    }
+  ],
+  "live_collections": {
+    "reports": {
+      "human_url": "https://baeguindex.com/culture-reports.html",
+      "list_url": "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=reports&format=agent&page=0",
+      "detail_url_template": "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=report&format=agent&issue={issue}",
+      "pagination": "page=0부터 30개 단위. next_page가 null이면 종료."
+    },
+    "questions": {
+      "human_url": "https://baeguindex.com/faq.html",
+      "list_url": "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-culture-board-v1?action=questions&format=agent&page=0",
+      "pagination": "page=0부터 30개 단위. next_page가 null이면 종료. 공개 답변만."
+    }
+  },
+  "notes": "동적 컬렉션은 공개 상태를 매 요청마다 확인합니다. 승인된 서버 함수 및 홈페이지 후보 적용 후 사용할 수 있습니다. 인간용 글과 같은 사실·출처·해석 한계를 유지합니다."
+}
