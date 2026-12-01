@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>학교 검색 | 배구지수</title>
+<title>지역검색 | 배구지수</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f8fa;color:#111}
@@ -131,14 +131,14 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">배구지수</span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html" aria-current="page">학교검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">배구지수</span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html" aria-current="page">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 
 <main class="container" id="main-content">
 <section class="light-touch-survey" aria-label="2026 배구지수 설문조사"><a id="lightTouchSurveyLink" class="participation-link survey-access-link" href="survey.html">2026 배구지수 설문조사 참여하기</a></section>
 
 
-<section class="beagu-search-hero" aria-labelledby="searchTitle"><h1 id="searchTitle" aria-label="학교 검색">학교 <span>찾기</span></h1><svg class="beagu-search-hero-magnifier" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="51" cy="50" r="33" fill="none" stroke="currentColor" stroke-width="11"/><path d="M77 77l29 29" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/></svg></section>
+<section class="beagu-search-hero" aria-labelledby="searchTitle"><h1 id="searchTitle" aria-label="지역검색">지역<span>검색</span></h1><svg class="beagu-search-hero-magnifier" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="51" cy="50" r="33" fill="none" stroke="currentColor" stroke-width="11"/><path d="M77 77l29 29" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/></svg></section>
 <section class="lv1-quick-auth beagu-auth-card beagu-levelup-card" id="lv1QuickAuth" aria-labelledby="lv1QuickTitle">
   <div class="lv1-quick-head beagu-auth-heading">
     <h2 id="lv1QuickTitle">참여코드 입력</h2>
@@ -162,11 +162,11 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     <span role="status">✓ Lv.1 인증됨 · 검색화면으로 이동 중…</span>
   </div>
 </section>
-<div class="search-tabs" role="tablist" aria-label="찾기 방법">
-  <button type="button" class="search-tab" id="schoolTab" role="tab" aria-selected="true" aria-controls="schoolPanel">학교별 찾기</button>
-  <button type="button" class="search-tab" id="regionTab" role="tab" aria-selected="false" aria-controls="regionPanel">지역 찾기</button>
+<p class="beagu-region-home-link"><a href="index.html#homeSchoolSearch">학교명 검색은 홈에서</a></p><div class="search-tabs" role="tablist" aria-label="찾기 방법" hidden style="display:none!important">
+  <button type="button" class="search-tab" id="schoolTab" role="tab" aria-selected="false" aria-controls="schoolPanel">학교별 찾기</button>
+  <button type="button" class="search-tab" id="regionTab" role="tab" aria-selected="true" aria-controls="regionPanel">지역 찾기</button>
 </div>
-<section id="schoolPanel" role="tabpanel" aria-labelledby="schoolTab">
+<section id="schoolPanel" role="tabpanel" aria-labelledby="schoolTab" hidden>
   <h2 class="beagu-search-card-title">학교별 찾기</h2>
   <label class="field-label" for="searchInput">학교명 검색</label>
   <div class="beagu-school-input-wrap"><input id="searchInput" class="search-box" type="search" placeholder="예: 개원초, 서울개원초등학교" autocomplete="off"></div>
@@ -174,7 +174,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 
 </section>
   
-<section id="regionPanel" role="tabpanel" aria-labelledby="regionTab" hidden>
+<section id="regionPanel" role="tabpanel" aria-labelledby="regionTab">
   <div class="field-group"><label class="field-label" for="regionSelect">1. 시도 선택</label>
     <select id="regionSelect" class="region-select">
       <option value="">17개 시도·재외한국학교 선택</option>
@@ -264,7 +264,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     publicSortDirection.setAttribute('aria-label', ascending ? '현재 오름차순, 내림차순으로 전환' : '현재 내림차순, 오름차순으로 전환');
     publicSortDirection.title = ascending ? '현재 오름차순 · 클릭하면 내림차순' : '현재 내림차순 · 클릭하면 오름차순';
   }
-  let mode = 'school';
+  let mode = homeSearchQuery ? 'school' : 'region';
+  schoolPanel.hidden=mode!=='school';regionPanel.hidden=mode!=='region';results.dataset.searchMode=mode;schoolTab.setAttribute('aria-selected',String(mode==='school'));regionTab.setAttribute('aria-selected',String(mode==='region'));
   let page = 0;
   let searchTimer = null;
   let searchSerial = 0;

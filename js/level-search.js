@@ -25,7 +25,8 @@
     if(option){option.disabled=!isLv2;option.textContent=isLv2?'공동주택 평균 공시가격':'🔒 공시가격 (Lv.2)';}
     if(!isLv2&&$('regionSort').value==='housing_price_won')$('regionSort').value='school_name';
   }
-  let mode = 'school', page = 0, timer, serial = 0;
+  let mode = (homeSearchQuery||arcadeTargetValid)?'school':'region', page = 0, timer, serial = 0;
+  $('schoolPanel').hidden=mode!=='school';$('regionPanel').hidden=mode!=='region';$('schoolTab').setAttribute('aria-selected',String(mode==='school'));$('regionTab').setAttribute('aria-selected',String(mode==='region'));
   const LIMIT = 20;
   const YEARS = [2023, 2024, 2025, 2026];
   const conciseQuestion=value=>String(value||'').replace(
