@@ -24,7 +24,7 @@ const originalGuide=before('ai-guide.html');
 assert.equal(read('ai-guide.html').replace('<p>공개 조사보고서: <a href="research.html#citation">출처·고정 인용 주소·집계 기준일·수정 이력</a>. 보고서에 명시된 공개 범위와 해석 한계를 준수하세요.</p>\n',''),originalGuide);
 assert.deepEqual(research.match(/<script defer[^>]*>/g),before('research.html').match(/<script defer[^>]*>/g));
 const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').sort();
-assert.deepEqual(changed,[".github/workflows/v11403-citation-code-only.yml","ai-guide.html","llms.txt","methodology.html","release-candidate.json","release-info.json","research.html","tests/2026-approved-search-refresh.mjs","tests/2026-lv2-immediate.mjs","tests/participation-code-unified.mjs","tests/2026-level-final-approval-ui.cjs","tests/v11403-citation.cjs"].sort());
+assert.deepEqual(changed,[".github/workflows/v11403-citation-code-only.yml","ai-guide.html","llms.txt","methodology.html","release-candidate.json","release-info.json","research.html","tests/2026-approved-search-refresh.mjs","tests/2026-lv2-immediate.mjs","tests/participation-code-unified.mjs","tests/2026-level-final-approval-ui.cjs","tests/v11403-citation.cjs","tests/2026-lv2-n1-policy-ui.mjs","tests/v11401-discovery.mjs","tests/ai-open-court-v11211.mjs","tests/survey-disclosure-v11122.cjs"].sort());
 const manifest=JSON.parse(read('release-candidate.json'));
 assert.equal(manifest.version,'v1.14.03');
 const info=JSON.parse(read('release-info.json'));
