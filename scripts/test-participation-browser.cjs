@@ -118,7 +118,19 @@ async function hiddenCards(page){
    const tracker={level:0,token:''};
    await fixture(page,tracker);
    await view(page,'index.html');await headerState(page,0);
-   const notice=page.locator('.beagu-survey-purpose > .beagu-survey-fold:not(.beagu-name-origin)');await notice.waitFor();assert.equal(await notice.getAttribute('open'),null);await notice.locator('summary').click();assert.notEqual(await notice.getAttribute('open'),null);assert.equal(await notice.locator('p').first().isVisible(),true);await notice.locator('summary').click();assert.equal(await notice.getAttribute('open'),null);
+   // The survey overview now has a permanent public research section.
+   await page.goto(origin+'/research.html',{waitUntil:'domcontentloaded'});
+   const q50=page.locator('#q50-2026-11-27');
+   await q50.waitFor({state:'visible'});
+   assert.equal(await q50.locator('li').count(),11);
+   assert.match(await q50.innerText(),/유효 응답 785건/);
+   assert.match(await q50.innerText(),/전체 교원의 의견을 대표하지 않습니다/);
+   await view(page,'index.html');await headerState(page,0);
+   const notice=page.locator('.minimal-notice-toggle');
+   await notice.waitFor({state:'visible'});
+   assert.equal(await notice.getAttribute('aria-expanded'),'false');
+   await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');
+   await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
    const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
