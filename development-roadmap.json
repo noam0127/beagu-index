@@ -1701,6 +1701,26 @@
         "v11407-story-court.yml",
         "clean-release-validation.yml"
       ]
+    },
+    {
+      "order": 78,
+      "version": "v1.15.00",
+      "name": "조화로운 코트",
+      "scope": "조화로운 코트 · 21개 페이지 공통 메뉴 통일 · 참여코드 인증창 단일화 · 푸터 디버그 제거 · 버튼 선택·포커스 가독성 개선 · 인간·로봇 PC·모바일 검증 · 기존 열람 권한과 개인정보 보호 유지",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.15.00-harmonious-court",
+      "pr": 361,
+      "baseline_sha": "95be17bbe8ab1ff520679a340b0cb80d20509d8c",
+      "dependencies": [
+        "v1.14.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11500-harmonious-browser.yml",
+        "clean-release-validation.yml",
+        "v11403-citation-code-only.yml"
+      ]
     }
   ],
   "source_manifest": {
