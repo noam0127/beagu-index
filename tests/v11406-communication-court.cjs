@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 for(const p of ["index.html","search.html","statistics.html","games.html","challenge.html","school-report.html","about.html","ai-guide.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","research.html","methodology.html","faq.html","culture-reports.html"]){const html=read(p);assert.match(html,/beagu-communication-court-v11406\.js/);assert.match(html,/beagu-communication-court-v11406\.css/);}
-const faq=read('faq.html');assert.equal((faq.match(/data-beagu-qna/g)||[]).length,9);assert.match(faq,/id="academic-faq"/);assert.match(faq,/id="beagu-question-form"/);assert.match(faq,/비공개 질문 접수/);assert.match(faq,/id="beagu-qna-search"/);
+const faq=read('faq.html');assert.equal((faq.match(/data-beagu-qna/g)||[]).length,9);assert.match(faq,/id="academic-faq"/);assert.doesNotMatch(faq,/id="beagu-question-form"|비공개 질문 접수|질문은 비공개 접수/);assert.match(faq,/id="beagu-qna-search"/);
 const reports=read('culture-reports.html');assert.match(reports,/id="beagu-published-reports"/);assert.match(reports,/공식 학교평가가 아닙니다/);assert.match(read('sitemap.xml'),/culture-reports\.html/);
 const js=read('js/beagu-communication-court-v11406.js');assert.match(js,/showModal/);assert.match(js,/aria-expanded/);assert.doesNotMatch(js,/\bfetch\s*\(|localStorage|sessionStorage|innerHTML/);
-assert.equal(JSON.parse(read('release-candidate.json')).version,'v1.14.06');console.log('v1.14.06 static contract passed');
+assert.equal(JSON.parse(read('release-candidate.json')).version,'v1.14.07');console.log('v1.14.06 static contract passed');

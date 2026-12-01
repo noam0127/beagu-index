@@ -2,5 +2,330 @@
   "schema": "beagu.editorial-index.v1",
   "audience": "human",
   "publisher": "배구지수",
-  "items": []
+  "items": [
+    {
+      "slug": "q001",
+      "audience": "human",
+      "category": "qa",
+      "title": "왜 이름이 배구지수인가요? 배구를 많이 하면 점수가 높나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q001"
+    },
+    {
+      "slug": "q002",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수가 높으면 안 좋은 학교인가요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q002"
+    },
+    {
+      "slug": "q003",
+      "audience": "human",
+      "category": "qa",
+      "title": "이 조사를 왜 하시나요? 누가 시켰나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q003"
+    },
+    {
+      "slug": "q005",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수가 궁극적으로 지향하는 학교는 어떤 학교인가요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q005"
+    },
+    {
+      "slug": "q006",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수는 교원단체와 무엇이 다른가요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q006"
+    },
+    {
+      "slug": "q007",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수는 학술적으로 신뢰할 수 있나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q007"
+    },
+    {
+      "slug": "q008",
+      "audience": "human",
+      "category": "qa",
+      "title": "소규모 학교가 구조적으로 불리하지 않나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q008"
+    },
+    {
+      "slug": "q009",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수와 백분위는 어떻게 계산하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q009"
+    },
+    {
+      "slug": "q010",
+      "audience": "human",
+      "category": "qa",
+      "title": "중복 응답과 악의적인 응답 조작은 어떻게 방지하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q010"
+    },
+    {
+      "slug": "q011",
+      "audience": "human",
+      "category": "qa",
+      "title": "왜 매년 새로운 조사를 실시하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q011"
+    },
+    {
+      "slug": "q012",
+      "audience": "human",
+      "category": "qa",
+      "title": "학교알리미와 배구지수는 무엇이 다른가요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q012"
+    },
+    {
+      "slug": "q013",
+      "audience": "human",
+      "category": "qa",
+      "title": "우리 학교의 실제 모습과 조사 결과가 다릅니다",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q013"
+    },
+    {
+      "slug": "q014",
+      "audience": "human",
+      "category": "qa",
+      "title": "학교별 설문 참여 인원과 주관식 응답은 왜 공개하지 않나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q014"
+    },
+    {
+      "slug": "q015",
+      "audience": "human",
+      "category": "qa",
+      "title": "참여했는데 우리 학교 자료가 나오지 않습니다",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q015"
+    },
+    {
+      "slug": "q016",
+      "audience": "human",
+      "category": "qa",
+      "title": "왜 모든 자료를 자유롭게 열람할 수 없나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q016"
+    },
+    {
+      "slug": "q017",
+      "audience": "human",
+      "category": "qa",
+      "title": "우리 학교의 배구지수가 높게 나왔습니다. 어떻게 해야 하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q017"
+    },
+    {
+      "slug": "q018",
+      "audience": "human",
+      "category": "qa",
+      "title": "전보할 학교를 선택할 때 배구지수를 어떻게 활용하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q018"
+    },
+    {
+      "slug": "q019",
+      "audience": "human",
+      "category": "qa",
+      "title": "학교 MBTI는 무엇이며 어떻게 해석하나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q019"
+    },
+    {
+      "slug": "q020",
+      "audience": "human",
+      "category": "qa",
+      "title": "배구지수 자료를 인공지능으로 분석하거나 논문에 인용해도 되나요?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/faq.html?article=q020"
+    },
+    {
+      "slug": "r001",
+      "audience": "human",
+      "category": "report",
+      "title": "배구지수, 3년 만에 처음부터 다시 만들었습니다",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r001"
+    },
+    {
+      "slug": "r005",
+      "audience": "human",
+      "category": "report",
+      "title": "다른 시도교육청에서 근무한 교사는 무엇이 다를까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r005"
+    },
+    {
+      "slug": "r006",
+      "audience": "human",
+      "category": "report",
+      "title": "교직문화는 교육청이 결정할까, 학교가 결정할까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r006"
+    },
+    {
+      "slug": "r008",
+      "audience": "human",
+      "category": "report",
+      "title": "주간학습안내, 학교마다 다른 작성과 결재의 관행",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r008"
+    },
+    {
+      "slug": "r009",
+      "audience": "human",
+      "category": "report",
+      "title": "강원도 선생님들은 왜 예산 품의를 거의 하지 않을까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r009"
+    },
+    {
+      "slug": "r017",
+      "audience": "human",
+      "category": "report",
+      "title": "교사는 왜 자기 돈으로 다과를 사는가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r017"
+    },
+    {
+      "slug": "r019",
+      "audience": "human",
+      "category": "report",
+      "title": "초등교사의 출근과 퇴근 사이",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r019"
+    },
+    {
+      "slug": "r021",
+      "audience": "human",
+      "category": "report",
+      "title": "새 학기 준비에 며칠이 필요한가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r021"
+    },
+    {
+      "slug": "r022",
+      "audience": "human",
+      "category": "report",
+      "title": "학교 규모가 교사의 노동강도를 결정하는가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r022"
+    },
+    {
+      "slug": "r023",
+      "audience": "human",
+      "category": "report",
+      "title": "학교행사는 누구를 위해 존재하는가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r023"
+    },
+    {
+      "slug": "r024",
+      "audience": "human",
+      "category": "report",
+      "title": "학교 홈페이지는 누가 관리하는가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r024"
+    },
+    {
+      "slug": "r025",
+      "audience": "human",
+      "category": "report",
+      "title": "성적표는 1년에 몇 번 보내야 할까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r025"
+    },
+    {
+      "slug": "r026",
+      "audience": "human",
+      "category": "report",
+      "title": "체험학습과 수학여행, 학교마다 무엇이 다를까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r026"
+    },
+    {
+      "slug": "r027",
+      "audience": "human",
+      "category": "report",
+      "title": "학교마다 다른 스카우트와 청소년단체 활동",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r027"
+    },
+    {
+      "slug": "r028",
+      "audience": "human",
+      "category": "report",
+      "title": "같은 학년 교사는 같은 수업을 해야 하는가",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r028"
+    },
+    {
+      "slug": "r029",
+      "audience": "human",
+      "category": "report",
+      "title": "우유급식은 모든 학교에서 실시할까?",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r029"
+    },
+    {
+      "slug": "r030",
+      "audience": "human",
+      "category": "report",
+      "title": "전자칠판과 교사용 노트북, 교사의 디지털 근무환경",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "url": "https://baeguindex.com/culture-reports.html?article=r030"
+    }
+  ]
 }

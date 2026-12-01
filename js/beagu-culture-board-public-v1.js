@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=String(t);if(cls)e.className=cls;return e;};
-const root=$('beagu-published-reports'),qa=$('beagu-published-questions'),form=$('beagu-question-form');
+const root=$('beagu-published-reports'),qa=$('beagu-published-questions');
 if(!root&&!qa)return;
 const endpoint=()=>SUPABASE_URL+'/functions/v1/beagu-culture-board-v1';
 async function api(action,params={},body){const url=new URL(endpoint());url.searchParams.set('action',action);for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);const headers={apikey:SUPABASE_PUBLISHABLE_KEY};if(body)headers['Content-Type']='application/json';const res=await fetch(url,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});const d=await res.json();if(!res.ok){const err=Error('request_failed');err.status=res.status;throw err;}return d;}
@@ -37,7 +37,7 @@ const humanHost=root||qa;
 const slugOK=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(s);
 async function staticHuman(path){const res=await fetch(path,{cache:'no-cache',credentials:'omit'});if(!res.ok)throw Error('not_found');return res.json();}
 if(humanHost){
- const target=el('div',undefined,'beagu-board-list');humanHost.before(target);
+ const target=el('div',undefined,'beagu-board-list');humanHost.before(target);if(!qa&&articleSlug===null)target.before(el('p','현재 발행 리포트는 인증 없이 열람할 수 있습니다. 레벨별 열람 제한은 추후 적용합니다.','note'));
  const pageURL=qa?'faq.html':'culture-reports.html';
  const categoryOK=r=>qa?r.category==='qa':r.category!=='qa';
  if(articleSlug!==null){
@@ -54,7 +54,7 @@ if(humanHost){
   }catch{show(target,'공개된 게시글을 찾을 수 없습니다.');}const back=el('a','전체 목록');back.href=pageURL;target.prepend(back);})();
  }else if(!new URLSearchParams(location.search).has('issue')){
   void(async()=>{try{const index=await staticHuman('publications/human/index.json');if(index.audience!=='human'||!Array.isArray(index.items))throw Error('invalid');
-  for(const item of index.items){if(item.audience!=='human'||!slugOK(item.slug)||!categoryOK(item))continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',item.title);a.href=pageURL+'?article='+encodeURIComponent(item.slug);card.append(a,el('p',date(item.published_at),'note'));target.append(card);}}catch{show(target,'발행 원고 목록을 불러오지 못했습니다.');}})();
+  for(const item of index.items){if(item.audience!=='human'||!slugOK(item.slug)||!categoryOK(item))continue;const card=el('article',undefined,'beagu-board-item'),a=el('a',item.title);a.href=pageURL+'?article='+encodeURIComponent(item.slug);if(qa)card.setAttribute('data-beagu-qna','');card.append(a,el('p',date(item.published_at),'note'));target.append(card);}if(qa)document.dispatchEvent(new Event('beagu-qna-updated'));}catch{show(target,'발행 원고 목록을 불러오지 못했습니다.');}})();
  }
 }
 
@@ -71,8 +71,5 @@ if(root&&articleSlug===null){
 if(qa&&articleSlug===null){
  let page=0;
  const load=async()=>{try{const {items}=await api('questions',{page});if(!Array.isArray(items))throw Error('invalid');qa.querySelector('button')?.remove();if(page===0)qa.replaceChildren();for(const item of items){const d=el('details',undefined,'beagu-board-item');d.setAttribute('data-beagu-qna','');d.append(el('summary',item.public_question),el('p',item.answer,'beagu-board-body'),el('p',date(item.published_at),'note'));qa.append(d);}if(!items.length&&page===0)show(qa,'새로 공개된 답변이 없습니다.');document.dispatchEvent(new Event('beagu-qna-updated'));if(items.length===30){page++;nextButton(qa,load);}}catch{if(page===0)show(qa,'새 질문 답변을 불러올 수 없습니다. 기존 FAQ는 이용할 수 있습니다.');else nextButton(qa,load);}};void load();
-}
-if(form){const q=$('beagu-question-text'),consent=$('beagu-question-consent'),status=$('beagu-question-status'),button=$('beagu-question-submit');let busy=false;
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!consent.checked||!form.reportValidity())return;busy=true;button.disabled=true;status.textContent='등록 결과 확인 중';try{const d=await api('submit_question',{}, {action:'submit_question',question:q.value,consent:true});if(d.accepted!==true)throw Error('invalid');form.reset();status.textContent='질문이 비공개로 접수되었습니다. 관리자가 개인정보를 검토하고 답변을 공개할 수 있습니다.';}catch(err){status.textContent=err.status===429?'현재 접수 한도에 도달했습니다. 나중에 다시 시도해 주세요.':err.status===400?'질문 길이와 개인정보 포함 여부를 확인해 주세요.':'접수 결과를 확인할 수 없습니다. 반복 제출하지 말아 주세요.';}finally{busy=false;button.disabled=false;}});
 }
 })();

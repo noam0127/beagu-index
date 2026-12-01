@@ -6,7 +6,7 @@
  const footer=document.createElement('footer');footer.className='beagu-release-footer';
  const details=document.createElement('details'),summary=document.createElement('summary'),panel=document.createElement('div');
  panel.className='beagu-release-panel';summary.textContent='버전 확인 중';
- details.append(summary,panel);footer.append(details);const common=document.querySelector('.beagu-common-footer');if(common)common.before(footer);else document.body.append(footer);
+ details.append(summary,panel);footer.append(details);document.body.append(footer);
  const line=(label,value)=>{const p=document.createElement('p');p.textContent=label+': '+value;panel.append(p)};
  const validDate=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
  fetch(source,{cache:'no-store',credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('metadata');return r.json()}).then(m=>{
