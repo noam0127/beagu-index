@@ -27,6 +27,32 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     for(const m of metrics){assert(m.x>=-1&&m.right<=width+1,JSON.stringify(m));assert(m.scroll<=m.client+2,JSON.stringify(m));assert(m.family.includes('Pretendard'),JSON.stringify(m))}
     assert(metrics[0].size>=32);assert(metrics[1].size>=20);assert(metrics[2].size>=18);assert(metrics[3].size>=20);assert(metrics[3].height>=48);
     assert.equal(await page.locator('.beagu-q50-bars li').count(),11);
+    // v1.14.04: validate the new explanation links and enlarged purpose heading
+    if (await page.locator('#beagu-home-reading-v11404').count()) {
+      const purpose=page.locator('.beagu-q50-purpose h3');
+      assert.equal(await purpose.innerText(),'그래서 배구지수가 필요합니다.');
+      const reading=await page.evaluate(()=>{
+        const p=document.querySelector('.beagu-q50-purpose h3');
+        const cards=[...document.querySelectorAll('.beagu-explain-card')];
+        const measure=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:b.left,right:b.right,width:b.width,height:b.height,scroll:e.scrollWidth,client:e.clientWidth,size:parseFloat(s.fontSize)}};
+        return {purpose:measure(p),cards:cards.map(e=>({href:e.getAttribute('href'),title:e.querySelector('strong')?.textContent,description:e.querySelector('span:not(.beagu-card-arrow)')?.textContent,...measure(e)}))};
+      });
+      assert(reading.purpose.size>=29,JSON.stringify(reading.purpose));
+      assert.equal(reading.cards.length,15);
+      for(const m of [reading.purpose,...reading.cards]){
+        assert(m.left>=-1&&m.right<=width+1,JSON.stringify(m));
+        assert(m.scroll<=m.client+2,JSON.stringify(m));
+      }
+      for(const m of reading.cards){assert(m.href&&m.title&&m.description&&m.height>=44,JSON.stringify(m));}
+      const destinations=['search.html','statistics.html','games.html','challenge.html','about.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html'];
+      assert.deepEqual(reading.cards.filter(c=>!c.href.startsWith('https://')).map(c=>c.href).sort(),destinations.sort());
+      const keyboardCard=page.locator('.beagu-explain-card[href="about.html"]');
+      await keyboardCard.focus();
+      await Promise.all([page.waitForURL(origin+'/about.html'),keyboardCard.press('Enter')]);
+      await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+      console.log('PASS v1.14.04 reading cards',width,colorScheme,JSON.stringify(reading));
+    }
+
     const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();
     for(const selector of ['#beaguLevelState','[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),1,selector);
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
@@ -66,6 +92,14 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
      for(const n of result.nav)assert(n.left>=-1&&n.right<=width+1&&n.height>=36,JSON.stringify({path,width,n}));
      await page.screenshot({path:'artifacts/landing/'+path.replace('.html','')+'-'+width+'-'+colorScheme+'.png',fullPage:false,animations:'disabled'});
      console.log('PASS static public page',path,width,colorScheme,JSON.stringify(result));
+    }
+    if (width===320||width===1365) {
+      for(const path of ['about.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html']){
+        await page.goto(origin+'/'+path,{waitUntil:'load'});
+        const info=await page.evaluate(()=>({h1:!!document.querySelector('h1'),width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+        assert(info.h1&&info.scroll<=info.width+2,JSON.stringify({path,width,colorScheme,info}));
+        console.log('PASS public guide layout',path,width,colorScheme,JSON.stringify(info));
+      }
     }
     await ctx.close();
    }
