@@ -21,7 +21,8 @@ for(const phrase of ['참여코드 입력','레벨1 인증',
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
 }
 assert.doesNotMatch(ui,/발급받은 참여코드를 입력하면 이용 가능한 학교정보가 열립니다\./);
-assert.match(ui,/headerUI\.inline\.hidden=!known\|\|level>=2/);
+assert.doesNotMatch(ui,/beagu-header-code/,'No second header participation form');
+assert.match(ui,/const headerReady=/,'Header badge opens the only shared form');
 assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
