@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=
 const {run}=require('./generate-candidate-metadata.cjs');
 const {fetchLive,validateLive}=require('./read-live-production.cjs');
 const {policy,evaluate,registrationReport}=require('./ci-readiness.cjs');
+const {inspect,diagnose}=require('./operation-agent.cjs');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:20*1024*1024}).trim();
 const readCommit=sha=>JSON.parse(git('show',sha+':release-info.json'));
 const options=new Set(process.argv.slice(2));
@@ -33,6 +34,8 @@ function summary(report){
   '- Unexpected: '+c.unexpected+', identity mismatch: '+c.identity_mismatch+', self pending: '+c.self_pending,'',
   ...report.ci.rows.filter(r=>r.state!=='success').map(r=>'- '+r.state+': `'+r.path+'`'+(r.id?' — https://github.com/'+policy.repository+'/actions/runs/'+r.id:'')),
   '',report.updateUrl?'Update preview: '+report.updateUrl:report.conditionalPreviewUrl?'Conditional preview (use only after this reporter is green; administrator rechecks all CI): '+report.conditionalPreviewUrl:'Update link withheld.',
+  'Candidate collision audit: '+report.operationAudit.status+'; '+JSON.stringify(report.operationAudit.counts),
+  ...report.diagnostics.map(d=>'- Diagnostic: '+d.nextAction+' — `'+d.path+'` (root cause not yet confirmed)'),
   'No registration or deployment was performed.',''];
  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n'));
 }
@@ -53,15 +56,19 @@ async function main(){
   reporterRunId=Number(process.env.GITHUB_RUN_ID);assert.ok(Number.isSafeInteger(reporterRunId)&&reporterRunId>0);
  }
  await verifyBaseline(record,sha);
+ let inventory=await inspect(record,sha);
  let last;
  for(;;){
   const ci=evaluate(await runs(sha),sha,{reporterRunId});
   last=registrationReport({sha,base:record.baseline.sha,version:record.version,name:record.name,ci,metadataPassed:true,ancestryPassed:false});
   if(ci.ready||ci.upstreamReady){
    await verifyBaseline(record,sha);run(process.cwd(),'--check');
+   inventory=await inspect(record,sha);
    const finalCI=evaluate(await runs(sha),sha,{reporterRunId});
    last=registrationReport({sha,base:record.baseline.sha,version:record.version,name:record.name,ci:finalCI,metadataPassed:true,ancestryPassed:true});
   }
+  last.operationAudit={status:inventory.status,counts:inventory.counts};
+  last.diagnostics=diagnose(last.ci);
   write(last);
   if(last.eligible||last.upstreamReady){summary(last);return;}
   if(!auto||ci.hardBlock||Date.now()>=deadline){summary(last);process.exitCode=1;return;}

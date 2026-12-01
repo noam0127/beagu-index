@@ -20,7 +20,9 @@ jobs:
         with:
           node-version: '22'
       - name: Validate readiness evaluator
-        run: node tests/release-manager/ci-readiness-contract.cjs
+        run: |
+          node tests/release-manager/ci-readiness-contract.cjs
+          node tests/release-manager/operation-agent-contract.cjs
       - name: Collect all upstream CI and recheck production (read-only)
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -30,5 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-readiness
-          path: /tmp/beagu-release-readiness.json
+          path: |
+            /tmp/beagu-release-readiness.json
+            /tmp/beagu-operation-audit.json
           if-no-files-found: warn

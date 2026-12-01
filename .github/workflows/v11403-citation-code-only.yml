@@ -24,6 +24,7 @@ jobs:
           node scripts/release-manager/generate-candidate-metadata.cjs --check
           node tests/release-manager/metadata-contract.cjs
           node tests/release-manager/ci-readiness-contract.cjs
+          node tests/release-manager/operation-agent-contract.cjs
       - name: Release preflight (read-only live metadata)
         run: |
           set -euo pipefail
