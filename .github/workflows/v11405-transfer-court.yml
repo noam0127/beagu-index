@@ -1,0 +1,34 @@
+name: v1.14.05 transfer court validation
+on:
+  push:
+    branches: ['dev/v11405-transfer-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v11405-transfer-court.cjs
+      - run: node tests/survey-disclosure-v11122.cjs
+      - run: node tests/v1111-light-touch-contract.cjs
+      - run: node tests/v11119-court-tidy.mjs
+      - run: node tests/v11401-discovery.mjs
+      - run: node tests/ai-open-court-v11211.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/v1111-light-touch-browser.cjs
