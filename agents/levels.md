@@ -61,7 +61,7 @@ LEVEL 2
 
 - Lv.2 전용 게임 이용
 
-Lv2 달성하기 — 챌린지
+Lv.2 달성하기 — 챌린지
 
 LEVEL 3
 
@@ -84,6 +84,6 @@ Lv.3 계정 만들기
 
 - 참여코드 입력: https://baeguindex.com/search.html
 
-- Lv2 달성하기 — 챌린지: https://baeguindex.com/challenge.html
+- Lv.2 달성하기 — 챌린지: https://baeguindex.com/challenge.html
 
 - Lv.3 계정 만들기: https://baeguindex.com/challenge.html#level3-create

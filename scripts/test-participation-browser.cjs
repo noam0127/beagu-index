@@ -46,7 +46,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/참여코드 입력|레벨2에 도전하세요!|참여 인증 정보/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/참여코드 입력|Lv\.2에 도전하세요!|참여 인증 정보/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
