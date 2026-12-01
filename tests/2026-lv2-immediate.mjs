@@ -1,3 +1,4 @@
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {releaseMetrics} from '../supabase/functions/_shared/release-policy.mjs';
@@ -25,7 +26,7 @@ assert.ok(!sql.includes("r.approved_at <= now()-interval '24 hours'"),'New Lv2 R
 assert.ok(sql.includes("revoke all on function public.beagu_2026_lv2_released_question_results(text) from public, anon, authenticated;"));
 assert.ok(sql.includes("grant execute on function public.beagu_2026_lv2_released_question_results(text) to service_role;"));
 const api=read('supabase/functions/beagu-level-api/index.ts');
-const manual=['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10','v1.12.11','v1.13.00','v1.13.01','v1.13.02','v1.13.03','v1.13.04','v1.14.01','v1.14.02','v1.14.03','v1.14.04','v1.14.05','v1.14.06','v1.14.07','v1.15.00'].includes(JSON.parse(read('release-candidate.json')).version);
+const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
  assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"));
  assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"));

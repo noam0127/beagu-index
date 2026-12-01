@@ -1,3 +1,4 @@
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
@@ -25,7 +26,7 @@ for(const s of expected)assert.ok([0,1,2].includes(plan.future_levels[s]));
 for(const s of expected.filter(s=>s.startsWith('q')))assert.equal(plan.future_levels[s],0);
 assert.equal(Object.values(plan.future_levels).filter(v=>v===1).length,5);
 assert.equal(Object.values(plan.future_levels).filter(v=>v===2).length,3);
-const meta=json('release-info.json');assert.ok(['v1.14.07','v1.15.00'].includes(meta.version));assert.equal(meta.name,meta.version==='v1.15.00'?'조화로운 코트':'이야기하는 코트');assert.equal(json('release-candidate.json').version,meta.version);
+const meta=json('release-info.json');assert.ok(releaseContract.hasFeature('editorialPublication',meta.version));assert.equal(meta.name,releaseContract.validateCandidate().name);assert.equal(json('release-candidate.json').version,meta.version);
 assert.doesNotMatch(read('faq.html'),/id="beagu-question-form"|비공개 질문 접수|질문은 비공개 접수/);
 assert.doesNotMatch(read('js/beagu-culture-board-public-v1.js'),/submit_question/);
 assert.match(read('js/beagu-release-info-v1.js'),/document\.body\.append\(footer\)/);
