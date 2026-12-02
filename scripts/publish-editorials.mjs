@@ -28,6 +28,12 @@ function idx(a,docs){return {schema:'beagu.editorial-index.v1',audience:a,publis
 function readState(root,a){
  const dir=path.join(root,dirs[a]),state=new Map();
  for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+  if(a==='human'&&e.isDirectory()&&e.name==='guide-sources'){
+   const files=fs.readdirSync(path.join(dir,e.name),{withFileTypes:true});
+   if(files.length!==2||files.some(f=>!f.isFile()||!['faq.html','culture-reports.html'].includes(f.name)))throw Error('Unexpected archived guide source');
+   for(const f of files){const html=fs.readFileSync(path.join(dir,e.name,f.name),'utf8');if(!html.includes('<main')||html.includes('data-editorial-paused="true"'))throw Error('Invalid archived guide source');}
+   continue;
+  }
   if(!e.isFile()||!e.name.endsWith('.json'))throw Error('Unexpected publication file: '+e.name);
   if(e.name==='index.json')continue;
   const slug=e.name.slice(0,-5),raw=JSON.parse(fs.readFileSync(path.join(dir,e.name),'utf8'));

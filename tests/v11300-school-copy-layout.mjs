@@ -10,10 +10,12 @@ assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
 const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);
 for(const page of ['index.html','search.html','search-lv1.html','statistics.html','games.html','challenge.html','school-report.html']){
  const s=read(page);
+ const minimal=JSON.parse(read('release-info.json')).version&&s.includes('beagu-minimal-home');
+ if(minimal){assert.equal(page,'index.html');assert.doesNotMatch(s,/<section\b[^>]*data-notice-state|data-stat="(?:today|month|total)"/);assert.match(s,/href="release-policy.html"/);continue;}
  const notice=/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>/.exec(s);
  assert.ok(notice,page);
  const end=s.indexOf('</main>',notice.index);
- const after=s.slice(notice.index+notice[0].length,end); assert.ok(end>0&&/^\s*<section class="light-touch-visit"[\s\S]*?<\/section>\s*<\/footer>\s*$/.test(after),page); assert.match(s.slice(0,notice.index),/<footer class="beagu-common-footer"[^>]*>\s*$/);
+ const after=s.slice(notice.index+notice[0].length,end); assert.ok(end>0&&(read('index.html').includes('beagu-minimal-home')?/^\s*<\/footer>\s*$/:/^\s*<section class="light-touch-visit"[\s\S]*?<\/section>\s*<\/footer>\s*$/).test(after),page); assert.match(s.slice(0,notice.index),/<footer class="beagu-common-footer"[^>]*>\s*$/);
 }
 const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.indexOf('  async function restoreReportTier('));
 const source=verifier+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));

@@ -23,7 +23,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     await hero.waitFor({state:'visible'});
     const rising=await page.locator('#beaguInterest[data-interest-home="true"]').count()>0;
     const compact=rising||await hero.locator('.beagu-home-quicklinks').count()>0;
-    assert.equal(await hero.locator('h1').innerText(),compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
+    assert.equal(await hero.locator('h1').innerText(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
     const fonts=await page.evaluate(async()=>{const faces=await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Pretendard','선생님 학교')));return faces.map(f=>f.some(x=>x.status==='loaded'))});
     assert.deepEqual(fonts,[true,true,true]);assert.deepEqual(failed,[]);
     const metrics=await page.evaluate(({compact,rising})=>{
@@ -62,7 +62,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     assert.equal(await page.locator('#beaguLevelState').count(),1);for(const selector of ['[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),minimal?0:1,selector);
     if(minimal){assert.equal(await page.locator('main > section').count(),2);assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').click();await page.locator('#beagu-primary-nav').waitFor({state:'visible'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
-    if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
+    if(rising&&!minimal&&width<=768)await page.locator('#beagu-nav-toggle').click();
     const cta=rising?page.locator('#beagu-primary-nav a[href="search.html"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),'search.html');
     await Promise.all([page.waitForURL(origin+'/search.html'),cta.click()]);
     if(compact&&(width===390||(rising&&width<=768))){assert.equal(await page.locator('#regionPanel').isVisible(),true);assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.goto(origin+'/index.html');const input=page.locator('#homeSchoolSearch');await input.fill('서울개원초등학교');await input.press('Enter');await page.locator('#homeSchoolCards .school-card').first().waitFor({state:'visible'});assert.equal(new URL(page.url()).pathname,'/index.html');assert.match(await page.locator('#homeSchoolResultCount').innerText(),/검색 결과/);assert.match(await page.locator('#homeSchoolCards .view-button').first().getAttribute('href'),/^school-report\.html\?school_id=/);if(rising){await input.press('Enter');await page.locator('#homeSchoolCards .school-card').first().waitFor({state:'visible'});const ids=await page.locator('#homeSchoolCards .school-card').evaluateAll(cards=>cards.map(c=>c.dataset.schoolId));assert.equal(new Set(ids).size,ids.length);assert.equal(await page.locator('#homeSchoolResults').count(),1);}

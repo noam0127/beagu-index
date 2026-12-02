@@ -46,6 +46,7 @@ for(const file of menuPages){
  const canonical=nav.includes('id="beagu-primary-nav"');
  const links=canonical?['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community']:['index.html','search.html','statistics.html','games.html','challenge.html'];
  if(!canonical&&read(file).includes('beagu-communication-court-v11406.js'))links.push('culture-reports.html','faq.html');
+ if(file==='index.html'&&require('./helpers/release-contract.cjs').hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(read('release-info.json')).version))links.push('survey.html','methodology.html','release-policy.html');
  const actual=canonical?[...nav.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1]):[...nav.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(actual,links,'approved menu destinations, locker room excluded '+file);
 }

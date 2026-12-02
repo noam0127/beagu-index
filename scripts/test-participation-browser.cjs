@@ -126,12 +126,14 @@ async function hiddenCards(page){
    assert.match(await q50.innerText(),/유효 응답 785건/);
    assert.match(await q50.innerText(),/전체 교원의 의견을 대표하지 않습니다/);
    await view(page,'index.html');await headerState(page,0);
+   const minimal=await page.locator('body.beagu-minimal-home').count()>0;
+   if(minimal){assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);await view(page,'search.html');await headerState(page,0);}
    const notice=page.locator('.minimal-notice-toggle');
    await notice.waitFor({state:'visible'});
    assert.equal(await notice.getAttribute('aria-expanded'),'false');
    await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');
    await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
-   const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);
+   if(minimal){await view(page,'index.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('참여코드를 확인해'));
