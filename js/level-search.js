@@ -897,8 +897,8 @@
     const facilities=make('section','beagu-facilities');
     window.BeaguSchoolFacilities?.render(facilities,modes,results2026,viewerTier,selections);
     if(!window.BeaguSchoolFacilities)facilities.hidden=true;
-    const historySection=yearlyPercentileHistory(school,viewerTier);
-    host.replaceChildren(facilities,historySection);
+    host.replaceChildren(facilities,yearlyPercentileHistory(school,viewerTier));
+    const historySection=host.querySelector('.beagu-yearly-percentiles');
     const allowedYears=[1,2].includes(viewerTier)?YEARS:[];
     const section=make('section','detail beagu-history-detail');
     const vals=asPublicPercentiles(school);
