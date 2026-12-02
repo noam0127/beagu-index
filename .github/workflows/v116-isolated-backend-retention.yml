@@ -49,6 +49,8 @@ jobs:
         run: deno check docs/v116-isolated-backend/routing.ts docs/v116-isolated-backend/inflow.ts
       - name: Actual Deno handlers over loopback with signed fixture JWT and mock upstream
         run: deno run --allow-net=127.0.0.1 --allow-env --allow-import=esm.sh docs/v116-isolated-backend/http-test.ts
+      - name: Read-only hosted HTTP smoke (no synthetic events or policy changes)
+        run: python3 docs/v116-isolated-backend/hosted-smoke.py
       - name: Record proposed source hashes
         run: sha256sum docs/v116-isolated-backend/{routing.sql,inflow.sql,routing.ts,inflow.ts}
       - name: Stop disposable database
