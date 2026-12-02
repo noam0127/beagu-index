@@ -19,6 +19,7 @@
     .button{display:block;margin-top:22px;padding:14px;border-radius:12px;background:#2563eb;color:white;text-align:center;text-decoration:none}
   </style>
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-b1">
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 </head>
 <body>
   <main>
@@ -27,11 +28,13 @@
     <p>Lv.1·Lv.2 자료는 기존처럼 해당 화면에서 별도 인증이 필요하며, 승인되지 않은 데이터는 공개하지 않습니다.</p>
     <a id="continueLink" class="button" href="school-report.html">현재 학교 상세화면으로 이동</a>
     <p><small>자동 이동하지 않는 경우 위 버튼을 눌러 주세요.</small></p>
-  </main>
+  <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
+</main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
-<script src="js/beagu-page-performance-v1.js?v=20261120-rum1"></script>
-  <script src="js/visit-stats.js?v=112061-stability"></script>
+<script src="js/beagu-measurement-v1.js?v=11402"></script>
+<script src="js/beagu-page-performance-v1.js?v=11402"></script>
+  <script src="js/visit-stats.js?v=11405-11514"></script>
   <script>
   (()=>{
     'use strict';
@@ -50,5 +53,6 @@
       .catch(()=>{}).then(()=>location.replace(target));
   })();
   </script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script>
 </body>
 </html>

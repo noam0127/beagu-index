@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q005",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수의 교육철학 및 교직문화 개선 목적",
+  "body": "질문: 배구지수가 지향하는 교직문화는 무엇인가? 답변: 구성원의 선택과 자율성, 합리적 업무 배분, 의견 표현 기회 및 조직적 지원을 존중하는 학교문화이다. 자발적인 친목활동과 참여 강제는 구분한다. 위 내용은 프로젝트의 규범적 지향이며 개별 학교에 대한 경험적 평가 또는 인과적 연구 결과가 아니다. 관련 질의: 민주적 학교문화, 교사 자율성, 학교 공동체. 근거: 2026 리포트 01호 및 조사 설계.",
+  "source": "2026 리포트 01호 및 조사 설계.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q005.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

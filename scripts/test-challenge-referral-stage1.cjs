@@ -25,5 +25,10 @@ assert.match(ui, /beagu:challenge-access-revoked/);
 assert.match(ui, /REFERRAL_NOT_READY/);
 assert.match(landing, /beagu-referral-pending/, 'referral pages must hide the intermediate screen');
 assert.match(read('r/index.html'), /beagu-referral-form-v1\.js/, 'short links must auto check in');
-assert.match(landing, /forms\/d\/e\//);
+if (fs.existsSync('go/survey/index.html')) {
+  assert.match(landing, /id="surveyFormLink"[^>]*href="\/go\/survey\/"/);
+  assert.match(read('js/beagu-referral-form-config-v1.js'), /https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform/);
+  assert.match(read('js/beagu-referral-form-v1.js'), /form\.searchParams\.set\(cfg\.entryName, data\.proof\)/);
+  assert.match(read('js/beagu-referral-form-v1.js'), /location\.replace\(form\.toString\(\)\)/);
+} else assert.match(landing, /forms\/d\/e\//);
 console.log('PASS: referral stage1 JavaScript syntax, feature gates, owner flow, pending notice');
