@@ -1,0 +1,177 @@
+/* v1.15.00 phase 1: common navigation and scoped interactive contrast. */
+:root{--beagu-brand:#2458d3;--beagu-ink:#172b4d;--beagu-muted:#475569;--beagu-line:#d7dee8;--beagu-paper:#fff;--beagu-radius:12px}
+body > .beagu-unified-header.beagu-unified-header{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:0;background:var(--beagu-paper);color:var(--beagu-ink);border-bottom:1px solid var(--beagu-line);box-shadow:none}
+body.beagu-page-policy > .beagu-unified-header.beagu-unified-header{width:calc(100% + 36px);margin-left:-18px}
+body > .beagu-unified-header .beagu-unified-inner{box-sizing:border-box;display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:auto;align-items:center;gap:8px 18px!important;width:min(calc(100% - 32px),1200px);min-height:70px;padding:8px 0!important;margin:0 auto;flex-wrap:wrap}
+body > .beagu-unified-header .beagu-unified-brand{grid-column:1;grid-row:1;max-width:none!important;min-width:0;font-size:18px!important;gap:8px;text-decoration:none!important;color:var(--beagu-ink)!important}
+body > .beagu-unified-header .beagu-unified-name{font-family:inherit;letter-spacing:-.04em;font-weight:800}
+body > .beagu-unified-header .beagu-unified-mark{background:var(--beagu-brand);color:#fff;border-radius:9px}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-column:2;grid-row:1;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:100%;min-width:0;margin:0;padding:0}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{display:inline-flex!important;justify-content:center;align-items:center;grid-column:auto;box-sizing:border-box;min-height:44px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--beagu-muted)!important;font:650 14px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;text-decoration:none!important;white-space:nowrap;word-break:keep-all}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:hover{background:#eef3ff;color:#173d9a!important}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a[aria-current="page"],body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:active{background:#2458d3;color:#fff!important;border-color:#2458d3}
+body > .beagu-unified-header .beagu-level-state-container{grid-column:3;grid-row:1;justify-self:end;max-width:100%}
+body > .beagu-unified-header .beagu-nav-toggle{grid-column:2;grid-row:1;justify-self:end;min-width:44px;width:auto!important;min-height:44px;margin:0;padding:8px 12px;border:1px solid #b8c6da;border-radius:8px;background:#fff;color:#172b4d!important;font:650 14px/1.4 system-ui,sans-serif;cursor:pointer}
+body > .beagu-unified-header .beagu-nav-toggle[aria-expanded="true"]{background:#2458d3;color:#fff!important;border-color:#2458d3}
+body > .beagu-unified-header .beagu-nav-toggle[hidden]{display:none!important}
+body > .beagu-unified-header :is(a,button):focus-visible{outline:3px solid #2458d3!important;outline-offset:2px}
+@media(max-width:1180px){body > .beagu-unified-header .beagu-unified-inner{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto;min-height:0}body > .beagu-unified-header .beagu-level-state-container{grid-column:2;grid-row:1}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}}
+@media(max-width:768px){body > .beagu-unified-header .beagu-unified-inner{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto auto;gap:6px!important;width:calc(100% - 24px)}body > .beagu-unified-header .beagu-level-state-container{grid-column:1/-1;grid-row:2;justify-self:end}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-row:3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{white-space:normal;text-align:center;overflow-wrap:anywhere}body > .beagu-unified-header .beagu-unified-nav.beagu-nav-collapsed{display:none!important}body > .beagu-unified-header .beagu-unified-brand{font-size:16px!important;white-space:nowrap}}
+body:is(.beagu-page-search,.beagu-page-lv1) .search-tab[aria-selected="true"],body:is(.beagu-page-search,.beagu-page-lv1) .search-tab[aria-selected="true"]:is(:hover,:active,:focus-visible){background:#2458d3!important;border-color:#2458d3!important;color:#fff!important}
+body:is(.beagu-page-search,.beagu-page-lv1) .search-tab[aria-selected="false"]:is(:hover,:active,:focus-visible){background:#eef3ff!important;color:#173d9a!important}
+body.beagu-page-report .year-card[aria-selected="true"]{border-color:#2458d3!important;box-shadow:inset 0 0 0 1px #2458d3}
+@media(prefers-reduced-motion:reduce){body > .beagu-unified-header :is(a,button){transition:none!important}}
+@media(prefers-color-scheme:dark){body > .beagu-unified-header.beagu-unified-header{background:#172334;color:#edf4ff;border-color:#46586d}body > .beagu-unified-header .beagu-unified-brand{color:#edf4ff!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{color:#d6e3f4!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:hover{background:#243c5d;color:#fff!important}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a[aria-current="page"],body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a:active{background:#2458d3;color:#fff!important}}
+
+/* Keep embedded game history header hidden; the fullscreen game source is unchanged. */
+html.arcade-history-embedded body > .beagu-unified-header.beagu-unified-header,html.beagu-embedded body > .beagu-unified-header.beagu-unified-header{display:none!important}
+
+/* Phase 2: preserve the verified auth dialog; scope styles to real controls, not cards or games. */
+body > .beagu-unified-header .beagu-header-auth #beaguLevelState{position:static!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;text-decoration:none!important}
+body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]{background:#fff;color:#173d9a!important;border:1px solid #2458d3}
+body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]:hover{background:#eef3ff}
+body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]:active{background:#2458d3;color:#fff!important}
+body.beagu-ui-page :is(.search-tab,.beagu-sort-direction,.tier-button,.year-card,select,.beagu-ai-actions button):focus-visible{outline:3px solid #2458d3!important;outline-offset:3px}
+body.beagu-ui-page :is(.search-tab,.beagu-sort-direction,.tier-button,.beagu-ai-actions button):not(:disabled){cursor:pointer}
+body.beagu-ui-page :is(.search-tab,.tier-button)[aria-selected="true"],body.beagu-ui-page .tier-button[aria-pressed="true"],body.beagu-ui-page .tier-button[aria-pressed="true"] strong{background:#2458d3!important;color:#fff!important;border-color:#2458d3!important}
+body.beagu-ui-page :is(.search-tab,.tier-button)[aria-selected="false"]:hover,body.beagu-ui-page .tier-button[aria-pressed="false"]:hover{background:#eef3ff!important;color:#173d9a!important}
+body.beagu-ui-page .tier-button[aria-pressed="false"]:hover strong{color:#173d9a!important}
+body.beagu-ui-page :is(.beagu-sort-direction,.beagu-ai-actions button):not(:disabled):active{background:#2458d3!important;color:#fff!important;border-color:#2458d3!important}
+body.beagu-ui-page :is(.search-tab,.beagu-sort-direction,.tier-button,.beagu-ai-actions button):disabled{cursor:not-allowed;opacity:.65}
+body.beagu-ui-page :is(.search-tab,.beagu-sort-direction,.tier-button){min-height:44px}
+.beagu-release-footer[hidden],.beagu-release-footer .beagu-release-label[hidden]{display:none!important}
+.beagu-release-footer .beagu-release-label{font-size:11px;line-height:1.5;color:inherit;overflow-wrap:anywhere}
+@media(max-width:768px){body > .beagu-unified-header .beagu-unified-inner{grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto auto!important}body > .beagu-unified-header .beagu-header-auth{grid-column:1/-1;grid-row:2;justify-self:end}body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:3}}
+@media(prefers-color-scheme:dark){body > .beagu-unified-header .beagu-nav-toggle{background:#243c5d;color:#fff!important;border-color:#7b91ae}body > .beagu-unified-header .beagu-nav-toggle[aria-expanded="true"]{background:#2458d3;border-color:#a1baff}body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]{background:#243c5d;color:#fff!important;border-color:#a1baff}body > .beagu-unified-header .beagu-header-auth #beaguLevelState[data-level="0"]:hover{background:#344f73}}
+
+/* State changes must be immediately legible even when old button transition rules apply. */
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"]{transition:none!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="true"]{background:#2458d3!important;color:#fff!important;border-color:#2458d3!important;box-shadow:none!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#fff!important;color:#334155!important;border-color:#d7dee8!important}
+body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#eef3ff!important;color:#173d9a!important}
+
+/* v1.15.06: common public layout tokens. Keep existing content, states, charts
+   and navigation DOM; scope to the 21 pages with the shared semantic header. */
+body:has(> .beagu-unified-header){
+ --beagu-comfort-title:clamp(28px,3vw,32px);
+ --beagu-comfort-section:clamp(20px,2.2vw,24px);
+ --beagu-comfort-body:16px;
+ --beagu-comfort-note:14px;
+ --beagu-comfort-card-radius:12px;
+ --beagu-comfort-button-radius:8px;
+ --beagu-comfort-gap:clamp(24px,3vw,32px);
+ --beagu-comfort-padding:clamp(16px,2.5vw,24px);
+}
+body:has(> .beagu-unified-header) > main{
+ box-sizing:border-box;max-width:1200px;min-width:0;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main{
+ max-width:760px;
+}
+body:has(> .beagu-unified-header) > main :is(h1,h2,h3,p,li,label){word-break:keep-all;overflow-wrap:anywhere}
+body:has(> .beagu-unified-header) > main h1{
+ font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;
+}
+body:has(> .beagu-unified-header) > main h2{
+ font-size:var(--beagu-comfort-section);line-height:1.45;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-landing-note,.field-label,.school-meta,.percentile-note,.beagu-survey-meta,.beagu-card-interpretation>summary,.beagu-card-interpretation>p,.beagu-level-guide-note,.beagu-level-guide-disclaimer,.history-intro){
+ font-size:var(--beagu-comfort-note)!important;line-height:1.6!important;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main{
+ font-size:var(--beagu-comfort-body);line-height:1.7;
+}
+body.beagu-ui-page:has(> .beagu-unified-header){
+ --beagu-public-title:var(--beagu-comfort-title);
+ --beagu-public-section:var(--beagu-comfort-section);
+ --beagu-public-body:var(--beagu-comfort-body);
+ --beagu-public-note:var(--beagu-comfort-note);
+ --beagu-public-action:16px;
+ font-size:16px;line-height:1.65;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-search-hero,.playground-intro,.playground-card,.beagu-level-guide-card,.beagu-level-guide-flow,.school-card,.beagu-home-school,.content-card,.beagu-ai-panel,.beagu-board-item){
+ border-radius:var(--beagu-comfort-card-radius)!important;
+ box-shadow:none!important;
+}
+body:has(> .beagu-unified-header) > main :is(.playground-intro,.beagu-level-guide-card,.beagu-level-guide-flow,.beagu-board-item){
+ padding:var(--beagu-comfort-padding)!important;
+}
+body:has(> .beagu-unified-header) > main :is(.beagu-board-item,.beagu-level-guide-card,.playground-content) :is(p,li){
+ font-size:16px;line-height:1.7;
+}
+body:has(> .beagu-unified-header):not(.beagu-ui-page) > main > :is(section,aside){
+ border-radius:12px;padding:var(--beagu-comfort-padding);margin-block:var(--beagu-comfort-gap);box-shadow:none;
+}
+body:has(> .beagu-unified-header) :is(.beagu-nav-toggle,.search-tab,.beagu-sort-direction,.tier-button,.beagu-board-button,.beagu-level-guide-action,.playground-actions a,.view-button,.beagu-ai-actions button,#beaguParticipationSubmit,#beaguParticipationLogout,.beagu-home-quicklinks a){
+ border-radius:var(--beagu-comfort-button-radius)!important;min-height:44px;box-sizing:border-box;
+}
+body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode){
+ font-size:16px!important;min-height:44px;box-sizing:border-box;max-width:100%;border-radius:8px!important;
+}
+body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode):focus-visible{
+ outline:3px solid #2458d3!important;outline-offset:2px;
+}
+body:has(> .beagu-unified-header) .beagu-participation-dialog{border-radius:12px;padding:var(--beagu-comfort-padding)}
+body:has(> .beagu-unified-header) .beagu-participation-dialog h2{font-size:24px;line-height:1.4}
+body:has(> .beagu-unified-header) :is(#beaguParticipationDescription,#beaguParticipationForm label,#beaguParticipationMessage){font-size:14px;line-height:1.6}
+body:has(> .beagu-unified-header) .beagu-common-footer .minimal-notice-toggle{min-height:44px}
+@media(max-width:768px){
+ body:has(> .beagu-unified-header){--beagu-comfort-padding:16px;--beagu-comfort-gap:24px}
+ body:has(> .beagu-unified-header) :is(.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input,#beaguParticipationCode){font-size:16px!important}
+}
+@media(prefers-color-scheme:dark){
+ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]{background:#243c5d!important;color:#edf4ff!important;border-color:#7b91ae!important}
+ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .search-tabs button.search-tab[role="tab"][aria-selected="false"]:hover{background:#344f73!important;color:#fff!important}
+}
+
+/* Resolve the existing transfer-home !important title rule without changing layout or content. */
+body.beagu-page-home:has(> .beagu-unified-header) main.container > .beagu-landing-hero #beaguLandingTitle{
+ font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;
+}
+
+/* Search pages previously inherited a 1600px cap; retain their responsive width. */
+body:is(.beagu-page-search,.beagu-page-lv1):has(> .beagu-unified-header) > main.container{max-width:1200px}
+
+/* Detail page inherited a wider fullset layout; keep its grid and cap only the shell. */
+body.beagu-page-report:has(> .beagu-unified-header) > main.layout{max-width:1200px}
+
+/* Survey is the only shared page with its main nested in a dedicated shell.
+   Preserve the existing 850px shell and apply the common panel and heading rules. */
+body.beagu-page-survey:has(> .beagu-unified-header) .survey-shell > main.survey-panel{
+ box-sizing:border-box;max-width:100%;min-width:0;border-radius:var(--beagu-comfort-card-radius);padding:var(--beagu-comfort-padding);box-shadow:none;
+}
+body.beagu-page-survey:has(> .beagu-unified-header) .survey-panel h1{font-size:var(--beagu-comfort-title)!important;line-height:1.35!important;word-break:keep-all;overflow-wrap:anywhere}
+
+/* v1.15.06 integrated accessibility fixes: scoped to public shared UI. */
+body.beagu-page-compare:has(> .beagu-unified-header) > main.shell{max-width:1200px!important}
+body > .beagu-unified-header .beagu-unified-nav.beagu-core-nav > a{min-height:44px!important;font-size:14px!important}
+body:has(> .beagu-unified-header) .beagu-inline-disclosure summary{min-height:44px;box-sizing:border-box;color:#334155;font-size:14px}
+body.beagu-page-home:has(> .beagu-unified-header) main.container > .survey-totals dt{color:#334155!important;font-size:14px!important}
+body:has(> .beagu-unified-header) .beagu-common-footer :is(dt,dd){font-size:13px!important;opacity:1}
+body.beagu-page-home:has(> .beagu-unified-header) #beaguTodaySchools :is(.beagu-home-school-value,.beagu-home-school-year,.beagu-home-school-region){font-size:13px;color:#475569}
+body.beagu-page-home:has(> .beagu-unified-header) #beaguTodaySchools a.beagu-home-school-name{display:flex;align-items:center;min-height:44px;box-sizing:border-box}
+body:has(> .beagu-unified-header) .history-shell :is(.history-intro,.history-kicker){color:#475569}
+body:has(> .beagu-unified-header) .history-shell .history-back{align-items:center;min-height:44px}
+body.beagu-page-challenge:has(> .beagu-unified-header) :is(.rank-label,.challenge-identity-feedback,.beagu-auth-help){color:#334155}
+body.beagu-page-challenge:has(> .beagu-unified-header) #challengeAccessTitle{font-size:var(--beagu-comfort-section);line-height:1.45;margin:0}
+body.beagu-page-challenge:has(> .beagu-unified-header) .certificate > h2{font-size:var(--beagu-comfort-title);line-height:1.35;letter-spacing:-.04em;margin:10px 0 5px}
+body.beagu-page-challenge .beagu-comfort-page-heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(prefers-color-scheme:dark){
+ body.beagu-page-home:has(> .beagu-unified-header) main.container > .survey-totals dt{color:inherit!important}
+ body:has(> .beagu-unified-header) .beagu-inline-disclosure summary{color:inherit}
+ body.beagu-page-challenge:has(> .beagu-unified-header) :is(.rank-label,.challenge-identity-feedback,.beagu-auth-help){color:inherit}
+}
+
+/* v1.15.08: compact mobile header only after the accessible disclosure is installed.
+   Without JavaScript all ten static navigation links remain visible. */
+@media(max-width:768px){
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact{grid-template-columns:minmax(0,1fr) max-content 44px!important;grid-template-rows:auto!important;grid-auto-rows:auto;gap:6px!important;min-height:58px;padding:7px 0!important;width:calc(100% - 24px)}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand{grid-column:1;grid-row:1;min-height:44px;min-width:0;gap:6px;font-size:16px!important}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand .beagu-unified-mark{width:30px;height:30px;flex-basis:30px;font-size:21px}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-level-state-container{grid-column:2;grid-row:1;justify-self:end;margin:0;min-width:0}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact #beaguLevelState{min-width:64px;min-height:44px;padding:5px 8px;font-size:13px;gap:5px;box-shadow:none;white-space:nowrap}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle{grid-column:3;grid-row:1;width:44px!important;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0!important;line-height:1}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle::before{content:"";display:block;width:20px;height:18px;background:linear-gradient(currentColor,currentColor) center top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle[aria-expanded="true"]::before{background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:2;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+}
