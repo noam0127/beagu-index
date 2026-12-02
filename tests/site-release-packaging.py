@@ -20,5 +20,8 @@ with tempfile.TemporaryDirectory() as temp:
     worker.build()
     assert (worker.OUTPUT / "index.html").exists()
     assert not (worker.OUTPUT / "_preview").exists()
+    if (worker.OUTPUT / "index.html").read_text(encoding="utf8").find("beagu-minimal-home") >= 0:
+        assert not (worker.OUTPUT / "publications/human").exists(), "human manuscripts excluded from website archive"
+        assert (worker.OUTPUT / "agents/editorials/index.json").is_file(), "agent publications retained"
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
 print("PASS: immutable production snapshot, no preview")

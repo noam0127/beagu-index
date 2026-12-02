@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const source=path=>readFileSync(path,"utf8");
 
-test("release center retains archived controls, direct apply, rollback and both histories",()=>{
+test("release center preserves production controls and retires stage UI when requested",()=>{
  const html=source("admin-updates.html");
- for(const id of ["releaseStageApply","releaseStageRollback","releaseProdApply",
-  "releaseProdRollback","releaseStageHistory","releaseProdHistory",
+ const retired=source("index.html").includes("beagu-minimal-home");
+ const stageIds=["releaseStageApply","releaseStageRollback","releaseStageHistory","releaseStageVersion","releaseStageSha"];
+ if(retired)for(const id of stageIds)assert.ok(!html.includes('id="'+id+'"'),id+" must be absent");
+ for(const id of [...(retired?[]:stageIds.slice(0,3)),"releaseProdApply",
+  "releaseProdRollback","releaseProdHistory",
   "releaseVersionInput","releaseCandidateSha","releaseSummaryInput","releaseDraftForm","releaseQueueText"]){
   assert.ok(html.includes('id="'+id+'"'),id);
  }

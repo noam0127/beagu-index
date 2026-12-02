@@ -206,13 +206,13 @@
  }
  function render(data){
   model=data;
-  const s=data.state||{},job=data.job,stageHist=data.staging_history||[],prodHist=data.production_history||[];
+  const s=data.state||{},job=data.job,prodHist=data.production_history||[];
   if(data.head_sha)cachedHead=data.head_sha;
   if(data.suggested_draft)cachedProposal=data.suggested_draft;
   if(cachedProposal?.sha===s.production_sha)cachedProposal=null;
-  write("releaseStageVersion",s.staging_sha?(s.staging_version||"과거 버전"):"과거 시험웹 기록 없음");
+
   write("releaseProdVersion",s.production_sha?(s.production_version||"버전 미입력"):"최초 배포 준비 중");
-  write("releaseStageSha",s.staging_sha?"종료된 경로 · 과거 코드 "+short(s.staging_sha):"종료된 경로");
+
   write("releaseProdSha",s.production_sha?"코드 "+short(s.production_sha):"초기 배포 후 표시됩니다");
   write("releaseHead",cachedHead?"GitHub 최신 코드: "+short(cachedHead):"새로고침하면 GitHub 최신 코드를 확인합니다.");
   const key=String(s.production_sha||"")+":"+String(s.draft_sha||"");
@@ -232,14 +232,14 @@
      " · "+(job.target==="staging"?"시험 웹":"실제 웹")+
      " · 요청 시각 "+date(job.created_at)):
     "현재 진행 중인 배포가 없습니다.");
-  el("releaseStageApply").hidden=true;el("releaseStageApply").disabled=true;
-  el("releaseStageRollback").hidden=true;el("releaseStageRollback").disabled=true;
+
+
   el("releaseProdApply").disabled=busy||draftEditing||active||mismatch||data.direct_release_v1!==true||!ready||!s.draft_sha||s.draft_sha===s.production_sha;
   const lastCodeRelease=prodHist.find(h=>h.action!=="data_refresh");
   el("releaseProdRollback").disabled=busy||draftEditing||active||mismatch||!lastCodeRelease||!lastCodeRelease.from_sha||lastCodeRelease.from_sha===s.production_sha;
   el("releaseRegister").disabled=busy||active||data.direct_release_v1!==true||!s.production_sha;
   el("releaseRefresh").disabled=busy;
-  renderHistory("releaseStageHistory",stageHist);
+
   renderHistory("releaseProdHistory",prodHist);
   renderJob(data);quickPaint();
  }
@@ -273,7 +273,7 @@
   const wording={
    stage_apply:"등록된 버전을 시험 웹에 적용하시겠습니까?",
    stage_rollback:"시험 웹을 바로 이전 버전으로 되돌리시겠습니까?",
-   prod_apply:"등록된 독립 버전 "+String(model?.state?.draft_version||"")+" ("+short(model?.state?.draft_sha)+")을 실제 웹에 적용하시겠습니까? 시험웹은 사용하지 않습니다.",
+   prod_apply:"등록된 독립 버전 "+String(model?.state?.draft_version||"")+" ("+short(model?.state?.draft_sha)+")을 실제 웹에 적용하시겠습니까?",
    prod_rollback:"실제 웹 "+short(snapshot.production_sha)+" → "+short(rollback)+" 복원하시겠습니까? 모든 방문자에게 적용됩니다."
   };
   if(!window.confirm(wording[action]))return;
@@ -320,7 +320,7 @@
  el("releaseDraftReset").addEventListener("click",resetDraftForm);
  el("releaseDraftForm").addEventListener("submit",register);
  for(const [id,action] of [
-  ["releaseStageApply","stage_apply"],["releaseStageRollback","stage_rollback"],
+  
   ["releaseProdApply","prod_apply"],["releaseProdRollback","prod_rollback"]])
     el(id).addEventListener("click",()=>void command(action));
  el("releaseRefresh").addEventListener("click",()=>void refresh(false));

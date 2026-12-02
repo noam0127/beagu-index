@@ -13,7 +13,8 @@ const MILESTONES=Object.freeze({
   "editorialPublication": "v1.14.07",
   "transferHome": "v1.14.05",
   "frozenOfficialGameSources": "v1.14.06",
-  "publicDiscovery": "v1.14.01"
+  "publicDiscovery": "v1.14.01",
+  "minimalHomeAndPrivateEditorialUi": "v1.15.13"
 });
 function parts(v){assert.equal(typeof v,'string');assert.match(v,/^v\d+\.\d+\.\d+(?:\.\d+)?$/,'invalid release version');const a=v.slice(1).split('.').map(Number);assert.ok(a.every(Number.isSafeInteger),'invalid version component');while(a.length<4)a.push(0);return a;}
 function compare(a,b){const x=parts(a),y=parts(b);for(let i=0;i<4;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1;}return 0;}

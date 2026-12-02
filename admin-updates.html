@@ -18,7 +18,7 @@
   <section class="hero">
     <p class="eyebrow">OPERATIONS / RELEASE CENTER</p>
     <h1>업데이트 관리</h1>
-    <p>검증된 독립 버전의 GitHub 커밋을 등록하고 실제 웹 적용을 직접 승인하세요. 시험 웹과 Vercel을 사용하지 않습니다.</p>
+    <p>검증된 독립 버전의 GitHub 커밋을 등록하고 실제 웹 적용을 직접 승인하세요.</p>
   </section>
   <p id="releaseStatus" class="notice" role="status" aria-live="polite">관리자 인증을 확인하는 중입니다.</p>
   <section class="release-login" id="releaseLogin" hidden>
@@ -31,18 +31,7 @@
       <button type="button" id="releaseRefresh" class="secondary">상태 새로고침</button>
     </div>
     <section class="release-grid" aria-label="배포 환경">
-      <article class="release-surface">
-        <p class="eyebrow">TEST / PREVIEW</p>
-        <h2>종료된 시험웹 기록</h2>
-        <p id="releaseStageVersion" class="release-version">배포 전</p>
-        <p id="releaseStageSha" class="subtle">—</p>
-        <p class="subtle">과거 배포 이력만 보존합니다. 시험웹은 더 이상 사용하지 않습니다.</p>
-        <div class="release-buttons">
-          <button type="button" id="releaseStageApply" class="primary" hidden disabled>시험 웹 적용</button>
-          <button type="button" id="releaseStageRollback" class="secondary" hidden disabled>전 버전으로 되돌리기</button>
-        </div>
-      </article>
-      <article class="release-surface">
+<article class="release-surface">
         <p class="eyebrow">LIVE / PRODUCTION</p>
         <h2>실제 웹</h2>
         <p id="releaseProdVersion" class="release-version">확인 중</p>
@@ -99,11 +88,7 @@
     <section class="release-history" aria-labelledby="releaseHistoryHeading">
       <h2 id="releaseHistoryHeading">버전 기록</h2>
       <div class="release-grid">
-        <div class="release-history-panel">
-          <h3>시험 웹 기록</h3>
-          <div id="releaseStageHistory" class="release-history-list"><p>배포 기록 없음</p></div>
-        </div>
-        <div class="release-history-panel">
+<div class="release-history-panel">
           <h3>실제 웹 기록</h3>
           <div id="releaseProdHistory" class="release-history-list"><p>배포 기록 없음</p></div>
         </div>
@@ -114,6 +99,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-admin-updates-v1.js?v=11302-one-click"></script>
+<script defer src="js/beagu-admin-updates-v1.js?v=11302-one-click-11513"></script>
 </body>
 </html>

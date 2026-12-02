@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    try{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
-   const nav=page.locator('#beagu-primary-nav');
+   const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    assert.equal(await nav.count(),1,file+' single semantic nav');
    const wordmark=page.locator('.beagu-unified-brand.beagu-wordmark');
    assert.equal(await wordmark.count(),1,file+' one wordmark');
@@ -37,8 +37,8 @@ const server=http.createServer((req,res)=>{
    assert.ok((await wordmark.getAttribute('aria-label')).includes('배구지수'),file+' Korean accessible label');
    const brandBounds=await wordmark.evaluate(a=>{const b=a.getBoundingClientRect(),s=a.querySelector('.beagu-unified-name').getBoundingClientRect();return {left:b.left,right:b.right,height:b.height,textLeft:s.left,textRight:s.right};});
    assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&brandBounds.height>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
-   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),links,file+' static routes');
-   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),labels,file+' labels match');
+   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),minimal?[...links,'survey.html','methodology.html','release-policy.html']:links,file+' static routes');
+   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),minimal?[...labels,'조사 참여','자료 해석','공개 정책']:labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
    // v1.15.06: computed style on all public pages in both rendering modes.
    const comfort=await page.evaluate(()=>{
@@ -58,15 +58,19 @@ const server=http.createServer((req,res)=>{
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=1200,file+' bounded main '+comfort.mainWidth);
-   if(comfort.title!==null){assert.ok(comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
+   if(comfort.title!==null){assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(robot){
     assert.equal(await page.locator('#beagu-nav-toggle,#beaguParticipationOverlay,.beagu-release-panel').count(),0,file+' no generated UI');
     await nav.waitFor({state:'visible'});
    }else{
     const toggle=page.locator('#beagu-nav-toggle');
-    await toggle.waitFor({state:width<=768?'visible':'hidden'});
-    if(width<=768){
+    await toggle.waitFor({state:minimal||width<=768?'visible':'hidden'});
+    if(minimal){
+     await nav.waitFor({state:'hidden'});assert.equal(await page.locator('main > section').count(),2,'home only search and rising');assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);
+     const controls=await page.evaluate(()=>{const t=document.querySelector('#beagu-nav-toggle').getBoundingClientRect(),a=document.querySelector('#beaguLevelState').getBoundingClientRect(),h=document.querySelector('.beagu-unified-header').getBoundingClientRect();return {left:t.left,right:a.right,tw:t.width,th:t.height,ah:a.height,overlap:t.right>a.left,header:h.height};});assert.ok(controls.left>=0&&controls.right<=width+1&&!controls.overlap&&controls.tw>=44&&controls.th>=44&&controls.ah>=44,'home header accessible '+JSON.stringify(controls));
+     await toggle.click();await nav.waitFor({state:'visible'});await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
+    }else if(width<=768){
      await nav.waitFor({state:'hidden'});
      const geometry=await page.evaluate(()=>{
       const header=document.querySelector('.beagu-unified-header'),brand=header.querySelector('.beagu-unified-brand'),toggle=header.querySelector('#beagu-nav-toggle'),badge=header.querySelector('#beaguLevelState');
@@ -101,7 +105,7 @@ const server=http.createServer((req,res)=>{
      }
     }else await nav.waitFor({state:'visible'});
     assert.equal(await page.locator('.beagu-header-code').count(),0,file+' no duplicate inline form');
-    assert.equal(await page.locator('.beagu-release-panel').count(),0,file+' no debug panel');
+    assert.equal(await page.locator('.beagu-release-panel').count(),0,file+' no debug panel');if(await page.locator('body.beagu-minimal-home').count())assert.equal(await page.locator('[data-stat]').count(),0);
    }
    }catch(e){record(e)}
   }

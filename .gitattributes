@@ -1,0 +1,3 @@
+# Source manuscripts remain in repository history; omit human edition from website archives.
+/publications/human export-ignore
+/publications/human/** export-ignore

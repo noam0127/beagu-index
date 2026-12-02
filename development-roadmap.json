@@ -1977,6 +1977,28 @@
         "release-readiness-report.yml",
         "school-first-landing.yml"
       ]
+    },
+    {
+      "order": 91,
+      "version": "v1.15.13",
+      "name": "완성도 높은 코트",
+      "scope": "완성도 높은 코트 · 중앙 로고 및 학교 검색 · 급상승 TOP10 · PC·모바일 홈 접이식 메뉴 · 공개 방문자 표시 제거 · 인간용 게시판 및 배포 산출물 비노출 · 관리자 시험웹 UI 제거 · 조사 종료 안내 · 기존 운영 DB·서버 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "ui/polished-court-v11513",
+      "baseline_sha": "ea5b49272cfff4afe2ba2eb9d0d4cdbd9e5179f7",
+      "dependencies": [
+        "v1.15.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "school-first-landing.yml"
+      ]
     }
   ],
   "source_manifest": {

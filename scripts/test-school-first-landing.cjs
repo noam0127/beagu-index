@@ -19,7 +19,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     const page=await ctx.newPage();
     const failed=[];page.on('response',r=>{if(r.url().includes('/assets/fonts/pretendard/')&&r.status()>=400)failed.push(r.url())});
     await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
-    const hero=page.locator('.beagu-landing-hero');
+    const hero=page.locator('.beagu-landing-hero');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
     await hero.waitFor({state:'visible'});
     const rising=await page.locator('#beaguInterest[data-interest-home="true"]').count()>0;
     const compact=rising||await hero.locator('.beagu-home-quicklinks').count()>0;
@@ -59,8 +59,8 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     }
 
     if(compact){await page.goto(origin+'/about.html');assert.equal(await page.getByText(originText,{exact:true}).count(),1);await page.goto(origin+'/index.html');}else{const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();}
-    for(const selector of ['#beaguLevelState','[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),1,selector);
-    const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));
+    assert.equal(await page.locator('#beaguLevelState').count(),1);for(const selector of ['[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),minimal?0:1,selector);
+    if(minimal){assert.equal(await page.locator('main > section').count(),2);assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').click();await page.locator('#beagu-primary-nav').waitFor({state:'visible'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
     if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
     const cta=rising?page.locator('#beagu-primary-nav a[href="search.html"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),'search.html');
