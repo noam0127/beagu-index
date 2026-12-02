@@ -1,0 +1,31 @@
+'use strict';
+const releaseContract=require('./helpers/release-contract.cjs');
+
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
+const read=p=>fs.readFileSync(p,'utf8');
+const home=read('index.html'),title='나에게 맞는 학교를 찾으세요.';
+const main=home.slice(home.indexOf('<main'));
+assert.ok(main.includes('<h1 id="beaguLandingTitle">'+title+'</h1>'));
+const rising=main.includes('data-interest-home="true"');
+if(rising){assert.ok(main.indexOf(title)<main.indexOf('id="beaguInterest"'));assert.ok(main.includes('data-interest-top-ten="true"'));assert.doesNotMatch(main,/<div class="beagu-home-quicklinks"/);const nav=home.match(/<nav id="beagu-primary-nav"[\s\S]*?<\/nav>/)[0];for(const p of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.ok(nav.includes('href="'+p+'"'));}
+else{assert.ok(main.indexOf(title)<main.indexOf('beagu-home-quicklinks'));for(const p of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.ok(main.includes('href="'+p+'"'));}
+assert.ok(!/<section class="(?:beagu-survey-purpose|card beagu-knowledge-v11401|beagu-landing-invitation)"/.test(main));assert.ok(read('research.html').includes('유효 응답 785건'));assert.ok(read('about.html').includes('왜 이름이 배구지수인가요?'));
+const pages=["index.html","search.html","search-lv1.html","school-report.html","statistics.html","games.html","challenge.html","levels.html","survey.html","result.html","about.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","research.html","methodology.html","faq.html","ai-guide.html","arcade-history.html","release-policy.html"];
+let footer;
+for(const path of pages){const html=read(path);assert.equal((html.match(/class="beagu-common-footer"/g)||[]).length,1,path);for(const stat of ['today','month','total'])assert.equal((html.match(new RegExp('data-stat="'+stat+'"','g'))||[]).length,1,path);assert.equal((html.match(/id="beaguHomeNoticeBody"/g)||[]).length,1,path);assert.ok(html.includes('beagu-transfer-court-v11405.css'),path);const m=html.match(/<footer class="beagu-common-footer"[\s\S]*?<\/footer>/);assert.ok(m,path);if(footer)assert.equal(m[0],footer,path);else footer=m[0];}
+for(const path of ['js/beagu-survey-fold-v1.js','js/beagu-home-notice-public-v1.js','js/visit-stats.js','js/beagu-release-info-v1.js','js/school-search-card-v1.js','js/beagu-home-schools-v1.js'])new vm.Script(read(path));
+assert.match(read('js/beagu-survey-fold-v1.js'),/tail\.textContent=value/);
+assert.match(read('js/beagu-survey-fold-v1.js'),/자료 해석 시 유의사항/);
+assert.match(read('js/beagu-home-notice-public-v1.js'),/X-Beagu-Session/);
+assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직문화를 대표하지 않습니다/);
+const version=JSON.parse(read('release-info.json')).version;
+assert.ok(releaseContract.hasFeature('transferHome',version));
+assert.equal(JSON.parse(read('release-candidate.json')).version,version);
+for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){assert.equal(read(path),execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:'+path],{encoding:'utf8',maxBuffer:4*1024*1024}),path+' original game source');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
+const diff=execFileSync('git',['diff','--name-only','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
+assert.doesNotMatch(diff,/^(data\/|vercel\.json)/m);
+const priorRobots=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:robots.txt'],{encoding:'utf8'});assert.equal(read('robots.txt'),version!=='v1.14.05'?priorRobots.replaceAll('Allow: /faq.html$\n','Allow: /faq.html$\nAllow: /culture-reports.html$\nAllow: /agents/\n'):priorRobots);
+const backend=diff.split('\n').filter(p=>p.startsWith('supabase/'));assert.ok(backend.every(p=>version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p)),'Only new board source is allowed');
+const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
+assert.equal(read('sitemap.xml'),version!=='v1.14.05'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap);
+console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');
