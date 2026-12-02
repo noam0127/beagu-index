@@ -140,12 +140,18 @@ const server=http.createServer((req,res)=>{
    await page.locator('#compareSelections select').first().selectOption('2025');
    strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 5/);
    const nav=page.locator('#compareSectionJumps'),table=page.locator('#compareTable');
-   await page.waitForFunction(()=>document.querySelectorAll('#compareSectionJumps button:not(:disabled)').length===3);
+   await page.waitForFunction(()=>document.querySelectorAll('#compareSectionJumps button:not(:disabled)').length===3&&window.BeaguStatisticsDirectoryState?.snapshot?.snapshotOnly===true&&document.querySelectorAll('#compareTable tbody tr').length>20);
+   // The offline fixture must finish loading before a real pointer interaction.
+   // Keep the actual overlay and header active; never force a click or hide either.
+   await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    strictAssert.equal(await table.locator('thead th').count(),3);
    const rows=await table.locator('tbody tr').count();
    strictAssert.ok(rows>5);
    for(const [label,id] of [['기본정보','compareBasicGroup'],['연도별','comparePercentileGroup'],['교직문화','compareSurveyGroup']]){
-    const b=nav.getByRole('button',{name:label,exact:true});strictAssert.ok((await b.boundingBox()).height>=44);await b.click();
+    const b=nav.getByRole('button',{name:label,exact:true});
+    await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
+    await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+    strictAssert.ok((await b.boundingBox()).height>=44);await b.click();
     strictAssert.equal(await page.locator('#'+id).evaluate(el=>el===document.activeElement),true,label+' focus');
     strictAssert.equal(await table.locator('tbody tr').count(),rows,'all comparison rows remain in DOM');
    }
