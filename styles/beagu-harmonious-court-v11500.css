@@ -236,3 +236,6 @@ body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="s
 @media(max-width:768px) and (prefers-color-scheme:dark){
  body.beagu-page-report #reportDetailJumps[data-panel-ui]{background:#172334}
 }
+
+/* The home grid has a higher-specificity legacy display rule; closed always wins. */
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav.beagu-nav-collapsed{display:none!important}
