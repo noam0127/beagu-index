@@ -52,5 +52,13 @@ with tempfile.TemporaryDirectory() as temp:
         assert (worker.OUTPUT / 'agents/index.json').is_file(), 'AI discovery retained'
         assert (worker.OUTPUT / 'scripts/test-class-diary-progress.cjs').is_file(), 'existing trusted controller prepublication checks retained'
         assert (worker.OUTPUT / 'supabase/functions/class-diary-progress-v1/index.ts').is_file(), 'controller check dependency retained pending separate approval'
+    if (root / "go/survey/index.html").exists():
+        for route in ("", "survey", "game", "game-end", "archive", "legacy"):
+            assert (worker.OUTPUT / "go" / route / "index.html").is_file(), "missing permanent route: " + route
+        for name in ("data/link-inflow-source-years-v1.json", "data/link-routing-v1.json", "js/beagu-link-router-v1.js", "js/beagu-link-inflow-admin-v1.js", "js/beagu-link-routing-admin-v1.js"):
+            assert (worker.OUTPUT / name).is_file(), "missing public dependency: " + name
+        for name in ("v116-link-routing-backend-draft.sql", "v116-link-routing-edge-draft.ts", "v116-link-inflow-backend-draft.sql", "v116-link-inflow-edge-draft.ts"):
+            assert not list(worker.OUTPUT.rglob(name)), "private draft leaked: " + name
+            assert (root / "docs" / name).is_file(), "proposal must remain preserved"
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
 print("PASS: immutable production snapshot, no preview")

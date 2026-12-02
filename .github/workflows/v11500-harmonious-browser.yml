@@ -36,3 +36,13 @@ jobs:
           fi
       - name: Human and robot, desktop and mobile
         run: node tests/v11500-harmonious-browser.cjs
+      - name: Permanent links and isolated inflow checks
+        if: ${{ hashFiles('tests/link-routing-v1.cjs') != '' }}
+        run: |
+          node tests/link-routing-v1.cjs
+          node tests/link-routing-ordinary-cta-v1.cjs
+          node tests/link-inflow-v1.cjs
+          node --check js/beagu-link-router-v1.js
+          node --check js/beagu-link-routing-admin-v1.js
+          node --check js/beagu-link-inflow-admin-v1.js
+          python3 tests/site-release-packaging.py

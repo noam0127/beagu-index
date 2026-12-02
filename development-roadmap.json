@@ -2045,6 +2045,29 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 94,
+      "version": "v1.16.0",
+      "name": "이어지는 코트",
+      "scope": "이어지는 코트 · 영구 링크와 통합 링크 관리 · 외부 유입 클릭 통계와 실제 설문 제출 분리 · 추천 링크 및 기존 인증 보호 · 운영 DB·서버 함수 별도 승인 전 미적용 · 원본·공개 권한·실제 배포 변경 금지",
+      "scope_type": "public-ui-and-backend-proposal",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.16.0-connected-court-stage10",
+      "baseline_sha": "9e96f2013c8958c04762c481c1f605f45547aeba",
+      "dependencies": [
+        "v1.15.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {
