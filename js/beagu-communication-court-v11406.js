@@ -8,9 +8,15 @@ if(!inner)return;
 var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-controls',nav.id);
 inner.insertBefore(toggle,nav);
 function setOpen(open){toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('beagu-nav-collapsed',!open&&narrow.matches);}
-function sync(){toggle.hidden=!narrow.matches;setOpen(!narrow.matches);}
+function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
+function close(restoreFocus){if(!narrow.matches||!isOpen())return;setOpen(false);if(restoreFocus)toggle.focus();}
+function sync(){var focusWasInNav=nav.contains(document.activeElement);toggle.hidden=!narrow.matches;setOpen(!narrow.matches);if(narrow.matches&&focusWasInNav)toggle.focus();}
 toggle.addEventListener('click',function(){setOpen(toggle.getAttribute('aria-expanded')!=='true');});
-header.addEventListener('keydown',function(e){if(e.key==='Escape'&&narrow.matches&&toggle.getAttribute('aria-expanded')==='true'){setOpen(false);toggle.focus();}});
+header.addEventListener('keydown',function(e){if(e.key==='Escape'&&narrow.matches&&isOpen()){e.preventDefault();close(true);}});
+// A single disclosure: outside taps and keyboard departure must not leave it open.
+document.addEventListener('click',function(e){if(!header.contains(e.target))close(nav.contains(document.activeElement));});
+header.addEventListener('focusout',function(e){if(e.relatedTarget&&!header.contains(e.relatedTarget))close(false);});
+nav.addEventListener('click',function(e){if(e.target.closest('a[href]'))close(false);});
 if(narrow.addEventListener)narrow.addEventListener('change',sync);else if(narrow.addListener)narrow.addListener(sync);
 sync();
 })();

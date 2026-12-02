@@ -70,6 +70,17 @@ const server=http.createServer((req,res)=>{
      assert.equal(await toggle.getAttribute('aria-expanded'),'true');
      await page.keyboard.press('Escape');
      await nav.waitFor({state:'hidden'});
+     assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,file+' Escape restores focus');
+     // Dedicated interaction coverage on the home page, without changing its static links.
+     if(file==='index.html'){
+      await toggle.click();await nav.waitFor({state:'visible'});
+      await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
+      await toggle.click();await nav.waitFor({state:'visible'});
+      await nav.locator('a').first().focus();
+      await page.setViewportSize({width:1280,height:900});await toggle.waitFor({state:'hidden'});await nav.waitFor({state:'visible'});
+      await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await nav.waitFor({state:'hidden'});
+      assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,'rotation restores focus when nav collapses');
+     }
     }else await nav.waitFor({state:'visible'});
     assert.equal(await page.locator('.beagu-header-code').count(),0,file+' no duplicate inline form');
     assert.equal(await page.locator('.beagu-release-panel').count(),0,file+' no debug panel');
