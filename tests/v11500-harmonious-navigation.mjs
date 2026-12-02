@@ -29,7 +29,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const {readdirSync}=await import('node:fs');
  const base='bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
  const beforeHome=old('index.html'),afterHome=read('index.html');
- assert.equal(afterHome.replaceAll('-11514"></script>','"></script>'),beforeHome,'minimal home unchanged except visit script cache key');
+ assert.equal(afterHome.replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>'),beforeHome,'minimal home unchanged except visit script cache key');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=[\w-]+-11514"/,p);
@@ -52,3 +52,11 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  assert.match(read('js/visit-stats.js'),/removeItem\(aggregateKey\)/);assert.doesNotMatch(read('js/visit-stats.js'),/setItem\(aggregateKey|return data;|el\.textContent/);
  console.log('PASS trust guide, exact Q50 totals, minimal home, unchanged originals and access sources, no visitor aggregate cache');
 }
+
+assert.match(js,/beagu-human-nav-extra/);
+assert.match(css,/position:absolute!important;top:calc\(100% \+ 4px\)/);
+const panelSource=read('school-report.html');
+assert.match(panelSource,/function selectReportPanel\(link\)/);
+assert.match(panelSource,/if\(!link\|\|link\.hidden\|\|!keys\[link\.hash\]\)return/);
+assert.match(panelSource,/if\(!activePanel\|\|activePanel\.hidden\)selectReportPanel/);
+assert.doesNotMatch(panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf("for(const level of [0,1])")),/scrollIntoView|history\.replaceState/);
