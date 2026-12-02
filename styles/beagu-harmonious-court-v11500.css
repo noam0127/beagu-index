@@ -178,7 +178,7 @@ body.beagu-page-challenge .beagu-comfort-page-heading{position:absolute;width:1p
 
 
 /* v1.15.15 preview: an enhanced human menu, not a second crawlable navigation. */
-body > .beagu-unified-header .beagu-human-nav .beagu-human-nav-extra{display:none!important}
+body > .beagu-unified-header .beagu-human-nav > #beagu-primary-nav.beagu-unified-nav.beagu-core-nav > a.beagu-human-nav-extra{display:none!important}
 body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact{position:relative}
 body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle,
 body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{

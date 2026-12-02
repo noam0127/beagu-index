@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
     if(minimal){
      await nav.waitFor({state:'hidden'});assert.equal(await page.locator('main > section').count(),2,'home only search and rising');assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);
      const controls=await page.evaluate(()=>{const t=document.querySelector('#beagu-nav-toggle').getBoundingClientRect(),a=document.querySelector('#beaguLevelState').getBoundingClientRect(),h=document.querySelector('.beagu-unified-header').getBoundingClientRect();return {left:a.left,right:t.right,tw:t.width,th:t.height,ah:a.height,overlap:a.right>t.left,header:h.height,headerRight:h.right,aligned:Math.abs((t.top+t.height/2)-(a.top+a.height/2))<=2,brand:document.querySelectorAll('.beagu-unified-header .beagu-unified-brand').length};});assert.ok(controls.left>=0&&controls.right<=width+1&&controls.headerRight-controls.right<=Math.max(16,(width-1200)/2+16)&&!controls.overlap&&controls.aligned&&controls.brand===0&&controls.tw>=44&&controls.th>=44&&controls.ah>=44,'home right-aligned level and menu, no header wordmark '+JSON.stringify(controls));
-     await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
+     const beforeHomeOpen=await page.locator('main').evaluate(e=>({top:e.getBoundingClientRect().top,y:window.scrollY}));await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');assert.deepEqual(await page.locator('main').evaluate(e=>({top:e.getBoundingClientRect().top,y:window.scrollY})),beforeHomeOpen,'home popup does not move main or scroll');await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');const outside=await page.locator('.beagu-unified-header').boundingBox();await page.mouse.click(4,Math.min(outside.y+outside.height+8,890));await nav.waitFor({state:'hidden'});
     }else if(width<=768){
      await nav.waitFor({state:'hidden'});
      const geometry=await page.evaluate(()=>{
@@ -98,7 +98,7 @@ const server=http.createServer((req,res)=>{
      const headerBefore=await page.locator('.beagu-unified-header').evaluate(e=>e.getBoundingClientRect().height);
      await toggle.click();
      await nav.waitFor({state:'visible'});
-     assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
+     assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');
      assert.equal(await page.locator('.beagu-unified-header').evaluate(e=>e.getBoundingClientRect().height),headerBefore,'overlay menu no layout shift');
      assert.equal(await toggle.getAttribute('aria-expanded'),'true');
      await page.keyboard.press('Escape');
@@ -106,9 +106,9 @@ const server=http.createServer((req,res)=>{
      assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,file+' Escape restores focus');
      // Dedicated interaction coverage on the home page, without changing its static links.
      if(file==='index.html'){
-      await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
-      await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
-      await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
+      await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');
+      const outside=await page.locator('.beagu-unified-header').boundingBox();await page.mouse.click(4,Math.min(outside.y+outside.height+8,890));await nav.waitFor({state:'hidden'});
+      await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');
       await nav.locator('a:visible').first().focus();
       await page.setViewportSize({width:1280,height:900});await toggle.waitFor({state:'hidden'});await nav.waitFor({state:'visible'});
       await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await nav.waitFor({state:'hidden'});
@@ -235,7 +235,7 @@ const server=http.createServer((req,res)=>{
      await p.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
      await approved;
      await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({timeout:15000});
-     await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible'});
+     await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'attached'});
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools','#reportHistory','#reportSurvey']);
@@ -243,7 +243,7 @@ const server=http.createServer((req,res)=>{
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
-     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');strictAssert.equal(await p.locator('#reportSurvey').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
