@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "purpose": "verification_only_not_release_metadata",
+  "version": "v1.18.00",
+  "name": "기억하는 코트",
+  "source_sha": "0be8d7c53312fcd309b4ce03e9c81da815a88484",
+  "source_branch": "dev/v1.18.00-remembering-integrated",
+  "validation_branch": "dev/v1.18.00-validation-metadata-only",
+  "release_order": [
+    "v1.16.0",
+    "v1.17",
+    "v1.18.00",
+    "v1.18.01",
+    "v1.18.02"
+  ],
+  "production_observation": {
+    "source": "read-only release-state and deployment-history records; repository release-info cross-check",
+    "version": "v1.16.0",
+    "sha": "3c94df51168927a716bbca2c2b40c95844414e75",
+    "deployed_at": "2026-12-02T08:00:23.445382Z",
+    "independent_live_http_verified": false
+  },
+  "ancestry": {
+    "status": "diverged",
+    "merge_base": "9e96f2013c8958c04762c481c1f605f45547aeba",
+    "source_ahead": 19,
+    "source_behind": 53,
+    "required_predecessor_v117": "not confirmed deployed"
+  },
+  "verification": {
+    "reference_pr": 378,
+    "base_branch": "release/base-pages-v11211-ai-open-court",
+    "required_workflows": [
+      {
+        "name": "Lv2 2026 horizontal bar validation",
+        "path": ".github/workflows/2026-lv2-bars.yml"
+      },
+      {
+        "name": "Lv2 approved 2026 immediate release",
+        "path": ".github/workflows/2026-lv2-immediate.yml"
+      },
+      {
+        "name": "2026 Private Review Admin",
+        "path": ".github/workflows/2026-review-admin-validation.yml"
+      },
+      {
+        "name": "Admin access static checks",
+        "path": ".github/workflows/admin-access-validation.yml"
+      },
+      {
+        "name": "Admin dashboard security gate",
+        "path": ".github/workflows/admin-dashboard-security.yml"
+      },
+      {
+        "name": "Admin traffic dashboard validation",
+        "path": ".github/workflows/admin-live-traffic-validation.yml"
+      },
+      {
+        "name": "Admin page performance regression",
+        "path": ".github/workflows/admin-page-performance-validation.yml"
+      },
+      {
+        "name": "Telemetry security health monitoring",
+        "path": ".github/workflows/admin-telemetry-health.yml"
+      },
+      {
+        "name": "AI open court isolated validation",
+        "path": ".github/workflows/ai-open-court-v11211.yml"
+      },
+      {
+        "name": "Arcade games & Top 10 smoke test",
+        "path": ".github/workflows/arcade-smoke.yml"
+      },
+      {
+        "name": "Challenge Lv2 account entry regression",
+        "path": ".github/workflows/challenge-lv2-account-entry.yml"
+      },
+      {
+        "name": "Referral stage1 safety checks",
+        "path": ".github/workflows/challenge-referral-stage1.yml"
+      },
+      {
+        "name": "Clean release code-only validation",
+        "path": ".github/workflows/clean-release-validation.yml"
+      },
+      {
+        "name": "Direct Pages controller code-only validation",
+        "path": ".github/workflows/direct-pages-controller-validation.yml"
+      },
+      {
+        "name": "Provisional Lv2 level-up checks",
+        "path": ".github/workflows/levelup-provisional-v1.yml"
+      },
+      {
+        "name": "Lv2 opt-in SMS contact collection",
+        "path": ".github/workflows/lv2-sms-consent.yml"
+      },
+      {
+        "name": "Manual master isolated validation",
+        "path": ".github/workflows/manual-master-validation.yml"
+      },
+      {
+        "name": "Lv1 Lv2 desktop and mobile browser test",
+        "path": ".github/workflows/participation-code-browser.yml"
+      },
+      {
+        "name": "Unified Lv1/Lv2 participation code validation",
+        "path": ".github/workflows/participation-code-v2-validation.yml"
+      },
+      {
+        "name": "Lv1 Lv2 participation-code validation",
+        "path": ".github/workflows/participation-code-validation.yml"
+      },
+      {
+        "name": "Static compare directory and approved Lv1 cache",
+        "path": ".github/workflows/perf-static-directory-lv1-cache-validation.yml"
+      },
+      {
+        "name": "Lv2 Post-it member authentication",
+        "path": ".github/workflows/postit-member-auth.yml"
+      },
+      {
+        "name": "Post-it validation",
+        "path": ".github/workflows/postit-validation.yml"
+      },
+      {
+        "name": "School facilities v1.11.26 isolated validation",
+        "path": ".github/workflows/school-facilities-v11126.yml"
+      },
+      {
+        "name": "School-first landing offline browser validation",
+        "path": ".github/workflows/school-first-landing.yml"
+      },
+      {
+        "name": "School likes isolated validation",
+        "path": ".github/workflows/school-likes-validation.yml"
+      },
+      {
+        "name": "School loading performance and RLS regression",
+        "path": ".github/workflows/school-loading-rls-validation.yml"
+      },
+      {
+        "name": "School view selection recording",
+        "path": ".github/workflows/school-view-client-validation.yml"
+      },
+      {
+        "name": "Combined school views isolated validation",
+        "path": ".github/workflows/school-views-combined-validation.yml"
+      },
+      {
+        "name": "Search and comparison UI unity",
+        "path": ".github/workflows/search-compare-unity.yml"
+      },
+      {
+        "name": "Site release manager checks",
+        "path": ".github/workflows/site-release-manager-validation.yml"
+      },
+      {
+        "name": "Telemetry v2 gateway validation",
+        "path": ".github/workflows/telemetry-gateway-v2-validation.yml"
+      },
+      {
+        "name": "v1.13.00 public AI search candidate",
+        "path": ".github/workflows/v11300-public-ai-candidate.yml"
+      },
+      {
+        "name": "v1.14.00 local MCP candidate",
+        "path": ".github/workflows/v11400-connected-court.yml"
+      },
+      {
+        "name": "v1.14.01 discovery code-only validation",
+        "path": ".github/workflows/v11401-discovery.yml"
+      },
+      {
+        "name": "v1.14.02 measurement code-only validation",
+        "path": ".github/workflows/v11402-measurement.yml"
+      },
+      {
+        "name": "v1.14.03 citation code-only validation",
+        "path": ".github/workflows/v11403-citation-code-only.yml"
+      },
+      {
+        "name": "v1.14.06 communication court validation",
+        "path": ".github/workflows/v11406-communication-court.yml"
+      },
+      {
+        "name": "v1.14.07 story court validation",
+        "path": ".github/workflows/v11407-story-court.yml"
+      },
+      {
+        "name": "v1.15.00 harmonious court browser validation",
+        "path": ".github/workflows/v11500-harmonious-browser.yml"
+      },
+      {
+        "name": "Release readiness report (read-only)",
+        "path": ".github/workflows/release-readiness-report.yml"
+      }
+    ],
+    "required_chromium_min": 217,
+    "current_official_runs": 0,
+    "current_official_success": 0,
+    "allow_scope_reduction": false,
+    "production_write_workflow_excluded_from_required_policy": "telemetry-v2-cutover-check.yml",
+    "trigger_safety": "not fully verified; do not trigger until all triggered workflows and external requests are reviewed",
+    "existing_release_metadata": "v1.15.15; deliberately unchanged"
+  },
+  "gates": {
+    "registration": false,
+    "deployment": false,
+    "production_db_write": false,
+    "edge_function_apply": false,
+    "vercel": false,
+    "successor_development": false,
+    "final_db_approval": "withheld until all required checks pass and predecessor ancestry is satisfied"
+  },
+  "next_condition": "Preserve source; after preceding release is confirmed, explicitly authorize integration of missing predecessor commits, then regenerate official candidate metadata using existing generator and review all PR-triggered workflows before execution. No validation-only manifest is a release candidate."
+}
