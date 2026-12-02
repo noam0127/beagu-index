@@ -18,7 +18,10 @@ header.addEventListener('keydown',function(e){if(e.key==='Escape'&&compact()&&is
 // A single disclosure: outside taps and keyboard departure must not leave it open.
 document.addEventListener('click',function(e){if(!header.contains(e.target))close(nav.contains(document.activeElement));});
 header.addEventListener('focusout',function(e){if(e.relatedTarget&&!header.contains(e.relatedTarget))close(false);});
-nav.addEventListener('click',function(e){if(e.target.closest('a[href]'))close(nav.contains(document.activeElement));});
+nav.addEventListener('click',function(e){if(!e.target.closest('a[href]'))return;
+// Let the native anchor activation finish before hiding its ancestor or moving focus.
+if(minimalHome){setTimeout(function(){close(nav.contains(document.activeElement));},0);return;}
+close(nav.contains(document.activeElement));});
 if(narrow.addEventListener)narrow.addEventListener('change',sync);else if(narrow.addListener)narrow.addListener(sync);
 sync();
 })();
