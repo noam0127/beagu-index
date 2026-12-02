@@ -18,7 +18,7 @@ body.beagu-page-report .welcome{padding:44px 18px}
 body.beagu-page-report .welcome h2{margin-bottom:20px}
 body.beagu-page-report .tier-panel .tier-selector{margin-top:0}
 body.beagu-ui-page .beagu-inline-disclosure{margin:12px 0 0;padding:0;background:transparent;border:0;color:#526680}
-body.beagu-ui-page .beagu-inline-disclosure summary{width:fit-content;cursor:pointer;color:#4165a2;font-size:13px;font-weight:730;padding:8px 0;list-style:auto}
+body.beagu-ui-page .beagu-inline-disclosure summary{width:fit-content;cursor:pointer;color:#4165a2;font-size:13px;font-weight:730;padding:8px 0;list-style:disclosure-closed inside}
 body.beagu-ui-page .beagu-inline-disclosure summary:hover{text-decoration:underline;text-underline-offset:3px}
 body.beagu-ui-page .beagu-inline-disclosure p{margin:6px 0 8px;font-size:13px;line-height:1.7;color:#596c84}
 body.beagu-ui-page .beagu-inline-disclosure:focus-within{outline:none}
@@ -45,3 +45,5 @@ body.beagu-page-search .lv1-quick-head,body.beagu-page-lv1 .auth-card .tier-labe
 body.beagu-page-home .beagu-home-actions{display:grid;grid-template-columns:1fr;gap:9px}
 body.beagu-page-home .survey-access-link,body.beagu-page-home .beagu-home-actions>.data-access-link{min-height:54px;font-size:16px}
 }
+
+body.beagu-ui-page .beagu-inline-disclosure[open]>summary{list-style:disclosure-open inside}

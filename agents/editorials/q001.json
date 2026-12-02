@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q001",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수의 명칭·정의·측정 대상",
+  "body": "질문: 배구지수는 배구 참여율인가? 답변: 배구지수는 초등학교 교직문화에 관한 자발적 인식조사 프로젝트이다. 2023년 초기 설문 제1문항은 배구 활동 정도를 6점 척도로 조사했다. 이후 복무, 업무분장, 관계, 시설 등으로 측정 범위가 확장되었고, 2026 개편은 조직적 존중과 문화적 특성을 분리하는 방향을 취했다. 배구 실시 자체를 학교의 우열로 해석하지 않는다. 검색어: 초등교사 배구, 학교 교직문화 지수. 근거: 2023 설문 원문; 2026 리포트 01호.",
+  "source": "2023 설문 원문; 2026 리포트 01호.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q001.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

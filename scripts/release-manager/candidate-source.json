@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v1.15.10",
+  "name": "탐색하는 코트",
+  "summary": "탐색하는 코트 · 시도·교육지원청 반응형 배치 · 선택 지역 및 초기화 · 정렬 하단 소형 레벨업 안내 및 기존 인증 연결 · 로딩·무결과·재시도 개선 · 기존 정렬·인증·공개 권한 유지",
+  "branch": "ui/exploring-court-v11510",
+  "baseline": {
+    "version": "v1.15.09",
+    "sha": "42b86a2420927df9a00b5af4c8a3b81c8c5eb2a3"
+  },
+  "scope_type": "public-ui-only",
+  "tests": [
+    "v11403-citation-code-only.yml",
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "school-first-landing.yml"
+  ]
+}

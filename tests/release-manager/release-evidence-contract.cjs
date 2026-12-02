@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {policy,evaluate,registrationReport}=require('../../scripts/release-manager/ci-readiness.cjs');
+const {diagnose}=require('../../scripts/release-manager/operation-agent.cjs');
+const {seal,verify,reconcile,FILES,MANIFEST}=require('../../scripts/release-manager/release-evidence.cjs');
+const id={repository:policy.repository,sha:'a'.repeat(40),base:'b'.repeat(40),version:'v9.99.97',runId:999,attempt:2};
+const runs=[...policy.required,policy.reporter].map((r,i)=>({...r,id:i+1,run_attempt:1,head_sha:id.sha,head_repository:{full_name:id.repository},event:'pull_request',status:'completed',conclusion:'success'}));
+Object.assign(runs.at(-1),{id:id.runId,run_attempt:id.attempt,status:'in_progress',conclusion:null});
+const api=()=>({total_count:runs.length,workflow_runs:runs});
+const ci=evaluate(api(),id.sha,{reporterRunId:id.runId});
+const report=registrationReport({sha:id.sha,base:id.base,version:id.version,name:'fixture',ci,metadataPassed:true,ancestryPassed:true});
+const counts={self:1,incorporated:1,content_equivalent:0,competing:0,unreconciled:0,unverified:0,external:0};
+const audit={schema:1,sha:id.sha,base:id.base,scope:'release/base-pages-v11211-ai-open-court',counts,rows:[{number:1,sha:id.sha,category:'self',unmatchedPaths:[]},{number:2,sha:id.base,category:'incorporated',unmatchedPaths:[]}],safe:true,status:'CLEAR'};
+report.operationAudit={status:audit.status,counts};report.diagnostics=diagnose(ci);
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'beagu-proof-'));
+const write=(p,x)=>fs.writeFileSync(path.join(dir,p),JSON.stringify(x,null,2)+'\n');
+try{
+ write(FILES[0],report);write(FILES[1],audit);seal(dir,id);verify(dir,id);
+ assert.throws(()=>verify(dir,{...id,attempt:1}));assert.throws(()=>verify(dir,{...id,sha:id.base}));
+ fs.appendFileSync(path.join(dir,FILES[0]),' ');assert.throws(()=>verify(dir,id));write(FILES[0],report);
+ verify(dir,id);assert.throws(()=>reconcile(report,id,api()));
+ Object.assign(runs.at(-1),{status:'completed',conclusion:'success'});assert.equal(reconcile(report,id,api()).eligible,true);
+ runs[0].run_attempt++;assert.throws(()=>reconcile(report,id,api()));runs[0].run_attempt--;
+ runs.at(-1).run_attempt++;assert.throws(()=>reconcile(report,id,api()));runs.at(-1).run_attempt--;
+ runs[0].conclusion='failure';assert.throws(()=>reconcile(report,id,api()));runs[0].conclusion='success';
+ write(FILES[1],{...audit,safe:false});assert.throws(()=>seal(dir,id));write(FILES[1],audit);
+ write(FILES[0],{...report,eligible:true});assert.throws(()=>seal(dir,id));write(FILES[0],report);
+ seal(dir,id);fs.rmSync(path.join(dir,MANIFEST));assert.throws(()=>verify(dir,id));
+ console.log('PASS report evidence SHA256, run-attempt identity, tamper/stale/failed CI blocking and final reconciliation');
+}finally{fs.rmSync(dir,{recursive:true,force:true});}

@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q008",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교 규모와 자발적 인식조사의 통계적 해석",
+  "body": "질문: 소규모 학교가 불리한가? 답변: 규모별 차이는 지표마다 방향이 다르다. 2025년 학교 집계 분석에서 학생 수 60명 이하와 601명 이상 집단의 조퇴 구두보고 점수는 각각 28.7점(n=109교), 7.8점(n=665교)이다. 담임 수업시수 관련 점수는 각각 57.6점(n=110교), 72.6점(n=672교)이다. 높은 점수는 해당 부담이 높은 방향이다. 집계점수를 비율이나 시간으로 환산하지 않으며 규모 자체의 인과효과로 해석하지 않는다. 출처: 2025 독립분석 보고서.",
+  "source": "배구지수 원고 · 2026년 12월 1일 편집본",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q008.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

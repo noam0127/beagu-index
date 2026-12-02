@@ -20,9 +20,12 @@
 <script defer src="js/beagu-participation-auth-v2.js?v=112061-stability"></script>
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-court">
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11500-phase1-11508-compact">
+<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈코트</a><a href="search.html">학교검색</a><a href="statistics.html">학교비교</a><a href="games.html">플레이코트</a><a href="challenge.html">챌린지</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)"><svg class="beagu-community-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A8 8 0 1 1 20 11.5Z"/></svg><span class="beagu-community-text"><span>커뮤니티</span><small>카리브해매너티 · YouTube</small></span><svg class="beagu-community-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div><div class="survey-shell">
 
 <main class="survey-panel" id="main-content"><h1>2026 배구지수 공식 설문</h1>
@@ -31,8 +34,13 @@
 <details class="beagu-inline-disclosure"><summary>자료 보호</summary><p>설문 응답은 연결된 공식 설문에서 수집합니다. 이 페이지에서는 응답을 저장하지 않습니다.</p></details>
 <div class="survey-actions"><a id="surveyFormLink" href="https://docs.google.com/forms/d/e/1FAIpQLSf3fY3b4amMyIpBLpU4tK69Bf3ZNVQ2r7eH2vBUUn0gxz7lYQ/viewform" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
 <a class="secondary" id="backToSchool" href="search.html">학교 검색으로 돌아가기</a></div>
+<footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section><section class="light-touch-visit" aria-label="방문자 수"><h2>방문자 수</h2><dl><div><dt>오늘</dt><dd data-stat="today">집계 중</dd></div><div><dt>이번 달</dt><dd data-stat="month">집계 중</dd></div><div><dt>누적</dt><dd data-stat="total">집계 중</dd></div></dl></section></footer>
 </main></div><script>(()=>{const params=new URLSearchParams(location.search);
 const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.getElementById('backToSchool');a.href='school-report.html?school_id='+encodeURIComponent(id);a.textContent='학교 결과로 돌아가기'}})();</script>
 <script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>
 <script src="js/beagu-referral-form-v1.js?v=20261121-funnel1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script>
+<script defer src="js/beagu-measurement-v1.js?v=11402"></script>
+<script defer src="js/visit-stats.js?v=11405"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=11500-phase1-11508-compact"></script>
 </body></html>
