@@ -247,11 +247,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.getByText('2026 자료 공개 기준',{exact:true}).count(),0);
  if(!tier){assert.equal(await page.locator('.beagu-interest-number').count(),0);assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);}
  else{assert.equal(await page.locator('#searchInput').inputValue(),'검증초');await page.locator('#results .school-card').first().waitFor();assert.equal(await page.locator('#results .school-card').count(),7);
- // Actual available content width controls the layout, not the window width.
+ // Desktop uses the new viewport breakpoints; mobile retains its available-width layout.
  for(const w of [360,390,768,1024,1440,1920]){
   await page.setViewportSize({width:w,height:900});
   const layout=await page.locator('#results').evaluate(el=>{const container=el.closest('#searchPanel')||el.closest('main');const available=container.getBoundingClientRect().width-parseFloat(getComputedStyle(container).paddingLeft)-parseFloat(getComputedStyle(container).paddingRight);return {available,columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,scroll:document.documentElement.scrollWidth,width:innerWidth}});
-  const expected=layout.available>=1440?4:layout.available>=1024?3:layout.available>=600?2:1;
+  const expected=w>=1600?5:w>=1280?4:w>=1024?3:w>=769?2:layout.available>=600?2:1;
   assert.equal(layout.columns,expected,JSON.stringify(layout));assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
  }
  await page.setViewportSize({width,height:900});
