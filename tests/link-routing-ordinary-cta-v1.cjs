@@ -13,8 +13,8 @@ for(const p of ["search.html","search-lv1.html"]){
  assert.ok(s.includes("survey.html?ref='+encodeURIComponent(ref)"));
 }
 const share=read("js/arcade-result-share-v1.js");
-assert.ok(share.includes('survey.href="/go/game-end/"'));
-assert.ok(share.includes('home.href="/go/"'));
+assert.ok(share.includes('survey.href="/go/game-end/?src="+source'));
+assert.ok(share.includes('home.href="/go/?src="+source'));
 assert.ok(read("teacher-run.html").includes("https://ilovebaegu.itch.io/teacherrun09"));
 assert.ok(!read("teacher-volleyball.html").includes("ilovebaegu.itch.io"));
 const config=read("js/beagu-referral-form-config-v1.js");
