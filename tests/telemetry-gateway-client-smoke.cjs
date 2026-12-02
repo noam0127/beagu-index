@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {runInNewContext}=require('node:vm');
 const visit=fs.readFileSync('js/visit-stats.js','utf8');
 const games=fs.readFileSync('js/beagu-presence-games-v1.js','utf8');
-const calls=[];
+const calls=[],removedKeys=[],storedKeys=[];
 const cells=['today','month','total'].map(stat=>({dataset:{stat},textContent:'집계 중'}));
 const window={setTimeout(fn){this.delayed=fn},setInterval(){},beaguVisitor:null};
 const document={querySelectorAll:()=>cells,addEventListener(){},visibilityState:'visible'};
@@ -13,8 +13,8 @@ const client={functions:{invoke:async(name,opts)=>{
   if(opts.body.action==='visit')return {data:{today:7,month:91,total:1000},error:null};
   return {data:{ok:true},error:null};
 }}};
-const context={window,document,AbortController,setTimeout,clearTimeout,localStorage:{getItem:()=>null,setItem(){}},
-  sessionStorage:{getItem:()=>null,setItem(){}},crypto:{randomUUID:()=> 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},
+const context={window,document,AbortController,setTimeout,clearTimeout,localStorage:{getItem:()=>null,setItem(k){storedKeys.push(k)},removeItem(k){removedKeys.push(k)}},
+  sessionStorage:{getItem:()=>null,setItem(k){storedKeys.push(k)},removeItem(k){removedKeys.push(k)}},crypto:{randomUUID:()=> 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},
   location:{pathname:'/'},supabaseClient:client};
 runInNewContext(visit,context);
 (async()=>{
@@ -24,9 +24,14 @@ runInNewContext(visit,context);
  assert.equal(calls[0].body.action,'visit');
  assert.equal(calls[0].body.page,'index');
  assert.equal(calls[0].body.event,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
- assert.equal(cells[0].textContent,'7');
- assert.equal(cells[1].textContent,'91');
- assert.equal(cells[2].textContent,'1,000');
+ if(visit.includes('const validVisit = raw =>')){
+  assert.equal(await window.beaguVisitReady,true);
+  assert.deepEqual(cells.map(x=>x.textContent),['집계 중','집계 중','집계 중']);
+  assert.deepEqual(removedKeys,['beagu-public-visit-aggregate-v11405','beagu-public-visit-aggregate-v11405']);
+  assert.ok(!storedKeys.includes('beagu-public-visit-aggregate-v11405'));
+ }else{
+  assert.equal(cells[0].textContent,'7');assert.equal(cells[1].textContent,'91');assert.equal(cells[2].textContent,'1,000');
+ }
  await window.delayed();
  assert.equal(calls.length,2);
  assert.equal(calls[1].body.action,'ping');

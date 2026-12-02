@@ -1,0 +1,38 @@
+name: v1.15.00 harmonious court browser validation
+on:
+  pull_request:
+    branches:
+      - 'release/base-pages-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static navigation and authentication/privacy regression
+        run: |
+          node tests/v11500-harmonious-navigation.mjs
+          node tests/participation-code-unified.mjs
+          node tests/clean-release-info-runtime.cjs
+          node tests/auth-journey-states.mjs
+      - name: Install Chromium test tooling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Human and robot, desktop and mobile
+        run: node tests/v11500-harmonious-browser.cjs

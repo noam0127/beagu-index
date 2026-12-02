@@ -4,11 +4,11 @@
  const selector='.beagu-survey-limit';
  function disclosure(p){
    if(p.dataset.beaguFolded||p.closest('details'))return;
-   const value=p.textContent.trim(),match=value.match(/^(.+?[.!?])(?:\s+)([\s\S]+)$/);
-   if(!match)return;
-   const details=document.createElement('details');details.className='beagu-survey-fold';
-   const summary=document.createElement('summary');summary.textContent=match[1];
-   const tail=p.cloneNode(false);tail.textContent=match[2];tail.dataset.beaguFolded='true';
+   const value=p.textContent.trim();
+   if(!value)return;
+   const details=document.createElement('details');details.className='beagu-survey-fold beagu-card-interpretation';
+   const summary=document.createElement('summary');summary.textContent='자료 해석 시 유의사항';
+   const tail=p.cloneNode(false);tail.textContent=value;tail.dataset.beaguFolded='true';
    details.append(summary,tail);p.replaceWith(details);
  }
  function scan(){document.querySelectorAll(selector).forEach(disclosure);}

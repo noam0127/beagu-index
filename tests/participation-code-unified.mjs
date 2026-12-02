@@ -1,3 +1,4 @@
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script,createContext} from 'node:vm';
@@ -15,13 +16,14 @@ for(const page of pages){
 }
 const ui=read('js/beagu-participation-auth-v2.js');
 assert.doesNotThrow(()=>new Script(ui),'Shared auth module parses');
-for(const phrase of ['참여코드 입력','레벨1 인증',
+for(const phrase of ['참여코드 입력','Lv.1 인증',
  '참여코드를 입력하세요','Lv.2 참여코드 받기',
- '✓ Lv1 · 설문 참여 완료','♛ Lv2 · 챌린지 달성']){
+ '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성']){
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
 }
 assert.doesNotMatch(ui,/발급받은 참여코드를 입력하면 이용 가능한 학교정보가 열립니다\./);
-assert.match(ui,/headerUI\.inline\.hidden=!known\|\|level>=2/);
+assert.doesNotMatch(ui,/beagu-header-code/,'No second header participation form');
+assert.match(ui,/const headerReady=/,'Header badge opens the only shared form');
 assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
@@ -42,7 +44,7 @@ assert.match(css,/\.beagu-participation-host \.beagu-participation-legacy/);
 assert.ok(!css.includes('display:contents'));
 assert.ok(css.includes('#tierCodeForm.beagu-participation-legacy'), 'School report legacy form hidden behind the shared dialog');
 assert.ok(!ui.includes('고유번호 인증')&&!ui.includes('beaguLevelUpOverlay'), 'No retired identity-code button or overlay');
-assert.match(read('school-report.html'),/id="tierSubmit" type="submit">레벨1 인증<\/button>/, 'School report fallback label is consistent');
+assert.match(read('school-report.html'),/id="tierSubmit" type="submit">Lv\.1 인증<\/button>/, 'School report fallback label is consistent');
 for(const file of ['js/level-search.js','js/statistics-compare.js','js/challenge-access-v1.js','school-report.html'])
  assert.ok(read(file).includes('beagu:participation-authenticated'),'Page state sync '+file);
 
@@ -64,7 +66,7 @@ assert.ok(referral.includes("identity_campaign: '2026', identity_visitor_id: vis
 assert.ok(migration.includes('p.valid_referrals>=1')&&migration.includes('p.upgraded_at is not null')
  &&migration.includes('p.disabled=false'),'Credential checks real earned credit');
 assert.ok(migration.includes('to service_role'),'RPCs are service-role only');
-if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10'].includes(JSON.parse(read('release-candidate.json')).version)){
+if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version)){
  assert.ok(server.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"),'Only verified Lv2 may read registered 2026 edition');
  assert.ok(server.includes("if(tier!==2)return await sendSchoolProfiles({},{})"),'Lower tiers receive no 2026 percentile');
  assert.ok(!server.includes("beagu_2026_lv2_released_question_results"),'No fallback to retired automatic publication');

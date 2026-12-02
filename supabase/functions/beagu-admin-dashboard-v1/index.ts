@@ -82,6 +82,8 @@ Deno.serve(async(req:Request)=>{
     "beagu_admin_referral_funnel_v1",{p_period:period}
   );
   if(referralError)console.error("admin_referral_funnel_unavailable",referralError.code||"unknown");
+  const {data:measurement,error:measurementError}=await admin.rpc('beagu_admin_measurement_v1',{p_period:period});
+  // Optional aggregate; failure never hides existing metrics.
   // Only retained Top-100-ranked anonymous score rows, no session/IP hash or player identity.
   const {data:recentScores,error:scoresError}=await admin.from("arcade_game_scores")
     .select("game,score,created_at,school_name,difficulty").order("created_at",{ascending:false}).limit(100);
@@ -92,7 +94,7 @@ Deno.serve(async(req:Request)=>{
   });
   if(auditError){console.error("admin_dashboard_audit_error",auditError.code);
    return send({error:"audit_unavailable"},503,origin);}
-  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel}},200,origin);
+  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel,measurement:measurementError?null:measurement}},200,origin);
  }catch(e){
   console.error("admin_dashboard_unavailable",e instanceof Error?e.name:"unknown");
   return send({error:"service_unavailable"},503,origin);

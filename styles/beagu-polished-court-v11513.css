@@ -1,0 +1,24 @@
+/* v1.15.13: one central home search, compact disclosure menu at every viewport. */
+body.beagu-minimal-home{background:#fff!important}
+body.beagu-minimal-home > .beagu-unified-header.beagu-unified-header{border:0;box-shadow:none;background:transparent}
+body.beagu-minimal-home > .beagu-unified-header .beagu-unified-inner,
+body.beagu-minimal-home > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact{display:grid!important;grid-template-columns:44px minmax(0,1fr) max-content!important;grid-template-rows:auto!important;gap:8px!important;min-height:58px;width:calc(100% - 24px);max-width:1200px;margin:auto;padding:7px 0!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-nav-toggle{grid-column:1!important;grid-row:1!important;justify-self:start;width:44px!important;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-nav-toggle::before{content:"";width:20px;height:18px;background:linear-gradient(currentColor,currentColor) center top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat}
+body.beagu-minimal-home > .beagu-unified-header .beagu-level-state-container{grid-column:3!important;grid-row:1!important;justify-self:end}
+body.beagu-minimal-home > .beagu-unified-header .beagu-unified-nav.beagu-core-nav{grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:4px;max-width:720px;justify-self:start;background:inherit}
+body.beagu-minimal-home > .beagu-unified-header .beagu-unified-nav.beagu-nav-collapsed{display:none!important}
+body.beagu-minimal-home:has(> .beagu-unified-header) main.container{display:flex!important;flex-direction:column;justify-content:flex-start;width:min(100% - 32px,1040px)!important;max-width:1040px!important;margin:0 auto!important;padding:0 0 24px!important;gap:clamp(30px,7vh,84px)!important;min-height:calc(100svh - 112px)}
+body.beagu-minimal-home:has(> .beagu-unified-header) main.container > .beagu-landing-hero{display:flex;flex-direction:column;align-items:center;min-height:min(46vh,440px);justify-content:center;background:transparent!important;box-shadow:none!important;border:0!important;padding:clamp(40px,10vh,110px) 0 0!important;text-align:center}
+body.beagu-minimal-home:has(> .beagu-unified-header) main.container > .beagu-landing-hero #beaguLandingTitle{font-size:clamp(32px,7.5vw,60px)!important;line-height:1.35!important;letter-spacing:-.055em;margin:0 auto 22px!important;max-width:100%}
+body.beagu-minimal-home #beaguLandingTitle .beagu-wordmark{font-size:inherit!important;display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:#203a65!important;text-decoration:none}
+body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name-accent{color:#4476db}
+body.beagu-minimal-home .beagu-home-school-search{width:min(100%,620px);max-width:620px;margin:0 auto}
+body.beagu-minimal-home .beagu-home-search-row{gap:0;grid-template-columns:minmax(0,1fr) auto;border:1px solid #cbd5e1;border-radius:999px;padding:3px;background:var(--landing-surface)}
+body.beagu-minimal-home .beagu-home-search-row input{border:0!important;border-radius:999px 0 0 999px;min-height:48px;padding:10px 18px;box-shadow:none}
+body.beagu-minimal-home .beagu-home-search-row button{border-radius:999px!important;min-height:48px;padding:10px 20px}
+body.beagu-minimal-home .beagu-home-search-row:focus-within{outline:2px solid #4476db;outline-offset:2px}
+body.beagu-minimal-home #homeSchoolResults{width:100%;max-width:760px}
+body.beagu-minimal-home #beaguInterest{margin:auto auto 0!important;width:100%;max-width:100%;box-shadow:none}
+body.beagu-minimal-home .beagu-release-footer{margin-top:auto}
+@media(prefers-color-scheme:dark){body.beagu-minimal-home{background:#172334!important}body.beagu-minimal-home #beaguLandingTitle .beagu-wordmark{color:#eef4ff!important}body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name-accent{color:#a8c5ff}}
