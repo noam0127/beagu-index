@@ -1,0 +1,54 @@
+name: v1.16.0 isolated backend retention verification
+on:
+  push:
+    branches: [verify/v116-backend-retention-isolated]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable PostgreSQL 17
+        run: |
+          docker run --rm -d --name v116-fixture -e POSTGRES_PASSWORD=fixture-only postgres:17
+          for i in $(seq 1 40); do if docker exec v116-fixture pg_isready -U postgres; then break; fi; sleep 1; done
+          docker exec -i v116-fixture psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin bypassrls;
+          SQL
+      - name: Test actual SQL in fixture only
+        run: |
+          set -euo pipefail
+          for f in routing.sql inflow.sql sql-test.sql; do docker exec -i v116-fixture psql -U postgres -v ON_ERROR_STOP=1 < "docs/v116-isolated-backend/$f"; done
+          for i in 1 2; do docker exec v116-fixture psql -U postgres -At -v ON_ERROR_STOP=1 -c "set role service_role; select coalesce(public.beagu_link_policy_append_v1(3,null,'11111111-1111-4111-8111-111111111111',1)::text,'conflict');" > "/tmp/v116-$i" & done
+          wait
+          cat /tmp/v116-1 /tmp/v116-2
+          test "$(cat /tmp/v116-1 /tmp/v116-2 | grep -c '^4$')" = 1
+          test "$(cat /tmp/v116-1 /tmp/v116-2 | grep -c '^conflict$')" = 1
+          docker exec -i v116-fixture psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          set role service_role;
+          do $$ declare n int; i int; t text; begin
+            if extract(second from clock_timestamp())>50 then perform pg_sleep(61-extract(second from clock_timestamp()));end if;
+            select count(*) into n from public.beagu_link_inflow_events_v1 where clicked_at>=date_trunc('minute',clock_timestamp());
+            for i in 1..(300-n) loop
+              t:=public.beagu_link_inflow_record_v1(gen_random_uuid(),'d002','survey','survey');
+              if t<>'accepted' then raise exception 'early cap: %',t;end if;
+            end loop;
+            if public.beagu_link_inflow_record_v1(gen_random_uuid(),'d002','survey','survey')<>'limited' then raise exception 'cap failed';end if;
+            if (select count(*) from public.beagu_link_inflow_events_v1 where clicked_at>=date_trunc('minute',clock_timestamp()))<>300 then raise exception 'cap count';end if;
+          end $$;
+          SQL
+          echo 'PASS concurrent revision conflict and 300/minute global write ceiling'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Compile exact proposed functions without deployment
+        run: deno check docs/v116-isolated-backend/routing.ts docs/v116-isolated-backend/inflow.ts
+      - name: Record proposed source hashes
+        run: sha256sum docs/v116-isolated-backend/{routing.sql,inflow.sql,routing.ts,inflow.ts}
+      - name: Stop disposable database
+        if: always()
+        run: docker rm -f v116-fixture || true

@@ -1,0 +1,2 @@
+# v1.16.0 isolated verification only
+Original candidate 3c94df51168927a716bbca2c2b40c95844414e75 remains unchanged. Long-term cumulative retention; no scheduler, no event deletion grant. Existing three RPCs and two tables only. Local in-isolate token bucket and concurrent limit, bounded request body; the DB retains a global 300/minute accepted-event limit. A distributed public gateway ingress limit and platform log privacy remain unverified, so these files are not authorization to deploy. No production credentials or data are used.
