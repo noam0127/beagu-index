@@ -218,25 +218,47 @@ async function participationSnapshot(actor: { id: string; role: string; session:
   const page = input.page === undefined ? 1 : input.page;
   if (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1 || page > 100000)
     throw new HttpError(400,"invalid_page");
+  const participantNo = input.participant_no ?? null;
+  if (participantNo !== null && (typeof participantNo !== "number" || !Number.isSafeInteger(participantNo) || participantNo < 1))
+    throw new HttpError(400,"invalid_participant_no");
   const {data,error} = await db.rpc("beagu_admin_participation_snapshot_v1",
-    {p_actor:actor.id,p_session:actor.session,p_page:page});
-  if (error || !data || data.page !== page || data.page_size !== 25 || !Array.isArray(data.rows) || data.rows.length > 25)
+    {p_actor:actor.id,p_session:actor.session,p_page:page,p_participant_no:participantNo});
+  if (error || !data || data.page !== page || data.participant_no !== participantNo || data.page_size !== 25 || !Array.isArray(data.rows) || data.rows.length > 25)
     throw new HttpError(503,"participation_unavailable");
-  const keys = ["issued_codes","linked_codes","retained_session_codes","device_claim_codes","issued_links","disabled_links","lv2_profiles","upgrade_records","valid_referrals","credited_events","already_upgraded_events","pending_events","same_device_events","open_events","proof_events","handoff_events"];
-  const out: Record<string,unknown> = {page,page_size:25,as_of:data.as_of};
+  const keys = ["matched_codes","issued_codes","linked_codes","retained_session_codes","device_claim_codes","issued_links","disabled_links","lv2_profiles","upgrade_records","valid_referrals","credited_events","already_upgraded_events","pending_events","same_device_events","open_events","proof_events","handoff_events"];
+  const out: Record<string,unknown> = {page,page_size:25,participant_no:participantNo,as_of:data.as_of};
   if (typeof data.as_of !== "string" || !Number.isFinite(Date.parse(data.as_of)))
     throw new HttpError(503,"participation_unavailable");
   for (const key of keys) {
     if (!Number.isSafeInteger(data[key]) || data[key] < 0) throw new HttpError(503,"participation_unavailable");
     out[key]=data[key];
   }
-  out.rows=data.rows.map((row:any)=>{
+  if (data.matched_codes > data.issued_codes || (participantNo !== null && data.matched_codes > 1) ||
+      data.rows.length !== Math.max(0,Math.min(25,data.matched_codes-(page-1)*25)))
+    throw new HttpError(503,"participation_unavailable");
+  const timeKeys = ["device_claimed_at","first_retained_session_at","last_retained_session_at","referral_issued_at","upgraded_at"];
+  out.rows=data.rows.map((row:any,index:number)=>{
     if (!Number.isSafeInteger(row.participant_no) || row.participant_no < 1 ||
       typeof row.issued_at !== "string" || !Number.isFinite(Date.parse(row.issued_at)) ||
       ["linked","retained_session","device_claim"].some(k=>typeof row[k]!=="boolean"))
       throw new HttpError(503,"participation_unavailable");
+    if ((participantNo!==null && row.participant_no!==participantNo) ||
+        (index>0 && row.participant_no<=data.rows[index-1].participant_no) ||
+        timeKeys.some(k=>row[k]!==null&&(typeof row[k]!=="string"||!Number.isFinite(Date.parse(row[k])))) ||
+        !Number.isSafeInteger(row.retained_session_count)||row.retained_session_count<0 ||
+        !Number.isSafeInteger(row.unexpired_session_count)||row.unexpired_session_count<0 ||
+        row.unexpired_session_count>row.retained_session_count ||
+        row.retained_session!==(row.retained_session_count>0) ||
+        row.device_claim!==(row.device_claimed_at!==null) ||
+        row.linked!==(row.referral_issued_at!==null) ||
+        (row.retained_session_count===0)!==(row.first_retained_session_at===null) ||
+        (row.retained_session_count===0)!==(row.last_retained_session_at===null))
+      throw new HttpError(503,"participation_unavailable");
     return {participant_no:row.participant_no,issued_at:row.issued_at,linked:row.linked,
-      retained_session:row.retained_session,device_claim:row.device_claim};
+      retained_session:row.retained_session,device_claim:row.device_claim,
+      device_claimed_at:row.device_claimed_at,retained_session_count:row.retained_session_count,
+      first_retained_session_at:row.first_retained_session_at,last_retained_session_at:row.last_retained_session_at,
+      unexpired_session_count:row.unexpired_session_count,referral_issued_at:row.referral_issued_at,upgraded_at:row.upgraded_at};
   });
   return out;
 }
