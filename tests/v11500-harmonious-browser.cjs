@@ -129,19 +129,59 @@ const server=http.createServer((req,res)=>{
     }catch(e){record(e)}
    }
    current='school detail '+width+'px';try{
+   // Anonymous demo is intentionally limited to the same public 2025 card.
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
    await page.locator('#mainContent').waitFor({state:'visible'});
    const jumps=page.locator('#reportDetailJumps');
-   assert.equal(await jumps.locator('a').count(),3);
-   assert.deepEqual(await jumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
-   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height)}));assert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
-   await jumps.getByRole('link',{name:'연도별 기록'}).click();assert.equal(new URL(page.url()).hash,'#reportHistory');
-   const tabs=page.locator('#yearGrid [role="tab"]');assert.equal(await tabs.count(),4);assert.equal(await page.locator('#yearGrid [aria-selected="true"]').count(),1);
-   await tabs.first().click();await page.keyboard.press('ArrowRight');assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');assert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true);
-   assert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'');assert.equal(await page.locator('#copyCurrentSchool').isVisible(),true);assert.equal(await page.locator('#schoolAiQuestions button[data-ai-question]').count(),4);
-   assert.equal(await page.locator('#sections .question-row').count(),0,'demo Lv0 no protected questions');
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'school detail viewport overflow');
-   console.log('PASS detail navigation, keyboard year selection, AI entry and demo access '+width+'px');
+   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportBasicCard']);
+   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
+   await jumps.getByRole('link',{name:'배구지수',exact:true}).click();strictAssert.equal(new URL(page.url()).hash,'#reportBasicCard');
+   strictAssert.equal(await page.locator('#yearGrid [role="tab"]').count(),0,'Lv0 historical tab data absent');
+   strictAssert.equal(await page.locator('#reportSurvey').isVisible(),false);
+   strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),true);strictAssert.equal(await page.locator('#schoolAiQuestions button[data-ai-question]').count(),4);
+   strictAssert.equal(await page.locator('#sections .question-row').count(),0,'demo Lv0 no protected questions');
+   strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'school detail viewport overflow');
+   // Authenticate through the real client flow against an isolated signed-session API fixture.
+   // No application state injection or permission bypass, no production network.
+   for(const tier of [1,2]){
+    const fixture=await browser.newContext({viewport:{width,height:900}});
+    try{
+     await fixture.addInitScript(({origin})=>{if(location.origin===origin)sessionStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
+     await fixture.route('**/*',async route=>{
+      const u=new URL(route.request().url());
+      if(u.origin===origin)return route.continue();
+      if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"});
+      if(u.hostname.endsWith('.supabase.co')){
+       const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
+       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+       let b={};try{b=route.request().postDataJSON()||{}}catch{}
+       let data={};
+       if(u.pathname.endsWith('/beagu-level-api')){
+        if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
+        else if(b.action==='school')data={level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],editedPercentile:42.5};
+        else if(b.action==='percentiles')data={values:{},common2026:{}};
+        else if(b.action==='survey_comparisons')data={year:b.year,region:b.region,items:{}};
+       }
+       return route.fulfill({status:200,headers,body:JSON.stringify(data)});
+      }
+      return route.abort();
+     });
+     const p=await fixture.newPage();
+     await p.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
+     await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({timeout:15000});
+     await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible'});
+     // Await the approved-data transaction rather than testing while rendering is in flight.
+     await p.waitForFunction(()=>!document.querySelector('#beaguLoadingOverlay:not([hidden])'));
+     strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
+     await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
+     strictAssert.equal(new URL(p.url()).hash,'#reportHistory');
+     const tabs=p.locator('#yearGrid [role="tab"]');strictAssert.equal(await tabs.count(),4);strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1);
+     await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true);
+     strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
+     console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
+    }finally{await fixture.close()}
+   }
+   console.log('PASS detail navigation, AI entry and demo access '+width+'px');
    }catch(e){record(e)}
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});

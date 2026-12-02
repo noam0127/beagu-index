@@ -2,9 +2,11 @@
 body.beagu-page-report #mainContent{min-width:0}
 body.beagu-page-report #mainContent .school-hero,body.beagu-page-report #mainContent .year-overview,body.beagu-page-report #mainContent .report-body{padding:clamp(12px,2vw,20px);margin-bottom:12px;min-width:0}
 .beagu-detail-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px;min-width:0}
+.beagu-detail-jumps.is-public-detail{grid-template-columns:repeat(2,minmax(0,1fr))}
+.beagu-detail-jumps a[hidden]{display:none!important}
 .beagu-detail-jumps a{display:flex;justify-content:center;align-items:center;text-align:center;min-width:0;min-height:44px;padding:5px 4px;border:1px solid #a8bcd5;border-radius:8px;font-size:13px;font-weight:700;color:#2458a6;background:#f5f9ff;line-height:1.4;overflow-wrap:anywhere;text-decoration:none}
 .beagu-detail-jumps a:focus-visible,.beagu-detail-ai-link:focus-visible{outline:3px solid #3979cd;outline-offset:2px}
-#reportSchoolBasics,#reportHistory,#reportSurvey,.beagu-yearly-percentiles[id],.beagu-history-detail[id],.official-school-basics-2026[id],.glory-facts[id]{scroll-margin-top:86px}
+#reportSchoolBasics,#reportBasicCard,#reportHistory,#reportSurvey,.beagu-yearly-percentiles[id],.beagu-history-detail[id],.official-school-basics-2026[id],.glory-facts[id]{scroll-margin-top:86px}
 body.beagu-page-report #mainContent .hero-top{gap:8px}
 body.beagu-page-report #mainContent .hero-top>div:first-child{min-width:0}
 body.beagu-page-report #schoolName{overflow-wrap:anywhere;word-break:keep-all}
