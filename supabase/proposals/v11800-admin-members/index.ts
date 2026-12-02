@@ -213,6 +213,33 @@ async function foundingCandidates(actor: { id: string; role: string; session: st
     ordinal: x.ordinal, id: x.id, registered_at: x.registered_at
   })) };
 }
+async function participationSnapshot(actor: { id: string; role: string; session: string }, input: Record<string, unknown>) {
+  if (actor.role !== "owner") throw new HttpError(403,"owner_required");
+  const page = input.page === undefined ? 1 : input.page;
+  if (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1 || page > 100000)
+    throw new HttpError(400,"invalid_page");
+  const {data,error} = await db.rpc("beagu_admin_participation_snapshot_v1",
+    {p_actor:actor.id,p_session:actor.session,p_page:page});
+  if (error || !data || data.page !== page || data.page_size !== 25 || !Array.isArray(data.rows) || data.rows.length > 25)
+    throw new HttpError(503,"participation_unavailable");
+  const keys = ["issued_codes","linked_codes","retained_session_codes","device_claim_codes","issued_links","disabled_links","lv2_profiles","upgrade_records","valid_referrals","credited_events","already_upgraded_events","pending_events","same_device_events","open_events","proof_events","handoff_events"];
+  const out: Record<string,unknown> = {page,page_size:25,as_of:data.as_of};
+  if (typeof data.as_of !== "string" || !Number.isFinite(Date.parse(data.as_of)))
+    throw new HttpError(503,"participation_unavailable");
+  for (const key of keys) {
+    if (!Number.isSafeInteger(data[key]) || data[key] < 0) throw new HttpError(503,"participation_unavailable");
+    out[key]=data[key];
+  }
+  out.rows=data.rows.map((row:any)=>{
+    if (!Number.isSafeInteger(row.participant_no) || row.participant_no < 1 ||
+      typeof row.issued_at !== "string" || !Number.isFinite(Date.parse(row.issued_at)) ||
+      ["linked","retained_session","device_claim"].some(k=>typeof row[k]!=="boolean"))
+      throw new HttpError(503,"participation_unavailable");
+    return {participant_no:row.participant_no,issued_at:row.issued_at,linked:row.linked,
+      retained_session:row.retained_session,device_claim:row.device_claim};
+  });
+  return out;
+}
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin") || "";
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -224,7 +251,8 @@ Deno.serve(async (request: Request) => {
     try { input = await request.json(); } catch { throw new HttpError(400, "invalid_request"); }
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new HttpError(400, "invalid_request");
     const action = String(input.action || "");
-    const data = action === "founding_candidates" ? await foundingCandidates(actor) :
+    const data = action === "participation_snapshot" ? await participationSnapshot(actor,input) :
+      action === "founding_candidates" ? await foundingCandidates(actor) :
       action === "list" ? await listMembers(input) :
       action === "detail" ? await details(input) :
       action === "moderate" ? await moderate(input, actor) : null;
