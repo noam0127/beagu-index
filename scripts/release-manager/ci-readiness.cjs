@@ -2,10 +2,11 @@
 const assert=require('node:assert/strict');
 const policy=require('./ci-readiness-policy.json');
 const SHA=/^[0-9a-f]{40}$/;
-const allRequired=[...policy.required,policy.reporter];
+const officialRequired=[...policy.required,policy.reporter];
+const allRequired=[...officialRequired,...policy.supplemental];
 function checkPolicy(){
  assert.equal(policy.schema,1);assert.equal(policy.repository,'noam0127/beagu-index');
- assert.match(policy.reference_sha,SHA);assert.ok(policy.required.length>=40);
+ assert.match(policy.reference_sha,SHA);assert.equal(policy.required.length,40);assert.equal(policy.supplemental.length,7);
  assert.equal(new Set(allRequired.map(x=>x.path)).size,allRequired.length);
  assert.equal(new Set(allRequired.map(x=>x.name)).size,allRequired.length);
  assert.ok(allRequired.every(x=>/^\.github\/workflows\/[a-zA-Z0-9._-]+\.yml$/.test(x.path)));
@@ -46,8 +47,9 @@ function evaluate(data,sha,{reporterRunId}={}){
  for(const row of rows)counts[row.state]++;
  const hardBlock=counts.failed+counts.skipped+counts.unexpected+counts.identity_mismatch>0;
  const ready=rows.length===allRequired.length&&counts.success===allRequired.length;
- const upstreamReady=reporterRunId!==undefined&&rows.length===allRequired.length&&counts.success===policy.required.length&&counts.self_pending===1;
- return {sha,requiredCount:allRequired.length,upstreamRequired:policy.required.length,counts,rows,hardBlock,ready,upstreamReady};
+ const upstreamReady=reporterRunId!==undefined&&rows.length===allRequired.length&&counts.success===allRequired.length-1&&counts.self_pending===1;
+ const successFor=entries=>entries.filter(e=>rows.some(r=>r.path===e.path&&r.state==='success')).length;
+ return {sha,requiredCount:officialRequired.length,upstreamRequired:policy.required.length,supplementalRequired:policy.supplemental.length,officialSuccess:successFor(officialRequired),supplementalSuccess:successFor(policy.supplemental),counts,rows,hardBlock,ready,upstreamReady};
 }
 function registrationReport({sha,base,version,name,ci,metadataPassed,ancestryPassed}){
  assert.match(sha,SHA);assert.match(base,SHA);assert.notEqual(sha,base);

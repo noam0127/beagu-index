@@ -168,5 +168,35 @@
     "name": "Release readiness report (read-only)",
     "path": ".github/workflows/release-readiness-report.yml"
   },
-  "official_path": ".github/workflows/clean-release-validation.yml"
+  "official_path": ".github/workflows/clean-release-validation.yml",
+  "supplemental": [
+    {
+      "name": "Class diary desktop and mobile browser E2E",
+      "path": ".github/workflows/class-diary-browser-e2e.yml"
+    },
+    {
+      "name": "Class Diary compact HUD checks",
+      "path": ".github/workflows/class-diary-hud-tidy-validation.yml"
+    },
+    {
+      "name": "Class Diary Literary v3 Regression",
+      "path": ".github/workflows/class-diary-literary-v3-validation.yml"
+    },
+    {
+      "name": "Class diary male natural poses v2",
+      "path": ".github/workflows/class-diary-male-natural-v2.yml"
+    },
+    {
+      "name": "Class diary seasonal backgrounds 36",
+      "path": ".github/workflows/class-diary-seasonal-background.yml"
+    },
+    {
+      "name": "Class diary semester audio validation",
+      "path": ".github/workflows/class-diary-semester-audio-validation.yml"
+    },
+    {
+      "name": "Class diary world validation",
+      "path": ".github/workflows/class-diary-world-validation.yml"
+    }
+  ]
 }

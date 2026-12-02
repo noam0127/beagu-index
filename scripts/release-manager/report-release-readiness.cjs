@@ -29,7 +29,8 @@ function summary(report){
  const c=report.ci.counts;
  const lines=['## '+report.version+' release readiness','',
   '- Candidate SHA: `'+report.sha+'`','- Production baseline: `'+report.base+'`',
-  '- Status: **'+report.status+'**','- CI success: '+c.success+'/'+report.ci.requiredCount,
+  '- Status: **'+report.status+'**','- Official CI success: '+report.ci.officialSuccess+'/'+report.ci.requiredCount,
+  '- Supplemental CI success: '+report.ci.supplementalSuccess+'/'+report.ci.supplementalRequired,
   '- Failed: '+c.failed+', pending: '+c.pending+', missing: '+c.missing+', skipped/neutral: '+c.skipped,
   '- Unexpected: '+c.unexpected+', identity mismatch: '+c.identity_mismatch+', self pending: '+c.self_pending,'',
   ...report.ci.rows.filter(r=>r.state!=='success').map(r=>'- '+r.state+': `'+r.path+'`'+(r.id?' — https://github.com/'+policy.repository+'/actions/runs/'+r.id:'')),

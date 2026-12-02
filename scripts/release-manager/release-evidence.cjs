@@ -3,7 +3,8 @@ const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=requ
 const {policy,evaluate,registrationReport}=require('./ci-readiness.cjs');
 const {diagnose}=require('./operation-agent.cjs');
 const SHA=/^[0-9a-f]{40}$/;
-const REQUIRED=[...policy.required,policy.reporter];
+const OFFICIAL=[...policy.required,policy.reporter];
+const REQUIRED=[...OFFICIAL,...policy.supplemental];
 const FILES=['beagu-release-readiness.json','beagu-operation-audit.json'];
 const MANIFEST='beagu-release-evidence.json';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -20,9 +21,10 @@ function validateReports(report,audit,id){
  assert.equal(report.status,'AWAIT_REPORTER_SUCCESS');assert.equal(report.eligible,false);assert.equal(report.upstreamReady,true);
  assert.equal(report.updateUrl,null);assert.equal(report.conditionalPreviewUrl,'https://baeguindex.com/admin-updates.html#candidate='+id.sha);
  assert.deepEqual(report.checks,{metadata:true,ancestry:true});
- const ci=report.ci;assert.equal(ci.sha,id.sha);assert.equal(ci.requiredCount,REQUIRED.length);assert.equal(ci.upstreamRequired,policy.required.length);
+ const ci=report.ci;assert.equal(ci.sha,id.sha);assert.equal(ci.requiredCount,OFFICIAL.length);assert.equal(ci.upstreamRequired,policy.required.length);
+ assert.equal(ci.supplementalRequired,policy.supplemental.length);assert.equal(ci.officialSuccess,policy.required.length);assert.equal(ci.supplementalSuccess,policy.supplemental.length);
  assert.equal(ci.ready,false);assert.equal(ci.upstreamReady,true);assert.equal(ci.hardBlock,false);
- assert.deepEqual(ci.counts,{success:policy.required.length,pending:0,missing:0,failed:0,skipped:0,unexpected:0,identity_mismatch:0,self_pending:1});
+ assert.deepEqual(ci.counts,{success:REQUIRED.length-1,pending:0,missing:0,failed:0,skipped:0,unexpected:0,identity_mismatch:0,self_pending:1});
  assert.equal(ci.rows.length,REQUIRED.length);assert.equal(new Set(ci.rows.map(r=>r.path)).size,REQUIRED.length);
  for(const e of REQUIRED){
   const r=ci.rows.find(r=>r.path===e.path);assert.ok(r,'missing evidence row');assert.equal(r.name,e.name);assert.equal(r.required,true);
