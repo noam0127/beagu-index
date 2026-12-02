@@ -60,7 +60,7 @@
     const rows = node("div");
     rows.id = "adminFoundingRows";
     panel.append(heading,message,rows);
-    $("adminMemberManagement").querySelector(".admin-member-metrics").after(panel);
+    $("adminFoundersMount").append(panel);
     return panel;
   }
   function clearFounders(message, visible) {
@@ -97,7 +97,7 @@
         const info = node("span","",date(member.registered_at) + " · 인증 완료 · 이메일 광고 동의 미확인");
         const button = node("button","secondary member-mini-action","기존 회원 상세");
         button.type = "button";
-        button.addEventListener("click",() => { if (role === "owner") void showDetail(member.id); });
+        button.addEventListener("click",() => { if (role === "owner") { $("adminMemberManagement").querySelector("details").open=true; void showDetail(member.id); $("adminMemberDetailPanel").scrollIntoView({block:"nearest"}); } });
         line.append(label,info,button);
         rows.append(line);
       }
@@ -105,6 +105,63 @@
     } catch {
       if (seq !== serial || role !== "owner") return;
       clearFounders("후보 조회 불가 · 서버 기능 승인 및 적용 필요",true);
+    }
+  }
+
+
+  let participationSerial=0, participationPage=1;
+  const participationMetrics=[
+    ["issued_codes","누적 발급 코드"],["device_claim_codes","기기 연결 기록"],
+    ["linked_codes","추천 프로필 연결"],["retained_session_codes","보존 인증 세션 연결"],
+    ["issued_links","추천 프로필 발급"],["disabled_links","비활성 추천 프로필"],
+    ["lv2_profiles","현재 Lv.2 프로필"],["upgrade_records","승급 기록"],
+    ["valid_referrals","누적 인정 추천"],["credited_events","인정 판정 이벤트"],
+    ["already_upgraded_events","기승급 추천 이벤트"],["pending_events","품질 검토 대기 판정"],
+    ["same_device_events","동일 기기 판정"],["open_events","링크 진입 이벤트"],
+    ["proof_events","추천 증명 발급"],["handoff_events","설문 이동 시도"]
+  ];
+  function validParticipation(d,page) {
+    return d && d.page===page && d.page_size===25 &&
+      typeof d.as_of==="string" && Number.isFinite(Date.parse(d.as_of)) &&
+      participationMetrics.every(([k])=>Number.isSafeInteger(d[k])&&d[k]>=0) &&
+      Array.isArray(d.rows) && d.rows.length<=25 &&
+      d.rows.every((r,i)=>r&&Number.isSafeInteger(r.participant_no)&&r.participant_no>0 &&
+        (i===0||r.participant_no>d.rows[i-1].participant_no) &&
+        typeof r.issued_at==="string"&&Number.isFinite(Date.parse(r.issued_at)) &&
+        ["linked","retained_session","device_claim"].every(k=>typeof r[k]==="boolean"));
+  }
+  async function refreshParticipation(page=1) {
+    const root=$("adminParticipationSnapshot"),seq=++participationSerial;
+    root.replaceChildren();root.hidden=role!=="owner";
+    if(root.hidden)return;
+    root.append(node("p","subtle","참여관리 기록 조회 중"));
+    try {
+      const d=await request("participation_snapshot",{page});
+      if(seq!==participationSerial||role!=="owner")return;
+      if(!validParticipation(d,page))throw new Error("invalid_snapshot");
+      participationPage=page;root.replaceChildren();
+      const grid=node("div","metrics");
+      for(const [key,label] of participationMetrics){
+        const card=node("article");card.append(node("h4","",label),node("strong","",d[key].toLocaleString("ko-KR")));grid.append(card);
+      }
+      root.append(grid,node("p","subtle","전체 보존 기록 · "+date(d.as_of)+" · 보존 세션 없음은 미사용을 뜻하지 않습니다. 이벤트 수는 고유 인원이나 설문 제출 건수가 아닙니다."));
+      const details=node("details","ranking-card admin-review-disclosure");
+      details.append(node("summary","","참여코드 발급대장 · "+page+"쪽"));
+      const scroll=node("div","admin-members-scroll");
+      const table=node("table","admin-members-table"),head=node("thead"),tr=node("tr"),body=node("tbody");
+      for(const label of ["참여번호","발급 시각","기기 연결","추천 연결","보존 인증 세션"]){const th=node("th","",label);th.scope="col";tr.append(th);}
+      head.append(tr);
+      for(const r of d.rows){const line=node("tr");for(const v of [r.participant_no,date(r.issued_at),r.device_claim?"기록 있음":"기록 없음",r.linked?"연결":"연결 기록 없음",r.retained_session?"기록 있음":"기록 없음"])line.append(node("td","",v));body.append(line);}
+      table.append(head,body);scroll.append(table);details.append(scroll);
+      const controls=node("div","admin-members-pagination");
+      for(const [label,target,disabled] of [["이전",page-1,page<=1],["다음",page+1,page*25>=d.issued_codes],["새로고침",page,false]]){
+        const b=node("button","secondary",label);b.type="button";b.disabled=disabled;b.addEventListener("click",()=>{if(role==="owner")void refreshParticipation(target);});controls.append(b);
+      }
+      details.append(controls);details.open=page>1;root.append(details);
+    }catch{
+      if(seq!==participationSerial||role!=="owner")return;
+      root.replaceChildren(node("p","subtle","참여관리 조회 불가 · 서버 승인 및 연결 확인 필요"));
+      const retry=node("button","secondary","다시 조회");retry.type="button";retry.addEventListener("click",()=>void refreshParticipation(page));root.append(retry);
     }
   }
 
@@ -278,6 +335,8 @@
   }
   function mount(adminRole) {
     role = String(adminRole || "");
+    participationPage=1;
+    void refreshParticipation(1);
     prepareListeners();
     page = 1;search = "";selectedId = "";
     $("adminMembersSearch").value = "";
@@ -287,6 +346,8 @@
   function reset() {
     role = "";serial++;selectedId = "";page = 1;search = "";total = 0;
     clearFounders("",false);
+    participationSerial++;participationPage=1;
+    $("adminParticipationSnapshot").replaceChildren();$("adminParticipationSnapshot").hidden=true;
     $("adminMemberDetail").replaceChildren();
     $("adminMemberDetailPanel").hidden = true;
     $("adminMembersRows").replaceChildren();
