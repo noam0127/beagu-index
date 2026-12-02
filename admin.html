@@ -56,7 +56,7 @@
         <div><p class="eyebrow">OPERATIONS · PRIVATE</p><h2>운영 통계</h2>
           <p class="help">서버에서 관리자 권한과 2단계 인증을 확인한 뒤 통계를 불러옵니다.</p></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <a class="secondary" href="#adminMemberManagement" data-admin-open="adminMemberManagement" style="display:inline-flex;align-items:center">회원관리</a>
+          <a class="secondary" href="#adminParticipationManagement" style="display:inline-flex;align-items:center">참여관리</a>
           <a class="secondary" href="admin-updates.html" style="display:inline-flex;align-items:center">업데이트 관리</a>
           <button id="adminLogout" type="button" class="secondary">로그아웃</button>
         </div>
@@ -68,6 +68,12 @@
         <button type="button" data-period="all">전체</button>
       </nav>
       <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
+      <section class="dash-section" id="adminParticipationManagement" aria-labelledby="adminParticipationHeading">
+        <div class="section-title"><h3 id="adminParticipationHeading">특별회원 · 참여코드 · 추천링크 관리</h3><small>운영자 전용 · 전체 보존 기록 · 조회 전용</small></div>
+        <div id="adminFoundersMount"></div>
+        <div id="adminParticipationSnapshot" hidden></div>
+        <p><a href="#adminReferralFunnel" data-admin-open="adminReferralFunnel">추천링크별 기존 상세 통계 열기</a></p>
+      </section>
       <section class="dash-section" aria-labelledby="adminSiteHeading">
         <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
         <div class="metrics" id="adminSiteMetrics">
@@ -293,8 +299,29 @@
         <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
       </details>
 </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       <section class="dash-section" id="adminMemberManagement" aria-labelledby="adminMemberHeading">
-<details class="admin-review-disclosure"><summary>회원관리 · 필요할 때 열기</summary>
+<details class="admin-review-disclosure"><summary>일반회원 관리 · 필요할 때 열기</summary>
         <div class="section-title">
           <h3 id="adminMemberHeading">회원관리</h3>
           <small>관리자 2단계 인증 전용 · 계정과 챌린지 참여자를 구분합니다</small>
@@ -358,26 +385,6 @@
         <p class="subtle">문자 수신 동의는 서버 기록에 근거해 표시하며, 전화번호 자체는 제공하지 않습니다. 이용 정지는 새 로그인에 적용되지만 기존 로그인 세션이나 참여코드의 즉시 차단을 보장하지 않습니다.</p>
       </details>
 </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     </section>
 
     <footer>공개 통계와 관리자 감사 기록은 별도로 관리합니다.</footer>
@@ -390,7 +397,7 @@
   <script defer src="js/beagu-edited-sheet-v1.js?v=112091-size"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=11209-manual"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
-  <script defer src="js/beagu-admin-members-v1.js?v=11800-founders"></script>
+  <script defer src="js/beagu-admin-members-v1.js?v=11800-participation"></script>
 
 </body>
 </html>
