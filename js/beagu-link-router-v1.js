@@ -30,7 +30,9 @@
  }
  const sourcePattern=/^(?:d(?:00[1-9]|0[1-5][0-9]|06[0-9])|game-volley|game-run|game-other|ext-run09|ext-run10|ext-game|other)$/;
  function sourceFromQuery(search){
-   try{const p=new URLSearchParams(search||"");const v=p.getAll("src");if([...p.keys()].some(k=>k!=="src"))return null;return v.length===0?"other":v.length===1&&sourcePattern.test(v[0])?v[0]:null;}catch{return null;}
+   if(search==="")return "other";
+   if(typeof search!=="string"||!search.startsWith("?src=")||/\s/.test(search))return null;
+   const value=search.slice(5);return sourcePattern.test(value)?value:null;
  }
  function clickEvent(search,route,url,env){
    const source=sourceFromQuery(search);if(!source||!keys.includes(route))return null;
