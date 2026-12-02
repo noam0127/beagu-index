@@ -97,6 +97,9 @@ const url=process.env.DIARY_BASE||'http://127.0.0.1:8123';
     const first=shown[0];
     const lastRect=current?.getBoundingClientRect();
     const readerRect=reader.getBoundingClientRect();
+    const panel=document.getElementById('vnBottom'),panelRect=panel.getBoundingClientRect(),sceneRect=document.getElementById('sceneArt').getBoundingClientRect();
+    const panelStyle=getComputedStyle(panel);
+    const panelInsets=['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+(parseFloat(panelStyle[k])||0),0);
     const cursor=current?.querySelector('.diary-reading-cursor');
     return {
      total:rows.length,visible:shown.length,
@@ -112,7 +115,8 @@ const url=process.env.DIARY_BASE||'http://127.0.0.1:8123';
      cursorBlink:cursor?getComputedStyle(cursor).animationName:'',
      lastBottom:lastRect?.bottom||0,readerBottom:readerRect.bottom,
      scrollHeight:reader.scrollHeight,readerHeight:reader.clientHeight,
-     width:readerRect.width,viewport:innerWidth,
+     width:readerRect.width,viewport:innerWidth,sceneWidth:sceneRect.width,panelWidth:panelRect.width,panelInsets,
+     panelInsideScene:panelRect.left>=sceneRect.left-2&&panelRect.right<=sceneRect.right+2,
      stageHeight:document.getElementById('sceneArt').getBoundingClientRect().height,
      viewportHeight:innerHeight,
      visualHeight:window.visualViewport?.height||innerHeight,
@@ -154,7 +158,15 @@ const url=process.env.DIARY_BASE||'http://127.0.0.1:8123';
    assert.equal(first.cursorCount,1,'Only the latest sentence retains the waiting cursor');
    assert(first.cursorBlink.includes('diary-sentence-cursor-blink'),'The waiting cursor blinks');
    assert.equal(first.echo,0,'No previous sentence may appear as an echo');
-   assert(first.width>first.viewport*.75,'The prose box must use the scene width');
+   // The current subtitle-lite stylesheet deliberately caps desktop subtitles at 720px.
+   // Mobile keeps the original 75% viewport minimum; desktop must fill its bounded panel.
+   assert(first.panelInsideScene,'The subtitle panel must stay inside the scene');
+   if(first.viewport<=760)assert(first.width>first.viewport*.75,'Mobile prose must use the scene width');
+   else{
+    const expected=Math.min(first.sceneWidth*.76,720);
+    assert(Math.abs(first.panelWidth-expected)<=2,'Desktop subtitle panel must respect its explicit 76% / 720px design: '+JSON.stringify(first));
+    assert(first.width>=first.panelWidth-first.panelInsets-2&&first.width<=first.panelWidth+2,'Desktop prose must fill the bounded subtitle panel: '+JSON.stringify(first));
+   }
    assert(first.stageHeight<=Math.min(first.viewportHeight,first.visualHeight)+2,'The scene must stay within the Safari visible viewport');
    assert(first.controlsBottom<=Math.min(first.viewportHeight,first.visualHeight)-12,
      'Bottom game buttons must remain at least 12px above the visible Safari viewport edge: '+JSON.stringify(first));
