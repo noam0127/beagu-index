@@ -217,7 +217,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.locator('.arcade-result-full').waitFor({state:'visible'});
   assert.match(await page.locator('.arcade-result-title').innerText(),/도전의 기록/);
   await page.waitForFunction(()=>!document.querySelector('.arcade-result-save').disabled);
-  assert.equal(await page.locator('.arcade-result-brag').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
+  const brag=page.locator('.arcade-result-full .arcade-result-brag[href="https://indischool.com/tweets/channels/lounge"]');assert.equal(await brag.count(),1);assert.equal(await brag.getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
+  const links=await page.locator('.arcade-result-full .arcade-result-brag').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+  if(links.length>1)assert.deepEqual(links,['https://indischool.com/tweets/channels/lounge','/go/game-end/?src=game-volley','/go/?src=game-volley']);
  }
  await page.goto(origin+'/teacher-volleyball.html?school_id='+tomorrow[1-cardIndex]);
  await page.waitForFunction(()=>document.querySelector('#volley-ready-title')?.textContent==='조사 참여 필요');

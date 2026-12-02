@@ -23,7 +23,8 @@ assert.ok(releaseContract.hasFeature('transferHome',version));
 assert.equal(JSON.parse(read('release-candidate.json')).version,version);
 for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){assert.equal(read(path),execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:'+path],{encoding:'utf8',maxBuffer:4*1024*1024}),path+' original game source');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
 const diff=execFileSync('git',['diff','--name-only','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
-assert.doesNotMatch(diff,/^(data\/|vercel\.json)/m);
+const linkFiles=releaseContract.compare(version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();
+assert.doesNotMatch(diff.split('\n').filter(p=>!linkFiles.has(p)).join('\n'),/^(data\/|vercel\.json)/m);
 const priorRobots=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:robots.txt'],{encoding:'utf8'});assert.equal(read('robots.txt'),version!=='v1.14.05'?priorRobots.replaceAll('Allow: /faq.html$\n','Allow: /faq.html$\nAllow: /culture-reports.html$\nAllow: /agents/\n'):priorRobots);
 const backend=diff.split('\n').filter(p=>p.startsWith('supabase/'));assert.ok(backend.every(p=>version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p)),'Only new board source is allowed');
 const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
