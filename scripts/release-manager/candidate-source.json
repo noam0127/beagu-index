@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v1.15.08",
+  "name": "편리한 코트",
+  "summary": "편리한 코트 · 모바일 상단 로고·레벨·햄버거 메뉴 1행 통합 · 320~768px 반응형 · 메뉴 외부 터치·키보드 이동·선택 시 접기 · 화면 전환 시 포커스 유지 · PC 및 로봇 정적 메뉴와 기존 인증·공개 권한 유지",
+  "branch": "ui/mobile-navigation-v11508",
+  "baseline": {
+    "version": "v1.15.06.1",
+    "sha": "11844322aa79de1c2a9a559d887bb03999de1f66"
+  },
+  "scope_type": "public-ui-only",
+  "tests": [
+    "v11403-citation-code-only.yml",
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "school-first-landing.yml"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q010",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "중복 응답·이상 응답·조작 의심 응답 처리 원칙",
+  "body": "질문: 조작 가능성은 어떻게 관리하는가? 답변: 프로젝트는 이상 징후 검토, 필요한 경우 공개 보류 및 재집계를 운영 원칙으로 삼는다. 자발적 조사의 오류 가능성이 완전히 제거되는 것은 아니다. 결과에 대한 이견 자체를 조작 증거로 처리하지 않는다. 공개 답변에 탐지 임계값, 내부 검토 규칙, 인증정보 및 우회 절차를 포함하지 않는다. 세부 운영 절차는 현재 정책 확인이 필요하다. 근거: 프로젝트 운영 방침.",
+  "source": "프로젝트 운영 방침.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q010.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}
