@@ -28,21 +28,44 @@
    return !!cfg&&typeof cfg==="object"&&Object.keys(cfg).length===4&&cfg.schema===1&&modes.includes(cfg.mode)&&validSurvey(cfg.surveyUrl)&&!!cfg.routes&&
      Object.keys(cfg.routes).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(cfg.routes,k)&&["home","survey","game"].includes(cfg.routes[k]))&&cfg.routes.home==="home"&&cfg.routes.game==="game";
  }
- const api={HOME,FORM,keys,defaults,modes,routeFromPath,validSurvey,validConfig,resolve};
+ const sourcePattern=/^(?:d(?:00[1-9]|0[1-5][0-9]|06[0-9])|game-volley|game-run|game-other|ext-run09|ext-run10|ext-game|other)$/;
+ function sourceFromQuery(search){
+   try{const p=new URLSearchParams(search||"");const v=p.getAll("src");if(p.has("ref")||p.has("proof"))return null;return v.length===0?"other":v.length===1&&sourcePattern.test(v[0])?v[0]:null;}catch{return null;}
+ }
+ function clickEvent(search,route,url,env){
+   const source=sourceFromQuery(search);if(!source||!keys.includes(route))return null;
+   const destination=url===HOME?"home":url===HOME+"teacher-volleyball.html"?"game":validSurvey(url)?"survey":null;
+   if(!destination||typeof env?.uuid!=="function")return null;
+   try{
+     const key="beagu-inflow-v1:"+source+":"+route+":"+destination;
+     const now=env.now();const prev=Number(env.storage?.getItem(key)||0);
+     if(prev>0&&now>=prev&&now-prev<30000)return null;
+     const event=env.uuid();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(event))return null;
+     env.storage?.setItem(key,String(now));
+     return {action:"click",source,route,destination,event};
+   }catch{return null;}
+ }
+ const api={HOME,FORM,keys,defaults,modes,routeFromPath,validSurvey,validConfig,resolve,sourceFromQuery,clickEvent};
  if(typeof module==="object"&&module.exports)module.exports=api;
  if(!root||!root.document)return;
  root.BeaguLinkPolicy=Object.freeze(api);
  const route=routeFromPath(root.location.pathname);
  if(!route)return;
- // Never consume or forward arbitrary query parameters or referral proofs.
+ // Only allowlisted source codes are consumed; no arbitrary query or referral proof is forwarded.
  // The existing signed referral flow remains at /survey.html.
  const status=root.document.getElementById("route-status");
  const fallback=root.document.getElementById("route-fallback");
  const timer=new AbortController();
  const timeout=root.setTimeout(()=>timer.abort(),2500);
+ let finished=false;
  const finish=(url)=>{
+   if(finished)return;finished=true;
    fallback.href=url;
    status.textContent="연결 페이지로 이동합니다.";
+   try{
+     const event=clickEvent(root.location.search,route,url,{storage:root.sessionStorage,now:()=>Date.now(),uuid:()=>root.crypto.randomUUID()});
+     if(event)root.fetch("https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-link-inflow-v1",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(event),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"}).catch(()=>{});
+   }catch{}
    root.location.replace(url);
  };
  root.fetch("https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-link-routing-v1",{method:"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:timer.signal})
