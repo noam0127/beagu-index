@@ -175,3 +175,56 @@ body.beagu-page-challenge .beagu-comfort-page-heading{position:absolute;width:1p
  body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle[aria-expanded="true"]::before{background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
  body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:2;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
 }
+
+
+/* v1.15.15 preview: an enhanced human menu, not a second crawlable navigation. */
+body > .beagu-unified-header .beagu-human-nav .beagu-human-nav-extra{display:none!important}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact{position:relative}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle,
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{
+ width:44px!important;height:44px;min-height:44px;border-radius:14px!important;border:1px solid #dce3ef;background:#f5f7fb;color:#24385d!important;box-shadow:none!important;padding:0!important
+}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle[aria-expanded="true"]{background:#e8eefc;color:#2447a8!important;border-color:#b9c9ee}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle::before{width:19px;height:14px;border-radius:1px;background:linear-gradient(currentColor,currentColor) center top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) left center/75% 2px no-repeat,linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle[aria-expanded="true"]::before{width:18px;height:18px;background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav,
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav{
+ position:absolute!important;top:calc(100% + 4px);left:0;right:auto;grid-row:auto!important;grid-column:auto!important;width:min(260px,100%);max-width:100%;display:grid!important;grid-template-columns:minmax(0,1fr)!important;padding:7px!important;gap:2px!important;border:1px solid #dce3ef;border-radius:16px;background:#fff!important;box-shadow:0 12px 32px #172b4d22;z-index:100;max-height:calc(100dvh - 88px);overflow-y:auto
+}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-nav-collapsed{display:none!important}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-core-nav > a:not(.beagu-human-nav-extra){justify-content:flex-start;text-align:left;min-height:48px!important;padding:10px 14px!important;border-radius:9px;color:#24385d!important}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-core-nav > a[aria-current="page"]:not(.beagu-human-nav-extra){background:#edf2ff;color:#2447a8!important}
+@media(max-width:768px){
+ body > .beagu-unified-header.beagu-unified-header,body.beagu-minimal-home > .beagu-unified-header.beagu-unified-header{background:#fff!important;border-bottom:1px solid #edf0f5;box-shadow:none}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact{grid-template-columns:44px minmax(0,1fr) max-content!important;grid-template-rows:auto!important;gap:8px!important}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{grid-column:1!important;grid-row:1!important;justify-self:start}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-brand{grid-column:2!important;grid-row:1!important;justify-self:center;min-width:0;max-width:100%;font-size:clamp(13px,4vw,18px)!important}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-level-state-container{grid-column:3!important;grid-row:1!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name>.school-name-link{background:transparent!important;color:#173d9a!important;border:0!important;box-shadow:none!important;justify-content:flex-start!important;text-align:left!important;padding:4px 0!important;min-height:44px;font-size:17px!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name>.school-name-link:is(:hover,:focus-visible,:active){background:#edf2ff!important;color:#173d9a!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name>.school-name-link *{color:inherit!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .glory-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 14px!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .glory-fact{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px;min-width:0}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .glory-fact-label{font-size:12px!important;line-height:1.5}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .glory-fact-value{font-size:19px!important;line-height:1.4;font-variant-numeric:tabular-nums}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .official-school-basics-2026{font-size:16px!important;margin:10px 0!important}
+}
+@media(prefers-color-scheme:dark){
+ body > .beagu-unified-header.beagu-unified-header,body.beagu-minimal-home > .beagu-unified-header.beagu-unified-header{background:#172334!important;border-color:#46586d}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{background:#25374e;color:#eaf1ff!important;border-color:#627a9a}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-core-nav{background:#172334!important;border-color:#627a9a}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-core-nav > a:not(.beagu-human-nav-extra){color:#eaf1ff!important}
+ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-core-nav > a[aria-current="page"]{background:#35496c;color:#fff!important}
+ body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name>.school-name-link{color:#c8ddff!important}
+}
+/* Expand exactly one authorized section in place. Never override a hidden authorization gate. */
+body.beagu-page-report #reportDetailJumps[data-panel-ui] a[aria-expanded="true"]{background:#2458d3!important;color:#fff!important;border-color:#2458d3}
+body.beagu-page-report #reportDetailJumps[data-panel-ui] a[href="#reportBasicCard"]{display:none!important}
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"]) > :is(#reportPublicBasics2026,#reportFacilities,#reportBasicCard),
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="ai"]) > #schoolAiTools,
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="history"]) > #reportHistory,
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="survey"]) > :is(#reportSurvey,.latest-year-status){display:none!important}
+@media(max-width:768px){
+ body.beagu-page-report #reportDetailJumps[data-panel-ui]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
