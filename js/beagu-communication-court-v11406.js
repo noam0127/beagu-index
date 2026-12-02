@@ -10,7 +10,7 @@ inner.insertBefore(toggle,nav);
 function setOpen(open){toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('beagu-nav-collapsed',!open&&narrow.matches);}
 function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
 function close(restoreFocus){if(!narrow.matches||!isOpen())return;setOpen(false);if(restoreFocus)toggle.focus();}
-function sync(){var focusWasInNav=nav.contains(document.activeElement),focusWasOnToggle=document.activeElement===toggle;toggle.hidden=!narrow.matches;setOpen(!narrow.matches);if(narrow.matches&&focusWasInNav)toggle.focus();else if(!narrow.matches&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]')||nav.querySelector('a[href]'))?.focus();}
+function sync(){var active=document.activeElement,focusWasInNav=nav.contains(active),focusWasOnToggle=active===toggle;var badge=inner.querySelector(':scope > .beagu-level-state-container');inner.classList.toggle('beagu-nav-compact',narrow.matches);if(badge){if(narrow.matches&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);else if(!narrow.matches&&nav.nextElementSibling!==badge)nav.after(badge);if(badge.contains(active)&&document.activeElement!==active)active.focus();}toggle.hidden=!narrow.matches;setOpen(!narrow.matches);if(narrow.matches&&focusWasInNav)toggle.focus();else if(!narrow.matches&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]')||nav.querySelector('a[href]'))?.focus();}
 toggle.addEventListener('click',function(){setOpen(toggle.getAttribute('aria-expanded')!=='true');});
 header.addEventListener('keydown',function(e){if(e.key==='Escape'&&narrow.matches&&isOpen()){e.preventDefault();close(true);}});
 // A single disclosure: outside taps and keyboard departure must not leave it open.

@@ -161,3 +161,17 @@ body.beagu-page-challenge .beagu-comfort-page-heading{position:absolute;width:1p
  body:has(> .beagu-unified-header) .beagu-inline-disclosure summary{color:inherit}
  body.beagu-page-challenge:has(> .beagu-unified-header) :is(.rank-label,.challenge-identity-feedback,.beagu-auth-help){color:inherit}
 }
+
+/* v1.15.08: compact mobile header only after the accessible disclosure is installed.
+   Without JavaScript all ten static navigation links remain visible. */
+@media(max-width:768px){
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact{grid-template-columns:minmax(0,1fr) max-content 44px!important;grid-template-rows:auto!important;grid-auto-rows:auto;gap:6px!important;min-height:58px;padding:7px 0!important;width:calc(100% - 24px)}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand{grid-column:1;grid-row:1;min-height:44px;min-width:0;gap:6px;font-size:16px!important}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand .beagu-unified-mark{width:30px;height:30px;flex-basis:30px;font-size:21px}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-level-state-container{grid-column:2;grid-row:1;justify-self:end;margin:0;min-width:0}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact #beaguLevelState{min-width:64px;min-height:44px;padding:5px 8px;font-size:13px;gap:5px;box-shadow:none;white-space:nowrap}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle{grid-column:3;grid-row:1;width:44px!important;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0!important;line-height:1}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle::before{content:"";display:block;width:20px;height:18px;background:linear-gradient(currentColor,currentColor) center top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-nav-toggle[aria-expanded="true"]::before{background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav{grid-column:1/-1;grid-row:2;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+}

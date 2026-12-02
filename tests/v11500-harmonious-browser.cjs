@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
  try{
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
- for(const robot of [false,true])for(const width of [1280,375]){
+ for(const robot of [false,true])for(const width of (robot?[1280,375]:[1280,320,360,375,390,430,768])){
   const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:!robot});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   const page=await context.newPage();
@@ -61,6 +61,17 @@ const server=http.createServer((req,res)=>{
     await toggle.waitFor({state:width<=768?'visible':'hidden'});
     if(width<=768){
      await nav.waitFor({state:'hidden'});
+     const geometry=await page.evaluate(()=>{
+      const header=document.querySelector('.beagu-unified-header'),brand=header.querySelector('.beagu-unified-brand'),toggle=header.querySelector('#beagu-nav-toggle'),badge=header.querySelector('#beaguLevelState');
+      const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,width:r.width,center:r.top+r.height/2}};
+      return {header:rect(header),brand:rect(brand),toggle:rect(toggle),badge:badge?rect(badge):null,viewport:innerWidth,scroll:document.documentElement.scrollWidth,icon:getComputedStyle(toggle,'::before').content,order:badge?!!(badge.compareDocumentPosition(toggle)&Node.DOCUMENT_POSITION_FOLLOWING):true};
+     });
+     assert.ok(geometry.header.height>=44&&geometry.header.height<=66,file+' compact header '+JSON.stringify(geometry));
+     assert.ok(Math.abs(geometry.brand.center-geometry.toggle.center)<=2,file+' brand/menu on one row');
+     assert.ok(geometry.toggle.width>=44&&geometry.toggle.height>=44,file+' 44px menu tap target');
+     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.brand.right<=geometry.toggle.left,file+' controls within viewport');
+     assert.equal(geometry.icon,'""',file+' menu icon');
+     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.brand.right<=geometry.badge.left&&geometry.badge.right<=geometry.toggle.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' level before menu in keyboard order');}
      // Actual interaction on every page with the shared navigation.
      // The header may be under the automatic challenge-entry modal: close that first.
      const overlay=page.locator('#beaguParticipationOverlay');
@@ -125,7 +136,7 @@ const server=http.createServer((req,res)=>{
   await context.close();
   console.log((robot?'robot (JavaScript disabled)':'human (interactive Chromium)')+' '+width+'px: '+pages.length+' pages checked');
  }
- strictAssert.equal(visited,84,'all page configurations attempted');
+ strictAssert.equal(visited,189,'all page configurations attempted');
  if(failures.length)throw new Error(failures.length+' failures across '+visited+' page configurations:\n'+failures.join('\n'));
  console.log('PASS all '+visited+' page configurations and interactive auth regressions');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
