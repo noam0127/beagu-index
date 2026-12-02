@@ -136,9 +136,21 @@ Deno.serve(async (req:Request) => {
       });
       return reply({ok:true},200,origin);
     }
-    const stats=await rpc('beagu_record_visit',{
-      p_visitor:input.visitor,p_event:input.event,p_page:page
-    });
+    const legacy={p_visitor:input.visitor,p_event:input.event,p_page:page};
+    const pick=(v:unknown,values:string[],fallback:string)=>typeof v==='string'&&values.includes(v)?v:fallback;
+    const dimensions={
+      p_source:pick(input.source,['chatgpt','gemini','claude','perplexity','copilot','direct','internal','other','unknown'],'unknown'),
+      p_channel:pick(input.channel,['referrer','utm','none'],'none'),
+      p_device:pick(input.device,['mobile','desktop','tablet','unknown'],'unknown'),
+      p_os:pick(input.os,['ios','android','windows','macos','linux','chromeos','unknown'],'unknown'),
+      p_entry_page:pick(input.entry_page,['index','search','search-lv1','search-lv2','school-report','statistics','result','survey','challenge','about','school-culture','teacher-transfer','work-environment','democratic-culture','research','methodology','faq','ai-guide'],'other')
+    };
+    let stats;
+    if(input.device===undefined && input.source===undefined)stats=await rpc('beagu_record_visit',legacy);
+    else{
+      try{stats=await rpc('beagu_record_visit_dimensions_v1',{...legacy,...dimensions});}
+      catch{stats=await rpc('beagu_record_visit',legacy);}
+    }
     return reply(stats,200,origin);
   } catch(e) {
     console.error('telemetry request error',e instanceof Error?e.name:'unknown');

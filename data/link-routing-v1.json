@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "mode": "survey-open",
+  "surveyUrl": "https://forms.gle/TPyCakK6Sj2zchRy7",
+  "routes": {
+    "home": "home",
+    "survey": "survey",
+    "game": "game",
+    "game-end": "survey",
+    "archive": "home",
+    "legacy": "home"
+  }
+}

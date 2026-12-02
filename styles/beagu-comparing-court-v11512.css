@@ -1,0 +1,33 @@
+/* Comparison presentation only: preserve existing selection, server authorization and all data rows. */
+body.beagu-page-compare .compare-search-only,body.beagu-page-compare .comparison-picker{padding:clamp(12px,2vw,20px);min-width:0}
+body.beagu-page-compare .compare-search-field{margin-top:10px}
+body.beagu-page-compare .compare-search-field input[type=search]{min-height:48px;font-size:16px}
+body.beagu-page-compare .compare-search-field .search-clear{min-height:44px}
+body.beagu-page-compare .compare-selection-help,body.beagu-page-compare .compare-scroll-hint{font-size:12px;line-height:1.6;color:#65748a;margin:5px 0}
+body.beagu-page-compare .comparison-picker .compare-selections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+body.beagu-page-compare .comparison-picker .compare-selections:empty{margin:0}
+body.beagu-page-compare .comparison-picker .compare-selection{min-width:0;max-width:none;width:auto;padding:10px;box-shadow:none}
+body.beagu-page-compare .compare-selection-header{align-items:center;flex-wrap:wrap;gap:4px}
+body.beagu-page-compare .compare-selection-actions{gap:4px;flex-wrap:wrap}
+body.beagu-page-compare .compare-mini-button{min-width:44px;min-height:44px;height:44px;padding:4px}
+body.beagu-page-compare .compare-selection-title{font-size:14px;line-height:1.5;margin:5px 0}
+body.beagu-page-compare .compare-selection-subtitle{font-size:12px;line-height:1.5}
+body.beagu-page-compare .compare-selection-year select{min-height:44px;font-size:16px}
+body.beagu-page-compare .comparison-head-actions .compare-plain-button,body.beagu-page-compare #compareAddFirst{min-height:44px}
+body.beagu-page-compare .comparison-picker .compare-empty{min-height:0;margin:10px 0 0;padding:12px;gap:6px}
+body.beagu-page-compare .compare-section-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+body.beagu-page-compare .compare-section-jumps button{min-width:0;min-height:44px;border:1px solid #a8bcd5;border-radius:8px;color:#2458a6;background:#f5f9ff;font-size:13px;font-weight:700;padding:5px;overflow-wrap:anywhere}
+body.beagu-page-compare .compare-section-jumps button:focus-visible,body.beagu-page-compare .compare-mini-button:focus-visible,body.beagu-page-compare .compare-scroll:focus-visible{outline:3px solid #3979cd;outline-offset:2px}
+body.beagu-page-compare #compareScroll{max-width:100%;overscroll-behavior-x:contain}
+body.beagu-page-compare .compare-table tbody th:not([colspan]),body.beagu-page-compare .compare-table tbody td{font-size:13px;line-height:1.55}
+body.beagu-page-compare .compare-table .compare-group th{white-space:normal;overflow-wrap:anywhere}
+body.beagu-page-compare .compare-ai-panel{padding:12px;margin-top:12px}
+body.beagu-page-compare .compare-ai-panel .beagu-ai-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body.beagu-page-compare .compare-ai-panel button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+@media(max-width:768px){
+ body.beagu-page-compare .comparison-picker .compare-selections{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.beagu-page-compare .compare-table thead th:first-child,body.beagu-page-compare .compare-table tbody th:not([colspan]){width:110px;min-width:110px;max-width:110px;padding:10px 7px}
+ body.beagu-page-compare #compareTable thead th:not(:first-child),body.beagu-page-compare #compareTable tbody td{width:148px;min-width:148px;padding:10px 8px}
+}
+@media(max-width:430px){body.beagu-page-compare .comparison-picker .compare-selections{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-color-scheme:dark){body.beagu-page-compare .compare-section-jumps button{background:#25374e;color:#c8ddff;border-color:#627a9a}}

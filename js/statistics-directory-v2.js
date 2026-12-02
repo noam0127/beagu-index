@@ -122,8 +122,11 @@
       if(progress)progress.textContent='학교 목록을 불러오지 못했습니다. 새로고침해 주세요.';
       return;
     }finally{
-      window.BeaguPerf?.record('compare_directory',performance.now()-perfStarted,perfSucceeded);
-      window.BeaguLoading?.finish(loading);
+      // Optional telemetry must never abort the independent public percentile load.
+      // An unavailable CDN can leave the SDK's global lexical binding uninitialized.
+      try{window.BeaguPerf?.record('compare_directory',performance.now()-perfStarted,perfSucceeded);}
+      catch(error){console.warn('비교 목록 성능 측정 생략',error);}
+      finally{window.BeaguLoading?.finish(loading);}
     }
     const snap=await snapshotTask;
     dispatch({snapshotOnly:true,snapshot:snap.index,snapshotReady:snap.ready});

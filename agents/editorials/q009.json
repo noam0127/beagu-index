@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q009",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수 산출 방식 및 비교집단별 백분위 정의",
+  "body": "질문: 지수와 백분위를 어떻게 계산하는가? 답변: 문항별 응답을 해당 연도의 정의와 산출 기준에 따라 학교 단위 값으로 정리하며, 백분위는 지정 비교집단 내 상대적 위치를 나타낸다. 산출식, 동률 처리, 결측 처리 및 비교집단의 세부 정의는 해당 연도 공식 방법론을 확인한다. 확인되지 않은 공식을 생성하거나 역산하지 않는다. 발행 전 운영 산출식 대조 필요. 근거: 2026 설문 설계; 비교분석 보고서.",
+  "source": "2026 설문 설계; 비교분석 보고서.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q009.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}
