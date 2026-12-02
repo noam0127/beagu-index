@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.15.09",
-  "name": "직관적인 코트",
-  "summary": "직관적인 코트 · 홈 학교명 검색 및 여백 정돈 · 홈 이동 카드 4개 제거(공통 메뉴 유지) · 실시간 급상승 학교 TOP10 PC 5열 2행·모바일 2열 5행 · 학교 기본카드 하트·조회수 우측 정렬 · 공통 BAEGUINDEX 홈 링크 워드마크 · 중복 렌더링 방지 · 기존 인증·AI·공개 권한 유지",
-  "branch": "ui/intuitive-home-v11509",
+  "version": "v1.15.10",
+  "name": "탐색하는 코트",
+  "summary": "탐색하는 코트 · 시도·교육지원청 반응형 배치 · 선택 지역 및 초기화 · 정렬 하단 소형 레벨업 안내 및 기존 인증 연결 · 로딩·무결과·재시도 개선 · 기존 정렬·인증·공개 권한 유지",
+  "branch": "ui/exploring-court-v11510",
   "baseline": {
-    "version": "v1.15.08",
-    "sha": "9fd039455bfbd4102177214f31ca0e608c47e260"
+    "version": "v1.15.09",
+    "sha": "42b86a2420927df9a00b5af4c8a3b81c8c5eb2a3"
   },
   "scope_type": "public-ui-only",
   "tests": [

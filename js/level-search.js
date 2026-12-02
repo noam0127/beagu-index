@@ -22,6 +22,7 @@
   function showUpgrade(){
     const isLv2=viewerTier>=2;
     $('lv2UpgradeCard').hidden=isLv2;
+    const hint=$('beaguLv2SortHelp'),all=$('beaguAllSorts');if(hint)hint.hidden=isLv2;if(all)all.hidden=!isLv2;
     const option=$('regionSort').querySelector('option[value="housing_price_won"]');
     if(option){option.disabled=!isLv2;option.textContent=isLv2?'공동주택 평균 공시가격':'🔒 공시가격 (Lv.2)';}
     if(!isLv2&&$('regionSort').value==='housing_price_won')$('regionSort').value='school_name';
@@ -318,7 +319,7 @@
       select.replaceChildren(new Option('전체 교육청·교육지원청',''));
       const values=[...new Set(Array.isArray(result.offices)?result.offices:[])].filter(x=>typeof x==='string');
       for(const value of values) select.add(new Option(shortOfficeName(value,region),value));
-      select.disabled=false;
+      select.disabled=false;window.BeaguRegionExplore?.sync();
     }catch(err){
       if(run!==officeLoadSerial)return;
       if(err.stale)return;
@@ -328,6 +329,8 @@
     }
   });
   $('officeSelect').addEventListener('change', () => search(true));
+  $('beaguRegionReset')?.addEventListener('click',()=>{clearTimeout(timer);++officeLoadSerial;$('regionSelect').value='';$('officeSelect').replaceChildren(new Option('시도를 먼저 선택하세요',''));$('officeSelect').disabled=true;$('regionSort').value='school_name';sortDirection='asc';updateSortDirection();void search(true);$('regionSelect').focus();});
+  window.BeaguRegionExplore?.sync();
   // 지역 찾기만 선택형 정렬을 사용합니다. 서버는 페이지 나누기 전에 정렬합니다.
   $('regionSort').addEventListener('change',()=>{
     if(!SORTS.has($('regionSort').value)||($('regionSort').value==='housing_price_won'&&viewerTier<2)){showUpgrade();return;}
@@ -1015,7 +1018,7 @@
     $('pageInfo').textContent = `${page + 1} / ${pages || 1}`;
     $('prevPage').disabled = page === 0;
     $('nextPage').disabled = page + 1 >= pages;
-    if (!list.length) { host.append(make('div','empty','검색 결과가 없습니다.')); return; }
+    if (!list.length) { if(window.BeaguRegionExplore)window.BeaguRegionExplore.empty(host,mode,()=>{$('officeSelect').value='';void search(true);});else host.append(make('div','empty','검색 결과가 없습니다.')); return; }
     for (const school of list) {
       const {card,open:button,detail,experience}=BeaguSchoolSearchCard.createCard(school,{
         level:viewerTier,
@@ -1140,11 +1143,12 @@
     const region = mode === 'region' ? $('regionSelect').value : '';
     const office = mode === 'region' ? $('officeSelect').value : '';
     const request = ++serial;
+    window.BeaguRegionExplore?.sync();
     if ((mode === 'school' && !q) || (mode === 'region' && !region)) {
       visiblePageSchools=[];
       $('results').replaceChildren(); $('resultCount').textContent = ''; $('pager').hidden = true; return;
     }
-    $('resultCount').textContent = '검색 중...';
+    $('resultCount').textContent = '검색 중...';$('pager').hidden=true;visiblePageSchools=[];current2026.clear();window.BeaguRegionExplore?.loading($('results'));
     const searchTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     try {
@@ -1181,7 +1185,7 @@
       if(error.unauthorized){loggedOut('인증이 만료되었습니다. 참여코드로 다시 로그인해주세요.');return;}
       console.error(error);
       $('resultCount').textContent = '';
-      $('results').replaceChildren(make('div', 'empty', '검색에 실패했습니다.'));
+      $('pager').hidden=true;if(window.BeaguRegionExplore)window.BeaguRegionExplore.error($('results'),()=>void search(false));else $('results').replaceChildren(make('div', 'empty', '검색에 실패했습니다.'));
     } finally {
       if(request===serial)
         window.BeaguPerf?.record('school_search',performance.now()-perfStarted,perfSucceeded);

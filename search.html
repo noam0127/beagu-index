@@ -129,6 +129,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script defer src="js/beagu-communication-court-v11406.js?v=11500-phase1-11508-compact"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11500-phase1-11508-compact">
 <link rel="stylesheet" href="styles/beagu-intuitive-court-v11509.css?v=11509">
+<link rel="stylesheet" href="styles/beagu-region-explore-v11510.css?v=11510">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 </head>
 <body class="beagu-ui-page beagu-page-search">
@@ -176,7 +177,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 
 </section>
   
-<section id="regionPanel" role="tabpanel" aria-labelledby="regionTab">
+<section id="regionPanel" class="beagu-region-explore" role="tabpanel" aria-labelledby="regionTab">
   <div class="field-group"><label class="field-label" for="regionSelect">1. 시도 선택</label>
     <select id="regionSelect" class="region-select">
       <option value="">17개 시도·재외한국학교 선택</option>
@@ -187,6 +188,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     <select id="officeSelect" class="region-select" disabled><option value="">시도를 먼저 선택하세요</option></select>
   </div>
   
+<div class="beagu-region-selection"><span id="beaguRegionSelection" role="status">시·도를 선택해 주세요.</span><button id="beaguRegionReset" type="button">초기화</button></div>
   <div class="beagu-search-sort beagu-public-sort">
      <label for="publicSort">정렬 기준</label>
      <div class="beagu-sort-controls">
@@ -205,7 +207,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
        </select>
        <button id="publicSortDirection" class="beagu-sort-direction" type="button" aria-label="현재 오름차순, 내림차순으로 전환" title="현재 오름차순 · 클릭하면 내림차순">↑</button>
      </div>
-     <p id="publicSortLevelHelp" class="beagu-public-sort-help"><span aria-hidden="true">🔒</span> 추가 정렬은 <a href="search-lv1.html">Lv.1 인증 후 이용</a>할 수 있습니다.</p>
+     <p id="publicSortLevelHelp" class="beagu-public-sort-help beagu-sort-level-prompt"><span aria-hidden="true">🔒</span> Lv.1 레벨업 시 배구지수·학생수·조회수·교원 비율 등 정렬 확장. <a href="search-lv1.html" id="beaguSortUpgrade">레벨업 →</a></p>
    </div>
 </section>
 <div id="resultCount" class="result-count" aria-live="polite"></div>
@@ -229,6 +231,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/beagu-region-explore-v11510.js?v=11510"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=11402"></script>
@@ -449,7 +452,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     prevPage.disabled=page===0;
     nextPage.disabled=page+1>=pages;
     if (!schools.length) {
-      results.innerHTML='<div class="empty">검색 결과가 없습니다.</div>';
+      window.BeaguRegionExplore.empty(results,mode,()=>{officeSelect.value='';void loadSchools(true);});
       return;
     }
     schools.forEach(school => {
@@ -486,10 +489,12 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const office=mode==='region' ? officeSelect.value : '';
     const token=++searchSerial;
     visibleSchools=[];
+    window.BeaguRegionExplore.sync();
     if ((mode==='school' && !keyword) || (mode==='region' && !region)) {
       results.replaceChildren();resultCount.textContent='';pager.hidden=true;return;
     }
     resultCount.textContent='검색 중...';pager.hidden=true;
+    window.BeaguRegionExplore.loading(results);
     const loadingTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     try {
@@ -539,7 +544,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       if (token!==searchSerial) return;
       console.error('학교 검색 오류:',error);
       resultCount.textContent='';pager.hidden=true;
-      results.innerHTML='<div class="empty">학교 검색 중 오류가 발생했습니다.</div>';
+      window.BeaguRegionExplore.error(results,()=>void loadSchools(false));
     } finally {
       if(token===searchSerial)
         window.BeaguPerf?.record('school_search',performance.now()-perfStarted,perfSucceeded);
@@ -558,6 +563,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     void loadSchools(true);
   });
   syncSortDirection();
+  document.getElementById('beaguRegionReset').addEventListener('click',()=>{clearTimeout(searchTimer);regionSelect.value='';populateOffices('');publicSort.value='school_name';sortDirection='asc';syncSortDirection();void loadSchools(true);regionSelect.focus();});
+  window.BeaguRegionExplore.sync();
   searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadSchools(true),250);});
   searchInput.addEventListener('keydown',event=>{
     if(event.key!=='Enter'||event.isComposing||!searchInput.value.trim())return;
