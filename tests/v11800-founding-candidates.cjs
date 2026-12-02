@@ -51,3 +51,8 @@ assert.match(server,/p_actor:actor.id,p_session:actor.session,p_page:page/);
 assert.match(sql,/ORDER BY participant_no LIMIT 25/);
 assert.doesNotMatch(sql,/\b(identity_code|referral_token_sha256|browser_sha256|device_secret_sha256)\b/);
 console.log("PASS: participation snapshot validation and source contract");
+
+assert.equal((sql.match(/AS \$\$/g)||[]).length,4,"All four function bodies must be dollar-quoted");
+assert.equal((sql.match(/^\$\$;$/gm)||[]).length,4,"All four function bodies must close correctly");
+assert.doesNotMatch(sql,/AS \$\n|^\$;$/m);
+console.log("PASS: SQL function-body delimiter contract");
