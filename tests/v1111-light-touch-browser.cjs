@@ -290,7 +290,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const brag=page.locator('.arcade-result-brag[href="https://indischool.com/tweets/channels/lounge"]');
   assert.equal(await brag.count(),1);assert.equal(await brag.getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
   const resultLinks=await page.locator('.arcade-result-brag').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
-  if(resultLinks.length>1)assert.deepEqual(resultLinks,['https://indischool.com/tweets/channels/lounge','/go/game-end/?src=game-other','/go/?src=game-other']);
+  assert.equal(new URL(page.url()).pathname,'/teacher-run.html');assert.deepEqual(resultLinks,['https://indischool.com/tweets/channels/lounge','/go/game-end/?src=game-run','/go/?src=game-run']);
   await page.getByRole('button',{name:'↻ 다시 하기',exact:true}).click();
   await page.waitForFunction(()=>window.__run4Fixture.snapshot().state==='playing'&&window.__run4Fixture.snapshot().clock===0);
   assert.equal((await page.evaluate(()=>window.__run4Fixture.snapshot())).leave.used,0);
