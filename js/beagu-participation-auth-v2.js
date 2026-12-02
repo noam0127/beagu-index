@@ -6,7 +6,7 @@
  try { if(window.self !== window.top) return; } catch (_) { return; }
  const KEY='beagu-level-session-v1';
  const ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
- const survey='https://forms.gle/TPyCakK6Sj2zchRy7';
+ const survey='/go/survey/';
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
  let rebindRequested=false,busy=false,expiresAt='',lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;

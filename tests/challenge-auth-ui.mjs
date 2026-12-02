@@ -24,7 +24,7 @@ assert.match(html,/<h2 id="challengeAccessTitle">참여코드 입력<\/h2>/);
 assert.match(html,/id="challengeAccessForm" class="beagu-auth-form"[^>]*hidden/);
 assert.match(html,/id="challengeProtected" hidden/);
 assert.match(html,/id="challengeAccessToggle"[^>]*type="button"[^>]*aria-pressed="false"/);
-assert.match(html,/href="https:\/\/forms\.gle\/TPyCakK6Sj2zchRy7"/);
+assert.match(html,/href="\/go\/survey\/"/);
 assert.ok(!local.includes('background:#2563eb'),'The challenge does not duplicate the common button theme');
 assert.match(code,/api\('verify',\{\},token\)/,'Session verification remains server-side');
 assert.match(code,/Number\.isInteger\(level\)&&level>=1/,'Lv0 stays locked');

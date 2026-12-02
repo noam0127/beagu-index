@@ -54,7 +54,11 @@
    const save=text("button","arcade-result-save","💾 게임결과 저장");save.type="button";save.disabled=true;
    const brag=text("a","arcade-result-brag","자랑하기 ↗");brag.href=LOUNGE;brag.target="_blank";brag.rel="noopener noreferrer";
    const msg=text("p","arcade-result-status","");msg.setAttribute("role","status");msg.setAttribute("aria-live","polite");
-   buttons.append(save,brag);section.append(text("p","beagu-survey-limit","게임 속 상황과 난이도는 실제 학교의 근무환경이나 특정 교직원의 행동을 재현·평가한 결과가 아닙니다."),buttons,msg);
+   const page=root.location?.pathname||"";
+   const source=page.endsWith("/teacher-volleyball.html")?"game-volley":page.endsWith("/teacher-run.html")?"game-run":"game-other";
+   const survey=text("a","arcade-result-brag","배구지수 조사 참여하기 ↗");survey.href="/go/game-end/?src="+source;survey.target="_blank";survey.rel="noopener noreferrer";
+   const home=text("a","arcade-result-brag","배구지수 홈페이지 ↗");home.href="/go/?src="+source;home.target="_blank";home.rel="noopener noreferrer";
+   buttons.append(save,brag,survey,home);section.append(text("p","beagu-survey-limit","게임 속 상황과 난이도는 실제 학교의 근무환경이나 특정 교직원의 행동을 재현·평가한 결과가 아닙니다."),buttons,msg);
    section.hidden=false;section.scrollTop=0;
    const prepared=()=>{if(ticket!==serial)return;save.disabled=!blob;msg.textContent=blob?"":"이미지를 만들 수 없습니다.";};
    try{snapshot=makeSnapshot(canvas,data);snapshot.toBlob(b=>{if(ticket!==serial)return;blob=b;prepared();},"image/png");}catch(_){prepared();}
