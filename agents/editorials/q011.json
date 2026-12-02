@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q011",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수 연도별 조사 체계와 시계열 비교 조건",
+  "body": "질문: 매년 조사하는 이유는 무엇인가? 답변: 학교 구성과 관행이 변화하므로 조사연도를 구분하여 기록한다. 2024~2025 동일 학교 분석에서 업무분장 관련 점수 -8.0점, 방학 중 근무 관련 점수 +10.0점의 방향이 관찰되었다. 동일 개인 추적 조사가 아니며 지표별 비교 가능성이 다르므로 일부 값은 탐색적 변화 신호이다. 문항 정의, 척도, 분석 단위와 공통 학교 조건을 대조한다. 출처: 2024~2025 비교분석 요약보고서.",
+  "source": "배구지수 원고 · 2026년 12월 1일 편집본",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q011.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

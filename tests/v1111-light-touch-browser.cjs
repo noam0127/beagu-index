@@ -1,9 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{chromium}=require('playwright');
 const {instrumentTrustedSource,replayInPage}=require('../docs/run4-ranking-preflight/replay-engine.cjs');
+const {execFileSync}=require('node:child_process');
+const releaseContract=require('./helpers/release-contract.cjs');
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
-try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
+try{const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(await fs.readFile('release-info.json','utf8')).version);
+// The retired homepage's historical behavior remains fully exercised in a local-only fixture.
+// Its original markup comes from the verified predecessor, not from a weakened imitation.
+const legacyHome=minimal?execFileSync('git',['show','ea5b49272cfff4afe2ba2eb9d0d4cdbd9e5179f7:index.html'],{encoding:'utf8',maxBuffer:4*1024*1024}):null;
+const fixtureHome=origin+'/index.html'+(minimal?'?legacy_home_fixture=1':'');
+for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const context=await browser.newContext({viewport:{width,height:900},...(tier===0?{hasTouch:true,isMobile:true}:{})});
  try{await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&!sessionStorage.getItem('light-touch-fixture-initialized')){sessionStorage.setItem('light-touch-fixture-initialized','1');if(tier)sessionStorage.setItem('beagu-level-session-v1','a'.repeat(64));}},{origin,tier});
  let sorted=false, detailRequested=false,comparisonRequested=false;let selectedSchool=null,startedSchool=null,officialFixture=false;const officialCalls=[];
@@ -45,7 +52,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  return route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}
  if(u.origin!==origin)return route.abort();const p=decodeURIComponent(u.pathname).replace(/^\/+/, '');if(!p||p.includes('..'))return route.abort();
  try{
-  let body=await fs.readFile(p);
+  let body=p==='index.html'&&minimal&&u.searchParams.get('legacy_home_fixture')==='1'?legacyHome:await fs.readFile(p);
   if(p==='js/run4-official-client-v1.js'&&officialFixture)body=body.toString('utf8').replace('enabled:false,endpoint:','enabled:true,endpoint:');
   if(p==='teacher-run-4-preview.html'||p==='teacher-run.html'){
    if(u.searchParams.get('replay_fixture')==='1')return route.fulfill({contentType:'text/html',body:instrumentTrustedSource(body.toString('utf8'))});
@@ -106,7 +113,22 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }catch{return route.fulfill({status:404,body:''})}});
  const page=await context.newPage();
  await page.clock.setFixedTime(new Date('2026-11-25T14:59:00Z'));
- await page.goto(origin+'/index.html');
+ if(minimal){
+  await page.goto(origin+'/index.html');
+  assert.equal(await page.locator('#beaguLandingTitle').innerText(),'BAEGUINDEX');
+  assert.equal(await page.locator('main > section').count(),2);
+  assert.equal(await page.locator('#beaguTodaySchools,#beagu2026Ranking,.beagu-home-notice,.light-touch-visit,[data-stat]').count(),0);
+  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
+  assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
+  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+  assert.equal(await menu.locator('a').count(),13);await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});
+  await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+  await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
+  assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
+  const notice=page.locator('.minimal-notice-toggle');assert.equal(await notice.getAttribute('aria-expanded'),'false');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
+  console.log('PASS minimal public home, ten rising schools and relocated notice',width,tier);
+ }
+ await page.goto(fixtureHome);
  await page.waitForFunction(()=>document.querySelectorAll('#beaguTodaySchools .beagu-home-school-name').length===2);
  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody').textContent==='공통 검증 공지');
   // Public homepage must not render the deferred TOP10. Preserve the original
@@ -116,7 +138,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const rankPage=await context.newPage();
   try{
    await rankPage.route(origin+'/index.html?ranking_fixture=1',async route=>{
-    const html=await fs.readFile('index.html','utf8');
+    const html=legacyHome??await fs.readFile('index.html','utf8');
     assert.ok(html.includes('id="beagu2026Ranking" hidden'));
     return route.fulfill({contentType:'text/html',body:html.replace('id="beagu2026Ranking" hidden','id="beagu2026Ranking"')});
    });
@@ -148,12 +170,17 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.ok(cardLayout.every(x=>x.year==='2025년 기준'&&x.inside&&x.right&&x.sameRow),JSON.stringify(cardLayout));
  assert.equal(await page.getByText('학교별 근무난이도 게임으로 확인하기',{exact:true}).count(),0);
  assert.equal(await page.getByText('새로고침마다 변경',{exact:true}).count(),0);
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ if(await page.locator('#beagu-primary-nav').count()){
+ const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+ assert.equal(await menu.locator('a').count(),10);
+ if(await toggle.isVisible()){await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
+ else await menu.waitFor({state:'visible'});
+ }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
- assert.equal(await page.locator('.light-touch-visit.card').count(),1);
- const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').bottom,notice:box('.beagu-home-notice').top,columns:getComputedStyle(document.querySelector('.light-touch-visit>div')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
- assert.ok(layout.actions<=layout.schools+1&&layout.visits<=layout.notice+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
+ assert.equal(await page.locator('.beagu-common-footer .light-touch-visit').count(),1);
+ const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').top,notice:box('.beagu-home-notice').bottom,columns:getComputedStyle(document.querySelector('.light-touch-visit>dl')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
+ assert.ok(layout.actions<=layout.schools+1&&layout.notice<=layout.visits+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
  assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
  await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'true');
  await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
@@ -195,16 +222,21 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  await page.goto(origin+'/teacher-volleyball.html?school_id='+tomorrow[1-cardIndex]);
  await page.waitForFunction(()=>document.querySelector('#volley-ready-title')?.textContent==='조사 참여 필요');
  assert.equal(await page.locator('#start').isDisabled(),true);
- await page.goto(origin+(tier?'/search-lv1.html':'/search.html'));
+ await page.goto(origin+(tier?'/search-lv1.html':'/search.html')+'?q='+encodeURIComponent('검증초'));
  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
  assert.equal(await page.locator('#beaguInterest li').count(),10);assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
- assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+ if(await page.locator('#beagu-primary-nav').count()){
+ const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+ assert.equal(await menu.locator('a').count(),10);
+ if(await toggle.isVisible()){await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
+ else await menu.waitFor({state:'visible'});
+ }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
  assert.equal(await page.locator('#beaguTodaySchools').count(),0);
  assert.equal(await page.getByText('2026 자료 공개 기준',{exact:true}).count(),0);
  if(!tier){assert.equal(await page.locator('.beagu-interest-number').count(),0);assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);}
- else{await page.locator('#searchInput').fill('검증초');await page.locator('#results .school-card').first().waitFor();assert.equal(await page.locator('#results .school-card').count(),7);
+ else{assert.equal(await page.locator('#searchInput').inputValue(),'검증초');await page.locator('#results .school-card').first().waitFor();assert.equal(await page.locator('#results .school-card').count(),7);
  // Actual available content width controls the layout, not the window width.
  for(const w of [360,390,768,1024,1440,1920]){
   await page.setViewportSize({width:w,height:900});
@@ -217,7 +249,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#results .school-card .court-school-experience').first().getAttribute('href'),'teacher-run.html?school_id='+fixture[0].school_id);
  await page.locator('.glory-detail-trigger').first().click();await page.waitForFunction(()=>document.querySelector('.glory-detail-trigger[aria-expanded="true"]'));await page.waitForFunction(()=>!!document.querySelector('#results .school-detail[data-loaded="1"]'));assert.equal(detailRequested,true);
  if(tier===1){await page.waitForFunction(()=>!document.querySelector('#results .school-year-details[aria-busy="true"]'));assert.equal(comparisonRequested,true);assert.equal(await page.locator('#searchPanel').isVisible(),true);}
- await page.locator('#regionTab').click();await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
+ await page.goto(origin+'/search-lv1.html');await page.locator('#regionPanel').waitFor({state:'visible'});assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
  assert.equal(await page.locator('#regionSort option[value="housing_price_won"]').isDisabled(),tier<2);
  assert.equal(await page.locator('#regionSort option[value="game_points"]').isDisabled(),false);
  assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"]').count(),tier===2?7:0);
@@ -227,7 +259,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }
  const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert.ok(dims.scroll<=dims.width+1,JSON.stringify(dims));
  if(tier){await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationLogout').click();await page.waitForURL('**/search.html');await page.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='0');assert.equal(await page.locator('#searchPanel').count(),0);
- await page.locator('.beagu-header-code input').fill('FIXTURE01');await page.locator('.beagu-header-code button').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.locator('#schoolTab').click();await page.locator('#searchInput').fill('검증초');await page.locator('#results .school-card').first().waitFor();assert.equal(await page.evaluate(()=>sessionStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
+ await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('FIXTURE01');await page.locator('#beaguParticipationSubmit').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.goto(origin+'/index.html');await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);await page.locator('#homeSchoolSearch').fill('검증초');await page.locator('#homeSchoolSearch').press('Enter');const embedded=page.frameLocator('#homeSchoolProtected');await embedded.locator('#results .school-card').first().waitFor({state:'visible'});assert.equal(await embedded.locator('#results .school-card').count(),7);assert.equal(await embedded.locator('#results .school-card').first().getAttribute('data-access-level'),String(tier));assert.equal(new URL(page.url()).pathname,'/index.html');await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});assert.equal(await page.evaluate(()=>sessionStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   selectedSchool={...selectedSchool,difficulty:'easy',eligible:true};

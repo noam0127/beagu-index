@@ -105,12 +105,15 @@ async function png(page,filename){
  return bytes;
 }
 async function search(page,level){
- await goto(page,level===0?'search.html':'search-lv1.html');
- await page.locator('#searchInput').waitFor({state:'visible'});
- await page.locator('#searchInput').fill('검증초등학교');await page.locator('#searchInput').press('Enter');
- await page.locator('.school-card[data-school-id="1234567"][data-access-level="'+level+'"]').waitFor({state:'visible',timeout:20000});
-  assert.equal(await page.locator('.school-card[data-school-id="1234567"] .court-school-experience').getAttribute('href'),(level===0?'teacher-volleyball.html':'teacher-run.html')+'?school_id=1234567');
- if(level===0)assert.equal(await page.locator('.school-card .beagu-housing-preview').count(),0);
+ await goto(page,'index.html');
+ await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),level,{timeout:15000});
+ await page.locator('#homeSchoolSearch').waitFor({state:'visible'});
+ await page.locator('#homeSchoolSearch').fill('검증초등학교');await page.locator('#homeSchoolSearch').press('Enter');
+ const scope=level===0?page.locator('#homeSchoolCards'):page.frameLocator('#homeSchoolProtected');
+ assert.equal(new URL(page.url()).pathname,'/index.html');
+ await scope.locator('.school-card[data-school-id="1234567"][data-access-level="'+level+'"]').waitFor({state:'visible',timeout:20000});
+  assert.equal(await scope.locator('.school-card[data-school-id="1234567"] .court-school-experience').getAttribute('href'),(level===0?'teacher-volleyball.html':'teacher-run.html')+'?school_id=1234567');
+ if(level===0)assert.equal(await scope.locator('.school-card .beagu-housing-preview').count(),0);
 }
 (async()=>{
  const out=path.resolve('artifacts/v1112');await fs.mkdir(out,{recursive:true});
