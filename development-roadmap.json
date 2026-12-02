@@ -2022,6 +2022,29 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 93,
+      "version": "v1.15.15",
+      "name": "편안한 코트",
+      "scope": "편안한 코트 · 인간용 메뉴 4개 및 모바일 팝업 · 헤더 위치·기본카드 정렬 · AI 활용·기본정보·연도별 기록·조사 결과 제자리 전환 · 로봇용 정적 링크와 기존 인증·개인정보·방문 기록 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "ui/mobile-comfort-v11515-preview",
+      "baseline_sha": "d3d3b9b0849530ca9d81625243d40c1937ee4a27",
+      "dependencies": [
+        "v1.15.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {
