@@ -45,6 +45,69 @@
     }
     return result.data;
   }
+
+  // Read-only founding supporter candidates. No assignment or access-level changes.
+  function foundersPanel() {
+    let panel = $("adminFoundingCandidates");
+    if (panel) return panel;
+    panel = node("section","ranking-card");
+    panel.id = "adminFoundingCandidates";
+    panel.hidden = true;
+    const heading = node("h4","","창립 서포터 후보 · 최초 이메일 등록");
+    const message = node("p","subtle","관리자 인증 후 조회합니다.");
+    message.id = "adminFoundingStatus";
+    message.setAttribute("role","status");
+    const rows = node("div");
+    rows.id = "adminFoundingRows";
+    panel.append(heading,message,rows);
+    $("adminMemberManagement").querySelector(".admin-member-metrics").after(panel);
+    return panel;
+  }
+  function clearFounders(message, visible) {
+    const panel = foundersPanel();
+    panel.hidden = !visible;
+    $("adminFoundingRows").replaceChildren();
+    text("adminFoundingStatus",message);
+  }
+  function validFounders(data) {
+    if (data?.state !== "review_required" || !Array.isArray(data.candidates) ||
+        data.candidates.length !== 2) return false;
+    const [a,b] = data.candidates;
+    const valid = (r,i) => r && r.ordinal === i &&
+      typeof r.id === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id) &&
+      typeof r.registered_at === "string" && Number.isFinite(Date.parse(r.registered_at));
+    return valid(a,1) && valid(b,2) && a.id.toLowerCase() !== b.id.toLowerCase() &&
+      Date.parse(a.registered_at) < Date.parse(b.registered_at);
+  }
+  async function refreshFounders(seq) {
+    if (role !== "owner") { clearFounders("",false); return; }
+    clearFounders("최초 등록 기록 확인 중",true);
+    try {
+      const data = await request("founding_candidates");
+      if (seq !== serial || role !== "owner") return;
+      if (!validFounders(data)) {
+        clearFounders("후보를 확정할 수 없습니다. 등록 기록을 검토해 주세요.",true);
+        return;
+      }
+      const rows = $("adminFoundingRows");
+      for (const member of data.candidates) {
+        const line = node("div","admin-member-detail-line");
+        const label = node("strong","","창립 서포터 " + String(member.ordinal).padStart(3,"0") + "호 후보");
+        const info = node("span","",date(member.registered_at) + " · 인증 완료 · 이메일 광고 동의 미확인");
+        const button = node("button","secondary member-mini-action","기존 회원 상세");
+        button.type = "button";
+        button.addEventListener("click",() => { if (role === "owner") void showDetail(member.id); });
+        line.append(label,info,button);
+        rows.append(line);
+      }
+      text("adminFoundingStatus","후보 2명 · S+ 미부여 · 테스트 계정 및 등록 이력 검토 필요");
+    } catch {
+      if (seq !== serial || role !== "owner") return;
+      clearFounders("후보 조회 불가 · 서버 기능 승인 및 적용 필요",true);
+    }
+  }
+
   function status(message, error = false) {
     text("adminMembersStatus", message);
     $("adminMembersStatus").classList.toggle("admin-members-error", error);
@@ -78,6 +141,7 @@
   async function refresh() {
     if (!role) return;
     const seq = ++serial;
+    void refreshFounders(seq);
     status("회원 목록을 불러오는 중입니다.");
     $("adminMembersPrev").disabled = true;
     $("adminMembersNext").disabled = true;
@@ -222,6 +286,8 @@
   }
   function reset() {
     role = "";serial++;selectedId = "";page = 1;search = "";total = 0;
+    clearFounders("",false);
+    $("adminMemberDetail").replaceChildren();
     $("adminMemberDetailPanel").hidden = true;
     $("adminMembersRows").replaceChildren();
     for (const id of ["adminMembersTotal","adminMembersAdminCount",
