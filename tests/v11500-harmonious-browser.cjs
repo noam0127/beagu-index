@@ -65,7 +65,9 @@ const server=http.createServer((req,res)=>{
    for(const type of comfort.summaries)assert.ok(['disclosure-closed','disclosure-open','none'].includes(type),file+' disclosure marker '+type);
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
-   assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=1200,file+' bounded main '+comfort.mainWidth);
+   const wideSearch=width>=769&&['search.html','search-lv1.html'].includes(file);
+   assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
+   if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
    if(comfort.title!==null){assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(robot){
@@ -244,7 +246,10 @@ const server=http.createServer((req,res)=>{
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible',timeout:5000});
-     strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');strictAssert.equal(await p.locator('#reportSurvey').isVisible(),false);
+     strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
+     const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),!(tier===1&&selectedYear==='2026'),'selected survey inside history obeys level');
+     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),tier===1&&selectedYear==='2026');
      strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
      await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');

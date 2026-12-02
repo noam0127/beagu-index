@@ -125,7 +125,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
   await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
-  const notice=page.locator('.minimal-notice-toggle');assert.equal(await notice.getAttribute('aria-expanded'),'false');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
+  assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
+  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
+  assert.equal(await page.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
+  assert.equal(await page.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
+  assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
+  assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
   console.log('PASS minimal public home, ten rising schools and relocated notice',width,tier);
  }
  await page.goto(fixtureHome);
@@ -181,9 +186,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('.beagu-common-footer .light-touch-visit').count(),1);
  const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').top,notice:box('.beagu-home-notice').bottom,columns:getComputedStyle(document.querySelector('.light-touch-visit>dl')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
  assert.ok(layout.actions<=layout.schools+1&&layout.notice<=layout.visits+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
- assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
- await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'true');
- await page.locator('.minimal-notice-toggle').click();assert.equal(await page.locator('.minimal-notice-toggle').getAttribute('aria-expanded'),'false');
+ assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
+  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
+  assert.equal(await page.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
+  assert.equal(await page.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
+  assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
+  assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
  await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#beaguTodaySchools .beagu-home-school-name').length===2);
  const refreshed=await ids();assert.ok(refreshed.every((id,i)=>id!==today[i]),JSON.stringify({today,refreshed}));
  await page.clock.setFixedTime(new Date('2026-11-25T15:00:01Z'));
