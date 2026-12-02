@@ -6,8 +6,9 @@ for(const p of ['js/beagu-survey-fold-v1.js','js/challenge.js','js/challenge-lev
  execFileSync(process.execPath,['--check',new URL('../'+p,import.meta.url).pathname]);
 }
 const fold=read('js/beagu-survey-fold-v1.js'),pattern=/^(.+?[.!?])(?:\s+)([\s\S]+)$/;
-assert.ok(fold.includes(String(pattern)));
-assert.deepEqual('첫 문장입니다. 나머지 안내입니다.'.match(pattern).slice(1),['첫 문장입니다.','나머지 안내입니다.']);
+assert.match(fold,/summary\.textContent='자료 해석 시 유의사항'/);
+assert.match(fold,/tail\.textContent=value/,'Preserve the entire survey interpretation in the folded body');
+assert.match(fold,/details\.append\(summary,tail\)/);
 const html=read('challenge.html'),capture=read('js/challenge.js'),referral=read('js/challenge-referral-v1.js'),access=read('js/challenge-access-v1.js'),account=read('js/challenge-level3-v1.js'),header=read('js/beagu-participation-auth-v2.js');
 assert.match(html,/<button id="level3Upgrade"[^>]*>계정 생성<\/button>/);
 assert.ok(html.includes('id="challengeLoginCode"'));

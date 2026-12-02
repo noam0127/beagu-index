@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q007",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수 조사 방법론·대표성·학술적 타당성의 한계",
+  "body": "질문: 전국 교사의 대표 통계인가? 답변: 자발적 참여 조사이므로 확률표본 기반 대표 통계로 해석할 수 없다. 2025년 전체 분석 응답은 2,626건이며 문항별 유효 응답 수가 다르다. 학교 집계값 분석과 개인 응답 분석은 구분한다. 일부 학교별 편집 자료에는 결측 및 계산 참조 오류가 보고되었으므로 종합점수의 무비판적 활용을 피한다. 학술적 타당도는 측정 개념과 검증 방법에 따라 별도로 평가한다. 출처: 2025 연차 분석보고서 및 독립분석 보고서.",
+  "source": "배구지수 원고 · 2026년 12월 1일 편집본",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q007.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

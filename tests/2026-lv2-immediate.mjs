@@ -1,3 +1,4 @@
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {releaseMetrics} from '../supabase/functions/_shared/release-policy.mjs';
@@ -25,6 +26,15 @@ assert.ok(!sql.includes("r.approved_at <= now()-interval '24 hours'"),'New Lv2 R
 assert.ok(sql.includes("revoke all on function public.beagu_2026_lv2_released_question_results(text) from public, anon, authenticated;"));
 assert.ok(sql.includes("grant execute on function public.beagu_2026_lv2_released_question_results(text) to service_role;"));
 const api=read('supabase/functions/beagu-level-api/index.ts');
+const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
+if(manual){
+ assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"));
+ assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"));
+ assert.ok(api.includes("level===2?filterEdited2026Results(finalRow?.questions)"));
+ assert.ok(api.includes("releaseMetrics(metrics.data||[],catalog.data||[],level,false)"));
+ assert.ok(api.includes("tier>verifiedTier")&&api.includes("level>verifiedLevel"));
+ assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results|beagu_2026_released_question_results/);
+}else{
 assert.ok(api.includes("if(level>=2&&tierPublished2026){")&&api.includes("beagu_2026_lv2_released_question_results"));
 assert.ok(api.includes("if(level===1&&tierPublished2026){")&&api.includes("beagu_2026_released_question_results")); 
 assert.ok(api.includes("beagu_2026_level_school_published"),"tier gate mandatory");
@@ -32,4 +42,5 @@ assert.ok(api.includes("releaseMetrics(metrics.data||[],catalog.data||[],level,l
 assert.ok(api.includes("if(tier>=2)"));
 assert.ok(api.includes("tier>verifiedTier"));
 assert.ok(api.includes("beagu_2026_edited_read_v1"));
+}
 console.log('PASS 2026 Lv2 immediate approval / Lv1 cooldown / privacy regression');
