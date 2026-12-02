@@ -1,9 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{chromium}=require('playwright');
 const {instrumentTrustedSource,replayInPage}=require('../docs/run4-ranking-preflight/replay-engine.cjs');
+const {execFileSync}=require('node:child_process');
+const releaseContract=require('./helpers/release-contract.cjs');
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
-try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
+try{const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(await fs.readFile('release-info.json','utf8')).version);
+// The retired homepage's historical behavior remains fully exercised in a local-only fixture.
+// Its original markup comes from the verified predecessor, not from a weakened imitation.
+const legacyHome=minimal?execFileSync('git',['show','ea5b49272cfff4afe2ba2eb9d0d4cdbd9e5179f7:index.html'],{encoding:'utf8',maxBuffer:4*1024*1024}):null;
+const fixtureHome=origin+'/index.html'+(minimal?'?legacy_home_fixture=1':'');
+for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const context=await browser.newContext({viewport:{width,height:900},...(tier===0?{hasTouch:true,isMobile:true}:{})});
  try{await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&!sessionStorage.getItem('light-touch-fixture-initialized')){sessionStorage.setItem('light-touch-fixture-initialized','1');if(tier)sessionStorage.setItem('beagu-level-session-v1','a'.repeat(64));}},{origin,tier});
  let sorted=false, detailRequested=false,comparisonRequested=false;let selectedSchool=null,startedSchool=null,officialFixture=false;const officialCalls=[];
@@ -45,7 +52,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  return route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}
  if(u.origin!==origin)return route.abort();const p=decodeURIComponent(u.pathname).replace(/^\/+/, '');if(!p||p.includes('..'))return route.abort();
  try{
-  let body=await fs.readFile(p);
+  let body=p==='index.html'&&minimal&&u.searchParams.get('legacy_home_fixture')==='1'?legacyHome:await fs.readFile(p);
   if(p==='js/run4-official-client-v1.js'&&officialFixture)body=body.toString('utf8').replace('enabled:false,endpoint:','enabled:true,endpoint:');
   if(p==='teacher-run-4-preview.html'||p==='teacher-run.html'){
    if(u.searchParams.get('replay_fixture')==='1')return route.fulfill({contentType:'text/html',body:instrumentTrustedSource(body.toString('utf8'))});
@@ -106,7 +113,22 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }catch{return route.fulfill({status:404,body:''})}});
  const page=await context.newPage();
  await page.clock.setFixedTime(new Date('2026-11-25T14:59:00Z'));
- await page.goto(origin+'/index.html');
+ if(minimal){
+  await page.goto(origin+'/index.html');
+  assert.equal(await page.locator('#beaguLandingTitle').innerText(),'BAEGUINDEX');
+  assert.equal(await page.locator('main > section').count(),2);
+  assert.equal(await page.locator('#beaguTodaySchools,#beagu2026Ranking,.beagu-home-notice,.light-touch-visit,[data-stat]').count(),0);
+  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
+  assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
+  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+  assert.equal(await menu.locator('a').count(),13);await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});
+  await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+  await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
+  assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
+  const notice=page.locator('.minimal-notice-toggle');assert.equal(await notice.getAttribute('aria-expanded'),'false');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
+  console.log('PASS minimal public home, ten rising schools and relocated notice',width,tier);
+ }
+ await page.goto(fixtureHome);
  await page.waitForFunction(()=>document.querySelectorAll('#beaguTodaySchools .beagu-home-school-name').length===2);
  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody').textContent==='공통 검증 공지');
   // Public homepage must not render the deferred TOP10. Preserve the original
@@ -116,7 +138,7 @@ try{for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const rankPage=await context.newPage();
   try{
    await rankPage.route(origin+'/index.html?ranking_fixture=1',async route=>{
-    const html=await fs.readFile('index.html','utf8');
+    const html=legacyHome??await fs.readFile('index.html','utf8');
     assert.ok(html.includes('id="beagu2026Ranking" hidden'));
     return route.fulfill({contentType:'text/html',body:html.replace('id="beagu2026Ranking" hidden','id="beagu2026Ranking"')});
    });
