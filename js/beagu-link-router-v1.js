@@ -30,7 +30,7 @@
  }
  const sourcePattern=/^(?:d(?:00[1-9]|0[1-5][0-9]|06[0-9])|game-volley|game-run|game-other|ext-run09|ext-run10|ext-game|other)$/;
  function sourceFromQuery(search){
-   try{const p=new URLSearchParams(search||"");const v=p.getAll("src");if(p.has("ref")||p.has("proof"))return null;return v.length===0?"other":v.length===1&&sourcePattern.test(v[0])?v[0]:null;}catch{return null;}
+   try{const p=new URLSearchParams(search||"");const v=p.getAll("src");if([...p.keys()].some(k=>k!=="src"))return null;return v.length===0?"other":v.length===1&&sourcePattern.test(v[0])?v[0]:null;}catch{return null;}
  }
  function clickEvent(search,route,url,env){
    const source=sourceFromQuery(search);if(!source||!keys.includes(route))return null;
@@ -56,7 +56,6 @@
  const status=root.document.getElementById("route-status");
  const fallback=root.document.getElementById("route-fallback");
  const timer=new AbortController();
- const timeout=root.setTimeout(()=>timer.abort(),2500);
  let finished=false;
  const finish=(url)=>{
    if(finished)return;finished=true;
@@ -68,6 +67,7 @@
    }catch{}
    root.location.replace(url);
  };
+ const timeout=root.setTimeout(()=>{timer.abort();finish(HOME);},2500);
  root.fetch("https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-link-routing-v1",{method:"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:timer.signal})
  .then(r=>{if(!r.ok)throw Error("CONFIG");return r.json();})
  .then(c=>finish(validConfig(c)?resolve(route,c):HOME)).catch(()=>finish(HOME)).finally(()=>root.clearTimeout(timeout));
