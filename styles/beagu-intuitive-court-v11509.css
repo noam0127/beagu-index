@@ -10,13 +10,13 @@ body.beagu-page-home main.container>.beagu-home-rising{grid-column:1/-1;width:10
 .beagu-home-rising .beagu-interest-head{gap:6px;flex-wrap:wrap;margin-bottom:5px}
 .beagu-home-rising .beagu-interest-head h2{color:var(--rising-ink);font-size:18px;line-height:1.4;min-width:0}
 .beagu-home-rising .beagu-interest-description{color:var(--rising-muted);margin-bottom:10px;overflow-wrap:anywhere}
-.beagu-home-rising .beagu-interest-list{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.beagu-home-rising .beagu-interest-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
 .beagu-home-rising .beagu-interest-item{min-width:0;border:1px solid var(--rising-line);border-radius:8px;background:var(--rising-surface)}
-.beagu-home-rising .beagu-interest-link{box-sizing:border-box;min-height:44px;width:100%;height:100%;padding:7px 8px;gap:6px;color:var(--rising-ink);border-radius:7px}
+.beagu-home-rising .beagu-interest-link{box-sizing:border-box;min-height:44px;width:100%;height:100%;display:grid;grid-template-columns:2ch minmax(0,1fr);align-items:start;align-content:center;padding:8px 6px;gap:3px 5px;color:var(--rising-ink);border-radius:7px}
 .beagu-home-rising .beagu-interest-link:focus-visible{outline:3px solid var(--rising-focus);outline-offset:2px}
 .beagu-home-rising .beagu-interest-school strong,.beagu-home-rising .beagu-interest-school small{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
 .beagu-home-rising .beagu-interest-school small,.beagu-home-rising .beagu-interest-updated{color:var(--rising-muted)}
-.beagu-home-rising .beagu-interest-number{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.beagu-home-rising .beagu-interest-number{grid-column:2;white-space:normal;overflow-wrap:anywhere;min-width:0}
 body.beagu-page-home main.container>.survey-totals,body.beagu-page-home main.container>.beagu-xp{margin:0;padding:12px 14px}
 body.beagu-page-home main.container>.beagu-common-footer{margin-top:0}
 @media(max-width:768px){
