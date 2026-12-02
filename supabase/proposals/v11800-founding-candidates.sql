@@ -54,6 +54,67 @@ $$;
 REVOKE ALL ON FUNCTION public.beagu_admin_founding_candidates_v1(uuid,uuid)
 FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.beagu_admin_founding_candidates_v1(uuid,uuid) TO service_role;
+-- Separate read-only participation snapshot. No raw codes or link tokens returned.
+CREATE FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(p_actor uuid,p_session uuid,p_page integer)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $
+DECLARE result jsonb; page_no integer := greatest(1,least(100000,coalesce(p_page,1)));
+BEGIN
+  IF p_actor IS NULL OR p_session IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.beagu_admin_accounts a
+    WHERE a.user_id=p_actor AND a.enabled IS TRUE AND a.role='owner'
+  ) OR public.beagu_admin_active_mfa_session(p_actor,p_session) IS DISTINCT FROM TRUE THEN
+    RAISE EXCEPTION 'access_denied' USING ERRCODE='42501';
+  END IF;
+  WITH codes AS (
+    SELECT c.participant_no,c.issued_at,
+      EXISTS(SELECT 1 FROM beagu_private.challenge_referral_profiles p WHERE p.campaign=c.campaign AND p.visitor_id=c.visitor_id) AS linked,
+      EXISTS(SELECT 1 FROM public.beagu_level_sessions s WHERE s.identity_campaign=c.campaign AND s.identity_visitor_id=c.visitor_id) AS retained_session,
+      EXISTS(SELECT 1 FROM beagu_private.challenge_device_claims d WHERE d.campaign=c.campaign AND d.visitor_id=c.visitor_id) AS device_claim
+    FROM beagu_private.challenge_identity_codes c WHERE c.campaign='2026'
+  ), profiles AS (
+    SELECT access_level,disabled,upgraded_at,valid_referrals
+    FROM beagu_private.challenge_referral_profiles WHERE campaign='2026'
+  ), events AS (
+    SELECT decision FROM beagu_private.challenge_referral_events WHERE campaign='2026'
+  ), funnel AS (
+    SELECT stage FROM beagu_private.challenge_referral_funnel_events WHERE campaign='2026'
+  ), paged AS (
+    SELECT * FROM codes ORDER BY participant_no LIMIT 25 OFFSET ((page_no-1)*25)
+  )
+  SELECT jsonb_build_object('as_of',statement_timestamp(),'page',page_no,'page_size',25,
+    'issued_codes',(SELECT count(*) FROM codes),
+    'linked_codes',(SELECT count(*) FROM codes WHERE linked),
+    'retained_session_codes',(SELECT count(*) FROM codes WHERE retained_session),
+    'device_claim_codes',(SELECT count(*) FROM codes WHERE device_claim),
+    'issued_links',(SELECT count(*) FROM profiles),
+    'disabled_links',(SELECT count(*) FROM profiles WHERE disabled),
+    'lv2_profiles',(SELECT count(*) FROM profiles WHERE access_level=2),
+    'upgrade_records',(SELECT count(*) FROM profiles WHERE upgraded_at IS NOT NULL),
+    'valid_referrals',(SELECT coalesce(sum(valid_referrals),0) FROM profiles),
+    'credited_events',(SELECT count(*) FROM events WHERE decision='credited'),
+    'already_upgraded_events',(SELECT count(*) FROM events WHERE decision='already_upgraded'),
+    'pending_events',(SELECT count(*) FROM events WHERE decision='pending_quality_review'),
+    'same_device_events',(SELECT count(*) FROM events WHERE decision='same_device'),
+    'open_events',(SELECT count(*) FROM funnel WHERE stage='open'),
+    'proof_events',(SELECT count(*) FROM funnel WHERE stage='proof'),
+    'handoff_events',(SELECT count(*) FROM funnel WHERE stage='handoff'),
+    'rows',coalesce((SELECT jsonb_agg(to_jsonb(paged) ORDER BY participant_no) FROM paged),'[]'::jsonb))
+  INTO result;
+  RETURN result;
+END;
+$;
+REVOKE ALL ON FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(uuid,uuid,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(uuid,uuid,integer) TO service_role;
+CREATE FUNCTION public.beagu_admin_participation_snapshot_v1(p_actor uuid,p_session uuid,p_page integer)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $
+  SELECT beagu_private.beagu_participation_snapshot_internal_v1(p_actor,p_session,p_page);
+$;
+REVOKE ALL ON FUNCTION public.beagu_admin_participation_snapshot_v1(uuid,uuid,integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.beagu_admin_participation_snapshot_v1(uuid,uuid,integer) TO service_role;
+
 COMMIT;
 -- Rollback after reverting Edge Function: DROP FUNCTION public.beagu_admin_founding_candidates_v1(uuid,uuid);
 -- DROP FUNCTION beagu_private.beagu_founding_candidates_internal_v1(uuid,uuid);
+
+-- Additional rollback: DROP FUNCTION public.beagu_admin_participation_snapshot_v1(uuid,uuid,integer);
+-- DROP FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(uuid,uuid,integer);
