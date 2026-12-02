@@ -287,7 +287,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   assert.equal(await page.locator('#choices button').count(),2);assert.match(await page.locator('.arcade-result-metrics').innerText(),/보스 [0-5]\/5/);
   assert.match(await page.locator('#overlayDesc').innerText(),/62세 정년 달성/);assert.equal(await page.locator('.arcade-result-metrics span').count(),4);
   await page.waitForFunction(()=>!document.querySelector('.arcade-result-save').disabled);
-  assert.equal(await page.locator('.arcade-result-brag').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
+  const brag=page.locator('.arcade-result-brag[href="https://indischool.com/tweets/channels/lounge"]');
+  assert.equal(await brag.count(),1);assert.equal(await brag.getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
+  const resultLinks=await page.locator('.arcade-result-brag').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+  if(resultLinks.length>1)assert.deepEqual(resultLinks,['https://indischool.com/tweets/channels/lounge','/go/game-end/?src=game-other','/go/?src=game-other']);
   await page.getByRole('button',{name:'↻ 다시 하기',exact:true}).click();
   await page.waitForFunction(()=>window.__run4Fixture.snapshot().state==='playing'&&window.__run4Fixture.snapshot().clock===0);
   assert.equal((await page.evaluate(()=>window.__run4Fixture.snapshot())).leave.used,0);
