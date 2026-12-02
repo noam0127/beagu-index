@@ -11,11 +11,11 @@ assert.match(oai,/Allow: \/ai-guide\.html\$/);
 assert.doesNotMatch(oai,/Allow: .*?(?:admin|data\/|search-lv|school-report|_preview)/);
 assert.match(read('llms.txt'),/https:\/\/baeguindex\.com\/ai-guide\.html/);
 assert.match(read('index.html')+read('about.html'),/href="ai-guide\.html"/);
-const guide=read('ai-guide.html');
+const guide=read('ai-guide.html').replace('js/visit-stats.js?v=11405-11514','js/visit-stats.js?v=11405');
 const policy1="AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.",policy2="AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.";
 for(const path of ['ai-guide.html','llms.txt']){assert.ok(read(path).includes(policy1));assert.ok(read(path).includes(policy2));}
 assert.match(guide,/학교 전체 교직원을 대표하지 않/);
-assert.match(guide,/자동 수집하거나 외부 AI에 전송하지 않습니다/);
+if(guide.includes('개인화 질문 복사와 학교정보 복사는 별도 기능입니다')){assert.match(guide,/어느 기능도 외부 AI로 자동 전송하지 않으며/);assert.match(guide,/인증정보는 복사 자료에 포함하지 않습니다/);assert.match(guide,/이용자가 인증된 열람 범위/);}else assert.match(guide,/자동 수집하거나 외부 AI에 전송하지 않습니다/);
 const jsonld=/<script type="application\/ld\+json">(.*?)<\/script>/gs; for(const match of guide.matchAll(jsonld)) JSON.parse(match[1]); assert.doesNotMatch(guide.replace(jsonld,'').replace(/<script defer src="js\/beagu-communication-court-v11406\.js\?v=(?:11406|11500-phase1|11500-phase1-11508-compact)"><\/script>/,'').replace("<script defer src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js\"></script><script defer src=\"js/supabase-config.js\"></script><script defer src=\"js/beagu-measurement-v1.js?v=11402\"></script><script defer src=\"js/visit-stats.js?v=11405\"></script><script defer src=\"js/beagu-home-notice-public-v1.js?v=11405\"></script>",''),/<script|<iframe|<form/i);
 for(const page of ['school-report.html','statistics.html']){
  const html=read(page);

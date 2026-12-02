@@ -21,3 +21,34 @@ const css=read('styles/beagu-harmonious-court-v11500.css');
 assert.match(css,/\.beagu-nav-toggle\[hidden\]\{display:none!important\}/);
 assert.match(css,/search-tab\[aria-selected="true"\]/);
 console.log('v1.15.00 phase 1: static navigation contracts pass for '+pages.length+' pages');
+
+// v1.15.14: retain the previous access and layout contracts while adding trust checks.
+import releaseContract from './helpers/release-contract.cjs';
+if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('release-info.json')).version)){
+ const {execFileSync}=await import('node:child_process');
+ const {readdirSync}=await import('node:fs');
+ const base='bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
+ const beforeHome=old('index.html'),afterHome=read('index.html');
+ assert.equal(afterHome.replaceAll('-11514"></script>','"></script>'),beforeHome,'minimal home unchanged except visit script cache key');
+ for(const p of [...pages,'result.html']){
+  const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
+  if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=[\w-]+-11514"/,p);
+ }
+ for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
+ for(const dir of ['publications/human','agents/editorials']){
+  for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
+ }
+ for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),old(p));
+ const diff=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});assert.doesNotMatch(diff,/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
+ assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
+ const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);
+ assert.equal(rows.length,11);assert.equal(rows.reduce((n,x)=>n+x[0],0),785);for(const [n,p] of rows)assert.equal(Number((100*n/785).toFixed(1)),p);
+ const reportMeta=JSON.parse(report.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(reportMeta.mainEntity.isBasedOn,'https://baeguindex.com/research.html#q50-2026-11-27');
+ assert.match(report,/11개 항목은 2026년 11월 27일 확인 기준 Q50 유효 응답 785건 전체/);
+ for(const path of ['methodology.html','ai-guide.html','school-report.html']){const h=read(path);assert.match(h,/교사 부담 방향/);assert.match(h,/수직성 백분위/);}
+ assert.match(read('statistics.html'),/id="compareTrustNote"/);
+ assert.match(read('admin.html'),/data-site="estimated_unique_visitors"/);
+ assert.match(read('js/visit-stats.js'),/removeItem\(aggregateKey\)/);assert.doesNotMatch(read('js/visit-stats.js'),/setItem\(aggregateKey|return data;|el\.textContent/);
+ console.log('PASS trust guide, exact Q50 totals, minimal home, unchanged originals and access sources, no visitor aggregate cache');
+}

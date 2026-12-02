@@ -6,6 +6,7 @@ const failures=[];let current='startup';let visited=0;
 function record(e){const message=current+': '+(e?.message||String(e));failures.push(message);console.error('FAIL '+message);}
 const assert=Object.fromEntries(['equal','deepEqual','ok'].map(k=>[k,(...args)=>{try{strictAssert[k](...args)}catch(e){record(e)}}]));
 const root=path.resolve(__dirname,'..');
+const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPrivateVisitCache',JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version);
 const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
 const labels=['홈','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
@@ -24,11 +25,18 @@ const server=http.createServer((req,res)=>{
   const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:!robot});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   const page=await context.newPage();
+  if(trusting&&!robot)await page.addInitScript(()=>{if(['/index.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
   for(const file of pages){
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    try{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
+   if(trusting){
+    assert.equal(await page.locator('[data-stat="today"],[data-stat="month"],[data-stat="total"]').count(),0,file+' no public visitor totals');
+    if(file==='statistics.html'){strictAssert.match(await page.locator('#compareTrustNote').innerText(),/공식 학교정보와 자발적 인식조사를 구분/);assert.equal(await page.locator('#compareTrustNote a').getAttribute('href'),'methodology.html');}
+    if(file==='school-report.html'){const dialog=await page.locator('#infoDialog').textContent();strictAssert.match(dialog,/교사 부담 방향/);strictAssert.match(dialog,/수직성 백분위/);}
+    if(!robot&&['index.html','release-policy.html'].includes(file)){await page.waitForFunction(()=>[localStorage,sessionStorage].every(s=>s.getItem('beagu-public-visit-aggregate-v11405')===null));strictAssert.equal(await page.evaluate(()=>localStorage.getItem('beagu-visitor-v1')),'11111111-1111-4111-8111-111111111111','existing visitor identity preserved');}
+   }
    assert.equal(await nav.count(),1,file+' single semantic nav');
    const wordmark=page.locator('.beagu-unified-brand.beagu-wordmark');
    assert.equal(await wordmark.count(),1,file+' one wordmark');

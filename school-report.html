@@ -308,13 +308,13 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
-<dialog id="infoDialog" class="info-dialog" aria-labelledby="dialogTitle"><div class="dialog-header"><h2 id="dialogTitle">자료 해석 안내</h2><button id="closeDialog" type="button" aria-label="닫기">×</button></div><p>2023년은 관행과 빈도를, 2024년은 자율과 강요를 보다 직접적으로 구분하고, 2025년은 여러 조직환경 지표를, 2026년은 수직성·문화유형·업무·시설 등을 조사했습니다. 동일한 이름처럼 보이는 문항도 선택지와 조사 의도가 다를 수 있습니다.</p><p>2025년 전국 백분위는 편집본의 8개 영역 평균값을 1,458개교 안에서 재순위화(PERCENT_RANK)한 수치입니다. 99백분위는 상위 약 1% 수준입니다. 2023·2024년은 당시 검증 공개값이며 산식과 조사 문항이 달라 연도 간 직접 비교는 주의해야 합니다. 공개가 승인된 통계의 산식과 공개 상태를 우선 확인해 주세요.</p><button id="dialogOkay" class="primary-btn" type="button">확인했어요</button></dialog>
+<dialog id="infoDialog" class="info-dialog" aria-labelledby="dialogTitle"><div class="dialog-header"><h2 id="dialogTitle">자료 해석 안내</h2><button id="closeDialog" type="button" aria-label="닫기">×</button></div><p>2023년은 관행과 빈도를, 2024년은 자율과 강요를 보다 직접적으로 구분하고, 2025년은 여러 조직환경 지표를, 2026년은 수직성·문화유형·업무·시설 등을 조사했습니다. 동일한 이름처럼 보이는 문항도 선택지와 조사 의도가 다를 수 있습니다.</p><p>2025년 전국 백분위는 편집본의 8개 영역 평균값을 1,458개교 안에서 오름차순으로 재순위화(PERCENT_RANK × 100)한 수치입니다. 백분위가 높을수록 교사 부담 방향의 평균점수가 상대적으로 높습니다. 99백분위는 점수 순위 상위 약 1% 수준이며 학교의 우열을 뜻하지 않습니다. 2023·2024년은 당시 검증 공개값이며 산식과 조사 문항이 달라 연도 간 직접 비교는 주의해야 합니다. 2026년 수직성 백분위는 등록 편집본의 Q01~Q13 존중 평균을 내림차순으로 상대 순위화한 값입니다. 존중 평균이 높을수록 수직성 백분위는 낮습니다. 높은 백분위는 상대적으로 높은 수직성 방향의 조사값이지 학교 또는 개인의 우열을 뜻하지 않습니다. 공개가 승인된 통계의 산식과 공개 상태를 우선 확인해 주세요.</p><button id="dialogOkay" class="primary-btn" type="button">확인했어요</button></dialog>
 <script>if(location.protocol==='http:' && /^(www\.)?baeguindex\.com$/.test(location.hostname)){location.replace('https:'+location.href.slice(5))}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=11402"></script>
-<script src="js/visit-stats.js?v=11405"></script>
+<script src="js/visit-stats.js?v=11405-11514"></script>
 <script src="js/search-telemetry-v1.js?v=11117-combined1-clean1"></script>
 <link rel="stylesheet" href="styles/school-likes-v1.css?v=11119-court">
 <script src="js/school-likes-v1.js?v=11117"></script>
@@ -2237,7 +2237,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         lines.splice(surveyStart,0,...facts);
       }
       if(tier===0)lines.push('','[세부 조사자료]','열람 권한 제한');
-      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 상위 약 1%이다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 지시: 내가 제공한 현재 레벨의 자료만 사용하여 공식 학교정보와 자발적 인식조사를 구분하고 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 정리해 주세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항은 입력하거나 추정하지 마세요.");
+      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 지시: 내가 제공한 현재 레벨의 자료만 사용하여 공식 학교정보와 자발적 인식조사를 구분하고 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 정리해 주세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항은 입력하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
       await navigator.clipboard.writeText(lines.join('\n'));

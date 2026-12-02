@@ -1,3 +1,13 @@
 # Source manuscripts remain in repository history; omit human edition from website archives.
 /publications/human export-ignore
 /publications/human/** export-ignore
+
+# Exclude internal development records from the immutable Pages archive.
+/.github export-ignore
+/.github/** export-ignore
+/tests export-ignore
+/tests/** export-ignore
+/docs export-ignore
+/docs/** export-ignore
+/development-roadmap.json export-ignore
+/beagu_challenge_redesign.zip export-ignore

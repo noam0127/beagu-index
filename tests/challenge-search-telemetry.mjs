@@ -176,12 +176,12 @@ const visitSource=read('js/visit-stats.js');
 assert.doesNotThrow(()=>new Script(visitSource));
 const counts=['today','month','total'].map(stat=>({dataset:{stat},textContent:'집계 중'}));
 const storedVisitor='11111111-1111-4111-8111-111111111111';
-const visitCalls=[];
+const visitCalls=[],removedKeys=[],storedKeys=[];
 const visitScope={AbortController,setTimeout,clearTimeout,
  window:{setTimeout:()=>0,setInterval:()=>0},
  document:{querySelectorAll:()=>counts,addEventListener:()=>{},visibilityState:'visible'},
- localStorage:{getItem:()=>storedVisitor,setItem:()=>{}},
- sessionStorage:{getItem:()=>null,setItem:()=>{}},
+ localStorage:{getItem:()=>storedVisitor,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
+ sessionStorage:{getItem:()=>null,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
  crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},
  location:{pathname:'/'},
  supabaseClient:{functions:{invoke:async(name,{body})=>{
@@ -195,9 +195,14 @@ assert.equal(visitScope.window.beaguVisitor,storedVisitor);
 assert.equal(visitCalls.length,1);
 assert.equal(visitCalls[0].name,'beagu-telemetry-v2');
 assert.equal(visitCalls[0].args.page,'index');
-assert.equal(counts[0].textContent,'7');
-assert.equal(counts[1].textContent,'91');
-assert.equal(counts[2].textContent,'1,000');
+if(visitSource.includes('const validVisit = raw =>')){
+  assert.equal(await visitScope.window.beaguVisitReady,true);
+  assert.deepEqual(counts.map(x=>x.textContent),['집계 중','집계 중','집계 중']);
+  assert.deepEqual(removedKeys,['beagu-public-visit-aggregate-v11405','beagu-public-visit-aggregate-v11405']);
+  assert.ok(!storedKeys.includes('beagu-public-visit-aggregate-v11405'));
+ }else{
+  assert.equal(counts[0].textContent,'7');assert.equal(counts[1].textContent,'91');assert.equal(counts[2].textContent,'1,000');
+ }
 
 
 // The challenge certificate must be inaccessible before a server-confirmed Level 1 session.

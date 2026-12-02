@@ -3,13 +3,13 @@
   if(window.self!==window.top){const footer=document.querySelector('.beagu-common-footer');if(footer)footer.hidden=true;return;}
   const key = 'beagu-visitor-v1';
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  const cells = [...document.querySelectorAll('[data-stat]')];
-  const show = text => cells.forEach(el => { el.textContent = text; });
+  // Aggregate counts are administrator-only UI. Remove only the obsolete cache;
+  // retain the existing visitor UUID, event identity and all collection semantics.
   const aggregateKey='beagu-public-visit-aggregate-v11405';
-  if(location.pathname.endsWith('/release-policy.html')){
-    try{const saved=JSON.parse(sessionStorage.getItem(aggregateKey)||'null');if(saved&&['today','month','total'].every(k=>Number.isSafeInteger(saved[k])&&saved[k]>=0)){for(const el of cells)el.textContent=saved[el.dataset.stat].toLocaleString('ko-KR');return;}}catch(_){}
-    show('집계 확인 불가');return;
+  for (const store of [() => sessionStorage, () => localStorage]) {
+    try { store().removeItem(aggregateKey); } catch (_) {}
   }
+  if(location.pathname.endsWith('/release-policy.html'))return;
 
   // Use a stable anonymous visitor token; fall back to session storage when
   // persistent browser storage is blocked. Never invent aggregate figures.
@@ -27,7 +27,6 @@
   }
   if (!visitor) {
     window.beaguVisitor = null;
-    show('저장 허용 필요');
     return;
   }
   window.beaguVisitor = visitor;
@@ -79,25 +78,17 @@
     });
   }
 
-  const display = raw => {
+  // Validate the existing Edge response for retry/presence semantics, without
+  // exposing its aggregate counts through the DOM, storage or a public Promise.
+  const validVisit = raw => {
     const result = Array.isArray(raw) ? raw[0] : raw;
     if (!result || typeof result !== 'object') return false;
-    let valid = true;
-    const values = {};
-    for (const stat of ['today','month','total']) {
+    return ['today','month','total'].every(stat => {
       const value = result[stat];
       const n = typeof value === 'number' ? value
         : typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
-      if (!Number.isSafeInteger(n) || n < 0) valid = false;
-      values[stat] = n;
-    }
-    if (!valid) return false;
-    try{sessionStorage.setItem(aggregateKey,JSON.stringify(values));}catch(_){}
-    for (const el of cells) {
-      const n = values[el.dataset.stat];
-      if (Number.isSafeInteger(n)) el.textContent = n.toLocaleString('ko-KR');
-    }
-    return true;
+      return Number.isSafeInteger(n) && n >= 0;
+    });
   };
 
   window.beaguVisitReady = (async () => {
@@ -108,12 +99,10 @@
         // Reuse the same event UUID on retries, preventing duplicate visit events.
         const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page,...dimensions,entry_page:rawPage});
         if (error) throw error;
-        if (display(data)) {visitConfirmed=true;return data;}
+        if (validVisit(data)) {visitConfirmed=true;return true;}
         throw new Error('INVALID_VISIT_STATS');
       } catch (_) {
-        // Never leave the initial placeholder visible after a failed attempt.
         // Keep the original event UUID for bounded, non-overlapping retries.
-        show('집계 확인 불가');
         if (attempt === attempts-1) return null;
         await new Promise(resolve => setTimeout(resolve, 3000 * Math.pow(3,attempt)));
       }
