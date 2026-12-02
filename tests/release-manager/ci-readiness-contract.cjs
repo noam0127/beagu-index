@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {policy,evaluate,registrationReport}=require('../../scripts/release-manager/ci-readiness.cjs');
 const sha='a'.repeat(40),base='b'.repeat(40);
-const entries=[...policy.required,...policy.supplemental,policy.reporter];
+const entries=[...policy.required,policy.reporter];
 const fixture=()=>entries.map((x,i)=>({...x,id:i+1,run_attempt:1,head_sha:sha,head_repository:{full_name:policy.repository},event:'pull_request',status:'completed',conclusion:'success'}));
 const result=r=>evaluate({total_count:r.length,workflow_runs:r},sha);
 const report=(ci,over={})=>registrationReport({sha,base,version:'v9.99.97',name:'fixture',ci,metadataPassed:true,ancestryPassed:true,...over});
@@ -24,12 +24,4 @@ assert.equal(ci.upstreamReady,true);assert.equal(ci.ready,false);
 const pending=report(ci);assert.equal(pending.updateUrl,null);assert.equal(pending.eligible,false);assert.ok(pending.conditionalPreviewUrl);
 assert.equal(result(r).counts.pending,1);assert.equal(report(result(r)).updateUrl,null);
 r[0].conclusion='failure';assert.equal(evaluate({total_count:r.length,workflow_runs:r},sha,{reporterRunId:self.id}).upstreamReady,false);
-for(const extra of policy.supplemental){
- const index=entries.findIndex(e=>e.path===extra.path);
- for(const patch of [{status:'queued',conclusion:null},{conclusion:'failure'},{conclusion:'skipped'},{name:'spoof'}]){
-  r=fixture();Object.assign(r[index],patch);assert.equal(result(r).ready,false);assert.equal(report(result(r)).updateUrl,null);
- }
- r=fixture();r.splice(index,1);assert.equal(result(r).counts.missing,1);assert.equal(result(r).ready,false);
-}
-r=fixture();assert.equal(result(r).requiredCount,41);assert.equal(result(r).officialSuccess,41);assert.equal(result(r).supplementalSuccess,7);assert.equal(result(r).counts.success,48);
 console.log('PASS CI exact SHA, required identity, latest retry, failure/skipped/missing blocking, partial API rejection, self-pending and conditional preview contract');

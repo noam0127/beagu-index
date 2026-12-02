@@ -1,11 +1,17 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const read=p=>fs.readFileSync(p,"utf8");
-const general=["statistics.html","search.html","search-lv1.html","challenge.html","school-report.html","survey.html","teacher-class-diary-play.html","js/level-search.js","js/beagu-participation-auth-v2.js","js/arcade-school-picker-v1.js"];
+const general=["statistics.html","search.html","search-lv1.html","challenge.html","school-report.html","survey.html","js/level-search.js","js/beagu-participation-auth-v2.js","js/arcade-school-picker-v1.js"];
 for(const p of general){
  const s=read(p);
  assert.ok(s.includes("/go/survey/"),p+" permanent link missing");
  assert.doesNotMatch(s,/https?:\/\/(?:forms\.gle\/|docs\.google\.com\/forms\/)/,p+" direct form URL");
+}
+// v1.16.0 scope exception: preserve the existing independent diary game, including its two direct survey links.
+const crypto=require("node:crypto");
+for(const [p,expected] of [["teacher-class-diary-play.html","b55773e697071ab715da0741624d7aaa2051f7c9"],["scripts/test-class-diary-literary-browser.cjs","d8f39c7f8222a0128ee64d527d08ae98414dfeb2"]]){
+ const bytes=fs.readFileSync(p);const blob=crypto.createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+ assert.equal(blob,expected,p+" must remain byte-identical to the operating baseline in this candidate");
 }
 for(const p of ["search.html","search-lv1.html"]){
  const s=read(p);

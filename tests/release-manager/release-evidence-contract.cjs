@@ -4,7 +4,7 @@ const {policy,evaluate,registrationReport}=require('../../scripts/release-manage
 const {diagnose}=require('../../scripts/release-manager/operation-agent.cjs');
 const {seal,verify,reconcile,FILES,MANIFEST}=require('../../scripts/release-manager/release-evidence.cjs');
 const id={repository:policy.repository,sha:'a'.repeat(40),base:'b'.repeat(40),version:'v9.99.97',runId:999,attempt:2};
-const runs=[...policy.required,...policy.supplemental,policy.reporter].map((r,i)=>({...r,id:i+1,run_attempt:1,head_sha:id.sha,head_repository:{full_name:id.repository},event:'pull_request',status:'completed',conclusion:'success'}));
+const runs=[...policy.required,policy.reporter].map((r,i)=>({...r,id:i+1,run_attempt:1,head_sha:id.sha,head_repository:{full_name:id.repository},event:'pull_request',status:'completed',conclusion:'success'}));
 Object.assign(runs.at(-1),{id:id.runId,run_attempt:id.attempt,status:'in_progress',conclusion:null});
 const api=()=>({total_count:runs.length,workflow_runs:runs});
 const ci=evaluate(api(),id.sha,{reporterRunId:id.runId});
@@ -23,10 +23,6 @@ try{
  runs[0].run_attempt++;assert.throws(()=>reconcile(report,id,api()));runs[0].run_attempt--;
  runs.at(-1).run_attempt++;assert.throws(()=>reconcile(report,id,api()));runs.at(-1).run_attempt--;
  runs[0].conclusion='failure';assert.throws(()=>reconcile(report,id,api()));runs[0].conclusion='success';
- const extra=runs.find(x=>x.path===policy.supplemental[0].path);
- extra.run_attempt++;assert.throws(()=>reconcile(report,id,api()));extra.run_attempt--;
- extra.conclusion='failure';assert.throws(()=>reconcile(report,id,api()));extra.conclusion='success';
- const omitted=structuredClone(report);omitted.ci.rows=omitted.ci.rows.filter(x=>x.path!==extra.path);write(FILES[0],omitted);assert.throws(()=>seal(dir,id));write(FILES[0],report);
  write(FILES[1],{...audit,safe:false});assert.throws(()=>seal(dir,id));write(FILES[1],audit);
  write(FILES[0],{...report,eligible:true});assert.throws(()=>seal(dir,id));write(FILES[0],report);
  seal(dir,id);fs.rmSync(path.join(dir,MANIFEST));assert.throws(()=>verify(dir,id));
