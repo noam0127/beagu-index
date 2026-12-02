@@ -77,36 +77,39 @@ const server=http.createServer((req,res)=>{
     if(minimal){
      await nav.waitFor({state:'hidden'});assert.equal(await page.locator('main > section').count(),2,'home only search and rising');assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);
      const controls=await page.evaluate(()=>{const t=document.querySelector('#beagu-nav-toggle').getBoundingClientRect(),a=document.querySelector('#beaguLevelState').getBoundingClientRect(),h=document.querySelector('.beagu-unified-header').getBoundingClientRect();return {left:t.left,right:a.right,tw:t.width,th:t.height,ah:a.height,overlap:t.right>a.left,header:h.height};});assert.ok(controls.left>=0&&controls.right<=width+1&&!controls.overlap&&controls.tw>=44&&controls.th>=44&&controls.ah>=44,'home header accessible '+JSON.stringify(controls));
-     await toggle.click();await nav.waitFor({state:'visible'});await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
+     await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
     }else if(width<=768){
      await nav.waitFor({state:'hidden'});
      const geometry=await page.evaluate(()=>{
       const header=document.querySelector('.beagu-unified-header'),brand=header.querySelector('.beagu-unified-brand'),toggle=header.querySelector('#beagu-nav-toggle'),badge=header.querySelector('#beaguLevelState');
       const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,width:r.width,center:r.top+r.height/2}};
-      return {header:rect(header),brand:rect(brand),toggle:rect(toggle),badge:badge?rect(badge):null,viewport:innerWidth,scroll:document.documentElement.scrollWidth,icon:getComputedStyle(toggle,'::before').content,order:badge?!!(badge.compareDocumentPosition(toggle)&Node.DOCUMENT_POSITION_FOLLOWING):true};
+      return {header:rect(header),brand:rect(brand),toggle:rect(toggle),badge:badge?rect(badge):null,viewport:innerWidth,scroll:document.documentElement.scrollWidth,icon:getComputedStyle(toggle,'::before').content,order:badge?!!(toggle.compareDocumentPosition(badge)&Node.DOCUMENT_POSITION_FOLLOWING):true};
      });
      assert.ok(geometry.header.height>=44&&geometry.header.height<=66,file+' compact header '+JSON.stringify(geometry));
      assert.ok(Math.abs(geometry.brand.center-geometry.toggle.center)<=2,file+' brand/menu on one row');
      assert.ok(geometry.toggle.width>=44&&geometry.toggle.height>=44,file+' 44px menu tap target');
-     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.brand.right<=geometry.toggle.left,file+' controls within viewport');
+     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.toggle.right<=geometry.brand.left,file+' controls within viewport');
      assert.equal(geometry.icon,'""',file+' menu icon');
-     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.brand.right<=geometry.badge.left&&geometry.badge.right<=geometry.toggle.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' level before menu in keyboard order');}
+     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.toggle.right<=geometry.brand.left&&geometry.brand.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
      // Actual interaction on every page with the shared navigation.
      // The header may be under the automatic challenge-entry modal: close that first.
      const overlay=page.locator('#beaguParticipationOverlay');
      if(await overlay.isVisible())await page.keyboard.press('Escape');
+     const headerBefore=await page.locator('.beagu-unified-header').evaluate(e=>e.getBoundingClientRect().height);
      await toggle.click();
      await nav.waitFor({state:'visible'});
+     assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
+     assert.equal(await page.locator('.beagu-unified-header').evaluate(e=>e.getBoundingClientRect().height),headerBefore,'overlay menu no layout shift');
      assert.equal(await toggle.getAttribute('aria-expanded'),'true');
      await page.keyboard.press('Escape');
      await nav.waitFor({state:'hidden'});
      assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,file+' Escape restores focus');
      // Dedicated interaction coverage on the home page, without changing its static links.
      if(file==='index.html'){
-      await toggle.click();await nav.waitFor({state:'visible'});
+      await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
       await page.locator('main h1').click();await nav.waitFor({state:'hidden'});
-      await toggle.click();await nav.waitFor({state:'visible'});
-      await nav.locator('a').first().focus();
+      await toggle.click();await nav.waitFor({state:'visible'});assert.equal(await nav.locator('a:visible').count(),4,'human menu four destinations');
+      await nav.locator('a:visible').first().focus();
       await page.setViewportSize({width:1280,height:900});await toggle.waitFor({state:'hidden'});await nav.waitFor({state:'visible'});
       await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await nav.waitFor({state:'hidden'});
       assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,'rotation restores focus when nav collapses');
@@ -189,9 +192,10 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
    await page.locator('#mainContent').waitFor({state:'visible'});
    const jumps=page.locator('#reportDetailJumps');
-   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportBasicCard']);
-   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
-   await jumps.getByRole('link',{name:'배구지수',exact:true}).click();strictAssert.equal(new URL(page.url()).hash,'#reportBasicCard');
+   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools']);
+   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
+   strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
+   await jumps.getByRole('link',{name:'AI 활용',exact:true}).click();strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'ai');
    strictAssert.equal(await page.locator('#yearGrid [role="tab"]').count(),0,'Lv0 historical tab data absent');
    strictAssert.equal(await page.locator('#reportSurvey').isVisible(),false);
    strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'','Lv0 AI panel stays expanded');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),true,'Lv0 copy button remains visible');
@@ -234,19 +238,19 @@ const server=http.createServer((req,res)=>{
      await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible'});
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
-     strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
+     strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools','#reportHistory','#reportSurvey']);
      // Fragment navigation must not re-run school selection or clear verified access.
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
-     strictAssert.equal(new URL(p.url()).hash,'#reportHistory');
-     strictAssert.equal(await p.locator('#reportHistory').evaluate(el=>el===document.activeElement),true,'Lv'+tier+' focus reaches history');
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
+     strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');strictAssert.equal(await p.locator('#reportSurvey').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
      await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
      await p.locator('#reportDetailJumps').getByRole('link',{name:'조사 결과'}).click();
-     strictAssert.equal(new URL(p.url()).hash,'#reportSurvey');
-     strictAssert.equal(await p.locator('#reportSurvey').evaluate(el=>el===document.activeElement),true,'survey destination focus');
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'survey');
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands in place');strictAssert.equal(await p.locator('#reportHistory').isVisible(),false);
      strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
