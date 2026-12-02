@@ -179,10 +179,20 @@ const server=http.createServer((req,res)=>{
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
+     // Fragment navigation must not re-run school selection or clear verified access.
+     let navigationRequests=0;
+     p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(new URL(p.url()).hash,'#reportHistory');
+     strictAssert.equal(await p.locator('#reportHistory').evaluate(el=>el===document.activeElement),true,'Lv'+tier+' focus reaches history');
+     strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
      await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
+     await p.locator('#reportDetailJumps').getByRole('link',{name:'조사 결과'}).click();
+     strictAssert.equal(new URL(p.url()).hash,'#reportSurvey');
+     strictAssert.equal(await p.locator('#reportSurvey').evaluate(el=>el===document.activeElement),true,'survey destination focus');
+     strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
+     strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
      console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{await fixture.close()}

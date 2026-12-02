@@ -286,7 +286,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open><summary>AI에게 질문하기</summary><p>선택한 학교에 맞춘 개인화 프롬프트를 복사해 원하는 AI에 활용하세요.</p><div class="beagu-ai-actions"><button id="copyCurrentSchool" type="button" style="width:100%;font-weight:700">Lv.0 학교정보 제공 · 복사</button><span id="schoolCopyStatus" role="status" aria-live="polite" hidden></span><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p data-ai-question-status role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
-    <section id="reportBasicCard" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
+    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div></section>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
       <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 학교별 공개 승인 상태를 확인 중입니다.</p></div>
@@ -1701,6 +1701,18 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     }
   }
   function bind(){
+    // Same-school section navigation must not trigger the school's popstate reload.
+    $('reportDetailJumps').addEventListener('click',event=>{
+      const link=event.target.closest('a[href^="#"]');
+      if(!link||link.hidden||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const target=document.getElementById(link.hash.slice(1));
+      if(!target||target.hidden)return;
+      event.preventDefault();
+      const url=new URL(location.href);url.hash=link.hash;
+      history.replaceState(history.state,'',url);
+      target.scrollIntoView({block:'start',behavior:'auto'});
+      target.focus({preventScroll:true});
+    });
     for(const level of [0,1])$('tier'+level).addEventListener('click',()=>chooseTier(level===1&&state.authLevel===2?2:level));
     $('tierCodeForm').addEventListener('submit',loginTier);
     window.addEventListener('beagu:participation-authenticated',event=>{
