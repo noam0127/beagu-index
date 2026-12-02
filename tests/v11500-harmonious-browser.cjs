@@ -138,7 +138,11 @@ const server=http.createServer((req,res)=>{
    await jumps.getByRole('link',{name:'배구지수',exact:true}).click();strictAssert.equal(new URL(page.url()).hash,'#reportBasicCard');
    strictAssert.equal(await page.locator('#yearGrid [role="tab"]').count(),0,'Lv0 historical tab data absent');
    strictAssert.equal(await page.locator('#reportSurvey').isVisible(),false);
-   strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),true);strictAssert.equal(await page.locator('#schoolAiQuestions button[data-ai-question]').count(),4);
+   strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'','Lv0 AI panel stays expanded');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),true,'Lv0 copy button remains visible');
+   const aiPanel=page.locator('#schoolAiQuestions');
+   await aiPanel.getByRole('button',{name:'학교 특징 분석 질문 복사',exact:true}).waitFor({state:'visible',timeout:10000});
+   strictAssert.deepEqual(await aiPanel.evaluate(panel=>Array.from(panel.querySelectorAll('[data-ai-question]'),button=>button.dataset.aiQuestion)),['features','fit','compare','history'],'four original AI question actions');
+   for(const label of ['학교 특징 분석 질문 복사','나에게 맞는 학교 질문 복사','학교 비교 질문 복사','역대 변화 분석 질문 복사']){const action=aiPanel.getByRole('button',{name:label,exact:true});await action.click({timeout:10000});await aiPanel.locator('textarea').waitFor({state:'visible',timeout:10000});strictAssert.match(await aiPanel.locator('textarea').inputValue(),/AI 활용 안내/,'AI question policy text retained');}
    strictAssert.equal(await page.locator('#sections .question-row').count(),0,'demo Lv0 no protected questions');
    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'school detail viewport overflow');
    // Authenticate through the real client flow against an isolated signed-session API fixture.
@@ -158,7 +162,7 @@ const server=http.createServer((req,res)=>{
        let data={};
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
-        else if(b.action==='school')data={level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],editedPercentile:42.5};
+        else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier===2,editedPercentile:tier===2?42.5:null};
         else if(b.action==='percentiles')data={values:{},common2026:{}};
         else if(b.action==='survey_comparisons')data={year:b.year,region:b.region,items:{}};
        }
@@ -167,22 +171,24 @@ const server=http.createServer((req,res)=>{
       return route.abort();
      });
      const p=await fixture.newPage();
+     const approved=p.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='school'&&response.status()===200,{timeout:20000});
      await p.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
+     await approved;
      await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({timeout:15000});
      await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible'});
      // Await the approved-data transaction rather than testing while rendering is in flight.
-     await p.waitForFunction(()=>!document.querySelector('#beaguLoadingOverlay:not([hidden])'));
+     await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(new URL(p.url()).hash,'#reportHistory');
-     const tabs=p.locator('#yearGrid [role="tab"]');strictAssert.equal(await tabs.count(),4);strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1);
-     await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true);
+     const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
+     await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
      console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{await fixture.close()}
    }
    console.log('PASS detail navigation, AI entry and demo access '+width+'px');
-   }catch(e){record(e)}
+   }catch(e){record(e);console.error(e?.stack||String(e))}
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
    const region=page.locator('#regionTab');
