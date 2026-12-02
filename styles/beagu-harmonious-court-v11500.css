@@ -239,3 +239,10 @@ body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="s
 
 /* The home grid has a higher-specificity legacy display rule; closed always wins. */
 body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav.beagu-nav-collapsed{display:none!important}
+
+/* Home only: central wordmark stays in main; right-hand level and menu. */
+body.beagu-minimal-home > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact{grid-template-columns:minmax(0,1fr) max-content 44px!important;grid-template-rows:auto!important;gap:8px!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-brand{display:none!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-level-state-container{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-unified-nav.beagu-core-nav{left:auto!important;right:0!important;justify-self:end!important}
