@@ -131,8 +131,14 @@ const server=http.createServer((req,res)=>{
    current='comparison navigation '+width+'px';try{
    // A verified public-directory fixture, not production traffic or auth bypass.
    await page.addInitScript(()=>{if(location.pathname==='/statistics.html')sessionStorage.setItem('beagu-public-compare-directory-v3',JSON.stringify({savedAt:Date.now(),schools:[{school_id:'7003900',school_name:'비교검증가초등학교',sido_standard:'부산',support_office:'동래교육지원청',establishment:'공립',status:'운영'},{school_id:'7003901',school_name:'비교검증나초등학교',sido_standard:'부산',support_office:'동래교육지원청',establishment:'공립',status:'운영'}]}));});
+   // Serve deterministic public percentile values and the real repository question catalog.
+   // No live requests, no protected values, and no modifications to the application's loaders.
+   const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/public-statistics-question-catalog-v1.json'),'utf8'));
+   await page.route('**/data/public-statistics-question-catalog-v1.json',route=>route.fulfill({json:catalog}));
+   await page.route('**/data/public-lv0-percentiles-v1.2.json*',route=>route.fulfill({json:{data_version:'public-lv0-20261120-all-regions-verified-percentiles-v1.4',publication_status:'LV0_EXISTING_PUBLIC_SCOPE',rows:[{school_id:'7003900',percentiles:[null,null,62.5],statuses:['NO_PUBLISHED_VALUE','NO_PUBLISHED_VALUE','EXISTING_PUBLIC_VALUE_PRESERVED']},{school_id:'7003901',percentiles:[null,null,48.5],statuses:['NO_PUBLISHED_VALUE','NO_PUBLISHED_VALUE','EXISTING_PUBLIC_VALUE_PRESERVED']}]}}));
    await page.goto(origin+'/statistics.html',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.BeaguStatisticsDirectoryState?.directory?.schools?.length===2);
+   await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    await page.locator('#compareAddFirst').click();strictAssert.equal(await page.locator('#searchInput').evaluate(e=>e===document.activeElement),true);
    await page.locator('#searchInput').fill('비교검증가');await page.locator('#compareSuggestions button').first().click();
    await page.locator('#searchInput').fill('비교검증나');await page.locator('#compareSuggestions button').first().click();
@@ -140,13 +146,17 @@ const server=http.createServer((req,res)=>{
    await page.locator('#compareSelections select').first().selectOption('2025');
    strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 5/);
    const nav=page.locator('#compareSectionJumps'),table=page.locator('#compareTable');
-   await page.waitForFunction(()=>document.querySelectorAll('#compareSectionJumps button:not(:disabled)').length===3&&window.BeaguStatisticsDirectoryState?.snapshot?.snapshotOnly===true&&document.querySelectorAll('#compareTable tbody tr').length>20);
+   await nav.getByRole('button',{name:'교직문화',exact:true}).waitFor({state:'visible'});
+   // Assert the actual rendered catalog, not an incidental global loader flag.
+   await table.getByRole('rowheader',{name:'Q01 · '+catalog.years['2025'].items[0].label,exact:true}).waitFor({state:'visible'});
+   await table.getByText('62.5%',{exact:true}).waitFor({state:'visible'});
+   strictAssert.equal(await nav.locator('button:not(:disabled)').count(),3,'all section targets available');
    // The offline fixture must finish loading before a real pointer interaction.
    // Keep the actual overlay and header active; never force a click or hide either.
    await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    strictAssert.equal(await table.locator('thead th').count(),3);
    const rows=await table.locator('tbody tr').count();
-   strictAssert.ok(rows>5);
+   strictAssert.ok(rows>=catalog.years['2025'].items.length+catalog.years['2026'].items.length+8,'complete selected-year question catalog retained');
    for(const [label,id] of [['기본정보','compareBasicGroup'],['연도별','comparePercentileGroup'],['교직문화','compareSurveyGroup']]){
     const b=nav.getByRole('button',{name:label,exact:true});
     await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
@@ -161,7 +171,7 @@ const server=http.createServer((req,res)=>{
    strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),1);
    await page.locator('#clearCompare').click();strictAssert.equal(await page.locator('#compareResults').isVisible(),false);
    console.log('PASS comparison search, selection, year, section jumps, masked prices and responsive layout '+width+'px');
-   }catch(e){record(e);console.error(e?.stack||String(e))}
+   }catch(e){record(e);console.error(e?.stack||String(e));console.error('comparison diagnostics',JSON.stringify(await page.evaluate(()=>({rows:document.querySelectorAll('#compareTable tbody tr').length,snapshotReady:window.BeaguStatisticsDirectoryState?.snapshot?.snapshotReady??null,feedback:document.getElementById('compareFeedback')?.textContent,loading:document.querySelector('.beagu-loading-screen:not([hidden])')?.textContent??null})).catch(()=>null)))}
    current='school detail '+width+'px';try{
    // Anonymous demo is intentionally limited to the same public 2025 card.
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
