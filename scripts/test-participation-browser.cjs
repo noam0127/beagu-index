@@ -128,11 +128,12 @@ async function hiddenCards(page){
    await view(page,'index.html');await headerState(page,0);
    const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    if(minimal){assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);await view(page,'search.html');await headerState(page,0);}
-   const notice=page.locator('.minimal-notice-toggle');
+   const notice=page.locator('.beagu-home-notice[data-notice-state]');
    await notice.waitFor({state:'visible'});
-   assert.equal(await notice.getAttribute('aria-expanded'),'false');
-   await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'true');
-   await notice.click();assert.equal(await notice.getAttribute('aria-expanded'),'false');
+   assert.equal(await notice.locator('.minimal-notice-toggle').count(),0,'notice must not require expansion');
+   assert.equal(await notice.locator('h2').innerText(),'공지사항');
+   await page.waitForFunction(()=>{const n=document.querySelector('.beagu-home-notice[data-notice-state]');return n&&n.dataset.noticeState!=='loading'&&Array.from(n.querySelectorAll('#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError')).some(e=>!e.hidden&&e.getClientRects().length>0);});
+   assert.equal(await notice.locator('#beaguTierNotice:not([hidden])[data-level]:not([data-level="0"])').count(),0,'Lv0 must not see another tier notice');
    if(minimal){await view(page,'index.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
@@ -203,6 +204,6 @@ async function hiddenCards(page){
    assert.deepEqual(authErrors,[],'No shared UI exceptions');
    await ctx.close();
   }
-  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, deferred Lv3, authenticated entered-code card, private PNG, notice toggle, persistence and revoke');
+  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, deferred Lv3, authenticated entered-code card, private PNG, always-visible notice, persistence and revoke');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
