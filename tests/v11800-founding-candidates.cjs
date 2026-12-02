@@ -19,7 +19,7 @@ for(const bad of [null,{...data,state:"unresolved"},{...data,candidates:[]},{...
 assert.match(browser,/role !== "owner"/);
 assert.match(browser,/seq !== serial/);
 assert.match(browser,/clearFounders\("",false\)/);
-assert.match(html,/beagu-admin-members-v1\.js\?v=11800-founders/);
+assert.match(html,/beagu-admin-members-v1\.js\?v=11800-participation/);
 assert.match(server,/db\.auth\.getUser\(token\)/);
 assert.match(server,/claims\.aal !== "aal2"/);
 assert.match(server,/beagu_admin_active_mfa_session/);
@@ -35,3 +35,19 @@ assert.match(sql,/TO service_role;/);
 assert.doesNotMatch(sql,/\b(INSERT INTO|UPDATE\s+auth\.|DELETE FROM)\b/i);
 assert.doesNotMatch(browser,/SUPABASE_SERVICE_ROLE_KEY/);
 console.log("PASS: founding candidate UI validation and proposal static contract (no production calls)");
+
+const metricsStart=browser.indexOf("  const participationMetrics=");
+const metricsEnd=browser.indexOf("  async function refreshParticipation",metricsStart);
+assert.ok(metricsStart>=0&&metricsEnd>metricsStart);
+const validateSnapshot=vm.runInNewContext(browser.slice(metricsStart,metricsEnd)+"\nvalidParticipation");
+const keys=["issued_codes","linked_codes","retained_session_codes","device_claim_codes","issued_links","disabled_links","lv2_profiles","upgrade_records","valid_referrals","credited_events","already_upgraded_events","pending_events","same_device_events","open_events","proof_events","handoff_events"];
+const snap={...Object.fromEntries(keys.map(k=>[k,0])),page:1,page_size:25,as_of:"2026-01-01T00:00:00Z",rows:[{participant_no:1,issued_at:"2026-01-01T00:00:00Z",linked:false,retained_session:false,device_claim:false}]};
+assert.equal(validateSnapshot(snap,1),true);
+for(const invalid of [{...snap,issued_codes:-1},{...snap,issued_codes:null},{...snap,page:2},{...snap,rows:[snap.rows[0],snap.rows[0]]},{...snap,rows:[{...snap.rows[0],linked:"false"}]}])assert.equal(validateSnapshot(invalid,1),false);
+assert.ok(html.indexOf('id="adminParticipationManagement"')<html.indexOf('id="adminMemberManagement"'));
+assert.match(html,/id="adminReferralFunnel"/);
+assert.match(browser,/participationSerial\+\+/);
+assert.match(server,/p_actor:actor.id,p_session:actor.session,p_page:page/);
+assert.match(sql,/ORDER BY participant_no LIMIT 25/);
+assert.doesNotMatch(sql,/\b(identity_code|referral_token_sha256|browser_sha256|device_secret_sha256)\b/);
+console.log("PASS: participation snapshot validation and source contract");
