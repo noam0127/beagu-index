@@ -8,13 +8,13 @@ for(const p of ['index.html','search.html','search-lv1.html','statistics.html','
  if(nav.includes('id="beagu-primary-nav"')){
   const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
   assert.deepEqual(links.map(m=>m[1]),['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'],p);
-  assert.deepEqual(links.map(m=>m[2]),['홈','학교검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','플레이','안내','AI 활용','커뮤니티'],p);
+  assert.deepEqual(links.map(m=>m[2]),['홈','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','플레이','안내','AI 활용','커뮤니티'],p);
  }else{
   const a=[...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];const added=c.includes('beagu-communication-court-v11406.js');assert.deepEqual(a.map(m=>m[1]),added?[...urls,'culture-reports.html','faq.html']:urls,p);assert.deepEqual(a.map(m=>aliases[m[2]]||m[2]),added?[...expected,'교직문화 리포트','Q&amp;A']:expected,p);
  }
  if(p!=='postit.html'){assert.match(nav,/href="https:\/\/www\.youtube\.com\/@CaribeManatee\/community" target="_blank" rel="noopener noreferrer"/);assert.match(nav,/카리브해매너티 · YouTube/);}
 }
-const home=read('index.html');assert.doesNotMatch(home,/<iframe\b|id="teacher-game-frame"|id="teacher-run-frame"|배구지수 놀이터/);assert.doesNotMatch(home,/학교별 근무난이도 게임으로 확인하기/);
+const home=read('index.html');assert.doesNotMatch(home,/id="teacher-game-frame"|id="teacher-run-frame"|배구지수 놀이터/);const frames=[...home.matchAll(/<iframe\b[^>]*>/g)].map(x=>x[0]);assert.equal(frames.length,1);assert.match(frames[0],/id="homeSchoolProtected"/);assert.match(frames[0],/referrerpolicy="no-referrer"/);assert.doesNotMatch(frames[0],/\bsrc=/);assert.doesNotMatch(home,/학교별 근무난이도 게임으로 확인하기/);
 assert.match(home,/beagu-home-actions[\s\S]*id="beaguTodaySchools"[\s\S]*class="beagu-common-footer"[\s\S]*class="beagu-home-notice"[\s\S]*class="light-touch-visit"/);assert.doesNotMatch(home,/class="light-touch-home-bottom"/);for(const p of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html']){const help=read(p).match(/<details class="light-touch-opinion">[\s\S]*?<\/details>/)?.[0];assert.ok(help,p);assert.match(help,/https:\/\/www\.youtube\.com\/@CaribeManatee\/community/);assert.doesNotMatch(help,/mailto:/);}
 for(const p of ['search.html','search-lv1.html']){
  const s=read(p);const ids=['lightTouchSurveyLink','searchInput','results','beaguInterest'];const ix=ids.map(id=>s.indexOf('id="'+id+'"'));assert.ok(ix.every((v,i)=>v>=0&&(!i||v>ix[i-1])),p+' section order '+ix);
