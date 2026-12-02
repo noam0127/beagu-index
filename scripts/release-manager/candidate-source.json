@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.15.11",
-  "name": "이해하는 코트",
-  "summary": "이해하는 코트 · 학교 상세 기본정보 카드 정돈 · 기본정보·연도별 기록·조사 결과 바로가기 · 연도 선택 키보드 접근성 · AI 질문 2열 및 학교정보 복사 우선 · 작은 레벨업 안내 · 모바일 가독성 개선 · 기존 인증·공개 권한 유지",
-  "branch": "ui/understanding-court-v11511",
+  "version": "v1.15.12",
+  "name": "비교하는 코트",
+  "summary": "비교하는 코트 · 학교·연도 선택 카드 정돈 · 기본정보·연도별·교직문화 바로가기 · 모바일 고정 비교 항목 및 가로 스크롤 안내 · AI 비교 질문 간소화 · 기존 인증·공개 권한 유지",
+  "branch": "ui/comparing-court-v11512",
   "baseline": {
-    "version": "v1.15.10",
-    "sha": "d3f89f0abcf6d1e66f139c7518491f5e5cb0cf72"
+    "version": "v1.15.11",
+    "sha": "d838831f37df71a7ca0502ef87e4e07ba2c4b3b3"
   },
   "scope_type": "public-ui-only",
   "tests": [

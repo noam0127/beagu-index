@@ -316,9 +316,10 @@
     thead.append(row);
     return thead;
   }
-  function appendGroup(tbody,title) {
+  function appendGroup(tbody,title,id) {
     const tr=make('tr',null,'compare-group'),th=make('th',title);
     th.colSpan=state.selected.length+1;
+    if(id){th.id=id;th.tabIndex=-1;}
     tr.append(th);tbody.append(tr);
   }
   function appendMetric(tbody,label,getValue) {
@@ -509,7 +510,7 @@
       return;
     }
     const body=make('tbody');
-    appendGroup(body,'배구지수 · 선택 연도별 공개 기록');
+    appendGroup(body,'배구지수 · 선택 연도별 공개 기록','comparePercentileGroup');
     appendMetric(body,'조사 기준연도',(_s,y)=>y+'년');
     appendMetric(body,'공개 백분위',(s,y)=>{
       const d=percentile(s,y);
@@ -521,20 +522,21 @@
       return wrap;
     });
     appendMetric(body,'백분위 비교 모집단',(s,y)=>percentile(s,y).value===null?'—':y===2025?'1,458개교':'공개 자료에서 확인되지 않음');
-    appendGroup(body,'기본사항');
+    appendGroup(body,'기본사항','compareBasicGroup');
     for(const [key,label] of basicFactLabels)
       appendMetric(body,label,(school,year)=>basicFactCell(school,year,key));
     const years=[...new Set(state.selected.map(e=>e.year))].sort((a,b)=>a-b);
+    let firstSurveyGroup=true;
     for(const year of years){
       const catalog=state.questionCatalog?.years?.[String(year)];
       if(!catalog||!Array.isArray(catalog.items)) {
-        appendGroup(body,year+'년 · 문항 정보');
+        appendGroup(body,year+'년 · 문항 정보',firstSurveyGroup?'compareSurveyGroup':undefined);firstSurveyGroup=false;
         appendMetric(body,'설문 문항',(_s,selectedYear)=>selectedYear===year?'문항 목록을 불러오는 중…':'—');
         continue;
       }
       const groups=[...new Set(catalog.items.map(x=>x.group))];
       for(const group of groups){
-        appendGroup(body,year+'년 · '+group);
+        appendGroup(body,year+'년 · '+group,firstSurveyGroup?'compareSurveyGroup':undefined);firstSurveyGroup=false;
         for(const item of catalog.items.filter(x=>x.group===group)){
           appendMetric(body,item.id+' · '+item.label,(school,selectedYear)=>{
             if(selectedYear!==year)return make('span','—','compare-other-year');
@@ -571,6 +573,7 @@
       }
     }
     elements.table.replaceChildren(createHeader(),body);
+    $('compareSectionJumps')?.querySelectorAll('button[data-compare-section]').forEach(b=>{b.disabled=!$(b.dataset.compareSection);});
     ensureStickyHeader();
     refreshStickyHeader();
   }
@@ -736,6 +739,16 @@
   if(previousReady?.directory)consumeStatisticsReady({detail:previousReady.directory});
   if(previousReady?.snapshot)consumeStatisticsReady({detail:previousReady.snapshot});
   loadPublicQuestions();
+  $('compareAddFirst')?.addEventListener('click',()=>elements.search.focus());
+  $('compareSectionJumps')?.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-compare-section]');
+    const target=button&&!button.disabled?$(button.dataset.compareSection):null;
+    if(!target||elements.results.hidden)return;
+    const left=elements.panel.scrollLeft;
+    const offset=(elements.table.tHead?.getBoundingClientRect().height||0)+52;
+    window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset,behavior:'instant'});
+    target.focus({preventScroll:true});elements.panel.scrollLeft=left;
+  });
   elements.search.addEventListener('input',renderSuggestions);
   elements.search.addEventListener('focus',renderSuggestions);
   $('clearSearch').addEventListener('click',()=>{

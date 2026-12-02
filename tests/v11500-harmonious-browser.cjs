@@ -128,6 +128,34 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.beagu-release-footer details,.beagu-release-panel').count(),0);
     }catch(e){record(e)}
    }
+   current='comparison navigation '+width+'px';try{
+   // A verified public-directory fixture, not production traffic or auth bypass.
+   await page.addInitScript(()=>{if(location.pathname==='/statistics.html')sessionStorage.setItem('beagu-public-compare-directory-v3',JSON.stringify({savedAt:Date.now(),schools:[{school_id:'7003900',school_name:'비교검증가초등학교',sido_standard:'부산',support_office:'동래교육지원청',establishment:'공립',status:'운영'},{school_id:'7003901',school_name:'비교검증나초등학교',sido_standard:'부산',support_office:'동래교육지원청',establishment:'공립',status:'운영'}]}));});
+   await page.goto(origin+'/statistics.html',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.BeaguStatisticsDirectoryState?.directory?.schools?.length===2);
+   await page.locator('#compareAddFirst').click();strictAssert.equal(await page.locator('#searchInput').evaluate(e=>e===document.activeElement),true);
+   await page.locator('#searchInput').fill('비교검증가');await page.locator('#compareSuggestions button').first().click();
+   await page.locator('#searchInput').fill('비교검증나');await page.locator('#compareSuggestions button').first().click();
+   strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),2);
+   await page.locator('#compareSelections select').first().selectOption('2025');
+   strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 5/);
+   const nav=page.locator('#compareSectionJumps'),table=page.locator('#compareTable');
+   await page.waitForFunction(()=>document.querySelectorAll('#compareSectionJumps button:not(:disabled)').length===3);
+   strictAssert.equal(await table.locator('thead th').count(),3);
+   const rows=await table.locator('tbody tr').count();
+   strictAssert.ok(rows>5);
+   for(const [label,id] of [['기본정보','compareBasicGroup'],['연도별','comparePercentileGroup'],['교직문화','compareSurveyGroup']]){
+    const b=nav.getByRole('button',{name:label,exact:true});strictAssert.ok((await b.boundingBox()).height>=44);await b.click();
+    strictAssert.equal(await page.locator('#'+id).evaluate(el=>el===document.activeElement),true,label+' focus');
+    strictAssert.equal(await table.locator('tbody tr').count(),rows,'all comparison rows remain in DOM');
+   }
+   strictAssert.ok(await page.locator('#compareTable .compare-price-masked').count()===2,'Lv0 protected prices stay masked');
+   strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'comparison viewport overflow');
+   await page.locator('#compareSelections .compare-mini-button.remove').first().click();
+   strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),1);
+   await page.locator('#clearCompare').click();strictAssert.equal(await page.locator('#compareResults').isVisible(),false);
+   console.log('PASS comparison search, selection, year, section jumps, masked prices and responsive layout '+width+'px');
+   }catch(e){record(e);console.error(e?.stack||String(e))}
    current='school detail '+width+'px';try{
    // Anonymous demo is intentionally limited to the same public 2025 card.
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});

@@ -1955,6 +1955,28 @@
         "release-readiness-report.yml",
         "school-first-landing.yml"
       ]
+    },
+    {
+      "order": 90,
+      "version": "v1.15.12",
+      "name": "비교하는 코트",
+      "scope": "비교하는 코트 · 학교·연도 선택 카드 정돈 · 기본정보·연도별·교직문화 바로가기 · 모바일 고정 비교 항목 및 가로 스크롤 안내 · AI 비교 질문 간소화 · 기존 인증·공개 권한 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "ui/comparing-court-v11512",
+      "baseline_sha": "d838831f37df71a7ca0502ef87e4e07ba2c4b3b3",
+      "dependencies": [
+        "v1.15.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v11403-citation-code-only.yml",
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "school-first-landing.yml"
+      ]
     }
   ],
   "source_manifest": {
