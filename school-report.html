@@ -1707,7 +1707,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     $('mainContent').dataset.reportPanel=keys[link.hash];
     jumps.dataset.panelUi='true';
     for(const a of jumps.querySelectorAll('a[href^="#"]')){
-      a.setAttribute('aria-controls',a.hash.slice(1));
+      a.setAttribute('aria-controls',keys[a.hash]==='basics'?'reportPublicBasics2026 reportFacilities reportBasicCard':a.hash.slice(1));
       a.setAttribute('aria-expanded',String(a===link));
     }
   }
