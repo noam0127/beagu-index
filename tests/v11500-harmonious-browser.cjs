@@ -76,7 +76,7 @@ const server=http.createServer((req,res)=>{
     await toggle.waitFor({state:minimal||width<=768?'visible':'hidden'});
     if(minimal){
      await nav.waitFor({state:'hidden'});assert.equal(await page.locator('main > section').count(),2,'home only search and rising');assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);
-     const controls=await page.evaluate(()=>{const t=document.querySelector('#beagu-nav-toggle').getBoundingClientRect(),a=document.querySelector('#beaguLevelState').getBoundingClientRect(),h=document.querySelector('.beagu-unified-header').getBoundingClientRect();return {left:a.left,right:t.right,tw:t.width,th:t.height,ah:a.height,overlap:a.right>t.left,header:h.height,headerRight:h.right,aligned:Math.abs((t.top+t.height/2)-(a.top+a.height/2))<=2,brand:document.querySelectorAll('.beagu-unified-header .beagu-unified-brand').length};});assert.ok(controls.left>=0&&controls.right<=width+1&&controls.headerRight-controls.right<=Math.max(16,(width-1200)/2+16)&&!controls.overlap&&controls.aligned&&controls.brand===0&&controls.tw>=44&&controls.th>=44&&controls.ah>=44,'home right-aligned level and menu, no header wordmark '+JSON.stringify(controls));
+     const controls=await page.evaluate(()=>{const t=document.querySelector('#beagu-nav-toggle').getBoundingClientRect(),a=document.querySelector('#beaguLevelState').getBoundingClientRect(),h=document.querySelector('.beagu-unified-header').getBoundingClientRect();return {left:t.left,right:a.right,tw:t.width,th:t.height,ah:a.height,overlap:t.right>a.left,header:h.height,headerRight:h.right,aligned:Math.abs((t.top+t.height/2)-(a.top+a.height/2))<=2,brand:document.querySelectorAll('.beagu-unified-header .beagu-unified-brand').length};});assert.ok(controls.left>=0&&controls.right<=width+1&&controls.headerRight-controls.right<=Math.max(16,(width-1200)/2+16)&&!controls.overlap&&controls.aligned&&controls.brand===0&&controls.tw>=44&&controls.th>=44&&controls.ah>=44,'home right-aligned level and menu, no header wordmark '+JSON.stringify(controls));
      const beforeHomeOpen=await page.locator('main').evaluate(e=>({top:e.getBoundingClientRect().top,y:window.scrollY}));await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');assert.deepEqual(await page.locator('main').evaluate(e=>({top:e.getBoundingClientRect().top,y:window.scrollY})),beforeHomeOpen,'home popup does not move main or scroll');await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu exactly four original destinations');const outside=await page.locator('.beagu-unified-header').boundingBox();await page.mouse.click(4,Math.min(outside.y+outside.height+8,890));await nav.waitFor({state:'hidden'});
     }else if(width<=768){
      await nav.waitFor({state:'hidden'});
@@ -88,9 +88,9 @@ const server=http.createServer((req,res)=>{
      assert.ok(geometry.header.height>=44&&geometry.header.height<=66,file+' compact header '+JSON.stringify(geometry));
      assert.ok(Math.abs(geometry.brand.center-geometry.toggle.center)<=2,file+' brand/menu on one row');
      assert.ok(geometry.toggle.width>=44&&geometry.toggle.height>=44,file+' 44px menu tap target');
-     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.toggle.right<=geometry.brand.left,file+' controls within viewport');
+     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.brand.right<=geometry.toggle.left,file+' controls within viewport');
      assert.equal(geometry.icon,'""',file+' menu icon');
-     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.toggle.right<=geometry.brand.left&&geometry.brand.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
+     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.brand.right<=geometry.toggle.left&&geometry.toggle.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
      // Actual interaction on every page with the shared navigation.
      // The header may be under the automatic challenge-entry modal: close that first.
      const overlay=page.locator('#beaguParticipationOverlay');
@@ -238,7 +238,7 @@ const server=http.createServer((req,res)=>{
      await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'attached'});
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
-     strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools','#reportHistory','#reportSurvey']);
+     strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
      // Fragment navigation must not re-run school selection or clear verified access.
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
@@ -248,9 +248,13 @@ const server=http.createServer((req,res)=>{
      strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
      await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
-     await p.locator('#reportDetailJumps').getByRole('link',{name:'조사 결과'}).click();
-     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'survey');
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands in place');strictAssert.equal(await p.locator('#reportHistory').isVisible(),false);
+     await tabs.nth(2).click();
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
+     strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
+     await tabs.nth(3).click();
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier===2,'2026 tier gate');
+     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),tier===1,'2026 lock notice');
      strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
