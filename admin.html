@@ -57,10 +57,47 @@
           <p class="help">서버에서 관리자 권한과 2단계 인증을 확인한 뒤 통계를 불러옵니다.</p></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <a class="secondary" href="#adminMemberManagement" data-admin-open="adminMemberManagement" style="display:inline-flex;align-items:center">회원관리</a>
+          <a class="secondary" href="#adminLinkRoutingSection" id="adminLinkRoutingNav" hidden>통합 링크 관리</a>
           <a class="secondary" href="admin-updates.html" style="display:inline-flex;align-items:center">업데이트 관리</a>
           <button id="adminLogout" type="button" class="secondary">로그아웃</button>
         </div>
       </div>
+      <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
+        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
+        <div class="chart-card">
+          <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+          <p id="linkPolicyRevision"></p>
+          <form id="linkPolicyForm">
+            <label for="linkPolicyMode">전체 운영 모드</label>
+            <select id="linkPolicyMode" disabled><option value="survey-open">조사 진행</option><option value="home">홈페이지 유입</option><option value="survey-closed">조사 종료</option><option value="individual">개별 설정</option></select>
+            <label for="linkPolicySurvey">현재 공식 설문 응답 URL (Google Forms)</label><input type="url" id="linkPolicySurvey" maxlength="256" disabled required>
+            <p class="help">홈페이지와 게임 시작 주소는 고정됩니다. 진행 모드는 조사 및 게임 종료를 설문으로, 홈페이지 유입/종료 모드는 변경 가능 링크를 홈페이지로 연결합니다. 나머지는 개별 설정을 따릅니다.</p>
+            <label for="linkPolicyRoute-survey">조사 참여 · /go/survey/</label><select id="linkPolicyRoute-survey" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
+            <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
+          </form>
+          <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
+          <button class="secondary" type="button" id="linkPolicyRestore" disabled>선택 버전 복원</button>
+          <button class="secondary" type="button" id="linkPolicyReload" disabled>다시 불러오기</button>
+          <p class="help">저장 및 복원은 서버에서 관리자 권한과 MFA를 재검사합니다. 운영 서버 연결 승인 전에는 저장할 수 없습니다.</p>
+        </div>
+      </section>
+      <section id="adminInflowSection" class="dash-section" hidden aria-labelledby="inflowHeading">
+        <div class="section-title"><h3 id="inflowHeading">외부 링크 유입 통계</h3><small>유입 식별코드 기준 · 개인 추적 없음</small></div>
+        <div class="chart-card">
+          <label for="inflowPeriod">조회 기간 (한국시간)</label><select id="inflowPeriod" disabled><option value="today">오늘</option><option value="7d" selected>7일</option><option value="30d">30일</option><option value="90d">90일</option></select>
+          <button id="inflowReload" class="secondary" type="button" disabled>다시 불러오기</button>
+          <p id="inflowStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+          <p>연결 요청: <strong id="inflowTotals">—</strong></p>
+          <p>실제 설문 제출: <span id="inflowSubmissions">미확인</span></p>
+          <p class="help">설문 연결은 응답 제출이 아닙니다. 새로고침 중복을 일부 제거한 요청이며 고유 방문자 수나 전환율로 해석하지 않습니다.</p>
+          <div style="overflow-x:auto"><table><caption>연도 및 유입 유형별 집계</caption><thead><tr><th scope="col">구분</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowGroups"></tbody></table></div>
+          <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
+        </div>
+      </section>
       <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
         <button type="button" data-period="today">오늘</button>
         <button type="button" data-period="7d" aria-pressed="true">7일</button>
@@ -386,7 +423,10 @@
   <script src="js/supabase-config.js"></script>
   <script defer src="js/beagu-home-notice-admin-v1.js?v=160b"></script>
   <script defer src="js/beagu-culture-board-admin-v1.js?v=11406"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=11406"></script>
+  <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
+  <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
+  <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=1160-dev8"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=112091-size"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=11209-manual"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
