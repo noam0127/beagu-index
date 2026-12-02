@@ -30,6 +30,13 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    const nav=page.locator('#beagu-primary-nav');
    assert.equal(await nav.count(),1,file+' single semantic nav');
+   const wordmark=page.locator('.beagu-unified-brand.beagu-wordmark');
+   assert.equal(await wordmark.count(),1,file+' one wordmark');
+   assert.equal(await wordmark.innerText(),'BAEGUINDEX',file+' English wordmark');
+   assert.equal(await wordmark.getAttribute('href'),'index.html',file+' home link');
+   assert.ok((await wordmark.getAttribute('aria-label')).includes('배구지수'),file+' Korean accessible label');
+   const brandBounds=await wordmark.evaluate(a=>{const b=a.getBoundingClientRect(),s=a.querySelector('.beagu-unified-name').getBoundingClientRect();return {left:b.left,right:b.right,height:b.height,textLeft:s.left,textRight:s.right};});
+   assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&brandBounds.height>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),links,file+' static routes');
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
@@ -131,6 +138,8 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 88, 211)');
+   await Promise.all([page.waitForURL(origin+'/index.html'),page.locator('.beagu-wordmark').click()]);
+   assert.equal(new URL(page.url()).pathname,'/index.html','wordmark actually returns home');
    }catch(e){record(e)}
   }
   await context.close();

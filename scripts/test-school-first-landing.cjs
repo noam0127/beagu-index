@@ -13,7 +13,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
     await ctx.route('**/*',r=>{
       const url=r.request().url();
-      if(url.endsWith('/functions/v1/beagu-school-interest-v1'))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({rising:Array.from({length:10},(_,i)=>({school_id:String(1000000+i),school_name:'검증용 긴 학교 이름 '+(i+1)+' 초등학교',region:'테스트 지역',visitors:100+i,growth:i}))})});
+      if(url.endsWith('/functions/v1/beagu-school-interest-v1'))return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type,x-beagu-session'},contentType:'application/json',body:JSON.stringify({rising:Array.from({length:10},(_,i)=>({school_id:String(1000000+i),school_name:'검증용 긴 학교 이름 '+(i+1)+' 초등학교',region:'테스트 지역',visitors:100+i,growth:i}))})});
       return url.startsWith(origin+'/')?r.continue():r.abort();
     });
     const page=await ctx.newPage();
