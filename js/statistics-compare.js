@@ -254,8 +254,8 @@
     const requested=[...new Set(ids.map(String))].filter(id=>
       /^[A-Z0-9]{7}$/.test(id) &&
       (refresh || !state.public2026Checked.has(id)) && !state.public2026Loading.has(id));
-    if(!requested.length || typeof supabaseClient==='undefined')return;
     if(!state.sessionToken||state.authLevel<1)return;
+    if(!requested.length || typeof supabaseClient==='undefined')return;
     requested.forEach(id=>{
       state.public2026.delete(id);
       state.public2026Checked.delete(id);
