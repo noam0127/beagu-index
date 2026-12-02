@@ -5,6 +5,10 @@ var header=document.querySelector('.beagu-unified-header'),nav=header&&header.qu
 if(!nav||document.getElementById('beagu-nav-toggle')||typeof window.matchMedia!=='function')return;
 var inner=header.querySelector('.beagu-unified-inner'),narrow=window.matchMedia('(max-width: 768px)');
 if(!inner)return;
+// Human presentation only; retain every original static crawlable link.
+var primary=['search.html','statistics.html','challenge.html'];
+Array.from(nav.querySelectorAll('a[href]')).forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.includes(a.getAttribute('href'))&&!a.classList.contains('beagu-community-link'));});
+inner.classList.add('beagu-human-nav');
 var minimalHome=document.body.classList.contains('beagu-minimal-home');
 function compact(){return minimalHome||narrow.matches;}
 var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-controls',nav.id);
@@ -12,7 +16,7 @@ inner.insertBefore(toggle,nav);
 function setOpen(open){toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('beagu-nav-collapsed',!open&&compact());}
 function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
 function close(restoreFocus){if(!compact()||!isOpen())return;setOpen(false);if(restoreFocus)toggle.focus();}
-function sync(){var active=document.activeElement,focusWasInNav=nav.contains(active),focusWasOnToggle=active===toggle;var badge=inner.querySelector(':scope > .beagu-level-state-container');inner.classList.toggle('beagu-nav-compact',compact());if(badge){if(minimalHome){if(badge!==inner.lastElementChild)inner.appendChild(badge);}else if(compact()&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);else if(!compact()&&nav.nextElementSibling!==badge)nav.after(badge);if(badge.contains(active)&&document.activeElement!==active)active.focus();}toggle.hidden=!compact();setOpen(!compact());if(compact()&&focusWasInNav)toggle.focus();else if(!compact()&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]')||nav.querySelector('a[href]'))?.focus();}
+function sync(){var active=document.activeElement,focusWasInNav=nav.contains(active),focusWasOnToggle=active===toggle;var badge=inner.querySelector(':scope > .beagu-level-state-container');inner.classList.toggle('beagu-nav-compact',compact());if(badge){if(minimalHome){if(badge!==inner.lastElementChild)inner.appendChild(badge);}else if(compact()&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);else if(!compact()&&nav.nextElementSibling!==badge)nav.after(badge);if(badge.contains(active)&&document.activeElement!==active)active.focus();}toggle.hidden=!compact();setOpen(!compact());if(compact()&&focusWasInNav)toggle.focus();else if(!compact()&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]:not(.beagu-human-nav-extra)')||nav.querySelector('a[href]:not(.beagu-human-nav-extra)'))?.focus();}
 toggle.addEventListener('click',function(){setOpen(toggle.getAttribute('aria-expanded')!=='true');});
 header.addEventListener('keydown',function(e){if(e.key==='Escape'&&compact()&&isOpen()){e.preventDefault();close(true);}});
 // A single disclosure: outside taps and keyboard departure must not leave it open.
