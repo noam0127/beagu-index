@@ -1,0 +1,8 @@
+/* Compact, semantic BAEGUINDEX wordmark. No image or external font request. */
+body > .beagu-unified-header .beagu-unified-brand.beagu-wordmark{display:inline-flex;align-items:center;justify-content:flex-start;width:max-content;max-width:100%!important;min-width:0;min-height:44px;padding:0;gap:0!important;line-height:1;text-decoration:none!important}
+body > .beagu-unified-header .beagu-wordmark .beagu-unified-name{display:inline-block;font-family:Arial,Helvetica,sans-serif!important;font-size:21px!important;font-weight:900;letter-spacing:-.055em;line-height:1.15;color:inherit;white-space:nowrap}
+body > .beagu-unified-header .beagu-wordmark .beagu-unified-name-accent{color:#2458d3}
+body > .beagu-unified-header .beagu-wordmark:hover .beagu-unified-name-accent{color:#1d4ed8}
+@media(max-width:768px){body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand.beagu-wordmark{gap:0!important;width:max-content;max-width:100%!important}
+body > .beagu-unified-header .beagu-wordmark .beagu-unified-name{font-size:clamp(17px,4.8vw,20px)!important;letter-spacing:-.055em}}
+@media(prefers-color-scheme:dark){body > .beagu-unified-header .beagu-wordmark .beagu-unified-name-accent{color:#a9c9ff}body > .beagu-unified-header .beagu-wordmark:hover .beagu-unified-name-accent{color:#c7ddff}}

@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q019",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교 MBTI 산출 체계 및 해석의 한계",
+  "body": "질문: 학교 MBTI는 개인 MBTI 검사와 동일한가? 답변: 학교 교직문화 특성을 유형으로 요약하는 보조 표현이며 개인의 성격·심리 진단이 아니다. 유형은 가치중립적으로 해석하고 학교별 우열 판단에 사용하지 않는다. 유형의 정확한 축, 문항, 산출식은 조사연도의 검증된 공식 설명을 확인한다. 미확인 유형이나 결측을 임의로 추정하지 않는다. 근거: 2026 설문 및 개편 방침. 구현 대조 필요.",
+  "source": "2026 설문 및 개편 방침. 구현 대조 필요.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q019.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

@@ -9,7 +9,7 @@ const server=read('supabase/functions/beagu-level-api/index.ts');
 assert.doesNotThrow(()=>new Script(js));
 for(const id of ['compareLv2Upgrade','compareLv2Form','compareLv2Code','compareLv2Submit','compareLv2Message'])
   assert.ok(html.includes('id="'+id+'"'),id+' is missing');
-assert.match(html,/레벨2에 도전하세요!/);
+assert.match(html,/Lv\.2에 도전하세요!/);
 assert.match(html,/학교가 위치한 행정동의 공동주택 평균값/);
 assert.match(js,/elements\.lv2Upgrade\.hidden=!\(authenticated && state\.authLevel===1\)/);
 assert.match(js,/if\(Number\(verified\?\.level\)<2\)/);
