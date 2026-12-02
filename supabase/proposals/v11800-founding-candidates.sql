@@ -56,7 +56,7 @@ FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.beagu_admin_founding_candidates_v1(uuid,uuid) TO service_role;
 -- Separate read-only participation snapshot. No raw codes or link tokens returned.
 CREATE FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(p_actor uuid,p_session uuid,p_page integer)
-RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE result jsonb; page_no integer := greatest(1,least(100000,coalesce(p_page,1)));
 BEGIN
   IF p_actor IS NULL OR p_session IS NULL OR NOT EXISTS (
@@ -102,13 +102,13 @@ BEGIN
   INTO result;
   RETURN result;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(uuid,uuid,integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION beagu_private.beagu_participation_snapshot_internal_v1(uuid,uuid,integer) TO service_role;
 CREATE FUNCTION public.beagu_admin_participation_snapshot_v1(p_actor uuid,p_session uuid,p_page integer)
-RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $$
   SELECT beagu_private.beagu_participation_snapshot_internal_v1(p_actor,p_session,p_page);
-$;
+$$;
 REVOKE ALL ON FUNCTION public.beagu_admin_participation_snapshot_v1(uuid,uuid,integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.beagu_admin_participation_snapshot_v1(uuid,uuid,integer) TO service_role;
 
