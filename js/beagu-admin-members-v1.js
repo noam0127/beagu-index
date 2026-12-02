@@ -189,7 +189,7 @@
       for(const [label,target,disabled] of [["이전",page-1,page<=1],["다음",page+1,page*25>=d.matched_codes],["새로고침",page,false]]){
         const b=node("button","secondary",label);b.type="button";b.disabled=disabled;b.addEventListener("click",()=>{if(role==="owner")void refreshParticipation(target,participantNo);});controls.append(b);
       }
-      details.append(controls);details.open=page>1||participantNo!==null;root.append(details);
+      details.append(controls);details.open=true;root.append(details);
     }catch{
       if(seq!==participationSerial||role!=="owner")return;
       root.replaceChildren(node("p","subtle","참여관리 조회 불가 · 서버 승인 및 연결 확인 필요"));
@@ -367,8 +367,8 @@
   }
   function mount(adminRole) {
     role = String(adminRole || "");
-    participationPage=1;
-    void refreshParticipation(1);
+    participationPage=1;participationSearch=null;
+    void refreshParticipation(1,null);
     prepareListeners();
     page = 1;search = "";selectedId = "";
     $("adminMembersSearch").value = "";
@@ -378,7 +378,7 @@
   function reset() {
     role = "";serial++;selectedId = "";page = 1;search = "";total = 0;
     clearFounders("",false);
-    participationSerial++;participationPage=1;
+    participationSerial++;participationPage=1;participationSearch=null;
     $("adminParticipationSnapshot").replaceChildren();$("adminParticipationSnapshot").hidden=true;
     $("adminMemberDetail").replaceChildren();
     $("adminMemberDetailPanel").hidden = true;
