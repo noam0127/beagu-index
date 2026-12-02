@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q012",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교알리미 공식 공시정보와 배구지수 인식조사의 구분",
+  "body": "질문: 학교알리미와 동일한 자료인가? 답변: 학교알리미는 공식 학교 공시정보를 제공하며 배구지수는 교직문화에 관한 자발적 인식조사를 제공한다. 학생 수 등 공식 정보와 응답 기반 문화 특성은 데이터 유형 및 출처를 분리한다. 기준연도가 다른 값을 동일 시점의 측정값으로 제시하지 않는다. 공식 공시정보만으로 교직문화 만족도를 추정하지 않는다. 근거: 프로젝트 자료 분류 원칙.",
+  "source": "프로젝트 자료 분류 원칙.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q012.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

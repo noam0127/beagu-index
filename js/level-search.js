@@ -9,7 +9,10 @@
   const base = `${SUPABASE_URL}/functions/v1/beagu-level-api`;
   const $ = id => document.getElementById(id);
   const key = 'beagu-level-session-v1';
+  const homeEmbed=window.parent!==window&&document.documentElement.dataset.homeSearchEmbed==='1';
   const arcadeTargetId = new URLSearchParams(window.location.search).get('school_id');
+  const homeSearchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+  if(homeSearchQuery)$('searchInput').value=homeSearchQuery;
   const arcadeTargetValid = typeof arcadeTargetId==='string'&&/^[A-Z0-9]{7}$/.test(arcadeTargetId);
   let arcadeTargetOpened = false;
   let session = sessionStorage.getItem(key) || '';
@@ -23,7 +26,8 @@
     if(option){option.disabled=!isLv2;option.textContent=isLv2?'공동주택 평균 공시가격':'🔒 공시가격 (Lv.2)';}
     if(!isLv2&&$('regionSort').value==='housing_price_won')$('regionSort').value='school_name';
   }
-  let mode = 'school', page = 0, timer, serial = 0;
+  let mode = (homeSearchQuery||arcadeTargetValid)?'school':'region', page = 0, timer, serial = 0;
+  $('schoolPanel').hidden=mode!=='school';$('regionPanel').hidden=mode!=='region';$('schoolTab').setAttribute('aria-selected',String(mode==='school'));$('regionTab').setAttribute('aria-selected',String(mode==='region'));
   const LIMIT = 20;
   const YEARS = [2023, 2024, 2025, 2026];
   const conciseQuestion=value=>String(value||'').replace(
@@ -148,7 +152,8 @@
     viewerTier=1;
     $('loginMessage').textContent = message;
     // Auth is now in the shared header; never strand logged-out visitors on a blank protected page.
-    window.location.replace('search.html');
+    if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);return;}
+    const target=new URL('search.html',location.href);if(homeSearchQuery)target.searchParams.set('q',homeSearchQuery);window.location.replace(target.href);
   }
   function loggedIn() {
     window.dispatchEvent(new Event('beagu:level-state-change'));
@@ -156,6 +161,7 @@
     $('searchPanel').hidden = false;
     showUpgrade();
     if(arcadeTargetValid)void openArcadeTarget();
+    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1');
   }
   async function openArcadeTarget(){
     if(!arcadeTargetValid||arcadeTargetOpened||!session)return;
@@ -1048,6 +1054,10 @@
           if(!detail.isConnected)return;
           showDetails(detail,data.rows,school,data.schoolQuestionModes,data.schoolQuestionSelections,data.schoolQuestionResults2026,Number(data.level));
           if(housing)detail.prepend(housing);
+          const schoolTools=make('a','beagu-school-ai-link','Lv.'+(Number(data.level)===2?2:1)+' 학교정보 제공 · AI 질문');
+          schoolTools.href='school-report.html?school_id='+encodeURIComponent(String(school.school_id));
+          schoolTools.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid #b9cce4;border-radius:9px;text-align:center;font-weight:700';
+          detail.prepend(schoolTools);
           const reportFooter=make('div','school-report-footer');reportFooter.append(BeaguSchoolSearchCard.createReportFlag(school));detail.append(reportFooter);
           detail.dataset.loaded='1';
           if(action)window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),1,'search-lv1',action);

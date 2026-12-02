@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v1.15.09",
+  "name": "직관적인 코트",
+  "summary": "직관적인 코트 · 홈 학교명 검색 및 여백 정돈 · 홈 이동 카드 4개 제거(공통 메뉴 유지) · 실시간 급상승 학교 TOP10 PC 5열 2행·모바일 2열 5행 · 학교 기본카드 하트·조회수 우측 정렬 · 공통 BAEGUINDEX 홈 링크 워드마크 · 중복 렌더링 방지 · 기존 인증·AI·공개 권한 유지",
+  "branch": "ui/intuitive-home-v11509",
+  "baseline": {
+    "version": "v1.15.08",
+    "sha": "9fd039455bfbd4102177214f31ca0e608c47e260"
+  },
+  "scope_type": "public-ui-only",
+  "tests": [
+    "v11403-citation-code-only.yml",
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "school-first-landing.yml"
+  ]
+}
