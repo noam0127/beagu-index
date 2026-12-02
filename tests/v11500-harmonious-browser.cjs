@@ -128,6 +128,21 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.beagu-release-footer details,.beagu-release-panel').count(),0);
     }catch(e){record(e)}
    }
+   current='school detail '+width+'px';try{
+   await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
+   await page.locator('#mainContent').waitFor({state:'visible'});
+   const jumps=page.locator('#reportDetailJumps');
+   assert.equal(await jumps.locator('a').count(),3);
+   assert.deepEqual(await jumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#reportSurvey']);
+   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height)}));assert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
+   await jumps.getByRole('link',{name:'연도별 기록'}).click();assert.equal(new URL(page.url()).hash,'#reportHistory');
+   const tabs=page.locator('#yearGrid [role="tab"]');assert.equal(await tabs.count(),4);assert.equal(await page.locator('#yearGrid [aria-selected="true"]').count(),1);
+   await tabs.first().click();await page.keyboard.press('ArrowRight');assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');assert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true);
+   assert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'');assert.equal(await page.locator('#copyCurrentSchool').isVisible(),true);assert.equal(await page.locator('#schoolAiQuestions button[data-ai-question]').count(),4);
+   assert.equal(await page.locator('#sections .question-row').count(),0,'demo Lv0 no protected questions');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'school detail viewport overflow');
+   console.log('PASS detail navigation, keyboard year selection, AI entry and demo access '+width+'px');
+   }catch(e){record(e)}
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
    const region=page.locator('#regionTab');

@@ -897,11 +897,19 @@
     const facilities=make('section','beagu-facilities');
     window.BeaguSchoolFacilities?.render(facilities,modes,results2026,viewerTier,selections);
     if(!window.BeaguSchoolFacilities)facilities.hidden=true;
-    host.replaceChildren(facilities,yearlyPercentileHistory(school,viewerTier));
+    const historySection=yearlyPercentileHistory(school,viewerTier);
+    host.replaceChildren(facilities,historySection);
     const allowedYears=[1,2].includes(viewerTier)?YEARS:[];
     const section=make('section','detail beagu-history-detail');
     const vals=asPublicPercentiles(school);
     const prefix='beagu-history-'+String(school.school_id);
+    historySection.id=prefix+'-history';historySection.tabIndex=-1;
+    section.id=prefix+'-survey';section.tabIndex=-1;
+    const jumps=make('nav','beagu-detail-jumps beagu-inline-detail-jumps');jumps.setAttribute('aria-label','학교 상세정보 바로가기');
+    const basics=host.closest('.school-card')?.querySelector('.official-school-basics-2026,.glory-facts');
+    if(basics){basics.id=prefix+'-basics';basics.tabIndex=-1;}
+    for(const [label,target] of [['기본정보',basics],['연도별 기록',historySection],['조사 결과',section]]){if(!target)continue;const link=make('a','',label);link.href='#'+target.id;link.addEventListener('click',event=>{event.preventDefault();target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});});jumps.append(link);}
+    host.prepend(jumps);
     section.append(make('h3','school-history-heading','연도별 상세자료'));
     const tabs=make('div','year-tabs');
     tabs.setAttribute('role','tablist');
@@ -1059,7 +1067,7 @@
           if(housing)detail.prepend(housing);
           const schoolTools=make('a','beagu-school-ai-link','Lv.'+(Number(data.level)===2?2:1)+' 학교정보 제공 · AI 질문');
           schoolTools.href='school-report.html?school_id='+encodeURIComponent(String(school.school_id));
-          schoolTools.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid #b9cce4;border-radius:9px;text-align:center;font-weight:700';
+          schoolTools.classList.add('beagu-detail-ai-link');
           detail.prepend(schoolTools);
           const reportFooter=make('div','school-report-footer');reportFooter.append(BeaguSchoolSearchCard.createReportFlag(school));detail.append(reportFooter);
           detail.dataset.loaded='1';
