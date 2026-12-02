@@ -52,8 +52,9 @@
           (growth>0?'↑ +':growth<0?'↓ -':'→ ')+Math.abs(growth).toLocaleString('ko-KR')+'명'));
       }
       link.addEventListener('click',event=>{
-        window.BeaguSearchTelemetry?.selected(String(school.school_id),verifiedLevel(),
-          carousel?'home-rising':'search-rising',event);
+        const level=verifiedLevel();
+        const source=root.dataset.interestHome==='true'?(level===2?'search-lv2':level===1?'search-lv1':'search'):(carousel?'home-rising':'search-rising');
+        window.BeaguSearchTelemetry?.selected(String(school.school_id),level,source,event);
       });
       item.append(link);list.append(item);
     }
