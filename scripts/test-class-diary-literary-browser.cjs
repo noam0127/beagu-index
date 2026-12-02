@@ -101,6 +101,7 @@ const url=process.env.DIARY_BASE||'http://127.0.0.1:8123';
     return {
      total:rows.length,visible:shown.length,
      sentences:shown.map(row=>row.getAttribute('aria-label')||''),
+     pageSentences:rows.map(row=>row.getAttribute('aria-label')||''),
      ready:!!current?.classList.contains('diary-literary-ready'),
      allSizes:shown.map(row=>getComputedStyle(row).fontSize),
      allOpacity:shown.map(row=>getComputedStyle(row).opacity),
@@ -182,19 +183,32 @@ const url=process.env.DIARY_BASE||'http://127.0.0.1:8123';
     const third=await sample();
     assert.equal(third.visible,3,'Enter appends precisely one sentence');
     assert.deepEqual(third.sentences.slice(0,2),second.sentences,'Previous sentences remain readable');
+   }else{
+    // Enter on a full page turns the page and starts typing its first sentence.
+    // Do not confuse the next tap (which completes typing) with a new sentence.
+    const next=await sample();
+    assert(next.choosing||next.nextScene||next.visible===1,'Enter on a full page must turn the page or open the next action');
+    if(!next.choosing&&!next.nextScene){
+     assert.notDeepEqual(next.pageSentences,second.pageSentences,'Enter must turn to a different page');
+     await waitReady();
+    }
+    console.log('PASS Enter after full page '+device.name+' '+story+' '+JSON.stringify({previous:second.visible,total:second.total,next:next.visible,ready:next.ready,choosing:next.choosing,nextScene:next.nextScene}));
    }
    // Continue until one page fills; then only the next interaction turns it.
    let turned=false;
    for(let n=0;n<90;n++){
     const before=await sample();
     if(before.choosing||before.nextScene){turned=true;break;}
+    assert.equal(before.ready,true,'Each new-sentence input starts after the current sentence finishes typing: '+JSON.stringify({device:device.name,story,n,visible:before.visible,total:before.total}));
     await page.evaluate(()=>document.getElementById('sceneArt').click());
     const after=await sample();
     if(before.visible<before.total){
-     assert.equal(after.visible,before.visible+1,'Each input adds exactly one sentence');
+     assert.equal(after.visible,before.visible+1,'Each input adds exactly one sentence: '+JSON.stringify({device:device.name,story,n,before:{visible:before.visible,total:before.total,ready:before.ready},after:{visible:after.visible,total:after.total,ready:after.ready}}));
+     assert.deepEqual(after.sentences.slice(0,before.visible),before.sentences,'Previously printed sentences remain unchanged');
      await waitReady();
     }else{
      assert(after.choosing||after.nextScene||after.visible===1,'A full page turns only on the next input');
+     if(!after.choosing&&!after.nextScene){assert.notDeepEqual(after.pageSentences,before.pageSentences,'The next input must turn to a different page');await waitReady();}
      turned=true;
      break;
     }
