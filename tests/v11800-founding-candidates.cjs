@@ -41,7 +41,8 @@ const metricsEnd=browser.indexOf("  async function refreshParticipation",metrics
 assert.ok(metricsStart>=0&&metricsEnd>metricsStart);
 const validateSnapshot=vm.runInNewContext(browser.slice(metricsStart,metricsEnd)+"\nvalidParticipation");
 const keys=["issued_codes","linked_codes","retained_session_codes","device_claim_codes","issued_links","disabled_links","lv2_profiles","upgrade_records","valid_referrals","credited_events","already_upgraded_events","pending_events","same_device_events","open_events","proof_events","handoff_events"];
-const snap={...Object.fromEntries(keys.map(k=>[k,0])),page:1,page_size:25,as_of:"2026-01-01T00:00:00Z",rows:[{participant_no:1,issued_at:"2026-01-01T00:00:00Z",linked:false,retained_session:false,device_claim:false}]};
+const row={participant_no:1,issued_at:"2026-01-01T00:00:00Z",linked:false,retained_session:false,device_claim:false,device_claimed_at:null,first_retained_session_at:null,last_retained_session_at:null,referral_issued_at:null,upgraded_at:null,retained_session_count:0,unexpired_session_count:0};
+const snap={...Object.fromEntries(keys.map(k=>[k,0])),issued_codes:1,matched_codes:1,participant_no:null,page:1,page_size:25,as_of:"2026-01-01T00:00:00Z",rows:[row]};
 assert.equal(validateSnapshot(snap,1),true);
 for(const invalid of [{...snap,issued_codes:-1},{...snap,issued_codes:null},{...snap,page:2},{...snap,rows:[snap.rows[0],snap.rows[0]]},{...snap,rows:[{...snap.rows[0],linked:"false"}]}])assert.equal(validateSnapshot(invalid,1),false);
 assert.ok(html.indexOf('id="adminParticipationManagement"')<html.indexOf('id="adminMemberManagement"'));
@@ -56,3 +57,21 @@ assert.equal((sql.match(/AS \$\$/g)||[]).length,4,"All four function bodies must
 assert.equal((sql.match(/^\$\$;$/gm)||[]).length,4,"All four function bodies must close correctly");
 assert.doesNotMatch(sql,/AS \$\n|^\$;$/m);
 console.log("PASS: SQL function-body delimiter contract");
+
+const parseSearch=vm.runInNewContext(browser.slice(metricsStart,metricsEnd)+"\nparseParticipantSearch");
+assert.equal(parseSearch(" 001 "),1);
+assert.equal(parseSearch(""),null);
+for(const invalid of ["0","-1","1e2","1.2","abc","9999999999999999"])assert.throws(()=>parseSearch(invalid));
+assert.equal(validateSnapshot({...snap,participant_no:1},1,1),true);
+assert.equal(validateSnapshot({...snap,participant_no:2,matched_codes:0,rows:[]},1,2),true);
+assert.equal(validateSnapshot({...snap,participant_no:2},1,2),false);
+assert.equal(validateSnapshot({...snap,matched_codes:2},1),false);
+assert.equal(validateSnapshot({...snap,rows:[{...row,unexpired_session_count:1}]},1),false);
+assert.equal(validateSnapshot({...snap,rows:[{...row,device_claim:true}]},1),false);
+const used={...row,retained_session:true,retained_session_count:2,unexpired_session_count:1,first_retained_session_at:row.issued_at,last_retained_session_at:row.issued_at};
+assert.equal(validateSnapshot({...snap,rows:[used]},1),true);
+assert.match(server,/p_participant_no:participantNo/);
+assert.match(sql,/participant_no=p_participant_no/);
+assert.match(browser,/participationSearch=null/);
+assert.match(html,/v=11800-participation-history/);
+console.log("PASS: exact search and historical session data contracts");
