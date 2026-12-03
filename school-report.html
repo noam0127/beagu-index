@@ -268,6 +268,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12304">
+<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -325,6 +326,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
 <script src="js/beagu-game-medals-v12304.js?v=12304"></script>
+<script src="js/beagu-honor-core-v12310.js?v=12310"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=12311"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12304"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12304"></script>
@@ -1854,6 +1857,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function render(){if(!state.school)return;
     const s=state.school;
+    window.BeaguHonorUI?.historicalDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),Math.min(state.tier,state.authLevel||0),state.publicParticipationByYear);
     window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
