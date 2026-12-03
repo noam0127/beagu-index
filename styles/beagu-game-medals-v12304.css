@@ -75,3 +75,14 @@ body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden]){
 body.beagu-page-report #reportSchoolBasics #reportExperienceLink[hidden]{display:none!important}
 body.beagu-page-report #reportSchoolBasics #reportExperienceLink:focus-visible{outline:2px solid #2864a9;outline-offset:2px}
 body.beagu-page-report #reportSchoolBasics .change-school{margin-inline-start:auto}
+
+/* v1.23.10–11 dedicated honor slots: retain DOM and link order; no JS changes. */
+body.beagu-page-report #reportSchoolBasics .hero-foot > .beagu-honor-trophy-slot{
+ flex:1 1 100%;margin-inline-start:0;justify-content:space-between;gap:6px 8px;
+ padding-block:8px;border-top:1px solid #dce2eb;border-bottom:1px solid #dce2eb;
+ min-width:0;max-width:100%;box-sizing:border-box
+}
+body.beagu-page-report #reportSchoolBasics .hero-foot > .beagu-honor-trophy-slot > .beagu-game-medals{
+ flex:0 1 auto;min-width:0;max-width:100%
+}
+.beagu-honor-trophy-slot > .beagu-game-medals a.beagu-game-medal{text-decoration:none}
