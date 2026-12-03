@@ -2388,6 +2388,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 109,
+      "version": "v1.23.03",
+      "name": "깔끔한 코트",
+      "scope": "깔끔한 코트 · Lv.0 챌린지 안내 및 인증 연동, Lv.1·2 참여 인증서, 순번 훈장과 동료 기념 명칭·SVG 11단계 및 감사 12단계, 공유 UI 개선 · 기존 인증·추천·개인정보 보호 유지 · 운영 DB/서버 변경 없음",
+      "scope_type": "challenge-certificate-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.03-clean-court",
+      "baseline_sha": "5be9be0f9efa59155f3a4a3918b1604c673f0c65",
+      "dependencies": [
+        "v1.23.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
