@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {WORKFLOWS,REPO}=require('../scripts/release-manager/ci-v121-policy.cjs');
+const src=fs.readFileSync('js/beagu-admin-updates-v1.js','utf8'),start=src.indexOf(' const githubRepo='),end=src.indexOf(' function liveIsCurrent');
+assert.ok(start>=0&&end>start);const sha='a'.repeat(40),api=new Function('SHA','fetch','AbortSignal',src.slice(start,end)+';return {checkedRuns,usesConsolidatedCI,expectedCI};')(/^[a-f0-9]{40}$/,()=>{throw Error('network prohibited')},AbortSignal);
+const rows=WORKFLOWS.map((w,i)=>({path:w.path,name:w.name,id:i+1,run_attempt:1,head_sha:sha,head_repository:{full_name:REPO},event:'pull_request',status:'completed',conclusion:'success'}));
+const data=r=>({total_count:r.length,workflow_runs:r});
+assert.equal(api.usesConsolidatedCI('v1.20.15'),false);assert.equal(api.usesConsolidatedCI('v1.21.00'),true);assert.equal(api.checkedRuns(data(rows),sha,'v1.21.00'),6);
+assert.throws(()=>api.checkedRuns(data(rows),sha,'v1.20.15'));assert.throws(()=>api.checkedRuns(data(rows.slice(1)),sha,'v1.21.00'));
+for(const patch of [{name:'fake'},{path:'fake'},{conclusion:'failure'},{conclusion:'skipped'},{head_sha:'b'.repeat(40)},{head_repository:{full_name:'other/repo'}},{run_attempt:0}])assert.throws(()=>api.checkedRuns(data(rows.map((r,i)=>i===0?{...r,...patch}:r)),sha,'v1.21.00'));
+assert.throws(()=>api.checkedRuns(data([...rows,{...rows[1],run_attempt:2,conclusion:'failure'}]),sha,'v1.21.00'));
+console.log('PASS version-aware administrator CI validation, legacy policy preserved, six exact paths and stale failure rejection');

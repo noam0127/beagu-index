@@ -24,7 +24,21 @@
   if(!response.ok)throw Error("GitHub 공개 조회 실패 ("+response.status+"). 잠시 후 다시 확인하세요.");
   return response.json();
  }
- function checkedRuns(result,sha){
+ const expectedConsolidatedCI=new Map([[".github/workflows/clean-release-validation.yml","Clean release code-only validation"],[".github/workflows/v121-authorization-privacy.yml","v1.21 authorization-privacy validation"],[".github/workflows/v121-school-data.yml","v1.21 school-data validation"],[".github/workflows/v121-browser-ui.yml","v1.21 browser-ui validation"],[".github/workflows/v121-ai-mcp-publication.yml","v1.21 ai-mcp-publication validation"],[".github/workflows/v121-games-challenge.yml","v1.21 games-challenge validation"]]);
+ function usesConsolidatedCI(version){const [major,minor]=String(version||"").replace(/^v/,"").split(".").map(Number);return major>1||major===1&&minor>=21;}
+ function checkedConsolidatedRuns(result,sha){
+  if(!Array.isArray(result?.workflow_runs)||!Number.isSafeInteger(result.total_count)||result.total_count!==result.workflow_runs.length)throw Error("전체 CI를 확인할 수 없습니다.");
+  const latest=new Map();
+  for(const r of result.workflow_runs){
+   if(r.head_sha!==sha||r.head_repository?.full_name!==githubRepo||r.event!=="pull_request")continue;
+   if(expectedConsolidatedCI.get(r.path)!==r.name||!Number.isSafeInteger(r.id)||r.id<=0||!Number.isSafeInteger(r.run_attempt)||r.run_attempt<=0)throw Error("CI 경로 또는 실행 증거가 일치하지 않습니다.");
+   const prior=latest.get(r.path);if(!prior||r.id>prior.id||r.id===prior.id&&r.run_attempt>prior.run_attempt)latest.set(r.path,r);
+  }
+  if(latest.size!==expectedConsolidatedCI.size||[...latest.values()].some(r=>r.status!=="completed"||r.conclusion!=="success"))throw Error("통합 CI 6개 전체 성공 후에만 적용할 수 있습니다.");
+  return latest.size;
+ }
+ function checkedRuns(result,sha,version){
+  if(usesConsolidatedCI(version))return checkedConsolidatedRuns(result,sha);
   if(!Array.isArray(result?.workflow_runs)||result.total_count>result.workflow_runs.length)throw Error("전체 CI를 확인할 수 없습니다.");
   const latest=new Map();
   for(const run of result.workflow_runs){
@@ -49,7 +63,7 @@
   if(comparison.status!=="ahead"||comparison.merge_base_commit?.sha!==base||!Array.isArray(comparison.files)||!comparison.files.length||comparison.files.length>=300)throw Error("현재 운영 버전을 포함하는 독립 후보가 아닙니다.");
   const version=manifest?.version,summary=manifest?.summary;
   if(typeof version!=="string"||!/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(version)||typeof summary!=="string"||summary.length<3||summary.length>500)throw Error("후보의 버전 또는 설명을 확인할 수 없습니다.");
-  const count=checkedRuns(runs,sha);
+  const count=checkedRuns(runs,sha,version);
   return {sha,base,version,summary,count};
  }
  function liveIsCurrent(base){return SHA.test(base||"")&&liveSHA===base&&Date.now()-liveCheckedAt<=45000;}
