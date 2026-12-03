@@ -1,0 +1,30 @@
+/* R6i: only the detail hero footer. No extra section or menu; no network. */
+(function(root){'use strict';
+ const C=typeof module==='object'&&module.exports?require('./mbti-chip'):root.BeaguMBTIChipCandidate;
+ const A=typeof module==='object'&&module.exports?require('./mbti-edited-adapter'):root.BeaguMBTIEditedAdapterCandidate;
+ function render(slot,{level,result,onUnlock}={}){
+  const s=C.state(level,result),d=slot.ownerDocument;
+  const locked=s.kind==='locked',interactive=locked&&typeof onUnlock==='function'&&!slot.closest('a,button,[role="button"]');
+  const chip=d.createElement(interactive?'button':'span');chip.className='bi-mbti-detail-footer__chip';chip.dataset.kind=s.kind;
+  chip.textContent=locked?'🔒':s.kind==='type'?s.type:'—';
+  chip.setAttribute('aria-label',locked?'학교문화 유형, Lv.1부터 확인':s.kind==='type'?'학교문화 유형 '+s.type:'학교문화 유형 미공개 또는 판정 보류');
+  if(interactive){chip.type='button';chip.addEventListener('click',ev=>{ev.stopPropagation();onUnlock(1)});}
+  slot.replaceChildren(chip);return chip;
+ }
+ function create({hero,readContext,onUnlock}={}){
+  if(!hero?.matches?.('.school-hero'))return null;
+  const feet=hero.querySelectorAll('.hero-foot');if(feet.length!==1)return null;const foot=feet[0];
+  const slots=foot.querySelectorAll(':scope > .bi-mbti-detail-footer');
+  const links=foot.querySelectorAll(':scope > a.change-school[href="#schoolInput"]');
+  if(slots.length>1||links.length>1||(slots.length&&links.length))return null;
+  let slot=slots[0];
+  if(!slot){if(links.length!==1||!/^다른\s*학교\s*검색\s*↗?\s*$/.test(links[0].textContent.trim()))return null;
+   slot=hero.ownerDocument.createElement('span');slot.className='bi-mbti-detail-footer';links[0].replaceWith(slot);
+  }
+  const a=A.create({readContext,onUnlock,renderChip:render});
+  // Start with no visible type. Caller must supply a verified current context/result.
+  a.reset();render(slot,{level:0,result:null,onUnlock});
+  return Object.freeze({begin:a.begin,mount:(ticket,id,result)=>a.mount(ticket,slot,id,result),reset:a.reset});
+ }
+ const api=Object.freeze({create,render});if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguMBTIDetailFooterCandidate=api;
+})(typeof window==='object'?window:globalThis);

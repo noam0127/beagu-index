@@ -1,0 +1,7 @@
+/* Only the detail hero's newly inserted slot; do not change card or footer layout. */
+.school-hero .hero-foot > .bi-mbti-detail-footer{display:inline-flex;align-items:center;justify-content:flex-end;flex:0 0 auto;margin-inline-start:auto;min-width:0;max-width:100%;box-sizing:border-box}
+.school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:26px;padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;font-weight:750;line-height:1.2;white-space:nowrap;text-decoration:none;appearance:none}
+.school-hero .hero-foot > .bi-mbti-detail-footer > button.bi-mbti-detail-footer__chip{cursor:pointer;min-height:32px;touch-action:manipulation}
+.school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer{margin-left:auto;margin-inline-start:auto}
+body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip{color:inherit;border-color:currentColor;background:transparent}

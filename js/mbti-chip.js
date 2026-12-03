@@ -1,0 +1,23 @@
+/* Scope R6g: school card display only; no dedicated MBTI page, link, or menu. */
+(function(root){'use strict';
+ const TYPES=/^[EI][SN][TF][JP]$/;
+ function state(level,result){
+  if(![1,2].includes(level))return {kind:'locked',label:'Lv.1',type:null};
+  if(result?.status==='mixed')return {kind:'pending',label:'혼합형',type:null};
+  if(result?.status!=='published'||typeof result.type!=='string'||!TYPES.test(result.type))return {kind:'pending',label:'판정 보류',type:null};
+  const t=result.type;return {kind:'type',label:t,type:t,group:t[1]==='N'?(t[2]==='T'?'nt':'nf'):(t[3]==='J'?'sj':'sp')};
+ }
+ function mount(slot,{level,result,onUnlock}={}){
+  if(!slot?.ownerDocument)return null;
+  const d=slot.ownerDocument,s=state(level,result),row=d.createElement('div');row.className='bi-mbti-inline';
+  const label=d.createElement('span');label.className='bi-mbti-inline__label';label.textContent='학교 MBTI';row.append(label);
+  const interactive=s.kind==='locked'&&typeof onUnlock==='function'&&!slot.closest?.('a,button,[role="button"]');
+  const chip=d.createElement(interactive?'button':'span');chip.className='bi-mbti-inline__chip';chip.dataset.kind=s.kind;if(s.group)chip.dataset.group=s.group;
+  if(interactive)chip.type='button';const value=d.createElement('span');value.textContent=s.label;chip.append(value);
+  if(s.kind==='locked'){const icon=d.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='🔒';chip.append(icon);}
+  chip.setAttribute('aria-label',s.kind==='locked'?'학교 MBTI, Lv.1부터 확인':s.label);
+  if(interactive)chip.addEventListener('click',ev=>{ev.stopPropagation();onUnlock(1)});
+  row.append(chip);slot.replaceChildren(row);return row;
+ }
+ const api=Object.freeze({state,mount});if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguMBTIChipCandidate=api;
+})(typeof window==='object'?window:globalThis);
