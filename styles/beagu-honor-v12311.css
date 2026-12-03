@@ -1,0 +1,20 @@
+/* Independent honor styles; all selectors scoped to honor elements. */
+.beagu-honor-medal{display:inline-flex;align-items:center;gap:3px;flex:none;text-decoration:none;color:#917025;vertical-align:middle;line-height:1.1}
+.beagu-honor-medal svg{width:24px;height:29px;flex:none}
+.beagu-honor-medal-label{font-size:10px;font-weight:750;white-space:nowrap}
+.beagu-honor-medal.honor-silver{color:#54677d}.beagu-honor-medal.honor-bronze{color:#996439}.beagu-honor-medal.honor-green{color:#427458}
+.beagu-honor-medal:focus-visible,.honor-action:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+a.beagu-game-medal{text-decoration:none}
+@media(max-width:480px){.glory-header-meta .beagu-honor-medal-label,.school-count-pair .beagu-honor-medal-label{display:none}}
+.honor-page{max-width:760px;margin:auto;padding:16px;color:#243653;box-sizing:border-box;font:15px/1.6 system-ui,sans-serif}
+.honor-page *{box-sizing:border-box}.honor-page h1,.honor-page h2{margin:0 0 10px}.honor-page h2{font-size:20px}
+.honor-hero{border-radius:18px;background:#172c49;color:white;text-align:center;padding:28px 16px;margin:16px 0}
+.honor-hero strong{color:#e8c77f;font-size:12px;letter-spacing:2px}
+.honor-panel{border:1px solid #dce5f0;background:white;border-radius:14px;padding:16px;margin:12px 0}
+.honor-panel p{margin:8px 0}.honor-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.honor-guide-grid div{background:#f0f4fa;border-radius:8px;padding:10px}
+.honor-action{display:block;border-radius:8px;background:#28579b;color:white;padding:10px;text-decoration:none;text-align:center;margin:8px 0}
+.honor-rank{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid #e3e9f1;align-items:center}
+.honor-rank a:not(.beagu-honor-medal):not(.beagu-game-medal){color:#244e8d;overflow-wrap:anywhere}
+.honor-rank-awards{grid-column:2/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.honor-score{font-weight:800;white-space:nowrap}.honor-status{color:#586b82}.honor-page footer{font-size:12px;color:#586b82;margin:20px 0}
