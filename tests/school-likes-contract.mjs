@@ -22,7 +22,8 @@ for(const p of ['search.html','search-lv1.html']){
  assert(!entries.some(x=>x[1]==='beagu_percentile_2025'));
  assert(entries.some(x=>x[1]==='game_points'));
 }
-assert.match(api,/if\(\['housing_price_won','beagu_percentile_2026','like_count'\]\.includes\(sort\)&&Number\(session\.access_level\)<2\)/);
+assert.match(api,/if\(sort==='housing_price_won'&&Number\(session\.access_level\)<2\)/);
+assert.match(api,/if\(\['beagu_percentile_2026','like_count'\]\.includes\(sort\)&&Number\(session\.access_level\)<2\)/);
 assert.match(api,/if\(Number\(verified\.access_level\)!==2\)return send\(\{error:'LEVEL2_REQUIRED'\},403,origin\)/);
 assert.match(api,/admin\.rpc\('beagu_school_percentile_rank_v12306'/);
 assert.match(read('js/level-search.js'),/sort==='game_points'\|\|/);

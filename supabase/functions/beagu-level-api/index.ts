@@ -291,7 +291,9 @@ Deno.serve(async(req:Request)=>{
       (!searchText&&!region)||(!region&&office))
       return send({error:'INVALID_SEARCH_FILTER'},400,origin);
    // Property price metadata is available only to verified Lv2 sessions.
-   if(['housing_price_won','beagu_percentile_2026','like_count'].includes(sort)&&Number(session.access_level)<2)
+   if(sort==='housing_price_won'&&Number(session.access_level)<2)
+     return send({error:'LEVEL2_REQUIRED'},403,origin);
+   if(['beagu_percentile_2026','like_count'].includes(sort)&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
    // Level access is checked above, before any cached school record is fetched.
    // The RLS-protected cache contains only fields from the approved public sort view.
