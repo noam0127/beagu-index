@@ -17,10 +17,10 @@ assert.ok(publicCertificate.includes('id="certificateMedal"'));
 assert.ok(publicCertificate.includes('id="certificateLevelBanner"'));
 assert.ok(publicCertificate.includes('Lv.1 챌린지 달성'));
 assert.match(ref, /certificateLevelBanner\.textContent\s*=\s*'Lv\.'\+visualTier\+' 챌린지 달성'/);
-// Lv.3 is deliberately deferred; legacy account sessions display only the authorized Lv.2 tier.
+// Lv.3 signup is retired; the certificate never displays above authorized Lv.2.
 assert.match(ref, /const visualTier=premiumVisual\?2:1/);
 assert.doesNotMatch(ref, /account3\?3:premiumVisual/);
-assert.match(html, /id="level3-account" hidden inert/);
+assert.doesNotMatch(html, /id="level3-account"|id="level3Upgrade"|challenge-level3-v1\.js/);
 assert.match(ref, /copyIdentityCode\.hidden = account3\|\|!upgraded/);
 assert.match(html, /id="copyIdentityCode"[^>]*disabled hidden/);
 assert.match(capture, /dataset\.referralState !== 'earned'/);
