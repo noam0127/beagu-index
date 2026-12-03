@@ -37,7 +37,7 @@ async function fixture(page,tracker){
  });
  const base=endpoint.replace('beagu-level-api','');
  await page.route(base+'beagu-challenge-identity',route=>route.request().method()==='OPTIONS'?route.fulfill({status:204,headers:cors}):fulfill(route,200,{participantNo:17,identityCode:'K7M9Q2X4T8',visitorId:'01234567-89ab-cdef-0123-456789abcdef',lv2Access:true}));
- await page.route(base+'beagu-referral-link-v1',route=>route.request().method()==='OPTIONS'?route.fulfill({status:204,headers:cors}):fulfill(route,200,{link:'https://baeguindex.com/survey.html?ref='+'f'.repeat(64),level:2,validReferrals:1,provisional:false}));
+ await page.route(base+'beagu-referral-link-v1',route=>route.request().method()==='OPTIONS'?route.fulfill({status:204,headers:cors}):fulfill(route,200,{link:'https://baeguindex.com/survey.html?ref='+'f'.repeat(64),level:2,validReferrals:tracker.referrals??1,provisional:false}));
  await page.route('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',route=>route.fulfill({path:require.resolve('html2canvas/dist/html2canvas.min.js'),contentType:'application/javascript'}));
 }
 async function view(page,path){
@@ -174,10 +174,32 @@ async function hiddenCards(page){
    assert(!((await page.locator('#certificate').innerText()).includes(LV2)));
    assert.equal(await page.locator('#challengeLoginCodePanel').getAttribute('data-html2canvas-ignore'),'true');
    assert.equal(tracker.accountLevel,0);
+   await page.waitForFunction(()=>document.querySelector('#certificateColleagueTitle')?.textContent==='첫 인연');
+   assert.equal(await page.locator('#certificateColleagueCount').innerText(),'1명');
+   assert.equal(await page.locator('#certificateMilestoneTitle .clean-ordinal-medal').count(),1);
+   const starPath=await page.locator('#certificateColleagueIconPath').getAttribute('d');
+   assert.ok(starPath&&starPath.startsWith('M'));
+   tracker.referrals=200;
+   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   await page.waitForFunction(()=>document.querySelector('#certificateColleagueTitle')?.textContent==='감사와 존경');
+   assert.equal(await page.locator('#certificateColleagueCount').innerText(),'200명');
+   assert.notEqual(await page.locator('#certificateColleagueIconPath').getAttribute('d'),starPath);
+   const ordinal=await page.locator('#participantNo').boundingBox(),colleagues=await page.locator('#certificateColleagueCount').boundingBox();
+   assert.ok(ordinal&&colleagues&&ordinal.x<colleagues.x,'Ordinal appears before colleagues');
+   const certText=await page.locator('#certificate').innerText();
+   for(const secret of [LV2,'K7M9Q2X4T8',TOKEN2,'https://baeguindex.com/survey.html?ref='])assert.ok(!certText.includes(secret));
    await page.waitForFunction(()=>!document.querySelector('#capture')?.disabled,{},{timeout:45000});
+   await page.locator('#certificate').screenshot({path:'artifacts/participation-auth/'+cfg.name+'-certificate-200.png'});
    const [certificateDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#capture').click()]);
-   assert.equal((await fs.readFile(await certificateDownload.path())).subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+   const certificateBytes=await fs.readFile(await certificateDownload.path());
+   assert.equal(certificateBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+   await fs.writeFile('artifacts/participation-auth/'+cfg.name+'-certificate-download-200.png',certificateBytes);
+   tracker.referrals=0;
    await view(page,'challenge.html');await headerState(page,2);
+   await page.waitForFunction(()=>document.querySelector('#challengeReferralCount')?.textContent==='0건');
+   assert.equal(await page.locator('#certificateColleagues').isHidden(),true);
+   assert.equal(await page.locator('#certificateThanks').isHidden(),true);
+   assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
    await page.locator('#togetherIdentityDetails summary').click();
    await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,LV2);
    await open(page);
@@ -189,6 +211,10 @@ async function hiddenCards(page){
     await view(page,route);await headerState(page,0);await hiddenCards(page);
     const overlay=page.locator('#beaguParticipationOverlay');
     if(route==='challenge.html'){
+     await page.locator('#challengePublicPreview').waitFor({state:'visible'});
+     assert.equal(await overlay.isHidden(),true,'Lv0 welcome is not covered by an automatic modal');
+     assert.equal(await page.locator('#certificate').isHidden(),true);
+     await page.locator('#challengePublicAuth').click();
      await overlay.waitFor({state:'visible'});
      await page.locator('#beaguParticipationCode').waitFor({state:'visible'});
      await page.keyboard.press('Escape');
