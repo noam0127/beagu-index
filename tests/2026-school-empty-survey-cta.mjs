@@ -6,10 +6,10 @@ const read=path=>readFileSync(path,'utf8');
 const script=read('js/level-search.js');
 const page=read('search-lv1.html');
 const css=read('styles/beagu-search-details-v1.css');
-const url='https://forms.gle/TPyCakK6Sj2zchRy7';
+const url='/go/survey/';
 
 assert.doesNotThrow(()=>new vm.Script(script));
-assert.ok(read('index.html').includes(url),'Survey URL must match the official homepage link');
+if(read('index.html').includes('beagu-minimal-home')){assert.match(read('index.html'),/<a href="survey\.html">조사 참여<\/a>/);const survey=read('survey.html'),config=read('js/beagu-referral-form-config-v1.js');const form=survey.match(/id="surveyFormLink" href="([^"]+)"/)?.[1];assert.equal(form,'/go/survey/');assert.match(config,/formUrl: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform'/);assert.ok(read('search.html').includes(url));assert.match(survey,/2027\.02\.15\. 종료 예정/);}else assert.ok(read('index.html').includes(url),'Survey URL must match the official homepage link');
 assert.match(page,/js\/level-search\.js\?v=/);
 assert.match(page,/styles\/beagu-search-details-v1\.css\?v=/);
 assert.match(css,/beagu-year-survey-link/);

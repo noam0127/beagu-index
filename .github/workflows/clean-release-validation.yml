@@ -155,8 +155,6 @@ jobs:
           node --check tests/v11116-ui-only-browser.cjs
           node --check js/school-search-card-v1.js
           node --check js/school-game-points-v1.js
-          node --check js/school-search-card-v1.js
-          node --check js/school-game-points-v1.js
           node tests/clean-release-info-runtime.cjs
           node tests/playground-contract.cjs
           node tests/playback-contract.cjs
@@ -180,6 +178,7 @@ jobs:
           node tests/2026-home-ranking-daily.mjs
           node tests/v11120-region-ranking.mjs
           node tests/v11119-court-tidy.mjs
+          node tests/v11303-read-shield.mjs
           node tests/arcade-fire-court-v11115.mjs
           node tests/2026-civic-feedback-safe.cjs
           node tests/school-likes-contract.mjs
@@ -266,6 +265,8 @@ jobs:
           psql_local < supabase/migrations/20261121_site_release_manager.sql
           psql_local < supabase/migrations/20261121_site_release_directory_overlay.sql
           psql_local < supabase/release-transition-v2.sql
+          psql_local < supabase/2026-read-shield-v11303.sql
+          psql_local < tests/v11303-read-shield-postgres.sql
           psql_local <<'SQL'
           do $$
           begin

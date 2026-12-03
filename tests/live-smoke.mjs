@@ -193,7 +193,7 @@ async function main() {
     !html0.includes('aria-label="자료 열람 단계"') &&
     !html1.includes('class="current-level"') &&
     html2.includes('search-lv1.html') && !html2.includes('id="loginForm"'));
-  check('홈 상단 공통메뉴·기존 설문 연결', home.includes('beagu-unified-nav') && home.includes('href="challenge.html"') && home.includes('https://forms.gle/TPyCakK6Sj2zchRy7'));
+  check('홈 상단 공통메뉴·기존 설문 연결', home.includes('beagu-unified-nav') && home.includes('href="challenge.html"') && (home.includes('href="survey.html"') || home.includes('/go/survey/') || home.includes('https://forms.gle/TPyCakK6Sj2zchRy7')));
   check('전 페이지 B 로고·영문 VOLLEYBALL INDEX 제거', ['index.html','search.html','search-lv1.html','school-report.html','statistics.html','challenge.html'].every(p=>(responses.get(p)||'').includes('class="beagu-unified-mark"') && !(responses.get(p)||'').includes('VOLLEYBALL INDEX')));
 check('테스트 설문 비활성화', legacySurvey.includes('2026 배구지수 공식 설문') && !legacySurvey.includes('submit_survey'));
   check('챌린지 인증과 고유번호 화면', !challengeHTML.includes('class="challenge-lv2-pending"') && !/step-3|Lv\.2\(진\)/.test(challengeHTML) && challengeHTML.includes('id="challengeAccessForm"') && challengeHTML.includes('id="capture"') && challengeHTML.includes('id="loungeLink"'));

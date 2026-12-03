@@ -1,3 +1,4 @@
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
@@ -16,11 +17,11 @@ assert.ok(!validPayload({...base,rows:[row('1234567',2,100)]},1));
 assert.ok(validPayload({level:2,day:null,rows:[]},2));assert.ok(!validPayload({...base,day:null},1));
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/2026-home-ranking-daily-v1.sql'),js=read('js/beagu-home-ranking-v1.js');
-assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Ranking"'));
-assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);assert.match(js,/if\(!root\|\|root.hidden\)return/);
+if(releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(read('release-info.json')).version)){assert.doesNotMatch(html,/id="beaguTodaySchools"|id="beagu2026Ranking"|<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}else{assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Ranking"'));
+assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}assert.match(js,/if\(!root\|\|root.hidden\)return/);
 assert.ok(api.indexOf('const session=await check(req)')>api.indexOf("if(body.action==='home_ranking_2026')"));
 assert.ok(!js.includes('X-Beagu-Session'));
-if(['v1.12.09','v1.12.09.1','v1.12.09.2','v1.12.09.3','v1.12.09.4','v1.12.10'].includes(JSON.parse(read('release-candidate.json')).version)){
+if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version)){
  const start=api.indexOf("if(body.action==='home_ranking_2026')");
  const end=api.indexOf("if(body.action!=='verify'",start);
  assert.ok(start>=0&&end>start);

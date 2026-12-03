@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q018",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "초등교사 전보 및 근무학교 선택 시 배구지수 활용 방법",
+  "body": "질문: 전보 학교 선택에 활용할 수 있는가? 답변: 이용자의 선호 항목과 실제 열람 권한 내 자료를 비교하여 후보 학교에 대한 확인 질문을 도출할 수 있다. 공식 학교정보, 현재 근무환경 및 해당 교육청의 공식 전보 기준을 함께 확인한다. 지역 평균을 학교별 값으로 대체하지 않으며 자료가 없는 학교의 특성을 추정하지 않는다. 자료는 참고 정보이지 학교 선택의 자동 추천 또는 인사 발령을 보장하는 수단이 아니다. 근거: 2026 리포트 01호 및 프로젝트 AI 활용 안내.",
+  "source": "2026 리포트 01호 및 프로젝트 AI 활용 안내.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q018.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

@@ -1,0 +1,7 @@
+# v1.15.03 스스로 검증하는 코트
+
+The 40 successful predecessor workflows are pinned by workflow path and name; the new read-only reporter is check 41. No old check is removed. The reporter waits for the upstream 40 and verifies the production SHA again before reporting. It cannot attest to its own future success: its summary labels the preview conditional and its JSON leaves updateUrl null until all 41 are green. After completion, run `node scripts/release-manager/report-release-readiness.cjs` from the exact candidate checkout for an independently refreshed, strict 41/41 report and eligible preview URL. Optional GitHub token needs Actions read only. No registration or deployment is performed.
+
+Failures, skips, missing checks, wrong SHA, wrong repo, unknown workflows, malformed responses, stale production SHA and inconsistent metadata block eligibility. Latest run ID and attempt are used; failures are reported with run IDs, not automatically rerun. Normal skipped internal steps remain allowed only when their enclosing required workflow reports success, preserving the current administrator policy. New required workflows must be explicitly reconciled with the pinned policy; the reporter fails closed rather than silently reducing coverage. The existing administrator page and server gate are unchanged.
+
+Predecessor deployment: approved workflow 46639862817, production build 4049889a, successful v1.15.02. Candidate CI rechecks live HTTP.

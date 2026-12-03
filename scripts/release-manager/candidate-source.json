@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "version": "v1.19.00",
+  "name": "집중하는 코트",
+  "summary": "집중하는 코트 · 관리자 간편 업데이트 링크 입력 개선, 운영 코드 확인 실패·만료 시 적용 및 복원 차단, 기존 MFA·SHA·CI·관리자 승인 유지. 다른 기능 변경 없음.",
+  "branch": "dev/v1.19.00-update-only",
+  "baseline": {
+    "version": "v1.18.00",
+    "sha": "a91e732bbc84526214e7c1b595d8c8dd9f1d2a99"
+  },
+  "scope_type": "admin-release-update-only",
+  "tests": [
+    "v11403-citation-code-only.yml",
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "site-release-manager-validation.yml",
+    "direct-pages-controller-validation.yml"
+  ]
+}

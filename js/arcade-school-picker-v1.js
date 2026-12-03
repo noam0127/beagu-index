@@ -37,7 +37,7 @@ class ArcadeSchoolPicker{
   this.status.setAttribute("role","status");this.status.setAttribute("aria-live","polite");
   this.mount.classList.add("arcade-school-picker");
   this.surveyLink=make("a","arcade-school-survey","📝 2026년 배구지수 조사 참여하기");
-  this.surveyLink.href="https://forms.gle/TPyCakK6Sj2zchRy7";
+  this.surveyLink.href="/go/survey/";
   this.surveyLink.target="_blank";this.surveyLink.rel="noopener noreferrer";
   this.surveyLink.hidden=true;
   this.mount.append(heading,this.input,this.guide,this.changeButton,this.results,this.status,this.surveyLink,make("p","beagu-survey-limit","게임 속 상황과 난이도는 실제 학교의 근무환경이나 특정 교직원의 행동을 재현·평가한 결과가 아닙니다."));
