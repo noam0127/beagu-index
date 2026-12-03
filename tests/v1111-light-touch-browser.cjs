@@ -70,7 +70,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    if(route.request().method()==='POST'&&a==='start'){const body=route.request().postDataJSON();startedSchool=body.school_id;assert.equal(body.game,'volleyball_25');data={session:'fixture-only-session',school:selectedSchool};}
    else if(u.searchParams.has('school_id')){const id=u.searchParams.get('school_id');data={school:selectedSchool?.school_id===id?selectedSchool:{school_id:id,school_name:'다른 검증 학교',region:'부산',eligible:false,difficulty:null}};}
    else data={top10:[],fastestTop10:[]};
- }else if(u.pathname.endsWith('/beagu-school-interest-v1'))data={rising:[...fixture,...Array.from({length:5},(_,i)=>({...fixture[i],school_id:String(7003922+i),school_name:'추가 검증학교 '+i}))].map(({housing_price_won,visitors,growth,...v})=>token?{...v,visitors,growth}:v)};
+ }else if(u.pathname.endsWith('/beagu-ranking-snapshot-v2')){
+    const ranking=[...fixture,...Array.from({length:5},(_,i)=>({...fixture[i],school_id:String(7003922+i),school_name:'추가 검증학교 '+i}))].slice(0,10);
+    data={schools:ranking.map((v,i)=>({school_id:v.school_id,school_name:v.school_name,region:v.region,is_new:i===1,...(tier&&token&&i===0?{rank_shift:2}:{})})),regions:[],window_hours:72,refresh_seconds:2700};
+  }else if(u.pathname.endsWith('/beagu-school-interest-v1'))data={rising:[...fixture,...Array.from({length:5},(_,i)=>({...fixture[i],school_id:String(7003922+i),school_name:'추가 검증학교 '+i}))].map(({housing_price_won,visitors,growth,...v})=>token?{...v,visitors,growth}:v)};
  if(u.pathname.endsWith('/beagu-notice-audience-v1'))data={level:token?tier:0,notices:[{audience:'all',body:'공통 검증 공지'},{audience:String(token?tier:0),body:'레벨 검증 공지'}]};
  return route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}
  if(u.origin!==origin)return route.abort();const p=decodeURIComponent(u.pathname).replace(/^\/+/, '');if(!p||p.includes('..'))return route.abort();
@@ -269,6 +272,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  await page.goto(origin+(tier?'/search-lv1.html':'/search.html')+'?q='+encodeURIComponent('검증초'));
  await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
  assert.equal(await page.locator('#beaguInterest li').count(),10);assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
+ if(releaseContract.hasFeature('nationwideRankingSnapshot',require('../release-info.json').version)){
+  assert.equal(await page.locator('#beaguInterest .beagu-interest-number,#beaguInterest [data-interest-updated]').count(),0);
+  assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);
+  assert.ok(!(await page.locator('#beaguInterest').innerText()).includes('45분마다 갱신'));
+ }
  if(await page.locator('#beagu-primary-nav').count()){
  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
  await checkMenu(menu,toggle,width);
