@@ -2296,6 +2296,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 105,
+      "version": "v1.22.00",
+      "name": "신속한 코트",
+      "scope": "신속한 코트 · 공통 화면 Chromium 반복 검증 경량화, 고위험 변경 전체 검증 유지, 브라우저 설치 통합 · 폐지 기능 차단과 참여코드·Lv0~2·게임·AI·MCP·관리자 보안 유지 · 운영 DB 및 서버 함수 변경 없음",
+      "scope_type": "browser-validation-consolidation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.22.00-swift-court",
+      "baseline_sha": "e6596cdb84911ca03583b3a3ff2f455415051cf3",
+      "dependencies": [
+        "v1.21.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

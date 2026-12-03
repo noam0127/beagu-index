@@ -47,82 +47,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: node tests/v122-browser-matrix.cjs
       - run: node tests/search-compare-unity.mjs
       - run: node tests/statistics-lv2-price-upgrade-v1.mjs
       - name: Verify no tracked source mutation
         run: git diff --exit-code && git diff --cached --exit-code
-  participation-code-browser__browser:
+  browser_combined:
     needs: scope
     if: ${{ needs.scope.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - name: Block production Supabase for candidate validation
-        shell: bash
-        run: |
-          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
-          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Chromium browser test runner
-        run: |
-          npm install --no-save --no-package-lock playwright html2canvas@1.4.1
-          npx playwright install --with-deps chromium --only-shell
-      - name: Test desktop/mobile participation-code flow on local static pages
-        run: |
-          python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/participation-browser.log 2>&1 &
-          node tests/v11123-challenge-ui.mjs
-          node scripts/test-participation-browser.cjs
-      - name: Browser screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lv1-lv2-desktop-mobile
-          path: artifacts/participation-auth/
-          if-no-files-found: ignore
-  school-first-landing__browser:
-    needs: scope
-    if: ${{ needs.scope.outputs.run == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - name: Block production Supabase for candidate validation
-        shell: bash
-        run: |
-          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
-          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install browser tooling
-        run: |
-          npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps chromium
-      - name: Validate local landing only (external network blocked in browser)
-        run: |
-          python3 -m http.server 8128 --bind 127.0.0.1 >/tmp/landing-http.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8128/index.html >/dev/null && break; sleep 1; done
-          node scripts/test-school-first-landing.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: school-first-landing-screenshots
-          path: artifacts/landing/
-          if-no-files-found: ignore
-  v11500-harmonious-browser__browser:
-    needs: scope
-    if: ${{ needs.scope.outputs.run == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - name: Block production Supabase for candidate validation
         shell: bash
@@ -143,15 +77,33 @@ jobs:
           node tests/participation-code-unified.mjs
           node tests/clean-release-info-runtime.cjs
           node tests/auth-journey-states.mjs
-      - name: Install Chromium test tooling
+      - name: Install one pinned Chromium toolchain
         run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
-          browser=$(command -v google-chrome || command -v chromium || true)
-          if [ -n "$browser" ]; then
-            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
-          else
-            npx playwright install chromium
-          fi
+          npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.56.1 html2canvas@1.4.1
+          npx playwright install --with-deps chromium
+      - name: Test desktop/mobile participation-code flow on local static pages
+        run: |
+          python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/participation-browser.log 2>&1 &
+          node tests/v11123-challenge-ui.mjs
+          node scripts/test-participation-browser.cjs
+      - name: Browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lv1-lv2-desktop-mobile
+          path: artifacts/participation-auth/
+          if-no-files-found: ignore
+      - name: Validate local landing only (external network blocked in browser)
+        run: |
+          python3 -m http.server 8128 --bind 127.0.0.1 >/tmp/landing-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8128/index.html >/dev/null && break; sleep 1; done
+          node scripts/test-school-first-landing.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: school-first-landing-screenshots
+          path: artifacts/landing/
+          if-no-files-found: ignore
       - name: Human and robot, desktop and mobile
         run: node tests/v11500-harmonious-browser.cjs
       - name: Permanent links and isolated inflow checks

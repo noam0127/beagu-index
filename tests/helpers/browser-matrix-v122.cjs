@@ -1,0 +1,34 @@
+'use strict';
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs');
+const main=['index.html','search.html','statistics.html','school-report.html','games.html','challenge.html','search-lv1.html'];
+const compact=[
+ {robot:false,width:1280,pages:main,interactive:true},
+ {robot:false,width:390,pages:[...main,'release-policy.html'],interactive:true},
+ {robot:false,width:320,pages:['index.html','search.html'],interactive:false},
+ {robot:false,width:768,pages:['index.html','statistics.html'],interactive:false},
+ {robot:true,width:1280,pages:['index.html','methodology.html','school-culture.html'],interactive:false},
+ {robot:true,width:375,pages:['index.html','school-report.html'],interactive:false}
+];
+const safe=new Set(['release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
+function isCompact(paths){return Array.isArray(paths)&&paths.length>0&&paths.every(p=>safe.has(p)||/^docs\/releases\/[^/]+\.md$/.test(p));}
+function plan(pages,paths){
+ const full=[false,true].flatMap(robot=>(robot?[1280,375]:[1280,320,360,375,390,430,768]).map(width=>({robot,width,pages:[...pages],interactive:!robot})));
+ if(!isCompact(paths))return {mode:'full',cases:full};
+ if(!compact.every(c=>c.pages.every(p=>pages.includes(p))))throw Error('compact page set not covered');
+ return {mode:'compact',cases:compact.map(c=>({...c,pages:[...c.pages]}))};
+}
+function changed(root){
+ try{
+  const r=JSON.parse(fs.readFileSync(root+'/scripts/release-manager/candidate-source.json','utf8'));
+  const base=r.baseline.sha;
+  if(!/^[a-f0-9]{40}$/.test(base))return null;
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
+  const head=git('rev-parse','HEAD').trim();
+  if(process.env.CANDIDATE_SHA&&process.env.CANDIDATE_SHA!==head)return null;
+  git('merge-base','--is-ancestor',base,head);
+  if(git('status','--porcelain','--untracked-files=no').trim())return null;
+  return git('diff','--name-only','-z',base,head).split('\0').filter(Boolean);
+ }catch{return null;}
+}
+module.exports={plan,changed,isCompact};

@@ -32,12 +32,16 @@ const server=http.createServer((req,res)=>{
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.13')>=0)await require('./v12013-ranking-arrival.cjs')(browser,root);
- for(const robot of [false,true])for(const width of (robot?[1280,375]:[1280,320,360,375,390,430,768])){
+ const matrix=require('./helpers/browser-matrix-v122.cjs');
+ const selected=matrix.plan(pages,matrix.changed(root));
+ const expectedVisits=selected.cases.reduce((n,c)=>n+c.pages.length,0);
+ console.log('Browser matrix',selected.mode,expectedVisits,'page visits');
+ for(const {robot,width,pages:casePages,interactive} of selected.cases){
   const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:!robot});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   const page=await context.newPage();
   if(trusting&&!robot)await page.addInitScript(()=>{if(['/index.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
-  for(const file of pages){
+  for(const file of casePages){
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    try{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
@@ -137,7 +141,7 @@ const server=http.createServer((req,res)=>{
    }
    }catch(e){record(e)}
   }
-  if(!robot){
+  if(!robot&&interactive){
    for(const file of ['index.html','search.html','statistics.html']){
     current='auth '+width+'px '+file;try{
     await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
@@ -319,9 +323,9 @@ const server=http.createServer((req,res)=>{
    }catch(e){record(e)}
   }
   await context.close();
-  console.log((robot?'robot (JavaScript disabled)':'human (interactive Chromium)')+' '+width+'px: '+pages.length+' pages checked');
+  console.log((robot?'robot (JavaScript disabled)':'human (interactive Chromium)')+' '+width+'px: '+casePages.length+' pages checked');
  }
- strictAssert.equal(visited,189,'all page configurations attempted');
+ strictAssert.equal(visited,expectedVisits,'all selected page configurations attempted');
  if(failures.length)throw new Error(failures.length+' failures across '+visited+' page configurations:\n'+failures.join('\n'));
  console.log('PASS all '+visited+' page configurations and interactive auth regressions');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
