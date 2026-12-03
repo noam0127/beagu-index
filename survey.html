@@ -87,6 +87,22 @@
 #tc-dashboard[data-tier="2"] .tc-promise-section .tc-note{font-size:11px;color:#52647d;margin:9px 0 0;line-height:1.65}
 #tc-dashboard[data-tier="2"][data-ready="true"] #tc-progress-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:390px){#tc-dashboard[data-tier="2"] .tc-section{padding:18px 13px}#tc-dashboard[data-tier="2"] .tc-numbers div{padding-inline:8px}#tc-dashboard[data-tier="2"] #tc-collective{font-size:19px}}
+
+/* v1.23.08 independent Lv.2 polish: no new assets or queries. */
+#tc-dashboard[data-tier="2"] .tc-metric-icon{display:block;margin:0 0 9px;color:#3458c8}
+#tc-dashboard[data-tier="2"] .tc-numbers div:last-child .tc-metric-icon{color:#52658a}
+#tc-dashboard[data-tier="2"] .tc-numbers dt{min-width:0}
+#tc-dashboard[data-tier="2"] .tc-numbers dd{overflow-wrap:anywhere}
+#tc-dashboard[data-tier="2"] .tc-basic-scope{display:none}
+#tc-dashboard[data-tier="2"] .tc-scope-note{display:block;padding:8px 0 0;font-size:11px;color:#52647d}
+#tc-dashboard[data-tier="2"] .tc-scope-note summary{font-size:11px;font-weight:650}
+#tc-dashboard[data-tier="2"] .tc-promise-section .tc-milestone-heading{align-items:baseline}
+#tc-dashboard[data-tier="2"] #tc-milestone{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#tc-dashboard[data-tier="2"] #tc-progress[hidden]{display:none!important}
+#tc-dashboard[data-tier="2"] .tc-journey-count strong{overflow-wrap:anywhere;min-width:0}
+#tc-dashboard[data-tier="2"] .tc-range{gap:8px}
+@media(min-width:600px){#tc-dashboard[data-tier="2"] .tc-section{padding:26px 24px}}
+@media(max-width:390px){#tc-dashboard[data-tier="2"] .tc-numbers dd{font-size:clamp(20px,6vw,26px)}#tc-dashboard[data-tier="2"] #tc-milestone{font-size:12px}}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -113,17 +129,17 @@
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
 <h2 id="tc-collective">우리는 함께 기록하고 있습니다.</h2>
 <dl class="tc-numbers">
-<div><dt>2026 공식 설문 제출</dt><dd id="tc-responses">—</dd></div>
-<div><dt>2023~2026 누적 참여 학교</dt><dd id="tc-schools">—</dd></div>
+<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg><span>2026 공식 설문 제출</span></dt><dd id="tc-responses">—</dd></div>
+<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21V10l9-7 9 7v11H3zm6 0v-6h6v6M12 8v3M6 13h1m10 0h1"/></svg><span>2023~2026 누적 참여 학교</span></dt><dd id="tc-schools">—</dd></div>
 </dl>
 <p id="tc-data-status" class="tc-note" role="status">공개 집계 확인 중 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.</p>
-<p class="tc-note">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p>
+<p class="tc-note tc-basic-scope">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p><details class="tc-scope-note tc-lv2-only"><summary>집계 기준</summary><p class="tc-note">2026 공식 설문 제출은 2026년 11월 1일 이후 응답 행수입니다. 누적 참여 학교는 2023~2026년 확인된 중복 제거 학교 수이며, 학교 매칭이 확인되지 않은 응답은 학교 수에서 보류됩니다. 연도별·지역별 참여율은 검증된 공개 집계 확보 후 표시합니다.</p></details>
 </section>
 <section class="tc-section tc-promise-section" aria-labelledby="tc-promise">
 <p class="tc-kicker">천 명의 약속</p>
 <h2 id="tc-promise">다음 교직문화 기록을 향해</h2>
+<div class="tc-journey-count tc-lv2-only tc-when-ready" aria-hidden="true"><strong id="tc-journey-current"></strong><span id="tc-journey-goal"></span></div>
 <div class="tc-milestone-heading"><p id="tc-milestone">집계 확인 후 다음 1,000건 단위 목표를 표시합니다.</p><span id="tc-percent" class="tc-lv2-only tc-when-ready" aria-hidden="true"></span></div>
-<div class="tc-journey-count tc-lv2-only tc-when-ready"><strong id="tc-journey-current"></strong><span id="tc-journey-goal"></span></div>
 <progress id="tc-progress" max="1000" value="0" aria-label="다음 천 건 단위 목표 진행률" hidden></progress>
 <div class="tc-range tc-lv2-only tc-when-ready" aria-hidden="true"><span id="tc-range-start"></span><span id="tc-range-end"></span></div>
 <p id="tc-progress-note" class="tc-note"></p>
@@ -173,7 +189,7 @@ function paint(){
  share.hidden=closed||!confirmed;share.textContent=level==='2'?'더 많은 동료에게 조사 알리기 ↗':'동료 선생님께 조사 알리기 ↗';
  if(confirmed)form.before(share);else share.before(form);
  auth.hidden=closed||level!=='0';duplicate.hidden=closed||!confirmed;
- if(closed){el('tc-share-fallback').hidden=true;el('tc-share-status').textContent='';}
+ if(closed||!confirmed){el('tc-share-fallback').hidden=true;el('tc-share-status').textContent='';}
 }
 function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);el('tc-dday').textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;el('tc-status').textContent=closed?'종료 예정일 경과':'조사 진행 기간';paint();}
 function sync(){const badge=el('beaguLevelState');const raw=badge?.dataset.level;level=/^[012]$/.test(raw||'')?raw:'checking';if(level==='2'&&badge?.dataset.provisional==='true')level='1';dateRefresh();}
@@ -185,11 +201,13 @@ share.addEventListener('click',async()=>{
  if(closed||!(level==='1'||level==='2'))return;
  const url=new URL('survey.html',location.href);url.search='';url.hash='';
  const status=el('tc-share-status'),fallback=el('tc-share-fallback');fallback.hidden=true;status.textContent='';
+ const canShare=()=>!closed&&(level==='1'||level==='2');
  try{
   if(typeof navigator.share==='function'){await navigator.share({title:'2026 배구지수 교직문화 조사',text:'선생님의 경험을 함께 기록해 주세요.',url:url.href});return;}
  }catch(error){if(error?.name==='AbortError')return;}
- try{await navigator.clipboard.writeText(url.href);status.textContent='일반 조사 안내 링크를 복사했습니다.';}
- catch(_){fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
+ if(!canShare())return;
+ try{await navigator.clipboard.writeText(url.href);if(canShare())status.textContent='일반 조사 안내 링크를 복사했습니다.';}
+ catch(_){if(!canShare())return;fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
 });
 const fmt=n=>n.toLocaleString('ko-KR');
 function renderCounts(row){
@@ -199,7 +217,7 @@ function renderCounts(row){
  el('tc-responses').textContent=fmt(n)+'건';el('tc-schools').textContent=fmt(schools)+'개교';
  el('tc-data-status').textContent='기존 공개 누적 집계 기준 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.';
  el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교 (기존 공개 집계 기준)';
- el('tc-milestone').textContent='다음 목표 '+fmt(goal)+'건까지 '+fmt(goal-n)+'건';
+ el('tc-milestone').textContent='다음 목표까지 '+fmt(goal-n)+'건의 목소리가 남았습니다.';
  const p=el('tc-progress');p.value=step;p.hidden=false;
  el('tc-progress-note').textContent='현재 구간 '+fmt(n-step)+'~'+fmt(goal)+'건 중 '+Math.floor(step/10)+'% · 현재 '+fmt(n)+'건';
  el('tc-percent').textContent=Math.floor(step/10)+'%';
