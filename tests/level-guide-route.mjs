@@ -19,7 +19,7 @@ assert.match(guide,/beagu:level-state-updated/);
 assert.doesNotMatch(guide,/정식 계정 생성/);
 for(const path of ['js/beagu-level-state-v1.js','js/beagu-level-guide-v1.js','js/beagu-participation-auth-v2.js'])
  assert.doesNotThrow(()=>new Script(read(path),{filename:path}));
-const pages=['index.html','search.html','search-lv1.html','school-report.html','statistics.html','challenge.html','release-policy.html','teacher-volleyball.html','teacher-run.html','survey.html','postit.html','arcade-history.html','levels.html'];
+const pages=['index.html','search.html','search-lv1.html','school-report.html','statistics.html','challenge.html','release-policy.html','teacher-volleyball.html','teacher-run.html','survey.html','arcade-history.html','levels.html'];
 for(const path of pages){
  const html=read(path);
  assert.match(html,/id="beaguLevelState"/,'Common level badge on '+path);

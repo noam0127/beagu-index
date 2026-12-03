@@ -11,3 +11,20 @@
 /docs/** export-ignore
 /development-roadmap.json export-ignore
 /beagu_challenge_redesign.zip export-ignore
+
+# Retired public features: retain source in Git, exclude from immutable Pages archive.
+/js/postit* export-ignore
+/styles/postit* export-ignore
+/js/class-diary* export-ignore
+/styles/class-diary* export-ignore
+/js/challenge-level3-v1.js export-ignore
+/js/challenge-member-auth-v1.js export-ignore
+/styles/challenge-member-auth-v1.css export-ignore
+/styles/challenge-postit-unity-v1.css export-ignore
+/supabase/functions/beagu-postit-api-v1 export-ignore
+/supabase/functions/class-diary-* export-ignore
+
+/assets/class-diary export-ignore
+/scripts/test-class-diary* export-ignore
+/scripts/test-postit* export-ignore
+/supabase/functions/beagu-admin-members-v1 export-ignore

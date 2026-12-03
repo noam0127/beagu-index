@@ -4,8 +4,6 @@ const server=read('supabase/functions/beagu-level-api/index.ts');
 const migration=read('supabase/migrations/20261121_earned_challenge_participation_auth.sql');
 const shell=read('js/beagu-level-state-v1.js');
 const client=read('js/beagu-participation-auth-v2.js');
-const post=read('js/postit-v1.js');
-const api=read('supabase/functions/beagu-postit-api-v1/index.ts');
 assert.match(server,/beagu_earned_challenge_visitor/);
 assert.doesNotMatch(server,/admin\.rpc\('beagu_check_class_diary_guest_code'/,'An unearned challenge identity MUST NOT authenticate at Lv2');
 assert.match(server,/beagu_has_earned_challenge_visitor/,'Earned session rechecked for revocation');
@@ -22,8 +20,4 @@ assert.match(shell,/result\.provisional===true/,'Legacy provisional permissions 
 assert.match(client,/beagu:participation-authenticated/);
 assert.match(client,/beagu:participation-logged-out/);
 assert.match(client,/action,\.\.\.payload/,'Common client uses actual server auth');
-assert.match(post,/function canRead\(\)\{return state\.level>=2\}/);
-assert.match(post,/function canWrite\(\)\{return canRead\(\) && state\.accountLinked===true\}/);
-assert.match(api,/beagu_has_earned_challenge_visitor/,'Post-it backend revalidates earned status');
-assert.match(api,/if\(!user\)return fail\(req,"WRITER_IDENTITY_REQUIRED",403\)/);
-console.log('PASS: earned-only Lv2, revocation, separate account verification, Post-it writer integrity.');
+console.log('PASS: earned-only Lv2, revocation, retired public account paths removed.');
