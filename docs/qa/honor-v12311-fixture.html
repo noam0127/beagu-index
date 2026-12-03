@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>격리 검증용 명예의 전당</title>
+<link rel="stylesheet" href="../../styles/beagu-game-medals-v12304.css"><link rel="stylesheet" href="../../styles/beagu-honor-v12311.css">
+<style>body{margin:0} .fixture-card{margin:8px;padding:10px;border:1px solid #ddd;display:flex;flex-direction:column;gap:8px;min-width:0} .fixture-header{display:flex;gap:4px;align-items:center;flex-wrap:wrap} .fixture-header strong{overflow-wrap:anywhere;min-width:0;flex:1 1 120px} .school-count-pair{display:flex;align-items:center;gap:4px} .glory-points{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fixture-status{padding:8px}</style></head>
+<body><main class="honor-page"><p class="fixture-status">가상 학교 · 실제 조사 및 순위 아님</p>
+<article class="fixture-card school-card" data-school-id="AAAAAAA" data-access-level="2"><div class="fixture-header"><strong>아주긴학교이름을포함한가상학교초등학교</strong><div class="glory-header-meta school-count-pair"><button id="like" type="button">♡ 12</button><span>조회 328</span></div></div>
+<a id="play" class="court-school-experience" href="#play">플레이</a><div class="glory-points"><strong>12,480 P</strong></div></article></main>
+<script src="../../js/beagu-honor-core-v12310.js"></script><script src="../../js/beagu-honor-data-v12311.js"></script><script src="../../js/beagu-game-medals-v12304.js"></script><script src="../../js/beagu-honor-ui-v12311.js"></script><script src="../../js/beagu-game-medal-placement-v12304.js"></script><script src="../../js/beagu-honor-compact-v12311.js"></script>
+<script>
+const schoolId="AAAAAAA",core=BeaguHonorCore,ui=BeaguHonorUI,card=document.querySelector(".school-card"),main=document.querySelector("main");
+const historyIndex={2023:[schoolId],2024:[schoolId],2025:[schoolId]};
+const edition={scope:"verified_valid_participation_2026",level:2,year:2026,status:"complete",editionId:"fixture",schools:[{schoolId,participated:true}]};
+ui.authorizedCards([card],2,historyIndex,edition);
+const snapshot={scope:"verified_complete",categories:Object.fromEntries(core.categories.map(key=>[key,[{schoolId,rank:1}]]))};
+BeaguGameMedalPlacement.card(card,snapshot);
+const hall=document.createElement("div");hall.id="honor-live";main.append(hall);
+const row={schoolId,name:"아주긴학교이름을포함한가상학교초등학교",years:[2023,2024,2025,2026],awards:core.categories.map(key=>({key,rank:1})),participationPoints:100,gamePoints:9,score:109,rank:1};
+const payload={scope:"verified_honor_compact_v1",level:2,editionId:"a".repeat(64),top:[row],selected:row,omittedTies:0};
+const compact=BeaguHonorCompact.validate(payload,schoolId);if(!compact)throw Error("INVALID_FIXTURE");
+ui.mountCompact(compact);
+const checks={width:document.documentElement.scrollWidth<=innerWidth,medalBeforeLikes:card.querySelector(".glory-header-meta").firstElementChild.classList.contains("beagu-honor-medal"),fourTrophies:card.querySelectorAll(".beagu-game-medal").length===4,playPreserved:document.getElementById("play").parentNode===card,links:[...document.querySelectorAll("a.beagu-honor-medal,a.beagu-game-medal")].every(a=>a.getAttribute("href").startsWith("honor-hall.html?")),compactScore:hall.textContent.includes("109 P")};
+window.__honorFixture={checks,revoke:()=>{window.dispatchEvent(new Event("beagu:participation-logged-out"));return !card.querySelector(".beagu-game-medal")&&!card.querySelector(".beagu-honor-medal")&&!hall.textContent.includes("109 P");}};
+</script></body></html>
