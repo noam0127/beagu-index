@@ -48,6 +48,15 @@
   const getToken=()=>{
     try { return localStorage.getItem(KEY)||''; } catch (_) { return ''; }
   };
+  let observedToken=getToken();
+  let reloading=false;
+  const lockAndReload=()=>{
+    if(reloading)return;
+    reloading=true;++generation;
+    // Never leave an old identity's protected DOM or pending callbacks visible.
+    document.documentElement.style.visibility='hidden';
+    window.location.reload();
+  };
   // The same auth card remains in place at Lv.0, Lv.1 and Lv.2.
   // Use only the server-verified badge event; never upgrade from a typed code alone.
   const syncLevelCards=(raw,provisional)=>{
@@ -87,12 +96,15 @@
     window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,accountLevel:accountLevel===3?3:Number(level)||0}}));
   };
   async function refresh(){
+    if(reloading)return;
     const seq=++generation;
     const token=getToken();
+    const previous=observedToken;observedToken=token;
     if(!token){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
       lastValidatedToken='';
       setState('0','Lv.0','현재 Lv.0 · 레벨 안내 보기');
+      if(previous)window.dispatchEvent(new Event('beagu:participation-logged-out'));
       return;
     }
     if(token!==lastValidatedToken){
@@ -104,7 +116,9 @@
       if(response.status===401||response.status===403){
         lastValidatedToken='';
         try{if(getToken()===token)localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+        observedToken='';
         setState('0','Lv.0','현재 Lv.0 · 인증 만료 · 레벨 안내 보기');
+        window.dispatchEvent(new Event('beagu:participation-logged-out'));
         return;
       }
       if(!response.ok)throw Error('AUTH_CHECK_UNAVAILABLE');
@@ -121,7 +135,9 @@
       }else{
         lastValidatedToken='';
         try{if(getToken()===token){localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}}catch(_){}
+        observedToken='';
         setState('0','Lv.0','현재 Lv.0 · 레벨 안내 보기');
+        window.dispatchEvent(new Event('beagu:participation-logged-out'));
       }
     }catch(_){
       if(seq!==generation)return;
@@ -150,12 +166,12 @@
   window.addEventListener('storage',event=>{
     if(event.storageArea===localStorage&&(event.key===KEY||event.key===null)){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
-      window.dispatchEvent(new Event('beagu:level-state-change'));
+      if(getToken()!==observedToken)lockAndReload();
     }
   });
   window.addEventListener('beagu:challenge-access-granted',refreshNow);
   window.addEventListener('beagu:challenge-access-revoked',refreshNow);
-  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshNow();});
+  window.addEventListener('pageshow',event=>{if(event.persisted){if(getToken()!==observedToken)lockAndReload();else void refreshNow();}});
   window.addEventListener('focus',refreshIfVisible);
   document.addEventListener('visibilitychange',refreshIfVisible);
 

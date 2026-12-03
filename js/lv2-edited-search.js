@@ -108,8 +108,9 @@ async function api(path,action,payload={}){
  if(!response.ok)throw Error(data.error||`HTTP_${response.status}`);
  return data;
 }
-function logout(message=''){
- token='';localStorage.removeItem(sessKey);
+function logout(message='',removeStored=true){
+ ++serial;token='';if(removeStored)localStorage.removeItem(sessKey);
+ $('results').replaceChildren();$('resultCount').textContent='';$('pager').hidden=true;
  $('searchPanel').hidden=true;$('loginPanel').hidden=false;
  $('loginMessage').textContent=message;
 }
@@ -380,7 +381,7 @@ async function search(reset,explicitEnter=false){
  if(!token){logout();return;}
  try{
   const s=await api('beagu-level-api','verify');
-  if(s.level>=2)showSearch();else logout('Lv.2 권한이 필요합니다.');
- }catch(e){logout('참여코드 인증을 다시 진행해주세요.');}
+  if(s.level>=2)showSearch();else logout('Lv.2 권한이 필요합니다.',false);
+ }catch(e){logout(e.unauthorized?'참여코드 인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',e.unauthorized===true);}
 })();
 })();

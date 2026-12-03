@@ -138,7 +138,7 @@
     publicLoadError=false;
   }
 
-  function loggedOut(message = '') {
+  function loggedOut(message = '',removeStored=true) {
     ++authGeneration;
     invalidateSearch();
     session = '';
@@ -146,7 +146,7 @@
     $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true;
     geographyComparisons.clear();
     visiblePageSchools=[];
-    localStorage.removeItem(key);
+    if(removeStored)localStorage.removeItem(key);
     window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = false;
     $('searchPanel').hidden = true;
@@ -260,6 +260,7 @@
   window.addEventListener('beagu:level-state-updated',event=>{
     const verified=event.detail?.level;
     const saved=localStorage.getItem(key)||'';
+    if(session && event.detail?.status==='error'){loggedOut('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);return;}
     if(session && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
     if(session && saved===session && !$('searchPanel').hidden && (verified===1||verified===2) && verified!==viewerTier){
       ++authGeneration;invalidateSearch();viewerTier=verified;showUpgrade();
@@ -1275,6 +1276,6 @@
       if(generation!==authGeneration||session!==verifyingToken)return;
       if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn();}
       else loggedOut('현재 코드가 이 등급에 미달합니다.');
-    } catch (_) { if(generation===authGeneration&&session===verifyingToken)loggedOut('인증을 다시 진행해주세요.'); }
+    } catch (error) { if(generation===authGeneration&&session===verifyingToken)loggedOut(error.unauthorized?'인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',error.unauthorized===true); }
   })();
 })();

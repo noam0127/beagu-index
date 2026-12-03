@@ -185,6 +185,7 @@
   });
   window.addEventListener('beagu:level-state-updated',event=>{
     if(!activeToken)return;
+    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.');return;}
     if(event.detail?.status==='0' && !session()){
       ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');return;
     }

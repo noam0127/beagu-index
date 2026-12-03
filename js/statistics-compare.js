@@ -660,7 +660,7 @@
       if(epoch!==state.authEpoch)return;
       if(error.status===401||error.status===403)
         clearAuth('인증이 만료되었습니다. 참여코드를 다시 입력해 주세요.');
-      else console.warn('승인된 학교별 상세자료 확인 실패:',error);
+      else {state.approvedBySchool.delete(id);console.warn('승인된 학교별 상세자료 확인 실패:',error);}
     }finally{
       if(epoch===state.authEpoch){
         state.approvedLoading.delete(id);
@@ -823,6 +823,9 @@
     const next=event.detail;
     if(next&&Number(next.level)>=1&&typeof next.token==='string')
       activateAuth(next.token,Number(next.level),next.provisional===true);
+  });
+  window.addEventListener('beagu:level-state-updated',event=>{
+    if(event.detail?.status==='error'&&state.sessionToken)clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
   });
   window.addEventListener('beagu:participation-logged-out',()=>{
     clearAuth('참여코드 인증이 해제되었습니다.');

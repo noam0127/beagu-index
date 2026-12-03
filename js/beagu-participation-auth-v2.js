@@ -181,6 +181,7 @@
     verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;
     window.dispatchEvent(new Event('beagu:level-state-change'));
    }
+   if(stored()===token){verifiedToken='';verifiedLevel=null;verifiedProvisional=null;verifiedAccount=0;lastLevel=0;}
    if(!modal.hidden){
     if(e.status===401||e.status===403)paint(0);
     message.textContent=e.status===401||e.status===403?
@@ -251,6 +252,9 @@
     detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true}
    }));
    window.dispatchEvent(new Event('beagu:level-state-change'));
+   // Only an actual token replacement incurs this one-time revocation request.
+   if(startToken&&startToken!==result.token)try{await request('logout',{},startToken)}catch(_){}
+   if(stored()!==result.token)return;
    if(document.body.classList.contains('beagu-page-search')){
     const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);
    }
@@ -268,7 +272,10 @@
   verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;paint(0);close();
   window.dispatchEvent(new Event('beagu:participation-logged-out'));
   window.dispatchEvent(new Event('beagu:level-state-change'));
-  if(token)try{await request('logout',{},token)}catch(_){}
+  if(token)try{await request('logout',{},token)}catch(_){
+   // Local access is removed, but remote revocation is not confirmed.
+   if(!stored()){open();message.textContent='이 브라우저의 인증은 해제했습니다. 서버 인증 해제는 확인되지 않았습니다.';}
+  }
  });
  // Only auto-open on initial entry to the challenge page after Lv.0 is known.
  // Mark the entry handled before focusing: focus can trigger another level refresh.

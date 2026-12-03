@@ -606,7 +606,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
         body:JSON.stringify(action==='login'?{action,code}:{action})
       });
       const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error('인증 실패');
+      if(!response.ok){const error=new Error('인증 실패');error.status=response.status;throw error;}
       return data;
     }
     function showAuthenticated(){
@@ -660,11 +660,13 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if(saved){
       const id=++requestId;
       authRequest('verify',saved).then(data=>{
-        if(id!==requestId)return;
-        if(Number(data.level)>=1 && localStorage.getItem(key)===saved)showAuthenticated();
+        if(id!==requestId||localStorage.getItem(key)!==saved)return;
+        if(Number(data.level)>=1)showAuthenticated();
         else {localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
-      }).catch(()=>{
-        if(id===requestId){localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+      }).catch(error=>{
+        if(id!==requestId||localStorage.getItem(key)!==saved)return;
+        if(error.status===401||error.status===403){localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+        else message.textContent='서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.';
       });
     }
   })();

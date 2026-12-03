@@ -1492,12 +1492,14 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       const check=await tierCall('verify');
       if(serial!==state.reportSerial||id!==String(state.school?.school_id)||token!==remembered()||token!==state.authToken)return;
       const level=verifiedReportTier(check);
-      if(!level)throw Error('invalid session');
+      if(!level){const error=Error('invalid session');error.status=401;throw error;}
       state.authLevel=level;
       await chooseTier(level);
-    }catch(_){
+    }catch(error){
       if(serial!==state.reportSerial||token!==state.authToken||token!==remembered())return;
-      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;saveToken('');clearTierItems();tierUI();render();
+      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+      if(error.status===401||error.status===403)saveToken('');
+      clearTierItems();tierUI();render();
     }
   }
   async function chooseTier(level){
@@ -1510,7 +1512,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     if(!state.authToken)state.authToken=remembered();
     if(state.authToken&&state.authLevel<level){
       try{const auth=await tierCall('verify');state.authLevel=verifiedReportTier(auth)}
-      catch{state.authToken='';state.authLevel=0;saveToken('')}
+      catch(error){state.authToken='';state.authLevel=0;if(error.status===401||error.status===403)saveToken('')}
     }
     if(!state.authToken||state.authLevel<level){
       $('tierCodePanel').hidden=false;
@@ -1737,8 +1739,15 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       state.authLevel=0;state.authToken=auth.token;saveToken(auth.token);
       if(state.school&&!state.demo){state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();void restoreReportTier();}
     });
+    window.addEventListener('beagu:level-state-updated',event=>{
+      if(event.detail?.status!=='error'||!state.authToken)return;
+      ++state.reportSerial;state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+      for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
+      clearTierItems();tierUI();render();
+    });
     window.addEventListener('beagu:participation-logged-out',()=>{
-      state.authLevel=0;state.authToken='';saveToken('');
+      ++state.reportSerial;state.authLevel=0;state.authToken='';saveToken('');
+      for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
       state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();
     });
 
