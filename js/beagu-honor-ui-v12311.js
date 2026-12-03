@@ -21,7 +21,7 @@ function mountParticipation(host,record,policy){
  host.querySelectorAll(":scope > [data-beagu-participation]").forEach(n=>n.remove());
  const p=core.participation(record,policy),a=medal(p,record?.schoolId);
  if(!a)return 0;
- a.dataset.beaguParticipation="1";host.prepend(a);return 1;
+ a.dataset.beaguParticipation="1";if(p.complete&&policy.level===2)a.dataset.beaguHonorProtected="1";host.prepend(a);return 1;
 }
 function card(card,record,policy){
  if(!card)return 0;
@@ -82,10 +82,12 @@ function mountHall(payload){
 
 // A historical record is separate from score availability. Never infer a 2026 participation flag.
 const historicalYears=[2023,2024,2025];
-let historicalIndex=null;
+let historicalIndex=null,historicalSource=null;
 function installHistorical(index){
+ if(index&&index===historicalSource&&historicalIndex)return true;
+ historicalSource=null;
  if(!index||!historicalYears.every(y=>index[y] instanceof Set? [...index[y]].every(core.idOK):Array.isArray(index[y])&&index[y].every(core.idOK))){historicalIndex=null;return false;}
- historicalIndex=Object.fromEntries(historicalYears.map(y=>[y,new Set(index[y])]));return true;
+ historicalIndex=Object.fromEntries(historicalYears.map(y=>[y,new Set(index[y])]));historicalSource=index;return true;
 }
 function historicalRecord(id,level){
  if(!historicalIndex||!core.idOK(id)||![0,1,2].includes(level))return null;
@@ -108,7 +110,7 @@ function historicalList(item,id,level){
  const n=mountParticipation(host,record,historicalPolicy(level));host.hidden=!n;return n;
 }
 function clearSensitive(){
- doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.replaceChildren();n.hidden=true;});
+ doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.remove();});
  const hall=doc.getElementById("honor-live");if(hall)hall.replaceChildren(el("p","honor-status","열람 권한을 다시 확인해 주세요."));
 }
 root.addEventListener("beagu:participation-logged-out",clearSensitive);
