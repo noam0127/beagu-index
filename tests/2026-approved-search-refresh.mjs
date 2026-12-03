@@ -32,7 +32,7 @@ assert.match(search,/window\.BeaguSchoolMBTI\.invalidateCache\?\.\(\)/);
 assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
- assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"),'Registered edition is server-only and Lv2-only');
+ releaseContract.assertEditionReadGate(api,JSON.parse(read('release-info.json')).version);
  assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"),'Only the active edition can supply data');
  assert.ok(api.includes("level===2?filterEdited2026Results(finalRow?.questions)"),'Every released answer passes the privacy filter');
  assert.ok(api.includes('releaseMetrics(metrics.data||[],catalog.data||[],level,false)'));
