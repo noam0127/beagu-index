@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(path,'utf8');
-const link='https://forms.gle/TPyCakK6Sj2zchRy7';
+const link='/go/survey/';
 const pages=[
   ['search.html','lv1QuickForm','lv1QuickCode','lv1QuickToggle','lv1QuickSubmit','lv1QuickBadge'],
   ['search-lv1.html','loginForm','levelCode','toggleCode','loginButton',null],
@@ -37,5 +37,5 @@ const lv1=read('js/level-search.js');
 assert.ok(lv1.includes("$('loginForm').addEventListener('submit'"),'Lv.1 verification preserved');
 const compare=read('js/statistics-compare.js');
 assert.ok(compare.includes("authRequest('login',{code})"),'comparison verification preserved');
-assert.ok(read('index.html').includes(link),'same survey link already on homepage');
+if(read('index.html').includes('beagu-minimal-home')){assert.match(read('index.html'),/<a href="survey\.html">조사 참여<\/a>/);const survey=read('survey.html'),config=read('js/beagu-referral-form-config-v1.js');const form=survey.match(/id="surveyFormLink" href="([^"]+)"/)?.[1];assert.equal(form,'/go/survey/');assert.match(config,/formUrl: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform'/);assert.ok(read('search.html').includes(link));assert.match(survey,/2027\.02\.15\. 종료 예정/);}else assert.ok(read('index.html').includes(link),'same survey link already on homepage');
 console.log('PASS: three harmonized verification cards, official 2026 form link and preserved authentication IDs');
