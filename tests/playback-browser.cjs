@@ -61,7 +61,9 @@ for(const compact of [false,true]){
   assert.equal(await p.locator('.arcade-result-copy,.arcade-result-download').count(),0);
   const download=p.waitForEvent('download');await p.locator('.arcade-result-save').click();assert.equal((await download).suggestedFilename(),'baegu-game-result.png');
   const png=await p.evaluate(()=>window.pngPromise);assert.equal(png.type,'image/png');assert.ok(png.size>1000);assert.deepEqual(png.pixel,[223,69,48,255]);
-  assert.equal(await p.locator('.arcade-result-brag').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');assert.equal(await p.locator('.arcade-result-brag').getAttribute('target'),'_blank');
+  const brag=p.locator('.arcade-result-brag[href="https://indischool.com/tweets/channels/lounge"]');assert.equal(await brag.count(),1);assert.equal(await brag.getAttribute('target'),'_blank');
+  const resultLinks=await p.locator('.arcade-result-brag').evaluateAll(nodes=>nodes.map(n=>({href:n.getAttribute('href'),target:n.getAttribute('target'),rel:n.getAttribute('rel')})));
+  assert.deepEqual(resultLinks,['https://indischool.com/tweets/channels/lounge','/go/game-end/?src=game-other','/go/?src=game-other'].map(href=>({href,target:'_blank',rel:'noopener noreferrer'})));
   await p.evaluate(()=>window.result.clear());assert.equal(await p.locator('.arcade-result-save').count(),0);
   console.log('PASS actual canvas PNG download compact='+compact);
  }finally{await p.close();}

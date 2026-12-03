@@ -20,5 +20,45 @@ with tempfile.TemporaryDirectory() as temp:
     worker.build()
     assert (worker.OUTPUT / "index.html").exists()
     assert not (worker.OUTPUT / "_preview").exists()
+    if (worker.OUTPUT / "index.html").read_text(encoding="utf8").find("beagu-minimal-home") >= 0:
+        assert not (worker.OUTPUT / "publications/human").exists(), "human manuscripts excluded from website archive"
+        assert (worker.OUTPUT / "agents/editorials/index.json").is_file(), "agent publications retained"
+    if (root / '.gitattributes').exists() and '/docs export-ignore' in (root / '.gitattributes').read_text():
+        from html.parser import HTMLParser
+        from urllib.parse import urlsplit, unquote
+        import posixpath
+        blocked = ('.github', 'docs', 'tests', 'development-roadmap.json', 'beagu_challenge_redesign.zip')
+        for name in blocked:
+            assert not (worker.OUTPUT / name).exists(), name + ' must not be public'
+            assert (root / name).exists(), name + ' original source must be preserved'
+        class References(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.urls=[]
+            def handle_starttag(self, tag, attrs):
+                self.urls.extend(v for k,v in attrs if k in ('href','src','action','poster','data') and v)
+            handle_startendtag=handle_starttag
+        for page in worker.OUTPUT.rglob('*.html'):
+            parser=References()
+            parser.feed(page.read_text(encoding='utf-8'))
+            for url in parser.urls:
+                parts=urlsplit(url)
+                if (parts.scheme and parts.scheme not in ('http','https')) or (parts.netloc and parts.netloc.lower() not in ('baeguindex.com','www.baeguindex.com')) or not parts.path:
+                    continue
+                path=unquote(parts.path)
+                resolved=posixpath.normpath(path.lstrip('/') if path.startswith('/') or parts.netloc else str(page.relative_to(worker.OUTPUT).parent / path))
+                assert resolved.split('/')[0] not in blocked, 'public dependency excluded: '+str(page.relative_to(worker.OUTPUT))
+                assert not resolved.startswith('publications/human/'), 'human manuscript link: '+str(page.relative_to(worker.OUTPUT))
+        assert (worker.OUTPUT / 'agents/index.json').is_file(), 'AI discovery retained'
+        assert (worker.OUTPUT / 'scripts/test-class-diary-progress.cjs').is_file(), 'existing trusted controller prepublication checks retained'
+        assert (worker.OUTPUT / 'supabase/functions/class-diary-progress-v1/index.ts').is_file(), 'controller check dependency retained pending separate approval'
+    if (root / "go/survey/index.html").exists():
+        for route in ("", "survey", "game", "game-end", "archive", "legacy"):
+            assert (worker.OUTPUT / "go" / route / "index.html").is_file(), "missing permanent route: " + route
+        for name in ("data/link-inflow-source-years-v1.json", "data/link-routing-v1.json", "js/beagu-link-router-v1.js", "js/beagu-link-inflow-admin-v1.js", "js/beagu-link-routing-admin-v1.js"):
+            assert (worker.OUTPUT / name).is_file(), "missing public dependency: " + name
+        for name in ("v116-link-routing-backend-draft.sql", "v116-link-routing-edge-draft.ts", "v116-link-inflow-backend-draft.sql", "v116-link-inflow-edge-draft.ts"):
+            assert not list(worker.OUTPUT.rglob(name)), "private draft leaked: " + name
+            assert (root / "docs" / name).is_file(), "proposal must remain preserved"
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
 print("PASS: immutable production snapshot, no preview")
