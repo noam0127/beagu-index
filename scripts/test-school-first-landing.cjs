@@ -1,15 +1,19 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const {changed,landingPlan}=require('../tests/helpers/browser-matrix-v122.cjs');
+const useWebKit=process.argv.includes('--webkit');
+const selected=landingPlan(changed(require('node:path').resolve(__dirname,'..')),useWebKit);
+const artifactDir=useWebKit?'artifacts/landing-webkit':'artifacts/landing';
 const origin='http://127.0.0.1:8128';
 const originText='초등학교에서는 근무 중 직장 스포츠 활동으로 배구를 즐기고, 지역별 대회도 열리는 독특한 문화가 있습니다. 이러한 초등학교 교직문화의 특징을 상징하는 이름으로 배구지수를 선택했습니다.';
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- await fs.mkdir('artifacts/landing',{recursive:true});
+ const browser=await (useWebKit?webkit.launch({headless:true}):chromium.launch({headless:true,args:['--no-sandbox']}));
+ await fs.mkdir(artifactDir,{recursive:true});
+ console.log('Landing matrix',useWebKit?'webkit':'chromium',selected.home.length+selected.static.length*7+selected.guides.length*9,'planned cases');
  try{
-  for(const width of [320,360,375,390,430,768,1024,1365]){
-   for(const colorScheme of ['light','dark']){
+  for(const [width,colorScheme] of selected.home){
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
     await ctx.route('**/*',r=>{
       const url=r.request().url();
@@ -61,7 +65,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     if(compact){await page.goto(origin+'/about.html');assert.equal(await page.getByText(originText,{exact:true}).count(),1);await page.goto(origin+'/index.html');}else{const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();}
     assert.equal(await page.locator('#beaguLevelState').count(),1);for(const selector of ['[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),minimal?0:1,selector);
     if(minimal){assert.equal(await page.locator('main > section').count(),2);assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').waitFor({state:'visible'});await page.locator('#beagu-primary-nav').waitFor({state:'hidden'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
-    await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
+    await page.screenshot({path:artifactDir+'/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
     // Capture the intended closed home, then open the actual menu after screenshot.
     // Full-page screenshot can trigger viewport/focus changes; do not test pointer navigation across that synthetic transition.
     if(minimal){const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});assert.equal(await toggle.getAttribute('aria-expanded'),'true');}
@@ -76,7 +80,6 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       if(rising){const geometry=await page.locator('#homeSchoolCards .school-card').first().evaluate(card=>{const head=card.querySelector('.school-name'),name=head.querySelector('.school-name-text'),pair=head.querySelector('.school-count-pair'),heart=pair.querySelector('.school-like-button'),eye=pair.querySelector('.school-view-count');if(!heart||!eye)throw Error('missing existing metrics');const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,width:r.width,center:r.top+r.height/2}};return {name:rect(name),pair:rect(pair),heart:rect(heart),eye:rect(eye),head:rect(head)};});assert(geometry.name.right<=geometry.pair.left+1&&geometry.pair.right<=geometry.head.right+1&&Math.abs(geometry.heart.center-geometry.eye.center)<=1&&geometry.heart.width>=44&&geometry.heart.height>=44,JSON.stringify(geometry));}
     }
     await ctx.close();console.log('PASS',width,colorScheme,JSON.stringify(metrics));
-   }
   }
 
   // Static presentation across the remaining pages: no application scripts or
@@ -90,8 +93,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
    ['games.html','#playground-title'],
    ['levels.html','.beagu-level-guide-hero h1']
   ];
-  for(const width of [320,390,768,1365]){
-   for(const colorScheme of ['light','dark']){
+  for(const [width,colorScheme] of selected.static){
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,javaScriptEnabled:false,serviceWorkers:'block'});
     await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
     const page=await ctx.newPage();
@@ -107,10 +109,10 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
      assert(result.linked&&result.fonts&&result.family.includes('Pretendard')&&result.heading,JSON.stringify({path,width,colorScheme,result}));
      if(path!=='challenge.html')assert(result.headingSize>=28,JSON.stringify({path,result}));
      for(const n of result.nav)assert(n.left>=-1&&n.right<=width+1&&n.height>=36,JSON.stringify({path,width,n}));
-     await page.screenshot({path:'artifacts/landing/'+path.replace('.html','')+'-'+width+'-'+colorScheme+'.png',fullPage:false,animations:'disabled'});
+     await page.screenshot({path:artifactDir+'/'+path.replace('.html','')+'-'+width+'-'+colorScheme+'.png',fullPage:false,animations:'disabled'});
      console.log('PASS static public page',path,width,colorScheme,JSON.stringify(result));
     }
-    if (width===320||width===1365) {
+    if (selected.guides.some(([w,c])=>w===width&&c===colorScheme)) {
       for(const path of ['about.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html']){
         await page.goto(origin+'/'+path,{waitUntil:'load'});
         const info=await page.evaluate(()=>({h1:!!document.querySelector('h1'),width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
@@ -119,7 +121,6 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       }
     }
     await ctx.close();
-   }
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

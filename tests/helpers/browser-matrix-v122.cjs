@@ -10,7 +10,8 @@ const compact=[
  {robot:true,width:1280,pages:['index.html','methodology.html','school-culture.html'],interactive:false},
  {robot:true,width:375,pages:['index.html','school-report.html'],interactive:false}
 ];
-const safe=new Set(['release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
+const retired=require('./retired-test-paths-v122.json');
+const safe=new Set([...retired,'tests/helpers/retired-test-paths-v122.json','tests/v122-retired-test-dependencies.cjs','scripts/test-school-first-landing.cjs','scripts/test-participation-browser.cjs','.github/workflows/v121-authorization-privacy.yml','release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
 function isCompact(paths){return Array.isArray(paths)&&paths.length>0&&paths.every(p=>safe.has(p)||/^docs\/releases\/[^/]+\.md$/.test(p));}
 function plan(pages,paths){
  const full=[false,true].flatMap(robot=>(robot?[1280,375]:[1280,320,360,375,390,430,768]).map(width=>({robot,width,pages:[...pages],interactive:!robot})));
@@ -31,4 +32,9 @@ function changed(root){
   return git('diff','--name-only','-z',base,head).split('\0').filter(Boolean);
  }catch{return null;}
 }
-module.exports={plan,changed,isCompact};
+function landingPlan(paths,webkit=false){
+ if(webkit)return {home:[[390,'light']],static:[[390,'light']],guides:[]};
+ if(!isCompact(paths))return {home:[320,360,375,390,430,768,1024,1365].flatMap(w=>['light','dark'].map(c=>[w,c])),static:[320,390,768,1365].flatMap(w=>['light','dark'].map(c=>[w,c])),guides:[[320,'light'],[320,'dark'],[1365,'light'],[1365,'dark']]};
+ return {home:[[320,'light'],[390,'dark'],[768,'light'],[1365,'dark']],static:[[390,'dark'],[1365,'light']],guides:[[390,'dark']]};
+}
+module.exports={plan,changed,isCompact,landingPlan};

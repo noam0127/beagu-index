@@ -80,7 +80,7 @@ jobs:
       - name: Install one pinned Chromium toolchain
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.56.1 html2canvas@1.4.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Test desktop/mobile participation-code flow on local static pages
         run: |
           python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/participation-browser.log 2>&1 &
@@ -98,11 +98,14 @@ jobs:
           python3 -m http.server 8128 --bind 127.0.0.1 >/tmp/landing-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8128/index.html >/dev/null && break; sleep 1; done
           node scripts/test-school-first-landing.cjs
+          node scripts/test-school-first-landing.cjs --webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: school-first-landing-screenshots
-          path: artifacts/landing/
+          path: |
+            artifacts/landing/
+            artifacts/landing-webkit/
           if-no-files-found: ignore
       - name: Human and robot, desktop and mobile
         run: node tests/v11500-harmonious-browser.cjs
