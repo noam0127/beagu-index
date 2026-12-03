@@ -76,7 +76,7 @@ jobs:
           node tests/2026-bulk-verified-static.cjs
           node tests/2026-bulk-400-enabled-static.cjs
           node tests/2026-civic-feedback-safe.cjs
-          node tests/2026-civic-live.mjs
+          node tests/v12015-authorization-isolated.mjs civic
           node tests/2026-level-final-approval-ui.cjs
           node tests/2026-three-stage-review-flow.mjs
           node tests/admin-dashboard-static.cjs

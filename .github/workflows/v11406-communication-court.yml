@@ -78,20 +78,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Check current board read-only HTTP contract
-        run: |
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const cfg=fs.readFileSync('js/supabase-config.js','utf8');
-          const base=cfg.match(/const SUPABASE_URL = "([^"]+)"/)[1]+'/functions/v1/beagu-culture-board-v1';
-          const key=cfg.match(/const SUPABASE_PUBLISHABLE_KEY = "([^"]+)"/)[1];
-          const headers={apikey:key,origin:'https://baeguindex.com'};
-          for(const action of ['reports','questions']){
-            const r=await fetch(base+'?action='+action,{headers,signal:AbortSignal.timeout(15000)});
-            assert.equal(r.status,200,action);const data=await r.json();assert.ok(Array.isArray(data.items));console.log('PASS human HTTP',action,r.status);
-            const ag=await fetch(base+'?action='+action+'&format=agent',{headers,signal:AbortSignal.timeout(15000)});
-            const d=await ag.json();console.log('Agent HTTP compatibility:',action,ag.status,d.representation==='agent'?'agent-format-ready':'legacy-format-only (separate function update required)');
-          }
-          const denied=await fetch(base+'?action=admin_reports',{headers,signal:AbortSignal.timeout(15000)});assert.equal(denied.status,400);console.log('PASS public GET cannot invoke admin action');
-          JS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated board HTTP human and agent contract
+        run: node tests/v12015-authorization-isolated.mjs board

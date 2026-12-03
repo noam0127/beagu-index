@@ -28,5 +28,5 @@ jobs:
           node-version: '22'
       - name: Verify admin access is isolated and TOTP is mandatory
         run: node scripts/test-admin-access.cjs
-      - name: Live unauthenticated API, RLS and method smoke
-        run: node scripts/test-admin-access-live.cjs
+      - name: Isolated actual-source unauthenticated and method smoke
+        run: node tests/v12015-authorization-isolated.mjs admin-access

@@ -35,12 +35,28 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node tests/admin-dashboard-static.cjs
-      - run: node tests/admin-dashboard-live.cjs
       - run: node tests/admin-auth-authorization-static.cjs
-      - run: node tests/admin-auth-authorization-live.cjs
+      - run: node tests/v12015-authorization-isolated.mjs admin-dashboard
+      - run: node tests/v12015-admin-acl-isolated.mjs
