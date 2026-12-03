@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.22.00",
-  "name": "신속한 코트",
-  "summary": "신속한 코트 · Chromium 공통 화면 및 홈 검증 경량화, 폐지 테스트 정리·WebKit 보강, 고위험 변경 전체 검증 유지 · 참여코드·Lv0~2·게임·AI·MCP·관리자 보안 보존 · 운영 DB 및 서버 함수 변경 없음",
-  "branch": "dev/v1.22.00-swift-court",
+  "version": "v1.23.00",
+  "name": "가벼운 경기장",
+  "summary": "가벼운 경기장 · 학교 카드 및 급상승 중복 요청 제거, 방문자·동시접속·검색·성능 통계 호출 재사용 · 기존 집계 및 레벨 권한 보존 · 운영 DB 및 서버 함수 변경 없음",
+  "branch": "dev/v1.23.00-light-arena",
   "baseline": {
-    "version": "v1.21.00",
-    "sha": "e6596cdb84911ca03583b3a3ff2f455415051cf3"
+    "version": "v1.22.00",
+    "sha": "7b3e572f0cb8c947b4fe567b2791512830bd212c"
   },
-  "scope_type": "browser-validation-consolidation",
+  "scope_type": "runtime-load-optimization",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -5,6 +5,7 @@
  */
 (function(){
  'use strict';
+ if(window.BeaguSearchTelemetry)return; // preserve the existing action dedup state if loaded twice
  const ID=/^[A-Z0-9]{7}$/;
  const PAGES=Object.freeze({'search':0,'search-lv1':1,'search-lv2':2,'school-report':0});
  const TYPES=new Set(['search_confirmed','school_selected','detail_viewed']);
@@ -56,9 +57,13 @@
   const action=actionId||uuid();
   if(!action)return null;
   if(send(id,type,level,page,action)){
-   recent.set(key,now());
-   // Protect memory usage on very long-lived tabs.
-   if(recent.size>300)recent.clear();
+   recent.delete(key);recent.set(key,now());
+   // Keep current dedup windows instead of clearing every action at the threshold.
+   if(recent.size>300){
+    const cutoff=now()-5000;
+    for(const [k,t] of recent)if(t<=cutoff)recent.delete(k);
+    while(recent.size>300)recent.delete(recent.keys().next().value);
+   }
    return action;
   }
   return null;

@@ -33,6 +33,7 @@
     'search-lv1.html?school_id='+encodeURIComponent(school.school_id):
     'school-report.html?school_id='+encodeURIComponent(school.school_id);
   let hasPresentedRanking=false;
+  let pendingLoad=null;
   function render(animate=false){
     list.replaceChildren();
     const visible=carousel?(schools.length?[schools[activeIndex%schools.length]]:[]):
@@ -72,23 +73,30 @@
     }
   }
   if(more)more.addEventListener('click',()=>{expanded=!expanded;render()});
-  function request(token){
+  function request(token,signal){
     const headers={'Content-Type':'application/json'};
     if(token)headers['X-Beagu-Session']=token;
-    return fetch(endpoint,{method:'POST',cache:'no-store',headers,body:'{}'});
+    return fetch(endpoint,{method:'POST',cache:'no-store',headers,body:'{}',signal});
   }
   async function load({force=false,quiet=false,animate=true}={}){
     const token=getToken();
     if(!force&&token===lastToken&&Date.now()-lastLoadedAt<900000)return;
+    const level=verifiedLevel();
+    // Join only an in-flight read for the same session and visible authorization level.
+    if(pendingLoad&&pendingLoad.token===token&&pendingLoad.level===level)return;
     const seq=++requestId;
+    pendingLoad?.controller.abort();
+    const controller=new AbortController();
+    pendingLoad={token,level,controller};
+    const timeout=setTimeout(()=>controller.abort(),12000);
     if(!quiet||!schools.length){
       if(!quiet)list.replaceChildren();
       message.hidden=false;
       message.textContent='실시간 급상승 학교를 확인하는 중입니다.';
     }
     try{
-      let response=await request(token);
-      if((response.status===401||response.status===403)&&token)response=await request('');
+      let response=await request(token,controller.signal);
+      if((response.status===401||response.status===403)&&token)response=await request('',controller.signal);
       if(seq!==requestId||getToken()!==token)return;
       if(!response.ok)throw Error('RANKING_UNAVAILABLE');
       const result=await response.json();
@@ -112,6 +120,9 @@
         message.hidden=false;
         message.textContent='급상승 학교를 불러오지 못했습니다. 다시 확인해 주세요.';
       }
+    }finally{
+      clearTimeout(timeout);
+      if(seq===requestId)pendingLoad=null;
     }
   }
   const shouldRefresh=()=>!document.hidden&&!root.hidden;

@@ -5,6 +5,7 @@
  */
 (() => {
   'use strict';
+  if(window.BeaguPerf)return; // a document schedules exactly one navigation sample
   const allowedPages=new Set(['index','search','search-lv1','statistics','school-report',
     'result','challenge','volleyball','teacher-run']);
   const pageFromPath={
@@ -33,6 +34,24 @@
   const device=window.BeaguMeasurement?.current()?.device||'unknown';
   const allowedActions=new Set(['navigation','school_search','school_selection','compare_directory']);
   let pending=0;
+  let capability='unknown',probe=null;
+  async function writeSample(payload){
+    while(probe)await probe;
+    if(capability==='v1')return supabaseClient.rpc('beagu_perf_record_v1',payload);
+    if(capability==='v2')return writeV2(payload);
+    let settle;
+    probe=new Promise(resolve=>{settle=resolve});
+    try{return await writeV2(payload)}finally{probe=null;settle()}
+  }
+  async function writeV2(payload){
+    const result=await supabaseClient.rpc('beagu_perf_record_v2',{...payload,p_device:device});
+    if(['PGRST202','42883'].includes(result?.error?.code)){
+      capability='v1';
+      return supabaseClient.rpc('beagu_perf_record_v1',payload);
+    }
+    if(!result?.error&&capability==='unknown')capability='v2';
+    return result;
+  }
   function record(operation,duration,ok){
     if(!allowedActions.has(operation)||!Number.isFinite(duration)||
        duration<0||typeof ok!=='boolean'||pending>3||
@@ -43,10 +62,7 @@
     // The public RPC only writes into private tables, and may silently discard
     // a duplicate sample; failures never change the searched schools or gameplay.
     const payload={p_visitor:visitor,p_page:page,p_operation:operation,p_duration_ms:rounded,p_ok:ok};
-    Promise.resolve().then(async()=>{
-      const result=await supabaseClient.rpc('beagu_perf_record_v2',{...payload,p_device:device});
-      if(['PGRST202','42883'].includes(result?.error?.code))await supabaseClient.rpc('beagu_perf_record_v1',payload);
-    }).catch(()=>{}).finally(()=>{pending=Math.max(0,pending-1)});
+    Promise.resolve().then(()=>writeSample(payload)).catch(()=>{}).finally(()=>{pending=Math.max(0,pending-1)});
   }
   window.BeaguPerf=Object.freeze({record});
   function navigationSample(){

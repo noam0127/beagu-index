@@ -2319,6 +2319,19 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 106,
+      "version": "v1.23.00",
+      "name": "가벼운 경기장",
+      "scope": "가벼운 경기장 · 학교 카드 및 급상승 중복 요청 제거, 방문자·동시접속·검색·성능 통계 호출 재사용 · 기존 집계 및 레벨 권한 보존 · 운영 DB 및 서버 함수 변경 없음",
+      "status": "INTEGRATED_PRIVATE_UNVERIFIED",
+      "production": "NOT_DEPLOYED",
+      "admin_registration": "NOT_VERIFIED",
+      "dependencies": [
+        "v1.22.00"
+      ],
+      "rollback_sha": "7b3e572f0cb8c947b4fe567b2791512830bd212c"
     }
   ],
   "source_manifest": {
