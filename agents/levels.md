@@ -63,21 +63,6 @@ LEVEL 2
 
 Lv.2 달성하기 — 챌린지
 
-LEVEL 3
-
-## 나의 계정
-
-개인 Lv.2 참여코드 인증 후 아이디와 비밀번호를 등록해요.
-
-- Lv.2에서 이용할 수 있는 모든 기능
-
-- 아이디와 비밀번호로 다시 로그인 · 아이디 비공개
-
-- 이름·이메일·전화번호 미수집
-
-Lv.3 계정 만들기
-비밀번호 찾기 및 복구는 불가능합니다.
-
 ## 원문에서 연결한 참고자료
 
 - 공개자료 보기: https://baeguindex.com/search.html
@@ -85,5 +70,3 @@ Lv.3 계정 만들기
 - 참여코드 입력: https://baeguindex.com/search.html
 
 - Lv.2 달성하기 — 챌린지: https://baeguindex.com/challenge.html
-
-- Lv.3 계정 만들기: https://baeguindex.com/challenge.html#level3-create

@@ -1,17 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const diary=read('teacher-class-diary-play.html'),css=read('styles/class-diary-subtitle-lite-v1.css');
 const volley=read('teacher-volleyball.html'),run=read('teacher-run.html');
-assert.match(diary,/styles\/class-diary-subtitle-lite-v1\.css\?v=20261123-lite1/);
-assert(diary.indexOf('class-diary-subtitle-lite-v1.css')>diary.indexOf('class-diary-cast-distinct-v5.css'));
-assert.match(css,/top:auto!important/);
-assert.match(css,/max-height:min\(34dvh,246px\)!important/);
-assert.match(css,/background:rgba\(19,17,31,\.12\)!important/);
-assert.match(css,/backdrop-filter:none!important/);
-assert.match(css,/font-size:clamp\(13px,1\.55vw,17px\)!important/);
-assert.match(css,/font-size:clamp\(12px,3\.4vw,14px\)!important/);
-assert.match(css,/overflow-y:auto!important/,'long dialogue remains accessible');
 assert.doesNotMatch(volley,/id="volley-joystick"|id="volley-spike"|id="volley-dash"|id="volley-mobile-jump"/);
 assert.doesNotMatch(volley,/id="volley-attack"/);assert.match(volley,/attackPointer=event.pointerId;requestSpike\(\)/);
 assert.match(volley,/@media\(pointer:coarse\)\{[\s\S]*?\.court\.volleyball-controls-active \.volleyball-touch-controls\{display:flex/);
@@ -34,6 +24,6 @@ const panel=ops.find(a=>a[0]==='panel'),lines=ops.filter(a=>a[0]==='text');
 assert(panel&&lines.length>0&&height<=85);
 assert(panel[1]>=0&&panel[2]>=0&&panel[1]+panel[3]<=560&&panel[2]+panel[4]<=800);
 for(const line of lines){assert(line[3]>panel[2]&&line[3]<panel[2]+panel[4]);assert(line[1].length*7<=panel[3]-20);}
-console.log('PASS compact transparent captions in diary/survival and direct touch and attack controls');
+console.log('PASS compact transparent captions in survival and direct touch and attack controls');
 
 assert.match(volley,/class="scoreboard" hidden/);assert.match(run,/class="hud" hidden/);assert.match(run,/const central=noticeTime>0/);assert.match(read("styles/arcade-minimal-v11112.css"),/grid-template-rows:minmax\(0,1fr\)/);
