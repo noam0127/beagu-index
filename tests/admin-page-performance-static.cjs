@@ -9,7 +9,7 @@ const pages=['index.html','search.html','search-lv1.html','statistics.html','cha
   'school-report.html','teacher-volleyball.html','teacher-run.html'];
 for(const page of pages){
   const html=read(page);
-  assert.match(html,/js\/beagu-page-performance-v1\.js\?v=(?:20261120-rum1|11402)/);
+  assert.match(html,/js\/beagu-page-performance-v1\.js\?v=(?:20261120-rum1|11402|12300-load2)/);
   assert.ok(html.indexOf('js/supabase-config.js')<html.indexOf('js/beagu-page-performance-v1.js'));
 }
 const sql=read('supabase/migrations/20261120_admin_page_perf_v1.sql');
@@ -72,7 +72,7 @@ async function unit(){
   vm.runInNewContext(body,state);
   assert.equal(typeof state.window.BeaguPerf.record,'function');
   state.window.BeaguPerf.record('school_search',280,true);
-  await Promise.resolve();await Promise.resolve();
+  await new Promise(setImmediate);
   assert.equal(calls[0].p_page,'search');
   assert.equal(calls[0].p_duration_ms,280);
   assert.equal(calls[0].p_ok,true);
@@ -85,7 +85,7 @@ async function unit(){
   scheduled.shift()();
   assert.equal(scheduled.length,1);
   scheduled.shift()();
-  await Promise.resolve();await Promise.resolve();
+  await new Promise(setImmediate);
   assert.ok(calls.some(x=>x.p_operation==='navigation'&&x.p_duration_ms===832));
 }
 unit().then(()=>console.log('Admin performance privacy/latency/behavior tests passed'))

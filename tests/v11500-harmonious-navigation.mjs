@@ -30,12 +30,12 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const retired=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.21.00')>=0;
  const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
  const beforeHome=old('index.html'),afterHome=read('index.html');
- const normaliseCacheKeys=h=>h.replace(/((?:href|src)="(?:styles|js)\/(?:beagu-harmonious-court-v11500|beagu-communication-court-v11406|beagu-home-school-search-v1|school-search-card-v1|public-school-basics-2026-v1|beagu-home-notice-public-v1|beagu-school-interest-v1)\.(?:css|js))\?v=[^"]+"/g,'$1"').replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>');
+ const normaliseCacheKeys=h=>h.replaceAll('js/visit-stats.js?v=12300-load2"','js/visit-stats.js?v=11405-11514"').replaceAll('js/beagu-page-performance-v1.js?v=12300-load2"','js/beagu-page-performance-v1.js?v=11402"').replaceAll('js/search-telemetry-v1.js?v=12300-load2"','js/search-telemetry-v1.js?v=11117-combined1-clean1"').replace(/((?:href|src)="(?:styles|js)\/(?:beagu-harmonious-court-v11500|beagu-communication-court-v11406|beagu-home-school-search-v1|school-search-card-v1|public-school-basics-2026-v1|beagu-home-notice-public-v1|beagu-school-interest-v1)\.(?:css|js))\?v=[^"]+"/g,'$1"').replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>');
  const withoutRetired=h=>(h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,''))(h).replace(/    \/\* Class diary remains a literary-themed coming-soon card until release\. \*\/[\s\S]*?(?=<\/style>)/,'');
  assert.equal(normaliseCacheKeys(afterHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed asset cache keys');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
-  if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=[\w-]+-11514"/,p);
+  if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=(?:[\w-]+-11514|12300-load2)"/,p);
  }
  for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
  for(const dir of ['publications/human','agents/editorials']){

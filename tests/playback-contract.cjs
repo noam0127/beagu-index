@@ -123,7 +123,8 @@ assert.match(preview,/run4-official-submit/);assert.match(read('js/run4-official
  const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'21a70cfc05289c7f45a7fec6736dffdab8e2fa19';
  let original=execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:20*1024*1024});
  if(retired&&p.endsWith('.html'))original=original.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,'');
- assert.equal(read(p),original,p+' unchanged except approved retired assets');
+ const actual=releaseContract.compare(manifest.version,'v1.23.00')>=0&&p.endsWith('.html')?read(p).replaceAll('js/beagu-page-performance-v1.js?v=12300-load2"','js/beagu-page-performance-v1.js?v=11402"').replaceAll('js/beagu-presence-games-v1.js?v=12300-load2"','js/beagu-presence-games-v1.js?v=20261120-gateway2"'):read(p);
+ assert.equal(actual,original,p+' unchanged except approved retired assets and telemetry revision');
 }}assert.doesNotMatch(manifest.summary,/3\.0|4\.0/);for(const p of ['teacher-run.html','teacher-run-4-preview.html','games.html'])assert.doesNotMatch(read(p),/험난한 교직생활 [34]\.0|4\.0 공식 명예의 전당|4\.0 개인 기록|4\.0 검수판/);assert.doesNotMatch(read('js/arcade-history-v1.js'),/row\.version/);
  console.log('PASS scoped personal preview: zero default official API, token and auth access');
 })().catch(error=>{console.error(error);process.exitCode=1;});

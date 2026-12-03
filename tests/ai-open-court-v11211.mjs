@@ -11,7 +11,7 @@ assert.match(oai,/Allow: \/ai-guide\.html\$/);
 assert.doesNotMatch(oai,/Allow: .*?(?:admin|data\/|search-lv|school-report|_preview)/);
 assert.match(read('llms.txt'),/https:\/\/baeguindex\.com\/ai-guide\.html/);
 assert.match(read('index.html')+read('about.html'),/href="ai-guide\.html"/);
-const guide=read('ai-guide.html').replace('js/visit-stats.js?v=11405-11514','js/visit-stats.js?v=11405');
+const guide=read('ai-guide.html').replace('js/visit-stats.js?v=11405-11514','js/visit-stats.js?v=11405').replace('js/visit-stats.js?v=12300-load2','js/visit-stats.js?v=11405');
 const policy1="AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.",policy2="AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.";
 for(const path of ['ai-guide.html','llms.txt']){assert.ok(read(path).includes(policy1));assert.ok(read(path).includes(policy2));}
 assert.match(guide,/학교 전체 교직원을 대표하지 않/);
