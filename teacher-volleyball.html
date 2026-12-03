@@ -139,6 +139,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 .volley-touch-action:active{transform:scale(.94)}
 .volley-touch-action:disabled{opacity:.54;cursor:not-allowed}
 .volley-spike{width:clamp(75px,19vw,100px);aspect-ratio:1;right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom));background:linear-gradient(140deg,rgba(255,147,72,.95),rgba(174,58,64,.95))}
+.volley-solidarity{width:clamp(54px,13vw,68px);aspect-ratio:1;right:max(12px,env(safe-area-inset-right));bottom:calc(max(9px,env(safe-area-inset-bottom)) + clamp(80px,21vw,107px));background:linear-gradient(140deg,#198b7f,#145953)}
+.volley-solidarity.is-active{border-color:#ffe28a;box-shadow:0 0 12px #ffd65d}
 .volley-spike.is-armed{border-color:#fff5ad;box-shadow:0 0 19px rgba(255,225,128,.92)}
 .volley-dash{width:clamp(58px,15vw,78px);aspect-ratio:1;right:calc(max(9px,env(safe-area-inset-right)) + clamp(82px,21vw,112px));bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(140deg,rgba(73,176,244,.94),rgba(33,91,177,.94))}
 @media(pointer:coarse){.court.volleyball-playing .volleyball-touch-controls{display:block}}
@@ -196,12 +198,13 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
           <div id="volley-joystick-thumb" class="volley-joystick-thumb" aria-hidden="true"></div>
         </div>
         <button type="button" id="volley-dash" class="volley-touch-action volley-dash" aria-label="대시" title="대시" disabled><span aria-hidden="true">⚡</span><small id="volley-dash-cooldown">대시</small></button>
+        <button type="button" id="volley-solidarity" class="volley-touch-action volley-solidarity" aria-label="교직원 대연대 (L)" title="교직원 대연대 (L)" disabled><span aria-hidden="true">🤝</span><small>연대</small></button>
         <button type="button" id="volley-spike" class="volley-touch-action volley-spike" aria-label="스파이크" title="스파이크" disabled><span aria-hidden="true">🏐</span><small>스파이크</small></button>
       </div>
       <div class="volley-ready-overlay" id="volley-ready-overlay" aria-labelledby="volley-ready-title">
         <div class="volley-ready-panel">
           <div class="volley-ready-icon" aria-hidden="true">🏐</div>
-          <h2 id="volley-ready-title">선생님배구 1.0</h2>
+          <h2 id="volley-ready-title">선생님배구 1.0</h2><p>혼자서는 막을 수 없어도, 함께라면 이길 수 있다.</p>
           <p id="volley-ready-detail" hidden></p>
           <button type="button" id="volley-school-choose" class="volley-school-choose" aria-controls="arcade-school-picker">🏫 학교 선택하기</button>
         </div>
@@ -222,7 +225,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   <div class="actions"><button type="button" id="sound" class="sound-toggle" aria-label="소리 켜기" aria-pressed="false" title="효과음 및 배경음악">🔇</button><button type="button" id="start">▶ 시작</button><button type="button" class="auxiliary" id="help" aria-label="조작법" title="조작법">?</button></div>
   <div class="arcade-playback-bar"><button type="button" id="pause" disabled aria-label="일시정지" title="일시정지">⏸ 일시정지</button></div>
   <p class="arcade-bgm-credit">🎵 BGM: <a href="https://opengameart.org/content/keep-your-dream-alive-seamless-loop" target="_blank" rel="noopener noreferrer">Keep your dream alive! · congusbongus (CC0)</a></p>
-  <div class="status" id="status" aria-live="polite"></div><div class="mini-help" id="help-panel" hidden>🏁 먼저 25점을 따면 승리 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 25점 승리 최단 시간은 별도 기록 · 🏐 왼쪽 조이스틱 이동 · 위로 밀면 점프 · 오른쪽 스파이크 · ⚡ 대시(1.7초 쿨타임) · EASY/날개 아이템에서만 비행 · ⚡ 스파이크 버튼 연속 두 번 누르면 필살기 · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
+  <div class="status" id="status" aria-live="polite"></div><div class="mini-help" id="help-panel" hidden>🏁 먼저 25점을 따면 승리 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 25점 승리 최단 시간은 별도 기록 · 🏐 왼쪽 조이스틱 이동 · 위로 밀면 점프 · 오른쪽 스파이크 · ⚡ 대시(1.7초 쿨타임) · EASY/날개 아이템에서만 비행 · ⚡ 스파이크 버튼 연속 두 번 누르면 기존 필살기 · 🤝 연대 버튼 또는 PC L키: 교직원 대연대 (공통 재사용 대기) · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
   <a class="postit-arcade-link postit-lv2-link" data-postit-game="teacher-volleyball" target="_top" href="postit.html?game=teacher-volleyball">▤ 이 게임 포스트잇</a>
   <div id="arcade-top10" aria-label="선생님배구 최고 점수 및 25점 승리 최단 시간 순위"></div>
 </main>
@@ -380,8 +383,22 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     return true;
   }
   const isMysteryBuff=(side,key)=>mysteryBuffs[side][key]>state.activeFrames;
-  const activeAllies=()=>isMysteryBuff("left","conflict")?[]:
-    isMysteryBuff("left","friends")?[...clones,bonusFriend]:clones;
+  const solidarityProfiles={easy:[3,5],normal:[5,6],hard:[7,8],very_hard:[10,10],extreme:[15,12]};
+  let solidarityAllies=[],solidarityUntil=0;
+  const solidarityActive=()=>solidarityAllies.length>0&&state.activeFrames<solidarityUntil;
+  const activeAllies=()=>[
+    ...(isMysteryBuff("left","conflict")?[]:isMysteryBuff("left","friends")?[...clones,bonusFriend]:clones),
+    ...(solidarityActive()?solidarityAllies:[])
+  ];
+  function activateSolidarity(){
+    if(state.phase!=="playing"||state.specialCooldownFrames>0||state.specialChargeFrames>0||solidarityActive())return false;
+    const [count,seconds]=solidarityProfiles[currentDifficulty]||solidarityProfiles.hard;
+    solidarityUntil=state.activeFrames+seconds*60;
+    solidarityAllies=Array.from({length:count},(_,i)=>({x:35+(i%5)*77,y:FLOOR-31,vx:0,vy:0,side:"left",contactFrames:0,impactSpeed:0,clone:true,solidarity:true,slot:i,count,name:"동료"}));
+    state.specialCooldownFrames=20*60;
+    mysteryBuffs.left.shackle=0;
+    state.flash=24;setStatus("🤝 교직원 대연대! 동료 "+count+"명 · "+seconds+"초");spikeSound(true);updateTouchActions();return true;
+  }
   function scheduleMystery(){
     const span=mysteryCadence[currentDifficulty]||mysteryCadence.hard;
     nextMystery=state.activeFrames+Math.round((span[0]+Math.random()*(span[1]-span[0]))*60);
@@ -404,7 +421,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       case "complaint":buffs.complaint=now+dur;buffs.letter=0;break;
       case "bullying":if(side==="left")applyItemScore("bullying");break;
       case "report":if(side==="left")applyItemScore("report");break;
-      case "conflict":buffs.conflict=now+dur;buffs.friends=0;break;
+      case "conflict":buffs.conflict=now+dur;buffs.friends=0;if(side==="left"&&solidarityActive())solidarityAllies.pop();break;
       case "wings":buffs.wings=now+dur;buffs.shackle=0;break;
       case "letter":buffs.letter=now+dur;buffs.complaint=0;break;
       case "salary":if(side==="left")applyItemScore("salary");break;
@@ -540,7 +557,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     return true;
   }
   const hasPlayerWings=()=>currentDifficulty==="easy"||isMysteryBuff("left","wings");
-  const canPlayerJump=()=>!isMysteryBuff("left","shackle")&&(currentDifficulty!=="extreme"||hasPlayerWings());
+  const canPlayerJump=()=>solidarityActive()||(!isMysteryBuff("left","shackle")&&(currentDifficulty!=="extreme"||hasPlayerWings()));
   // Player's pixel-art head begins about 55px above the actor's y position.
   // At NET_TOP+37, the head reaches 18px above the net, but cannot fly away.
   const playerCeiling=()=>hasPlayerWings()?86:NET_TOP-78; // extended jump range
@@ -593,7 +610,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     if(soundOn)tone(660,.09,"sine",.055);
   });
   function resetPower(){
-    state.specialCooldownFrames=0;state.specialChargeFrames=0;
+    state.specialCooldownFrames=0;state.specialChargeFrames=0;solidarityAllies=[];solidarityUntil=0;
     state.uiTick=0;lastTapAt=0;
     updateMatchScoreUI();
   }
@@ -827,6 +844,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   document.addEventListener("keydown",e=>{
     if(!["playing","point"].includes(state.phase))return;
     if(e.target?.closest?.("input,textarea,select,[contenteditable]"))return;
+    if(e.code==="KeyL"){e.preventDefault();if(!e.repeat)activateSolidarity();return;}
     if(e.code==="KeyJ"){e.preventDefault();if(!e.repeat)requestSpike();return;}
     if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyK"){
       e.preventDefault();if(!e.repeat)requestDash();return;
@@ -899,12 +917,17 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   function updateTouchActions(){
     const playing=state.phase==="playing";
     spikeButton.disabled=!playing;
+    const group=document.getElementById("volley-solidarity");
+    group.disabled=!playing||state.specialCooldownFrames>0||state.specialChargeFrames>0||solidarityActive();
+    group.classList.toggle("is-active",solidarityActive());
+    group.querySelector("small").textContent=solidarityActive()?Math.ceil((solidarityUntil-state.activeFrames)/60)+"초":state.specialCooldownFrames>0?Math.ceil(state.specialCooldownFrames/60)+"초":"연대";
     dashButton.disabled=!playing||state.dashCooldownFrames>0;
     dashCooldownLabel.textContent=state.dashCooldownFrames>0
       ?(state.dashCooldownFrames/60).toFixed(1)+"초":"대시";
     spikeButton.classList.toggle("is-armed",playing&&state.spikeBufferFrames>0);
     spikeButton.setAttribute("aria-pressed",String(playing&&state.spikeBufferFrames>0));
   }
+  document.getElementById("volley-solidarity").addEventListener("click",event=>{event.preventDefault();activateSolidarity();});
   spikeButton.addEventListener("pointerdown",event=>{
     if(state.phase!=="playing")return;
     event.preventDefault();requestSpike();
@@ -939,6 +962,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   }
   function moveClones(){
     for(const ally of activeAllies()){
+      if(ally.solidarity){const row=Math.floor(ally.slot/5),col=ally.slot%5;const target=60+col*76;ally.x=clamp(ally.x+clamp(target-ally.x,-8,8),45,NET_X-50);ally.y=FLOOR-31-row*58;continue;}
       const incoming=activeBalls.filter(b=>b.vx<0&&b.x<NET_X-26&&b.y>120);
       if(incoming.length){
         const target=incoming.sort((a,b)=>Math.abs(a.x-ally.x)-Math.abs(b.x-ally.x))[0];
@@ -980,7 +1004,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       state.rescueUsed=true;
       setStatus("🤝 "+(ally.name||"동료")+"가 공을 받아냈어요!");
     }
-    hitBall.shadowFrames=12;hitBall.shadowColor="#257d84";
+    if(ally.solidarity&&incoming){hitBall.vx=Math.max(hitBall.vx,13*speed);hitBall.vy=-11*speed;state.impactFrames=Math.max(state.impactFrames,9);}
+    hitBall.shadowFrames=ally.solidarity?22:12;hitBall.shadowColor=ally.solidarity?"#dca62e":"#257d84";
     tone(540,.09,"triangle",.03);
     return true;
   }
@@ -1222,13 +1247,14 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   function step() {
     if(state.phase==="playing"){
       state.activeFrames++;
+      if(solidarityAllies.length&&state.activeFrames>=solidarityUntil){solidarityAllies=[];solidarityUntil=0;setStatus("동료들의 지원이 끝났어요.");}
       if(state.activeFrames%60===0)updateMatchScoreUI();
     }
     if(state.hitStopFrames>0){state.hitStopFrames--;return;}
     if(left.contactFrames>0)left.contactFrames--;
     if(right.contactFrames>0)right.contactFrames--;
     if(enemyMinion.contactFrames>0)enemyMinion.contactFrames--;
-    for(const ally of clones)if(ally.contactFrames>0)ally.contactFrames--;
+    for(const ally of [...clones,...solidarityAllies])if(ally.contactFrames>0)ally.contactFrames--;
     if(bonusFriend.contactFrames>0)bonusFriend.contactFrames--;
     if(state.impactFrames>0)state.impactFrames--;
     if(state.qualityFrames>0)state.qualityFrames--;
@@ -1555,7 +1581,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     background();
     for(const ally of activeAllies()){
       ctx.save();ctx.globalAlpha=.58;
-      drawTeacher(ally,ally.name==="관리자"?"#8d9fcd":"#50bdb5");
+      drawTeacher(ally,ally.solidarity?"#d3a83b":ally.name==="관리자"?"#8d9fcd":"#50bdb5");
       ctx.restore();
       textLabel(ally.name||"동료",ally.x,ally.y-66,13,"#217f85","center",45);
     }
