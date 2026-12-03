@@ -105,6 +105,19 @@ function historicalCard(node,index){
  if(index!==undefined)installHistorical(index);
  const level=Number(node?.dataset.accessLevel);return card(node,historicalRecord(node?.dataset.schoolId,level),historicalPolicy(level));
 }
+function authorizedCards(nodes,level,history,edition){
+ const cards=[...nodes].filter(n=>core.idOK(n.dataset.schoolId)&&Number(n.dataset.accessLevel)===level);
+ const ids=[...new Set(cards.map(n=>n.dataset.schoolId))];
+ const projection=root.BeaguHonorData?.project({level,schoolIds:ids,history,edition});
+ if(!projection){for(const n of cards)historicalCard(n,history);return 0;}
+ const records=new Map(projection.records.map(r=>[r.schoolId,r]));
+ let count=0;for(const n of cards)count+=card(n,records.get(n.dataset.schoolId),projection.policy);return count;
+}
+function authorizedDetail(hero,id,level,history,edition){
+ const projection=root.BeaguHonorData?.project({level,schoolIds:[id],history,edition});
+ if(!projection)return historicalDetail(hero,id,level,history);
+ return detail(hero,projection.records[0],projection.policy,{schoolId:id,level});
+}
 function historicalDetail(hero,id,level,index){
  if(index!==undefined)installHistorical(index);
  return detail(hero,historicalRecord(id,level),historicalPolicy(level),{schoolId:id,level});
@@ -144,6 +157,8 @@ function clearSensitive(){
 }
 root.addEventListener("beagu:participation-logged-out",clearSensitive);
 root.addEventListener("beagu:level-state-change",clearSensitive);
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,clearSensitive});
+root.addEventListener("pagehide",clearSensitive);
+root.addEventListener("pageshow",e=>{if(e.persisted)bootHall();});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive});
 bootHall();
 })(window,document);
