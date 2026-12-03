@@ -1,0 +1,11 @@
+import {createLobby} from "./lobby.mjs";
+function runTests(factory){
+ let n=0,t=1000,seq=0;const check=(label,condition)=>{if(!condition)throw Error(label);n++;};const l=factory({now:()=>t,token:()=> (++seq).toString(16).padStart(48,"0")});
+ const a=l.create("a");check("25 target",a.ok&&a.target===25);check("friend mode",a.mode==="friend");check("invite length",a.invite.length===48);check("waiting",a.status==="waiting");
+ check("invalid actor",l.create("").code==="invalid_session");check("duplicate host",l.create("a").code==="already_in_room");check("self invite",l.join("a",a.invite).code==="self_invite");check("wrong invite",l.join("b","bad").code==="invite_unavailable");check("outsider status",!l.status("b",a.roomId).ok);check("host cannot ready alone",!l.ready("a",a.roomId,true).ok);
+ const b=l.join("b",a.invite);check("join paired",b.status==="paired"&&b.role==="guest");check("secret omitted",!("invite" in b));check("actor omitted",!("host" in b));check("third player",!l.join("c",a.invite).ok);check("duplicate guest room",!l.create("b").ok);check("outsider ready",!l.ready("c",a.roomId,true).ok);check("outsider cancel",!l.cancel("c",a.roomId).ok);check("invalid ready",!l.ready("a",a.roomId,"yes").ok);check("one ready",l.ready("a",a.roomId,true).status==="paired");check("both ready",l.ready("b",a.roomId,true).status==="ready");check("undo ready",l.ready("a",a.roomId,false).status==="paired");check("ready again",l.ready("a",a.roomId,true).status==="ready");check("no rewards in state",!("points" in l.status("a",a.roomId)));check("cancel",l.cancel("b",a.roomId).status==="cancelled");check("cancelled ready rejected",!l.ready("a",a.roomId,true).ok);check("host freed",l.create("a").ok);check("guest freed",l.create("b").ok);
+ const c=l.create("c");t+=600000;check("expiry exact",l.status("c",c.roomId).status==="expired");check("expired invite",!l.join("d",c.invite).ok);check("expired actor freed",l.create("c").ok);t+=600000;check("terminal cleanup",l.sweep()>=1);
+ const d=l.create("d");const e=l.create("e");check("active join rejected",l.join("e",d.invite).code==="already_in_room");check("invite survives rejected join",l.join("f",d.invite).ok);check("different room inaccessible",!l.status("f",e.roomId).ok);
+ return n;
+}
+console.log("PASS "+runTests(createLobby)+" lobby assertions");
