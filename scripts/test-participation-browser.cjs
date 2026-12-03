@@ -204,6 +204,6 @@ async function hiddenCards(page){
    assert.deepEqual(authErrors,[],'No shared UI exceptions');
    await ctx.close();
   }
-  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, deferred Lv3, authenticated entered-code card, private PNG, always-visible notice, persistence and revoke');
+  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, no retired Lv3 entry, authenticated entered-code card, private PNG, always-visible notice, persistence and revoke');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

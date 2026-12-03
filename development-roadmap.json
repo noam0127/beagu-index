@@ -2296,6 +2296,52 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 105,
+      "version": "v1.22.00",
+      "name": "신속한 코트",
+      "scope": "신속한 코트 · Chromium 공통 화면 및 홈 검증 경량화, 폐지 테스트 정리·WebKit 보강, 고위험 변경 전체 검증 유지 · 참여코드·Lv0~2·게임·AI·MCP·관리자 보안 보존 · 운영 DB 및 서버 함수 변경 없음",
+      "scope_type": "browser-validation-consolidation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.22.00-swift-court",
+      "baseline_sha": "e6596cdb84911ca03583b3a3ff2f455415051cf3",
+      "dependencies": [
+        "v1.21.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 106,
+      "version": "v1.22.01",
+      "name": "지역을 잇는 코트",
+      "scope": "지역을 잇는 코트 · Lv.0~2 지역검색 불필요 문구 삭제, 급상승 지역 모바일 2열·PC 5열, 시도·교육지원청 정확 조회, 급상승 학교 상세 직행, Lv.1·2 선택 횟수 및 증감 표시(서버 별도 승인 필요)",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.22.01-region-navigation",
+      "baseline_sha": "7b3e572f0cb8c947b4fe567b2791512830bd212c",
+      "dependencies": [
+        "v1.22.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -306,12 +306,14 @@
   $('schoolTab').addEventListener('click', () => selectMode('school'));
   $('regionTab').addEventListener('click', () => selectMode('region'));
 
-  $('regionSelect').addEventListener('change', async () => {
+  $('regionSelect').addEventListener('change', async (event) => {
+    const target=typeof event.detail?.rankingOffice==='string'?event.detail.rankingOffice:null;
     const region=$('regionSelect').value, select=$('officeSelect');
+    if(target!==null)invalidateSearch();
     const run=++officeLoadSerial;
     select.disabled=true;
     select.replaceChildren(new Option(region?'교육지원청 불러오는 중…':'시도를 먼저 선택하세요',''));
-    void search(true);
+    if(target===null)void search(true);else $('resultCount').textContent='교육지원청 확인 중…';
     if(!region)return;
     try{
       const result=await api('offices',{region});
@@ -320,12 +322,14 @@
       const values=[...new Set(Array.isArray(result.offices)?result.offices:[])].filter(x=>typeof x==='string');
       for(const value of values) select.add(new Option(shortOfficeName(value,region),value));
       select.disabled=false;window.BeaguRegionExplore?.sync();
+      if(target!==null){if(!values.includes(target)){$('resultCount').textContent='해당 교육지원청을 조회할 수 없습니다.';return;}select.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});}
     }catch(err){
       if(run!==officeLoadSerial)return;
       if(err.stale)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
       select.replaceChildren(new Option('교육청 목록을 다시 불러오려면 시도를 다시 선택하세요',''));
       select.disabled=true;
+      if(target!==null)$('resultCount').textContent='교육지원청을 불러오지 못했습니다. 다시 선택해 주세요.';
     }
   });
   $('officeSelect').addEventListener('change', () => search(true));

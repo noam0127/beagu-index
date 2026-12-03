@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.21.00",
-  "name": "날렵한 코트",
-  "summary": "날렵한 코트 · 폐지 기능의 웹 접근 및 배포 산출물 차단, CI 최대 6개 통합과 변경 범위별 검증, 관리자 간편 업데이트 호환 개선 · 기존 참여코드·Lv0~2·게임·AI·MCP 보호 · 운영 DB 및 서버 함수 변경 없음",
-  "branch": "dev/v1.21.00-nimble-court",
+  "version": "v1.22.01",
+  "name": "지역을 잇는 코트",
+  "summary": "지역을 잇는 코트 · Lv.0~2 지역검색 불필요 문구 삭제, 급상승 지역 모바일 2열·PC 5열, 시도·교육지원청 정확 조회, 급상승 학교 상세 직행, Lv.1·2 선택 횟수 및 증감 표시(서버 별도 승인 필요)",
+  "branch": "dev/v1.22.01-region-navigation",
   "baseline": {
-    "version": "v1.20.15",
-    "sha": "c333611c21f65b619787cbb6d7dee3e9f5f1467b"
+    "version": "v1.22.00",
+    "sha": "7b3e572f0cb8c947b4fe567b2791512830bd212c"
   },
-  "scope_type": "public-retirement-ci-consolidation",
+  "scope_type": "public-ui-only",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
