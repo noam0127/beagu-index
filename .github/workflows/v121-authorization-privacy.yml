@@ -49,6 +49,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/v121-retired-features.cjs
+      - run: node tests/v122-retired-test-dependencies.cjs
       - run: node tests/v121-ci-policy.cjs
       - run: node tests/2026-lv2-immediate.mjs
       - run: node tests/challenge-lv2-account-entry.mjs

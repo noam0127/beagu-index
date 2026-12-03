@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.21.00",
-  "name": "날렵한 코트",
-  "summary": "날렵한 코트 · 폐지 기능의 웹 접근 및 배포 산출물 차단, CI 최대 6개 통합과 변경 범위별 검증, 관리자 간편 업데이트 호환 개선 · 기존 참여코드·Lv0~2·게임·AI·MCP 보호 · 운영 DB 및 서버 함수 변경 없음",
-  "branch": "dev/v1.21.00-nimble-court",
+  "version": "v1.22.00",
+  "name": "신속한 코트",
+  "summary": "신속한 코트 · Chromium 공통 화면 및 홈 검증 경량화, 폐지 테스트 정리·WebKit 보강, 고위험 변경 전체 검증 유지 · 참여코드·Lv0~2·게임·AI·MCP·관리자 보안 보존 · 운영 DB 및 서버 함수 변경 없음",
+  "branch": "dev/v1.22.00-swift-court",
   "baseline": {
-    "version": "v1.20.15",
-    "sha": "c333611c21f65b619787cbb6d7dee3e9f5f1467b"
+    "version": "v1.21.00",
+    "sha": "e6596cdb84911ca03583b3a3ff2f455415051cf3"
   },
-  "scope_type": "public-retirement-ci-consolidation",
+  "scope_type": "browser-validation-consolidation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

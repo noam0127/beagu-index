@@ -58,7 +58,17 @@ with tempfile.TemporaryDirectory() as temp:
                 assert '종료된 서비스입니다' in text and '<script' not in text.lower() and '<form' not in text.lower()
             for pattern in ('assets/class-diary','js/postit*','js/class-diary*','styles/postit*','styles/class-diary*','js/challenge-level3-v1.js','js/challenge-member-auth-v1.js','js/beagu-admin-members-v1.js','supabase/functions/beagu-postit-api-v1','supabase/functions/class-diary-*','supabase/functions/beagu-admin-members-v1'):
                 assert not list(worker.OUTPUT.glob(pattern)), 'retired executable leaked '+pattern
-            assert (root/'scripts/test-class-diary-progress.cjs').is_file(), 'historical source retained'
+            if tuple(map(int,version.lstrip('v').split('.')[:3])) >= (1,22,0):
+                # Retired tests are immutable in the deployed v1.21.00 Git commit, not in the new tree.
+                retired_tests=json.loads((root/'tests/helpers/retired-test-paths-v122.json').read_text(encoding='utf-8'))
+                historical='e6596cdb84911ca03583b3a3ff2f455415051cf3'
+                assert len(retired_tests)==len(set(retired_tests))==50
+                for p in retired_tests:
+                    assert not (root/p).exists(), 'retired test remains in candidate: '+p
+                    assert not (worker.OUTPUT/p).exists(), 'retired test in public archive: '+p
+                    subprocess.check_call(['git','cat-file','-e',historical+':'+p],cwd=root)
+            else:
+                assert (root/'scripts/test-class-diary-progress.cjs').is_file(), 'historical source retained'
         else:
             assert (worker.OUTPUT / 'scripts/test-class-diary-progress.cjs').is_file(), 'legacy controller checks retained'
             assert (worker.OUTPUT / 'supabase/functions/class-diary-progress-v1/index.ts').is_file(), 'legacy controller dependency retained'
