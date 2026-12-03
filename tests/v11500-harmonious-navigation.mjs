@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const pages=["index.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
+const expected=["index.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+for(const page of pages){
+ const source=read(page);
+ const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
+ assert.equal(nav.length,1,page+' single primary nav');
+ assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html']:expected,page+' static menu order');
+ assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=(?:11500-phase1|11800-ui1|12011)(?=")/);
+ assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=(?:11500-phase1|11800-ui1(?="))/);
+ assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
+}
+const js=read('js/beagu-communication-court-v11406.js');
+assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
+assert.match(js,/aria-expanded/);
+assert.match(js,/beagu-nav-collapsed/);
+assert.doesNotMatch(js,/createElement\('nav'\)|target\.prepend\(toggle\)/);
+const css=read('styles/beagu-harmonious-court-v11500.css');
+assert.match(css,/\.beagu-nav-toggle\[hidden\]\{display:none!important\}/);
+assert.match(css,/search-tab\[aria-selected="true"\]/);
+console.log('v1.15.00 phase 1: static navigation contracts pass for '+pages.length+' pages');
+
+// v1.15.14: retain the previous access and layout contracts while adding trust checks.
+import releaseContract from './helpers/release-contract.cjs';
+if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('release-info.json')).version)){
+ const {execFileSync}=await import('node:child_process');
+ const {readdirSync}=await import('node:fs');
+ const base='bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
+ const beforeHome=old('index.html'),afterHome=read('index.html');
+ const normaliseCacheKeys=h=>h.replace(/((?:href|src)="(?:styles|js)\/(?:beagu-harmonious-court-v11500|beagu-communication-court-v11406|beagu-home-school-search-v1|school-search-card-v1|public-school-basics-2026-v1|beagu-home-notice-public-v1|beagu-school-interest-v1)\.(?:css|js))\?v=[^"]+"/g,'$1"').replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>');
+ assert.equal(normaliseCacheKeys(afterHome),normaliseCacheKeys(beforeHome),'minimal home source unchanged except reviewed asset cache keys');
+ for(const p of [...pages,'result.html']){
+  const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
+  if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=[\w-]+-11514"/,p);
+ }
+ for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
+ for(const dir of ['publications/human','agents/editorials']){
+  for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
+ }
+ for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),old(p));
+ const diff=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});const linkFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();assert.doesNotMatch(diff.split('\n').filter(p=>!linkFiles.has(p)).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
+ assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
+ const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);
+ assert.equal(rows.length,11);assert.equal(rows.reduce((n,x)=>n+x[0],0),785);for(const [n,p] of rows)assert.equal(Number((100*n/785).toFixed(1)),p);
+ const reportMeta=JSON.parse(report.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(reportMeta.mainEntity.isBasedOn,'https://baeguindex.com/research.html#q50-2026-11-27');
+ assert.match(report,/11개 항목은 2026년 11월 27일 확인 기준 Q50 유효 응답 785건 전체/);
+ for(const path of ['methodology.html','ai-guide.html','school-report.html']){const h=read(path);assert.match(h,/교사 부담 방향/);assert.match(h,/수직성 백분위/);}
+ assert.match(read('statistics.html'),/id="compareTrustNote"/);
+ assert.match(read('admin.html'),/data-site="estimated_unique_visitors"/);
+ assert.match(read('js/visit-stats.js'),/removeItem\(aggregateKey\)/);assert.doesNotMatch(read('js/visit-stats.js'),/setItem\(aggregateKey|return data;|el\.textContent/);
+ console.log('PASS trust guide, exact Q50 totals, minimal home, unchanged originals and access sources, no visitor aggregate cache');
+}
+
+assert.match(js,/beagu-human-nav-extra/);
+assert.match(css,/position:absolute!important;top:calc\(100% \+ 4px\)/);
+const panelSource=read('school-report.html');
+assert.match(panelSource,/function selectReportPanel\(link\)/);
+assert.match(panelSource,/if\(!link\|\|link\.hidden\|\|!keys\[link\.hash\]\)return/);
+assert.match(panelSource,/if\(!activePanel\|\|activePanel\.hidden\)selectReportPanel/);
+assert.doesNotMatch(panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf("for(const level of [0,1])")),/scrollIntoView|history\.replaceState/);

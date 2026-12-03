@@ -44,6 +44,7 @@
   };
   let generation=0;
   let lastValidatedToken='';
+  let lastVerifiedAt=-Infinity;
   const getToken=()=>{
     try { return sessionStorage.getItem(KEY)||''; } catch (_) { return ''; }
   };
@@ -111,6 +112,7 @@
       if(seq!==generation||getToken()!==token)return;
       if(Number.isInteger(result?.level)&&result.level>=1){
         lastValidatedToken=token;
+        lastVerifiedAt=Date.now();
         const tier=result.level>=2?2:1;
         const provisional=tier===2&&result.provisional===true;
         const accountLevel=tier===2&&result.accountLevel===3?3:tier;
@@ -127,11 +129,27 @@
       setState('error','확인 불가','인증 상태 확인 불가 · 레벨 안내 보기');
     }
   }
-  const refreshIfVisible=()=>{if(!document.hidden)void refresh();};
-  window.addEventListener('beagu:level-state-change',refresh);
-  window.addEventListener('beagu:challenge-access-granted',refresh);
-  window.addEventListener('beagu:challenge-access-revoked',refresh);
-  window.addEventListener('pageshow',event=>{if(event.persisted)void refresh();});
+  // Coalesce passive browser event bursts only. Never reuse a completed
+  // verification response or change authorization of protected data.
+  let passiveTimer=null;
+  const cancelPassive=()=>{if(passiveTimer!==null){clearTimeout(passiveTimer);passiveTimer=null;}};
+  const refreshNow=()=>{cancelPassive();return refresh();};
+  const refreshIfVisible=()=>{
+    if(document.hidden){cancelPassive();return;}
+    if(passiveTimer!==null)return;
+    passiveTimer=setTimeout(()=>{
+      passiveTimer=null;
+      if(document.hidden)return;
+      const token=getToken();
+      // A successful badge refresh just completed in this event burst.
+      if(token&&token===lastValidatedToken&&Date.now()-lastVerifiedAt<500)return;
+      void refresh();
+    },120);
+  };
+  window.addEventListener('beagu:level-state-change',refreshNow);
+  window.addEventListener('beagu:challenge-access-granted',refreshNow);
+  window.addEventListener('beagu:challenge-access-revoked',refreshNow);
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshNow();});
   window.addEventListener('focus',refreshIfVisible);
   document.addEventListener('visibilitychange',refreshIfVisible);
 
@@ -141,4 +159,4 @@
 })();
 
 /* Homecourt vocabulary: presentation only, original routes and auth unchanged. */
-(()=>{const rename=()=>{document.querySelectorAll('.beagu-unified-nav a').forEach(a=>{const route=(a.getAttribute('href')||'').split('?')[0];const labels={'index.html':'홈','search.html':'검색','search-lv1.html':'검색','statistics.html':'비교','games.html':'플레이','challenge.html':'챌린지'};if(labels[route])a.textContent=labels[route];if(route==='postit.html'&&a.textContent.trim()==='포스트잇')a.textContent='라커룸';});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rename,{once:true});else rename();})();
+(()=>{const rename=()=>{document.querySelectorAll('.beagu-unified-nav:not(#beagu-primary-nav) a').forEach(a=>{const route=(a.getAttribute('href')||'').split('?')[0];const labels={'index.html':'홈','search.html':'검색','search-lv1.html':'검색','statistics.html':'비교','games.html':'플레이','challenge.html':'챌린지'};if(labels[route])a.textContent=labels[route];if(route==='postit.html'&&a.textContent.trim()==='포스트잇')a.textContent='라커룸';});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rename,{once:true});else rename();})();

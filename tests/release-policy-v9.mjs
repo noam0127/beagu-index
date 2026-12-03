@@ -35,7 +35,7 @@ assert.match(read('search-lv2.html'),/url=\.\/search-lv1\.html/,'Legacy Lv.2 rou
 assert.match(policy,/href="search\.html"/,'Public level remains accessible');
 assert.doesNotMatch(index,/1,000명 달성 시 2026 배구지수 자료를 공개합니다\./);
 assert.doesNotMatch(index,/class="data-access-link" href="challenge\.html"/,'Do not add a standalone challenge CTA');
-assert.match(index,/https:\/\/forms\.gle\/TPyCakK6Sj2zchRy7/);
+assert.match(index,/href="survey\.html"|\/go\/survey\//);
 const challenge=read('challenge.html');
 assert.doesNotMatch(challenge,/기존 Lv\.2\(임시\) 상태는 유지됩니다\./,'Removed redundant challenge announcement');
 assert.doesNotMatch(challenge,/step-3|Lv\.2\(진\)/,'Outdated promotion controls stay absent from the challenge');

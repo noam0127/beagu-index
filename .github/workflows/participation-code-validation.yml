@@ -28,6 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - name: Block production Supabase for candidate validation
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/dev/')
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -36,8 +42,8 @@ jobs:
           node-version: '22'
       - name: Shared code integration, authorization, responsive contract
         run: node tests/participation-code-unified.mjs
-      - name: Non-writing production authorization smoke
-        run: node tests/participation-code-live-smoke.mjs
+      - name: Isolated actual-source authorization smoke
+        run: node tests/v12015-authorization-isolated.mjs participation
       - name: JavaScript syntax checks
         run: |
           node --check js/beagu-participation-auth-v2.js

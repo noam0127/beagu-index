@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "version": "v1.20.15",
+  "sha": "b92b64fce96c05c23c6248efa234704cfe1988c7",
+  "pr": 391,
+  "production_baseline": "36b7a3bb99633a5df494efe7cf8c14358efa7273",
+  "runs": [
+    {
+      "id": 47036222874,
+      "name": "v1.14.01 discovery code-only validation",
+      "workflow_id": 435589716,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222843,
+      "name": "Lv2 Post-it member authentication",
+      "workflow_id": 425202384,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222865,
+      "name": "Telemetry security health monitoring",
+      "workflow_id": 425122963,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222870,
+      "name": "Telemetry v2 gateway validation",
+      "workflow_id": 425089834,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222789,
+      "name": "AI open court isolated validation",
+      "workflow_id": 435300882,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222819,
+      "name": "v1.14.03 citation code-only validation",
+      "workflow_id": 436439569,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223256,
+      "name": "Site release manager checks",
+      "workflow_id": 425619548,
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223093,
+      "name": "Lv1 Lv2 participation-code validation",
+      "workflow_id": 425174118,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223179,
+      "name": "Admin access static checks",
+      "workflow_id": 424076148,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222825,
+      "name": "Static compare directory and approved Lv1 cache",
+      "workflow_id": 424751763,
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222795,
+      "name": "Admin traffic dashboard validation",
+      "workflow_id": 424603690,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222856,
+      "name": "v1.13.00 public AI search candidate",
+      "workflow_id": 435423283,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222838,
+      "name": "Arcade games & Top 10 smoke test",
+      "workflow_id": 421660540,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223030,
+      "name": "Admin page performance regression",
+      "workflow_id": 424910939,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223288,
+      "name": "Search and comparison UI unity",
+      "workflow_id": 424335577,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223239,
+      "name": "Combined school views isolated validation",
+      "workflow_id": 430436366,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223186,
+      "name": "Challenge Lv2 account entry regression",
+      "workflow_id": 425546387,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223176,
+      "name": "Lv2 2026 horizontal bar validation",
+      "workflow_id": 425188823,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222772,
+      "name": "School likes isolated validation",
+      "workflow_id": 430426813,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223085,
+      "name": "v1.14.06 communication court validation",
+      "workflow_id": 436577791,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222990,
+      "name": "Post-it validation",
+      "workflow_id": 424180494,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223042,
+      "name": "School loading performance and RLS regression",
+      "workflow_id": 424666338,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223040,
+      "name": "2026 Private Review Admin",
+      "workflow_id": 424950124,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223224,
+      "name": "Lv2 opt-in SMS contact collection",
+      "workflow_id": 425556764,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223205,
+      "name": "Lv2 approved 2026 immediate release",
+      "workflow_id": 425157977,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223026,
+      "name": "School view selection recording",
+      "workflow_id": 424203874,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223120,
+      "name": "v1.14.00 local MCP candidate",
+      "workflow_id": 435452573,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223165,
+      "name": "Unified Lv1/Lv2 participation code validation",
+      "workflow_id": 425174119,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223183,
+      "name": "Release readiness report (read-only)",
+      "workflow_id": 436917359,
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222878,
+      "name": "Manual master isolated validation",
+      "workflow_id": 430449779,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223047,
+      "name": "v1.14.02 measurement code-only validation",
+      "workflow_id": 435725793,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223275,
+      "name": "Provisional Lv2 level-up checks",
+      "workflow_id": 424313128,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223216,
+      "name": "Referral stage1 safety checks",
+      "workflow_id": 424933504,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223207,
+      "name": "Direct Pages controller code-only validation",
+      "workflow_id": 428413842,
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223122,
+      "name": "Admin dashboard security gate",
+      "workflow_id": 424109894,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222824,
+      "name": "v1.14.07 story court validation",
+      "workflow_id": 436676139,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223201,
+      "name": "School facilities v1.11.26 isolated validation",
+      "workflow_id": 431479474,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223249,
+      "name": "Lv1 Lv2 desktop and mobile browser test",
+      "workflow_id": 425187747,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036223075,
+      "name": "School-first landing offline browser validation",
+      "workflow_id": 433658486,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222855,
+      "name": "v1.15.00 harmonious court browser validation",
+      "workflow_id": 436747472,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    },
+    {
+      "id": 47036222942,
+      "name": "Clean release code-only validation",
+      "workflow_id": 428412315,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null
+    }
+  ],
+  "collision": {
+    "pr": 390,
+    "sha": "dd53e95b3db0362d3029ba9953832e458765aeeb",
+    "version": "v1.20.15",
+    "resolution": "not authorized; preserved"
+  },
+  "notes": "Historical evidence only; cannot count toward a different exact SHA. Public snapshot fixture 2026-11-22, stale; no production refresh."
+}

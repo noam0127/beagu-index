@@ -22,6 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
+      - name: Block production Supabase for candidate validation
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/dev/')
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -30,13 +36,5 @@ jobs:
       - run: node tests/admin-live-traffic-static.cjs
       - run: node tests/admin-page-performance-static.cjs
       - run: node tests/admin-dashboard-static.cjs
-      - name: Verify deployed admin endpoint still blocks unauthorized requests
-        run: |
-          set -euo pipefail
-          endpoint='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-admin-dashboard-v1'
-          code="$(curl --silent --show-error --max-time 20 --output /tmp/telemetry-admin-denial.json --write-out '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://baeguindex.com' --data '{"action":"live_traffic","period":"today"}' "$endpoint")"
-          test "$code" = "401"
-          grep -q 'authentication_required' /tmp/telemetry-admin-denial.json
-          code="$(curl --silent --show-error --max-time 20 --output /tmp/telemetry-admin-origin.json --write-out '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://untrusted.example' --data '{"action":"live_traffic","period":"today"}' "$endpoint")"
-          test "$code" = "403"
-          grep -q 'origin_not_allowed' /tmp/telemetry-admin-origin.json
+      - name: Isolated actual-source HTTP denial contract
+        run: node tests/v12015-isolated-http.mjs

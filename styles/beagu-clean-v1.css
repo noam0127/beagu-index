@@ -12,7 +12,7 @@ body.beagu-page-compare .intro>.intro-graphic{display:none}
 body:is(.beagu-page-search,.beagu-page-lv1) .beagu-search-hero .beagu-search-hero-magnifier,body.beagu-page-compare .intro>.beagu-clean-hero-icon{position:static;flex:0 0 auto;width:clamp(58px,15vw,148px);height:auto;color:#5b8dd2;opacity:.55;pointer-events:none;transform:none}
 body.beagu-page-compare .intro-content{min-width:0}
 @media(max-width:720px){body:is(.beagu-page-search,.beagu-page-lv1) .beagu-search-hero,body.beagu-page-compare main.shell>.intro{min-height:206px;margin:16px 0 21px;padding:28px 23px}body:is(.beagu-page-search,.beagu-page-lv1) .beagu-search-hero .beagu-search-hero-magnifier,body.beagu-page-compare .intro>.beagu-clean-hero-icon{width:clamp(40px,16vw,95px)}}
-.beagu-release-footer{box-sizing:border-box;display:flex;justify-content:flex-end;max-width:1200px;margin:12px auto 0;padding:8px max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom));color:#64748b;font:12px/1.5 system-ui,sans-serif}
+.beagu-release-footer{box-sizing:border-box;display:flex;justify-content:flex-end;width:100%;max-width:none;margin:12px 0 0;padding:8px max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom));color:#64748b;font:12px/1.5 system-ui,sans-serif}
 .beagu-release-footer details{max-width:min(100%,340px);text-align:right}
 .beagu-release-footer summary{cursor:pointer;padding:5px 0;white-space:normal}
 .beagu-release-footer summary:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
