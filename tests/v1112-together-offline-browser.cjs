@@ -126,7 +126,9 @@ async function search(page,level){
   const tracker={count:0,promoted:false,allowLv2:false,identityRequests:0,referralRequests:0,searchTiers:[]};
   await routes(page,tracker);
   await goto(page,'challenge.html');
-  await page.locator('#challengePublicSurvey a').waitFor({state:'visible'});
+  await page.locator('#challengePublicPreview .clean-public-actions a').waitFor({state:'visible'});
+  assert.equal(await page.locator('#beaguParticipationOverlay').isHidden(),true,'Lv0 welcome must remain unobstructed');
+  await page.locator('#challengePublicAuth').click();
   await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
   await page.locator('#beaguParticipationCode').waitFor({state:'visible'});
   await page.keyboard.press('Escape');
