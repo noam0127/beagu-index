@@ -6,7 +6,7 @@ if(!core)return;
 const years=[2023,2024,2025,2026],idOK=core.idOK;
 const policy=level=>({level,completedOrActiveYears:[...years],visibleYears:level===2?[...years]:years.slice(0,3)});
 function historical(index){
- if(!index||!years.slice(0,3).every(y=>Array.isArray(index[y])&&index[y].every(idOK)))return null;
+ if(!index||!years.slice(0,3).every(y=>(Array.isArray(index[y])||index[y] instanceof Set)&&[...index[y]].every(idOK)))return null;
  return new Map(years.slice(0,3).map(y=>[y,new Set(index[y])]));
 }
 function verified2026(envelope,requested){
