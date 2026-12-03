@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "version": "v1.21.00",
+  "name": "날렵한 코트",
+  "source_sha": "c333611c21f65b619787cbb6d7dee3e9f5f1467b",
+  "status": "isolated-design-not-release-eligible",
+  "production_sha_verified": false,
+  "legacy_checks_preserved": 41,
+  "target_workflow_count": 8,
+  "groups": [
+    {
+      "id": "release-integrity",
+      "paths": [
+        ".github/workflows/clean-release-validation.yml",
+        ".github/workflows/direct-pages-controller-validation.yml"
+      ]
+    },
+    {
+      "id": "authorization-privacy",
+      "paths": [
+        ".github/workflows/2026-lv2-immediate.yml",
+        ".github/workflows/levelup-provisional-v1.yml",
+        ".github/workflows/lv2-sms-consent.yml",
+        ".github/workflows/participation-code-v2-validation.yml",
+        ".github/workflows/participation-code-validation.yml",
+        ".github/workflows/postit-member-auth.yml",
+        ".github/workflows/postit-validation.yml"
+      ]
+    },
+    {
+      "id": "school-data",
+      "paths": [
+        ".github/workflows/2026-lv2-bars.yml",
+        ".github/workflows/manual-master-validation.yml",
+        ".github/workflows/perf-static-directory-lv1-cache-validation.yml",
+        ".github/workflows/school-facilities-v11126.yml",
+        ".github/workflows/school-likes-validation.yml",
+        ".github/workflows/school-loading-rls-validation.yml",
+        ".github/workflows/school-view-client-validation.yml",
+        ".github/workflows/school-views-combined-validation.yml"
+      ]
+    },
+    {
+      "id": "browser-ui",
+      "paths": [
+        ".github/workflows/participation-code-browser.yml",
+        ".github/workflows/school-first-landing.yml",
+        ".github/workflows/search-compare-unity.yml",
+        ".github/workflows/v11500-harmonious-browser.yml"
+      ]
+    },
+    {
+      "id": "ai-mcp-publication",
+      "paths": [
+        ".github/workflows/ai-open-court-v11211.yml",
+        ".github/workflows/v11300-public-ai-candidate.yml",
+        ".github/workflows/v11400-connected-court.yml",
+        ".github/workflows/v11401-discovery.yml",
+        ".github/workflows/v11402-measurement.yml",
+        ".github/workflows/v11403-citation-code-only.yml",
+        ".github/workflows/v11406-communication-court.yml",
+        ".github/workflows/v11407-story-court.yml"
+      ]
+    },
+    {
+      "id": "games-challenge",
+      "paths": [
+        ".github/workflows/arcade-smoke.yml",
+        ".github/workflows/challenge-lv2-account-entry.yml",
+        ".github/workflows/challenge-referral-stage1.yml"
+      ]
+    },
+    {
+      "id": "admin-telemetry",
+      "paths": [
+        ".github/workflows/2026-review-admin-validation.yml",
+        ".github/workflows/admin-access-validation.yml",
+        ".github/workflows/admin-dashboard-security.yml",
+        ".github/workflows/admin-live-traffic-validation.yml",
+        ".github/workflows/admin-page-performance-validation.yml",
+        ".github/workflows/admin-telemetry-health.yml",
+        ".github/workflows/site-release-manager-validation.yml",
+        ".github/workflows/telemetry-gateway-v2-validation.yml"
+      ]
+    },
+    {
+      "id": "readiness",
+      "paths": [
+        ".github/workflows/release-readiness-report.yml"
+      ]
+    }
+  ],
+  "retirement_blockers": [
+    "postit.html and js/postit-v1.js remain in candidate",
+    "tests/lv2-sms-consent.mjs still requires postit phone and consent fields",
+    "live production SHA unavailable"
+  ],
+  "test_scope": "pure mapping and fail-closed fixture; not GitHub Actions, browser or production verification"
+}

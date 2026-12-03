@@ -1,0 +1,7 @@
+# v1.21.00 날렵한 코트 — isolated consolidation preflight
+
+Source: c333611c21f65b619787cbb6d7dee3e9f5f1467b. The production SHA could not be independently verified. This is not a release manifest and must not be registered or deployed.
+
+Eight proposed workflow groups cover every one of the 41 previous required workflow identities. No tests, source files, workflow triggers or production settings are changed. The historical policy remains authoritative. The mapping is a preflight for migrating actual steps, not a replacement for GitHub Actions success. Run `node scripts/release-manager/ci-consolidation-v121.cjs` to test mapping and failure rejection.
+
+Before enabling: inspect every source YAML and dependencies; deduplicate exact commands only when runner, environment, fixtures, setup and side effects match; keep official clean-release-validation.yml name/path; preserve read-only readiness and immutable SHA/attempt evidence; verify administrator and release server contract (no server deployment authorized); use full coverage for unknown scope. New grouping must have exactly eight real runs, not merely a successful grouping report. Post-it and SMS checks cannot be dropped before source and access-removal proof. The source still contains postit.html, js/postit-v1.js and SMS-input assertions. Replace positive tests with absence/denial contracts only after actual feature retirement is verified. Preserve class diary independently. No DB access or deployment.
