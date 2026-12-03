@@ -50,17 +50,18 @@ async function load(force=false){
   rows.forEach((r,i)=>{const item=el('li','beagu-interest-item');if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){item.classList.add('beagu-rank-arrival');item.style.setProperty('--beagu-rank-delay',String(i*60)+'ms');}const body=el('button','beagu-interest-link');body.type='button';const label=r.region+' '+short(r.region,r.office);body.setAttribute('aria-label',label+' 학교 조회');
   body.append(el('span','beagu-interest-rank',String(i+1)),el('strong','beagu-interest-school',label));
   if(metrics&&t&&validCount(r.selections)&&validGrowth(r.growth)){const n=r.growth;body.append(el('span','beagu-interest-number','최근 '+r.selections.toLocaleString('ko-KR')+'회 · '+(n>0?'↑ +':n<0?'↓ -':'→ ')+Math.abs(n).toLocaleString('ko-KR')+'회'));}
-  body.addEventListener('click',event=>{if(!Array.from(region.options).some(o=>o.value===r.region)){status.hidden=false;status.textContent='해당 시도를 조회할 수 없습니다.';return;}region.value=r.region;region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,rankingClick:event.isTrusted}}));});item.append(body);list.append(item);});
+  body.addEventListener('click',event=>{if(!Array.from(region.options).some(o=>o.value===r.region)){status.hidden=false;status.textContent='해당 시도를 조회할 수 없습니다.';return;}region.value=r.region;region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,onSelected:event.isTrusted?()=>recordSelection(r.region,r.office):undefined}}));});item.append(body);list.append(item);});
   status.hidden=rows.length>0;status.textContent=rows.length?'':'아직 집계된 지역 선택 기록이 없습니다.';loadedAt=Date.now();lastToken=t;
  }catch(_){if(seq===request){list.replaceChildren();status.hidden=false;status.textContent='급상승 지역을 불러오지 못했습니다.';}}
 }
 function mode(){root.hidden=panel.hidden;if(schoolRank)schoolRank.hidden=!panel.hidden;if(visible())void load();}
-office.addEventListener('change',e=>{
- if(!e.isTrusted||panel.hidden||office.disabled||!region.value||!office.value)return;
+function recordSelection(selectedRegion,selectedOffice){
+ if(panel.hidden||office.disabled||region.value!==selectedRegion||office.value!==selectedOffice||!selectedRegion||!selectedOffice)return;
  const v=window.beaguVisitor;if(!/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(String(v||'')))return;
  // A real office selection completes the pair. No calls on province-only changes, pagination or rerenders.
- void Promise.resolve(client.rpc('beagu_record_region_interest_v1',{p_region:region.value,p_office:office.value,p_visitor:v})).catch(()=>{});
-});
+ void Promise.resolve(client.rpc('beagu_record_region_interest_v1',{p_region:selectedRegion,p_office:selectedOffice,p_visitor:v})).catch(()=>{});
+}
+office.addEventListener('change',e=>{if(e.isTrusted)recordSelection(region.value,office.value);});
 new MutationObserver(mode).observe(panel,{attributes:true,attributeFilter:['hidden']});
 setInterval(()=>{if(visible())void load(true);},900000);
 document.addEventListener('visibilitychange',()=>{if(visible())void load()});

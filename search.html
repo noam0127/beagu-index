@@ -561,7 +561,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
         regionSelect.value='';populateOffices('');void loadSchools(true);
         const notice=document.querySelector('[data-region-interest-status]');if(notice){notice.hidden=false;notice.textContent='해당 교육지원청을 조회할 수 없습니다.';}return;
       }
-      officeSelect.value=target;
+      officeSelect.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();
     }
     clearTimeout(searchTimer);void loadSchools(true);
     if(typeof target==='string')results.scrollIntoView({block:'start',behavior:'auto'});

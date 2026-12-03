@@ -39,6 +39,13 @@ module.exports=async(browser,root)=>{
    await page.waitForFunction(()=>window.rankCalls===3);
    if(school){await page.waitForFunction(()=>document.querySelector('[data-interest-updated]').textContent.includes('못했습니다'));assert.equal(await page.evaluate(()=>document.querySelector('.beagu-interest-item')===window.firstRank),true,'failed refresh retains existing school rows');}
    else await page.waitForFunction(()=>document.querySelectorAll('.beagu-interest-item').length===0);
+   if(!school){
+    await page.evaluate(()=>{document.body.className='beagu-page-lv1';const badge=document.createElement('div');badge.id='beaguLevelState';badge.dataset.level='1';document.body.append(badge);window.rankFail=false;window.rankCalls=0;Object.defineProperty(window,'sessionStorage',{configurable:true,value:{getItem:()=> 'a'.repeat(64)}});window.fetch=async()=>({ok:true,json:async()=>({rising:[{region:'경기',office:'경기도테스트1교육지원청',selections:8,growth:3}]})});window.dispatchEvent(new Event('beagu:level-state-change'));});
+    await page.locator('.beagu-interest-number').waitFor();assert.equal(await page.locator('.beagu-interest-number').textContent(),'최근 8회 · ↑ +3회');
+    assert.equal(await page.locator('[data-region-interest-list]').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),width<=768?2:5);
+    await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='2';window.dispatchEvent(new Event('beagu:level-state-change'));});assert.equal(await page.locator('.beagu-interest-number').count(),1);
+    await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='0';window.dispatchEvent(new Event('beagu:level-state-change'));});assert.equal(await page.locator('.beagu-interest-number').count(),0);
+   }
    console.log('PASS rank arrival '+kind+' '+width+' '+reducedMotion);
   }finally{await ctx.close()}
  }

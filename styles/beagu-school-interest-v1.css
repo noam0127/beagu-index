@@ -77,3 +77,5 @@ body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest
 body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-link:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 @media(max-width:768px){body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-color-scheme:dark){body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest{--region-rising-ink:#edf4ff;--region-rising-line:#40516b;--region-rising-surface:#24364d}}
+
+body:is(.beagu-page-search,.beagu-page-lv1) #results{scroll-margin-top:110px}

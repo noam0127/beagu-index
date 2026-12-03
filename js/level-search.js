@@ -322,7 +322,7 @@
       const values=[...new Set(Array.isArray(result.offices)?result.offices:[])].filter(x=>typeof x==='string');
       for(const value of values) select.add(new Option(shortOfficeName(value,region),value));
       select.disabled=false;window.BeaguRegionExplore?.sync();
-      if(target!==null){if(!values.includes(target)){$('resultCount').textContent='해당 교육지원청을 조회할 수 없습니다.';return;}select.value=target;void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});}
+      if(target!==null){if(!values.includes(target)){$('resultCount').textContent='해당 교육지원청을 조회할 수 없습니다.';return;}select.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});}
     }catch(err){
       if(run!==officeLoadSerial)return;
       if(err.stale)return;
