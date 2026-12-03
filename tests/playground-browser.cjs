@@ -4,6 +4,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const uiHotfix=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.18.00')>=0;
+const mobileIntegrated=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.10')>=0;
 const origin='http://playground.invalid';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'};
 (async()=>{
@@ -44,8 +45,10 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      if(await page.locator('#beagu-primary-nav').count()){
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
        const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
-       assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);
-       if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});if(uiHotfix){assert.equal(await menu.locator('a[href="games.html"]').isVisible(),true);assert.equal(await menu.locator('a[href="games.html"]').innerText(),'게임');}await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
+       const mobile=mobileIntegrated&&width<=768;
+       const mobileVisible=[links[0],links[1],links[2],links[6],links[5],'survey.html',links[9]];
+       assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobile?[links[3],links[4],links[7],links[8],...mobileVisible]:uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);
+       if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});if(mobile){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobileVisible);assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(e=>e.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지','조사 참여']);for(const href of [links[3],links[4],links[7],links[8]])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);}if(uiHotfix){assert.equal(await menu.locator('a[href="games.html"]').isVisible(),true);assert.equal(await menu.locator('a[href="games.html"]').innerText(),'게임');}await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
        else await menu.waitFor({state:'visible'});
      }else{if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
