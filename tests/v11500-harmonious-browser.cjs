@@ -204,6 +204,14 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
    await page.locator('#mainContent').waitFor({state:'visible'});
    const jumps=page.locator('#reportDetailJumps');
+   if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
+    const group=page.locator('.beagu-report-sticky-group');
+    strictAssert.equal(await group.locator('#reportSchoolBasics').count(),1);
+    strictAssert.equal(await group.locator('#reportDetailJumps').count(),1);
+    strictAssert.equal(await group.evaluate(e=>getComputedStyle(e).position),width<=768?'sticky':'static');
+    if(width<=768)strictAssert.equal(await jumps.evaluate(e=>getComputedStyle(e).position),'static');
+   }
+
    strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools']);
    const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
@@ -283,6 +291,19 @@ const server=http.createServer((req,res)=>{
    const region=page.locator('#regionTab');
    assert.equal(await region.isVisible(),false);
    assert.equal(await page.locator('#regionPanel').isVisible(),true);
+   if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
+    strictAssert.equal(await page.locator('.beagu-region-home-link').isVisible(),width>768);
+    const grid=page.locator('#beaguRegionInterest [data-region-interest-list]');
+    const regionGeometry=await grid.evaluate(e=>{
+      const section=e.closest('section'),wasHidden=section.hidden;section.hidden=false;
+      const old=[...e.childNodes];
+      e.replaceChildren(...Array.from({length:10},(_,i)=>{const li=document.createElement('li');li.className='beagu-interest-item';li.textContent=String(i+1);return li}));
+      const cols=getComputedStyle(e).gridTemplateColumns.split(' ').length;
+      const count=e.children.length;e.replaceChildren(...old);section.hidden=wasHidden;return {cols,count};
+    });
+    strictAssert.equal(regionGeometry.cols,width>768?5:2);strictAssert.equal(regionGeometry.count,10);
+   }
+
    assert.equal(await page.locator('#schoolPanel').isVisible(),false);
    assert.equal(await region.getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
