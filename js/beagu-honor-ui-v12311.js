@@ -24,11 +24,14 @@ function mountParticipation(host,record,policy){
  a.dataset.beaguParticipation="1";host.prepend(a);return 1;
 }
 function card(card,record,policy){
- if(!card||card.dataset.schoolId!==record?.schoolId||Number(card.dataset.accessLevel)!==policy?.level)return 0;
+ if(!card)return 0;
+ const host=card.querySelector(".glory-header-meta.school-count-pair");
+ if(card.dataset.schoolId!==record?.schoolId||Number(card.dataset.accessLevel)!==policy?.level)return mountParticipation(host,null,null);
  return mountParticipation(card.querySelector(".glory-header-meta.school-count-pair"),record,policy);
 }
 function detail(hero,record,policy,context){
- if(!hero||context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return 0;
+ if(!hero)return 0;
+ if(context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return mountParticipation(hero.querySelector(".school-count-pair"),null,null);
  return mountParticipation(hero.querySelector(".school-count-pair"),record,policy);
 }
 function wireTrophies(host,schoolId,snapshot,level){
@@ -36,7 +39,7 @@ function wireTrophies(host,schoolId,snapshot,level){
  const api=root.BeaguGameMedals;
  const medals=[1,2].includes(level)&&core.gameIndex(snapshot)&&core.idOK(schoolId)&&api?api.select(snapshot,schoolId):[];
  // Rebuild only this dedicated trophy host. The original card, points and play link are untouched.
- host.replaceChildren();host.hidden=!medals.length;host.classList.add("beagu-game-medals");
+ host.replaceChildren();host.hidden=!medals.length;host.dataset.beaguHonorProtected="1";host.classList.add("beagu-game-medals");
  if(!medals.length)return 0;
  const temp=el("span");api.mount(temp,schoolId,snapshot);
  const buttons=[...temp.querySelectorAll(".beagu-game-medal")];
@@ -76,5 +79,39 @@ function mountHall(payload){
  }
  host.append(section);return !!ranks;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall});
+
+// A historical record is separate from score availability. Never infer a 2026 participation flag.
+const historicalYears=[2023,2024,2025];
+let historicalIndex=null;
+function installHistorical(index){
+ if(!index||!historicalYears.every(y=>index[y] instanceof Set? [...index[y]].every(core.idOK):Array.isArray(index[y])&&index[y].every(core.idOK))){historicalIndex=null;return false;}
+ historicalIndex=Object.fromEntries(historicalYears.map(y=>[y,new Set(index[y])]));return true;
+}
+function historicalRecord(id,level){
+ if(!historicalIndex||!core.idOK(id)||![0,1,2].includes(level))return null;
+ return {schoolId:id,level,scope:"verified_complete_visible_years",years:historicalYears.filter(y=>historicalIndex[y].has(id))};
+}
+function historicalPolicy(level){return {level,completedOrActiveYears:[2023,2024,2025,2026],visibleYears:historicalYears};}
+function historicalCard(node,index){
+ if(index!==undefined)installHistorical(index);
+ const level=Number(node?.dataset.accessLevel);return card(node,historicalRecord(node?.dataset.schoolId,level),historicalPolicy(level));
+}
+function historicalDetail(hero,id,level,index){
+ if(index!==undefined)installHistorical(index);
+ return detail(hero,historicalRecord(id,level),historicalPolicy(level),{schoolId:id,level});
+}
+function historicalList(item,id,level){
+ if(!item)return 0;
+ let host=item.querySelector(":scope > .beagu-honor-list-slot");
+ if(!host){host=el("span","beagu-honor-list-slot");item.append(host);}
+ const record=historicalRecord(id,level);
+ const n=mountParticipation(host,record,historicalPolicy(level));host.hidden=!n;return n;
+}
+function clearSensitive(){
+ doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.replaceChildren();n.hidden=true;});
+ const hall=doc.getElementById("honor-live");if(hall)hall.replaceChildren(el("p","honor-status","열람 권한을 다시 확인해 주세요."));
+}
+root.addEventListener("beagu:participation-logged-out",clearSensitive);
+root.addEventListener("beagu:level-state-change",clearSensitive);
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,historicalCard,historicalDetail,historicalList,clearSensitive});
 })(window,document);
