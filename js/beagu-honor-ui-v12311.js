@@ -82,12 +82,19 @@ function mountHall(payload){
 
 // A historical record is separate from score availability. Never infer a 2026 participation flag.
 const historicalYears=[2023,2024,2025];
-let historicalIndex=null,historicalSource=null;
+let historicalIndex=null,historicalSource=null,historicalPending=null;
 function installHistorical(index){
  if(index&&index===historicalSource&&historicalIndex)return true;
  historicalSource=null;
  if(!index||!historicalYears.every(y=>index[y] instanceof Set? [...index[y]].every(core.idOK):Array.isArray(index[y])&&index[y].every(core.idOK))){historicalIndex=null;return false;}
  historicalIndex=Object.fromEntries(historicalYears.map(y=>[y,new Set(index[y])]));historicalSource=index;return true;
+}
+function loadHistorical(){
+ if(historicalIndex)return Promise.resolve(true);
+ if(historicalPending)return historicalPending;
+ // One existing public static file per page, no per-school request or DB call.
+ historicalPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>installHistorical(data?.schoolIdsByYear)).catch(()=>false).finally(()=>{historicalPending=null;});
+ return historicalPending;
 }
 function historicalRecord(id,level){
  if(!historicalIndex||!core.idOK(id)||![0,1,2].includes(level))return null;
@@ -104,10 +111,12 @@ function historicalDetail(hero,id,level,index){
 }
 function historicalList(item,id,level){
  if(!item)return 0;
- let host=item.querySelector(":scope > .beagu-honor-list-slot");
- if(!host){host=el("span","beagu-honor-list-slot");item.append(host);}
+ let host=item.querySelector(":scope > .beagu-honor-history-list-slot");
+ if(!host){host=el("span","beagu-honor-list-slot beagu-honor-history-list-slot");item.append(host);}
  const record=historicalRecord(id,level);
- const n=mountParticipation(host,record,historicalPolicy(level));host.hidden=!n;return n;
+ const n=mountParticipation(host,record,historicalPolicy(level));host.hidden=!n;
+ if(!historicalIndex)void loadHistorical().then(ok=>{if(ok&&item.isConnected&&host.parentNode===item){const n=mountParticipation(host,historicalRecord(id,0),historicalPolicy(0));host.hidden=!n;}});
+ return n;
 }
 function clearSensitive(){
  doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.remove();});
@@ -115,5 +124,5 @@ function clearSensitive(){
 }
 root.addEventListener("beagu:participation-logged-out",clearSensitive);
 root.addEventListener("beagu:level-state-change",clearSensitive);
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,historicalCard,historicalDetail,historicalList,clearSensitive});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,clearSensitive});
 })(window,document);
