@@ -309,11 +309,12 @@
   $('regionSelect').addEventListener('change', async (event) => {
     const target=typeof event.detail?.rankingOffice==='string'?event.detail.rankingOffice:null;
     const region=$('regionSelect').value, select=$('officeSelect');
+    if(target!==null)invalidateSearch();
     const run=++officeLoadSerial;
     select.disabled=true;
     select.replaceChildren(new Option(region?'교육지원청 불러오는 중…':'시도를 먼저 선택하세요',''));
     if(target===null)void search(true);
-    else{clearTimeout(timer);invalidateSearch();$('results').replaceChildren();$('resultCount').textContent='교육지원청 확인 중…';$('pager').hidden=true;}
+    else{$('resultCount').textContent='교육지원청 확인 중…';}
     if(!region)return;
     try{
       const result=await api('offices',{region});
