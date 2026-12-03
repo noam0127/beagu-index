@@ -375,6 +375,11 @@ Deno.serve(async (req:Request)=>{
       if(params.has("schools"))return json({schools:await searchSchools(params.get("schools")||"")},200,origin);
       if(params.has("recommend")){const tier=rankTier(params.get("recommend"));if(!tier)return error("invalid_difficulty",400,origin);return json({school:await recommendSchool(tier)},200,origin);}
       if(params.has("school_id")){const school=await resolveSchool(params.get("school_id"));return school?json({school},200,origin):error("school_not_found",404,origin);}
+      if(params.get("school_rank_snapshot")==="1"){
+        const snapshot=await db("rpc/beagu_school_game_rank_snapshot_v12304","POST",{});
+        if(!snapshot||snapshot.scope!=="verified_complete"||snapshot.basis!=="retained_official_records")return error("school_rank_unavailable",503,origin);
+        return json(snapshot,200,origin);
+      }
       const game=params.get("game");
       if(!isGame(game))return error("invalid_game",400,origin);
       const tier=params.has("difficulty")?rankTier(params.get("difficulty")):null;

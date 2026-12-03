@@ -67,6 +67,7 @@ html.arcade-history-embedded .history-toolbar{margin-bottom:10px}
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11800-ui1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
+<link rel="stylesheet" href="styles/beagu-game-rank-panel-v12304.css?v=12304">
 </head>
 <body class="beagu-ui-page">
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html" aria-current="page">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
@@ -79,12 +80,15 @@ html.arcade-history-embedded .history-toolbar{margin-bottom:10px}
 <a id="tabRun" class="history-tab" href="arcade-history.html?game=teacher_run_retirement">🎒 험난한 교직생활 기록</a>
 </nav>
 <div class="history-toolbar"><div><label for="difficulty">난이도</label> <select id="difficulty"><option value="">전체 난이도</option><option value="easy">EASY</option><option value="normal">NORMAL</option><option value="hard">HARD</option><option value="very_hard">VERY HARD</option><option value="extreme">EXTREME</option></select></div><span class="history-note" id="historyScope">기존 상위 100위 · 30개씩</span></div>
-<details id="schoolRankPanel" class="history-toolbar"><summary>🏫 학교별 누적점수 TOP 10</summary><div id="schoolRankList" aria-live="polite"></div></details>
+<details id="schoolRankPanel" class="history-toolbar" open><summary>🏫 학교별 TOP 10</summary><p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p><div id="schoolRankList" aria-live="polite"></div></details>
 <section id="recordList" class="history-list" aria-live="polite" aria-label="역대 경기 결과"></section>
 <nav class="history-pages" aria-label="기록 페이지 이동"><button type="button" id="older" disabled>이전</button><span id="pageInfo">1 페이지</span><button type="button" id="newer" disabled>다음</button></nav>
 <p class="history-privacy">기록 보존 기능 활성화 이후 검증된 경기는 별도 보존됩니다. 이전에 삭제된 기록은 복구하지 않습니다. 배구의 승리 최단시간 TOP 10은 별도 보존합니다. 닉네임·방문자 및 세션 식별정보는 공개하지 않습니다. 이전 버전의 세부 정보는 제공되지 않을 수 있습니다.</p>
 </main><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
-<script src="js/arcade-history-v1.js?v=11119-unified-name"></script>
+<script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
+<script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
+<script src="js/beagu-game-rank-panel-v12304.js?v=12304"></script>
+<script src="js/arcade-history-v1.js?v=12304"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script><script defer src="js/visit-stats.js?v=12300-load2"></script><script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
 </body>
 </html>

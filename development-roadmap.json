@@ -2411,6 +2411,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 110,
+      "version": "v1.23.04",
+      "name": "즐거운 코트",
+      "scope": "즐거운 코트 · 플레이 문구와 게임 포인트 HUD, 학교별 공식 보존기록 TOP10 네 분야 및 훈장, 기본카드·상세 연동 · 기존 권한·점수 유지 · 서버 적용 별도 승인",
+      "scope_type": "game-school-ranking-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.04-joyful-court",
+      "baseline_sha": "1fb6a3ad15d71a8fdcf12eeca04000eb33396e38",
+      "dependencies": [
+        "v1.23.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

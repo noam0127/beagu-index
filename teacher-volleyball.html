@@ -159,6 +159,16 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/arcade-minimal-v11112.css?v=1">
 <link rel="stylesheet" href="styles/arcade-fire-court-v1.css?v=11115-1">
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122-clarity">
+<style>
+.beagu-game-points-mini{position:absolute;z-index:2;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);display:grid;gap:1px;text-align:center;color:#fff;text-shadow:0 1px 3px #182d43,0 0 2px #182d43;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.beagu-game-points-mini[hidden]{display:none!important}
+.beagu-game-points-mini time{font:600 10px system-ui,sans-serif}
+.beagu-game-points-mini strong{font:italic 800 clamp(17px,3.2vw,25px) Georgia,"Times New Roman",serif;letter-spacing:.015em}
+.beagu-game-points-mini.run{left:auto;right:48px;transform:none;top:8px;text-align:right}
+.beagu-game-points-mini.run strong{font-size:clamp(14px,2.7vw,20px)}
+.beagu-game-points-mini.run time{font-size:9px}
+@media(max-width:400px){.beagu-game-points-mini.run{right:44px}}
+</style>
 </head>
 <body class="arcade-body beagu-ui-page beagu-page-game beagu-minimal-volley">
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈코트</a><a href="search.html">학교검색</a><a href="statistics.html">학교비교</a><a href="games.html" aria-current="page">플레이코트</a><a href="challenge.html">챌린지</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)"><svg class="beagu-community-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A8 8 0 1 1 20 11.5Z"/></svg><span class="beagu-community-text"><span>커뮤니티</span><small>카리브해매너티 · YouTube</small></span><svg class="beagu-community-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a></nav></div></header>
@@ -185,6 +195,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
         <strong id="volley-fullscreen-cpu-score" aria-label="상대 점수">0</strong>
       </div>
       <button type="button" id="pause" class="arcade-playback" disabled hidden aria-label="일시정지" title="일시정지">⏸ 일시정지</button>
+      <div id="volley-mini-points" class="beagu-game-points-mini" hidden aria-label="경과시간 및 게임 포인트"><time id="volley-mini-time">00:00</time><strong id="volley-mini-score">0</strong></div>
       <canvas tabindex="0" id="game" width="900" height="500" role="img" aria-label="파란 선생님과 분홍 선생님이 네트를 사이에 두고 배구하는 게임 화면"></canvas>
       <div class="status arcade-center-notice" id="status" role="status" aria-live="polite" hidden></div>
       <div class="volley-ready-overlay" id="volley-ready-overlay" aria-labelledby="volley-ready-title">
@@ -1600,6 +1611,17 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       ctx.save();ctx.fillStyle="rgba(12,42,68,.83)";ctx.fillRect(170,H*.43,560,82);
       textLabel(state.message,450,H*.43+34,31,"#fff6d8","center",540);
       textLabel(state.pointCheer,450,H*.43+64,22,"#d7f8ff","center",540);ctx.restore();
+    }
+    // Presentation-only mini HUD; authoritative scoring is unchanged.
+    const hud=document.getElementById("volley-mini-points");
+    hud.hidden=!["playing","point","paused"].includes(state.phase);
+    if(!hud.hidden){
+      const seconds=Math.floor(activeTenths()/10);
+      const t=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+      const p=getMatchScore(state.leftScore,state.rightScore,activeTenths()).toLocaleString("ko-KR");
+      const timeNode=document.getElementById("volley-mini-time"),scoreNode=document.getElementById("volley-mini-score");
+      if(timeNode.textContent!==t)timeNode.textContent=t;
+      if(scoreNode.textContent!==p)scoreNode.textContent=p;
     }
     // Finished games use a scrollable HTML result panel, not painted text.
     ctx.restore();
