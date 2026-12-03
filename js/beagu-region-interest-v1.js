@@ -34,6 +34,12 @@ async function load(force=false){
   if(seq!==request||!visible())return;
   if(!Array.isArray(data))throw Error('unavailable');
   const rows=data.filter(r=>r&&typeof r.region==='string'&&r.region.length>0&&r.region.length<=24&&typeof r.office==='string'&&r.office.length>0&&r.office.length<=120).slice(0,limit);
+  const title=root.querySelector('#beaguRegionInterestTitle');
+  if(title){
+   let label=title.querySelector('.beagu-region-ranking-limit');
+   if(!label){label=el('span','beagu-region-ranking-limit');title.append(label);}
+   label.textContent=' TOP'+limit;
+  }
   list.replaceChildren();
   rows.forEach((r,i)=>{const item=el('li','beagu-interest-item');const body=el('div','beagu-interest-link');body.append(el('span','beagu-interest-rank',String(i+1)),el('strong','beagu-interest-school',r.region+' '+short(r.region,r.office)));item.append(body);list.append(item);});
   status.hidden=rows.length>0;status.textContent=rows.length?'':'아직 집계된 지역 선택 기록이 없습니다.';loadedAt=Date.now();
