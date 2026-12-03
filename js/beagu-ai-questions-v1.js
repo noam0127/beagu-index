@@ -18,7 +18,7 @@
         const id=panel.dataset?.schoolId||'';
         const name=panel.dataset?.schoolName||'';
         const school=/^[A-Z0-9]{7}$/.test(id)&&name&&name.length<=100&&!/[\r\n<>]/.test(name)?'대상 학교: '+name+' (공개 학교 상세 주소: https://baeguindex.com/school-report.html?school_id='+id+'). ': '';
-        const question = base + school + prompts[key];
+        const question = base + school + prompts[key] + '\n\n' + "분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.";
         output.value = question;
         output.hidden = false;
         try {

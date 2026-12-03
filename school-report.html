@@ -260,7 +260,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
 <link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
-<script defer src="js/beagu-ai-questions-v1.js?v=11304-policy"></script>
+<script defer src="js/beagu-ai-questions-v1.js?v=11304-visualization"></script>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
@@ -2280,6 +2280,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 지시: 내가 제공한 현재 레벨의 자료만 사용하여 공식 학교정보와 자발적 인식조사를 구분하고 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 정리해 주세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항은 입력하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
+      lines.push('', "분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.");
       await navigator.clipboard.writeText(lines.join('\n'));
       status.textContent='Lv.'+tier+' 학교정보를 복사했습니다. 개인 맞춤형 AI 분석에 사용할 수 있습니다.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
