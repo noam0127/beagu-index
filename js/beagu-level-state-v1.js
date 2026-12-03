@@ -166,7 +166,10 @@
   window.addEventListener('storage',event=>{
     if(event.storageArea===localStorage&&(event.key===KEY||event.key===null)){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
-      if(getToken()!==observedToken)lockAndReload();
+      // A focus verification can observe the new token before the storage event.
+      // The event's old/new values still identify the identity boundary.
+      if((event.key===KEY&&event.oldValue!==event.newValue)||getToken()!==observedToken||
+         (event.key===null&&(observedToken||lastValidatedToken)))lockAndReload();
     }
   });
   window.addEventListener('beagu:challenge-access-granted',refreshNow);
