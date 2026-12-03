@@ -93,6 +93,7 @@ jobs:
           name: lv1-lv2-desktop-mobile
           path: artifacts/participation-auth/
           if-no-files-found: ignore
+      - run: node tests/v12301-geography-browser.mjs
       - name: Validate local landing only (external network blocked in browser)
         run: |
           python3 -m http.server 8128 --bind 127.0.0.1 >/tmp/landing-http.log 2>&1 &
