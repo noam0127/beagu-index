@@ -2273,6 +2273,29 @@
         "telemetry-gateway-v2-validation.yml",
         "admin-telemetry-health.yml"
       ]
+    },
+    {
+      "order": 104,
+      "version": "v1.21.00",
+      "name": "날렵한 코트",
+      "scope": "날렵한 코트 · 폐지 기능 공개 경로 차단, 일반 계정·SMS·Lv3 제거 후보 및 CI 6개 통합 격리 검증. 관리자 인증·Lv0~2·AI·MCP·기존 게임 보존. 운영 적용 전 전체 검증 및 실제 운영 SHA 확인 필요",
+      "scope_type": "public-ui-and-ci",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.21.00-agile-court",
+      "baseline_sha": "c333611c21f65b619787cbb6d7dee3e9f5f1467b",
+      "dependencies": [
+        "v1.20.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "v121-final-release-admin.yml",
+        "v121-final-privacy.yml",
+        "v121-final-school-ui.yml",
+        "v121-final-ai-mcp.yml",
+        "v121-final-games-challenge.yml",
+        "v121-final-readiness.yml"
+      ]
     }
   ],
   "source_manifest": {

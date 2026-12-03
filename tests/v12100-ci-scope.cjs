@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {all,select}=require('../scripts/release-manager/ci-scope-v121.cjs');
+assert.equal(all.length,6);
+assert.deepEqual(select([]),all);
+assert.deepEqual(select(['js/beagu-level-state-v1.js']),all);
+assert.deepEqual(select(['.github/workflows/clean-release-validation.yml']),all);
+assert.deepEqual(select(['unknown']),all);
+assert.deepEqual(select(['../bad']),all);
+assert.deepEqual(select(['docs/releases/notes.md']),['release-admin','privacy','readiness']);
+assert.deepEqual(select(['ai/public-school-http-v1.mjs']),['release-admin','privacy','school-ui','ai-mcp','readiness']);
+assert.deepEqual(select(['styles/beagu-report-navigation-v12012.css','unknown']),all);
+console.log('PASS conservative six-group scope selection fixtures (preview only)');
