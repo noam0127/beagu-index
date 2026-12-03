@@ -1,0 +1,134 @@
+name: v1.21 QA admin-telemetry
+on:
+  pull_request:
+    branches: [qa/v12100-base]
+permissions:
+  contents: read
+jobs:
+  static_combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/2026-review-admin-static.cjs
+      - run: node tests/2026-review-basis-pending-static.cjs
+      - run: node tests/2026-one-response-final-approval-rule.mjs
+      - run: node tests/2026-owner-final-approval-static.cjs
+      - run: node tests/2026-bulk-verified-static.cjs
+      - run: node tests/2026-bulk-400-enabled-static.cjs
+      - run: node tests/2026-civic-feedback-safe.cjs
+      - run: node tests/v12015-authorization-isolated.mjs civic
+      - run: node tests/2026-level-final-approval-ui.cjs
+      - run: node tests/2026-three-stage-review-flow.mjs
+      - run: node tests/admin-dashboard-static.cjs
+      - run: node tests/2026-question-results-pipeline.mjs
+      - run: node tests/three-day-release.mjs
+      - run: node scripts/test-admin-access.cjs
+      - run: node tests/v12015-authorization-isolated.mjs admin-access
+      - run: node tests/admin-live-traffic-static.cjs
+      - run: node tests/admin-page-performance-static.cjs
+      - run: node tests/admin-telemetry-health-static.cjs
+      - run: node tests/v12015-isolated-http.mjs
+      - name: Verify no tracked source mutation
+        run: git diff --exit-code && git diff --cached --exit-code
+  admin-dashboard-security__gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/admin-dashboard-static.cjs
+      - run: node tests/admin-auth-authorization-static.cjs
+      - run: node tests/v12015-authorization-isolated.mjs admin-dashboard
+      - run: node tests/v12015-admin-acl-isolated.mjs
+  site-release-manager-validation__check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax validation
+        run: |
+          node --check js/beagu-admin-updates-v1.js
+          python3 -m py_compile scripts/release-manager/worker.py
+      - name: Test approval and security invariants
+        run: |
+          node --test tests/site-release-center.mjs
+          node --test tests/site-release-single-publisher.mjs
+          python3 tests/site-release-packaging.py
+          python3 tests/site-release-two-sha-isolation.py
+  telemetry-gateway-v2-validation__check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/beagu-telemetry-v2/index.ts
+      - run: node tests/telemetry-abuse-guard-static.cjs
+      - run: node tests/admin-live-traffic-static.cjs
+      - run: node tests/telemetry-gateway-client-smoke.cjs
+      - run: node tests/challenge-search-telemetry.mjs
+      - name: Isolated actual-source HTTP denial contract
+        run: node tests/v12015-isolated-http.mjs

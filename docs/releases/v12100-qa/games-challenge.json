@@ -1,0 +1,30 @@
+{
+  "sourceCount": 3,
+  "originalJobs": 3,
+  "newJobs": 2,
+  "mergedJobs": [
+    "challenge-lv2-account-entry__regression",
+    "challenge-referral-stage1__referral-static"
+  ],
+  "duplicates": [
+    {
+      "job": "challenge-referral-stage1__referral-static",
+      "command": "node scripts/test-challenge-lv2-card.cjs"
+    },
+    {
+      "job": "challenge-referral-stage1__referral-static",
+      "command": "node scripts/test-challenge-referral-premium.cjs"
+    }
+  ],
+  "commands": [
+    "node tests/challenge-lv2-account-entry.mjs",
+    "node tests/participation-code-unified.mjs",
+    "node tests/challenge-auth-ui.mjs",
+    "node scripts/test-challenge-lv2-card.cjs",
+    "node scripts/test-challenge-referral-premium.cjs",
+    "node scripts/test-challenge-referral-stage1.cjs",
+    "node scripts/test-challenge-referral-stage2.cjs",
+    "node scripts/test-referral-funnel-v1.cjs",
+    "node scripts/test-challenge-referral-gas.cjs"
+  ]
+}

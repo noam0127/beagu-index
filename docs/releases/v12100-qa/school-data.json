@@ -1,0 +1,18 @@
+{
+  "sourceCount": 8,
+  "originalJobs": 10,
+  "newJobs": 9,
+  "mergedJobs": [
+    "2026-lv2-bars__test",
+    "school-loading-rls-validation__regression"
+  ],
+  "duplicates": [],
+  "commands": [
+    "node tests/2026-lv2-bars.mjs",
+    "node tests/2026-school-empty-survey-cta.mjs",
+    "node tests/2026-approved-search-refresh.mjs",
+    "node tests/2026-lv2-n1-policy-ui.mjs",
+    "node tests/2026-lv2-school-first-v1.mjs",
+    "node tests/school-loading-rls-static.cjs"
+  ]
+}

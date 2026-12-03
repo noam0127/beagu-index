@@ -1,0 +1,13 @@
+{
+  "sourceCount": 4,
+  "originalJobs": 4,
+  "newJobs": 4,
+  "mergedJobs": [
+    "search-compare-unity__design-and-level-label"
+  ],
+  "duplicates": [],
+  "commands": [
+    "node tests/search-compare-unity.mjs",
+    "node tests/statistics-lv2-price-upgrade-v1.mjs"
+  ]
+}

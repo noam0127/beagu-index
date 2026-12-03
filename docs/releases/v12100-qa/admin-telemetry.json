@@ -1,0 +1,47 @@
+{
+  "sourceCount": 8,
+  "originalJobs": 8,
+  "newJobs": 4,
+  "mergedJobs": [
+    "2026-review-admin-validation__verify",
+    "admin-access-validation__static",
+    "admin-live-traffic-validation__static-traffic",
+    "admin-page-performance-validation__validate",
+    "admin-telemetry-health__verify"
+  ],
+  "duplicates": [
+    {
+      "job": "admin-telemetry-health__verify",
+      "command": "node tests/admin-live-traffic-static.cjs"
+    },
+    {
+      "job": "admin-telemetry-health__verify",
+      "command": "node tests/admin-page-performance-static.cjs"
+    },
+    {
+      "job": "admin-telemetry-health__verify",
+      "command": "node tests/admin-dashboard-static.cjs"
+    }
+  ],
+  "commands": [
+    "node tests/2026-review-admin-static.cjs",
+    "node tests/2026-review-basis-pending-static.cjs",
+    "node tests/2026-one-response-final-approval-rule.mjs",
+    "node tests/2026-owner-final-approval-static.cjs",
+    "node tests/2026-bulk-verified-static.cjs",
+    "node tests/2026-bulk-400-enabled-static.cjs",
+    "node tests/2026-civic-feedback-safe.cjs",
+    "node tests/v12015-authorization-isolated.mjs civic",
+    "node tests/2026-level-final-approval-ui.cjs",
+    "node tests/2026-three-stage-review-flow.mjs",
+    "node tests/admin-dashboard-static.cjs",
+    "node tests/2026-question-results-pipeline.mjs",
+    "node tests/three-day-release.mjs",
+    "node scripts/test-admin-access.cjs",
+    "node tests/v12015-authorization-isolated.mjs admin-access",
+    "node tests/admin-live-traffic-static.cjs",
+    "node tests/admin-page-performance-static.cjs",
+    "node tests/admin-telemetry-health-static.cjs",
+    "node tests/v12015-isolated-http.mjs"
+  ]
+}

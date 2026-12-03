@@ -1,0 +1,25 @@
+{
+  "sourceCount": 7,
+  "originalJobs": 7,
+  "newJobs": 4,
+  "mergedJobs": [
+    "2026-lv2-immediate__verify",
+    "lv2-sms-consent__regression",
+    "postit-member-auth__checks",
+    "postit-validation__verify"
+  ],
+  "duplicates": [
+    {
+      "job": "postit-validation__verify",
+      "command": "node tests/postit-static-check.cjs"
+    }
+  ],
+  "commands": [
+    "node tests/2026-lv2-immediate.mjs",
+    "node tests/lv2-sms-consent.mjs",
+    "node tests/challenge-lv2-account-entry.mjs",
+    "node tests/postit-member-auth.cjs",
+    "node tests/postit-static-check.cjs",
+    "node tests/levelup-provisional-v1.cjs"
+  ]
+}
