@@ -31,8 +31,28 @@ for(const [input,expected] of [[326123000,'3억 2천 6백만 원'],[580712000,'5
 const html=read('search-lv1.html'),client=read('js/level-search.js'),server=read('supabase/functions/beagu-level-api/index.ts'),compare=read('js/statistics-compare.js');
 assert.match(html,/value="game_points">포인트순/);
 assert.match(html,/value="housing_price_won"[^>]* disabled>/);
-assert.match(client,/option\.disabled=!isLv2/);
-assert.match(client,/viewerTier>=2\|\|\$\('regionSort'\)\.value!=='housing_price_won'/);
+if(client.includes('const SORT_GROUPS=')){
+ // Verify the new grouped menu behavior, not just the former single-option syntax.
+ const node=()=>({children:[],append(...items){this.children.push(...items);}});
+ const select={dataset:{},value:'address',groups:[],replaceChildren(fragment){this.groups=fragment.children;}};
+ const ctx={document:{createDocumentFragment:node,createElement:node},Option:function(text,value){this.textContent=text;this.value=value;},$:()=>select,viewerTier:1,sortDirection:'asc',updateSortDirection(){}};
+ const start=client.indexOf('  const SORT_GROUPS='),end=client.indexOf('  function showUpgrade(){',start);
+ assert.ok(start>=0&&end>start);
+ vm.runInNewContext(client.slice(start,end)+'\nthis.sortMenuTest={syncSortMenu,sortAllowed};',ctx);
+ const {syncSortMenu,sortAllowed}=ctx.sortMenuTest;
+ const options=()=>select.groups.flatMap(g=>g.children);
+ syncSortMenu();assert.equal(options().length,11);assert.equal(options().filter(x=>!x.disabled).length,9);
+ for(const k of ['housing_price_won','beagu_percentile_2026']){assert.equal(options().find(x=>x.value===k).disabled,true);assert.equal(sortAllowed(k,1),false);}
+ assert.equal(sortAllowed('game_points',1),true);assert.equal(sortAllowed('like_count',0),true);assert.equal(options().find(x=>x.value==='like_count').disabled,false);
+ ctx.viewerTier=2;syncSortMenu();assert.equal(options().filter(x=>!x.disabled).length,11);
+ assert.equal(options()[0].value,'address');assert.equal(options().at(-1).value,'like_count');
+ select.value='housing_price_won';ctx.sortDirection='desc';ctx.viewerTier=1;syncSortMenu();
+ assert.equal(select.value,'address');assert.equal(ctx.sortDirection,'asc');assert.equal(options().find(x=>x.value==='housing_price_won').disabled,true);
+ assert.match(client,/sortAllowed\(\$\('regionSort'\)\.value,viewerTier\)/);
+}else{
+ assert.match(client,/option\.disabled=!isLv2/);
+ assert.match(client,/viewerTier>=2\|\|\$\('regionSort'\)\.value!=='housing_price_won'/);
+}
 assert.match(client,/BeaguSchoolGamePoints\.rank\(rows,await/);
 assert.match(client,/ordered\.slice\(page\*LIMIT/);
 assert.match(server,/sort==='housing_price_won'&&Number\(session\.access_level\)<2/);

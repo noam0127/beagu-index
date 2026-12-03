@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.05",
-  "name": "열리는 코트",
-  "summary": "열리는 코트 · 학교 상세 Lv.0·1·2 잠금 버튼 및 공통 인증, 개인 Lv.2 최초 1회 레벨업·특권 안내(기존 미연출 참여자 포함), 게임·훈장·열람권한 보존 · 일회성 원장 및 서버 적용 별도 승인",
-  "branch": "dev/v1.23.05-opening-court",
+  "version": "v1.23.06",
+  "name": "비교하는 코트",
+  "summary": "비교하는 코트 · 지역 찾기 5개 분류·11종 정렬, 주소 우선, 좋아요 정렬 비인증 공개, Lv.1 2023~2025 평균, Lv.2 2026 및 공동주택 공시가격 정렬, 기존 게임 포인트·카드·상세 UI 및 좋아요 누르기 권한 보존",
+  "branch": "dev/v1.23.06-comparing-court",
   "baseline": {
-    "version": "v1.23.04",
-    "sha": "02a8d9ac619553effdf252c62a8c803f2e68c8e7"
+    "version": "v1.23.05",
+    "sha": "4029659ec43f61027ecff0b7e4b98c3affb61e42"
   },
-  "scope_type": "participation-level-welcome",
+  "scope_type": "school-region-sort",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

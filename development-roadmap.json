@@ -2457,6 +2457,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 112,
+      "version": "v1.23.06",
+      "name": "비교하는 코트",
+      "scope": "비교하는 코트 · 지역 찾기 5개 분류·11종 정렬, 주소 우선, 좋아요 정렬 비인증 공개, Lv.1 2023~2025 평균, Lv.2 2026 및 공동주택 공시가격 정렬, 기존 게임 포인트·카드·상세 UI 및 좋아요 누르기 권한 보존",
+      "scope_type": "school-region-sort",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.06-comparing-court",
+      "baseline_sha": "4029659ec43f61027ecff0b7e4b98c3affb61e42",
+      "dependencies": [
+        "v1.23.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

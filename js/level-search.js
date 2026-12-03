@@ -19,13 +19,25 @@
   let authGeneration = 0;
   function invalidateSearch(){ ++serial; ++officeLoadSerial; clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
+  function syncSortMenu(){
+    const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
+    if(select.dataset.sortTier!==String(tier)){
+      const fragment=document.createDocumentFragment();
+      const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text] of items){const option=new Option((locked?'🔒 ':'')+text,key);option.disabled=locked;group.append(option);}fragment.append(group);};
+      for(const [label,items] of SORT_GROUPS)append(label,items.filter(([, ,min])=>min<=tier));
+      for(const locked of [1,2].filter(x=>x>tier))append('🔒 Lv.'+locked+' 전용 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([, ,min])=>min===locked),true);
+      select.replaceChildren(fragment);select.dataset.sortTier=String(tier);
+    }
+    select.value=sortAllowed(previous,tier)?previous:'address';
+    if(select.value!==previous){sortDirection='asc';updateSortDirection();}
+  }
   function showUpgrade(){
     const isLv2=viewerTier>=2;
     $('lv2UpgradeCard').hidden=isLv2;
     const hint=$('beaguLv2SortHelp'),all=$('beaguAllSorts');if(hint)hint.hidden=isLv2;if(all)all.hidden=!isLv2;
-    const option=$('regionSort').querySelector('option[value="housing_price_won"]');
-    if(option){option.disabled=!isLv2;option.textContent=isLv2?'공동주택 평균 공시가격':'🔒 공시가격 (Lv.2)';}
-    if(!isLv2&&$('regionSort').value==='housing_price_won')$('regionSort').value='school_name';
+    syncSortMenu();
   }
   let mode = (homeSearchQuery||arcadeTargetValid)?'school':'region', page = 0, timer, serial = 0;
   $('schoolPanel').hidden=mode!=='school';$('regionPanel').hidden=mode!=='region';$('schoolTab').setAttribute('aria-selected',String(mode==='school'));$('regionTab').setAttribute('aria-selected',String(mode==='region'));
@@ -37,7 +49,7 @@
   ).trim();
   // Exact education office names come from the verified schools table.
   let officeLoadSerial=0;
-  const SORTS=new Set(['school_name','address','beagu_percentile_2025','student_count','junior_teacher_ratio','male_teacher_ratio','housing_price_won','view_count','like_count','game_points']);
+  const SORTS=new Set(SORT_GROUPS.flatMap(([,items])=>items.map(([key])=>key)));
   let sortDirection='asc';
   const updateSortDirection=()=>{
     const button=$('regionSortDirection');
@@ -333,16 +345,13 @@
     }
   });
   $('officeSelect').addEventListener('change', () => search(true));
-  $('beaguRegionReset')?.addEventListener('click',()=>{clearTimeout(timer);++officeLoadSerial;$('regionSelect').value='';$('officeSelect').replaceChildren(new Option('시도를 먼저 선택하세요',''));$('officeSelect').disabled=true;$('regionSort').value='school_name';sortDirection='asc';updateSortDirection();void search(true);$('regionSelect').focus();});
+  $('beaguRegionReset')?.addEventListener('click',()=>{clearTimeout(timer);++officeLoadSerial;$('regionSelect').value='';$('officeSelect').replaceChildren(new Option('시도를 먼저 선택하세요',''));$('officeSelect').disabled=true;$('regionSort').value='address';sortDirection='asc';updateSortDirection();void search(true);$('regionSelect').focus();});
   window.BeaguRegionExplore?.sync();
   // 지역 찾기만 선택형 정렬을 사용합니다. 서버는 페이지 나누기 전에 정렬합니다.
   $('regionSort').addEventListener('change',()=>{
-    if(!SORTS.has($('regionSort').value)||($('regionSort').value==='housing_price_won'&&viewerTier<2)){showUpgrade();return;}
-    // "조회수" defaults to most viewed first; the arrow still toggles either direction.
-    if(['view_count','like_count','game_points'].includes($('regionSort').value)){
-      sortDirection='desc';
-      updateSortDirection();
-    }
+    if(!SORTS.has($('regionSort').value)||!sortAllowed($('regionSort').value,viewerTier)){syncSortMenu();return;}
+    sortDirection=['address','school_name'].includes($('regionSort').value)?'asc':'desc';
+    updateSortDirection();
     void search(true);
   });
   $('regionSortDirection').addEventListener('click',()=>{
@@ -1173,10 +1182,10 @@
     const searchTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     try {
-      const sortValue=mode==='region'&&SORTS.has($('regionSort').value)&&(viewerTier>=2||$('regionSort').value!=='housing_price_won')?`${$('regionSort').value}_${sortDirection}`:'school_name_asc';
+      const sortValue=mode==='region'&&SORTS.has($('regionSort').value)&&sortAllowed($('regionSort').value,viewerTier)?`${$('regionSort').value}_${sortDirection}`:'school_name_asc';
       const sort=sortValue.replace(/_(?:asc|desc)$/,'');
       const direction=sortValue.endsWith('_desc')?'desc':'asc';
-      const response=(sort==='game_points'||window.BeaguPublicSchoolBasics2026.metricKeys.has(sort))?await localPublicRank(q,region,office,sort,direction,request):await api('ranked_schools',{searchText:q,region,office,sort,direction,page});
+      const response=(sort==='game_points'||(!['beagu_percentile_mean','beagu_percentile_2026','like_count'].includes(sort)&&window.BeaguPublicSchoolBasics2026.metricKeys.has(sort)))?await localPublicRank(q,region,office,sort,direction,request):await api('ranked_schools',{searchText:q,region,office,sort,direction,page});
       await basicsReady;
       const data=Array.isArray(response.schools)?response.schools:[];
       const count=Number(response.total)||0;

@@ -17,7 +17,7 @@ const route=async r=>{
  const reply=(data,status=200)=>r.fulfill({status,headers,body:JSON.stringify(data)});
  if(body.action==='school_like_state'){const snapshot=state(body.schoolIds);if(hold&&token===a){const gate=hold;hold=null;await gate.wait;}return reply(snapshot);}
  if(body.action==='school_like_add'){if(!who)return reply({error:'LV2_INDIVIDUAL_CODE_REQUIRED'},403);writes++;votes.get(body.schoolId).add(who);return reply(state([body.schoolId]));}
- if(body.action==='public_school_like_search'){assert.equal(token,'');const ordered=schools.map(s=>({...s,like_count:votes.get(s.school_id).size})).sort((x,y)=>(body.direction==='asc'?1:-1)*(x.like_count-y.like_count)||x.school_id.localeCompare(y.school_id));return reply({schools:ordered.slice(body.page*20,body.page*20+20),total:25});}
+ if(body.action==='public_school_like_search'){const ordered=schools.map(s=>({...s,like_count:votes.get(s.school_id).size})).sort((x,y)=>(body.direction==='asc'?1:-1)*(x.like_count-y.like_count)||x.school_id.localeCompare(y.school_id));return reply({schools:ordered.slice(body.page*20,body.page*20+20),total:25});}
  return r.abort();
 };
 async function open(t,mobile=false){
@@ -44,8 +44,9 @@ assert.equal(writes,1);
 const second=await open(b);assert.equal(await second.hearts.first().isDisabled(),true);assert.equal(await second.hearts.first().getAttribute('aria-pressed'),'true');assert.equal(writes,1);
 const different=await open(c);assert.equal(await different.hearts.first().isEnabled(),true);await different.hearts.first().click();await different.p.waitForFunction(()=>document.querySelector('.school-like-count').textContent==='2');assert.equal(writes,2);
 await first.p.evaluate(()=>BeaguSchoolLikes.refreshCards());assert.equal(await first.p.locator('.school-like-count').first().innerText(),'2');assert.equal(await first.hearts.first().getAttribute('aria-pressed'),'false');
-const ordered=await first.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:0}));assert.equal(ordered.schools[0].school_id,'0000025');assert.equal(ordered.schools.length,20);assert.equal(ordered.total,25);
-const next=await first.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:1}));assert.equal(next.schools.length,5);assert(!next.schools.some(s=>s.school_id==='0000025'));
+for(const actor of [first,lower]){const result=await actor.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:0}));assert.equal(result.schools[0].school_id,'0000025');assert.equal(result.schools.length,20);assert.equal(result.total,25);assert.equal(requests.filter(r=>r.action==='public_school_like_search').at(-1).token,'');}
+const ordered=await earned.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:0}));assert.equal(ordered.schools[0].school_id,'0000025');assert.equal(ordered.schools.length,20);assert.equal(ordered.total,25);
+const next=await earned.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:1}));assert.equal(next.schools.length,5);assert(!next.schools.some(s=>s.school_id==='0000025'));
 let release;hold={wait:new Promise(r=>release=r)};const before=requests.length;
 await earned.p.evaluate(()=>{void BeaguSchoolLikes.refreshCards()});await earned.p.waitForTimeout(150);assert(requests.length>before);
 await earned.p.evaluate(key=>{sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'))},key);

@@ -58,6 +58,7 @@ Deno.serve(async(req:Request)=>{
    return send(data,200,origin);
   }
   if(body.action==='public_school_like_search'){
+   // Public aggregate ranking uses the shared bounded read budget; no session required.
    const q=typeof body.searchText==='string'?body.searchText.trim():'',region=typeof body.region==='string'?body.region.trim():'',office=typeof body.office==='string'?body.office.trim():'',direction=body.direction,page=body.page;
    if(q.length>80||region.length>24||office.length>100||/[\x00-\x1f]/.test(q+region+office)||(!q&&!region)||(!region&&office)||!['asc','desc'].includes(String(direction))||typeof page!=='number'||!Number.isInteger(page)||page<0||page>500)return send({error:'INVALID_SEARCH_FILTER'},400,origin);
    const {data,error}=await admin.rpc('beagu_school_like_search_v1',{p_keyword:q,p_region:region,p_office:office,p_direction:direction,p_page:page});
@@ -277,7 +278,7 @@ Deno.serve(async(req:Request)=>{
    const sort=typeof body.sort==='string'?body.sort:'school_name';
    const direction=typeof body.direction==='string'?body.direction:(sort==='school_name'||sort==='address'?'asc':'desc');
    const pagination=Number(body.page);
-   const sorts=new Set(['school_name','address','beagu_percentile_2025','student_count','junior_teacher_ratio','male_teacher_ratio','housing_price_won','view_count','like_count']);
+   const sorts=new Set(['school_name','address','beagu_percentile_2025','beagu_percentile_mean','beagu_percentile_2026','student_count','junior_teacher_ratio','male_teacher_ratio','housing_price_won','view_count','like_count']);
    if(!sorts.has(sort)||!['asc','desc'].includes(direction)||!Number.isSafeInteger(pagination)||pagination<0||pagination>500||
       searchText.length>80||region.length>24||office.length>100||
       !/^[가-힣A-Za-z·\s]*$/.test(region)||/[\x00-\x1f]/.test(searchText+office)||
@@ -286,9 +287,24 @@ Deno.serve(async(req:Request)=>{
    // Property price metadata is available only to verified Lv2 sessions.
    if(sort==='housing_price_won'&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
+   if(sort==='beagu_percentile_2026'&&Number(session.access_level)<2)
+     return send({error:'LEVEL2_REQUIRED'},403,origin);
    // Level access is checked above, before any cached school record is fetched.
    // The RLS-protected cache contains only fields from the approved public sort view.
    // On cache read errors, preserve the original verified query as the fallback.
+   if(sort==='beagu_percentile_mean'||sort==='beagu_percentile_2026'){
+    const tier=Number(session.access_level);
+    const {data:ranked,error}=await admin.rpc('beagu_school_percentile_rank_v12306',{p_keyword:searchText,p_region:region,p_office:office,p_sort:sort,p_direction:direction,p_page:pagination,p_level:tier});
+    if(error||!ranked||!Array.isArray(ranked.schools)||!Number.isSafeInteger(ranked.total)||ranked.total<0||ranked.schools.length!==Math.max(0,Math.min(20,ranked.total-pagination*20)))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
+    const ids=new Set<string>();
+    for(const r of ranked.schools){
+     if(!r||typeof r.school_id!=='string'||!(/^[A-Z0-9]{7}$/.test(r.school_id))||ids.has(r.school_id)||!Object.hasOwn(r,sort)||(r[sort]!==null&&(typeof r[sort]!=='number'||!Number.isFinite(r[sort])||r[sort]<0||r[sort]>100))||(sort==='beagu_percentile_mean'&&(!Number.isInteger(r.mean_year_count)||r.mean_year_count<0||r.mean_year_count>3||((r[sort]===null)!==(r.mean_year_count===0)))))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
+     ids.add(r.school_id);
+    }
+    const fields=['school_id','school_name','sido','sido_standard','support_office','address','establishment','school_kind','status','beagu_percentile_2025','student_count','student_reference_year','junior_teacher_ratio','male_teacher_ratio','view_count',sort,...(sort==='beagu_percentile_mean'?['mean_year_count']:[]),...(tier===2?['housing_price_won']:[])];
+    const schools=ranked.schools.map((r:any)=>Object.fromEntries(fields.filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])));
+    return send({schools,total:ranked.total,page:pagination,sort,direction,nulls:'last'},200,origin);
+   }
    if(sort==='like_count'){
     const {data:ranked,error:rankError}=await admin.rpc('beagu_school_like_search_v1',{p_keyword:searchText,p_region:region,p_office:office,p_direction:direction,p_page:pagination});
     if(rankError||!Array.isArray(ranked?.schools))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
