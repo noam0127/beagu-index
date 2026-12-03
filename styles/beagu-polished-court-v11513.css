@@ -22,3 +22,20 @@ body.beagu-minimal-home #homeSchoolResults{width:100%;max-width:760px}
 body.beagu-minimal-home #beaguInterest{margin:auto auto 0!important;width:100%;max-width:100%;box-shadow:none}
 body.beagu-minimal-home .beagu-release-footer{margin-top:auto}
 @media(prefers-color-scheme:dark){body.beagu-minimal-home{background:#172334!important}body.beagu-minimal-home #beaguLandingTitle .beagu-wordmark{color:#eef4ff!important}body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name-accent{color:#a8c5ff}}
+
+/* v1.20.03: preserve Google-like intentional white space and existing typography.
+   Mobile interaction only. No layout compression, new content, data or authorization changes. */
+@media(max-width:768px){
+ body.beagu-page-home.beagu-minimal-home #homeSchoolResults,
+ body.beagu-page-home.beagu-minimal-home #beaguInterest{scroll-margin-top:72px}
+ body.beagu-page-home.beagu-minimal-home .beagu-home-search-row button:active{background:#173d9a!important}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact[data-v120-mobile=true] > #beagu-primary-nav.beagu-core-nav{overscroll-behavior-y:contain;touch-action:pan-y}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact[data-v120-mobile=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu]:active{background:#e0eaff!important;color:#173d9a!important}
+}
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+ body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact[data-v120-mobile=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu]{transition:background-color 140ms ease,border-color 140ms ease,transform 100ms ease!important}
+ body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact[data-v120-mobile=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu]:active{transform:scale(.97)}
+}
+@media(max-width:768px) and (prefers-reduced-motion:reduce){
+ body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact[data-v120-mobile=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu]{transition:none!important;transform:none!important}
+}
