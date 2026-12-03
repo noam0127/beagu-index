@@ -2365,6 +2365,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 108,
+      "version": "v1.23.02",
+      "name": "막힘없는 코트",
+      "scope": "막힘없는 코트 · 전국 급상승 학교·지역 클릭 복구, 모바일 2열·PC 5열, 관심도 수치 삭제, NEW·Lv.1/2 순위 변동 · 45분 공통 집계 · 기존 권한 보존 · 서버·DB 적용 별도 승인",
+      "scope_type": "nationwide-ranking-navigation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.02-unblocked-court",
+      "baseline_sha": "7a0f1adaedc6647e4b37a802c45fce75315d9c3a",
+      "dependencies": [
+        "v1.23.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

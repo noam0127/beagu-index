@@ -107,7 +107,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
 <link rel="stylesheet" href="styles/beagu-auth-unified-v1.css?v=20261119-auth1">
 <script defer src="js/beagu-level-state-v1.js?v=112061-stability"></script>
-<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=12013">
+<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=12302">
 <link rel="stylesheet" href="styles/beagu-search-compare-unity-v1.css?v=20261123-priority2">
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=20261127-deferred">
@@ -164,7 +164,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     <span role="status">✓ Lv.1 인증됨 · 검색화면으로 이동 중…</span>
   </div>
 </section>
-<p class="beagu-region-home-link"><a href="index.html#homeSchoolSearch">학교명 검색은 홈에서</a></p><div class="search-tabs" role="tablist" aria-label="찾기 방법" hidden style="display:none!important">
+<div class="search-tabs" role="tablist" aria-label="찾기 방법" hidden style="display:none!important">
   <button type="button" class="search-tab" id="schoolTab" role="tab" aria-selected="false" aria-controls="schoolPanel">학교별 찾기</button>
   <button type="button" class="search-tab" id="regionTab" role="tab" aria-selected="true" aria-controls="regionPanel">지역 찾기</button>
 </div>
@@ -217,11 +217,11 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   
 
 <section class="beagu-interest beagu-interest--standalone" id="beaguInterest" data-interest-locked="false" data-interest-top-ten="true" aria-labelledby="beaguInterestTitle">
-<div class="beagu-interest-head"><h2 id="beaguInterestTitle">실시간 급상승 학교</h2><span class="beagu-interest-badge">15분마다 갱신 · Lv.0 공개</span></div><p class="beagu-survey-meta">최근 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p>
+<div class="beagu-interest-head"><h2 id="beaguInterestTitle">실시간 급상승 학교</h2><span class="beagu-interest-badge">45분마다 갱신 · Lv.0 공개</span></div><p class="beagu-survey-meta">최근 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p>
 
 <ol class="beagu-interest-list" data-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-interest-status role="status">급상승 학교를 확인하는 중입니다.</p><span class="beagu-interest-updated" data-interest-updated></span></section>
 <section class="beagu-interest beagu-interest--standalone" id="beaguRegionInterest" hidden aria-labelledby="beaguRegionInterestTitle">
-<div class="beagu-interest-head"><h2 id="beaguRegionInterestTitle">실시간 급상승 지역</h2><span class="beagu-interest-badge">15분마다 갱신</span></div><p class="beagu-survey-meta">지역 선택 활동에 따른 관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.</p>
+<div class="beagu-interest-head"><h2 id="beaguRegionInterestTitle">실시간 급상승 지역</h2><span class="beagu-interest-badge">45분마다 갱신</span></div><p class="beagu-survey-meta">지역 선택 활동에 따른 관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.</p>
 
 <ol class="beagu-interest-list" data-region-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-region-interest-status role="status">급상승 지역을 확인하는 중입니다.</p></section>
 <details class="light-touch-opinion"><summary aria-label="커뮤니티" title="커뮤니티">?</summary><div class="light-touch-opinion-panel"><strong>커뮤니티</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer">카리브해매너티 커뮤니티 열기</a></div></details>
@@ -553,7 +553,19 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 
   schoolTab.addEventListener('click',()=>selectMode('school'));
   regionTab.addEventListener('click',()=>selectMode('region'));
-  regionSelect.addEventListener('change',()=>{populateOffices(regionSelect.value);loadSchools(true);});
+  regionSelect.addEventListener('change',event=>{
+    populateOffices(regionSelect.value);
+    const target=event.detail?.rankingOffice;
+    if(typeof target==='string'){
+      if(!Array.from(officeSelect.options).some(o=>o.value===target)){
+        regionSelect.value='';populateOffices('');void loadSchools(true);
+        const notice=document.querySelector('[data-region-interest-status]');if(notice){notice.hidden=false;notice.textContent='해당 교육지원청을 조회할 수 없습니다.';}return;
+      }
+      officeSelect.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();
+    }
+    clearTimeout(searchTimer);void loadSchools(true);
+    if(typeof target==='string')results.scrollIntoView({block:'start',behavior:'auto'});
+  });
   officeSelect.addEventListener('change',()=>loadSchools(true));
   publicSort.addEventListener('change',()=>{if(publicSort.value==='like_count'){sortDirection='desc';syncSortDirection();}loadSchools(true);});
   publicSortDirection.addEventListener('click',()=>{
@@ -661,8 +673,9 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="js/search-telemetry-v1.js?v=12300-load2"></script>
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
-<script defer src="js/beagu-school-interest-v1.js?v=12300-load2"></script>
-<script defer src="js/beagu-region-interest-v1.js?v=12013"></script>
+<script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=12302-45m"></script>
+<script defer src="js/beagu-region-interest-v1.js?v=12302-45m"></script>
 </body>
 </html>
 

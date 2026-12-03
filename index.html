@@ -361,7 +361,7 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
   <link rel="stylesheet" href="styles/school-search-card-v1.css?v=20261123-sort-primary1">
   <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=11119-court">
-<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=12013">
+<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=12302">
 <link rel="stylesheet" href="styles/beagu-intuitive-court-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-polished-court-v11513.css?v=11513">
@@ -382,7 +382,7 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
 
     <section class="beagu-landing-hero" aria-labelledby="beaguLandingTitle"><h1 id="beaguLandingTitle"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a></h1><form class="beagu-home-school-search" action="search.html" method="get" role="search" aria-label="학교명 검색"><label class="beagu-sr-only" for="homeSchoolSearch">학교명으로 검색</label><div class="beagu-home-search-row"><input id="homeSchoolSearch" name="q" type="search" placeholder="학교명을 입력하세요" maxlength="80" autocomplete="off" enterkeyhint="search" required><button type="submit">검색</button></div></form><section id="homeSchoolResults" aria-label="학교명 검색 결과" hidden><p id="homeSchoolResultCount" role="status" aria-live="polite"></p><div id="homeSchoolCards" class="results"></div><iframe id="homeSchoolProtected" title="인증된 학교 검색 결과 및 상세보기" referrerpolicy="no-referrer" hidden></iframe><div id="homeSchoolPager" class="pager" hidden><button type="button" id="homeSchoolPrev">이전</button><span id="homeSchoolPage"></span><button type="button" id="homeSchoolNext">다음</button></div></section></section>
 <section class="beagu-interest beagu-interest--standalone beagu-home-rising" id="beaguInterest" data-interest-top-ten="true" data-interest-home="true" aria-labelledby="beaguInterestTitle">
-<div class="beagu-interest-head"><h2 id="beaguInterestTitle">실시간 급상승 학교 TOP10</h2><span class="beagu-interest-badge">15분마다 갱신</span></div>
+<div class="beagu-interest-head"><h2 id="beaguInterestTitle">실시간 급상승 학교 TOP10</h2><span class="beagu-interest-badge">45분마다 갱신</span></div>
 <p class="beagu-interest-description">최근 72시간 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p>
 <ol class="beagu-interest-list" data-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-interest-status role="status">급상승 학교를 확인하는 중입니다.</p><span class="beagu-interest-updated" data-interest-updated></span></section>
 <style>#homeSchoolResults{max-width:760px;margin:12px auto;text-align:left;min-width:0}#homeSchoolCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#homeSchoolPager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}#homeSchoolProtected{width:100%;display:block;border:0;min-height:240px}#homeSchoolProtected[hidden],#homeSchoolPager[hidden],#homeSchoolResults[hidden]{display:none!important}#homeSchoolPager button{min-height:44px;padding:8px 16px;border:1px solid var(--landing-line);border-radius:8px;color:var(--landing-ink);background:var(--landing-surface)}.beagu-home-school-search{display:grid;gap:8px;max-width:520px;margin:16px auto 12px;text-align:left;color:var(--landing-ink)}.beagu-home-school-search label{font-size:14px;font-weight:700}.beagu-home-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.beagu-home-search-row input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--landing-line);border-radius:8px;background:var(--landing-surface);color:var(--landing-ink);font:inherit;font-size:16px}.beagu-home-search-row input::placeholder{color:var(--landing-muted);opacity:1}.beagu-home-search-row button{min-height:48px;padding:10px 18px;border:1px solid transparent;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700}.beagu-home-search-row :is(input,button):focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
@@ -404,7 +404,8 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
  <script src="js/visit-stats.js?v=12300-load2"></script>
 <script src="js/search-telemetry-v1.js?v=12300-load2"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=12300-load2"></script>
+<script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=12302-45m"></script>
 </body>
 </html>
 

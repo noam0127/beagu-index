@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.01",
-  "name": "정확한 코트",
-  "summary": "정확한 코트 · 2026 전국·17개 시도 비교 통계 편집본 통합 등록 및 Lv.2 조회 · 소표본 보류 및 기존 연도 보존 · 서버·DB 적용 별도 승인",
-  "branch": "dev/v1.23.01-accurate-court",
+  "version": "v1.23.02",
+  "name": "막힘없는 코트",
+  "summary": "막힘없는 코트 · 전국 급상승 학교·지역 클릭 복구, 모바일 2열·PC 5열, 관심도 수치 삭제, NEW·Lv.1/2 순위 변동 · 45분 공통 집계 · 기존 권한 보존 · 서버·DB 적용 별도 승인",
+  "branch": "dev/v1.23.02-unblocked-court",
   "baseline": {
-    "version": "v1.23.00",
-    "sha": "079ace4e2497c1012c6e7db77b481b0747bd307b"
+    "version": "v1.23.01",
+    "sha": "7a0f1adaedc6647e4b37a802c45fce75315d9c3a"
   },
-  "scope_type": "edition-bound-geography",
+  "scope_type": "nationwide-ranking-navigation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
