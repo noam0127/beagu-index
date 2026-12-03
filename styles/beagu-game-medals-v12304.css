@@ -86,3 +86,98 @@ body.beagu-page-report #reportSchoolBasics .hero-foot > .beagu-honor-trophy-slot
  flex:0 1 auto;min-width:0;max-width:100%
 }
 .beagu-honor-trophy-slot > .beagu-game-medals a.beagu-game-medal{text-decoration:none}
+
+/* v1.23.12 R3: joined report navigation, separate access selector and aligned facts. */
+body.beagu-page-report #reportSchoolBasics.school-hero:has(+ #reportDetailJumps){
+ border-bottom:0!important;border-radius:16px 16px 0 0!important;margin-bottom:0!important
+}
+body.beagu-page-report #mainContent #reportSchoolBasics + #reportDetailJumps{
+ box-sizing:border-box;position:static!important;top:auto!important;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:0!important;padding:0!important;margin:0 0 10px!important;
+ background:#fff!important;border:1px solid #94b5e5;border-left-width:3px;
+ border-top:1px solid #dce2eb;border-radius:0 0 16px 16px;overflow:hidden;
+ color-scheme:light
+}
+body.beagu-page-report #mainContent #reportSchoolBasics + #reportDetailJumps.is-public-detail{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important
+}
+body.beagu-page-report #mainContent #reportDetailJumps a:not([hidden]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;
+ min-height:46px;padding:8px 3px 5px!important;border:0!important;
+ border-bottom:3px solid transparent!important;border-radius:0!important;
+ background:#fff!important;color:#475569!important;font-size:13px!important;
+ font-weight:650;letter-spacing:-.025em;line-height:1.3;text-align:center;
+ white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-shadow:none!important
+}
+body.beagu-page-report #mainContent #reportDetailJumps a[aria-expanded="true"]:not([hidden]){
+ background:#eff5ff!important;color:#1d4ed8!important;border-bottom-color:#3155c7!important;font-weight:750
+}
+body.beagu-page-report #mainContent #reportDetailJumps a[hidden]{display:none!important}
+body.beagu-page-report #mainContent #reportDetailJumps a:focus-visible{outline:2px solid #3155c7;outline-offset:-4px}
+body.beagu-page-report #tierPanel.court-compact-access{
+ box-sizing:border-box;padding:4px!important;gap:4px;border:1px solid #dce2eb!important;
+ background:#f1f4f8!important;border-radius:11px!important;margin:0 0 12px!important;box-shadow:none!important
+}
+body.beagu-page-report #tierPanel #tierSelector{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;width:100%
+}
+body.beagu-page-report #tierPanel #tierSelector:not(:has(#tier2:not([hidden]))){grid-template-columns:repeat(2,minmax(0,1fr))}
+body.beagu-page-report #tierPanel #tierSelector .tier-button:not([hidden]){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;
+ min-height:44px;padding:5px 3px!important;border:1px solid transparent!important;
+ border-radius:8px!important;background:transparent!important;color:#475569!important;
+ text-align:center;box-shadow:none!important
+}
+body.beagu-page-report #tierPanel #tierSelector .tier-button strong{
+ font-size:12px!important;font-weight:650;letter-spacing:-.025em;line-height:1.3;
+ white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:inherit!important;background:transparent!important
+}
+body.beagu-page-report #tierPanel #tierSelector .tier-button[data-locked="true"]{color:#64748b!important}
+body.beagu-page-report #tierPanel #tierSelector .tier-button[aria-pressed="true"]{
+ background:#fff!important;color:#1d4ed8!important;border-color:#94b5e5!important
+}
+body.beagu-page-report #tierPanel #tierSelector .tier-button[aria-pressed="true"] strong{font-weight:750;color:inherit!important;background:transparent!important}
+body.beagu-page-report #tierPanel #tierSelector .tier-button[hidden],
+body.beagu-page-report #tierPanel .tier-lock-icon[hidden]{display:none!important}
+body.beagu-page-report #reportPublicBasics2026{
+ box-sizing:border-box;padding:16px!important;background:#fff!important;color:#172b4d!important;
+ border:1px solid #dce2eb!important;border-radius:16px!important;box-shadow:none!important;color-scheme:light
+}
+body.beagu-page-report #reportPublicBasics2026 .official-school-basics-2026{
+ margin:0 0 15px!important;color:#172b4d!important;font-size:18px!important;font-weight:750;
+ letter-spacing:-.035em;line-height:1.4
+}
+body.beagu-page-report #reportPublicBasics2026 .glory-facts,
+body.beagu-page-report #reportPublicBasics2026 .glory-facts:not(:has(.beagu-historical-mean)){
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 20px!important
+}
+body.beagu-page-report #reportPublicBasics2026 .glory-fact{
+ display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;
+ justify-content:flex-start;gap:4px!important;min-width:0
+}
+body.beagu-page-report #reportPublicBasics2026 .glory-fact-label{
+ color:#64748b!important;font-size:13px!important;font-weight:500;line-height:1.45;
+ letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere
+}
+body.beagu-page-report #reportPublicBasics2026 .glory-fact-value{
+ color:#172b4d!important;font-size:clamp(20px,3vw,24px)!important;font-weight:750;
+ font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1.25;white-space:nowrap!important
+}
+body.beagu-page-report #reportPublicBasics2026 .beagu-historical-mean{
+ grid-column:1/-1;border-top:1px solid #e2e8f0;padding-top:12px
+}
+body.beagu-page-report #reportPublicBasics2026 .beagu-historical-mean-note{
+ flex:initial;color:#64748b!important;font-size:11px!important;line-height:1.5;letter-spacing:-.015em
+}
+@media(max-width:1000px){
+ body.beagu-page-report #reportPublicBasics2026 .glory-facts,
+ body.beagu-page-report #reportPublicBasics2026 .glory-facts:not(:has(.beagu-historical-mean)){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 18px!important
+ }
+}
+@media(max-width:360px){
+ body.beagu-page-report #reportPublicBasics2026{padding:12px!important}
+ body.beagu-page-report #mainContent #reportDetailJumps a:not([hidden]){font-size:12px!important}
+ body.beagu-page-report #tierPanel #tierSelector .tier-button strong{font-size:11px!important}
+}
