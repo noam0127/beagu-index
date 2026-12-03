@@ -37,7 +37,7 @@ for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);
 assert.match(api,/'Cache-Control':'no-store'/);
 if(manual){
- assert.match(api,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ releaseContract.assertEditionReadGate(api,JSON.parse(read('release-candidate.json')).version);
  assert.match(api,/if\(tier!==2\)return await sendSchoolProfiles\(\{\},\{\}\)/);
  assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results/);
 }else{
@@ -115,19 +115,28 @@ if(manual){
  assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
  assert.ok(begin>0&&end>begin);
+ const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);
  const runGate=new Function('session','body','admin','send','origin','id','return (async()=>{'+api.slice(begin,end)+';return {level,edited};})()');
  for(const scenario of [
   {verified:0,view:1,denied:true},{verified:1,view:2,denied:true},{verified:1,view:1},{verified:2,view:1},
   {verified:2,view:2,active:true,schools:{ABC1234:{percentile:82.34}}},
   {verified:2,view:2,active:true,schools:{}},{verified:2,view:2,active:false,schools:{}},{verified:2,view:2,error:true}
  ]){
-  const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);assert.equal(name,'beagu_2026_edited_read_v1');assert.equal(params.p_level,2);return scenario.error?{data:null,error:{message:'fixture'}}:{data:{active:scenario.active,schools:scenario.schools},error:null};}};
+  const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);assert.equal(name,geography?'beagu_2026_school_geography_read_v1':'beagu_2026_edited_read_v1');if(geography)assert.deepEqual(params,{p_school_id:'ABC1234'});else assert.deepEqual(params,{p_ids:['ABC1234'],p_level:2});return scenario.error?{data:null,error:{message:'fixture'}}:{data:{active:scenario.active,schools:scenario.schools},error:null};}};
   const result=await runGate({access_level:scenario.verified},{viewLevel:scenario.view},admin,(body,status)=>({body,status}),'fixture','ABC1234');
   if(scenario.denied){assert.equal(result.status,403);assert.equal(calls.length,0);}
   else if(scenario.view===1){assert.equal(calls.length,0);assert.deepEqual(result.edited.data,{active:false,schools:{}});}
   else {assert.equal(calls.length,1);if(scenario.error)assert.equal(result.status,503);else assert.deepEqual(result.edited.data.schools,scenario.schools);}
  }
- console.log('PASS manual edition verified Lv2 only; empty, held, unavailable, and lower-tier requests never fall back');
+ if(geography){
+  for(const code of ['PGRST202','PGRST301','XX000']){
+   const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);if(name==='beagu_2026_school_geography_read_v1')return {data:null,error:{code}};assert.equal(name,'beagu_2026_edited_read_v1');assert.deepEqual(params,{p_ids:['ABC1234'],p_level:2});return {data:{active:true,schools:{ABC1234:{percentile:82.34}}},error:null};}};
+   const result=await runGate({access_level:2},{viewLevel:2},admin,(body,status)=>({body,status}),'fixture','ABC1234');
+   if(code==='PGRST202'){assert.equal(calls.length,2);assert.equal(result.edited.data.schools.ABC1234.percentile,82.34);assert.equal(result.edited.data.geography,undefined);}
+   else{assert.equal(calls.length,1);assert.equal(result.status,503);}
+  }
+ }
+ console.log('PASS manual edition verified Lv2 only; denied or held data fail closed; only missing new RPC permits legacy manual edition without geography');
 }else{
 assert.match(api,/p_level:tier/); assert.match(api,/tier>verifiedTier/);
 assert.match(api,/if\(level===1&&tierPublished2026\)/);

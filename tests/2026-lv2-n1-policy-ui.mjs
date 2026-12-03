@@ -26,7 +26,7 @@ assert.match(js,/choose\(\[1,2\]\.includes\(viewerTier\)&&\(current2026\.get\(St
 assert.match(js,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
- assert.match(server,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ releaseContract.assertEditionReadGate(server,version);
  assert.match(server,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
  assert.match(server,/level===2\?filterEdited2026Results\(finalRow\?\.questions\)/);
  assert.doesNotMatch(server,/beagu_2026_lv2_released_question_results/);
