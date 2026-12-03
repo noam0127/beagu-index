@@ -12,6 +12,7 @@ let accessEpoch=0;
 function revoke(){accessEpoch++;loader.clear();}
 root.addEventListener('beagu:participation-logged-out',revoke);
 root.addEventListener('beagu:level-state-change',revoke);
+root.addEventListener('pagehide',revoke);
 const allowed=level=>level===1||level===2;
 const validId=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
 function card(node){
