@@ -540,6 +540,13 @@ function refreshBeagu2026Stats(snapshot) {
     try{
       const newUniqueSchools=countBeagu2026FirstTimeSchools(groups);
       publishStatus=publishBeagu2026NationalCount(scanned-prelaunch-undated,newUniqueSchools);
+      // Optional daily detail candidate. Never delay or fail the core pipeline.
+      if(publishStatus==="PUBLISHED"&&typeof beaguSurveyDetailV1MaybePublish==="function"){
+        try{
+          beaguSurveyDetailV1MaybePublish({groups,officialRows:scanned-prelaunch-undated,regionFn:regionOf},
+            PropertiesService.getScriptProperties(),beaguSurveyDetailV1Publish,Date.now());
+        }catch(_){Logger.log("BEAGU26_DETAIL_DAILY_FAILED");}
+      }
     }
     catch(e){publishStatus="PUBLIC_ERROR";Logger.log("National count publish: "+String(e.message||e).slice(0,100))}
     destination.getSheetByName(BEAGU26.logTab).appendRow([now,scanned,matched,unmatched,
