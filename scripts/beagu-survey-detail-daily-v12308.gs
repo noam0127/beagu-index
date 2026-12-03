@@ -14,7 +14,7 @@ function beaguSurveyDetailV1Build(history,groups,officialRows,eligible,now,regio
   const integer=n=>Number.isSafeInteger(n)&&n>=0;
   const maybe=n=>n===null||integer(n);
   const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
-  if(!Array.isArray(history)||history.length!==3||!integer(officialRows)||!integer(now)||!integer(minPublicSchools)||minPublicSchools<1||!exact(eligible,regions)||!regions.every(r=>maybe(eligible[r])))throw Error('DETAIL_INPUT_INVALID');
+  if(!Array.isArray(history)||history.length!==3||!integer(officialRows)||!integer(now)||!integer(minPublicSchools)||minPublicSchools<5||minPublicSchools>100||!exact(eligible,regions)||!regions.every(r=>maybe(eligible[r])))throw Error('DETAIL_INPUT_INVALID');
   const years=history.map((y,i)=>{
     if(!exact(y,['year','submissions','schools','regions'])||y.year!==2023+i||!maybe(y.submissions)||!maybe(y.schools)||(y.submissions!==null&&y.schools!==null&&y.schools>y.submissions)||!Array.isArray(y.regions)||y.regions.length!==17)throw Error('DETAIL_HISTORY_INVALID');
     const rows=y.regions.map((r,j)=>{
@@ -43,7 +43,7 @@ function beaguSurveyDetailV1Build(history,groups,officialRows,eligible,now,regio
   // is below the approved floor, withhold all regional school counts for
   // that year, including complementary cells (prevents simple subtraction).
   for(const y of years){
-    if(y.regions.some(r=>r.schools!==null&&r.schools>0&&r.schools<minPublicSchools))for(const r of y.regions)r.schools=null;
+    if(y.regions.some(r=>r.schools===null||(r.schools>0&&r.schools<minPublicSchools)))for(const r of y.regions)r.schools=null;
   }
   return {schema:1,as_of:new Date(now).toISOString(),years};
 }
@@ -66,4 +66,18 @@ function beaguSurveyDetailV1MaybePublish(args,props,publish,now){
   if(publish(snapshot)!==true)throw Error('DETAIL_PUBLICATION_NOT_CONFIRMED');
   props.setProperty('BEAGU_SURVEY_DETAIL_V1_LAST_SUCCESS',String(now));
   return 'PUBLISHED';
+}
+
+/** Candidate transport; disabled by the existing property gate. */
+function beaguSurveyDetailV1Publish(snapshot){
+  const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
+  if(token.length<32)throw Error('DETAIL_AUTH_NOT_CONFIGURED');
+  const res=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-public-count-ingest',{
+    method:'post',contentType:'application/json',
+    headers:{'X-Beagu-Ingest-Token':token,'X-Beagu-Count-Kind':'survey-detail-v1'},
+    payload:JSON.stringify({kind:'SURVEY_DETAIL_V1',source_spreadsheet_id:BEAGU26.sourceId,snapshot}),
+    muteHttpExceptions:true
+  });
+  if(res.getResponseCode()!==200)throw Error('DETAIL_HTTP_FAILED');
+  return JSON.parse(res.getContentText())?.ok===true;
 }
