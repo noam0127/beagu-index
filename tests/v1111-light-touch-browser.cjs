@@ -56,6 +56,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='school'){detailRequested=true;detailRequests.push({body:route.request().postDataJSON(),token});data={level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[]};}
  else if(a==='offices')data={offices:['동래교육지원청']};
  else if(a==='percentiles')data={values:{}};
+ else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
