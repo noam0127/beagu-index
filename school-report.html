@@ -1781,6 +1781,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
+    window.addEventListener('pagehide',()=>{state.honorEdition=null;state.reportSerial++;});
     window.setInterval(refreshVisible2026,60000);
     window.addEventListener('popstate',async()=>{
       const u=new URL(location.href);
