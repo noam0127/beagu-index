@@ -74,9 +74,8 @@ assert.equal(storySignalChoice(2026,'Q19','08:30'),'08:30');
 assert.equal(storySignalChoice(2026,'Q19','08:30 '+canary),null);
 assert.equal(storySignalChoice(2026,'Q51',canary),null);
 assert.equal(storySignalChoice(2024,'Q11',canary),null);
-const storyApi=fs.readFileSync('supabase/functions/class-diary-story-signals-v1/index.ts','utf8');
-assert.match(storyApi,/const modeOption=storySignalChoice\(year,questionId,row\.mode_option\)/);
-assert.doesNotMatch(storyApi,/modeOption=safeString\(row\.mode_option/);
+// Diary runtime retired; keep all shared closed-choice privacy checks above.
+assert.equal(fs.existsSync('supabase/functions/class-diary-story-signals-v1/index.ts'),false);
 // In the current source form every literal Other option belongs to a single-choice item.
 // A flattened comma string is not evidence of independent selections.
 const sourceCore=fs.readFileSync('scripts/beagu-2026-results-core.js','utf8');
@@ -132,7 +131,8 @@ assert.equal(isNonAnswer2026('학교에서 공식 소통수단으로 지정하�
 const mixed=[{questionId:'Q27',row:0,values:['잘 모르겠다']},{questionId:'Q27',row:1,values:['없다']},{questionId:'Q26',row:-1,values:['잘 모르겠다','교과서 구입']}];
 assert.deepEqual(filterEdited2026Results(mixed),[{questionId:'Q27',row:1,values:['없다']},{questionId:'Q26',row:-1,values:['교과서 구입']}]);
 const admin=fs.readFileSync('admin.html','utf8');
-for(const id of ['adminSchoolRanking','adminReferralFunnelRows','adminMembersRows','adminGameScores']){
+assert.doesNotMatch(admin,/id="adminMembersRows"/);
+for(const id of ['adminSchoolRanking','adminReferralFunnelRows','adminGameScores']){
  const at=admin.indexOf('id="'+id+'"');assert.ok(at>=0);
  const before=admin.slice(0,at);assert.ok(before.lastIndexOf('<details')>before.lastIndexOf('</details>'),id);
  assert.doesNotMatch(before.slice(before.lastIndexOf('<details'),before.lastIndexOf('<details')+120),/\sopen(?:\s|>)/);
