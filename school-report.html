@@ -1430,6 +1430,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       '';
   }
   function clearTierItems(){
+    state.honorEdition=null;
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     if(!state.school||state.demo)return;
@@ -1562,6 +1563,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       if(Number(r.level)!==requested)throw Error('REPORT_TIER_MISMATCH');
       const p=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
+      state.honorEdition=requested===2&&requestToken===remembered()?p.honorParticipation2026??null:null;
       const latest=requested===2?r.editedPercentile:null;state.years['2026'].percentile=typeof latest==='number'&&latest>=0&&latest<=100?latest:null;state.years['2026'].approved=requested===2&&(state.years['2026'].percentile!==null||Array.isArray(r.schoolQuestionResults2026)&&r.schoolQuestionResults2026.length>0);
       state.years['2026'].commonPercentile=null;
       if(!latestOnly)state.participationYears=Array.isArray(r.participationYears)?r.participationYears.filter(y=>y===2025):[];
@@ -1656,6 +1658,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       render();
     }catch(error){
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested)return;
+      state.honorEdition=null;
       if(error.status===401||error.status===403){
         state.authLevel=0;state.authToken='';saveToken('');
         state.tier=0;clearTierItems();tierUI();render();$('tierCodePanel').hidden=false;
@@ -1856,10 +1859,10 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     const experience=document.getElementById('reportExperienceLink');
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
-    state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
+    state.honorEdition=null;state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function render(){if(!state.school)return;
     const s=state.school;
-    window.BeaguHonorUI?.historicalDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),Math.min(state.tier,state.authLevel||0),state.publicParticipationByYear);
+    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),Math.min(state.tier,state.authLevel||0),state.publicParticipationByYear,state.tier===2&&state.authToken===remembered()?state.honorEdition:null);
     window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
