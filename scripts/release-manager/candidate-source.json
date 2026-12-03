@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.20.12",
-  "name": "시원한 코트",
-  "summary": "시원한 코트 · 모바일 학교정보·상세 탭 화면 최상단 고정(기기 안전영역 보존), AI 활용에 ChatGPT·Claude·Gemini·Copilot 새 탭 바로가기 추가(PC·모바일), 기존 복사·인증·공개 권한 유지, 외부 자동 전송 없음",
-  "branch": "dev/v1.20.12-report-navigation",
+  "version": "v1.20.13",
+  "name": "살아 움직이는 코트",
+  "summary": "살아 움직이는 코트 · 급상승 학교·지역 TOP10 PC·모바일 공통 8px 순차 등장, 순위별 60ms 간격·200ms 지속·등장 후 고정, 최초 로드·15분 갱신 성공 시만 적용, 동작 줄이기 존중, 기존 집계·권한·레이아웃 유지",
+  "branch": "dev/v1.20.13-ranking-arrival",
   "baseline": {
-    "version": "v1.20.11",
-    "sha": "97f3e9f1fb72e210b297f9961920b824a6294d42"
+    "version": "v1.20.12",
+    "sha": "a80a62ec812775d1a1ed8f18da48454693c9f519"
   },
   "scope_type": "public-ui-only",
   "tests": [

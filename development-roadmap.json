@@ -2203,6 +2203,28 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 101,
+      "version": "v1.20.13",
+      "name": "살아 움직이는 코트",
+      "scope": "살아 움직이는 코트 · 급상승 학교·지역 TOP10 PC·모바일 공통 8px 순차 등장, 순위별 60ms 간격·200ms 지속·등장 후 고정, 최초 로드·15분 갱신 성공 시만 적용, 동작 줄이기 존중, 기존 집계·권한·레이아웃 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.13-ranking-arrival",
+      "baseline_sha": "a80a62ec812775d1a1ed8f18da48454693c9f519",
+      "dependencies": [
+        "v1.20.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

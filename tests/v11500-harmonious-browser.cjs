@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{
  try{
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.13')>=0)await require('./v12013-ranking-arrival.cjs')(browser,root);
  for(const robot of [false,true])for(const width of (robot?[1280,375]:[1280,320,360,375,390,430,768])){
   const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:!robot});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());

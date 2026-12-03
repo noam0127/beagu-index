@@ -32,7 +32,8 @@
   const destination=school=>verifiedLevel()>=1?
     'search-lv1.html?school_id='+encodeURIComponent(school.school_id):
     'school-report.html?school_id='+encodeURIComponent(school.school_id);
-  function render(){
+  let hasPresentedRanking=false;
+  function render(animate=false){
     list.replaceChildren();
     const visible=carousel?(schools.length?[schools[activeIndex%schools.length]]:[]):
       (topTen||expanded?schools:schools.slice(0,5));
@@ -57,6 +58,10 @@
         const source=root.dataset.interestHome==='true'?(level===2?'search-lv2':level===1?'search-lv1':'search'):(carousel?'home-rising':'search-rising');
         window.BeaguSearchTelemetry?.selected(String(school.school_id),level,source,event);
       });
+      if(animate===true&&!carousel&&topTen&& !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+        item.classList.add('beagu-rank-arrival');
+        item.style.setProperty('--beagu-rank-delay',String((schools.indexOf(school))*60)+'ms');
+      }
       item.append(link);list.append(item);
     }
     message.hidden=schools.length>0;
@@ -72,7 +77,7 @@
     if(token)headers['X-Beagu-Session']=token;
     return fetch(endpoint,{method:'POST',cache:'no-store',headers,body:'{}'});
   }
-  async function load({force=false,quiet=false}={}){
+  async function load({force=false,quiet=false,animate=true}={}){
     const token=getToken();
     if(!force&&token===lastToken&&Date.now()-lastLoadedAt<900000)return;
     const seq=++requestId;
@@ -92,7 +97,9 @@
       schools=(Array.isArray(result.rising)?result.rising:[]).filter(row=>{if(!valid(row)||seen.has(String(row.school_id)))return false;seen.add(String(row.school_id));return true;}).slice(0,10);
       activeIndex=activeIndex%Math.max(1,schools.length);
       lastToken=token;lastLoadedAt=Date.now();
-      render();
+      const present=shouldRefresh()&&schools.length>0;
+      render(present&&(animate||!hasPresentedRanking));
+      if(present)hasPresentedRanking=true;
       if(updated)updated.textContent='마지막 갱신 '+new Intl.DateTimeFormat('ko-KR',{
         timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',hour12:true
       }).format(new Date(lastLoadedAt));
@@ -120,7 +127,7 @@
   document.addEventListener('visibilitychange',()=>{if(shouldRefresh())void load()});
   window.addEventListener('focus',()=>{if(shouldRefresh())void load()});
   window.addEventListener('beagu:level-state-updated',render);
-  window.addEventListener('beagu:level-state-change',()=>{lastLoadedAt=0;render();void load({force:true,quiet:true})});
+  window.addEventListener('beagu:level-state-change',()=>{lastLoadedAt=0;render();void load({force:true,quiet:true,animate:false})});
   window.addEventListener('pageshow',event=>{if(event.persisted){lastLoadedAt=0;void load({force:true})}});
   void load();
 })();
