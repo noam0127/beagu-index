@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.20.14",
-  "name": "시각화하는 코트",
-  "summary": "시각화하는 코트 · AI 질문 4종과 Lv.0·1·2 학교정보 복사에 그래프·차트·표·도형 등 시각화 요청 추가, 확인된 자료만 시각화, 기존 인증·공개 권한·AI 발견 및 인용 원칙 유지",
-  "branch": "dev/v1.20.14-ai-visualization",
+  "version": "v1.20.15",
+  "name": "연결하는 코트",
+  "summary": "연결하는 코트 · 급상승 학교 모든 레벨 상세 직행, 급상승 지역 선택 시 해당 시도·교육지원청 자동 조회, PC·모바일 클릭 및 키보드 접근성 개선, 기존 인증·공개권한 유지",
+  "branch": "dev/v1.20.15-ranking-links",
   "baseline": {
-    "version": "v1.20.13",
-    "sha": "aa3c2a1d48c87d825aaa393f1a57ff20e3e4c649"
+    "version": "v1.20.14",
+    "sha": "36b7a3bb99633a5df494efe7cf8c14358efa7273"
   },
   "scope_type": "public-ui-only",
   "tests": [
@@ -15,6 +15,6 @@
     "release-readiness-report.yml",
     "site-release-manager-validation.yml",
     "direct-pages-controller-validation.yml",
-    "ai-open-court-v11211.yml"
+    "region-interest-validation.yml"
   ]
 }

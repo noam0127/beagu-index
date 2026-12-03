@@ -2248,6 +2248,29 @@
         "direct-pages-controller-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 103,
+      "version": "v1.20.15",
+      "name": "연결하는 코트",
+      "scope": "연결하는 코트 · 급상승 학교 모든 레벨 상세 직행, 급상승 지역 선택 시 해당 시도·교육지원청 자동 조회, PC·모바일 클릭 및 키보드 접근성 개선, 기존 인증·공개권한 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.15-ranking-links",
+      "baseline_sha": "36b7a3bb99633a5df494efe7cf8c14358efa7273",
+      "dependencies": [
+        "v1.20.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml",
+        "region-interest-validation.yml"
+      ]
     }
   ],
   "source_manifest": {

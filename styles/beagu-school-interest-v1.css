@@ -66,3 +66,7 @@ body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest .beagu-interest-link:
  @keyframes beaguRankArrival{from{transform:translateY(-8px);opacity:.45}to{transform:translateY(0);opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){.beagu-interest-list > .beagu-interest-item.beagu-rank-arrival{animation:none!important}}
+
+/* v1.20.15: region ranking is an accessible native action, not a passive label. */
+#beaguRegionInterest button.beagu-interest-link{width:100%;font:inherit;cursor:pointer;text-align:left;min-height:44px;color:inherit}
+#beaguRegionInterest button.beagu-interest-link:focus-visible{outline:3px solid #2563eb;outline-offset:2px}

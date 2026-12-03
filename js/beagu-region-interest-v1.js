@@ -41,7 +41,7 @@ async function load(force=false){
    label.textContent=' TOP'+limit;
   }
   list.replaceChildren();
-  rows.forEach((r,i)=>{const item=el('li','beagu-interest-item');if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){item.classList.add('beagu-rank-arrival');item.style.setProperty('--beagu-rank-delay',String(i*60)+'ms');}const body=el('div','beagu-interest-link');body.append(el('span','beagu-interest-rank',String(i+1)),el('strong','beagu-interest-school',r.region+' '+short(r.region,r.office)));item.append(body);list.append(item);});
+  rows.forEach((r,i)=>{const item=el('li','beagu-interest-item');if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){item.classList.add('beagu-rank-arrival');item.style.setProperty('--beagu-rank-delay',String(i*60)+'ms');}const body=el('button','beagu-interest-link');body.type='button';body.setAttribute('aria-label',r.region+' '+short(r.region,r.office)+' 학교 조회');body.addEventListener('click',()=>{if(!Array.from(region.options).some(o=>o.value===r.region)){status.hidden=false;status.textContent='해당 시도를 조회할 수 없습니다.';return;}region.value=r.region;region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office}}));});body.append(el('span','beagu-interest-rank',String(i+1)),el('strong','beagu-interest-school',r.region+' '+short(r.region,r.office)));item.append(body);list.append(item);});
   status.hidden=rows.length>0;status.textContent=rows.length?'':'아직 집계된 지역 선택 기록이 없습니다.';loadedAt=Date.now();
  }catch(_){if(seq===request){list.replaceChildren();status.hidden=false;status.textContent='급상승 지역을 불러오지 못했습니다.';}}
 }
