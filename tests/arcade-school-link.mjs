@@ -18,10 +18,8 @@ assert.match(board,/schoolLink\(entry\)/);
 assert.match(board,/link\.target="_top"/);
 assert.match(history,/function schoolHeading\(row\)/);
 assert.match(history,/school-link\.html\?school_id=/);
-assert.match(route,/Number\.isInteger\(data\.level\)/);
 assert.match(route,/school-report\.html/);
-assert.match(route,/search-lv1\.html/);
-assert.match(route,/action:"verify"/);
+assert.doesNotMatch(route,/search-lv1\.html|fetch\s*\(|sessionStorage|action:"verify"/);
 assert.doesNotMatch(route,/service_role|supabase_secret/i);
 assert.match(lv1,/String\(school\.school_id\)!==arcadeTargetId/);
 assert.match(lv1,/String\(item\.school_id\)===arcadeTargetId/);
@@ -39,25 +37,13 @@ assert.match(read('styles/arcade-cabinet-v1.css'),/arcade-rank-school-link::afte
 const script=route.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
 assert.doesNotThrow(()=>new Script(script));
-async function verifyRoute({schoolId='A123456',level=0,token=false,responseOk=true}={}){
+function verifyRoute(schoolId='A123456',year='2026'){
  let target='';
- const session='a'.repeat(64);
- runInNewContext(script,{
-  location:{search:'?school_id='+schoolId,replace:value=>{target=value}},
-  sessionStorage:{getItem:()=>token?session:null},
-  URLSearchParams,
-  AbortSignal:{timeout:()=>({})},
-  fetch:async(_url,options)=>({
-    ok:responseOk,
-    json:async()=>({level})
-  })
- });
- await new Promise(resolve=>setImmediate(resolve));
+ const search='?school_id='+encodeURIComponent(schoolId)+'&year='+encodeURIComponent(year);
+ runInNewContext(script,{location:{search,href:'https://baeguindex.com/school-link.html'+search,replace:value=>{target=value}},URL,URLSearchParams,fetch:()=>{throw Error('redirect must not perform network access')}});
  return target;
 }
-assert.equal(await verifyRoute(), 'school-report.html?school_id=A123456');
-assert.equal(await verifyRoute({level:1,token:true}), 'search-lv1.html?school_id=A123456');
-assert.equal(await verifyRoute({level:2,token:true}), 'search-lv1.html?school_id=A123456');
-assert.equal(await verifyRoute({level:2,token:true,responseOk:false}), 'school-report.html?school_id=A123456');
-assert.equal(await verifyRoute({schoolId:'../../admin'}), 'search.html');
-console.log('PASS: immutable school links, Lv0 report, server-verified Lv1/Lv2 detail, unsafe ID rejected');
+assert.equal(verifyRoute(),'https://baeguindex.com/school-report.html?school_id=A123456&year=2026');
+assert.equal(verifyRoute('A123456','bad'),'https://baeguindex.com/school-report.html?school_id=A123456');
+assert.equal(verifyRoute('../../admin'),'https://baeguindex.com/search.html');
+console.log('PASS ranking school links and direct detail route; invalid school rejected, no authentication request');
