@@ -264,7 +264,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
-<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11800-ui1">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=12011-ui1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
 </head>
@@ -278,8 +278,10 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
   <section class="page-heading"><div><h1>학교별 조사 기록</h1></div><a class="survey-link" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 조사 참여 <span aria-hidden="true">↗</span></a></section>
   <section class="search-surface" aria-label="학교 검색"><div class="search-heading"><label for="schoolInput">🔎 학교 검색</label></div><div class="input-wrap"><input id="schoolInput" type="search" autocomplete="off" placeholder="예: 서울개원초등학교, 강릉초등학교" aria-autocomplete="list" aria-controls="suggestions"><button id="clearSearch" type="button" aria-label="검색어 지우기">×</button></div><div class="suggestions" id="suggestions" role="listbox" hidden></div><div class="search-help" id="searchHelp" aria-live="polite"></div></section>
   <div class="main-content" id="mainContent" hidden>
+    <div class="beagu-report-sticky-group">
     <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><p class="region" id="regionText">—</p><h2 id="schoolName">—</h2><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span><a hidden inert aria-hidden="true" id="reportPostitLink" href="postit.html" class="postit-quick-link postit-lv2-link">▤ 포스트잇</a><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>학교체험</a><a href="#schoolInput" class="change-school">다른 학교 검색 ↗</a></div></section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools">AI 활용</a></nav>
+    </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false"><strong>Lv.1 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><form id="tierCodeForm"><label for="tierCode">해당 등급의 참여코드 또는 교사 인증코드를 입력하세요.</label><div style="display:flex;gap:8px"><input id="tierCode" type="password" autocomplete="off" autocapitalize="off" minlength="8" maxlength="120" placeholder="인증코드" required><button id="tierSubmit" type="submit">Lv.1 인증</button></div></form><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
     <section id="schoolAiTools" aria-label="AI 활용 도구">
