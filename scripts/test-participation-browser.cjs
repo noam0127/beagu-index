@@ -16,6 +16,8 @@ const cors={
 };
 const fulfill=(route,status,data)=>route.fulfill({status,headers:cors,body:JSON.stringify(data)});
 async function fixture(page,tracker){
+ // All unhandled production calls are blocked before specific fixture routes.
+ await page.route(url=>url.hostname.endsWith('.supabase.co')||url.hostname==='baeguindex.com'||url.hostname==='www.baeguindex.com',route=>route.abort());
  await page.route(endpoint,route=>{
   const req=route.request();
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
@@ -102,7 +104,7 @@ async function hiddenCards(page){
   ]){
    const ctx=await browser.newContext({
     viewport:{width:cfg.width,height:cfg.height},isMobile:cfg.mobile,
-    deviceScaleFactor:1,hasTouch:cfg.mobile
+    deviceScaleFactor:1,hasTouch:cfg.mobile,serviceWorkers:'block'
    });
    const page=await ctx.newPage();
    // Keep this browser E2E fully offline with respect to real account Auth.
