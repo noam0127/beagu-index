@@ -2,6 +2,28 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {instrumentTrustedSource,replayInPage}=require('../docs/run4-ranking-preflight/replay-engine.cjs');
 const {execFileSync}=require('node:child_process');
 const releaseContract=require('./helpers/release-contract.cjs');
+const mobileIntegrated=releaseContract.compare(require('../release-info.json').version,'v1.20.10')>=0;
+const mobileVisible=['index.html','search.html','statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
+const mobileHidden=['culture-reports.html','faq.html','about.html','ai-guide.html'];
+async function checkMenu(menu,toggle,width,home=false){
+ const mobile=mobileIntegrated&&width<=768;
+ if(mobile){
+  const expected=[...mobileHidden,...(home?['methodology.html','release-policy.html']:[]),...mobileVisible];
+  assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),expected);
+ }else assert.equal(await menu.locator('a').count(),home?13:10);
+ if(home)await toggle.waitFor({state:'visible'});
+ if(await toggle.isVisible()){
+  await toggle.click();await menu.waitFor({state:'visible'});
+  if(mobile){
+   assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileVisible);
+   assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지','조사 참여']);
+   for(const href of [...mobileHidden,...(home?['methodology.html','release-policy.html']:[])])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);
+  }
+  await pageEscape(toggle,menu);
+ }else await menu.waitFor({state:'visible'});
+}
+async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.waitFor({state:'hidden'});}
+
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
@@ -136,8 +158,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
   assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
   const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
-  assert.equal(await menu.locator('a').count(),13);await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});
-  await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+  await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});await checkMenu(menu,toggle,width,true);
   await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
   assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
@@ -192,9 +213,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.getByText('새로고침마다 변경',{exact:true}).count(),0);
  if(await page.locator('#beagu-primary-nav').count()){
  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
- assert.equal(await menu.locator('a').count(),10);
- if(await toggle.isVisible()){await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
- else await menu.waitFor({state:'visible'});
+ await checkMenu(menu,toggle,width);
  }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
@@ -252,9 +271,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#beaguInterest li').count(),10);assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
  if(await page.locator('#beagu-primary-nav').count()){
  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
- assert.equal(await menu.locator('a').count(),10);
- if(await toggle.isVisible()){await toggle.click();await menu.waitFor({state:'visible'});await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
- else await menu.waitFor({state:'visible'});
+ await checkMenu(menu,toggle,width);
  }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
