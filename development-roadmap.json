@@ -2319,6 +2319,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 106,
+      "version": "v1.22.01",
+      "name": "지역을 잇는 코트",
+      "scope": "지역을 잇는 코트 · Lv.0~2 지역검색 불필요 문구 삭제, 급상승 지역 모바일 2열·PC 5열, 시도·교육지원청 정확 조회, 급상승 학교 상세 직행, Lv.1·2 선택 횟수 및 증감 표시(서버 별도 승인 필요)",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.22.01-region-navigation",
+      "baseline_sha": "7b3e572f0cb8c947b4fe567b2791512830bd212c",
+      "dependencies": [
+        "v1.22.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

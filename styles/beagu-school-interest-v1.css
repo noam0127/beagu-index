@@ -66,3 +66,14 @@ body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest .beagu-interest-link:
  @keyframes beaguRankArrival{from{transform:translateY(-8px);opacity:.45}to{transform:translateY(0);opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){.beagu-interest-list > .beagu-interest-item.beagu-rank-arrival{animation:none!important}}
+
+/* Both public and verified region pages: identical responsive card geometry. */
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest{--region-rising-ink:#173552;--region-rising-line:#d7e3f0;--region-rising-surface:#f7f9fd}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-item{min-width:0;border:1px solid var(--region-rising-line);border-radius:8px;background:var(--region-rising-surface)}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-link{box-sizing:border-box;display:grid;grid-template-columns:2ch minmax(0,1fr);align-content:center;align-items:start;gap:3px 5px;width:100%;height:100%;min-height:54px;padding:8px 6px;color:var(--region-rising-ink);font:inherit;cursor:pointer;text-align:left}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-school{min-width:0;overflow-wrap:anywhere;word-break:keep-all;font-size:13px;line-height:1.4}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-number{grid-column:2;white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.4}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-link:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(max-width:768px){body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest .beagu-interest-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){body:is(.beagu-page-search,.beagu-page-lv1) #beaguRegionInterest{--region-rising-ink:#edf4ff;--region-rising-line:#40516b;--region-rising-surface:#24364d}}

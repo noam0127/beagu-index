@@ -29,9 +29,7 @@
     const level=document.getElementById('beaguLevelState')?.dataset.level;
     return level==='1'||level==='2'?Number(level):0;
   };
-  const destination=school=>verifiedLevel()>=1?
-    'search-lv1.html?school_id='+encodeURIComponent(school.school_id):
-    'school-report.html?school_id='+encodeURIComponent(school.school_id);
+  const destination=school=>'school-report.html?school_id='+encodeURIComponent(school.school_id);
   let hasPresentedRanking=false;
   function render(animate=false){
     list.replaceChildren();
