@@ -37,9 +37,11 @@ async function exercise(fails,question='features'){
  assert.equal(output.hidden,false);
  assert.ok(output.value.includes(policy1));assert.ok(output.value.includes(policy2));if(question==='features')assert.match(output.value,/학교의 특징/);assert.match(output.value,/대상 학교: 테스트초등학교/);assert.match(output.value,/school_id=1234567/);
  assert.match(output.value,/대표성의 한계/);
+ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.20.14')>=0){assert.ok(output.value.endsWith("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요."));assert.equal(output.value.split("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.").length,2);}
  if(fails){assert.equal(selected,true);assert.match(status.textContent,/직접 복사/);}else{assert.equal(copied,output.value);assert.match(status.textContent,/복사되었습니다/);}
 }
 for(const question of ['features','fit','compare','history']){await exercise(false,question);await exercise(true,question);}
 const m=JSON.parse(read('release-info.json')),c=JSON.parse(read('release-candidate.json'));
+if(releaseContract.compare(m.version,'v1.20.14')>=0){const html=read('school-report.html'),copy=html.slice(html.indexOf("$('copyCurrentSchool').addEventListener('click'"));assert.ok(copy.indexOf("if(!stillCurrent())throw Error('changed');",copy.indexOf('AI 분석 지시:'))<copy.indexOf("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요."));assert.ok(copy.indexOf("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.")<copy.indexOf("await navigator.clipboard.writeText(lines.join"));assert.equal(copy.split("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.").length,2);}
 assert.ok(releaseContract.hasFeature('publicAiGuide',m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
 console.log('AI guide, conservative robots, fixed prompts, clipboard success/fallback, release metadata PASS');

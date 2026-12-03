@@ -2225,6 +2225,29 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 102,
+      "version": "v1.20.14",
+      "name": "시각화하는 코트",
+      "scope": "시각화하는 코트 · AI 질문 4종과 Lv.0·1·2 학교정보 복사에 그래프·차트·표·도형 등 시각화 요청 추가, 확인된 자료만 시각화, 기존 인증·공개 권한·AI 발견 및 인용 원칙 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.14-ai-visualization",
+      "baseline_sha": "aa3c2a1d48c87d825aaa393f1a57ff20e3e4c649",
+      "dependencies": [
+        "v1.20.13"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml",
+        "ai-open-court-v11211.yml"
+      ]
     }
   ],
   "source_manifest": {
