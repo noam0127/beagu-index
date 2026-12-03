@@ -21,6 +21,7 @@ const BEAGU26 = Object.freeze({
   logTab: "정오_실행로그",
   timezone: "Asia/Seoul",
   firstOfficialResponseDay: "2026-11-01",
+  lastOfficialResponseDay: "2027-02-15", // survey season, not calendar year
   supabaseUrl: "https://snvzwrexuqavnfvzgxqj.supabase.co",
   maxResponses: 50000,
   maxSchools: 10000
@@ -414,7 +415,7 @@ function beagu26AuditPriorExactMatches(values,schools,priorRows,holdRows) {
     const evidence=records[0],previous=old[0],day=getSubmittedDay(r[0]);
     const offices=c.office.map(i=>String(r[i]||"").trim()).filter(Boolean);
     if(evidence[4]!=="원본 기본정보 일치"||evidence[1]!=="학교 MASTER 미매칭"||
-        previous[4]!=="학교 MASTER 미매칭"||!day||day<BEAGU26.firstOfficialResponseDay||day>"2026-12-31"||
+        previous[4]!=="학교 MASTER 미매칭"||!day||day<BEAGU26.firstOfficialResponseDay||day>"2027-02-15"||
         offices.length!==1||normalize(r[c.region])!==normalize(previous[1])||
         normalize(offices[0])!==normalize(previous[2])||normalize(r[c.school])!==normalize(previous[3])){
       result.held++;continue;
@@ -481,7 +482,7 @@ function refreshBeagu2026Stats(snapshot) {
       const submittedDay=getSubmittedDay(r[0]);
       // Never mix pilot/prelaunch and official 2026 survey responses.
       if(submittedDay && submittedDay<BEAGU26.firstOfficialResponseDay){prelaunch++;continue;}
-      if(!submittedDay||submittedDay>"2026-12-31"){undated++;unmatched++;holds.push([i+1,"","","","응답 시각 확인 불가","NEEDS_REVIEW"]);continue;}
+      if(!submittedDay||submittedDay>"2027-02-15"){undated++;unmatched++;holds.push([i+1,"","","","응답 시각 확인 불가","NEEDS_REVIEW"]);continue;}
       const m=resolveSchool(r,columns,schools);
       if(!m.school){
         holds.push([i+1,String(r[columns.region]||""),columns.office.map(k=>r[k]).filter(Boolean).join("/"),String(r[columns.school]||""),m.error,"NEEDS_REVIEW"]);
@@ -569,7 +570,7 @@ function beagu26BuildVI13(values,schools){
  const domains=[[0,1,2,3,4,11,12],[5,6,7,8],[9,10]];
  for(let i=1;i<values.length;i++){
   const row=values[i];if(!row[0]&&!row[c.school])continue;
-  const day=getSubmittedDay(row[0]);if(!day){invalid++;continue;}if(day<BEAGU26.firstOfficialResponseDay||day>'2026-12-31'){excluded++;continue;}
+  const day=getSubmittedDay(row[0]);if(!day){invalid++;continue;}if(day<BEAGU26.firstOfficialResponseDay||day>'2027-02-15'){excluded++;continue;}
   const m=resolveSchool(row,c,schools);if(!m.school||m.school.status!=='운영'){unmatched++;continue;}
   let unknown=false;const scores=c.q.map((col,j)=>{try{return questionScore(j+1,row[col]);}catch{unknown=true;return null;}});
   const n=scores.filter(v=>v!==null).length;
@@ -653,7 +654,7 @@ function beagu26RowReviewSignals(values,c,schools) {
   };
   for(let i=1;i<values.length;i++){
     const r=values[i],day=getSubmittedDay(r[0]);
-    if(!day||day<'2026-11-01'||day>'2026-12-31')continue;
+    if(!day||day<'2026-11-01'||day>'2027-02-15')continue;
     const match=resolveSchool(r,c,schools);
     if(!match.school)continue;
     if(match.typeConflict)add(i,'SCHOOL_TYPE_REVIEW');
@@ -700,7 +701,7 @@ function beagu26BuildResults(values, schools, catalog) {
     const day=getSubmittedDay(r[0]);
     if(!day){totals.undated_rows++;continue;}
     if(day<'2026-11-01'){totals.prelaunch_rows++;continue;}
-    if(day>'2026-12-31'){totals.undated_rows++;continue;}
+    if(day>'2027-02-15'){totals.undated_rows++;continue;}
     totals.official_rows++;
     const match=resolveSchool(r,c,schools);
     if(!match.school){totals.unmatched_rows++;continue;}
