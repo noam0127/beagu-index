@@ -10,7 +10,31 @@ assert.match(sql,/beagu_has_earned_challenge_visitor\(s\.identity_visitor_id\) i
 assert.match(api,/p_digest:digest/);
 assert.match(src,/g!==epoch\|\|t!==token\(\)/);
 for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(read(p),/js\/school-likes-v1.js/);
-for(const p of ['search.html','search-lv1.html'])assert.match(read(p),/value="like_count">좋아요순/);
+// Sorting is restricted to Lv2 while the existing heart/count UI stays available.
+for(const p of ['search.html','search-lv1.html']){
+ const html=read(p),menu=html.match(/<select id="(?:publicSort|regionSort)"[^>]*>([\s\S]*?)<\/select>/)[1];
+ const entries=[...menu.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)];
+ assert.equal(entries.length,11);
+ assert.equal(entries[0][1],'address');
+ assert.equal(entries[1][1],'school_name');
+ assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?2:8);
+ for(const k of ['like_count','beagu_percentile_2026','housing_price_won'])assert(entries.find(x=>x[1]===k)[2].includes('disabled'));
+ assert(!entries.some(x=>x[1]==='beagu_percentile_2025'));
+ assert(entries.some(x=>x[1]==='game_points'));
+}
+assert.match(api,/if\(\['housing_price_won','beagu_percentile_2026','like_count'\]\.includes\(sort\)&&Number\(session\.access_level\)<2\)/);
+assert.match(api,/if\(Number\(verified\.access_level\)!==2\)return send\(\{error:'LEVEL2_REQUIRED'\},403,origin\)/);
+assert.match(api,/admin\.rpc\('beagu_school_percentile_rank_v12306'/);
+assert.match(read('js/level-search.js'),/sort==='game_points'\|\|/);
+assert.match(read('js/level-search.js'),/sortAllowed\(\$\('regionSort'\)\.value,viewerTier\)/);
+const rankSql=read('supabase/sql/v12306-school-percentile-rank-approval-only.sql');
+assert.match(rankSql,/SECURITY INVOKER SET search_path=''/);
+assert.match(rankSql,/FROM PUBLIC,anon,authenticated/);
+assert.match(rankSql,/TO service_role/);
+assert.match(rankSql,/NULLS LAST[\s\S]*LIMIT 20 OFFSET/);
+assert.match(rankSql,/survey_year BETWEEN 2023 AND 2025/);
+assert.match(rankSql,/beagu_2026_civic_publication_hold/);
+assert.match(rankSql,/beagu_2026_percentile_v13_decisions/);
 assert.match(read('js/school-search-card-v1.js'),/if\(heart\)right.append\(heart\);right.append\(views\)/);
 assert.match(read('school-report.html'),/class="school-count-pair"><span id="reportSchoolLikes"[^>]*><\/span><span id="reportSchoolViews"/);
 assert.match(read('styles/school-likes-v1.css'),/flex-direction:row;flex-wrap:nowrap/);

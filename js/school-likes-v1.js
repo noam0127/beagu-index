@@ -43,5 +43,5 @@
  }
  function reset(){++epoch;mine.clear();pending.clear();document.querySelectorAll('[data-school-like-id]').forEach(b=>{b.dataset.canLike='false';paint(b)});void refreshCards();}
  window.addEventListener('beagu:level-state-change',reset);window.addEventListener('beagu:participation-logged-out',reset);
- window.BeaguSchoolLikes=Object.freeze({create,refreshCards,search:args=>call('public_school_like_search',args,'')});
+ window.BeaguSchoolLikes=Object.freeze({create,refreshCards,search:args=>call('public_school_like_search',args)});
 })();

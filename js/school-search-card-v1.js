@@ -182,6 +182,7 @@
  // Authorization is server-side; this presentation also denies cross-tier fields.
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
+  if(level<2&&['beagu_percentile_2026','like_count'].includes(key))return;
   if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&key!=='address')||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
@@ -198,6 +199,12 @@
     value=numeric(school.student_count,'명');break;
    case 'beagu_percentile_2025':
     label='2025 배구지수';value=numeric(school.beagu_percentile_2025,'%',{maximumFractionDigits:2});break;
+   case 'beagu_percentile_mean':
+    label='평균 배구지수'+(Number.isInteger(school.mean_year_count)&&school.mean_year_count>=1&&school.mean_year_count<=3?' · '+school.mean_year_count+'개년':'');value=numeric(school.beagu_percentile_mean,'%',{maximumFractionDigits:2});break;
+   case 'beagu_percentile_2026':
+    label='2026 배구지수';value=numeric(school.beagu_percentile_2026,'%',{maximumFractionDigits:2});break;
+   case 'like_count':
+    label='좋아요 수';value=numeric(school.like_count,'회');break;
    case 'view_count':
     label='학교 조회수';value=numeric(school.view_count,'회');break;
    case 'junior_teacher_ratio':
