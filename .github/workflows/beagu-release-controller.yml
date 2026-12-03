@@ -96,10 +96,23 @@ jobs:
           test -f index.html
           test -f CNAME
           test "$(cat CNAME)" = "baeguindex.com"
-          test -f teacher-class-diary-play.html
-          node scripts/test-class-diary-progress.cjs
-          node scripts/test-class-diary-play-page.cjs
-          node scripts/test-class-diary-semester.cjs
+          # Version-aware archive contract. Older approved snapshots retain their existing checks.
+          retired=$(python3 -c 'import json; v=json.load(open("release-info.json"))["version"]; print("yes" if tuple(map(int,v.lstrip("v").split(".")[:3])) >= (1,21,0) else "no")')
+          if [ "$retired" = yes ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          for name in ("postit.html","teacher-class-diary.html","teacher-class-diary-entry.html","teacher-class-diary-play.html"):
+              page=Path(name).read_text(encoding="utf-8")
+              assert "종료된 서비스입니다" in page and "<script" not in page.lower() and "<form" not in page.lower()
+          for pattern in ("assets/class-diary","js/postit*","js/class-diary*","styles/postit*","styles/class-diary*","js/challenge-level3-v1.js","js/challenge-member-auth-v1.js","js/beagu-admin-members-v1.js","supabase/functions/beagu-postit-api-v1","supabase/functions/class-diary-*","supabase/functions/beagu-admin-members-v1"):
+              assert not list(Path(".").glob(pattern)), "retired public path: "+pattern
+          PY
+          else
+            test -f teacher-class-diary-play.html
+            node scripts/test-class-diary-progress.cjs
+            node scripts/test-class-diary-play-page.cjs
+            node scripts/test-class-diary-semester.cjs
+          fi
       - uses: actions/configure-pages@v5
         if: steps.job.outputs.has_job == 'true'
       - uses: actions/upload-pages-artifact@v3
