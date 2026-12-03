@@ -1098,6 +1098,7 @@
       const recorded=['2023','2024','2025'].filter(y=>
         historicalPresenceByYear[y]?.has(String(school.school_id)));
       BeaguSchoolSearchCard.updateRecordedYears(card,recorded);
+      window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
       host.append(card);
     }
     loadPagePercentiles(list,serial);
