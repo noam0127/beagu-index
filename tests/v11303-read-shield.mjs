@@ -31,7 +31,22 @@ if(api.includes("beagu_school_percentile_rank_v12306")){
 }
 
 assert.match(api,/if\(readStatus!==200\)return send/);
-assert.ok(culture.indexOf('readShield(admin,subject')<culture.indexOf('const {data:releasedIds'));
+const version=JSON.parse(read('release-candidate.json')).version;
+const releaseContract=(await import('./helpers/release-contract.cjs')).default;
+if(releaseContract.hasFeature('registeredSchoolMbti',version)){
+ const guard=culture.indexOf('readShield(admin,subject'), lookup=culture.indexOf('const result=await getEditedMbti(');
+ const denial=culture.indexOf('if(readStatus!==200)return send',guard);
+ assert.ok(guard>=0&&denial>guard&&lookup>denial,'Registered edition RPC must follow the read budget and denial gate');
+ assert.ok(culture.indexOf('if(sessionError||!session||Number(session.access_level)<1||')>=0&&culture.indexOf('if(sessionError||!session||Number(session.access_level)<1||')<guard,'Session validation precedes the budget');
+ assert.match(culture,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds,rpc:/);
+ assert.match(culture,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
+ const tx=read('supabase/functions/_shared/mbti-edited-transaction.mjs');
+ assert.match(tx,/rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:tokenHash,p_ids:schoolIds\}\)/);
+ assert.doesNotMatch(culture,/beagu_release_metrics_v2|beagu_2026_level_released_school_ids/,'No legacy raw-source fallback');
+}else{
+ const guard=culture.indexOf('readShield(admin,subject'),lookup=culture.indexOf('const {data:releasedIds');
+ assert.ok(guard>=0&&lookup>guard);
+}
 assert.match(culture,/if\(readStatus!==200\)return send/);
 assert.match(api,/read-shield:/);assert.match(culture,/read-shield:/);
 console.log('PASS shared budget projection, denial, failure and guard placement');
