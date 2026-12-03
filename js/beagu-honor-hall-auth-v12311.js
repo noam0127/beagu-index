@@ -36,7 +36,7 @@ if(!enabled)return;
 const mode=doc.documentElement.dataset.honorSessionStore;
 let stores;try{stores={local:root.localStorage,session:root.sessionStorage};}catch{return;}
 const id=new URLSearchParams(root.location.search).get("school_id"),schoolId=root.BeaguHonorCore.idOK(id)?id:null;
-let controller,expiryTimer=null,epoch=0;
+let controller,expiryTimer=null,epoch=0,pending=false,queued=false,pageActive=true;
 const auth=createSession({mode,stores,verify:async token=>{
  if(typeof root.BeaguVerifyLevelSession!=="function")throw Error("VERIFY_UNAVAILABLE");
  const response=await root.BeaguVerifyLevelSession(token);if(!response.ok)throw Error("VERIFY_DENIED");return response.json();
@@ -50,25 +50,25 @@ controller=root.BeaguHonorCompact.createController({
  render:data=>root.BeaguHonorUI.mountCompact(data),
  clear:()=>{root.BeaguHonorUI.clearSensitive();root.BeaguHonorUI.bootHall();}
 });
-function revoke(){epoch++;auth.revoke();}
+function revoke(){epoch++;queued=false;auth.revoke();}
 function scheduleExpiry(){
  const delay=auth.expiresAt()-Date.now();
  if(delay<=0){revoke();return;}
  expiryTimer=setTimeout(()=>{if(auth.session().level!==2)revoke();else scheduleExpiry();},Math.min(delay,2147483647));
 }
-let pending=false;
 async function update(){
- if(pending)return;
+ if(!pageActive)return;
+ if(pending){queued=true;return;}
  const ticket=++epoch;pending=true;
  try{
   const ok=await auth.authenticate();if(ticket!==epoch||!ok)return;
   scheduleExpiry();await controller.refresh(schoolId);
- }finally{pending=false;if(ticket!==epoch&&doc.getElementById("beaguLevelState")?.dataset.level==="2")void update();}
+ }finally{pending=false;if(queued&&pageActive){queued=false;void update();}}
 }
 root.addEventListener("beagu:level-state-updated",e=>{if(e.detail?.level===2&&e.detail?.provisional===false){void update();}else revoke();});
 root.addEventListener("beagu:participation-logged-out",revoke);
 root.addEventListener("beagu:level-state-change",revoke);
-root.addEventListener("storage",e=>{if(auth.storageChanged(e))epoch++;});
-root.addEventListener("pagehide",revoke);
-root.addEventListener("pageshow",e=>{if(e.persisted)revoke();});
+root.addEventListener("storage",e=>{if(auth.storageChanged(e)){epoch++;queued=false;}});
+root.addEventListener("pagehide",()=>{pageActive=false;revoke();});
+root.addEventListener("pageshow",e=>{pageActive=true;if(e.persisted)revoke();});
 })(window,document);
