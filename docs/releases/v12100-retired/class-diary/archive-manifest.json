@@ -1,0 +1,563 @@
+{
+  "schema": 1,
+  "retired": "class-diary",
+  "source": "4315bd6633ec7a6bbcfb8a98913551c07e343861",
+  "archivedFiles": [
+    {
+      "old": "data/class-diary-art-manifest-v1.json",
+      "archive": "docs/releases/v12100-retired/class-diary/data/class-diary-art-manifest-v1.json",
+      "blob": "0aae04850eaf971c30b1cd2b1c2e89c45a374617"
+    },
+    {
+      "old": "js/class-diary-character-routes-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-character-routes-v1.js",
+      "blob": "e83270962e43ef5c3c53f1802aabca8fa4ecac95"
+    },
+    {
+      "old": "js/class-diary-colleague-dogyeom-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-colleague-dogyeom-v1.js",
+      "blob": "a8f0aaeb4cb0912e3aef621bbb2b4a071f2e3fd6"
+    },
+    {
+      "old": "js/class-diary-colleague-taeo-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-colleague-taeo-v1.js",
+      "blob": "b9a286c887fd4e3032c366ce875e581ae13dd5a9"
+    },
+    {
+      "old": "js/class-diary-context-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-context-v1.js",
+      "blob": "21d03ed44ab5c3d96a07ec658b838adc2643a83d"
+    },
+    {
+      "old": "js/class-diary-demo-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-demo-v1.js",
+      "blob": "57359f1f4c09fe1c88430b3d4e47ead35de74634"
+    },
+    {
+      "old": "js/class-diary-director-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-director-v1.js",
+      "blob": "23c80c5629df1e62a6d83b7396f69142c9c10c0a"
+    },
+    {
+      "old": "js/class-diary-endings-v3.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-endings-v3.js",
+      "blob": "289610fedc61ae4a0a1235c95c8c0c9d4249c21f"
+    },
+    {
+      "old": "js/class-diary-female-hq-emotions-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-female-hq-emotions-v1.js",
+      "blob": "5374c74601f54dcefa7f66ecf8ed138b0ddf603e"
+    },
+    {
+      "old": "js/class-diary-female-hq-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-female-hq-v1.js",
+      "blob": "c6efab5c09fd4ce5dda5eebeebb273d46b17aa55"
+    },
+    {
+      "old": "js/class-diary-female-semester-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-female-semester-v1.js",
+      "blob": "6c0cd247ea3f952070205aa7e49765a8d50ff305"
+    },
+    {
+      "old": "js/class-diary-home-entry-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-home-entry-v1.js",
+      "blob": "de3d9b4445110619cf33d2e23c3b0d09ffe389e9"
+    },
+    {
+      "old": "js/class-diary-hq-jiyoon-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hq-jiyoon-v1.js",
+      "blob": "c981f3b3389444a3f92c7a32d6586731c2ff48d3"
+    },
+    {
+      "old": "js/class-diary-hq-minseo-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hq-minseo-v1.js",
+      "blob": "e76fa536637cef545b4bd73a901766503947530c"
+    },
+    {
+      "old": "js/class-diary-hq-sea-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hq-sea-v1.js",
+      "blob": "2dd3476b5cc5de8415f076c70e2bd7119c09a445"
+    },
+    {
+      "old": "js/class-diary-hq-suhyun-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hq-suhyun-v1.js",
+      "blob": "bbc58f807dc643f95ceee5bfee647f30a21441fb"
+    },
+    {
+      "old": "js/class-diary-hq-yuri-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hq-yuri-v1.js",
+      "blob": "8bb1a84c7ded652756ab129e3f9ae658d5643cf6"
+    },
+    {
+      "old": "js/class-diary-hud-tidy-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-hud-tidy-v1.js",
+      "blob": "82049840c63f114ff48092324d25424de4455797"
+    },
+    {
+      "old": "js/class-diary-incidents-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-incidents-v1.js",
+      "blob": "6ecb579f269d16c0eb36a2a00c3c704cf2b53da8"
+    },
+    {
+      "old": "js/class-diary-interface-rebalance-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-interface-rebalance-v1.js",
+      "blob": "bcff80e0f2edd5be4c1e4e2d31bdee1e785d3332"
+    },
+    {
+      "old": "js/class-diary-journey-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-journey-v1.js",
+      "blob": "5b142066454e599939106cecbc1a85f6905764d9"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act1-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act1-v1.js",
+      "blob": "c32d4613ecb789b8863b91f5438503b942e6fc80"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act2-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act2-v1.js",
+      "blob": "cc1a2b2bcb3e8a7779053071eebe1367ed76b2c1"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act3-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act3-v1.js",
+      "blob": "b10d9447cde441abdd40e31249ecbac804b54d5f"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act4-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act4-v1.js",
+      "blob": "cb4d028a28f7d3f7d1278dc9e342cb560fdc4d4a"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act5-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act5-v1.js",
+      "blob": "4ce38f49e563a08f3dac35e016133bd9374d0979"
+    },
+    {
+      "old": "js/class-diary-literary-revision-act6-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-revision-act6-v1.js",
+      "blob": "eb57246bc35cac409a8e0433410f0d4240a4c1e1"
+    },
+    {
+      "old": "js/class-diary-literary-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-v1.js",
+      "blob": "db0ac6c7b47a5d7d2613a6a7d9a28493dd5285d4"
+    },
+    {
+      "old": "js/class-diary-literary-v3.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-literary-v3.js",
+      "blob": "17941a44eafd0e71f78ad4c7808759c79ded9ec9"
+    },
+    {
+      "old": "js/class-diary-longform-act1-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act1-v2.js",
+      "blob": "0f750cb37d2f1f9d793bdda47e69a3a1bd0f0e7f"
+    },
+    {
+      "old": "js/class-diary-longform-act2-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act2-v2.js",
+      "blob": "60da2e301e9a9cc962268b0a89a99a3c67af50bd"
+    },
+    {
+      "old": "js/class-diary-longform-act3-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act3-v2.js",
+      "blob": "87d59c79cdacb9c44e6df93ff71749f7e752e0c6"
+    },
+    {
+      "old": "js/class-diary-longform-act4-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act4-v2.js",
+      "blob": "63dd8671da9e1997f1891d3389791ece12837415"
+    },
+    {
+      "old": "js/class-diary-longform-act5-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act5-v2.js",
+      "blob": "067c60508ab5ab49c097c99be320641757102bcb"
+    },
+    {
+      "old": "js/class-diary-longform-act6-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-longform-act6-v2.js",
+      "blob": "20d6208101a009e56d3432cf482239e5e62df13e"
+    },
+    {
+      "old": "js/class-diary-male-natural-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-male-natural-v2.js",
+      "blob": "94f3a2376458d686121b9e496d298b621a770f73"
+    },
+    {
+      "old": "js/class-diary-male-photos-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-male-photos-v1.js",
+      "blob": "50417ffa91e05cbe523c2e32c8d1f60232530477"
+    },
+    {
+      "old": "js/class-diary-mobile-safe-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-mobile-safe-v1.js",
+      "blob": "c63ae45873390cbf8f379a5bdef19aa9afe4e66a"
+    },
+    {
+      "old": "js/class-diary-motion-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-motion-v1.js",
+      "blob": "1828a890ed63839c38e7cfc227fddb39f35529b2"
+    },
+    {
+      "old": "js/class-diary-narrative-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-narrative-v1.js",
+      "blob": "b0d23edbba06ff1c6b46b2479387f44841cec7a3"
+    },
+    {
+      "old": "js/class-diary-narrator-long-v3.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-narrator-long-v3.js",
+      "blob": "fb7d238b466cf4344eab743be2142ec6f8254fd9"
+    },
+    {
+      "old": "js/class-diary-narrator-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-narrator-v1.js",
+      "blob": "31529be8e15b65fb994e27bca34a25ffc311fee7"
+    },
+    {
+      "old": "js/class-diary-pedagogy-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-pedagogy-v1.js",
+      "blob": "8e0c3fcde0530f218bdb2e1fdcce99acda30b960"
+    },
+    {
+      "old": "js/class-diary-philosophy-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-philosophy-v1.js",
+      "blob": "21e76124cd214df6be5bcb4e8101f492b438a8b8"
+    },
+    {
+      "old": "js/class-diary-play-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-play-v1.js",
+      "blob": "b2e0e2c57a6ef34004e0182dcb746a2a421e3432"
+    },
+    {
+      "old": "js/class-diary-progress-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-progress-v1.js",
+      "blob": "661af471fc8ea4ac96dca47d162fff6e2111732e"
+    },
+    {
+      "old": "js/class-diary-prologue-lens-man-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-lens-man-v1.js",
+      "blob": "2ac0ce407ecf8a0d58419156524bddd79e9bc830"
+    },
+    {
+      "old": "js/class-diary-prologue-lens-man2-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-lens-man2-v1.js",
+      "blob": "ac492f2a569742e89cc279931477c93250f49339"
+    },
+    {
+      "old": "js/class-diary-prologue-lens-man3-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-lens-man3-v1.js",
+      "blob": "6ff47be116b61ac906b9cb26930657a65c5ec4f5"
+    },
+    {
+      "old": "js/class-diary-prologue-lens-none-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-lens-none-v1.js",
+      "blob": "8c4898533a7f71b047e8694e7c3cf77226a58f0f"
+    },
+    {
+      "old": "js/class-diary-prologue-lens-woman-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-lens-woman-v1.js",
+      "blob": "65ce674b7b915b8389d455c452a5819c665dfe85"
+    },
+    {
+      "old": "js/class-diary-prologue-scenes-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prologue-scenes-v1.js",
+      "blob": "03d03b4b54b3bd63423b1c4daaac8ec369e9cc08"
+    },
+    {
+      "old": "js/class-diary-prose-act1-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act1-v1.js",
+      "blob": "3a7c7fff207183ef34e592b5a8ebc23ef64c479c"
+    },
+    {
+      "old": "js/class-diary-prose-act2-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act2-v1.js",
+      "blob": "0812d7a5523a0e3db563c1fb35063c42b5c319d0"
+    },
+    {
+      "old": "js/class-diary-prose-act3-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act3-v1.js",
+      "blob": "0c82b9441350064cc37331a6118e94c22b4993d0"
+    },
+    {
+      "old": "js/class-diary-prose-act4-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act4-v1.js",
+      "blob": "6fd2ca0cbc5ac8f8618dfc77a94cf24c4b3bc6b1"
+    },
+    {
+      "old": "js/class-diary-prose-act5-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act5-v1.js",
+      "blob": "f0a8a3048c3a7010fd242a29cfb781f5f73d365a"
+    },
+    {
+      "old": "js/class-diary-prose-act6-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-prose-act6-v1.js",
+      "blob": "dede20d87051e39bd5b006e3547af3ce6080888f"
+    },
+    {
+      "old": "js/class-diary-scenario-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-scenario-v1.js",
+      "blob": "4cbae5de18df3c470803317289e4c20c6c77c622"
+    },
+    {
+      "old": "js/class-diary-school-brief-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-school-brief-v1.js",
+      "blob": "06fa9c5ab161f32bbfb6b3acf47353e5366472c9"
+    },
+    {
+      "old": "js/class-diary-sd-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-sd-v1.js",
+      "blob": "c19d46c25bbb49f392de4229609d1a670b59a7fc"
+    },
+    {
+      "old": "js/class-diary-seasonal-background-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-seasonal-background-v1.js",
+      "blob": "40709f1333fbecde3ba2bb955be5777661a432b2"
+    },
+    {
+      "old": "js/class-diary-semester-long-v3.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-semester-long-v3.js",
+      "blob": "cf32e57d367a4104ae01f1484598594afdba89c7"
+    },
+    {
+      "old": "js/class-diary-semester-male-art-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-semester-male-art-v1.js",
+      "blob": "6a1b8c18c1ac116f0518bf882bc15ff997355579"
+    },
+    {
+      "old": "js/class-diary-semester-ui-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-semester-ui-v1.js",
+      "blob": "628579a9790b36ef26e4a8ec70f3511dc05631b3"
+    },
+    {
+      "old": "js/class-diary-semester-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-semester-v1.js",
+      "blob": "07b8ce922f7f68efd07ad61f6655022bd55e8a8c"
+    },
+    {
+      "old": "js/class-diary-setup-book-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-setup-book-v1.js",
+      "blob": "e791a1763196a5e206dc0521377611355db6010b"
+    },
+    {
+      "old": "js/class-diary-sound-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-sound-v1.js",
+      "blob": "bee82415ff9dcb2fd000fda088b7abdb3c45973f"
+    },
+    {
+      "old": "js/class-diary-student-doyun-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-student-doyun-v1.js",
+      "blob": "7b9eab032c371e70ba53e55e1543ccd915ad1b3d"
+    },
+    {
+      "old": "js/class-diary-supporting-cast-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-supporting-cast-v1.js",
+      "blob": "f718bb56f79be9fbc3db265056e2b3e176d2d922"
+    },
+    {
+      "old": "js/class-diary-ui-v2.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-ui-v2.js",
+      "blob": "bc19edb65f8294a26ad944c31211d6365cd68fe7"
+    },
+    {
+      "old": "js/class-diary-universe-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-universe-v1.js",
+      "blob": "477202247ef6b2f2114238ffc97b1e06292c1ce0"
+    },
+    {
+      "old": "js/class-diary-visual-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-visual-v1.js",
+      "blob": "3f6c79fb31657ef04fcd4995445daa9384cc132c"
+    },
+    {
+      "old": "js/class-diary-world-v1.js",
+      "archive": "docs/releases/v12100-retired/class-diary/js/class-diary-world-v1.js",
+      "blob": "c2f96b3232720854b793bb941238f3d625493eb5"
+    },
+    {
+      "old": "styles/class-diary-actors-natural-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-actors-natural-v1.css",
+      "blob": "e604c04d5bb4dccf270031713a20dd596d1ee534"
+    },
+    {
+      "old": "styles/class-diary-background-only-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-background-only-v1.css",
+      "blob": "42b143c9e28b2096f9f912d0dcc20ab66bb71a85"
+    },
+    {
+      "old": "styles/class-diary-cast-distinct-v5.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-cast-distinct-v5.css",
+      "blob": "b6c3f084c0746a8c2609f59a1962fea69f3d3038"
+    },
+    {
+      "old": "styles/class-diary-cast-photo-retouch-v4.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-cast-photo-retouch-v4.css",
+      "blob": "b61533eb4ed454f8e24951a7ed54707d40dce9ed"
+    },
+    {
+      "old": "styles/class-diary-cast-profiles-v6.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-cast-profiles-v6.css",
+      "blob": "3de58560be868269d28c7ff27c13027bdf360312"
+    },
+    {
+      "old": "styles/class-diary-female-hq-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-female-hq-v1.css",
+      "blob": "0069048cae4f0cb7bce361d74f7a84a3e979624e"
+    },
+    {
+      "old": "styles/class-diary-female-matte-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-female-matte-v1.css",
+      "blob": "1fe488374cd8088838b2c5679d79b11da3212a6d"
+    },
+    {
+      "old": "styles/class-diary-guest-experience-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-guest-experience-v1.css",
+      "blob": "97cb0dceb8cfc7e8cc4a9997418227c4e0b8f43b"
+    },
+    {
+      "old": "styles/class-diary-home-entry-v2.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-home-entry-v2.css",
+      "blob": "a42aad1c4411b221aacbaa142467a37ee3a2aec1"
+    },
+    {
+      "old": "styles/class-diary-hud-tidy-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-hud-tidy-v1.css",
+      "blob": "1a00b9a8e3091679cffb5f2957346831ed07e98d"
+    },
+    {
+      "old": "styles/class-diary-interface-rebalance-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-interface-rebalance-v1.css",
+      "blob": "e96201d46e0b48477f659e8e11d2fa80ef75c4e5"
+    },
+    {
+      "old": "styles/class-diary-journey-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-journey-v1.css",
+      "blob": "6ef7cda678c56c8ff38a71dab6abe9f4c6b16cfc"
+    },
+    {
+      "old": "styles/class-diary-know-people-v7.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-know-people-v7.css",
+      "blob": "c5830281d96f911233c5a6a1a1d4a2b917267b17"
+    },
+    {
+      "old": "styles/class-diary-literary-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-literary-v1.css",
+      "blob": "322a965014523dd52b7bb9da510b0aae44141352"
+    },
+    {
+      "old": "styles/class-diary-male-live-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-male-live-v1.css",
+      "blob": "8d5aee78e72b9322284f52ad45a37273aa427c33"
+    },
+    {
+      "old": "styles/class-diary-male-natural-v2.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-male-natural-v2.css",
+      "blob": "fcac69ebe5ecb4a7257d53fd607902044ab4407f"
+    },
+    {
+      "old": "styles/class-diary-male-webtoon-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-male-webtoon-v1.css",
+      "blob": "30d5dde3fdc64a005fffa15bca4b6f641259682c"
+    },
+    {
+      "old": "styles/class-diary-motion-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-motion-v1.css",
+      "blob": "0042e5e3e6bae7e9a48359de95a240ef2bc8725f"
+    },
+    {
+      "old": "styles/class-diary-paragraph-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-paragraph-v1.css",
+      "blob": "a45a4e2e68b6c26b31c4b87ddcf27c0e4d903847"
+    },
+    {
+      "old": "styles/class-diary-player-flow-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-player-flow-v1.css",
+      "blob": "132a0c5ac3a836d8dce8c76687e956600e0fc59c"
+    },
+    {
+      "old": "styles/class-diary-progress-controls-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-progress-controls-v1.css",
+      "blob": "16356b5a729652fba3706be0eb7126f0e62b0694"
+    },
+    {
+      "old": "styles/class-diary-semester-ui-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-semester-ui-v1.css",
+      "blob": "a9a47155fd80de4bb78d9443bde7d65912cd26d1"
+    },
+    {
+      "old": "styles/class-diary-setup-book-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-setup-book-v1.css",
+      "blob": "2a97d042c11465646c3182cffc9b85dfa71262ed"
+    },
+    {
+      "old": "styles/class-diary-student-doyun-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-student-doyun-v1.css",
+      "blob": "cbfd13e07b3ed50b7f6a3c2512405cabc3c2327d"
+    },
+    {
+      "old": "styles/class-diary-subtitle-lite-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-subtitle-lite-v1.css",
+      "blob": "a5ffb31cb4f8d91cffc787a9ab6e9d70f59a64f4"
+    },
+    {
+      "old": "styles/class-diary-supporting-cast-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-supporting-cast-v1.css",
+      "blob": "d771364094a601de0d42174c6ea07b5446cecf2d"
+    },
+    {
+      "old": "styles/class-diary-ui-v2.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-ui-v2.css",
+      "blob": "88096ff4ee2a2af91501d1aacceaf7fc0552026d"
+    },
+    {
+      "old": "styles/class-diary-viewport-safe-v1.css",
+      "archive": "docs/releases/v12100-retired/class-diary/styles/class-diary-viewport-safe-v1.css",
+      "blob": "4bde5e9a0c8ec0d12241268b64d2506e6f1b32d5"
+    },
+    {
+      "old": "supabase/functions/class-diary-guest-access-v1/index.ts",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/functions/class-diary-guest-access-v1/index.ts",
+      "blob": "d67a016e10dd30637dbd4013d72d057255c7f1cf"
+    },
+    {
+      "old": "supabase/functions/class-diary-progress-v1/index.ts",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/functions/class-diary-progress-v1/index.ts",
+      "blob": "a81c8c636d226cf004b7ebccad67ff03e9982d42"
+    },
+    {
+      "old": "supabase/functions/class-diary-story-signals-v1/index.ts",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/functions/class-diary-story-signals-v1/index.ts",
+      "blob": "7ca7a6c6c1ebb17650b62f9e705ce3fd11112924"
+    },
+    {
+      "old": "supabase/functions/class-diary-world-v1/index.ts",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/functions/class-diary-world-v1/index.ts",
+      "blob": "07c0b4220f0b25aa34fc6bab0299e1c2c5537764"
+    },
+    {
+      "old": "supabase/migrations/20261120_class_diary_preissued_code_guest_check.sql",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/migrations/20261120_class_diary_preissued_code_guest_check.sql",
+      "blob": "31abda8c1f5f661be733c816b404abedea8ba6c6"
+    },
+    {
+      "old": "supabase/migrations/20261120_class_diary_preview_rls_hardening.sql",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/migrations/20261120_class_diary_preview_rls_hardening.sql",
+      "blob": "235b06da20e4bffadbe54a724ec261a1ae1a872d"
+    },
+    {
+      "old": "supabase/migrations/20261120_class_diary_preview_shared_budget_recovery.sql",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/migrations/20261120_class_diary_preview_shared_budget_recovery.sql",
+      "blob": "6bff909eb1b5b65fd3d6b51a475c626eefd85879"
+    },
+    {
+      "old": "supabase/migrations/20261120_class_diary_private_preview_gate_and_progress.sql",
+      "archive": "docs/releases/v12100-retired/class-diary/supabase/migrations/20261120_class_diary_private_preview_gate_and_progress.sql",
+      "blob": "fcc7bd28d9ce2d60457ec7906fc95437a2b29584"
+    },
+    {
+      "old": "tests/class-diary-lv2-beta-home.mjs",
+      "archive": "docs/releases/v12100-retired/class-diary/tests/class-diary-lv2-beta-home.mjs",
+      "blob": "e8bc22af5d2995af8362a2310abe9f80b1c25b6a"
+    }
+  ],
+  "notes": "Dedicated runtime, CSS, data, migration, and function source moved to excluded archival path. Original commits and blobs preserved. Existing art assets and historical test scripts are retained in source but excluded from Pages and never called by six active CI. No deployed API or DB changes."
+}
