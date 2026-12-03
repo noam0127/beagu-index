@@ -34,10 +34,27 @@
   let lastIdentity = null;
   let upgraded = false;
   let lastReferrals = 0;
+  let countKnown = false;
   let lastSnapshot = '', activeToken='';
   function renderMeter(count,known=true){
     if(countHint)countHint.textContent=known?'서버 확인 완료 기준':'현재 확인 중 · 숫자 미확정';
     if(meter){if(known)meter.setAttribute('aria-valuenow',String(Math.min(1,count)));else meter.removeAttribute('aria-valuenow');meter.dataset.complete=known&&count>=1?'true':'false';}
+  }
+  function renderCertificateGratitude(tier,count){
+    const model=window.BeaguChallengeClean;
+    const view=model?.certificate(tier,count,countKnown)||{display:false,thanks:"",gold:false,title:"",icon:null};
+    const colleagues=get("certificateColleagues"),number=get("certificateColleagueCount"),web=get("challengeReferralThanks");
+    if(colleagues)colleagues.hidden=!view.display;
+    if(number)number.textContent=view.display?view.count.toLocaleString("ko-KR")+"명":"";
+    if(certificateThanks){certificateThanks.hidden=!view.display;certificateThanks.textContent=view.thanks;certificateThanks.dataset.gold=String(view.gold);}const symbol=get("certificateColleagueGratitude");if(symbol){symbol.hidden=!view.display;symbol.dataset.gold=String(view.gold);}const colleagueTitle=get("certificateColleagueTitle");if(colleagueTitle)colleagueTitle.textContent=view.display?view.title:"";const iconPath=get("certificateColleagueIconPath");if(iconPath)iconPath.setAttribute("d",view.icon?.path||"");if(symbol)symbol.dataset.tone=view.icon?.tone||"";if(colleagues)colleagues.dataset.gold=String(view.gold);const root=get("certificate");if(root)root.classList.toggle("clean-with-colleagues",view.display);
+    if(web){web.hidden=!countKnown;web.textContent=countKnown?(model?.thanks(count)||""):"";}
+  }
+  function clearUnverifiedGratitude(){
+    if(!countKnown)return;
+    countKnown=false;lastSnapshot="";
+    referralCount.textContent="확인 중";renderMeter(lastReferrals,false);
+    renderCertificateGratitude(Number(certificate?.dataset.level),lastReferrals);
+    window.dispatchEvent(new Event("beagu:referral-status-changed"));
   }
   function renderState(earned,count=lastReferrals) {
     upgraded = earned === true;
@@ -73,19 +90,8 @@
     copyIdentityCode.hidden = account3||!upgraded;
     copyIdentityCode.disabled = account3||!upgraded || !lastIdentity;
     if(vipMedal)vipMedal.hidden=!upgraded;
-    if(certificateMedal)certificateMedal.hidden=!premiumVisual;
-    if(certificateThanks){
-      const thanksCount=Math.floor(count/10)*10;
-      const thanks=[
-        '함께해 주신 선생님들 덕분에 변화가 시작됩니다.',
-        '더 나은 교직문화를 위한 연대에 감사드립니다.',
-        '선생님들의 목소리가 더 멀리 전해지고 있습니다.',
-        '참여를 이어 주신 모든 분께 깊이 감사드립니다.'
-      ];
-      certificateThanks.hidden=thanksCount<10;
-      certificateThanks.textContent=thanksCount>=10?
-        '감사의 훈장 · 유효한 추천 '+thanksCount.toLocaleString('ko-KR')+'명 달성! '+thanks[(Math.floor(count/10)-1)%thanks.length]:'';
-    }
+    if(certificateMedal)certificateMedal.hidden=true;
+    renderCertificateGratitude(visualTier,count);
     identityReward.hidden = !upgraded;
     identityReward.textContent = upgraded
       ? '🏅 공식 Lv.2 참여코드가 활성화되었습니다. 함께해 주셔서 감사합니다.'
@@ -95,12 +101,12 @@
     // Invitation links must remain visible and copyable after promotion.
     title.textContent = '나의 전용 조사 링크';
     tag.textContent = '링크 공유하기';
-    referralCount.textContent = currentLink ? count.toLocaleString('ko-KR') + '건' : '확인 중';
+    referralCount.textContent = countKnown ? count.toLocaleString('ko-KR') + '건' : '확인 중';
     panel.dataset.state = upgraded ? 'earned' : 'pending';
     linkField.value = currentLink;
     linkField.setAttribute('aria-label', '내 전용 조사 링크');
     copyButton.textContent = '링크 복사';
-    renderMeter(count,Boolean(currentLink));
+    renderMeter(count,countKnown);
     if(share){share.hidden=!currentLink;share.disabled=!currentLink;}
   }
   function reset() {
@@ -112,7 +118,7 @@
     copyButton.disabled = true;
     progress.textContent = '';progress.hidden=true;
     if(fallback){fallback.hidden=true;fallback.value='';}
-    lastReferrals=0;lastSnapshot='';
+    lastReferrals=0;lastSnapshot='';countKnown=false;
     if(retry)retry.hidden=true;
     renderState(false,0);
     referralCount.textContent = '확인 중';renderMeter(0,false);
@@ -149,6 +155,7 @@
       const payload = await response.json().catch(() => ({}));
       if (!active || seq !== generation || sessionStorage.getItem(sessionKey)!==token) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
+        clearUnverifiedGratitude();
         if (!upgraded) status.textContent = '설문 연결을 확인 중이에요.';
         if(retry)retry.hidden=false;
         return;
@@ -173,7 +180,7 @@
       const promoted = Number(payload.level) === 2 &&
         count >= 1 && payload.provisional === true;
       const newlyPromoted = promoted && !upgraded;
-      lastReferrals=count;
+      lastReferrals=count;countKnown=true;
       renderState(promoted,count);
       if (newlyPromoted) window.dispatchEvent(new Event('beagu:level-state-change'));
       progress.hidden=true;
@@ -193,7 +200,7 @@
     } catch (error) {
       if (!active || seq !== generation || sessionStorage.getItem(sessionKey)!==token) return;
       if(error?.status===401||error?.status===403){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{level:1,validReferrals:0}}));}
-      else if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';
+      else {if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';clearUnverifiedGratitude();}
       if(retry)retry.hidden=false;
       if(error?.status===403)status.textContent='소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
       else if(error?.status===401)status.textContent='인증이 만료되었습니다. 다시 인증한 뒤 링크를 확인해 주세요.';

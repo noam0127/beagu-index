@@ -1,0 +1,47 @@
+/* v1.23.03 challenge-only; no shared CSS changes. */
+body.beagu-page-challenge #challengePublicPreview[hidden],
+body.beagu-page-challenge #certificate [hidden],
+body.beagu-page-challenge #challengeReferralPanel [hidden]{display:none!important}
+body.beagu-page-challenge #challengePublicPreview{display:grid;gap:14px;padding:0;margin:12px 0;text-align:center}.beagu-page-challenge .clean-welcome{display:grid;gap:14px;background:#f0f4fb;border-radius:18px;padding:24px 18px}.beagu-page-challenge .clean-welcome-icon{font-size:32px;line-height:1;color:#5076ab}.beagu-page-challenge .clean-preview-heading{text-align:left;margin:8px 0 0;font-size:17px}
+body.beagu-page-challenge #challengePublicTitle{margin:0;font-size:clamp(18px,4vw,24px)}
+body.beagu-page-challenge .clean-public-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+body.beagu-page-challenge .clean-public-actions .action{display:flex;justify-content:center;align-items:center;min-height:48px;min-width:0;width:100%;margin:0;padding:10px 12px;font-size:15px;line-height:1.4;box-sizing:border-box;border-radius:999px;background:#191919;color:#fff;border:1px solid #191919;text-decoration:none}body.beagu-page-challenge .clean-public-actions .action.secondary{background:transparent;color:#3455a5;border-color:#ccd6e5}
+body.beagu-page-challenge .clean-locked-preview{display:grid;gap:10px;padding:28px 12px;border:1px solid #d7dbe2;border-radius:14px;background:#f3f4f6;color:#65738b}
+body.beagu-page-challenge .clean-locked-preview>span:first-child{font-size:28px}
+body.beagu-page-challenge .clean-locked-preview>span:last-child{font-size:13px}body.beagu-page-challenge .clean-locked-ordinal{font-size:26px;font-weight:750;letter-spacing:.04em;color:#8290a9}body.beagu-page-challenge #challengePublicPreview>p{margin:0;font-size:14px;line-height:1.6}
+body.beagu-page-challenge #certificate .certificate-milestone{border:0;background:transparent;padding:0;box-shadow:none;outline:0}
+body.beagu-page-challenge #certificate .clean-ordinal-medals{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;letter-spacing:0}
+body.beagu-page-challenge #certificate .clean-ordinal-medal{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:4px 6px;font-size:12px;font-weight:750;line-height:1.4;color:#514765;letter-spacing:0;min-width:0;background:none;border:0}body.beagu-page-challenge #certificate .clean-ordinal-medal svg{display:block;max-width:100%;height:auto}body.beagu-page-challenge #certificate .clean-medal-label{font-size:12px;letter-spacing:0;text-align:center}
+body.beagu-page-challenge #certificateThanks{margin:12px auto 0;padding:12px 14px;font-size:14px;line-height:1.6;color:#514765;background:#f5effb;border:1px solid #dac3f4;border-radius:12px}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel .together-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel .together-share-actions>:is(button,a){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:44px;height:auto;padding:10px 6px;margin:0!important;font-size:.875rem;line-height:1.3;text-align:center;white-space:normal;border-radius:12px}
+body.beagu-page-challenge #challengeReferralPanel .together-share-actions>[hidden]+a{grid-column:1/-1}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel .challenge-referral-count-card{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:normal;gap:8px 12px;padding:14px 16px;margin-top:12px;min-height:0;border:1px solid #d5e3f3;border-radius:14px;text-align:left}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel[data-state="earned"] .challenge-referral-count-card{background:#f4ecff;border-color:#dac3f4}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel .challenge-referral-count-card h3{font-size:.875rem;line-height:1.4;margin:0;min-width:0}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel #challengeReferralCount{font-size:1.375rem;line-height:1.2;margin:0;text-align:right;max-width:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel :is(#challengeMilestoneProgress,#togetherReferralState,#challengeReferralCountHint,#challengeReferralThanks){grid-column:1/-1;min-width:0;margin:0}
+body.beagu-ui-page.beagu-page-challenge #challengeReferralPanel :is(#togetherReferralState,#challengeReferralCountHint,#challengeReferralThanks){font-size:.8125rem;line-height:1.5;text-align:left}
+body.beagu-page-challenge #challengeReferralThanks{border-top:1px solid #d5cbe5;padding-top:10px;color:#514765}
+
+body.beagu-page-challenge #challengePublicPreview .clean-welcome-icon,body.beagu-page-challenge #challengePublicPreview .clean-locked-preview svg{margin:0 auto}
+body.beagu-page-challenge #challengePublicPreview .clean-welcome>p{margin:0;color:#65738b;font-size:15px;line-height:1.6}
+body.beagu-page-challenge #challengeAccessPanel.clean-public-active.beagu-participation-host{display:none!important}
+body.beagu-page-challenge #certificate .clean-certificate-columns{display:flex;align-items:flex-start;justify-content:center;gap:0}
+body.beagu-page-challenge #certificate .clean-ordinal-column{flex:1 1 0;min-width:0;text-align:center}
+body.beagu-page-challenge #certificate #certificateColleagues{flex:1 1 0;min-width:0;text-align:center}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-column{padding-right:8px;box-sizing:border-box}
+body.beagu-page-challenge #certificate.clean-with-colleagues #certificateColleagues{border-left:1px solid #d8cbe9;padding-left:8px;box-sizing:border-box}
+body.beagu-page-challenge #certificate.clean-with-colleagues :is(#participantNo,#certificateColleagueCount){font-size:clamp(20px,5.5vw,32px);letter-spacing:-.04em;overflow-wrap:anywhere;line-height:1.3;color:#6935ac}
+body.beagu-page-challenge #certificate .clean-ordinal-medal.special{color:#79541a}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medals{gap:2px}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medal{padding:3px 2px;flex:0 1 auto;max-width:100%}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medal svg{width:64px;height:auto}
+body.beagu-page-challenge #certificate #certificateColleagueGratitude{display:flex;flex-direction:column;align-items:center;gap:3px;color:#6935ac;margin-top:12px}body.beagu-page-challenge #certificate #certificateColleagueGratitude[data-gold="true"]{color:#96702d}
+body.beagu-page-challenge #certificate #certificateColleagueGratitude span{font-size:30px;line-height:1.2}
+body.beagu-page-challenge #certificate #certificateColleagueGratitude small{font-size:12px;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+body.beagu-page-challenge #certificateThanks[data-gold="true"]{color:#79541a;background:#fff5dc;border-color:#d3a34a}
+
+body.beagu-page-challenge #certificate #certificateColleagueIcon{display:block;margin:0 auto;max-width:100%;height:auto}
+body.beagu-page-challenge #certificate #certificateColleagueGratitude[data-tone="silver"]{color:#718399}
+body.beagu-page-challenge #certificate #certificateColleagueGratitude[data-tone="gold"]{color:#96702d}

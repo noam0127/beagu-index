@@ -32,6 +32,11 @@
   }
   function authState(level,accountLevel=level,provisional=false){
     const display=level;
+    const preview=document.getElementById('challengePublicPreview');
+    if(preview)preview.hidden=level!==0;
+    if(preview)panel.classList.toggle('clean-public-active',level===0);
+    const heading=document.querySelector?.('#main-content>h1');
+    if(heading&&preview)heading.textContent=level===0?'챌린지':'2026 배구지수 챌린지';
     panel.dataset.accountLevel=String(Number(level)===2&&Number(accountLevel)===3?3:Number(level)||0);
     panel.dataset.provisional=String(provisional===true);
     const verified=Number(level)>=1;
@@ -191,6 +196,11 @@
       authState(Number(tier),account,provisional);
       window.dispatchEvent(new Event('beagu:challenge-verified-level-changed'));
     }
+  });
+  document.getElementById('challengePublicAuth')?.addEventListener('click',()=>{
+    if(document.getElementById('challengePublicPreview')?.hidden!==false)return;
+    if(document.getElementById('beaguParticipationCode'))window.dispatchEvent(new Event('beagu:participation-open'));
+    else {panel.classList.remove('clean-public-active');panel.scrollIntoView({block:'center'});input.focus();}
   });
   void verifyStored();
 })();

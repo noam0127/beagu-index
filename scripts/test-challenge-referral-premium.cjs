@@ -39,6 +39,7 @@ const session='b'.repeat(64);
 const storage=new Map(), copies=[], listeners={};
 let returned={link:referral,level:1,validReferrals:0,provisional:false};
 const mockWindow={
+  BeaguChallengeClean:require('../js/challenge-clean-court-v12303.js'),
   addEventListener(type,cb){(listeners[type]??=[]).push(cb);},
   dispatchEvent(event){(listeners[event.type]||[]).forEach(cb=>cb(event));}
 };
@@ -115,7 +116,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(el.challengeIdentityPanel.dataset.referralState,'earned');
   assert.equal(el.challengeReferralCount.textContent,'1건');
   assert.equal(el.challengeVipMedal.hidden,false);
-  assert.equal(el.certificateMedal.hidden,false);
+  assert.equal(el.certificateMedal.hidden,true);
   assert.equal(el.challengeReferralTitle.textContent,'나의 전용 조사 링크');
   assert.equal(el.challengeReferralLink.value,shortLink);
   await el.copyChallengeReferral.listeners.click();await tick();
@@ -124,14 +125,14 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   returned.validReferrals=10;
   emit('focus');await tick();
   assert.match(el.challengeReferralProgress.textContent,/누적 유효 추천 10건/);
-  assert.match(el.certificateThanks.textContent,/10명 달성/);
+  assert.equal(el.certificateThanks.textContent,mockWindow.BeaguChallengeClean.thanks(10));
   returned.validReferrals=26;
   emit('focus');await tick();
   assert.match(el.challengeReferralProgress.textContent,/누적 유효 추천 26건/);
-  assert.match(el.certificateThanks.textContent,/20명 달성/);
+  assert.equal(el.certificateThanks.textContent,mockWindow.BeaguChallengeClean.thanks(26));
   returned.validReferrals=31;
   emit('focus');await tick();
-  assert.match(el.certificateThanks.textContent,/30명 달성/);
+  assert.equal(el.certificateThanks.textContent,mockWindow.BeaguChallengeClean.thanks(31));
   emit('beagu:challenge-access-revoked');
   assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
   assert.equal(el.challengeIdentityPanel.classes.has('is-lv2'),false);
