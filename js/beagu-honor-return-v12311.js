@@ -29,7 +29,7 @@ root.document.addEventListener("click",e=>{
  const a=e.target?.closest?.("a.beagu-honor-medal,a.beagu-game-medal");
  if(!a||!a.getAttribute("href")?.startsWith("honor-hall.html?")||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  remember();
- if(root.parent!==root){try{root.parent.BeaguHonorReturn?.remember();a.target="_top";}catch{}}
+ if(root.parent!==root){a.target="_top";try{root.parent.BeaguHonorReturn?.remember();}catch{}}
 },true);
 root.addEventListener("pageshow",e=>{if(e.persisted&&capture){const v=consume(capture()?.surface);restoreScroll(v);}});
 root.BeaguHonorReturn=Object.freeze({sanitize,bind,remember,read,consume,restoreScroll});
