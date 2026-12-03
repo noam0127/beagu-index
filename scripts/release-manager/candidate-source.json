@@ -1,16 +1,15 @@
 {
   "schema": 1,
-  "version": "v1.19.00",
-  "name": "집중하는 코트",
-  "summary": "집중하는 코트 · 관리자 간편 업데이트 링크 입력 개선, 운영 코드 확인 실패·만료 시 적용 및 복원 차단, 기존 MFA·SHA·CI·관리자 승인 유지. 다른 기능 변경 없음.",
-  "branch": "dev/v1.19.00-update-only",
+  "version": "v1.20.10",
+  "name": "손안의 코트",
+  "summary": "손안의 코트 · 모바일 9점 메뉴와 레벨 버튼 정렬, 학교검색·지역검색 우선 6개 메뉴 및 커뮤니티, 구글형 여백 보존, 모바일 글자·터치·스크롤 반응 개선. PC·인증·공개권한·AI·MCP 유지. 개발 자동화는 비공개 도구로 분리.",
+  "branch": "dev/v1.20.10-mobile-integrated",
   "baseline": {
-    "version": "v1.18.00",
-    "sha": "a91e732bbc84526214e7c1b595d8c8dd9f1d2a99"
+    "version": "v1.19.00",
+    "sha": "42bd8ece4170d5dea735cccec745e248b4eeab26"
   },
-  "scope_type": "admin-release-update-only",
+  "scope_type": "public-ui-only",
   "tests": [
-    "v11403-citation-code-only.yml",
     "clean-release-validation.yml",
     "v11500-harmonious-browser.yml",
     "release-readiness-report.yml",
