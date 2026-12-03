@@ -28,7 +28,7 @@ assert.ok(sql.includes("grant execute on function public.beagu_2026_lv2_released
 const api=read('supabase/functions/beagu-level-api/index.ts');
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
- assert.ok(api.includes("level===2?await admin.rpc('beagu_2026_edited_read_v1'"));
+ releaseContract.assertEditionReadGate(api,JSON.parse(read('release-info.json')).version);
  assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"));
  assert.ok(api.includes("level===2?filterEdited2026Results(finalRow?.questions)"));
  assert.ok(api.includes("releaseMetrics(metrics.data||[],catalog.data||[],level,false)"));

@@ -47,6 +47,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: node tests/v12301-geography-contract.mjs
       - run: node tests/2026-lv2-bars.mjs
       - run: node tests/2026-school-empty-survey-cta.mjs
       - run: node tests/2026-approved-search-refresh.mjs
@@ -83,6 +84,15 @@ jobs:
           psql_local < tests/manual-master-fixture.sql
           psql_local < supabase/2026-manual-master-v1.sql
           psql_local < tests/manual-master-assertions.sql
+          docker rm -f "$container" >/dev/null
+          docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:16
+          for i in $(seq 1 40); do docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          geo_psql() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres; }
+          geo_psql < tests/edited-2026-fixture.sql
+          geo_psql < supabase/2026-edited-upload-v1.sql
+          geo_psql < supabase/2026-edited-upload-v11209.sql
+          geo_psql < sql/review-only-v12301-edition-geography.sql
+          geo_psql < tests/v12301-geography-fixture.sql
   manual-master-validation__browser:
     needs: scope
     if: ${{ needs.scope.outputs.run == 'true' }}

@@ -1,3 +1,4 @@
+import {validateGeography2026} from "../_shared/edited-geography-2026-v1.mjs";
 // Private reviewer endpoint. No authentication by participation code.
 // Reads are allowed only for allowlisted Supabase Auth AAL2 sessions.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
@@ -146,13 +147,17 @@ Deno.serve(async(request:Request)=>{
    }
   }
   if(input.action==="edited_2026_publish_snapshot"){
-   if(Object.keys(input).some(k=>!["action","matrix","metadata"].includes(k)))return send(origin,400,{error:"invalid_file"});
+   if(Object.keys(input).some(k=>!["action","matrix","metadata","national","regional","comparisonReview"].includes(k)))return send(origin,400,{error:"invalid_file"});
+   const hasComparison=Object.hasOwn(input,"national")||Object.hasOwn(input,"regional")||Object.hasOwn(input,"comparisonReview");
+   if(hasComparison&&input.comparisonReview!=="CONFIRM_REVIEWED_COMPARISONS")return send(origin,400,{error:"comparison_review_required"});
    try{
     if(certifiedBasics.version!=="schoolinfo-2026-certified-v1"||certifiedBasics.source_year!==2026||certifiedBasics.rows.length!==6277)throw Error("BASICS_SOURCE");
     const basics=new Map(certifiedBasics.rows.map(row=>[String(row[0]),row]));
     const {rows,verification}=projectEditedSnapshot(input.matrix,input.metadata,catalog,basics);
     // Existing owner/MFA check above; existing transactional publish RPC below.
-    const {data,error}=await db.rpc("beagu_2026_edited_publish_v1",{p_actor:actor,p_session:claims.session_id,p_rows:rows});
+    const comparisons=hasComparison?validateGeography2026(input.matrix,input.national,input.regional):null;
+    const args={p_actor:actor,p_session:claims.session_id,p_rows:rows};
+    const {data,error}=hasComparison?await db.rpc("beagu_2026_edited_publish_geography_v1",{...args,p_comparisons:comparisons}):await db.rpc("beagu_2026_edited_publish_v1",args);
     if(error||data?.ok!==true||data.schools!==verification.schools)return send(origin,409,{error:"edited_file_rejected"});
     return send(origin,200,{ok:true,schools:data.schools,eligible:verification.eligible});
    }catch(e){

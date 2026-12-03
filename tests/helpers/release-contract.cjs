@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const MILESTONES=Object.freeze({
   "manualEditionLv2": "v1.12.09",
+  "editionBoundGeography": "v1.23.01",
   "representativePrivacy": "v1.12.09.3",
   "surveyDisclosure": "v1.11.22",
   "surveyCardMetadata": "v1.11.23.1",
@@ -28,4 +29,24 @@ function validateCandidate(root=path.resolve(__dirname,'../..')){
  assert.ok(Array.isArray(roadmap.versions));const matches=roadmap.versions.filter(v=>v.version===info.version);assert.equal(matches.length,1,'candidate must occur exactly once in roadmap');assert.equal(matches[0].name,info.name,'roadmap and candidate name mismatch');
  return info;
 }
-module.exports={MILESTONES,compare,hasFeature,validateCandidate};
+// The newer RPC reads the registered school and comparison data in one SQL
+// statement snapshot. Retain the original Lv2 conditional and fallback gate.
+function assertEditionReadGate(source,version){
+ if(!hasFeature('editionBoundGeography',version)){
+  assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+  return;
+ }
+ assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_school_geography_read_v1',\{p_school_id:id\}\):\{data:\{active:false,schools:\{\}\},error:null\}/);
+ assert.match(source,/if\(level===2&&edited\.error\?\.code==='PGRST202'\)edited=await admin\.rpc\('beagu_2026_edited_read_v1',\{p_ids:\[id\],p_level:2\}\)/);
+ assert.match(source,/level>verifiedLevel/);
+ assert.match(source,/if\(year===2026\)\{\s*if\(Number\(session\.access_level\)<2\)return send/);
+ assert.match(source,/schoolGeography2026=level===2&&/);
+}
+function editionGeographySource(path,version){
+ return hasFeature('editionBoundGeography',version)&&[
+  'supabase/functions/beagu-level-api/index.ts',
+  'supabase/functions/beagu-2026-review-admin/index.ts',
+  'supabase/functions/_shared/edited-geography-2026-v1.mjs'
+ ].includes(path);
+}
+module.exports={MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

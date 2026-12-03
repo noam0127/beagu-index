@@ -1,3 +1,4 @@
+import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
@@ -210,6 +211,13 @@ Deno.serve(async(req:Request)=>{
     if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
     const year=Number(body.year);
     const region=typeof body.region==='string'?body.region.trim():'';
+    if(year===2026){
+      if(Number(session.access_level)<2)return send({error:'ACCESS_DENIED'},403,origin);
+      if(!geographyRegions2026.includes(region))return send({error:'INVALID_COMPARISON'},400,origin);
+      const {data,error}=await admin.rpc('beagu_2026_geography_read_v1',{p_region:region});
+      if(error||!Array.isArray(data))return send({error:'COMPARISONS_UNAVAILABLE'},503,origin);
+      return send({year,region,source:'registered-edition-comparisons',fullPopulationVerified:false,items:safeGeography2026(data,region)},200,origin);
+    }
     if(![2023,2024,2025].includes(year)||!/^[가-힣A-Za-z·\s]{2,24}$/.test(region))
       return send({error:'INVALID_COMPARISON'},400,origin);
     const fields='question_id,scope,mode_option,mean_option,comparison_kind';
@@ -301,7 +309,8 @@ Deno.serve(async(req:Request)=>{
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
   // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
-  const edited=level===2?await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2}):{data:{active:false,schools:{}},error:null};
+  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
+  if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
@@ -583,7 +592,8 @@ Deno.serve(async(req:Request)=>{
   }
   const finalRow=level===2&&edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
-  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
+  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
 });
 

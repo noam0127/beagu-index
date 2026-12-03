@@ -45,15 +45,16 @@ async function get(url,token){
  while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>max){await reader.cancel();throw Error("편집본이 너무 큽니다.");}s+=d.decode(value,{stream:true});}
  return JSON.parse(s+d.decode());
 }
-async function read(ref,token){
+async function read(ref,token,includeComparisons=false){
  const base=new URL("https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(ref.id));
- for(const name of ["등록검증","등록정보"])base.searchParams.append("ranges","'"+name+"'");
+ const names=includeComparisons?["등록검증","등록정보","2026 전국평균","2026 지역평균"]:["등록검증","등록정보"];
+ for(const name of names)base.searchParams.append("ranges","'"+name+"'");
  base.searchParams.set("prettyPrint","false");
  base.searchParams.set("fields","spreadsheetId,sheets(properties(title,sheetType,gridProperties(rowCount,columnCount)),data(startRow,startColumn,rowData(values(userEnteredValue))))");
  const payload=await get(base.toString(),token);
- if(payload.spreadsheetId!==ref.id||!Array.isArray(payload.sheets)||payload.sheets.length!==2)throw Error("등록 탭이 올바르지 않습니다.");
- return ["등록검증","등록정보"].map((name,k)=>{
-  const width=k===0?79:2,maxRows=k===0?10001:100;
+ if(payload.spreadsheetId!==ref.id||!Array.isArray(payload.sheets)||payload.sheets.length!==names.length)throw Error("등록 탭이 올바르지 않습니다.");
+ return names.map((name,k)=>{
+  const width=[79,2,16,16][k],maxRows=[10001,100,250,4250][k];
   const matches=payload.sheets.filter(s=>s.properties?.title===name),s=matches[0],p=s?.properties;
   if(matches.length!==1||p.sheetType!=="GRID"||p.gridProperties?.columnCount!==width||p.gridProperties?.rowCount>maxRows||s.data?.length!==1)throw Error("등록 탭 구조를 확인하세요.");
   const grid=s.data[0];if((grid.startRow??0)!==0||(grid.startColumn??0)!==0||!Array.isArray(grid.rowData)||grid.rowData.length>maxRows)throw Error("등록 탭 구조를 확인하세요.");

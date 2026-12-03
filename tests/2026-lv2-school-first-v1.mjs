@@ -19,7 +19,7 @@ assert.match(source,/학교별 공개 결과를 대표 보기로 표시하며 �
 assert.match(source,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
- assert.match(backend,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
+ releaseContract.assertEditionReadGate(backend,JSON.parse(read('release-candidate.json')).version);
  assert.match(backend,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
  assert.match(backend,/level===2\?filterEdited2026Results\(finalRow\?\.questions\)/);
  assert.doesNotMatch(backend,/beagu_2026_lv2_released_question_results/);
