@@ -11,7 +11,7 @@ const compact=[
  {robot:true,width:375,pages:['index.html','school-report.html'],interactive:false}
 ];
 const retired=require('./retired-test-paths-v122.json');
-const safe=new Set([...retired,'tests/helpers/retired-test-paths-v122.json','tests/v122-retired-test-dependencies.cjs','scripts/test-school-first-landing.cjs','scripts/test-participation-browser.cjs','.github/workflows/v121-authorization-privacy.yml','release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
+const safe=new Set([...retired,'tests/site-release-packaging.py','tests/helpers/retired-test-paths-v122.json','tests/v122-retired-test-dependencies.cjs','scripts/test-school-first-landing.cjs','scripts/test-participation-browser.cjs','.github/workflows/v121-authorization-privacy.yml','release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
 function isCompact(paths){return Array.isArray(paths)&&paths.length>0&&paths.every(p=>safe.has(p)||/^docs\/releases\/[^/]+\.md$/.test(p));}
 function plan(pages,paths){
  const full=[false,true].flatMap(robot=>(robot?[1280,375]:[1280,320,360,375,390,430,768]).map(width=>({robot,width,pages:[...pages],interactive:!robot})));

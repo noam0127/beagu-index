@@ -14,6 +14,11 @@ for(const p of candidates){
   if(!src.includes(name))continue;
   // Controller invokes these checks only inside the historical pre-v1.21 archive branch.
   if(p==='.github/workflows/beagu-release-controller.yml'&&['test-class-diary-progress.cjs','test-class-diary-play-page.cjs','test-class-diary-semester.cjs'].includes(name)&&src.includes('Version-aware archive contract.')&&src.includes('if [ "$retired" = yes ]; then'))continue;
+  // Packaging retains only version-gated legacy assertions, never invokes the retired test.
+  if(p==='tests/site-release-packaging.py'&&name==='test-class-diary-progress.cjs'&&src.includes(">= (1,22,0):")){
+   const matches=src.split('\n').filter(l=>l.includes(name)).map(l=>l.trim());
+   if(matches.length===2&&matches.every(l=>l==="assert (root/'scripts/"+name+"').is_file(), 'historical source retained'"||l==="assert (worker.OUTPUT / 'scripts/"+name+"').is_file(), 'legacy controller checks retained'"))continue;
+  }
   findings.push(p+': '+name);
  }
 }

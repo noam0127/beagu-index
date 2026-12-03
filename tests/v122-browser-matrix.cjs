@@ -11,3 +11,4 @@ a.equal(isCompact(['docs/releases/v122.md']),true);
 a.throws(()=>plan(pages.filter(x=>x!=='index.html'),['release-info.json']));
 console.log('PASS compact 24 page visits, full 189 page fallback, critical desktop/mobile and unknown-change fail-closed');
 const lp=landingPlan(['scripts/test-school-first-landing.cjs']);a.equal(lp.home.length+lp.static.length*7+lp.guides.length*9,27);const fullLanding=landingPlan(['index.html']);a.equal(fullLanding.home.length+fullLanding.static.length*7+fullLanding.guides.length*9,108);a.equal(landingPlan(null,true).home.length,1);console.log('PASS landing matrix 108 -> 27 and separate WebKit representative case');
+a.equal(isCompact(['tests/site-release-packaging.py']),true);console.log('PASS packaging history-only adjustment retains compact eligibility');

@@ -27,7 +27,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     await hero.waitFor({state:'visible'});
     const rising=await page.locator('#beaguInterest[data-interest-home="true"]').count()>0;
     const compact=rising||await hero.locator('.beagu-home-quicklinks').count()>0;
-    assert.equal(await hero.locator('h1').innerText(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
+    assert.equal((await hero.locator('h1').innerText()).trim(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
     const fonts=await page.evaluate(async()=>{const faces=await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Pretendard','선생님 학교')));return faces.map(f=>f.some(x=>x.status==='loaded'))});
     assert.deepEqual(fonts,[true,true,true]);assert.deepEqual(failed,[]);
     const metrics=await page.evaluate(({compact,rising})=>{
