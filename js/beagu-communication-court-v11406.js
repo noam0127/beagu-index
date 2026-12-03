@@ -19,6 +19,8 @@ if(compare)compare.textContent='비교';
 if(play){play.textContent='플레이';play.classList.remove('beagu-human-nav-extra');}
 
 if(challenge)challenge.textContent='챌린지';
+// Rename existing survey navigation only; keep form CTA and route unchanged.
+links.forEach(function(a){if(a.getAttribute('href')==='survey.html'){a.textContent='참여•통계';a.setAttribute('aria-label','참여•통계');}});
 if(community&&!community.querySelector('.beagu-community-text')){
   var label=document.createElement('span');label.className='beagu-community-text';
   var name=document.createElement('span');name.textContent='커뮤니티';
@@ -33,7 +35,7 @@ var originalNodes=Array.from(nav.childNodes);
 var originalLinks=Array.from(nav.querySelectorAll(':scope > a[href]')).map(function(a){
  return {a:a,nodes:Array.from(a.childNodes),extra:a.classList.contains('beagu-human-nav-extra')};
 });
-var mobileRoutes=[['index.html','학교검색'],['search.html','지역검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','조사 참여']];
+var mobileRoutes=[['index.html','학교검색'],['search.html','지역검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계']];
 var surveyFallback=null;
 function mobileMenu(){
  var mobile=narrow.matches;
