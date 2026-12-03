@@ -24,3 +24,8 @@ a.beagu-game-medal{text-decoration:none}
 .glory-points:has(>.beagu-honor-trophy-slot){flex-wrap:wrap}.glory-points>.beagu-honor-trophy-slot{margin-inline-start:auto}
 .beagu-interest-item:has(>.beagu-honor-list-slot:not([hidden])){display:flex;align-items:center;flex-wrap:wrap;gap:4px}.beagu-interest-item>.beagu-interest-link{min-width:0;flex:1 1 180px}
 @media(max-width:390px){.beagu-honor-trophy-slot{margin-inline-start:0}.beagu-honor-medal{min-height:32px}.beagu-honor-list-slot .beagu-honor-medal-label{display:none}.school-count-pair:has(>.beagu-honor-medal){flex-wrap:wrap;max-width:100%}}
+
+/* Game results: awards are separate from local score, replay and image-save actions. */
+.beagu-honor-result-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0;margin:6px 0}
+.beagu-honor-result-slot:empty{display:none}.beagu-honor-result-slot>.beagu-honor-list-slot{max-width:100%}
+.beagu-honor-result-slot a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
