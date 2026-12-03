@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import releaseContract from './helpers/release-contract.cjs';
 import {readFileSync} from 'node:fs';
 import {runInNewContext,Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
@@ -34,7 +35,7 @@ assert.ok(css.includes('display:none!important'),'Legacy inline forms hidden, no
 assert.ok(css.includes('#tierCodeForm.beagu-participation-legacy'),
  'School report legacy auth form remains hidden when shared verification dialog is present');
 const report=read('school-report.html');
-if(/"version":\s*"v1\.23\.05"/.test(read('release-info.json'))||report.includes('id="tier2"')){
+if(releaseContract.hasFeature('openingCourtWelcome',JSON.parse(read('release-info.json')).version)){
  for(const level of [0,1,2])assert.ok(report.includes('id="tier'+level+'"'));
  assert.doesNotMatch(report,/id="tier(?:Submit|CodeForm)"|function loginTier\(/);
  assert.ok(report.includes("detail:{targetLevel:level}"));

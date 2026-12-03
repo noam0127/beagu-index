@@ -74,8 +74,10 @@ async function ensureOpen(page){
 async function login(page,code,expected,expectWelcome=false){
  await ensureOpen(page);
  await page.locator('#beaguParticipationCode').fill(code);
+ const claimResponse=expected===2?page.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='POST'&&r.request().postDataJSON()?.action==='claim_level2_welcome'):null;
  await page.locator('#beaguParticipationSubmit').click();
  await headerState(page,expected);
+ if(claimResponse){const response=await claimResponse;assert.equal((await response.json()).firstLevelUp,expectWelcome,'Actual claim response matches first/repeat visit');}
  await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
  if(expectWelcome){
   const welcome=page.locator('dialog.beagu-level2-welcome');await welcome.waitFor({state:'visible'});
