@@ -118,11 +118,32 @@ function historicalList(item,id,level){
  if(!historicalIndex)void loadHistorical().then(ok=>{if(ok&&item.isConnected&&host.parentNode===item){const n=mountParticipation(host,historicalRecord(id,0),historicalPolicy(0));host.hidden=!n;}});
  return n;
 }
+let accessEpoch=0;
+function listTrophies(item,id,level,currentLevel){
+ if(!item||![1,2].includes(level)||typeof currentLevel!=="function"||!root.BeaguGameRankUI?.loader)return;
+ const epoch=accessEpoch;
+ const host=el("span","beagu-honor-list-slot beagu-game-medals");host.hidden=true;host.dataset.beaguHonorProtected="1";item.append(host);
+ root.BeaguGameRankUI.loader.load().then(snapshot=>{
+  if(epoch!==accessEpoch||!item.isConnected||host.parentNode!==item||currentLevel()!==level){host.remove();return;}
+  if(!wireTrophies(host,id,snapshot,level))host.remove();
+ }).catch(()=>host.remove());
+}
+function bootHall(){
+ if(!doc.getElementById("honor-live"))return;
+ const epoch=accessEpoch,id=new URLSearchParams(location.search).get("school_id");
+ void loadHistorical().then(ok=>{
+  if(epoch!==accessEpoch||!ok)return;
+  const record=historicalRecord(id,0);
+  mountHall({policy:historicalPolicy(0),schools:record?[{...record,name:"선택 학교"}]:[]});
+ });
+}
 function clearSensitive(){
+ accessEpoch++;
  doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.remove();});
  const hall=doc.getElementById("honor-live");if(hall)hall.replaceChildren(el("p","honor-status","열람 권한을 다시 확인해 주세요."));
 }
 root.addEventListener("beagu:participation-logged-out",clearSensitive);
 root.addEventListener("beagu:level-state-change",clearSensitive);
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,clearSensitive});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,clearSensitive});
+bootHall();
 })(window,document);
