@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "PR 392",
+  "head": "05295899eeba236bd9e0f71d22bea3f9476079e6",
+  "success": [
+    47040428364,
+    47040428380,
+    47040428406,
+    47040428465,
+    47040428337
+  ],
+  "failure": [
+    {
+      "id": 47040428392,
+      "reason": "class-diary legacy presence assertion"
+    },
+    {
+      "id": 47040428432,
+      "reason": "stale candidate: live SHA changed"
+    },
+    {
+      "id": 47040428378,
+      "reason": "upstream failed"
+    }
+  ],
+  "note": "Historical evidence only, never treat as success at a new SHA. Shared source changes require new full verification."
+}

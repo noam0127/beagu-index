@@ -50,8 +50,18 @@ with tempfile.TemporaryDirectory() as temp:
                 assert resolved.split('/')[0] not in blocked, 'public dependency excluded: '+str(page.relative_to(worker.OUTPUT))
                 assert not resolved.startswith('publications/human/'), 'human manuscript link: '+str(page.relative_to(worker.OUTPUT))
         assert (worker.OUTPUT / 'agents/index.json').is_file(), 'AI discovery retained'
-        assert (worker.OUTPUT / 'scripts/test-class-diary-progress.cjs').is_file(), 'existing trusted controller prepublication checks retained'
-        assert (worker.OUTPUT / 'supabase/functions/class-diary-progress-v1/index.ts').is_file(), 'controller check dependency retained pending separate approval'
+        version=json.loads((worker.OUTPUT/'release-info.json').read_text())['version']
+        retired=tuple(map(int,version.lstrip('v').split('.')[:3])) >= (1,21,0)
+        if retired:
+            for p in ('postit.html','teacher-class-diary.html','teacher-class-diary-entry.html','teacher-class-diary-play.html'):
+                text=(worker.OUTPUT/p).read_text(encoding='utf-8')
+                assert '종료된 서비스입니다' in text and '<script' not in text.lower() and '<form' not in text.lower()
+            for pattern in ('assets/class-diary','js/postit*','js/class-diary*','styles/postit*','styles/class-diary*','js/challenge-level3-v1.js','js/challenge-member-auth-v1.js','js/beagu-admin-members-v1.js','supabase/functions/beagu-postit-api-v1','supabase/functions/class-diary-*','supabase/functions/beagu-admin-members-v1'):
+                assert not list(worker.OUTPUT.glob(pattern)), 'retired executable leaked '+pattern
+            assert (root/'scripts/test-class-diary-progress.cjs').is_file(), 'historical source retained'
+        else:
+            assert (worker.OUTPUT / 'scripts/test-class-diary-progress.cjs').is_file(), 'legacy controller checks retained'
+            assert (worker.OUTPUT / 'supabase/functions/class-diary-progress-v1/index.ts').is_file(), 'legacy controller dependency retained'
     if (root / "go/survey/index.html").exists():
         for route in ("", "survey", "game", "game-end", "archive", "legacy"):
             assert (worker.OUTPUT / "go" / route / "index.html").is_file(), "missing permanent route: " + route

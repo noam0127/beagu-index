@@ -39,6 +39,15 @@ async function main(){
     for(const j of jobs.jobs.filter(j=>j.name!=='scope'))assert.equal(j.conclusion,scope.groups.includes(w.id===null?'':WORKFLOWS.find(x=>x.path===w.path).id)?'success':'skipped','group selection evidence mismatch: '+j.name);
    }
    await live(record,sha);
+   // The trusted default-branch publisher still executes its own archive checks.
+   // A candidate must never be registered if that publisher cannot build the retired archive.
+   const controllerUrl='https://api.github.com/repos/'+REPO+'/contents/.github/workflows/beagu-release-controller.yml?ref=main';
+   const current=await read(controllerUrl);
+   const activeController=Buffer.from(String(current.content||''),'base64').toString('utf8');
+   if(!activeController.includes('Version-aware archive contract.')||!activeController.includes('retired public path:')){
+    write({schema:1,version:record.version,sha,baseline,scope,ci,status:'BLOCKED_CONTROLLER_MIGRATION',releaseEligible:false,note:'Default-branch publisher is unchanged; separate owner authorization required.'});
+    throw Error('trusted publisher still requires retired class diary source');
+   }
    const final=evaluate(await read(url),sha,{selfId:runId});assert.ok(final.upstreamReady,'CI attempt changed');
    write({schema:1,version:record.version,sha,baseline,scope,ci:final,status:'AWAIT_OFFICIAL_SUCCESS',releaseEligible:false,note:'The official workflow must itself finish successfully; admin MFA and explicit approval are still required.'});
    console.log('PASS five upstream CI, exact SHA and attempt, scope evidence, live ancestry. Await official workflow completion.');return;
