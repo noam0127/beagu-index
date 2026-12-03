@@ -23,3 +23,10 @@
 /styles/challenge-postit-unity-v1.css export-ignore
 /supabase/functions/beagu-postit-api-v1 export-ignore
 /supabase/functions/class-diary-* export-ignore
+
+/assets/class-diary export-ignore
+/assets/class-diary/** export-ignore
+/js/beagu-admin-members-v1.js export-ignore
+/supabase/functions/beagu-admin-members-v1 export-ignore
+/scripts/test-class-diary* export-ignore
+/scripts/build-class-diary* export-ignore

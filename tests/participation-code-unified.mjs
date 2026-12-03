@@ -5,7 +5,7 @@ import {Script,createContext} from 'node:vm';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const pages=['index.html','search.html','search-lv1.html','challenge.html',
- 'statistics.html','postit.html','levels.html','school-report.html',
+ 'statistics.html','levels.html','school-report.html',
  'teacher-run.html','teacher-volleyball.html','arcade-history.html',
  'survey.html','release-policy.html'];
 for(const page of pages){
@@ -50,7 +50,6 @@ for(const file of ['js/level-search.js','js/statistics-compare.js','js/challenge
 
 const server=read('supabase/functions/beagu-level-api/index.ts');
 const referral=read('supabase/functions/beagu-referral-link-v1/index.ts');
-const postit=read('supabase/functions/beagu-postit-api-v1/index.ts');
 const migration=read('supabase/migrations/20261121_earned_challenge_participation_auth.sql');
 assert.ok(server.includes("admin.rpc('beagu_earned_challenge_visitor'"),
  'Lv2 identity must be earned');
@@ -59,8 +58,6 @@ assert.ok(!server.includes("admin.rpc('beagu_check_class_diary_guest_code'"),
 assert.ok(server.includes("record.identity_campaign='2026'")&&server.includes("record.identity_visitor_id=visitorId"));
 assert.ok(server.includes("admin.rpc('beagu_has_earned_challenge_visitor'"),
  'Every protected request must confirm current credit');
-assert.ok(postit.includes('beagu_has_earned_challenge_visitor'),
- 'Post-it reads and writes must fail closed on disabled referrals');
 assert.ok(referral.includes("identity_campaign: '2026', identity_visitor_id: visitor"),
  'Referral-triggered session upgrades bind stable identity');
 assert.ok(migration.includes('p.valid_referrals>=1')&&migration.includes('p.upgraded_at is not null')

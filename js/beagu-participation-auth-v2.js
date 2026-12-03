@@ -47,7 +47,6 @@
   </nav>
  </section>`;
  document.body.append(modal);
- modal.querySelector('#beaguAccountEntry')?.addEventListener('click',()=>{close();});
  const heading=modal.querySelector('#beaguParticipationTitle');
  const description=modal.querySelector('#beaguParticipationDescription');
  const label=modal.querySelector('#beaguParticipationCodeLabel');
