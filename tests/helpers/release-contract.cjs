@@ -9,6 +9,7 @@ const MILESTONES=Object.freeze({
   "editionBoundGeography": "v1.23.01",
   "nationwideRankingSnapshot": "v1.23.02",
   "schoolGameTrophies": "v1.23.04",
+  "openingCourtWelcome": "v1.23.05",
   "representativePrivacy": "v1.12.09.3",
   "surveyDisclosure": "v1.11.22",
   "surveyCardMetadata": "v1.11.23.1",

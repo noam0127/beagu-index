@@ -33,8 +33,12 @@ assert.ok(css.includes('@media(max-width:760px)')&&css.includes('.beagu-particip
 assert.ok(css.includes('display:none!important'),'Legacy inline forms hidden, not silently called');
 assert.ok(css.includes('#tierCodeForm.beagu-participation-legacy'),
  'School report legacy auth form remains hidden when shared verification dialog is present');
-assert.ok(read('school-report.html').includes('id="tierSubmit" type="submit">Lv.1 인증</button>'),
- 'School report fallback submit matches Level1 label');
+const report=read('school-report.html');
+if(/"version":\s*"v1\.23\.05"/.test(read('release-info.json'))||report.includes('id="tier2"')){
+ for(const level of [0,1,2])assert.ok(report.includes('id="tier'+level+'"'));
+ assert.doesNotMatch(report,/id="tier(?:Submit|CodeForm)"|function loginTier\(/);
+ assert.ok(report.includes("detail:{targetLevel:level}"));
+}else assert.ok(report.includes('id="tierSubmit" type="submit">Lv.1 인증</button>'),'School report fallback submit matches Level1 label');
 assert.ok(!unified.includes('고유번호 인증') && !unified.includes('beaguLevelUpOverlay'),
  'Global shared UI does not resurrect removed identity-code auth button');
 

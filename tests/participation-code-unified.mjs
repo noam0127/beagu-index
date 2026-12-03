@@ -44,7 +44,12 @@ assert.match(css,/\.beagu-participation-host \.beagu-participation-legacy/);
 assert.ok(!css.includes('display:contents'));
 assert.ok(css.includes('#tierCodeForm.beagu-participation-legacy'), 'School report legacy form hidden behind the shared dialog');
 assert.ok(!ui.includes('고유번호 인증')&&!ui.includes('beaguLevelUpOverlay'), 'No retired identity-code button or overlay');
-assert.match(read('school-report.html'),/id="tierSubmit" type="submit">Lv\.1 인증<\/button>/, 'School report fallback label is consistent');
+if(releaseContract.hasFeature('openingCourtWelcome',JSON.parse(read('release-info.json')).version)){
+ const report=read('school-report.html');for(const n of [0,1,2])assert.equal((report.match(new RegExp('id="tier'+n+'"','g'))||[]).length,1);
+ assert.doesNotMatch(report,/id="tier(?:Submit|CodeForm)"|function loginTier\(/,'One shared authentication form');
+ assert.match(report,/new CustomEvent\('beagu:participation-open',\{detail:\{targetLevel:level\}\}\)/);
+ assert.match(ui,/checked\.provisional===false/);assert.match(ui,/request\('claim_level2_welcome',\{welcomeVersion:1\},result\.token,1400\)/);
+}else assert.match(read('school-report.html'),/id="tierSubmit" type="submit">Lv\.1 인증<\/button>/, 'School report fallback label is consistent');
 for(const file of ['js/level-search.js','js/statistics-compare.js','js/challenge-access-v1.js','school-report.html'])
  assert.ok(read(file).includes('beagu:participation-authenticated'),'Page state sync '+file);
 

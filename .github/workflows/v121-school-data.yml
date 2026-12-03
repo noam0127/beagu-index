@@ -93,6 +93,7 @@ jobs:
           geo_psql < supabase/2026-edited-upload-v11209.sql
           geo_psql < sql/review-only-v12301-edition-geography.sql
           geo_psql < tests/v12301-geography-fixture.sql
+          bash tests/v12305-welcome-fixture.sh "$container"
   manual-master-validation__browser:
     needs: scope
     if: ${{ needs.scope.outputs.run == 'true' }}

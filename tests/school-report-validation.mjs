@@ -13,7 +13,8 @@ try{
   const check=spawnSync(process.execPath,['--check',temp],{encoding:'utf8'});
   assert.equal(check.status,0,check.stderr||check.stdout);
 }finally{fs.unlinkSync(temp)}
-for(const item of ['id="tierSelector"','id="tierCodeForm"','id="approvedSummary"','function publicYearDB','function questionCatalogDB','function protectedReport','function loginTier','tier-locked','Lv.2']){
+const tierControls=html.includes('id="tier2"')?['id="tier0"','id="tier1"','id="tier2"','function chooseTier','targetLevel:level']:['id="tierCodeForm"','function loginTier'];
+for(const item of ['id="tierSelector"',...tierControls,'id="approvedSummary"','function publicYearDB','function questionCatalogDB','function protectedReport','tier-locked','Lv.2']){
   assert.ok(html.includes(item),'Missing report control: '+item);
 }
 assert.ok(html.includes('beagu-level-api'),'Protected report must use server-side token validation');
