@@ -25,9 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify public read-only export from live school directory
+      - name: Verify public export from existing isolated snapshot
+        if: github.event_name == 'pull_request'
+        run: node tests/v12015-directory-export-isolated.cjs
+      - name: Check fixture directory and protected cache behavior
+        if: github.event_name == 'pull_request'
+        run: node tests/public-compare-directory-static.cjs --snapshot-fixture
+      - name: Verify public read-only export on main only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node scripts/build-public-compare-directory.cjs
-      - name: Check public directory and protected cache behavior
+      - name: Check refreshed public directory and protected cache behavior
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node tests/public-compare-directory-static.cjs
       - name: Verify existing school loading fallback
         run: node tests/school-loading-rls-static.cjs

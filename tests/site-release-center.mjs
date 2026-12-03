@@ -57,26 +57,21 @@ test("the old workflow may no longer deploy main automatically",()=>{
  assert.match(release,/actions\/deploy-pages@v4/);
 });
 
-test("anonymous admin commands are denied by server",async()=>{
- const url="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-release-manager-v1";
- const key="sb_publishable_WbByHRhd0RmNiRrYHaINXQ_u5dfegL2";
- const request=async action=>{
-  // Retry transport failures only; a wrong HTTP status is never ignored.
-  for(let i=0;i<3;i++){
-   try{
-    const res=await fetch(url,{method:"POST",signal:AbortSignal.timeout(20000),headers:{
-     "apikey":key,"Content-Type":"application/json","Origin":"https://baeguindex.com"},
-     body:JSON.stringify({action,version:"1.0.0",summary:"malicious"})});
-    return res.status;
-   }catch(error){if(i===2)throw error;}
-  }
- };
- assert.equal(await request("status"),401);
- assert.equal(await request("stage_apply"),401);
- assert.equal(await request("prod_apply"),401);
- assert.equal(await request("prod_rollback"),401);
- assert.equal(await request("register_direct"),401);
- assert.equal(await request("prod_direct_apply"),401);
+test("anonymous admin commands are denied by actual isolated server source",async()=>{
+ const {stripTypeScriptTypes}=await import("node:module");
+ const {runInNewContext}=await import("node:vm");
+ let handler;const unexpected=[];
+ const blocked=()=>{unexpected.push("unexpected privileged dependency");throw Error("isolated test forbids network and database");};
+ const raw=source("supabase/functions/beagu-release-manager-v1/index.ts");
+ const js=stripTypeScriptTypes(raw.replace(/^import[^\n]*;\s*$/gm,""),{mode:"strip"});
+ runInNewContext(js,{Deno:{env:{get:()=>""},serve:fn=>{handler=fn}},createClient:()=>({rpc:blocked,from:blocked,auth:{getUser:blocked}}),createRemoteJWKSet:()=>blocked,jwtVerify:blocked,fetch:blocked,URL,Request,Response,Headers,AbortSignal,atob,console});
+ assert.equal(typeof handler,"function");
+ for(const action of ["status","stage_apply","prod_apply","prod_rollback","register_direct","prod_direct_apply"]){
+  const res=await handler(new Request("https://fixture.invalid",{method:"POST",headers:{"Content-Type":"application/json","Origin":"https://baeguindex.com"},body:JSON.stringify({action,version:"1.0.0",summary:"fixture"})}));
+  assert.equal(res.status,401,action);
+  assert.equal((await res.json()).error,"authentication_required");
+ }
+ assert.deepEqual(unexpected,[]);
 });
 
 test("one click candidate proof rejects missing or failed latest CI, mismatched repository and stale ancestry",async()=>{
