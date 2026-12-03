@@ -46,7 +46,7 @@
   let lastValidatedToken='';
   let lastVerifiedAt=-Infinity;
   const getToken=()=>{
-    try { return sessionStorage.getItem(KEY)||''; } catch (_) { return ''; }
+    try { return localStorage.getItem(KEY)||''; } catch (_) { return ''; }
   };
   // The same auth card remains in place at Lv.0, Lv.1 and Lv.2.
   // Use only the server-verified badge event; never upgrade from a typed code alone.
@@ -103,7 +103,7 @@
       if(seq!==generation||getToken()!==token)return;
       if(response.status===401||response.status===403){
         lastValidatedToken='';
-        try{if(getToken()===token)sessionStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+        try{if(getToken()===token)localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
         setState('0','Lv.0','현재 Lv.0 · 인증 만료 · 레벨 안내 보기');
         return;
       }
@@ -120,7 +120,7 @@
         setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel);
       }else{
         lastValidatedToken='';
-        try{if(getToken()===token){sessionStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}}catch(_){}
+        try{if(getToken()===token){localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}}catch(_){}
         setState('0','Lv.0','현재 Lv.0 · 레벨 안내 보기');
       }
     }catch(_){
@@ -147,6 +147,12 @@
     },120);
   };
   window.addEventListener('beagu:level-state-change',refreshNow);
+  window.addEventListener('storage',event=>{
+    if(event.storageArea===localStorage&&(event.key===KEY||event.key===null)){
+      try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+    }
+  });
   window.addEventListener('beagu:challenge-access-granted',refreshNow);
   window.addEventListener('beagu:challenge-access-revoked',refreshNow);
   window.addEventListener('pageshow',event=>{if(event.persisted)void refreshNow();});

@@ -71,7 +71,7 @@
     state.public2026.clear();state.public2026Checked.clear();state.public2026Loading.clear();state.public2026Error.clear();
     elements.lv2Code.value='';
     elements.lv2Message.textContent='';
-    if(removeStored){try{sessionStorage.removeItem(SESSION_KEY)}catch(_){}}
+    if(removeStored){try{localStorage.removeItem(SESSION_KEY)}catch(_){}}
     window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage(message);
@@ -103,7 +103,7 @@
     state.authProvisional=level>=2&&provisional===true;
     state.approvedBySchool.clear();
     state.approvedLoading.clear();
-    try{sessionStorage.setItem(SESSION_KEY,token)}catch(_){}
+    try{localStorage.setItem(SESSION_KEY,token)}catch(_){}
     window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage('');
@@ -118,7 +118,7 @@
   }
   async function verifyStoredSession() {
     let token='';
-    try{token=sessionStorage.getItem(SESSION_KEY)||''}catch(_){}
+    try{token=localStorage.getItem(SESSION_KEY)||''}catch(_){}
     if(!token){updateAuthUI();return}
     const epoch=++state.authEpoch;
     elements.authBadge.textContent='인증 확인 중';

@@ -27,10 +27,11 @@ assert.match(ui,/const headerReady=/,'Header badge opens the only shared form');
 assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
-assert.match(ui,/sessionStorage\.setItem\(KEY,result\.token\)/);
+assert.match(ui,/localStorage\.setItem\(KEY,result\.token\)/);
 assert.match(ui,/const checked=await request\('verify',\{\},result\.token\)/);
-assert.match(ui,/sessionStorage\.removeItem\(KEY\)/);
+assert.match(ui,/localStorage\.removeItem\(KEY\)/);
 assert.doesNotMatch(ui,/Lv3 활성화|Lv3 승급|회원가입 유도/,'No Lv3 prompts or account registration UI');
+assert.doesNotMatch(ui,/beaguParticipationExpiry|인증 만료:/);
 const css=read('styles/beagu-participation-auth-v2.css');
 assert.match(css,/@media\(max-width:760px\)/);
 assert.match(css,/#beaguParticipationForm\[hidden\]\{display:none!important\}/);
@@ -49,6 +50,7 @@ for(const file of ['js/level-search.js','js/statistics-compare.js','js/challenge
  assert.ok(read(file).includes('beagu:participation-authenticated'),'Page state sync '+file);
 
 const server=read('supabase/functions/beagu-level-api/index.ts');
+assert.ok(server.includes('Date.now()+30*24*60*60*1000'),'Participation login expires after 30 fixed days');
 const referral=read('supabase/functions/beagu-referral-link-v1/index.ts');
 const migration=read('supabase/migrations/20261121_earned_challenge_participation_auth.sql');
 assert.ok(server.includes("admin.rpc('beagu_earned_challenge_visitor'"),
@@ -94,7 +96,7 @@ async function exercise(level){
  '#beaguParticipationForm','#beaguParticipationCode',
  '#beaguParticipationSubmit','#beaguParticipationMessage','#beaguParticipationDetail',
  '#beaguParticipationCodeLabel',
- '#beaguParticipationTier','#beaguParticipationExpiry','#beaguParticipationToggle',
+ '#beaguParticipationTier','#beaguParticipationToggle',
  '[data-beagu-close]','#beaguParticipationLogout','[role="dialog"]'];
  for(const id of selectors)nodes.set(id,fakeElement());
  const badge=fakeElement('a');badge.dataset.level='0';
@@ -118,7 +120,7 @@ async function exercise(level){
  };
  win.self=win;win.top=win;
  const context=createContext({
-  document:doc,window:win,sessionStorage:storageAPI,AbortController,setTimeout,clearTimeout,
+  document:doc,window:win,localStorage:storageAPI,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},AbortController,setTimeout,clearTimeout,
   CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail}},
   Event:class{constructor(type){this.type=type}},
   fetch:async (_url,opts)=>{

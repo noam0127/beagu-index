@@ -15,13 +15,13 @@
   let requestSerial=0;
 
   const session=()=>{
-    try{return sessionStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
+    try{return localStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
   };
   const clearSaved=()=>{
-    try{sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+    try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
   };
   const save=(token)=>{
-    try{sessionStorage.setItem(SESSION_KEY,token);}catch(_){}
+    try{localStorage.setItem(SESSION_KEY,token);}catch(_){}
   };
   const message=(text)=>{feedback.textContent=text;};
   function resetCodeVisibility(){

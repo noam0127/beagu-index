@@ -23,7 +23,7 @@
   let loginPending = false;
 
   const getToken = () => {
-    try { return sessionStorage.getItem(sessionKey) || ''; }
+    try { return localStorage.getItem(sessionKey) || ''; }
     catch (_) { return ''; }
   };
 
@@ -64,7 +64,7 @@
       });
       if (request !== serial || getToken() !== token) return;
       if (response.status === 401 || response.status === 403) {
-        try { if (getToken() === token) sessionStorage.removeItem(sessionKey); } catch (_) {}
+        try { if (getToken() === token) localStorage.removeItem(sessionKey); } catch (_) {}
         verifiedToken = '';
         display(false, 'Lv.1 인증이 만료되었습니다. 다시 인증해 주세요.');
         window.dispatchEvent(new Event('beagu:level-state-change'));
@@ -112,7 +112,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || Number(data.level) < 1 ||
           typeof data.token !== 'string' || !data.token) throw new Error('LOGIN_FAILED');
-      sessionStorage.setItem(sessionKey, data.token);
+      localStorage.setItem(sessionKey, data.token);
       verifiedToken = '';
       void verify();
       codeInput.value = '';

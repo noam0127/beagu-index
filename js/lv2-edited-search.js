@@ -6,7 +6,7 @@
 const $=id=>document.getElementById(id);
 const base=`${SUPABASE_URL}/functions/v1`;
 const sessKey='beagu-level-session-v1';
-let token=sessionStorage.getItem(sessKey)||'';
+let token=localStorage.getItem(sessKey)||'';
 let mode='school',page=0,serial=0,debounce;
 const LIMIT=20;
 const officeNames={
@@ -109,7 +109,7 @@ async function api(path,action,payload={}){
  return data;
 }
 function logout(message=''){
- token='';sessionStorage.removeItem(sessKey);
+ token='';localStorage.removeItem(sessKey);
  $('searchPanel').hidden=true;$('loginPanel').hidden=false;
  $('loginMessage').textContent=message;
 }
@@ -119,7 +119,7 @@ $('loginForm').addEventListener('submit',async e=>{
  try{
   const data=await api('beagu-level-api','login',{code:$('levelCode').value.trim()});
   if(data.level<2){$('loginMessage').textContent='Lv.2 인증코드가 아닙니다.';return;}
-  token=data.token;sessionStorage.setItem(sessKey,token);
+  token=data.token;localStorage.setItem(sessKey,token);
   $('levelCode').value='';showSearch();$('searchInput').focus();
  }catch(e){$('loginMessage').textContent='참여코드를 확인해주세요.';}
  finally{$('loginButton').disabled=false;}

@@ -645,7 +645,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
           message.textContent='Lv.1 이상 참여코드를 입력해 주세요.';
           return;
         }
-        sessionStorage.setItem(key,data.token);
+        localStorage.setItem(key,data.token);
         input.value='';
         input.type='password';
         showAuthenticated();
@@ -656,15 +656,15 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       }
     });
     // If this tab already has a session, verify it server-side before showing "authenticated".
-    const saved=sessionStorage.getItem(key);
+    const saved=localStorage.getItem(key);
     if(saved){
       const id=++requestId;
       authRequest('verify',saved).then(data=>{
         if(id!==requestId)return;
-        if(Number(data.level)>=1 && sessionStorage.getItem(key)===saved)showAuthenticated();
-        else {sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+        if(Number(data.level)>=1 && localStorage.getItem(key)===saved)showAuthenticated();
+        else {localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
       }).catch(()=>{
-        if(id===requestId){sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+        if(id===requestId){localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
       });
     }
   })();

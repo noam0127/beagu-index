@@ -15,7 +15,7 @@
   if(homeSearchQuery)$('searchInput').value=homeSearchQuery;
   const arcadeTargetValid = typeof arcadeTargetId==='string'&&/^[A-Z0-9]{7}$/.test(arcadeTargetId);
   let arcadeTargetOpened = false;
-  let session = sessionStorage.getItem(key) || '';
+  let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
   function invalidateSearch(){ ++serial; ++officeLoadSerial; clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
@@ -146,7 +146,7 @@
     $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true;
     geographyComparisons.clear();
     visiblePageSchools=[];
-    sessionStorage.removeItem(key);
+    localStorage.removeItem(key);
     window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = false;
     $('searchPanel').hidden = true;
@@ -232,7 +232,7 @@
       session = data.token;
       viewerTier=Number(data.level)>=2?2:1;
       geographyComparisons.clear();
-      sessionStorage.setItem(key, session);
+      localStorage.setItem(key, session);
       $('levelCode').value = '';
       loggedIn();
       $('searchInput').focus();
@@ -259,7 +259,7 @@
   window.addEventListener('beagu:participation-logged-out',()=>loggedOut());
   window.addEventListener('beagu:level-state-updated',event=>{
     const verified=event.detail?.level;
-    const saved=sessionStorage.getItem(key)||'';
+    const saved=localStorage.getItem(key)||'';
     if(session && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
     if(session && saved===session && !$('searchPanel').hidden && (verified===1||verified===2) && verified!==viewerTier){
       ++authGeneration;invalidateSearch();viewerTier=verified;showUpgrade();
@@ -284,7 +284,7 @@
       if(!response.ok||Number(checked.level)!==2){
         message.textContent='아직 Lv.2 권한이 없습니다. 기존 Lv.1 인증은 유지됩니다.';return;
       }
-      sessionStorage.setItem(key,result.token);
+      localStorage.setItem(key,result.token);
       ++authGeneration;invalidateSearch();
       session=result.token;viewerTier=2;showUpgrade();
       window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',

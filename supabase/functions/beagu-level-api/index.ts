@@ -147,7 +147,7 @@ Deno.serve(async(req:Request)=>{
    // Legacy level codes remain unchanged; earned challenge codes bind one
    // stable pseudonymous visitor for Post-it quotas without account creation.
    const provisional=level>=2&&!visitorId;
-   const v=token(),expiry=new Date(Date.now()+6*60*60*1000).toISOString();
+   const v=token(),expiry=new Date(Date.now()+30*24*60*60*1000).toISOString();
    const record:Record<string,unknown>={token_sha256:await hash(v),access_level:level,expires_at:expiry};
    if(visitorId){record.identity_campaign='2026';record.identity_visitor_id=visitorId;}
    const {error:writeError}=await admin.from('beagu_level_sessions').insert(record);
