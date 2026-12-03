@@ -1,154 +1,25 @@
 name: Clean release code-only validation
 on:
   pull_request:
-    branches:
-      - 'release/base-pages-*'
-      - 'release/v1.12.07-clean-court'
-  workflow_dispatch:
-  push:
-    branches: [fix/v1.11.1-light-touch-production-base, fix/v1.11.2-together-production-base, release/v1.11.4-waterway, release/v1.11.3-homecourt-independent, release/v1.11.9-medals, release/v1.11.13-minimal-court, release/v1.11.14-school-glory, release/v1.11.15-fire-court, fix/v1.11.13-admin-2026-compact, fix/v1.11.13.2-admin-draft-input, fix/v1115-school-glory-after-fire-court, fix/v1115-bulk-percentile-review, fix/v1115-auto-opening, fix/v111152-school-visibility-integrated, fix/v111153-auto-opening-integrated, fix/v11116-court-renewal-ui-only, fix/v11118-static-basics, fix/v111181-court-completion, feat/v11119-daily-ranking, feat/v11120-ranking-integration, feat/v11121-manual-school-top10, fix/v111211-top10-ui, release/v1.11.22-fair-disclosure, fix/v1.11.23-account-challenge-ui, fix/defer-level3-release-20261127, fix/v11205-court-integrated, fix/v112051-readable-court, perf/v1.12.06-2026-batch, dev/v1.12.09-thousand-promises, fix/v1.12.09.1-edited-sheet-size, fix/v1.12.09.2-response-privacy-ui]
+    branches: ['release/base-pages-v121*']
 permissions:
   contents: read
+  actions: read
 jobs:
-  validate:
+  clean-release-validation__validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - name: Block production Supabase for candidate validation
-        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/dev/')
         shell: bash
         run: |
           printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify v1.12.06 registration metadata and production ancestry
-        if: github.ref == 'refs/heads/perf/v1.12.06-2026-batch'
-        run: |
-          set -euo pipefail
-          base=67c02f6456372862c28369f012a8c47310e17e04
-          test "$(git merge-base HEAD "$base")" = "$base"
-          count=$(git diff --name-only "$base" HEAD | wc -l)
-          test "$count" -gt 0 && test "$count" -lt 300
-          node --input-type=module - <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
-          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
-          assert.equal(m.version,'v1.12.06');
-          assert.equal(i.version,m.version);
-          assert.equal(i.name,'쾌적한 코트');
-          assert.equal(i.environment,'candidate');
-          assert.equal(i.commit,null);
-          assert.equal(i.deployedAt,null);
-          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
-          JS
-          node tests/direct-pages-release-contract.cjs
-      - name: Verify Clean Court release metadata and production ancestry
-        if: github.base_ref == 'release/base-pages-clean-court-20261128'
-        run: |
-          set -euo pipefail
-          base=e9cce3ba862691763e86f72aa7de07db3dd4cd96
-          test "$(git merge-base HEAD "$base")" = "$base"
-          count=$(git diff --name-only "$base" HEAD | wc -l)
-          test "$count" -gt 0 && test "$count" -lt 300
-          node --input-type=module - <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
-          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
-          assert.equal(m.version,'v1.12.07');
-          assert.equal(i.version,m.version);
-          assert.equal(i.name,'클린코트');
-          assert.equal(i.environment,'candidate');
-          assert.equal(i.commit,null);
-          assert.equal(i.deployedAt,null);
-          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
-          assert.ok(m.summary.includes('운영 DB 별도 승인 전 미적용'));
-          JS
-          node tests/direct-pages-release-contract.cjs
-      - name: Verify school-first release metadata and production ancestry
-        if: github.head_ref == 'ui/v1.12.08-school-first-landing'
-        run: |
-          set -euo pipefail
-          base=7af74ab807bdb3b2c9ca4fcd32c0fb8aa1c1a6c3
-          test "$(git merge-base HEAD "$base")" = "$base"
-          count=$(git diff --name-only "$base" HEAD | wc -l)
-          test "$count" -gt 0 && test "$count" -lt 300
-          node --input-type=module - <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
-          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
-          assert.equal(m.version,'v1.12.08');
-          assert.equal(i.version,m.version);
-          assert.equal(i.name,'좋은 학교를 찾아서');
-          assert.equal(i.environment,'candidate');
-          assert.equal(i.commit,null);
-          assert.equal(i.builtAt,null);
-          assert.equal(i.deployedAt,null);
-          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
-          JS
-          node tests/direct-pages-release-contract.cjs
-      - name: Verify v1.12.09 administrator registration metadata
-        if: github.ref == 'refs/heads/dev/v1.12.09-thousand-promises'
-        run: |
-          set -euo pipefail
-          base=c75e27de6f5c9f6897365d6bd148fc74d11c8fd0
-          test "$(git merge-base HEAD "$base")" = "$base"
-          count=$(git diff --name-only "$base" HEAD | wc -l)
-          test "$count" -gt 0 && test "$count" -lt 300
-          node --input-type=module - <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
-          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
-          assert.equal(m.version,'v1.12.09');
-          assert.equal(i.version,m.version);
-          assert.equal(i.name,'천 명의 약속');
-          assert.equal(i.environment,'candidate');
-          assert.equal(i.commit,null);
-          assert.equal(i.builtAt,null);
-          assert.equal(i.deployedAt,null);
-          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
-          JS
-          node tests/direct-pages-release-contract.cjs
-          node tests/2026-edited-snapshot-contract.mjs
-          node tests/2026-edited-snapshot-google.mjs
-      - name: Verify v1.12.09.1 size hotfix metadata and regression
-        if: github.ref == 'refs/heads/fix/v1.12.09.1-edited-sheet-size'
-        run: |
-          set -euo pipefail
-          base=ab496ca3c4dc886a64ebc6e46e28bab20afa5244
-          test "$(git merge-base HEAD "$base")" = "$base"
-          node --input-type=module - <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
-          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
-          assert.equal(m.version,'v1.12.09.1');
-          assert.equal(i.version,m.version);
-          assert.equal(i.name,'천 명의 약속');
-          assert.equal(i.environment,'candidate');
-          assert.equal(i.commit,null);
-          assert.equal(i.builtAt,null);
-          assert.equal(i.deployedAt,null);
-          assert.ok(m.summary.length>=3&&m.summary.length<=500);
-          JS
-          node tests/direct-pages-release-contract.cjs
-          node tests/2026-edited-snapshot-contract.mjs
-          node tests/2026-edited-snapshot-google.mjs
-          node tests/2026-edited-snapshot-size.mjs
-      - name: Verify response privacy candidate
-        if: github.ref == 'refs/heads/fix/v1.12.09.2-response-privacy-ui'
-        run: |
-          test "$(git merge-base HEAD b8f1d5096f4e75085b2a8902294d47f5f57e9617)" = b8f1d5096f4e75085b2a8902294d47f5f57e9617
-          node tests/2026-edited-snapshot-contract.mjs
-          node tests/closed-choice-privacy-v1.mjs
-          node tests/direct-pages-release-contract.cjs
       - name: Verify source and simulated DOM
         run: |
           node --check js/beagu-release-info-v1.js
@@ -351,3 +222,184 @@ jobs:
           psql_data < supabase/migrations/20261123190000_beagu_2026_civic_feedback.sql
           psql_data < supabase/2026-civic-publication-hold-v1.sql
           psql_data < tests/2026-civic-hold-assertions.sql
+  direct-pages-controller-validation__validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check js/beagu-admin-updates-v1.js
+          node tests/direct-pages-release-contract.cjs
+          python3 -m py_compile scripts/release-manager/worker.py
+          node --test tests/site-release-center.mjs tests/site-release-single-publisher.mjs
+  static_combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/2026-review-admin-static.cjs
+      - run: node tests/2026-review-basis-pending-static.cjs
+      - run: node tests/2026-one-response-final-approval-rule.mjs
+      - run: node tests/2026-owner-final-approval-static.cjs
+      - run: node tests/2026-bulk-verified-static.cjs
+      - run: node tests/2026-bulk-400-enabled-static.cjs
+      - run: node tests/2026-civic-feedback-safe.cjs
+      - run: node tests/v12015-authorization-isolated.mjs civic
+      - run: node tests/2026-level-final-approval-ui.cjs
+      - run: node tests/2026-three-stage-review-flow.mjs
+      - run: node tests/admin-dashboard-static.cjs
+      - run: node tests/2026-question-results-pipeline.mjs
+      - run: node tests/three-day-release.mjs
+      - run: node scripts/test-admin-access.cjs
+      - run: node tests/v12015-authorization-isolated.mjs admin-access
+      - run: node tests/admin-live-traffic-static.cjs
+      - run: node tests/admin-page-performance-static.cjs
+      - run: node tests/admin-telemetry-health-static.cjs
+      - run: node tests/v12015-isolated-http.mjs
+      - name: Verify no tracked source mutation
+        run: git diff --exit-code && git diff --cached --exit-code
+  admin-dashboard-security__gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/admin-dashboard-static.cjs
+      - run: node tests/admin-auth-authorization-static.cjs
+      - run: node tests/v12015-authorization-isolated.mjs admin-dashboard
+      - run: node tests/v12015-admin-acl-isolated.mjs
+  site-release-manager-validation__check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax validation
+        run: |
+          node --check js/beagu-admin-updates-v1.js
+          python3 -m py_compile scripts/release-manager/worker.py
+      - name: Test approval and security invariants
+        run: |
+          node --test tests/site-release-center.mjs
+          node --test tests/site-release-single-publisher.mjs
+          python3 tests/site-release-packaging.py
+          python3 tests/site-release-two-sha-isolation.py
+  telemetry-gateway-v2-validation__check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/beagu-telemetry-v2/index.ts
+      - run: node tests/telemetry-abuse-guard-static.cjs
+      - run: node tests/admin-live-traffic-static.cjs
+      - run: node tests/telemetry-gateway-client-smoke.cjs
+      - run: node tests/challenge-search-telemetry.mjs
+      - name: Isolated actual-source HTTP denial contract
+        run: node tests/v12015-isolated-http.mjs
+  release_gate:
+    name: exact SHA release gate
+    needs: [clean-release-validation__validate, direct-pages-controller-validation__validate, static_combined, admin-dashboard-security__gate, site-release-manager-validation__check, telemetry-gateway-v2-validation__check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check consolidated administrator and release policy
+        run: |
+          node tests/v121-ci-policy.cjs
+          node tests/v121-admin-ci-compatibility.cjs
+      - name: Verify exact six-run release evidence and live baseline (read only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/release-manager/ci-v121-release-gate.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v121-release-readiness
+          path: /tmp/beagu-v121-readiness.json
+          if-no-files-found: warn

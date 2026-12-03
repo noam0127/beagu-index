@@ -1,0 +1,261 @@
+name: v1.21 school-data validation
+on:
+  pull_request:
+    branches: ['release/base-pages-v121*']
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: select
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/release-manager/ci-v121-scope.cjs school-data
+  static_combined:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/2026-lv2-bars.mjs
+      - run: node tests/2026-school-empty-survey-cta.mjs
+      - run: node tests/2026-approved-search-refresh.mjs
+      - run: node tests/2026-lv2-n1-policy-ui.mjs
+      - run: node tests/2026-lv2-school-first-v1.mjs
+      - run: node tests/school-loading-rls-static.cjs
+      - name: Verify no tracked source mutation
+        run: git diff --exit-code && git diff --cached --exit-code
+  manual-master-validation__fixture:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Validate final-master CSV and exact ranks
+        run: node tests/manual-master-2026.mjs
+      - name: Validate atomic master publication and restore in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          container="master-fixture-${GITHUB_RUN_ID}"
+          docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:16
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          psql_local() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres; }
+          psql_local < tests/manual-master-fixture.sql
+          psql_local < supabase/2026-manual-master-v1.sql
+          psql_local < tests/manual-master-assertions.sql
+  manual-master-validation__browser:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install pinned Chromium tooling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"; else timeout 120s npx playwright install chromium --only-shell; fi
+      - name: Validate owner upload and rollback UI in Chromium
+        run: node tests/manual-master-browser.cjs
+  perf-static-directory-lv1-cache-validation__performance-regressions:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public export from existing isolated snapshot
+        if: github.event_name == 'pull_request'
+        run: node tests/v12015-directory-export-isolated.cjs
+      - name: Check fixture directory and protected cache behavior
+        if: github.event_name == 'pull_request'
+        run: node tests/public-compare-directory-static.cjs --snapshot-fixture
+      - name: Verify public read-only export on main only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node scripts/build-public-compare-directory.cjs
+      - name: Check refreshed public directory and protected cache behavior
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node tests/public-compare-directory-static.cjs
+      - name: Verify existing school loading fallback
+        run: node tests/school-loading-rls-static.cjs
+  school-facilities-v11126__facilities:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/school-facilities-v11126.mjs
+      - run: node tests/school-facts-v112011.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/school-facilities-browser-v11126.mjs
+      - run: node tests/school-facts-browser-v112011.mjs
+  school-likes-validation__fixture:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify additive schema on disposable PostgreSQL only
+        run: |
+          set -euo pipefail
+          container="school-likes-fixture-${GITHUB_RUN_ID}"
+          docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:16
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          psql_local() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres; }
+          psql_local < tests/school-likes-fixture.sql
+          psql_local < supabase/school-likes-v1.sql
+          psql_local < tests/school-likes-assertions.sql
+      - name: Verify client and tier wiring
+        run: node tests/school-likes-contract.mjs
+  school-likes-validation__browser:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install pinned Chromium test tooling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"; else timeout 120s npx playwright install chromium --only-shell; fi
+      - name: Verify offline browser likes and public sorting
+        run: node tests/school-likes-browser.cjs
+  school-view-client-validation__test:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check js/search-telemetry-v1.js
+      - run: node --check js/school-view-counts-v1.js
+      - run: node tests/school-view-client-integration.cjs
+  school-views-combined-validation__fixture:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify combined counters in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          container="school-views-fixture-${GITHUB_RUN_ID}"
+          docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:16
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          psql_local() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres; }
+          psql_local < tests/school-views-combined-fixture.sql
+          psql_local < supabase/school-view-combined-v2.sql
+          psql_local < tests/school-views-combined-assertions.sql
+      - name: Verify client event routing
+        run: node tests/school-view-client-integration.cjs

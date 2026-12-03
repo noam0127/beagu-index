@@ -1,0 +1,68 @@
+name: v1.21 authorization-privacy validation
+on:
+  pull_request:
+    branches: ['release/base-pages-v121*']
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: select
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/release-manager/ci-v121-scope.cjs authorization-privacy
+  authorization:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v121-retired-features.cjs
+      - run: node tests/v121-ci-policy.cjs
+      - run: node tests/2026-lv2-immediate.mjs
+      - run: node tests/challenge-lv2-account-entry.mjs
+      - run: node tests/levelup-provisional-v1.cjs
+      - run: node tests/level-guide-route.mjs
+      - run: node tests/auth-journey-states.mjs
+      - run: node tests/challenge-auth-ui.mjs
+      - run: node tests/auth-unified-2026-link.mjs
+      - run: node tests/participation-code-unified.mjs
+      - run: node tests/v12015-authorization-isolated.mjs participation
+      - run: node scripts/test-challenge-referral-premium.cjs
+      - run: node --check js/beagu-level-state-v1.js
+      - run: node --check js/beagu-level-guide-v1.js
+      - run: node --check js/beagu-participation-auth-v2.js
+      - run: node --check js/challenge-access-v1.js
+      - run: node --check js/level-search.js
+      - run: node --check js/statistics-compare.js

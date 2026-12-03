@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "purpose": "Candidate-only. Six pull-request validation workflows. Legacy workflows preserved verbatim; operational publisher migration not applied.",
+  "active": [
+    "clean-release-validation.yml",
+    "v121-authorization-privacy.yml",
+    "v121-school-data.yml",
+    "v121-browser-ui.yml",
+    "v121-ai-mcp-publication.yml",
+    "v121-games-challenge.yml",
+    "beagu-release-controller.yml",
+    "deploy-github-pages-direct.yml",
+    "challenge-login-only-hotfix-20261123.yml",
+    "hotfix-priority-batch-production-20261123.yml"
+  ],
+  "archivedTree": "edb8fc9dc952e8dd53f8fcbe735ae01f0b6241d6",
+  "prior": "PR 392",
+  "production": false
+}

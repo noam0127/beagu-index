@@ -1,0 +1,166 @@
+name: v1.21 browser-ui validation
+on:
+  pull_request:
+    branches: ['release/base-pages-v121*']
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: select
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/release-manager/ci-v121-scope.cjs browser-ui
+  static_combined:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/search-compare-unity.mjs
+      - run: node tests/statistics-lv2-price-upgrade-v1.mjs
+      - name: Verify no tracked source mutation
+        run: git diff --exit-code && git diff --cached --exit-code
+  participation-code-browser__browser:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium browser test runner
+        run: |
+          npm install --no-save --no-package-lock playwright html2canvas@1.4.1
+          npx playwright install --with-deps chromium --only-shell
+      - name: Test desktop/mobile participation-code flow on local static pages
+        run: |
+          python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/participation-browser.log 2>&1 &
+          node tests/v11123-challenge-ui.mjs
+          node scripts/test-participation-browser.cjs
+      - name: Browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lv1-lv2-desktop-mobile
+          path: artifacts/participation-auth/
+          if-no-files-found: ignore
+  school-first-landing__browser:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser tooling
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Validate local landing only (external network blocked in browser)
+        run: |
+          python3 -m http.server 8128 --bind 127.0.0.1 >/tmp/landing-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8128/index.html >/dev/null && break; sleep 1; done
+          node scripts/test-school-first-landing.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: school-first-landing-screenshots
+          path: artifacts/landing/
+          if-no-files-found: ignore
+  v11500-harmonious-browser__browser:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static navigation and authentication/privacy regression
+        run: |
+          node tests/v11500-harmonious-navigation.mjs
+          node tests/participation-code-unified.mjs
+          node tests/clean-release-info-runtime.cjs
+          node tests/auth-journey-states.mjs
+      - name: Install Chromium test tooling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Human and robot, desktop and mobile
+        run: node tests/v11500-harmonious-browser.cjs
+      - name: Permanent links and isolated inflow checks
+        if: ${{ hashFiles('tests/link-routing-v1.cjs') != '' }}
+        run: |
+          node tests/link-routing-v1.cjs
+          node tests/link-routing-ordinary-cta-v1.cjs
+          node tests/link-inflow-v1.cjs
+          node --check js/beagu-link-router-v1.js
+          node --check js/beagu-link-routing-admin-v1.js
+          node --check js/beagu-link-inflow-admin-v1.js
+          python3 tests/site-release-packaging.py
