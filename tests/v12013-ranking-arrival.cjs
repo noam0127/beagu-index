@@ -9,11 +9,11 @@ module.exports=async(browser,root)=>{
    await ctx.route('**/*',r=>r.abort());
    const page=await ctx.newPage();
    const school=kind==='school';
-   await page.setContent(school?'<div id="beaguLevelState" data-level="0"></div><section id="beaguInterest" class="beagu-interest" data-interest-top-ten="true"><ol class="beagu-interest-list" data-interest-list></ol><p data-interest-status></p><span data-interest-updated></span></section>':'<div id="regionPanel"></div><select id="regionSelect"></select><select id="officeSelect"></select><section id="beaguRegionInterest" class="beagu-interest"><h2 id="beaguRegionInterestTitle"></h2><ol class="beagu-interest-list" data-region-interest-list></ol><p data-region-interest-status></p></section>');
+   await page.setContent(school?'<div id="beaguLevelState" data-level="0"></div><section id="beaguInterest" class="beagu-interest" data-interest-top-ten="true"><ol class="beagu-interest-list" data-interest-list></ol><p data-interest-status></p></section>':'<div id="regionPanel"></div><select id="regionSelect"></select><select id="officeSelect"></select><section id="beaguRegionInterest" class="beagu-interest"><h2 id="beaguRegionInterestTitle"></h2><ol class="beagu-interest-list" data-region-interest-list></ol><p data-region-interest-status></p></section>');
    await page.addStyleTag({path:css});
    await page.evaluate(school=>{
     window.rankCalls=0;window.rankFail=false;window.rankTicks=[];
-    window.setInterval=(fn,ms)=>{if(ms===900000)window.rankTicks.push(fn);return 1};
+    window.setInterval=(fn,ms)=>{if(ms===2700000)window.rankTicks.push(fn);return 1};
     const make=()=>Array.from({length:10},(_,i)=>school?{school_id:String(1000000+i),school_name:'학교 '+(i+1),region:'경기'}:{region:'경기',office:'경기도테스트'+(i+1)+'교육지원청'});
     window.fetch=async()=>{window.rankCalls++;return {ok:!window.rankFail,status:window.rankFail?500:200,json:async()=>({rising:make()})}};
     window.supabaseClient={rpc:async()=>{window.rankCalls++;return {data:make(),error:window.rankFail?{code:'500'}:null}}};
@@ -34,9 +34,13 @@ module.exports=async(browser,root)=>{
    await page.evaluate(()=>{window.firstRank=document.querySelector('.beagu-interest-item');window.rankTicks[0]()});
    await page.waitForFunction(()=>window.rankCalls===2&&document.querySelector('.beagu-interest-item')!==window.firstRank);
    await check();
+   if(school){for(const level of ['0','1','2']){await page.evaluate(level=>{document.getElementById('beaguLevelState').dataset.level=level;window.dispatchEvent(new Event('beagu:level-state-updated'));},level);assert.equal(await rows.first().locator('a').getAttribute('href'),'school-report.html?school_id=1000000');}}else{await page.evaluate(()=>{const select=document.getElementById('regionSelect');select.add(new Option('경기','경기'));select.addEventListener('change',e=>{window.clickedRegion={region:select.value,office:e.detail?.rankingOffice};});});await rows.first().locator('button').click();assert.deepEqual(await page.evaluate(()=>window.clickedRegion),{region:'경기',office:'경기도테스트1교육지원청'});}
+   assert.equal(await page.locator('.beagu-interest-number').count(),0);
+   if(school){assert.equal(await page.locator('[data-interest-updated]').count(),0);assert.ok(!(await page.locator('#beaguInterest').innerText()).includes('마지막 갱신'));}
+   assert.equal(await rows.first().evaluate(e=>getComputedStyle(e.parentElement).gridTemplateColumns.split(' ').length),width<=768?2:5);
    await page.evaluate(()=>{window.rankFail=true;window.firstRank=document.querySelector('.beagu-interest-item');window.rankTicks[0]()});
    await page.waitForFunction(()=>window.rankCalls===3);
-   if(school){await page.waitForFunction(()=>document.querySelector('[data-interest-updated]').textContent.includes('못했습니다'));assert.equal(await page.evaluate(()=>document.querySelector('.beagu-interest-item')===window.firstRank),true,'failed refresh retains existing school rows');}
+   if(school){await page.waitForFunction(()=>!document.querySelector('[data-interest-status]').hidden&&document.querySelector('[data-interest-status]').textContent.includes('못했습니다'));assert.equal(await page.evaluate(()=>document.querySelector('.beagu-interest-item')===window.firstRank),true,'failed refresh retains existing school rows');}
    else await page.waitForFunction(()=>document.querySelectorAll('.beagu-interest-item').length===0);
    console.log('PASS rank arrival '+kind+' '+width+' '+reducedMotion);
   }finally{await ctx.close()}

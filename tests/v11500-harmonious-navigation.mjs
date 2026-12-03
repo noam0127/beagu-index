@@ -32,7 +32,22 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const beforeHome=old('index.html'),afterHome=read('index.html');
  const normaliseCacheKeys=h=>h.replaceAll('js/visit-stats.js?v=12300-load2"','js/visit-stats.js?v=11405-11514"').replaceAll('js/beagu-page-performance-v1.js?v=12300-load2"','js/beagu-page-performance-v1.js?v=11402"').replaceAll('js/search-telemetry-v1.js?v=12300-load2"','js/search-telemetry-v1.js?v=11117-combined1-clean1"').replace(/((?:href|src)="(?:styles|js)\/(?:beagu-harmonious-court-v11500|beagu-communication-court-v11406|beagu-home-school-search-v1|school-search-card-v1|public-school-basics-2026-v1|beagu-home-notice-public-v1|beagu-school-interest-v1)\.(?:css|js))\?v=[^"]+"/g,'$1"').replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>');
  const withoutRetired=h=>(h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,''))(h).replace(/    \/\* Class diary remains a literary-themed coming-soon card until release\. \*\/[\s\S]*?(?=<\/style>)/,'');
- assert.equal(normaliseCacheKeys(afterHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed asset cache keys');
+ let reviewedHome=afterHome;
+ if(releaseContract.hasFeature('nationwideRankingSnapshot',JSON.parse(read('release-info.json')).version)){
+  const snapshotScript='<script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>\n';
+  assert.equal(afterHome.split(snapshotScript).length,2,'exactly one reviewed snapshot reader');
+  assert.ok(afterHome.indexOf(snapshotScript)<afterHome.indexOf('src="js/beagu-school-interest-v1.js?'),'snapshot reader precedes renderer');
+  for(const p of ['index.html','search.html','search-lv1.html']){
+   const html=read(p),school=html.match(/<section\b[^>]*id="beaguInterest"[^>]*>[\s\S]*?<\/section>/)?.[0];
+   assert.ok(school,p+' ranking section');
+   assert.doesNotMatch(school,/갱신|data-interest-updated/,p+' school ranking must not display refresh time');
+   if(p!=='index.html')assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
+  }
+  reviewedHome=afterHome.replace(snapshotScript,'')
+   .replace('실시간 급상승 학교 TOP10</h2></div>','실시간 급상승 학교 TOP10</h2><span class="beagu-interest-badge">15분마다 갱신</span></div>')
+   .replace('급상승 학교를 확인하는 중입니다.</p></section>','급상승 학교를 확인하는 중입니다.</p><span class="beagu-interest-updated" data-interest-updated></span></section>');
+ }
+ assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=(?:[\w-]+-11514|12300-load2)"/,p);
