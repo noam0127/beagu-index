@@ -1,0 +1,23 @@
+/* v1.20.12: school report only; no shared header, data or permission changes. */
+@media (max-width:768px) and (min-height:481px){
+ body.beagu-page-report #mainContent > .beagu-report-sticky-group{
+  top:0;
+  top:env(safe-area-inset-top, 0px);
+  padding-top:0;
+ }
+}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 8px;min-width:0;
+}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{
+ display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;
+ min-width:0;min-height:44px;padding:8px 5px;border:1px solid #b8cbe5;border-radius:9px;
+ background:#f2f6fc;color:#244b8d;font-size:13px;font-weight:700;line-height:1.35;
+ text-align:center;text-decoration:none;overflow-wrap:anywhere;
+}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a:is(:hover,:focus-visible){background:#e0eaff;border-color:#648cc8;outline-offset:2px}
+@media(max-width:768px){body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){
+ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{background:#22374f;color:#e1edff;border-color:#526a8a}
+ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a:is(:hover,:focus-visible){background:#354c6a;border-color:#9ab7ea}
+}

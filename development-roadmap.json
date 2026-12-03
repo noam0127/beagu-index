@@ -2181,6 +2181,28 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 100,
+      "version": "v1.20.12",
+      "name": "시원한 코트",
+      "scope": "시원한 코트 · 모바일 학교정보·상세 탭 화면 최상단 고정(기기 안전영역 보존), AI 활용에 ChatGPT·Claude·Gemini·Copilot 새 탭 바로가기 추가(PC·모바일), 기존 복사·인증·공개 권한 유지, 외부 자동 전송 없음",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.12-report-navigation",
+      "baseline_sha": "97f3e9f1fb72e210b297f9961920b824a6294d42",
+      "dependencies": [
+        "v1.20.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {
