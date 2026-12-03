@@ -108,7 +108,7 @@ jobs:
           node tests/v11300-school-copy-layout.mjs
           node tests/v11400-connected-court.mjs
       - name: Install pinned official MCP client for test only
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @modelcontextprotocol/client@2.4.0
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000 --fetch-timeout=30000 @modelcontextprotocol/client@2.4.0
       - name: Verify official SDK dual-era and automatic negotiation
         run: timeout 90s node tests/v11400-official-sdk.mjs
   v11401-discovery__static-discovery:

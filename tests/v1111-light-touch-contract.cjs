@@ -4,7 +4,7 @@ const polished=require('./helpers/release-contract.cjs').hasFeature('minimalHome
 const expected=['홈','검색','비교','플레이','챌린지'];
 const aliases={'홈코트':'홈','학교검색':'검색','학교비교':'비교','플레이코트':'플레이'};
 const urls=['index.html','search.html','statistics.html','games.html','challenge.html'];
-for(const p of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html','postit.html','games.html','arcade-history.html','levels.html','school-report.html','survey.html','release-policy.html','teacher-volleyball.html','teacher-run.html']){
+for(const p of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html','games.html','arcade-history.html','levels.html','school-report.html','survey.html','release-policy.html','teacher-volleyball.html','teacher-run.html']){
  const c=read(p),nav=c.match(/<nav\b[^>]*class="[^"]*beagu-unified-nav[^"]*"[^>]*>[\s\S]*?<\/nav>/)[0];
  if(nav.includes('id="beagu-primary-nav"')){
   const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
@@ -57,7 +57,7 @@ console.log('PASS v1.11.1 static source, menu, release isolation and game preser
 
 // Court tidy: exact same data source and existing API; no automatic game start.
 const report=read('school-report.html'),picker=read('js/arcade-school-picker-v1.js'),hub=read('js/beagu-court-tidy-v1110.js');
-assert.match(report,/id="reportPostitLink"[^>]*>[^<]*<\/a><a id="reportExperienceLink"/);
+assert.doesNotMatch(report,/id="reportPostitLink"|href="postit\.html"/);assert.match(report,/<a id="reportExperienceLink"/);
 assert.match(report,/experience\.hidden=!!state\.demo/);
 assert.match(report,/teacher-volleyball\.html\?school_id=/);
 assert.match(picker,/String\(school\.school_id\)!==String\(record\.school_id\)/);

@@ -27,7 +27,8 @@ assert.match(sql,/revoke all on function public\.beagu_record_visit_dimensions_v
 assert.match(sql,/revoke all on function public\.beagu_admin_measurement_v1.*from public,anon,authenticated/);
 assert.match(sql,/measurement_device is not null/);assert.match(sql,/count\(distinct visitor_id\)/);
 assert.match(sql,/where event_id=p_event and visitor_id=p_visitor/);
-const h=read('admin.html');for(const id of ['adminSiteHeading','adminMeasurementHeading','adminSearchHeading','adminLevelHeading','adminSecurityHeading','adminReview2026Heading','adminPerfHeading','adminHomeNoticeHeading','adminReferralFunnelHeading','adminGamesHeading','adminMemberHeading'])assert.ok(h.includes('id="'+id+'"'),id);
+const h=read('admin.html');for(const id of ['adminSiteHeading','adminMeasurementHeading','adminSearchHeading','adminLevelHeading','adminSecurityHeading','adminReview2026Heading','adminPerfHeading','adminHomeNoticeHeading','adminReferralFunnelHeading','adminGamesHeading'])assert.ok(h.includes('id="'+id+'"'),id);
+assert.doesNotMatch(h,/id="adminMemberHeading"|id="adminMembersSearchForm"/);
 assert.ok(h.indexOf('id="adminSiteHeading"')<h.indexOf('id="adminMeasurementHeading"'));assert.ok(h.indexOf('id="adminMeasurementHeading"')<h.indexOf('id="adminSearchHeading"'));assert.doesNotMatch(h,/data-site="active_registered_users"|data-security="auth_failures"|data-security="collector_errors"/);
 for(const path of ['js/beagu-measurement-v1.js','js/visit-stats.js','js/beagu-admin-access-v1.js','js/beagu-page-performance-v1.js'])new vm.Script(read(path));
 console.log('PASS measurement categories, privacy, admin order and guards');

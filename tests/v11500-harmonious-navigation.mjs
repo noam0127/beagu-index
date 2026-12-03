@@ -27,10 +27,12 @@ import releaseContract from './helpers/release-contract.cjs';
 if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('release-info.json')).version)){
  const {execFileSync}=await import('node:child_process');
  const {readdirSync}=await import('node:fs');
- const base='bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
+ const retired=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.21.00')>=0;
+ const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
  const beforeHome=old('index.html'),afterHome=read('index.html');
  const normaliseCacheKeys=h=>h.replace(/((?:href|src)="(?:styles|js)\/(?:beagu-harmonious-court-v11500|beagu-communication-court-v11406|beagu-home-school-search-v1|school-search-card-v1|public-school-basics-2026-v1|beagu-home-notice-public-v1|beagu-school-interest-v1)\.(?:css|js))\?v=[^"]+"/g,'$1"').replaceAll('-11515-preview"','"').replaceAll('-11514"></script>','"></script>');
- assert.equal(normaliseCacheKeys(afterHome),normaliseCacheKeys(beforeHome),'minimal home source unchanged except reviewed asset cache keys');
+ const withoutRetired=h=>(h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,''))(h).replace(/    \/\* Class diary remains a literary-themed coming-soon card until release\. \*\/[\s\S]*?(?=<\/style>)/,'');
+ assert.equal(normaliseCacheKeys(afterHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed asset cache keys');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=[\w-]+-11514"/,p);
@@ -40,7 +42,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
  }
  for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),old(p));
- const diff=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});const linkFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();assert.doesNotMatch(diff.split('\n').filter(p=>!linkFiles.has(p)).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ const diff=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});const linkFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();assert.doesNotMatch(diff.split('\n').filter(p=>!linkFiles.has(p)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

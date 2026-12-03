@@ -7,7 +7,11 @@ const read=p=>fs.readFileSync(p,"utf8");
 for(const action of ["admin_hold_context","admin_hold","admin_resume"]){assert.ok(source.includes(action));assert.ok(edge.includes(action));}
 assert.match(edge,/const a=await adminSession\(req\);if\(!a\)return send\(origin,403/);
 assert.match(sql,/h\.updated_at>l\.approved_at/);
-for(const p of ["class-diary-world-v1","class-diary-story-signals-v1","arcade-leaderboard","beagu-postit-api-v1"])assert.match(read("supabase/functions/"+p+"/index.ts"),/beagu_2026_level_(school_published|released_school_ids)/);
+// Preserve the publication gate on retained game functionality.
+assert.match(read("supabase/functions/arcade-leaderboard/index.ts"),/beagu_2026_level_(school_published|released_school_ids)/);
+// Retired diary runtime must not return to the active source. Post-it is excluded
+// by the archive contract; its old deployed API is pending separate authorization.
+for(const p of ["class-diary-world-v1","class-diary-story-signals-v1"])assert.equal(fs.existsSync("supabase/functions/"+p+"/index.ts"),false);
 assert.match(read("tests/fixtures/admin-v1115-legacy.html"),/civic-admin-v1\.js\?v=20261125-compact1/);
 class Node{
  constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.value="PENDING";this.hidden=false;this.disabled=false;this.byId={};}

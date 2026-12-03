@@ -7,11 +7,9 @@ for(const p of general){
  assert.ok(s.includes("/go/survey/"),p+" permanent link missing");
  assert.doesNotMatch(s,/https?:\/\/(?:forms\.gle\/|docs\.google\.com\/forms\/)/,p+" direct form URL");
 }
-// v1.16.0 scope exception: preserve the existing independent diary game, including its two direct survey links.
-const crypto=require("node:crypto");
-for(const [p,expected] of [["teacher-class-diary-play.html","b55773e697071ab715da0741624d7aaa2051f7c9"],["scripts/test-class-diary-literary-browser.cjs","d8f39c7f8222a0128ee64d527d08ae98414dfeb2"]]){
- const bytes=fs.readFileSync(p);const blob=crypto.createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
- assert.equal(blob,expected,p+" must remain byte-identical to the operating baseline in this candidate");
+// Retired diary has no active route or survey calls.
+for(const p of ['teacher-class-diary.html','teacher-class-diary-entry.html','teacher-class-diary-play.html']){
+ const s=read(p);assert.match(s,/종료된 서비스입니다/);assert.doesNotMatch(s,/<script\b|<form\b|<iframe\b|forms\.gle|docs\.google\.com\/forms/);
 }
 for(const p of ["search.html","search-lv1.html"]){
  const s=read(p);

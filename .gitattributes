@@ -30,3 +30,7 @@
 /supabase/functions/beagu-admin-members-v1 export-ignore
 /scripts/test-class-diary* export-ignore
 /scripts/build-class-diary* export-ignore
+
+/data/class-diary* export-ignore
+/supabase/migrations/*class_diar* export-ignore
+/supabase/functions/_shared/level3-credential-v1.mjs export-ignore

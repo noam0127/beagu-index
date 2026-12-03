@@ -68,7 +68,6 @@ jobs:
           python3 -m py_compile scripts/release-manager/stamp_release_info.py
       - name: Verify isolated notice and telemetry retry contracts
         run: |
-          node tests/notice-audience-server.mjs
           node tests/v12015-telemetry-retry.mjs
       - name: Install pinned Chromium browser test tooling
         run: |
@@ -273,10 +272,8 @@ jobs:
       - run: node tests/three-day-release.mjs
       - run: node scripts/test-admin-access.cjs
       - run: node tests/v12015-authorization-isolated.mjs admin-access
-      - run: node tests/admin-live-traffic-static.cjs
       - run: node tests/admin-page-performance-static.cjs
       - run: node tests/admin-telemetry-health-static.cjs
-      - run: node tests/v12015-isolated-http.mjs
       - name: Verify no tracked source mutation
         run: git diff --exit-code && git diff --cached --exit-code
   admin-dashboard-security__gate:

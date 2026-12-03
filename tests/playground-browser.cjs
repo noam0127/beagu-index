@@ -40,7 +40,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
      await page.goto(origin+'/games.html');
      await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
-     assert.equal(await page.locator('article[data-game]').count(),4);
+     assert.equal(await page.locator('article[data-game]').count(),3);
+     assert.equal(await page.locator('article[data-game="diary"]').count(),0);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
      if(await page.locator('#beagu-primary-nav').count()){
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');

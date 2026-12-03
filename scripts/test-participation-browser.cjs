@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 const origin='http://127.0.0.1:8124';
 const endpoint='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
 const LV1='LV1TESTCODE12',LV2='BG26-ABCD-ABCD-ABCD-ABCD-ABCD';
-const TOKEN1='a'.repeat(64),TOKEN2='b'.repeat(64),TOKEN3='c'.repeat(64);
+const TOKEN1='a'.repeat(64),TOKEN2='b'.repeat(64);
 const cors={
  'access-control-allow-origin':origin,
  'access-control-allow-methods':'POST, OPTIONS',
@@ -32,7 +32,6 @@ async function fixture(page,tracker){
    if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:'2026-11-21T20:00:00+09:00'});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
-  if(body.action==='level3_register'&&tok===TOKEN2&&body.username==='ExampleUser'&&body.password==='Example12345'&&body.confirmation===body.password&&body.acknowledged===true){tracker.accountLevel=3;tracker.token=TOKEN3;return fulfill(route,200,{token:TOKEN3,level:2,accountLevel:3});}
   if(body.action==='logout'){tracker.token='';tracker.level=0;tracker.accountLevel=0;return fulfill(route,200,{ok:true})}
   return fulfill(route,403,{error:'ACCESS_DENIED'});
  });
@@ -150,7 +149,7 @@ async function hiddenCards(page){
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('기존 Lv.1 인증은 유지'));
    await headerState(page,1);
    await login(page,LV2,2);
-   for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html','postit.html']){
+   for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,2);await hiddenCards(page);
    }
    assert.equal(await page.locator('#challengeMemberOverlay').count(),0);
@@ -165,9 +164,8 @@ async function hiddenCards(page){
    // authenticated details panel. Lv.3 is deferred in the production baseline.
    assert.equal(await page.locator('#challengeLoginCode').innerText(),LV2);
    assert.match(await page.locator('#togetherBenefitsList').innerText(),/좋아요 누르기/);
-   assert.equal(await page.locator('#level3-account').isHidden(),true);
-   assert.equal(await page.locator('#level3-account').getAttribute('inert'),'');
-   assert.equal(await page.locator('#beaguAccountEntry').isHidden(),true);
+   assert.equal(await page.locator('#level3-account').count(),0);
+   assert.equal(await page.locator('#beaguAccountEntry').count(),0);
    assert.equal(await page.locator('#certificate').getAttribute('data-level'),'2');
    assert.equal(await page.locator('#certificateLevelBanner').innerText(),'Lv.2 챌린지 달성');
    assert.equal(await page.locator('#togetherBenefitsTitle').innerText(),'Lv.2 전용 혜택');

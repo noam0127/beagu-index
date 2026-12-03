@@ -6,7 +6,7 @@ for(const path of ['js/beagu-page-performance-v1.js','js/beagu-admin-access-v1.j
   cp.execFileSync(process.execPath,['--check',path],{stdio:'inherit'});
 }
 const pages=['index.html','search.html','search-lv1.html','statistics.html','challenge.html',
-  'result.html','school-report.html','teacher-volleyball.html','teacher-run.html'];
+  'school-report.html','teacher-volleyball.html','teacher-run.html'];
 for(const page of pages){
   const html=read(page);
   assert.match(html,/js\/beagu-page-performance-v1\.js\?v=(?:20261120-rum1|11402)/);

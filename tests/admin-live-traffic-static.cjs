@@ -23,7 +23,7 @@ assert.match(html,/id="adminOnlineCount"/);
 assert.match(html,/id="adminHourlyChart"/);
 assert.match(read('js/beagu-admin-access-v1.js'),/30000/);
 assert.match(read('js/visit-stats.js'),/presencePing/);
-for(const page of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html','result.html','school-report.html']){
+for(const page of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html','school-report.html']){
   assert.match(read(page),/js\/visit-stats\.js\?v=(?:112061-stability|11402|11405)/);
 }
 for(const page of ['teacher-run.html','teacher-volleyball.html']){
