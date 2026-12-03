@@ -111,6 +111,9 @@ canvas{height:400px;cursor:default}
 .arcade-survival-health-fill{width:100%;height:100%;border-radius:5px;background:linear-gradient(90deg,#2ab79a,#85f2bd);transition:width .17s linear,background-color .17s}
 .arcade-survival-health-fill.is-low{background:linear-gradient(90deg,#d24654,#ff9e73)}
 @media(max-width:380px){.arcade-survival-health{padding:9px 10px}.arcade-survival-health-top{font-size:11px;gap:5px}.arcade-survival-health-top strong{font-size:11px}#run-lives{font-size:15px;letter-spacing:1px}}
+#run-solidarity{position:absolute;right:max(9px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;width:58px;height:58px;border-radius:50%;border:2px solid #d8f7ee;background:#17695e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;font:800 12px/1.1 system-ui;cursor:pointer}
+#run-solidarity span{font-size:23px}#run-solidarity[hidden]{display:none}#run-solidarity:disabled{opacity:.65}#run-solidarity.is-active{border-color:#ffe28a}#run-solidarity:focus-visible{outline:3px solid #fff}
+.stage:fullscreen #run-solidarity,.stage:-webkit-full-screen #run-solidarity,.stage.arcade-fullscreen-fallback #run-solidarity{bottom:76px}
 </style>
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
@@ -170,6 +173,7 @@ canvas{height:400px;cursor:default}
       <div class="arcade-fullscreen-subline" id="run-fullscreen-situation">24세 · 0점 · 0초</div>
     </div>
     <canvas id="game" tabindex="0" aria-label="험난한 교직생활 3.0 게임 영역. 화면을 터치·드래그해 비행하거나 키보드 방향키로 이동합니다."></canvas>
+    <button type="button" id="run-solidarity" aria-label="연대의 손길 (Space)" title="연대의 손길 (Space)" hidden disabled><span aria-hidden="true">🤝</span><small>연대</small></button>
     <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overlayTitle">
       <div class="panel"><div class="symbol" id="overlaySymbol">🎒</div><h2 id="overlayTitle">험난한 교직생활 3.0</h2><p id="overlayDesc">24세 임용, 62세 정년까지! 5초마다 한 살 · 정년 달성 시 점수 2배</p><div class="choices" id="choices"></div></div>
     </div>
@@ -218,22 +222,28 @@ const chaosProfiles={
  extreme:{students:5,rushEvery:9,papers:17,paperEvery:10}
 };
 const chaosProfile=()=>chaosProfiles[schoolPicker.get()?.difficulty]||chaosProfiles.hard;
+const solidarityProfiles={easy:[10,10,15],normal:[7,8,20],hard:[5,5,25],very_hard:[3,4,30],extreme:[2,3,35]};
+let solidarityCount=0,solidarityUntil=0;
+const solidarityActive=()=>solidarityCount>0&&clock<solidarityUntil;
 const chalkProfiles={easy:{interval:1.1,maxShots:2,range:470},normal:{interval:1.4,maxShots:1,range:410}};
 const chalkProfile=()=>{
  const base=chalkProfiles[schoolPicker.get()?.difficulty]||null;
- if(isMysteryBuff("conflict"))return null;
- const extras=(isMysteryBuff("friends")?1:0)+(isMysteryBuff("chalk")?1:0)+(isMysteryBuff("bullet")?1:0);
- if(!extras)return base;
- return {interval:isMysteryBuff("bullet")?.24:Math.min(base?.interval||1,.85),range:490,maxShots:(base?.maxShots||0)+extras};
+ const conflict=isMysteryBuff("conflict");
+ const extras=conflict?0:(isMysteryBuff("friends")?2:0)+(isMysteryBuff("chalk")?1:0)+(isMysteryBuff("bullet")?1:0);
+ const group=solidarityActive()?solidarityCount:0;
+ const baseCount=conflict?0:(base?.maxShots||0);
+ if(!extras&&!group)return conflict?null:base;
+ return {interval:!conflict&&isMysteryBuff("bullet")?.24:Math.min(base?.interval||1,.85),range:490,maxShots:Math.min(15,baseCount+extras+group)};
 };
 function helperPosition(helper){
  // Fixed corner positions are based on canvas size, never on the moving player.
- return {x:helper.role==="관리자"?W-38:38,y:H-52};
+ const count=chalkHelpers.length;if(count<=2)return {x:helper.slot===1?W-38:38,y:H-52};
+ return {x:28+(W-56)*(helper.slot%6)/Math.max(1,Math.min(count,6)-1),y:H-52-Math.floor(helper.slot/6)*48};
 }
 function resetChalkHelpers(){
  const count=chalkProfile()?.maxShots||0;
  chalkHelpers=Array.from({length:count},(_,i)=>({
-  role:i<(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
+  slot:i,id:"helper-"+i,role:i<(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
       (i===0?"동료":"관리자"):i===(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
       (isMysteryBuff("friends")?"친한 동학년":"분필 지원"):"분필 지원",
     cooldown:.35+i*.26
@@ -386,7 +396,7 @@ async function start(){
  }
  profile=difficultyProfiles[selected.difficulty]||difficultyProfiles.hard;
  schoolPicker.setLocked(true);
- state="playing";stage=0;clock=0;score=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
+ state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
  combo=0;nearCount=0;misses=0;skill={speed:1,guard:0,heal:1};activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=.35;resetChalkHelpers();
  spawnClock=.5;player.x=W/2;player.y=H-52;player.inv=profile.inv;
@@ -401,7 +411,7 @@ function stopToIntro(){
  ++startTicket;ranking?.cancel();state="ready";
  pressed.clear();pointerId=null;pointerX=null;pointerY=null;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=0;resetPatternHazards();resetMystery();
- score=0;stage=0;clock=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
+ score=0;stage=0;clock=0;solidarityCount=0;solidarityUntil=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;player.inv=0;specialCooldown=0;specialFlash=0;lastTapAt=0;
  schoolPicker.setLocked(false);
  updateLabels();intro();
@@ -418,13 +428,14 @@ function intro(){
  const ready=selected?.eligible===true;
  const desc=ready?selected.school_name+" · "+difficultyName[selected.difficulty]:
    selected?"2026년 조사 참여 후 시작 가능":"";
- message("험난한 교직생활 3.0",desc,[
+ message("험난한 교직생활 3.0","가장 위험한 순간은 동료를 잃는 순간이다.\n"+desc,[
   {label:ready?"▶ 이 학교로 시작":selected?"🏫 다른 학교 검색":"🏫 학교 선택하기",
    action:()=>ready?start():schoolPicker.focus()}
  ],"🏫");
 }
 
 function updateLabels(){
+ const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||specialCooldown>0||solidarityActive();group.classList.toggle("is-active",solidarityActive());group.querySelector("small").textContent=solidarityActive()?Math.ceil(solidarityUntil-clock)+"초":specialCooldown>0?Math.ceil(specialCooldown)+"초":"연대";
  $("careerCurrentAge").textContent=getAge()+"세";
  $("scoreLabel").textContent=Math.floor(score).toLocaleString("ko-KR");
  const hp=Math.max(0,Math.min(maxLife,life));
@@ -452,6 +463,14 @@ function resetPatternHazards(){
  const cfg=chaosProfile();
  sideRushClock=cfg.rushEvery*(.64+Math.random()*.2);
  paperStormClock=cfg.paperEvery*(.55+Math.random()*.18);
+}
+function activateSolidarity(){
+ if(state!=="playing"||specialCooldown>0||solidarityActive())return false;
+ const [count,seconds,cooldown]=solidarityProfiles[schoolPicker.get()?.difficulty]||solidarityProfiles.hard;
+ solidarityCount=count;solidarityUntil=clock+seconds;specialCooldown=cooldown;specialFlash=.6;
+ resetChalkHelpers();
+ setNotice("🤝 연대의 손길! 동료 "+count+"명 · "+seconds+"초",2);
+ playTone(850,.18);updateLabels();return true;
 }
 function activateSpecial(){
  if(state!=="playing"||specialCooldown>0)return false;
@@ -662,7 +681,7 @@ function resume(){state="playing";closeMessage();}
 function help(){
  const wasPlaying=state==="playing",wasPaused=state==="paused";
  if(wasPlaying){state="paused";pressed.clear();pointerId=null;pointerX=null;pointerY=null;}
- message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그",[
+ message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그 · 🤝 연대 버튼 또는 PC Space: 집단필살기 · 기존 두 번 터치 필살기 유지",[
   {label:wasPlaying?"▶ 게임으로 돌아가기":wasPaused?"⏸ 일시정지 메뉴":"확인",
    action:()=>{if(wasPlaying)resume();else if(wasPaused){state="playing";pause();}else stopToIntro();}}
  ],"❔");
@@ -673,7 +692,7 @@ function fireChalk(dt){
  if(!config||state!=="playing")return;
  for(const helper of chalkHelpers){
   helper.cooldown=Math.max(0,helper.cooldown-dt);
-  if(helper.cooldown>0||chalkShots.some(shot=>shot.role===helper.role))continue;
+  if(helper.cooldown>0||chalkShots.some(shot=>shot.helperId===helper.id))continue;
   const origin=helperPosition(helper);
   const target=items.filter(a=>!a.good&&a.y>32&&a.y<origin.y-35&&
    Math.hypot(a.x-origin.x,a.y-origin.y)<config.range&&
@@ -683,7 +702,7 @@ function fireChalk(dt){
   const willHit=isMysteryBuff("bullet")||Math.random()<.5;
   const missOffset=(Math.random()<.5?-1:1)*(target.r+65);
   chalkShots.push({
-   role:helper.role,x:origin.x,y:origin.y-34,target,willHit,life:1.6,
+   helperId:helper.id,role:helper.role,x:origin.x,y:origin.y-34,target,willHit,life:1.6,
    missX:Math.max(12,Math.min(W-12,target.x+missOffset)),
    missY:Math.max(30,target.y-45)
   });
@@ -725,7 +744,6 @@ function drawChalk(){
  }
 }
 function drawChalkHelpers(){
- if(isMysteryBuff("conflict"))return;
  for(const helper of chalkHelpers){
   const {x,y}=helperPosition(helper);
   ctx.save();ctx.translate(Math.round(x),Math.round(y));
@@ -848,7 +866,7 @@ function collectMystery(item,x,y){
   case "complaint":mysteryBuffs.complaint=t+dur;mysteryBuffs.letter=0;break;
   case "bullying":score=Math.max(0,score-Math.ceil(score*.10));break;
   case "report":score=Math.max(0,score-Math.ceil(score*.25));break;
-  case "conflict":mysteryBuffs.conflict=t+dur;mysteryBuffs.friends=0;chalkShots=[];break;
+  case "conflict":mysteryBuffs.conflict=t+dur;mysteryBuffs.friends=0;solidarityCount=Math.max(0,solidarityCount-3);chalkShots=[];break;
   case "wings":mysteryBuffs.wings=t+dur;mysteryBuffs.shackle=0;break;
   case "letter":mysteryBuffs.letter=t+dur;mysteryBuffs.complaint=0;break;
   case "salary":score+=1;break;
@@ -914,6 +932,7 @@ function mysterySituation(){
 }
 function update(dt){
  clock=Math.min(RETIREMENT_SECONDS,clock+dt);
+ if(solidarityCount&&clock>=solidarityUntil){solidarityCount=0;solidarityUntil=0;chalkShots=[];resetChalkHelpers();setNotice("동료들의 지원이 끝났어요.",1.6);}
  if(clock>=RETIREMENT_SECONDS){finish(true);return;}
  for(const mark of [10,20,30]){
   if(clock>=mark&&!earlyMilestones.has(mark)){
@@ -971,7 +990,7 @@ function update(dt){
  }
  fireChalk(dt);
  spawnClock-=dt;
- if(spawnClock<=0){spawn();spawnClock=Math.max(.23,(.86-stage*.085-(getAge()>=60?.2:0))/profile.spawnPressure)*(.48+Math.random()*1.55)/(activeEvent?.id==="rush"?1.30:1);}
+ if(spawnClock<=0){spawn();spawnClock=Math.max(.23,(.86-stage*.085-(getAge()>=60?.2:0))/(profile.spawnPressure*(solidarityActive()?1:1.12)))*(.48+Math.random()*1.55)/(activeEvent?.id==="rush"?1.30:1);}
  for(let i=items.length-1;i>=0;i--){
   const a=items[i];a.y+=a.speed*dt;a.x+=Math.sin(clock*(2+profile.zigzag)+a.phase)*a.wobble*dt;
    if(!a.good&&a.y>H*.18&&a.y<H-75){
@@ -1243,6 +1262,7 @@ window.addEventListener("keydown",e=>{
   return;
  }
  if(state!=="playing")return;
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat)activateSolidarity();return;}
  if(!["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(key))return;
  e.preventDefault(); // Arrow keys and WASD move the teacher, not the page.
  if(key==="arrowleft"||key==="a")pressed.add("left");
@@ -1287,6 +1307,7 @@ canvas.addEventListener("pointermove",e=>{
 const endDrag=e=>{if(pointerId===e.pointerId){pointerId=null;pointerX=null;pointerY=null;}};
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 canvas.addEventListener("lostpointercapture",endDrag);
+$("run-solidarity").addEventListener("click",e=>{e.preventDefault();activateSolidarity();});
 $("pause").addEventListener("click",pause);
 $("run-fullscreen-pause").addEventListener("click",()=>{if(state==="playing"||state==="paused")pause();});
 $("how").addEventListener("click",help);
