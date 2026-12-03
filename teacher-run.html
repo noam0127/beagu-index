@@ -195,7 +195,7 @@ canvas{height:400px;cursor:default}
 <script src="js/arcade-school-picker-v1.js?v=20261120-fast1"></script>
 
 <script src="js/arcade-play-lock-v1.js?v=20261120-rightscroll1"></script>
-<script src="js/arcade-mystery-items-v1.js?v=20261123-arcade-items3"></script>
+<script src="js/arcade-mystery-items-v1.js?v=20261204-solidarity"></script>
 <script src="js/arcade-bgm-v1.js?v=20261123-cc0-v1"></script>
 <script>
 (function(){
@@ -222,8 +222,8 @@ const chaosProfiles={
  extreme:{students:5,rushEvery:9,papers:17,paperEvery:10}
 };
 const chaosProfile=()=>chaosProfiles[schoolPicker.get()?.difficulty]||chaosProfiles.hard;
-const solidarityProfiles={easy:[10,10,15],normal:[7,8,20],hard:[5,5,25],very_hard:[3,4,30],extreme:[2,3,35]};
-let solidarityCount=0,solidarityUntil=0;
+let solidarityCount=0,solidarityUntil=0,solidarityCharges=0;
+const availableSolidarityCount=()=>mystery.solidarityCount("teacher_run",score);
 const solidarityActive=()=>solidarityCount>0&&clock<solidarityUntil;
 const chalkProfiles={easy:{interval:1.1,maxShots:2,range:470},normal:{interval:1.4,maxShots:1,range:410}};
 const chalkProfile=()=>{
@@ -396,7 +396,7 @@ async function start(){
  }
  profile=difficultyProfiles[selected.difficulty]||difficultyProfiles.hard;
  schoolPicker.setLocked(true);
- state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
+ state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;solidarityCharges=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
  combo=0;nearCount=0;misses=0;skill={speed:1,guard:0,heal:1};activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=.35;resetChalkHelpers();
  spawnClock=.5;player.x=W/2;player.y=H-52;player.inv=profile.inv;
@@ -411,7 +411,7 @@ function stopToIntro(){
  ++startTicket;ranking?.cancel();state="ready";
  pressed.clear();pointerId=null;pointerX=null;pointerY=null;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=0;resetPatternHazards();resetMystery();
- score=0;stage=0;clock=0;solidarityCount=0;solidarityUntil=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
+ score=0;stage=0;clock=0;solidarityCount=0;solidarityUntil=0;solidarityCharges=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;player.inv=0;specialCooldown=0;specialFlash=0;lastTapAt=0;
  schoolPicker.setLocked(false);
  updateLabels();intro();
@@ -435,7 +435,7 @@ function intro(){
 }
 
 function updateLabels(){
- const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||specialCooldown>0||solidarityActive();group.classList.toggle("is-active",solidarityActive());group.querySelector("small").textContent=solidarityActive()?Math.ceil(solidarityUntil-clock)+"초":specialCooldown>0?Math.ceil(specialCooldown)+"초":"연대";
+ const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||solidarityCharges<=0||solidarityActive();group.classList.toggle("is-active",solidarityActive());group.querySelector("small").textContent=solidarityActive()?Math.ceil(solidarityUntil-clock)+"초 · "+solidarityCharges+"회":solidarityCharges+"회";group.title="연대의 손길 (Space) · "+solidarityCharges+"회 · 동료 "+availableSolidarityCount()+"명";
  $("careerCurrentAge").textContent=getAge()+"세";
  $("scoreLabel").textContent=Math.floor(score).toLocaleString("ko-KR");
  const hp=Math.max(0,Math.min(maxLife,life));
@@ -465,9 +465,9 @@ function resetPatternHazards(){
  paperStormClock=cfg.paperEvery*(.55+Math.random()*.18);
 }
 function activateSolidarity(){
- if(state!=="playing"||specialCooldown>0||solidarityActive())return false;
- const [count,seconds,cooldown]=solidarityProfiles[schoolPicker.get()?.difficulty]||solidarityProfiles.hard;
- solidarityCount=count;solidarityUntil=clock+seconds;specialCooldown=cooldown;specialFlash=.6;
+ if(state!=="playing"||solidarityCharges<=0||solidarityActive())return false;
+ const count=availableSolidarityCount(),seconds=mystery.solidarityRules.teacher_run.seconds;
+ solidarityCharges--;solidarityCount=count;solidarityUntil=clock+seconds;specialFlash=.6;
  resetChalkHelpers();
  setNotice("🤝 연대의 손길! 동료 "+count+"명 · "+seconds+"초",2);
  playTone(850,.18);updateLabels();return true;
@@ -681,7 +681,7 @@ function resume(){state="playing";closeMessage();}
 function help(){
  const wasPlaying=state==="playing",wasPaused=state==="paused";
  if(wasPlaying){state="paused";pressed.clear();pointerId=null;pointerX=null;pointerY=null;}
- message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그 · 🤝 연대 버튼 또는 PC Space: 집단필살기 · 기존 두 번 터치 필살기 유지",[
+ message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그 · 🤝 연대 버튼 또는 PC Space: 집단필살기 (동료의 하트 1개당 1회, 현재 누적 점수에 비례) · 기존 두 번 터치 필살기 유지",[
   {label:wasPlaying?"▶ 게임으로 돌아가기":wasPaused?"⏸ 일시정지 메뉴":"확인",
    action:()=>{if(wasPlaying)resume();else if(wasPaused){state="playing";pause();}else stopToIntro();}}
  ],"❔");
@@ -862,6 +862,7 @@ function updatePatternHazards(dt){
 function collectMystery(item,x,y){
  const t=clock,dur=item.id==="friends"||item.id==="conflict"?16:12;
  switch(item.id){
+  case "solidarity_heart":solidarityCharges++;break;
   case "shackle":mysteryBuffs.shackle=t+dur;mysteryBuffs.wings=0;player.y=H-52;break;
   case "complaint":mysteryBuffs.complaint=t+dur;mysteryBuffs.letter=0;break;
   case "bullying":score=Math.max(0,score-Math.ceil(score*.10));break;
@@ -892,7 +893,7 @@ function updateMystery(dt){
    const targetY=nearGround?H-52:
      (Math.random()<.62?H-52:Math.max(120,Math.min(H-85,110+Math.random()*(H-205))));
    mysteryDrops.push({x,y:H+26,startY:H+26,targetY,
-    rise:0,wait:5.5+Math.random()*3.0,item:mystery.pick(true)});
+    rise:0,wait:5.5+Math.random()*3.0,item:mystery.pickHeart()||mystery.pick(true)});
   }
   scheduleMystery();
  }
@@ -915,7 +916,7 @@ function updateMystery(dt){
   if((mysteryReveals[i].life-=dt)<=0)mysteryReveals.splice(i,1);
 }
 function drawMystery(){
- for(const p of mysteryDrops)mystery.drawMystery(ctx,p.x,p.y,p.item.good,21,clock);
+ for(const p of mysteryDrops){if(p.item.id==="solidarity_heart")mystery.drawHeart(ctx,p.x,p.y,clock);else mystery.drawMystery(ctx,p.x,p.y,p.item.good,21,clock);}
  for(const r of mysteryReveals){
   ctx.save();ctx.globalAlpha=Math.min(1,r.life/.35);
   mystery.drawReveal(ctx,r.item,r.x,r.y-(1.6-r.life)*30,23);ctx.restore();
