@@ -15,7 +15,7 @@
 
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
-    if(section!=="adminDashboard")window.BeaguHomeNoticeAdmin?.reset();
+    if(section!=="adminDashboard"){window.BeaguHomeNoticeAdmin?.reset();window.BeaguCultureBoardAdmin?.reset();window.BeaguLinkRoutingAdmin?.reset();window.BeaguLinkInflowAdmin?.reset();}
     notice.textContent = message;
     notice.classList.toggle("error", error);
   }
@@ -104,11 +104,10 @@
   }
   function renderGames(){
     const root=$("adminGameCards");root.replaceChildren();
-    const named=[["선생님배구","volleyball"],["험난한 교직생활","teacher_run"],["나의 OO한 학급일지","visual_novel"]];
+    const named=[["선생님배구","volleyball"],["험난한 교직생활","teacher_run"]];
     for(const [name,code] of named){
       const card=make("article","game-stat");card.append(make("h4","",name));
       const data=(dashboard?.games||[]).find(g=>g.game===code);
-      if(code==="visual_novel"){card.append(make("p","empty","영구 이용 통계 미수집"));root.append(card);continue;}
       card.append(make("strong","game-value",num(data?.plays??0)+"회"));
       const details=make("dl");
       for(const [k,v] of [["완료한 게임",num(data?.completed??0)+"회"],
@@ -322,8 +321,31 @@
     status.textContent="집계 "+when+" · "+num(rows.length)+"개 코드 표시"+note+
       " · 과거 링크 접속 이력은 소급하지 않습니다.";
   }
+  function renderMeasurement(data){
+    const ready=data&&typeof data==='object'&&Number(data.visits)>0;
+    const val=(n)=>Number.isSafeInteger(n)&&n>=0?num(n):'—';
+    const pct=(n,d)=>Number.isFinite(n)&&d>0?(100*n/d).toFixed(1)+'%':'—';
+    const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+    set('adminMeasurementStatus',ready?'선택 기간 · 계측 시작 이후 · 한국시간 · 추정 방문자':'미측정 또는 선택 기간에 계측 기록 없음');
+    set('adminAiVisitors',ready?val(data.ai_visitors):'—');
+    set('adminAiShare',ready?pct(data.ai_visitors,data.visitors):'—');
+    set('adminMobileShare',ready?pct((data.devices||[]).find(x=>x.device==='mobile')?.visits||0,data.visits):'—');
+    set('adminMeasuredVisits',ready?val(data.visits):'—');
+    const labels={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity',copilot:'Copilot',mobile:'모바일',desktop:'데스크톱',tablet:'태블릿',unknown:'미확인',ios:'iOS/iPadOS',android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',chromeos:'ChromeOS'};
+    const label=x=>Object.hasOwn(labels,x)?labels[x]:String(x||'미확인');
+    function rows(id,list,format){const root=$(id);if(!root)return;root.replaceChildren();if(!Array.isArray(list)||!list.length){root.append(make('p','empty','계측 기록 없음'));return;}for(const item of list.slice(0,366))root.append(make('p','subtle',format(item)));}
+    const sourceRows=ready?['chatgpt','gemini','claude','perplexity','copilot'].map(source=>(data.ai_sources||[]).find(x=>x.source===source)||{source,visits:0,visitors:0,devices:[]}):[];
+    rows('adminAiRows',sourceRows,x=>label(x.source)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회'+(x.devices?.length?' · '+x.devices.map(d=>label(d.device)+' '+val(d.visits)+'회').join(' · '):''));
+    rows('adminDeviceRows',data?.devices,x=>label(x.device)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회 ('+pct(x.visits,data.visits)+') · 학교검색 페이지 방문 '+pct(x.search_visitors,x.visitors));
+    rows('adminOsRows',data?.os,x=>label(x.os)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회');
+    rows('adminAiPages',data?.pages,x=>String(x.page)+' · '+val(x.visits)+'회');
+    rows('adminAiTrend',data?.trend,x=>String(x.day)+' · '+val(x.visits)+'회');
+    rows('adminDevicePerf',data?.performance,x=>label(x.device)+' · '+(x.operation==='navigation'?'로딩':x.operation==='school_search'?'학교 검색':String(x.operation))+' · '+val(x.samples)+'표본 · 평균 '+(x.avg_ms==null?'—':val(x.avg_ms)+'ms')+' · 실패율 '+(x.operation==='navigation'?'측정 안 함':pct(x.failures,x.samples)));
+  }
+  document.querySelectorAll('[data-admin-open]').forEach(a=>a.addEventListener('click',()=>{const d=$(a.dataset.adminOpen)?.querySelector('details');if(d)d.open=true;}));
   function displayDashboard(data){
     dashboard=data;
+    renderMeasurement(data.measurement);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
       ["level",data.levels],["challenge",data.challenge],["security",data.security]])fill(name,object);
     renderChart("adminVisitChart",data.visit_trend,"views");
@@ -382,6 +404,9 @@
      window.BeaguCivicAdmin?.mount(proof.role);
     window.BeaguMembersAdmin?.mount(proof.role);
     window.BeaguHomeNoticeAdmin?.mount(proof.role);
+    window.BeaguCultureBoardAdmin?.mount(proof.role);
+    window.BeaguLinkRoutingAdmin?.mount(proof.role);
+    window.BeaguLinkInflowAdmin?.mount(proof.role);
     await loadMetrics();
     if(liveTimer===null)liveTimer=window.setInterval(()=>{
       if(!document.hidden&&!$("adminDashboard").hidden)refreshLiveSafely();
@@ -503,7 +528,7 @@
     try {
       await auth.signOut();
       activeFactorId = "";
-      dashboard=null;requestSeq++;
+      dashboard=null;requestSeq++;renderMeasurement(null);
       $("adminReferralFunnelRows").replaceChildren();
       $("adminReferralFunnelStatus").textContent="인증 후 표시됩니다.";
       $("adminReferralCodeSearch").value="";

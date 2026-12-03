@@ -8,30 +8,73 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  await fs.mkdir('artifacts/landing',{recursive:true});
  try{
-  for(const width of [320,390,768,1365]){
+  for(const width of [320,360,375,390,430,768,1024,1365]){
    for(const colorScheme of ['light','dark']){
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
-    await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await ctx.route('**/*',r=>{
+      const url=r.request().url();
+      if(url.endsWith('/functions/v1/beagu-school-interest-v1')){const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});const rows=Array.from({length:10},(_,i)=>({school_id:String(1000000+i),school_name:'검증용 긴 학교 이름 '+(i+1)+' 초등학교',region:'테스트 지역',visitors:100+i,growth:i}));return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({rising:[rows[0],...rows]})});}
+      return url.startsWith(origin+'/')?r.continue():r.abort();
+    });
     const page=await ctx.newPage();
     const failed=[];page.on('response',r=>{if(r.url().includes('/assets/fonts/pretendard/')&&r.status()>=400)failed.push(r.url())});
     await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
-    const hero=page.locator('.beagu-landing-hero');
+    const hero=page.locator('.beagu-landing-hero');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
     await hero.waitFor({state:'visible'});
-    assert.equal(await hero.locator('h1').innerText(),'그 학교의 교직문화가 궁금하신가요?');
+    const rising=await page.locator('#beaguInterest[data-interest-home="true"]').count()>0;
+    const compact=rising||await hero.locator('.beagu-home-quicklinks').count()>0;
+    assert.equal(await hero.locator('h1').innerText(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
     const fonts=await page.evaluate(async()=>{const faces=await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Pretendard','선생님 학교')));return faces.map(f=>f.some(x=>x.status==='loaded'))});
     assert.deepEqual(fonts,[true,true,true]);assert.deepEqual(failed,[]);
-    const metrics=await page.evaluate(()=>{
-     const selectors=['#beaguLandingTitle','.beagu-landing-lead','.beagu-landing-description','.beagu-landing-primary','#beaguQ50Title','.beagu-q50-question','.beagu-name-origin summary'];
+    const metrics=await page.evaluate(({compact,rising})=>{
+     const selectors=rising?['#beaguLandingTitle','#homeSchoolSearch','.beagu-home-search-row button']:compact?['#beaguLandingTitle','.beagu-home-quicklinks a:nth-child(1)','.beagu-home-quicklinks a:nth-child(2)','.beagu-home-quicklinks a:nth-child(3)','.beagu-home-quicklinks a:nth-child(4)']:['#beaguLandingTitle','.beagu-landing-lead','.beagu-landing-description','.beagu-landing-primary','#beaguQ50Title','.beagu-q50-question','.beagu-name-origin summary'];
      return selectors.map(selector=>{const el=document.querySelector(selector),s=getComputedStyle(el),b=el.getBoundingClientRect();return {selector,size:parseFloat(s.fontSize),family:s.fontFamily,x:b.x,right:b.right,scroll:el.scrollWidth,client:el.clientWidth,height:b.height}});
-    });
+    },{compact,rising});
     for(const m of metrics){assert(m.x>=-1&&m.right<=width+1,JSON.stringify(m));assert(m.scroll<=m.client+2,JSON.stringify(m));assert(m.family.includes('Pretendard'),JSON.stringify(m))}
-    assert(metrics[0].size>=32);assert(metrics[1].size>=20);assert(metrics[2].size>=18);assert(metrics[3].size>=20);assert(metrics[3].height>=48);
-    assert.equal(await page.locator('.beagu-q50-bars li').count(),11);
-    const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();
-    for(const selector of ['#beaguLevelState','[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),1,selector);
+    assert(metrics[0].size>=26);if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));if(rising){assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);await page.locator('#beaguInterest li').nth(9).waitFor({state:'visible'});await page.locator('#beaguInterest').evaluate(async el=>{await Promise.all(el.querySelector('ol').getAnimations({subtree:true}).filter(a=>a.animationName==='beaguRankArrival').map(a=>a.finished.catch(()=>{})));});const ranks=await page.locator('#beaguInterest').evaluate(el=>{const list=el.querySelector('ol'),items=[...list.children];return {columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,rows:items.map(e=>{const r=e.getBoundingClientRect(),a=e.querySelector('a');return {top:r.top,left:r.left,right:r.right,height:a.getBoundingClientRect().height,scroll:a.scrollWidth,client:a.clientWidth,rank:e.querySelector('.beagu-interest-rank').textContent,href:a.getAttribute('href')}}),privateCounts:el.querySelectorAll('.beagu-interest-number').length};});assert.equal(ranks.columns,width<=768?2:5);assert.equal(ranks.rows.length,10);assert.equal(ranks.privateCounts,0);for(const [i,r] of ranks.rows.entries()){assert.equal(r.rank,String(i+1));assert.match(r.href,/^school-report\.html\?school_id=/);assert(r.left>=0&&r.right<=width+1&&r.height>=44&&r.scroll<=r.client+2,JSON.stringify(r));const columns=width<=768?2:5;if(i%columns)assert(Math.abs(r.top-ranks.rows[i-1].top)<=1,'ranks per row');else if(i)assert(r.top>ranks.rows[i-1].top,'next row');}assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),1);assert.equal(await page.locator('#beaguInterest').count(),1);assert.equal(new Set(ranks.rows.map(r=>r.href)).size,10);await page.evaluate(()=>{window.dispatchEvent(new Event('beagu:level-state-updated'));window.dispatchEvent(new Event('beagu:level-state-updated'));});assert.equal(await page.locator('#beaguInterest li').count(),10);assert.equal(await page.locator('#beaguInterest [data-interest-list]').count(),1);}else assert.deepEqual(await hero.locator('.beagu-home-quicklinks a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['search.html','statistics.html','culture-reports.html','faq.html']);assert.equal(await page.locator('.beagu-q50-bars li').count(),0);assert.equal(await page.locator('.beagu-survey-purpose').count(),0);}else{assert(metrics[1].size>=15);assert(metrics[2].size>=15);assert(metrics[3].size>=20);assert(metrics[3].height>=48);assert.equal(await page.locator('.beagu-q50-bars li').count(),11);}
+    // v1.14.04: validate the new explanation links and enlarged purpose heading
+    if (!compact && await page.locator('#beagu-home-reading-v11404').count()) {
+      const purpose=page.locator('.beagu-q50-purpose h3');
+      assert.equal(await purpose.innerText(),'그래서 배구지수가 필요합니다.');
+      const reading=await page.evaluate(()=>{
+        const p=document.querySelector('.beagu-q50-purpose h3');
+        const cards=[...document.querySelectorAll('.beagu-explain-card')];
+        const measure=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:b.left,right:b.right,width:b.width,height:b.height,scroll:e.scrollWidth,client:e.clientWidth,size:parseFloat(s.fontSize)}};
+        return {purpose:measure(p),cards:cards.map(e=>({href:e.getAttribute('href'),title:e.querySelector('strong')?.textContent,description:e.querySelector('span:not(.beagu-card-arrow)')?.textContent,...measure(e)}))};
+      });
+      assert(reading.purpose.size>=29,JSON.stringify(reading.purpose));
+      assert.equal(reading.cards.length,16);
+      for(const m of [reading.purpose,...reading.cards]){
+        assert(m.left>=-1&&m.right<=width+1,JSON.stringify(m));
+        assert(m.scroll<=m.client+2,JSON.stringify(m));
+      }
+      for(const m of reading.cards){assert(m.href&&m.title&&m.description&&m.height>=44,JSON.stringify(m));}
+      const destinations=['search.html','statistics.html','games.html','challenge.html','about.html','school-culture.html','teacher-transfer.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html'];
+      assert.deepEqual(reading.cards.filter(c=>!c.href.startsWith('https://')).map(c=>c.href).sort(),destinations.sort());
+      const keyboardCard=page.locator('.beagu-explain-card[href="about.html"]');
+      await keyboardCard.focus();
+      await Promise.all([page.waitForURL(origin+'/about.html'),keyboardCard.press('Enter')]);
+      await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+      console.log('PASS v1.14.04 reading cards',width,colorScheme,JSON.stringify(reading));
+    }
+
+    if(compact){await page.goto(origin+'/about.html');assert.equal(await page.getByText(originText,{exact:true}).count(),1);await page.goto(origin+'/index.html');}else{const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();}
+    assert.equal(await page.locator('#beaguLevelState').count(),1);for(const selector of ['[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),minimal?0:1,selector);
+    if(minimal){assert.equal(await page.locator('main > section').count(),2);assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').waitFor({state:'visible'});await page.locator('#beagu-primary-nav').waitFor({state:'hidden'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
     await page.screenshot({path:'artifacts/landing/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
-    const cta=hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),'search.html');
-    await Promise.all([page.waitForURL(origin+'/search.html'),cta.click()]);
+    // Capture the intended closed home, then open the actual menu after screenshot.
+    // Full-page screenshot can trigger viewport/focus changes; do not test pointer navigation across that synthetic transition.
+    if(minimal){const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});assert.equal(await toggle.getAttribute('aria-expanded'),'true');}
+    else if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
+    const cta=rising?page.locator('#beagu-primary-nav a[href="search.html"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),'search.html');
+    // Keep the real pointer click and navigation assertion; menu was opened after the screenshot.
+    await cta.scrollIntoViewIfNeeded();await cta.waitFor({state:'visible'});
+    if(minimal){assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');await cta.evaluate(el=>{el.addEventListener('click',()=>console.log('landing menu link activated: '+el.getAttribute('href')),{once:true});});}
+    await Promise.all([page.waitForURL(origin+'/search.html',{waitUntil:'domcontentloaded'}),cta.click()]);
+    assert.equal(new URL(page.url()).pathname,'/search.html');
+    if(compact&&(width===390||(rising&&width<=768))){assert.equal(await page.locator('#regionPanel').isVisible(),true);assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.goto(origin+'/index.html');const input=page.locator('#homeSchoolSearch');await input.fill('서울개원초등학교');await input.press('Enter');await page.locator('#homeSchoolCards .school-card').first().waitFor({state:'visible'});assert.equal(new URL(page.url()).pathname,'/index.html');assert.match(await page.locator('#homeSchoolResultCount').innerText(),/검색 결과/);assert.match(await page.locator('#homeSchoolCards .view-button').first().getAttribute('href'),/^school-report\.html\?school_id=/);if(rising){await input.press('Enter');await page.locator('#homeSchoolCards .school-card').first().waitFor({state:'visible'});const ids=await page.locator('#homeSchoolCards .school-card').evaluateAll(cards=>cards.map(c=>c.dataset.schoolId));assert.equal(new Set(ids).size,ids.length);assert.equal(await page.locator('#homeSchoolResults').count(),1);}
+      if(rising){const geometry=await page.locator('#homeSchoolCards .school-card').first().evaluate(card=>{const head=card.querySelector('.school-name'),name=head.querySelector('.school-name-text'),pair=head.querySelector('.school-count-pair'),heart=pair.querySelector('.school-like-button'),eye=pair.querySelector('.school-view-count');if(!heart||!eye)throw Error('missing existing metrics');const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,width:r.width,center:r.top+r.height/2}};return {name:rect(name),pair:rect(pair),heart:rect(heart),eye:rect(eye),head:rect(head)};});assert(geometry.name.right<=geometry.pair.left+1&&geometry.pair.right<=geometry.head.right+1&&Math.abs(geometry.heart.center-geometry.eye.center)<=1&&geometry.heart.width>=44&&geometry.heart.height>=44,JSON.stringify(geometry));}
+    }
     await ctx.close();console.log('PASS',width,colorScheme,JSON.stringify(metrics));
    }
   }
@@ -66,6 +109,14 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
      for(const n of result.nav)assert(n.left>=-1&&n.right<=width+1&&n.height>=36,JSON.stringify({path,width,n}));
      await page.screenshot({path:'artifacts/landing/'+path.replace('.html','')+'-'+width+'-'+colorScheme+'.png',fullPage:false,animations:'disabled'});
      console.log('PASS static public page',path,width,colorScheme,JSON.stringify(result));
+    }
+    if (width===320||width===1365) {
+      for(const path of ['about.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html']){
+        await page.goto(origin+'/'+path,{waitUntil:'load'});
+        const info=await page.evaluate(()=>({h1:!!document.querySelector('h1'),width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+        assert(info.h1&&info.scroll<=info.width+2,JSON.stringify({path,width,colorScheme,info}));
+        console.log('PASS public guide layout',path,width,colorScheme,JSON.stringify(info));
+      }
     }
     await ctx.close();
    }

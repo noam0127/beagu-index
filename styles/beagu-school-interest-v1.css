@@ -59,3 +59,10 @@ body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest .beagu-interest-link:
 body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest .beagu-interest-link:active{background:var(--interest-active)!important}
 body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest .beagu-interest-link:focus-visible{outline:3px solid var(--interest-focus);outline-offset:2px}
 @media(prefers-color-scheme:dark){body:is(.beagu-page-search,.beagu-page-lv1) #beaguInterest{--interest-ink:#edf4ff;--interest-muted:#becfe4;--interest-rank:#a9c9ff;--interest-hover:#293f5a;--interest-active:#344e70;--interest-focus:#a9c9ff;--interest-count:#89e2cb}}
+
+/* v1.20.13: one-shot arrival only on a successful ranking data render. No layout change. */
+@media(prefers-reduced-motion:no-preference){
+ .beagu-interest-list > .beagu-interest-item.beagu-rank-arrival{animation:beaguRankArrival 200ms ease-out var(--beagu-rank-delay,0ms) 1 backwards}
+ @keyframes beaguRankArrival{from{transform:translateY(-8px);opacity:.45}to{transform:translateY(0);opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.beagu-interest-list > .beagu-interest-item.beagu-rank-arrival{animation:none!important}}
