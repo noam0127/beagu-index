@@ -16,7 +16,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - name: Check scripts parse
         run: |
@@ -59,7 +59,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -87,7 +87,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

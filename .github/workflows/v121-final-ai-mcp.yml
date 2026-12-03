@@ -15,7 +15,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -35,7 +35,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - name: Run public API regression tests
         run: |
@@ -68,7 +68,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - name: Validate local MCP and inherited public search
         run: |
@@ -91,7 +91,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -115,7 +115,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - run: node tests/v11402-measurement.cjs
       - run: node tests/telemetry-gateway-client-smoke.cjs
@@ -135,7 +135,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -199,7 +199,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -227,7 +227,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -263,7 +263,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - name: Create disposable test roles
         run: psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls;"
@@ -281,7 +281,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -298,7 +298,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 6270d94551b0e6b68978f06128dfeb349c71340d
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@v4

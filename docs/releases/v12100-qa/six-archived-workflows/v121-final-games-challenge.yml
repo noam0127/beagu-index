@@ -1,0 +1,67 @@
+name: v1.21 QA games-challenge
+on:
+  pull_request:
+    branches: [qa/v12100-final-base]
+permissions:
+  contents: read
+jobs:
+  games-challenge__static_combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/challenge-lv2-account-entry.mjs
+      - run: node tests/participation-code-unified.mjs
+      - run: node tests/challenge-auth-ui.mjs
+      - run: node scripts/test-challenge-lv2-card.cjs
+      - run: node scripts/test-challenge-referral-premium.cjs
+      - run: node scripts/test-challenge-referral-stage1.cjs
+      - run: node scripts/test-challenge-referral-stage2.cjs
+      - run: node scripts/test-referral-funnel-v1.cjs
+      - run: node scripts/test-challenge-referral-gas.cjs
+      - name: Verify no tracked source mutation
+        run: git diff --exit-code && git diff --cached --exit-code
+  games-challenge__arcade-smoke__smoke:
+    name: Live arcade and ranking integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch immutable legacy 3.0 source for historical contracts
+        run: git fetch --no-tags --depth=1 origin 8bc306ae6f4633937a84af6b56f0f000c286fa02
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify licensed BGM autoplay, pause/mute and mobile fallback
+        run: node tests/arcade-bgm-v1.mjs
+      - name: Check game HUD and item scoring contract
+        run: node tests/arcade-item-upgrade-v1.mjs
+      - name: Check touch jump, gravity and wings-only flight physics
+        run: node tests/arcade-volleyball-touch-jump.mjs
+      - name: Check dialogue opacity and separate mobile volleyball jump control
+        run: node tests/arcade-caption-mobile-controls.mjs
+      - name: Verify survival fullscreen centering and both wing-hover behaviors
+        run: node tests/arcade-survival-screen-fit.mjs
+      - name: Verify ranking school links and level access
+        run: node tests/arcade-school-link.mjs
+      - name: Check game scripts and deployed arcade ranking
+        run: node tests/arcade-smoke.mjs
