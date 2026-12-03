@@ -247,10 +247,10 @@
    detail.setAttribute('aria-label',String(school.school_name||'학교')+' 상세정보');
    open.setAttribute('aria-controls',detail.id);
   }
-  const experience=el('a','court-school-experience','학교체험');
+  const experience=el('a','court-school-experience','플레이');
   const game=level===0?'teacher-volleyball.html':'teacher-run.html';
   experience.href=game+'?school_id='+encodeURIComponent(String(school.school_id));
-  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 학교체험 · '+(level===0?'선생님배구':'험난한 교직생활'));
+  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 플레이 · '+(level===0?'선생님배구':'험난한 교직생활'));
   const nameText=card.querySelector('.school-name-text');
   open.classList.add('school-name-text');
   nameText.replaceWith(open);
@@ -279,6 +279,7 @@
   const metadata=publishedYears.filter(y=>/^(2023|2024|2025|2026)$/.test(y)).map(y=>y+'년: '+(y==='2025'?'백분위 비교 모집단 1,458개교':'비교 모집단 수 미확인')).join(' · ');
   if(metadata)card.append(el('p','beagu-survey-meta',metadata));
   card.append(el('p','beagu-survey-limit',"본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다."));
+  window.BeaguGameRankUI?.card(card);
   return {card,open,detail,experience};
  }
  window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,STATES});

@@ -1,0 +1,37 @@
+/* Small, quiet game-achievement icons; no assets or font downloads. */
+.beagu-game-medals{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.beagu-game-medals[hidden]{display:none!important}
+.beagu-game-medal{--medal-size:28px;--medal-ink:#28477c;--medal-bg:#edf2fb;appearance:none;box-sizing:border-box;display:grid;place-items:center;align-content:center;gap:0;width:var(--medal-size);height:calc(var(--medal-size) + 4px);min-width:0;min-height:0;flex:none;border:0;padding:0;background:transparent;color:var(--medal-ink);line-height:1;cursor:pointer}
+.beagu-game-medal svg{width:var(--medal-size);height:calc(var(--medal-size)*.76);display:block;overflow:visible}
+.beagu-game-medal span{box-sizing:border-box;display:grid;place-items:center;width:100%;min-height:10px;padding:1px 0;border-radius:2px;background:var(--medal-ink);color:#fff;font:800 9px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.beagu-game-medal.navy{--medal-ink:#28477c;--medal-bg:#edf2fb}
+.beagu-game-medal.navy span{font-size:7px;letter-spacing:-.15px}
+.beagu-game-medal.slate{--medal-ink:#53697f;--medal-bg:#f1f4f7}
+.beagu-game-medal.gold{--medal-ink:#916a19;--medal-bg:#fff8e7}
+.beagu-game-medal.green{--medal-ink:#286b55;--medal-bg:#eef7f2}
+.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal{--medal-size:34px}
+.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal span{font-size:10px}
+.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal.navy span{font-size:8px}
+@media(max-width:360px){.beagu-game-medals{gap:3px}.beagu-game-medal{--medal-size:26px}.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal{--medal-size:30px}}
+.beagu-game-medal:focus-visible,.beagu-medal-dialog :is(button,a):focus-visible{outline:2px solid #2864a9;outline-offset:2px}
+.beagu-medal-dialog{box-sizing:border-box;width:min(320px,calc(100% - 32px));padding:20px;border:1px solid #cbd8e6;border-radius:14px;background:#fff;color:#23385c;text-align:left}
+.beagu-medal-dialog::backdrop{background:rgba(20,35,55,.3)}
+.beagu-medal-dialog h2{font-size:17px;margin:0 0 9px}
+.beagu-medal-dialog p{font-size:14px;line-height:1.6;margin:10px 0 16px}
+.beagu-medal-rank{display:block;font-size:15px}
+.beagu-medal-link,.beagu-medal-close{display:block;text-align:center;width:100%;box-sizing:border-box;padding:10px;border-radius:8px;font-size:14px}
+.beagu-medal-link{background:#28477c;color:#fff;text-decoration:none}
+.beagu-medal-close{margin-top:8px;border:1px solid #d4dfeb;background:#fff;color:#23385c;cursor:pointer}
+
+/* Optional placement wrapper: only created for a school with valid awards. */
+.beagu-medal-play-group{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 6px;min-width:0;max-width:100%;justify-self:end;box-sizing:border-box}
+.beagu-medal-play-group>.beagu-game-medals{flex:0 1 auto;max-width:100%;min-width:0}
+.beagu-medal-play-group>:is(.court-school-experience,#reportExperienceLink){flex:0 0 auto;white-space:nowrap;max-width:100%;box-sizing:border-box}
+
+/* Only awarded cards change layout. Original zero-medal DOM is restored. */
+.glory-points.beagu-awarded-points{flex-wrap:wrap;justify-content:space-between}
+.glory-points.beagu-awarded-points>.glory-points-label{flex:1 1 100%}
+.glory-points.beagu-awarded-points>.glory-points-value{flex:0 0 auto}
+.glory-points.beagu-awarded-points>.beagu-medal-play-group{margin-left:auto;flex:0 1 auto}
+.glory-points.beagu-awarded-points .court-school-experience{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 10px;margin:0;border:1px solid #67ad88;border-radius:8px;background:#dff5e9;color:#12613c;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.beagu-medal-detail-points{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;color:#28477c}

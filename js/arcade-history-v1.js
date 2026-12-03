@@ -138,18 +138,20 @@
  next.addEventListener("click",()=>{if(!hasMore||page>=(archive?10000:4))return;page++;load();window.scrollTo({top:0,behavior:"smooth"});});
  const requestedPage=Number(params.get("page"));
  if(Number.isSafeInteger(requestedPage)&&requestedPage>=1&&requestedPage<=10000)page=requestedPage;
- async function schoolRank(){
-  const host=$("schoolRankList");try{
-   const res=await fetch(API+"?game="+encodeURIComponent(game)+"&school_rank=1",{cache:"no-store"});
-   if(!res.ok)throw Error("unavailable");const data=await res.json();
-   if(!Array.isArray(data.schoolTop10))throw Error("invalid");host.replaceChildren();
-   for(const [i,r] of data.schoolTop10.entries()){
-    const line=el("div","history-school-rank");line.append(el("strong","",String(i+1)+". "+(r.school_name||"학교 미등록")),el("span","",number(r.points)+" P"));
-    if(game==="volleyball_25"){const w=Number(r.wins)||0,l=Number(r.losses)||0;line.append(el("small","",w+"승 "+l+"패 · "+(w+l?(w/(w+l)*100).toFixed(1)+"%":"승률 —")+" · 중도 "+number(r.stopped)+" · 미확인 "+number(r.unknown)));}
-    host.append(line);
-   }if(!data.schoolTop10.length)host.textContent="보존된 학교 기록이 없습니다.";
-  }catch(_){host.textContent="학교별 누적 랭킹은 기록 보존 기능 활성화 후 제공됩니다.";}
+ let schoolPanel=null;
+ function schoolRank(){
+  if(schoolPanel)return;
+  schoolPanel=window.BeaguGameRankPanel.mount({
+   host:$("schoolRankList"),scope:$("schoolRankScope"),initial:params.get("rank")||"total",
+   read:async()=>{
+    // Contract must be enabled by the approved server; no legacy score estimation.
+    if(typeof window.BeaguOfficialSchoolRankReader!=="function")throw Error("OFFICIAL_RANK_NOT_ENABLED");
+    return window.BeaguOfficialSchoolRankReader();
+   },
+   onChange:key=>{const u=new URL(location.href);u.searchParams.set("rank",key);history.replaceState(null,"",u);}
+  });
  }
- $("schoolRankPanel").addEventListener("toggle",()=>{if($("schoolRankPanel").open)void schoolRank();});
+ $("schoolRankPanel").addEventListener("toggle",()=>{if($("schoolRankPanel").open)schoolRank();});
+ if($("schoolRankPanel").open)schoolRank();
  load();
 })();

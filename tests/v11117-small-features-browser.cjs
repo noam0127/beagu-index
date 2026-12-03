@@ -47,6 +47,18 @@ const read=p=>fs.readFileSync(p,'utf8');
  await page.evaluate(()=>{const host=document.createElement('div');host.id='card-fixture';document.body.append(host);window.cardActivations=[];window.otherActions=0;window.BeaguSchoolLikes={create(){const b=document.createElement('button');b.textContent='좋아요';b.onclick=()=>window.otherActions++;return b;}};for(const level of [0,1,2]){const percentile=document.createElement('div');percentile.className='percentile-panel';const {card,open,detail}=BeaguSchoolSearchCard.createCard({school_id:'1234567',school_name:'검증초등학교'},{level,percentile});card.id='fixture-'+level;open.addEventListener('click',event=>{event.preventDefault();window.cardActivations.push([level,BeaguSchoolSearchCard.activationEvent(open,event).isTrusted]);if(detail)detail.hidden=!detail.hidden;});host.append(card);}});
  for(const level of [0,1,2]){const card=page.locator('#fixture-'+level);assert.equal(await card.locator('.glory-actions .view-button').count(),0);assert.equal(await card.locator('.school-name-link').count(),1);await card.locator('.school-meta').click();await card.getByRole('button',{name:'좋아요'}).click();await card.locator('.school-name-link').focus();await page.keyboard.press('Enter');}
  assert.deepEqual(await page.evaluate(()=>window.cardActivations),[[0,true],[0,true],[1,true],[1,true],[2,true],[2,true]]);assert.equal(await page.evaluate(()=>window.otherActions),3);
+
+ // v1.23.04: reuse this existing browser and page; no extra browser process.
+ if(require('../release-info.json').version==='v1.23.04'){
+  for(const n of ['beagu-game-rank-snapshot-v12304','beagu-game-medals-v12304','beagu-game-medal-placement-v12304'])await page.addScriptTag({content:read('js/'+n+'.js')});
+  for(const n of ['school-glory-v1','beagu-game-medals-v12304'])await page.addStyleTag({content:read('styles/'+n+'.css')});
+  await page.evaluate(()=>{document.body.classList.add('beagu-ui-page','beagu-page-search');const host=document.getElementById('card-fixture');host.style.maxWidth='100%';host.style.width=innerWidth<500?'calc(100vw - 32px)':'360px';const r={schoolId:'1234567',schoolName:'검증초등학교',rank:1,value:12345};window.awards=BeaguGameRankSnapshot.normalize({scope:'verified_complete',categories:{total:[r],volleyFastest:[{...r,value:600}],volleyScore:[r],runScore:[r]}});window.originalPlay=document.querySelector('#fixture-2 .court-school-experience');window.originalParent=originalPlay.parentNode;window.originalHref=originalPlay.getAttribute('href');for(const level of [0,1,2])BeaguGameMedalPlacement.card(document.getElementById('fixture-'+level),awards);});
+  assert.equal(await page.locator('#fixture-0 .beagu-game-medal').count(),0);assert.equal(await page.locator('#fixture-2 .beagu-game-medal').count(),4);
+  assert.equal(await page.evaluate(()=>originalPlay.getAttribute('href')===originalHref&&originalPlay.parentNode.parentNode.classList.contains('glory-points')),true);
+  const card=page.locator('#fixture-2');assert.equal(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
+  await card.locator('.beagu-game-medal').nth(1).click();assert.equal(await page.locator('.beagu-medal-dialog').isVisible(),true);await page.locator('.beagu-medal-close').click();assert.equal(await page.locator('.beagu-medal-dialog').isVisible(),false);
+  await page.evaluate(()=>{BeaguGameMedalPlacement.card(document.getElementById('fixture-2'),null);});assert.equal(await page.evaluate(()=>originalPlay.parentNode===originalParent),true);assert.equal(await card.locator('.beagu-game-medal').count(),0);
+ }
  console.log('PASS Chromium '+(mobile?'touch':'keyboard')+' inventory, Korean physical key, boss HP/defeat and four-year cards (isolated components)');
  }finally{await page.close()}
  }

@@ -1,0 +1,44 @@
+/* Independent rank panel; approved caller supplies the reader. */
+(function(root,doc){
+"use strict";
+function mount({host,scope,read,sharedLoader,initial,onChange=()=>{}}){
+ const api=root.BeaguGameRankSnapshot;
+ if(!api||!host||!scope||(!(sharedLoader&&typeof sharedLoader.load==="function"&&typeof sharedLoader.clear==="function")&&typeof read!=="function"))throw Error("MISSING_RANK_PANEL_DEPENDENCY");
+ const valid=key=>api.categories.some(k=>k.key===key),loader=sharedLoader||api.createLoader(read);
+ const el=(tag,cls,label)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=label;return n;};
+ let active=valid(initial)?initial:"total",data=null,request=0;
+ const nav=el("div","beagu-rank-tabs");nav.setAttribute("role","group");nav.setAttribute("aria-label","학교별 순위 분야");
+ const board=el("div","beagu-rank-board");board.setAttribute("aria-live","polite");
+ const buttons=new Map();
+ for(const k of api.categories){
+  const b=el("button","beagu-rank-tab "+k.color,k.label);b.type="button";b.addEventListener("click",()=>choose(k.key));nav.append(b);buttons.set(k.key,b);
+ }
+ host.replaceChildren(nav,board);
+ function mark(){for(const [key,b] of buttons)b.setAttribute("aria-pressed",String(key===active));}
+ function render(){
+  mark();if(!data)return;
+  const k=api.categories.find(k=>k.key===active),rows=data.categories[active];
+  scope.textContent=k.label+" · "+(active==="total"?"기존 누적포인트 원장":"현재 보존된 공식 기록")+" · 전체 난이도";
+  board.replaceChildren();
+  if(!rows.length){board.append(el("p","history-empty","아직 해당 분야의 공식 학교 기록이 없습니다."));return;}
+  const best=rows[0].value;
+  for(const row of rows){
+   const line=el("div","beagu-rank-row "+k.color),rank=el("span","beagu-rank-number",String(row.rank)),body=el("div","beagu-rank-body");
+   const name=el("a","history-school-link",row.schoolName);name.href="school-link.html?school_id="+encodeURIComponent(row.schoolId);
+   if(root.parent!==root&&new URLSearchParams(root.location.search).get("embed")==="1")name.target="_top";
+   const bar=el("div","beagu-rank-meter"),fill=el("span");bar.setAttribute("aria-hidden","true");
+   fill.style.width=(k.unit==="tenths"?100*best/row.value:best?100*row.value/best:0)+"%";bar.append(fill);body.append(name,bar);
+   line.append(rank,body,el("strong","beagu-rank-value",api.format(active,row.value)));board.append(line);
+  }
+ }
+ async function refresh(){
+  const token=++request;data=null;mark();scope.textContent="공식 학교 순위 확인 중";board.replaceChildren(el("p","history-empty","학교별 순위를 불러오는 중…"));
+  try{const snapshot=await loader.load();if(token!==request)return;data=snapshot;render();}
+  catch{if(token!==request)return;scope.textContent="공식 학교 순위 확인 불가";const retry=el("button","beagu-rank-retry","다시 불러오기");retry.type="button";retry.addEventListener("click",()=>void refresh());board.replaceChildren(el("p","history-empty","검증된 학교별 순위를 제공할 수 없습니다."),retry);}
+ }
+ function choose(key){if(!valid(key))return;active=key;mark();onChange(key);if(data)render();else void refresh();}
+ mark();void refresh();
+ return Object.freeze({choose,refresh,clear(){request++;data=null;loader.clear();scope.textContent="공식 학교 순위 확인 필요";board.replaceChildren();}});
+}
+root.BeaguGameRankPanel=Object.freeze({mount});
+})(window,document);

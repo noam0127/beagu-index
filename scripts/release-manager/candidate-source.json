@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.03",
-  "name": "깔끔한 코트",
-  "summary": "깔끔한 코트 · Lv.0 챌린지 안내 및 인증 연동, Lv.1·2 참여 인증서, 순번 훈장과 동료 기념 명칭·SVG 11단계 및 감사 12단계, 공유 UI 개선 · 기존 인증·추천·개인정보 보호 유지 · 운영 DB/서버 변경 없음",
-  "branch": "dev/v1.23.03-clean-court",
+  "version": "v1.23.04",
+  "name": "즐거운 코트",
+  "summary": "즐거운 코트 · 플레이 문구와 게임 포인트 HUD, 학교별 공식 보존기록 TOP10 네 분야 및 훈장, 기본카드·상세 연동 · 기존 권한·점수 유지 · 서버 적용 별도 승인",
+  "branch": "dev/v1.23.04-joyful-court",
   "baseline": {
-    "version": "v1.23.02",
-    "sha": "5be9be0f9efa59155f3a4a3918b1604c673f0c65"
+    "version": "v1.23.03",
+    "sha": "1fb6a3ad15d71a8fdcf12eeca04000eb33396e38"
   },
-  "scope_type": "challenge-certificate-ui",
+  "scope_type": "game-school-ranking-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
