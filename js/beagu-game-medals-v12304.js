@@ -4,18 +4,25 @@
 (function(){
 "use strict";
 const kinds=[
- {key:"total",label:"누적포인트 TOP10",description:"학교별 게임 누적포인트 상위 10개교에 주어지는 훈장입니다.",color:"navy",path:"M5 6l3 3 4-5 4 5 3-3-2 9H7z M8 19h8"},
+ {key:"total",label:"누적포인트 TOP10",description:"학교별 게임 누적포인트 상위 10개교에 주어지는 트로피입니다.",color:"navy",path:"M5 6l3 3 4-5 4 5 3-3-2 9H7z M8 19h8"},
  {key:"volleyFastest",label:"배구 최단시간",description:"선생님배구 승리 최단시간 순위입니다.",color:"slate",path:"M9 3h6 M12 3v3 M12 10v4l3 2 M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"},
- {key:"volleyScore",label:"배구 최고포인트",description:"선생님배구 최고포인트 순위입니다.",color:"gold",path:"M8 4h8v6a4 4 0 0 1-8 0z M8 6H4v2a4 4 0 0 0 4 4 M16 6h4v2a4 4 0 0 1-4 4 M12 14v5 M8 20h8"},
+ {key:"volleyScore",label:"배구 최고포인트",description:"선생님배구 최고포인트 순위입니다.",color:"gold",path:"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 3c-4 5-4 9 0 13 M4 8c5 0 9 3 12 9 M20 7c-4 0-8 2-11 6"},
  {key:"runScore",label:"교직생활 최고포인트",description:"험난한 교직생활 최고포인트 순위입니다.",color:"green",path:"M9 6V4a3 3 0 0 1 6 0v2 M7 6h10a3 3 0 0 1 3 3v11H4V9a3 3 0 0 1 3-3z M8 14h8v3H8z"}
 ];
 const idOK=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
 const rankOK=rank=>Number.isSafeInteger(rank)&&rank>=1&&rank<=10;
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;}
 function pictogram(path){
- const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");
- s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
- p.setAttribute("d",path);p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","1.8");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");s.append(p);return s;
+ const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");
+ s.setAttribute("viewBox","0 0 32 25");s.setAttribute("aria-hidden","true");
+ function shape(d,fill="none",width="1.4",transform=""){
+  const p=document.createElementNS(ns,"path");p.setAttribute("d",d);p.setAttribute("fill",fill);p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width",width);p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");if(transform)p.setAttribute("transform",transform);s.append(p);
+ }
+ shape("M8 5H3v3c0 4 3 6 7 6M24 5h5v3c0 4-3 6-7 6");
+ shape("M7 2h18v7c0 6-4 9-9 9S7 15 7 9Z","var(--medal-bg)");
+ shape("M16 18v4M11 23h10","none","1.8");
+ shape(path,"none","1.8","translate(10 4) scale(.5)");
+ return s;
 }
 function select(snapshot,schoolId){
  if(!idOK(schoolId)||!snapshot||snapshot.scope!=="verified_complete"||!snapshot.categories)return [];
@@ -32,7 +39,7 @@ function open(k,button){
  if(dialog?.open)close();
  if(!dialog){
   dialog=node("dialog","beagu-medal-dialog");
-  dialog.setAttribute("aria-label","게임 훈장 안내");
+  dialog.setAttribute("aria-label","게임 트로피 안내");
   dialog.addEventListener("click",e=>{if(e.target===dialog)close();e.stopPropagation();});
   dialog.addEventListener("close",()=>{if(previousFocus?.isConnected)previousFocus.focus();});
   document.body.append(dialog);
