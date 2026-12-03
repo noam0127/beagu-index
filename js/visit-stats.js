@@ -53,6 +53,30 @@
     try{return await Promise.race([operation,deadline]);}
     finally{clearTimeout(timer);}
   }
+  // Same browser, same page only: the stored server contract already ignores
+  // presence writes within 30 seconds. Keep the 60-second heartbeat and all visit events.
+  async function sharedPresence(page,send){
+    const storageKey='beagu-presence-confirmed-v123';
+    const perform=async()=>{
+      let last=null;
+      try{last=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(_){}
+      const age=Date.now()-Number(last?.at);
+      if(last?.visitor===visitor&&last.page===page&&age>=0&&age<30000)return;
+      try{
+        const result=await send();
+        if(!result?.error&&result?.data?.ok===true&&!result.data.admin_excluded){
+          try{localStorage.setItem(storageKey,JSON.stringify({visitor,page,at:Date.now()}))}catch(_){}
+        }
+      }catch(_){}
+    };
+    if(typeof navigator.locks?.request!=='function')return perform();
+    let entered=false;
+    try{
+      await navigator.locks.request('beagu-presence-v123:'+visitor,async()=>{
+        entered=true;await perform();
+      });
+    }catch(_){if(!entered)await perform()}
+  }
   let visitConfirmed=false;
   let presencePending=false;
   let lastPresenceAttempt=-Infinity;
@@ -66,7 +90,7 @@
     lastPresenceAttempt=now;
     presencePending=true;
     try{
-      await invokeTelemetry({action:'ping',visitor,page:presencePage});
+      await sharedPresence(presencePage,()=>invokeTelemetry({action:'ping',visitor,page:presencePage}));
     }catch(_){ /* nonblocking; telemetry is best effort */ }
     finally{presencePending=false}
   }
