@@ -188,7 +188,7 @@
       }
       if(!selected)throw Error('SCHOOL_NOT_IN_RESULTS');
       ++serial;page=0;
-      render([selected],1,'school_name_asc');
+      render([selected],1,'school_name_asc',true);
       const trigger=$('results').querySelector('.glory-detail-trigger');
       if(trigger)trigger.click();
       const card=$('results').querySelector('.school-card');
@@ -1016,7 +1016,7 @@
     choose([1,2].includes(viewerTier)&&(current2026.get(String(school.school_id))?.status==='published'||firstAvailable===2026)?2026:2025);
   }
 
-  function render(list, total, sortValue='school_name_asc') {
+  function render(list, total, sortValue='school_name_asc', inlineArcade=false) {
     current2026=new Map();
     visiblePageSchools=Array.isArray(list)?list:[];
     const host = $('results'); host.dataset.searchMode=mode; host.replaceChildren();
@@ -1030,6 +1030,7 @@
     for (const school of list) {
       const {card,open:button,detail,experience}=BeaguSchoolSearchCard.createCard(school,{
         level:viewerTier,
+        directDetail:!inlineArcade,
         percentile:percentilePanel(school),
         sortBy:mode==='region'&&sortValue.startsWith('housing_price_won_')?'school_name_asc':sortValue
       });
@@ -1045,7 +1046,14 @@
       // Existing level-specific housing information belongs in detailed view.
       }
       const trigger=button;
-      if(!trigger||!detail)throw Error('LV1_HISTORY_PANEL_MISSING');
+      if(!trigger)throw Error('SCHOOL_LINK_MISSING');
+      if(!inlineArcade){
+        if(homeEmbed)trigger.target='_top';
+        trigger.addEventListener('click',event=>{
+          window.BeaguSearchTelemetry?.selected(String(school.school_id),1,'search-lv1',BeaguSchoolSearchCard.activationEvent(trigger,event));
+        });
+      }else{
+      if(!detail)throw Error('LV1_HISTORY_PANEL_MISSING');
       async function toggleHistory(event){
         const opening=detail.hidden;
         detail.hidden=!opening;
@@ -1082,6 +1090,7 @@
         }
       }
       trigger.addEventListener('click',toggleHistory);
+      }
       const recorded=['2023','2024','2025'].filter(y=>
         historicalPresenceByYear[y]?.has(String(school.school_id)));
       BeaguSchoolSearchCard.updateRecordedYears(card,recorded);

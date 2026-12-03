@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.17.00",
-  "name": "넓어지는 코트",
-  "summary": "넓어지는 코트 · v1.16 영구 링크 보존 · PC·모바일 9점 메뉴, 검색 4/5열, 접근권한 잠금, 연도별 상세, 역대 평균, 공지 개선",
-  "branch": "dev/v1.17.00-wide-court-priority",
+  "version": "v1.18.00",
+  "name": "쾌적한 코트",
+  "summary": "쾌적한 코트 · 홈 색상·PC 메뉴·모바일 게임 메뉴 및 정렬·애니메이션·학교 상세 직행 · 기존 권한 및 게임 유지 · 운영 DB·서버 변경 없음",
+  "branch": "dev/v1.18.00-ui-hotfix",
   "baseline": {
-    "version": "v1.16.0",
-    "sha": "3c94df51168927a716bbca2c2b40c95844414e75"
+    "version": "v1.17.00",
+    "sha": "66239da7c8f36b3bc65f8cb1aafdfdf601fcbe2f"
   },
   "scope_type": "public-ui-only",
   "tests": [

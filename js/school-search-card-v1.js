@@ -214,7 +214,7 @@
                  el('strong','school-sort-primary-value',value));
   card.querySelector('.school-name').after(primary);
  }
- function createCard(school,{level=0,percentile,sortBy='school_name'}={}){
+ function createCard(school,{level=0,percentile,sortBy='school_name',directDetail=false}={}){
   if(!Number.isInteger(level)||level<0||level>2)throw Error('INVALID_CARD_LEVEL');
   if(!school||!/^[A-Z0-9]{7}$/.test(String(school.school_id)))throw Error('INVALID_SCHOOL_ID');
   const card=el('article','school-card school-glory-card');
@@ -230,9 +230,9 @@
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
   mbti.append(badge);
-  const open=el(level===0?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
+  const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;
-  if(level===0){
+  if(level===0||directDetail){
    open.classList.add('school-button');
    open.href='school-report.html?school_id='+encodeURIComponent(String(school.school_id));
    open.setAttribute('aria-label',String(school.school_name||'학교')+' 연도별 상세 기록 보기');

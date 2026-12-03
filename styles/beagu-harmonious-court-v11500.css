@@ -370,3 +370,99 @@ body .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguTierNo
 body .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError):not([hidden]){display:block!important;visibility:visible!important;max-height:none!important;opacity:1!important}
 body .beagu-home-notice[data-notice-state][hidden],body .beagu-home-notice[data-notice-state] [hidden]{display:none!important}
 @media(max-width:480px){body .beagu-home-notice[data-notice-state]{column-gap:10px}}
+
+
+/* v1.21.00 UI draft: first home launcher; single common mobile alignment.
+   Applies to enhanced navigation only; no auth/data gates are changed. */
+body.beagu-minimal-home > .beagu-unified-header .beagu-human-nav > .beagu-unified-brand{display:none!important}
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact{
+  align-items:center!important;grid-template-columns:minmax(0,1fr) 44px max-content!important;grid-template-rows:minmax(44px,auto)!important;
+}
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle,
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact > .beagu-level-state-container{
+  align-self:center!important;grid-row:1!important;margin-block:0!important;
+}
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{grid-column:2!important;box-sizing:border-box;display:grid!important;place-items:center;block-size:44px;min-block-size:44px;padding:0!important;transform:none!important}
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact > .beagu-level-state-container{grid-column:3!important;display:flex!important;align-items:center;justify-content:center;min-block-size:44px;transform:none!important}
+body > .beagu-unified-header .beagu-unified-inner.beagu-human-nav.beagu-nav-compact > .beagu-level-state-container #beaguLevelState{margin-block:0!important;min-height:44px!important;align-self:center;box-sizing:border-box;transform:none!important}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary-nav:not(.beagu-nav-collapsed) > a.beagu-human-nav-extra{display:flex!important;align-items:center;justify-content:center;min-height:44px!important;white-space:normal;text-align:center}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary-nav > a[href="index.html"]{--app-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='black' stroke-width='2.5'/%3E%3Cpath d='m15 15 6 6' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E")}
+body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary-nav:not(.beagu-nav-collapsed) > a[href="games.html"]{display:flex!important;--app-icon-color:#7c3aed;--app-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 7h12c2 0 3 2 4 7l1 3c0 3-3 4-5 2l-3-3H9l-3 3c-2 2-5 1-5-2l1-3c1-5 2-7 4-7Z' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M6 10v6m-3-3h6m7-1h.1m3 3h.1' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+@media(min-width:769px){
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact){grid-template-columns:max-content minmax(0,1fr) max-content!important;grid-template-rows:auto!important;align-items:center;gap:clamp(6px,1vw,18px)!important}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav{grid-column:2!important;grid-row:1!important;justify-content:flex-end;flex-wrap:wrap;gap:clamp(3px,.7vw,12px)}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > .beagu-level-state-container{grid-column:3!important;grid-row:1!important;align-self:center}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a{padding:8px clamp(5px,.8vw,15px);min-height:44px;border-radius:12px}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a[aria-current="page"]{background:#eaf2ff;color:#1d4ed8!important;border-color:#d4e3ff}
+}
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a[aria-current="page"]{background:#2458d3;color:#fff!important;border-color:#a1baff}
+}
+
+/* v1.20.02 hotfix: selected home palette and launcher motion; audited public shells only. */
+:root{
+ --beagu-home-paper:#fff;
+ --beagu-home-ink:#203a65;
+ --beagu-home-accent:#4476db;
+ --beagu-home-action:#2563eb;
+ --beagu-home-active:#eaf2ff;
+ --beagu-home-muted:#425b75;
+ --beagu-home-line:#cbd5e1;
+ --beagu-home-card-line:#d7e3f0;
+ --beagu-motion-fast:120ms;
+ --beagu-motion-standard:220ms;
+ --beagu-motion-panel:260ms;
+ --beagu-motion-out:cubic-bezier(.2,.8,.2,1);
+}
+@media(prefers-color-scheme:dark){
+ :root{
+ --beagu-home-paper:#172334;
+ --beagu-home-ink:#eef4ff;
+ --beagu-home-accent:#a8c5ff;
+ --beagu-home-action:#2563eb;
+ --beagu-home-active:#344862;
+ --beagu-home-muted:#c5d5e8;
+ --beagu-home-line:#526b89;
+ --beagu-home-card-line:#46586d;
+ }
+}
+/* Opt in only on audited public pages; never the initial home. */
+body[data-beagu-home-theme="v1"]:not(.beagu-minimal-home){
+ background:var(--beagu-home-paper);
+ color:var(--beagu-home-ink);
+}
+body[data-beagu-home-theme="v1"]:not(.beagu-minimal-home) > .beagu-unified-header{
+ background:var(--beagu-home-paper);
+ border-color:var(--beagu-home-card-line);
+ box-shadow:none;
+}
+body[data-beagu-home-theme="v1"]:not(.beagu-minimal-home) > main [data-beagu-ui-role="title"]{color:var(--beagu-home-ink)}
+body[data-beagu-home-theme="v1"]:not(.beagu-minimal-home) > main [data-beagu-ui-role="description"]{color:var(--beagu-home-muted)}
+body[data-beagu-home-theme="v1"]:not(.beagu-minimal-home) > main [data-beagu-ui-role="surface"]{background:var(--beagu-home-paper);border:1px solid var(--beagu-home-card-line);border-radius:14px;box-shadow:none}
+/* Explicitly marked visible public controls only; no auth buttons or data indicators. */
+body[data-beagu-home-theme="v1"] > main [data-beagu-ui-role="primary-action"]:not([disabled]):not([aria-disabled="true"]){background:var(--beagu-home-action);color:white;border-radius:999px}
+body[data-beagu-home-theme="v1"] > main [data-beagu-ui-role="primary-action"]:focus-visible{outline:2px solid var(--beagu-home-accent);outline-offset:3px}
+/* Animate only user-triggered UI, not initial page load, data, or auth. */
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+ body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle{
+ transition:background-color var(--beagu-motion-fast) ease,transform var(--beagu-motion-fast) var(--beagu-motion-out);
+ }
+ body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle:active{transform:scale(.96)}
+ body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary-nav:not(.beagu-nav-collapsed):not([hidden]){
+ animation:beagu-launcher-enter var(--beagu-motion-standard) var(--beagu-motion-out) both;
+ transform-origin:top right;
+ }
+ body[data-beagu-motion="v1"] [data-beagu-motion-enter="panel"]:not([hidden]):not([aria-hidden="true"]){animation:beagu-panel-enter var(--beagu-motion-panel) var(--beagu-motion-out) both}
+ body[data-beagu-motion="v1"] > main [data-beagu-motion-press="true"]:not([disabled]):not([aria-disabled="true"]){transition:transform var(--beagu-motion-fast) var(--beagu-motion-out)}
+ body[data-beagu-motion="v1"] > main [data-beagu-motion-press="true"]:not([disabled]):not([aria-disabled="true"]):active{transform:scale(.98)}
+}
+@keyframes beagu-launcher-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes beagu-panel-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ body[data-beagu-motion="v1"] :is(.beagu-nav-toggle,#beagu-primary-nav,[data-beagu-motion-enter],[data-beagu-motion-press]){animation:none!important;transition:none!important;transform:none!important}
+}
+
+/* Hotfix: apply home palette to explicitly visible navigation, with no content gate changes. */
+body[data-beagu-home-theme="v1"] > .beagu-unified-header #beagu-primary-nav a:not([aria-current="page"]){color:var(--beagu-home-ink)}
+body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle:active{transform:scale(.96)!important}
+@media(prefers-reduced-motion:reduce){body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-nav-toggle:active{transform:none!important}}

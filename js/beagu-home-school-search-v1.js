@@ -15,7 +15,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
 function data(){if(!dataPromise)dataPromise=Promise.allSettled([read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x)),read('data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2').then(x=>x.schoolIdsByYear)]);return dataPromise;}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};
-function links(){for(const {school,open} of activeCards){open.href=(shownTier>=1?'search-lv1.html':'school-report.html')+'?school_id='+encodeURIComponent(school.school_id);}}
+function links(){for(const {school,open} of activeCards){open.href='school-report.html?school_id='+encodeURIComponent(school.school_id);}}
 function levelChanged(){links();const n=tier();if(!section.hidden&&keyword&&n!==shownTier)void search(true,false);}
 window.addEventListener('beagu:level-state-updated',levelChanged);window.addEventListener('beagu:participation-authenticated',levelChanged);window.addEventListener('beagu:participation-logged-out',levelChanged);window.addEventListener('beagu:level-state-change',levelChanged);
 async function find(q,p,size){
