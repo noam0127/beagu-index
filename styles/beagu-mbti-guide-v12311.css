@@ -1,0 +1,17 @@
+/* Scoped progressive enhancement; no external assets or font requests. */
+.mbti-page .mbti-grid details[data-guide-enhanced]{overflow:visible;box-shadow:0 4px 14px #3341550b}
+.mbti-page .mbti-grid details[data-guide-enhanced] summary{list-style:none;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px 30px;color:#243653;min-height:164px}
+.mbti-page .mbti-grid summary::-webkit-details-marker{display:none}
+.mbti-page .mbti-mascot{display:block;width:min(100%,120px);height:auto;aspect-ratio:120/92;margin:0 auto 2px;flex:none}
+.mbti-page .mbti-grid summary strong{font-size:24px;line-height:1.2;letter-spacing:.04em}
+.mbti-page .mbti-grid summary span{font-size:14px;font-weight:650;line-height:1.4}
+.mbti-page .mbti-grid details[data-guide-enhanced] summary::after{content:'+';position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:20px;font-weight:500;line-height:20px;color:#52667e}
+.mbti-page .mbti-grid details[data-guide-enhanced][open] summary::after{content:'−'}
+.mbti-page .mbti-grid details[data-guide-enhanced][open]{grid-column:span 2;border-color:#8499b1}
+.mbti-page .mbti-grid details[data-guide-enhanced] .mbti-desc{padding:16px;line-height:1.7}
+.mbti-page .mbti-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.mbti-page .mbti-chips span{font-size:12px;font-weight:650;background:#f1f5f9;border:1px solid #dbe2ec;border-radius:8px;padding:7px;overflow-wrap:anywhere}
+.mbti-page .mbti-desc h3{color:#243653;font-size:15px;margin:14px 0 4px}
+.mbti-page .mbti-desc p{color:#334155}
+@media(max-width:768px){.mbti-page .mbti-grid details[data-guide-enhanced][open]{grid-column:1/-1}.mbti-page .mbti-grid details[data-guide-enhanced] summary{min-height:150px}.mbti-page .mbti-mascot{width:min(100%,104px)}}
+@media(max-width:350px){.mbti-page .mbti-chips{grid-template-columns:1fr}}
