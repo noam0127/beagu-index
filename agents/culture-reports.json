@@ -1,0 +1,27 @@
+{
+  "schema": "beagu.public-content.v1",
+  "type": "public_guide",
+  "language": "ko-KR",
+  "publisher": "배구지수 (BAEGUINDEX)",
+  "title": "교직문화 리포트 | 배구지수",
+  "canonical_url": "https://baeguindex.com/culture-reports.html",
+  "representation": "agent",
+  "visibility": "public",
+  "content": "# 교직문화 리포트\n교직문화 조사에 기반한 분석과 연구자료를 한 곳에서 읽는 발행 게시판입니다.\n\n## 발행 목록\n\n## 자료 해석 안내\n배구지수는 공식 학교평가가 아닙니다. 자발적 참여 방식의 조사 결과이며 학교 전체 또는 개인을 대표하지 않습니다. 발행 자료에는 조사 연도, 분석 대상, 비교 기준 및 한계를 명시합니다.\n기존 조사 현황 · 조사 방법 · 자료 해석·인용 안내",
+  "references": [
+    {
+      "label": "기존 조사 현황",
+      "url": "https://baeguindex.com/research.html"
+    },
+    {
+      "label": "조사 방법",
+      "url": "https://baeguindex.com/methodology.html"
+    },
+    {
+      "label": "자료 해석·인용 안내",
+      "url": "https://baeguindex.com/ai-guide.html"
+    }
+  ],
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html",
+  "provenance": "공개 인간용 문서에서 직접 추출한 동일 내용. 별도 조사값이나 해석을 추가하지 않음."
+}

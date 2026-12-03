@@ -46,7 +46,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/참여코드 입력|레벨2에 도전하세요!|참여 인증 정보/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/참여코드 입력|Lv\.2에 도전하세요!|참여 인증 정보/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
@@ -54,20 +54,22 @@ async function open(page){
 }
 async function headerState(page,level){
  await page.waitForFunction(n=>document.getElementById('beaguLevelState')?.dataset.level===String(n),level);
- const header=page.locator('.beagu-header-code');
- await header.waitFor({state:level<2?'visible':'hidden'});
+ assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
  assert.equal(await page.locator('#beaguLevelState').innerText(),'Lv.'+level);
- if(level<2){
-  const fit=await header.boundingBox(),badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
-  assert(fit&&badge&&fit.x>=0&&fit.x+fit.width<=badge.x+1&&badge.x+badge.width<=size.width+1,'Code and level fit adjacent in the header');
-  assert(Math.abs(fit.y-badge.y)<=6,'Code and level share the same row');
- }
+ const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
+ assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
+}
+async function ensureOpen(page){
+ if(await page.locator('#beaguParticipationOverlay').isHidden())await open(page);
+ await page.locator('#beaguParticipationCode').waitFor({state:'visible'});
+ assert.equal(await page.locator('#beaguParticipationCode:visible').count(),1);
 }
 async function login(page,code,expected){
- const field=page.locator('.beagu-header-code input');
- await field.fill(code);
- await page.locator('.beagu-header-code button').click();
+ await ensureOpen(page);
+ await page.locator('#beaguParticipationCode').fill(code);
+ await page.locator('#beaguParticipationSubmit').click();
  await headerState(page,expected);
+ await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
 }
 async function resultSave(page,compact){
  await page.addScriptTag({url:origin+'/js/arcade-result-share-v1.js'});
@@ -116,19 +118,34 @@ async function hiddenCards(page){
    const tracker={level:0,token:''};
    await fixture(page,tracker);
    await view(page,'index.html');await headerState(page,0);
-   const notice=page.locator('.beagu-survey-purpose > .beagu-survey-fold:not(.beagu-name-origin)');await notice.waitFor();assert.equal(await notice.getAttribute('open'),null);await notice.locator('summary').click();assert.notEqual(await notice.getAttribute('open'),null);assert.equal(await notice.locator('p').first().isVisible(),true);await notice.locator('summary').click();assert.equal(await notice.getAttribute('open'),null);
-   const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);
-   await page.locator('.beagu-header-code input').fill('INVALIDCODE12');
-   await page.locator('.beagu-header-code button').click();
-   await page.waitForFunction(()=>document.querySelector('.beagu-header-code-feedback')?.textContent.includes('참여코드를 확인해'));
+   // The survey overview now has a permanent public research section.
+   await page.goto(origin+'/research.html',{waitUntil:'domcontentloaded'});
+   const q50=page.locator('#q50-2026-11-27');
+   await q50.waitFor({state:'visible'});
+   assert.equal(await q50.locator('li').count(),11);
+   assert.match(await q50.innerText(),/유효 응답 785건/);
+   assert.match(await q50.innerText(),/전체 교원의 의견을 대표하지 않습니다/);
+   await view(page,'index.html');await headerState(page,0);
+   const minimal=await page.locator('body.beagu-minimal-home').count()>0;
+   if(minimal){assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);await view(page,'search.html');await headerState(page,0);}
+   const notice=page.locator('.beagu-home-notice[data-notice-state]');
+   await notice.waitFor({state:'visible'});
+   assert.equal(await notice.locator('.minimal-notice-toggle').count(),0,'notice must not require expansion');
+   assert.equal(await notice.locator('h2').innerText(),'공지사항');
+   await page.waitForFunction(()=>{const n=document.querySelector('.beagu-home-notice[data-notice-state]');return n&&n.dataset.noticeState!=='loading'&&Array.from(n.querySelectorAll('#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError')).some(e=>!e.hidden&&e.getClientRects().length>0);});
+   assert.equal(await notice.locator('#beaguTierNotice:not([hidden])[data-level]:not([data-level="0"])').count(),0,'Lv0 must not see another tier notice');
+   if(minimal){await view(page,'index.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
+   await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
+   await page.locator('#beaguParticipationSubmit').click();
+   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('참여코드를 확인해'));
    await headerState(page,0);
    await login(page,LV1,1);
    for(const route of ['search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,1);await hiddenCards(page);
    }
-   await page.locator('.beagu-header-code input').fill(LV1);
-   await page.locator('.beagu-header-code button').click();
-   await page.waitForFunction(()=>document.querySelector('.beagu-header-code-feedback')?.textContent.includes('기존 Lv.1 인증은 유지'));
+   await ensureOpen(page);await page.locator('#beaguParticipationCode').fill(LV1);
+   await page.locator('#beaguParticipationSubmit').click();
+   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('기존 Lv.1 인증은 유지'));
    await headerState(page,1);
    await login(page,LV2,2);
    for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html','postit.html']){
@@ -187,6 +204,6 @@ async function hiddenCards(page){
    assert.deepEqual(authErrors,[],'No shared UI exceptions');
    await ctx.close();
   }
-  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, deferred Lv3, authenticated entered-code card, private PNG, notice toggle, persistence and revoke');
+  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, deferred Lv3, authenticated entered-code card, private PNG, always-visible notice, persistence and revoke');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

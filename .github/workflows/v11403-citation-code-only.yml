@@ -1,0 +1,69 @@
+name: v1.14.03 citation code-only validation
+# Stable check identity; feature-centered inherited contracts for release candidates.
+on:
+  pull_request:
+    branches: ['release/base-pages-v11211-ai-open-court']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  citation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated metadata and negative cases
+        run: |
+          node scripts/release-manager/generate-candidate-metadata.cjs --check
+          node tests/release-manager/metadata-contract.cjs
+          node tests/release-manager/ci-readiness-contract.cjs
+          node tests/release-manager/operation-agent-contract.cjs
+          node tests/release-manager/release-evidence-contract.cjs
+      - name: Release preflight (read-only live metadata)
+        run: |
+          set -euo pipefail
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release.json
+          node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release.json
+      - name: Inherited citation, editorial, navigation and privacy contracts
+        run: |
+          set -euo pipefail
+          node tests/2026-approved-search-refresh.mjs
+          node tests/2026-lv2-immediate.mjs
+          node tests/2026-level-final-approval-ui.cjs
+          node tests/2026-lv2-n1-policy-ui.mjs
+          node tests/survey-disclosure-v11122.cjs
+          node tests/2026-lv2-school-first-v1.mjs
+          node tests/2026-home-ranking-daily.mjs
+          node tests/ai-open-court-v11211.mjs
+          node tests/v11119-court-tidy.mjs
+          node tests/v11407-editorial-release.mjs
+          node tests/v11405-transfer-court.cjs
+          node tests/v11406-communication-court.cjs
+          node tests/playback-contract.cjs
+          node tests/2026-public-revalidation-fail-closed.mjs
+          node tests/participation-code-unified.mjs
+          node tests/v11401-discovery.mjs
+          node tests/v11500-harmonious-navigation.mjs
+      - name: Inventory version dependencies and duplicate checks
+        run: node scripts/release-manager/ci-dependency-audit.cjs /tmp/beagu-ci-audit.json
+      - name: Future version regression in isolated worktree
+        run: node scripts/release-manager/future-version-regression.cjs
+      - name: Final production baseline recheck (read-only)
+        run: |
+          set -euo pipefail
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release-final.json
+          node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release-final.json
+      - name: Preserve CI audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-dependency-audit
+          path: /tmp/beagu-ci-audit.json
+          if-no-files-found: warn
