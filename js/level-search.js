@@ -879,6 +879,8 @@
           ?{status:'published',value:n,common:typeof result.common2026?.[id]==='number'&&result.common2026[id]===n?n:null}:{status:'unpublished'});
       }
       refresh();
+      // This optional server field must be an independently verified participation projection; never infer from percentiles.
+      window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,result.honorParticipation2026);
       if([1,2].includes(viewerTier)){
         for(const card of $('results').querySelectorAll('.school-card')){
           const id=card.dataset.schoolId;
@@ -891,6 +893,7 @@
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
+      window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       if([1,2].includes(viewerTier))for(const card of $('results').querySelectorAll('.school-card'))
         if(ids.includes(card.dataset.schoolId))renderOfficial2026(card,null,'UNAVAILABLE',list.find(s=>String(s.school_id)===card.dataset.schoolId));
     });
