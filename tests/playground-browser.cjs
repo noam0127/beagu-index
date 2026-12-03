@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright');
+const uiHotfix=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.18.00')>=0;
+const mobileIntegrated=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.10')>=0;
 const origin='http://playground.invalid';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'};
 (async()=>{
@@ -26,6 +28,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const headers={'access-control-allow-origin':origin,'content-type':'application/json'};
        return route.fulfill({status:200,headers,body:JSON.stringify({school:{school_id:'7003915',school_name:'검증초등학교',region:'부산',eligible:true,difficulty:'normal'}})});
       }
+      if(url.origin==='https://cdn.jsdelivr.net'&&url.pathname==='/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js')return route.fulfill({contentType:mime['.js'],body:`window.supabase={createClient(){return {functions:{invoke:async(name,{body}={})=>{if(name!=='beagu-telemetry-v2')throw Error('Unexpected fixture function '+name);return {data:body?.action==='visit'?{today:12,month:34,total:56}:{ok:true},error:null};}}}}};`});
       if(url.origin!==origin)return route.abort();
       const relative=decodeURIComponent(url.pathname).replace(/^\/+/, '');
       if(!relative||relative.includes('..'))return route.abort();
@@ -39,14 +42,22 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
      assert.equal(await page.locator('article[data-game]').count(),4);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
-     assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);
+     if(await page.locator('#beagu-primary-nav').count()){
+       const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
+       const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
+       const mobile=mobileIntegrated&&width<=768;
+       const mobileVisible=[links[0],links[1],links[2],links[6],links[5],'survey.html',links[9]];
+       assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobile?[links[3],links[4],links[7],links[8],...mobileVisible]:uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);
+       if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});if(mobile){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobileVisible);assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(e=>e.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지','조사 참여']);for(const href of [links[3],links[4],links[7],links[8]])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);}if(uiHotfix){assert.equal(await menu.locator('a[href="games.html"]').isVisible(),true);assert.equal(await menu.locator('a[href="games.html"]').innerText(),'게임');}await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
+       else await menu.waitFor({state:'visible'});
+     }else{if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}}
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
      const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,columns:getComputedStyle(document.querySelector('.playground-grid')).gridTemplateColumns.split(' ').length}));
      assert.ok(dims.scroll<=dims.width+1,'horizontal overflow '+JSON.stringify(dims));assert.equal(dims.columns,width<=600?1:2);
      await page.locator('#beaguLevelState').click();
      await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
-     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===1?'레벨2에 도전하세요!':tier===2?'참여 인증 정보':'참여코드 입력');
+     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===1?'Lv.2에 도전하세요!':tier===2?'참여 인증 정보':'참여코드 입력');
      await page.keyboard.press('Escape');
      await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
      for(const [game,route,history] of [['volleyball','teacher-volleyball.html','volleyball_25'],['survival','teacher-run.html','teacher_run_retirement']]){

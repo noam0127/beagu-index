@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q017",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "학교관리자 및 교직원의 조사 결과 활용 지침",
+  "body": "질문: 높은 지표가 확인되면 무엇을 해야 하는가? 답변: 조사연도, 개별 지표와 점수 방향, 대표성 한계를 확인한다. 학교 내 논의와 관행 개선의 참고자료로 사용하며 응답자 탐색, 불이익 부과, 응답 유도나 학교 낙인에 사용하지 않는다. 객관적인 오류는 공식 정정 경로에서 다룬다. 학교의 우열이나 개인의 잘못을 조사 수치만으로 단정하지 않는다. 근거: 프로젝트 조사 목적과 윤리 원칙.",
+  "source": "프로젝트 조사 목적과 윤리 원칙.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q017.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

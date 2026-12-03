@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v1.20.10",
+  "name": "손안의 코트",
+  "summary": "손안의 코트 · 모바일 9점 메뉴와 레벨 버튼 정렬, 학교검색·지역검색 우선 6개 메뉴 및 커뮤니티, 구글형 여백 보존, 모바일 글자·터치·스크롤 반응 개선. PC·인증·공개권한·AI·MCP 유지. 개발 자동화는 비공개 도구로 분리.",
+  "branch": "dev/v1.20.10-mobile-integrated",
+  "baseline": {
+    "version": "v1.19.00",
+    "sha": "42bd8ece4170d5dea735cccec745e248b4eeab26"
+  },
+  "scope_type": "public-ui-only",
+  "tests": [
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "site-release-manager-validation.yml",
+    "direct-pages-controller-validation.yml"
+  ]
+}
