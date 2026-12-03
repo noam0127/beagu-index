@@ -43,7 +43,7 @@ Deno.serve(async(req:Request)=>{
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
  try{
   // Anonymous public reads use a bounded shared pool, never a caller-chosen identity.
-  if(['public_school_basics_2026','school_like_state'].includes(String(body.action))){
+  if(['public_school_basics_2026','public_school_like_search','school_like_state'].includes(String(body.action))){
    const status=await readShield(admin,'public',readCost(body.action,body.schoolIds));
    if(status!==200)return send({error:status===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},status,origin);
   }
@@ -58,13 +58,7 @@ Deno.serve(async(req:Request)=>{
    return send(data,200,origin);
   }
   if(body.action==='public_school_like_search'){
-   // Legacy response preserved for verified Lv2 only; anonymous sorting is no longer allowed.
-   const verified=await check(req);
-   if(!verified)return send({error:'AUTH_REQUIRED'},401,origin);
-   if(Number(verified.access_level)!==2)return send({error:'LEVEL2_REQUIRED'},403,origin);
-   const subject=await hash('read-shield:'+(verified.identity_visitor_id?'visitor:'+verified.identity_visitor_id:'session:'+(req.headers.get('X-Beagu-Session')||'').trim()));
-   const status=await readShield(admin,subject,readCost('ranked_schools',undefined));
-   if(status!==200)return send({error:status===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},status,origin);
+   // Public aggregate ranking uses the shared bounded read budget; no session required.
    const q=typeof body.searchText==='string'?body.searchText.trim():'',region=typeof body.region==='string'?body.region.trim():'',office=typeof body.office==='string'?body.office.trim():'',direction=body.direction,page=body.page;
    if(q.length>80||region.length>24||office.length>100||/[\x00-\x1f]/.test(q+region+office)||(!q&&!region)||(!region&&office)||!['asc','desc'].includes(String(direction))||typeof page!=='number'||!Number.isInteger(page)||page<0||page>500)return send({error:'INVALID_SEARCH_FILTER'},400,origin);
    const {data,error}=await admin.rpc('beagu_school_like_search_v1',{p_keyword:q,p_region:region,p_office:office,p_direction:direction,p_page:page});
@@ -293,7 +287,7 @@ Deno.serve(async(req:Request)=>{
    // Property price metadata is available only to verified Lv2 sessions.
    if(sort==='housing_price_won'&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
-   if(['beagu_percentile_2026','like_count'].includes(sort)&&Number(session.access_level)<2)
+   if(sort==='beagu_percentile_2026'&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
    // Level access is checked above, before any cached school record is fetched.
    // The RLS-protected cache contains only fields from the approved public sort view.

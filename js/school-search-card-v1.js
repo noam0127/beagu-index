@@ -182,8 +182,8 @@
  // Authorization is server-side; this presentation also denies cross-tier fields.
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
-  if(level<2&&['beagu_percentile_2026','like_count'].includes(key))return;
-  if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&key!=='address')||
+  if(level<2&&key==='beagu_percentile_2026')return;
+  if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count'].includes(key))||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
    if(value===null||value===undefined||value===''||

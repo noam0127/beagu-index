@@ -23,15 +23,13 @@ assert.ok(sessionAt>=0&&sessionShield>sessionAt&&sessionShield<api.indexOf("if(b
 const likeStart=api.indexOf("if(body.action==='public_school_like_search')");
 const likeEnd=api.indexOf("if(body.action==='public_school_basics_2026')",likeStart);
 const likeBranch=api.slice(likeStart,likeEnd);
-if(likeBranch.includes("const verified=await check(req)")){
- const auth=likeBranch.indexOf("const verified=await check(req)");
- const tier=likeBranch.indexOf("if(Number(verified.access_level)!==2)");
- const shield=likeBranch.indexOf("readShield(admin,subject");
- const rpc=likeBranch.indexOf("admin.rpc('beagu_school_like_search_v1'");
- assert.ok(auth>=0&&tier>auth&&shield>tier&&rpc>shield);
- assert.match(likeBranch,/if\(status!==200\)return send/);
- assert.match(likeBranch,/if\(!verified\)return send/);
+if(api.includes("beagu_school_percentile_rank_v12306")){
+ assert.ok(api.includes("['public_school_basics_2026','public_school_like_search','school_like_state']"));
+ assert.ok(api.indexOf("readShield(admin,'public'")<likeStart);
+ assert.ok(!likeBranch.includes('check(req)'));
+ assert.match(likeBranch,/admin\.rpc\('beagu_school_like_search_v1'/);
 }
+
 assert.match(api,/if\(readStatus!==200\)return send/);
 assert.ok(culture.indexOf('readShield(admin,subject')<culture.indexOf('const {data:releasedIds'));
 assert.match(culture,/if\(readStatus!==200\)return send/);
