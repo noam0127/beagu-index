@@ -78,7 +78,8 @@
     renderTable();
   }
   async function authRequest(action,payload={},token='') {
-    const response=await fetch(AUTH_URL(),{
+    const response=action==='verify'&&token&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+      ?await window.BeaguVerifyLevelSession(token):await fetch(AUTH_URL(),{
       method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Beagu-Session':token},
       body:JSON.stringify({action,...payload})

@@ -202,7 +202,8 @@
 
   async function api(action, payload = {}) {
     const generation=authGeneration, requestToken=session;
-    const response = await fetch(base, {
+    const response = action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+      ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base, {
       method: 'POST', cache: 'no-store',
       headers: {'Content-Type':'application/json', 'X-Beagu-Session':session},
       body: JSON.stringify({action, ...payload})

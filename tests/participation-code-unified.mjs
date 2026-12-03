@@ -152,6 +152,7 @@ async function exercise(level){
   await nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}});
   assert.equal(storage.get('beagu-level-session-v1'),token,'Unqualified code must not replace Lv1');
   assert.match(nodes.get('#beaguParticipationMessage').textContent,/기존 Lv.1 인증은 유지/);
+ assert.equal(calls.at(-1),'logout','Rejected newly issued token is revoked');
   issuedToken='d'.repeat(64);issuedLevel=2;
   nodes.get('#beaguParticipationCode').value='EARNEDLV2CODE';
   await nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}});
@@ -162,7 +163,7 @@ async function exercise(level){
  await nodes.get('#beaguParticipationLogout').dispatch('click');
  assert.equal(storage.size,0);
  assert.ok(events.includes('beagu:participation-logged-out'));
- assert.deepEqual(calls,level===1?['login','verify','login','verify','login','verify','logout','logout']:['login','verify','logout']);
+ assert.deepEqual(calls,level===1?['login','verify','login','verify','logout','login','verify','logout','logout']:['login','verify','logout']);
 }
 await exercise(1);await exercise(2);
 console.log('PASS: Lv0/Lv1/Lv2 shared code UI, server-only earned authorization and page coverage');

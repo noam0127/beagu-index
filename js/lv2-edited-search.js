@@ -96,7 +96,8 @@ async function recoverPublicPercentiles(schools){
  publicLoadError=false;
 }
 async function api(path,action,payload={}){
- const response=await fetch(`${base}/${path}`,{
+ const response=path==='beagu-level-api'&&action==='verify'&&token&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+  ?await window.BeaguVerifyLevelSession(token):await fetch(`${base}/${path}`,{
   method:'POST',cache:'no-store',
   headers:{'Content-Type':'application/json','X-Beagu-Session':token},
   body:JSON.stringify({action,...payload})

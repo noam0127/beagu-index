@@ -229,10 +229,12 @@
    message.textContent='참여코드 형식을 확인해 주세요.';return;
   }
   busy=true;submit.disabled=true;message.textContent='참여코드를 확인하고 있습니다.';
+  let issuedToken='',accepted=false;
   try{
    const result=await request('login',{code:value});
    if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))
     throw Error('INVALID_SESSION');
+   issuedToken=result.token;
    const checked=await request('verify',{},result.token);
    const level=Number(checked.level);
    if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
@@ -244,6 +246,7 @@
    }
    try{localStorage.setItem(KEY,result.token)}catch(_){throw Error('STORAGE_UNAVAILABLE')}
    if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
+   accepted=true;
    try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2),...(level===2&&checked.accountLevel!==3?{code:value}:{})}))}catch(_){}
    verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
    message.textContent='';paint(level);
@@ -263,7 +266,11 @@
     err.status===401||err.status===403?'참여코드를 확인해 주세요.':
     err.message==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':
     '인증할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.';
-  }finally{busy=false;submit.disabled=false;code.value=''}
+  }finally{
+   // Reject an unused newly issued token without disturbing an existing session.
+   if(issuedToken&&!accepted&&stored()!==issuedToken)try{await request('logout',{},issuedToken)}catch(_){}
+   busy=false;submit.disabled=false;code.value='';
+  }
  }
  form.addEventListener('submit',e=>{e.preventDefault();return authenticate(code,submit,message);});
  logout.addEventListener('click',async()=>{
