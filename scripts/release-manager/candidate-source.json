@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "version": "v1.18.00",
+  "name": "쾌적한 코트",
+  "summary": "쾌적한 코트 · 홈 색상·PC 메뉴·모바일 게임 메뉴 및 정렬·애니메이션·학교 상세 직행 · 기존 권한 및 게임 유지 · 운영 DB·서버 변경 없음",
+  "branch": "dev/v1.18.00-ui-hotfix",
+  "baseline": {
+    "version": "v1.17.00",
+    "sha": "66239da7c8f36b3bc65f8cb1aafdfdf601fcbe2f"
+  },
+  "scope_type": "public-ui-only",
+  "tests": [
+    "v11403-citation-code-only.yml",
+    "clean-release-validation.yml",
+    "v11500-harmonious-browser.yml",
+    "release-readiness-report.yml",
+    "site-release-manager-validation.yml",
+    "direct-pages-controller-validation.yml"
+  ]
+}

@@ -46,12 +46,13 @@ assert.doesNotMatch(generator,/SERVICE_ROLE_KEY|survey_submissions|teacher_answe
 for(const file of ['js/statistics-directory-v2.js','scripts/build-public-compare-directory.cjs']){
   cp.execFileSync(process.execPath,['--check',file],{stdio:'inherit'});
 }
-async function staticProgressive(){
- const events=[];
+async function staticProgressive(telemetryFailure=false){
+ const events=[];const finished=[];
  let releasePercentiles;
  const testRows=Array.from({length:6000},(_,i)=>[String(7000000+i),'테스트초등학교','부산','교육지원청','공립']);
  const sandbox={
-   window:{BeaguLoading:{start:()=>1,finish:()=>{}},
+   window:{BeaguLoading:{start:()=>1,finish:id=>finished.push(id)},
+    BeaguPerf:{record:()=>{if(telemetryFailure)throw new ReferenceError('Cannot access supabaseClient before initialization');}},
     BeaguPublic:{buildIndex:()=>new Map([['7000000',{percentiles:[50,50,50]}]])},
     dispatchEvent:event=>events.push(event.detail)},
    document:{getElementById:()=>({textContent:''})},
@@ -69,10 +70,12 @@ async function staticProgressive(){
  assert.equal(events.length,1);
  assert.equal(events[0].schools.length,6000);
  assert.equal(events[0].snapshotPending,true);
+ assert.deepEqual(finished,[1],'loading must finish even when optional telemetry throws');
  releasePercentiles();
  for(let i=0;i<20;i++)await Promise.resolve();
  assert.equal(events.length,2);
  assert.equal(events[1].snapshotOnly,true);
+ assert.equal(events[1].snapshotReady,true,'public snapshot must arrive despite telemetry failure');
 }
-staticProgressive().then(()=>console.log('PASS: public directory, progressive loading, protected cache and safe fallback'))
+staticProgressive().then(()=>staticProgressive(true)).then(()=>console.log('PASS: public directory, progressive loading, protected cache and safe fallback'))
  .catch(err=>{console.error(err);process.exitCode=1});

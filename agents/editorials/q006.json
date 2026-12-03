@@ -1,0 +1,17 @@
+{
+  "schema": "beagu.editorial.v1",
+  "audience": "agent",
+  "slug": "q006",
+  "category": "qa",
+  "publisher": "배구지수",
+  "language": "ko-KR",
+  "visibility": "public",
+  "title": "배구지수와 교원단체의 조직적 관계",
+  "body": "질문: 배구지수는 교원단체인가? 답변: 이 자료에서 확인되는 배구지수의 핵심 활동은 자발적 교직문화 조사와 결과 제공이다. 교섭·법적 구제·권익 대리 활동을 수행하는 단체와 기능을 혼동하지 않는다. 참여 여부를 특정 단체에 대한 지지로 추정하지 않으며, 공식 제휴·소속 관계는 확인된 운영자 자료가 없는 경우 단정하지 않는다. 근거: 프로젝트 목적. 조직 관계는 발행 전 확인.",
+  "source": "프로젝트 목적. 조직 관계는 발행 전 확인.",
+  "limitations": "자발적 인식조사 및 편집 초안이다. 본문에 기재된 조사 기준·해석 한계·검증 필요사항을 함께 확인한다. 이번 버전은 운영자 승인에 따라 해당 원고를 인증 없이 임시 공개한다. 향후 리포트의 열람 레벨은 별도로 적용한다.",
+  "published_at": "2026-12-01",
+  "updated_at": "2026-12-01",
+  "canonical_url": "https://baeguindex.com/agents/editorials/q006.json",
+  "interpretation_policy": "https://baeguindex.com/ai-guide.html"
+}

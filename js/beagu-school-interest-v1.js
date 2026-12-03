@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const root=document.getElementById('beaguInterest');
-  if(!root)return;
+  if(!root||root.dataset.interestInitialized==='true')return;
   const carousel=root.dataset.interestCarousel==='true';
   const topTen=root.dataset.interestTopTen==='true'||root.dataset.interestTopFive==='true';
   const list=root.querySelector('[data-interest-list]');
@@ -11,6 +11,7 @@
   const more=root.querySelector('[data-interest-more]');
   const updated=root.querySelector('[data-interest-updated]');
   if(!list||!message||(!carousel&&!topTen&&!more))return;
+  root.dataset.interestInitialized='true';
   const endpoint='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-interest-v1';
   const key='beagu-level-session-v1';
   const idPattern=/^[0-9]{7}$/;
@@ -52,8 +53,9 @@
           (growth>0?'↑ +':growth<0?'↓ -':'→ ')+Math.abs(growth).toLocaleString('ko-KR')+'명'));
       }
       link.addEventListener('click',event=>{
-        window.BeaguSearchTelemetry?.selected(String(school.school_id),verifiedLevel(),
-          carousel?'home-rising':'search-rising',event);
+        const level=verifiedLevel();
+        const source=root.dataset.interestHome==='true'?(level===2?'search-lv2':level===1?'search-lv1':'search'):(carousel?'home-rising':'search-rising');
+        window.BeaguSearchTelemetry?.selected(String(school.school_id),level,source,event);
       });
       item.append(link);list.append(item);
     }
@@ -86,7 +88,8 @@
       if(!response.ok)throw Error('RANKING_UNAVAILABLE');
       const result=await response.json();
       if(seq!==requestId||getToken()!==token)return;
-      schools=(Array.isArray(result.rising)?result.rising:[]).filter(valid).slice(0,10);
+      const seen=new Set();
+      schools=(Array.isArray(result.rising)?result.rising:[]).filter(row=>{if(!valid(row)||seen.has(String(row.school_id)))return false;seen.add(String(row.school_id));return true;}).slice(0,10);
       activeIndex=activeIndex%Math.max(1,schools.length);
       lastToken=token;lastLoadedAt=Date.now();
       render();

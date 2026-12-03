@@ -84,7 +84,9 @@ assert.doesNotMatch(telemetry,/service_role/);
 assert.doesNotMatch(xp,/beagu_join_challenge|Google\s*Forms\s*API|random\(\)/,'Never create extra ordinal or fake XP');
 
 const home=read('index.html'),challenge=read('challenge.html');
-for(const html of [home,challenge]){
+const minimal=home.includes('beagu-minimal-home');
+if(minimal){assert.doesNotMatch(home,/<section[^>]*data-beagu-xp|data-stat="(?:today|month|total)"/);assert.match(home,/href="challenge.html"/);}
+for(const html of (minimal?[challenge]:[home,challenge])){
  assert.match(html,/2026 챌린지 · 목표 1,000명/);
  assert.doesNotMatch(html,/1,000명 달성 시 2026 배구지수 자료를 공개합니다/);
  assert.doesNotMatch(html,/2026 챌린지 XP · 목표 1,000명/);
@@ -124,11 +126,11 @@ assert.ok(challenge.indexOf('id="challengeAccessCode"')<challenge.indexOf('id="c
 assert.match(read('js/challenge.js'),/BeaguChallengeProgress\.refresh/);
 assert.match(read('js/visit-stats.js'),/beagu-telemetry-v2/,'Preserve preexisting visit accounting via Edge');
 assert.match(read('js/visit-stats.js'),/sessionStorage/,'Browser session fallback');
-assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page\}\)/,'Reuse one event for retries');
+assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\}\)/,'Reuse one event for retries');
 assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent visit totals');
 assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
 assert.doesNotMatch(home,/방문한 선생님/);
-for(const period of ['today','month','total'])assert.ok(home.includes('data-stat="'+period+'"'),'Preserve real visitor counter '+period);
+for(const period of ['today','month','total'])assert.equal(home.includes('data-stat="'+period+'"'),!minimal,'visitor counter visibility '+period);if(minimal)assert.match(read('admin.html'),/data-site="estimated_unique_visitors"/);
 assert.doesNotMatch(read('index.html'),/자료 공개 기준/);
 assert.doesNotMatch(read('index.html'),/class="data-access-link" href="challenge\.html"/,'No standalone home challenge CTA');
 
@@ -165,7 +167,7 @@ for(const file of ['search.html','school-report.html','index.html','challenge.ht
  const html=read(file);
  for(const block of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)){
   const opening=block[0].slice(0,block[0].indexOf('>')+1);
-  if(/type=["']application\/json["']/.test(opening))continue;
+  if(/type=["']application\/(?:ld\+)?json["']/.test(opening)){assert.doesNotThrow(()=>JSON.parse(block[1]),file+' has invalid inline JSON');continue;}
   if(block[1].trim())assert.doesNotThrow(()=>new Script(block[1]),file+' has invalid inline script');
  }
 }
@@ -174,12 +176,12 @@ const visitSource=read('js/visit-stats.js');
 assert.doesNotThrow(()=>new Script(visitSource));
 const counts=['today','month','total'].map(stat=>({dataset:{stat},textContent:'집계 중'}));
 const storedVisitor='11111111-1111-4111-8111-111111111111';
-const visitCalls=[];
+const visitCalls=[],removedKeys=[],storedKeys=[];
 const visitScope={AbortController,setTimeout,clearTimeout,
  window:{setTimeout:()=>0,setInterval:()=>0},
  document:{querySelectorAll:()=>counts,addEventListener:()=>{},visibilityState:'visible'},
- localStorage:{getItem:()=>storedVisitor,setItem:()=>{}},
- sessionStorage:{getItem:()=>null,setItem:()=>{}},
+ localStorage:{getItem:()=>storedVisitor,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
+ sessionStorage:{getItem:()=>null,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
  crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},
  location:{pathname:'/'},
  supabaseClient:{functions:{invoke:async(name,{body})=>{
@@ -193,9 +195,14 @@ assert.equal(visitScope.window.beaguVisitor,storedVisitor);
 assert.equal(visitCalls.length,1);
 assert.equal(visitCalls[0].name,'beagu-telemetry-v2');
 assert.equal(visitCalls[0].args.page,'index');
-assert.equal(counts[0].textContent,'7');
-assert.equal(counts[1].textContent,'91');
-assert.equal(counts[2].textContent,'1,000');
+if(visitSource.includes('const validVisit = raw =>')){
+  assert.equal(await visitScope.window.beaguVisitReady,true);
+  assert.deepEqual(counts.map(x=>x.textContent),['집계 중','집계 중','집계 중']);
+  assert.deepEqual(removedKeys,['beagu-public-visit-aggregate-v11405','beagu-public-visit-aggregate-v11405']);
+  assert.ok(!storedKeys.includes('beagu-public-visit-aggregate-v11405'));
+ }else{
+  assert.equal(counts[0].textContent,'7');assert.equal(counts[1].textContent,'91');assert.equal(counts[2].textContent,'1,000');
+ }
 
 
 // The challenge certificate must be inaccessible before a server-confirmed Level 1 session.
