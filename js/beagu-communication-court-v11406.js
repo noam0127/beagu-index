@@ -10,6 +10,7 @@ var newRoutes=[['school-mbti.html','MBTI 유형'],['honor-hall.html','명예의 
 newRoutes.forEach(function(route){var a=Array.from(nav.querySelectorAll(':scope > a[href]')).find(function(link){return link.getAttribute('href')===route[0];});if(!a){a=document.createElement('a');a.href=route[0];a.textContent=route[1];nav.appendChild(a);}if(location.pathname.split('/').pop()===route[0])a.setAttribute('aria-current','page');});
 var primary=['index.html','statistics.html','games.html','challenge.html','school-mbti.html','honor-hall.html'];
 var links=Array.from(nav.querySelectorAll(':scope > a[href]'));
+links.forEach(function(a){if(a.getAttribute('href')==='survey.html'){a.textContent='참여•통계';a.setAttribute('aria-label','참여•통계');}});
 var home=links.find(function(a){return a.getAttribute('href')==='index.html';});
 var compare=links.find(function(a){return a.getAttribute('href')==='statistics.html';});
 var play=links.find(function(a){return a.getAttribute('href')==='games.html';});
@@ -35,7 +36,7 @@ var originalNodes=Array.from(nav.childNodes);
 var originalLinks=Array.from(nav.querySelectorAll(':scope > a[href]')).map(function(a){
  return {a:a,nodes:Array.from(a.childNodes),extra:a.classList.contains('beagu-human-nav-extra')};
 });
-var mobileRoutes=[['index.html','학교검색'],['search.html','지역검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','조사 참여'],['school-mbti.html','MBTI 유형'],['honor-hall.html','명예의 전당']];
+var mobileRoutes=[['index.html','학교검색'],['search.html','지역검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계'],['school-mbti.html','MBTI 유형'],['honor-hall.html','명예의 전당']];
 var surveyFallback=null;
 function mobileMenu(){
  var mobile=narrow.matches;
