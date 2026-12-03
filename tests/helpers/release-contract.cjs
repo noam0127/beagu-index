@@ -7,6 +7,7 @@ const path=require('node:path');
 const MILESTONES=Object.freeze({
   "manualEditionLv2": "v1.12.09",
   "editionBoundGeography": "v1.23.01",
+  "nationwideRankingSnapshot": "v1.23.02",
   "representativePrivacy": "v1.12.09.3",
   "surveyDisclosure": "v1.11.22",
   "surveyCardMetadata": "v1.11.23.1",
