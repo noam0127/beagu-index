@@ -91,6 +91,13 @@
     });
   };
 
+  // Do not retry definitive client/rate-limit errors. Unknown transport and
+  // temporary server failures retain the original event and bounded attempts.
+  function retryableTelemetry(error){
+    const status=Number(error?.context?.status??error?.status);
+    return !Number.isInteger(status)||status===0||status===408||status>=500;
+  }
+  const retryDelay=attempt=>Math.round(3000*Math.pow(3,attempt)*(1+Math.random()));
   window.beaguVisitReady = (async () => {
     const attempts=guidePage?1:3;
     for (let attempt = 0; attempt < attempts; attempt++) {
@@ -101,10 +108,11 @@
         if (error) throw error;
         if (validVisit(data)) {visitConfirmed=true;return true;}
         throw new Error('INVALID_VISIT_STATS');
-      } catch (_) {
-        // Keep the original event UUID for bounded, non-overlapping retries.
-        if (attempt === attempts-1) return null;
-        await new Promise(resolve => setTimeout(resolve, 3000 * Math.pow(3,attempt)));
+      } catch (error) {
+        // Do not fight a deliberate server throttle. Jitter transient retries
+        // instead of synchronizing all browsers after an outage.
+        if (attempt === attempts-1 || !retryableTelemetry(error)) return null;
+        await new Promise(resolve => setTimeout(resolve, retryDelay(attempt)));
       }
     }
     return null;

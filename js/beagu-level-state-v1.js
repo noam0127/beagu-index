@@ -44,6 +44,7 @@
   };
   let generation=0;
   let lastValidatedToken='';
+  let lastVerifiedAt=-Infinity;
   const getToken=()=>{
     try { return sessionStorage.getItem(KEY)||''; } catch (_) { return ''; }
   };
@@ -111,6 +112,7 @@
       if(seq!==generation||getToken()!==token)return;
       if(Number.isInteger(result?.level)&&result.level>=1){
         lastValidatedToken=token;
+        lastVerifiedAt=Date.now();
         const tier=result.level>=2?2:1;
         const provisional=tier===2&&result.provisional===true;
         const accountLevel=tier===2&&result.accountLevel===3?3:tier;
@@ -127,11 +129,27 @@
       setState('error','확인 불가','인증 상태 확인 불가 · 레벨 안내 보기');
     }
   }
-  const refreshIfVisible=()=>{if(!document.hidden)void refresh();};
-  window.addEventListener('beagu:level-state-change',refresh);
-  window.addEventListener('beagu:challenge-access-granted',refresh);
-  window.addEventListener('beagu:challenge-access-revoked',refresh);
-  window.addEventListener('pageshow',event=>{if(event.persisted)void refresh();});
+  // Coalesce passive browser event bursts only. Never reuse a completed
+  // verification response or change authorization of protected data.
+  let passiveTimer=null;
+  const cancelPassive=()=>{if(passiveTimer!==null){clearTimeout(passiveTimer);passiveTimer=null;}};
+  const refreshNow=()=>{cancelPassive();return refresh();};
+  const refreshIfVisible=()=>{
+    if(document.hidden){cancelPassive();return;}
+    if(passiveTimer!==null)return;
+    passiveTimer=setTimeout(()=>{
+      passiveTimer=null;
+      if(document.hidden)return;
+      const token=getToken();
+      // A successful badge refresh just completed in this event burst.
+      if(token&&token===lastValidatedToken&&Date.now()-lastVerifiedAt<500)return;
+      void refresh();
+    },120);
+  };
+  window.addEventListener('beagu:level-state-change',refreshNow);
+  window.addEventListener('beagu:challenge-access-granted',refreshNow);
+  window.addEventListener('beagu:challenge-access-revoked',refreshNow);
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshNow();});
   window.addEventListener('focus',refreshIfVisible);
   document.addEventListener('visibilitychange',refreshIfVisible);
 

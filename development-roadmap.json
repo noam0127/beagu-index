@@ -2248,6 +2248,31 @@
         "direct-pages-controller-validation.yml",
         "ai-open-court-v11211.yml"
       ]
+    },
+    {
+      "order": 103,
+      "version": "v1.20.15",
+      "name": "가벼운 코트",
+      "scope": "가벼운 코트 · 인증 화면 복귀 중복 호출 통합, 통계 재시도 분산 및 제한 오류 재시도 차단, 공지·통계·관리자 HTTP 검증 격리. 기존 인증·공개 권한·방문 기록·AI·MCP·게임 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.15-light-court",
+      "baseline_sha": "36b7a3bb99633a5df494efe7cf8c14358efa7273",
+      "dependencies": [
+        "v1.20.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml",
+        "ai-open-court-v11211.yml",
+        "telemetry-gateway-v2-validation.yml",
+        "admin-telemetry-health.yml"
+      ]
     }
   ],
   "source_manifest": {
