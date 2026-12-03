@@ -55,6 +55,38 @@
 .survey-panel .tc-section summary{cursor:pointer;font-weight:700}
 .survey-panel .tc-back a{width:100%;box-sizing:border-box}
 @media(max-width:390px){.beagu-page-survey .survey-shell{padding:14px 10px 32px}.survey-panel .tc-hero{padding:14px}.survey-panel .tc-numbers dt{font-size:11px}}
+
+/* Lv.2 collective dashboard only. The underlying public counters stay identical. */
+#tc-dashboard .tc-lv2-only{display:none}
+#tc-dashboard[data-tier="2"]{margin:22px 0 0;border:1px solid #dbe3f3;border-radius:20px;background:#fff;overflow:hidden;box-sizing:border-box;min-width:0}
+#tc-dashboard[data-tier="2"] .tc-section{padding:22px 18px;border:0}
+#tc-dashboard[data-tier="2"] .tc-dashboard-eyebrow{display:block;margin:0 0 8px;color:#52658a;font-size:10px;font-weight:800;letter-spacing:.13em}
+#tc-dashboard[data-tier="2"] #tc-collective{font-size:21px;line-height:1.4;letter-spacing:-.045em;margin:0 0 19px}
+#tc-dashboard[data-tier="2"] .tc-numbers{gap:0;border-block:1px solid #e5eaf4;padding:15px 0}
+#tc-dashboard[data-tier="2"] .tc-numbers div{background:none;border-radius:0;text-align:left;padding:0 12px}
+#tc-dashboard[data-tier="2"] .tc-numbers div:first-child{padding-left:0;border-right:1px solid #e5eaf4}
+#tc-dashboard[data-tier="2"] .tc-numbers div:last-child{padding-right:0}
+#tc-dashboard[data-tier="2"] .tc-numbers dt{font-size:11px;font-weight:650;line-height:1.55;color:#52647d}
+#tc-dashboard[data-tier="2"] .tc-numbers dd{color:#182c57;font-size:clamp(23px,6vw,36px);letter-spacing:-.05em;line-height:1.25;white-space:normal}
+#tc-dashboard[data-tier="2"] .tc-numbers div:first-child dd{color:#3458c8}
+#tc-dashboard[data-tier="2"] .tc-collective-section .tc-note{font-size:11px;line-height:1.65;margin:10px 0 0;color:#66758d}
+#tc-dashboard[data-tier="2"] .tc-promise-section{background:linear-gradient(145deg,#f2f5fc,#eaf0fb);border-top:1px solid #dbe3f3}
+#tc-dashboard[data-tier="2"] .tc-promise-section .tc-kicker{margin:0 0 5px;font-size:11px;letter-spacing:.035em;color:#3458c8}
+#tc-dashboard[data-tier="2"] #tc-promise{font-size:20px;margin:0 0 17px}
+#tc-dashboard[data-tier="2"][data-ready="true"] .tc-journey-count{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;margin:0 0 13px}
+#tc-dashboard .tc-journey-count strong{font-size:clamp(30px,8vw,44px);line-height:1.1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#294eb8}
+#tc-dashboard .tc-journey-count span{font-size:14px;color:#52647d;font-weight:650;font-variant-numeric:tabular-nums}
+#tc-dashboard[data-tier="2"] .tc-milestone-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+#tc-dashboard[data-tier="2"] #tc-milestone{font-size:13px;font-weight:700;color:#243a68;line-height:1.5;margin:0}
+#tc-dashboard[data-tier="2"][data-ready="true"] #tc-percent{display:block;flex:none;font-size:15px;font-weight:800;color:#3458c8;font-variant-numeric:tabular-nums}
+#tc-dashboard[data-tier="2"] #tc-progress{display:block;appearance:none;-webkit-appearance:none;border:0;background:#dbe3f2;border-radius:20px;height:10px;overflow:hidden}
+#tc-dashboard[data-tier="2"] #tc-progress::-webkit-progress-bar{background:#dbe3f2;border-radius:20px}
+#tc-dashboard[data-tier="2"] #tc-progress::-webkit-progress-value{background:linear-gradient(90deg,#3458c8,#6888e7);border-radius:20px}
+#tc-dashboard[data-tier="2"] #tc-progress::-moz-progress-bar{background:#3458c8;border-radius:20px}
+#tc-dashboard[data-tier="2"][data-ready="true"] .tc-range{display:flex;justify-content:space-between;font-size:11px;font-weight:650;color:#52647d;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+#tc-dashboard[data-tier="2"] .tc-promise-section .tc-note{font-size:11px;color:#52647d;margin:9px 0 0;line-height:1.65}
+#tc-dashboard[data-tier="2"][data-ready="true"] #tc-progress-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:390px){#tc-dashboard[data-tier="2"] .tc-section{padding:18px 13px}#tc-dashboard[data-tier="2"] .tc-numbers div{padding-inline:8px}#tc-dashboard[data-tier="2"] #tc-collective{font-size:19px}}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -76,7 +108,9 @@
 <input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
 </div>
 </section>
-<section class="tc-section" aria-labelledby="tc-collective">
+<div id="tc-dashboard" data-tier="checking" data-ready="false">
+<section class="tc-section tc-collective-section" aria-labelledby="tc-collective">
+<p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
 <h2 id="tc-collective">우리는 함께 기록하고 있습니다.</h2>
 <dl class="tc-numbers">
 <div><dt>2026 공식 설문 제출</dt><dd id="tc-responses">—</dd></div>
@@ -85,14 +119,17 @@
 <p id="tc-data-status" class="tc-note" role="status">공개 집계 확인 중 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.</p>
 <p class="tc-note">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p>
 </section>
-<section class="tc-section" aria-labelledby="tc-promise">
+<section class="tc-section tc-promise-section" aria-labelledby="tc-promise">
 <p class="tc-kicker">천 명의 약속</p>
 <h2 id="tc-promise">다음 교직문화 기록을 향해</h2>
-<p id="tc-milestone">집계 확인 후 다음 1,000건 단위 목표를 표시합니다.</p>
+<div class="tc-milestone-heading"><p id="tc-milestone">집계 확인 후 다음 1,000건 단위 목표를 표시합니다.</p><span id="tc-percent" class="tc-lv2-only tc-when-ready" aria-hidden="true"></span></div>
+<div class="tc-journey-count tc-lv2-only tc-when-ready"><strong id="tc-journey-current"></strong><span id="tc-journey-goal"></span></div>
 <progress id="tc-progress" max="1000" value="0" aria-label="다음 천 건 단위 목표 진행률" hidden></progress>
+<div class="tc-range tc-lv2-only tc-when-ready" aria-hidden="true"><span id="tc-range-start"></span><span id="tc-range-end"></span></div>
 <p id="tc-progress-note" class="tc-note"></p>
 <p class="tc-note">목표 도달과 실제 데이터 갱신 완료는 구분합니다. 데이터 갱신은 검증된 편집본을 기준으로 합니다.</p>
 </section>
+</div>
 <section class="tc-section tc-deadline" aria-labelledby="tc-date">
 <p class="tc-kicker">조사 종료까지</p><h2 id="tc-date">2027.02.15. 종료 예정</h2>
 <strong id="tc-dday" class="tc-day">—</strong>
@@ -129,6 +166,7 @@ let closed=false,level='checking',checked=false;
 function daysUntil(now){return Math.max(0,Math.floor((close-1+kst)/dayMs)-Math.floor((now+kst)/dayMs));}
 function paint(){
  const confirmed=level==='1'||level==='2';
+ el('tc-dashboard').dataset.tier=level;
  el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'혼자의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
  el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님이 이어주신 목소리들이 대한민국 초등학교의 오늘을 기록하고 있습니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
  form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent=confirmed?'2026 공식 설문 바로가기 ↗':'2026 공식 설문 참여하기 ↗';
@@ -164,6 +202,13 @@ function renderCounts(row){
  el('tc-milestone').textContent='다음 목표 '+fmt(goal)+'건까지 '+fmt(goal-n)+'건';
  const p=el('tc-progress');p.value=step;p.hidden=false;
  el('tc-progress-note').textContent='현재 구간 '+fmt(n-step)+'~'+fmt(goal)+'건 중 '+Math.floor(step/10)+'% · 현재 '+fmt(n)+'건';
+ el('tc-percent').textContent=Math.floor(step/10)+'%';
+ el('tc-journey-current').textContent=fmt(n);
+ el('tc-journey-goal').textContent='/ '+fmt(goal)+'건';
+ el('tc-range-start').textContent=fmt(n-step)+'건';
+ el('tc-range-end').textContent=fmt(goal)+'건';
+ p.setAttribute('aria-valuetext',el('tc-progress-note').textContent);
+ el('tc-dashboard').dataset.ready='true';
  return true;
 }
 async function loadCounts(){
