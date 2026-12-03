@@ -1,0 +1,5 @@
+{
+  "purpose": "Isolated QA only. All original workflow blobs preserved. No release registration or deployment.",
+  "source": "3214e2e555e2911987b2f77cdd86658ad6c4a653",
+  "stage": "base"
+}

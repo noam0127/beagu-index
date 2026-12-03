@@ -1,0 +1,30 @@
+name: v1.21 QA readiness
+on:
+  pull_request:
+    branches: [qa/v12100-base]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify QA group coverage and exact attempt evidence (never release eligibility)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QA_EXECUTION_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/release-manager/ci-qa-readiness-v121.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v121-qa-readiness
+          path: /tmp/v121-qa-readiness.json
+          if-no-files-found: warn

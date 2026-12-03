@@ -1,0 +1,367 @@
+name: v1.21 QA release-integrity
+on:
+  pull_request:
+    branches: [qa/v12100-base]
+permissions:
+  contents: read
+jobs:
+  clean-release-validation__validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify v1.12.06 registration metadata and production ancestry
+        if: github.ref == 'refs/heads/perf/v1.12.06-2026-batch'
+        run: |
+          set -euo pipefail
+          base=67c02f6456372862c28369f012a8c47310e17e04
+          test "$(git merge-base HEAD "$base")" = "$base"
+          count=$(git diff --name-only "$base" HEAD | wc -l)
+          test "$count" -gt 0 && test "$count" -lt 300
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
+          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
+          assert.equal(m.version,'v1.12.06');
+          assert.equal(i.version,m.version);
+          assert.equal(i.name,'쾌적한 코트');
+          assert.equal(i.environment,'candidate');
+          assert.equal(i.commit,null);
+          assert.equal(i.deployedAt,null);
+          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
+          JS
+          node tests/direct-pages-release-contract.cjs
+      - name: Verify Clean Court release metadata and production ancestry
+        if: github.base_ref == 'release/base-pages-clean-court-20261128'
+        run: |
+          set -euo pipefail
+          base=e9cce3ba862691763e86f72aa7de07db3dd4cd96
+          test "$(git merge-base HEAD "$base")" = "$base"
+          count=$(git diff --name-only "$base" HEAD | wc -l)
+          test "$count" -gt 0 && test "$count" -lt 300
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
+          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
+          assert.equal(m.version,'v1.12.07');
+          assert.equal(i.version,m.version);
+          assert.equal(i.name,'클린코트');
+          assert.equal(i.environment,'candidate');
+          assert.equal(i.commit,null);
+          assert.equal(i.deployedAt,null);
+          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
+          assert.ok(m.summary.includes('운영 DB 별도 승인 전 미적용'));
+          JS
+          node tests/direct-pages-release-contract.cjs
+      - name: Verify school-first release metadata and production ancestry
+        if: github.head_ref == 'ui/v1.12.08-school-first-landing'
+        run: |
+          set -euo pipefail
+          base=7af74ab807bdb3b2c9ca4fcd32c0fb8aa1c1a6c3
+          test "$(git merge-base HEAD "$base")" = "$base"
+          count=$(git diff --name-only "$base" HEAD | wc -l)
+          test "$count" -gt 0 && test "$count" -lt 300
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
+          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
+          assert.equal(m.version,'v1.12.08');
+          assert.equal(i.version,m.version);
+          assert.equal(i.name,'좋은 학교를 찾아서');
+          assert.equal(i.environment,'candidate');
+          assert.equal(i.commit,null);
+          assert.equal(i.builtAt,null);
+          assert.equal(i.deployedAt,null);
+          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
+          JS
+          node tests/direct-pages-release-contract.cjs
+      - name: Verify v1.12.09 administrator registration metadata
+        if: github.ref == 'refs/heads/dev/v1.12.09-thousand-promises'
+        run: |
+          set -euo pipefail
+          base=c75e27de6f5c9f6897365d6bd148fc74d11c8fd0
+          test "$(git merge-base HEAD "$base")" = "$base"
+          count=$(git diff --name-only "$base" HEAD | wc -l)
+          test "$count" -gt 0 && test "$count" -lt 300
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
+          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
+          assert.equal(m.version,'v1.12.09');
+          assert.equal(i.version,m.version);
+          assert.equal(i.name,'천 명의 약속');
+          assert.equal(i.environment,'candidate');
+          assert.equal(i.commit,null);
+          assert.equal(i.builtAt,null);
+          assert.equal(i.deployedAt,null);
+          assert.ok(m.summary.trim().length>=3&&m.summary.trim().length<=500);
+          JS
+          node tests/direct-pages-release-contract.cjs
+          node tests/2026-edited-snapshot-contract.mjs
+          node tests/2026-edited-snapshot-google.mjs
+      - name: Verify v1.12.09.1 size hotfix metadata and regression
+        if: github.ref == 'refs/heads/fix/v1.12.09.1-edited-sheet-size'
+        run: |
+          set -euo pipefail
+          base=ab496ca3c4dc886a64ebc6e46e28bab20afa5244
+          test "$(git merge-base HEAD "$base")" = "$base"
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('release-candidate.json','utf8'));
+          const i=JSON.parse(fs.readFileSync('release-info.json','utf8'));
+          assert.equal(m.version,'v1.12.09.1');
+          assert.equal(i.version,m.version);
+          assert.equal(i.name,'천 명의 약속');
+          assert.equal(i.environment,'candidate');
+          assert.equal(i.commit,null);
+          assert.equal(i.builtAt,null);
+          assert.equal(i.deployedAt,null);
+          assert.ok(m.summary.length>=3&&m.summary.length<=500);
+          JS
+          node tests/direct-pages-release-contract.cjs
+          node tests/2026-edited-snapshot-contract.mjs
+          node tests/2026-edited-snapshot-google.mjs
+          node tests/2026-edited-snapshot-size.mjs
+      - name: Verify response privacy candidate
+        if: github.ref == 'refs/heads/fix/v1.12.09.2-response-privacy-ui'
+        run: |
+          test "$(git merge-base HEAD b8f1d5096f4e75085b2a8902294d47f5f57e9617)" = b8f1d5096f4e75085b2a8902294d47f5f57e9617
+          node tests/2026-edited-snapshot-contract.mjs
+          node tests/closed-choice-privacy-v1.mjs
+          node tests/direct-pages-release-contract.cjs
+      - name: Verify source and simulated DOM
+        run: |
+          node --check js/beagu-release-info-v1.js
+          node tests/homecourt-position-v1.mjs
+          node tests/clean-release-contract.cjs
+          node tests/survey-disclosure-v11122.cjs
+          node tests/v1111-light-touch-contract.cjs
+          node --check js/level-search.js
+          node --check js/arcade-school-picker-v1.js
+          node --check tests/v11116-ui-only-browser.cjs
+          node --check js/school-search-card-v1.js
+          node --check js/school-game-points-v1.js
+          node tests/clean-release-info-runtime.cjs
+          node tests/playground-contract.cjs
+          node tests/playback-contract.cjs
+          node tests/arcade-caption-mobile-controls.mjs
+          node tests/participation-code-unified.mjs
+          node tests/challenge-lv2-account-entry.mjs
+          node tests/challenge-certificate-privacy-v1.mjs
+          node scripts/test-challenge-referral-premium.cjs
+          node scripts/test-challenge-lv2-card.cjs
+          node tests/milestone-contract.cjs
+          node tests/communication-contract.cjs
+          node tests/beagu-notice-pages-v1.mjs
+          node tests/notice-audience-server.mjs
+          node tests/control-tower-contract.cjs
+          node tests/referral-promotion-v1.cjs
+          node tests/v11117-bound-participant.mjs
+          node tests/v11117-game-inventory.mjs
+          node tests/v11117-public-school-basics.mjs
+          node tests/v11118-static-basics.mjs
+          node tests/v111181-court-completion.mjs
+          node tests/2026-home-ranking-daily.mjs
+          node tests/v11120-region-ranking.mjs
+          node tests/v11119-court-tidy.mjs
+          node tests/v11303-read-shield.mjs
+          node tests/arcade-fire-court-v11115.mjs
+          node tests/2026-civic-feedback-safe.cjs
+          node tests/school-likes-contract.mjs
+          node tests/closed-choice-privacy-v1.mjs
+          node tests/2026-public-projection-integrity.mjs
+          node tests/2026-question-results-pipeline.mjs
+          node tests/2026-release-consent-gate.mjs
+          node tests/2026-public-revalidation-fail-closed.mjs
+          node tests/2026-level-final-approval-ui.cjs
+          python3 -m py_compile scripts/release-manager/stamp_release_info.py
+      - name: Verify isolated notice and telemetry retry contracts
+        run: |
+          node tests/notice-audience-server.mjs
+          node tests/v12015-telemetry-retry.mjs
+      - name: Install pinned Chromium browser test tooling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1 html2canvas@1.4.1
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            timeout 120s npx playwright install chromium --only-shell
+          fi
+      - name: Verify playground in Chromium (offline intercepted requests)
+        run: |
+          node tests/playground-browser.cjs
+          node tests/v1111-light-touch-browser.cjs
+          node tests/playback-browser.cjs
+          node tests/v11117-small-features-browser.cjs
+          node tests/region-interest-browser.cjs
+          node tests/milestone-browser.cjs
+          node tests/communication-browser.cjs
+          node tests/control-tower-browser.cjs
+          node tests/admin-2026-compact-browser.cjs
+          node tests/admin-release-draft-browser.cjs
+      - name: Verify Together actual Chromium downloads and search regression
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/v1112-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8124/challenge.html >/dev/null && break; sleep 1; done
+          node tests/v1112-together-offline-browser.cjs
+      - name: Retain fixture certificate and screen evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1112-chromium-fixture-evidence
+          path: artifacts/v1112/
+          if-no-files-found: ignore
+      - name: Verify selected artifact metadata
+        run: |
+          python3 - <<'PY'
+          import importlib.util, tempfile, pathlib, json, shutil
+          p = pathlib.Path('scripts/release-manager/stamp_release_info.py')
+          spec = importlib.util.spec_from_file_location('stamp', p)
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          with tempfile.TemporaryDirectory() as directory:
+              target = pathlib.Path(directory)
+              shutil.copy('release-info.json', target / 'release-info.json')
+              assert m.stamp(target, 'a'*40, 'production')
+              data = json.loads((target / 'release-info.json').read_text())
+              assert data['commit'] == 'a'*40 and data['environment'] == 'production'
+              assert data['deployedAt'] is None and data['builtAt']
+              try:
+                  m.stamp(target, 'invalid', 'production')
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('invalid SHA accepted')
+          PY
+
+      - name: Verify atomic transitions in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          container="beagu-release-db-${GITHUB_RUN_ID}"
+          docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=fixture-only postgres:16
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do
+            if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          psql_local() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres; }
+          printf '%s\n' 'create role anon;' 'create role authenticated;' 'create role service_role bypassrls;' | psql_local
+          psql_local < supabase/migrations/20261121_site_release_manager.sql
+          psql_local < supabase/migrations/20261121_site_release_directory_overlay.sql
+          psql_local < supabase/release-transition-v2.sql
+          psql_local < supabase/2026-read-shield-v11303.sql
+          psql_local < tests/v11303-read-shield-postgres.sql
+          psql_local <<'SQL'
+          do $$
+          begin
+            if has_function_privilege('anon','public.beagu_release_transition_v2(text,jsonb)','execute')
+              or has_function_privilege('authenticated','public.beagu_release_transition_v2(text,jsonb)','execute')
+              or not has_function_privilege('service_role','public.beagu_release_transition_v2(text,jsonb)','execute')
+            then raise exception 'incorrect RPC grants'; end if;
+          end $$;
+          set role service_role;
+          do $$
+          declare a text := repeat('a',40); b text := repeat('b',40); c text := repeat('c',40);
+            r jsonb; job uuid; payload jsonb;
+          begin
+            update public.beagu_site_release_state_v1 set production_sha=a, production_version='v1.6.0' where id=1;
+            r:=public.beagu_release_transition_v2('register',jsonb_build_object('base',c,'sha',b,'version','v1.7.0','summary','fixture'));
+            if r->>'error' is distinct from 'direct_draft_conflict' then raise exception 'stale register: %',r; end if;
+            r:=public.beagu_release_transition_v2('register',jsonb_build_object('base',a,'sha',b,'version','v1.7.0','summary','fixture'));
+            if r->>'draft_sha' is distinct from b then raise exception 'register: %',r; end if;
+            payload:=jsonb_build_object('action','prod_apply','from_sha',a,'to_sha',b,'version','v1.7.0','summary','fixture');
+            r:=public.beagu_release_transition_v2('enqueue',payload || jsonb_build_object('from_sha',c));
+            if r->>'error' is distinct from 'direct_confirmation_required' then raise exception 'stale enqueue: %',r; end if;
+            r:=public.beagu_release_transition_v2('enqueue',payload);
+            job:=(r->>'id')::uuid;
+            if job is null then raise exception 'enqueue: %',r; end if;
+            r:=public.beagu_release_transition_v2('enqueue',payload);
+            if r->>'error' is distinct from 'release_in_progress' then raise exception 'duplicate enqueue: %',r; end if;
+            r:=public.beagu_release_transition_v2('reserve_dispatch',jsonb_build_object('job_id',job,'candidate_sha',c));
+            if r->>'error' is distinct from 'direct_confirmation_required' then raise exception 'wrong dispatch SHA: %',r; end if;
+            r:=public.beagu_release_transition_v2('reserve_dispatch',jsonb_build_object('job_id',job,'candidate_sha',b));
+            if r->>'ok' is distinct from 'true' then raise exception 'reserve: %',r; end if;
+            r:=public.beagu_release_transition_v2('reserve_dispatch',jsonb_build_object('job_id',job,'candidate_sha',b));
+            if r->>'error' is distinct from 'dispatch_rate_limited' then raise exception 'rate limit: %',r; end if;
+            r:=public.beagu_release_transition_v2('complete',jsonb_build_object('job_id',job));
+            if r->>'error' is distinct from 'job_not_running' then raise exception 'unstarted completion: %',r; end if;
+            update public.beagu_site_release_jobs_v1 set status='running' where id=job;
+            update public.beagu_site_release_state_v1 set production_sha=c where id=1;
+            r:=public.beagu_release_transition_v2('complete',jsonb_build_object('job_id',job));
+            if r->>'error' is distinct from 'stale_production_base' then raise exception 'stale complete: %',r; end if;
+            if exists(select 1 from public.beagu_site_release_history_v1 where job_id=job) then raise exception 'stale completion created history'; end if;
+            update public.beagu_site_release_state_v1 set production_sha=a where id=1;
+            r:=public.beagu_release_transition_v2('complete',jsonb_build_object('job_id',job));
+            if r->>'ok' is distinct from 'true' then raise exception 'complete: %',r; end if;
+            r:=public.beagu_release_transition_v2('complete',jsonb_build_object('job_id',job));
+            if r->>'ok' is distinct from 'true' then raise exception 'idempotent complete: %',r; end if;
+            if (select count(*) from public.beagu_site_release_history_v1 where job_id=job) <> 1
+              or (select production_sha from public.beagu_site_release_state_v1 where id=1) is distinct from b
+              or (select status from public.beagu_site_release_jobs_v1 where id=job) is distinct from 'deployed'
+            then raise exception 'atomic final state mismatch'; end if;
+            r:=public.beagu_release_transition_v2('register',jsonb_build_object('base',b,'expected_draft',b,'sha',c,'version','v1.7.0','summary','fixture'));
+            if r->>'error' is distinct from 'version_already_used' then raise exception 'reused version: %',r; end if;
+            raise notice 'PASS: RPC grants, stale SHA, duplicate enqueue, dispatch throttling, atomic completion and version reuse';
+          end $$;
+          SQL
+          psql_local < tests/referral-quality-postgres.sql
+          psql_local < supabase/migrations/20261121010500_beagu_referral_quality_risk_gate.sql
+          psql_local < supabase/migrations/20261121020000_referral_single_quality_gate_restore.sql
+          psql_local <<'SQL'
+          create schema extensions;
+          create extension pgcrypto with schema extensions;
+          create table beagu_private.challenge_identity_codes(campaign text, visitor_id uuid, identity_code text);
+          SQL
+          psql_local < supabase/migrations/20261121_earned_challenge_participation_auth.sql
+          psql_local < tests/referral-quality-postgres-assertions.sql
+
+          docker exec "$container" createdb -U postgres beagu_data_fixture
+          psql_data() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d beagu_data_fixture; }
+          psql_data < tests/2026-reconciliation-postgres.sql
+          psql_data < supabase/migrations/20261123180000_2026_level_final_release_controls.sql
+          psql_data < supabase/2026-release-reconciliation-v1.sql
+          psql_data < tests/2026-reconciliation-postgres-assertions.sql
+
+          node tests/2026-civic-hold-ui.cjs
+          psql_data < tests/2026-civic-hold-fixture.sql
+          psql_data < supabase/migrations/20261123190000_beagu_2026_civic_feedback.sql
+          psql_data < supabase/2026-civic-publication-hold-v1.sql
+          psql_data < tests/2026-civic-hold-assertions.sql
+  direct-pages-controller-validation__validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check js/beagu-admin-updates-v1.js
+          node tests/direct-pages-release-contract.cjs
+          python3 -m py_compile scripts/release-manager/worker.py
+          node --test tests/site-release-center.mjs tests/site-release-single-publisher.mjs

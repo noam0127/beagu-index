@@ -16,7 +16,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - name: Validate final-master CSV and exact ranks
         run: node tests/manual-master-2026.mjs
@@ -66,7 +66,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - name: Install pinned Chromium tooling
         run: |
@@ -85,7 +85,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -115,7 +115,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -137,7 +137,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - name: Verify additive schema on disposable PostgreSQL only
         run: |
@@ -163,7 +163,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - name: Install pinned Chromium test tooling
         run: |
@@ -183,7 +183,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -202,7 +202,7 @@ jobs:
           getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 3214e2e555e2911987b2f77cdd86658ad6c4a653
           persist-credentials: false
       - name: Verify combined counters in disposable PostgreSQL
         run: |

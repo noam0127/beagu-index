@@ -1,0 +1,316 @@
+name: v1.21 QA ai-mcp-publication
+on:
+  pull_request:
+    branches: [qa/v12100-base]
+permissions:
+  contents: read
+jobs:
+  ai-open-court-v11211__validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check js/beagu-ai-questions-v1.js
+          node tests/ai-open-court-v11211.mjs
+          node tests/direct-pages-release-contract.cjs
+  v11300-public-ai-candidate__public-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Run public API regression tests
+        run: |
+          node --check ai/public-school-search-v1.mjs
+          node --check ai/public-school-http-v1.mjs
+          node --check ai/local-server-v1.mjs
+          node tests/v11300-intelligent-court.mjs
+          node tests/v11300-school-copy-layout.mjs
+      - name: Verify loopback HTTP endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ai/local-server-v1.mjs > /tmp/beagu-ai.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          endpoint=http://127.0.0.1:8787/api/v1/schools/search
+          curl --retry 4 --retry-connrefused --retry-delay 1 --fail --silent --show-error --get --data-urlencode 'q=부산 공립 초등학교' "$endpoint" > /tmp/beagu-ai-result.json
+          node -e 'const a=require("/tmp/beagu-ai-result.json"); if(a.scope!=="public" || a.survey_data_included!==false || !a.results.length || a.results.some(r=>r.region!=="부산"||r.type!=="공립")) process.exit(1)'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$endpoint")" = 405
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Beagu-Session: test-only' "$endpoint")" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$endpoint?q=busan&scope=level2")" = 403
+  v11400-connected-court__local-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Validate local MCP and inherited public search
+        run: |
+          node --check ai/public-school-mcp-v1.mjs
+          node --check ai/local-mcp-server-v1.mjs
+          node tests/v11300-intelligent-court.mjs
+          node tests/v11300-school-copy-layout.mjs
+          node tests/v11400-connected-court.mjs
+      - name: Install pinned official MCP client for test only
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @modelcontextprotocol/client@2.4.0
+      - name: Verify official SDK dual-era and automatic negotiation
+        run: timeout 90s node tests/v11400-official-sdk.mjs
+  v11401-discovery__static-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v11401-discovery.mjs
+  v11402-measurement__measurement:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: measurement_fixture
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: node tests/v11402-measurement.cjs
+      - run: node tests/telemetry-gateway-client-smoke.cjs
+      - run: node tests/admin-page-performance-static.cjs
+      - name: Verify candidate SQL in disposable PostgreSQL only
+        env:
+          PGPASSWORD: fixture_only
+        run: psql -h 127.0.0.1 -U postgres -d measurement_fixture -v ON_ERROR_STOP=1 -f tests/fixtures/v11402-measurement-db.sql
+  v11403-citation-code-only__citation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated metadata and negative cases
+        run: |
+          node scripts/release-manager/generate-candidate-metadata.cjs --check
+          node tests/release-manager/metadata-contract.cjs
+          node tests/release-manager/ci-readiness-contract.cjs
+          node tests/release-manager/operation-agent-contract.cjs
+          node tests/release-manager/release-evidence-contract.cjs
+      - name: Release preflight (read-only live metadata)
+        run: |
+          set -euo pipefail
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release.json
+          node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release.json
+      - name: Inherited citation, editorial, navigation and privacy contracts
+        run: |
+          set -euo pipefail
+          node tests/2026-approved-search-refresh.mjs
+          node tests/2026-lv2-immediate.mjs
+          node tests/2026-level-final-approval-ui.cjs
+          node tests/2026-lv2-n1-policy-ui.mjs
+          node tests/survey-disclosure-v11122.cjs
+          node tests/2026-lv2-school-first-v1.mjs
+          node tests/2026-home-ranking-daily.mjs
+          node tests/ai-open-court-v11211.mjs
+          node tests/v11119-court-tidy.mjs
+          node tests/v11407-editorial-release.mjs
+          node tests/v11405-transfer-court.cjs
+          node tests/v11406-communication-court.cjs
+          node tests/playback-contract.cjs
+          node tests/2026-public-revalidation-fail-closed.mjs
+          node tests/participation-code-unified.mjs
+          node tests/v11401-discovery.mjs
+          node tests/v11500-harmonious-navigation.mjs
+      - name: Inventory version dependencies and duplicate checks
+        run: node scripts/release-manager/ci-dependency-audit.cjs /tmp/beagu-ci-audit.json
+      - name: Future version regression in isolated worktree
+        run: node scripts/release-manager/future-version-regression.cjs
+      - name: Final production baseline recheck (read-only)
+        run: |
+          set -euo pipefail
+          node scripts/release-manager/read-live-production.cjs /tmp/beagu-live-release-final.json
+          node scripts/release-manager/candidate-preflight.cjs /tmp/beagu-live-release-final.json
+      - name: Preserve CI audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-dependency-audit
+          path: /tmp/beagu-ci-audit.json
+          if-no-files-found: warn
+  v11406-communication-court__static:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check js/beagu-communication-court-v11406.js
+      - run: node --check js/beagu-culture-board-public-v1.js
+      - run: node --check js/beagu-culture-board-admin-v1.js
+      - run: node tests/v11406-communication-court.cjs
+      - run: node --test tests/v11406-board-api.mjs tests/v11406-agent-publication.mjs
+      - run: node scripts/build-public-agent-guides.mjs --check
+      - run: node --test tests/v11406-editorial-files.mjs
+      - run: node scripts/publish-editorials.mjs --check
+      - run: node tests/v11405-transfer-court.cjs
+      - run: node tests/survey-disclosure-v11122.cjs
+      - run: node tests/v11401-discovery.mjs
+  v11406-communication-court__browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/v11406-communication-browser.cjs
+  v11406-communication-court__isolated-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Create disposable test roles
+        run: psql -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role bypassrls;"
+      - name: Install proposed schema ONLY in disposable CI database
+        run: psql -v ON_ERROR_STOP=1 -f docs/releases/v11406-board-schema-approval.sql
+      - run: psql -v ON_ERROR_STOP=1 -f tests/v11406-board-postgres.sql
+  v11406-communication-court__live-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated board HTTP human and agent contract
+        run: node tests/v12015-authorization-isolated.mjs board
+  v11407-story-court__editorial-static:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block production Supabase for candidate validation
+        shell: bash
+        run: |
+          printf '127.0.0.1 snvzwrexuqavnfvzgxqj.supabase.co\n::1 snvzwrexuqavnfvzgxqj.supabase.co\n' | sudo tee -a /etc/hosts >/dev/null
+          getent ahostsv4 snvzwrexuqavnfvzgxqj.supabase.co | awk '{if ($1 != "127.0.0.1") bad=1; n++} END {exit (n==0 || bad)}'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/v11407-editorial-release.mjs
+      - run: node scripts/publish-editorials.mjs --check
+      - run: node --test tests/v11406-editorial-files.mjs tests/v11406-board-api.mjs tests/v11406-agent-publication.mjs
+      - run: node scripts/build-public-agent-guides.mjs --check
+      - run: node tests/clean-release-info-runtime.cjs
+      - run: node tests/v11406-communication-court.cjs
+      - run: node tests/v11405-transfer-court.cjs
+      - run: node tests/survey-disclosure-v11122.cjs
+      - run: node tests/v11401-discovery.mjs
+      - run: node --check js/beagu-culture-board-public-v1.js && node --check js/beagu-release-info-v1.js
