@@ -37,8 +37,15 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   const snapshotScript='<script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>\n';
   assert.equal(afterHome.split(snapshotScript).length,2,'exactly one reviewed snapshot reader');
   assert.ok(afterHome.indexOf(snapshotScript)<afterHome.indexOf('src="js/beagu-school-interest-v1.js?'),'snapshot reader precedes renderer');
-  assert.equal(afterHome.split('45분마다 갱신').length,2,'exact home refresh label');
-  reviewedHome=afterHome.replace(snapshotScript,'').replace('45분마다 갱신','15분마다 갱신');
+  for(const p of ['index.html','search.html','search-lv1.html']){
+   const html=read(p),school=html.match(/<section\b[^>]*id="beaguInterest"[^>]*>[\s\S]*?<\/section>/)?.[0];
+   assert.ok(school,p+' ranking section');
+   assert.doesNotMatch(school,/갱신|data-interest-updated/,p+' school ranking must not display refresh time');
+   if(p!=='index.html')assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
+  }
+  reviewedHome=afterHome.replace(snapshotScript,'')
+   .replace('실시간 급상승 학교 TOP10</h2></div>','실시간 급상승 학교 TOP10</h2><span class="beagu-interest-badge">15분마다 갱신</span></div>')
+   .replace('급상승 학교를 확인하는 중입니다.</p></section>','급상승 학교를 확인하는 중입니다.</p><span class="beagu-interest-updated" data-interest-updated></span></section>');
  }
  assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){

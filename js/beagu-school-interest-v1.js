@@ -9,7 +9,6 @@
   const list=root.querySelector('[data-interest-list]');
   const message=root.querySelector('[data-interest-status]');
   const more=root.querySelector('[data-interest-more]');
-  const updated=root.querySelector('[data-interest-updated]');
   if(!list||!message||(!carousel&&!topTen&&!more))return;
   root.dataset.interestInitialized='true';
   const endpoint='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-interest-v1';
@@ -100,16 +99,14 @@
       const present=shouldRefresh()&&schools.length>0;
       render(present&&(animate||!hasPresentedRanking));
       if(present)hasPresentedRanking=true;
-      if(updated)updated.textContent='마지막 갱신 '+new Intl.DateTimeFormat('ko-KR',{
-        timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',hour12:true
-      }).format(new Date(lastLoadedAt));
     }catch(_){
       if(seq!==requestId)return;
       if(schools.length&&quiet){
         schools=schools.map(({school_id,school_name,region})=>({school_id,school_name,region}));
         list.querySelectorAll('.beagu-interest-change').forEach(n=>n.remove());
         list.querySelectorAll('.beagu-interest-link').forEach((n,i)=>{const school=carousel?schools[activeIndex%schools.length]:schools[i];if(school)n.setAttribute('aria-label',school.school_name+' 학교 상세페이지 보기');});
-        if(updated)updated.textContent='일시적으로 갱신하지 못했습니다.';
+        message.hidden=false;
+        message.textContent='급상승 학교를 새로 불러오지 못했습니다.';
       }else{
         schools=[];list.replaceChildren();
         message.hidden=false;
