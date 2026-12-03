@@ -80,6 +80,10 @@ const server=http.createServer((req,res)=>{
    if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
    if(comfort.title!==null){assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
+   if(!robot&&file==='search.html'&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
+    const view=await page.evaluate(()=>{const link=document.querySelector('.beagu-region-home-link'),list=document.querySelector('#beaguRegionInterest .beagu-interest-list');const section=list.closest('section');const old=section.hidden;section.hidden=false;const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;section.hidden=old;return {link:getComputedStyle(link).display,columns};});
+    strictAssert.equal(view.link==='none',width<=768,'region link mobile only');strictAssert.equal(view.columns,width<=768?2:5,'region card columns');
+   }
    if(robot){
     assert.equal(await page.locator('#beagu-nav-toggle,#beaguParticipationOverlay,.beagu-release-panel').count(),0,file+' no generated UI');
     await nav.waitFor({state:'visible'});
@@ -204,6 +208,11 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
    await page.locator('#mainContent').waitFor({state:'visible'});
    const jumps=page.locator('#reportDetailJumps');
+   if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
+    const geometry=await page.locator('.beagu-report-sticky-group').evaluate(el=>({position:getComputedStyle(el).position,display:getComputedStyle(el).display,hero:el.firstElementChild.id,nav:el.lastElementChild.id}));
+    strictAssert.equal(geometry.hero,'reportSchoolBasics');strictAssert.equal(geometry.nav,'reportDetailJumps');strictAssert.equal(geometry.display,width<=768?'block':'contents');
+    if(width<=768)strictAssert.equal(geometry.position,'sticky');
+   }
    strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools']);
    const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');

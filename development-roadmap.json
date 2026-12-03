@@ -2159,6 +2159,28 @@
         "site-release-manager-validation.yml",
         "direct-pages-controller-validation.yml"
       ]
+    },
+    {
+      "order": 99,
+      "version": "v1.20.11",
+      "name": "가지런한 코트",
+      "scope": "가지런한 코트 · 모바일 9점 메뉴·레벨 버튼 중심 정렬, 지역검색 안내 문구 숨김·여백 정돈, 학교정보·상세 탭 통합 고정 · 급상승 지역 TOP10 PC 5열×2행·모바일 2열×5행(구형 TOP5 서버 호환) · 기존 인증·공개권한·AI·MCP 유지",
+      "scope_type": "public-ui-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.20.11-mobile-polish",
+      "baseline_sha": "7c6a60936d4f3487df30f607a1295a57ab156a9e",
+      "dependencies": [
+        "v1.20.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v11500-harmonious-browser.yml",
+        "release-readiness-report.yml",
+        "site-release-manager-validation.yml",
+        "direct-pages-controller-validation.yml"
+      ]
     }
   ],
   "source_manifest": {
