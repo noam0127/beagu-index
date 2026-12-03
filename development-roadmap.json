@@ -2480,6 +2480,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 113,
+      "version": "v1.23.07",
+      "name": "개성 있는 코트",
+      "scope": "개성 있는 코트 · 등록 2026 편집본 기반 학교문화 유형, Lv.1 이상 학교카드·상세카드 하단 우측, Lv.2 AI 복사, 전용 메뉴 없음.",
+      "scope_type": "registered-school-mbti",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.07-personal-court-r81",
+      "baseline_sha": "5bd3875de545aff9499d87e75396c52f69fe597e",
+      "dependencies": [
+        "v1.23.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

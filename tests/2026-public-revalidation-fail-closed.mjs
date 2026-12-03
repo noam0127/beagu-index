@@ -111,8 +111,36 @@ if(manual){
  assert.match(editedSql,/p_level=2/);
  assert.match(editedSql,/beagu_2026_civic_publication_hold h where h.school_id=r.school_id and h.active/);
  assert.match(editedSql,/d.decision='REVOKE'/);
- assert.match(cultureApi,/if\(Number\(session.access_level\)!==2\)return send/);
- assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
+ if(releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-candidate.json')).version)){
+  // Explicit exception: only the current registered type may be shown to Lv1.
+  // Detailed 2026 answers still use the unchanged Lv2 gate above and below.
+  assert.match(cultureApi,/if\(sessionError\|\|!session\|\|Number\(session.access_level\)<1\|\|/);
+  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds,rpc:/);
+  assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
+  assert.doesNotMatch(cultureApi,/beagu_release_metrics_v2|beagu_2026_level_released_school_ids/);
+  const {getEditedMbti}=await import('../supabase/functions/_shared/mbti-edited-transaction.mjs');
+  const hash='a'.repeat(64), schoolId='ABC1234',edition='2026:2:1';
+  const valid={status:'published',schoolId,year:2026,edition,type:'ISFP',asOf:'2026-12-04',axes:[{key:'Q14',value:-1},{key:'Q15',value:-1},{key:'Q16',value:1},{key:'Q17',value:1}],raw:'PROTECTED',questions:[single]};
+  const call=async(data,error=null)=>getEditedMbti({tokenHash:hash,schoolIds:[schoolId],rpc:async(name,args)=>{assert.equal(name,'beagu_2026_edited_mbti_read_r6e');assert.deepEqual(args,{p_token_sha256:hash,p_ids:[schoolId]});return {data,error};}});
+  const ready=(level,value=valid)=>({status:'ready',level,edition,values:{[schoolId]:value}});
+  for(const level of [1,2]){
+   const result=await call(ready(level));
+   assert.equal(result.values[schoolId].type,'ISFP');
+   assert.equal(Object.hasOwn(result.values[schoolId],'axes'),level===2);
+   assert.doesNotMatch(JSON.stringify(result),/PROTECTED|questions|raw/);
+  }
+  for(const data of [null,ready(0),ready(3)])assert.equal(await call(data),null);
+  assert.equal(await call(ready(2),{code:'offline'}),null);
+  assert.deepEqual(await call({status:'not_registered'}),{status:'not_registered'});
+  for(const value of [{status:'not_published'},{...valid,edition:'2026:1:1'},{...valid,schoolId:'DEF5678'},{...valid,type:'INVALID'}]){
+   assert.deepEqual((await call(ready(1,value))).values[schoolId],{status:'not_published'});
+  }
+  assert.deepEqual((await call(ready(2,{...valid,axes:[]}))).values[schoolId],{status:'not_published'});
+  assert.equal(await getEditedMbti({tokenHash:'invalid',schoolIds:[schoolId],rpc:async()=>{throw Error('must not call');}}),null);
+ }else{
+  assert.match(cultureApi,/if\(Number\(session.access_level\)!==2\)return send/);
+  assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
+ }
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);

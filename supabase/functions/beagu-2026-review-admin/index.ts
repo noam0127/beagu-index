@@ -3,6 +3,8 @@ import {validateGeography2026} from "../_shared/edited-geography-2026-v1.mjs";
 // Reads are allowed only for allowlisted Supabase Auth AAL2 sessions.
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
 import {projectEditedSnapshot} from "../_shared/edited-snapshot-projection-v1.mjs";
+import {registerWithPrivateAggregate} from "../_shared/mbti-edited-private-aggregate-r6f.mjs";
+import {isNonAnswer2026} from "../_shared/closed-choice-privacy.mjs";
 import {catalog} from "../_shared/questionnaire-2026.mjs";
 import {readEditedSnapshot} from "../_shared/edited-snapshot-google-v1.mjs";
 import {validateEditedSnapshot,parseEditedSheetUrl} from "../_shared/edited-snapshot-v1.mjs";
@@ -153,13 +155,11 @@ Deno.serve(async(request:Request)=>{
    try{
     if(certifiedBasics.version!=="schoolinfo-2026-certified-v1"||certifiedBasics.source_year!==2026||certifiedBasics.rows.length!==6277)throw Error("BASICS_SOURCE");
     const basics=new Map(certifiedBasics.rows.map(row=>[String(row[0]),row]));
-    const {rows,verification}=projectEditedSnapshot(input.matrix,input.metadata,catalog,basics);
-    // Existing owner/MFA check above; existing transactional publish RPC below.
+    // Registration date (KST), not a survey-response cutoff. Existing matrix validator stays authoritative.
+    const asOf=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
     const comparisons=hasComparison?validateGeography2026(input.matrix,input.national,input.regional):null;
-    const args={p_actor:actor,p_session:claims.session_id,p_rows:rows};
-    const {data,error}=hasComparison?await db.rpc("beagu_2026_edited_publish_geography_v1",{...args,p_comparisons:comparisons}):await db.rpc("beagu_2026_edited_publish_v1",args);
-    if(error||data?.ok!==true||data.schools!==verification.schools)return send(origin,409,{error:"edited_file_rejected"});
-    return send(origin,200,{ok:true,schools:data.schools,eligible:verification.eligible});
+    const data=await registerWithPrivateAggregate({actor,session:claims.session_id,input:{matrix:input.matrix,metadata:input.metadata,catalog,basics,projectEditedSnapshot,isNonAnswer2026,asOf},comparisons,rpc:(name:string,args:Record<string,unknown>)=>db.rpc(name,args)});
+    return send(origin,200,{ok:true,schools:data.schools,eligible:data.eligible});
    }catch(e){
     const reason=e instanceof Error?e.message:"";
     return send(origin,422,{error:/^EDITED_SNAPSHOT_[A-Z0-9_]+$/.test(reason)?reason:"edited_validation_failed"});

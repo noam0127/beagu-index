@@ -13,7 +13,13 @@ const policy=read('supabase/functions/_shared/release-policy.mjs');
 assert.match(route,/location\.replace\(destination\.href\)/,'Lv2 legacy route must redirect to active unified search');
 assert.match(route,/search-lv1\.html/);
 assert.match(html,/js\/level-search\.js\?v=[a-z0-9-]+/);
-assert.match(html,/js\/school-mbti-v1\.js\?v=20261118-approved-auto60-v1/);
+const registeredMbti=releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-candidate.json')).version);
+if(registeredMbti){
+ assert.match(html,/js\/school-mbti-v1\.js\?v=[a-z0-9-]+/);
+ assert.match(culture,/window\.BeaguRegisteredMBTI\.read\(ids\.slice\(i,i\+20\),token\)/);
+ assert.match(culture,/g===generation&&token===remembered\(\)/);
+ assert.match(culture,/if\(!r\.edition\|\|edition&&edition!==r\.edition\|\|level&&level!==r\.level\)return/);
+}else assert.match(html,/js\/school-mbti-v1\.js\?v=20261118-approved-auto60-v1/);
 assert.doesNotThrow(()=>new Script(search));
 assert.doesNotThrow(()=>new Script(culture));
 assert.match(search,/async function refreshApproved2026OnScreen\(\)/);
@@ -29,7 +35,10 @@ assert.match(search,/approved2026Views\.get\(detail\)\?\.\(null,true\)/);
 assert.doesNotMatch(search,/Preserve the last server-approved result on transient network errors/);
 assert.match(search,/\.querySelector\('\.year-tabs button\[data-year="2026"\]\[aria-selected="true"\]'\)/);
 assert.match(search,/window\.BeaguSchoolMBTI\.invalidateCache\?\.\(\)/);
-assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
+if(registeredMbti){
+ assert.match(culture,/function invalidateCache\(\)\{generation\+\+;document\.querySelectorAll\('\.beagu-mbti-badge'\)\.forEach\(n=>n\.remove\(\)\);\}/);
+ assert.match(culture,/addEventListener\('beagu:participation-logged-out',invalidateCache\)/);
+}else assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
  releaseContract.assertEditionReadGate(api,JSON.parse(read('release-info.json')).version);
