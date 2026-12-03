@@ -32,6 +32,12 @@ async function fixture(page,tracker){
    if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:'2026-11-21T20:00:00+09:00'});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
+  if(body.action==='claim_level2_welcome'){
+   const first=body.welcomeVersion===1&&tok===TOKEN2&&tok===tracker.token&&tracker.level===2&&!tracker.welcomeClaimed;
+   if(first)tracker.welcomeClaimed=true;
+   tracker.welcomeClaims=(tracker.welcomeClaims||0)+1;
+   return fulfill(route,200,{firstLevelUp:first});
+  }
   if(body.action==='logout'){tracker.token='';tracker.level=0;tracker.accountLevel=0;return fulfill(route,200,{ok:true})}
   return fulfill(route,403,{error:'ACCESS_DENIED'});
  });
@@ -65,12 +71,22 @@ async function ensureOpen(page){
  await page.locator('#beaguParticipationCode').waitFor({state:'visible'});
  assert.equal(await page.locator('#beaguParticipationCode:visible').count(),1);
 }
-async function login(page,code,expected){
+async function login(page,code,expected,expectWelcome=false){
  await ensureOpen(page);
  await page.locator('#beaguParticipationCode').fill(code);
+ const claimResponse=expected===2?page.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='POST'&&r.request().postDataJSON()?.action==='claim_level2_welcome'):null;
  await page.locator('#beaguParticipationSubmit').click();
  await headerState(page,expected);
+ if(claimResponse){const response=await claimResponse;assert.equal((await response.json()).firstLevelUp,expectWelcome,'Actual claim response matches first/repeat visit');}
  await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
+ if(expectWelcome){
+  const welcome=page.locator('dialog.beagu-level2-welcome');await welcome.waitFor({state:'visible'});
+  await welcome.locator('.bl2-guide').waitFor({state:'visible'});
+  const labels=await welcome.locator('li strong').allTextContents();assert.equal(labels.length,5);assert.equal(labels.at(-1),'학교에 좋아요 누르기');assert(!labels.includes('학교 비교'));
+  assert.match(await welcome.innerText(),/학교 MBTI/);
+  const box=await welcome.boundingBox(),viewport=page.viewportSize();assert.ok(box&&box.x>=-1&&box.x+box.width<=viewport.width+1&&box.y>=-1&&box.y+box.height<=viewport.height+1);
+  await welcome.locator('.bl2-continue').click();await welcome.waitFor({state:'detached'});
+ }
 }
 async function resultSave(page,compact){
  await page.addScriptTag({url:origin+'/js/arcade-result-share-v1.js'});
@@ -148,7 +164,8 @@ async function hiddenCards(page){
    await page.locator('#beaguParticipationSubmit').click();
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('기존 Lv.1 인증은 유지'));
    await headerState(page,1);
-   await login(page,LV2,2);
+   await login(page,LV2,2,true);
+   assert.equal(tracker.welcomeClaims,1);
    for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,2);await hiddenCards(page);
    }
@@ -223,6 +240,8 @@ async function hiddenCards(page){
    }
    await page.screenshot({path:'artifacts/participation-auth/'+cfg.name+'-lv0.png',fullPage:false});
    await login(page,LV2,2);
+   await page.waitForFunction(()=>!document.querySelector('dialog.beagu-level2-welcome'));
+   assert.equal(tracker.welcomeClaims,2,'Reauthentication requests a claim but never repeats the grant');
    await open(page);await page.keyboard.press('Escape');
    assert.equal(await page.locator('#beaguParticipationOverlay').isHidden(),true);
    await resultSave(page,false);await resultSave(page,true);

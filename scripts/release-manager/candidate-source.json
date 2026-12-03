@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.04",
-  "name": "즐거운 코트",
-  "summary": "즐거운 코트 · 플레이 문구와 게임 포인트 HUD, 학교별 공식 보존기록 TOP10 네 분야 및 훈장, 기본카드·상세 연동 · 기존 권한·점수 유지 · 서버 적용 별도 승인",
-  "branch": "dev/v1.23.04-joyful-court",
+  "version": "v1.23.05",
+  "name": "열리는 코트",
+  "summary": "열리는 코트 · 학교 상세 Lv.0·1·2 잠금 버튼 및 공통 인증, 개인 Lv.2 최초 1회 레벨업·특권 안내(기존 미연출 참여자 포함), 게임·훈장·열람권한 보존 · 일회성 원장 및 서버 적용 별도 승인",
+  "branch": "dev/v1.23.05-opening-court",
   "baseline": {
-    "version": "v1.23.03",
-    "sha": "1fb6a3ad15d71a8fdcf12eeca04000eb33396e38"
+    "version": "v1.23.04",
+    "sha": "02a8d9ac619553effdf252c62a8c803f2e68c8e7"
   },
-  "scope_type": "game-school-ranking-ui",
+  "scope_type": "participation-level-welcome",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

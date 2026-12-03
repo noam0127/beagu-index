@@ -2434,6 +2434,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 111,
+      "version": "v1.23.05",
+      "name": "열리는 코트",
+      "scope": "열리는 코트 · 학교 상세 Lv.0·1·2 잠금 버튼 및 공통 인증, 개인 Lv.2 최초 1회 레벨업·특권 안내(기존 미연출 참여자 포함), 게임·훈장·열람권한 보존 · 일회성 원장 및 서버 적용 별도 승인",
+      "scope_type": "participation-level-welcome",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.05-opening-court",
+      "baseline_sha": "02a8d9ac619553effdf252c62a8c803f2e68c8e7",
+      "dependencies": [
+        "v1.23.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

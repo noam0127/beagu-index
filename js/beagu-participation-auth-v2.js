@@ -9,7 +9,7 @@
  const survey='/go/survey/';
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
- let rebindRequested=false,busy=false,expiresAt='',lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
+ let requestedLevel=0,rebindRequested=false,busy=false,expiresAt='',lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
  const el=(tag,cls,text)=>{
   const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;
  };
@@ -77,7 +77,7 @@
   lastLevel=level;
   const text=labelFor(level);
   const accountLevel=level===2&&verifiedAccount===3?3:level;
-  const canRebind=rebindRequested&&level===2&&verifiedProvisional===true&&accountLevel!==3&&verifiedToken===stored();
+  const canRebind=level===2&&((rebindRequested&&verifiedProvisional===true)||(requestedLevel===2&&verifiedProvisional!==false))&&accountLevel!==3&&verifiedToken===stored();
   badge.dataset.level=String(level);badge.textContent='Lv.'+level;
   badge.setAttribute('aria-label',level===1?'Lv.1 인증 완료 · Lv.2 참여코드 입력':level?'인증 정보 및 해제 · '+text:'참여코드 입력');
   badge.title=level===1?'Lv.2 참여코드 입력 또는 인증 해제':level?'인증 정보 확인 및 인증 해제':'참여코드 입력';
@@ -95,6 +95,14 @@
   label.textContent=canRebind?'개인 Lv.2 참여코드':level===1?'Lv.2 참여코드':'참여코드';
   code.placeholder=canRebind?'개인 Lv.2 참여코드를 입력하세요':level===1?'Lv.2 참여코드를 입력하세요':'참여코드를 입력하세요';
   submit.textContent=canRebind?'개인 코드 재인증':level===1?'Lv.2 인증하기':'Lv.1 인증';
+  if(requestedLevel>0&&!form.hidden){
+   heading.textContent='Lv.'+requestedLevel+' 레벨업';
+   description.hidden=false;
+   description.textContent=requestedLevel===2?'챌린지 달성 후 받은 Lv.2 참여코드를 입력하세요.':'설문 참여 후 받은 Lv.1 참여코드를 입력하세요.';
+   label.textContent='Lv.'+requestedLevel+' 참여코드';
+   code.placeholder=label.textContent+'를 입력하세요';
+   submit.textContent='Lv.'+requestedLevel+' 인증하기';
+  }
   if(level>=1){
    tierText.textContent=text;
    expiryText.textContent=expiresAt?
@@ -102,7 +110,7 @@
   }
  }
  function close(){
-  rebindRequested=false;
+  rebindRequested=false;requestedLevel=0;
   modal.hidden=true;
   document.body.classList.remove('beagu-participation-open');
   message.textContent='';
@@ -111,6 +119,7 @@
  }
  function open(event){
   rebindRequested=event?.detail?.rebind===true;
+  requestedLevel=[1,2].includes(event?.detail?.targetLevel)?event.detail.targetLevel:0;
   lastFocus=document.activeElement;
   paint(verifiedLevel??lastLevel);
   modal.hidden=false;
@@ -144,11 +153,11 @@
   action.dataset.beaguParticipationGameTrigger='';
   legacy.before(action);
  }
- async function request(action,payload={},token=''){
+ async function request(action,payload={},token='',timeoutMs=12000){
   const controller=new AbortController();
   let timer;
   const deadline=new Promise((_,reject)=>{
-   timer=setTimeout(()=>{reject(Error('AUTH_TIMEOUT'));controller.abort();},12000);
+   timer=setTimeout(()=>{reject(Error('AUTH_TIMEOUT'));controller.abort();},timeoutMs);
   });
   const operation=(async()=>{
    const res=action==='verify'&&token&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
@@ -214,6 +223,72 @@
   toggle.textContent=visible?'숨기기':'표시';
   toggle.setAttribute('aria-pressed',String(visible));
  });
+ // The server's firstLevelUp grant is consumed once per personal Lv.2 identity.
+ // This dialog never creates or changes authorization and is not shown on ordinary visits.
+ function showLevel2Welcome(){
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return Promise.resolve();
+  const dialog=el('dialog','beagu-level2-welcome');
+  dialog.setAttribute('aria-labelledby','beaguLevel2WelcomeTitle');
+  dialog.innerHTML=`
+   <style>
+    .beagu-level2-welcome{box-sizing:border-box;width:min(430px,calc(100% - 32px));max-height:90dvh;border:1px solid #d5e0f0;border-radius:20px;padding:0;background:white;color:#17304e;box-shadow:0 24px 64px #0c23445c;overflow:auto;font-family:inherit}
+    .beagu-level2-welcome::backdrop{background:#132745a6}
+    .beagu-level2-welcome [hidden]{display:none!important}
+    .beagu-level2-welcome .bl2-celebration{position:relative;overflow:hidden;min-height:230px;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#695126 0%,#20375b 47%,#142747 80%);color:#fff;padding:20px}
+    .beagu-level2-welcome .bl2-glow{position:absolute;top:50%;left:50%;width:110px;height:110px;margin:-55px;border:2px solid #ffd978;border-radius:50%;animation:bl2-ring 1.1s .3s both;pointer-events:none}
+    .beagu-level2-welcome .bl2-star{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#ffe28b;border-radius:2px;animation:bl2-spark 1.15s .3s both;pointer-events:none}
+    .beagu-level2-welcome .bl2-celebration strong{font-size:30px;line-height:1.2;color:#ffe49a;z-index:1;text-shadow:0 2px 8px #4f330d}
+    .beagu-level2-welcome .bl2-celebration p{font-size:15px;color:white;z-index:1;margin:10px 0}
+    .beagu-level2-welcome .bl2-lock{font-size:30px;z-index:1;animation:bl2-lock .8s both}
+    .beagu-level2-welcome .bl2-guide{padding:20px}
+    .beagu-level2-welcome h2{font-size:21px;line-height:1.4;margin:0 0 7px;color:#17304e;letter-spacing:-.03em}
+    .beagu-level2-welcome .bl2-guide>p{font-size:13px;line-height:1.55;color:#586d85;margin:0 0 14px}
+    .beagu-level2-welcome ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px}
+    .beagu-level2-welcome li{display:grid;gap:3px;padding:9px 11px;border-radius:9px;background:#f4f7fc;font-size:14px;line-height:1.4;word-break:keep-all}
+    .beagu-level2-welcome li span{color:#53677e;font-size:12px}
+    .beagu-level2-welcome .bl2-continue{display:block;width:100%;min-height:46px;border:0;border-radius:10px;background:#285ed0;color:white;font-size:14px;font-weight:800;cursor:pointer}
+    .beagu-level2-welcome .bl2-continue:focus-visible,.beagu-level2-welcome .bl2-skip:focus-visible{outline:3px solid #91b7ff;outline-offset:2px}
+    .beagu-level2-welcome .bl2-skip{position:absolute;right:8px;top:8px;z-index:2;min-height:32px;padding:4px 10px;border:1px solid #a8b5c9;border-radius:8px;background:#20375b;color:white;font-size:12px;cursor:pointer}
+    @keyframes bl2-ring{0%{opacity:0;transform:scale(.3)}20%{opacity:.9}100%{opacity:0;transform:scale(2.3)}}
+    @keyframes bl2-spark{0%{opacity:0;transform:scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg) scale(.2)}}
+    @keyframes bl2-lock{0%{transform:scale(.8)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.beagu-level2-welcome *{animation:none!important}}
+   </style>
+   <section class="bl2-celebration" aria-label="Lv.2 레벨업 축하">
+    <button type="button" class="bl2-skip">건너뛰기</button>
+    <span class="bl2-glow" aria-hidden="true"></span><span class="bl2-lock" aria-hidden="true">🔒</span>
+    <strong>LEVEL UP!</strong><p>Lv.2 달성! 새로운 열람 권한이 열렸습니다.</p>
+   </section>
+   <section class="bl2-guide" hidden>
+    <h2 id="beaguLevel2WelcomeTitle" tabindex="-1">Lv.2 달성을 축하합니다!</h2>
+    <p>동료 선생님과 함께 만들어 주신 변화입니다. 이제 다음 기능을 이용할 수 있어요.</p>
+    <ul>
+     <li><strong>2026년 배구지수 상세조회</strong><span>최신 교직문화 조사에서 공개된 학교별 상세 결과를 확인하세요.</span></li>
+     <li><strong>4개년 배구지수 그래프</strong><span>2023~2026년 조사 기록으로 학교의 변화를 살펴보세요.</span></li>
+     <li><strong>학교 주변 공동주택 공시가격</strong><span>행정동 공동주택 평균 공시가격을 확인하고 지역찾기에서 정렬할 수 있어요.</span></li>
+     <li><strong>Lv.2 학교정보로 AI 분석</strong><span>Lv.2 학교정보를 복사하고, 공개된 학교 MBTI와 함께 평소 사용하는 AI에서 분석하세요.</span></li>
+     <li><strong>학교에 좋아요 누르기</strong><span>마음에 드는 학교에 학교당 한 번 좋아요를 남길 수 있어요.</span></li>
+    </ul>
+    <button type="button" class="bl2-continue">배구지수 이용 시작하기</button>
+   </section>`;
+  const celebration=dialog.querySelector('.bl2-celebration'),guide=dialog.querySelector('.bl2-guide'),lock=dialog.querySelector('.bl2-lock');
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+  let revealTimer=0,lockTimer=0,shown=false;
+  const reveal=()=>{
+   if(shown)return;shown=true;clearTimeout(revealTimer);clearTimeout(lockTimer);
+   celebration.hidden=true;guide.hidden=false;dialog.querySelector('h2').focus();
+  };
+  if(!reduce)for(let i=0;i<12;i++){const p=el('i','bl2-star'),angle=i*Math.PI/6,d=65+(i%3)*15;p.setAttribute('aria-hidden','true');p.style.setProperty('--x',Math.round(Math.cos(angle)*d)+'px');p.style.setProperty('--y',Math.round(Math.sin(angle)*d)+'px');celebration.append(p);}
+  return new Promise(resolve=>{
+   dialog.addEventListener('close',()=>{clearTimeout(revealTimer);clearTimeout(lockTimer);dialog.remove();resolve();},{once:true});
+   dialog.querySelector('.bl2-skip').addEventListener('click',reveal);
+   dialog.querySelector('.bl2-continue').addEventListener('click',()=>dialog.close());
+   dialog.addEventListener('cancel',event=>{if(!shown){event.preventDefault();reveal();}});
+   document.body.append(dialog);
+   try{dialog.showModal();}catch(_){dialog.remove();resolve();return;}
+   if(reduce)reveal();else{lockTimer=setTimeout(()=>{lock.textContent='🔓';},350);revealTimer=setTimeout(reveal,2000);}
+  });
+ }
  async function authenticate(code,submit,message){
   if(busy)return;
   const startToken=stored();
@@ -223,7 +298,8 @@
    if(stored()!==startToken||verifiedToken!==startToken||verifiedLevel===null){message.textContent='인증 상태를 확인할 수 없습니다. 다시 시도하세요.';return;}
   }
   const minimum=verifiedLevel??0;
-  const rebinding=minimum===2&&verifiedProvisional===true&&verifiedAccount!==3&&verifiedToken===startToken;
+  const targetLevel=requestedLevel;
+  const rebinding=minimum===2&&(verifiedProvisional===true||(targetLevel===2&&verifiedProvisional!==false))&&verifiedAccount!==3&&verifiedToken===startToken;
   if(minimum>=2&&!rebinding){message.textContent='이미 Lv.2 이상으로 인증되었습니다.';return;}
   const value=code.value.trim();
   if(!/^[A-Za-z0-9-]{8,120}$/.test(value)){
@@ -231,6 +307,7 @@
   }
   busy=true;submit.disabled=true;message.textContent='참여코드를 확인하고 있습니다.';
   try{
+   const welcomeCapable=typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function';
    const result=await request('login',{code:value});
    if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))
     throw Error('INVALID_SESSION');
@@ -238,6 +315,8 @@
    const level=Number(checked.level);
    if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
    if(stored()!==startToken)return;
+   if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
+   if(targetLevel===1&&level<1){message.textContent='Lv.1 참여코드를 확인해 주세요.';return;}
    if(rebinding&&(level!==2||checked.provisional!==false)){message.textContent='개인 Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
    if(minimum===1&&level<2){
     message.textContent='Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
@@ -249,8 +328,19 @@
    expiresAt=checked.expires_at||'';verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
    message.textContent='';paint(level);
    if(!modal.hidden)close();
+   let firstLevelUp=false;
+   if(welcomeCapable&&level===2&&checked.provisional===false&&stored()===result.token){
+    try{
+     const grant=await request('claim_level2_welcome',{welcomeVersion:1},result.token,1400);
+     firstLevelUp=grant.firstLevelUp===true&&stored()===result.token;
+     if(firstLevelUp)await showLevel2Welcome();
+    }catch(_){/* Optional celebration never prevents successful authentication. */}
+   }
+   if(stored()!==result.token)return;
    window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{
-    detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true}
+    // A celebration grant must be explicitly issued once by the server for a stable personal identity.
+    // Missing grant (including legacy servers and shared codes) is intentionally silent.
+    detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true,firstLevelUp,...(targetLevel?{targetLevel}:{})}
    }));
    window.dispatchEvent(new Event('beagu:level-state-change'));
    if(document.body.classList.contains('beagu-page-search')){

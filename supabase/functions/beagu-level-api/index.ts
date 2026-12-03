@@ -154,6 +154,24 @@ Deno.serve(async(req:Request)=>{
    if(writeError)return send({error:'SESSION_UNAVAILABLE'},503,origin);
    return send({token:v,level,provisional,expires_at:expiry},200,origin);
   }
+  // Optional celebration claim runs only after the client has verified and stored its session.
+  // No claim during ordinary verify/restore, legacy login, or protected school reads.
+  if(body.action==='claim_level2_welcome'){
+   let firstLevelUp=false;
+   if(body.welcomeVersion===1&&Deno.env.get('BEAGU_LEVEL2_WELCOME_ENABLED')==='true'){
+     const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+     if(/^[a-f0-9]{64}$/.test(raw)){
+       let timer:ReturnType<typeof setTimeout>|undefined;
+       try{
+         const claim=admin.rpc('beagu_claim_level2_welcome_v1',{p_session:await hash(raw)});
+         const deadline=new Promise<false>(resolve=>{timer=setTimeout(()=>resolve(false),900);});
+         firstLevelUp=await Promise.race([Promise.resolve(claim).then(({data,error})=>!error&&data===true),deadline])===true;
+       }catch(_){/* Optional welcome must never interfere with authentication. */}
+       finally{if(timer!==undefined)clearTimeout(timer);}
+     }
+   }
+   return send({firstLevelUp},200,origin);
+  }
   if(body.action==='home_ranking_2026'){
    // 2026 survey results are Lv2-only. Public ranking must not expose them.
    return send({day:null,rows:[]},200,origin);

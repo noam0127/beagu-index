@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -13,7 +14,8 @@ try{
   const check=spawnSync(process.execPath,['--check',temp],{encoding:'utf8'});
   assert.equal(check.status,0,check.stderr||check.stdout);
 }finally{fs.unlinkSync(temp)}
-for(const item of ['id="tierSelector"','id="tierCodeForm"','id="approvedSummary"','function publicYearDB','function questionCatalogDB','function protectedReport','function loginTier','tier-locked','Lv.2']){
+const tierControls=releaseContract.hasFeature('openingCourtWelcome',JSON.parse(fs.readFileSync('release-info.json','utf8')).version)?['id="tier0"','id="tier1"','id="tier2"','function chooseTier','targetLevel:level']:['id="tierCodeForm"','function loginTier'];
+for(const item of ['id="tierSelector"',...tierControls,'id="approvedSummary"','function publicYearDB','function questionCatalogDB','function protectedReport','tier-locked','Lv.2']){
   assert.ok(html.includes(item),'Missing report control: '+item);
 }
 assert.ok(html.includes('beagu-level-api'),'Protected report must use server-side token validation');
