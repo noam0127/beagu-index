@@ -552,3 +552,7 @@ body.beagu-page-search #beaguRegionInterest .beagu-interest-rank{width:auto;min-
 @media(max-width:768px) and (max-height:480px){
  body.beagu-page-report #mainContent > .beagu-report-sticky-group{position:relative;top:auto}
 }
+
+/* v1.23.11 menu-only: use existing launcher structure; distinguish new destinations. */
+body.beagu-minimal-home > .beagu-unified-header #beagu-primary-nav > a[href="school-mbti.html"]{--app-icon-color:#7c3aed;--app-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z'/%3E%3C/svg%3E")}
+body.beagu-minimal-home > .beagu-unified-header #beagu-primary-nav > a[href="honor-hall.html"]{--app-icon-color:#b45309;--app-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v3h4v3c0 4-3 7-7 7l-2 2v3h5v2H6v-2h5v-3l-2-2C5 15 2 12 2 8V5h4zm0 5H4v1c0 2 1 4 3 4zm12 0-1 5c2 0 3-2 3-4V7z'/%3E%3C/svg%3E")}
