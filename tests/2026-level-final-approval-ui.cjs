@@ -71,6 +71,20 @@ assert.match(schoolApi,/beagu_2026_edited_read_v1/);
 assert.match(schoolApi,/level>verifiedLevel/);
 assert.match(schoolApi,/level===2&&Array.isArray\(lv2Approved2026\)\?publicQuestionResults\(lv2Approved2026\):level===1&&Array\.isArray\(lv1Approved2026\)\?publicQuestionResults\(lv1Approved2026\):\[\]/);
 }
-assert.match(cultureApi,/beagu_2026_level_released_school_ids/);
-assert.match(cultureApi,/releasedSet\.has\(id\)/);
+if(releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-candidate.json')).version)){
+ const adapter=read('supabase/functions/_shared/mbti-edited-transaction.mjs');
+ assert.match(cultureApi,/Number\(session\.access_level\)<1/);
+ assert.match(cultureApi,/Date\.parse\(session\.expires_at\)<=Date\.now\(\)/);
+ assert.match(cultureApi,/readShield\(admin,subject,readCost\('culture_batch',body\.schoolIds\)\)/);
+ assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds/);
+ assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
+ assert.doesNotMatch(cultureApi,/beagu_2026_level_released_school_ids|beagu_school_question_aggregates/);
+ assert.match(adapter,/rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:tokenHash,p_ids:schoolIds\}\)/);
+ assert.match(adapter,/if\(error\|\|!data\|\|!/);
+ assert.match(adapter,/if\(!\[1,2\]\.includes\(data\.level\)/);
+ assert.match(adapter,/if\(data\.level===2\)/);
+}else{
+ assert.match(cultureApi,/beagu_2026_level_released_school_ids/);
+ assert.match(cultureApi,/releasedSet\.has\(id\)/);
+}
 console.log('PASS: independent Lv0/Lv1/Lv2 owner-MFA approvals, no default publication, all known 2026 response paths gated');

@@ -1854,6 +1854,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
+    if(!window.BeaguRegisteredMBTI?.detailController)return;
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(1)});
     void registeredMbtiDetail.refresh();
   }
@@ -2260,7 +2261,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         if(!stillCurrent()||verifiedReportTier(auth)<tier)throw Error('auth');
         // Only the already authenticated, current registered school type; no private aggregates.
         if(tier===2){
-          const mb=await window.BeaguRegisteredMBTI.read([id],token).catch(()=>null);
+          const mb=window.BeaguRegisteredMBTI?.read?await window.BeaguRegisteredMBTI.read([id],token).catch(()=>null):null;
           if(!stillCurrent())throw Error('changed');
           const v=mb?.level===2?mb.values[id]:null;
           if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');

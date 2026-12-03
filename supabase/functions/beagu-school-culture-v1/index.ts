@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
 import {getEditedMbti} from '../_shared/mbti-edited-transaction.mjs';
-// Read-only, approval-gated 2026 school-culture classification for Lv.2 only.
+// Registered-edition school culture type: Lv.1 and Lv.2; axis details only Lv.2.
 // Never returns raw survey rows, submission counts, or unapproved observations.
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
 const origins=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
