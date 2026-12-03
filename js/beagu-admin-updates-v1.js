@@ -9,6 +9,11 @@
  const gate=SUPABASE_URL+"/functions/v1/beagu-admin-access";
  let busy=false,model=null,timer=null,cachedHead=null,cachedProposal=null,readyKey=null,lastKey=null,refreshSeq=0,liveSeq=0,liveSHA=null,liveVersion=null,liveCheckedAt=0,lastDispatch=null,wakeAt=0,refreshInFlight=false,refreshRequested=false;
  const SHA=/^[0-9a-f]{40}$/;
+ function parseQuickSha(value){
+  const input=String(value||"").trim();
+  if(SHA.test(input))return input;
+  try{const url=new URL(input);if(url.origin!=="https://baeguindex.com"||url.pathname!=="/admin-updates.html"||url.search||url.username||url.password)return "";const params=new URLSearchParams(url.hash.slice(1));const sha=params.get("candidate");return [...params].length===1&&SHA.test(sha||"")?sha:"";}catch{return "";}
+ }
  const draftFields=["releaseCandidateSha","releaseVersionInput","releaseSummaryInput"];
  // Public GitHub metadata only. No admin token is sent to GitHub.
  const githubRepo="noam0127/beagu-index",githubBase="https://api.github.com/repos/"+githubRepo;
@@ -47,16 +52,19 @@
   const count=checkedRuns(runs,sha);
   return {sha,base,version,summary,count};
  }
+ function liveIsCurrent(base){return SHA.test(base||"")&&liveSHA===base&&Date.now()-liveCheckedAt<=45000;}
  function quickPaint(){
   const c=quickCandidate,s=model?.state;
   el("releaseQuickPreview").hidden=!c;
   if(c){write("releaseQuickVersion",c.version+" · "+short(c.sha));write("releaseQuickSummary",c.summary);write("releaseQuickProof","전체 CI "+c.count+"/"+c.count+" 성공 · 운영 기준 "+short(c.base));}
-  el("releaseQuickApply").disabled=busy||quickChecking||!c||!s||c.base!==s.production_sha||liveSHA!==c.base||!!model?.job||model?.direct_release_v1!==true;
+  el("releaseQuickApply").disabled=busy||quickChecking||!c||!s||c.base!==s.production_sha||!liveIsCurrent(c.base)||!!model?.job||model?.direct_release_v1!==true;
   el("releaseQuickCheck").disabled=busy||quickChecking||!s?.production_sha;
   el("releaseQuickDiscover").disabled=busy||quickChecking||!s?.production_sha;
  }
  async function previewQuick(sha){
   if(busy||quickChecking||!model?.state?.production_sha)return;
+  sha=parseQuickSha(sha);
+  if(!sha){quickCandidate=null;quickPaint();write("releaseQuickStatus","40자리 SHA 또는 배구지수 공식 간편 업데이트 링크를 입력하세요.");return;}
   const generation=++quickGeneration,base=model.state.production_sha;
   quickChecking=true;quickCandidate=null;quickPaint();write("releaseQuickStatus","후보 메타데이터와 전체 CI 확인 중");
   try{const candidate=await readQuickCandidate(sha,base);
@@ -87,13 +95,13 @@
  }
  async function applyQuick(){
   const c=quickCandidate,s=model?.state;
-  if(busy||el("releaseQuickApply").disabled||!c||!s)return;
+  if(busy||el("releaseQuickApply").disabled||!c||!s||!liveIsCurrent(c.base)){quickPaint();return;}
   const snapshot={...s};
   if(!window.confirm(c.version+" ("+short(c.sha)+")을 등록하고 실제 웹에 적용하시겠습니까? 기존 후보가 있다면 교체됩니다.\\n"+c.summary))return;
   busy=true;++refreshSeq;quickPaint();if(model)render(model);
   try{
    const fresh=await readQuickCandidate(c.sha,c.base);
-   if(fresh.version!==c.version||fresh.summary!==c.summary||model?.state?.production_sha!==c.base||liveSHA!==c.base)throw Error("후보 또는 운영 기준이 변경되었습니다.");
+   if(fresh.version!==c.version||fresh.summary!==c.summary||model?.state?.production_sha!==c.base||!liveIsCurrent(c.base))throw Error("후보 또는 운영 기준이 변경되었습니다.");
    const old=snapshot.draft_sha;
    const registered=await request("register_direct",{version:c.version,candidate_sha:c.sha,...(old&&old!==c.sha&&old!==c.base?{replace_draft_sha:old}:{})});
    if(registered.draft_sha!==c.sha||registered.version!==c.version||registered.summary!==c.summary)throw Error("서버 등록 정보 불일치 · 실제 웹 적용 중단");
@@ -226,7 +234,7 @@
     s.draft_sha?"등록된 업데이트: "+s.draft_version+" ("+short(s.draft_sha)+")":"새 버전을 등록하세요.");
   syncDraftForm(s);
   const active=!!job;
-  const mismatch=!!liveSHA&&liveSHA!==s.production_sha;
+  const mismatch=!liveIsCurrent(s.production_sha);
   write("releaseQueueText",active?
     ((job.status==="running"?"배포 중":"배포 대기")+" · "+job.version+
      " · "+(job.target==="staging"?"시험 웹":"실제 웹")+
@@ -259,7 +267,7 @@
   }catch(err){
    if(seq!==refreshSeq)return;
    if(err.status===401||err.status===403){denied("관리자 인증 필요: "+err.message);return;}
-   readyKey=null;if(model)render(model);
+   readyKey=null;liveSHA=null;liveVersion=null;liveCheckedAt=0;++liveSeq;quickCandidate=null;++quickGeneration;if(model)render({...model,direct_candidate_ready:false});
    if(!quiet)message("배포 상태 조회 실패: "+(err.message||String(err)),true);
   }finally{refreshInFlight=false;if(refreshRequested&&!busy){refreshRequested=false;void refresh(false);}}
  }
@@ -269,7 +277,7 @@
   if(action==="prod_apply"&&(el("releaseProdApply").disabled||!model?.state?.draft_sha))return;
   if(action==="prod_rollback"&&el("releaseProdRollback").disabled)return;
   const snapshot=model?.state?{...model.state}:null,rollback=model?.production_history?.find(h=>h.action!=="data_refresh")?.from_sha;
-  if(!snapshot)return;
+  if(!snapshot||!liveIsCurrent(snapshot.production_sha)){if(model)render(model);return;}
   const wording={
    stage_apply:"등록된 버전을 시험 웹에 적용하시겠습니까?",
    stage_rollback:"시험 웹을 바로 이전 버전으로 되돌리시겠습니까?",
