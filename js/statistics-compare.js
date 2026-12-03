@@ -15,7 +15,7 @@
     selections:$('compareSelections'), table:$('compareTable'),
     panel:$('compareScroll'), results:$('compareResults'),
     empty:$('compareEmpty'), count:$('compareCounter'),
-    feedback:$('compareFeedback'), clear:$('clearCompare'), copy:$('copyCompareLink'), postit:$('comparePostit'),
+    feedback:$('compareFeedback'), clear:$('clearCompare'), copy:$('copyCompareLink'),
     authForm:$('compareLv1Form'), authCode:$('compareLv1Code'),
     authCard:$('compareLv1AuthPanel'),
     authSubmit:$('compareLv1Submit'), authBadge:$('compareLv1Badge'),
@@ -246,7 +246,6 @@
     elements.count.textContent=state.selected.length+' / '+LIMIT+' 선택';
     elements.clear.disabled=!state.selected.length;
     elements.copy.disabled=!state.selected.length;
-    elements.postit.disabled=!state.selected.length;
   }
   // The anonymous API is RLS-restricted to reviewed, manually released
   // 2026 rows with a 24-hour cooldown. Do not query draft or raw survey data.
@@ -777,44 +776,6 @@
     }catch(_){
       window.prompt('아래 비교 링크를 복사하세요.',link);
       notice('비교 링크를 표시했습니다.');
-    }
-  });
-  elements.postit.addEventListener('click',async()=>{
-    if(elements.postit.hidden||elements.postit.inert)return;
-    if(!state.selected.length)return;
-    const comparison=encodeSelection();
-    const shareUrl=new URL('statistics.html',window.location.href);
-    shareUrl.searchParams.set('compare',comparison);
-    const postitUrl=new URL('postit.html',window.location.href);
-    postitUrl.searchParams.set('compare',comparison);
-    try{await navigator.clipboard?.writeText?.(shareUrl.href)}catch(_){}
-    window.location.assign(postitUrl.href);
-   });
-   elements.authForm.addEventListener('submit',async event=>{
-    event.preventDefault();
-    const code=elements.authCode.value.trim();
-    if(!code)return;
-    const epoch=++state.authEpoch;
-    elements.authSubmit.disabled=true;
-    authMessage('서버에서 참여코드를 확인하는 중…');
-    const loading=window.BeaguLoading?.start('Lv.1 참여코드를 확인하는 중…');
-    try{
-      const result=await authRequest('login',{code});
-      if(epoch!==state.authEpoch)return;
-      const level=Number(result?.level);
-      if(!Number.isInteger(level)||level<1||typeof result.token!=='string'||!result.token)
-        throw Error('INVALID_LEVEL_OR_TOKEN');
-      elements.authCode.value='';
-      elements.authCode.type='password';
-      elements.authToggle.textContent='표시';
-      elements.authToggle.setAttribute('aria-pressed','false');
-      elements.authToggle.setAttribute('aria-label','참여코드 표시');
-      activateAuth(result.token,level);
-    }catch(_){
-      if(epoch===state.authEpoch)authMessage('인증할 수 없습니다. 참여코드와 인터넷 연결을 확인해 주세요.');
-    }finally{
-      elements.authSubmit.disabled=false;
-      window.BeaguLoading?.finish(loading);
     }
   });
   elements.lv2Form.addEventListener('submit',async event=>{

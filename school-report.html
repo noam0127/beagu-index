@@ -212,7 +212,6 @@
 <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
 <script defer src="js/beagu-level-state-v1.js?v=112061-stability"></script>
-<link rel="stylesheet" href="styles/postit-entry-links-v1.css?v=1110-court">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=20261127-deferred">
 <script defer src="js/beagu-participation-auth-v2.js?v=112061-stability"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
@@ -1837,8 +1836,6 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     const factsHost=$('reportPublicBasics2026');factsHost.querySelector('.beagu-historical-mean')?.remove();factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null);
     if(!state.demo){const id=String(school.school_id);void window.BeaguPublicSchoolBasics2026.load([id]).then(data=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,data[id]);}).catch(()=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,null,true);});}
-    const postit=document.getElementById('reportPostitLink');
-    if(postit)postit.href='postit.html?school_id='+encodeURIComponent(String(school.school_id));
     const experience=document.getElementById('reportExperienceLink');
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
@@ -2290,7 +2287,6 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 })();
 
 </script>
-<script defer src="js/postit-entry-links-v1.js?v=20261127-deferred"></script>
 <link rel="stylesheet" href="styles/beagu-2026-civic-v1.css?v=11119-court">
 <script defer src="js/beagu-2026-civic-v1.js?v=11119-court"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=11700-priority"></script>
