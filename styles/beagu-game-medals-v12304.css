@@ -35,3 +35,42 @@
 .glory-points.beagu-awarded-points>.beagu-medal-play-group{margin-left:auto;flex:0 1 auto}
 .glory-points.beagu-awarded-points .court-school-experience{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 10px;margin:0;border:1px solid #67ad88;border-radius:8px;background:#dff5e9;color:#12613c;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
 .beagu-medal-detail-points{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;color:#28477c}
+
+/* v1.23.12 clear court: keep the original trophy size, widen only its label box. */
+.beagu-game-medal.navy{width:max(var(--medal-size),40px)}
+.beagu-game-medal span{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-height:13px;padding:2px 3px;line-height:1}
+.beagu-game-medal.navy span,.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal.navy span{font-size:9px;letter-spacing:0}
+.beagu-game-medals{flex:0 1 auto;max-width:100%}
+
+/* Use the basic school card's light palette in the detail header only. */
+body.beagu-page-report #reportSchoolBasics.school-hero{
+ background:#fff!important;color:#172b4d!important;border:1px solid #94b5e5!important;
+ border-left-width:3px!important;border-radius:16px!important;box-shadow:none!important;
+ color-scheme:light;--beagu-ink:#172b4d;--beagu-muted:#475569
+}
+body.beagu-page-report #reportSchoolBasics :is(h2,.change-school){color:#1d4ed8!important}
+body.beagu-page-report #reportSchoolBasics :is(.region,.address,.icon-fact){color:#475569!important}
+body.beagu-page-report #reportSchoolBasics .access-tag{
+ background:#eff6ff!important;color:#1e40af!important;border-color:#93b5e4!important;
+ white-space:normal;overflow-wrap:anywhere
+}
+body.beagu-page-report #reportSchoolBasics :is(.school-count-pair,.school-like-button,.school-like-count,.school-view-count,.school-view-number,.school-view-eye){color:#172b4d!important}
+body.beagu-page-report #reportSchoolBasics .school-like-glyph{color:#c94768!important}
+body.beagu-page-report #reportSchoolBasics .hero-foot{border-top-color:#dce2eb!important;flex-wrap:wrap}
+body.beagu-page-report #reportSchoolBasics .beagu-medal-play-group{
+ flex:1 1 100%;justify-content:flex-start;justify-self:stretch;gap:6px 8px;
+ padding-block:8px;border-top:1px solid #dce2eb;border-bottom:1px solid #dce2eb
+}
+body.beagu-page-report #reportSchoolBasics .beagu-medal-detail-points{
+ color:#172b4d!important;font-size:clamp(16px,4.6vw,23px);line-height:1.25;font-weight:800;
+ margin-inline-end:auto;min-width:0
+}
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+ padding:6px 10px;border:1px solid #67ad88!important;border-radius:8px;
+ background:#dff5e9!important;color:#12613c!important;font-size:12px;font-weight:750;
+ text-decoration:none;white-space:nowrap
+}
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink[hidden]{display:none!important}
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink:focus-visible{outline:2px solid #2864a9;outline-offset:2px}
+body.beagu-page-report #reportSchoolBasics .change-school{margin-inline-start:auto}
