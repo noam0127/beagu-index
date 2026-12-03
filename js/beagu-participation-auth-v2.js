@@ -280,7 +280,7 @@
   // Deferred account deep links use normal challenge entry authentication.
   if(level===0&&!stored()){
    challengeEntryHandled=true;
-   if(modal.hidden)open();
+   if(modal.hidden&&!document.getElementById('challengePublicPreview'))open();
   }else if(level===1||level===2){challengeEntryHandled=true;}
  }
  window.addEventListener('beagu:level-state-updated',event=>{

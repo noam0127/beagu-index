@@ -184,7 +184,7 @@
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
 <link rel="stylesheet" href="styles/challenge-access-v1.css?v=20261120-heading-gap12">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=20261127-deferred">
-<script defer src="js/beagu-participation-auth-v2.js?v=112061-stability"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=12303"></script>
 <link rel="stylesheet" href="styles/challenge-premium-grid-v1.css?v=112051-member">
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/challenge-milestone-v1.css?v=150">
@@ -198,6 +198,7 @@
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11800-ui1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
+<link rel="stylesheet" href="styles/challenge-clean-court-v12303.css?v=12303">
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -205,6 +206,11 @@
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main id="main-content">
   <h1 class="beagu-comfort-page-heading">2026 배구지수 챌린지</h1>
+  <section id="challengePublicPreview" hidden aria-labelledby="challengePublicTitle">
+    <div class="clean-welcome"><svg class="clean-welcome-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="17" r="12" fill="none" stroke="#5076ab" stroke-width="3"/><path d="M17 27 13 43 24 37 35 43 31 27" fill="none" stroke="#5076ab" stroke-width="3" stroke-linejoin="round"/></svg><h2 id="challengePublicTitle">선생님의 참여를 기다립니다.</h2><p>조사에 참여하고 나만의 참여 인증서를 받아보세요.</p>
+    <div class="clean-public-actions"><a class="action" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여</a><button type="button" class="action secondary" id="challengePublicAuth">참여코드 인증</button></div></div>
+    <h3 class="clean-preview-heading">참여 인증서 미리보기</h3><div class="clean-locked-preview" aria-label="잠긴 참여 인증서 미리보기"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="22" width="26" height="20" rx="5" fill="none" stroke="#96a2b5" stroke-width="3"/><path d="M17 22v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#96a2b5" stroke-width="3"/></svg><span>참여순번</span><strong class="clean-locked-ordinal">No. ———</strong><span>참여코드 인증 후 확인할 수 있습니다.</span></div>
+  </section>
   <section id="challengeAccessPanel" class="challenge-access-panel beagu-auth-card beagu-levelup-card" aria-labelledby="challengeAccessTitle">
     <div class="beagu-auth-heading">
       <h2 id="challengeAccessTitle">참여코드 입력</h2>
@@ -226,7 +232,6 @@
     <p id="challengeAccessFeedback" class="challenge-access-feedback beagu-auth-message" role="status" aria-live="polite">인증 상태 확인 중…</p>
     <p class="challenge-access-help beagu-auth-help"><a class="together-survey" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여하기</a><span>기존 참여코드로도 인증할 수 있습니다.</span></p>
   </section>
-  <p id="challengePublicSurvey"><a href="/go/survey/" target="_blank" rel="noopener noreferrer">조사 참여</a></p>
   <div id="challengeProtected" hidden>
   
 
@@ -237,10 +242,17 @@
     <div class="trophy" aria-hidden="true">🏆</div>
     <div id="certificateMedal" class="certificate-medal" hidden><span aria-hidden="true">🏅</span><strong>LV.2 CHALLENGE HONOR</strong></div>
     <h2>2026 배구지수 챌린지</h2>
-    <div class="rank">
-      <span class="rank-label">2026년 챌린지 참여 순번</span>
-      <strong id="participantNo" aria-live="polite">순번 확인 중</strong>
-      <div id="certificateMilestone" class="certificate-milestone" hidden><span aria-hidden="true">✦ ✧ ✦</span><strong id="certificateMilestoneTitle"></strong><small>함께 만드는 더 나은 교직문화</small></div>
+    <div class="rank clean-certificate-columns">
+      <div class="clean-ordinal-column">
+        <span class="rank-label">참여 순번</span>
+        <strong id="participantNo" aria-live="polite">순번 확인 중</strong>
+        <div id="certificateMilestone" class="certificate-milestone" hidden aria-label="참여 기념 훈장"><span id="certificateMilestoneTitle" class="clean-ordinal-medals"></span></div>
+      </div>
+      <div id="certificateColleagues" hidden>
+        <span class="rank-label">함께한 동료</span>
+        <strong id="certificateColleagueCount"></strong>
+        <div id="certificateColleagueGratitude" hidden><svg id="certificateColleagueIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffffff" fill-opacity=".75" stroke="currentColor" stroke-width="1.5"/><path id="certificateColleagueIconPath" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><small id="certificateColleagueTitle"></small></div>
+      </div>
     </div>
     <a class="site-link" href="https://baeguindex.com/">baeguindex.com</a>
   <div class="certificate-progress"><section class="beagu-xp" data-beagu-xp data-xp-state="loading" aria-label="2026년 챌린지 목표 달성률">
@@ -272,7 +284,7 @@
           <button class="challenge-identity-copy" id="copyChallengeReferral" type="button"
             disabled hidden>링크 복사</button>
         </div>
-        <div class="together-share-actions"><button id="shareChallengeReferral" class="challenge-identity-copy" type="button" disabled hidden>공유 문구 복사</button><a class="action secondary" id="loungeLink" href="https://indischool.com/tweets/channels/lounge" target="_blank" rel="noopener noreferrer">인디스쿨 라운지 ↗</a></div>
+        <div class="together-share-actions"><button id="shareChallengeReferral" class="challenge-identity-copy" type="button" disabled hidden>공유 문구 복사</button><a class="action secondary" id="loungeLink" href="https://indischool.com/tweets/channels/lounge" target="_blank" rel="noopener noreferrer">인디스쿨 ↗</a></div>
         <textarea id="togetherCopyFallback" aria-label="복사할 공유 문구" readonly hidden></textarea>
         <p id="challengeReferralProgress" class="challenge-identity-feedback" hidden></p>
         <button id="challengeReferralRetry" type="button" class="challenge-identity-copy" hidden>링크 다시 확인</button>
@@ -282,6 +294,7 @@
         <strong id="challengeReferralCount" aria-live="polite">확인 중</strong>
         <div id="challengeMilestoneProgress" role="progressbar" aria-label="유효 추천 1건 목표" aria-valuemin="0" aria-valuemax="1"><span></span></div>
         <p id="togetherReferralState" aria-live="polite">추천 확인 중</p>
+        <p id="challengeReferralThanks" aria-live="polite" hidden></p>
       </aside>
     </div>
   </section>
@@ -337,9 +350,10 @@
 <script src="js/visit-stats.js?v=12300-load2"></script>
 <script src="js/challenge-progress-v1.js?v=20261117-no-release-promise"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="js/challenge.js?v=112051-member"></script>
-<script src="js/challenge-referral-v1.js?v=112051-member"></script>
-<script src="js/challenge-access-v1.js?v=112051-member"></script>
+<script src="js/challenge-clean-court-v12303.js?v=12303"></script>
+<script src="js/challenge.js?v=12303"></script>
+<script src="js/challenge-referral-v1.js?v=12303"></script>
+<script src="js/challenge-access-v1.js?v=12303"></script>
 </body>
 </html>
 
