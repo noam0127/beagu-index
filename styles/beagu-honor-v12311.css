@@ -29,3 +29,12 @@ a.beagu-game-medal{text-decoration:none}
 .beagu-honor-result-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0;margin:6px 0}
 .beagu-honor-result-slot:empty{display:none}.beagu-honor-result-slot>.beagu-honor-list-slot{max-width:100%}
 .beagu-honor-result-slot a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+
+/* R6: separate the honor score, participation years and actual game records. */
+.honor-page .honor-stat,.honor-page .honor-year{display:flex;flex-direction:column;gap:2px;text-align:center;min-width:0}
+.honor-page .honor-stat .honor-score{font-size:18px}.honor-page .honor-stat .honor-status,.honor-page .honor-year .honor-status{font-size:12px}
+.honor-page .honor-year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.honor-page .honor-year-grid>div{padding:8px 3px;overflow-wrap:anywhere}
+.honor-page .honor-game-records{display:grid;gap:0}.honor-page .honor-record-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #e3e9f1}
+.honor-page .honor-record-value{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.honor-page .honor-rank-breakdown{grid-column:2/-1;font-size:12px;color:#586b82;margin:0;overflow-wrap:anywhere}
+@media(max-width:360px){.honor-page .honor-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
