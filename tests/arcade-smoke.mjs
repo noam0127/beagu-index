@@ -55,7 +55,7 @@ assert.doesNotMatch(html,/id="teacher-run-home-code"/,"obsolete embedded auth fo
 assert.match(runner,/data-game-lv1-form/);
 assert.doesNotMatch(runner,/<a href="search\.html">Lv\.1 인증하기<\/a>/,"standalone auth does not navigate");
 assert.match(gameGate,/JSON\.stringify\(\{action:'login',code\}\)/,"in-place form checks codes on the existing server");
-assert.match(gameGate,/sessionStorage\.setItem\(sessionKey, data\.token\)/,"only the server session token persists");
+assert.match(gameGate,/localStorage\.setItem\(sessionKey, data\.token\)/,"only the server session token persists");
 assert.match(gameGate,/window\.dispatchEvent\(new Event\('beagu:level-state-change'\)\)/,
  "successful inline authentication refreshes game visibility");
 

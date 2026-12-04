@@ -253,10 +253,15 @@ runInNewContext(challengeGate,{
   document:{getElementById:id=>gateElements[id]},
   window:gateWindow,
   Event:class{constructor(type){this.type=type;}},
+  localStorage:{
+    getItem(key){assert.equal(key,'beagu-level-session-v1');return storedGateToken||null;},
+    setItem(key,value){assert.equal(key,'beagu-level-session-v1');storedGateToken=value;},
+    removeItem(key){assert.equal(key,'beagu-level-session-v1');storedGateToken='';}
+  },
   sessionStorage:{
-    getItem(key){return key==='beagu-level-session-v1'?storedGateToken:gateStorage.get(key)||null;},
-    setItem(key,value){if(key==='beagu-level-session-v1')storedGateToken=value;else gateStorage.set(key,value);},
-    removeItem(key){if(key==='beagu-level-session-v1')storedGateToken='';else gateStorage.delete(key);}
+    getItem(key){assert.notEqual(key,'beagu-level-session-v1');return gateStorage.get(key)||null;},
+    setItem(key,value){assert.notEqual(key,'beagu-level-session-v1');gateStorage.set(key,value);},
+    removeItem(key){assert.notEqual(key,'beagu-level-session-v1');gateStorage.delete(key);}
   },
   fetch:async(_url,options)=>{
     const payload=JSON.parse(options.body);

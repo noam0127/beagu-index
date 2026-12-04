@@ -19,7 +19,7 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  assert.equal((survey.match(/supabaseClient\.from\(/g)||[]).length,1,'Only one public count read');
  assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select(detailEnabled?'total_responses,total_schools,survey_detail_v1':'total_responses,total_schools').eq('id',1)"));
  assert.doesNotMatch(survey,/submit_survey|supabaseClient\.rpc|\.insert\(|\.upsert\(|\.update\(|\.delete\(/,'No survey writes');
- assert.match(survey,/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
+ assert.match(survey,require('./helpers/release-contract.cjs').compare(m.version,'v1.23.09')>=0?/js\/beagu-participation-auth-v2\.js\?v=12309-session/:/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
  assert.match(survey,/id="surveyFormLink" href="\/go\/survey\//);
  assert.ok(menu.includes("['survey.html','참여•통계']"));
  assert.match(worker,/BEAGU_SURVEY_DETAIL_V1_DAY=86400000/);

@@ -27,7 +27,8 @@ for(const s of [
 ])assert.ok(unified.includes(s),'Shared UI copy: '+s);
 assert.ok(unified.includes("request('login',{code:value})"),'Login is verified server-side');
 assert.ok(unified.includes("request('verify',{},result.token)"),'Login session independently verified');
-assert.ok(unified.includes("sessionStorage.setItem(KEY,result.token)"),'Existing session key unchanged');
+assert.ok(unified.includes("localStorage.setItem(KEY,result.token)")&&unified.includes("const KEY='beagu-level-session-v1'"),'Same key in persistent storage');
+assert.ok(!unified.includes('sessionStorage.setItem(KEY,'),'Session token is not duplicated in tab storage');
 assert.ok(unified.includes("request('logout',{},token)"),'Session revocation supported');
 assert.ok(unified.includes("e.preventDefault();open()"),'Click level badge opens shared modal');
 assert.ok(css.includes('@media(max-width:760px)')&&css.includes('.beagu-participation-overlay'),'Responsive modal');
