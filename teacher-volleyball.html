@@ -932,28 +932,39 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     updateTouchActions();
     return true;
   }
+  let solidarityHudKey="";
   function updateTouchActions(){
     const playing=state.phase==="playing";
     spikeButton.disabled=!playing;
     const group=document.getElementById("volley-solidarity");
-    group.disabled=!playing||solidarityGauge<100||solidarityActive();
-    group.classList.toggle("is-active",solidarityActive());
     const active=solidarityActive(), ready=solidarityGauge===100&&!active;
     const label=active?Math.ceil((solidarityUntil-state.activeFrames)/60)+"초":ready?"준비!":solidarityGauge+"%";
     const shownCount=active?solidarityAllies.length:availableSolidarityCount();
-    group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");group.classList.toggle("is-ready",ready);
-    group.title="교직원 대연대 (L) · "+label+" · 동료 "+shownCount+"명";group.setAttribute("aria-label",group.title);
-    const hud=document.getElementById("volley-solidarity-hud");hud.hidden=!["playing","point","paused"].includes(state.phase);
-    document.getElementById("volley-solidarity-label").textContent="🤝 "+label+" · "+shownCount+"명 (L)";
-    document.getElementById("volley-solidarity-progress").setAttribute("aria-valuenow",String(solidarityGauge));
-    document.getElementById("volley-solidarity-fill").style.width=solidarityGauge+"%";
+    const hudKey=[state.phase,solidarityGauge,active,label,shownCount].join("|");
+    if(hudKey!==solidarityHudKey){
+      solidarityHudKey=hudKey;
+      group.disabled=!playing||!ready;
+      group.classList.toggle("is-active",active);
+      group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");group.classList.toggle("is-ready",ready);
+      group.title="교직원 대연대 (L) · "+label+" · 동료 "+shownCount+"명";group.setAttribute("aria-label",group.title);
+      const hud=document.getElementById("volley-solidarity-hud");hud.hidden=!["playing","point","paused"].includes(state.phase);
+      document.getElementById("volley-solidarity-label").textContent="🤝 "+label+" · "+shownCount+"명 (L)";
+      document.getElementById("volley-solidarity-progress").setAttribute("aria-valuenow",String(solidarityGauge));
+      document.getElementById("volley-solidarity-fill").style.width=solidarityGauge+"%";
+    }
     dashButton.disabled=!playing||state.dashCooldownFrames>0;
     dashCooldownLabel.textContent=state.dashCooldownFrames>0
       ?(state.dashCooldownFrames/60).toFixed(1)+"초":"대시";
     spikeButton.classList.toggle("is-armed",playing&&state.spikeBufferFrames>0);
     spikeButton.setAttribute("aria-pressed",String(playing&&state.spikeBufferFrames>0));
   }
-  document.getElementById("volley-solidarity").addEventListener("click",event=>{event.preventDefault();activateSolidarity();});
+  const solidarityButton=document.getElementById("volley-solidarity");
+  solidarityButton.addEventListener("pointerdown",event=>{
+    event.preventDefault();event.stopPropagation();activateSolidarity();
+  });
+  solidarityButton.addEventListener("click",event=>{
+    if(event.detail===0){event.preventDefault();activateSolidarity();}
+  });
   spikeButton.addEventListener("pointerdown",event=>{
     if(state.phase!=="playing")return;
     event.preventDefault();requestSpike();
