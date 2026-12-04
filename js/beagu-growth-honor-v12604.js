@@ -13,13 +13,13 @@ function build(payload,aggregate){
  const rows=[];
  for(const record of payload.schools){
   const base=core.schoolResult(record,payload.policy,games),extra=badges.forSchool(growth,record.schoolId);
-  if(!base||!extra||base.score===null||!Number.isSafeInteger(base.score*4)||!Number.isSafeInteger(extra.quarters)||extra.quarters<0||extra.quarters>38)return null;
-  rows.push({...base,baseHonorScore:base.score,growthPoints:extra.points,growthBadges:{view:extra.view,like:extra.like},score:(base.score*4+extra.quarters)/4,rank:null});
+  if(!base||!extra||base.score===null||!Number.isSafeInteger(base.score*4)||!Number.isSafeInteger(extra.quarters)||extra.quarters<0||extra.quarters>47)return null;
+  rows.push({...base,baseHonorScore:base.score,growthPoints:extra.points,growthBadges:{view:extra.view,like:extra.like,nationalLike:extra.nationalLike},score:(base.score*4+extra.quarters)/4,rank:null});
  }
  const sorted=rows.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(a.schoolId<b.schoolId?-1:a.schoolId>b.schoolId?1:0));
  let rank=0;for(let i=0;i<sorted.length;i++){if(!i||sorted[i-1].score!==sorted[i].score)rank=i+1;sorted[i].rank=rank;}
  const byId=new Map(rows.map(r=>[r.schoolId,r]));
- return {scope:"verified_complete_growth_honor_v1",snapshotId:snapshot.snapshotId,directoryRevision:snapshot.directoryRevision,ranking:sorted,forSchool:id=>byId.get(id)||null};
+ return {scope:"verified_complete_growth_honor_v2",policy:badges.policy,activation:"pending_score_approval",snapshotId:snapshot.snapshotId,directoryRevision:snapshot.directoryRevision,ranking:sorted,forSchool:id=>byId.get(id)||null};
 }
 return Object.freeze({labels,build});
 })(root.BeaguHonorCore,root.BeaguGrowthBadges,root.BeaguGrowthProjection);})(globalThis);
