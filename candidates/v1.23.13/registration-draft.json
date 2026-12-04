@@ -1,0 +1,26 @@
+{
+  "version": "v1.23.13",
+  "name": "안정적인 코트",
+  "summary": "방문 재전송 및 집계 경량화, 순위 동시 요청 병합",
+  "review_sha": "192090cc3583a35741178c5c82c16d6c2cb1a00e",
+  "required_predecessor": "v1.23.12",
+  "status": "blocked",
+  "blockers": [
+    "final predecessor release not verified",
+    "transplanted client runtime verification pending"
+  ],
+  "cache_refresh": {
+    "status": "planned",
+    "scope": "visit-stats.js references and existing service worker asset revision if applicable",
+    "preserve": [
+      "visitor UUID",
+      "auth",
+      "outbox"
+    ]
+  },
+  "server_approval_required": [
+    "public.beagu_record_visit(uuid,uuid,text)",
+    "beagu-ranking-snapshot-v2"
+  ],
+  "deploy": false
+}
