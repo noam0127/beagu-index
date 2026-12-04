@@ -79,7 +79,7 @@
   const day = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const outboxKey = 'beagu-visit-outbox-v1';
   const current = {action:'visit',visitor,event,page,day:day()};
-  let queue = [current], running = null, anonymous = false;
+  let queue = [current], running = null, anonymous = false, prepared = false;
   function persist(){
     if(!anonymous)return;
     try{sessionStorage.setItem(outboxKey,JSON.stringify(queue));}catch(_){}
@@ -99,6 +99,7 @@
     }catch(_){anonymous=false;}
   }
   async function drain(){
+    if(!prepared)return null;
     if(running)return running;
     running=(async()=>{
       let last=null;
@@ -111,10 +112,17 @@
       }
       queue=queue.filter(x=>x.day===day());persist();
       for(const item of [...queue]){
+        if(item.day!==day()) {queue=queue.filter(x=>x.event!==item.event);persist();continue;}
         const {day:ignored,...body}=item;
         let accepted=false;
         for(let attempt=0;attempt<3;attempt++){
           try{
+            if(item.day!==day())return last;
+            if(anonymous){
+              const session=await supabaseClient.auth.getSession();
+              if(session.error)return last;
+              if(session.data.session){queue=[];persist();anonymous=false;return last;}
+            }
             const {data,error}=await supabaseClient.functions.invoke('beagu-telemetry-v2',{body});
             if(error){
               const status=error.context?.status;
@@ -138,10 +146,11 @@
   }
   window.beaguVisitReady=(async()=>{
     await prepare();
+    prepared=true;
     const result=await drain();
     if(!result)show('집계 확인 불가');
     return result;
   })();
-  window.addEventListener('online',()=>{if(anonymous)void drain();});
+  window.addEventListener('online',()=>{if(prepared&&anonymous)void drain();});
   window.setInterval(()=>{if(anonymous&&queue.length&&document.visibilityState==='visible')void drain();},60000);
 })();
