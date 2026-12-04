@@ -837,10 +837,16 @@
     heading.textContent=all2026?'2026 학교 기본정보':'학교 기본정보';
     heading.title=official?'학교알리미 2026 공식 자료':ranked?'2026년 정적 공개 자료 기준':status==='UNAVAILABLE'?'2026 공식자료 조회 실패':status==='LOADING'?'2026 공식자료 확인 중':'확인된 기준연도의 세 가지 지표만 표시';
   }
-  let honorBatchGeneration=0;
+  let honorBatchGeneration=0,honorAccessBlocked=false;
   function invalidateHonorBatch(){honorBatchGeneration++;document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());}
   window.addEventListener('pagehide',invalidateHonorBatch);
   window.addEventListener('beagu:level-state-change',invalidateHonorBatch);
+  window.addEventListener('beagu:level-state-updated',event=>{
+    const d=event.detail;if(!d)return;
+    const allowed=d.level===2&&d.provisional===false&&d.status==='2';
+    if(!allowed){honorAccessBlocked=true;invalidateHonorBatch();}
+    else if(honorAccessBlocked){honorAccessBlocked=false;invalidateHonorBatch();}
+  });
   window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))invalidateHonorBatch();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateHonorBatch();});
   function loadPagePercentiles(list,requestId){
@@ -867,7 +873,7 @@
     };
     api('percentiles',{schoolIds:ids}).then(result=>{
       if(serial!==requestId)return;
-      if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
+      if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2&&!honorAccessBlocked?result.honorParticipation2026:null);
       for(const id of ids){
         const n=result.values?.[id];
         current2026.set(id,[1,2].includes(viewerTier)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
