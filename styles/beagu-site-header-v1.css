@@ -166,7 +166,7 @@
 @media(max-width:900px){.beagu-unified-header .beagu-unified-inner{flex-wrap:wrap;gap:8px}.beagu-unified-header .beagu-unified-nav.beagu-core-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.beagu-unified-header .beagu-unified-nav.beagu-core-nav>.beagu-community-link{grid-column:1/-1;justify-content:center;min-height:40px}.beagu-community-text{flex-direction:row;align-items:center;gap:6px}}
 
 /* R9: before the navigation enhancer runs, never paint legacy hidden links. */
-.beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav>a:not([href="index.html"]):not([href="statistics.html"]):not([href="games.html"]):not([href="challenge.html"]):not(.beagu-community-link){display:none!important}
+html.beagu-nav-boot .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav>a:not([href="index.html"]):not([href="statistics.html"]):not([href="games.html"]):not([href="challenge.html"]):not(.beagu-community-link){display:none!important}
 
 @media(max-width:768px){html.beagu-nav-boot .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}}
 html.beagu-nav-boot .beagu-minimal-home .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}
