@@ -112,7 +112,7 @@ canvas{height:400px;cursor:default}
 .arcade-survival-health-fill.is-low{background:linear-gradient(90deg,#d24654,#ff9e73)}
 @media(max-width:380px){.arcade-survival-health{padding:9px 10px}.arcade-survival-health-top{font-size:11px;gap:5px}.arcade-survival-health-top strong{font-size:11px}#run-lives{font-size:15px;letter-spacing:1px}}
 #run-solidarity{position:absolute;right:max(9px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;width:58px;height:58px;border-radius:50%;border:2px solid #d8f7ee;background:#17695e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;font:800 12px/1.1 system-ui;cursor:pointer}
-#run-solidarity span{font-size:23px}#run-solidarity[hidden]{display:none}#run-solidarity:disabled{opacity:.65}#run-solidarity.is-active{border-color:#ffe28a}#run-solidarity:focus-visible{outline:3px solid #fff}
+#run-solidarity{background:conic-gradient(#48cdb3 var(--charge,0%),#223e52 0)}#run-solidarity.is-ready{border-color:#ffe28a;box-shadow:0 0 12px #ffd65d}#run-solidarity span{font-size:23px}#run-solidarity[hidden]{display:none}#run-solidarity:disabled{opacity:.65}#run-solidarity.is-active{border-color:#ffe28a}#run-solidarity:focus-visible{outline:3px solid #fff}
 .stage:fullscreen #run-solidarity,.stage:-webkit-full-screen #run-solidarity,.stage.arcade-fullscreen-fallback #run-solidarity{bottom:76px}
 </style>
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
@@ -195,7 +195,7 @@ canvas{height:400px;cursor:default}
 <script src="js/arcade-school-picker-v1.js?v=20261120-fast1"></script>
 
 <script src="js/arcade-play-lock-v1.js?v=20261120-rightscroll1"></script>
-<script src="js/arcade-mystery-items-v1.js?v=20261204-solidarity"></script>
+<script src="js/arcade-mystery-items-v1.js?v=20261204-solidarity-r4"></script>
 <script src="js/arcade-bgm-v1.js?v=20261123-cc0-v1"></script>
 <script>
 (function(){
@@ -222,7 +222,7 @@ const chaosProfiles={
  extreme:{students:5,rushEvery:9,papers:17,paperEvery:10}
 };
 const chaosProfile=()=>chaosProfiles[schoolPicker.get()?.difficulty]||chaosProfiles.hard;
-let solidarityCount=0,solidarityUntil=0,solidarityCharges=0;
+let solidarityCount=0,solidarityUntil=0,solidarityGauge=0;
 const availableSolidarityCount=()=>mystery.solidarityCount("teacher_run",score);
 const solidarityActive=()=>solidarityCount>0&&clock<solidarityUntil;
 const chalkProfiles={easy:{interval:1.1,maxShots:2,range:470},normal:{interval:1.4,maxShots:1,range:410}};
@@ -233,7 +233,7 @@ const chalkProfile=()=>{
  const group=solidarityActive()?solidarityCount:0;
  const baseCount=conflict?0:(base?.maxShots||0);
  if(!extras&&!group)return conflict?null:base;
- return {interval:!conflict&&isMysteryBuff("bullet")?.24:Math.min(base?.interval||1,.85),range:490,maxShots:Math.min(15,baseCount+extras+group)};
+ return {interval:!conflict&&isMysteryBuff("bullet")?.24:Math.min(base?.interval||1,.85),range:490,maxShots:Math.min(mystery.solidarityRules.teacher_run.max,baseCount+extras+group)};
 };
 function helperPosition(helper){
  // Fixed corner positions are based on canvas size, never on the moving player.
@@ -243,7 +243,7 @@ function helperPosition(helper){
 function resetChalkHelpers(){
  const count=chalkProfile()?.maxShots||0;
  chalkHelpers=Array.from({length:count},(_,i)=>({
-  slot:i,id:"helper-"+i,role:i<(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
+  slot:i,id:"helper-"+i,role:solidarityActive()&&i<solidarityCount?"동료":i<(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
       (i===0?"동료":"관리자"):i===(chalkProfiles[schoolPicker.get()?.difficulty]?.maxShots||0)?
       (isMysteryBuff("friends")?"친한 동학년":"분필 지원"):"분필 지원",
     cooldown:.35+i*.26
@@ -298,7 +298,7 @@ const careerEvents=[
 let W=600,H=420,dpr=1,state="ready",stage=0,clock=0,score=0,best=0,life=100,maxLife=100,livesLeft=2,maxLives=2;
 let items=[],sparks=[],floats=[],spawnClock=0,combo=0,nearCount=0,misses=0,skill={speed:1,guard:0,heal:1};
 let sideStudents=[],paperBullets=[],paperTarget=null,sideRushClock=999,paperStormClock=999;
-let mysteryDrops=[],mysteryReveals=[],mysteryBuffs={},nextMysteryAt=0;
+let mysteryDrops=[],mysteryReveals=[],mysteryBuffs={},nextMysteryAt=0,nextHeartAt=0;
 const mystery=window.ArcadeMysteryItems;
 const isMysteryBuff=key=>Number(mysteryBuffs[key]||0)>clock;
 const mysteryCadence={easy:[9,29],normal:[8,26],hard:[6,21],very_hard:[5,17],extreme:[4,14]};
@@ -307,7 +307,7 @@ function scheduleMystery(){
  nextMysteryAt=clock+span[0]+Math.pow(Math.random(),1.25)*(span[1]-span[0]);
 }
 function resetMystery(){
- mysteryDrops=[];mysteryReveals=[];mysteryBuffs={};scheduleMystery();
+ mysteryDrops=[];mysteryReveals=[];mysteryBuffs={};nextHeartAt=clock+8;scheduleMystery();
 }
 let chalkShots=[],chalkHelpers=[],chalkCooldown=0,shackle={x:245,dir:-1};
 let activeEvent=null,eventSeconds=0,lastEventCycle=-1,retirementRushAnnounced=false,earlyMilestones=new Set(),lastSafeLane=-1;
@@ -396,7 +396,7 @@ async function start(){
  }
  profile=difficultyProfiles[selected.difficulty]||difficultyProfiles.hard;
  schoolPicker.setLocked(true);
- state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;solidarityCharges=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
+ state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;solidarityGauge=0;maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
  combo=0;nearCount=0;misses=0;skill={speed:1,guard:0,heal:1};activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=.35;resetChalkHelpers();
  spawnClock=.5;player.x=W/2;player.y=H-52;player.inv=profile.inv;
@@ -411,7 +411,7 @@ function stopToIntro(){
  ++startTicket;ranking?.cancel();state="ready";
  pressed.clear();pointerId=null;pointerX=null;pointerY=null;
  items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=0;resetPatternHazards();resetMystery();
- score=0;stage=0;clock=0;solidarityCount=0;solidarityUntil=0;solidarityCharges=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
+ score=0;stage=0;clock=0;solidarityCount=0;solidarityUntil=0;solidarityGauge=0;combo=0;activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
  maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;player.inv=0;specialCooldown=0;specialFlash=0;lastTapAt=0;
  schoolPicker.setLocked(false);
  updateLabels();intro();
@@ -435,7 +435,7 @@ function intro(){
 }
 
 function updateLabels(){
- const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||solidarityCharges<=0||solidarityActive();group.classList.toggle("is-active",solidarityActive());group.querySelector("small").textContent=solidarityActive()?Math.ceil(solidarityUntil-clock)+"초 · "+solidarityCharges+"회":solidarityCharges+"회";group.title="연대의 손길 (Space) · "+solidarityCharges+"회 · 동료 "+availableSolidarityCount()+"명";
+ const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||solidarityGauge<100||solidarityActive();const active=solidarityActive(),ready=solidarityGauge===100&&!active;group.classList.toggle("is-active",active);group.classList.toggle("is-ready",ready);const label=active?Math.ceil(solidarityUntil-clock)+"초":ready?"준비!":solidarityGauge+"%";group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");group.title="연대의 손길 (Space) · "+label+" · 동료 "+availableSolidarityCount()+"명";group.setAttribute("aria-label",group.title);
  $("careerCurrentAge").textContent=getAge()+"세";
  $("scoreLabel").textContent=Math.floor(score).toLocaleString("ko-KR");
  const hp=Math.max(0,Math.min(maxLife,life));
@@ -465,9 +465,9 @@ function resetPatternHazards(){
  paperStormClock=cfg.paperEvery*(.55+Math.random()*.18);
 }
 function activateSolidarity(){
- if(state!=="playing"||solidarityCharges<=0||solidarityActive())return false;
+ if(state!=="playing"||solidarityGauge<100||solidarityActive())return false;
  const count=availableSolidarityCount(),seconds=mystery.solidarityRules.teacher_run.seconds;
- solidarityCharges--;solidarityCount=count;solidarityUntil=clock+seconds;specialFlash=.6;
+ solidarityGauge=0;solidarityCount=count;solidarityUntil=clock+seconds;specialFlash=.6;
  resetChalkHelpers();
  setNotice("🤝 연대의 손길! 동료 "+count+"명 · "+seconds+"초",2);
  playTone(850,.18);updateLabels();return true;
@@ -681,7 +681,7 @@ function resume(){state="playing";closeMessage();}
 function help(){
  const wasPlaying=state==="playing",wasPaused=state==="paused";
  if(wasPlaying){state="paused";pressed.clear();pointerId=null;pointerX=null;pointerY=null;}
- message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그 · 🤝 연대 버튼 또는 PC Space: 집단필살기 (동료의 하트 1개당 1회, 현재 누적 점수에 비례) · 기존 두 번 터치 필살기 유지",[
+ message("게임 방법","24세 임용 → 62세 정년 · 5초마다 1년\n정년 달성 시 누적 점수 2배 · 낙하물 회피가 핵심\n난이도가 높을수록 옆에서 돌진 학생 증가 · 느린 공문 탄막 증가\n불규칙 물음표: 빨강 총점 비율 차감 / 파랑 도움 · 🎯 탄환 5초\nEASY 날개·동료·관리자 분필 · EXTREME 족쇄 · PC 방향키/WASD / 모바일 드래그 · 🤝 연대 버튼 또는 PC Space: 집단필살기 (동료의 하트 2개로 충전, 사용 시 초기화, 동료 수는 누적 점수에 비례) · 기존 두 번 터치 필살기 유지",[
   {label:wasPlaying?"▶ 게임으로 돌아가기":wasPaused?"⏸ 일시정지 메뉴":"확인",
    action:()=>{if(wasPlaying)resume();else if(wasPaused){state="playing";pause();}else stopToIntro();}}
  ],"❔");
@@ -862,7 +862,7 @@ function updatePatternHazards(dt){
 function collectMystery(item,x,y){
  const t=clock,dur=item.id==="friends"||item.id==="conflict"?16:12;
  switch(item.id){
-  case "solidarity_heart":solidarityCharges++;break;
+  case "solidarity_heart":solidarityGauge=mystery.chargeSolidarity("teacher_run",solidarityGauge,solidarityActive());break;
   case "shackle":mysteryBuffs.shackle=t+dur;mysteryBuffs.wings=0;player.y=H-52;break;
   case "complaint":mysteryBuffs.complaint=t+dur;mysteryBuffs.letter=0;break;
   case "bullying":score=Math.max(0,score-Math.ceil(score*.10));break;
@@ -886,6 +886,13 @@ function collectMystery(item,x,y){
  updateLabels();
 }
 function updateMystery(dt){
+ if(clock>=nextHeartAt){
+  if(!solidarityActive()&&solidarityGauge<100&&!mysteryDrops.some(p=>p.item.id==="solidarity_heart")){
+   const x=37+Math.random()*Math.max(1,W-74);
+   mysteryDrops.push({x,y:H+26,startY:H+26,targetY:H-52,rise:0,wait:7,item:{...mystery.solidarityHeart}});
+   nextHeartAt=clock+12+Math.random()*4;
+  }else nextHeartAt=clock+1;
+ }
  if(clock>=nextMysteryAt){
   if(mysteryDrops.length<3){
    const x=37+Math.random()*Math.max(1,W-74);
@@ -893,7 +900,7 @@ function updateMystery(dt){
    const targetY=nearGround?H-52:
      (Math.random()<.62?H-52:Math.max(120,Math.min(H-85,110+Math.random()*(H-205))));
    mysteryDrops.push({x,y:H+26,startY:H+26,targetY,
-    rise:0,wait:5.5+Math.random()*3.0,item:mystery.pickHeart()||mystery.pick(true)});
+    rise:0,wait:5.5+Math.random()*3.0,item:mystery.pick(true)});
   }
   scheduleMystery();
  }
@@ -1251,6 +1258,7 @@ function tick(t){
  window.ArcadePlayLock?.sync(state==="playing");
  syncFullscreenPause();
  const dt=Math.min(.04,(t-last)/1000||0);last=t;
+ $("run-solidarity").hidden=state!=="playing";
  if(state==="playing")update(dt);
  draw();requestAnimationFrame(tick);
 }
