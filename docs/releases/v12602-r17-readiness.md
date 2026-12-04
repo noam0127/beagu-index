@@ -1,0 +1,7 @@
+# R17 independent continuation — not registered
+Parent R9 12986d8419eae99ee616aeda7b83d51180ce6a5c, 346 historical assertions preserved (not rerun).
+- Office endpoint: same authorized office view and region filters; only identical concurrent reads share a promise; no completed server cache; malformed rows fail closed. Eight simultaneous readers of one region use one DB query (mock). Real latency unmeasured.
+- Client: explicitly dispose office, pending signed-read and local public-ranking caches on auth invalidation; reject a response if the stored token changed; share pending public official-facts index load and retry after failure. Existing completed public metadata TTL retained; no protected response cache introduced.
+- Approved 6291-school static roster original identifier not found in available prior records and tree paths. Do not treat 6277 basic facts or old comparison directory as approved roster. No roster read, generation, recollection, substitution or integration. Existing legacy search paths unchanged; static search connection remains blocked. 
+- 53 new isolated JS assertions/syntax checks; no prior test rerun. No new DB/RPC/CI/browser or production mutation. Keep cumulative read quotas disabled in candidate. No real PostgreSQL/load/withdrawal test or distributed defense validation.
+- Final registration remains gated on verified live predecessor, actual safety verification and existing official CI. No release metadata/registration changes.

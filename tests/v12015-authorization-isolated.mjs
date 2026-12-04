@@ -5,6 +5,10 @@ import {runInNewContext} from 'node:vm';
 import {createBoardHandler} from '../supabase/functions/beagu-culture-board-v1/handler.mjs';
 import {createHonorRpcReader} from '../supabase/functions/_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../supabase/functions/_shared/honor-approved-membership-v12311.mjs';
+import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../supabase/functions/_shared/read-admission-v12602.mjs';
+import {createReferenceInflight} from '../supabase/functions/_shared/read-reference-inflight-v12602.mjs';
+import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/office-directory-inflight-v12602.mjs';
+import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
 const origin='https://baeguindex.com',token='c'.repeat(64),school='7021091';
 const group=process.argv[2];
 assert.ok(['admin-access','admin-dashboard','civic','participation','board'].includes(group));
@@ -19,7 +23,7 @@ function load(slug,{db={}}={}){
  // Inject the real honor helpers for the level API; all other unexpected dependencies remain blocked.
  const source=readFileSync(path,'utf8').replace(/^import[^\n]*;\s*$/gm,'');
  const js=stripTypeScriptTypes(source,{mode:'strip'});
- runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
+ runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
  assert.equal(typeof serve,'function');
  return async req=>{const r=await serve(req);assert.deepEqual(unexpected,[]);return r};
 }

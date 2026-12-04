@@ -75,8 +75,19 @@ if(releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-ca
  const adapter=read('supabase/functions/_shared/mbti-edited-transaction.mjs');
  assert.match(cultureApi,/Number\(session\.access_level\)<1/);
  assert.match(cultureApi,/Date\.parse\(session\.expires_at\)<=Date\.now\(\)/);
- assert.match(cultureApi,/readShield\(admin,subject,readCost\('culture_batch',body\.schoolIds\)\)/);
- assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds/);
+ if(releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-info.json')).version)){
+  assert.match(cultureApi,/const digest=await sha256\(raw\)/);
+  assert.match(cultureApi,/releaseToken=tokenOccupancy\.acquire\(digest\)/);
+  assert.match(cultureApi,/releaseRead=await readAdmission\.acquire\(req\.signal\)/);
+  assert.match(cultureApi,/releaseActor=actorOccupancy\.acquire\(actor\)/);
+  for(const lease of ['Token','Read','Actor'])assert.ok(cultureApi.includes("if(!release"+lease+")return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503)"));
+  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:digest,schoolIds:body\.schoolIds/);
+  assert.match(cultureApi,/finally\{releaseActor\?\.\(\);releaseRead\?\.\(\);releaseToken\?\.\(\);\}/);
+  assert.ok(cultureApi.indexOf('return send(origin,{error:\'AUTH_REQUIRED\'},401);',cultureApi.indexOf('const {data:session'))<cultureApi.indexOf('const result=await getEditedMbti'));
+ }else{
+  assert.match(cultureApi,/readShield\(admin,subject,readCost\('culture_batch',body\.schoolIds\)\)/);
+  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds/);
+ }
  assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
  assert.doesNotMatch(cultureApi,/beagu_2026_level_released_school_ids|beagu_school_question_aggregates/);
  assert.match(adapter,/rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:tokenHash,p_ids:schoolIds\}\)/);

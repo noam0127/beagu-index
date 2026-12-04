@@ -118,7 +118,8 @@ if(manual){
   // Explicit exception: only the current registered type may be shown to Lv1.
   // Detailed 2026 answers still use the unchanged Lv2 gate above and below.
   assert.match(cultureApi,/if\(sessionError\|\|!session\|\|Number\(session.access_level\)<1\|\|/);
-  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds,rpc:/);
+  assert.match(cultureApi,/const digest=await sha256\(raw\)/);
+  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:digest,schoolIds:body\.schoolIds,rpc:/);
   assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
   assert.doesNotMatch(cultureApi,/beagu_release_metrics_v2|beagu_2026_level_released_school_ids/);
   const {getEditedMbti}=await import('../supabase/functions/_shared/mbti-edited-transaction.mjs');
@@ -147,7 +148,15 @@ if(manual){
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);
- const runGate=new Function('session','body','admin','send','origin','id','return (async()=>{'+api.slice(begin,end)+';return {level,edited};})()');
+ const bounded=releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-candidate.json')).version);
+ // The 2026 read moved after the historical queries and final session check.
+ // Execute both real authorization blocks, preserving denial and fallback assertions.
+ const lateBegin=api.indexOf('  const latestSession=await check(req);',end);
+ const lateEnd=api.indexOf('  const finalRow=',lateBegin);
+ if(bounded)assert.ok(lateBegin>end&&lateEnd>lateBegin,'final authorization/read block missing');
+ const gateSource=api.slice(begin,end)+(bounded?api.slice(lateBegin,lateEnd):'');
+ const executeGate=new Function('session','body','admin','send','origin','id','check','req','return (async()=>{'+gateSource+';return {level,edited};})()');
+ const runGate=(session,body,admin,send,origin,id,latest=session)=>executeGate(session,body,admin,send,origin,id,async()=>latest,{});
  for(const scenario of [
   {verified:0,view:1,denied:true},{verified:1,view:2,denied:true},{verified:1,view:1},{verified:2,view:1},
   {verified:2,view:2,active:true,schools:{ABC1234:{percentile:82.34}}},
@@ -158,6 +167,13 @@ if(manual){
   if(scenario.denied){assert.equal(result.status,403);assert.equal(calls.length,0);}
   else if(scenario.view===1){assert.equal(calls.length,0);assert.deepEqual(result.edited.data,{active:false,schools:{}});}
   else {assert.equal(calls.length,1);if(scenario.error)assert.equal(result.status,503);else assert.deepEqual(result.edited.data.schools,scenario.schools);}
+ }
+ if(bounded){
+  const session={access_level:2,identity_visitor_id:'fixture-visitor',identity_campaign:'2026'};
+  for(const [latest,status] of [[null,401],[{...session,access_level:1},403],[{...session,identity_visitor_id:'other'},403]]){
+   const result=await runGate(session,{viewLevel:2},{rpc:async()=>assert.fail('late authorization must precede edition read')},(body,status)=>({body,status}),'fixture','ABC1234',latest);
+   assert.equal(result.status,status);
+  }
  }
  if(geography){
   for(const code of ['PGRST202','PGRST301','XX000']){

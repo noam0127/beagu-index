@@ -2,7 +2,10 @@ import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
+import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
+import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
+import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
+import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
@@ -38,6 +41,13 @@ async function check(req:Request){
  }
  return data;
 }
+// Bound work per instance; no cumulative read quota. Authentication remains authoritative.
+const readAdmission=createReadAdmission();
+const actorOccupancy=createActorOccupancy();
+// A presented token is not an authenticated identity. Only bound its in-flight work.
+const tokenOccupancy=createActorOccupancy();
+const references=createReferenceInflight();
+const officeDirectory=createOfficeDirectoryInflight(admin);
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -47,11 +57,23 @@ Deno.serve(async(req:Request)=>{
  let body:Record<string,unknown>;
  try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){await reader.cancel();return send({error:'TOO_LARGE'},413,origin);}raw+=decoder.decode(part.value,{stream:true});}body=JSON.parse(raw+decoder.decode());}catch{return send({error:'INVALID_JSON'},400,origin);}
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
+ let releaseRead:(()=>void)|null=null;
+ let releaseActor:(()=>void)|null=null;
+ let releaseToken:(()=>void)|null=null;
+ let presentedDigest:string|undefined;
  try{
-  // Anonymous public reads use a bounded shared pool, never a caller-chosen identity.
-  if(['public_school_basics_2026','public_school_like_search','school_like_state'].includes(String(body.action))){
-   const status=await readShield(admin,'public',readCost(body.action,body.schoolIds));
-   if(status!==200)return send({error:status===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},status,origin);
+  if(isProtectedLevelReadAction(body.action)){
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+   if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);
+   presentedDigest=await hash(raw);
+   releaseToken=tokenOccupancy.acquire(presentedDigest);
+   if(!releaseToken)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
+  }
+  // Session verification already has its own authorization checks and does not consume the read budget.
+  // Do not let heavy school reads queue or reject verification requests.
+  if(isLevelReadAction(body.action)){
+   releaseRead=await readAdmission.acquire(req.signal);
+   if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
   }
   if(body.action==='school_like_state'||body.action==='school_like_add'){
    const ids=body.action==='school_like_add'?[body.schoolId]:body.schoolIds;
@@ -198,11 +220,10 @@ Deno.serve(async(req:Request)=>{
    if(Number(session.access_level)!==2||!session.identity_visitor_id||session.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
    if(Object.keys(body).some(k=>!['action','schoolId'].includes(k))||(body.schoolId!==null&&body.schoolId!==undefined&&(typeof body.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(body.schoolId))))return send({error:'INVALID_BODY'},400,origin);
   }
-  // A valid session alone does not authorize unrestricted enumeration.
-  // Earned identities retain their budget across token renewal; others use a hashed session.
-  const subject=await hash('read-shield:'+(session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(req.headers.get('X-Beagu-Session')||'').trim()));
-  const readStatus=await readShield(admin,subject,readCost(body.action,body.schoolIds));
-  if(readStatus!==200)return send({error:readStatus===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},readStatus,origin);
+  // Only currently executing reads occupy a slot. No charge survives request completion.
+  const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(presentedDigest||await hash((req.headers.get('X-Beagu-Session')||'').trim()));
+  releaseActor=actorOccupancy.acquire(actor);
+  if(!releaseActor)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
   if(body.action==='honor_hall'){
    const schoolId=typeof body.schoolId==='string'?body.schoolId:null;
    const snapshot=await readHonorHall({verifiedLevel:Number(session.access_level),identityVerified:!!session.identity_visitor_id,schoolId});
@@ -233,16 +254,27 @@ Deno.serve(async(req:Request)=>{
    const tier=body.viewLevel===undefined?verifiedTier:body.viewLevel;
    if(typeof tier!=='number'||tier>verifiedTier)return send({error:'ACCESS_DENIED'},403,origin);
    if(![1,2].includes(tier))return send({error:'ACCESS_DENIED'},403,origin);
+   const housing=selectSearchHousingIds(body.housingSchoolIds,ids,tier);
+   if(housing.error)return send({error:housing.error===403?'ACCESS_DENIED':'INVALID_SCHOOLS'},housing.error,origin);
+   const housingIds=housing.ids||[];
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
-     const {data:profiles,error:profileError}=await admin.from('beagu_2026_official_school_profiles')
-       .select('school_id,disclosure_code,source_year,teacher_total,profile')
-       .in('school_id',ids).eq('source_year',2026).limit(20);
+     const [{data:profiles,error:profileError},housingField]=await Promise.all([
+       admin.from('beagu_2026_official_school_profiles')
+         .select('school_id,disclosure_code,source_year,teacher_total,profile')
+         .in('school_id',ids).eq('source_year',2026).limit(20),
+       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({})
+     ]);
+     if(housingIds.length){
+       // Never release a protected batch after logout, expiry or downgrade.
+       const current=await check(req);
+       if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
+     }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
@@ -289,10 +321,8 @@ Deno.serve(async(req:Request)=>{
    if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
    const region=typeof body.region==='string'?body.region.trim():'';
    if(!/^[가-힣A-Za-z·\s]{2,24}$/.test(region))return send({error:'INVALID_REGION'},400,origin);
-   const {data,error}=await admin.from('beagu_lv1_office_directory')
-     .select('support_office').eq('sido_standard',region).order('support_office',{ascending:true}).limit(300);
-   if(error)return send({error:'OFFICE_UNAVAILABLE'},503,origin);
-   return send({offices:(data||[]).map((x:any)=>String(x.support_office)).filter((v:string)=>v.length>0&&v.length<=100)},200,origin);
+   try{return send({offices:await officeDirectory.read(region)},200,origin);}
+   catch{return send({error:'OFFICE_UNAVAILABLE'},503,origin);}
   }
   if(body.action==='ranked_schools'){
    if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
@@ -366,14 +396,10 @@ Deno.serve(async(req:Request)=>{
   const verifiedLevel=Number(session.access_level);
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
-  // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
-  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
-  if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
-  if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
    admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
-   admin.from('beagu_metric_catalog').select('*').eq('verified',true).limit(1000),
+   references.read('verified-catalog',()=>admin.from('beagu_metric_catalog').select('*').eq('verified',true).limit(1000)),
    admin.from('beagu_level_data').select('survey_year,access_level,respondents,summary,release_status')
      .eq('school_id',id).eq('survey_year',2025).eq('access_level',1)
      .eq('release_status','approved').limit(1)
@@ -399,14 +425,14 @@ Deno.serve(async(req:Request)=>{
   // service-role restricted: never query teacher responses or raw files.
   const [schoolRegion,nationalRegionalNumbers,nationalRegionalCategories,domainReferences]=await Promise.all([
     admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle(),
-    admin.from('beagu_official_numeric_comparisons')
+    references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
       .select('survey_year,source_year,fact_key,scope,region,average_value')
-      .in('survey_year',[2024,2025]).limit(1000),
-    admin.from('beagu_official_category_comparisons')
+      .in('survey_year',[2024,2025]).limit(1000)),
+    references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
       .select('survey_year,reference_year,fact_key,scope,region,mode_value')
-      .in('survey_year',[2024,2025]).limit(600),
-    admin.from('beagu_2025_domain_comparisons_v1')
-      .select('domain_label,scope,region,average_value').limit(160)
+      .in('survey_year',[2024,2025]).limit(600)),
+    references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
+      .select('domain_label,scope,region,average_value').limit(160))
   ]);
   if(schoolRegion.error||nationalRegionalNumbers.error||nationalRegionalCategories.error||domainReferences.error)
     return send({error:'COMPARISON_DATA_UNAVAILABLE'},503,origin);
@@ -648,10 +674,20 @@ Deno.serve(async(req:Request)=>{
   for(const year of [...new Set(safe.map((m:any)=>m.year))]){
    rows.push({year,access_level:year===2026?1:2,summary:{metrics:safe.filter((m:any)=>m.year===year)}});
   }
+  // Recheck the session after historical work. Read the registered 2026
+  // edition last so slow historical lookups cannot prolong an old snapshot.
+  const latestSession=await check(req);
+  if(!latestSession)return send({error:'AUTH_REQUIRED'},401,origin);
+  if(Number(latestSession.access_level)<level||latestSession.identity_visitor_id!==session.identity_visitor_id||latestSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
+  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
+  if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
+  if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const finalRow=level===2&&edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
+ finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });
 

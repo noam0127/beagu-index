@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.26.01",
-  "name": "흔들림 없는 코트",
-  "summary": "흔들림 없는 코트 · 학교검색·지역찾기 및 상세 표시 안정화, MBTI·참여 훈장·상장·게임 트로피·누적 게임포인트 복구와 중복 조회 최소화 · 기존 권한 유지 · 공시가격 일괄 조회 서버 변경 및 초대게임 제외",
-  "branch": "dev/v1.26.01-stable-data-after-v12509",
+  "version": "v1.26.02",
+  "name": "막힘 없는 코트",
+  "summary": "막힘 없는 코트 · 학교검색 조회 점수제 및 분당·일일 누적 한도 폐지 후보, 동시 요청·교육지원청·공시가격 일괄 조회 최적화, 인증 및 공개 철회 보호 강화 · 정적 명부 연결 보류 · 서버 적용 별도 승인",
+  "branch": "dev/v1.26.02-unblocked-court-r22",
   "baseline": {
-    "version": "v1.25.09",
-    "sha": "43e1b6cbdaac01a85a384073ac8c9e638c133151"
+    "version": "v1.26.01",
+    "sha": "6574efed8c295b5864240d2f12f4623a956b063d"
   },
-  "scope_type": "stable-data-client",
+  "scope_type": "school-search-read-admission",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

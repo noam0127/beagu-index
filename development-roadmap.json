@@ -2733,6 +2733,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 124,
+      "version": "v1.26.02",
+      "name": "막힘 없는 코트",
+      "scope": "막힘 없는 코트 · 학교검색 조회 점수제 및 분당·일일 누적 한도 폐지 후보, 동시 요청·교육지원청·공시가격 일괄 조회 최적화, 인증 및 공개 철회 보호 강화 · 정적 명부 연결 보류 · 서버 적용 별도 승인",
+      "scope_type": "school-search-read-admission",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.26.02-unblocked-court-r22",
+      "baseline_sha": "6574efed8c295b5864240d2f12f4623a956b063d",
+      "dependencies": [
+        "v1.26.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
