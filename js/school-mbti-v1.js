@@ -2,9 +2,10 @@
  const remembered=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
  function invalidateCache(){generation++;document.querySelectorAll('.beagu-mbti-badge').forEach(n=>n.remove());}
  window.addEventListener('beagu:participation-logged-out',invalidateCache);window.addEventListener('beagu:level-state-change',invalidateCache);
- async function decorateCards(host,token){if(!host||!token||token!==remembered())return;const g=++generation;
+ window.addEventListener('pagehide',invalidateCache);document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateCache();});
+ async function decorateCards(host,token){if(!host||document.hidden||!token||token!==remembered())return;const g=++generation;
  const cards=[...host.querySelectorAll('.school-card[data-school-id]')].filter(c=>/^[A-Z0-9]{7}$/.test(c.dataset.schoolId));const ids=[...new Set(cards.map(c=>c.dataset.schoolId))];
- const still=()=>g===generation&&token===remembered();
+ const still=()=>g===generation&&!document.hidden&&token===remembered();
  for(const card of cards)card.querySelector('.beagu-mbti-badge')?.remove();
  try{const values=Object.create(null);let edition=null,level=0;for(let i=0;i<ids.length;i+=20){const r=await window.BeaguRegisteredMBTI.read(ids.slice(i,i+20),token);if(!still())return;if(!r.edition||edition&&edition!==r.edition||level&&level!==r.level)return;edition=r.edition;level=r.level;Object.assign(values,r.values);}
  if(!still()||![1,2].includes(level))return;
