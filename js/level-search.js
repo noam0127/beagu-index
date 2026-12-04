@@ -288,6 +288,32 @@
   // R2: share only in-flight identical signed reads, never completed responses.
   const pendingSignedReads=new Map();
   const coalescedActions=new Set(['verify','offices','ranked_schools','percentiles','school','survey_comparisons']);
+  // Screen-local scheduling only: waiting work is not rejected by a count or
+  // clock quota. Every actual protected read still goes through the signed API.
+  function createScreenReadScheduler(maxActive=3){
+    let active=0;const queue=[];
+    function drain(){
+      while(active<maxActive&&queue.length){
+        const entry=queue.shift();
+        if(!entry.current()){const e=Error('STALE_SCREEN_READ');e.stale=true;entry.reject(e);continue;}
+        active++;
+        const run=async()=>{
+          try{
+            if(!entry.current()){const e=Error('STALE_SCREEN_READ');e.stale=true;throw e;}
+            entry.resolve(await entry.send());
+          }catch(error){entry.reject(error);}
+          finally{active--;drain();}
+        };
+        void run();
+      }
+    }
+    function submit(send,current){
+      return new Promise((resolve,reject)=>{queue.push({send,current,resolve,reject});drain();});
+    }
+    return Object.freeze({submit,stats:()=>({active,waiting:queue.length})});
+  }
+  const screenReads=createScreenReadScheduler();
+  const screenReadActions=new Set(['school','offices','ranked_schools','percentiles','survey_comparisons','honor_hall']);
   // Retry a server admission rejection once only, with jitter. Do not retry a
   // shared quota 429, auth failure, write, or unknown error; do not replay stale sessions.
   async function recoverBusyRead(sendRead,action,current,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),random=Math.random){
@@ -306,13 +332,16 @@
     if(!task){
       task=(async()=>{
         const current=()=>generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
-        const sendRead=async()=>{
+        const transmit=async()=>{
           const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
             ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
               method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':requestToken},body
             });
           return {response,data:await response.json().catch(()=>({}))};
         };
+        // Do not occupy a slot while waiting for a retry delay. Authentication
+        // and writes bypass this queue; each retry is rechecked before sending.
+        const sendRead=()=>screenReadActions.has(action)?screenReads.submit(transmit,current):transmit();
         return await recoverBusyRead(sendRead,action,current);
       })();
       if(requestKey){
@@ -1487,7 +1516,10 @@
           detail.querySelector('.school-year-details');
       });
       // Refresh only actively expanded 2026 panels; never overwrite other-year tabs.
-      await Promise.all(details.map(async card=>{
+      // Background work must not enqueue every open detail at once. Keep room
+      // for an interactive search or detail read while still rechecking all panels.
+      let detailIndex=0;
+      const refreshDetail=async card=>{
         const id=String(card.dataset.schoolId||'');
         if(!/^[A-Z0-9]{7}$/.test(id))return;
         try{
@@ -1510,7 +1542,16 @@
           approved2026Views.get(detail)?.(null,true);
           console.warn('2026 승인 상태 재확인 실패 · 과거 승인값 숨김',error);
         }
-      }));
+      };
+      const refreshNext=async()=>{
+        while(detailIndex<details.length){
+          if(serial!==requestId||!session||document.hidden)return;
+          const card=details[detailIndex++];
+          if(!card.isConnected||card.querySelector('.school-detail')?.hidden||!card.querySelector('.year-tabs button[data-year="2026"][aria-selected="true"]'))continue;
+          await refreshDetail(card);
+        }
+      };
+      await Promise.all(Array.from({length:Math.min(2,details.length)},()=>refreshNext()));
       if(serial===requestId&&session&&window.BeaguSchoolMBTI){
         window.BeaguSchoolMBTI.invalidateCache?.();
         await window.BeaguSchoolMBTI.decorateCards($('results'),session);

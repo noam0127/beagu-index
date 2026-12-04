@@ -22,7 +22,7 @@ assert.ok(officeBlock.indexOf("Number(session.access_level)<1")<officeBlock.inde
 assert.ok(officeBlock.includes("error:'OFFICE_UNAVAILABLE'},503"));
 const ui=readFileSync('js/level-search.js','utf8');
 const invalid=ui.slice(ui.indexOf('  function invalidateSearch('),ui.indexOf('  let viewerTier='));
-const fixture=new Function('state',`let serial=0,officeLoadSerial=0,officeDirectoryCache=new Map([['x',1]]),officeDirectoryPending=new Map([['x',1]]),pendingSignedReads=new Map([['x',1]]),localRankInputs={},localRankPoints={},timer,current2026=new Map(),visiblePageSchools=[],geographyComparisons=new Map(),arcadeTargetOpened=false;const $=()=>({replaceChildren(){}});const clearTimeout=()=>{};${invalid} return {invalidateSearch,values:()=>[officeDirectoryCache.size,officeDirectoryPending.size,pendingSignedReads.size,localRankInputs,localRankPoints]};`)({});
+const fixture=new Function('state',`let serial=0,officeLoadSerial=0,officeDirectoryCache=new Map([['x',1]]),officeDirectoryPending=new Map([['x',1]]),pendingSignedReads=new Map([['x',1]]),localRankInputs={},localRankPoints={},localRankPending=null,timer,current2026=new Map(),visiblePageSchools=[],geographyComparisons=new Map(),arcadeTargetOpened=false;const $=()=>({replaceChildren(){}});const clearTimeout=()=>{};${invalid} return {invalidateSearch,values:()=>[officeDirectoryCache.size,officeDirectoryPending.size,pendingSignedReads.size,localRankInputs,localRankPoints]};`)({});
 fixture.invalidateSearch(false);assert.deepEqual(fixture.values(),[1,1,1,{},{}]);
 fixture.invalidateSearch();assert.deepEqual(fixture.values(),[0,0,0,null,null]);
 assert.ok(ui.includes("requestToken&&requestToken!==localStorage.getItem(key)"));
