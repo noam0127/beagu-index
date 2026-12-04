@@ -90,7 +90,7 @@ function mountHall(payload){
 // A historical record is separate from score availability. Never infer a 2026 participation flag.
 const historicalYears=[2023,2024,2025];
 const participationYears=[...historicalYears,2026];
-let historicalIndex=null,historicalSource=null,public2026=null,publicHistoryPending=null;
+let historicalIndex=null,historicalSource=null,public2026=null,publicHistoryPending=null,publicHistorySettled=false;
 const validIds=ids=>(Array.isArray(ids)||ids instanceof Set)&&[...ids].every(core.idOK);
 function installHistorical(index){
  if(index&&index===historicalSource&&historicalIndex)return true;
@@ -107,7 +107,7 @@ function installPublicHistory(data){
 }
 function readPublicHistory(){
  // Shared by the original search, detail and ranking readers: one static fetch per document.
- if(!publicHistoryPending)publicHistoryPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>{if(!installPublicHistory(data))throw Error("INVALID_PUBLIC_HISTORY");return data;});
+ if(!publicHistoryPending)publicHistoryPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>{if(!installPublicHistory(data))throw Error("INVALID_PUBLIC_HISTORY");return data;}).finally(()=>{publicHistorySettled=true;});
  return publicHistoryPending;
 }
 function loadHistorical(){return readPublicHistory().then(()=>true,()=>false);}
@@ -125,8 +125,7 @@ function showPublicParticipation(host,id){
  if(a){a.dataset.beaguParticipation="1";host.append(a);}
  // Public badge is deliberately never marked as protected or sourced from a session.
  host.hidden=!a;
- if(!publicHistoryPending&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
- else if(!historicalIndex&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
+ if(!publicHistorySettled&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
  return a?1:0;
 }
 function historicalRecord(id,level){
