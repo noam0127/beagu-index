@@ -2,7 +2,7 @@ import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {createReadAdmission,isLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
+import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
@@ -44,6 +44,8 @@ async function check(req:Request){
 // Bound work per instance; no cumulative read quota. Authentication remains authoritative.
 const readAdmission=createReadAdmission();
 const actorOccupancy=createActorOccupancy();
+// A presented token is not an authenticated identity. Only bound its in-flight work.
+const tokenOccupancy=createActorOccupancy();
 const references=createReferenceInflight();
 const officeDirectory=createOfficeDirectoryInflight(admin);
 Deno.serve(async(req:Request)=>{
@@ -57,7 +59,16 @@ Deno.serve(async(req:Request)=>{
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
  let releaseRead:(()=>void)|null=null;
  let releaseActor:(()=>void)|null=null;
+ let releaseToken:(()=>void)|null=null;
+ let presentedDigest:string|undefined;
  try{
+  if(isProtectedLevelReadAction(body.action)){
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+   if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);
+   presentedDigest=await hash(raw);
+   releaseToken=tokenOccupancy.acquire(presentedDigest);
+   if(!releaseToken)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
+  }
   // Session verification already has its own authorization checks and does not consume the read budget.
   // Do not let heavy school reads queue or reject verification requests.
   if(isLevelReadAction(body.action)){
@@ -210,7 +221,7 @@ Deno.serve(async(req:Request)=>{
    if(Object.keys(body).some(k=>!['action','schoolId'].includes(k))||(body.schoolId!==null&&body.schoolId!==undefined&&(typeof body.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(body.schoolId))))return send({error:'INVALID_BODY'},400,origin);
   }
   // Only currently executing reads occupy a slot. No charge survives request completion.
-  const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+await hash((req.headers.get('X-Beagu-Session')||'').trim());
+  const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(presentedDigest||await hash((req.headers.get('X-Beagu-Session')||'').trim()));
   releaseActor=actorOccupancy.acquire(actor);
   if(!releaseActor)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
   if(body.action==='honor_hall'){
@@ -672,6 +683,6 @@ Deno.serve(async(req:Request)=>{
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
- finally{releaseActor?.();releaseRead?.();}
+ finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });
 

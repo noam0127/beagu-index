@@ -17,7 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
@@ -1301,7 +1301,7 @@
   }
   // R5: only public directory/point inputs are reused; protected rank
   // responses always come from a fresh signed request.
-  let localRankInputs=null,localRankPoints=null;
+  let localRankInputs=null,localRankPoints=null,localRankPending=null;
   const LOCAL_RANK_TTL=30000;
   function checkedRankPage(result,requestedPage){
     if(!result||!Array.isArray(result.schools)||!Number.isSafeInteger(result.total)||result.total<0||result.total>10000)throw Error('INVALID_RANK_PAGE');
@@ -1330,15 +1330,24 @@
     let rows,total;
     if(reusable(localRankInputs)){({rows,total}=localRankInputs);}
     else{
-      rows=[];const seen=new Set(),size=500;total=null;
+      let pending=localRankPending;
+      if(!pending||pending.scope!==scope||pending.token!==token){
+        pending={scope,token,promise:null};
+        const entry=pending;
+        const ensureScope=()=>{
+          if(localRankPending!==entry||generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier){const e=Error('STALE_DIRECTORY');e.stale=true;throw e;}
+        };
+        localRankPending=entry;
+        entry.promise=Promise.resolve().then(async()=>{
+      const rows=[];const seen=new Set(),size=500;let total=null;
       for(let from=0;from===0||from<total;from+=size){
-        ensureCurrent();
+        ensureScope();
         let query=supabaseClient.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영');
         if(q)query=query.ilike('school_name','%'+q.replace(/[%_\\]/g,'')+'%');
         if(region)query=query.eq('sido_standard',region);
         if(office)query=query.eq('support_office',office);
         const result=await query.order('school_id',{ascending:true}).range(from,from+size-1);
-        ensureCurrent();
+        ensureScope();
         if(result.error)throw result.error;
         if(!Array.isArray(result.data)||!Number.isSafeInteger(result.count)||result.count<0||result.count>10000||(total!==null&&result.count!==total))throw Error('DIRECTORY_CHANGED');
         total=result.count;
@@ -1346,7 +1355,16 @@
         for(const school of result.data){const id=String(school.school_id);if(!/^[A-Z0-9]{7}$/.test(id)||seen.has(id))throw Error('DIRECTORY_CHANGED');seen.add(id);rows.push(school);}
       }
       if(rows.length!==total)throw Error('INCOMPLETE_DIRECTORY');
-      localRankInputs={scope,at:Date.now(),rows,total};localRankPoints=null;
+
+          ensureScope();
+          const result={scope,at:Date.now(),rows,total};
+          localRankInputs=result;localRankPoints=null;return result;
+        });
+        const clear=()=>{if(localRankPending===entry)localRankPending=null;};
+        void entry.promise.then(clear,clear);
+      }
+      ({rows,total}=await pending.promise);
+      ensureCurrent();
     }
     let ordered;
     if(sort==='game_points'){

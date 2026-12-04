@@ -57,3 +57,6 @@ export function createActorOccupancy({maxConcurrent=4}={}){
  }
  return Object.freeze({acquire,stats:()=>({actors:active.size,active:[...active.values()].reduce((a,b)=>a+b,0)})});
 }
+
+// Only signed protected read actions. Public reads and verify retain their existing paths.
+export const isProtectedLevelReadAction=action=>['school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);
