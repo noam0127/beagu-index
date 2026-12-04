@@ -275,6 +275,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12304">
+<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -331,10 +332,14 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/school-likes-v1.js?v=12309-session"></script>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medals-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medal-placement-v12304.js?v=12304"></script>
+<script src="js/beagu-game-medals-v12304.js?v=12311-prep3"></script>
+<script src="js/beagu-honor-core-v12310.js?v=12310"></script>
+<script src="js/beagu-honor-data-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-return-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=12311"></script>
+<script src="js/beagu-game-medal-placement-v12304.js?v=12311-prep3"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
-<script src="js/beagu-game-rank-ui-v12304.js?v=12304"></script>
+<script src="js/beagu-game-rank-ui-v12304.js?v=12311-prep3"></script>
 <script src="js/school-search-card-v1.js?v=12304"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
@@ -1258,12 +1263,12 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
-<link rel="stylesheet" href="styles/mbti-detail-footer.css?v=12307-r81">
+<link rel="stylesheet" href="styles/mbti-detail-footer.css?v=12311-prep3">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
-<script src="js/mbti-chip.js?v=12307-r81"></script>
+<script src="js/mbti-chip.js?v=12311-prep3"></script>
 <script src="js/mbti-registered-transport-v12307.js?v=12307-r81"></script>
 <script src="js/mbti-edited-adapter.js?v=12307-r81"></script>
-<script src="js/mbti-detail-footer.js?v=12307-r81"></script>
+<script src="js/mbti-detail-footer.js?v=12311-prep3"></script>
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
@@ -1864,15 +1869,21 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
+    if(document.hidden){registeredMbtiDetail?.clear();return;}
     if(!window.BeaguRegisteredMBTI?.detailController)return;
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(1)});
     void registeredMbtiDetail.refresh();
   }
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
+  window.addEventListener('beagu:level-state-change',()=>registeredMbtiDetail?.clear());
+  window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();state.reportSerial++;});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
+  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(!document.hidden&&state.school)refreshRegisteredMbti();});
   function render(){if(!state.school)return;
     refreshRegisteredMbti();
     const s=state.school;
+    // 2026 honor participation remains locked pending an approved source contract.
+    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),state.authToken===remembered()?Math.min(state.tier,state.authLevel||0):0,state.publicParticipationByYear,null);
     window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
@@ -2274,7 +2285,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
           const mb=window.BeaguRegisteredMBTI?.read?await window.BeaguRegisteredMBTI.read([id],token).catch(()=>null):null;
           if(!stillCurrent())throw Error('changed');
           const v=mb?.level===2?mb.values[id]:null;
-          if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');
+          if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'자발적 유효 응답 1인 이상에서도 분류되는 참고 유형이며 학교 전체를 대표하지 않습니다. 개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');
         }
         const r=await tierCall('school',{schoolId:id,viewLevel:tier});
         if(!stillCurrent()||r.school_id!==id||r.level!==tier)throw Error('changed');
