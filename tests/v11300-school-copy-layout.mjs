@@ -5,9 +5,10 @@ import { resolveSiteAccess } from '../ai/site-access-v1.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('school-report.html');
 const copy=html.indexOf('id="copyCurrentSchool"'), tools=html.indexOf('id="schoolAiTools"'), question=html.indexOf('data-ai-question="features"'), lastQuestion=html.indexOf('data-ai-question="history"'), latest=html.indexOf('class="latest-year-status"'), report=html.indexOf('class="report-body"');
-assert.ok(tools>=0&&tools<copy&&copy<question&&question<lastQuestion&&lastQuestion<latest&&latest<report);
+const guided=html.includes('id="schoolCopyLevel"');
+if(guided){assert.ok(tools>=0&&tools<copy&&copy<latest&&latest<report);assert.equal(question,-1);assert.equal(lastQuestion,-1);}else assert.ok(tools>=0&&tools<copy&&copy<question&&question<lastQuestion&&lastQuestion<latest&&latest<report);
 assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
-const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);
+const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);if(guided){assert.match(panel,/맞춤형 AI 상담사/);assert.match(panel,/나만의 학교 상담사 만들기/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,0);assert.equal((panel.match(/class="beagu-ai-step"/g)||[]).length,2);}else{assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);}assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);
 for(const page of ['index.html','search.html','search-lv1.html','statistics.html','games.html','challenge.html','school-report.html']){
  const s=read(page);
  const minimal=JSON.parse(read('release-info.json')).version&&s.includes('beagu-minimal-home');
@@ -21,7 +22,7 @@ const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.in
 const source=verifier+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));
 assert.ok(tools<html.indexOf('id="reportFacilities"')&&tools<html.indexOf('class="year-overview"'));
 const participant=read('search-lv1.html');assert.doesNotMatch(participant,/data-beagu-ai-panel/);assert.doesNotMatch(read('search.html'),/data-beagu-ai-panel/);
-assert.match(html,/학교정보 제공 · 복사/);assert.match(read('js/level-search.js'),/detail\.prepend\(schoolTools\)/);
+assert.match(html,guided?/학교정보와 상담 프롬프트 복사/:/학교정보 제공 · 복사/);assert.match(read('js/level-search.js'),/detail\.prepend\(schoolTools\)/);
 assert.ok(source.includes("addEventListener('click'"));
 const token='a'.repeat(64), expires_at=new Date(Date.now()+60000).toISOString();
 async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
@@ -31,9 +32,9 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  vm.runInNewContext(source,{$:id=>id==='copyCurrentSchool'?button:status,state,remembered:()=>token,yearData:()=>({percentile:80}),window:{
  BeaguPublicSchoolBasics2026:{load:async()=>({'1234567':{source_year:2026,student_count:100,teacher_total:10,male_teacher_ratio:30,second_grade_teacher_ratio:20}})},
  BeaguHistoricalClosedChoice:(y,q,v)=>v==='승인보기'?v:null,
- Beagu2026ApprovedResults:{summary:()=>({Q01:'승인값',Q31:'금지값31',Q50:'금지값50',Q51:'금지값51'})},
- Beagu2026Questionnaire:{Q01:{question:'승인된 2026 문항'}}
- },tierCall:async(action)=>{
+ Beagu2026ApprovedResults:{summary:()=>({Q01:'승인값',Q31:'금지값31',Q50:'금지값50',Q51:'금지값51'}),filterResults:()=>[{questionId:'Q01',row:-1,values:['승인값']},{questionId:'Q31',row:-1,values:['금지값31']}]},
+ Beagu2026Questionnaire:{Q01:{question:'승인된 2026 문항',kind:'single',options:['승인값']}}
+ },canonicalRegion:v=>v,tierCall:async(action)=>{
  calls.push(action);
  if(action==='verify'){if(denied)throw Error('denied');return {level:tier,provisional,expires_at};}
  if(changed)state.reportSerial++;
@@ -43,6 +44,7 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  if(denied||changed||(tier===2&&provisional)){assert.equal(output,undefined);return;}
  assert.ok(output.includes("AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다."));assert.ok(output.includes("AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요."));assert.ok(output.includes('AI 분석 지시:'));assert.doesNotMatch(output,/외부 AI에 입력하지 마세요|Lv\.0 공개 자료와 공개 자료용 질문만/);assert.ok(output.includes('테스트초등학교'));assert.ok(output.includes('학생 수: 100명'));
  assert.ok(!output.includes(token)&&!output.includes('RAW_SECRET')&&!output.includes('123456789')&&!output.includes('금지값'));
+ if(guided){for(const mode of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(output.includes(mode));assert.equal((output.match(/통합 상담 지시/g)||[]).length,1);}
  if(tier===0){assert.equal(calls.length,0);assert.ok(!output.includes('승인보기'));assert.ok(output.includes('AI 분석 지시:'));}
  if(tier===1){assert.ok(output.includes('개인 맞춤형 분석'));assert.ok(output.includes('열람 권한 제한'));assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
  if(tier===2){assert.ok(output.includes('승인된 2026 문항')&&output.includes('공시가격'));assert.ok(output.indexOf('[공식 학교정보 ·')<output.indexOf('[2023년 자발적 인식조사'));assert.ok(output.includes('점수 해석:'));}
