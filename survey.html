@@ -287,7 +287,8 @@ function renderCounts(row){
  p.setAttribute('aria-valuetext',el('tc-progress-note').textContent);
  el('tc-dashboard').dataset.ready='true';
  basic2026=n;
- detailSnapshot=detailEnabled&&detailApi?detailApi.validate(row.survey_detail_v1):null;
+ const rawDetail=row.survey_detail_v1;
+ detailSnapshot=detailEnabled&&detailApi&&rawDetail?detailApi.validate({schema:rawDetail.schema,as_of:rawDetail.as_of,years:rawDetail.years}):null;
  renderDetail();
  return true;
 }
