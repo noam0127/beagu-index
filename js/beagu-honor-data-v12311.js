@@ -10,7 +10,9 @@ function historical(index){
  return new Map(years.slice(0,3).map(y=>[y,new Set(index[y])]));
 }
 function verified2026(envelope,requested){
- if(envelope?.scope!=="verified_valid_participation_2026"||envelope.level!==2||envelope.year!==2026||envelope.status!=="complete"||typeof envelope.editionId!=="string"||!envelope.editionId.trim()||!Array.isArray(envelope.schools))return null;
+ const batch=envelope?.scope==="approved_registered_edition_membership_v1"&&envelope.basis==="current_approved_visible_edition"&&envelope.status==="complete_batch"&&requested instanceof Set&&requested.size>=1&&requested.size<=20;
+ const certified=envelope?.scope==="verified_valid_participation_2026"&&envelope.status==="complete"&&typeof envelope.editionId==="string"&&!!envelope.editionId.trim();
+ if((!batch&&!certified)||envelope.level!==2||envelope.year!==2026||!Array.isArray(envelope.schools))return null;
  const out=new Map();
  for(const row of envelope.schools){
   if(!idOK(row?.schoolId)||typeof row.participated!=="boolean"||out.has(row.schoolId))return null;
@@ -28,7 +30,7 @@ function project({level,schoolIds,history,edition}={}){
  return {policy:visible,records};
 }
 function aggregate({level,universe,history,edition,gameSnapshot}={}){
- if(level!==2||universe?.scope!=="verified_complete_school_universe"||!Number.isSafeInteger(universe.count)||universe.count<1||!Array.isArray(universe.schools)||universe.schools.length!==universe.count)return null;
+ if(edition?.scope!=="verified_valid_participation_2026"||level!==2||universe?.scope!=="verified_complete_school_universe"||!Number.isSafeInteger(universe.count)||universe.count<1||!Array.isArray(universe.schools)||universe.schools.length!==universe.count)return null;
  const ids=new Set(),names=new Map();
  for(const row of universe.schools){
   if(!idOK(row?.schoolId)||ids.has(row.schoolId)||typeof row.name!=="string"||!row.name.trim()||row.name.length>100)return null;
