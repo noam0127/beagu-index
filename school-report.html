@@ -266,7 +266,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
 <link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
-<script defer src="js/beagu-ai-questions-v1.js?v=11304-visualization"></script>
+
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
@@ -276,6 +276,44 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
+<style id="beagu-ai-guided-court-v12400">
+/* Report-only presentational UI. No data, authorization or external requests. */
+body.beagu-page-report #schoolAiQuestions{padding:clamp(12px,3vw,20px);margin:8px 0 18px}
+body.beagu-page-report #schoolAiQuestions summary{font-size:1.08rem;line-height:1.55;overflow-wrap:anywhere}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-intro{margin:6px 0 18px;word-break:keep-all}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-step{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.94rem;font-weight:750;line-height:1.5;color:inherit;word-break:keep-all}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-step>span{flex:0 0 24px;display:grid;place-items:center;height:24px;border-radius:50%;background:#3154c5;color:#fff;font-size:13px;font-weight:700}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;min-width:0}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-actions button{min-width:0;min-height:52px;width:100%;padding:9px 5px;font-weight:650;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:72px;background:#3154c5;border-color:#3154c5;color:#fff;font-size:.98rem;font-weight:750;padding:12px}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool small{flex-basis:100%;font-size:.75rem;font-weight:500;color:inherit;line-height:1.5}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool:disabled{opacity:.65;cursor:wait}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool:focus-visible{outline:3px solid #91b5ff;outline-offset:3px}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-capabilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;list-style:none;padding:0;margin:14px 0 0;font-size:.8rem;line-height:1.5;color:inherit}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-capabilities li{display:flex;align-items:baseline;gap:6px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-capabilities li::before{content:"•";color:#5472c0;flex-shrink:0}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-handoff small{font-size:.75rem;color:inherit;font-weight:400}
+@media(max-width:340px){body.beagu-page-report #schoolAiQuestions .beagu-ai-capabilities{grid-template-columns:1fr}}
+body.beagu-page-report #schoolAiQuestions #schoolCopyStatus:not([hidden]){grid-column:1/-1;overflow-wrap:anywhere;font-size:.8rem}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-handoff{display:flex;flex-direction:column;align-items:center;gap:5px;margin:20px 0;padding:6px 0;color:#3154c5;text-align:center}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-handoff p{margin:0;color:inherit;font-weight:650;font-size:.85rem;line-height:1.5;word-break:keep-all}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{margin:0 0 10px}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{background:#fff;border-color:#b8cbe5;min-height:48px}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-send-tip{padding:10px 12px;background:#f1f5fa;border-radius:8px;margin:10px 0;font-size:.8rem;word-break:keep-all}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-guide-link{margin:12px 0 0}
+body.beagu-page-report #schoolAiTools,body.beagu-page-report #schoolAiQuestions{min-width:0;max-width:100%;box-sizing:border-box}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool>span{min-width:0;overflow-wrap:anywhere}
+body.beagu-page-report #schoolAiQuestions #copyCurrentSchool>svg{flex:none}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-handoff{margin:24px 0 20px}
+body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;white-space:normal}
+@media(max-width:450px){body.beagu-page-report #schoolAiQuestions .beagu-ai-actions{grid-template-columns:minmax(0,1fr)}body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){
+ body.beagu-page-report #schoolAiQuestions .beagu-ai-handoff{color:#b4ccff}
+ body.beagu-page-report #schoolAiQuestions #copyCurrentSchool{background:#3154c5;border-color:#829bd3;color:#fff}
+ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{background:#22374f;border-color:#526a8a;color:#e1edff}
+ body.beagu-page-report #schoolAiQuestions .beagu-ai-send-tip{background:#26354a;color:#e1edff}
+}
+</style>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -289,12 +327,28 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
   <div class="main-content" id="mainContent" hidden>
     <div class="beagu-report-sticky-group">
     <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><p class="region" id="regionText">—</p><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>플레이</a></span></div><span class="bi-mbti-detail-footer"></span></div></section>
-    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools">AI 활용</a></nav>
+    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools">AI 상담</a></nav>
     </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1 인증</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
-    <section id="schoolAiTools" aria-label="AI 활용 도구">
-    <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open><summary>AI에게 질문하기</summary><p>선택한 학교에 맞춘 개인화 프롬프트를 복사해 원하는 AI에 활용하세요.</p><div class="beagu-ai-actions"><button id="copyCurrentSchool" type="button" style="width:100%;font-weight:700">Lv.0 학교정보 제공 · 복사</button><span id="schoolCopyStatus" role="status" aria-live="polite" hidden></span><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p data-ai-question-status role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><nav class="beagu-ai-shortcuts" aria-label="외부 AI 바로가기"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="ChatGPT (새 탭)">ChatGPT<span aria-hidden="true">↗</span></a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" aria-label="Claude (새 탭)">Claude<span aria-hidden="true">↗</span></a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" aria-label="Gemini (새 탭)">Gemini<span aria-hidden="true">↗</span></a><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" aria-label="Copilot (새 탭)">Copilot<span aria-hidden="true">↗</span></a></nav><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
+    <section id="schoolAiTools" aria-label="맞춤형 AI 상담">
+    <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
+      <summary>맞춤형 AI 상담사</summary>
+      <p class="beagu-ai-intro">나의 관심사와 가치관을 이해하는 나만의 학교 상담사를 만나보세요.</p>
+      <h3 class="beagu-ai-step"><span aria-hidden="true">1</span> 나만의 상담사를 준비하세요</h3>
+      <div class="beagu-ai-actions">
+        <button id="copyCurrentSchool" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>나만의 학교 상담사 만들기</span><small id="schoolCopyLevel">Lv.0 · 학교정보와 상담 프롬프트 복사</small></button>
+        <span id="schoolCopyStatus" role="status" aria-live="polite" hidden></span>
+      </div>
+      <ul class="beagu-ai-capabilities" aria-label="AI 상담 기능">
+        <li>학교 특징 분석</li><li>나와의 궁합 분석</li><li>다른 학교와 비교</li><li>연도별 변화 분석</li>
+      </ul>
+      <div class="beagu-ai-handoff"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg><p>평소 사용하시던 AI에 복사한 내용을 붙여넣으세요.</p><small>나만의 학교 상담이 시작됩니다.</small></div>
+      <h3 class="beagu-ai-step"><span aria-hidden="true">2</span> 평소 사용하시던 AI를 선택하세요</h3>
+      <nav class="beagu-ai-shortcuts" aria-label="외부 AI 바로가기"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="ChatGPT (새 탭)">ChatGPT<span aria-hidden="true">↗</span></a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" aria-label="Claude (새 탭)">Claude<span aria-hidden="true">↗</span></a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" aria-label="Gemini (새 탭)">Gemini<span aria-hidden="true">↗</span></a><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" aria-label="Copilot (새 탭)">Copilot<span aria-hidden="true">↗</span></a></nav>
+      <p class="beagu-ai-send-tip">AI 입력창에 붙여넣고 전송한 뒤 원하는 상담 번호를 선택하세요.</p>
+      <p class="beagu-ai-guide-link"><a href="ai-guide.html">AI 활용 및 자료 해석 안내</a></p>
+    </details>
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
@@ -1340,8 +1394,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       const icon=button.querySelector('.tier-lock-icon');if(icon)icon.hidden=!locked;
     }
     $('tierCodePanel').hidden=true;
-    $('copyCurrentSchool').textContent='Lv.'+state.tier+' 학교정보 제공 · 복사';
-    $('copyCurrentSchool').title='현재 Lv.'+state.tier+' 자료 복사 · 개인 맞춤형 AI 분석 가능';
+    $('schoolCopyLevel').textContent='Lv.'+state.tier+' · 학교정보와 상담 프롬프트 복사';
+    $('copyCurrentSchool').title='현재 Lv.'+state.tier+' 학교정보와 맞춤형 상담 프롬프트 복사';
     $('schoolCopyStatus').textContent='';$('schoolCopyStatus').hidden=true;
     $('accessTag').textContent=state.demo?'가상 자료 · 시연':'Lv.'+state.tier+(state.tier===0?' 공개 정보':' 인증된 승인 통계');
   }
@@ -2276,6 +2330,60 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
   }
   // Copy only explicitly projected, currently authorized facts. No raw response,
   // session token, count, hidden DOM or cached protected answer is serialized.
+  function append2026Geography(geo,area,tier,catalog,filter){
+    if(tier!==2||!geo||geo.year!==2026||geo.region!==area||!["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"].includes(area)||!geo.items||typeof geo.items!=='object'||Array.isArray(geo.items)||!catalog||typeof filter!=='function')return [];
+    const kinds={ordinal_mean:'평균에 가까운 보기',time_mean:'평균 시각',most_frequent:'최다 선택 보기'};
+    const ordinal=new Set(["Q01","Q02","Q03","Q04","Q05","Q06","Q07","Q08","Q09","Q10","Q11","Q12","Q13","Q14","Q15","Q16","Q17","Q18","Q21","Q22","Q23","Q24","Q25","Q30","Q34","Q39","Q41","Q42","Q47","Q49"]);
+    const allowed=(qid,row,m,metric)=>{
+      if(!metric||!Object.hasOwn(kinds,metric.kind)||typeof metric.value!=='string')return null;
+      const expected=m.kind==='time'?'time_mean':m.kind==='multi'||qid==='Q45'?'most_frequent':ordinal.has(qid)?'ordinal_mean':'most_frequent';
+      if(metric.kind!==expected)return null;
+      if(metric.kind==='time_mean'&&!new RegExp('^'+(qid==='Q19'?'오전':'오후')+' (?:1[0-2]|[1-9])시 [0-5][0-9]분$').test(metric.value))return null;
+      if(metric.kind!=='time_mean'&&(!(m.kind==='grid'?m.columns:m.options).includes(metric.value)||metric.value==='기타'))return null;
+      const checked=filter([{questionId:qid,row,values:[metric.value]}]);
+      if(!Array.isArray(checked)||checked.length!==1||checked[0].questionId!==qid||checked[0].row!==row||checked[0].values?.length!==1||checked[0].values[0]!==metric.value)return null;
+      return kinds[metric.kind]+' '+metric.value;
+    };
+    const result=[];
+    for(const [qid,m] of Object.entries(catalog)){
+      if(!/^Q\d{2}$/.test(qid)||['Q31','Q50','Q51'].includes(qid)||!m||typeof m.question!=='string'||!Object.hasOwn(geo.items,qid))continue;
+      const item=geo.items[qid];if(!item||typeof item!=='object'||Array.isArray(item))continue;
+      const read=(scope,row)=>{const v=item[scope];if(m.kind!=='grid')return allowed(qid,-1,m,v);if(v?.kind!=='grid'||!Array.isArray(v.rows))return null;const matches=v.rows.filter(x=>x?.row===row);return matches.length===1?allowed(qid,row,m,matches[0]):null;};
+      for(const row of m.kind==='grid'?m.rows.map((_,i)=>i):[-1]){
+        const n=read('national',row),reg=read('regional',row);
+        if(!n&&!reg)continue;
+        result.push(qid+' '+m.question+(row>=0?' / '+m.rows[row]:'')+' | 전국: '+(n||'확인된 비교 자료 없음')+' | '+area+': '+(reg||'확인된 비교 자료 없음'));
+      }
+    }
+    return result;
+  }
+  // Publication metadata: do not substitute a client timestamp for the edition date.
+  function r8EditionMeta(value){
+ if(!value||typeof value.editionId!=='string'||!/^e2026_[0-9a-f]{32}$/.test(value.editionId)||typeof value.registeredAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value.registeredAt))return null;
+ const ms=Date.parse(value.registeredAt);
+ if(!Number.isFinite(ms))return null;
+ const canonical=value.registeredAt.includes('.')?value.registeredAt:value.registeredAt.replace(/Z$/,'.000Z');
+ if(new Date(ms).toISOString()!==canonical)return null;
+ return {editionId:value.editionId,registeredAt:canonical};
+}
+function r8SchoolEdition(response,tier,id){
+ if(tier!==2||response?.level!==2||response.school_id!==id||response.edited2026!==true||typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))return {mode:'denied',geo:false,mbti:null,meta:null};
+ if(!Object.hasOwn(response,'counselorEdition'))return {mode:'legacy',geo:true,mbti:null,meta:null};
+ const e=response.counselorEdition,m=r8EditionMeta(e);
+ if(!m||e.surveyYear!==2026||typeof e.geographyVerified!=='boolean')return {mode:'unverified',geo:false,mbti:null,meta:null};
+ const mbti=e.mbti?.year===2026&&typeof e.mbti.type==='string'&&/^[EI][SN][TF][JP]$/.test(e.mbti.type)?e.mbti.type:null;
+ return {mode:'verified',geo:e.geographyVerified===true&&response.schoolGeography2026?.year===2026,mbti,meta:m};
+}
+function r8EditionLines(selection,receivedAt){
+ if(selection.mode==='denied')return ['[2026 편집본 기준]','활성 승인 편집본 또는 권한 미확인'];
+ const out=['[2026 편집본 기준]','조사연도: 2026','자료 출처: 배구지수 서버 승인 학교 조회','조회 응답 수신 시각: '+receivedAt];
+ if(selection.meta)out.push('편집본 공개 식별자: '+selection.meta.editionId,'서버 등록 시각(UTC): '+selection.meta.registeredAt,'조사 응답 기준일: 별도 확인되지 않음');
+ else out.push('편집본 식별자 및 등록일 미확인 · 조회 시각으로 대체 금지');
+ out.push(selection.mode==='legacy'?'전국·지역 비교값은 기존 승인 응답이며 공통 편집본 식별자 미확인':selection.geo?'전국·지역 비교값: 동일 편집본 확인':'전국·지역 비교값: 동일 편집본 미확인 · 비교 제외');
+ if(selection.mbti)out.push('학교 MBTI 참고 유형: '+selection.mbti,'자발적 응답에 따른 참고 유형이며 개인 심리검사 또는 학교 전체 대표 결과가 아님. 1인 유효 응답으로도 분류 가능.');
+ else out.push('학교 MBTI: 승인 유형 또는 동일 편집본 미확인 · 추정 금지');
+ return out;
+}
   $('copyCurrentSchool').addEventListener('click',async()=>{
     const button=$('copyCurrentSchool'),status=$('schoolCopyStatus');status.hidden=false;
     if(button.disabled||!state.school||state.demo){status.textContent='실제 학교를 선택해 주세요.';return;}
@@ -2283,7 +2391,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     const stillCurrent=()=>!state.demo&&serial===state.reportSerial&&id===String(state.school?.school_id)&&tier===state.tier&&token===state.authToken&&(tier===0||remembered()===token);
     const safe=v=>typeof v==='string'&&v.length<=180&&!/[<>\r\n]|@|https?:\/\/|(?:^|\D)01[016789]-?\d{3,4}-?\d{4}(?:\D|$)/i.test(v)?v.trim():'';
     const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100?v:null;
-    const lines=['배구지수 학교정보 (Lv.'+tier+')','학교: '+safe(state.school.school_name),'지역: '+safe(state.school.sido_standard||state.school.sido),'교육지원청: '+safe(state.school.support_office),'설립구분: '+safe(state.school.establishment),'출처: https://baeguindex.com/school-report.html?school_id='+encodeURIComponent(id),'복사 시각: '+new Date().toISOString()];
+    const lines=['배구지수 학교정보 (Lv.'+tier+')','학교: '+safe(state.school.school_name),'지역: '+safe(state.school.sido_standard||state.school.sido),'교육지원청: '+safe(state.school.support_office),'설립구분: '+safe(state.school.establishment),'출처: https://baeguindex.com/school-report.html?school_id='+encodeURIComponent(id),'복사 요청 시작 시각: '+new Date().toISOString()];
     button.disabled=true;status.textContent='현재 공개 범위를 확인하는 중입니다.';
     try{
       if(![0,1,2].includes(tier)||!/^[A-Z0-9]{7}$/.test(id))throw Error('invalid');
@@ -2297,15 +2405,11 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       if(tier>0){
         const auth=await tierCall('verify');
         if(!stillCurrent()||verifiedReportTier(auth)<tier)throw Error('auth');
-        // Only the already authenticated, current registered school type; no private aggregates.
-        if(tier===2){
-          const mb=window.BeaguRegisteredMBTI?.read?await window.BeaguRegisteredMBTI.read([id],token).catch(()=>null):null;
-          if(!stillCurrent())throw Error('changed');
-          const v=mb?.level===2?mb.values[id]:null;
-          if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'자발적 유효 응답 1인 이상에서도 분류되는 참고 유형이며 학교 전체를 대표하지 않습니다. 개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');
-        }
         const r=await tierCall('school',{schoolId:id,viewLevel:tier});
         if(!stillCurrent()||r.school_id!==id||r.level!==tier)throw Error('changed');
+        const editionSelection=r8SchoolEdition(r,tier,id);
+        const editionNotice=tier===2?r8EditionLines(editionSelection,new Date().toISOString()):[];
+        if(editionNotice.length)lines.push('',...editionNotice);
         const labels=new Set(['학생·학부모 문화','교직원 문화','조직운영','업무부하','교직관행','체험학습 관행','복무관행','학교환경']);
         const factKeys=new Set(['students','teachers','classes','students_per_class','establishment_type','vice_principals','lead_teachers','classrooms','gym_spaces','cafeterias','teacher_support_spaces','land_area','playground_area','admin_employees','school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio','september_participation_rate']);
         if(tier===2)factKeys.add('district_housing_price_mean');
@@ -2334,11 +2438,14 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
             }
           }else if(r.edited2026===true){
             const p=number(r.editedPercentile);if(p!==null)lines.push('종합 백분위: '+p);
-            const approved=window.Beagu2026ApprovedResults?.summary(r.schoolQuestionResults2026)||{};
-            for(const [qid,v] of Object.entries(approved)){
-              if(!/^Q\d{2}$/.test(qid)||['Q31','Q50','Q51'].includes(qid))continue;
-              const label=safe(window.Beagu2026Questionnaire?.[qid]?.question||state.catalog?.years?.['2026']?.items?.find(x=>x.id===qid)?.label);
-              const value=safe(v);if(label&&value)lines.push(qid+' '+label+': '+value);
+            const catalogue=window.Beagu2026Questionnaire||{};
+            const approved=window.Beagu2026ApprovedResults?.filterResults(r.schoolQuestionResults2026)||[];
+            for(const item of approved){
+              const qid=item.questionId,m=catalogue[qid];
+              if(!/^Q\d{2}$/.test(qid)||['Q31','Q50','Q51'].includes(qid)||!m)continue;
+              const label=safe(m.question),row=item.row>=0?safe(m.rows[item.row]):'';
+              if(!label||(item.row>=0&&!row))continue;
+              for(const raw of item.values){const value=safe(raw);if(value)lines.push(qid+' '+label+(row?' / '+row:'')+': '+value);}
             }
           }
           lines.splice(start,lines.length-start,...new Set(lines.slice(start)));
@@ -2346,14 +2453,26 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         }
         const facts=[];for(const [year,values] of official)facts.push('', '[공식 학교정보 · '+year+(year==='기준 연도 미확인'?'':'년 기준')+']',...values);
         lines.splice(surveyStart,0,...facts);
+        if(tier===2&&r.edited2026===true&&editionSelection.geo){
+          const area=canonicalRegion(state.school?.sido_standard||state.school?.sido);
+          const geoLines=append2026Geography(r.schoolGeography2026,area,tier,window.Beagu2026Questionnaire,window.Beagu2026ApprovedResults?.filterResults);
+          lines.push('', '[2026년 문항별 전국·지역 비교 · '+area+' · 서버 승인 표시값]',
+            '순서형 평균은 평균에 가까운 보기이며 정확한 평균 수치가 아니다. 범주형·복수선택은 최다 선택 보기, 시각형은 평균 시각, 격자형은 세부항목별 집계이다. 미제공 값은 추정하지 않는다.',
+            ...(geoLines.length?geoLines:['현재 확인된 비교 자료 없음']));
+        }
       }
       if(tier===0)lines.push('','[세부 조사자료]','열람 권한 제한');
-      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 지시: 내가 제공한 현재 레벨의 자료만 사용하여 공식 학교정보와 자발적 인식조사를 구분하고 학교 특징, 근무 시 고려할 점, 추가 확인 사항을 정리해 주세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항은 입력하거나 추정하지 마세요.");
+      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 범위: 배구지수는 내가 직접 제공한 현재 레벨 자료와 인증 없이 정상적으로 공개된 자료만 사용하세요. 외부 공식 공개자료는 별도 출처로 구분하세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항을 요구하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
+      lines.push('', "AI 분석 지시:");
+      if(!stillCurrent())throw Error('changed');
       lines.push('', "분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.");
+      lines.push('', ...["===== 배구지수 맞춤형 AI 상담사 · 통합 상담 지시 =====","당신은 나의 개인 맞춤형 초등학교 근무환경 및 학교 선택 상담사입니다. 위 학교 자료를 분석 대상으로 삼으세요. 배구지수 출처: https://baeguindex.com/ ; 자료 해석 안내: https://baeguindex.com/ai-guide.html .","[첫 응답] 붙여넣기 직후에는 분석이나 점수 산출을 하지 말고 실제 대상 학교명을 확인한 다음 아래 네 가지 메뉴와 번호 입력 안내만 간결하게 제시하세요. 이미 사용자가 분석 번호를 명시했다면 해당 분석을 시작하세요. 여러 번호와 자연어 선택도 허용합니다.","맞춤형 AI 상담사 | 어떤 상담을 원하시나요?","1. 학교 특징 분석 — 내 관심사에 빗대어 이해하기","2. 나에게 맞는 학교 — 나와 학교의 궁합 알아보기","3. 다른 학교와 비교 — 내 우선순위에 따른 학교 비교","4. 연도별 변화 분석 — 공개자료를 종합해 학교의 변화 살펴보기","원하는 번호를 입력해 주세요. (예: 2 또는 1, 4)","[개인화 공통 원칙] 현재 대화와 실제로 접근 가능한 이전 대화 및 기억에서 확인된 관심 분야, 직업적 선호, 근무환경 가치관과 명시한 조건을 활용하세요. 접근할 수 없는 채팅을 읽었다고 주장하지 마세요. 필요한 정보가 없다면 꼭 필요한 질문 1~3개만 하세요. 사생활과 민감정보를 불필요하게 추론하거나 공개하지 말고 명시한 선호와 잠정적 해석을 구분하세요. 사용자가 선호를 수정하면 이후 상담에 반영하세요.","[1 학교 특징 분석] 학교의 핵심 특징, 근무환경의 장점 후보와 주의할 점, 추가 확인 질문을 근거와 함께 설명하세요. 내가 평소 관심을 보인 분야나 익숙한 개념에 빗대어 설명하되 비유와 실제 조사 결과를 분리하세요. 근거가 부족하면 부족하다고 표시하세요. 공식 학교정보와 자발적 인식조사 자료는 구분하세요.","[2 나에게 맞는 학교] 접근 가능한 기존 대화에서 내가 중요하게 생각하는 근무조건을 도출해 우선순위와 근거를 제시하세요. 부족하면 질문하세요. 사용자가 확인하거나 수정할 수 있도록 중요도 가중치를 제시하고 합계를 100으로 맞추세요. 확인 가능한 항목만 근거를 들어 적합도를 0~100으로 평가하고, 전체 궁합은 평가 가능 항목의 가중합을 해당 가중치 합으로 나눈 값으로 표시하세요. 평가 가능한 가중치 비율을 자료 충족률로 함께 표시하세요. 평가 가능한 중요도 합계가 50 미만이거나 핵심 조건에 근거가 없으면 퍼센트 산출을 보류하세요. 가중치·적합도 기준과 자료 충족률을 함께 표시하세요. 궁합 퍼센트는 실제 확률이나 과학적으로 검증된 점수가 아닌 상담용 추정 지표임을 명시하고, 지나친 정밀도를 피하세요. 충족 조건, 갈등 가능성, 전보·근무 전 확인할 사항을 제시하세요.","[3 다른 학교와 비교] 먼저 비교 대상 학교의 배구지수 ‘나만의 학교 상담사 만들기’ 복사 자료를 추가로 붙여넣도록 요청하세요. 자료가 들어오기 전에는 학교 간 순위를 만들지 마세요. 추가 입력 후 동일 연도·문항·정의로 비교 가능한 항목을 정렬하고, 내가 기존 대화에서 중요하게 여긴 조건부터 우선순위를 매겨 학교별 차이, 유리한 조건, 자료 부족을 표로 비교하세요. 필요하면 우선순위를 확인하고 2번의 동일 가중치 체계를 학교마다 적용하세요. 서로 다른 공개 범위나 결측을 0점으로 처리하지 말고, 비교 가능한 공통 항목과 자료 충족률을 표시하세요. 순위는 모든 비교 학교에 공통으로 확인된 동일 항목 및 동일 가중치로만 계산하세요. 공통 근거가 부족하면 순위를 보류하세요. 학교 순위는 사용자 선호에 대한 조건부 적합도 순위이며 학교의 객관적 서열이 아닙니다.","[4 연도별 변화 분석] 검색 기능이 있다면 대상 학교명·지역을 확인하고 해당 학교에 관한 관련 공개정보를 가능한 범위에서 찾아보세요. 배구지수의 정상 공개자료, 학교알리미, 학교 공식 홈페이지, 교육청 공개자료 등 확인 가능한 공식 출처를 우선하세요. 검색 기능이 없거나 접근이 제한되면 그 사실을 밝히고 공개 링크나 자료를 요청하세요. 실제 확인한 자료만 사용하고 출처 URL, 자료 기준일, 조사 연도와 조회 시점을 구분하세요. 연도별 학교 규모·교직문화·근무환경의 변화를 비교하되 문항·산식·표본·비교집단이 다르면 직접 수치 비교를 제한하세요. 공개 근거가 없는 원인이나 개선·악화를 단정하지 마세요. 제한 자료의 인증 우회, 무단 대량 수집 및 비공개 정보 추정은 금지합니다.","[편집본 갱신] 이 복사본은 조회 당시 승인 자료입니다. 공개 편집본 식별자가 정확히 일치할 때만 동일 편집본 비교로 해석하세요. 식별자 없는 기존 자료는 기준 동일성을 단정하지 마세요. 복사 또는 조회 시각은 편집본 등록일이나 조사 기준일이 아닙니다. 동일 학교의 새로운 전체 복사 자료가 추가되면 이전 2026 자료를 항목별로 혼합하지 말고 새 승인 자료로 교체하세요. 이전 자료에만 있는 항목은 현재 값으로 이월하지 마세요. 서로 다른 학교의 2026 편집본 식별자나 기준일이 없거나 일치하지 않으면 동일 기준임을 단정하지 말고 최신 자료를 다시 요청하거나 비교 한계를 밝히세요. MBTI가 미연동이면 추정하지 마세요.\n\n[2026 전국·지역 비교 자료] 학교 대표 보기와 같은 문항·세부행의 전국 및 지역 표시값을 비교하세요. 평균에 가까운 보기는 정확한 평균점수가 아닙니다. 최다 선택 보기와 평균 시각을 구분하고 차이의 크기나 응답 수를 추정하지 마세요. 문항의 긍정·부정 방향과 A/B 정의를 확인하고 중요 조건부터 분석하세요.\n\n[학교 MBTI] 동일 학교·연도·검증된 유형 산식과 출처가 명시된 승인 자료가 실제 제공된 경우에만 조직문화 유형을 보조적으로 해석하세요. 없으면 미제공으로 처리하고 문항 답변으로 유형을 임의 계산하거나 개인의 심리검사와 동일시하지 마세요.\n\n[모든 상담 결과] 핵심 결론, 확인된 근거, 나에게 주는 의미, 추가 확인 사항을 구분하세요. 적절한 표·그래프·차트·도형·다이어그램을 제공하되 존재하지 않는 수치를 생성하지 마세요. 제공 자료 및 실제 확인한 공개 출처를 표시하고 대표성·자료 부족·불확실성을 설명하세요. 학교·교사 개인의 우열, 신원이나 성격을 단정하지 마세요. 상담이 끝나면 다른 번호를 선택하거나 추가 질문할 수 있도록 짧게 안내하세요.","학교 데이터를 활용하는 외부 AI 서비스의 저장 및 학습 정책을 확인하고, 상담에 필요한 정보만 공유하세요. 인증 코드나 개인정보는 요청하지 마세요."]);
+      if(!stillCurrent())throw Error('changed');
+      lines.push('', '복사 시도 시각: '+new Date().toISOString());
       await navigator.clipboard.writeText(lines.join('\n'));
-      status.textContent='Lv.'+tier+' 학교정보를 복사했습니다. 개인 맞춤형 AI 분석에 사용할 수 있습니다.';
+      status.textContent='상담 준비가 완료되었습니다. 평소 사용하시던 AI에 복사한 내용을 붙여넣으세요.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
     finally{button.disabled=false;}
   });
