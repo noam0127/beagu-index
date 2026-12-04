@@ -34,4 +34,4 @@ export function createReadAdmission({maxActive=8,maxWaiting=32,waitMs=1200,sched
  }
  return Object.freeze({acquire,stats:()=>({active,waiting:queue.length})});
 }
-export const isLevelReadAction=action=>['public_school_basics_2026','public_school_like_search','school_like_state','verify','school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);
+export const isLevelReadAction=action=>['public_school_basics_2026','public_school_like_search','school_like_state','school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);

@@ -53,6 +53,8 @@ Deno.serve(async(req:Request)=>{
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
  let releaseRead:(()=>void)|null=null;
  try{
+  // Session verification already has its own authorization checks and does not consume the read budget.
+  // Do not let heavy school reads queue or reject verification requests.
   if(isLevelReadAction(body.action)){
    releaseRead=await readAdmission.acquire(req.signal);
    if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);

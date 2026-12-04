@@ -27,8 +27,8 @@ for(const n of [200,500]){
  for(let offset=0;offset<40;offset+=8){const leases=await Promise.all(admitted.slice(offset,offset+8));assert.equal(leases.every(v=>typeof v==='function'),true);leases.forEach(release=>release());}
  assert.deepEqual(pool.stats(),{active:0,waiting:0});assert.equal(clk.count(),0);
 }
-for(const action of ['school','ranked_schools','percentiles','offices','honor_hall','verify'])assert.equal(isLevelReadAction(action),true);
-for(const action of ['login','logout','school_like_add','level3_register'])assert.equal(isLevelReadAction(action),false);
+for(const action of ['school','ranked_schools','percentiles','offices','honor_hall'])assert.equal(isLevelReadAction(action),true);
+for(const action of ['verify','login','logout','school_like_add','level3_register'])assert.equal(isLevelReadAction(action),false);
 const level=readFileSync('supabase/functions/beagu-level-api/index.ts','utf8'),culture=readFileSync('supabase/functions/beagu-school-culture-v1/index.ts','utf8');
 for(const src of [level,culture]){
  assert.ok(src.includes('finally{releaseRead?.();}'));

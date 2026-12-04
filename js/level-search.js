@@ -277,6 +277,16 @@
   // R2: share only in-flight identical signed reads, never completed responses.
   const pendingSignedReads=new Map();
   const coalescedActions=new Set(['verify','offices','ranked_schools','percentiles','school','survey_comparisons']);
+  // Retry a server admission rejection once only, with jitter. Do not retry a
+  // shared quota 429, auth failure, write, or unknown error; do not replay stale sessions.
+  async function recoverBusyRead(sendRead,action,current,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms)),random=Math.random){
+    const first=await sendRead();
+    if(first.response.status!==503||first.data?.error!=='READ_BUSY'||
+       !['offices','ranked_schools','percentiles','school','survey_comparisons'].includes(action)||!current())return first;
+    await pause(2000+Math.floor(random()*1000));
+    if(!current()){const stale=Error('STALE_READ_RETRY');stale.stale=true;throw stale;}
+    return await sendRead();
+  }
   async function api(action, payload = {}) {
     const generation=authGeneration, requestToken=session;
     const body=JSON.stringify({action,...payload});
@@ -284,11 +294,15 @@
     let task=requestKey?pendingSignedReads.get(requestKey):null;
     if(!task){
       task=(async()=>{
-        const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
-          ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
-            method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':requestToken},body
-          });
-        return {response,data:await response.json().catch(()=>({}))};
+        const current=()=>generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
+        const sendRead=async()=>{
+          const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+            ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
+              method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':requestToken},body
+            });
+          return {response,data:await response.json().catch(()=>({}))};
+        };
+        return await recoverBusyRead(sendRead,action,current);
       })();
       if(requestKey){
         pendingSignedReads.set(requestKey,task);
