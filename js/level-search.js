@@ -19,7 +19,7 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache)officeDirectoryCache.clear(); clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
@@ -881,6 +881,29 @@
     return null;
   }
   function metricValue(m) { return String(m.value)+(m.unit && !String(m.value).endsWith(m.unit) ? m.unit : ''); }
+  const valid2026=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
+  let rankPaintSerial=-1;
+  function rank2026State(value,tier){
+    return tier===2&&valid2026(value)?{status:'published',value}:{status:'unpublished'};
+  }
+  function sync2026SortPrimary(card,current,tier){
+    const node=card.querySelector('[data-sort-key="beagu_percentile_2026"] .school-sort-primary-value');
+    if(node)node.textContent=tier!==2?'Lv.2 전용':current?.status==='error'?'불러오기 실패':
+      valid2026(current?.value)?current.value.toFixed(1)+'%':current?.status==='unpublished'?'자료 없음':'확인 중';
+  }
+  function rank2026NeedsRefresh(list,states,tier){
+    return tier===2&&list.some(s=>{
+      if(!Object.hasOwn(s,'beagu_percentile_2026'))return false;
+      const state=states.get(String(s.school_id));
+      return state?.status==='error'||(state&&((valid2026(s.beagu_percentile_2026)?s.beagu_percentile_2026:null)!==(valid2026(state.value)?state.value:null)));
+    });
+  }
+  function updateRank2026Notice(list){
+    const host=$('resultCount');host.querySelector('[data-rank-2026-notice]')?.remove();
+    if(mode!=='region'||$('regionSort').value!=='beagu_percentile_2026'||!rank2026NeedsRefresh(list,current2026,viewerTier))return;
+    const button=make('button','beagu-explore-action','2026 순위 다시 조회');button.type='button';button.dataset.rank2026Notice='1';
+    button.addEventListener('click',()=>void search(false),{once:true});host.append(button);
+  }
   function percentilePanel(school) {
     const id=String(school.school_id);
     const index=publicIndex.get(id),current=current2026.get(id);
@@ -889,7 +912,8 @@
       statuses:index?.statuses || [],
       publicError:publicLoadError,
       value2026:current?.value ?? null,
-      common2026:null, // Representative mean uses only existing public 2023–2025 values.
+      common2026:null, // The 2023–2025 mean never includes 2026.
+      meanOverride:Object.hasOwn(school,'beagu_percentile_mean')?school.beagu_percentile_mean:undefined,
       status2026:current?.status || 'loading',
       locked:false,viewerTier
     });
@@ -954,6 +978,7 @@
         const id=String(school.school_id);
         for(const card of $('results').querySelectorAll('.school-card')){
           if(card.dataset.schoolId!==id)continue;
+          sync2026SortPrimary(card,current2026.get(id),viewerTier);
           const old=card.querySelector('.percentile-panel');
           if(old){
             old.replaceWith(percentilePanel(school));
@@ -964,6 +989,7 @@
           break;
         }
       }
+      updateRank2026Notice(list);
     };
     const includeHousing=viewerTier===2&&list.some(s=>!Object.hasOwn(s,'housing_price_won'));
     return api('percentiles',{schoolIds:ids,viewLevel:viewerTier,...(includeHousing?{includeHousing:true}:{})}).then(result=>{
@@ -984,8 +1010,7 @@
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
         const n=result.values?.[id];
-        current2026.set(id,[1,2].includes(viewerTier)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
-          ?{status:'published',value:n,common:typeof result.common2026?.[id]==='number'&&result.common2026[id]===n?n:null}:{status:'unpublished'});
+        current2026.set(id,rank2026State(n,viewerTier));
       }
       refresh();
       if([1,2].includes(viewerTier)){
@@ -1161,7 +1186,12 @@
   }
 
   function render(list, total, sortValue='school_name_asc', inlineArcade=false, deferAuxiliary=false) {
-    current2026=new Map();
+    if(rankPaintSerial!==serial){current2026=new Map();rankPaintSerial=serial;}
+    // Only a fresh signed ranking response seeds the first paint. A later
+    // repaint must never resurrect values removed by a live recheck.
+    if(viewerTier===2&&sortValue.startsWith('beagu_percentile_2026_')){
+      for(const school of list){const id=String(school.school_id);if(!current2026.has(id))current2026.set(id,rank2026State(school.beagu_percentile_2026,viewerTier));}
+    }
     visiblePageSchools=Array.isArray(list)?list:[];
     const host = $('results'); host.dataset.searchMode=mode; host.replaceChildren();
     const pages = Math.ceil(total / LIMIT);
@@ -1178,6 +1208,7 @@
         percentile:percentilePanel(school),
         sortBy:mode==='region'&&sortValue.startsWith('housing_price_won_')?'school_name_asc':sortValue
       });
+      sync2026SortPrimary(card,current2026.get(String(school.school_id)),viewerTier);
       if([1,2].includes(viewerTier))renderOfficial2026(card,null,'LOADING',school);
       let housing=null;
       if(mode!=='region'&&viewerTier>=2){
@@ -1241,6 +1272,7 @@
       window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
       host.append(card);
     }
+    updateRank2026Notice(list);
     if(!deferAuxiliary)refreshCardAuxiliary(list,serial);
   }
   function refreshCardAuxiliary(list,requestId){
