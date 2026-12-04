@@ -2664,6 +2664,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 121,
+      "version": "v1.25.01",
+      "name": "자유로운 코트",
+      "scope": "자유로운 코트 · 선생님배구 빠른 점프, 최고점 체공, 공중 좌우 감속 및 PC 공중 대시 방향 전환 · 기존 모바일 터치·드래그, 듀스, AI 상담 및 권한 유지 · 연대 필살기 제외 · 신규 DB·서버 변경 없음",
+      "scope_type": "volleyball-air-steering",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.25.01-free-court-after-v12400",
+      "baseline_sha": "3313a52eb0b4ee2f0e0d83e16e37ad40334acd5b",
+      "dependencies": [
+        "v1.24.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

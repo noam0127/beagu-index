@@ -22,7 +22,11 @@ assert.equal(t.axes(210,420,false).x,1);assert.equal(t.axes(210,420,false).y,0);
 assert.equal(t.limitX(12,295),5);t.up(1,false);assert.equal(t.axes(295,420,false).x,1);t.settled(300,false);assert.equal(t.axes(300,420,false),null);
 t.down(3,{x:100,y:100},420);assert.equal(t.axes(210,420,true).y,-1);t.up(3,true);assert.equal(t.axes(210,420,true),null);
 t.down(4,{x:100,y:100},420);t.cancel(4);assert.equal(t.axes(210,420,false),null);assert.equal(t.takeJump(),false);
-assert.match(v,/if\(!canPlayerJump\(\)\)\{left.y=FLOOR-31;left.vy=0;\}/);assert.match(v,/canPlayerJump\(\)&&\(keys.jump\|\|keys.up\|\|touchJump\)/);
+if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.25.01')>=0){
+ assert.match(v,/const jumpAllowed=canPlayerJump\(\);\s*controlAirbornePlayer\(left,moveX,jumpAllowed&&\(keys\.jump\|\|keys\.up\|\|touchJump\),\s*speed,15\.8\*battle\.allyJump,playerCeiling\(\),dashing,axes&&!dashing\?touchControl\.limitX:null\);\s*if\(!jumpAllowed\)\{left\.y=FLOOR-31;left\.vy=0;\}/);
+}else{
+ assert.match(v,/if\(!canPlayerJump\(\)\)\{left.y=FLOOR-31;left.vy=0;\}/);assert.match(v,/canPlayerJump\(\)&&\(keys.jump\|\|keys.up\|\|touchJump\)/);
+}
 assert.match(v,/if\(attackPointer!==null\)\{\s*state.dashFrames=0;\s*state.spikeBufferFrames=SPIKE_BUFFER;/);
 assert.match(v,/p.contactFrames=spike\|\|cpuSmash\?12:9/);
 console.log('PASS target touch jump, flight exception, pointer cancel, unlimited held attack and contact debounce');
