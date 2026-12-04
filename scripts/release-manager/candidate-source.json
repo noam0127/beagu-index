@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.10",
-  "name": "기억하는 코트",
-  "summary": "기억하는 코트 · 2023~2026년 공개 권한별 조사 참여 훈장 표시 및 MBTI 유형 상세 직접 이동 · 기존 게임 훈장·인증·공개 권한 보존 · 명예의 전당 및 종합 순위는 v1.23.11로 분리",
-  "branch": "dev/v1.23.10-remembering-court-separated",
+  "version": "v1.23.11",
+  "name": "명예로운 코트",
+  "summary": "명예로운 코트 · 학교별 참여 훈장과 게임 트로피에서 명예의 전당 직접 이동 · 학교알리미 6,291개교 기준 종합 명예포인트 및 TOP10 · Lv.2 인증 보호 · 실제 인증 및 동시접속 검증과 활성화 별도 승인",
+  "branch": "dev/v1.23.11-honor-hall-separated",
   "baseline": {
-    "version": "v1.23.09",
-    "sha": "6da4620fcb8284c721224a715f6b5938f4c37d32"
+    "version": "v1.23.10",
+    "sha": "27807b10595230ee7a7f741cd0fd08a8f6edb79d"
   },
-  "scope_type": "participation-history-medals",
+  "scope_type": "honor-hall-ranking",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -2572,6 +2572,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 117,
+      "version": "v1.23.11",
+      "name": "명예로운 코트",
+      "scope": "명예로운 코트 · 학교별 참여 훈장과 게임 트로피에서 명예의 전당 직접 이동 · 학교알리미 6,291개교 기준 종합 명예포인트 및 TOP10 · Lv.2 인증 보호 · 실제 인증 및 동시접속 검증과 활성화 별도 승인",
+      "scope_type": "honor-hall-ranking",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.11-honor-hall-separated",
+      "baseline_sha": "27807b10595230ee7a7f741cd0fd08a8f6edb79d",
+      "dependencies": [
+        "v1.23.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
