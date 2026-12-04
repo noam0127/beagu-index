@@ -29,3 +29,8 @@ Preserved prior head fa89ae02e0d4a0eec0af01d1d9af66701dd2f421; prior tests are h
 - Existing report is generated on page load/period selection, not a new scheduled report. No actual Forms count until separately approved. Existing admin role gate unchanged; navigation cannot reveal hidden/inert sections.
 - Integration allowlist: admin.html and js/beagu-admin-access-v1.js only; adapt to latest completed predecessor, preserve its server and assets. No new CI, Chromium, DB, Edge Function, or Vercel. Actual desktop/mobile browser and integrated registration not yet verified.
 - New lightweight source assertions: 12/12. Static only, not live verification. 
+
+## Visit graph refinement
+- Based on 2f7cbbcac23601868aa2208955177a0128d6f84d; preserve 12 prior light-scope checks without rerun. Only admin.html and existing JS changed; inline scoped CSS avoids a third integration file. No library, DB/RPC, CI or server edits.
+- Existing dashboard RPC supplies date-level views and distinct visitor counts, maximum 120 active dates; hourly RPC supplies views only. Week/month bars use daily visitor sums (person-days), not invented cross-day unique visitors. Selection-period aggregation remains; month single bar is expected if only one calendar month is selected. Actual live query confirmed three months in all-data range. Missing values are not zero, future today hours are not yet collected. AI source count 0 among measured events, not proof of no AI-origin traffic. No raw visitor IDs queried or displayed.
+- 22 new isolated data/structure assertions passed. Actual 390px browser and login verification pending. No production writes or deployment; no final integration.
