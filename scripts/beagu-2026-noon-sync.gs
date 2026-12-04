@@ -462,7 +462,9 @@ function beagu26BuildResults(values, schools, catalog) {
     hits.forEach((col,index)=>{
       if(meta.kind==='grid'){
         const label=String(headers[col]).match(/\[([^\]]+)\]\s*$/)?.[1];
-        if(beagu26CleanOption(label)!==beagu26CleanOption(meta.rows[index]))throw Error(id+' grid row mismatch');
+        const actual=beagu26CleanOption(label), expectedLabel=beagu26CleanOption(meta.rows[index]);
+        const q45Alias=id==='Q45'&&((index===10&&actual==='와이파이(안정적으로 연결되는 공간)'&&expectedLabel==='교사용 와이파이(안정적으로 연결되는 공간)')||(index===11&&actual==='와이파이(연결이 자주 끊기거나 불안정한 공간)'&&expectedLabel==='교사용 와이파이(연결이 자주 끊기거나 불안정한 공간)'));
+        if(actual!==expectedLabel&&!q45Alias)throw Error(id+' grid row mismatch');
       }
       specs.push({id,row:meta.kind==='grid'?index:-1,col,
         options:meta.kind==='grid'?meta.columns:meta.options,
