@@ -1665,24 +1665,15 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     const beaguLoadingTask=latestOnly?null:window.BeaguLoading?.start('학교 상세자료를 불러오는 중…');
     try {
     if(!/^[A-Z0-9]{7}$/.test(id)||state.tier===0||!state.authToken)return;
-    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken,honorTicket=++honorGeneration;
+    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken;
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     try{
       const r=await tierCall('school',{schoolId:id,viewLevel:requested});
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
       const projection=projectRegistered2026(r,requested,id);
-      // R1: the signed school response is the survey source. A separate honor
-      // projection must not turn a successful school read into a survey failure.
-      let honorProjection=null;
-      try{
-        if(requested===2)honorProjection=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
-      }catch(error){
-        // Authentication/authorization failure still invalidates protected data.
-        if(error.status===401||error.status===403)throw error;
-        console.warn('학교 참여훈장 보조 조회 실패');
-      }
+      // R10: badges use the complete public participation index only.
+      // No extra signed percentile request is needed for this detail view.
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken||remembered()!==requestToken)return;
-      if(honorContextCurrent(honorTicket,serial,id,requestToken))state.honorMembership=honorProjection?.honorParticipation2026??null;
       state.years['2026'].percentile=projection.percentile;state.years['2026'].approved=projection.status==='ready';
       state.years['2026'].commonPercentile=null;
       if(!latestOnly)state.participationYears=Array.isArray(r.participationYears)?r.participationYears.filter(y=>y===2025):[];
@@ -1904,7 +1895,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       const id=String(state.school.school_id);
       // The public latest-only path performs no 2026 database read; its
       // extra render can clear the signed read's error state.
-      try{if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
+      try{refreshRegisteredMbti();if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
@@ -2018,7 +2009,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     refreshRegisteredMbti();
     const s=state.school;
     renderHonorMembership();
-    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
+    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0,demo:state.demo});
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
     promptPanel.dataset.schoolId=!state.demo&&/^[A-Z0-9]{7}$/.test(String(s.school_id))?String(s.school_id):'';
