@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
+import releaseContract from './helpers/release-contract.cjs';
 const read=p=>readFileSync(p,'utf8'),src=read('js/school-likes-v1.js'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/school-likes-v1.sql');
 new Script(src);
 assert.match(sql,/primary key\(school_id,visitor_id\)/);
@@ -25,7 +26,14 @@ for(const p of ['search.html','search-lv1.html']){
 }
 assert.match(api,/if\(sort==='housing_price_won'&&Number\(session\.access_level\)<2\)/);
 assert.match(api,/if\(sort==='beagu_percentile_2026'&&Number\(session\.access_level\)<2\)/);
-assert.match(api,/\['public_school_basics_2026','public_school_like_search','school_like_state'\]/);
+if(releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-info.json')).version)){
+ const admission=read('supabase/functions/_shared/read-admission-v12602.mjs');
+ assert.match(admission,/isLevelReadAction=action=>\['public_school_basics_2026','public_school_like_search','school_like_state',/);
+ const protectedActions=admission.match(/isProtectedLevelReadAction=action=>\[([^\]]+)\]/)?.[1];
+ assert.ok(protectedActions);
+ for(const action of ['public_school_basics_2026','public_school_like_search','school_like_state'])assert.ok(!protectedActions.includes("'"+action+"'"));
+ assert.match(api,/if\(isLevelReadAction\(body\.action\)\)\{\s*releaseRead=await readAdmission\.acquire\(req\.signal\)/);
+}else assert.match(api,/\['public_school_basics_2026','public_school_like_search','school_like_state'\]/);
 const publicRank=api.slice(api.indexOf("if(body.action==='public_school_like_search')"),api.indexOf("if(body.action==='public_school_basics_2026')"));
 assert(!publicRank.includes('check(req)'));assert.match(publicRank,/admin\.rpc\('beagu_school_like_search_v1'/);
 assert.match(src,/search:args=>call\('public_school_like_search',args,''\)/);

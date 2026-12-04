@@ -11,6 +11,7 @@ const MILESTONES=Object.freeze({
   "schoolGameTrophies": "v1.23.04",
   "openingCourtWelcome": "v1.23.05",
   "schoolRankedSorts": "v1.23.06",
+  "boundedSchoolReads": "v1.26.02",
   "registeredSchoolMbti": "v1.23.07",
   "surveyParticipationDetail": "v1.23.08",
   "schoolParticipationHonor": "v1.23.10",
@@ -113,4 +114,5 @@ function schoolRankServerSource(p,v){return hasFeature('schoolRankedSorts',v)&&[
 function registeredMbtiServerSource(p,v){return hasFeature('registeredSchoolMbti',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-2026-review-admin/index.ts','supabase/functions/_shared/mbti-edited-private-aggregate-r6f.mjs','supabase/functions/_shared/mbti-edited-source.mjs','supabase/functions/_shared/mbti-edited-transaction.mjs'].includes(p);}
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
-module.exports={stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+function boundedSchoolReadServerSource(p,v){return hasFeature('boundedSchoolReads',v)&&['supabase/functions/_shared/read-admission-v12602.mjs','supabase/functions/_shared/read-reference-inflight-v12602.mjs','supabase/functions/_shared/office-directory-inflight-v12602.mjs','supabase/functions/_shared/search-housing-batch-v12602.mjs'].includes(p);}
+module.exports={boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

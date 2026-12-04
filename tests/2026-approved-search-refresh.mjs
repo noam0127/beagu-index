@@ -32,7 +32,7 @@ assert.match(search,/window\.setInterval\(\(\)=>\{void refreshApproved2026OnScre
 assert.match(search,/document\.visibilityState!=='visible'/);
 assert.match(search,/document\.addEventListener\('visibilitychange'/);
 assert.match(search,/loadPagePercentiles\(visiblePageSchools,requestId\)/);
-assert.match(search,/api\('school',\{schoolId:id\}\)/);
+if(releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-candidate.json')).version)){assert.match(search,/api\('school',\{schoolId:id\},requestId\)/);assert.match(search,/if\(serial!==requestId\|\|!card\.isConnected\|\|!session\)return;/);}else assert.match(search,/api\('school',\{schoolId:id\}\)/);
 // Registered-edition 2026 answers are not read from legacy rows.
 assert.match(search,/if\(year===2026&&Number\(viewerTier\)!==2\)/);
 assert.match(search,/Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
