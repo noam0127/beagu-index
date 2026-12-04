@@ -7,7 +7,7 @@
  const endpoint=SUPABASE_URL+'/functions/v1/beagu-level-api';
  const open=q('level3Upgrade'),form=q('level3Form'),pw=q('level3Password'),confirm=q('level3Confirm'),ack=q('level3Ack'),extra=q('level3RegisterFields'),submit=q('level3Submit'),status=q('level3Status'),login=q('level3Login');
  let mode='',busy=false,verified=null,account=0,provisional=null,verifiedToken='',pendingCreate=location.hash==='#level3-create';
- const session=()=>{try{return sessionStorage.getItem(key)||''}catch{return ''}};
+ const session=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
  const valid=value=>/^[A-Za-z0-9]{10,128}$/.test(value)&&/[A-Za-z]/.test(value)&&/[0-9]/.test(value);
  const reveal=q('level3Reveal'),username=q('level3Username');
  const validUsername=value=>/^[A-Za-z0-9_]{4,20}$/.test(value);
@@ -77,7 +77,7 @@
      if(!/^[a-f0-9]{64}$/.test(data.token||'')||data.accountLevel!==3)throw Error('INVALID_SESSION');
      const checked=await api('verify',{},data.token);
      if(checked.level!==2||checked.accountLevel!==3||session()!==start)throw Error('INVALID_SESSION');
-     sessionStorage.setItem(key,data.token);
+     localStorage.setItem(key,data.token);
      // Never carry a shared or stale code into a password-authenticated session.
      try{const maskKey='beagu-login-code-mask-v1',saved=JSON.parse(sessionStorage.getItem(maskKey)||'null');sessionStorage.removeItem(maskKey);if(register&&saved?.token===start&&/^[A-Za-z0-9-]{2}\*{6,118}$/.test(saved.mask))sessionStorage.setItem(maskKey,JSON.stringify({token:data.token,mask:saved.mask}));}catch(_){}
      window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:data.token,level:2,accountLevel:3,provisional:false}}));

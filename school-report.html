@@ -1294,10 +1294,11 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
   const viItem=q=>/^Q(0[1-9]|1[0-3])$/.test(q);
   // Existing teacher survey questions remain restricted until individually reviewed.
   const requiredTier=item=>state.selected===2026?2:1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
-  const remembered=()=>{try{return sessionStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
-  const saveToken=t=>{try{if(t)sessionStorage.setItem(TIER_SESSION_KEY,t);else sessionStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
+  const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
+  const saveToken=t=>{try{if(t)localStorage.setItem(TIER_SESSION_KEY,t);else localStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
   async function tierCall(action,other={}){
-    const response=await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
+    const response=action==='verify'&&state.authToken&&Object.keys(other).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+      ?await window.BeaguVerifyLevelSession(state.authToken):await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
       method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':state.authToken},
       body:JSON.stringify({action,...other})
     });
@@ -1517,15 +1518,17 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       const check=await tierCall('verify');
       if(serial!==state.reportSerial||id!==String(state.school?.school_id)||token!==remembered()||token!==state.authToken)return;
       const level=verifiedReportTier(check);
-      if(!level)throw Error('invalid session');
+      if(!level){const error=Error('invalid session');error.status=401;throw error;}
       state.authLevel=level;
       if(resume&&[2023,2024,2025,2026].includes(resume.year))state.selected=resume.year;
       const pending=chooseTier([1,2].includes(preferred)&&preferred<=level?preferred:level);
       if(resume?.panel){const link=[...$('reportDetailJumps').querySelectorAll('a[href^="#"]')].find(a=>a.hash===resume.panel&&!a.hidden);if(link)selectReportPanel(link);}
       await pending;
-    }catch(_){
+    }catch(error){
       if(serial!==state.reportSerial||token!==state.authToken||token!==remembered())return;
-      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;saveToken('');clearTierItems();tierUI();render();
+      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+      if(error.status===401||error.status===403)saveToken('');
+      clearTierItems();tierUI();render();
     }
   }
   async function chooseTier(level){
@@ -1744,8 +1747,15 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
         state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();void restoreReportTier(auth.targetLevel,resume);
       }
     });
+    window.addEventListener('beagu:level-state-updated',event=>{
+      if(event.detail?.status!=='error'||!state.authToken)return;
+      ++state.reportSerial;state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+      for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
+      clearTierItems();tierUI();render();
+    });
     window.addEventListener('beagu:participation-logged-out',()=>{
-      state.authLevel=0;state.authToken='';saveToken('');
+      ++state.reportSerial;state.authLevel=0;state.authToken='';saveToken('');
+      for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
       state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();
     });
 

@@ -71,14 +71,15 @@
     state.public2026.clear();state.public2026Checked.clear();state.public2026Loading.clear();state.public2026Error.clear();
     elements.lv2Code.value='';
     elements.lv2Message.textContent='';
-    if(removeStored){try{sessionStorage.removeItem(SESSION_KEY)}catch(_){}}
+    if(removeStored){try{localStorage.removeItem(SESSION_KEY)}catch(_){}}
     window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage(message);
     renderTable();
   }
   async function authRequest(action,payload={},token='') {
-    const response=await fetch(AUTH_URL(),{
+    const response=action==='verify'&&token&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+      ?await window.BeaguVerifyLevelSession(token):await fetch(AUTH_URL(),{
       method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Beagu-Session':token},
       body:JSON.stringify({action,...payload})
@@ -103,7 +104,7 @@
     state.authProvisional=level>=2&&provisional===true;
     state.approvedBySchool.clear();
     state.approvedLoading.clear();
-    try{sessionStorage.setItem(SESSION_KEY,token)}catch(_){}
+    try{localStorage.setItem(SESSION_KEY,token)}catch(_){}
     window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage('');
@@ -118,7 +119,7 @@
   }
   async function verifyStoredSession() {
     let token='';
-    try{token=sessionStorage.getItem(SESSION_KEY)||''}catch(_){}
+    try{token=localStorage.getItem(SESSION_KEY)||''}catch(_){}
     if(!token){updateAuthUI();return}
     const epoch=++state.authEpoch;
     elements.authBadge.textContent='인증 확인 중';
@@ -660,7 +661,7 @@
       if(epoch!==state.authEpoch)return;
       if(error.status===401||error.status===403)
         clearAuth('인증이 만료되었습니다. 참여코드를 다시 입력해 주세요.');
-      else console.warn('승인된 학교별 상세자료 확인 실패:',error);
+      else {state.approvedBySchool.delete(id);console.warn('승인된 학교별 상세자료 확인 실패:',error);}
     }finally{
       if(epoch===state.authEpoch){
         state.approvedLoading.delete(id);
@@ -823,6 +824,9 @@
     const next=event.detail;
     if(next&&Number(next.level)>=1&&typeof next.token==='string')
       activateAuth(next.token,Number(next.level),next.provisional===true);
+  });
+  window.addEventListener('beagu:level-state-updated',event=>{
+    if(event.detail?.status==='error'&&state.sessionToken)clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
   });
   window.addEventListener('beagu:participation-logged-out',()=>{
     clearAuth('참여코드 인증이 해제되었습니다.');

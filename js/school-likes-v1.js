@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const ID=/^[A-Z0-9]{7}$/,ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api',key='beagu-level-session-v1';
  let epoch=0;const counts=new Map(),mine=new Set(),pending=new Set();
- const token=()=>{try{return sessionStorage.getItem(key)||''}catch{return ''}};
+ const token=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
  async function call(action,args,t=token()){
  const r=await fetch(ENDPOINT,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',...(t?{'X-Beagu-Session':t}:{})},body:JSON.stringify({action,...args})});
  if(!r.ok)throw Error('LIKES_UNAVAILABLE');return r.json();

@@ -9,7 +9,7 @@
  const survey='/go/survey/';
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
- let requestedLevel=0,rebindRequested=false,busy=false,expiresAt='',lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
+ let requestedLevel=0,rebindRequested=false,busy=false,lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
  const el=(tag,cls,text)=>{
   const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;
  };
@@ -26,7 +26,6 @@
   <p id="beaguParticipationDescription" hidden></p>
   <div id="beaguParticipationDetail" class="beagu-participation-detail" hidden>
    <strong id="beaguParticipationTier"></strong>
-   <span id="beaguParticipationExpiry"></span>
    <button type="button" id="beaguParticipationLogout">인증 해제</button>
   </div>
   <form id="beaguParticipationForm" autocomplete="off">
@@ -56,7 +55,6 @@
  const message=modal.querySelector('#beaguParticipationMessage');
  const detail=modal.querySelector('#beaguParticipationDetail');
  const tierText=modal.querySelector('#beaguParticipationTier');
- const expiryText=modal.querySelector('#beaguParticipationExpiry');
  const toggle=modal.querySelector('#beaguParticipationToggle');
  const closeButton=modal.querySelector('[data-beagu-close]');
  const logout=modal.querySelector('#beaguParticipationLogout');
@@ -72,7 +70,7 @@
  }
  const gameForms=[...document.querySelectorAll('[data-game-lv1-form],#tierCodeForm')];
  const labelFor=n=>n>=2?'♛ Lv.2 · 챌린지 달성':n>=1?'✓ Lv.1 · 설문 참여 완료':'참여코드 입력';
- function stored(){try{return sessionStorage.getItem(KEY)||''}catch(_){return ''}}
+ function stored(){try{return localStorage.getItem(KEY)||''}catch(_){return ''}}
  function paint(level){
   lastLevel=level;
   const text=labelFor(level);
@@ -105,8 +103,6 @@
   }
   if(level>=1){
    tierText.textContent=text;
-   expiryText.textContent=expiresAt?
-     '인증 만료: '+new Date(expiresAt).toLocaleString('ko-KR'):'현재 세션의 인증 정보';
   }
  }
  function close(){
@@ -182,16 +178,17 @@
    const result=await request('verify',{},token);
    if(stored()!==token)return;
    if(Number(result.level)<1||Number(result.level)>2)throw Error('INVALID_LEVEL');
-   expiresAt=result.expires_at||'';verifiedToken=token;verifiedLevel=Number(result.level);verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3&&verifiedLevel===2?3:verifiedLevel;
+   verifiedToken=token;verifiedLevel=Number(result.level);verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3&&verifiedLevel===2?3:verifiedLevel;
    // The level-state module also rechecks on every route/focus.
    if(!modal.hidden)paint(Number(result.level));
   }catch(e){
    if(e.status===401||e.status===403){
     if(stored()!==token)return;
-    try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
+    try{localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
     verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;
     window.dispatchEvent(new Event('beagu:level-state-change'));
    }
+   if(stored()===token){verifiedToken='';verifiedLevel=null;verifiedProvisional=null;verifiedAccount=0;lastLevel=0;}
    if(!modal.hidden){
     if(e.status===401||e.status===403)paint(0);
     message.textContent=e.status===401||e.status===403?
@@ -306,11 +303,13 @@
    message.textContent='참여코드 형식을 확인해 주세요.';return;
   }
   busy=true;submit.disabled=true;message.textContent='참여코드를 확인하고 있습니다.';
+  let issuedToken='',accepted=false;
   try{
    const welcomeCapable=typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function';
    const result=await request('login',{code:value});
    if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))
     throw Error('INVALID_SESSION');
+   issuedToken=result.token;
    const checked=await request('verify',{},result.token);
    const level=Number(checked.level);
    if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
@@ -322,12 +321,14 @@
     message.textContent='Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
     return;
    }
-   try{sessionStorage.setItem(KEY,result.token)}catch(_){throw Error('STORAGE_UNAVAILABLE')}
+   try{localStorage.setItem(KEY,result.token)}catch(_){throw Error('STORAGE_UNAVAILABLE')}
    if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
+   accepted=true;
    try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2),...(level===2&&checked.accountLevel!==3?{code:value}:{})}))}catch(_){}
-   expiresAt=checked.expires_at||'';verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
+   verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
    message.textContent='';paint(level);
    if(!modal.hidden)close();
+   if(startToken&&startToken!==result.token)try{await request('logout',{},startToken)}catch(_){}
    let firstLevelUp=false;
    if(welcomeCapable&&level===2&&checked.provisional===false&&stored()===result.token){
     try{
@@ -351,16 +352,21 @@
     err.status===401||err.status===403?'참여코드를 확인해 주세요.':
     err.message==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':
     '인증할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.';
-  }finally{busy=false;submit.disabled=false;code.value=''}
+  }finally{
+   if(issuedToken&&!accepted&&stored()!==issuedToken)try{await request('logout',{},issuedToken)}catch(_){}
+   busy=false;submit.disabled=false;code.value='';
+  }
  }
  form.addEventListener('submit',e=>{e.preventDefault();return authenticate(code,submit,message);});
  logout.addEventListener('click',async()=>{
   const token=stored();
-  try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
-  expiresAt='';verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;paint(0);close();
+  try{localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
+  verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;paint(0);close();
   window.dispatchEvent(new Event('beagu:participation-logged-out'));
   window.dispatchEvent(new Event('beagu:level-state-change'));
-  if(token)try{await request('logout',{},token)}catch(_){}
+  if(token)try{await request('logout',{},token)}catch(_){
+   if(!stored()){open();message.textContent='이 브라우저의 인증은 해제했습니다. 서버 인증 해제는 확인되지 않았습니다.';}
+  }
  });
  // Only auto-open on initial entry to the challenge page after Lv.0 is known.
  // Mark the entry handled before focusing: focus can trigger another level refresh.

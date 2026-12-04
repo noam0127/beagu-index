@@ -595,13 +595,14 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const authenticated=document.getElementById('lv1QuickAuthenticated');
     let requestId=0;
     async function authRequest(action,token='',code=''){
-      const response=await fetch(endpoint,{
+      const response=action==='verify'&&token&&typeof window.BeaguVerifyLevelSession==='function'
+        ?await window.BeaguVerifyLevelSession(token):await fetch(endpoint,{
         method:'POST',cache:'no-store',
         headers:{'Content-Type':'application/json','X-Beagu-Session':token},
         body:JSON.stringify(action==='login'?{action,code}:{action})
       });
       const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error('인증 실패');
+      if(!response.ok){const error=new Error('인증 실패');error.status=response.status;throw error;}
       return data;
     }
     function showAuthenticated(){
@@ -640,7 +641,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
           message.textContent='Lv.1 이상 참여코드를 입력해 주세요.';
           return;
         }
-        sessionStorage.setItem(key,data.token);
+        localStorage.setItem(key,data.token);
         input.value='';
         input.type='password';
         showAuthenticated();
@@ -651,15 +652,17 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       }
     });
     // If this tab already has a session, verify it server-side before showing "authenticated".
-    const saved=sessionStorage.getItem(key);
+    const saved=localStorage.getItem(key);
     if(saved){
       const id=++requestId;
       authRequest('verify',saved).then(data=>{
-        if(id!==requestId)return;
-        if(Number(data.level)>=1 && sessionStorage.getItem(key)===saved)showAuthenticated();
-        else {sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
-      }).catch(()=>{
-        if(id===requestId){sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+        if(id!==requestId||localStorage.getItem(key)!==saved)return;
+        if(Number(data.level)>=1)showAuthenticated();
+        else {localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+      }).catch(error=>{
+        if(id!==requestId||localStorage.getItem(key)!==saved)return;
+        if(error.status===401||error.status===403){localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'));}
+        else message.textContent='서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.';
       });
     }
   })();

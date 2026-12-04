@@ -136,7 +136,7 @@
   async function load(detail) {
     if (!active) return;
     const seq = ++generation;
-    const token = sessionStorage.getItem(sessionKey) || '';
+    const token = localStorage.getItem(sessionKey) || '';
     if (!/^[a-f0-9]{64}$/.test(token)||token!==activeToken) return;
     if (!detail || typeof detail.visitor !== 'string' ||
         typeof detail.code !== 'string') return;
@@ -151,9 +151,9 @@
           deviceSecret: (()=>{try{return deviceSecret();}catch{return '';}})()
         })
       });
-      if (!active || seq !== generation || sessionStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       const payload = await response.json().catch(() => ({}));
-      if (!active || seq !== generation || sessionStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
         clearUnverifiedGratitude();
         if (!upgraded) status.textContent = '설문 연결을 확인 중이에요.';
@@ -198,7 +198,7 @@
           ? '동료의 설문 참여가 확인되면 추천이 누적됩니다.'
           : '동료에게 링크를 보내 1명 이상 참여하면 Lv.2로 레벨업됩니다.';
     } catch (error) {
-      if (!active || seq !== generation || sessionStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       if(error?.status===401||error?.status===403){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{level:1,validReferrals:0}}));}
       else {if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';clearUnverifiedGratitude();}
       if(retry)retry.hidden=false;
@@ -209,7 +209,7 @@
   }
   retry?.addEventListener('click',()=>{if(active&&lastIdentity)void load(lastIdentity)});
   copyButton.addEventListener('click', async () => {
-    if (!active || !currentLink || sessionStorage.getItem(sessionKey)!==activeToken) return;
+    if (!active || !currentLink || localStorage.getItem(sessionKey)!==activeToken) return;
     try {
       await navigator.clipboard.writeText(currentLink);
       status.textContent = '전용 조사 링크를 복사했습니다.';
@@ -220,9 +220,9 @@
     }
   });
   share?.addEventListener('click',async()=>{
-    if(!active||!currentLink||sessionStorage.getItem(sessionKey)!==activeToken)return;
+    if(!active||!currentLink||localStorage.getItem(sessionKey)!==activeToken)return;
     const url=currentLink,token=activeToken;
-    const stillCurrent=()=>active&&currentLink===url&&activeToken===token&&sessionStorage.getItem(sessionKey)===token;
+    const stillCurrent=()=>active&&currentLink===url&&activeToken===token&&localStorage.getItem(sessionKey)===token;
     const text='2026 배구지수 조사에 함께해 주세요!\n\n선생님들의 참여로 전국 초등학교의 근무환경을 함께 기록하고 있습니다.\n\n아래 링크를 통해 조사에 참여하실 수 있습니다.\n\n'+url;
     try{
       if(!navigator.clipboard?.writeText)throw Error('UNAVAILABLE');
@@ -236,12 +236,12 @@
       status.textContent='공유 문구를 선택했습니다. 직접 복사해 주세요.';
     }
   });
-  window.addEventListener('beagu:challenge-access-granted', () => {const token=sessionStorage.getItem(sessionKey)||'';if(token!==activeToken){lastIdentity=null;activeToken=token;reset();}active=true;renderState(upgraded,lastReferrals);});
+  window.addEventListener('beagu:challenge-access-granted', () => {const token=localStorage.getItem(sessionKey)||'';if(token!==activeToken){lastIdentity=null;activeToken=token;reset();}active=true;renderState(upgraded,lastReferrals);});
   window.addEventListener('beagu:challenge-access-revoked', () => {
     active = false; activeToken=''; lastIdentity = null; reset();
   });
   window.addEventListener('beagu:challenge-verified-level-changed',()=>{
-    if(!active||sessionStorage.getItem(sessionKey)!==activeToken)return;
+    if(!active||localStorage.getItem(sessionKey)!==activeToken)return;
     const before=certificate?.dataset.level;
     renderState(upgraded,lastReferrals);
     if(before!==certificate?.dataset.level)window.dispatchEvent(new Event('beagu:referral-status-changed'));
