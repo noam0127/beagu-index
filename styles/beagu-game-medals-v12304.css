@@ -224,3 +224,44 @@ body.beagu-page-report #reportSchoolBasics .hero-foot>.beagu-honor-detail-slot{a
 @media(max-width:768px){
  #beaguInterest .beagu-interest-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
 }
+
+/* v1.23.12: one authorized points display; original play link stays in its row. */
+body.beagu-page-report #mainContent,
+body.beagu-page-report #mainContent>.beagu-report-sticky-group,
+body.beagu-page-report #reportSchoolBasics,
+body.beagu-page-report #tierPanel,
+body.beagu-page-report #reportDetailJumps{min-width:0;max-width:100%;box-sizing:border-box}
+body.beagu-page-report #reportSchoolBasics .hero-top>div:first-child{flex:1 1 0;min-width:0}
+body.beagu-page-report #reportSchoolBasics .hero-top>.court-hero-right{flex:0 1 auto;min-width:0;max-width:42%}
+body.beagu-page-report #reportSchoolBasics .court-hero-right .school-count-pair{max-width:100%;flex-wrap:wrap}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-row{
+ display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;gap:5px 8px;
+ min-width:0;max-width:100%;box-sizing:border-box;flex-wrap:wrap;
+}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-row[hidden]{display:none!important}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-label{
+ font-size:12px;font-weight:600;letter-spacing:-.035em;color:inherit;min-width:0;
+ word-break:keep-all;overflow-wrap:anywhere
+}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-value-play{
+ display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;
+ margin-inline-start:auto;min-width:0;max-width:100%
+}
+body.beagu-page-report #reportSchoolBasics #reportGamePoints{
+ color:#172b4d!important;margin:0;font-size:clamp(14px,4vw,20px);letter-spacing:-.03em;
+ white-space:nowrap;font-variant-numeric:tabular-nums
+}
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden]){
+ flex:none;min-height:36px;padding:4px 8px
+}
+body.beagu-page-report #reportSchoolBasics .hero-foot>.beagu-honor-trophy-slot{
+ flex:0 1 auto;padding:0;border:0;margin-inline-start:auto;justify-content:flex-end
+}
+body.beagu-page-report #reportSchoolBasics .hero-foot>.beagu-honor-detail-slot{max-width:100%}
+@media(max-width:480px){
+ body.beagu-page-report #reportSchoolBasics .beagu-report-game-label{font-size:11px}
+ body.beagu-page-report #reportSchoolBasics #reportGamePoints{font-size:15px}
+ body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden]){min-height:36px;padding:4px 6px}
+ body.beagu-page-report #tierPanel #tierSelector{min-width:0}
+ body.beagu-page-report #reportPublicBasics2026 .glory-fact-value{max-width:100%;overflow-wrap:anywhere}
+}
