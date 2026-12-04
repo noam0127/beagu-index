@@ -45,6 +45,7 @@
     busy = true;
     capture.disabled = true;
     retry.hidden = true;
+    retry.textContent='다시 시도하기';
     retry.disabled = true;
     try {
       if (participant === null || personalCode === null) {
@@ -124,6 +125,7 @@
         ? '브라우저 저장 공간을 허용한 뒤 페이지를 새로고침해주세요.'
         : error.message || '처리하지 못했습니다. 다시 시도해주세요.';
       retry.hidden = false;
+      if(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true')retry.textContent='개인 Lv.2 참여코드로 재인증';
     } finally {
       if(mine!==epoch)return;
       busy = false;
@@ -165,7 +167,12 @@
     }
   });
 
-  retry.addEventListener('click', prepare);
+  retry.addEventListener('click',()=>{
+    if(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'){
+      window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{rebind:true,targetLevel:2}}));return;
+    }
+    void prepare();
+  });
   // 뒤로가기로 복원되는 페이지에서는 이미지 URL을 유지합니다.
   window.addEventListener('pagehide', event => {
     if (!event.persisted && imageUrl) URL.revokeObjectURL(imageUrl);
@@ -176,7 +183,7 @@
   });
   function refreshBoundIdentity(){
     if(!accessGranted||currentSession()!==activeSession)return;
-    if(requiresPersonal()&&!boundIdentity){
+    if((requiresPersonal()&&!boundIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'&&boundIdentity)){
       epoch++;busy=false;certificateRefreshPending=false;resetIdentity();
       window.dispatchEvent(new Event('beagu:challenge-identity-reset'));
       void prepare();
@@ -195,7 +202,7 @@
     const token=currentSession();
     if(!token)return;
     if(token!==activeSession){epoch++;busy=false;certificateRefreshPending=false;activeSession=token;resetIdentity();}
-    else if(accessGranted&&requiresPersonal()&&!boundIdentity&&participant!==null){refreshBoundIdentity();return;}
+    else if(accessGranted&&participant!==null&&((requiresPersonal()&&!boundIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'))){refreshBoundIdentity();return;}
     accessGranted=true;paintLoginCode();
     if(busy){certificateRefreshPending=true;return;}
     const grantEpoch=epoch;
