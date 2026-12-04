@@ -16,7 +16,7 @@
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
     if(section!=="adminDashboard"){window.BeaguHomeNoticeAdmin?.reset();window.BeaguCultureBoardAdmin?.reset();window.BeaguLinkRoutingAdmin?.reset();window.BeaguLinkInflowAdmin?.reset();}
-    if(section!=="adminDashboard")clearReport127("관리자 인증 후 표시됩니다.");
+    if(section!=="adminDashboard"){clearReport127("관리자 인증 후 표시됩니다.");renderTraffic127(null);}
     notice.textContent = message;
     notice.classList.toggle("error", error);
   }
@@ -362,8 +362,23 @@
  "AI 인용률이나 설문 제출 수로 해석하지 않습니다."].join("\n");
 }
   function clearReport127(message){const el=$("adminReport127Text");if(el)el.textContent=message;}
+  function trafficView127(data){
+ const empty=(message)=>({message,rows:[]});
+ if(!data||data.contract!=="traffic_admin_v12700")return empty("유입 통계 서버 미연동");
+ if(data.status==="policy_blocked")return empty("개인정보·약관 검증 전 · 신규 유입 수집 비활성");
+ if(data.status!=="available"||!Array.isArray(data.rows)||data.rows.length>20||data.uniqueCountsOverlap!==true||data.submissionConversion!==null)return empty("유입 통계 확인 불가");
+ const start=Date.parse(data.start),end=Date.parse(data.end);
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end-start!==7*86400000)return empty("집계 기간 확인 불가");
+ const labels={google_forms:"구글폼즈",google_docs:"구글 문서·드라이브",google_search:"구글 검색",naver_search:"네이버 검색",daum_search:"다음 검색",bing_search:"빙 검색",chatgpt:"ChatGPT",gemini:"Gemini",claude:"Claude",perplexity:"Perplexity",copilot:"Copilot",youtube:"유튜브",indischool:"인디스쿨",kakao:"카카오",instagram:"인스타그램",facebook:"페이스북",internal:"내부 이동",other:"기타",unknown:"미확인",direct_or_unattributed:"직접·출처 미확인"};
+ const rows=[],seen=new Set();
+ for(const r of data.rows){if(!r||!Object.hasOwn(labels,r.source)||seen.has(r.source)||!Number.isSafeInteger(r.visitors)||r.visitors<5||!Number.isSafeInteger(r.visits)||r.visits<r.visitors)return empty("유입 통계 응답 오류");seen.add(r.source);rows.push([labels[r.source],r.visitors,r.visits]);}
+ const fmt=t=>new Date(t).toLocaleDateString("ko-KR",{timeZone:"Asia/Seoul"});
+ return {message:fmt(start)+" ~ "+fmt(end-1)+" · 완료된 주간 · 미표시 출처는 미확인 또는 소규모 집단",rows};
+}
+  function renderTraffic127(data){const root=$("adminTraffic127Rows"),status=$("adminTraffic127Status");if(!root||!status)return;const view=trafficView127(data);root.replaceChildren();status.textContent=view.message;for(const row of view.rows){const tr=make("tr");for(const value of row)tr.append(make("td","",typeof value==="number"?num(value):value));root.append(tr);}}
   function displayDashboard(data){
     dashboard=data;
+    renderTraffic127(data.traffic_v12700);
     clearReport127(formatReport127(data,period));
     renderMeasurement(data.measurement);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
@@ -378,6 +393,7 @@
     const seq=++requestSeq;
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
     clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
+    renderTraffic127(null);
     const {data,error}=await auth.getSession();
     if(error||!data?.session?.access_token)throw new Error("session_required");
     const response=await fetch(SUPABASE_URL+"/functions/v1/beagu-admin-dashboard-v1",{
