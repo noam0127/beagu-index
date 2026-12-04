@@ -3,6 +3,7 @@ const {instrumentTrustedSource,replayInPage}=require('../docs/run4-ranking-prefl
 const {execFileSync}=require('node:child_process');
 const releaseContract=require('./helpers/release-contract.cjs');
 const mobileIntegrated=releaseContract.compare(require('../release-info.json').version,'v1.20.10')>=0;
+const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=['index.html','search.html','statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
 const mobileHidden=['culture-reports.html','faq.html','about.html','ai-guide.html'];
 async function checkMenu(menu,toggle,width,home=false){
@@ -16,7 +17,7 @@ async function checkMenu(menu,toggle,width,home=false){
   await toggle.click();await menu.waitFor({state:'visible'});
   if(mobile){
    assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileVisible);
-   assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지','조사 참여']);
+   assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel]);
    for(const href of [...mobileHidden,...(home?['methodology.html','release-policy.html']:[])])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);
   }
   await pageEscape(toggle,menu);
