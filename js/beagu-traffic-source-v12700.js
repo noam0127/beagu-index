@@ -22,7 +22,7 @@ function classifySource(input={}){
  const r=host==="docs.google.com"&&/^\/forms(?:\/|$)/.test(path)?"google_forms":Object.keys(groups).find(k=>groups[k].includes(host))||null;
  const t=Object.hasOwn(tags,tag)?tags[tag]:null;
  if(r&&t&&r!==t){
-  if(r==="google_docs"&&t==="google_forms"&&host==="docs.google.com")return {source:"google_forms",channel:"utm"};
+  if(r==="google_docs"&&t==="google_forms"&&host==="docs.google.com"&&(path===""||path==="/"))return {source:"google_forms",channel:"utm"};
   return {source:"unknown",channel:"none"};
  }
  if(r)return {source:r,channel:"referrer"};
