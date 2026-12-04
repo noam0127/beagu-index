@@ -314,6 +314,8 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
  body.beagu-page-report #schoolAiQuestions .beagu-ai-send-tip{background:#26354a;color:#e1edff}
 }
 </style>
+<style>html.beagu-report-boot::before{content:"학교 자료를 준비하는 중…";position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f7faff;color:#19334e;font:600 16px system-ui,sans-serif}</style>
+<script>document.documentElement.classList.add('beagu-report-boot');document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('beagu-report-boot'),{once:true});</script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -370,7 +372,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     </section><!-- /reportHistory -->
     <div id="reportDataFlag" class="school-report-footer"></div>
   </div>
-  <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><a href="?demo=1" class="demo-link">가상 학교 미리보기 (예시 자료) →</a></section>
+  <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><p>학교명을 검색해 실제 학교 자료를 확인하세요.</p></section>
 
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
@@ -1326,7 +1328,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
- * 이 페이지는 Lv.0만 제공하며, ?demo=1은 '가상 데이터' 시연입니다.
+ * 실제 학교 자료만 제공하며, 등급별 열람은 서버 인증을 따릅니다.
  */
 (() => {
   'use strict';
@@ -1801,23 +1803,13 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       if(beaguLoadingTask)window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
-  function demoData(){
-    return {
-      school:{school_id:'DEMO',school_name:'미리보기 가상초등학교',sido_standard:'가상 지역',support_office:'가상교육지원청',address:'실제 학교가 아닌 화면 시연용 데이터',establishment:'시연용'},
-      years:{
-        '2023':{percentile:64.3,n:7,approved:true,items:{Q01:{display:'보통',n:7},Q03:{display:'적게 한다',n:7},Q04:{display:'안한다',n:7}}},
-        '2024':{percentile:48.1,n:8,approved:true,items:{Q01:{display:'자율 참여',n:8},Q02:{display:'구두보고 없음',n:8},Q09:{display:'업무분장 기준 있음',n:7}}},
-        '2025':{percentile:72.8,n:6,approved:true,items:{Q01:{display:'구두보고 없이 조퇴 가능',n:6,distribution:[{label:'구두보고 없이 조퇴 가능',count:4},{label:'구두보고 강요',count:2}]},Q17:{display:'★★★★☆',n:6},Q20:{display:'학년 연구실 있음',n:6},Q25:{display:'자율적인 참여',n:5}}},
-        '2026':{percentile:null,n:9,approved:true,items:{Q01:{display:'대체로 동의',n:9,distribution:[{label:'동의',count:6},{label:'보통',count:2},{label:'비동의',count:1}]},Q02:{display:'대체로 그렇지 않음',n:9},Q06:{display:'기준이 공유됨',n:8},Q10:{display:'함께 대응함',n:8},Q18:{display:'3일',n:9},Q23:{display:'22시간',n:8},Q26:{display:'5개 업무',n:8},Q30:{display:'학교 차원에서 분리 지원',n:8},Q38:{display:'휴식 가능',n:8},Q39:{display:'대체로 충분',n:9},Q49:{display:'만족 응답 다수',n:8}}}
-      }
-    };
-  }
   async function loadJSON(url,optional=false){
     try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json();}
     catch(e){if(!optional)console.warn('자료 로드 실패',url,e);return null;}
   }
   async function initialize(){
-    const beaguLoadingTask=window.BeaguLoading?.start('학교 자료를 준비하는 중…');
+    const beaguLoadingTask=window.BeaguLoading?.start('학교 자료를 준비하는 중…',{immediate:true});
+    if(beaguLoadingTask)document.documentElement.classList.remove('beagu-report-boot');
     try {
     state.catalog=JSON.parse(document.getElementById('embeddedCatalog').textContent);
     state.publicRecords=await loadJSON('data/public-school-reports-v1.json',true);
@@ -1832,15 +1824,18 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     if(p && window.BeaguPublic?.buildIndex){try{state.percentileIndex=window.BeaguPublic.buildIndex(p)}catch(e){console.warn(e)}}
     if(!state.catalog){$('searchHelp').textContent='문항정보 파일을 불러오지 못했습니다. GitHub에 data 폴더를 업로드했는지 확인하세요.';}
     bind();questionCatalogDB();
-    if(params.get('demo')==='1'){
-      state.demo=true;const d=demoData();showSchool(d.school,d.years);$('schoolInput').value=d.school.school_name;
-      $('searchHelp').textContent='현재 화면은 가상 데이터로 만든 기능 미리보기입니다.';
-    }else if(params.has('school_id')){
-      const id=params.get('school_id');if(id&&id.length<160)await selectSchoolById(id);
+    state.demo=false;
+    if(params.has('demo')){
+      const clean=new URL(location.href);clean.searchParams.delete('demo');history.replaceState({},'',clean);
+    }
+    if(params.has('school_id')){
+      const id=params.get('school_id');if(id&&/^[A-Z0-9]{7}$/.test(id))await selectSchoolById(id);
+      else $('searchHelp').textContent='학교를 다시 검색해 주세요.';
     }
     if(params.has('year')){const y=Number(params.get('year'));if([2023,2024,2025,2026].includes(y)){state.selected=y;render()}}
     await restoreReportTier();
     } finally {
+      document.documentElement.classList.remove('beagu-report-boot');
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
@@ -1916,7 +1911,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     window.setInterval(refreshVisible2026,60000);
     window.addEventListener('popstate',async()=>{
       const u=new URL(location.href);
-      if(u.searchParams.get('demo')==='1'){state.demo=true;const d=demoData();showSchool(d.school,d.years);return}
+      if(u.searchParams.has('demo')){u.searchParams.delete('demo');history.replaceState({},'',u);}
       state.demo=false;
       const id=u.searchParams.get('school_id');
       if(id){await selectSchoolById(id,false);await restoreReportTier();}
@@ -1968,7 +1963,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     });return result;
   }
   async function selectSchoolById(id,preserveURL=true){
-    const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…');
+    const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…',{immediate:true});
     try {
     if(!client()){$('searchHelp').textContent='학교검색 연결 설정을 찾지 못했습니다.';return}
     try{
