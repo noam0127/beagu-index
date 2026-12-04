@@ -2772,22 +2772,12 @@
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",
       "tests": [
-        {
-          "name": "R1-R8 successful checks preserved at R9",
-          "result": "PASS",
-          "groups": 143,
-          "sha": "02cb9d66f74f7fbd917d04cb6a9c7fae01fc7d93",
-          "scope": "previous independent candidate only"
-        },
-        {
-          "name": "Official exact-SHA six workflows",
-          "result": "PENDING"
-        },
-        {
-          "name": "R3 public roster and R5 server activation",
-          "result": "NOT_VERIFIED",
-          "reason": "separate approval and safe environment required"
-        }
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
       ]
     }
   ],
