@@ -20,8 +20,14 @@ const jsonld=/<script type="application\/ld\+json">(.*?)<\/script>/gs; for(const
 for(const page of ['school-report.html','statistics.html']){
  const html=read(page);
  assert.equal((html.match(/data-beagu-ai-panel/g)||[]).length,1);
- assert.match(html,/beagu-ai-questions-v1\.js/);
- assert.match(html,/data-ai-question="history"/);
+ if(page==='school-report.html'&&releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.24.00')>=0){
+  assert.match(html,/id="schoolCopyLevel"/);assert.match(html,/맞춤형 AI 상담사/);assert.doesNotMatch(html,/data-ai-question="history"/);
+  assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
+  const copy=html.slice(html.indexOf("$('copyCurrentSchool').addEventListener('click'"));
+  for(const q of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(copy.includes(q));
+  assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.match(copy,/filterResults\(r\.schoolQuestionResults2026\)/);
+  assert.equal((copy.match(/tierCall\('school'/g)||[]).length,1);assert.doesNotMatch(copy,/BeaguRegisteredMBTI\.read/);
+ }else{assert.match(html,/beagu-ai-questions-v1\.js/);assert.match(html,/data-ai-question="history"/);}
 }
 for(const page of ['search.html','search-lv1.html'])assert.doesNotMatch(read(page),/data-beagu-ai-panel/);
 const js=read('js/beagu-ai-questions-v1.js');
