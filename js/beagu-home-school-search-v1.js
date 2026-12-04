@@ -29,10 +29,11 @@ function directory(){
  return directoryPromise;
 }
 function find(q,p,size){
- const key=JSON.stringify([q,p,size]),now=Date.now(),previous=searchInFlight.get(key);
- if(previous&&now-previous.started>=0&&now-previous.started<1000)return previous.promise;
+ const key=JSON.stringify([q,p,size]),previous=searchInFlight.get(key);
+ // An identical pending public lookup is still the same request after one second.
+ if(previous)return previous.promise;
  const promise=findFresh(q,p,size);
- const entry={promise,started:now};
+ const entry={promise};
  if(searchInFlight.size<16||searchInFlight.has(key)){
   searchInFlight.set(key,entry);
   const clear=()=>{if(searchInFlight.get(key)===entry)searchInFlight.delete(key)};

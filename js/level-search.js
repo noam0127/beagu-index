@@ -1322,7 +1322,30 @@
       }));
     }
   }
-  async function search(reset,explicitEnter=false) {
+  // R3: share an entire in-progress search, not only the signed fetch.
+  // A completed protected result is never reused; a fresh search rechecks release state.
+  let activeSearch=null;
+  function search(reset,explicitEnter=false){
+    if (reset||!Number.isSafeInteger(page)||page<0||page>500)page=0;
+    const searchKey=JSON.stringify([authGeneration,viewerTier,mode,page,
+      mode==='school'?$('searchInput').value.trim():$('regionSelect').value,
+      mode==='region'?$('officeSelect').value:'',
+      mode==='region'?$('regionSort').value:'',
+      mode==='region'?sortDirection:'asc']);
+    if(activeSearch&&activeSearch.key===searchKey&&activeSearch.token===session&&
+       activeSearch.request===serial&&session===localStorage.getItem(key)){
+      activeSearch.explicitEnter ||= explicitEnter;
+      return activeSearch.promise;
+    }
+    const entry={key:searchKey,token:session,request:null,explicitEnter,promise:null};
+    activeSearch=entry;
+    entry.promise=searchFresh(false,entry);
+    entry.request=serial;
+    const clear=()=>{if(activeSearch===entry)activeSearch=null;};
+    void entry.promise.then(clear,clear);
+    return entry.promise;
+  }
+  async function searchFresh(reset,entry) {
     if (reset||!Number.isSafeInteger(page)||page<0||page>500)page=0;
     if(!session || $('searchPanel').hidden)return;
     const q = mode === 'school' ? $('searchInput').value.trim() : '';
@@ -1356,7 +1379,7 @@
       // R12: retain the existing signed per-school lookup until batch support is approved.
       if(requestTier===2)await hydrateHousing(data,request);
       if(!stillCurrent())return;
-      if(explicitEnter&&q&&count===1&&data.length===1)
+      if(entry.explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
       // Do not wait for 750KB public snapshot before drawing the selected schools.
       // First paint is immediate; issue supplemental reads once after the
