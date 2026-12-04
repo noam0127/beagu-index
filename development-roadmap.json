@@ -2756,6 +2756,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 125,
+      "version": "v1.26.03",
+      "name": "빛나는 코트",
+      "scope": "빛나는 코트 · 공통 카드 및 인증 팝업 정렬, 개인 챌린지 기록 복원, 참여 연도 수 기준 훈장, 명예의 전당 인증·집계 및 모바일 UI 개선, 기존 명예 아이템 30종 도감. 운영 명부 연결 및 기존 서버 활성화는 별도 승인·검증 필요. 신규 배지 및 신규 DB·RPC 제외.",
+      "scope_type": "honor-challenge-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.26.03-shining-court-r10",
+      "baseline_sha": "ec5873d18117a2bf506fb30c44faa8987ff59692",
+      "dependencies": [
+        "v1.26.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

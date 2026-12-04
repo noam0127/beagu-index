@@ -210,3 +210,16 @@ body.beagu-header-auth-only>.beagu-unified-header{position:sticky;top:0;z-index:
 
 /* Community and account UI deferred; keep code and existing sessions intact. */
 #level3-account[hidden],#beaguAccountEntry[hidden],.postit-lv2-link,.postit-arcade-link,[data-postit-game],#comparePostit{display:none!important}
+
+/* v1.26.03 R1: common dialog alignment; no auth state or server changes. */
+.beagu-participation-dialog .beagu-participation-eyebrow{padding-inline-end:40px;overflow-wrap:anywhere}
+.beagu-participation-dialog .beagu-participation-close{display:grid;place-items:center;box-sizing:border-box;width:36px!important;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:0;margin:0}
+#beaguParticipationDetail{box-sizing:border-box;width:100%;min-width:0;align-items:stretch}
+.beagu-participation-detail-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+#beaguParticipationTier{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#beaguParticipationLogout{box-sizing:border-box;width:auto!important;min-width:0;min-height:40px;margin:0;white-space:nowrap;line-height:1.4}
+#beaguParticipationChallengeLink{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 12px;border-radius:11px;text-align:center;text-decoration:none;background:#285ed0;color:#fff;font-size:13px;font-weight:750;line-height:1.4}
+#beaguParticipationChallengeLink[hidden],.beagu-participation-links a[hidden]{display:none!important}
+.beagu-participation-dialog[data-level="1"] .beagu-participation-links,.beagu-participation-dialog[data-level="2"] .beagu-participation-links{grid-template-columns:minmax(0,1fr)}
+.beagu-participation-links a{box-sizing:border-box;min-width:0;min-height:44px}
+@media(max-width:390px){#beaguParticipationDetail{padding:12px}#beaguParticipationTier{font-size:14px}#beaguParticipationLogout{padding:8px 10px;font-size:12px}}

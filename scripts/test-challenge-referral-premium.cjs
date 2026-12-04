@@ -36,7 +36,7 @@ const code='ABCDEFGHJK';
 const referral='https://baeguindex.com/survey.html?ref='+'a'.repeat(64);
 const shortLink='https://baeguindex.com/r/#aB3_dE-9';
 const session='b'.repeat(64);
-const storage=new Map(), copies=[], listeners={};
+const storage=new Map(), copies=[], listeners={}, requests=[];
 let returned={link:referral,level:1,validReferrals:0,provisional:false};
 const mockWindow={
   BeaguChallengeClean:require('../js/challenge-clean-court-v12303.js'),
@@ -54,6 +54,7 @@ vm.runInNewContext(js,{
     assert.equal(opts.headers['X-Beagu-Session'],session);
     assert.equal(body.action,'issue');
     assert.equal(body.identityCode,code);
+    requests.push(body);
     return {ok:true,status:200,json:async()=>({...returned})};
   },
   setInterval:()=>1,Event:class {constructor(type){this.type=type;}},
@@ -94,18 +95,32 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(el.challengeIdentityTag.textContent,'Lv.2 로그인 완료 · 개인 코드 미확정');
   assert.equal(el.copyIdentityCode.hidden,true);
   assert.equal(el.challengeIdentityPanel.dataset.referralState,'pending');
+  assert.equal(el.challengeReferralLink.value,'','Unrelated device link must be removed');
+  const blockedRequests=requests.length;
   el.challengeLoginCodePanel={hidden:true};
   el.challengeAccessPanel.dataset.provisional='false';
+  emit('beagu:challenge-verified-level-changed');
   emit('focus');await tick();
+  assert.equal(requests.length,blockedRequests,'Focus cannot restore a discarded unrelated identity');
   assert.equal(el.challengeIdentityPanel.hidden,true,'Verified personal Lv2 must not show a duplicate pending code');
   assert.equal(el.challengeLoginCodePanel.hidden,false);
+  // The identity endpoint must explicitly return the bound personal identity.
+  returned={link:referral,shortLink,level:2,validReferrals:5,provisional:true};
+  emit('beagu:identity-ready',{detail:{visitor,code,bound:true}});await tick();
+  assert.equal(requests.length,blockedRequests+1);
+  assert.equal(Object.hasOwn(requests.at(-1),'deviceSecret'),false);
+  assert.equal(el.challengeReferralLink.value,shortLink);
+  assert.equal(el.challengeReferralCount.textContent,'5건');
+  assert.equal(el.challengeIdentityPanel.hidden,true);
+  // A later Lv1 session must obtain its own identity, not reuse Lv2 results.
   delete el.challengeAccessPanel;
-  emit('focus');await tick();
+  emit('beagu:challenge-identity-reset');
+  assert.equal(el.challengeReferralLink.value,'');
   assert.equal(el.challengeIdentityPanel.classes.has('is-lv2'),false);
 
-  // A server-confirmed credit converts the original personal code card.
+  // A server-confirmed credit converts the newly restored Lv1 personal code card.
   returned={link:referral,shortLink,level:2,validReferrals:1,provisional:true};
-  emit('focus');await tick();
+  emit('beagu:identity-ready',{detail:{visitor,code,bound:false}});await tick();
   assert.equal(el.challengeIdentityTitle.textContent,'추천으로 발급된 개인 Lv.2 참여코드');
   assert.equal(el.copyIdentityCode.hidden,false);
   assert.equal(el.certificateLevelBanner.textContent,'Lv.2 챌린지 달성');

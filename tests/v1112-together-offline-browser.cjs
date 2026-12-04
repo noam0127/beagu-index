@@ -45,10 +45,10 @@ async function routes(page,tracker){
   if(name==='beagu-level-api'){
    if(body.action==='login'){
     if(body.code===common)return respond(200,{token:token1,level:1,provisional:false});
-    if(body.code===code&&tracker.allowLv2)return respond(200,{token:token2,level:2,provisional:true});
+    if(body.code===code&&tracker.allowLv2)return respond(200,{token:token2,level:2,provisional:false});
     return respond(401,{error:'INVALID_CODE'});
    }
-   if(body.action==='verify')return tier?respond(200,{level:tier,provisional:tier===2}):respond(401,{error:'AUTH_REQUIRED'});
+   if(body.action==='verify')return tier?respond(200,{level:tier,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()}):respond(401,{error:'AUTH_REQUIRED'});
    if(body.action==='logout'){tracker.sessionPromoted=false;return respond(200,{ok:true});}
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
    if(body.action==='ranked_schools'){tracker.searchTiers.push(tier);return respond(200,{schools:[{...school,housing_price_won:tier>=1?school.housing_price_won:null}],total:1});}
@@ -58,9 +58,9 @@ async function routes(page,tracker){
   if(name==='beagu-challenge-identity'){
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
    tracker.identityRequests++;
-   if(tracker.crossDevice&&token===token1)return respond(200,{participantNo:888,identityCode:'B2C3D4E5F6',visitorId:otherVisitor});
-   if(tracker.crossDevice&&token===token2)return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor});
-   return respond(200,{participantNo:777,identityCode:code,visitorId:body.visitor});
+   if(tier===2){assert.equal(Object.hasOwn(body,'visitor'),false,'Bound identity is determined by session');return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:true});}
+   if(tracker.crossDevice&&token===token1)return respond(200,{participantNo:888,identityCode:'B2C3D4E5F6',visitorId:otherVisitor,lv2Access:false});
+   return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:false});
   }
   if(name==='beagu-referral-link-v1'){
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
@@ -68,9 +68,12 @@ async function routes(page,tracker){
      assert.equal(body.visitor,otherVisitor);assert.equal(body.identityCode,'B2C3D4E5F6');
      return respond(200,{link:'https://baeguindex.com/survey.html?ref='+'d'.repeat(64),shortLink:'https://baeguindex.com/r/#Other123',validReferrals:0,level:1,provisional:false});
    }
-   if(tracker.crossDevice&&token===token2){
+   if(tier===2){
      assert.equal(body.visitor,ownerVisitor);assert.equal(body.identityCode,code);
-     return respond(200,{link:fullLink,shortLink:publicLink,validReferrals:3,level:2,provisional:true});
+     assert.equal(Object.hasOwn(body,'deviceSecret'),false,'Bound referral must not use device secret');
+     const count=tracker.crossDevice?3:tracker.count;
+     if(count<1)return respond(403,{error:'OWNERSHIP_VERIFICATION_FAILED'});
+     return respond(200,{link:fullLink,shortLink:publicLink,validReferrals:count,level:2,provisional:true});
    }
    assert.equal(body.identityCode,code);tracker.referralRequests++;if(tracker.promoted&&tracker.count>=1&&token===token1)tracker.sessionPromoted=true;
    return respond(200,{link:fullLink,shortLink:publicLink,validReferrals:tracker.count,level:tracker.promoted?2:1,provisional:tracker.promoted});
@@ -199,7 +202,9 @@ async function search(page,level){
   await goto(page,'challenge.html');
   await page.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='1');
   assert.equal(await page.locator('#beaguParticipationOverlay').isHidden(),true);
+  tracker.count=1; // Personal Lv2 must have an earned referral on the server.
   await login(page,code,2);
+  await waitText(page,'#challengeReferralCount','1건');
   await page.locator('#togetherIdentityDetails summary').click();
   await waitText(page,'#challengeLoginCode',code);
   assert.equal(await page.locator('#challengeLoginCodePanel').isVisible(),true);
@@ -209,7 +214,7 @@ async function search(page,level){
   await page.reload();await waitText(page,'#challengeLoginCode',code);
   await page.locator('#togetherIdentityDetails summary').click();
   assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
-  await waitText(page,'#challengeReferralCount','0건');
+  await waitText(page,'#challengeReferralCount','1건');
   await waitText(page,'#togetherReferralState','Lv.2 인증 완료');
   assert.equal(await page.locator('#certificate').getAttribute('data-level'),'2');
   await fit(page);

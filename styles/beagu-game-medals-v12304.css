@@ -317,3 +317,28 @@ body.beagu-page-report #reportSchoolBasics .beagu-report-name-row>.beagu-honor-d
  box-sizing:border-box;width:40px;height:14px;min-height:14px;max-height:14px;padding:1px 3px;
  font-size:9px;letter-spacing:0;white-space:nowrap;overflow-wrap:normal;word-break:normal
 }
+
+/* v1.26.03 R1: keep school-name/award layout independent of viewer level.
+   The rightmost heart + eye group occupies one non-wrapping grid cell. */
+body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name{
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+ align-items:start!important;column-gap:6px!important;min-width:0
+}
+body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden])){
+ grid-template-columns:minmax(0,max-content) 24px minmax(max-content,1fr)!important
+}
+body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card.school-glory-card .school-name>.glory-header-meta.school-count-pair{
+ display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-end!important;justify-self:end;align-self:start;
+ min-width:max-content;max-width:none;width:max-content;gap:5px;white-space:nowrap;margin:0
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pair>:is(.school-like-button,.school-view-count){
+ display:inline-flex;align-items:center;flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;
+ width:auto!important;min-width:0;max-width:none;margin:0;padding:0;min-height:44px!important
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pair :is(.school-like-count,.school-view-number){
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums
+}
+
+/* Preserve the existing 44px interactive target without moving the right-aligned metrics. */
+body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pair>.school-like-button{min-width:44px!important;justify-content:center}

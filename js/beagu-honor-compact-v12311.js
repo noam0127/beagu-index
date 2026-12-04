@@ -21,17 +21,19 @@ function validate(payload,id=null){
  if(selected){const listed=top.find(r=>r.schoolId===selected.schoolId);if(listed&&JSON.stringify(listed)!==JSON.stringify(selected))return null;if(!listed&&selected.rank!==null&&selected.rank<=10&&!payload.omittedTies)return null;}
  return {top,selected,omittedTies:payload.omittedTies,editionId:payload.editionId};
 }
-function createController({read,session,render,clear,timeoutMs=8000}){
+function createController({read,session,render,clear,status=()=>{},timeoutMs=8000}){
  let generation=0,abort=null,activeToken=null;
  function invalidate(){generation++;if(abort)abort.abort();abort=null;activeToken=null;clear();}
  async function refresh(id){
   invalidate();const auth=session();if(auth?.level!==2||typeof auth.token!=="string"||!/^[a-f0-9]{64}$/.test(auth.token)||typeof read!=="function")return false;
   const ticket=generation;activeToken=auth.token;const ctrl=new AbortController();abort=ctrl;let timer;
+  const current=()=>{const now=session();return ticket===generation&&now?.level===2&&now.token===auth.token;};
+  status('loading');
   try{
    const raw=await Promise.race([Promise.resolve().then(()=>read({schoolId:id,token:auth.token,signal:ctrl.signal})),new Promise((_,reject)=>{timer=setTimeout(()=>{ctrl.abort();reject(Error("HONOR_TIMEOUT"));},timeoutMs);})]);
-   const now=session();if(ticket!==generation||now?.level!==2||now.token!==auth.token)return false;
-   const data=validate(raw,id);if(!data)return false;render(data);return true;
-  }catch{return false;}finally{clearTimeout(timer);if(abort===ctrl)abort=null;}
+   if(!current())return false;
+   const data=validate(raw,id);if(!data){activeToken=null;status('invalid');return false;}render(data);return true;
+  }catch(e){if(current()){activeToken=null;status(e?.status===401||e?.status===403?'locked':e?.status===429?'limited':'error');}return false;}finally{clearTimeout(timer);if(abort===ctrl)abort=null;}
  }
  return Object.freeze({refresh,invalidate,active:()=>activeToken!==null});
 }

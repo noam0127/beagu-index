@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.26.02",
-  "name": "막힘 없는 코트",
-  "summary": "막힘 없는 코트 · 학교검색 조회 점수제 및 분당·일일 누적 한도 폐지 후보, 동시 요청·교육지원청·공시가격 일괄 조회 최적화, 인증 및 공개 철회 보호 강화 · 정적 명부 연결 보류 · 서버 적용 별도 승인",
-  "branch": "dev/v1.26.02-unblocked-court-r22",
+  "version": "v1.26.03",
+  "name": "빛나는 코트",
+  "summary": "빛나는 코트 · 공통 카드 및 인증 팝업 정렬, 개인 챌린지 기록 복원, 참여 연도 수 기준 훈장, 명예의 전당 인증·집계 및 모바일 UI 개선, 기존 명예 아이템 30종 도감. 운영 명부 연결 및 기존 서버 활성화는 별도 승인·검증 필요. 신규 배지 및 신규 DB·RPC 제외.",
+  "branch": "dev/v1.26.03-shining-court-r10",
   "baseline": {
-    "version": "v1.26.01",
-    "sha": "6574efed8c295b5864240d2f12f4623a956b063d"
+    "version": "v1.26.02",
+    "sha": "ec5873d18117a2bf506fb30c44faa8987ff59692"
   },
-  "scope_type": "school-search-read-admission",
+  "scope_type": "honor-challenge-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

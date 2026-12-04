@@ -29,3 +29,95 @@ a.beagu-game-medal{text-decoration:none}
 .beagu-honor-result-slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0;margin:6px 0}
 .beagu-honor-result-slot:empty{display:none}.beagu-honor-result-slot>.beagu-honor-list-slot{max-width:100%}
 .beagu-honor-result-slot a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+
+/* R6: separate the honor score, participation years and actual game records. */
+.honor-page .honor-stat,.honor-page .honor-year{display:flex;flex-direction:column;gap:2px;text-align:center;min-width:0}
+.honor-page .honor-stat .honor-score{font-size:18px}.honor-page .honor-stat .honor-status,.honor-page .honor-year .honor-status{font-size:12px}
+.honor-page .honor-year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.honor-page .honor-year-grid>div{padding:8px 3px;overflow-wrap:anywhere}
+.honor-page .honor-game-records{display:grid;gap:0}.honor-page .honor-record-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #e3e9f1}
+.honor-page .honor-record-value{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.honor-page .honor-rank-breakdown{grid-column:2/-1;font-size:12px;color:#586b82;margin:0;overflow-wrap:anywhere}
+@media(max-width:360px){.honor-page .honor-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* R7: static catalog; scoped artwork sizes, without modifying certificate/card CSS. */
+.honor-page .honor-guide-group{margin:12px 0;border-top:1px solid #dce5f0;padding-top:10px}
+.honor-page .honor-guide-group summary{font-weight:750;cursor:pointer;padding:8px 0}
+.honor-page .honor-catalog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.honor-page .honor-catalog-item{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;padding:10px 6px;border:1px solid #e3e9f1;border-radius:10px;min-width:0}
+.honor-page .honor-catalog-art{display:flex;justify-content:center;align-items:center;min-width:0}
+.honor-page .honor-catalog-art .beagu-honor-medal svg{width:40px;height:48px}
+.honor-page .honor-catalog-art .beagu-game-medal{width:54px;height:48px;cursor:default}
+.honor-page .honor-catalog-art .beagu-game-medal svg{width:48px;height:38px}
+.honor-page .honor-catalog-art .clean-ordinal-medal{display:flex;justify-content:center;align-items:center;flex-direction:column}
+.honor-page .honor-catalog-art .clean-ordinal-medal svg{width:60px;height:auto}
+.honor-page .honor-catalog-art .clean-medal-label{display:none}
+.honor-page .honor-referral-icon{color:#6935ac}
+.honor-page .honor-referral-icon[data-tone="gold"]{color:#96702d}
+.honor-page .honor-referral-icon[data-tone="silver"]{color:#718399}
+.honor-page .honor-catalog-copy{min-width:0;overflow-wrap:anywhere}
+.honor-page .honor-catalog-copy p{font-size:12px;line-height:1.5;margin:3px 0}
+@media(max-width:550px){.honor-page .honor-catalog-list{grid-template-columns:minmax(0,1fr)}}
+
+/* R8: shared header above a compact, page-scoped honor layout. */
+body.beagu-page-honor{margin:0;background:#f5f7fb;color:#243653}
+body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0 auto;padding:14px 16px 28px;font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+.beagu-page-honor .honor-hero{padding:20px 14px;margin:0 0 14px;border-radius:16px;background:#172c49;color:#fff;text-align:center}
+.beagu-page-honor .honor-hero h1{margin:3px 0 4px;color:#fff;font-size:clamp(25px,6vw,32px);line-height:1.3;letter-spacing:-.045em}
+.beagu-page-honor .honor-hero p{margin:0 0 8px;color:#e4eaf4;font-size:14px}
+.beagu-page-honor .honor-hero-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid #d5bb7e;border-radius:10px;color:#f2d99d;text-decoration:none;font-size:13px;font-weight:700}
+.beagu-page-honor .honor-panel{margin:12px 0;padding:16px;border:1px solid #dce5f0;border-radius:14px;min-width:0;background:#fff;box-shadow:0 2px 8px #24365308}
+.beagu-page-honor .honor-panel h2{font-size:clamp(18px,4.8vw,22px);line-height:1.4;letter-spacing:-.035em;overflow-wrap:anywhere;margin:0 0 10px}
+.beagu-page-honor .honor-panel h3{font-size:16px;line-height:1.4;margin:20px 0 8px}
+.beagu-page-honor .honor-school-panel>.honor-rank-awards{margin:0 0 12px;min-height:36px}
+.beagu-page-honor .honor-school-stats{gap:8px;margin:10px 0}
+.beagu-page-honor .honor-school-stats .honor-stat{padding:11px 5px;background:#f1f5fb;border:1px solid #e1e8f3;justify-content:center}
+.beagu-page-honor .honor-school-stats .honor-stat-total{background:#fbf5e6;border-color:#e7d4a9;color:#73521b}
+.beagu-page-honor .honor-stat .honor-score{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+.beagu-page-honor .honor-stat .honor-status{font-size:12px;line-height:1.4}
+.beagu-page-honor .honor-year-grid{gap:5px}
+.beagu-page-honor .honor-year-grid .honor-year{padding:9px 3px;min-height:64px;background:#f2f5f9;border:1px solid #e2e8f0}
+.beagu-page-honor .honor-year-grid .honor-year-present{background:#edf5ff;border-color:#bfd5f3;color:#24579b}
+.beagu-page-honor .honor-year .honor-status{font-size:11px;line-height:1.35;word-break:keep-all}
+.beagu-page-honor .honor-record-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0;font-size:13px}
+.beagu-page-honor .honor-record-value{font-size:13px;white-space:normal;word-break:keep-all}
+.beagu-page-honor .honor-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 12px;border:1px solid #28579b;border-radius:10px;font:700 14px/1.4 system-ui,sans-serif;cursor:pointer}
+.beagu-page-honor .honor-rank{grid-template-columns:38px minmax(0,1fr) max-content;gap:6px 8px;padding:12px 0}
+.beagu-page-honor .honor-rank-number{color:#53647d;font-variant-numeric:tabular-nums}
+.beagu-page-honor .honor-rank-leading .honor-rank-number{color:#8a6423}
+.beagu-page-honor .honor-rank-name{font-size:14px;font-weight:750;min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none}
+.beagu-page-honor .honor-rank>.honor-score{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.beagu-page-honor .honor-rank .honor-rank-awards{gap:4px;min-width:0}
+.beagu-page-honor .honor-rank-breakdown{font-size:12px;line-height:1.45}
+.beagu-page-honor .honor-guide-group summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#f0f4fa;border-radius:9px;list-style:none}
+.beagu-page-honor .honor-guide-group summary::-webkit-details-marker{display:none}
+.beagu-page-honor .honor-guide-group summary::after{content:"+";font-size:20px;line-height:1;flex:none;color:#53647d}
+.beagu-page-honor .honor-guide-group[open] summary::after{content:"−"}
+.beagu-page-honor .honor-catalog-list{gap:8px}
+.beagu-page-honor .honor-catalog-item{grid-template-columns:64px minmax(0,1fr);padding:12px 8px;gap:10px;background:#fff}
+.beagu-page-honor .honor-catalog-copy strong{display:block;font-size:14px;line-height:1.4}
+.beagu-page-honor .honor-catalog-copy p{font-size:13px;line-height:1.5;word-break:keep-all}
+.beagu-page-honor .honor-status{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.beagu-page-honor #honor-guide{scroll-margin-top:90px}
+.beagu-page-honor .honor-page :is(a,button,summary):focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+@media(max-width:390px){
+ body.beagu-page-honor>.honor-page{padding:10px 12px 24px}
+ .beagu-page-honor .honor-panel{padding:12px}
+ .beagu-page-honor .honor-hero{padding:16px 12px}
+ .beagu-page-honor .honor-rank{grid-template-columns:32px minmax(0,1fr) max-content;gap:5px 6px}
+ .beagu-page-honor .honor-rank>.honor-score{font-size:13px}
+ .beagu-page-honor .honor-catalog-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:340px){.beagu-page-honor .honor-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){
+ body.beagu-page-honor{background:#101827;color:#edf4ff}
+ body.beagu-page-honor>.honor-page{color:#edf4ff}
+ .beagu-page-honor .honor-panel,.beagu-page-honor .honor-catalog-item{background:#172334;border-color:#46586d;color:#edf4ff}
+ .beagu-page-honor .honor-status,.beagu-page-honor .honor-rank-breakdown,.beagu-page-honor .honor-rank-number,.beagu-page-honor .honor-page footer{color:#bccbde}
+ .beagu-page-honor .honor-rank .honor-rank-name{color:#b9d1ff}
+ .beagu-page-honor .honor-school-stats .honor-stat,.beagu-page-honor .honor-year-grid .honor-year,.beagu-page-honor .honor-guide-group summary{background:#24354a;border-color:#52647d;color:#edf4ff}
+ .beagu-page-honor .honor-school-stats .honor-stat-total{background:#493b22;border-color:#b2995e;color:#ffe1a0}
+ .beagu-page-honor .honor-year-grid .honor-year-present{background:#243c5d;border-color:#7d9bc4;color:#d2e4ff}
+ .beagu-page-honor .honor-rank-leading .honor-rank-number{color:#edcd84}
+ .beagu-page-honor .honor-guide-group,.beagu-page-honor .honor-rank,.beagu-page-honor .honor-record-line{border-color:#46586d}
+ .beagu-page-honor .honor-guide-group summary::after{color:#d4e0ef}
+}
