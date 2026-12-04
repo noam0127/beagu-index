@@ -49,6 +49,7 @@
     pending.set(id,info);
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null}
     if(node && !node.hidden)setMessage();
+    else if(options?.immediate){if(openTimer)clearTimeout(openTimer);show();}
     else if(!openTimer)openTimer=setTimeout(show,DELAY_MS);
     info.expire=setTimeout(()=>finish(id),timeoutMs);
     return id;
@@ -80,7 +81,7 @@
     return true;
   }
   document.addEventListener('click',event=>{
-    if(validNavigation(event))start('페이지를 이동하고 있습니다…',{timeoutMs:11000});
+    if(validNavigation(event))start('페이지를 이동하고 있습니다…',{timeoutMs:11000,immediate:true});
   });
   window.addEventListener('pageshow',event=>{if(event.persisted)clearAll()});
   window.addEventListener('pagehide',clearAll);
