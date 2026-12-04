@@ -1895,7 +1895,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       const id=String(state.school.school_id);
       // The public latest-only path performs no 2026 database read; its
       // extra render can clear the signed read's error state.
-      try{refreshRegisteredMbti();if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
+      try{refreshRegisteredMbti();refreshReportGameAwards();if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
@@ -1979,16 +1979,13 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     state.school=school;state.years=years;state.yearLookupError=false;state.historicalLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
-  let honorGeneration=0;
   function clearHonorMembership(){
-    honorGeneration++;state.honorMembership=null;
     document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());
   }
-  function honorContextCurrent(g,serial,id,token){return g===honorGeneration&&serial===state.reportSerial&&String(state.school?.school_id)===id&&state.tier===2&&state.authLevel===2&&!!token&&state.authToken===token&&remembered()===token&&!document.hidden&&!state.demo;}
   function renderHonorMembership(){
     const s=state.school;if(!s)return;
     const level=state.authToken&&state.authToken===remembered()&&!state.demo?Math.min(state.tier,state.authLevel||0):0;
-    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,level===2&&!document.hidden?state.honorMembership:null);
+    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,null);
   }
   async function refreshHonorOnly(id){
     if(String(state.school?.school_id)===id)renderHonorMembership();
@@ -2003,13 +2000,17 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
   window.addEventListener('beagu:level-state-change',()=>{registeredMbtiDetail?.clear();clearHonorMembership();});
   window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();clearHonorMembership();state.reportSerial++;});
-  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
-  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();});
+  function refreshReportGameAwards(){
+    const s=state.school;if(!s)return;
+    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0,demo:state.demo});
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();refreshReportGameAwards();}});
+  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();refreshReportGameAwards();});
   function render(){if(!state.school)return;
     refreshRegisteredMbti();
     const s=state.school;
     renderHonorMembership();
-    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0,demo:state.demo});
+    refreshReportGameAwards();
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
     promptPanel.dataset.schoolId=!state.demo&&/^[A-Z0-9]{7}$/.test(String(s.school_id))?String(s.school_id):'';
