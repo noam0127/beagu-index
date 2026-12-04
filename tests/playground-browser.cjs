@@ -15,7 +15,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
    for(const tier of [0,1,2]){
     const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
     try{
-     await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&tier)sessionStorage.setItem('beagu-level-session-v1','a'.repeat(64))},{origin,tier});
+     await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64))},{origin,tier});
      await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.pathname.endsWith('/functions/v1/beagu-level-api')&&url.hostname.endsWith('.supabase.co')){
