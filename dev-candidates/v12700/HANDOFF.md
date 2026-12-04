@@ -19,3 +19,13 @@ Base: 5bd3875de545aff9499d87e75396c52f69fe597e (v1.23.06 candidate). Do not trea
 
 ## Evidence
 R1 structural checks: 7 initial conditions true. R2/R6 formatter: 7 assertions. R3 exact final URL classifier: 16 Node cases + syntax, earlier prototype 24 cases not counted as final regression. R4/R5: 15 isolated assertions. Full admin-browser verification, server integration, formal CI and registration eligibility not established.
+
+
+## Lightweight scope override (v1.27.00)
+Preserved prior head fa89ae02e0d4a0eec0af01d1d9af66701dd2f421; prior tests are historical evidence, not rerun.
+- Active release scope: admin category navigation, quick links, existing metrics and AI/device data, on-load report using existing authorized aggregates, official search-tool links and inactive Forms UTM preparation.
+- Removed the new traffic response field and restored the existing dashboard Edge Function byte-for-byte to base 5bd3875de545aff9499d87e75396c52f69fe597e. No server deployment required by this lightweight change. Removed the unused new traffic renderer and empty table; no new network request.
+- Archived candidate classifier, API adapter, aggregation/SQL and policy notes remain in history/repository but are NOT in the integration allowlist; do not activate, migrate, deploy or bundle them. Privacy notice revision, retention changes, automatic keyword retrieval and new storage are deferred. Individual conversion is excluded.
+- Existing report is generated on page load/period selection, not a new scheduled report. No actual Forms count until separately approved. Existing admin role gate unchanged; navigation cannot reveal hidden/inert sections.
+- Integration allowlist: admin.html and js/beagu-admin-access-v1.js only; adapt to latest completed predecessor, preserve its server and assets. No new CI, Chromium, DB, Edge Function, or Vercel. Actual desktop/mobile browser and integrated registration not yet verified.
+- New lightweight source assertions: 12/12. Static only, not live verification. 
