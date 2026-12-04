@@ -342,7 +342,9 @@
     renderTelemetryHealth(payload.telemetry_health);
   }
   function refreshLiveSafely(){
-    void refreshLiveTraffic().catch(()=>{
+    const request=refreshLiveTraffic(),seq=liveSeq,requestedPeriod=period;
+    void request.catch(()=>{
+      if(seq!==liveSeq||requestedPeriod!==period||$("adminDashboard").hidden)return;
       $("adminLiveAsOf").textContent="실시간 통계를 갱신하지 못했습니다. 연결과 관리자 인증을 확인하세요.";
       $("adminOnlineCount").textContent="확인 불가";
       drawVisit127("adminHourlyChart",null,"회","");
@@ -390,7 +392,7 @@
     set('adminMeasurementStatus',state.status);
     set('adminAiVisitors',ready?val(data.ai_visitors):'—');
     set('adminAiShare',ready?pct(data.ai_visitors,data.visitors):'—');
-    set('adminMobileShare',ready?pct((data.devices||[]).find(x=>x.device==='mobile')?.visits||0,data.visits):'—');
+    set('adminMobileShare',ready&&Array.isArray(data.devices)?pct(data.devices.find(x=>x.device==='mobile')?.visits??0,data.visits):'—');
     set('adminMeasuredVisits',state.measured===null?'—':val(state.measured));
     const labels={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity',copilot:'Copilot',mobile:'모바일',desktop:'데스크톱',tablet:'태블릿',unknown:'미확인',ios:'iOS/iPadOS',android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',chromeos:'ChromeOS'};
     const label=x=>Object.hasOwn(labels,x)?labels[x]:String(x||'미확인');
@@ -455,6 +457,7 @@
     renderMeasurement(null);
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
     clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
+    try{
     const {data,error}=await auth.getSession();
     if(error||!data?.session?.access_token)throw new Error("session_required");
     const response=await fetch(SUPABASE_URL+"/functions/v1/beagu-admin-dashboard-v1",{
@@ -468,6 +471,13 @@
     if(!payload.analytics||typeof payload.analytics!=="object")throw Error("invalid_response");
     displayDashboard(payload.analytics);
     refreshLiveSafely();
+    }catch(error){
+      if(seq!==requestSeq||$("adminDashboard").hidden)return;
+      drawVisit127("adminVisitChart",null,"명","");drawVisit127("adminHourlyChart",null,"회","");
+      renderMeasurement(null);clearReport127("통계 조회 실패 · 미집계");
+      $("adminDataAsOf").textContent="통계 조회 실패 · 이전 수치와 구분";
+      throw error;
+    }
   }
   document.querySelectorAll("[data-period]").forEach(button=>button.addEventListener("click",async()=>{
     period=button.dataset.period;
