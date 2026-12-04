@@ -17,7 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
@@ -124,7 +124,18 @@
   let publicIndex = new Map(), publicStaticAvailable = false, publicLoadError = false;
   let current2026 = new Map();
   let officialBasicsIndex=new Map(),officialBasicsAvailable=false;
-  function loadOfficialBasics(){return window.BeaguPublicSchoolBasics2026.index().then(m=>{officialBasicsIndex=m;officialBasicsAvailable=true;}).catch(e=>console.warn('2026 공식 기본정보 파일 조회 실패',e));}
+  let officialBasicsPending=null;
+  function loadOfficialBasics(){
+    if(officialBasicsAvailable)return Promise.resolve();
+    if(officialBasicsPending)return officialBasicsPending;
+    const task=Promise.resolve().then(()=>window.BeaguPublicSchoolBasics2026.index()).then(m=>{
+      if(!(m instanceof Map)||!m.size)throw Error('OFFICIAL_BASICS_UNAVAILABLE');
+      officialBasicsIndex=m;officialBasicsAvailable=true;
+    }).catch(e=>console.warn('2026 공식 기본정보 파일 조회 실패',e));
+    officialBasicsPending=task;
+    const clear=()=>{if(officialBasicsPending===task)officialBasicsPending=null;};
+    void task.then(clear,clear);return task;
+  }
   const basicsReady=loadOfficialBasics();
   // Only signed API-approved 2026 values can refresh on an active search page.
   let visiblePageSchools=[];
@@ -311,7 +322,7 @@
       }
     }
     const {response,data}=await task;
-    if(generation!==authGeneration||requestToken!==session){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
+    if(generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
     if (response.status === 401 || (response.status === 403 && data.error !== 'LEVEL2_REQUIRED' && data.error !== 'ACCESS_DENIED')) {
       const error = new Error('인증 만료'); error.unauthorized = true; throw error;
     }

@@ -4,6 +4,7 @@ import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edit
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {createReadAdmission,isLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
+import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
@@ -44,6 +45,7 @@ async function check(req:Request){
 const readAdmission=createReadAdmission();
 const actorOccupancy=createActorOccupancy();
 const references=createReferenceInflight();
+const officeDirectory=createOfficeDirectoryInflight(admin);
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -308,10 +310,8 @@ Deno.serve(async(req:Request)=>{
    if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
    const region=typeof body.region==='string'?body.region.trim():'';
    if(!/^[가-힣A-Za-z·\s]{2,24}$/.test(region))return send({error:'INVALID_REGION'},400,origin);
-   const {data,error}=await admin.from('beagu_lv1_office_directory')
-     .select('support_office').eq('sido_standard',region).order('support_office',{ascending:true}).limit(300);
-   if(error)return send({error:'OFFICE_UNAVAILABLE'},503,origin);
-   return send({offices:(data||[]).map((x:any)=>String(x.support_office)).filter((v:string)=>v.length>0&&v.length<=100)},200,origin);
+   try{return send({offices:await officeDirectory.read(region)},200,origin);}
+   catch{return send({error:'OFFICE_UNAVAILABLE'},503,origin);}
   }
   if(body.action==='ranked_schools'){
    if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
