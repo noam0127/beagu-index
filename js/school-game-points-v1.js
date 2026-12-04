@@ -6,7 +6,17 @@ const hostRequests=new WeakMap(),pendingTotals=new Map();
 async function readTotals(schoolIds){
  const ids=[...new Set(schoolIds.map(String).filter(id=>ID.test(id)))];
  const client=typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient;
- if(!client)throw Error('POINTS_UNAVAILABLE');
+ // Honor hall can reuse the existing public RPC without loading the full SDK.
+ const readBatch=async batch=>{
+  if(client)return client.rpc('beagu_school_game_points',{p_school_ids:batch});
+  if(typeof SUPABASE_URL!=='string'||typeof SUPABASE_PUBLISHABLE_KEY!=='string')throw Error('POINTS_UNAVAILABLE');
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);
+  try{
+   const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/beagu_school_game_points',{method:'POST',credentials:'omit',cache:'no-store',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_school_ids:batch}),signal:ctrl.signal});
+   if(!res.ok)throw Error('POINTS_UNAVAILABLE');
+   return {data:await res.json(),error:null};
+  }finally{clearTimeout(timer);}
+ };
  const key=JSON.stringify([...ids].sort());
  if(pendingTotals.has(key))return pendingTotals.get(key);
  const task=(async()=>{
@@ -14,7 +24,7 @@ async function readTotals(schoolIds){
  const batches=[];for(let i=0;i<ids.length;i+=40)batches.push(ids.slice(i,i+40));
  for(let i=0;i<batches.length;i+=4){
   await Promise.all(batches.slice(i,i+4).map(async batch=>{
-   const {data,error}=await client.rpc('beagu_school_game_points',{p_school_ids:batch});
+   const {data,error}=await readBatch(batch);
    if(error||!Array.isArray(data))throw Error('POINTS_UNAVAILABLE');
    for(const r of data){if(r&&batch.includes(r.school_id)&&r.points!==null&&r.points!==undefined&&r.points!==''&&Number.isSafeInteger(Number(r.points))&&Number(r.points)>=0)totals.set(r.school_id,Number(r.points));}
   }));
