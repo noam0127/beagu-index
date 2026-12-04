@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
    for(const content of [...cssFiles,css,clean])await page.addStyleTag({content});
    await page.evaluate(s=>{
     window.SUPABASE_URL='https://fixture.invalid';window.beaguVisitor='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
-    sessionStorage.setItem('beagu-level-session-v1','b'.repeat(64));localStorage.setItem('beagu-referral-device-secret-v1','c'.repeat(64));
+    localStorage.setItem('beagu-level-session-v1','b'.repeat(64));localStorage.setItem('beagu-referral-device-secret-v1','c'.repeat(64));
     document.querySelector('#challengeAccessPanel').setAttribute('data-auth-level',String(s.level));document.querySelector('#challengeProtected').hidden=false;
     window._captures=[];window._shares=[];window._count=s.count;window._promoted=s.promoted;
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async data=>{window._shares.push(data)}}});
@@ -26,7 +26,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
    // Hold a real UI refresh while parsing its response, then revoke access.
    await page.evaluate(()=>{window._staleReleased=false;window.fetch=async()=>({ok:true,status:200,json:()=>new Promise(resolve=>{window._releaseStale=()=>{resolve({link:'https://baeguindex.com/survey.html?ref='+'d'.repeat(64),level:2,validReferrals:99,provisional:true});window._staleReleased=true;}})});window.dispatchEvent(new Event('focus'));});
    await page.waitForFunction(()=>typeof window._releaseStale==='function');
-   await page.evaluate(()=>{sessionStorage.removeItem('beagu-level-session-v1');document.querySelector('#challengeAccessPanel').setAttribute('data-auth-level','0');window.dispatchEvent(new Event('beagu:challenge-access-revoked'));window._releaseStale();});
+   await page.evaluate(()=>{localStorage.removeItem('beagu-level-session-v1');document.querySelector('#challengeAccessPanel').setAttribute('data-auth-level','0');window.dispatchEvent(new Event('beagu:challenge-access-revoked'));window._releaseStale();});
    await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,20)));
    assert.equal(await page.locator('#capture').isDisabled(),true);assert.equal(await page.locator('#certificateMilestone').isVisible(),false);assert.equal(await page.locator('#shareChallengeReferral').isVisible(),false);assert.equal(await page.locator('#challengeReferralLink').inputValue(),'');
    console.log('PASS milestone viewport='+width+' ordinal='+scenario.ordinal+' level='+scenario.level+' promoted='+scenario.promoted);
