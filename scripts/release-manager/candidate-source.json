@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.24.00",
-  "name": "나를 이해하는 코트",
-  "summary": "나를 이해하는 코트 · 학교 상세 맞춤형 AI 상담사, 한 번 복사·네 가지 상담, Lv.2 승인 2026 학교 및 전국·지역 비교, 편집본 갱신 안내 · 기존 인증·비공개 보호 · 신규 DB 및 서버 변경 없음",
-  "branch": "dev/v1.24.00-ai-guided-after-v12313",
+  "version": "v1.25.01",
+  "name": "자유로운 코트",
+  "summary": "자유로운 코트 · 선생님배구 빠른 점프, 최고점 체공, 공중 좌우 감속 및 PC 공중 대시 방향 전환 · 기존 모바일 터치·드래그, 듀스, AI 상담 및 권한 유지 · 연대 필살기 제외 · 신규 DB·서버 변경 없음",
+  "branch": "dev/v1.25.01-free-court-after-v12400",
   "baseline": {
-    "version": "v1.23.13",
-    "sha": "0c4ba729347974f3af80b323b52e6949f871595f"
+    "version": "v1.24.00",
+    "sha": "3313a52eb0b4ee2f0e0d83e16e37ad40334acd5b"
   },
-  "scope_type": "ai-guided-counselor",
+  "scope_type": "volleyball-air-steering",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
