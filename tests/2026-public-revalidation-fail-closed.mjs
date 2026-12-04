@@ -29,7 +29,10 @@ assert.match(compare,/requested\.forEach\(id=>\{\s*state\.public2026\.delete\(id
 assert.match(compare,/cached\.items\[2026\]=\{\}/);
 assert.match(compare,/cached\.summaries\[2026\]=\[\]/);
 assert.match(compare,/if\(epoch!==state\.authEpoch\|\|token!==state\.sessionToken\)return/);
-assert.match(report,/if\(latestOnly\)\{\s*\/\/ A withdrawn 2026 publication[\s\S]*?state\.years\['2026'\]\.percentile=null/);
+// A failed signed recheck must clear protected 2026 state on both full and latest-only reads.
+assert.match(report,/\}catch\(error\)\{\s*if\(serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*clearHonorMembership\(\);/);
+assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
+assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
 assert.match(read('statistics.html'),releaseContract.compare(JSON.parse(read('release-candidate.json')).version,'v1.23.09')>=0?/js\/statistics-compare\.js\?v=12309-session"/:releaseContract.hasFeature('representativePrivacy',JSON.parse(read('release-candidate.json')).version)?/js\/statistics-compare\.js\?v=representative-v2(?:-[A-Za-z0-9]+)*"/:/js\/statistics-compare\.js\?v=11205-privacy-deferred/);
@@ -65,7 +68,7 @@ assert.equal(released.some(x=>['Q31','Q51'].includes(x.questionId)),false);
 // Dynamic browser renderer regression: even if stale values are supplied by
 // a caller, an unavailable approval recheck must show NO old Q01 answer.
 const start=search.indexOf('  function renderYear(');
-const stop=search.indexOf('  function percentile2026(',start);
+const stop=search.indexOf('  function metricValue(',start);
 assert.ok(start>0&&stop>start);
 class Node{
   constructor(tag,cls='',value=''){
@@ -95,7 +98,7 @@ assert.ok(all.some(x=>x.className==='beagu-year-error'));
 assert.ok(all.some(x=>x.className==='year-2026-button'));
 assert.ok(!JSON.stringify(host).includes('stale secret'));
 assert.ok(!JSON.stringify(host).includes(q01.options[0]));
-const lv1=new Node('div');draw(lv1,2026,[],null,'ABC1234',[],null,null,'error',[],[],1);assert.ok(JSON.stringify(lv1).includes('beagu-year-error'));assert.ok(JSON.stringify(lv1).includes('year-2026-button'));
+const lv1=new Node('div');draw(lv1,2026,[],null,'ABC1234',[],null,null,'error',[],[],1);assert.ok(JSON.stringify(lv1).includes('beagu-year-release-note'));assert.ok(!JSON.stringify(lv1).includes('year-2026-button'));assert.ok(!JSON.stringify(lv1).includes('beagu-question-block'));
 console.log('PASS: Lv1 and Lv2 2026 caches fail closed');
 
 // Automatic opening must not bypass the school visibility tier or exception hold.
