@@ -213,12 +213,21 @@ function listTrophies(item,id,level,currentLevel){
   if(!wireTrophies(host,id,snapshot,level))host.remove();
  }).catch(()=>host.remove());
 }
-let compactDisplayed=false;
+let compactDisplayed=false,hallManaged=false;
+function setHallStatus(state){
+ const host=doc.getElementById('honor-live');if(!host)return;
+ hallManaged=true;compactDisplayed=false;const ticket=++accessEpoch;
+ const messages={checking:'개인 참여코드 인증을 확인하고 있습니다.',loading:'인증 확인 완료 · 명예의 전당 자료를 불러오는 중입니다.',locked:'개인 Lv.2 참여코드 인증 후 종합 순위를 열람할 수 있습니다.',error:'서버 연결 또는 집계 자료를 확인할 수 없습니다. 다시 시도해 주세요.',limited:'조회 요청이 많습니다. 잠시 후 다시 시도해 주세요.',invalid:'집계 자료의 형식을 확인할 수 없습니다. 다시 시도해 주세요.'};
+ host.replaceChildren();const section=el('section','honor-panel');section.append(el('h2','','명예의 전당 TOP10'),el('p','honor-status',messages[state]||messages.error));host.append(section);
+ if(['error','limited','invalid'].includes(state)){const retry=el('button','honor-action','다시 시도');retry.type='button';retry.addEventListener('click',()=>root.dispatchEvent(new Event('beagu:honor-retry')));section.append(retry);}
+ const id=new URLSearchParams(root.location.search).get('school_id');
+ if(core.idOK(id)){const school=el('section','honor-panel');school.append(el('h2','','선택 학교의 공개 훈장'));const badge=el('span','beagu-honor-public-hall-slot');school.append(badge);const link=el('a','honor-action','학교 상세정보 보기');link.href='school-report.html?school_id='+id;school.append(link);host.prepend(school);void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id);});}
+}
 function bootHall(){
- if(!doc.getElementById("honor-live"))return;
+ if(hallManaged||!doc.getElementById("honor-live"))return;
  const epoch=accessEpoch,id=new URLSearchParams(location.search).get("school_id");
  void loadHistorical().then(ok=>{
-  if(epoch!==accessEpoch||!ok||compactDisplayed)return;
+  if(epoch!==accessEpoch||!ok||compactDisplayed||hallManaged)return;
   const record=historicalRecord(id,0);
   mountHall({policy:historicalPolicy(0),schools:record?[{...record,name:"선택 학교"}]:[]});
  });
@@ -250,6 +259,6 @@ function mountCompact(data){
  if(data.omittedTies)section.append(el("p","honor-status","공동순위 학교 "+data.omittedTies+"개교 추가 · 화면 표시 한도 100개교"));
  host.append(section);return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus});
 bootHall();
 })(window,document);
