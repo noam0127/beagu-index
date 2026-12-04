@@ -84,16 +84,16 @@ function mountHall(payload){
   const section=el("section","honor-panel");section.append(el("h2","",selected.name+"의 훈장"));
   const badgeHost=el("span","beagu-honor-public-hall-slot");section.append(badgeHost);showPublicParticipation(badgeHost,id);
   const trophies=el("div","beagu-game-medals");section.append(trophies);wireTrophies(trophies,id,payload.gameSnapshot,payload.policy.level);
-  if(selected.score!==null)section.append(el("p","honor-score","종합 명예포인트 "+selected.score+" P"));
+  if(selected.score!==null)section.append(el("p","honor-score","학교 명예점수 "+selected.score+"점"));
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;section.append(link);host.append(section);
  }
  const ranks=core.ranking(payload);
  const section=el("section","honor-panel");section.append(el("h2","","명예의 전당 TOP10"));
  if(!ranks)section.append(el("p","honor-status",payload.policy.level<2?"전체 조사기록에 기반한 종합 순위는 Lv.2에서 열람할 수 있습니다.":"검증된 전체 집계가 확인되면 표시됩니다."));
- else if(!ranks.length)section.append(el("p","honor-status","확인된 명예포인트가 없습니다."));
+ else if(!ranks.length)section.append(el("p","honor-status","확인된 학교 명예점수가 없습니다."));
  else for(const row of ranks.filter(r=>r.rank<=10)){
   const line=el("div","honor-rank"),a=el("a","",row.name);a.href="school-report.html?school_id="+row.schoolId;
-  line.append(el("strong","",row.rank+"위"),a,el("span","honor-score",row.score+" P"));
+  line.append(el("strong","",row.rank+"위"),a,el("span","honor-score",row.score+"점"));
   const awards=el("div","honor-rank-awards"),badgeHost=el("span","beagu-honor-public-hall-slot");awards.append(badgeHost);showPublicParticipation(badgeHost,row.schoolId);
   const g=el("span","beagu-game-medals");awards.append(g);wireTrophies(g,row.schoolId,payload.gameSnapshot,payload.policy.level);line.append(awards);section.append(line);
  }
@@ -241,12 +241,12 @@ function mountCompact(data){
  };
  if(data.selected){
   const row=data.selected,section=el("section","honor-panel");
-  section.append(el("h2","",row.name+"의 훈장"));const awards=el("div","honor-rank-awards");drawAwards(row,awards);section.append(awards,el("p","honor-score","종합 명예포인트 "+row.score+" P"),el("p","honor-status","조사 "+row.participationPoints+" P · 게임 "+row.gamePoints+" P"+(row.rank===null?"":" · 공동순위 포함 "+row.rank+"위")));
+  section.append(el("h2","",row.name+"의 훈장"));const awards=el("div","honor-rank-awards");drawAwards(row,awards);section.append(awards,el("p","honor-score","학교 명예점수 "+row.score+"점"),el("p","honor-status","조사 참여 "+row.participationPoints+"점 · 게임 트로피 가산점 "+row.gamePoints+"점"+(row.rank===null?"":" · 공동순위 포함 "+row.rank+"위")));
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+row.schoolId;section.append(link);host.append(section);
  }
  const section=el("section","honor-panel");section.append(el("h2","","명예의 전당 TOP10"));
- if(!data.top.length)section.append(el("p","honor-status","확인된 명예포인트가 없습니다."));
- for(const row of data.top){const line=el("div","honor-rank"),name=el("a","",row.name);name.href="school-report.html?school_id="+row.schoolId;line.append(el("strong","",row.rank+"위"),name,el("span","honor-score",row.score+" P"));const awards=el("div","honor-rank-awards");drawAwards(row,awards);line.append(awards);section.append(line);}
+ if(!data.top.length)section.append(el("p","honor-status","확인된 학교 명예점수가 없습니다."));
+ for(const row of data.top){const line=el("div","honor-rank"),name=el("a","",row.name);name.href="school-report.html?school_id="+row.schoolId;line.append(el("strong","",row.rank+"위"),name,el("span","honor-score",row.score+"점"));const awards=el("div","honor-rank-awards");drawAwards(row,awards);line.append(awards);section.append(line);}
  if(data.omittedTies)section.append(el("p","honor-status","공동순위 학교 "+data.omittedTies+"개교 추가 · 화면 표시 한도 100개교"));
  host.append(section);return true;
 }
