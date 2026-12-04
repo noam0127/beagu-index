@@ -837,9 +837,17 @@
     heading.textContent=all2026?'2026 학교 기본정보':'학교 기본정보';
     heading.title=official?'학교알리미 2026 공식 자료':ranked?'2026년 정적 공개 자료 기준':status==='UNAVAILABLE'?'2026 공식자료 조회 실패':status==='LOADING'?'2026 공식자료 확인 중':'확인된 기준연도의 세 가지 지표만 표시';
   }
+  let honorBatchGeneration=0;
+  function invalidateHonorBatch(){honorBatchGeneration++;document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());}
+  window.addEventListener('pagehide',invalidateHonorBatch);
+  window.addEventListener('beagu:level-state-change',invalidateHonorBatch);
+  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))invalidateHonorBatch();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateHonorBatch();});
   function loadPagePercentiles(list,requestId){
     const ids=[...new Set(list.map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))];
     if(!ids.length)return;
+    const honorGeneration=++honorBatchGeneration,honorToken=session;
+    const honorCurrent=()=>honorGeneration===honorBatchGeneration&&serial===requestId&&session===honorToken&&localStorage.getItem(key)===honorToken&&!document.hidden;
     const refresh=()=>{
       if(serial!==requestId)return;
       for(const school of list){
@@ -859,6 +867,7 @@
     };
     api('percentiles',{schoolIds:ids}).then(result=>{
       if(serial!==requestId)return;
+      if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
         const n=result.values?.[id];
         current2026.set(id,[1,2].includes(viewerTier)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
@@ -875,6 +884,7 @@
     }).catch(err=>{
       if(serial!==requestId)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
+      if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
       if([1,2].includes(viewerTier))for(const card of $('results').querySelectorAll('.school-card'))
@@ -1109,6 +1119,7 @@
       const recorded=['2023','2024','2025'].filter(y=>
         historicalPresenceByYear[y]?.has(String(school.school_id)));
       BeaguSchoolSearchCard.updateRecordedYears(card,recorded);
+      window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
       host.append(card);
     }
     loadPagePercentiles(list,serial);
@@ -1274,6 +1285,7 @@
   }
   // Google Forms responses are privately ingested independently. This timer
   // only detects *newly approved* publications on a visible authenticated page.
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshApproved2026OnScreen();});
   window.setInterval(()=>{void refreshApproved2026OnScreen()},60000);
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')void refreshApproved2026OnScreen();
