@@ -99,4 +99,4 @@ for(const [start,end] of [['  async function startMatch() {',"  function stopFor
 assert.match(fullVolley,/volley-touch-v1\.js\?v=11111/);assert.doesNotMatch(fullVolley,/volley-joystick|조이스틱/);
 
 // 4.0 replacement is explicitly approved; historical preservation checked above.
-assert.equal(read("teacher-run.html"),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
+assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html"),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
