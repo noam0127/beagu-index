@@ -393,7 +393,11 @@ console.log("PASS: verified 25-point +100/-50 win-margin scoring and 62-year ret
 // EXTREME disables player ascent in both games without suppressing enemy AI jump.
 assert.match(volley,/const hasPlayerWings=\(\)=>currentDifficulty==="easy"\|\|isMysteryBuff/,"EASY and wing pickups permit flight");
 assert.match(volley,/const playerCeiling=\(\)=>hasPlayerWings\(\)\?86:NET_TOP-78/,"NORMAL/HARD/VERY HARD higher jump reach");
-assert.match(volley,/controlPlayer\(left,axes&&!dashing\?touchControl\.limitX\(moveX\*speed,left\.x\)\/speed:moveX,canPlayerJump\(\)&&\(keys\.jump\|\|keys\.up\|\|touchJump\)/,"touch and keyboard jump gated");
+if(volley.includes('function controlAirbornePlayer(')){
+ assert.match(volley,/const jumpAllowed=canPlayerJump\(\);\s*controlAirbornePlayer\(left,moveX,jumpAllowed&&\(keys\.jump\|\|keys\.up\|\|touchJump\),\s*speed,15\.8\*battle\.allyJump,playerCeiling\(\),dashing,axes&&!dashing\?touchControl\.limitX:null\);\s*if\(!jumpAllowed\)\{left\.y=FLOOR-31;left\.vy=0;\}/,"touch and keyboard jump gated, mobile target retained");
+}else{
+ assert.match(volley,/controlPlayer\(left,axes&&!dashing\?touchControl\.limitX\(moveX\*speed,left\.x\)\/speed:moveX,canPlayerJump\(\)&&\(keys\.jump\|\|keys\.up\|\|touchJump\)/,"touch and keyboard jump gated");
+}
 assert.match(volley,/const flightAllowed=hasPlayerWings\(\)&&canPlayerJump\(\)/,"flight requires EASY or wing pickup");
 assert.match(volley,/controlPlayer\(right,move,!shackle&&state\.aiJump/,"CPU jumps unless affected by shackle");
 assert.match(runner,/extreme:\{jumpEnabled:false,/,"runner disables aerial control in EXTREME");
