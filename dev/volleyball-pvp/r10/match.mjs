@@ -1,0 +1,50 @@
+export function matchSession({role,makeEngine,makeBridge,send,render,impact=()=>{},release=async()=>false,now=()=>Date.now(),onState=()=>{}}){
+ let phase="connecting",snapshot=null,lastRemote=now(),lastSend=-Infinity,lastInput=-Infinity,lastFinal=-Infinity,readySent=false,started=false,acked=false,releasing=false,released=false,terminal=null,pendingPoint=false;
+ let buffered={spikePressed:false,dashPressed:false};
+ const change=s=>{if(phase!==s){phase=s;onState(s)}};
+ const validImpact=e=>e&&["left","right"].includes(e.side)&&typeof e.spike==="boolean"&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.x<=900&&e.y>=0&&e.y<=500;
+ const local=makeEngine({onImpact:e=>{impact(e);if(role==="host"&&validImpact(e))send("point",{type:"impact",...e});}});
+ snapshot=local.capture();
+ const bridge=makeBridge({role,send,engine:role==="host"?local:{present:s=>{snapshot=s;},releaseInput(){},pause(){if(snapshot?.phase!=="finished")snapshot={...snapshot,phase:"paused"};}}});
+ function connected(){if(phase!=="connecting")return;lastRemote=now();change("handshake");}
+ function startHost(){if(started)return; if(!send("ready",{type:"start"}))return; started=true;local.start();change("playing");}
+ function receive(p){
+  if(["closed","connection_lost"].includes(phase))return false;
+  const d=p?.data;
+  if(p?.kind==="ready"&&d?.type==="ready"&&role==="host"&&["handshake","playing"].includes(phase)){lastRemote=now();startHost();return true;}
+  if(p?.kind==="ready"&&d?.type==="start"&&role==="guest"&&phase==="handshake"){lastRemote=now();started=true;change("playing");return true;}
+  if(p?.kind==="ready"&&d?.type==="finish_ack"&&role==="host"&&phase==="finished"&&d.frame===terminal?.frame){acked=true;return true;}
+  if(!started)return false;
+  if(p?.kind==="point"&&d?.type==="impact"&&role==="guest"&&phase==="playing"&&validImpact(d)){impact({...d,side:d.side==="left"?"right":"left",x:900-d.x});return true;}
+  if(!["playing","finished"].includes(phase))return false;
+  const ok=bridge.receive(p);if(!ok)return false;lastRemote=now();
+  if(role==="guest"&&snapshot.phase==="finished"){terminal=snapshot;change("finished");send("ready",{type:"finish_ack",frame:snapshot.frame});}
+  return true;
+ }
+ function tick(input={x:0,y:0,jump:false}){
+  const t=now();
+  if(phase==="handshake"){if(t-lastRemote>30000){disconnect();return;}if(role==="guest"&&t-lastSend>=500){readySent=send("ready",{type:"ready"})||readySent;lastSend=t;}return;}
+  if(phase==="finished"){if(role==="host"&&!acked&&t-lastFinal>=500){bridge.publish({reliable:true});lastFinal=t;}return;}
+  if(phase!=="playing")return;
+  if(t-lastRemote>3000){disconnect();return;}
+  if(role==="host"){
+   local.setInput("left",input);const old=local.capture();local.step();snapshot=local.capture();
+   if(snapshot.leftScore!==old.leftScore||snapshot.rightScore!==old.rightScore)pendingPoint=true;
+   if(snapshot.phase==="finished"){terminal=snapshot;change("finished");bridge.publish({reliable:true});lastFinal=t;}
+   else if(pendingPoint){if(bridge.publish({reliable:true}))pendingPoint=false;}
+   if(t-lastSend>=50&&phase==="playing"){bridge.publish();lastSend=t;}
+  }else{
+   buffered.spikePressed ||= !!input.spikePressed;buffered.dashPressed ||= !!input.dashPressed;
+   if(t-lastInput>=50){bridge.input({...input,...buffered});buffered={spikePressed:false,dashPressed:false};lastInput=t;}
+  }
+ }
+ async function settle(){
+  if(role!=="host"||phase!=="finished"||!acked||releasing)return false;
+  if(released)return true;
+  releasing=true;try{released=!!await release();return released;}catch{return false;}finally{releasing=false;}
+ }
+ function disconnect(){if(["closed","connection_lost","finished"].includes(phase))return;local.releaseInput();local.pause();bridge.disconnect();snapshot={...snapshot,phase:"paused"};change("connection_lost");}
+ function draw(){render(snapshot);}
+ function close(){local.releaseInput();bridge.disconnect();change("closed");}
+ return {connected,receive,tick,settle,disconnect,draw,close,state:()=>({phase,snapshot,acked,released,readySent})};
+}
