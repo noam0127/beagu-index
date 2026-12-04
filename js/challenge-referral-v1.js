@@ -157,8 +157,9 @@
       const payload = await response.json().catch(() => ({}));
       if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
-        clearUnverifiedGratitude();
-        if (!upgraded) status.textContent = '설문 연결을 확인 중이에요.';
+        if(detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
+        else clearUnverifiedGratitude();
+        status.textContent = '설문 연결을 확인 중이에요.';
         if(retry)retry.hidden=false;
         return;
       }
