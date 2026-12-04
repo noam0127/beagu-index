@@ -324,14 +324,15 @@
     if(!current()){const stale=Error('STALE_READ_RETRY');stale.stale=true;throw stale;}
     return await sendRead();
   }
-  async function api(action, payload = {}) {
+  async function api(action, payload = {}, requestSerial=null) {
     const generation=authGeneration, requestToken=session;
     const body=JSON.stringify({action,...payload});
-    const requestKey=requestToken&&coalescedActions.has(action)?JSON.stringify([generation,requestToken,body]):null;
+    const scopeCurrent=()=>requestSerial===null||requestSerial===serial;
+    const requestKey=requestToken&&coalescedActions.has(action)?JSON.stringify([generation,requestToken,requestSerial,body]):null;
     let task=requestKey?pendingSignedReads.get(requestKey):null;
     if(!task){
       task=(async()=>{
-        const current=()=>generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
+        const current=()=>scopeCurrent()&&generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
         const transmit=async()=>{
           const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
             ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
@@ -351,7 +352,7 @@
       }
     }
     const {response,data}=await task;
-    if(generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
+    if(!scopeCurrent()||generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
     if (response.status === 401 || (response.status === 403 && data.error !== 'LEVEL2_REQUIRED' && data.error !== 'ACCESS_DENIED')) {
       const error = new Error('인증 만료'); error.unauthorized = true; throw error;
     }
@@ -1052,7 +1053,7 @@
       updateRank2026Notice(list);
     };
     const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{})};
-    return api('percentiles',payload).then(result=>{
+    return api('percentiles',payload,requestId).then(result=>{
       if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
       paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
@@ -1279,17 +1280,24 @@
         trigger.setAttribute('aria-expanded',String(opening));
         // Keep the school name visible; aria-expanded communicates the detail state.
         trigger.setAttribute('aria-label',String(school.school_name||'학교')+' 역대 조사결과 '+(opening?'접기':'펼치기'));
-        if(!opening||detail.dataset.loaded||detail.dataset.loading==='1')return;
+        if(!opening){
+          delete detail.dataset.loaded;approved2026Views.delete(detail);detail.replaceChildren();
+          return;
+        }
+        if(detail.dataset.loading==='1')return;
+        // Reopening a previously rendered protected panel always rechecks the
+        // currently registered edition, rather than showing a closed snapshot.
+        if(detail.dataset.loaded){delete detail.dataset.loaded;approved2026Views.delete(detail);}
         const action=window.BeaguSearchTelemetry?.selected(String(school.school_id),1,'search-lv1',BeaguSchoolSearchCard.activationEvent(trigger,event));
         detail.dataset.loading='1';
         detail.setAttribute('aria-busy','true');
         detail.replaceChildren(make('p','beagu-detail-feedback','상세 결과를 불러오는 중…'));
         const detailTask=window.BeaguLoading?.start('역대 조사결과를 불러오는 중…');
         try{
-          const data=await api('school',{schoolId:school.school_id});
+          const data=await api('school',{schoolId:school.school_id},serial);
           await loaded;
           // The signed-session API enforces access rights and release status.
-          if(!detail.isConnected)return;
+          if(!detail.isConnected||detail.hidden)return;
           showDetails(detail,data.rows,school,data.schoolQuestionModes,data.schoolQuestionSelections,data.schoolQuestionResults2026,Number(data.level));
           if(housing)detail.prepend(housing);
           const schoolTools=make('a','beagu-school-ai-link','Lv.'+(Number(data.level)===2?2:1)+' 학교정보 제공 · AI 질문');
@@ -1300,6 +1308,7 @@
           detail.dataset.loaded='1';
           if(action)window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),1,'search-lv1',action);
         }catch(error){
+          if(error.stale||!detail.isConnected||detail.hidden)return;
           if(error.unauthorized){loggedOut('인증이 만료되었습니다. 다시 입력하세요.');return;}
           detail.replaceChildren(make('p','beagu-detail-feedback is-error','불러오지 못했습니다. 접었다가 다시 펼치면 재시도합니다.'));
         }finally{
@@ -1452,7 +1461,7 @@
       const requestToken=session,requestGeneration=authGeneration,requestTier=viewerTier;
       const stillCurrent=()=>request===serial&&requestToken===session&&requestToken===localStorage.getItem(key)&&requestGeneration===authGeneration&&requestTier===viewerTier;
       const local=sort==='game_points'||['student_count','junior_teacher_ratio','male_teacher_ratio'].includes(sort);
-      const readPage=async requestedPage=>checkedRankPage(local?await localPublicRank(q,region,office,sort,direction,request,requestedPage):await api('ranked_schools',{searchText:q,region,office,sort,direction,page:requestedPage}),requestedPage);
+      const readPage=async requestedPage=>checkedRankPage(local?await localPublicRank(q,region,office,sort,direction,request,requestedPage):await api('ranked_schools',{searchText:q,region,office,sort,direction,page:requestedPage},request),requestedPage);
       let requestedPage=page,response=await readPage(requestedPage);
       if(!stillCurrent())return;
       const lastPage=Math.max(0,Math.ceil(response.total/LIMIT)-1);
@@ -1523,7 +1532,7 @@
         const id=String(card.dataset.schoolId||'');
         if(!/^[A-Z0-9]{7}$/.test(id))return;
         try{
-          const fresh=await api('school',{schoolId:id});
+          const fresh=await api('school',{schoolId:id},requestId);
           if(serial!==requestId||!card.isConnected||!session)return;
           const detail=card.querySelector('.school-detail');
           const tab=detail?.querySelector('.year-tabs button[data-year="2026"][aria-selected="true"]');

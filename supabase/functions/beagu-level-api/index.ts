@@ -396,10 +396,6 @@ Deno.serve(async(req:Request)=>{
   const verifiedLevel=Number(session.access_level);
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
-  // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
-  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
-  if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
-  if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
    admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
@@ -678,6 +674,15 @@ Deno.serve(async(req:Request)=>{
   for(const year of [...new Set(safe.map((m:any)=>m.year))]){
    rows.push({year,access_level:year===2026?1:2,summary:{metrics:safe.filter((m:any)=>m.year===year)}});
   }
+  // Recheck the session after historical work. Read the registered 2026
+  // edition last so slow historical lookups cannot prolong an old snapshot.
+  const latestSession=await check(req);
+  if(!latestSession)return send({error:'AUTH_REQUIRED'},401,origin);
+  if(Number(latestSession.access_level)<level||latestSession.identity_visitor_id!==session.identity_visitor_id||latestSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
+  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
+  if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
+  if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const finalRow=level===2&&edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
