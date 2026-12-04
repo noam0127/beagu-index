@@ -89,5 +89,10 @@ async function search(reset,explicit=false,forcePublic=false){
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
 input.addEventListener('input',()=>{++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;keyword='';});
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});
-const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);if(initial){input.value=initial;void search(true);}
+const honorReturn=window.BeaguHonorReturn;
+honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page}));
+const back=honorReturn?.consume('home');
+const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+if(back?.q){input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn.restoreScroll(back));}
+else if(initial){input.value=initial;void search(true);}
 })();
