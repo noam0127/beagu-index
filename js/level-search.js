@@ -903,8 +903,22 @@
         }
       }
     };
-    return api('percentiles',{schoolIds:ids}).then(result=>{
-      if(serial!==requestId)return;
+    const includeHousing=viewerTier===2&&list.some(s=>!Object.hasOwn(s,'housing_price_won'));
+    return api('percentiles',{schoolIds:ids,viewLevel:viewerTier,...(includeHousing?{includeHousing:true}:{})}).then(result=>{
+      if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
+      if(includeHousing&&viewerTier===2){
+        for(const school of list){
+          if(Object.hasOwn(school,'housing_price_won'))continue;
+          const id=String(school.school_id),value=result.housingPrices?.[id];
+          const card=[...$('results').querySelectorAll('.school-card')].find(c=>c.dataset.schoolId===id&&c.dataset.accessLevel==='2');
+          const cell=card?.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');
+          if(!cell)continue;
+          if(result.housingStatus==='OK'){
+            school.housing_price_won=typeof value==='number'&&Number.isFinite(value)&&value>0?value:null;
+            cell.textContent=BeaguSchoolSearchCard.formatHousingPrice(school.housing_price_won);
+          }else cell.textContent='조회 확인 필요';
+        }
+      }
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
         const n=result.values?.[id];
@@ -920,8 +934,13 @@
         }
       }
     }).catch(err=>{
-      if(serial!==requestId)return;
+      if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
+      if(includeHousing&&viewerTier===2)for(const card of $('results').querySelectorAll('.school-card')){
+        const school=list.find(s=>String(s.school_id)===card.dataset.schoolId);
+        const cell=card.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');
+        if(school&&!Object.hasOwn(school,'housing_price_won')&&cell)cell.textContent='조회 확인 필요';
+      }
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
@@ -1201,27 +1220,6 @@
     if(request!==serial){const e=Error('STALE_SEARCH');e.stale=true;throw e;}
     return {schools:ordered.slice(page*LIMIT,(page+1)*LIMIT),total};
   }
-  // Public-directory sorts contain no protected prices. Hydrate only the visible
-  // Lv.2 page through the existing signed search API; match by exact school ID.
-  async function hydrateHousing(list,request){
-    if(viewerTier<2)return;
-    const pending=list.filter(s=>!Object.prototype.hasOwnProperty.call(s,'housing_price_won'));
-    for(let i=0;i<pending.length;i+=4){
-      if(request!==serial||viewerTier<2)return;
-      await Promise.all(pending.slice(i,i+4).map(async school=>{
-        try{
-          const region=String(school.sido_standard||school.sido||'');
-          for(let p=0;p<10;p++){
-            const result=await api('ranked_schools',{searchText:school.school_name,region,office:String(school.support_office||''),sort:'school_name',direction:'asc',page:p});
-            if(request!==serial||viewerTier<2)return;
-            const match=(result.schools||[]).find(r=>String(r.school_id)===String(school.school_id));
-            if(match){school.housing_price_won=match.housing_price_won??null;return;}
-            if((p+1)*LIMIT>=Number(result.total||0))return;
-          }
-        }catch(err){if(err.unauthorized||err.stale)throw err;/* no fabricated price */}
-      }));
-    }
-  }
   async function search(reset,explicitEnter=false) {
     if (reset) page = 0;
     if(!session || $('searchPanel').hidden)return;
@@ -1242,10 +1240,8 @@
       const sort=sortValue.replace(/_(?:asc|desc)$/,'');
       const direction=sortValue.endsWith('_desc')?'desc':'asc';
       const response=(sort==='game_points'||(!['beagu_percentile_mean','beagu_percentile_2026','like_count'].includes(sort)&&window.BeaguPublicSchoolBasics2026.metricKeys.has(sort)))?await localPublicRank(q,region,office,sort,direction,request):await api('ranked_schools',{searchText:q,region,office,sort,direction,page});
-      await basicsReady;
       const data=Array.isArray(response.schools)?response.schools:[];
       const count=Number(response.total)||0;
-      if(viewerTier>=2)await hydrateHousing(data,request);
       if (request !== serial) return;
       if(explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
@@ -1255,7 +1251,7 @@
       render(data,count,sortValue,false,true);
       perfSucceeded=true;
       void (async()=>{
-        await Promise.all([loaded,historicalPresenceReady]);
+        await Promise.all([loaded,historicalPresenceReady,basicsReady]);
         if(request!==serial)return;
         if(!publicStaticAvailable&&!data.some(s=>s.staticFactsOnly)){
           try{await recoverPublicIndex(data)}
@@ -1275,7 +1271,7 @@
       if (request !== serial || error.stale) return;
       if(error.unauthorized){loggedOut('인증이 만료되었습니다. 참여코드로 다시 로그인해주세요.');return;}
       console.error(error);
-      $('resultCount').textContent = '';
+      $('resultCount').textContent = error.status===429?'조회 요청이 많습니다. 잠시 후 다시 검색해 주세요.':'';
       $('pager').hidden=true;if(window.BeaguRegionExplore)window.BeaguRegionExplore.error($('results'),()=>void search(false));else $('results').replaceChildren(make('div', 'empty', '검색에 실패했습니다.'));
     } finally {
       if(request===serial)
