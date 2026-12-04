@@ -36,11 +36,10 @@
 .glory-points.beagu-awarded-points .court-school-experience{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 10px;margin:0;border:1px solid #67ad88;border-radius:8px;background:#dff5e9;color:#12613c;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
 .beagu-medal-detail-points{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;color:#28477c}
 
-/* v1.23.12 clear court: keep the original trophy size, widen only its label box. */
-.beagu-game-medal{height:calc(var(--medal-size) + 8px)}
-.beagu-game-medal.navy{width:max(var(--medal-size),40px)}
-.beagu-game-medal span{white-space:nowrap;overflow-wrap:normal;word-break:normal;height:14px;min-height:14px;padding:1px 3px;line-height:1}
-.beagu-game-medal.navy span,.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal.navy span{font-size:9px;letter-spacing:0}
+/* v1.23.12: identical game trophy dimensions across categories and contexts. */
+.beagu-game-medal,.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal{--medal-size:28px;width:40px;height:36px;grid-template-columns:minmax(0,1fr)}
+.beagu-game-medal svg{width:28px;height:21px}
+.beagu-game-medal span,.beagu-game-medal.navy span,.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal span,.beagu-game-medals[data-medal-context="detail"] .beagu-game-medal.navy span{white-space:nowrap;overflow-wrap:normal;word-break:normal;width:100%;height:14px;min-height:14px;padding:1px 3px;font-size:9px;letter-spacing:0;line-height:1}
 .beagu-game-medals{flex:0 1 auto;max-width:100%}
 
 /* Use the basic school card's light palette in the detail header only. */
