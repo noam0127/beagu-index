@@ -9,7 +9,7 @@ function medal(p,id){
  const kind=["","certificate","bronze","silver","gold"][p.count];
  const names=["","상장","동메달","은메달","금메달"];
  const a=el("a","beagu-honor-medal honor-"+kind);
- const label=names[p.count]+" · "+p.count+"개 연도 참여"+(p.complete===false?" · 2026 미확인":"");
+ const label=names[p.count]+" · "+p.count+"개년 참여"+(p.complete===false?" · 2026 미확인":"");
  a.href=core.href(id);a.setAttribute("aria-label",label+" · 명예의 전당");a.title=label+" · 명예의 전당";
  const ns="http://www.w3.org/2000/svg",s=doc.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 32 38");s.setAttribute("aria-hidden","true");
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);s.append(n);return n;}
@@ -46,13 +46,13 @@ function card(node,record,policy){
  const host=publicSlot(heading,"beagu-honor-card-slot");
  const name=heading?.querySelector(":scope > .school-name-text");
  if(host&&name&&name.nextElementSibling!==host)name.after(host);
- if(node.dataset.schoolId!==record?.schoolId||Number(node.dataset.accessLevel)!==policy?.level)return showPublicParticipation(host,"");
+ if(node.dataset.schoolId!==record?.schoolId||!core.idOK(node.dataset.schoolId))return showPublicParticipation(host,"");
  return showPublicParticipation(host,node.dataset.schoolId);
 }
 function detail(hero,record,policy,context){
  if(!hero)return 0;
  const host=publicSlot(hero.querySelector(".beagu-report-name-row"),"beagu-honor-detail-slot");
- if(context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return showPublicParticipation(host,"");
+ if(context?.schoolId!==record?.schoolId||!core.idOK(context?.schoolId))return showPublicParticipation(host,"");
  return showPublicParticipation(host,context.schoolId);
 }
 function wireTrophies(host,schoolId,snapshot,level){
@@ -115,7 +115,8 @@ function installPublicHistory(data){
  // Only an explicitly complete, authorized PUBLIC school-presence snapshot can add 2026.
  // Never copy a protected edition, school responses, or a percentile into this indicator.
  const certificate=data.publicParticipation2026;
- public2026=certificate?.scope==="public_valid_school_participation_v1"&&certificate.year===2026&&certificate.status==="complete"&&typeof certificate.revision==="string"&&certificate.revision.trim()&&validIds(data.schoolIdsByYear[2026])?new Set(data.schoolIdsByYear[2026]):null;
+ const validated=certificate&&validateManualParticipation2026({...certificate,schoolIds:data.schoolIdsByYear[2026]});
+ public2026=validated?new Set(validated.ids):null;
  return true;
 }
 // The public projection is updated only by a successful manual registration.
@@ -156,7 +157,7 @@ function publicParticipation(id){
  if(!core.idOK(id)||!historicalIndex)return null;
  const years=participationYears.filter(y=>y===2026?public2026?.has(id):historicalIndex[y].has(id));
  const count=years.length,complete=public2026!==null,full=complete&&count===4;
- return {years,count,complete,full,label:count?(full?"전회 참여":count+"회 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)")):""};
+ return {years,count,complete,full,label:count?count+"개년 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)"):""};
 }
 const participationPaint=new WeakMap();
 function showPublicParticipation(host,id){
