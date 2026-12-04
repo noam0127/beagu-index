@@ -6,9 +6,9 @@ const visit=fs.readFileSync('js/visit-stats.js','utf8');
 const games=fs.readFileSync('js/beagu-presence-games-v1.js','utf8');
 const calls=[],removedKeys=[],storedKeys=[];
 const cells=['today','month','total'].map(stat=>({dataset:{stat},textContent:'집계 중'}));
-const window={setTimeout(fn){this.delayed=fn},setInterval(){},beaguVisitor:null};
+const window={setTimeout(fn){this.delayed=fn},setInterval(){},addEventListener(){},beaguVisitor:null};
 const document={querySelectorAll:()=>cells,addEventListener(){},visibilityState:'visible'};
-const client={functions:{invoke:async(name,opts)=>{
+const client={auth:{getSession:async()=>({data:{session:null},error:null})},functions:{invoke:async(name,opts)=>{
   calls.push({name,body:opts.body});
   if(opts.body.action==='visit')return {data:{today:7,month:91,total:1000},error:null};
   return {data:{ok:true},error:null};
