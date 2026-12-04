@@ -46,11 +46,12 @@ const mockWindow={
 vm.runInNewContext(js,{
   document:{getElementById:id=>el[id],hidden:false,addEventListener(){}},
   window:mockWindow,navigator:{clipboard:{writeText:async v=>{copies.push(v);}}},
-  sessionStorage:{getItem:()=>session},
-  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+  sessionStorage:{getItem:k=>{assert.notEqual(k,'beagu-level-session-v1');return null;}},
+  localStorage:{getItem:k=>k==='beagu-level-session-v1'?session:storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
   crypto:crypto.webcrypto,SUPABASE_URL:'https://example.supabase.co',
   fetch:async (_url,opts)=>{
     const body=JSON.parse(opts.body);
+    assert.equal(opts.headers['X-Beagu-Session'],session);
     assert.equal(body.action,'issue');
     assert.equal(body.identityCode,code);
     return {ok:true,status:200,json:async()=>({...returned})};
