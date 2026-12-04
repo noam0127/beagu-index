@@ -235,14 +235,35 @@ Deno.serve(async(req:Request)=>{
    if(![1,2].includes(tier))return send({error:'ACCESS_DENIED'},403,origin);
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
-     const {data:profiles,error:profileError}=await admin.from('beagu_2026_official_school_profiles')
-       .select('school_id,disclosure_code,source_year,teacher_total,profile')
-       .in('school_id',ids).eq('source_year',2026).limit(20);
+     // R3: use the same approved Lv.2 sort cache, only for the already
+     // validated batch. No direct client access or extra RPC.
+     const readHousing=async()=>{
+       if(tier!==2||body.includeHousing!==true)return {};
+       try{
+         const query=(table:string)=>admin.from(table).select('school_id,housing_price_won')
+           .in('school_id',ids).eq('status','운영').eq('school_kind','초등학교').limit(20);
+         let result=await query('beagu_lv1_school_sort_cache_v1');
+         if(result.error)result=await query('beagu_lv1_school_sort_index');
+         if(result.error)return {housingStatus:'UNAVAILABLE'};
+         const housingPrices:Record<string,number|null>={};
+         for(const row of result.data||[]){
+           if(!ids.includes(row.school_id))continue;
+           const v=row.housing_price_won;
+           housingPrices[row.school_id]=typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;
+         }
+         return {housingStatus:'OK',housingPrices};
+       }catch{return {housingStatus:'UNAVAILABLE'};}
+     };
+     const [profileResult,housingField]=await Promise.all([
+       admin.from('beagu_2026_official_school_profiles').select('school_id,disclosure_code,source_year,teacher_total,profile')
+         .in('school_id',ids).eq('source_year',2026).limit(20),readHousing()
+     ]);
+     const {data:profiles,error:profileError}=profileResult;
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
