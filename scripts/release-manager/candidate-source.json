@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.25.09",
-  "name": "가지런한 코트",
-  "summary": "가지런한 코트 · 게임 기록 TOP10 및 훈장 정렬, 인증샷 좌우 대칭·여백·감사 문구·달성률 개선 · 기존 인증·게임 기록 및 집계 유지 · 신규 DB·서버 변경 없음",
-  "branch": "dev/v1.25.09-aligned-court",
+  "version": "v1.26.01",
+  "name": "흔들림 없는 코트",
+  "summary": "흔들림 없는 코트 · 학교검색·지역찾기 및 상세 표시 안정화, MBTI·참여 훈장·상장·게임 트로피·누적 게임포인트 복구와 중복 조회 최소화 · 기존 권한 유지 · 공시가격 일괄 조회 서버 변경 및 초대게임 제외",
+  "branch": "dev/v1.26.01-stable-data-after-v12509",
   "baseline": {
-    "version": "v1.25.01",
-    "sha": "8c0ce11673827c5f49a6b658046c92f4ce56c3da"
+    "version": "v1.25.09",
+    "sha": "43e1b6cbdaac01a85a384073ac8c9e638c133151"
   },
-  "scope_type": "aligned-court-ui",
+  "scope_type": "stable-data-client",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -158,14 +158,19 @@ function publicParticipation(id){
  const count=years.length,complete=public2026!==null,full=complete&&count===4;
  return {years,count,complete,full,label:count?(full?"전회 참여":count+"회 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)")):""};
 }
+const participationPaint=new WeakMap();
 function showPublicParticipation(host,id){
  if(!host)return 0;
  host.dataset.publicParticipationSchool=core.idOK(id)?id:"";
+ const p=publicParticipation(id),stamp=JSON.stringify([id,p?.years||[],p?.complete??null]);
+ const prior=participationPaint.get(host);
+ if(prior?.stamp===stamp&&publicHistorySettled&&(!prior.count||host.querySelector(":scope > [data-beagu-participation]")))return prior.count;
  host.querySelectorAll(":scope > [data-beagu-participation]").forEach(n=>n.remove());
- const p=publicParticipation(id),a=medal(p,id);
+ const a=medal(p,id);
  if(a){a.dataset.beaguParticipation="1";host.append(a);}
  // Public badge is deliberately never marked as protected or sourced from a session.
  host.hidden=!a;
+ participationPaint.set(host,{stamp,count:a?1:0});
  if(!publicHistorySettled&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
  return a?1:0;
 }

@@ -2,11 +2,14 @@
 (function(){
 'use strict';
 const ID=/^[A-Z0-9]{7}$/;
-let seq=0;
+const hostRequests=new WeakMap(),pendingTotals=new Map();
 async function readTotals(schoolIds){
  const ids=[...new Set(schoolIds.map(String).filter(id=>ID.test(id)))];
  const client=typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient;
  if(!client)throw Error('POINTS_UNAVAILABLE');
+ const key=JSON.stringify([...ids].sort());
+ if(pendingTotals.has(key))return pendingTotals.get(key);
+ const task=(async()=>{
  const totals=new Map();
  const batches=[];for(let i=0;i<ids.length;i+=40)batches.push(ids.slice(i,i+40));
  for(let i=0;i<batches.length;i+=4){
@@ -17,6 +20,8 @@ async function readTotals(schoolIds){
   }));
  }
  return totals;
+ })();
+ pendingTotals.set(key,task);const release=()=>{if(pendingTotals.get(key)===task)pendingTotals.delete(key);};void task.then(release,release);return task;
 }
 function rank(rows,totals,direction){
  if(!['asc','desc'].includes(direction))throw Error('INVALID_SORT');
@@ -31,18 +36,20 @@ async function refreshCards(host){
  if(!host||!host.querySelectorAll)return;
  const nodes=[...host.querySelectorAll('[data-school-game-points]')];
  if(!nodes.length)return;
- const request=++seq;
+ const prior=hostRequests.get(host);
+ if(prior&&prior.nodes.length===nodes.length&&prior.nodes.every((n,i)=>n===nodes[i]))return;
+ const request={nodes};hostRequests.set(host,request);
  try{
   const totals=await readTotals(nodes.map(n=>n.dataset.schoolGamePoints));
-  if(request!==seq)return;
+  if(hostRequests.get(host)!==request)return;
   for(const n of nodes){
-   if(!n.isConnected)continue;
+   if(!n.isConnected||!host.contains(n)||![1,2].includes(Number(n.closest('.school-card')?.dataset.accessLevel)))continue;
    const v=totals.get(n.dataset.schoolGamePoints);
    n.textContent=v===undefined?'자료 없음':v.toLocaleString('ko-KR')+' P';
    n.title='보존된 과거 점수와 집계 시작 이후 검증된 점수의 합계 · 삭제된 과거 기록 제외';
    n.setAttribute('aria-label',n.textContent+' · '+n.title);
   }
- }catch(_){if(request===seq)for(const n of nodes)if(n.isConnected&&n.textContent==='—')n.textContent='불러오기 실패';}
+ }catch(_){if(hostRequests.get(host)===request)for(const n of nodes)if(n.isConnected&&host.contains(n)&&[1,2].includes(Number(n.closest('.school-card')?.dataset.accessLevel))&&n.textContent==='—')n.textContent='불러오기 실패';}finally{if(hostRequests.get(host)===request)hostRequests.delete(host);}
 }
 window.BeaguSchoolGamePoints=Object.freeze({readTotals,rank,refreshCards});
 })();

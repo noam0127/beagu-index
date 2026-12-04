@@ -1,7 +1,7 @@
 /* 배구지수 공통 지연 로딩: 배구공이 느리게 굴러가는 화면 */
 .beagu-loading-screen{
   position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;
-  padding:24px;background:rgba(247,250,255,.97);backdrop-filter:blur(7px);
+  padding:24px;background:#f7faff;
   color:#19334e;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
 }
 .beagu-loading-screen[hidden]{display:none!important}
