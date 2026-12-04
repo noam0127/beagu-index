@@ -9,7 +9,8 @@ const loader=api.createLoader(()=>{
 });
 const requests=new WeakMap();
 let accessEpoch=0;
-function revoke(){accessEpoch++;loader.clear();}
+const detailTotals=new WeakMap();
+function revoke(){accessEpoch++;loader.clear();const node=document.getElementById('reportSchoolBasics');if(node){detailTotals.delete(node);const value=node.querySelector('#reportGamePoints');if(value)value.textContent='Lv.1+';placement.detail(node,{level:0,snapshot:null});}}
 root.addEventListener('beagu:participation-logged-out',revoke);
 root.addEventListener('beagu:level-state-change',revoke);
 root.addEventListener('pagehide',revoke);
@@ -27,22 +28,41 @@ function card(node){
 }
 function detail(node,options={}){
  if(!node)return;
- const key=options.schoolId,level=options.level,demo=Boolean(options.demo),prior=requests.get(node);
- const same=prior?.key===key&&prior.level===level&&prior.demo===demo;
- const token={key,level,demo,epoch:accessEpoch};requests.set(node,token);
- if(!same||!allowed(level)||demo)placement.detail(node,{schoolId:key,level,demo,snapshot:null});
- if(!allowed(level)||!validId(key)||demo||typeof root.BeaguOfficialSchoolRankReader!=="function"){
-  placement.detail(node,{schoolId:key,level,demo,snapshot:null});return;
- }
- loader.load().then(async snapshot=>{
-  if(token.epoch!==accessEpoch||requests.get(node)!==token||!node.isConnected)return;
-  const medals=root.BeaguGameMedals?.select(snapshot,key)||[];
-  if(!medals.length){placement.detail(node,{schoolId:key,level,demo,snapshot:null});return;}
-  let points=snapshot.categories.total.find(r=>r.schoolId===key)?.value??null;
-  if(points===null&&root.BeaguSchoolGamePoints){
-   try{const totals=await root.BeaguSchoolGamePoints.readTotals([key]);points=totals.get(key)??null;}catch{/* No fabricated points on failure. */}
+ const key=options.schoolId,level=options.level,demo=Boolean(options.demo);
+ const row=node.querySelector("#reportGameRow"),value=node.querySelector("#reportGamePoints");
+ const permitted=allowed(level)&&validId(key)&&!demo;
+ if(row)row.hidden=demo||!validId(key);
+ let total=detailTotals.get(node);
+ if(!permitted){
+  detailTotals.delete(node);
+  if(value)value.textContent="Lv.1+";
+ }else{
+  if(!total||total.key!==key||total.epoch!==accessEpoch){
+   total={key,epoch:accessEpoch,expires:0,pending:null,text:"조회 중"};
+   detailTotals.set(node,total);
   }
-  if(token.epoch===accessEpoch&&requests.get(node)===token&&node.isConnected)placement.detail(node,{schoolId:key,level,demo,snapshot,points});
+  if(!total.pending&&Date.now()>=total.expires){
+   const current=total;
+   current.pending=Promise.resolve().then(()=>{
+    if(!root.BeaguSchoolGamePoints)throw Error("POINTS_UNAVAILABLE");
+    return root.BeaguSchoolGamePoints.readTotals([key]);
+   }).then(totals=>{
+    const points=totals.get(key);
+    return Number.isSafeInteger(points)&&points>=0?points.toLocaleString("ko-KR")+" P":"미집계";
+   }).catch(()=>"조회 실패").then(text=>{
+    if(detailTotals.get(node)!==current||current.epoch!==accessEpoch)return;
+    current.text=text;current.expires=Date.now()+45000;
+    if(value&&node.isConnected)value.textContent=text;
+   }).finally(()=>{current.pending=null;});
+  }
+  if(value)value.textContent=total.text;
+ }
+ const prior=requests.get(node),same=prior?.key===key&&prior.level===level&&prior.demo===demo&&prior.epoch===accessEpoch;
+ const token={key,level,demo,epoch:accessEpoch};requests.set(node,token);
+ if(!same||!permitted)placement.detail(node,{schoolId:key,level,demo,snapshot:null});
+ if(!permitted||typeof root.BeaguOfficialSchoolRankReader!=="function")return;
+ loader.load().then(snapshot=>{
+  if(token.epoch===accessEpoch&&requests.get(node)===token&&node.isConnected)placement.detail(node,{schoolId:key,level,demo,snapshot});
  }).catch(()=>{if(token.epoch===accessEpoch&&requests.get(node)===token)placement.detail(node,{schoolId:key,level,demo,snapshot:null});});
 }
 root.BeaguGameRankUI=Object.freeze({card,detail,loader});
