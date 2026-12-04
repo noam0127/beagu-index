@@ -12,3 +12,21 @@ assert.match(js,/m.environment==='production'&&verified/);
 const m=JSON.parse(read('release-info.json'));assert.equal(m.environment,'candidate');assert.equal(m.commit,null);
 const roadmap=JSON.parse(read('development-roadmap.json'));assert.ok(roadmap.versions.length>=16);assert.equal(new Set(roadmap.versions.map(v=>v.version)).size,roadmap.versions.length);assert.ok(roadmap.versions.some(v=>v.version==='v1.11.2'&&v.name==='함께하기'));assert.ok(roadmap.inventory.every(x=>x.target_versions.length));
 console.log('clean release source contract passed');
+
+if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',m.version)){
+ const survey=read('survey.html'),menu=read('js/beagu-communication-court-v11406.js'),worker=read('scripts/beagu-survey-detail-daily-v12308.gs'),receiver=read('supabase/functions/beagu-2026-public-count-ingest/index.ts');
+ assert.match(survey,/id="tc-detail" data-enabled="false"/,'Detail release remains disabled pending verified data and approval');
+ assert.equal((survey.match(/supabaseClient\.from\(/g)||[]).length,1,'Only one public count read');
+ assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select(detailEnabled?'total_responses,total_schools,survey_detail_v1':'total_responses,total_schools').eq('id',1)"));
+ assert.doesNotMatch(survey,/submit_survey|supabaseClient\.rpc|\.insert\(|\.upsert\(|\.update\(|\.delete\(/,'No survey writes');
+ assert.match(survey,/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
+ assert.match(survey,/id="surveyFormLink" href="\/go\/survey\//);
+ assert.ok(menu.includes("['survey.html','참여•통계']"));
+ assert.match(worker,/BEAGU_SURVEY_DETAIL_V1_DAY=86400000/);
+ assert.doesNotMatch(worker,/ScriptApp\.newTrigger|ScriptApp\.deleteTrigger/);
+ assert.match(receiver,/BEAGU_SURVEY_DETAIL_V1_ENABLED'\)!=='true'/);
+ assert.match(receiver,/\.update\(\{survey_detail_v1:snap\}\)\.eq\('id',1\)\.eq\('total_responses',row\.total_responses\)/);
+ assert.match(receiver,/bytes>\(detail\?16384:768\)/);
+ assert.ok(receiver.indexOf("if(detail)return await receiveSurveyDetail")>receiver.indexOf("return send(401,{error:'UNAUTHORIZED'})"),'New route retains existing authentication');
+ console.log('v1.23.08 detail-disabled public-only source contract passed');
+}
