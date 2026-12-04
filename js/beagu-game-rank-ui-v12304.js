@@ -58,12 +58,13 @@ function detail(node,options={}){
   if(value)value.textContent=total.text;
  }
  const prior=requests.get(node),same=prior?.key===key&&prior.level===level&&prior.demo===demo&&prior.epoch===accessEpoch;
- const token={key,level,demo,epoch:accessEpoch};requests.set(node,token);
+ if(same&&permitted&&(prior.pending||Date.now()<prior.expires))return;
+ const token={key,level,demo,epoch:accessEpoch,pending:true,expires:0};requests.set(node,token);
  if(!same||!permitted)placement.detail(node,{schoolId:key,level,demo,snapshot:null});
  if(!permitted||typeof root.BeaguOfficialSchoolRankReader!=="function")return;
  loader.load().then(snapshot=>{
-  if(token.epoch===accessEpoch&&requests.get(node)===token&&node.isConnected)placement.detail(node,{schoolId:key,level,demo,snapshot});
- }).catch(()=>{if(token.epoch===accessEpoch&&requests.get(node)===token)placement.detail(node,{schoolId:key,level,demo,snapshot:null});});
+  if(token.epoch===accessEpoch&&requests.get(node)===token&&node.isConnected){placement.detail(node,{schoolId:key,level,demo,snapshot});token.expires=Date.now()+45000;}
+ }).catch(()=>{if(token.epoch===accessEpoch&&requests.get(node)===token){placement.detail(node,{schoolId:key,level,demo,snapshot:null});token.expires=Date.now()+15000;}}).finally(()=>{token.pending=false;});
 }
 root.BeaguGameRankUI=Object.freeze({card,detail,loader});
 })(window);
