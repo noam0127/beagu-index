@@ -5,7 +5,12 @@ export function parseEditedSheetUrl(value){
  const m=/^\/spreadsheets\/d\/([A-Za-z0-9_-]{20,128})(?:\/edit)?\/?$/.exec(url.pathname);
  if(!m)throw Error("INVALID_SHEET_URL");return m[1];
 }
-export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
+function classifyEditedMbti(complete,qCounts,qSums,minimum=1){
+ if(!Number.isSafeInteger(complete)||complete<minimum||!Array.isArray(qCounts)||qCounts.length!==4||!Array.isArray(qSums)||qSums.length!==4||!qCounts.every((v,i)=>Number.isSafeInteger(v)&&v>=minimum&&v>=complete&&Number.isSafeInteger(qSums[i])&&Math.abs(qSums[i])<=2*v))return null;
+ const a=qSums.map((v,i)=>Math.round(1000*v/qCounts[i])/1000);
+ return a.every(v=>Math.abs(v)>=.5)?(a[0]>0?"E":"I")+(a[2]>0?"S":"N")+(a[1]>0?"T":"F")+(a[3]>0?"P":"J"):null;
+}
+function validateEditedSnapshotForMinimum(matrix,metaRows,catalog,certifiedBasics,minimum){
  const fail=reason=>{throw Error("EDITED_SNAPSHOT_"+reason)};
  const ok=(v,reason)=>{if(!v)fail(reason)};
  const int=(v,max=50000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -47,7 +52,7 @@ export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
    }
    if(i>=13&&i<=16){const counts=groups[0].c.slice(0,5);ok(counts.reduce((a,b)=>a+b,0)===qCounts[i-13]&&counts.reduce((a,b,j)=>a+(j-2)*b,0)===qSums[i-13],"MBTI_RECONCILIATION")}
   }
-  let expectedType=null;if(complete>=5&&qCounts.every(v=>v>=5)){const a=qSums.map((v,i)=>Math.round(1000*v/qCounts[i])/1000);if(a.every(v=>Math.abs(v)>=.5))expectedType=(a[0]>0?"E":"I")+(a[2]>0?"S":"N")+(a[1]>0?"T":"F")+(a[3]>0?"P":"J");}
+  const expectedType=classifyEditedMbti(complete,qCounts,qSums,minimum);
   ok(expectedType?type===expectedType:blank(type),"MBTI_TYPE");
   rows.push({id,obs,units,pct,requiresReview:!!(conflict||unrecognized||dup||mandatory)});
   matched+=n;observations+=obs;mbti+=expectedType?1:0;typeConflict+=conflict;unknown+=unrecognized;duplicates+=dup;missing+=mandatory;review+=conflict||unrecognized||dup||mandatory?1:0;
@@ -59,4 +64,20 @@ export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
  for(const [k,v] of Object.entries(result))ok(meta.get(k)===v,"TOTAL_"+k);
  ok(int(meta.get("submitted"))&&int(meta.get("official"))&&int(meta.get("pre"))&&int(meta.get("unmatched"))&&meta.get("submitted")===meta.get("official")+meta.get("pre")&&meta.get("official")===matched+meta.get("unmatched")&&meta.get("source_end_row")===meta.get("submitted")+1,"NATIONAL_TOTALS");
  return {status:"STRUCTURAL_PASS_PRIVATE_ONLY",...result,publicationAuthorized:false};
+}
+
+export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
+ return validateEditedSnapshotForMinimum(matrix,metaRows,catalog,certifiedBasics,1);
+}
+// Offline preparation only: validate the original, preserve all unrelated cells,
+// replace P and the MBTI total, and validate again. Registration never invokes it.
+export function prepareEditedMbtiMinimumOne(matrix,metaRows,catalog,certifiedBasics){
+ let old;
+ try{old=validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics);}
+ catch{old=validateEditedSnapshotForMinimum(matrix,metaRows,catalog,certifiedBasics,5);}
+ const next=matrix.map((r,i)=>{const copy=r.slice();if(i)copy[15]=classifyEditedMbti(copy[16],copy.slice(17,21),copy.slice(21,25));return copy;});
+ const total=next.slice(1).filter(r=>r[15]!==null).length;
+ const meta=metaRows.map(r=>r[0]==='mbti'?[r[0],total]:r.slice());
+ const verification=validateEditedSnapshot(next,meta,catalog,certifiedBasics);
+ return {matrix:next,metadata:meta,verification,previousMbti:old.mbti};
 }

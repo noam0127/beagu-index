@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.07",
-  "name": "개성 있는 코트",
-  "summary": "개성 있는 코트 · 등록 2026 편집본 기반 학교문화 유형, Lv.1 이상 학교카드·상세카드 하단 우측, Lv.2 AI 복사, 전용 메뉴 없음.",
-  "branch": "dev/v1.23.07-personal-court-r81",
+  "version": "v1.23.07.1",
+  "name": "포용하는 코트",
+  "summary": "포용하는 코트 · 완전 유효 응답 1인 이상 학교문화 참고 유형 분류, 네 축 0.5 기준 유지, 등록검증·서버 일치, 기존 권한과 비공개 집계 유지.",
+  "branch": "dev/v1.23.07.1-inclusive-court",
   "baseline": {
-    "version": "v1.23.06",
-    "sha": "5bd3875de545aff9499d87e75396c52f69fe597e"
+    "version": "v1.23.07",
+    "sha": "91852c84c2f75eece9e609856bee2fcc55463648"
   },
-  "scope_type": "registered-school-mbti",
+  "scope_type": "registered-school-mbti-minimum-one",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
