@@ -147,8 +147,10 @@
   const mayShow2026=card.dataset.accessLevel==='2';
   const visible=merged.filter(year=>year!=='2026'||mayShow2026);
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
-  footer.textContent='조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음');
-  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.2 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 2 인증 후 확인 가능');footer.append(document.createTextNode(' · '),lock);}
+  const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
+  const text=el('span','beagu-record-text','조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음'));
+  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.2 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 2 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
+  footer.replaceChildren(text);if(badge)footer.append(badge);
  }
  function formatHousingPrice(value){
   if(value===null||value===undefined||value==='')return '자료 없음';

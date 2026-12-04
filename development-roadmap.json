@@ -2595,6 +2595,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 118,
+      "version": "v1.23.12",
+      "name": "선명한 코트",
+      "scope": "선명한 코트 · 상세 카드와 내비게이션·기본정보 UI 개선, 게임포인트와 플레이 같은 행, 트로피 크기 통일, 참여 훈장 숫자 제거·상장/동/은/금메달 · 2026 수동 등록 성공 시 공개 명부 갱신 후보(기존 JSONB 재사용, 서버 적용 전 과거 기록만 표시), 기존 열람 권한 보존",
+      "scope_type": "school-detail-card-clarity",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.12-clear-after-v12311",
+      "baseline_sha": "b12fef4dc890c7e61ae95202e711b88a1677d495",
+      "dependencies": [
+        "v1.23.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

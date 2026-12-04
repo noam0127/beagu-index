@@ -25,7 +25,15 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  assert.match(worker,/BEAGU_SURVEY_DETAIL_V1_DAY=86400000/);
  assert.doesNotMatch(worker,/ScriptApp\.newTrigger|ScriptApp\.deleteTrigger/);
  assert.match(receiver,/BEAGU_SURVEY_DETAIL_V1_ENABLED'\)!=='true'/);
- assert.match(receiver,/\.update\(\{survey_detail_v1:snap\}\)\.eq\('id',1\)\.eq\('total_responses',row\.total_responses\)/);
+ if(require('./helpers/release-contract.cjs').hasFeature('clearCourtPresentation',m.version)){
+  assert.match(receiver,/const merged=roster\?\{\.\.\.snap,participation2026:roster\}:snap/);
+  assert.match(receiver,/\.update\(\{survey_detail_v1:merged\}\)\.eq\('id',1\)\.eq\('total_responses',row\.total_responses\)/);
+  assert.match(receiver,/q=oldDetail\?q\.eq\('survey_detail_v1->>as_of',oldDetail\.as_of\):q\.is\('survey_detail_v1->>as_of',null\)/);
+  assert.match(receiver,/q=roster\?q\.eq\('survey_detail_v1->participation2026->>revision',roster\.revision\):q\.is\('survey_detail_v1->participation2026',null\)/);
+  assert.match(receiver,/if\(prev===null\)q=q\.is\('survey_detail_v1',null\)/);
+  assert.match(receiver,/if\(written\?\.length!==1\)return send\(409,\{error:'DETAIL_CONCURRENT_UPDATE'\}\)/);
+  assert.match(survey,/detailApi\.validate\(\{schema:rawDetail\.schema,as_of:rawDetail\.as_of,years:rawDetail\.years\}\)/);
+ }else assert.match(receiver,/\.update\(\{survey_detail_v1:snap\}\)\.eq\('id',1\)\.eq\('total_responses',row\.total_responses\)/);
  assert.match(receiver,/bytes>\(detail\?16384:768\)/);
  assert.ok(receiver.indexOf("if(detail)return await receiveSurveyDetail")>receiver.indexOf("return send(401,{error:'UNAUTHORIZED'})"),'New route retains existing authentication');
  console.log('v1.23.08 detail-disabled public-only source contract passed');

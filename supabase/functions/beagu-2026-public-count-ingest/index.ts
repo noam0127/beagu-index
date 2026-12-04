@@ -42,17 +42,27 @@ async function receiveSurveyDetail(body:any,now:number){
     if(error||!row)return send(503,{error:'DETAIL_READ_FAILED'});
     const snap=body.snapshot,prev=row.survey_detail_v1;
     if(!Number.isSafeInteger(row.total_responses)||snap.years[3].submissions!==row.total_responses-18797)return send(409,{error:'DETAIL_COUNT_NOT_CURRENT'});
-    if(prev!==null){
-      const old=Date.parse(prev?.as_of);
+    // The manual-edition roster occupies its own member; it never changes the daily clock.
+    if(prev!==null&&(typeof prev!=='object'||Array.isArray(prev)||Object.keys(prev).some(k=>!['schema','as_of','years','participation2026'].includes(k))))return send(409,{error:'DETAIL_PREVIOUS_INVALID'});
+    const hasDetail=prev!==null&&['schema','as_of','years'].some(k=>Object.prototype.hasOwnProperty.call(prev,k));
+    const oldDetail=hasDetail?{schema:prev.schema,as_of:prev.as_of,years:prev.years}:null;
+    const roster=prev?.participation2026;
+    if(prev!==null&&Object.prototype.hasOwnProperty.call(prev,'participation2026')&&(!roster||typeof roster!=='object'||Array.isArray(roster)||typeof roster.revision!=='string'||!/^[a-f0-9]{32}$/.test(roster.revision)))return send(409,{error:'DETAIL_PREVIOUS_INVALID'});
+    if(oldDetail!==null){
+      const old=Date.parse(oldDetail.as_of);
       if(!Number.isFinite(old))return send(409,{error:'DETAIL_PREVIOUS_INVALID'});
-      // Exact replay is harmless, conflicting or older payloads are refused.
       const canonical=(x:any):string=>x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?'['+x.map(canonical).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';
-      if(snap.as_of===prev.as_of)return canonical(snap)===canonical(prev)?send(200,{ok:true,replay:true}):send(409,{error:'DETAIL_CONFLICT'});
+      if(snap.as_of===oldDetail.as_of)return canonical(snap)===canonical(oldDetail)?send(200,{ok:true,replay:true}):send(409,{error:'DETAIL_CONFLICT'});
       if(Date.parse(snap.as_of)-old<86400000)return send(409,{error:'DETAIL_NOT_DUE'});
     }
-    // Compare-and-set protects the snapshot from concurrent writers. Update ONLY the JSON column.
-    let q=admin.from('beagu_home_cumulative_stats').update({survey_detail_v1:snap}).eq('id',1).eq('total_responses',row.total_responses);
-    q=prev===null?q.is('survey_detail_v1',null):q.eq('survey_detail_v1->>as_of',prev.as_of);
+    // Compare both independent revisions. Do not place a large roster in a URL filter.
+    const merged=roster?{...snap,participation2026:roster}:snap;
+    let q=admin.from('beagu_home_cumulative_stats').update({survey_detail_v1:merged}).eq('id',1).eq('total_responses',row.total_responses);
+    if(prev===null)q=q.is('survey_detail_v1',null);
+    else {
+      q=oldDetail?q.eq('survey_detail_v1->>as_of',oldDetail.as_of):q.is('survey_detail_v1->>as_of',null);
+      q=roster?q.eq('survey_detail_v1->participation2026->>revision',roster.revision):q.is('survey_detail_v1->participation2026',null);
+    }
     const {data:written,error:writeError}=await q.select('id');
     if(writeError)return send(503,{error:'DETAIL_WRITE_FAILED'});
     if(written?.length!==1)return send(409,{error:'DETAIL_CONCURRENT_UPDATE'});

@@ -8,7 +8,6 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
  if(group)group.remove();
  if(demo||![1,2].includes(level)||!idOK(schoolId)||!root.BeaguHonorUI||!root.BeaguGameMedals?.select(snapshot,schoolId).length)return 0;
  group=doc.createElement("span");group.className="beagu-honor-trophy-slot";group.dataset.beaguHonorProtected="1";
- if(detail&&Number.isSafeInteger(points)&&points>=0){const point=doc.createElement("strong");point.className="beagu-medal-detail-points";point.textContent=points.toLocaleString("ko-KR")+" P";point.setAttribute("aria-label","학교 누적 게임포인트 "+points+"점");group.append(point);}
  const host=doc.createElement("span");host.dataset.medalContext=detail?"detail":"card";
  const count=root.BeaguHonorUI.wireTrophies(host,schoolId,snapshot,level);if(!count)return 0;
  group.append(host);target.append(group);return count;
