@@ -54,8 +54,8 @@ controller=root.BeaguHonorCompact.createController({
 function revoke(){epoch++;queued=false;auth.revoke();}
 function scheduleExpiry(){
  const delay=auth.expiresAt()-Date.now();
- if(delay<=0){revoke();return;}
- expiryTimer=setTimeout(()=>{if(auth.session().level!==2)revoke();else scheduleExpiry();},Math.min(delay,2147483647));
+ if(delay<=0){revoke();root.BeaguHonorUI.setHallStatus('locked');return;}
+ expiryTimer=setTimeout(()=>{if(auth.session().level!==2){revoke();root.BeaguHonorUI.setHallStatus('locked');}else scheduleExpiry();},Math.min(delay,2147483647));
 }
 async function update(){
  if(!pageActive)return;
@@ -63,7 +63,8 @@ async function update(){
  const ticket=++epoch;pending=true;
  try{
   root.BeaguHonorUI.setHallStatus('checking');
-  const ok=await auth.authenticate();if(ticket!==epoch)return;
+  const verification=auth.authenticate();root.BeaguHonorUI.setHallStatus('checking');
+  const ok=await verification;if(ticket!==epoch)return;
   if(!ok){root.BeaguHonorUI.setHallStatus(auth.outcome());return;}
   scheduleExpiry();await controller.refresh(schoolId);
  }finally{pending=false;if(queued&&pageActive){queued=false;void update();}}
@@ -74,6 +75,7 @@ root.addEventListener('beagu:level-state-updated',e=>{
  if(e.detail?.level===2&&e.detail?.provisional===false){if(!pending&&auth.session().level!==2)void update();}
  else {revoke();root.BeaguHonorUI.setHallStatus(status==='error'?'error':'locked');}
 });
+root.addEventListener('beagu:honor-retry',()=>{if(!pending&&pageActive)void update();});
 root.addEventListener('beagu:participation-logged-out',()=>{revoke();root.BeaguHonorUI.setHallStatus('locked');});
 root.addEventListener('beagu:level-state-change',()=>{revoke();root.BeaguHonorUI.setHallStatus('checking');void update();});
 root.addEventListener('storage',e=>{if(auth.storageChanged(e)){epoch++;queued=false;root.BeaguHonorUI.setHallStatus('checking');void update();}});
