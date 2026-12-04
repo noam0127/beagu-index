@@ -19,7 +19,11 @@ if(releaseContract.hasFeature('representativePrivacy',version)){
  assert.match(js,/유효 응답이 1건인 학교도 최종 공개 승인 대상/);
  assert.match(js,/공개 근거·소표본 재식별 검토가 완료된 학교별 결과만 표시/);
 }
-assert.match(js,/아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아/);
+if(releaseContract.hasFeature('manualEditionLv2',version)){
+ assert.match(js,/현재 조회 가능한 2026년 학교별 조사자료가 없습니다\. 참여 여부와 자료 등록 상태는 다를 수 있습니다/);
+ assert.match(js,/if\(year===2026&&Number\(viewerTier\)!==2\)/);
+ assert.match(js,/Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
+}else assert.match(js,/아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아/);
 assert.match(js,/const allowedYears=\[1,2\]\.includes\(viewerTier\)\?YEARS:\[\]/);
 assert.match(js,/if\(!allowedYears\.includes\(year\)\)return/);
 assert.match(js,/choose\(\[1,2\]\.includes\(viewerTier\)&&\(current2026\.get\(String\(school\.school_id\)\)\?\.status==='published'\|\|firstAvailable===2026\)\?2026:2025\)/);

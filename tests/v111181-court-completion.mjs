@@ -18,13 +18,14 @@ const totals=await api.readTotals(rows.map(r=>r.school_id));
 assert.equal(totals.get('0000001'),0);assert.equal(totals.get('0000002'),12);assert.equal(totals.has('0000003'),false);
 assert.deepEqual(Array.from(api.rank(rows,totals,'desc'),r=>r.school_id),['0000002','0000001','0000003']);
 assert.deepEqual(Array.from(api.rank(rows,totals,'asc'),r=>r.school_id),['0000001','0000002','0000003']);
-const nodes=rows.map(r=>({dataset:{schoolGamePoints:r.school_id},textContent:'—',isConnected:true,setAttribute(){}}));
-await api.refreshCards({querySelectorAll:()=>nodes});
+const nodes=rows.map(r=>({dataset:{schoolGamePoints:r.school_id},textContent:'—',isConnected:true,setAttribute(){},closest(selector){return selector==='.school-card'?{dataset:{accessLevel:'1'}}:null;}}));
+const cardHost=children=>({querySelectorAll:()=>children,contains:node=>children.includes(node)});
+await api.refreshCards(cardHost(nodes));
 assert.equal(nodes[0].textContent,'0 P');assert.equal(nodes[1].textContent,'12 P');assert.equal(nodes[2].textContent,'자료 없음');
 await api.readTotals(Array.from({length:81},(_,i)=>String(i+100).padStart(7,'0')));
 assert.ok(calls.some(ids=>ids.length===40));
 fail=true;await assert.rejects(api.readTotals(['0000001']),/POINTS_UNAVAILABLE/);
-nodes[0].textContent='—';await api.refreshCards({querySelectorAll:()=>[nodes[0]]});assert.equal(nodes[0].textContent,'불러오기 실패');
+nodes[0].textContent='—';await api.refreshCards(cardHost([nodes[0]]));assert.equal(nodes[0].textContent,'불러오기 실패');
 const card={window:{}};vm.runInNewContext(read('js/school-search-card-v1.js'),card);
 const fmt=card.window.BeaguSchoolSearchCard.formatHousingPrice;
 for(const [input,expected] of [[326123000,'3억 2천 6백만 원'],[580712000,'5억 8천 1백만 원'],[99999999,'1억 원'],[83000000,'8천 3백만 원'],['326,123,000원','3억 2천 6백만 원'],[null,'자료 없음']])assert.equal(fmt(input),expected);
@@ -53,8 +54,8 @@ if(client.includes('const SORT_GROUPS=')){
  assert.match(client,/option\.disabled=!isLv2/);
  assert.match(client,/viewerTier>=2\|\|\$\('regionSort'\)\.value!=='housing_price_won'/);
 }
-assert.match(client,/BeaguSchoolGamePoints\.rank\(rows,await/);
-assert.match(client,/ordered\.slice\(page\*LIMIT/);
+assert.match(client,/BeaguSchoolGamePoints\.rank\(rows,localRankPoints\.totals,direction\)/);
+assert.match(client,/ordered\.slice\(requestedPage\*LIMIT,\(requestedPage\+1\)\*LIMIT\)/);
 assert.match(server,/sort==='housing_price_won'&&Number\(session\.access_level\)<2/);
 assert.match(server,/fact_key==='district_housing_price_mean'\?2:/);
 assert.match(compare,/key==='district_housing_price_mean' && \(!state\.sessionToken \|\| state\.authLevel<2\)/);

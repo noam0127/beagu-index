@@ -314,6 +314,8 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
  body.beagu-page-report #schoolAiQuestions .beagu-ai-send-tip{background:#26354a;color:#e1edff}
 }
 </style>
+<style>html.beagu-report-boot::before{content:"학교 자료를 준비하는 중…";position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#f7faff;color:#19334e;font:600 16px system-ui,sans-serif}</style>
+<script>document.documentElement.classList.add('beagu-report-boot');document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('beagu-report-boot'),{once:true});</script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -354,7 +356,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.2 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
-      <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 학교별 공개 승인 상태를 확인 중입니다.</p></div>
+      <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 등록 자료를 확인 중입니다.</p></div>
     </section>
     <section class="report-body" id="reportSurvey" tabindex="-1" aria-labelledby="reportHeading"><div class="report-title"><div><p class="eyebrow" id="reportSubtitle">2026 REPORT</p><h3 id="reportHeading">2026년 조사 결과</h3></div><span class="data-status" id="dataStatus">자료 확인 중</span></div>
       <section class="school-survey-snapshot" id="schoolSurveySnapshot" aria-live="polite" aria-label="우리 학교 배구지수 조사 결과"></section>
@@ -370,7 +372,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     </section><!-- /reportHistory -->
     <div id="reportDataFlag" class="school-report-footer"></div>
   </div>
-  <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><a href="?demo=1" class="demo-link">가상 학교 미리보기 (예시 자료) →</a></section>
+  <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><p>학교명을 검색해 실제 학교 자료를 확인하세요.</p></section>
 
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
@@ -1326,13 +1328,13 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
- * 이 페이지는 Lv.0만 제공하며, ?demo=1은 '가상 데이터' 시연입니다.
+ * 실제 학교 자료만 제공하며, 등급별 열람은 서버 인증을 따릅니다.
  */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const state = {school:null, years:{}, selected:2026, yearLookupError:false, catalog:null, publicRecords:null,
+  const state = {school:null, years:{}, selected:2026, yearLookupError:false, historicalLookupError:false, catalog:null, publicRecords:null,
     percentileIndex:new Map(), publicParticipationByYear:{}, demo:false, category:'전체 영역', q:'', searchSerial:0, tier:0,authLevel:0,authToken:'',requestedTier:0,approvedSummary:{},participationYears:[],reportSerial:0, officialFacts:[],officialCategories:[]};
   const titles={2023:'초기 교직문화',2024:'교직문화·복무',2025:'근무·교육활동',2026:'교직문화·환경'};
   const descriptions={
@@ -1350,40 +1352,86 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
 
   const TIER_SESSION_KEY='beagu-level-session-v1';
   const geographyComparisonCache={}; // Only server-reviewed, non-identifying regional and national aggregate choices
+  const historicalComparisonState=new Map();
+  function clearHistoricalComparisonState(){
+    historicalComparisonState.clear();
+    for(const k of Object.keys(geographyComparisonCache))delete geographyComparisonCache[k];
+  }
+  function historicalComparisonContext(){
+    return JSON.stringify([state.reportSerial,state.authToken,state.tier,canonicalRegion(state.school?.sido_standard||state.school?.sido)]);
+  }
   const viItem=q=>/^Q(0[1-9]|1[0-3])$/.test(q);
   // Existing teacher survey questions remain restricted until individually reviewed.
   const requiredTier=item=>state.selected===2026?2:1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
   const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
   const saveToken=t=>{try{if(t)localStorage.setItem(TIER_SESSION_KEY,t);else localStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
+  // R2: deduplicate concurrent reads within one school, tier and session.
+  // Do not cache completed protected data or deduplicate mutations.
+  const pendingReportReads=new Map();
+  const reportReadActions=new Set(['verify','school','percentiles','survey_comparisons']);
   async function tierCall(action,other={}){
-    const response=action==='verify'&&state.authToken&&Object.keys(other).length===0&&typeof window.BeaguVerifyLevelSession==='function'
-      ?await window.BeaguVerifyLevelSession(state.authToken):await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
-      method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':state.authToken},
-      body:JSON.stringify({action,...other})
-    });
-    const body=await response.json().catch(()=>({}));
+    const token=state.authToken,requestBody=JSON.stringify({action,...other});
+    const requestKey=token&&reportReadActions.has(action)?JSON.stringify([token,state.reportSerial,state.tier,requestBody]):null;
+    let task=requestKey?pendingReportReads.get(requestKey):null;
+    if(!task){
+      task=(async()=>{
+        const response=action==='verify'&&token&&Object.keys(other).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+          ?await window.BeaguVerifyLevelSession(token):await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
+            method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':token},body:requestBody
+          });
+        return {response,body:await response.json().catch(()=>({}))};
+      })();
+      if(requestKey){
+        pendingReportReads.set(requestKey,task);
+        const release=()=>{if(pendingReportReads.get(requestKey)===task)pendingReportReads.delete(requestKey);};
+        void task.then(release,release);
+      }
+    }
+    const {response,body}=await task;
     if(!response.ok){const error=new Error(body.error||'서버 연결 오류');error.status=response.status;throw error}
     return body;
   }
 
-  async function fetchHistoricalGeography(){
-    if(state.tier<1||!state.school||state.demo)return;
+  // Fetch only the selected historical year. Never substitute regional values
+  // for a school answer, or fetch a different 2026 edition as a fallback.
+  async function fetchHistoricalGeography(year=state.selected,retry=false){
+    if(![2023,2024,2025].includes(year)||state.tier<1||!state.school||state.demo||!state.authToken||state.authToken!==remembered())return;
     const region=canonicalRegion(state.school.sido_standard||state.school.sido);
     if(!region||region.length>24)return;
-    const request=state.reportSerial;
-    const token=state.authToken;
-    const years=[2023,2024,2025];
-    const results=await Promise.allSettled(years.map(year=>{
-      const cacheKey=region+'|'+year;
-      if(geographyComparisonCache[cacheKey])return Promise.resolve(geographyComparisonCache[cacheKey]);
-      return tierCall('survey_comparisons',{year,region});
-    }));
-    if(request!==state.reportSerial||state.tier<1||token!==state.authToken)return;
-    for(let i=0;i<results.length;i++){
-      const result=results[i];
-      if(result.status==='fulfilled'&&result.value&&Number(result.value.year)===years[i]&&result.value.region===region&&result.value.items&&typeof result.value.items==='object')
-        geographyComparisonCache[region+'|'+years[i]]=result.value;
+    const context=historicalComparisonContext(),cacheKey=region+'|'+year;
+    const entry=historicalComparisonState.get(cacheKey);
+    if(entry?.context===context&&(!retry||entry.status==='loading'))return;
+    delete geographyComparisonCache[cacheKey];
+    historicalComparisonState.set(cacheKey,{context,status:'loading'});
+    const current=()=>historicalComparisonContext()===context&&state.authToken===remembered();
+    try{
+      const value=await tierCall('survey_comparisons',{year,region});
+      if(!current())return;
+      if(Number(value?.year)!==year||value.region!==region||!value.items||typeof value.items!=='object'||Array.isArray(value.items))throw Error('INVALID_COMPARISON_RESPONSE');
+      geographyComparisonCache[cacheKey]=value;
+      historicalComparisonState.set(cacheKey,{context,status:'ready'});
+    }catch(error){
+      if(!current())return;
+      delete geographyComparisonCache[cacheKey];
+      historicalComparisonState.set(cacheKey,{context,status:'error'});
+      if(error.status===401||error.status===403){
+        state.authLevel=0;state.authToken='';saveToken('');state.tier=0;clearTierItems();tierUI();render();return;
+      }
     }
+    if(current()&&state.selected===year)renderYearBody();
+  }
+  function historicalComparisonNotice(host){
+    if(state.demo||state.tier<1||![2023,2024,2025].includes(state.selected))return;
+    const region=canonicalRegion(state.school?.sido_standard||state.school?.sido),key=region+'|'+state.selected;
+    const entry=historicalComparisonState.get(key);
+    if(entry?.context!==historicalComparisonContext()||entry.status==='ready')return;
+    const note=document.createElement('p');note.className='approved-empty';
+    note.textContent=entry.status==='error'?'전국·지역 비교자료 조회 실패 · 학교별 자료는 유지됩니다.':'전국·지역 비교자료 확인 중…';
+    if(entry.status==='error'){
+      const button=document.createElement('button');button.type='button';button.className='outline-btn';button.textContent='비교자료 다시 조회';
+      button.addEventListener('click',()=>{button.disabled=true;void fetchHistoricalGeography(state.selected,true);},{once:true});note.append(button);
+    }
+    host.append(note);
   }
   function tierUI(){
     for(const level of [0,1,2]){
@@ -1504,48 +1552,41 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   }
   function clearTierItems(){
     clearHonorMembership();
-    for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
+    clearHistoricalComparisonState();
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     if(!state.school||state.demo)return;
     const year=state.selected;
     state.years=buildYears(String(state.school.school_id));
-    state.approvedSummary={};state.participationYears=[];state.selected=year;state.reportSerial++;
+    state.approvedSummary={};state.participationYears=[];state.selected=year;state.yearLookupError=false;state.historicalLookupError=false;state.reportSerial++;
   }
-  async function publicYearDB(id,latestOnly=false){
+  // Historical published values only. The signed registered-edition read
+  // exclusively controls 2026 data and its lookup status.
+  async function publicYearDB(id){
     if(!client()||!/^[A-Z0-9]{7}$/.test(id))return;
     const serial=state.reportSerial;
-    if(state.tier===0&&latestOnly)return;
     try{
-      const request=client().from('beagu_school_report_yearly')
-        .select('survey_year,percentile').eq('school_id',id).eq('publication_status','PUBLISHED');
-      const result=state.tier===0||latestOnly?{data:[],error:null}:await request.in('survey_year',[2023,2024,2025]);
+      const result=state.tier===0?{data:[],error:null}:await client().from('beagu_school_report_yearly')
+        .select('survey_year,percentile').eq('school_id',id).eq('publication_status','PUBLISHED').in('survey_year',[2023,2024,2025]);
       if(result.error)throw result.error;
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id)return;
-      if(state.tier===0){state.years['2026'].percentile=null;state.years['2026'].commonPercentile=null;state.years['2026'].approved=false;}
       for(const row of result.data||[]){
         const y=Number(row.survey_year),p=num(row.percentile);
-        if([2023,2024,2026].includes(y)&&p!==null&&p>=0&&p<=100){state.years[String(y)].percentile=p;if(y===2026)state.years[String(y)].approved=true;}
+        if([2023,2024].includes(y)&&p!==null&&p>=0&&p<=100)state.years[String(y)].percentile=p;
       }
-      if(latestOnly){state.yearLookupError=false;render();return}
       const ranked=await client().from('beagu_2025_empirical_percentiles')
         .select('national_percentile').eq('school_id',id).eq('publication_status','PUBLISHED').maybeSingle();
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id)return;
-      if(!ranked.error&&ranked.data){
+      if(ranked.error)throw ranked.error;
+      if(ranked.data){
         const p=num(ranked.data.national_percentile);
         if(p!==null&&p>=0&&p<=100)state.years['2025'].percentile=p;
       }
-      state.yearLookupError=false;
+      state.historicalLookupError=false;
       render();
     }catch(e){
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id)return;
-      state.yearLookupError=true;
-      if(latestOnly){
-        // A withdrawn 2026 publication must not remain on screen because
-        // the public approval source became temporarily unavailable.
-        state.years['2026'].percentile=null;state.years['2026'].commonPercentile=null;
-        state.years['2026'].approved=false;
-      }
-      console.warn('공개 DB 미응답 · 2026 최신 상태 확인 실패',e);
+      state.historicalLookupError=true;
+      console.warn('2023~2025 공개 백분위 조회 실패',e);
       render();
     }
   }
@@ -1605,27 +1646,42 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     state.tier=level;clearTierItems();tierUI();render();
     const id=String(state.school.school_id);publicYearDB(id);await protectedReport(id);
   }
+  // R8: the legacy rows array is historical only. Accept 2026 school
+  // answers exclusively from the signed, filtered registered-edition projection.
+  function projectRegistered2026(response,tier,id){
+    if(response?.school_id!==id||Number(response.level)!==tier)throw Error('REPORT_CONTEXT_MISMATCH');
+    if(tier!==2)return {status:'locked',percentile:null,questions:[],items:{}};
+    if(response.edited2026!==true)throw Error('EDITION_UNAVAILABLE');
+    if(!Array.isArray(response.schoolQuestionResults2026))throw Error('INVALID_EDITION_RESULTS');
+    const filter=window.Beagu2026ApprovedResults;
+    if(typeof filter?.filterResults!=='function'||typeof filter?.summary!=='function')throw Error('EDITION_RENDERER_UNAVAILABLE');
+    const questions=filter.filterResults(response.schoolQuestionResults2026);
+    const items=filter.summary(questions);
+    const p=response.editedPercentile,percentile=typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100?p:null;
+    const status=percentile!==null||questions.length?'ready':'empty';
+    return {status,percentile,questions,items};
+  }
   async function protectedReport(id,latestOnly=false){
-    const beaguLoadingTask=latestOnly?null:window.BeaguLoading?.start('승인된 학교 상세자료를 불러오는 중…');
+    const beaguLoadingTask=latestOnly?null:window.BeaguLoading?.start('학교 상세자료를 불러오는 중…');
     try {
     if(!/^[A-Z0-9]{7}$/.test(id)||state.tier===0||!state.authToken)return;
-    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken,honorTicket=++honorGeneration;
+    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken;
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     try{
       const r=await tierCall('school',{schoolId:id,viewLevel:requested});
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
-      if(Number(r.level)!==requested)throw Error('REPORT_TIER_MISMATCH');
-      const p=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
-      if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
-      if(honorContextCurrent(honorTicket,serial,id,requestToken))state.honorMembership=p.honorParticipation2026??null;
-      const latest=requested===2?r.editedPercentile:null;state.years['2026'].percentile=typeof latest==='number'&&latest>=0&&latest<=100?latest:null;state.years['2026'].approved=requested===2&&(state.years['2026'].percentile!==null||Array.isArray(r.schoolQuestionResults2026)&&r.schoolQuestionResults2026.length>0);
+      const projection=projectRegistered2026(r,requested,id);
+      // R10: badges use the complete public participation index only.
+      // No extra signed percentile request is needed for this detail view.
+      if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken||remembered()!==requestToken)return;
+      state.years['2026'].percentile=projection.percentile;state.years['2026'].approved=projection.status==='ready';
       state.years['2026'].commonPercentile=null;
       if(!latestOnly)state.participationYears=Array.isArray(r.participationYears)?r.participationYears.filter(y=>y===2025):[];
       state.years['2026'].items={};
       state.approvedSummary['2026']=[];
       for(const row of Array.isArray(r.rows)?r.rows:[]){
         const year=Number(row.year),level=Number(row.access_level);
-        if(![2023,2024,2025,2026].includes(year)||level>requested||(year===2026&&requested!==2)||(latestOnly&&year!==2026))continue;
+        if(![2023,2024,2025].includes(year)||level>requested||latestOnly)continue;
         const metrics=Array.isArray(row.summary?.metrics)?row.summary.metrics:[];
         for(const metric of metrics){
           if(!metric||typeof metric!=='object'||(year===2026&&/^Q(?:31|51)(?:$|[._-])/.test(String(metric.key||''))))continue;
@@ -1660,15 +1716,17 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
         };
       }
       if(!latestOnly){state.facilityModes=Array.isArray(r.schoolQuestionModes)?r.schoolQuestionModes:[];state.facilitySelections=Array.isArray(r.schoolQuestionSelections)?r.schoolQuestionSelections:[];}
-      state.facilityResults=requested===2?(window.Beagu2026ApprovedResults?.filterResults(r.schoolQuestionResults2026)||[]):[];
+      state.facilityResults=projection.questions;
       const area=canonicalRegion(state.school?.sido_standard||state.school?.sido),geo=r.schoolGeography2026;
       if(requested===2&&state.authToken===requestToken&&requestToken===remembered()&&geo?.year===2026&&geo.region===area&&geo.items&&typeof geo.items==='object'&&!Array.isArray(geo.items))geographyComparisonCache[area+'|2026']=geo;
-      const releasedQuestions=requested===2?(window.Beagu2026ApprovedResults?.summary(r.schoolQuestionResults2026)||{}):{};
+      const releasedQuestions=projection.items;
       // Replace the previous 2026 answer snapshot, including when withdrawn.
       for(const [qid,display] of Object.entries(releasedQuestions)){
         state.years['2026'].items[qid]={display,serverApproved:true};
       }
       state.yearLookupError=false;
+      $('tierError').textContent='';
+      $('tierCodePanel').hidden=true;
       if(latestOnly){render();return}
       if(requested===2){
         try{
@@ -1679,7 +1737,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
           });
           if(editedResponse.ok){
             const edited=await editedResponse.json();
-            if(serial!==state.reportSerial||state.tier!==2||String(state.school?.school_id)!==id)return;
+            if(serial!==state.reportSerial||state.tier!==2||String(state.school?.school_id)!==id||state.authToken!==requestToken||remembered()!==requestToken)return;
             const allow={
               2024:{N:'교원 수(2024)',AI:'학생 수(2024)'},
               2025:{
@@ -1708,10 +1766,9 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
           }
         }catch(e){console.warn('Lv.2 승인 학교정보 연동 실패')}
       }
-      await fetchHistoricalGeography();
       render();
     }catch(error){
-      if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested)return;
+      if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken||remembered()!==requestToken)return;
       clearHonorMembership();
       if(error.status===401||error.status===403){
         state.authLevel=0;state.authToken='';saveToken('');
@@ -1728,30 +1785,22 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
         render();
         console.warn('인증된 집계 DB 조회 실패 · 2026 결과 숨김',error);
         $('tierCodePanel').hidden=false;
-        $('tierError').textContent='최신 승인 상태를 확인할 수 없어 2026년 학교별 결과를 숨겼습니다. 다시 조회해 주세요.';
+        $('tierError').textContent=error.status===429
+          ?'조회 요청 한도에 도달했습니다. 2026년 자료를 다시 조회해 주세요.'
+          :'2026년 자료 조회에 일시적으로 실패했습니다. 다시 조회해 주세요.';
       }
     }
     } finally {
       if(beaguLoadingTask)window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
-  function demoData(){
-    return {
-      school:{school_id:'DEMO',school_name:'미리보기 가상초등학교',sido_standard:'가상 지역',support_office:'가상교육지원청',address:'실제 학교가 아닌 화면 시연용 데이터',establishment:'시연용'},
-      years:{
-        '2023':{percentile:64.3,n:7,approved:true,items:{Q01:{display:'보통',n:7},Q03:{display:'적게 한다',n:7},Q04:{display:'안한다',n:7}}},
-        '2024':{percentile:48.1,n:8,approved:true,items:{Q01:{display:'자율 참여',n:8},Q02:{display:'구두보고 없음',n:8},Q09:{display:'업무분장 기준 있음',n:7}}},
-        '2025':{percentile:72.8,n:6,approved:true,items:{Q01:{display:'구두보고 없이 조퇴 가능',n:6,distribution:[{label:'구두보고 없이 조퇴 가능',count:4},{label:'구두보고 강요',count:2}]},Q17:{display:'★★★★☆',n:6},Q20:{display:'학년 연구실 있음',n:6},Q25:{display:'자율적인 참여',n:5}}},
-        '2026':{percentile:null,n:9,approved:true,items:{Q01:{display:'대체로 동의',n:9,distribution:[{label:'동의',count:6},{label:'보통',count:2},{label:'비동의',count:1}]},Q02:{display:'대체로 그렇지 않음',n:9},Q06:{display:'기준이 공유됨',n:8},Q10:{display:'함께 대응함',n:8},Q18:{display:'3일',n:9},Q23:{display:'22시간',n:8},Q26:{display:'5개 업무',n:8},Q30:{display:'학교 차원에서 분리 지원',n:8},Q38:{display:'휴식 가능',n:8},Q39:{display:'대체로 충분',n:9},Q49:{display:'만족 응답 다수',n:8}}}
-      }
-    };
-  }
   async function loadJSON(url,optional=false){
     try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json();}
     catch(e){if(!optional)console.warn('자료 로드 실패',url,e);return null;}
   }
   async function initialize(){
-    const beaguLoadingTask=window.BeaguLoading?.start('학교 자료를 준비하는 중…');
+    const beaguLoadingTask=window.BeaguLoading?.start('학교 자료를 준비하는 중…',{immediate:true});
+    if(beaguLoadingTask)document.documentElement.classList.remove('beagu-report-boot');
     try {
     state.catalog=JSON.parse(document.getElementById('embeddedCatalog').textContent);
     state.publicRecords=await loadJSON('data/public-school-reports-v1.json',true);
@@ -1766,15 +1815,18 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     if(p && window.BeaguPublic?.buildIndex){try{state.percentileIndex=window.BeaguPublic.buildIndex(p)}catch(e){console.warn(e)}}
     if(!state.catalog){$('searchHelp').textContent='문항정보 파일을 불러오지 못했습니다. GitHub에 data 폴더를 업로드했는지 확인하세요.';}
     bind();questionCatalogDB();
-    if(params.get('demo')==='1'){
-      state.demo=true;const d=demoData();showSchool(d.school,d.years);$('schoolInput').value=d.school.school_name;
-      $('searchHelp').textContent='현재 화면은 가상 데이터로 만든 기능 미리보기입니다.';
-    }else if(params.has('school_id')){
-      const id=params.get('school_id');if(id&&id.length<160)await selectSchoolById(id);
+    state.demo=false;
+    if(params.has('demo')){
+      const clean=new URL(location.href);clean.searchParams.delete('demo');history.replaceState({},'',clean);
+    }
+    if(params.has('school_id')){
+      const id=params.get('school_id');if(id&&/^[A-Z0-9]{7}$/.test(id))await selectSchoolById(id);
+      else $('searchHelp').textContent='학교를 다시 검색해 주세요.';
     }
     if(params.has('year')){const y=Number(params.get('year'));if([2023,2024,2025,2026].includes(y)){state.selected=y;render()}}
     await restoreReportTier();
     } finally {
+      document.documentElement.classList.remove('beagu-report-boot');
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
@@ -1841,14 +1893,16 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier!==2||!state.school)return;
       refreshing2026=true;
       const id=String(state.school.school_id);
-      try{if(state.selected===2026)await Promise.all([publicYearDB(id,true),protectedReport(id,true)]);else await refreshHonorOnly(id);}
+      // The public latest-only path performs no 2026 database read; its
+      // extra render can clear the signed read's error state.
+      try{refreshRegisteredMbti();refreshReportGameAwards();if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
     window.setInterval(refreshVisible2026,60000);
     window.addEventListener('popstate',async()=>{
       const u=new URL(location.href);
-      if(u.searchParams.get('demo')==='1'){state.demo=true;const d=demoData();showSchool(d.school,d.years);return}
+      if(u.searchParams.has('demo')){u.searchParams.delete('demo');history.replaceState({},'',u);}
       state.demo=false;
       const id=u.searchParams.get('school_id');
       if(id){await selectSchoolById(id,false);await restoreReportTier();}
@@ -1896,11 +1950,11 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       result[String(year)]={...own,percentile:visible??valid};
       // Lv.0 공개파일로부터 승인된 것만 표시. 미승인 표기 항목은 제거.
       if(own.approved !== true){result[String(year)].items={};result[String(year)].n=null;result[String(year)].approved=false}
-      if(year===2026 && own.public2026Approved!==true){result[String(year)].items={};result[String(year)].percentile=null;result[String(year)].n=null;result[String(year)].approved=false}
+      if(year===2026)result['2026']={items:{},percentile:null,commonPercentile:null,n:null,approved:false};
     });return result;
   }
   async function selectSchoolById(id,preserveURL=true){
-    const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…');
+    const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…',{immediate:true});
     try {
     if(!client()){$('searchHelp').textContent='학교검색 연결 설정을 찾지 못했습니다.';return}
     try{
@@ -1924,17 +1978,14 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     const experience=document.getElementById('reportExperienceLink');
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
-    state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
-  let honorGeneration=0;
+    state.school=school;state.years=years;state.yearLookupError=false;state.historicalLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function clearHonorMembership(){
-    honorGeneration++;state.honorMembership=null;
     document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());
   }
-  function honorContextCurrent(g,serial,id,token){return g===honorGeneration&&serial===state.reportSerial&&String(state.school?.school_id)===id&&state.tier===2&&state.authLevel===2&&!!token&&state.authToken===token&&remembered()===token&&!document.hidden&&!state.demo;}
   function renderHonorMembership(){
     const s=state.school;if(!s)return;
     const level=state.authToken&&state.authToken===remembered()&&!state.demo?Math.min(state.tier,state.authLevel||0):0;
-    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,level===2&&!document.hidden?state.honorMembership:null);
+    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,null);
   }
   async function refreshHonorOnly(id){
     if(String(state.school?.school_id)===id)renderHonorMembership();
@@ -1949,13 +2000,17 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
   window.addEventListener('beagu:level-state-change',()=>{registeredMbtiDetail?.clear();clearHonorMembership();});
   window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();clearHonorMembership();state.reportSerial++;});
-  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
-  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();});
+  function refreshReportGameAwards(){
+    const s=state.school;if(!s)return;
+    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0,demo:state.demo});
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();refreshReportGameAwards();}});
+  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();refreshReportGameAwards();});
   function render(){if(!state.school)return;
     refreshRegisteredMbti();
     const s=state.school;
     renderHonorMembership();
-    window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
+    refreshReportGameAwards();
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
     promptPanel.dataset.schoolId=!state.demo&&/^[A-Z0-9]{7}$/.test(String(s.school_id))?String(s.school_id):'';
@@ -1980,7 +2035,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     $('reportBasicCard').hidden=false;
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),2025);
-    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier===2?num(yearData(2026).percentile):null,common2026:yearData(2026).commonPercentile??null,status2026:state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
+    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier===2?num(yearData(2026).percentile):null,common2026:null,status2026:state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
     const facts=$('reportPublicBasics2026').querySelector('.glory-facts');
     const meanHost=$('reportBasicCard');
     facts?.querySelector('.beagu-historical-mean')?.remove();
@@ -1988,9 +2043,9 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       const panel=meanHost.querySelector('.percentile-panel'),row=panel?.querySelector('.glory-score-row'),score=row?.querySelector('.glory-score');
       if(score){
         const item=document.createElement('div');item.className='glory-fact beagu-historical-mean';
-        const title=document.createElement('span');title.className='glory-fact-label';title.textContent='배구지수 평균';
+        const title=document.createElement('span');title.className='glory-fact-label';title.textContent='평균 배구지수(2023~2025)';
         const value=document.createElement('strong');value.className='glory-fact-value';value.textContent=score.textContent;
-        const note=document.createElement('small');note.className='beagu-historical-mean-note';note.textContent='역대 배구지수 평균 · 2026년 기본정보 아님';
+        const note=document.createElement('small');note.className='beagu-historical-mean-note';note.textContent='2023~2025년 유효 자료 평균 · 2026년 제외';
         item.append(title,value,note);facts.append(item);
         panel.querySelector('.percentile-heading')?.remove();row.remove();
         if(!panel.querySelector('.glory-four-year'))meanHost.hidden=true;
@@ -2009,12 +2064,12 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       : state.tier!==2
         ? '2026년 조사자료는 Lv.2에서 열람할 수 있습니다.'
         : approvedQuestions
-        ? '2026년 공개 승인 문항을 확인할 수 있습니다.'
+        ? '2026년 등록 편집본의 문항별 결과를 확인할 수 있습니다.'
         : state.yearLookupError
-        ? '불러오기 실패 · 추가 공개자료 조회에 실패했습니다. 기존에 확인된 승인 기록은 유지됩니다.'
+        ? '2026년 자료 조회 실패 · 과거 연도 기록은 계속 열람할 수 있습니다.'
         : current.approved
-          ? '2026년 공개 승인 자료를 확인할 수 있습니다. 아래 2026년 카드를 선택하세요.'
-          : '2026 조사자료 없음 · 과거 조사 기록은 계속 열람할 수 있습니다.';
+          ? '2026년 등록 자료를 확인할 수 있습니다. 아래 2026년 카드를 선택하세요.'
+          : '현재 조회 가능한 2026년 조사자료 없음 · 과거 조사 기록은 계속 열람할 수 있습니다.';
     renderYearGrid();
     const graph=$('beaguYearGraph');
     if(graph&&typeof percentileChart==='function'){
@@ -2029,6 +2084,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       for(const id of ['sections','categoryNav','approvedSummary','schoolSurveySnapshot','metricRow','officialSummary'])$(id).replaceChildren();
       return;
     }
+    void fetchHistoricalGeography(state.selected);
     renderYearBody();
   }
   function renderYearGrid(){
@@ -2042,7 +2098,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       const participated=!lockedYear&&(Boolean(state.publicParticipationByYear[String(year)]?.has(String(state.school?.school_id)))||(year===2025 && state.tier>=1 && state.participationYears.includes(year)));
       if(lockedYear)card.dataset.locked='true';
       let label=lockedYear?'🔒 Lv.2 잠금':p!==null&&p>=0&&p<=100?`${p.toFixed(1)}%`:
-        (participated?'조사 기록 있음':year===2026?(state.tier===2?'2026 조사자료 없음':'Lv.2 전용'):state.yearLookupError?'조회 확인 필요':'자료 없음');
+        (year===2026?(state.yearLookupError?'조회 확인 필요':obj.approved?'문항별 자료 있음':'2026 조사자료 없음'):participated?'조사 기록 있음':state.historicalLookupError?'조회 확인 필요':'자료 없음');
       card.innerHTML=`<span class="year-label">${year}<span class="year-arrow">${year===state.selected?'●':'↗'}</span></span><span class="metric-text ${p===null?'empty-metric':''}">${escapeHTML(label)}</span><span class="metric-caption">${lockedYear?'Lv.2 인증 후 열람':participated?(year===2025?'2025 조사 참여 · 공개 결과는 별도 승인':'과거 조사 기록 있음 · 공개 결과는 별도 승인'):p===null?'승인된 백분위 없음':year===2025?'2025 조사 비교집단 내 상대적 위치':'해당 연도 공개 백분위'}</span>`;
       card.addEventListener('click',()=>selectYear(year));
       card.addEventListener('keydown',event=>{const i=years.indexOf(year);const target=event.key==='ArrowRight'?years[(i+1)%years.length]:event.key==='ArrowLeft'?years[(i+years.length-1)%years.length]:event.key==='Home'?years[0]:event.key==='End'?years.at(-1):null;if(target!==null){event.preventDefault();selectYear(target);}});
@@ -2087,7 +2143,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     }else{
       const empty=document.createElement('p');empty.className='school-survey-snapshot__empty';
       empty.textContent=recorded?'조사 기록은 확인됐지만, 학교별 종합 백분위는 공개되지 않았습니다.'
-        :year===2026?'2026년 학교별 조사 결과는 검증과 공개 지연 절차를 거쳐 제공됩니다.'
+        :year===2026?(state.yearLookupError?'2026년 자료 조회에 실패했습니다.':entry.approved?'문항별 자료는 있으나 종합 백분위는 없습니다.':'현재 조회 가능한 2026년 종합 백분위가 없습니다.')
         :'이 학교·연도의 공개 승인된 종합 백분위가 없습니다.';
       host.append(empty);
     }
@@ -2103,6 +2159,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     const count=catalog?.items?.length ?? 0,approvedRows=Object.entries(entry.items||{}).filter(([key,o])=>o&&typeof o==='object'&&o.display!=null&&!(year===2026&&key==='Q51')&&state.tier>=1&&o.serverApproved===true).length;
     const cards=[['조사 문항',count?nf(count)+'개':'—','행렬형 하위항목 별도'],['학교별 공개 문항',nf(approvedRows)+'개',approvedRows?'검증된 학교별 문항 결과':'학교별 종합 백분위와 구분']];
     $('metricRow').innerHTML=cards.map(([a,b,c])=>`<dl class="metric-box"><dt>${escapeHTML(a)}</dt><dd>${escapeHTML(b)}</dd><dt>${escapeHTML(c)}</dt></dl>`).join('');
+    historicalComparisonNotice($('metricRow'));
     renderSchoolSurveySnapshot();
     officialUI();
     summaryUI();
@@ -2238,9 +2295,9 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   ).trim();
   function renderItem(item){
     const data=yearData(state.selected).items?.[item.id];
-    const isFreeText=(state.selected===2026&&item.id==='Q51');
+    const isFreeText=state.selected===2026&&['Q31','Q50','Q51'].includes(item.id);
     const locked=!state.demo&&!isFreeText&&state.tier<requiredTier(item);
-    const itemApproved=!isFreeText && (state.demo || ((data?.serverApproved===true && !locked) || (data?.publicApproved===true && Number(data?.n)>=5 && !locked)));
+    const itemApproved=!isFreeText && (state.demo || (!locked&&(state.selected===2026?state.tier===2&&data?.serverApproved===true: data?.serverApproved===true||(data?.publicApproved===true&&Number(data?.n)>=5))));
     const displayed=itemApproved&&data&&typeof data.display==='string'?(state.demo||state.selected===2026?data.display.trim():window.BeaguHistoricalClosedChoice?.(state.selected,item.id,data.display)??null):null;
     const status=isFreeText?'전 등급 비공개':locked?'Lv.'+requiredTier(item)+' 인증 후 열람':displayed||missing;
     const row=document.createElement('article');row.className='question-row';
@@ -2291,19 +2348,17 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
     row.append(choices);
     const majority=itemApproved?(state.selected===2026?(typeof data?.display==='string'?data.display:verifiedModalOption(data?.distribution)):(window.BeaguHistoricalClosedChoice?.(state.selected,item.id,data?.modeOption)??null)):null;
     const area=canonicalRegion(state.school?.sido_standard||state.school?.sido);
-    const historical=geographyComparisonCache[area+'|'+state.selected]?.items?.[item.id]||{};
+    const comparisonKey=area+'|'+state.selected;
+    const historyEntry=historicalComparisonState.get(comparisonKey);
+    const comparisonCurrent=state.selected===2026||historyEntry?.context===historicalComparisonContext()&&historyEntry.status==='ready';
+    const historical=comparisonCurrent?geographyComparisonCache[comparisonKey]?.items?.[item.id]||{}:{};
     const sourceNation=historical.national||null,sourceRegion=historical.regional||null;
     const optionValue=metric=>metric&&typeof metric==='object'
       ?(typeof metric.mean==='string'?metric.mean:
         typeof metric.mode==='string'?metric.mode:null):null;
-    const canCompare=state.selected===2026?state.tier===2&&!state.demo&&Boolean(state.authToken)&&state.authToken===remembered()&&!state.yearLookupError:state.tier>=1;
+    const canCompare=!state.demo&&Boolean(state.authToken)&&state.authToken===remembered()&&(state.selected===2026?state.tier===2&&!state.yearLookupError:state.tier>=1);
     const allowedBenchmark=value=>window.BeaguHistoricalClosedChoice?.(state.selected,item.id,value)??null;
-    const currentBenchmark=metric=>{
-      if(!canCompare||!full||['Q31','Q50','Q51'].includes(item.id)||!metric)return null;
-      const allowed=v=>typeof v==='string'&&(full.kind==='time'?new RegExp('^'+(item.id==='Q19'?'오전':'오후')+' (?:1[0-2]|[1-9])시 [0-5][0-9]분$').test(v):(full.kind==='grid'?full.columns:full.options).includes(v)&&v!=='기타');
-      if(full.kind==='grid'&&Array.isArray(metric.rows))return metric.rows.filter(r=>Number.isInteger(r.row)&&r.row>=0&&r.row<full.rows.length&&allowed(r.value)).map(r=>full.rows[r.row]+': '+r.value).join(' · ')||null;
-      return allowed(metric.value)?metric.value:null;
-    };
+    const currentBenchmark=metric=>canCompare?validated2026Benchmark(item.id,full,metric):null;
     const national=state.selected===2026?currentBenchmark(sourceNation):allowedBenchmark(optionValue(sourceNation))||(itemApproved?allowedBenchmark(data?.nationalMeanOption):null);
     const regional=state.selected===2026?currentBenchmark(sourceRegion):allowedBenchmark(optionValue(sourceRegion))||(itemApproved?allowedBenchmark(data?.regionalMeanOption):null);
     // 반드시 문항과 선택지보다 앞에 비교표가 나타납니다.
@@ -2330,6 +2385,26 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   }
   // Copy only explicitly projected, currently authorized facts. No raw response,
   // session token, count, hidden DOM or cached protected answer is serialized.
+  function validated2026Benchmark(qid,full,metric){
+    if(!full||['Q31','Q50','Q51'].includes(qid)||!metric)return null;
+    const filter=window.Beagu2026ApprovedResults?.filterResults;
+    if(typeof filter!=='function')return null;
+    const ordinal=new Set(["Q01","Q02","Q03","Q04","Q05","Q06","Q07","Q08","Q09","Q10","Q11","Q12","Q13","Q14","Q15","Q16","Q17","Q18","Q21","Q22","Q23","Q24","Q25","Q30","Q34","Q39","Q41","Q42","Q47","Q49"]);
+    const expected=full.kind==='time'?'time_mean':full.kind==='multi'||qid==='Q45'?'most_frequent':ordinal.has(qid)?'ordinal_mean':'most_frequent';
+    const allowed=(row,m)=>{
+      if(!m||m.kind!==expected||typeof m.value!=='string')return null;
+      const clean=filter([{questionId:qid,row,values:[m.value]}]);
+      return clean.length===1&&clean[0].values.length===1&&clean[0].values[0]===m.value?m.value:null;
+    };
+    if(full.kind==='grid'){
+      if(metric.kind!=='grid'||!Array.isArray(metric.rows))return null;
+      return full.rows.flatMap((label,row)=>{
+        const matches=metric.rows.filter(x=>x?.row===row),value=matches.length===1?allowed(row,matches[0]):null;
+        return value?[label+': '+value]:[];
+      }).join(' · ')||null;
+    }
+    return allowed(-1,metric);
+  }
   function append2026Geography(geo,area,tier,catalog,filter){
     if(tier!==2||!geo||geo.year!==2026||geo.region!==area||!["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"].includes(area)||!geo.items||typeof geo.items!=='object'||Array.isArray(geo.items)||!catalog||typeof filter!=='function')return [];
     const kinds={ordinal_mean:'평균에 가까운 보기',time_mean:'평균 시각',most_frequent:'최다 선택 보기'};

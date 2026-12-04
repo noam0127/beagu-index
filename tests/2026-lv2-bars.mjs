@@ -14,7 +14,8 @@ assert.match(css,/@media\(max-width:480px\)/);
 assert.match(css,/\.beagu-lv2-bar-track/);
 assert.match(search,/Number\(data\.level\)/,'Tier must come from the verified school API result');
 assert.match(search,/Number\(fresh\.level\)/,'Refresh must use the returned tier, not page state');
-assert.match(search,/Number\(r\.access_level\)<=Number\(viewerTier\)/,'Lv1 must not render Lv2 metrics');
+assert.match(search,/Number\(row\.access_level\)<=Number\(viewerTier\)/,'Historical Lv1 must not render Lv2 metrics');
+assert.match(search,/if\(year===2026&&Number\(viewerTier\)!==2\)/,'2026 requires verified Lv2');
 assert.doesNotMatch(source,/\.innerHTML\s*=/,'Avoid introducing HTML injection');
 
 class Node {
@@ -113,33 +114,29 @@ assert.equal(reader.summary([{...tied,values:[q13[4],q13[5]]}]).Q13,undefined);
 assert.equal(reader.summary([{questionId:'Q19',row:-1,values:['08:00']}]).Q19,'오전 8시 00분');
 assert.equal(reader.summary([{questionId:'Q31',row:-1,values:['있는 것으로 알고 있다']}]).Q31,undefined);
 
-// Use the real 2026 year rendering fragment to verify that only a server-verified
-// Lv2 tier switches from approved metric text to a horizontal score chart.
+// Exercise the real registered-edition renderer: no legacy 2026 rows,
+// no Lv1 questions, and no synthetic score bars for representative choices.
 const a=search.indexOf('  function renderYear(');
-const b=search.indexOf('  function percentile2026(',a);
+const b=search.indexOf('  function metricValue(',a);
 assert.ok(a>0&&b>a);
 const make=(tag,cls,value)=>{
   const node=new Node(tag,String(value??''));node.className=cls||'';return node;
 };
-const groups={appendGrouped(target,metrics,render){
-  for(const m of metrics)render(target,m);
-}};
-const draw=new Function('window','make','BeaguDetailGroups','addRow','metricValue','api','loggedOut','renderHistoricalBenchmarks',
-  search.slice(a,b)+'\nreturn renderYear;')(
-  browser.window,make,groups,(target,label,value)=>target.append(make('p','metric-text',label+value)),
-  metric=>String(metric.value)+(metric.unit||''),async()=>({rows:[]}),()=>{},()=>{});
-const rows=[
-  {year:2026,access_level:1,summary:{metrics:[metric]}},
-  {year:2026,access_level:2,summary:{metrics:[{key:'Q14',label:'승인된 Lv2 참고지표',value:44,unit:'점'}]}}
-];
-const lv1=new Node('div');draw(lv1,2026,rows,null,'ABC1234',[],null,null,'ready',[],[],1);
-assert.equal(byClass(lv1,'beagu-lv2-score-card').length,0);
-assert.equal(byClass(lv1,'metric-text').length,1,'Lv1 sees only approved Lv1 metrics as text');
+const draw=new Function('window','make',search.slice(a,b)+'\nreturn renderYear;')(browser.window,make);
+const legacy=[{year:2026,access_level:1,summary:{metrics:[metric]}},{year:2026,access_level:2,summary:{metrics:[{key:'Q14',label:'legacy prohibited',value:'44',unit:'점'}]}}];
+const lv1=new Node('div');draw(lv1,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[original],1);
+assert.equal(byClass(lv1,'beagu-question-block').length,0);
+assert.equal(byClass(lv1,'beagu-lv2-bar-track').length,0);
 assert.equal(byClass(lv1,'beagu-year-release-note').length,1);
-const lv2=new Node('div');draw(lv2,2026,rows,null,'ABC1234',[],null,null,'ready',[],[],2);
-assert.equal(byClass(lv2,'beagu-lv2-score-card').length,1);
-assert.equal(byClass(lv2,'metric-text').length,1,'Approved but non-chartable metric must remain visible as text');
-const empty=new Node('div');draw(empty,2026,[],null,'ABC1234',[],null,null,'ready',[],[],2);
-assert.equal(byClass(empty,'beagu-lv2-score-card').length,0,'Never plot withheld school data');
-assert.equal(byClass(empty,'beagu-year-survey-link').length,1,'Existing empty-state call to action stays');
-console.log('PASS Lv2 chart: score scale, valid comparisons, hidden rates, verified tier, responsive/empty state');
+const realChoice={questionId:'Q13',row:-1,values:[q13[1]]};
+const lv2=new Node('div');draw(lv2,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[realChoice],2);
+assert.equal(byClass(lv2,'beagu-lv2-choice-group').length,1);
+assert.equal(byClass(lv2,'beagu-lv2-bar-track').length,0);
+assert.equal(flatten(lv2).some(n=>n.textContent.includes('legacy prohibited')),false);
+const empty=new Node('div');draw(empty,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[],2);
+assert.equal(byClass(empty,'beagu-question-block').length,0);
+assert.equal(byClass(empty,'beagu-year-survey-link').length,1);
+const failed=new Node('div');draw(failed,2026,legacy,null,'ABC1234',[],null,null,'error',[],[realChoice],2);
+assert.equal(byClass(failed,'beagu-question-block').length,0);
+assert.equal(byClass(failed,'beagu-year-error').length,1);
+console.log('PASS Lv2 chart and registered-edition rendering: verified tier, no legacy 2026, responsive/empty/error state');
