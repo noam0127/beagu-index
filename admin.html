@@ -62,42 +62,15 @@
           <button id="adminLogout" type="button" class="secondary">로그아웃</button>
         </div>
       </div>
-      <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
-        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
-        <div class="chart-card">
-          <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
-          <p id="linkPolicyRevision"></p>
-          <form id="linkPolicyForm">
-            <label for="linkPolicyMode">전체 운영 모드</label>
-            <select id="linkPolicyMode" disabled><option value="survey-open">조사 진행</option><option value="home">홈페이지 유입</option><option value="survey-closed">조사 종료</option><option value="individual">개별 설정</option></select>
-            <label for="linkPolicySurvey">현재 공식 설문 응답 URL (Google Forms)</label><input type="url" id="linkPolicySurvey" maxlength="256" disabled required>
-            <p class="help">홈페이지와 게임 시작 주소는 고정됩니다. 진행 모드는 조사 및 게임 종료를 설문으로, 홈페이지 유입/종료 모드는 변경 가능 링크를 홈페이지로 연결합니다. 나머지는 개별 설정을 따릅니다.</p>
-            <label for="linkPolicyRoute-survey">조사 참여 · /go/survey/</label><select id="linkPolicyRoute-survey" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
-            <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
-          </form>
-          <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
-          <button class="secondary" type="button" id="linkPolicyRestore" disabled>선택 버전 복원</button>
-          <button class="secondary" type="button" id="linkPolicyReload" disabled>다시 불러오기</button>
-          <p class="help">저장 및 복원은 서버에서 관리자 권한과 MFA를 재검사합니다. 운영 서버 연결 승인 전에는 저장할 수 없습니다.</p>
-        </div>
-      </section>
-      <section id="adminInflowSection" class="dash-section" hidden aria-labelledby="inflowHeading">
-        <div class="section-title"><h3 id="inflowHeading">외부 링크 유입 통계</h3><small>유입 식별코드 기준 · 개인 추적 없음</small></div>
-        <div class="chart-card">
-          <label for="inflowPeriod">조회 기간 (한국시간)</label><select id="inflowPeriod" disabled><option value="today">오늘</option><option value="7d" selected>7일</option><option value="30d">30일</option><option value="90d">90일</option></select>
-          <button id="inflowReload" class="secondary" type="button" disabled>다시 불러오기</button>
-          <p id="inflowStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
-          <p>연결 요청: <strong id="inflowTotals">—</strong></p>
-          <p>실제 설문 제출: <span id="inflowSubmissions">미확인</span></p>
-          <p class="help">설문 연결은 응답 제출이 아닙니다. 새로고침 중복을 일부 제거한 요청이며 고유 방문자 수나 전환율로 해석하지 않습니다.</p>
-          <div style="overflow-x:auto"><table><caption>연도 및 유입 유형별 집계</caption><thead><tr><th scope="col">구분</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowGroups"></tbody></table></div>
-          <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
-        </div>
-      </section>
+      <nav class="chart-card" id="adminOverview127" aria-label="관리자 기능별 바로가기">
+        <h3>빠른 실행</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Heading">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a></div>
+        <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p>
+        <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Heading">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
+        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a></div></details>
+        <details class="admin-review-disclosure"><summary>콘텐츠·게임</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminHomeNoticeSection">공지사항</a><a class="secondary" href="#adminCultureBoard" data-admin-open="adminCultureBoard">리포트·Q&amp;A</a><a class="secondary" href="#adminGamesHeading">게임 기록</a></div></details>
+        <details class="admin-review-disclosure"><summary>시스템·업데이트</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminLinkRoutingSection">통합 링크 설정</a><a class="secondary" href="#adminSecurityHeading">운영·보안</a><a class="secondary" href="#adminPerfHeading">로딩·오류</a><a class="secondary" href="admin-updates.html">버전·간편 업데이트</a></div></details>
+      </nav>
       <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
         <button type="button" data-period="today">오늘</button>
         <button type="button" data-period="7d" aria-pressed="true">7일</button>
@@ -142,6 +115,51 @@
         <details class="ranking-card admin-review-disclosure"><summary>측정 범위 · 검색엔진 공식 통계</summary><p>AI 대화 노출률·인용률은 자동 확인 불가. 출처가 삭제된 유입은 추정하지 않으며, 기기 분류는 브라우저 기준입니다. 각 공식 도구의 노출·인용 지표는 별도입니다.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a></p></details>
       </section>
 
+      <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
+        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
+        <div class="chart-card">
+          <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+          <p id="linkPolicyRevision"></p>
+          <form id="linkPolicyForm">
+            <label for="linkPolicyMode">전체 운영 모드</label>
+            <select id="linkPolicyMode" disabled><option value="survey-open">조사 진행</option><option value="home">홈페이지 유입</option><option value="survey-closed">조사 종료</option><option value="individual">개별 설정</option></select>
+            <label for="linkPolicySurvey">현재 공식 설문 응답 URL (Google Forms)</label><input type="url" id="linkPolicySurvey" maxlength="256" disabled required>
+            <p class="help">홈페이지와 게임 시작 주소는 고정됩니다. 진행 모드는 조사 및 게임 종료를 설문으로, 홈페이지 유입/종료 모드는 변경 가능 링크를 홈페이지로 연결합니다. 나머지는 개별 설정을 따릅니다.</p>
+            <label for="linkPolicyRoute-survey">조사 참여 · /go/survey/</label><select id="linkPolicyRoute-survey" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+            <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
+            <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
+          </form>
+          <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
+          <button class="secondary" type="button" id="linkPolicyRestore" disabled>선택 버전 복원</button>
+          <button class="secondary" type="button" id="linkPolicyReload" disabled>다시 불러오기</button>
+          <p class="help">저장 및 복원은 서버에서 관리자 권한과 MFA를 재검사합니다. 운영 서버 연결 승인 전에는 저장할 수 없습니다.</p>
+        </div>
+      </section>
+      <section id="adminInflowSection" class="dash-section" hidden aria-labelledby="inflowHeading">
+        <div class="section-title"><h3 id="inflowHeading">외부 링크 유입 통계</h3><small>유입 식별코드 기준 · 개인 추적 없음</small></div>
+        <div class="chart-card">
+          <label for="inflowPeriod">조회 기간 (한국시간)</label><select id="inflowPeriod" disabled><option value="today">오늘</option><option value="7d" selected>7일</option><option value="30d">30일</option><option value="90d">90일</option></select>
+          <button id="inflowReload" class="secondary" type="button" disabled>다시 불러오기</button>
+          <p id="inflowStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+          <p>연결 요청: <strong id="inflowTotals">—</strong></p>
+          <p>실제 설문 제출: <span id="inflowSubmissions">미확인</span></p>
+          <p class="help">설문 연결은 응답 제출이 아닙니다. 새로고침 중복을 일부 제거한 요청이며 고유 방문자 수나 전환율로 해석하지 않습니다.</p>
+          <div style="overflow-x:auto"><table><caption>연도 및 유입 유형별 집계</caption><thead><tr><th scope="col">구분</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowGroups"></tbody></table></div>
+          <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
+        </div>
+      </section>
+      <section class="dash-section" id="adminTraffic127" aria-labelledby="adminTraffic127Heading">
+        <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>연동 준비 · 미확인 값은 집계하지 않음</small></div>
+        <div class="chart-card"><h4>구글폼즈</h4><p>방문 출처별 집계 미연동 · 기존 외부 링크 연결 요청과 실제 설문 제출은 별도입니다.</p>
+          <p>조사 완료 안내용 주소 후보: <code style="overflow-wrap:anywhere">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code></p>
+          <p class="help">수집기 연결과 양식 변경 승인 후 사용합니다. 이전 유입을 소급 추정하지 않습니다.</p></div>
+        <div class="chart-card"><h4>검색엔진 키워드</h4><p>자동 수집 미연동 · 검색어·클릭·노출은 공식 도구에서 확인할 수 있습니다.</p>
+          <p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></p>
+          <p class="help">출처 미확인과 직접 접속은 구분할 수 없을 수 있습니다. 내부 학교 검색은 기존 학교별 집계를 사용합니다.</p></div>
+      </section>
       <section class="dash-section" aria-labelledby="adminSearchHeading">
         <div class="section-title"><h3 id="adminSearchHeading">학교 검색 · 조회</h3><small>검색·선택 이벤트와 중복 제거 조회수는 서로 다른 지표</small></div>
         <div class="metrics">
