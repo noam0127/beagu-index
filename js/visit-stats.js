@@ -75,23 +75,73 @@
     return true;
   };
 
-  window.beaguVisitReady = (async () => {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        if (typeof supabaseClient === 'undefined') throw new Error('CLIENT_UNAVAILABLE');
-        // Reuse the same event UUID on retries, preventing duplicate visit events.
-        const {data,error} = await supabaseClient.functions.invoke('beagu-telemetry-v2', {body:{action:'visit',visitor,event,page}});
-        if (error) throw error;
-        if (display(data)) return data;
-        throw new Error('INVALID_VISIT_STATS');
-      } catch (_) {
-        if (attempt === 2) {
-          show('집계 확인 불가');
-          return null;
-        }
-        await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+  // Per-tab outbox: never persist credentials or replay across a Seoul date.
+  const day = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const outboxKey = 'beagu-visit-outbox-v1';
+  const current = {action:'visit',visitor,event,page,day:day()};
+  let queue = [current], running = null, anonymous = false;
+  function persist(){
+    if(!anonymous)return;
+    try{sessionStorage.setItem(outboxKey,JSON.stringify(queue));}catch(_){}
+  }
+  async function prepare(){
+    // Never replay an administrator's queued event under another identity.
+    try{
+      const {data,error}=await supabaseClient.auth.getSession();
+      anonymous=!error && !data.session;
+      if(!anonymous){sessionStorage.removeItem(outboxKey);return;}
+      const old=JSON.parse(sessionStorage.getItem(outboxKey)||'[]');
+      if(Array.isArray(old)){
+        const valid=old.filter(x=>x && x.action==='visit' && x.visitor===visitor && uuid.test(x.event||'') && x.day===day() && ['index','search','result','survey','challenge'].includes(x.page));
+        queue=[...new Map([...valid,current].map(x=>[x.event,x])).values()].slice(-20);
       }
-    }
-    return null;
+      persist();
+    }catch(_){anonymous=false;}
+  }
+  async function drain(){
+    if(running)return running;
+    running=(async()=>{
+      let last=null;
+      if(anonymous){
+        try{
+          const {data,error}=await supabaseClient.auth.getSession();
+          if(error)return null;
+          if(data.session){queue=[];persist();anonymous=false;return null;}
+        }catch(_){return null;}
+      }
+      queue=queue.filter(x=>x.day===day());persist();
+      for(const item of [...queue]){
+        const {day:ignored,...body}=item;
+        let accepted=false;
+        for(let attempt=0;attempt<3;attempt++){
+          try{
+            const {data,error}=await supabaseClient.functions.invoke('beagu-telemetry-v2',{body});
+            if(error){
+              const status=error.context?.status;
+              if(status===429)return last;
+              if(status>=400&&status<500){queue=queue.filter(x=>x.event!==item.event);persist();break;}
+              throw error;
+            }
+            if(data?.rate_limited===true)return last;
+            if(!display(data))throw new Error('INVALID_VISIT_STATS');
+            accepted=true;last=data;break;
+          }catch(_){
+            if(attempt===2)return last;
+            await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)+Math.floor(Math.random()*250)));
+          }
+        }
+        if(accepted){queue=queue.filter(x=>x.event!==item.event);persist();}
+      }
+      return last;
+    })().finally(()=>{running=null;});
+    return running;
+  }
+  window.beaguVisitReady=(async()=>{
+    await prepare();
+    const result=await drain();
+    if(!result)show('집계 확인 불가');
+    return result;
   })();
+  window.addEventListener('online',()=>{if(anonymous)void drain();});
+  window.setInterval(()=>{if(anonymous&&queue.length&&document.visibilityState==='visible')void drain();},60000);
 })();
