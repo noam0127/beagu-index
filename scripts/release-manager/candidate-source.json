@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.12",
-  "name": "선명한 코트",
-  "summary": "선명한 코트 · 상세 카드와 내비게이션·기본정보 UI 개선, 게임포인트와 플레이 같은 행, 트로피 크기 통일, 참여 훈장 숫자 제거·상장/동/은/금메달 · 2026 수동 등록 성공 시 공개 명부 갱신 후보(기존 JSONB 재사용, 서버 적용 전 과거 기록만 표시), 기존 열람 권한 보존",
-  "branch": "dev/v1.23.12-clear-after-v12311",
+  "version": "v1.23.13",
+  "name": "안정적인 코트",
+  "summary": "안정적인 코트 · 방문 기록 동일 UUID 재전송 및 제한된 익명 임시 보관 · 순위 동시 요청 병합 및 방문 집계 경량화 후보(서버 적용 별도 승인) · 기존 통계 비공개·권한·계측 유지",
+  "branch": "dev/v1.23.13-stable-after-v12312",
   "baseline": {
-    "version": "v1.23.11",
-    "sha": "b12fef4dc890c7e61ae95202e711b88a1677d495"
+    "version": "v1.23.12",
+    "sha": "d55327a7be0d88cfa0e68affbf0c2ed002e372ef"
   },
-  "scope_type": "school-detail-card-clarity",
+  "scope_type": "telemetry-ranking-stability",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
