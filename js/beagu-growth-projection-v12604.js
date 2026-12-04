@@ -38,7 +38,8 @@ const v=read(views,"views"),l=read(likes,"likes");if(!v||!l)return null;
 const top=v.sort(order).slice(0,200).map((r,i)=>({...r,rank:i+1}));
 const buckets=new Map(regions.map(r=>[r,[]]));for(const row of l)buckets.get(row.region).push(row);
 const hearts=[];for(const r of regions)hearts.push(...buckets.get(r).sort(order).slice(0,3).map((x,i)=>({...x,rank:i+1})));
-return {scope:"verified_complete_growth_ranks_v1",snapshotId:expected.snapshotId,directoryRevision:expected.directoryRevision,views:top,likes:hearts};
+const nationalLikes=l.sort(order).slice(0,3).map((r,i)=>({...r,rank:i+1}));
+return {scope:"verified_complete_growth_ranks_v2",nationalLikes,snapshotId:expected.snapshotId,directoryRevision:expected.directoryRevision,views:top,likes:hearts};
 }
 return Object.freeze({project,normalizeRegion:region});
 })();})(globalThis);
