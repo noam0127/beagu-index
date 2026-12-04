@@ -1,36 +1,40 @@
--- v1.26.02 R2 independent candidate. NOT applied. Existing function only; no new table or RPC.
-begin;
-create or replace function public.beagu_consume_read_budget_v1(p_subject text,p_cost integer)
-returns boolean language plpgsql security invoker set search_path = '' as $$
-declare
-  m bigint := floor(extract(epoch from clock_timestamp()) / 60);
-  d bigint := m / 1440;
-  b text;
-  cap_min integer;
-  cap_day integer;
-  accepted boolean;
-begin
-  if p_subject is null or p_subject !~ '^(public|[a-f0-9]{64})$' or p_cost is null or p_cost not between 1 and 20 then
-    return false;
-  end if;
-  -- v1.26.02: only service-wide pools. Never read or write personal counters.
-  b := case when p_subject='public' then 'public' else 'protected' end;
-  cap_min := case when b='public' then 2400 else 3600 end;
-  cap_day := case when b='public' then 100000 else 150000 end;
-  accepted := null;
-    insert into public.beagu_read_shield_v1 as t(bucket,minute_epoch,day_epoch,minute_used,day_used)
-    values(b,m,d,p_cost,p_cost)
-  on conflict(bucket) do update set
-    minute_epoch=excluded.minute_epoch, day_epoch=excluded.day_epoch,
-    minute_used=case when t.minute_epoch=m then t.minute_used+p_cost else p_cost end,
-    day_used=case when t.day_epoch=d then t.day_used+p_cost else p_cost end
-  where (case when t.minute_epoch=m then t.minute_used else 0 end)+p_cost<=cap_min
-    and (case when t.day_epoch=d then t.day_used else 0 end)+p_cost<=cap_day
-  returning true into accepted;
-  if accepted is distinct from true then return false; end if;
-  return true;
-end;
-$$;
-revoke all on function public.beagu_consume_read_budget_v1(text,integer) from public, anon, authenticated;
-grant execute on function public.beagu_consume_read_budget_v1(text,integer) to service_role;
-commit;
+-- SUPERSEDED by v1.26.02 R7. DO NOT APPLY this R2 shared quota candidate.
+-- R7 retires the two runtime callers; retains the existing DB function and data
+-- unchanged for rollback and any not-yet-audited legacy caller. No SQL deployment.
+-- -- v1.26.02 R2 independent candidate. NOT applied. Existing function only; no new table or RPC.
+-- begin;
+-- create or replace function public.beagu_consume_read_budget_v1(p_subject text,p_cost integer)
+-- returns boolean language plpgsql security invoker set search_path = '' as $$
+-- declare
+--   m bigint := floor(extract(epoch from clock_timestamp()) / 60);
+--   d bigint := m / 1440;
+--   b text;
+--   cap_min integer;
+--   cap_day integer;
+--   accepted boolean;
+-- begin
+--   if p_subject is null or p_subject !~ '^(public|[a-f0-9]{64})$' or p_cost is null or p_cost not between 1 and 20 then
+--     return false;
+--   end if;
+--   -- v1.26.02: only service-wide pools. Never read or write personal counters.
+--   b := case when p_subject='public' then 'public' else 'protected' end;
+--   cap_min := case when b='public' then 2400 else 3600 end;
+--   cap_day := case when b='public' then 100000 else 150000 end;
+--   accepted := null;
+--     insert into public.beagu_read_shield_v1 as t(bucket,minute_epoch,day_epoch,minute_used,day_used)
+--     values(b,m,d,p_cost,p_cost)
+--   on conflict(bucket) do update set
+--     minute_epoch=excluded.minute_epoch, day_epoch=excluded.day_epoch,
+--     minute_used=case when t.minute_epoch=m then t.minute_used+p_cost else p_cost end,
+--     day_used=case when t.day_epoch=d then t.day_used+p_cost else p_cost end
+--   where (case when t.minute_epoch=m then t.minute_used else 0 end)+p_cost<=cap_min
+--     and (case when t.day_epoch=d then t.day_used else 0 end)+p_cost<=cap_day
+--   returning true into accepted;
+--   if accepted is distinct from true then return false; end if;
+--   return true;
+-- end;
+-- $$;
+-- revoke all on function public.beagu_consume_read_budget_v1(text,integer) from public, anon, authenticated;
+-- grant execute on function public.beagu_consume_read_budget_v1(text,integer) to service_role;
+-- commit;
+-- 

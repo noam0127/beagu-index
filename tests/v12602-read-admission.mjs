@@ -31,8 +31,8 @@ for(const action of ['school','ranked_schools','percentiles','offices','honor_ha
 for(const action of ['verify','login','logout','school_like_add','level3_register'])assert.equal(isLevelReadAction(action),false);
 const level=readFileSync('supabase/functions/beagu-level-api/index.ts','utf8'),culture=readFileSync('supabase/functions/beagu-school-culture-v1/index.ts','utf8');
 for(const src of [level,culture]){
- assert.ok(src.includes('finally{releaseRead?.();}'));
- assert.ok(src.indexOf('readAdmission.acquire(req.signal)')<src.indexOf('await readShield('));
+ assert.ok(src.includes('finally{releaseActor?.();releaseRead?.();}'));
+ assert.ok(src.indexOf('readAdmission.acquire(req.signal)')<src.indexOf('actorOccupancy.acquire(actor)'));
  assert.ok(src.includes("error:'READ_BUSY',retryAfterSeconds:2"));
 }
 const sql=readFileSync('tests/v11303-read-shield-postgres.sql','utf8');assert.equal((sql.match(/\$\$/g)||[]).length,4);

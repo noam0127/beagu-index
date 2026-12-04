@@ -21,7 +21,7 @@ let calls=0;assert.equal(await recover(async()=>{calls++;return busy;},'school',
 let current=true;calls=0;await assert.rejects(recover(async()=>{calls++;return busy;},'school',()=>current,async()=>{current=false;},()=>0),/STALE_READ_RETRY/);assert.equal(calls,1);
 assert.equal(isLevelReadAction('verify'),false);assert.equal(isLevelReadAction('ranked_schools'),true);
 const level=readFileSync('supabase/functions/beagu-level-api/index.ts','utf8');
-assert.ok(level.indexOf("if(body.action==='verify')return send")<level.indexOf("await readShield(admin,subject"));
+assert.ok(level.indexOf("if(body.action==='verify')return send")<level.indexOf("actorOccupancy.acquire(actor)"));
 assert.ok(level.includes("if(isLevelReadAction(body.action))"));
 assert.ok(ui.includes("return await recoverBusyRead(sendRead,action,current);"));
 // Simulated paced traffic: 200/500 users, each three read requests, 8 at a time;

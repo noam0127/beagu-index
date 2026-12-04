@@ -2,8 +2,7 @@ import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
-import {createReadAdmission,isLevelReadAction} from '../_shared/read-admission-v12602.mjs';
+import {createReadAdmission,isLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
@@ -40,8 +39,9 @@ async function check(req:Request){
  }
  return data;
 }
-// Bound concurrent read work per instance; global database budget stays authoritative.
+// Bound work per instance; no cumulative read quota. Authentication remains authoritative.
 const readAdmission=createReadAdmission();
+const actorOccupancy=createActorOccupancy();
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -52,17 +52,13 @@ Deno.serve(async(req:Request)=>{
  try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){await reader.cancel();return send({error:'TOO_LARGE'},413,origin);}raw+=decoder.decode(part.value,{stream:true});}body=JSON.parse(raw+decoder.decode());}catch{return send({error:'INVALID_JSON'},400,origin);}
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
  let releaseRead:(()=>void)|null=null;
+ let releaseActor:(()=>void)|null=null;
  try{
   // Session verification already has its own authorization checks and does not consume the read budget.
   // Do not let heavy school reads queue or reject verification requests.
   if(isLevelReadAction(body.action)){
    releaseRead=await readAdmission.acquire(req.signal);
    if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
-  }
-  // Anonymous public reads use a bounded shared pool, never a caller-chosen identity.
-  if(['public_school_basics_2026','public_school_like_search','school_like_state'].includes(String(body.action))){
-   const status=await readShield(admin,'public',readCost(body.action,body.schoolIds));
-   if(status!==200)return send({error:status===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},status,origin);
   }
   if(body.action==='school_like_state'||body.action==='school_like_add'){
    const ids=body.action==='school_like_add'?[body.schoolId]:body.schoolIds;
@@ -209,11 +205,10 @@ Deno.serve(async(req:Request)=>{
    if(Number(session.access_level)!==2||!session.identity_visitor_id||session.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
    if(Object.keys(body).some(k=>!['action','schoolId'].includes(k))||(body.schoolId!==null&&body.schoolId!==undefined&&(typeof body.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(body.schoolId))))return send({error:'INVALID_BODY'},400,origin);
   }
-  // A valid session alone does not authorize unrestricted enumeration.
-  // Earned identities retain their budget across token renewal; others use a hashed session.
-  const subject=await hash('read-shield:'+(session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(req.headers.get('X-Beagu-Session')||'').trim()));
-  const readStatus=await readShield(admin,subject,readCost(body.action,body.schoolIds));
-  if(readStatus!==200)return send({error:readStatus===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},readStatus,origin);
+  // Only currently executing reads occupy a slot. No charge survives request completion.
+  const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+await hash((req.headers.get('X-Beagu-Session')||'').trim());
+  releaseActor=actorOccupancy.acquire(actor);
+  if(!releaseActor)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
   if(body.action==='honor_hall'){
    const schoolId=typeof body.schoolId==='string'?body.schoolId:null;
    const snapshot=await readHonorHall({verifiedLevel:Number(session.access_level),identityVerified:!!session.identity_visitor_id,schoolId});
@@ -675,6 +670,6 @@ Deno.serve(async(req:Request)=>{
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
- finally{releaseRead?.();}
+ finally{releaseActor?.();releaseRead?.();}
 });
 

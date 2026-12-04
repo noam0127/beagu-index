@@ -35,3 +35,25 @@ export function createReadAdmission({maxActive=8,maxWaiting=32,waitMs=1200,sched
  return Object.freeze({acquire,stats:()=>({active,waiting:queue.length})});
 }
 export const isLevelReadAction=action=>['public_school_basics_2026','public_school_like_search','school_like_state','school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);
+
+// In-flight occupancy only: no per-minute/day counters or completed-request history.
+// Verified earned visitor identity is stable across token renewal. A session fallback
+// covers other verified levels. This is instance-local, not a distributed scraper detector.
+export function createActorOccupancy({maxConcurrent=4}={}){
+ if(!Number.isInteger(maxConcurrent)||maxConcurrent<1)throw Error('INVALID_OCCUPANCY_CONFIG');
+ const active=new Map();
+ function acquire(actor){
+  if(typeof actor!=='string'||!actor)return null;
+  const count=active.get(actor)||0;
+  if(count>=maxConcurrent)return null;
+  active.set(actor,count+1);
+  let released=false;
+  return ()=>{
+   if(released)return;
+   released=true;
+   const left=(active.get(actor)||1)-1;
+   if(left>0)active.set(actor,left);else active.delete(actor);
+  };
+ }
+ return Object.freeze({acquire,stats:()=>({actors:active.size,active:[...active.values()].reduce((a,b)=>a+b,0)})});
+}

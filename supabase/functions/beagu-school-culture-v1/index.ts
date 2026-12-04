@@ -1,6 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
-import {createReadAdmission} from '../_shared/read-admission-v12602.mjs';
+import {createReadAdmission,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {getEditedMbti} from '../_shared/mbti-edited-transaction.mjs';
 // Registered-edition school culture type: Lv.1 and Lv.2; axis details only Lv.2.
 // Never returns raw survey rows, submission counts, or unapproved observations.
@@ -18,6 +17,7 @@ function send(origin:string,body:unknown,status=200){
 async function sha256(v:string){const buffer=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
 return Array.from(new Uint8Array(buffer),n=>n.toString(16).padStart(2,'0')).join('');}
 const readAdmission=createReadAdmission();
+const actorOccupancy=createActorOccupancy();
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(origin&&!origins.has(origin))return send(origin,{error:'ORIGIN_NOT_ALLOWED'},403);
@@ -26,6 +26,7 @@ Deno.serve(async(req:Request)=>{
  const raw=(req.headers.get('X-Beagu-Session')||'').trim();
  if(!/^[a-f0-9]{64}$/.test(raw))return send(origin,{error:'AUTH_REQUIRED'},401);
  let releaseRead:(()=>void)|null=null;
+ let releaseActor:(()=>void)|null=null;
  try{
   releaseRead=await readAdmission.acquire(req.signal);
   if(!releaseRead)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
@@ -41,9 +42,9 @@ Deno.serve(async(req:Request)=>{
      body.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||
      new Set(body.schoolIds).size!==body.schoolIds.length)
    return send(origin,{error:'INVALID_SCOPE'},400);
-  const subject=await sha256('read-shield:'+(session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+raw));
-  const readStatus=await readShield(admin,subject,readCost('culture_batch',body.schoolIds));
-  if(readStatus!==200)return send(origin,{error:readStatus===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},readStatus);
+  const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+await sha256(raw);
+  releaseActor=actorOccupancy.acquire(actor);
+  if(!releaseActor)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
   // The currently registered, atomically bound edition is the only source.
   // R8.1: the SQL reader checks registered-edition holds and revocations in
   // the same statement as the optional automatic hold gate, when installed.
@@ -52,5 +53,5 @@ Deno.serve(async(req:Request)=>{
   if(!result)return send(origin,{error:'DATA_UNAVAILABLE'},503);
   return send(origin,result);
  }catch(_){return send(origin,{error:'INTERNAL_ERROR'},500)}
- finally{releaseRead?.();}
+ finally{releaseActor?.();releaseRead?.();}
 });
