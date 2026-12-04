@@ -236,15 +236,29 @@
     }
   }
 
+  // R2: share only in-flight identical signed reads, never completed responses.
+  const pendingSignedReads=new Map();
+  const coalescedActions=new Set(['verify','offices','ranked_schools','percentiles','school','survey_comparisons']);
   async function api(action, payload = {}) {
     const generation=authGeneration, requestToken=session;
-    const response = action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
-      ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base, {
-      method: 'POST', cache: 'no-store',
-      headers: {'Content-Type':'application/json', 'X-Beagu-Session':session},
-      body: JSON.stringify({action, ...payload})
-    });
-    const data = await response.json().catch(() => ({}));
+    const body=JSON.stringify({action,...payload});
+    const requestKey=requestToken&&coalescedActions.has(action)?JSON.stringify([generation,requestToken,body]):null;
+    let task=requestKey?pendingSignedReads.get(requestKey):null;
+    if(!task){
+      task=(async()=>{
+        const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+          ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
+            method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':requestToken},body
+          });
+        return {response,data:await response.json().catch(()=>({}))};
+      })();
+      if(requestKey){
+        pendingSignedReads.set(requestKey,task);
+        const release=()=>{if(pendingSignedReads.get(requestKey)===task)pendingSignedReads.delete(requestKey);};
+        void task.then(release,release);
+      }
+    }
+    const {response,data}=await task;
     if(generation!==authGeneration||requestToken!==session){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
     if (response.status === 401 || (response.status === 403 && data.error !== 'LEVEL2_REQUIRED' && data.error !== 'ACCESS_DENIED')) {
       const error = new Error('인증 만료'); error.unauthorized = true; throw error;
@@ -889,7 +903,7 @@
         }
       }
     };
-    api('percentiles',{schoolIds:ids}).then(result=>{
+    return api('percentiles',{schoolIds:ids}).then(result=>{
       if(serial!==requestId)return;
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
@@ -1065,7 +1079,7 @@
     choose([1,2].includes(viewerTier)&&(current2026.get(String(school.school_id))?.status==='published'||firstAvailable===2026)?2026:2025);
   }
 
-  function render(list, total, sortValue='school_name_asc', inlineArcade=false) {
+  function render(list, total, sortValue='school_name_asc', inlineArcade=false, deferAuxiliary=false) {
     current2026=new Map();
     visiblePageSchools=Array.isArray(list)?list:[];
     const host = $('results'); host.dataset.searchMode=mode; host.replaceChildren();
@@ -1146,8 +1160,13 @@
       window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
       host.append(card);
     }
-    loadPagePercentiles(list,serial);
-    if (window.BeaguSchoolMBTI) void BeaguSchoolMBTI.decorateCards(host,session);
+    if(!deferAuxiliary)refreshCardAuxiliary(list,serial);
+  }
+  function refreshCardAuxiliary(list,requestId){
+    if(requestId!==serial||!session)return;
+    const host=$('results');
+    void loadPagePercentiles(list,requestId);
+    if(window.BeaguSchoolMBTI)void BeaguSchoolMBTI.decorateCards(host,session);
     void window.BeaguSchoolLikes?.refreshCards(host);
     void window.BeaguSchoolViewCounts?.refreshCards(host);
     void window.BeaguSchoolGamePoints?.refreshCards(host);
@@ -1231,7 +1250,9 @@
       if(explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
       // Do not wait for 750KB public snapshot before drawing the selected schools.
-      render(data,count,sortValue);
+      // First paint is immediate; issue supplemental reads once after the
+      // historical/static enrichment has settled, not on both renders.
+      render(data,count,sortValue,false,true);
       perfSucceeded=true;
       void (async()=>{
         await Promise.all([loaded,historicalPresenceReady]);
@@ -1243,10 +1264,13 @@
         if(request!==serial)return;
         // Never close a detail the teacher already expanded while auxiliary data loaded.
         if($('results').querySelector('.glory-detail-trigger[aria-expanded="true"]')){
-          loadPagePercentiles(data,request);return;
+          refreshCardAuxiliary(data,request);return;
         }
         render(data,count,sortValue);
-      })().catch(error=>console.warn('레벨1 공개 보조자료 표시 실패',error));
+      })().catch(error=>{
+        console.warn('레벨1 공개 보조자료 표시 실패',error);
+        if(request===serial)refreshCardAuxiliary(data,request);
+      });
     } catch (error) {
       if (request !== serial || error.stale) return;
       if(error.unauthorized){loggedOut('인증이 만료되었습니다. 참여코드로 다시 로그인해주세요.');return;}
@@ -1269,7 +1293,8 @@
     const requestId=serial;
     try{
       // A single signed batch request refreshes 2026 cards on the current page.
-      loadPagePercentiles(visiblePageSchools,requestId);
+      await loadPagePercentiles(visiblePageSchools,requestId);
+      if(serial!==requestId||!session||document.hidden)return;
       const details=[...$('results').querySelectorAll('.school-card')].filter(card=>{
         const detail=card.querySelector('.school-detail');
         return detail&&!detail.hidden&&detail.dataset.loaded==='1'&&
