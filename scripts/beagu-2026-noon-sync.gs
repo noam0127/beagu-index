@@ -309,9 +309,14 @@ function resolveSchool(row,c,schools) {
   if(!schoolName||!region||officeNames.length!==1)return {error:"학교·지역·교육지원청 필수값 누락 또는 중복"};
   const office=normalizeOffice(officeNames[0]);
   if(!office)return {error:"교육지원청을 식별할 수 없음"};
+  // Overseas respondents explicitly select "no domestic office"; the directory
+  // stores a country in support_office. Keep exact-name matching region-scoped
+  // and fail closed if more than one directory row has the same normalized name.
+  const overseasNoOffice=region==="재외한국학교"
+    &&normalize(officeNames[0])==="국내교육지원청없음재외한국학교";
   const same=schools.filter(s=>regionOf(s.sido_standard)===region
     &&normalize(s.school_name)===schoolName
-    &&normalizeOffice(s.support_office)===office);
+    &&(overseasNoOffice||normalizeOffice(s.support_office)===office));
   if(same.length!==1)return {error:same.length===0?"학교 MASTER 미매칭":"동일명 학교 중복",region,office};
   // B04 is used for a *review flag*, not as a replacement for the unique
   // region + office + school-name identity match.
