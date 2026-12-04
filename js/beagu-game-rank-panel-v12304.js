@@ -18,7 +18,7 @@ function mount({host,scope,read,sharedLoader,initial,onChange=()=>{}}){
  function render(){
   mark();if(!data)return;
   const k=api.categories.find(k=>k.key===active),rows=data.categories[active];
-  scope.textContent=k.label+" · "+(active==="total"?"기존 누적포인트 원장":"현재 보존된 공식 기록")+" · 전체 난이도";
+  scope.textContent=k.label+" · 전체 난이도";
   board.replaceChildren();
   if(!rows.length){board.append(el("p","history-empty","아직 해당 분야의 공식 학교 기록이 없습니다."));return;}
   const best=rows[0].value;
@@ -27,17 +27,18 @@ function mount({host,scope,read,sharedLoader,initial,onChange=()=>{}}){
    const name=el("a","history-school-link",row.schoolName);name.href="school-link.html?school_id="+encodeURIComponent(row.schoolId);
    if(root.parent!==root&&new URLSearchParams(root.location.search).get("embed")==="1")name.target="_top";
    const bar=el("div","beagu-rank-meter"),fill=el("span");bar.setAttribute("aria-hidden","true");
-   fill.style.width=(k.unit==="tenths"?100*best/row.value:best?100*row.value/best:0)+"%";bar.append(fill);body.append(name,bar);
-   line.append(rank,body,el("strong","beagu-rank-value",api.format(active,row.value)));
+   fill.style.width=(k.unit==="tenths"?100*best/row.value:best?100*row.value/best:0)+"%";bar.append(fill);body.append(name);
+   const awards=el("div","beagu-rank-awards");
+   line.append(rank,body,el("strong","beagu-rank-value",api.format(active,row.value)),bar,awards);
    // This category and rank are already visible in the official public board; no additional protected data.
    const medalAPI=root.BeaguGameMedals,core=root.BeaguHonorCore;
    if(medalAPI&&core){
     const host=el("span","beagu-honor-list-slot"),temp=el("span","");
     medalAPI.mount(temp,row.schoolId,data);
     const selected=medalAPI.select(data,row.schoolId),index=selected.findIndex(m=>m.key===active),old=temp.children[index];
-    if(old){const a=el("a",old.className);a.href=core.href(row.schoolId,active);a.setAttribute("aria-label",k.label+" "+row.rank+"위 · 명예의 전당");a.append(...old.childNodes);host.append(a);line.append(host);}
+    if(old){const a=el("a",old.className);a.href=core.href(row.schoolId,active);a.setAttribute("aria-label",k.label+" "+row.rank+"위 · 명예의 전당");a.append(...old.childNodes);host.append(a);awards.append(host);}
    }
-   root.BeaguHonorUI?.historicalList(line,row.schoolId,0);
+   root.BeaguHonorUI?.historicalList(awards,row.schoolId,0);
    board.append(line);
   }
  }

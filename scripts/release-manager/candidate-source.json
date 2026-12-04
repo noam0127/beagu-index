@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.25.01",
-  "name": "자유로운 코트",
-  "summary": "자유로운 코트 · 선생님배구 빠른 점프, 최고점 체공, 공중 좌우 감속 및 PC 공중 대시 방향 전환 · 기존 모바일 터치·드래그, 듀스, AI 상담 및 권한 유지 · 연대 필살기 제외 · 신규 DB·서버 변경 없음",
-  "branch": "dev/v1.25.01-free-court-after-v12400",
+  "version": "v1.25.09",
+  "name": "가지런한 코트",
+  "summary": "가지런한 코트 · 게임 기록 TOP10 및 훈장 정렬, 인증샷 좌우 대칭·여백·감사 문구·달성률 개선 · 기존 인증·게임 기록 및 집계 유지 · 신규 DB·서버 변경 없음",
+  "branch": "dev/v1.25.09-aligned-court",
   "baseline": {
-    "version": "v1.24.00",
-    "sha": "3313a52eb0b4ee2f0e0d83e16e37ad40334acd5b"
+    "version": "v1.25.01",
+    "sha": "8c0ce11673827c5f49a6b658046c92f4ce56c3da"
   },
-  "scope_type": "volleyball-air-steering",
+  "scope_type": "aligned-court-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

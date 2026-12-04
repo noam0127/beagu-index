@@ -2687,6 +2687,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 122,
+      "version": "v1.25.09",
+      "name": "가지런한 코트",
+      "scope": "가지런한 코트 · 게임 기록 TOP10 및 훈장 정렬, 인증샷 좌우 대칭·여백·감사 문구·달성률 개선 · 기존 인증·게임 기록 및 집계 유지 · 신규 DB·서버 변경 없음",
+      "scope_type": "aligned-court-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.25.09-aligned-court",
+      "baseline_sha": "8c0ce11673827c5f49a6b658046c92f4ce56c3da",
+      "dependencies": [
+        "v1.25.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
