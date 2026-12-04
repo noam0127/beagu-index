@@ -11,7 +11,8 @@ const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-const readHonorHall=createHonorRpcReader({admin,enabled:()=>Deno.env.get('BEAGU_HONOR_HALL_ENABLED')==='true'});
+// Limited rollout: keep the hall disabled regardless of pre-existing environment settings.
+const readHonorHall=createHonorRpcReader({admin,enabled:()=>false});
 const allowed=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
 const bytes=new TextEncoder();
 const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).join('');
