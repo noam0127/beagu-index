@@ -69,5 +69,6 @@ function linkAward(schoolId,award,href){
  const a=node("a","beagu-game-medal "+k.color);a.href=href;a.setAttribute("aria-label",k.label+" "+award.rank+"위 · 명예의 전당");a.title=k.label+" "+award.rank+"위";
  a.append(pictogram(k.path),node("span","",k.key==="total"?"TOP10":String(award.rank)));return a;
 }
-window.BeaguGameMedals=Object.freeze({mount,select,linkAward});
+function guideItems(){return kinds.map(k=>{const icon=node("span","beagu-game-medal "+k.color);icon.append(pictogram(k.path));return {key:k.key,label:k.label,description:k.description,icon};});}
+window.BeaguGameMedals=Object.freeze({mount,select,linkAward,guideItems});
 })();
