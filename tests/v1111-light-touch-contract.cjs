@@ -85,7 +85,7 @@ const fullset=read('styles/beagu-fullset-school-v11111.css');for(const width of 
 
 // Full Set intentionally changes only the volleyball touch/control path; preserve the
 // published baseline's server-start, contact, ranking and school selection logic.
-const fullVolley=read('teacher-volleyball.html'),publishedVolley=gitRead('4dbc473bb49cec3d510ea2fbc58ee24f344b6e1f','teacher-volleyball.html');
+const fullVolley=require('./helpers/release-contract.cjs').stripFreeCourt(read('teacher-volleyball.html'),'teacher-volleyball.html',JSON.parse(read('release-info.json')).version),publishedVolley=gitRead('4dbc473bb49cec3d510ea2fbc58ee24f344b6e1f','teacher-volleyball.html');
 for(const [start,end] of [['  async function startMatch() {',"  function stopForSchoolChange(keepSchool=false){"],['  function controlPlayer(','  function moveClones(']]){const a=publishedVolley.indexOf(start),b=publishedVolley.indexOf(end,a+start.length),c=fullVolley.indexOf(start),d=fullVolley.indexOf(end,c+start.length);assert.ok(a>=0&&b>a&&c>=0&&d>c);let approved=fullVolley.slice(c,d).replace('state.maxDeficit=0;','');
  if(start.includes('startMatch')){
   // Fire Court additions are authorized; reverse ONLY these lines to compare the
