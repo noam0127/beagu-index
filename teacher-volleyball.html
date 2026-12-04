@@ -142,6 +142,10 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 .volley-solidarity{width:clamp(54px,13vw,68px);aspect-ratio:1;right:max(12px,env(safe-area-inset-right));bottom:calc(max(9px,env(safe-area-inset-bottom)) + clamp(80px,21vw,107px));background:linear-gradient(140deg,#198b7f,#145953)}
 .volley-solidarity{background:conic-gradient(#48cdb3 var(--charge,0%),#223e52 0);border-color:#d5e9e5}.volley-solidarity.is-ready{border-color:#ffe28a;box-shadow:0 0 12px #ffd65d}.volley-solidarity:disabled{opacity:.8}
 .volley-solidarity.is-active{border-color:#ffe28a;box-shadow:0 0 12px #ffd65d}
+#volley-solidarity-hud{position:absolute;top:8px;left:10px;z-index:3;pointer-events:none;width:116px;box-sizing:border-box;padding:5px 7px;background:#17354be8;color:white;border-radius:8px;font:700 11px/1.2 system-ui;white-space:nowrap}
+#volley-solidarity-hud[hidden]{display:none}
+.court.arcade-fullscreen-fallback #volley-solidarity-hud,.court:fullscreen #volley-solidarity-hud,.court:-webkit-full-screen #volley-solidarity-hud{top:max(80px,calc(env(safe-area-inset-top) + 70px))}
+@media(pointer:coarse) and (max-width:430px){#volley-solidarity-hud{width:109px;font-size:10px;padding:4px 6px}.volley-solidarity{width:48px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 79px)}.volley-solidarity>span{font-size:19px}.volley-solidarity>small{font-size:10px}}
 .volley-spike.is-armed{border-color:#fff5ad;box-shadow:0 0 19px rgba(255,225,128,.92)}
 .volley-dash{width:clamp(58px,15vw,78px);aspect-ratio:1;right:calc(max(9px,env(safe-area-inset-right)) + clamp(82px,21vw,112px));bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(140deg,rgba(73,176,244,.94),rgba(33,91,177,.94))}
 @media(pointer:coarse){.court.volleyball-playing .volleyball-touch-controls{display:block}}
@@ -194,7 +198,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
         <small id="volley-fullscreen-situation" class="arcade-fullscreen-subline">EASY · 0:00</small>
       </div>
       <canvas tabindex="0" id="game" width="900" height="500" role="img" aria-label="파란 선생님과 분홍 선생님이 네트를 사이에 두고 배구하는 게임 화면"></canvas>
-      <div id="volley-solidarity-hud" hidden style="position:absolute;top:8px;left:10px;z-index:3;pointer-events:none;width:116px;padding:5px 7px;background:#17354be8;color:white;border-radius:8px;font:700 11px system-ui"><div id="volley-solidarity-label">🤝 동료 0%</div><div role="progressbar" aria-label="동료 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="volley-solidarity-progress" style="height:6px;background:#577183;border-radius:4px;overflow:hidden;margin-top:4px"><div id="volley-solidarity-fill" style="height:100%;width:0;background:#56d8be"></div></div></div>
+      <div id="volley-solidarity-hud" hidden><div id="volley-solidarity-label">🤝 동료 0%</div><div role="progressbar" aria-label="동료 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="volley-solidarity-progress" style="height:6px;background:#577183;border-radius:4px;overflow:hidden;margin-top:4px"><div id="volley-solidarity-fill" style="height:100%;width:0;background:#56d8be"></div></div></div>
       <div class="volleyball-touch-controls" aria-label="모바일 배구 조작">
         <div id="volley-joystick" class="volley-joystick" role="group" aria-label="이동 조이스틱. 위로 밀면 점프, 날개가 있으면 상하 이동">
           <div id="volley-joystick-thumb" class="volley-joystick-thumb" aria-hidden="true"></div>
@@ -385,9 +389,21 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     return true;
   }
   const isMysteryBuff=(side,key)=>mysteryBuffs[side][key]>state.activeFrames;
-  let solidarityAllies=[],solidarityUntil=0,solidarityGauge=0;
+  let solidarityAllies=[],solidarityDeparting=[],solidarityUntil=0,solidarityGauge=0,solidarityRescueAt=0;
+  const groupSlots=(count,i)=>80+(NET_X-160)*(i+1)/(count+1);
+  const solidarityReady=ally=>state.activeFrames>=ally.arriveAt;
+  function sendAllyAway(ally){
+    if(ally)solidarityDeparting.push({...ally,departAt:state.activeFrames,departX:ally.x});
+  }
+  function expireSolidarity(){
+    for(const ally of solidarityAllies)sendAllyAway(ally);
+    solidarityAllies=[];solidarityUntil=0;
+  }
+  function updateSolidarityExit(){
+    solidarityDeparting=solidarityDeparting.filter(a=>state.activeFrames-a.departAt<24);
+  }
   const availableSolidarityCount=()=>mystery.solidarityCount("volleyball",getMatchScore(state.leftScore,state.rightScore,activeTenths()));
-  const solidarityActive=()=>solidarityAllies.length>0&&state.activeFrames<solidarityUntil;
+  const solidarityActive=()=>solidarityUntil>state.activeFrames;
   const activeAllies=()=>{const base=isMysteryBuff("left","conflict")?[]:isMysteryBuff("left","friends")?[...clones,bonusFriend]:clones;
     return solidarityActive()?[...solidarityAllies,...base].slice(0,mystery.solidarityRules.volleyball.max):base;
   };
@@ -396,9 +412,10 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     const count=availableSolidarityCount(),seconds=mystery.solidarityRules.volleyball.seconds;
     solidarityGauge=0;
     solidarityUntil=state.activeFrames+seconds*60;
-    solidarityAllies=Array.from({length:count},(_,i)=>({x:35+(i%5)*77,y:FLOOR-31,vx:0,vy:0,side:"left",contactFrames:0,impactSpeed:0,clone:true,solidarity:true,slot:i,count,name:"동료"}));
+    solidarityDeparting=[];solidarityRescueAt=state.activeFrames;
+    solidarityAllies=Array.from({length:count},(_,i)=>({x:-35-i*18,y:FLOOR-31,vx:0,vy:0,side:"left",contactFrames:0,impactSpeed:0,clone:true,solidarity:true,slot:i,count,name:"동료",arriveAt:state.activeFrames+18+i*4,targetX:groupSlots(count,i)}));
     mysteryBuffs.left.shackle=0;
-    state.flash=24;setStatus("🤝 교직원 대연대! 동료 "+count+"명 · "+seconds+"초");spikeSound(true);updateTouchActions();return true;
+    state.qualityText="🤝 교직원 대연대!";state.qualityFrames=55;setStatus("🤝 교직원 대연대! 동료 "+count+"명 · "+seconds+"초");tone(660,.10,"triangle",.04);tone(990,.15,"triangle",.04,.08);updateTouchActions();return true;
   }
   function scheduleMystery(){
     const span=mysteryCadence[currentDifficulty]||mysteryCadence.hard;
@@ -422,7 +439,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       case "complaint":buffs.complaint=now+dur;buffs.letter=0;break;
       case "bullying":if(side==="left")applyItemScore("bullying");break;
       case "report":if(side==="left")applyItemScore("report");break;
-      case "conflict":buffs.conflict=now+dur;buffs.friends=0;if(side==="left"&&solidarityActive())solidarityAllies.pop();break;
+      case "conflict":buffs.conflict=now+dur;buffs.friends=0;if(side==="left"&&solidarityActive())sendAllyAway(solidarityAllies.pop());break;
       case "wings":buffs.wings=now+dur;buffs.shackle=0;break;
       case "letter":buffs.letter=now+dur;buffs.complaint=0;break;
       case "salary":if(side==="left")applyItemScore("salary");break;
@@ -461,7 +478,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     }
     for(let i=mysteryDrops.length-1;i>=0;i--){
       const d=mysteryDrops[i];d.y=Math.min(FLOOR-19,d.y+d.dy);d.ttl--;
-      const players=d.side==="left"?[left,...activeAllies()]:
+      const players=d.side==="left"?[left,...activeAllies().filter(a=>!a.solidarity)]:
         [right,...(isEnemyMinionActive()?[enemyMinion]:[])];
       if(players.some(p=>Math.hypot(d.x-p.x,d.y-(p.y-23))<49)){
         mysteryDrops.splice(i,1);collectMystery(d.item,d.side);
@@ -558,7 +575,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     return true;
   }
   const hasPlayerWings=()=>currentDifficulty==="easy"||isMysteryBuff("left","wings");
-  const canPlayerJump=()=>solidarityActive()||(!isMysteryBuff("left","shackle")&&(currentDifficulty!=="extreme"||hasPlayerWings()));
+  const canPlayerJump=()=> (solidarityActive()&&solidarityAllies.length>0)||(!isMysteryBuff("left","shackle")&&(currentDifficulty!=="extreme"||hasPlayerWings()));
   // Player's pixel-art head begins about 55px above the actor's y position.
   // At NET_TOP+37, the head reaches 18px above the net, but cannot fly away.
   const playerCeiling=()=>hasPlayerWings()?86:NET_TOP-78; // extended jump range
@@ -611,7 +628,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     if(soundOn)tone(660,.09,"sine",.055);
   });
   function resetPower(){
-    state.specialCooldownFrames=0;state.specialChargeFrames=0;solidarityAllies=[];solidarityUntil=0;solidarityGauge=0;
+    state.specialCooldownFrames=0;state.specialChargeFrames=0;solidarityAllies=[];solidarityDeparting=[];solidarityUntil=0;solidarityGauge=0;solidarityRescueAt=0;
     state.uiTick=0;lastTapAt=0;
     updateMatchScoreUI();
   }
@@ -923,10 +940,11 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     group.classList.toggle("is-active",solidarityActive());
     const active=solidarityActive(), ready=solidarityGauge===100&&!active;
     const label=active?Math.ceil((solidarityUntil-state.activeFrames)/60)+"초":ready?"준비!":solidarityGauge+"%";
+    const shownCount=active?solidarityAllies.length:availableSolidarityCount();
     group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");group.classList.toggle("is-ready",ready);
-    group.title="교직원 대연대 (L) · "+label+" · 동료 "+availableSolidarityCount()+"명";
+    group.title="교직원 대연대 (L) · "+label+" · 동료 "+shownCount+"명";group.setAttribute("aria-label",group.title);
     const hud=document.getElementById("volley-solidarity-hud");hud.hidden=!["playing","point","paused"].includes(state.phase);
-    document.getElementById("volley-solidarity-label").textContent="🤝 "+label+" · "+availableSolidarityCount()+"명 (L)";
+    document.getElementById("volley-solidarity-label").textContent="🤝 "+label+" · "+shownCount+"명 (L)";
     document.getElementById("volley-solidarity-progress").setAttribute("aria-valuenow",String(solidarityGauge));
     document.getElementById("volley-solidarity-fill").style.width=solidarityGauge+"%";
     dashButton.disabled=!playing||state.dashCooldownFrames>0;
@@ -970,7 +988,10 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   }
   function moveClones(){
     for(const ally of activeAllies()){
-      if(ally.solidarity){const row=Math.floor(ally.slot/5),col=ally.slot%5;const target=60+col*76;ally.x=clamp(ally.x+clamp(target-ally.x,-8,8),45,NET_X-50);ally.y=FLOOR-31-row*58;continue;}
+      if(ally.solidarity){
+        const t=clamp(1-(ally.arriveAt-state.activeFrames)/(18+ally.slot*4),0,1);
+        ally.x=(-35-ally.slot*18)+(ally.targetX+35+ally.slot*18)*(1-Math.pow(1-t,3));ally.y=FLOOR-31;continue;
+      }
       const incoming=activeBalls.filter(b=>b.vx<0&&b.x<NET_X-26&&b.y>120);
       if(incoming.length){
         const target=incoming.sort((a,b)=>Math.abs(a.x-ally.x)-Math.abs(b.x-ally.x))[0];
@@ -985,14 +1006,16 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   // Circle versus the companion's actual torso/head/legs rectangle.
   // The previous rescue-only predicate let the ball visibly pass through teammates.
   function allyBodyTouchesBall(ally,hitBall){
-    const nearX=clamp(hitBall.x,ally.x-30,ally.x+30);
-    const nearY=clamp(hitBall.y,ally.y-54,ally.y+33);
+    const scale=ally.solidarity?.62:1;
+    const nearX=clamp(hitBall.x,ally.x-30*scale,ally.x+30*scale);
+    const nearY=clamp(hitBall.y,ally.y-54*scale,ally.y+33*scale);
     const dx=hitBall.x-nearX,dy=hitBall.y-nearY;
     return dx*dx+dy*dy<=R*R;
   }
   function cloneHit(ally,hitBall){
     if(hitBall.x>NET_X+R || hitBall.allyCooldown>0 || !allyBodyTouchesBall(ally,hitBall))
       return false;
+    if(ally.solidarity&&(!solidarityReady(ally)||hitBall.cooldown>0||hitBall.vx>=0||hitBall.vy<0||state.activeFrames<solidarityRescueAt||Math.abs(hitBall.x-left.x)<R+58))return false;
     // Both descending and rising balls collide. An outgoing ball is gently
     // redirected forward; an incoming ball is received and lifted back over the net.
     const incoming=hitBall.vx<0;
@@ -1002,7 +1025,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     hitBall.vy=-(incoming?(state.rescueUsed?8.1:10.4):8.6)*speed;
     // A short bounded push and independent teammate cooldown prevent repeated
     // contacts while the large ball overlaps the character's sprite.
-    hitBall.x=clamp(hitBall.x+Math.min(14,Math.max(3,ally.x+30+R-hitBall.x)),
+    hitBall.x=clamp(hitBall.x+Math.min(14,Math.max(3,ally.x+(ally.solidarity?18.6:30)+R-hitBall.x)),
       R,NET_X-NET_W/2-R-2);
     hitBall.y=Math.min(hitBall.y,ally.y-17);
     hitBall.allyCooldown=16;
@@ -1012,7 +1035,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       state.rescueUsed=true;
       setStatus("🤝 "+(ally.name||"동료")+"가 공을 받아냈어요!");
     }
-    if(ally.solidarity&&incoming){hitBall.vx=Math.max(hitBall.vx,13*speed);hitBall.vy=-11*speed;state.impactFrames=Math.max(state.impactFrames,9);}
+    if(ally.solidarity&&incoming){solidarityRescueAt=state.activeFrames+48;hitBall.vx=Math.max(hitBall.vx,10.8*speed);hitBall.vy=-10*speed;state.impactFrames=Math.max(state.impactFrames,9);state.impactX=hitBall.x;state.impactY=hitBall.y;}
     hitBall.shadowFrames=ally.solidarity?22:12;hitBall.shadowColor=ally.solidarity?"#dca62e":"#257d84";
     tone(540,.09,"triangle",.03);
     return true;
@@ -1169,7 +1192,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       state.impactFrames=charged?19:bossStrike?15:11;
       state.impactX=ball.x;state.impactY=ball.y;
       ball.shadowFrames=charged?26:18;
-      ball.shadowColor=p.side==="left"?"#244363":"#762b4b";
+      ball.shadowColor=p.side==="left"?(solidarityActive()?"#dca62e":"#244363"):"#762b4b";
       ball.trail.length=0;
       spikeSound(charged);
     }else{
@@ -1259,7 +1282,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   function step() {
     if(state.phase==="playing"){
       state.activeFrames++;
-      if(solidarityAllies.length&&state.activeFrames>=solidarityUntil){solidarityAllies=[];solidarityUntil=0;setStatus("동료들의 지원이 끝났어요.");}
+      if(solidarityUntil&&state.activeFrames>=solidarityUntil){expireSolidarity();setStatus("동료들의 지원이 끝났어요.");}
+      updateSolidarityExit();
       if(state.activeFrames%60===0)updateMatchScoreUI();
     }
     if(state.hitStopFrames>0){state.hitStopFrames--;return;}
@@ -1591,11 +1615,19 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       ctx.translate((Math.random()-.5)*2*shake,(Math.random()-.5)*2*shake);
     }
     background();
-    for(const ally of activeAllies()){
-      ctx.save();ctx.globalAlpha=.58;
-      drawTeacher(ally,ally.solidarity?"#d3a83b":ally.name==="관리자"?"#8d9fcd":"#50bdb5");
-      ctx.restore();
-      textLabel(ally.name||"동료",ally.x,ally.y-66,13,"#217f85","center",45);
+    const liveAllies=activeAllies();
+    const ghosts=solidarityDeparting.slice(0,Math.max(0,mystery.solidarityRules.volleyball.max-liveAllies.length));
+    for(const ally of [...liveAllies,...ghosts]){
+      const departing=ally.departAt!==undefined;
+      if(ally.solidarity){
+        const t=departing?clamp((state.activeFrames-ally.departAt)/24,0,1):0;
+        const x=departing?ally.departX+(-45-ally.departX)*t:ally.x;
+        ctx.save();ctx.globalAlpha=departing?.7*(1-t):.82;ctx.translate(x,ally.y);ctx.scale(.62,.62);
+        drawTeacher({...ally,x:0,y:0},"#d3a83b");ctx.restore();
+      }else{
+        ctx.save();ctx.globalAlpha=.58;drawTeacher(ally,ally.name==="관리자"?"#8d9fcd":"#50bdb5");ctx.restore();
+        textLabel(ally.name||"동료",ally.x,ally.y-66,13,"#217f85","center",45);
+      }
     }
     drawTeacher(left, "#448bd8");
     if(state.dashFrames>0){
