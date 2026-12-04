@@ -65,9 +65,9 @@ async function open(page){
  assert(fit.y>=-1&&fit.y+fit.height<=size.height+1,'Modal must fit viewport height');
 }
 async function headerState(page,level){
- await page.waitForFunction(n=>document.getElementById('beaguLevelState')?.dataset.level===String(n),level);
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
- assert.equal(await page.locator('#beaguLevelState').innerText(),'Lv.'+level);
+ // Observe both properties in the same DOM snapshot, not across an async recheck.
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText==='Lv.'+n;},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }
@@ -81,9 +81,9 @@ async function login(page,code,expected,expectWelcome=false){
  await page.locator('#beaguParticipationCode').fill(code);
  const claimResponse=expected===2?page.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='POST'&&r.request().postDataJSON()?.action==='claim_level2_welcome'):null;
  await page.locator('#beaguParticipationSubmit').click();
- await headerState(page,expected);
  if(claimResponse){const response=await claimResponse;assert.equal((await response.json()).firstLevelUp,expectWelcome,'Actual claim response matches first/repeat visit');}
  await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
+ await headerState(page,expected);
  if(expectWelcome){
   const welcome=page.locator('dialog.beagu-level2-welcome');await welcome.waitFor({state:'visible'});
   await welcome.locator('.bl2-guide').waitFor({state:'visible'});
