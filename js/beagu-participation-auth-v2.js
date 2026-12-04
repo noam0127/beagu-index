@@ -25,8 +25,11 @@
   <h2 id="beaguParticipationTitle">참여코드 입력</h2>
   <p id="beaguParticipationDescription" hidden></p>
   <div id="beaguParticipationDetail" class="beagu-participation-detail" hidden>
-   <strong id="beaguParticipationTier"></strong>
-   <button type="button" id="beaguParticipationLogout">인증 해제</button>
+   <div class="beagu-participation-detail-row">
+    <strong id="beaguParticipationTier"></strong>
+    <button type="button" id="beaguParticipationLogout">인증 해제</button>
+   </div>
+   <a id="beaguParticipationChallengeLink" class="beagu-participation-challenge-link" href="challenge.html" hidden>챌린지 바로가기 →</a>
   </div>
   <form id="beaguParticipationForm" autocomplete="off">
    <label id="beaguParticipationCodeLabel" for="beaguParticipationCode">참여코드</label>
@@ -40,8 +43,8 @@
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
   <nav class="beagu-participation-links" aria-label="참여 및 승급">
-   <a href="${survey}" target="_blank" rel="noopener noreferrer">Lv.1 참여코드 받기</a>
-   <a href="challenge.html">Lv.2 참여코드 받기</a>
+   <a id="beaguParticipationGetLv1" href="${survey}" target="_blank" rel="noopener noreferrer">Lv.1 참여코드 받기</a>
+   <a id="beaguParticipationGetLv2" href="challenge.html">Lv.2 참여코드 받기</a>
    <a href="levels.html" class="beagu-level-guide-link">레벨별 안내 →</a>
   </nav>
  </section>`;
@@ -84,6 +87,9 @@
   for(const item of document.querySelectorAll('[data-beagu-participation-game-trigger]'))
    item.hidden=level>=1;
   detail.hidden=level<1;
+  modal.querySelector('#beaguParticipationChallengeLink').hidden=level<2;
+  modal.querySelector('#beaguParticipationGetLv1').hidden=level>=1;
+  modal.querySelector('#beaguParticipationGetLv2').hidden=level>=2;
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
   heading.textContent=level===1?'Lv.2에 도전하세요!':level>=2?'참여 인증 정보':'참여코드 입력';
