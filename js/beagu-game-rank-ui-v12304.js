@@ -48,7 +48,7 @@ function detail(node,options={}){
     return root.BeaguSchoolGamePoints.readTotals([key]);
    }).then(totals=>{
     const points=totals.get(key);
-    return Number.isSafeInteger(points)&&points>=0?points.toLocaleString("ko-KR")+" P":"미집계";
+    return Number.isSafeInteger(points)&&points>=0?points.toLocaleString("ko-KR")+"점":"미집계";
    }).catch(()=>"조회 실패").then(text=>{
     if(detailTotals.get(node)!==current||current.epoch!==accessEpoch)return;
     current.text=text;current.expires=Date.now()+45000;
