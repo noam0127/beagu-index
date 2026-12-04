@@ -15,7 +15,7 @@
   const key='beagu-level-session-v1';
   const idPattern=/^[0-9]{7}$/;
   let schools=[],expanded=false,activeIndex=0,requestId=0,lastLoadedAt=0,lastToken='';
-  const getToken=()=>{try{return verifiedLevel()>=1?sessionStorage.getItem(key)||'':''}catch(_){return ''}};
+  const getToken=()=>{try{return verifiedLevel()>=1?localStorage.getItem(key)||'':''}catch(_){return ''}};
   const el=(tag,cls='',value)=>{
     const node=document.createElement(tag);
     if(cls)node.className=cls;

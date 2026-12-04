@@ -3,7 +3,7 @@
 if(window.self!==window.top)return;
 const by=id=>document.getElementById(id),common=by("beaguHomeNoticeBody"),tier=by("beaguTierNotice"),label=by("beaguTierNoticeLabel"),body=by("beaguTierNoticeBody"),error=by("beaguNoticeError"),section=common?.closest("[data-notice-state]");if(!section||!tier||!label||!body||!error)return;
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-notice-audience-v1",key="beagu-level-session-v1";let generation=0,controller;
-const token=()=>{try{return sessionStorage.getItem(key)||""}catch{return ""}};
+const token=()=>{try{return localStorage.getItem(key)||""}catch{return ""}};
 function clear(){common.textContent="";body.textContent="";label.textContent="";common.hidden=tier.hidden=error.hidden=true;section.hidden=false;error.textContent="공지사항 확인 중";error.hidden=false;section.dataset.noticeState="loading";}
 async function refresh(){
  const seq=++generation,start=token();controller?.abort();controller=new AbortController();const requestController=controller,signal=requestController.signal;const timer=setTimeout(()=>requestController.abort(),10000);clear();

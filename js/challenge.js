@@ -17,7 +17,7 @@
     const code=loggedCode();target.textContent=code;
     const unavailable=byId('challengeLoginCodeUnavailable');if(unavailable)unavailable.hidden=!!code;
   }
-  const currentSession=()=>{try{return sessionStorage.getItem(levelSessionKey)||"";}catch(_){return "";}};
+  const currentSession=()=>{try{return localStorage.getItem(levelSessionKey)||"";}catch(_){return "";}};
   function renderMilestone(n){
     const card=byId("certificateMilestone"),title=byId("certificateMilestoneTitle");
     const medals=window.BeaguChallengeClean?.medals(n)||[];
@@ -49,7 +49,7 @@
         status.textContent = '참여 순번과 고유번호를 확인하고 있습니다.';
         identityCode.textContent = '고유번호 확인 중';
         let sessionToken = '';
-        try { sessionToken = sessionStorage.getItem(levelSessionKey) || ''; } catch (_) {}
+        try { sessionToken = localStorage.getItem(levelSessionKey) || ''; } catch (_) {}
         if (!sessionToken) throw new Error('레벨1 인증이 필요합니다. 다시 인증해 주세요.');
         const response = await deadline(fetch(identityEndpoint, {
           method: 'POST', cache: 'no-store',

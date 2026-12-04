@@ -59,7 +59,6 @@ body.beagu-participation-open{overflow:hidden}
  border:1px solid #d5e0f1;border-radius:13px;background:#f4f8fe;
 }
 .beagu-participation-detail strong{font-size:16px;color:#1a4a8f}
-.beagu-participation-detail span{font-size:12px;color:#657b96}
 #beaguParticipationLogout{border:1px solid #ccd7e9;background:white;color:#365471;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}
 .beagu-participation-close:focus-visible,.beagu-participation-dialog button:focus-visible,
 .beagu-participation-dialog a:focus-visible,.beagu-participation-inline-trigger:focus-visible,

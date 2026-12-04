@@ -32,7 +32,7 @@ assert.ok(css.includes('@media(max-width:420px)'));
 assert.ok(css.includes('@media(max-width:720px)'));
 const search=read('search.html');
 assert.ok(search.includes("action==='login'?{action,code}"),'quick auth still goes to the server');
-assert.ok(search.includes("sessionStorage.setItem(key,data.token)"),'quick auth stores verified session only');
+assert.ok(search.includes("localStorage.setItem(key,data.token)"),'quick auth stores verified session only');
 const lv1=read('js/level-search.js');
 assert.ok(lv1.includes("$('loginForm').addEventListener('submit'"),'Lv.1 verification preserved');
 const compare=read('js/statistics-compare.js');

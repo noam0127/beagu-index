@@ -12,7 +12,7 @@ const section=$('postitAccount'),status=$('postitAccountStatus'),form=$('postitA
 const smsPhone=$('postitSmsPhone'),smsConsent=$('postitSmsConsent'),smsUnsubscribe=$('postitSmsUnsubscribe');
 if(!client||!section||!status||!form||!smsPhone||!smsConsent||!smsUnsubscribe)return;
 let linked=false,busy=false,generation=0;
-const levelToken=()=>{try{return sessionStorage.getItem(levelKey)||''}catch{return ''}};
+const levelToken=()=>{try{return localStorage.getItem(levelKey)||''}catch{return ''}};
 function setLinked(next){
  linked=next===true;
  window.dispatchEvent(new CustomEvent('beagu:postit-account-status',{detail:{linked}}));

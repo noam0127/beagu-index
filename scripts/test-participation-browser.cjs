@@ -29,7 +29,7 @@ async function fixture(page,tracker){
    return fulfill(route,401,{error:'INVALID_CODE'});
   }
   if(body.action==='verify'){
-   if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:'2026-11-21T20:00:00+09:00'});
+   if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
   if(body.action==='claim_level2_welcome'){
@@ -38,7 +38,12 @@ async function fixture(page,tracker){
    tracker.welcomeClaims=(tracker.welcomeClaims||0)+1;
    return fulfill(route,200,{firstLevelUp:first});
   }
-  if(body.action==='logout'){tracker.token='';tracker.level=0;tracker.accountLevel=0;return fulfill(route,200,{ok:true})}
+  if(body.action==='logout'){
+   (tracker.logoutTokens??=[]).push(tok);
+   // Revocation is scoped to the presented token, not the newly issued session.
+   if(tok===tracker.token){tracker.token='';tracker.level=0;tracker.accountLevel=0;}
+   return fulfill(route,200,{ok:true});
+  }
   return fulfill(route,403,{error:'ACCESS_DENIED'});
  });
  const base=endpoint.replace('beagu-level-api','');
@@ -60,9 +65,9 @@ async function open(page){
  assert(fit.y>=-1&&fit.y+fit.height<=size.height+1,'Modal must fit viewport height');
 }
 async function headerState(page,level){
- await page.waitForFunction(n=>document.getElementById('beaguLevelState')?.dataset.level===String(n),level);
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
- assert.equal(await page.locator('#beaguLevelState').innerText(),'Lv.'+level);
+ // Observe both properties in the same DOM snapshot, not across an async recheck.
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText==='Lv.'+n;},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }
@@ -76,9 +81,9 @@ async function login(page,code,expected,expectWelcome=false){
  await page.locator('#beaguParticipationCode').fill(code);
  const claimResponse=expected===2?page.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='POST'&&r.request().postDataJSON()?.action==='claim_level2_welcome'):null;
  await page.locator('#beaguParticipationSubmit').click();
- await headerState(page,expected);
  if(claimResponse){const response=await claimResponse;assert.equal((await response.json()).firstLevelUp,expectWelcome,'Actual claim response matches first/repeat visit');}
  await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
+ await headerState(page,expected);
  if(expectWelcome){
   const welcome=page.locator('dialog.beagu-level2-welcome');await welcome.waitFor({state:'visible'});
   await welcome.locator('.bl2-guide').waitFor({state:'visible'});
@@ -166,6 +171,8 @@ async function hiddenCards(page){
    await headerState(page,1);
    await login(page,LV2,2,true);
    assert.equal(tracker.welcomeClaims,1);
+   assert.ok(tracker.logoutTokens?.includes(TOKEN1),'Upgrade revokes the old token');
+   assert.equal(tracker.token,TOKEN2,'Old-token logout must preserve the new session');
    for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,2);await hiddenCards(page);
    }
@@ -223,6 +230,7 @@ async function hiddenCards(page){
    await page.locator('#beaguParticipationLogout').click();
    await headerState(page,0);await hiddenCards(page);
    assert.equal(await page.evaluate(()=>sessionStorage.getItem('beagu-login-code-mask-v1')),null);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),null);
    await page.waitForFunction(()=>!document.querySelector('#challengeLoginCode')?.textContent);
    for(const route of ['search.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,0);await hiddenCards(page);

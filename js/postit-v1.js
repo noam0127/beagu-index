@@ -12,7 +12,7 @@ const validCompare=x=>{
  return a.length>=1&&a.length<=5&&a.every(v=>/^[A-Z0-9]{7}:202[3-6]$/.test(v))&&new Set(a).size===a.length;
 };
 const state={subject:"",schoolId:"",game:"",compare:"",posts:[],level:0,expanded:new Set(),busy:false,queryTicket:0,listTicket:0,accountLinked:false,postAttempt:null,pendingActions:new Set()};
-function token(){try{return sessionStorage.getItem(key)||""}catch{return ""}}
+function token(){try{return localStorage.getItem(key)||""}catch{return ""}}
 async function headers(){
  const bearer=await window.BeaguPostitAccount?.accessToken?.()||"";
  return {"Content-Type":"application/json","X-Beagu-Level-Session":token(),

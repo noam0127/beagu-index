@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.08",
-  "name": "함께 만드는 코트",
-  "summary": "함께 만드는 코트 · 참여•통계 메뉴, 레벨별 설문 안내·공유, 천 명의 약속, 연도별·지역별 참여 통계 UI 및 24시간 갱신 후보 · 미확정 통계 비공개 · 서버·Apps Script 적용 별도 승인",
-  "branch": "dev/v1.23.08-together-court-integrated",
+  "version": "v1.23.09",
+  "name": "오래 함께하는 코트",
+  "summary": "오래 함께하는 코트 · 참여코드 인증 발급 후 30일 고정 유지 · 탭 간 인증 해제 동기화 · 일시적 오류 시 인증정보 보존 및 제한자료 잠금 · 중복 확인 경량화 · 기존 권한 및 레벨업 안내 보존 · 서버 적용 별도 승인",
+  "branch": "dev/v1.23.09-long-together-court-integrated",
   "baseline": {
-    "version": "v1.23.07",
-    "sha": "91852c84c2f75eece9e609856bee2fcc55463648"
+    "version": "v1.23.08",
+    "sha": "5c6530b0d785a85b12d721b10c4af10df432b8d1"
   },
-  "scope_type": "survey-participation-detail",
+  "scope_type": "participation-session-retention",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

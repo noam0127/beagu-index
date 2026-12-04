@@ -24,7 +24,7 @@ const short=(r,o)=>{
  return name||o;
 };
 let loadedAt=0,request=0,lastToken='',pending=null,rows=[],limit=10;
-const verifiedToken=()=>{try{const level=document.getElementById('beaguLevelState')?.dataset.level;return level==='1'||level==='2'?sessionStorage.getItem('beagu-level-session-v1')||'':'';}catch(_){return '';}};
+const verifiedToken=()=>{try{const level=document.getElementById('beaguLevelState')?.dataset.level;return level==='1'||level==='2'?localStorage.getItem('beagu-level-session-v1')||'':'';}catch(_){return '';}};
 const visible=()=>!panel.hidden&&!document.hidden;
 const el=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 function render(animate=false){

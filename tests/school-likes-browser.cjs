@@ -22,7 +22,7 @@ const route=async r=>{
 };
 async function open(t,mobile=false){
  const ctx=await browser.newContext({viewport:{width:mobile?390:1100,height:800},hasTouch:mobile,isMobile:mobile});await ctx.route('**/*',route);
- const p=await ctx.newPage();await p.goto(origin);await p.evaluate(({t,key})=>{if(t)sessionStorage.setItem(key,t)},{t,key});
+ const p=await ctx.newPage();await p.goto(origin);await p.evaluate(({t,key})=>{if(t)localStorage.setItem(key,t)},{t,key});
  for(const path of ['js/school-likes-v1.js','js/school-search-card-v1.js'])await p.addScriptTag({content:read(path)});
  for(const path of ['styles/school-search-card-v1.css','styles/school-view-counts-v1.css','styles/school-glory-v1.css','styles/school-likes-v1.css'])await p.addStyleTag({content:read(path)});
  await p.evaluate(s=>{for(const item of [s,s]){const card=document.createElement('article');document.querySelector('#cards').append(card);BeaguSchoolSearchCard.addHeader(card,item);}return BeaguSchoolLikes.refreshCards()},schools[24]);
@@ -49,7 +49,7 @@ const ordered=await earned.p.evaluate(()=>BeaguSchoolLikes.search({searchText:''
 const next=await earned.p.evaluate(()=>BeaguSchoolLikes.search({searchText:'',region:'부산',office:'',direction:'desc',page:1}));assert.equal(next.schools.length,5);assert(!next.schools.some(s=>s.school_id==='0000025'));
 let release;hold={wait:new Promise(r=>release=r)};const before=requests.length;
 await earned.p.evaluate(()=>{void BeaguSchoolLikes.refreshCards()});await earned.p.waitForTimeout(150);assert(requests.length>before);
-await earned.p.evaluate(key=>{sessionStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'))},key);
+await earned.p.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'))},key);
 await earned.p.waitForFunction(()=>document.querySelector('[data-school-like-id]').getAttribute('aria-pressed')==='false');
 release();await earned.p.waitForTimeout(100);assert.equal(await earned.hearts.first().getAttribute('aria-pressed'),'false');assert.equal(await earned.hearts.first().isDisabled(),true);
 for(const item of [first,lower,earned,second,different])await item.ctx.close();

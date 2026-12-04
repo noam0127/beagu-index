@@ -15,13 +15,13 @@
   let requestSerial=0;
 
   const session=()=>{
-    try{return sessionStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
+    try{return localStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
   };
   const clearSaved=()=>{
-    try{sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+    try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
   };
   const save=(token)=>{
-    try{sessionStorage.setItem(SESSION_KEY,token);}catch(_){}
+    try{localStorage.setItem(SESSION_KEY,token);}catch(_){}
   };
   const message=(text)=>{feedback.textContent=text;};
   function resetCodeVisibility(){
@@ -185,6 +185,7 @@
   });
   window.addEventListener('beagu:level-state-updated',event=>{
     if(!activeToken)return;
+    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.');return;}
     if(event.detail?.status==='0' && !session()){
       ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');return;
     }

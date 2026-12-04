@@ -3,7 +3,7 @@
 "use strict";
 const defaultConfig=Object.freeze({enabled:false,endpoint:"https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/run4-official"});
 const tiers=new Set(["easy","normal","hard","very_hard","extreme"]);
-function create({config=defaultConfig,fetcher=fetch,getToken=()=>sessionStorage.getItem("beagu-level-session-v1"),getAdminBearer=async()=>null}={}){
+function create({config=defaultConfig,fetcher=fetch,getToken=()=>localStorage.getItem("beagu-level-session-v1"),getAdminBearer=async()=>null}={}){
  const enabled=config.enabled===true;
  async function call(data){
   if(!enabled)throw Error("verification_unavailable");

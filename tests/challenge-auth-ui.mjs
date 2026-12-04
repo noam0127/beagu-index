@@ -56,10 +56,15 @@ runInNewContext(code,{
   SUPABASE_URL:'https://sample.supabase.co',window:win,
   document:{getElementById:id=>elems[id]},
   Event:class{constructor(type){this.type=type;}},
+  localStorage:{
+    getItem(key){assert.equal(key,'beagu-level-session-v1');return token||null;},
+    setItem(key,value){assert.equal(key,'beagu-level-session-v1');token=value;},
+    removeItem(key){assert.equal(key,'beagu-level-session-v1');token='';}
+  },
   sessionStorage:{
-    getItem(key){return key==='beagu-level-session-v1'?token:storage.get(key)||null;},
-    setItem(key,value){if(key==='beagu-level-session-v1')token=value;else storage.set(key,value);},
-    removeItem(key){if(key==='beagu-level-session-v1')token='';else storage.delete(key);}
+    getItem(key){assert.notEqual(key,'beagu-level-session-v1');return storage.get(key)||null;},
+    setItem(key,value){assert.notEqual(key,'beagu-level-session-v1');storage.set(key,value);},
+    removeItem(key){assert.notEqual(key,'beagu-level-session-v1');storage.delete(key);}
   },
   fetch:fakeFetch
 });

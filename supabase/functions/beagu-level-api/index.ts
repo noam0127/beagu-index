@@ -21,14 +21,16 @@ async function check(req:Request){
  if(!/^[a-f0-9]{64}$/.test(v))return null;
  const digest=await hash(v);
  const {data,error}=await admin.from('beagu_level_sessions').select(lv3Enabled()?'access_level,expires_at,identity_visitor_id,identity_campaign,level3_account_id':'access_level,expires_at,identity_visitor_id,identity_campaign').eq('token_sha256',digest).maybeSingle();
- if(error||!data||(!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now()))return null;
+ if(error)throw Error('AUTH_CHECK_UNAVAILABLE');
+ if(!data||(!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now()))return null;
  // Re-check earned Lv2 authorization on every protected request. Disabling a
  // referral profile immediately revokes its ability to read protected content.
  if(data.identity_campaign==='2026'&&data.identity_visitor_id&&Number(data.access_level)>=2){
    const {data:earned,error:earnedError}=await admin.rpc('beagu_has_earned_challenge_visitor',{
      p_visitor:data.identity_visitor_id
    });
-   if(earnedError||earned!==true)return null;
+   if(earnedError)throw Error('AUTH_CHECK_UNAVAILABLE');
+   if(earned!==true)return null;
  }
  return data;
 }
@@ -148,7 +150,7 @@ Deno.serve(async(req:Request)=>{
    // Legacy level codes remain unchanged; earned challenge codes bind one
    // stable pseudonymous visitor for Post-it quotas without account creation.
    const provisional=level>=2&&!visitorId;
-   const v=token(),expiry=new Date(Date.now()+6*60*60*1000).toISOString();
+   const v=token(),expiry=new Date(Date.now()+30*24*60*60*1000).toISOString();
    const record:Record<string,unknown>={token_sha256:await hash(v),access_level:level,expires_at:expiry};
    if(visitorId){record.identity_campaign='2026';record.identity_visitor_id=visitorId;}
    const {error:writeError}=await admin.from('beagu_level_sessions').insert(record);
@@ -178,12 +180,15 @@ Deno.serve(async(req:Request)=>{
    return send({day:null,rows:[]},200,origin);
   }
   if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons')return send({error:'UNKNOWN_ACTION'},400,origin);
-  const session=await check(req);
-  if(!session)return send({error:'AUTH_REQUIRED'},401,origin);
   if(body.action==='logout'){
-   const {error}=await admin.from('beagu_level_sessions').delete().eq('token_sha256',await hash((req.headers.get('X-Beagu-Session')||'').trim()));
+   // Delete only the presented opaque token, even if its credit or expiry is no longer valid.
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+   if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);
+   const {error}=await admin.from('beagu_level_sessions').delete().eq('token_sha256',await hash(raw));
    return send(error?{error:'LOGOUT_UNAVAILABLE'}:{ok:true},error?503:200,origin);
   }
+  const session=await check(req);
+  if(!session)return send({error:'AUTH_REQUIRED'},401,origin);
   if(body.action==='verify')return send({level:session.access_level,accountLevel:lv3Enabled()&&session.level3_account_id?3:session.access_level,provisional:Number(session.access_level)>=2&&!session.identity_visitor_id,expires_at:session.expires_at},200,origin);
   // A valid session alone does not authorize unrestricted enumeration.
   // Earned identities retain their budget across token renewal; others use a hashed session.
@@ -628,6 +633,6 @@ Deno.serve(async(req:Request)=>{
   const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
- }catch(err){console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
+ }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
 });
 
