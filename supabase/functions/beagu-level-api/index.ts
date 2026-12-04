@@ -3,6 +3,7 @@ import {approvedHonorMembership} from '../_shared/honor-approved-membership-v123
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
+import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
@@ -233,16 +234,27 @@ Deno.serve(async(req:Request)=>{
    const tier=body.viewLevel===undefined?verifiedTier:body.viewLevel;
    if(typeof tier!=='number'||tier>verifiedTier)return send({error:'ACCESS_DENIED'},403,origin);
    if(![1,2].includes(tier))return send({error:'ACCESS_DENIED'},403,origin);
+   const housing=selectSearchHousingIds(body.housingSchoolIds,ids,tier);
+   if(housing.error)return send({error:housing.error===403?'ACCESS_DENIED':'INVALID_SCHOOLS'},housing.error,origin);
+   const housingIds=housing.ids||[];
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
-     const {data:profiles,error:profileError}=await admin.from('beagu_2026_official_school_profiles')
-       .select('school_id,disclosure_code,source_year,teacher_total,profile')
-       .in('school_id',ids).eq('source_year',2026).limit(20);
+     const [{data:profiles,error:profileError},housingField]=await Promise.all([
+       admin.from('beagu_2026_official_school_profiles')
+         .select('school_id,disclosure_code,source_year,teacher_total,profile')
+         .in('school_id',ids).eq('source_year',2026).limit(20),
+       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({})
+     ]);
+     if(housingIds.length){
+       // Never release a protected batch after logout, expiry or downgrade.
+       const current=await check(req);
+       if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
+     }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 

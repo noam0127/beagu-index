@@ -17,7 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache)officeDirectoryCache.clear(); clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
@@ -52,18 +52,30 @@
   // R4: office names are public directory metadata, not survey results.
   // Reuse only successful lists for a short interval within this auth context.
   const officeDirectoryCache=new Map();
+  const officeDirectoryPending=new Map();
   const OFFICE_DIRECTORY_TTL=5*60*1000;
-  async function readOfficeDirectory(region){
+  function readOfficeDirectory(region){
     const generation=authGeneration,token=session;
-    if(!token||!region||localStorage.getItem(key)!==token){const e=Error('OFFICE_CONTEXT_REQUIRED');e.stale=true;throw e;}
+    const current=()=>generation===authGeneration&&token===session&&localStorage.getItem(key)===token;
+    const stale=()=>{const e=Error('STALE_OFFICES');e.stale=true;return e;};
+    if(!token||!region||!current())return Promise.reject(stale());
     const entry=officeDirectoryCache.get(region);
-    if(entry&&entry.generation===generation&&entry.token===token&&Date.now()-entry.at<OFFICE_DIRECTORY_TTL)return entry.values;
-    const result=await api('offices',{region});
-    if(generation!==authGeneration||token!==session||localStorage.getItem(key)!==token){const e=Error('STALE_OFFICES');e.stale=true;throw e;}
-    if(!Array.isArray(result.offices)||result.offices.length>300||result.offices.some(v=>typeof v!=='string'||!v.trim()||v.length>100))throw Error('INVALID_OFFICE_DIRECTORY');
-    const values=[...new Set(result.offices)];
-    officeDirectoryCache.set(region,{generation,token,at:Date.now(),values});
-    return values;
+    if(entry&&entry.generation===generation&&entry.token===token&&Date.now()-entry.at<OFFICE_DIRECTORY_TTL)return Promise.resolve(entry.values);
+    const pending=officeDirectoryPending.get(region);
+    if(pending&&pending.generation===generation&&pending.token===token)return pending.promise;
+    const next={generation,token,promise:null};
+    next.promise=(async()=>{
+      const result=await api('offices',{region});
+      if(!current()||officeDirectoryPending.get(region)!==next)throw stale();
+      if(!Array.isArray(result.offices)||result.offices.length>300||result.offices.some(v=>typeof v!=='string'||!v.trim()||v.length>100))throw Error('INVALID_OFFICE_DIRECTORY');
+      const values=Object.freeze([...new Set(result.offices)]);
+      officeDirectoryCache.set(region,{generation,token,at:Date.now(),values});
+      return values;
+    })();
+    officeDirectoryPending.set(region,next);
+    const clear=()=>{if(officeDirectoryPending.get(region)===next)officeDirectoryPending.delete(region);};
+    void next.promise.then(clear,clear);
+    return next.promise;
   }
   const SORTS=new Set(SORT_GROUPS.flatMap(([,items])=>items.map(([key])=>key)));
   let sortDirection='asc';
@@ -941,10 +953,30 @@
   window.addEventListener('beagu:level-state-change',invalidateHonorBatch);
   window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))invalidateHonorBatch();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateHonorBatch();});
-  function loadPagePercentiles(list,requestId){
+  // Hydrate only missing Lv.2 prices on the visible page. Never cache protected prices in directory data.
+  function searchHousingIds(list,tier){
+    return tier===2?[...new Set(list.filter(s=>!Object.prototype.hasOwnProperty.call(s,'housing_price_won')).map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))].slice(0,20):[];
+  }
+  function paintSearchHousing(ids,result,requestId,generation,token){
+    if(!ids.length||viewerTier!==2||serial!==requestId||authGeneration!==generation||session!==token||localStorage.getItem(key)!==token)return;
+    const ok=result?.housingPricesStatus==='OK'&&result.housingPrices&&typeof result.housingPrices==='object'&&!Array.isArray(result.housingPrices);
+    const values=ok?result.housingPrices:{};
+    for(const card of $('results').querySelectorAll('.school-card')){
+      const id=card.dataset.schoolId;
+      if(!ids.includes(id)||card.dataset.accessLevel!=='2')continue;
+      const v=Object.prototype.hasOwnProperty.call(values,id)?values[id]:null;
+      const label=ok?BeaguSchoolSearchCard.formatHousingPrice(typeof v==='number'&&Number.isFinite(v)&&v>0?v:null):'조회 실패';
+      const fact=card.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');
+      if(fact)fact.textContent=label;
+      const preview=card.querySelector('.beagu-housing-amount');
+      if(preview)preview.textContent=label;
+    }
+  }
+  function loadPagePercentiles(list,requestId,includeHousing=false){
     const ids=[...new Set(list.map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))];
     if(!ids.length)return;
-    const honorGeneration=++honorBatchGeneration,honorToken=session;
+    const honorGeneration=++honorBatchGeneration,honorToken=session,housingGeneration=authGeneration;
+    const housingIds=includeHousing?searchHousingIds(list,viewerTier):[];
     const honorCurrent=()=>honorGeneration===honorBatchGeneration&&serial===requestId&&session===honorToken&&localStorage.getItem(key)===honorToken&&!document.hidden;
     const refresh=()=>{
       if(serial!==requestId)return;
@@ -965,8 +997,10 @@
       }
       updateRank2026Notice(list);
     };
-    return api('percentiles',{schoolIds:ids,viewLevel:viewerTier}).then(result=>{
+    const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{})};
+    return api('percentiles',payload).then(result=>{
       if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
+      paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
         const n=result.values?.[id];
@@ -983,6 +1017,7 @@
     }).catch(err=>{
       if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
+      paintSearchHousing(housingIds,null,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
@@ -1233,7 +1268,7 @@
   function refreshCardAuxiliary(list,requestId){
     if(requestId!==serial||!session)return;
     const host=$('results');
-    void loadPagePercentiles(list,requestId);
+    void loadPagePercentiles(list,requestId,true);
     if(window.BeaguSchoolMBTI)void BeaguSchoolMBTI.decorateCards(host,session);
     void window.BeaguSchoolLikes?.refreshCards(host);
     void window.BeaguSchoolViewCounts?.refreshCards(host);
@@ -1299,29 +1334,6 @@
     ensureCurrent();
     return {schools:ordered.slice(requestedPage*LIMIT,(requestedPage+1)*LIMIT),total};
   }
-  // Public-directory sorts contain no protected prices. Hydrate only the visible
-  // Lv.2 page through the existing signed search API; match by exact school ID.
-  async function hydrateHousing(list,request){
-    const token=session,generation=authGeneration;
-    const current=()=>request===serial&&viewerTier===2&&!!token&&token===session&&token===localStorage.getItem(key)&&generation===authGeneration;
-    if(!current())return;
-    const pending=list.filter(s=>!Object.prototype.hasOwnProperty.call(s,'housing_price_won'));
-    for(let i=0;i<pending.length;i+=4){
-      if(!current())return;
-      await Promise.all(pending.slice(i,i+4).map(async school=>{
-        try{
-          const region=String(school.sido_standard||school.sido||'');
-          for(let p=0;p<10;p++){
-            const result=await api('ranked_schools',{searchText:school.school_name,region,office:String(school.support_office||''),sort:'school_name',direction:'asc',page:p});
-            if(!current())return;
-            const match=(result.schools||[]).find(r=>String(r.school_id)===String(school.school_id));
-            if(match){const v=match.housing_price_won;school.housing_price_won=typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;return;}
-            if((p+1)*LIMIT>=Number(result.total||0))return;
-          }
-        }catch(err){if(err.unauthorized||err.stale)throw err;/* no fabricated price */}
-      }));
-    }
-  }
   // R3: share an entire in-progress search, not only the signed fetch.
   // A completed protected result is never reused; a fresh search rechecks release state.
   let activeSearch=null;
@@ -1376,8 +1388,6 @@
       if(requestedPage>Math.max(0,Math.ceil(response.total/LIMIT)-1))throw Error('DIRECTORY_CHANGED');
       page=requestedPage;
       const data=response.schools,count=response.total;
-      // R12: retain the existing signed per-school lookup until batch support is approved.
-      if(requestTier===2)await hydrateHousing(data,request);
       if(!stillCurrent())return;
       if(entry.explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
