@@ -1276,6 +1276,7 @@
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')void refreshApproved2026OnScreen();
   });
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshApproved2026OnScreen();});
   (async () => {
     if (!session) { loggedOut(); return; }
     const generation=authGeneration, verifyingToken=session;
