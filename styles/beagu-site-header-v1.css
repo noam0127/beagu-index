@@ -167,3 +167,6 @@
 
 /* R9: before the navigation enhancer runs, never paint legacy hidden links. */
 .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav>a:not([href="index.html"]):not([href="statistics.html"]):not([href="games.html"]):not([href="challenge.html"]):not(.beagu-community-link){display:none!important}
+
+@media(max-width:768px){html.beagu-nav-boot .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}}
+html.beagu-nav-boot .beagu-minimal-home .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}
