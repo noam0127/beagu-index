@@ -118,7 +118,7 @@
  const max=Math.max(0,...values.filter(v=>v!==null));
  const rough=Math.max(1,max/4),power=10**Math.floor(Math.log10(rough));
  const step=[1,2,5,10].map(n=>n*power).find(n=>n>=rough)||power*10;
- return {step,max:Math.ceil(Math.max(1,max)/step)*step};
+ return {step,max:step*4};
 }
   function measurement127(data,total){
  const measured=count127(data?.visits),visitors=count127(data?.visitors),ai=count127(data?.ai_visitors),all=count127(total);
@@ -423,12 +423,12 @@
  const count=(v)=>Number.isSafeInteger(v)&&v>=0?v.toLocaleString("ko-KR"):"미확인";
  const date=typeof data.as_of==="string"?new Date(data.as_of):null;
  const stamp=date&&Number.isFinite(date.getTime())?date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"미확인";
- const ai=data.measurement,share=Number.isSafeInteger(ai?.ai_visitors)&&Number.isSafeInteger(ai?.visitors)&&ai.ai_visitors>=0&&ai.visitors>0&&ai.ai_visitors<=ai.visitors?(100*ai.ai_visitors/ai.visitors).toFixed(1)+"%":"미확인";
+ const ai=measurement127(data.measurement,data.site?.page_views),share=ai.share===null?"미확인":ai.share.toFixed(1)+"%";
  return ["배구지수 운영보고서","기간: "+(periods[period]||"미확인"),"집계 시각: "+stamp,
  "페이지 방문: "+count(data.site?.page_views),"추정 고유 방문자: "+count(data.site?.estimated_unique_visitors),
  "학교 검색 확정: "+count(data.search?.searches),"중복 제거 학교 조회: "+count(data.school_views?.total),
  "챌린지 신규 참여: "+count(data.challenge?.participants),"레벨2 승급: "+count(data.challenge?.level_2_upgrades),
- "AI 유입 추정 방문자: "+count(ai?.ai_visitors),"AI 비중(계측 방문자 기준): "+share,
+ "AI 출처 확인 추정 방문자: "+count(ai.ai),"AI 비중(계측 방문자 기준): "+share, "AI 계측 상태: "+ai.status,
  "관리자 권한 거부: "+count(data.security?.access_denials),
  "구글폼즈 유입: 수집 준비 중 · 검색 키워드: 공식 도구에서 확인",
  "실제 조사 제출 전환율: 이번 버전에서 제외",
