@@ -126,7 +126,9 @@ assert.ok(challenge.indexOf('id="challengeAccessCode"')<challenge.indexOf('id="c
 assert.match(read('js/challenge.js'),/BeaguChallengeProgress\.refresh/);
 assert.match(read('js/visit-stats.js'),/beagu-telemetry-v2/,'Preserve preexisting visit accounting via Edge');
 assert.match(read('js/visit-stats.js'),/sessionStorage/,'Browser session fallback');
-assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\}\)/,'Reuse one event for retries');
+const visitSource=read('js/visit-stats.js');
+assert.match(visitSource,/const current=\{body:\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\},day:day\(\)\}/,'Capture event and dimensions once');
+assert.match(visitSource,/for\(const item of \[\.\.\.queue\]\)\{\s*for\(let attempt=0;[\s\S]*?await invokeTelemetry\(item\.body\)/,'Reuse queued event body for retries');
 assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent visit totals');
 assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
 assert.doesNotMatch(home,/방문한 선생님/);
