@@ -79,7 +79,31 @@ function reverseClearCourtAssets(h,context,v){
  if(!game)pairs.push(['js/school-search-card-v1.js?v=12312"','js/school-search-card-v1.js?v=12304"']);
  return reverseExact(h,pairs);
 }
-function stripHonorGame(h,p,v){return hasFeature('schoolHonorHall',v)&&['teacher-run.html','teacher-volleyball.html'].includes(p)?reverseExact(reverseClearCourtAssets(h,'game',v),HONOR_GAME_REVERSE):h;}
+// v1.25.01: reverse only the reviewed, byte-exact human jump/dash and help changes.
+const FREE_COURT_REVERSE=Object.freeze([
+  [
+    "  // Human jump: quick takeoff, soft apex, then a progressively faster landing.\n  // Keep the existing ceiling and leave CPU/free-flight physics untouched.\n  function controlAirbornePlayer(p, direction, jump, speed, jumpStrength, ceiling, dashing, limitX=null) {\n    const floor=FLOOR-31;\n    const grounded=p.y>=floor-.1;\n    const takeoff=jump&&grounded&&!p.jumpLock;\n    const airSpeed=(!grounded&&!dashing)?.65:1;\n    const delta=direction*speed*airSpeed;\n    p.vx=limitX?limitX(delta,p.x):delta;\n    p.x=clamp(p.x+p.vx,35,NET_X-NET_W/2-36);\n    if(takeoff){p.vy=-jumpStrength*1.25;p.jumpLock=true;}\n    if(!jump)p.jumpLock=false;\n    if(p.vy<0){\n      const remaining=Math.max(0,p.y-ceiling);\n      // Ease into the height limit instead of abruptly stopping at full speed.\n      const rise=Math.min(-p.vy,Math.max(1.4,remaining*.24),remaining);\n      p.y-=rise;\n      p.vy=remaining<=rise+.01?0:-rise;\n    }else{\n      // Low gravity in the top 36px creates hang time without permanent hovering.\n      p.vy+=p.y-ceiling<36?.14:.40;\n      p.y+=p.vy;\n    }\n    if(p.y>=floor){p.y=floor;p.vy=0;}\n  }\n",
+    ""
+  ],
+  [
+    "    // Airborne dash retains its speed but accepts fresh horizontal steering.\n    // Neutral input preserves dash momentum; grounded and free-flight dashes stay unchanged.\n    const steerAirDash=dashing&&!flightAllowed&&canPlayerJump()&&left.y<FLOOR-31-.1&&Math.abs(inputX)>.2;\n    if(steerAirDash)state.dashX=Math.sign(inputX);\n    const moveX=dashing?state.dashX:inputX;\n",
+    "    const moveX=dashing?state.dashX:inputX;\n"
+  ],
+  [
+    "      const jumpAllowed=canPlayerJump();\n      controlAirbornePlayer(left,moveX,jumpAllowed&&(keys.jump||keys.up||touchJump),\n        speed,15.8*battle.allyJump,playerCeiling(),dashing,axes&&!dashing?touchControl.limitX:null);\n      if(!jumpAllowed){left.y=FLOOR-31;left.vy=0;}\n",
+    "      if(left.y<playerCeiling()&&left.vy<0)left.vy=0;\n      controlPlayer(left,axes&&!dashing?touchControl.limitX(moveX*speed,left.x)/speed:moveX,canPlayerJump()&&(keys.jump||keys.up||touchJump),\n        speed,15.8*battle.allyJump);\n      if(!canPlayerJump()){left.y=FLOOR-31;left.vy=0;}\n      else if(left.y<playerCeiling()&&left.vy<0){\n        left.y=playerCeiling();left.vy=0;\n      }\n"
+  ],
+  [
+    "위쪽 터치 시 빠른 점프 · 최고점 체공 · 공중 좌우 이동 · 화면을 누른 채 이동하면",
+    "위쪽 터치 시 점프 · 화면을 누른 채 이동하면"
+  ],
+  [
+    "PC J 스파이크, K/Shift 대시(점프 중 방향 전환 가능)",
+    "PC J 스파이크, K/Shift 대시"
+  ]
+]);
+function stripFreeCourt(h,p,v){return p==='teacher-volleyball.html'&&compare(v,'v1.25.01')>=0?reverseExact(h,FREE_COURT_REVERSE):h;}
+function stripHonorGame(h,p,v){h=stripFreeCourt(h,p,v);return hasFeature('schoolHonorHall',v)&&['teacher-run.html','teacher-volleyball.html'].includes(p)?reverseExact(reverseClearCourtAssets(h,'game',v),HONOR_GAME_REVERSE):h;}
 function stripTrophyHud(h,p,v){h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
 function stripHonorHome(h,v){if(hasFeature('schoolHonorHall',v))h=reverseExact(reverseClearCourtAssets(h,'home',v),HONOR_HOME_REVERSE);return hasFeature('schoolParticipationHonor',v)?["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12310-split1\">\n","<script src=\"js/beagu-honor-core-v12310.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-data-v12311.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-ui-v12311.js?v=12310-split1\"></script>\n"].reduce(stripExact,h):h;}
 function stripTrophyHome(h,v){h=stripHonorHome(h,v);if(!hasFeature('schoolGameTrophies',v))return h;h=stripExact(h,"<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n");const block="  <script src=\"js/beagu-game-rank-reader-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12304\"></script>\n<script src=\"js/school-search-card-v1.js?v=12304\"></script>";assert.equal(h.split(block).length,2);return h.replace(block,"  <script src=\"js/school-search-card-v1.js?v=11800-ui1\"></script>");}
@@ -89,4 +113,4 @@ function schoolRankServerSource(p,v){return hasFeature('schoolRankedSorts',v)&&[
 function registeredMbtiServerSource(p,v){return hasFeature('registeredSchoolMbti',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-2026-review-admin/index.ts','supabase/functions/_shared/mbti-edited-private-aggregate-r6f.mjs','supabase/functions/_shared/mbti-edited-source.mjs','supabase/functions/_shared/mbti-edited-transaction.mjs'].includes(p);}
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
-module.exports={stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+module.exports={stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
