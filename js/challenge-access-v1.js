@@ -169,6 +169,11 @@
       }
     }
   });
+  window.addEventListener('storage',event=>{
+    if(event.key!==SESSION_KEY&&event.key!==null)return;
+    if(session()===activeToken)return;
+    ++requestSerial;lock('');if(session())void verifyStored();
+  });
   window.addEventListener('pageshow',event=>{
     if(event.persisted)void verifyStored();
   });
