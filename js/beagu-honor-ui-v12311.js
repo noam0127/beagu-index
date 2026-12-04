@@ -23,16 +23,24 @@ function mountParticipation(host,record,policy){
  if(!a)return 0;
  a.dataset.beaguParticipation="1";if(p.complete&&policy.level===2)a.dataset.beaguHonorProtected="1";host.prepend(a);return 1;
 }
-function card(card,record,policy){
- if(!card)return 0;
- const host=card.querySelector(".glory-header-meta.school-count-pair");
- if(card.dataset.schoolId!==record?.schoolId||Number(card.dataset.accessLevel)!==policy?.level)return mountParticipation(host,null,null);
- return mountParticipation(card.querySelector(".glory-header-meta.school-count-pair"),record,policy);
+// The badge is a public school-year indicator, not an access or ranking credential.
+function publicSlot(parent,cls){
+ if(!parent)return null;
+ let host=parent.querySelector(":scope > ."+cls);
+ if(!host){host=el("span",cls);host.hidden=true;parent.append(host);}
+ return host;
+}
+function card(node,record,policy){
+ if(!node)return 0;
+ const host=publicSlot(node.querySelector(".glory-record-years"),"beagu-honor-card-slot");
+ if(node.dataset.schoolId!==record?.schoolId||Number(node.dataset.accessLevel)!==policy?.level)return showPublicParticipation(host,"");
+ return showPublicParticipation(host,node.dataset.schoolId);
 }
 function detail(hero,record,policy,context){
  if(!hero)return 0;
- if(context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return mountParticipation(hero.querySelector(".school-count-pair"),null,null);
- return mountParticipation(hero.querySelector(".school-count-pair"),record,policy);
+ const host=publicSlot(hero.querySelector(".hero-foot"),"beagu-honor-detail-slot");
+ if(context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return showPublicParticipation(host,"");
+ return showPublicParticipation(host,context.schoolId);
 }
 function wireTrophies(host,schoolId,snapshot,level){
  if(!host)return 0;
@@ -61,8 +69,7 @@ function mountHall(payload){
  const selected=record?core.schoolResult(record,payload.policy,idx):null;
  if(selected){
   const section=el("section","honor-panel");section.append(el("h2","",selected.name+"의 훈장"));
-  const p=medal(selected.participation,id);if(p)section.append(p);
-  else section.append(el("p","","확인된 공개 참여 훈장 없음"));
+  const badgeHost=el("span","beagu-honor-public-hall-slot");section.append(badgeHost);showPublicParticipation(badgeHost,id);
   const trophies=el("div","beagu-game-medals");section.append(trophies);wireTrophies(trophies,id,payload.gameSnapshot,payload.policy.level);
   if(selected.score!==null)section.append(el("p","honor-score","종합 명예포인트 "+selected.score+" P"));
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;section.append(link);host.append(section);
@@ -74,7 +81,7 @@ function mountHall(payload){
  else for(const row of ranks.filter(r=>r.rank<=10)){
   const line=el("div","honor-rank"),a=el("a","",row.name);a.href="school-report.html?school_id="+row.schoolId;
   line.append(el("strong","",row.rank+"위"),a,el("span","honor-score",row.score+" P"));
-  const awards=el("div","honor-rank-awards"),m=medal(row.participation,row.schoolId);if(m)awards.append(m);
+  const awards=el("div","honor-rank-awards"),badgeHost=el("span","beagu-honor-public-hall-slot");awards.append(badgeHost);showPublicParticipation(badgeHost,row.schoolId);
   const g=el("span","beagu-game-medals");awards.append(g);wireTrophies(g,row.schoolId,payload.gameSnapshot,payload.policy.level);line.append(awards);section.append(line);
  }
  host.append(section);return !!ranks;
@@ -82,19 +89,45 @@ function mountHall(payload){
 
 // A historical record is separate from score availability. Never infer a 2026 participation flag.
 const historicalYears=[2023,2024,2025];
-let historicalIndex=null,historicalSource=null,historicalPending=null;
+const participationYears=[...historicalYears,2026];
+let historicalIndex=null,historicalSource=null,public2026=null,publicHistoryPending=null;
+const validIds=ids=>(Array.isArray(ids)||ids instanceof Set)&&[...ids].every(core.idOK);
 function installHistorical(index){
  if(index&&index===historicalSource&&historicalIndex)return true;
- historicalSource=null;
- if(!index||!historicalYears.every(y=>index[y] instanceof Set? [...index[y]].every(core.idOK):Array.isArray(index[y])&&index[y].every(core.idOK))){historicalIndex=null;return false;}
+ if(!index||!historicalYears.every(y=>validIds(index[y])))return false;
  historicalIndex=Object.fromEntries(historicalYears.map(y=>[y,new Set(index[y])]));historicalSource=index;return true;
 }
-function loadHistorical(){
- if(historicalIndex)return Promise.resolve(true);
- if(historicalPending)return historicalPending;
- // One existing public static file per page, no per-school request or DB call.
- historicalPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>installHistorical(data?.schoolIdsByYear)).catch(()=>false).finally(()=>{historicalPending=null;});
- return historicalPending;
+function installPublicHistory(data){
+ if(!installHistorical(data?.schoolIdsByYear))return false;
+ // Only an explicitly complete, authorized PUBLIC school-presence snapshot can add 2026.
+ // Never copy a protected edition, school responses, or a percentile into this indicator.
+ const certificate=data.publicParticipation2026;
+ public2026=certificate?.scope==="public_valid_school_participation_v1"&&certificate.year===2026&&certificate.status==="complete"&&typeof certificate.revision==="string"&&certificate.revision.trim()&&validIds(data.schoolIdsByYear[2026])?new Set(data.schoolIdsByYear[2026]):null;
+ return true;
+}
+function readPublicHistory(){
+ // Shared by the original search, detail and ranking readers: one static fetch per document.
+ if(!publicHistoryPending)publicHistoryPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>{if(!installPublicHistory(data))throw Error("INVALID_PUBLIC_HISTORY");return data;});
+ return publicHistoryPending;
+}
+function loadHistorical(){return readPublicHistory().then(()=>true,()=>false);}
+function publicParticipation(id){
+ if(!core.idOK(id)||!historicalIndex)return null;
+ const years=participationYears.filter(y=>y===2026?public2026?.has(id):historicalIndex[y].has(id));
+ const count=years.length,complete=public2026!==null,full=complete&&count===4;
+ return {years,count,complete,full,label:count?(full?"전회 참여":count+"회 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)")):""};
+}
+function showPublicParticipation(host,id){
+ if(!host)return 0;
+ host.dataset.publicParticipationSchool=core.idOK(id)?id:"";
+ host.querySelectorAll(":scope > [data-beagu-participation]").forEach(n=>n.remove());
+ const p=publicParticipation(id),a=medal(p,id);
+ if(a){a.dataset.beaguParticipation="1";host.append(a);}
+ // Public badge is deliberately never marked as protected or sourced from a session.
+ host.hidden=!a;
+ if(!publicHistoryPending&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
+ else if(!historicalIndex&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
+ return a?1:0;
 }
 function historicalRecord(id,level){
  if(!historicalIndex||!core.idOK(id)||![0,1,2].includes(level))return null;
@@ -103,33 +136,26 @@ function historicalRecord(id,level){
 function historicalPolicy(level){return {level,completedOrActiveYears:[2023,2024,2025,2026],visibleYears:historicalYears};}
 function historicalCard(node,index){
  if(index!==undefined)installHistorical(index);
- const level=Number(node?.dataset.accessLevel);return card(node,historicalRecord(node?.dataset.schoolId,level),historicalPolicy(level));
+ const level=Number(node?.dataset.accessLevel);
+ return card(node,{schoolId:node?.dataset.schoolId},historicalPolicy(level));
 }
 function authorizedCards(nodes,level,history,edition){
- const cards=[...nodes].filter(n=>core.idOK(n.dataset.schoolId)&&Number(n.dataset.accessLevel)===level);
- const ids=[...new Set(cards.map(n=>n.dataset.schoolId))];
- const projection=root.BeaguHonorData?.project({level,schoolIds:ids,history,edition});
- if(!projection){for(const n of cards)historicalCard(n,history);return 0;}
- const records=new Map(projection.records.map(r=>[r.schoolId,r]));
- let count=0;for(const n of cards)count+=card(n,records.get(n.dataset.schoolId),projection.policy);return count;
+ // Deliberately ignore protected edition membership for badges; access checks remain in their callers.
+ if(![0,1,2].includes(level))return 0;
+ if(history!==undefined)installHistorical(history);
+ let count=0;for(const n of nodes)if(core.idOK(n.dataset.schoolId)&&Number(n.dataset.accessLevel)===level)count+=historicalCard(n);
+ return count;
 }
-function authorizedDetail(hero,id,level,history,edition){
- const projection=root.BeaguHonorData?.project({level,schoolIds:[id],history,edition});
- if(!projection)return historicalDetail(hero,id,level,history);
- return detail(hero,projection.records[0],projection.policy,{schoolId:id,level});
-}
+function authorizedDetail(hero,id,level,history,edition){return historicalDetail(hero,id,level,history);}
 function historicalDetail(hero,id,level,index){
  if(index!==undefined)installHistorical(index);
- return detail(hero,historicalRecord(id,level),historicalPolicy(level),{schoolId:id,level});
+ return detail(hero,{schoolId:id},historicalPolicy(level),{schoolId:id,level});
 }
 function historicalList(item,id,level){
  if(!item)return 0;
  let host=item.querySelector(":scope > .beagu-honor-history-list-slot");
- if(!host){host=el("span","beagu-honor-list-slot beagu-honor-history-list-slot");item.append(host);}
- const record=historicalRecord(id,level);
- const n=mountParticipation(host,record,historicalPolicy(level));host.hidden=!n;
- if(!historicalIndex)void loadHistorical().then(ok=>{if(ok&&item.isConnected&&host.parentNode===item){const n=mountParticipation(host,historicalRecord(id,0),historicalPolicy(0));host.hidden=!n;}});
- return n;
+ if(!host){host=el("span","beagu-honor-list-slot beagu-honor-history-list-slot");host.hidden=true;item.append(host);}
+ return showPublicParticipation(host,id);
 }
 let accessEpoch=0;
 function listTrophies(item,id,level,currentLevel){
@@ -164,8 +190,7 @@ function mountCompact(data){
  const host=doc.getElementById("honor-live");if(!host||!data)return false;
  compactDisplayed=true;host.replaceChildren();
  const drawAwards=(row,container)=>{
-  const p=core.participation({schoolId:row.schoolId,level:2,scope:"verified_complete_visible_years",years:row.years},{level:2,completedOrActiveYears:[2023,2024,2025,2026],visibleYears:[2023,2024,2025,2026]});
-  const m=medal(p,row.schoolId);if(m)container.append(m);
+  const badgeHost=el("span","beagu-honor-public-hall-slot");container.append(badgeHost);showPublicParticipation(badgeHost,row.schoolId);
   const g=el("span","beagu-game-medals");for(const a of row.awards){const link=root.BeaguGameMedals?.linkAward(row.schoolId,a,core.href(row.schoolId,a.key));if(link)g.append(link);}if(g.childNodes.length)container.append(g);
  };
  if(data.selected){
@@ -179,6 +204,6 @@ function mountCompact(data){
  if(data.omittedTies)section.append(el("p","honor-status","공동순위 학교 "+data.omittedTies+"개교 추가 · 화면 표시 한도 100개교"));
  host.append(section);return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall});
 bootHall();
 })(window,document);
