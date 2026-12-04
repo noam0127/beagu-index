@@ -19,7 +19,14 @@ function build(payload,aggregate){
  const sorted=rows.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||(a.schoolId<b.schoolId?-1:a.schoolId>b.schoolId?1:0));
  let rank=0;for(let i=0;i<sorted.length;i++){if(!i||sorted[i-1].score!==sorted[i].score)rank=i+1;sorted[i].rank=rank;}
  const byId=new Map(rows.map(r=>[r.schoolId,r]));
- return {scope:"verified_complete_growth_honor_v2",policy:badges.policy,activation:"pending_score_approval",snapshotId:snapshot.snapshotId,directoryRevision:snapshot.directoryRevision,ranking:sorted,forSchool:id=>byId.get(id)||null};
+ return {scope:"verified_complete_growth_honor_v2",policy:badges.policy,activation:"approved",snapshotId:snapshot.snapshotId,directoryRevision:snapshot.directoryRevision,ranking:sorted,forSchool:id=>byId.get(id)||null};
 }
-return Object.freeze({labels,build});
+function compactProducer(projection,id=null){
+ if(projection?.scope!=="verified_complete_growth_honor_v2"||projection.policy!=="growth-r5-approved-1175"||projection.activation!=="approved"||!Array.isArray(projection.ranking)||typeof projection.forSchool!=="function"||!projection.snapshotId||!projection.directoryRevision)return null;
+ const row=r=>({schoolId:r.schoolId,name:r.name,years:r.participation.years,participation:{complete:true,points:r.participation.points},awards:r.games.map(({key,rank})=>({key,rank})),gamePoints:r.gamePoints,baseHonorScore:r.baseHonorScore,growthPoints:r.growthPoints,growthBadges:r.growthBadges,score:r.score,rank:r.rank});
+ const all=projection.ranking.filter(r=>r.rank<=10);
+ const chosen=id===null?null:projection.forSchool(id);
+ return {scope:"verified_growth_honor_compact_v1",policy:projection.policy,activation:projection.activation,snapshotId:projection.snapshotId,directoryRevision:projection.directoryRevision,top:all.slice(0,100).map(row),omittedTies:Math.max(0,all.length-100),selected:chosen?row(chosen):null};
+}
+return Object.freeze({labels,build,compact:compactProducer});
 })(root.BeaguHonorCore,root.BeaguGrowthBadges,root.BeaguGrowthProjection);})(globalThis);
