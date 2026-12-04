@@ -51,6 +51,7 @@ function render(list,index,records,failed){
  for(const school of list){if(!ID.test(String(school.school_id)))continue;
  const row=index.get(String(school.school_id));const {card,open}=BeaguSchoolSearchCard.createCard(school,{level:0,percentile:BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],publicError:failed,locked:true,viewerTier:0}),sortBy:'school_name'});
  BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))));
+ window.BeaguHonorUI?.historicalCard(card,records||null);
  const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null);}
  open.addEventListener('click',event=>window.BeaguSearchTelemetry?.selected(String(school.school_id),0,'search',BeaguSchoolSearchCard.activationEvent(open,event)));
  activeCards.push({school,open,card});cards.append(card);}
@@ -67,6 +68,7 @@ function updatePublicPanels(index,records,failed){
   const panel=BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],publicError:failed,locked:true,viewerTier:0});
   card.querySelector('.percentile-panel')?.replaceWith(panel);
   BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(id)));
+  window.BeaguHonorUI?.historicalCard(card,records||null);
   card.querySelector('.beagu-survey-meta')?.remove();
   const metadata=(panel.dataset.publishedYears||'').split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)).map(y=>y+'년: '+(y==='2025'?'백분위 비교 모집단 1,458개교':'비교 모집단 수 미확인')).join(' · ');
   if(metadata){const node=document.createElement('p');node.className='beagu-survey-meta';node.textContent=metadata;card.querySelector('.beagu-survey-limit')?.before(node);}
@@ -87,5 +89,10 @@ async function search(reset,explicit=false,forcePublic=false){
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
 input.addEventListener('input',()=>{++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;keyword='';});
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});
-const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);if(initial){input.value=initial;void search(true);}
+const honorReturn=window.BeaguHonorReturn;
+honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page}));
+const back=honorReturn?.consume('home');
+const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+if(back?.q){input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn.restoreScroll(back));}
+else if(initial){input.value=initial;void search(true);}
 })();
