@@ -1,0 +1,42 @@
+import {gateway} from './gateway.mjs';
+import {lobbyUI,mountLobby} from './ui.mjs';
+async function verify(gateway,lobbyUI,mountLobby){
+ let n=0;const check=x=>{if(!x)throw Error("R6 assert "+(n+1));n++};
+ const id="a".repeat(48),tok="b".repeat(64),dig="c".repeat(64),iv="d".repeat(48),origin="https://baeguindex.com";let t=20000,selected=false,args,lookups=0,mode="waiting";
+ const room=()=>({ok:true,roomId:id,role:"host",mode:"random",status:mode,revision:mode==="waiting"?1:2,target:25,mySchool:"가람초",opponentSchool:mode==="waiting"?null:"푸른초",createdAt:0,expiresAt:600000});
+ const rpc=async(a,d,j)=>{args={a,d,j};if(a==="session")return {ok:true};if(a==="resume"&&!selected)return {ok:true,room:null,schoolName:null};if(a==="school"){selected=true;return {ok:true,schoolName:j.schoolName};}if(a==="signal_send")return {ok:true,id:1};if(a==="signal_poll")return {ok:true,messages:[{id:1,message:{kind:"answer",description:{type:"answer",sdp:"x"}}}]};return room();};
+ const g=gateway({rpc,resolveSchool:async schoolId=>{lookups++;return {eligible:schoolId==="s1",school_id:schoolId,school_name:"가람초"};},hash:async()=>dig,randomHex:k=>k===32?tok:iv,origin});
+ const send=(action,body={},token=tok,requestOrigin=origin)=>g({action,body,token,requestOrigin});
+ check((await send("school",{schoolId:"s1"},"bad")).code==="invalid_session"&&lookups===0);
+ check((await send("school",{schoolId:"s1"},tok,"bad")).code==="request_denied");
+ check((await send("school",{schoolId:"bad"})).code==="school_unavailable");
+ check((await send("session")).token===tok);
+ check((await send("school",{schoolId:"s1",schoolName:"거짓"})).schoolName==="가람초"&&args.j.schoolName==="가람초");
+ check((await send("random")).roomId===id&&args.j.newRoom===iv);
+ check((await send("recruit",{roomId:id})).invite===iv&&args.j.newInviteDigest===dig);
+ check((await send("join",{invite:"bad"})).code==="invite_unavailable");
+ await send("join",{invite:iv});check(args.j.inviteDigest===dig&&!Object.hasOwn(args.j,"invite"));
+ check((await send("signal_send",{roomId:id,message:{kind:"motion"}})).code==="bad_request");
+ await send("signal_send",{roomId:id,message:{kind:"offer",description:{type:"offer",sdp:"x"},extra:"secret"}});check(!Object.hasOwn(args.j.message,"extra"));
+ check((await send("signal_poll",{roomId:id,after:-1})).code==="bad_request");
+ const map=new Map(),storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ let starts=0,stops=0,accepts=0,events,requests=[],fail=null;selected=false;
+ const request=async(a,b,token)=>{requests.push(a);if(fail)return {ok:false,code:fail};return send(a,b,token);};
+ const ui=lobbyUI({request,storage,now:()=>t,makeTransport:opts=>{events=opts;return {start:async()=>{starts++;},accept:async()=>{accepts++;return true;},close:()=>{stops++;}};}});
+ class Node{constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.handlers={};this.hidden=false;}setAttribute(){}addEventListener(k,v){this.handlers[k]=v;}append(...x){this.children.push(...x);}}
+ const doc={createElement:tag=>new Node(tag,doc)},root=new Node("div",doc);let copied="";
+ const dom=mountLobby({root,controller:ui,copy:async x=>{copied=x;}});
+ check(root.children.length===10);check(root.children[4].hidden);
+ check(await dom.selectSchool("s1")&&ui.state().school==="가람초");check(!root.children[4].hidden);
+ await root.children[4].handlers.click();check(ui.state().room.status==="waiting"&&ui.state().canRecruit);
+ await root.children[7].handlers.click();check(ui.state().invite===iv);
+ await root.children[8].handlers.click();check(copied.includes("인디 라운지")&&copied.includes(iv)&&!copied.includes(tok));
+ mode="paired";await ui.tick();dom.render();check(starts===1&&ui.state().room.opponentSchool==="푸른초"&&ui.state().invite===null);
+ check(root.children[2].textContent==="가람초 VS 푸른초"&&root.children[8].hidden);
+ await ui.tick();check(accepts===1);await ui.tick();check(accepts===1);
+ events.onState("connected");check(ui.state().connection==="connected");await ui.tick();check(starts===1);
+ fail="rate_limited";await ui.tick();check(ui.state().blockedUntil===t+60000);const before=requests.length;await ui.tick();check(requests.length===before);
+ t+=60000;fail="invalid_session";await ui.tick();check(stops===1&&!map.has("pvp-r6-token")&&ui.state().room===null);
+ return n;
+}
+console.log('PASS '+await verify(gateway,lobbyUI,mountLobby)+' R6 assertions');
