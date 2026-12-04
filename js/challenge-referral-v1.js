@@ -54,7 +54,7 @@
     countKnown=false;lastSnapshot="";
     referralCount.textContent="확인 중";renderMeter(lastReferrals,false);
     renderCertificateGratitude(Number(certificate?.dataset.level),lastReferrals);
-    window.dispatchEvent(new Event("beagu:referral-status-changed"));
+    window.dispatchEvent(new CustomEvent("beagu:referral-status-changed",{detail:{verified:false}}));
   }
   function renderState(earned,count=lastReferrals) {
     upgraded = earned === true;
@@ -140,7 +140,9 @@
     if (!/^[a-f0-9]{64}$/.test(token)||token!==activeToken) return;
     if (!detail || typeof detail.visitor !== 'string' ||
         typeof detail.code !== 'string') return;
-    lastIdentity = {visitor: detail.visitor, code: detail.code};
+    const personal=Number(get('challengeAccessPanel')?.getAttribute('data-challenge-verified-level')||0)===2;
+    if(personal&&detail.bound!==true){reset();lastIdentity=null;return;}
+    lastIdentity = {visitor: detail.visitor, code: detail.code, bound: detail.bound===true};
     if (!upgraded) status.textContent = '추천 현황 확인 중이에요.';
     try {
       const response = await fetch(endpoint, {
@@ -148,15 +150,16 @@
         headers: {'Content-Type': 'application/json', 'X-Beagu-Session': token},
         body: JSON.stringify({
           action: 'issue', visitor: detail.visitor, identityCode: detail.code,
-          deviceSecret: (()=>{try{return deviceSecret();}catch{return '';}})()
+          ...(!detail.bound?{deviceSecret:(()=>{try{return deviceSecret();}catch{return '';}})()}:{})
         })
       });
       if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       const payload = await response.json().catch(() => ({}));
       if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
-        clearUnverifiedGratitude();
-        if (!upgraded) status.textContent = '설문 연결을 확인 중이에요.';
+        if(detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
+        else clearUnverifiedGratitude();
+        status.textContent = '설문 연결을 확인 중이에요.';
         if(retry)retry.hidden=false;
         return;
       }
@@ -167,6 +170,8 @@
       const rawCount=payload.validReferrals;
       if(typeof rawCount!=='number'||!Number.isSafeInteger(rawCount)||rawCount<0)throw Error('INVALID_REFERRAL_COUNT');
       const count=rawCount;
+      if(detail.bound===true&&(Number(payload.level)!==2||payload.provisional!==true||count<1||typeof payload.shortLink!=='string'||!/^https:\/\/baeguindex\.com\/r\/#[A-Za-z0-9_-]{8}$/.test(payload.shortLink)))throw Error('UNVERIFIED_PERSONAL_REFERRAL');
+      if(Number(get('challengeAccessPanel')?.getAttribute('data-challenge-verified-level')||0)===2&&!detail.bound)return;
       currentLink = typeof payload.shortLink === 'string' &&
         /^https:\/\/baeguindex\.com\/r\/#[A-Za-z0-9_-]{8}$/.test(payload.shortLink)
         ? payload.shortLink : payload.link;
@@ -179,17 +184,18 @@
       // A link visit, self-declared level, or incomplete payload cannot do so.
       const promoted = Number(payload.level) === 2 &&
         count >= 1 && payload.provisional === true;
-      const newlyPromoted = promoted && !upgraded;
+      const newlyPromoted = promoted && !upgraded && !detail.bound;
       lastReferrals=count;countKnown=true;
       renderState(promoted,count);
       if (newlyPromoted) window.dispatchEvent(new Event('beagu:level-state-change'));
+      if(!active||seq!==generation||localStorage.getItem(sessionKey)!==token)return;
       progress.hidden=true;
       progress.textContent = promoted?'Lv.2 달성 · 누적 유효 추천 '+count.toLocaleString('ko-KR')+'건':'유효한 추천 '+count.toLocaleString('ko-KR')+' / 1건 · '+(count>=1?'활성화 확인 중':'1건부터 Lv.2 활성화');
-      const snapshot=(promoted?'2':'1')+':'+count;
+      const snapshot=(detail.bound?'bound:':'device:')+(promoted?'2':'1')+':'+count;
       if(snapshot!==lastSnapshot){
         lastSnapshot=snapshot;
         window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',
-          {detail:{level:promoted?2:1,validReferrals:count}}));
+          {detail:{level:promoted?2:1,validReferrals:count,verified:true,bound:detail.bound===true}}));
       }
       const loginLevel = Number(get('challengeAccessPanel')?.getAttribute('data-auth-level') || 0);
       status.textContent = promoted
@@ -199,10 +205,10 @@
           : '동료에게 링크를 보내 1명 이상 참여하면 Lv.2로 레벨업됩니다.';
     } catch (error) {
       if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
-      if(error?.status===401||error?.status===403){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{level:1,validReferrals:0}}));}
+      if(error?.status===401||error?.status===403||detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
       else {if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';clearUnverifiedGratitude();}
       if(retry)retry.hidden=false;
-      if(error?.status===403)status.textContent='소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
+      if(error?.status===403)status.textContent=detail.bound?'개인 추천 기록의 소유자를 확인하지 못했습니다. 참여코드를 다시 인증해 주세요.':'소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
       else if(error?.status===401)status.textContent='인증이 만료되었습니다. 다시 인증한 뒤 링크를 확인해 주세요.';
       else status.textContent='전용 조사 링크를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';
     }
@@ -246,6 +252,7 @@
     renderState(upgraded,lastReferrals);
     if(before!==certificate?.dataset.level)window.dispatchEvent(new Event('beagu:referral-status-changed'));
   });
+  window.addEventListener('beagu:challenge-identity-reset',()=>{lastIdentity=null;reset();});
   window.addEventListener('beagu:identity-ready', e => {void load(e.detail);});
   window.addEventListener('focus', () => {
     if (active && lastIdentity) void load(lastIdentity);
