@@ -9,6 +9,25 @@
   <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261124-waterway1">
 <link rel="stylesheet" href="styles/beagu-home-notice-admin-v1.css?v=160b">
 <link rel="stylesheet" href="styles/beagu-culture-board-admin-v1.css?v=11406">
+<style>
+#adminHourlyChart.visit127,#adminVisitChart.visit127{height:auto;min-height:0;display:block;overflow:visible;padding:0;border:0;min-width:0}
+.visit127-plot{display:grid;grid-template-columns:46px minmax(0,1fr);gap:5px;align-items:start;padding-top:20px}
+.visit127-axis{height:136px;position:relative;color:#526881;font-size:10px;font-variant-numeric:tabular-nums;text-align:right}
+.visit127-unit{position:absolute;top:-18px;right:0}
+.visit127-tick{position:absolute;right:0;transform:translateY(-50%)}
+.visit127-scroll{overflow-x:auto;min-width:0;overscroll-behavior-inline:contain}
+.visit127-bars{display:flex;min-width:100%;width:max-content;gap:4px;align-items:stretch}
+.visit127-column{border:0;background:none;color:#203b59;padding:0;min-width:52px;flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:center;font:inherit;cursor:pointer}
+.visit127-track{position:relative;display:flex;height:136px;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#dbe5f1 calc(25% - 1px),#dbe5f1 25%);border-bottom:1px solid #b7c7d9}
+.visit127-bar{display:block;width:64%;max-width:42px;background:#2863b4;border-radius:3px 3px 0 0}
+.visit127-column[aria-pressed=true] .visit127-bar{background:#123e7a}
+.visit127-column:focus-visible{outline:2px solid #1453b5;outline-offset:-2px}
+.visit127-value{position:absolute;top:3px;left:0;right:0;font-size:10px;font-weight:700;color:#173b6a;font-variant-numeric:tabular-nums;background:#fff9}
+.visit127-label{font-size:11px;line-height:1.4;padding:8px 2px;min-height:34px;white-space:nowrap}
+.visit127-detail{min-height:44px;padding:9px;background:#f4f8ff;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+.visit127-note{font-size:12px;line-height:1.6;color:#526881;overflow-wrap:anywhere}
+@media(max-width:420px){.visit127-plot{grid-template-columns:39px minmax(0,1fr)}.visit127-column{min-width:48px}.visit127-label{font-size:10px}}
+</style>
 </head>
 <body>
   <main class="shell">
@@ -91,17 +110,17 @@
             <small>최근 5분 이내 활동한 고유 브라우저 수 · 동일 브라우저의 여러 탭은 1개</small></article>
         </div>
         <div class="chart-card">
-          <div class="chart-title"><h4>시간대별 방문 수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
-          <div class="bar-chart hourly-chart" id="adminHourlyChart" role="img" aria-label="0시부터 23시까지 시간대별 방문 수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
+          <div class="chart-title"><h4>시간대별 페이지 방문 횟수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
+          <div class="visit127" id="adminHourlyChart" role="group" aria-label="시간대별 페이지 방문 횟수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
           <p class="subtle" id="adminLiveAsOf">실시간 접속 정보를 불러오는 중입니다.</p>
         </div>
         <div class="chart-card">
-          <div class="chart-title"><h4>방문 추이</h4><div class="mini-tabs" id="adminTrendScale">
+          <div class="chart-title"><h4>방문자 추이</h4><div class="mini-tabs" id="adminTrendScale">
             <button type="button" data-scale="day" aria-pressed="true">일간</button>
             <button type="button" data-scale="week">주간</button>
             <button type="button" data-scale="month">월간</button>
           </div></div>
-          <div class="bar-chart" id="adminVisitChart" role="img" aria-label="기간별 방문 추이"><p class="empty">불러오는 중</p></div>
+          <div class="visit127" id="adminVisitChart" role="group" aria-label="기간별 방문자 추이"><p class="empty">불러오는 중</p></div>
         </div>
       </section>
       <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
@@ -387,7 +406,7 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=12700-light1"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=12700-light2"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
