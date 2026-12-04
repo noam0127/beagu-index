@@ -6,7 +6,7 @@
   const views=Object.freeze([award("fruit","열매","🍎",19,1,10),award("flower","꽃","🌸",17,11,25),award("tree","나무","🌳",16,26,50),award("sprout","새싹","🌱",12,51,100),award("seed","씨앗","",10,101,200)]);
   const likes=Object.freeze([award("heart-3","하트 3개","♥♥♥",19,1,1),award("heart-2","하트 2개","♥♥",16,2,2),award("heart-1","하트 1개","♥",12,3,3)]);
   const nationalLikes=Object.freeze([award("national-heart-3","전국 하트왕","♥♥♥",28,1,1),award("national-heart-2","전국 하트스타","♥♥",24,2,2),award("national-heart-1","전국 하트리더","♥",20,3,3)]);
-  const policy="growth-r41-candidate";
+  const policy="growth-r5-approved-1175";
   const selectNationalLike=rank=>rankOK(rank,3)?nationalLikes[rank-1]:null;
   const idOK=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
   const rankOK=(rank,max)=>Number.isSafeInteger(rank)&&rank>=1&&rank<=max;
