@@ -232,7 +232,7 @@ body.beagu-page-lv1 .school-card .school-participation{
   word-break:keep-all;
 }
 </style>
-  <link rel="stylesheet" href="styles/mbti-chip.css?v=12307-r81">
+  <link rel="stylesheet" href="styles/mbti-chip.css?v=12311-prep2">
   <link rel="stylesheet" href="styles/school-search-card-v1.css?v=20261123-sort-primary1">
   <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
   <link rel="stylesheet" href="styles/school-detail-groups-v1.css?v=20261031-groups6">
@@ -276,6 +276,7 @@ body.beagu-page-lv1 .school-card .school-participation{
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12304">
+<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
 </head>
 <body class="beagu-ui-page beagu-page-lv1">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -386,9 +387,13 @@ body.beagu-page-lv1 .school-card .school-participation{
   <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
     <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medals-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medal-placement-v12304.js?v=12304"></script>
-<script src="js/beagu-game-rank-ui-v12304.js?v=12304"></script>
+<script src="js/beagu-game-medals-v12304.js?v=12311-prep2"></script>
+<script src="js/beagu-honor-core-v12310.js?v=12310"></script>
+<script src="js/beagu-honor-data-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-return-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=12311"></script>
+<script src="js/beagu-game-medal-placement-v12304.js?v=12311-prep2"></script>
+<script src="js/beagu-game-rank-ui-v12304.js?v=12311-prep2"></script>
 <script src="js/school-search-card-v1.js?v=12306"></script>
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=11119-court">
@@ -396,7 +401,7 @@ body.beagu-page-lv1 .school-card .school-participation{
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
   <script src="js/school-detail-groups-v1.js?v=20261119-teacher-groups2"></script>
   <script src="js/mbti-catalog.js?v=12307-r81"></script>
-<script src="js/mbti-chip.js?v=12307-r81"></script>
+<script src="js/mbti-chip.js?v=12311-prep2"></script>
 <script src="js/mbti-registered-transport-v12307.js?v=12307-r81"></script>
 <script src="js/school-mbti-v1.js?v=12309-session"></script>
   <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
@@ -408,7 +413,7 @@ body.beagu-page-lv1 .school-card .school-participation{
   <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
   <link rel="stylesheet" href="styles/school-facilities-v11126.css?v=112011">
 <script src="js/school-facilities-v11126.js?v=closed-choice-privacy1"></script>
-<script src="js/level-search.js?v=12309-session"></script>
+<script src="js/level-search.js?v=12311-prep2"></script>
   <script src="js/visit-stats.js?v=12300-load2"></script>
 <script src="js/search-telemetry-v1.js?v=12300-load2"></script>
   <script>
@@ -429,7 +434,7 @@ body.beagu-page-lv1 .school-card .school-participation{
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=12309-session"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=12311-prep2"></script>
 <script defer src="js/beagu-region-interest-v1.js?v=12309-session"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
 <script>(()=>{if(document.documentElement.dataset.homeSearchEmbed!=='1')return;const main=document.querySelector('main');const base=document.createElement('base');base.target='_top';document.head.append(base);let last=0;const send=()=>{const h=Math.ceil(main.getBoundingClientRect().bottom+8);if(h!==last&&h>0){last=h;parent.postMessage({type:'beagu-home-search-size',height:h},location.origin);}};new ResizeObserver(send).observe(main);new MutationObserver(send).observe(main,{childList:true,subtree:true,attributes:true});window.addEventListener('load',send);send();})();</script>
