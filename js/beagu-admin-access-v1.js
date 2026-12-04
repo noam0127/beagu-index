@@ -16,6 +16,7 @@
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
     if(section!=="adminDashboard"){window.BeaguHomeNoticeAdmin?.reset();window.BeaguCultureBoardAdmin?.reset();window.BeaguLinkRoutingAdmin?.reset();window.BeaguLinkInflowAdmin?.reset();}
+    if(section!=="adminDashboard")clearReport127("관리자 인증 후 표시됩니다.");
     notice.textContent = message;
     notice.classList.toggle("error", error);
   }
@@ -343,8 +344,27 @@
     rows('adminDevicePerf',data?.performance,x=>label(x.device)+' · '+(x.operation==='navigation'?'로딩':x.operation==='school_search'?'학교 검색':String(x.operation))+' · '+val(x.samples)+'표본 · 평균 '+(x.avg_ms==null?'—':val(x.avg_ms)+'ms')+' · 실패율 '+(x.operation==='navigation'?'측정 안 함':pct(x.failures,x.samples)));
   }
   document.querySelectorAll('[data-admin-open]').forEach(a=>a.addEventListener('click',()=>{const d=$(a.dataset.adminOpen)?.querySelector('details');if(d)d.open=true;}));
+  function formatReport127(data,period){
+ if(!data||typeof data!=="object")return "통계를 확인하지 못했습니다.";
+ const periods={today:"오늘(진행 중, 한국시간)", "7d":"최근 7일(이동 기간)","30d":"최근 30일(이동 기간)",all:"전체(수집 기간)"};
+ const count=(v)=>Number.isSafeInteger(v)&&v>=0?v.toLocaleString("ko-KR"):"미확인";
+ const date=typeof data.as_of==="string"?new Date(data.as_of):null;
+ const stamp=date&&Number.isFinite(date.getTime())?date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"미확인";
+ const ai=data.measurement,share=Number.isSafeInteger(ai?.ai_visitors)&&Number.isSafeInteger(ai?.visitors)&&ai.ai_visitors>=0&&ai.visitors>0&&ai.ai_visitors<=ai.visitors?(100*ai.ai_visitors/ai.visitors).toFixed(1)+"%":"미확인";
+ return ["배구지수 운영보고서","기간: "+(periods[period]||"미확인"),"집계 시각: "+stamp,
+ "페이지 방문: "+count(data.site?.page_views),"추정 고유 방문자: "+count(data.site?.estimated_unique_visitors),
+ "학교 검색 확정: "+count(data.search?.searches),"중복 제거 학교 조회: "+count(data.school_views?.total),
+ "챌린지 신규 참여: "+count(data.challenge?.participants),"레벨2 승급: "+count(data.challenge?.level_2_upgrades),
+ "AI 유입 추정 방문자: "+count(ai?.ai_visitors),"AI 비중(계측 방문자 기준): "+share,
+ "관리자 권한 거부: "+count(data.security?.access_denials),
+ "구글폼즈 유입 · 외부 검색 키워드 · 실제 조사 제출 전환율: 미연동",
+ "현재 접속 · 오류 시간대: 위 실시간 통계와 하단 성능 표 별도 확인",
+ "AI 인용률이나 설문 제출 수로 해석하지 않습니다."].join("\n");
+}
+  function clearReport127(message){const el=$("adminReport127Text");if(el)el.textContent=message;}
   function displayDashboard(data){
     dashboard=data;
+    clearReport127(formatReport127(data,period));
     renderMeasurement(data.measurement);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
       ["level",data.levels],["challenge",data.challenge],["security",data.security]])fill(name,object);
@@ -357,6 +377,7 @@
   async function loadMetrics(){
     const seq=++requestSeq;
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
+    clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
     const {data,error}=await auth.getSession();
     if(error||!data?.session?.access_token)throw new Error("session_required");
     const response=await fetch(SUPABASE_URL+"/functions/v1/beagu-admin-dashboard-v1",{
