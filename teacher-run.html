@@ -324,6 +324,7 @@ function scheduleMystery(){
  const span=mysteryCadence[schoolPicker.get()?.difficulty]||mysteryCadence.hard;
  nextMysteryAt=clock+span[0]+Math.pow(Math.random(),1.25)*(span[1]-span[0]);
 }
+function heartSpawnX(){return 37+Math.random()*Math.max(1,W-37-86);}
 function resetMystery(){
  mysteryDrops=[];mysteryReveals=[];mysteryBuffs={};nextHeartAt=clock+8;scheduleMystery();
 }
@@ -365,7 +366,8 @@ function resize(){
   chalkShots.forEach(b=>{b.x*=sx;if(Number.isFinite(b.missX))b.missX*=sx;});
   sideStudents.forEach(a=>{a.x*=sx;a.stopX*=sx;});
   paperBullets.forEach(a=>{a.x*=sx;a.vx*=sx;});
-  mysteryDrops.forEach(a=>a.x*=sx);
+  mysteryDrops.forEach(a=>{a.x*=sx;if(a.item.id==="solidarity_heart")a.x=Math.max(37,Math.min(W-86,a.x));});
+  departingHelpers.forEach(h=>h.exitX*=sx);
   mysteryReveals.forEach(a=>a.x*=sx);
   sparks.forEach(a=>{a.x*=sx;a.vx*=sx;});
   floats.forEach(a=>a.x*=sx);
@@ -377,6 +379,7 @@ function resize(){
   player.y*=sy;
   items.forEach(a=>a.y*=sy);
   chalkShots.forEach(a=>{a.y*=sy;if(Number.isFinite(a.missY))a.missY*=sy;});
+  departingHelpers.forEach(h=>h.exitY*=sy);
   sideStudents.forEach(a=>a.y*=sy);
   paperBullets.forEach(a=>{a.y*=sy;a.vy*=sy;});
   mysteryDrops.forEach(a=>{a.y*=sy;a.startY*=sy;a.targetY*=sy;});
@@ -416,9 +419,9 @@ async function start(){
  schoolPicker.setLocked(true);
  state="playing";stage=0;clock=0;score=0;solidarityCount=0;solidarityUntil=0;solidarityGauge=0;solidaritySince=0;departingHelpers=[];chalkHelpers=[];maxLife=profile.startingLife;life=maxLife;maxLives=profile.lives;livesLeft=maxLives;specialCooldown=0;specialFlash=0;lastTapAt=0;
  combo=0;nearCount=0;misses=0;skill={speed:1,guard:0,heal:1};activeEvent=null;eventSeconds=0;lastEventCycle=-1;retirementRushAnnounced=false;earlyMilestones=new Set();lastSafeLane=-1;
- items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=.35;resetChalkHelpers();
+ items=[];sparks=[];floats=[];chalkShots=[];chalkCooldown=.35;
  spawnClock=.5;player.x=W/2;player.y=H-52;player.inv=profile.inv;
- resetPatternHazards();resetMystery();
+ resetPatternHazards();resetMystery();resetChalkHelpers();
  shackle={x:player.x-52,dir:-1};pointerId=null;pointerY=null;
  pressed.clear();pointerX=null;pointerY=null;updateLabels();setNotice(selected.difficulty==="extreme"?"EXTREME · 족쇄 · 점프 불가":
   selected.difficulty==="easy"?"EASY · 날개·동료·관리자 지원 (분필 명중률 50%)":
@@ -452,8 +455,20 @@ function intro(){
  ],"🏫");
 }
 
+let solidarityHudKey="";
+function updateSolidarityHud(){
+ const group=$("run-solidarity"),active=solidarityActive(),ready=solidarityGauge===100&&!active;
+ const label=active?Math.ceil(solidarityUntil-clock)+"초":ready?"준비!":solidarityGauge+"%";
+ const count=active?solidarityCount:availableSolidarityCount();
+ const key=[state,solidarityGauge,active,label,count].join("|");
+ if(key===solidarityHudKey)return;
+ solidarityHudKey=key;group.hidden=state!=="playing";group.disabled=state!=="playing"||!ready;
+ group.classList.toggle("is-active",active);group.classList.toggle("is-ready",ready);
+ group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");
+ group.title="연대의 손길 (Space) · "+label+" · 동료 "+count+"명";group.setAttribute("aria-label",group.title);
+}
 function updateLabels(){
- const group=$("run-solidarity");group.hidden=state!=="playing";group.disabled=state!=="playing"||solidarityGauge<100||solidarityActive();const active=solidarityActive(),ready=solidarityGauge===100&&!active;group.classList.toggle("is-active",active);group.classList.toggle("is-ready",ready);const label=active?Math.ceil(solidarityUntil-clock)+"초":ready?"준비!":solidarityGauge+"%";group.querySelector("small").textContent=label;group.style.setProperty("--charge",solidarityGauge+"%");group.title="연대의 손길 (Space) · "+label+" · 동료 "+(active?solidarityCount:availableSolidarityCount())+"명";group.setAttribute("aria-label",group.title);
+ updateSolidarityHud();
  $("careerCurrentAge").textContent=getAge()+"세";
  $("scoreLabel").textContent=Math.floor(score).toLocaleString("ko-KR");
  const hp=Math.max(0,Math.min(maxLife,life));
@@ -912,7 +927,7 @@ function collectMystery(item,x,y){
 function updateMystery(dt){
  if(clock>=nextHeartAt){
   if(mysteryDrops.length<3&&!solidarityActive()&&solidarityGauge<100&&!mysteryDrops.some(p=>p.item.id==="solidarity_heart")){
-   const x=37+Math.random()*Math.max(1,W-74);
+   const x=heartSpawnX();
    mysteryDrops.push({x,y:H+26,startY:H+26,targetY:H-52,rise:0,wait:7,item:{...mystery.solidarityHeart}});
    nextHeartAt=clock+12+Math.random()*4;
   }else nextHeartAt=clock+1;
@@ -1283,8 +1298,8 @@ function tick(t){
  window.ArcadePlayLock?.sync(state==="playing");
  syncFullscreenPause();
  const dt=Math.min(.04,(t-last)/1000||0);last=t;
- $("run-solidarity").hidden=state!=="playing";
  if(state==="playing")update(dt);
+ updateSolidarityHud();
  draw();requestAnimationFrame(tick);
 }
 window.addEventListener("keydown",e=>{
@@ -1341,7 +1356,8 @@ canvas.addEventListener("pointermove",e=>{
 const endDrag=e=>{if(pointerId===e.pointerId){pointerId=null;pointerX=null;pointerY=null;}};
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
 canvas.addEventListener("lostpointercapture",endDrag);
-$("run-solidarity").addEventListener("click",e=>{e.preventDefault();activateSolidarity();});
+$("run-solidarity").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();activateSolidarity();});
+$("run-solidarity").addEventListener("click",e=>{if(e.detail===0){e.preventDefault();activateSolidarity();}});
 $("pause").addEventListener("click",pause);
 $("run-fullscreen-pause").addEventListener("click",()=>{if(state==="playing"||state==="paused")pause();});
 $("how").addEventListener("click",help);
