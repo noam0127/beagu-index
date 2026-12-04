@@ -64,10 +64,10 @@
       </div>
       <nav class="chart-card" id="adminOverview127" aria-label="관리자 기능별 바로가기">
         <h3>빠른 실행</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a></div>
-        <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div>
+        <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p><p class="subtle" id="adminOverview127Status" role="status" aria-live="polite"></p>
         <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
-        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a><a class="secondary" href="#adminReport127">운영보고서</a></div></details>
+        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div></details>
         <details class="admin-review-disclosure"><summary>콘텐츠·게임</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminHomeNoticeSection">공지사항</a><a class="secondary" href="#adminCultureBoard" data-admin-open="adminCultureBoard">리포트·Q&amp;A</a><a class="secondary" href="#adminGamesHeading">게임 기록</a></div></details>
         <details class="admin-review-disclosure"><summary>시스템·업데이트</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminLinkRoutingSection">통합 링크 설정</a><a class="secondary" href="#adminSecurityHeading">운영·보안</a><a class="secondary" href="#adminPerfHeading">로딩·오류</a><a class="secondary" href="admin-updates.html">버전·간편 업데이트</a></div></details>
       </nav>
@@ -159,11 +159,11 @@
         </div>
       </section>
       <section class="dash-section" id="adminTraffic127" aria-labelledby="adminTraffic127Heading">
-        <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>연동 준비 · 미확인 값은 집계하지 않음</small></div>
-        <div class="chart-card"><h4>구글폼즈 및 유입 경로</h4><p id="adminTraffic127Status" role="status" aria-live="polite">개인정보·약관 검증 전 · 신규 유입 수집 비활성</p><div style="overflow-x:auto"><table><caption>최근 완료된 한국시간 주간 · 출처별 추정 방문자 및 방문 횟수</caption><thead><tr><th scope="col">출처</th><th scope="col">방문자</th><th scope="col">방문</th></tr></thead><tbody id="adminTraffic127Rows"></tbody></table></div><p class="help">출처별 방문자는 중복될 수 있어 합산하지 않습니다. UTM은 설문 제출 증거가 아닙니다. 기존 외부 링크 요청과 실제 제출은 별도입니다.</p>
+        <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>공식 통계 바로가기 · 구글폼즈 수집 준비</small></div>
+        <div class="chart-card"><h4>구글폼즈 유입</h4><p id="adminTraffic127Status" role="status">수집 준비 중 · 개인정보 검토 및 서버 승인 전까지 비활성</p><p class="help">현재는 구글폼즈 방문자 수를 따로 집계하지 않습니다. UTM은 출처 구분용이며 설문 제출 증거가 아닙니다.</p>
           <p>조사 완료 안내용 주소 후보: <code style="overflow-wrap:anywhere">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code></p>
           <p class="help">수집기 연결과 양식 변경 승인 후 사용합니다. 이전 유입을 소급 추정하지 않습니다.</p></div>
-        <div class="chart-card"><h4>검색엔진 키워드</h4><p>자동 수집 미연동 · 검색어·클릭·노출은 공식 도구에서 확인할 수 있습니다.</p>
+        <div class="chart-card"><h4>검색엔진 키워드</h4><p>검색어·클릭·노출은 아래 공식 도구에서 확인합니다. 자동 API 연동은 이번 버전에서 제외합니다.</p>
           <p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></p>
           <p class="help">출처 미확인과 직접 접속은 구분할 수 없을 수 있습니다. 내부 학교 검색은 기존 학교별 집계를 사용합니다.</p></div>
       </section>
@@ -387,7 +387,7 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=12700-r3-policy"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=12700-light1"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
