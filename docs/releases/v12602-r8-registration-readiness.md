@@ -1,0 +1,23 @@
+# v1.26.02 R8 — registration readiness (NOT APPROVED)
+- R7 parent: 1fc5f23df9b64f62ca87370a02f00120bada2f41. Preserve recorded 193 prior assertions; not rerun.
+- Read-quota audit: all 46 TypeScript/JavaScript files under supabase/functions inspected at R7. Only rollback helper read-shield-v1.mjs contains the former budget RPC reference. Login, telemetry, write and dispatch abuse controls are out of scope and retained. This is a source audit, not a live deployment or an exhaustive audit of database function bodies.
+- No roster changes, no SQL executed, no new database/RPC/CI/Chromium.
+- Existing single-instance configuration: 8 active, 32 waiting, 1.2s wait; verified actor occupancy 4 in flight. The model uses the candidate implementation with synthetic service time, balanced routing and one jittered retry. No assumed instance scaling guarantee.
+- New model assertions: 124. Results (requests; successful; final rejected; p95 synthetic ms):
+  - 200 users, 60s arrivals, 100ms service, 1 instance(s): 600; 600; 0; 100.
+  - 200 users, 60s arrivals, 100ms service, 4 instance(s): 600; 600; 0; 100.
+  - 200 users, 60s arrivals, 250ms service, 1 instance(s): 600; 600; 0; 250.
+  - 200 users, 60s arrivals, 250ms service, 4 instance(s): 600; 600; 0; 250.
+  - 200 users, 60s arrivals, 500ms service, 1 instance(s): 600; 600; 0; 500.
+  - 200 users, 60s arrivals, 500ms service, 4 instance(s): 600; 600; 0; 500.
+  - 500 users, 60s arrivals, 100ms service, 1 instance(s): 1500; 1500; 0; 100.
+  - 500 users, 60s arrivals, 100ms service, 4 instance(s): 1500; 1500; 0; 100.
+  - 500 users, 60s arrivals, 250ms service, 1 instance(s): 1500; 1500; 0; 260.
+  - 500 users, 60s arrivals, 250ms service, 4 instance(s): 1500; 1500; 0; 250.
+  - 500 users, 60s arrivals, 500ms service, 1 instance(s): 1500; 1020; 480; 5360.
+  - 500 users, 60s arrivals, 500ms service, 4 instance(s): 1500; 1500; 0; 500.
+  - 500 users, 5s arrivals, 250ms service, 1 instance(s): 1500; 286; 1214; 4150.
+  - 500 users, 5s arrivals, 250ms service, 4 instance(s): 1500; 1103; 397; 4080.
+- Distributed limitation: the same verified identity obtains 16 in-flight slots across four independent occupancy maps. Sequential scraping is not prevented by occupancy. No claim of distributed abuse protection.
+- Registration prerequisites: predecessor v1.26.01 PR #417 has six successful CI checks at 6574efed8c295b5864240d2f12f4623a956b063d but remains open/unmerged. Actual production transition is not confirmed. Existing Supabase development branch list is empty; local PostgreSQL/Docker unavailable. Existing clean-release-validation.yml has disposable PostgreSQL verification and should be used after final candidate integration. Do not apply historical quota migration. Keep original live function sources for rollback. No change to actual release-candidate metadata until baseline and protection are confirmed.
+- Pending: verify existing gateway/edge platform distributed protection or obtain approved equivalent; validate real load on existing authorized isolated environment, protected withdrawal/authorization and database compatibility; generate candidate metadata against the verified deployed predecessor; official CI; registration. Do not activate, merge or deploy this candidate in its current state.
