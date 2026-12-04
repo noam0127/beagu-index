@@ -22,14 +22,16 @@ for(const src of [api,culture]){
  assert.doesNotMatch(src,/readShield\(|readCost\(|read-shield-v1\.mjs|beagu_consume_read_budget_v1/);
  assert.ok(src.includes('readAdmission.acquire(req.signal)'));
  assert.ok(src.includes('actorOccupancy.acquire(actor)'));
- assert.ok(src.includes('finally{releaseActor?.();releaseRead?.();}'));
+ assert.ok(src.includes('finally{releaseActor?.();releaseRead?.();releaseToken?.();}'));
+ assert.ok(src.indexOf('releaseToken=tokenOccupancy.acquire')<src.indexOf('releaseRead=await readAdmission.acquire'));
 }
 const sessionAt=api.indexOf('const session=await check(req)');
 assert.ok(sessionAt>=0&&sessionAt<api.indexOf('actorOccupancy.acquire(actor)'));
 assert.ok(api.indexOf("if(body.action==='verify')return send")<api.indexOf('actorOccupancy.acquire(actor)'));
 assert.ok(culture.indexOf('if(sessionError||!session||Number(session.access_level)<1||')<culture.indexOf('actorOccupancy.acquire(actor)'));
 assert.ok(culture.indexOf('actorOccupancy.acquire(actor)')<culture.indexOf('const result=await getEditedMbti('));
-assert.match(culture,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds,rpc:/);
+assert.match(culture,/const digest=await sha256\(raw\)/);
+assert.match(culture,/getEditedMbti\(\{tokenHash:digest,schoolIds:body\.schoolIds,rpc:/);
 assert.match(culture,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
 const tx=read('supabase/functions/_shared/mbti-edited-transaction.mjs');
 assert.match(tx,/rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:tokenHash,p_ids:schoolIds\}\)/);

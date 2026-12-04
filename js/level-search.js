@@ -1027,11 +1027,16 @@
       if(preview)preview.textContent=label;
     }
   }
+  let pagePercentileGeneration=0;
   function loadPagePercentiles(list,requestId,includeHousing=false){
     const ids=[...new Set(list.map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))];
     if(!ids.length)return;
+    const batchGeneration=++pagePercentileGeneration;
     const honorGeneration=++honorBatchGeneration,honorToken=session,housingGeneration=authGeneration;
     const housingIds=includeHousing?searchHousingIds(list,viewerTier):[];
+    // A late response must not resurrect an older released value after a
+    // newer check (including a failed check) has superseded this batch.
+    const batchCurrent=()=>batchGeneration===pagePercentileGeneration&&serial===requestId&&authGeneration===housingGeneration&&session===honorToken&&localStorage.getItem(key)===honorToken;
     const honorCurrent=()=>honorGeneration===honorBatchGeneration&&serial===requestId&&session===honorToken&&localStorage.getItem(key)===honorToken&&!document.hidden;
     const refresh=()=>{
       if(serial!==requestId)return;
@@ -1054,7 +1059,7 @@
     };
     const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{})};
     return api('percentiles',payload,requestId).then(result=>{
-      if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
+      if(!batchCurrent())return;
       paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
       for(const id of ids){
@@ -1070,7 +1075,7 @@
         }
       }
     }).catch(err=>{
-      if(serial!==requestId||session!==honorToken||localStorage.getItem(key)!==honorToken)return;
+      if(!batchCurrent())return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
       paintSearchHousing(housingIds,null,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);

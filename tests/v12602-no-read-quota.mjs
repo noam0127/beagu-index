@@ -16,14 +16,15 @@ assert.deepEqual(actors.stats(),{actors:0,active:0});
 const level=readFileSync('supabase/functions/beagu-level-api/index.ts','utf8'),culture=readFileSync('supabase/functions/beagu-school-culture-v1/index.ts','utf8');
 for(const src of [level,culture]){
  assert.ok(!/readShield\(|readCost\(|beagu_consume_read_budget_v1|READ_RATE_LIMITED/.test(src));
- assert.ok(src.includes('finally{releaseActor?.();releaseRead?.();}'));
+ assert.ok(src.includes('finally{releaseActor?.();releaseRead?.();releaseToken?.();}'));
+ assert.ok(src.indexOf('releaseToken=tokenOccupancy.acquire')<src.indexOf('releaseRead=await readAdmission.acquire'));
  assert.ok(src.includes('actorOccupancy.acquire(actor)'));
  assert.ok(src.includes("error:'READ_BUSY'"));
 }
 assert.ok(level.indexOf('const session=await check(req)')<level.indexOf('actorOccupancy.acquire(actor)'));
 assert.ok(level.includes("admin.rpc('beagu_consume_login_budget')"));
 assert.ok(level.includes("admin.rpc('beagu_2026_edited_read_v1'"));
-assert.ok(culture.includes('getEditedMbti({tokenHash:await sha256(raw)'));
+assert.ok(culture.includes('getEditedMbti({tokenHash:digest'));
 assert.equal(isLevelReadAction('verify'),false);
 assert.equal(isLevelReadAction('login'),false);
 // Deterministic single-instance instantaneous arrival, no claim of live throughput.

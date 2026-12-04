@@ -118,7 +118,8 @@ if(manual){
   // Explicit exception: only the current registered type may be shown to Lv1.
   // Detailed 2026 answers still use the unchanged Lv2 gate above and below.
   assert.match(cultureApi,/if\(sessionError\|\|!session\|\|Number\(session.access_level\)<1\|\|/);
-  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:await sha256\(raw\),schoolIds:body\.schoolIds,rpc:/);
+  assert.match(cultureApi,/const digest=await sha256\(raw\)/);
+  assert.match(cultureApi,/getEditedMbti\(\{tokenHash:digest,schoolIds:body\.schoolIds,rpc:/);
   assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
   assert.doesNotMatch(cultureApi,/beagu_release_metrics_v2|beagu_2026_level_released_school_ids/);
   const {getEditedMbti}=await import('../supabase/functions/_shared/mbti-edited-transaction.mjs');
