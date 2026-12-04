@@ -131,7 +131,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-region-explore-v11510.css?v=11510">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12304">
-<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12310-split1">
+<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
 </head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -228,12 +228,13 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
   <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medals-v12304.js?v=12304"></script>
-<script src="js/beagu-honor-core-v12310.js?v=12310-split1"></script>
-<script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=12310-split1"></script>
-<script src="js/beagu-game-medal-placement-v12304.js?v=12304"></script>
-<script src="js/beagu-game-rank-ui-v12304.js?v=12304"></script>
+<script src="js/beagu-game-medals-v12304.js?v=12311-prep3"></script>
+<script src="js/beagu-honor-core-v12310.js?v=12310"></script>
+<script src="js/beagu-honor-data-v12311.js?v=12311-approved1"></script>
+<script src="js/beagu-honor-return-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=12311"></script>
+<script src="js/beagu-game-medal-placement-v12304.js?v=12311-prep3"></script>
+<script src="js/beagu-game-rank-ui-v12304.js?v=12311-prep3"></script>
 <script src="js/school-search-card-v1.js?v=12306"></script>
   <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
@@ -583,7 +584,20 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   });
   prevPage.addEventListener('click',()=>{if(page>0){page-=1;loadSchools(false);}});
   nextPage.addEventListener('click',()=>{page+=1;loadSchools(false);});
-  if(homeSearchQuery)void loadSchools(true);
+  const honorReturn=window.BeaguHonorReturn;
+  honorReturn?.bind(()=>({surface:'search',mode,q:searchInput.value,region:regionSelect.value,office:officeSelect.value,sort:publicSort.value,direction:sortDirection,page}));
+  const back=honorReturn?.consume('search');
+  if(back){
+    mode=back.mode;schoolPanel.hidden=mode!=='school';regionPanel.hidden=mode!=='region';schoolTab.setAttribute('aria-selected',String(mode==='school'));regionTab.setAttribute('aria-selected',String(mode==='region'));
+    searchInput.value=back.q;
+    if([...regionSelect.options].some(o=>o.value===back.region))regionSelect.value=back.region;
+    populateOffices(regionSelect.value);
+    populateOffices(regionSelect.value);
+    if([...officeSelect.options].some(o=>o.value===back.office))officeSelect.value=back.office;
+    if([...publicSort.options].some(o=>o.value===back.sort))publicSort.value=back.sort;
+    sortDirection=back.direction;syncSortDirection();page=back.page;
+    void loadSchools(false).then(()=>honorReturn.restoreScroll(back));
+  }else if(homeSearchQuery)void loadSchools(true);
 </script>
 <script>
   (() => {
@@ -677,7 +691,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=12310-split1"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=12311-prep3"></script>
 <script defer src="js/beagu-region-interest-v1.js?v=12309-session"></script>
 </body>
 </html>

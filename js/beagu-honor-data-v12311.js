@@ -29,5 +29,18 @@ function project({level,schoolIds,history,edition}={}){
  const records=schoolIds.map(id=>({schoolId:id,level,scope:"verified_complete_visible_years",years:visible.visibleYears.filter(y=>y===2026?flags.get(id):prior.get(y).has(id))}));
  return {policy:visible,records};
 }
-root.BeaguHonorData=Object.freeze({project,verified2026});
+function aggregate({level,universe,history,edition,gameSnapshot}={}){
+ if(edition?.scope!=="verified_valid_participation_2026"||level!==2||universe?.scope!=="verified_complete_school_universe"||!Number.isSafeInteger(universe.count)||universe.count<1||!Array.isArray(universe.schools)||universe.schools.length!==universe.count)return null;
+ const ids=new Set(),names=new Map();
+ for(const row of universe.schools){
+  if(!idOK(row?.schoolId)||ids.has(row.schoolId)||typeof row.name!=="string"||!row.name.trim()||row.name.length>100)return null;
+  ids.add(row.schoolId);names.set(row.schoolId,row.name.trim());
+ }
+ const projected=project({level,schoolIds:[...ids],history,edition});
+ if(!projected||projected.policy.visibleYears.length!==4||!core.gameIndex(gameSnapshot))return null;
+ const payload={scope:"verified_complete_school_universe",policy:projected.policy,schools:projected.records.map(r=>({...r,name:names.get(r.schoolId)})),gameSnapshot};
+ const ranked=core.ranking(payload);if(!ranked)return null;
+ return {payload,top10:ranked.filter(r=>r.rank<=10),rankedCount:ranked.length,universeCount:ids.size,editionId:edition.editionId};
+}
+root.BeaguHonorData=Object.freeze({project,aggregate,verified2026});
 })(globalThis);
