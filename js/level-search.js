@@ -732,14 +732,11 @@
 
   function renderYear(host, year, rows, publicValue, schoolId, modes=[], school=null,comparison=null,loadStatus='loading',selections=[],results2026=[],viewerTier=1) {
     host.replaceChildren();
-    if(year===2026&&![1,2].includes(Number(viewerTier))){host.append(make('p','beagu-year-release-note','2026 배구지수는 Lv.1 이상 승인 자료만 공개합니다.'));return;}
+    if(year===2026&&Number(viewerTier)!==2){host.append(make('p','beagu-year-release-note','2026년 조사자료는 Lv.2 인증 후 열람할 수 있습니다.'));return;}
     const heading=make('div','beagu-year-header');
     heading.append(make('h3','beagu-year-title',year+'년 조사 결과'));
-    heading.append(make('span','beagu-year-caption',year===2026?'승인된 최신 자료':'문항·학교정보 비교'));
+    heading.append(make('span','beagu-year-caption',year===2026?'등록 편집본':'문항·학교정보 비교'));
     host.append(heading);
-    if(year===2026&&Number(viewerTier)===1){
-      host.append(make('p','beagu-year-release-note','Lv.1 · 공개 승인된 2026 조사자료'));
-    }
     if(year===2026&&Number(viewerTier)>=2){
       host.append(make('p','beagu-year-release-note',
         'Lv.2 · 2026년 최신 조사: 학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다.'));
@@ -748,8 +745,8 @@
     // after the signed API cannot re-confirm that the exact version is approved.
     if(year===2026 && loadStatus==='error'){
       host.append(make('p','beagu-year-error',
-        '최신 공개 승인 상태를 확인하지 못했습니다. 2026년 학교별 결과를 숨기고 다시 확인할 수 있습니다.'));
-      const retry=make('button','year-2026-button','2026년 승인 결과 다시 확인');
+        '2026년 자료 조회에 일시적으로 실패했습니다. 다시 조회해 주세요.'));
+      const retry=make('button','year-2026-button','2026년 자료 다시 조회');
       retry.type='button';
       retry.addEventListener('click',async()=>{
         retry.disabled=true;
@@ -770,21 +767,11 @@
     }
     // Lv.1 results expand inside the selected search card; no page change.
     if(year === 2026) {
-      const vetted = metrics2026(rows,viewerTier);
+      // 2026 questions come exclusively from the registered edition projection.
       const hasQuestions=window.Beagu2026ApprovedResults?.render(host,results2026,{level:viewerTier});
-      if(vetted.length) {
-        const section=make('section','beagu-approved-section');
-        BeaguDetailGroups.appendGrouped(section,vetted,(body,m)=>{
-          if(Number(viewerTier)>=2 && window.Beagu2026Lv2Bars?.appendMetric?.(body,m))return;
-          addRow(body,m.label,metricValue(m));
-        });
-        section.querySelectorAll('.beagu-detail-group').forEach(group=>{group.open=true;});
-        host.append(section);
-      } else if(!hasQuestions) {
+      if(!hasQuestions){
         host.append(make('p','beagu-year-empty',
-          Number(viewerTier)>=2
-            ?'2026년 조사 자료를 확인 중입니다. 응답 1건인 학교도 승인 대상이지만, 이 학교는 아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아 결과가 표시되지 않습니다.'
-            :'2026년 공개된 학교별 조사 결과가 없습니다. 아직 참여하지 않았거나 집계·검수 및 공개 대기 중일 수 있습니다.'));
+          '현재 조회 가능한 2026년 학교별 조사자료가 없습니다. 참여 여부와 자료 등록 상태는 다를 수 있습니다.'));
         const survey=make('a','beagu-year-survey-link','2026 조사 참여하기');
         survey.href='/go/survey/';
         survey.target='_blank';
@@ -792,13 +779,13 @@
         survey.setAttribute('aria-label','2026 배구지수 설문조사 참여하기 (새 창)');
         host.append(survey);
         host.append(make('p','beagu-year-survey-help',
-          '이미 참여하셨다면 공개 승인 이후 결과가 표시됩니다.'));
+          '참여한 자료는 최종 편집본에 등록되어 조회 가능해지면 표시됩니다.'));
       }
-      const reload = make('button','year-2026-button','2026년 승인 결과 새로고침');
+      const reload = make('button','year-2026-button','2026년 자료 새로고침');
       reload.type='button';
       reload.addEventListener('click',async()=>{
         reload.disabled=true;
-        reload.textContent='승인 결과 확인 중...';
+        reload.textContent='자료 확인 중...';
         try {
           const fresh=await api('school',{schoolId:String(schoolId)});
           const owner=host.closest('.school-detail');
@@ -867,19 +854,6 @@
   }
 
 
-  function metrics2026(rows,viewerTier=1) {
-    return (Array.isArray(rows) ? rows : []).filter(r => Number(r.year) === 2026 && Number(r.access_level)>=1 && Number(r.access_level)<=Number(viewerTier))
-      .flatMap(r => Array.isArray(r.summary?.metrics) ? r.summary.metrics : [])
-      .filter(m => !/^Q(?:31|51)(?:$|[._-])/.test(String(m?.key||'')) && typeof m?.label === 'string' && (typeof m.value === 'number' || typeof m.value === 'string') && !/응답|관측|표본|횟수|회수/i.test(m.label));
-  }
-  function percentile2026(rows) {
-    for (const m of metrics2026(rows)) {
-      if (m.key !== 'percentile') continue;
-      const n=Number(m.value);
-      if (Number.isFinite(n) && n>=0 && n<=100) return n;
-    }
-    return null;
-  }
   function metricValue(m) { return String(m.value)+(m.unit && !String(m.value).endsWith(m.unit) ? m.unit : ''); }
   const valid2026=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
   let rankPaintSerial=-1;
@@ -1040,14 +1014,14 @@
     section.append(make('h3','school-history-heading','연도별 배구지수 백분위'));
     const historical=asPublicPercentiles(school),current=current2026.get(String(school.school_id));
     const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
-    const values=[1,2].includes(tier)?[...historical,valid(current?.value)?current.value:null]:historical.slice(0,3);
+    const values=[1,2].includes(tier)?[...historical,tier===2&&valid(current?.value)?current.value:null]:historical.slice(0,3);
     const years=[1,2].includes(tier)?YEARS:[2023,2024,2025];
     const grid=make('div','percentile-grid');
     for(const year of years){
       const cell=make('div','percentile-cell');cell.dataset.year=String(year);
       const value=values[year-2023];
       const label=valid(value)?value.toFixed(1)+'%':year===2026?
-        (current?.status==='error'?'불러오기 실패':current?.status==='unpublished'?'미공개':'확인 중'):'자료 없음';
+        (tier!==2?'Lv.2 전용':current?.status==='error'?'불러오기 실패':current?.status==='unpublished'?'자료 없음':'확인 중'):'자료 없음';
       cell.append(make('span','',year+'년'),make('strong','',label));grid.append(cell);
     }
     section.append(grid);
@@ -1411,8 +1385,8 @@
       window.BeaguLoading?.finish(searchTask);
     }
   }
-  // Poll ONLY reviewed/approved public data. An on-form-submit event is not
-  // itself a release; server review and the 2026 24-hour cooldown still apply.
+  // Poll only the registered edition through the signed API.
+  // Registration and withdrawal checks remain authoritative.
   // Never poll private Google Sheets or expose school-specific response counts.
   async function refreshApproved2026OnScreen(){
     if(![1,2].includes(viewerTier)||refreshingReleased2026||!session||$('searchPanel').hidden||
@@ -1425,7 +1399,7 @@
       if(serial!==requestId||!session||document.hidden)return;
       const details=[...$('results').querySelectorAll('.school-card')].filter(card=>{
         const detail=card.querySelector('.school-detail');
-        return detail&&!detail.hidden&&detail.dataset.loaded==='1'&&
+        return viewerTier===2&&detail&&!detail.hidden&&detail.dataset.loaded==='1'&&
           detail.querySelector('.year-tabs button[data-year="2026"][aria-selected="true"]')&&
           detail.querySelector('.school-year-details');
       });
@@ -1461,7 +1435,7 @@
     }finally{refreshingReleased2026=false;}
   }
   // Google Forms responses are privately ingested independently. This timer
-  // only detects *newly approved* publications on a visible authenticated page.
+  // only refreshes the registered edition on a visible authenticated page.
   window.addEventListener('pageshow',event=>{if(event.persisted)void refreshApproved2026OnScreen();});
   window.setInterval(()=>{void refreshApproved2026OnScreen()},60000);
   document.addEventListener('visibilitychange',()=>{
