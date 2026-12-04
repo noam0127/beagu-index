@@ -1260,10 +1260,10 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=12307-r81">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
-<script src="js/mbti-chip.js?v=12307-r81"></script>
+<script src="js/mbti-chip.js?v=123071-min1"></script>
 <script src="js/mbti-registered-transport-v12307.js?v=12307-r81"></script>
 <script src="js/mbti-edited-adapter.js?v=12307-r81"></script>
-<script src="js/mbti-detail-footer.js?v=12307-r81"></script>
+<script src="js/mbti-detail-footer.js?v=123071-min1"></script>
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
@@ -2264,7 +2264,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
           const mb=window.BeaguRegisteredMBTI?.read?await window.BeaguRegisteredMBTI.read([id],token).catch(()=>null):null;
           if(!stillCurrent())throw Error('changed');
           const v=mb?.level===2?mb.values[id]:null;
-          if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');
+          if(v?.status==='published')lines.push('', '[2026 학교문화 유형 · 등록 편집본]','학교 유형: '+v.type,'유형 자료 판본: '+v.edition,'자발적 유효 응답 1인 이상에서도 분류되는 참고 유형이며 학교 전체를 대표하지 않습니다. 개인 성격 검사나 학교의 우열을 의미하지 않음. 유형과 다른 조사 수치는 별도 조회된 자료이며 판본 동일성이 확인되지 않으면 결합 해석하지 마세요.');
         }
         const r=await tierCall('school',{schoolId:id,viewLevel:tier});
         if(!stillCurrent()||r.school_id!==id||r.level!==tier)throw Error('changed');

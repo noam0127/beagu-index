@@ -204,3 +204,33 @@ for(const scenario of [{active:true,schools:{ABC1234:{percentile:82.34}},error:n
 console.log('PASS final edited edition uses verified downward scope only, no legacy fallback after hold or read failure');
 
 }
+
+if(releaseContract.hasFeature('minimumOneSchoolMbti',JSON.parse(read('release-candidate.json')).version)){
+ const {prepareEditedMbtiMinimumOne,validateEditedSnapshot}=await import('../supabase/functions/_shared/edited-snapshot-v1.mjs');
+ const header=["school_id","sido","support_office","school_name","establishment","address","student_count_2026","teacher_total_2026","male_teacher_ratio_pct","junior_teacher_ratio_pct","matched_response_count","vi13_observation_count","vi13_sum_units","vi13_respect_mean","vertical_percentile","mbti","mbti_complete_count","q14_valid_count","q15_valid_count","q16_valid_count","q17_valid_count","q14_score_sum","q15_score_sum","q16_score_sum","q17_score_sum","type_conflict_count","unknown_option_cells",...Array.from({length:50},(_,i)=>"Q"+String(i+1).padStart(2,"0")),"duplicate_suspect_count","mandatory_missing_count"];
+ function fixture(complete,choices,expected){
+  const n=2,id="T000001",b=new Map([[id,[id,100,10,5,1]]]);
+  const axes=choices.map(a=>a.reduce((sum,c,j)=>sum+(j-2)*c,0));
+  const counts=choices.map(a=>a.reduce((sum,c)=>sum+c,0));
+  const row=[id,"가상지역","가상지원청","가상초등학교","공립","가상주소",100,10,50,10,n,0,0,null,null,null,complete,...counts,...axes,0,0];
+  for(let i=1;i<=50;i++){
+   const q="Q"+String(i).padStart(2,"0"),c=catalog[q];if(i===31){row.push(null);continue;}
+   const opts=c.kind==="grid"?c.columns:c.options;
+   row.push(JSON.stringify(Array.from({length:c.kind==="grid"?c.rows.length:1},()=>c.kind==="time"?{n:0,sum:0}:i>=14&&i<=17?{n:counts[i-14],c:[...choices[i-14],...Array(opts.length-5).fill(0)]}:{n:0,c:opts.map(()=>0)})));
+  }row.push(0,0);
+  const meta=[["key","value"],...Object.entries({schema_version:"BEAGU_2026_EDITED_V1",survey_year:2026,vi13_method:"VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1",status:"PRIVATE_VALIDATION_ONLY",publication:"NOT_REGISTERED",schools:1,matched:2,eligible:0,viObs:0,invalid:2,mbti:0,typeConflict:0,unknown_option_cells:0,duplicate_suspect_rows:0,mandatory_missing_rows:0,schools_needing_row_or_choice_review:0,submitted:2,official:2,pre:0,unmatched:0,source_end_row:3})];
+  const original=[header,row],before=JSON.stringify([original,meta]);
+  const next=prepareEditedMbtiMinimumOne(original,meta,catalog,b);
+  assert.equal(next.matrix[1][15],expected);assert.equal(next.verification.mbti,expected?1:0);
+  assert.equal(JSON.stringify([original,meta]),before);
+  assert.deepEqual(next.matrix[1].filter((_,i)=>i!==15),row.filter((_,i)=>i!==15));
+  assert.deepEqual(next.metadata.filter(r=>r[0]!=="mbti"),meta.filter(r=>r[0]!=="mbti"));
+  assert.equal(validateEditedSnapshot(next.matrix,next.metadata,catalog,b).mbti,expected?1:0);
+  if(expected){const bad=next.matrix.map(r=>r.slice());bad[1][15]="ENTJ";assert.throws(()=>validateEditedSnapshot(bad,next.metadata,catalog,b),/MBTI_TYPE/);}
+ }
+ fixture(1,[[0,1,0,0,0],[0,1,0,0,0],[0,0,0,1,0],[0,0,0,1,0]],"ISFP");
+ fixture(0,[[0,1,0,0,0],[0,1,0,0,0],[0,0,0,1,0],[0,0,0,1,0]],null);
+ fixture(1,[[0,0,1,0,0],[0,1,0,0,0],[0,0,0,1,0],[0,0,0,1,0]],null);
+ fixture(1,[[0,1,1,0,0],[0,1,1,0,0],[0,0,1,1,0],[0,0,1,1,0]],"ISFP");
+ console.log("PASS minimum-one MBTI exact registered matrix, threshold, incomplete/neutral suppression, unchanged originals");
+}
