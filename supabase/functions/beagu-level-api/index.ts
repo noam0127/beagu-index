@@ -3,6 +3,7 @@ import {approvedHonorMembership} from '../_shared/honor-approved-membership-v123
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {createReadAdmission,isLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
+import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
@@ -42,6 +43,7 @@ async function check(req:Request){
 // Bound work per instance; no cumulative read quota. Authentication remains authoritative.
 const readAdmission=createReadAdmission();
 const actorOccupancy=createActorOccupancy();
+const references=createReferenceInflight();
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -390,7 +392,7 @@ Deno.serve(async(req:Request)=>{
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
    admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
-   admin.from('beagu_metric_catalog').select('*').eq('verified',true).limit(1000),
+   references.read('verified-catalog',()=>admin.from('beagu_metric_catalog').select('*').eq('verified',true).limit(1000)),
    admin.from('beagu_level_data').select('survey_year,access_level,respondents,summary,release_status')
      .eq('school_id',id).eq('survey_year',2025).eq('access_level',1)
      .eq('release_status','approved').limit(1)
@@ -416,14 +418,14 @@ Deno.serve(async(req:Request)=>{
   // service-role restricted: never query teacher responses or raw files.
   const [schoolRegion,nationalRegionalNumbers,nationalRegionalCategories,domainReferences]=await Promise.all([
     admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle(),
-    admin.from('beagu_official_numeric_comparisons')
+    references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
       .select('survey_year,source_year,fact_key,scope,region,average_value')
-      .in('survey_year',[2024,2025]).limit(1000),
-    admin.from('beagu_official_category_comparisons')
+      .in('survey_year',[2024,2025]).limit(1000)),
+    references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
       .select('survey_year,reference_year,fact_key,scope,region,mode_value')
-      .in('survey_year',[2024,2025]).limit(600),
-    admin.from('beagu_2025_domain_comparisons_v1')
-      .select('domain_label,scope,region,average_value').limit(160)
+      .in('survey_year',[2024,2025]).limit(600)),
+    references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
+      .select('domain_label,scope,region,average_value').limit(160))
   ]);
   if(schoolRegion.error||nationalRegionalNumbers.error||nationalRegionalCategories.error||domainReferences.error)
     return send({error:'COMPARISON_DATA_UNAVAILABLE'},503,origin);
