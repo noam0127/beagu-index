@@ -173,9 +173,34 @@
     $('loginPanel').hidden = true;
     $('searchPanel').hidden = false;
     showUpgrade();
+    if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
     else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1');
   }
+  function restoreHonorSearch(){
+    const helper=window.BeaguHonorReturn,back=helper?.consume('protected');
+    if(!back)return false;
+    const generation=authGeneration;
+    void (async()=>{
+      mode=back.mode;$('schoolPanel').hidden=mode!=='school';$('regionPanel').hidden=mode!=='region';$('schoolTab').setAttribute('aria-selected',String(mode==='school'));$('regionTab').setAttribute('aria-selected',String(mode==='region'));
+      $('searchInput').value=back.q;
+      const region=$('regionSelect'),office=$('officeSelect'),sort=$('regionSort');
+      if([...region.options].some(o=>o.value===back.region))region.value=back.region;
+      office.replaceChildren(new Option('전체 교육청·교육지원청',''));office.disabled=!region.value;
+      if(mode==='region'&&region.value){
+        try{const result=await api('offices',{region:region.value});if(generation!==authGeneration||!session)return;
+          for(const value of [...new Set(Array.isArray(result.offices)?result.offices:[])])if(typeof value==='string')office.add(new Option(shortOfficeName(value,region.value),value));
+          if([...office.options].some(o=>o.value===back.office))office.value=back.office;
+        }catch(err){if(err.unauthorized){loggedOut();return;}office.disabled=true;}
+      }
+      if(generation!==authGeneration||!session)return;
+      if(SORTS.has(back.sort)&&[...sort.options].some(o=>o.value===back.sort&&!o.disabled))sort.value=back.sort;
+      sortDirection=back.direction;updateSortDirection();page=back.page;
+      await search(false);if(generation===authGeneration)helper.restoreScroll(back);
+    })();
+    return true;
+  }
+  window.BeaguHonorReturn?.bind(()=>({surface:'protected',mode,q:$('searchInput').value,region:$('regionSelect').value,office:$('officeSelect').value,sort:$('regionSort').value,direction:sortDirection,page}));
   async function openArcadeTarget(){
     if(!arcadeTargetValid||arcadeTargetOpened||!session)return;
     arcadeTargetOpened=true;
@@ -859,6 +884,8 @@
     };
     api('percentiles',{schoolIds:ids}).then(result=>{
       if(serial!==requestId)return;
+      // Keep 2026 honor locked until the approved source contract is connected.
+      window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       for(const id of ids){
         const n=result.values?.[id];
         current2026.set(id,[1,2].includes(viewerTier)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
@@ -875,6 +902,7 @@
     }).catch(err=>{
       if(serial!==requestId)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
+      window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
       if([1,2].includes(viewerTier))for(const card of $('results').querySelectorAll('.school-card'))
@@ -1109,6 +1137,7 @@
       const recorded=['2023','2024','2025'].filter(y=>
         historicalPresenceByYear[y]?.has(String(school.school_id)));
       BeaguSchoolSearchCard.updateRecordedYears(card,recorded);
+      window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
       host.append(card);
     }
     loadPagePercentiles(list,serial);
@@ -1274,6 +1303,7 @@
   }
   // Google Forms responses are privately ingested independently. This timer
   // only detects *newly approved* publications on a visible authenticated page.
+  window.addEventListener('pageshow',event=>{if(event.persisted)void refreshApproved2026OnScreen();});
   window.setInterval(()=>{void refreshApproved2026OnScreen()},60000);
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')void refreshApproved2026OnScreen();
