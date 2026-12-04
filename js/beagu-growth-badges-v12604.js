@@ -1,0 +1,35 @@
+/* v1.26.04 R1: isolated growth badge catalog and pure verified snapshot projection. No network, storage, DOM or server changes. Candidate weights, not active. */
+(function(root){'use strict';root.BeaguGrowthBadges=(function makeGrowthBadges(){
+  "use strict";
+  const regions=Object.freeze(["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"]);
+  const award=(key,label,glyph,quarters,min,max)=>Object.freeze({key,label,glyph,quarters,points:quarters/4,min,max});
+  const views=Object.freeze([award("fruit","열매","🍎",19,1,10),award("tree","나무","🌳",16,11,50),award("sprout","새싹","🌱",12,51,100),award("seed","씨앗","🌰",10,101,200)]);
+  const likes=Object.freeze([award("heart-3","하트 3개","♥♥♥",19,1,1),award("heart-2","하트 2개","♥♥",16,2,2),award("heart-1","하트 1개","♥",12,3,3)]);
+  const idOK=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
+  const rankOK=(rank,max)=>Number.isSafeInteger(rank)&&rank>=1&&rank<=max;
+  function selectView(rank){return rankOK(rank,200)?views.find(x=>rank>=x.min&&rank<=x.max)||null:null;}
+  function selectLike(region,rank){return regions.includes(region)&&rankOK(rank,3)?likes[rank-1]:null;}
+  // Input is an authorized, complete, precomputed rank projection. Never fetch or derive global ranks from visible cards.
+  // No badges for zero counts; tie resolution must already be deterministic in the verified projection.
+  function index(snapshot){
+    if(snapshot?.scope!=="verified_complete_growth_ranks_v1"||!Array.isArray(snapshot.views)||snapshot.views.length>200||!Array.isArray(snapshot.likes)||snapshot.likes.length>51)return null;
+    const result=new Map(),viewRanks=new Set(),likeRanks=new Set(),viewIds=new Set(),likeIds=new Set();
+    const entry=id=>{if(!result.has(id))result.set(id,{view:null,like:null,quarters:0});return result.get(id);};
+    for(const row of snapshot.views){
+      const badge=selectView(row?.rank);
+      if(!badge||!idOK(row.schoolId)||!Number.isSafeInteger(row.count)||row.count<=0||viewRanks.has(row.rank)||viewIds.has(row.schoolId))return null;
+      viewRanks.add(row.rank);viewIds.add(row.schoolId);
+      const e=entry(row.schoolId);e.view=Object.freeze({...badge,rank:row.rank});e.quarters+=badge.quarters;
+    }
+    for(const row of snapshot.likes){
+      const badge=selectLike(row?.region,row?.rank);
+      if(!badge||!idOK(row.schoolId)||!Number.isSafeInteger(row.count)||row.count<=0||likeRanks.has(row.region+":"+row.rank)||likeIds.has(row.schoolId))return null;
+      likeRanks.add(row.region+":"+row.rank);likeIds.add(row.schoolId);
+      const e=entry(row.schoolId);e.like=Object.freeze({...badge,rank:row.rank,region:row.region});e.quarters+=badge.quarters;
+    }
+    for(const [id,e] of result)result.set(id,Object.freeze({...e,points:e.quarters/4}));
+    return result;
+  }
+  function forSchool(idx,id){if(!(idx instanceof Map)||!idOK(id))return null;return idx.get(id)||Object.freeze({view:null,like:null,quarters:0,points:0});}
+  return Object.freeze({regions,views,likes,selectView,selectLike,index,forSchool});
+})();})(globalThis);
