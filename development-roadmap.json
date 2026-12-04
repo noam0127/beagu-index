@@ -2549,6 +2549,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 116,
+      "version": "v1.23.10",
+      "name": "기억하는 코트",
+      "scope": "기억하는 코트 · 학교별 2023~2026년 조사 참여 훈장 · Lv.0·1 공개 과거 기록과 Lv.2 승인 편집본 참여 이력 · MBTI 유형 상세 직접 이동 · 기존 게임 및 권한 보존 · 명예의 전당은 후속 버전",
+      "scope_type": "school-participation-medals-mbti-link",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.10-remember-court-resplit",
+      "baseline_sha": "6da4620fcb8284c721224a715f6b5938f4c37d32",
+      "dependencies": [
+        "v1.23.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

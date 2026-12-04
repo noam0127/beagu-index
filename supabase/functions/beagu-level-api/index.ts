@@ -1,3 +1,5 @@
+import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
+import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
@@ -9,6 +11,8 @@ const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+// Limited rollout: keep the hall disabled regardless of pre-existing environment settings.
+const readHonorHall=createHonorRpcReader({admin,enabled:()=>false});
 const allowed=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
 const bytes=new TextEncoder();
 const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).join('');
@@ -179,7 +183,7 @@ Deno.serve(async(req:Request)=>{
    // 2026 survey results are Lv2-only. Public ranking must not expose them.
    return send({day:null,rows:[]},200,origin);
   }
-  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons')return send({error:'UNKNOWN_ACTION'},400,origin);
+  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='honor_hall')return send({error:'UNKNOWN_ACTION'},400,origin);
   if(body.action==='logout'){
    // Delete only the presented opaque token, even if its credit or expiry is no longer valid.
    const raw=(req.headers.get('X-Beagu-Session')||'').trim();
@@ -190,20 +194,34 @@ Deno.serve(async(req:Request)=>{
   const session=await check(req);
   if(!session)return send({error:'AUTH_REQUIRED'},401,origin);
   if(body.action==='verify')return send({level:session.access_level,accountLevel:lv3Enabled()&&session.level3_account_id?3:session.access_level,provisional:Number(session.access_level)>=2&&!session.identity_visitor_id,expires_at:session.expires_at},200,origin);
+  if(body.action==='honor_hall'){
+   if(Number(session.access_level)!==2||!session.identity_visitor_id||session.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
+   if(Object.keys(body).some(k=>!['action','schoolId'].includes(k))||(body.schoolId!==null&&body.schoolId!==undefined&&(typeof body.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(body.schoolId))))return send({error:'INVALID_BODY'},400,origin);
+  }
   // A valid session alone does not authorize unrestricted enumeration.
   // Earned identities retain their budget across token renewal; others use a hashed session.
   const subject=await hash('read-shield:'+(session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+(req.headers.get('X-Beagu-Session')||'').trim()));
   const readStatus=await readShield(admin,subject,readCost(body.action,body.schoolIds));
   if(readStatus!==200)return send({error:readStatus===429?'READ_RATE_LIMITED':'READ_SHIELD_UNAVAILABLE'},readStatus,origin);
+  if(body.action==='honor_hall'){
+   const schoolId=typeof body.schoolId==='string'?body.schoolId:null;
+   const snapshot=await readHonorHall({verifiedLevel:Number(session.access_level),identityVerified:!!session.identity_visitor_id,schoolId});
+   if(!snapshot)return send({error:'HONOR_UNAVAILABLE'},503,origin);
+   // Recheck expiry, logout and earned access after the DB read, before releasing the response.
+   const current=await check(req);
+   if(!current||Number(current.access_level)!==2||current.identity_campaign!=='2026'||current.identity_visitor_id!==session.identity_visitor_id)return send({error:'ACCESS_DENIED'},403,origin);
+   return send(snapshot,200,origin);
+  }
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.
-  async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>)=>Promise<Response>){
+  async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>,honor?:unknown)=>Promise<Response>){
    if(tier!==2)return await sendSchoolProfiles({},{});
    const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:2});
    if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
    const values:Record<string,number>={};
    if(edited.data.active===true)for(const id of ids){const p=edited.data.schools?.[id]?.percentile;if(typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100)values[id]=p;}
-   return await sendSchoolProfiles(values,{});
+   const honor=approvedHonorMembership({verifiedLevel:Number(session.access_level),viewLevel:tier,identityVerified:!!session.identity_visitor_id,ids,edited:edited.data});
+   return await sendSchoolProfiles(values,{},honor);
   }
   if(body.action==='percentiles'){
    // Batch only a vetted 2026 percentile, never raw survey rows, counts or metadata.
@@ -215,15 +233,16 @@ Deno.serve(async(req:Request)=>{
    const tier=body.viewLevel===undefined?verifiedTier:body.viewLevel;
    if(typeof tier!=='number'||tier>verifiedTier)return send({error:'ACCESS_DENIED'},403,origin);
    if(![1,2].includes(tier))return send({error:'ACCESS_DENIED'},403,origin);
-   const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={})=>{
+   const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
+     const honorField=honor?{honorParticipation2026:honor}:{};
      const {data:profiles,error:profileError}=await admin.from('beagu_2026_official_school_profiles')
        .select('school_id,disclosure_code,source_year,teacher_total,profile')
        .in('school_id',ids).eq('source_year',2026).limit(20);
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 

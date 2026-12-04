@@ -1,0 +1,33 @@
+/* Isolated data contract. No network, no storage, no raw responses. Server adapters must prove authorization and completeness. */
+(function(root){
+"use strict";
+const core=root.BeaguHonorCore;
+if(!core)return;
+const years=[2023,2024,2025,2026],idOK=core.idOK;
+const policy=level=>({level,completedOrActiveYears:[...years],visibleYears:level===2?[...years]:years.slice(0,3)});
+function historical(index){
+ if(!index||!years.slice(0,3).every(y=>(Array.isArray(index[y])||index[y] instanceof Set)&&[...index[y]].every(idOK)))return null;
+ return new Map(years.slice(0,3).map(y=>[y,new Set(index[y])]));
+}
+function verified2026(envelope,requested){
+ const batch=envelope?.scope==="approved_registered_edition_membership_v1"&&envelope.basis==="current_approved_visible_edition"&&envelope.status==="complete_batch"&&requested instanceof Set&&requested.size>=1&&requested.size<=20;
+ const certified=envelope?.scope==="verified_valid_participation_2026"&&envelope.status==="complete"&&typeof envelope.editionId==="string"&&!!envelope.editionId.trim();
+ if((!batch&&!certified)||envelope.level!==2||envelope.year!==2026||!Array.isArray(envelope.schools))return null;
+ const out=new Map();
+ for(const row of envelope.schools){
+  if(!idOK(row?.schoolId)||typeof row.participated!=="boolean"||out.has(row.schoolId))return null;
+  out.set(row.schoolId,row.participated);
+ }
+ if(requested&&(out.size!==requested.size||[...requested].some(id=>!out.has(id))))return null;
+ return out;
+}
+function project({level,schoolIds,history,edition}={}){
+ if(![0,1,2].includes(level)||!Array.isArray(schoolIds)||schoolIds.some(id=>!idOK(id))||new Set(schoolIds).size!==schoolIds.length)return null;
+ const prior=historical(history);if(!prior)return null;
+ const flags=level===2?verified2026(edition,new Set(schoolIds)):null;
+ const visible=flags?policy(2):{...policy(level),visibleYears:years.slice(0,3)};
+ const records=schoolIds.map(id=>({schoolId:id,level,scope:"verified_complete_visible_years",years:visible.visibleYears.filter(y=>y===2026?flags.get(id):prior.get(y).has(id))}));
+ return {policy:visible,records};
+}
+root.BeaguHonorData=Object.freeze({project,verified2026});
+})(globalThis);

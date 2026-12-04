@@ -8,3 +8,5 @@ button.bi-mbti-inline__chip{cursor:pointer;touch-action:manipulation}
 .bi-mbti-inline__chip[data-group=nf]{background:#e1f1e6;color:#216b49;border-color:#c2e2ce}
 .bi-mbti-inline__chip[data-group=sj]{background:#e4eff8;color:#315d87;border-color:#c4d9ed}
 .bi-mbti-inline__chip[data-group=sp]{background:#fbf0d2;color:#795813;border-color:#e7d29a}
+
+a.bi-mbti-inline__chip[data-kind=type]{cursor:pointer;text-decoration:underline;text-underline-offset:2px;touch-action:manipulation}

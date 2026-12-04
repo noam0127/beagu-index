@@ -5,3 +5,5 @@
 .school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer{margin-left:auto;margin-inline-start:auto}
 body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip{color:inherit;border-color:currentColor;background:transparent}
+
+.school-hero .hero-foot > .bi-mbti-detail-footer > a.bi-mbti-detail-footer__chip[data-kind=type]{cursor:pointer;text-decoration:underline;text-underline-offset:2px;touch-action:manipulation}

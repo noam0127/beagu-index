@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.23.09",
-  "name": "오래 함께하는 코트",
-  "summary": "오래 함께하는 코트 · 참여코드 인증 발급 후 30일 고정 유지 · 탭 간 인증 해제 동기화 · 일시적 오류 시 인증정보 보존 및 제한자료 잠금 · 중복 확인 경량화 · 기존 권한 및 레벨업 안내 보존 · 서버 적용 별도 승인",
-  "branch": "dev/v1.23.09-long-together-court-integrated",
+  "version": "v1.23.10",
+  "name": "기억하는 코트",
+  "summary": "기억하는 코트 · 학교별 2023~2026년 조사 참여 훈장 · Lv.0·1 공개 과거 기록과 Lv.2 승인 편집본 참여 이력 · MBTI 유형 상세 직접 이동 · 기존 게임 및 권한 보존 · 명예의 전당은 후속 버전",
+  "branch": "dev/v1.23.10-remember-court-resplit",
   "baseline": {
-    "version": "v1.23.08",
-    "sha": "5c6530b0d785a85b12d721b10c4af10df432b8d1"
+    "version": "v1.23.09",
+    "sha": "6da4620fcb8284c721224a715f6b5938f4c37d32"
   },
-  "scope_type": "participation-session-retention",
+  "scope_type": "school-participation-medals-mbti-link",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
