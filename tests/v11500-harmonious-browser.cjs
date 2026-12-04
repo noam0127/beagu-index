@@ -247,7 +247,7 @@ const server=http.createServer((req,res)=>{
    for(const tier of [1,2]){
     const fixture=await browser.newContext({viewport:{width,height:900}});
     try{
-     await fixture.addInitScript(({origin})=>{if(location.origin===origin)sessionStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
+     await fixture.addInitScript(({origin})=>{if(location.origin===origin)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
      await fixture.route('**/*',async route=>{
       const u=new URL(route.request().url());
       if(u.origin===origin)return route.continue();
