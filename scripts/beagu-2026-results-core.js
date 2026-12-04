@@ -35,7 +35,7 @@ function beagu26RowReviewSignals(values,c,schools) {
   };
   for(let i=1;i<values.length;i++){
     const r=values[i],day=getSubmittedDay(r[0]);
-    if(!day||day<'2026-11-01'||day>'2026-12-31')continue;
+    if(!day||day<'2026-11-01'||day>'2027-02-15')continue;
     const match=resolveSchool(r,c,schools);
     if(!match.school)continue;
     if(match.typeConflict)add(i,'SCHOOL_TYPE_REVIEW');
@@ -82,7 +82,7 @@ function beagu26BuildResults(values, schools, catalog) {
     const day=getSubmittedDay(r[0]);
     if(!day){totals.undated_rows++;continue;}
     if(day<'2026-11-01'){totals.prelaunch_rows++;continue;}
-    if(day>'2026-12-31'){totals.undated_rows++;continue;}
+    if(day>'2027-02-15'){totals.undated_rows++;continue;}
     totals.official_rows++;
     const match=resolveSchool(r,c,schools);
     if(!match.school){totals.unmatched_rows++;continue;}

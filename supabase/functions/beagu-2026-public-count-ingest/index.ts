@@ -10,6 +10,56 @@ const equal=(a:Uint8Array,b:Uint8Array)=>{
   let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=(a[i]^b[i]);
   return mismatch===0;
 };
+// Independent detail-only receiver. Disabled unless explicitly approved.
+function validateSurveyDetail(s:any,min:number,now:number){
+  const regions=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+  const exact=(o:any,k:string[])=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.prototype.hasOwnProperty.call(o,x));
+  const count=(n:any)=>n===null||(Number.isSafeInteger(n)&&n>=0&&n<=50000);
+  if(!Number.isSafeInteger(min)||min<5||min>100||!exact(s,['schema','as_of','years'])||s.schema!==1||typeof s.as_of!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s.as_of))return false;
+  const stamp=Date.parse(s.as_of);
+  if(!Number.isFinite(stamp)||new Date(stamp).toISOString()!==s.as_of||stamp>now+60000||stamp<now-86400000)return false;
+  if(!Array.isArray(s.years)||s.years.length!==4)return false;
+  if(!s.years.every((y:any,i:number)=>{
+    if(!exact(y,['year','submissions','schools','regions'])||y.year!==2023+i||!count(y.submissions)||!count(y.schools)||(y.submissions!==null&&y.schools!==null&&y.schools>y.submissions)||!Array.isArray(y.regions)||y.regions.length!==17)return false;
+    if(!y.regions.every((r:any,j:number)=>exact(r,['region','schools','eligible'])&&r.region===regions[j]&&count(r.schools)&&count(r.eligible)&&(r.schools===null||r.schools===0||r.schools>=min)&&(r.schools===null||r.eligible===null||r.schools<=r.eligible)))return false;
+    // Reject partially withheld regional school cells: prevent complement recovery.
+    if(y.regions.some((r:any)=>r.schools===null)&&y.regions.some((r:any)=>r.schools!==null))return false;
+    return y.schools===null||y.regions.reduce((n:number,r:any)=>n+(r.schools??0),0)<=y.schools;
+  }))return false;
+  const history=s.years.slice(0,3);
+  if(history.every((y:any)=>y.submissions!==null)&&history.reduce((n:number,y:any)=>n+y.submissions,0)!==18797)return false;
+  return s.years[3].submissions!==null;
+}
+async function receiveSurveyDetail(body:any,now:number){
+  if(Deno.env.get('BEAGU_SURVEY_DETAIL_V1_ENABLED')!=='true')return send(503,{error:'DETAIL_DISABLED'});
+  const min=Number(Deno.env.get('BEAGU_SURVEY_DETAIL_V1_MIN_SCHOOLS'));
+  if(!body||Object.keys(body).length!==3||body.kind!=='SURVEY_DETAIL_V1'||body.source_spreadsheet_id!==sourceId||!validateSurveyDetail(body.snapshot,min,now))return send(400,{error:'DETAIL_INVALID'});
+  const url=Deno.env.get('SUPABASE_URL')||'',key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
+  if(!url||!key)return send(503,{error:'DATABASE_NOT_CONFIGURED'});
+  try{
+    const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:row,error}=await admin.from('beagu_home_cumulative_stats').select('id,total_responses,survey_detail_v1').eq('id',1).single();
+    if(error||!row)return send(503,{error:'DETAIL_READ_FAILED'});
+    const snap=body.snapshot,prev=row.survey_detail_v1;
+    if(!Number.isSafeInteger(row.total_responses)||snap.years[3].submissions!==row.total_responses-18797)return send(409,{error:'DETAIL_COUNT_NOT_CURRENT'});
+    if(prev!==null){
+      const old=Date.parse(prev?.as_of);
+      if(!Number.isFinite(old))return send(409,{error:'DETAIL_PREVIOUS_INVALID'});
+      // Exact replay is harmless, conflicting or older payloads are refused.
+      const canonical=(x:any):string=>x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?'['+x.map(canonical).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';
+      if(snap.as_of===prev.as_of)return canonical(snap)===canonical(prev)?send(200,{ok:true,replay:true}):send(409,{error:'DETAIL_CONFLICT'});
+      if(Date.parse(snap.as_of)-old<86400000)return send(409,{error:'DETAIL_NOT_DUE'});
+    }
+    // Compare-and-set protects the snapshot from concurrent writers. Update ONLY the JSON column.
+    let q=admin.from('beagu_home_cumulative_stats').update({survey_detail_v1:snap}).eq('id',1).eq('total_responses',row.total_responses);
+    q=prev===null?q.is('survey_detail_v1',null):q.eq('survey_detail_v1->>as_of',prev.as_of);
+    const {data:written,error:writeError}=await q.select('id');
+    if(writeError)return send(503,{error:'DETAIL_WRITE_FAILED'});
+    if(written?.length!==1)return send(409,{error:'DETAIL_CONCURRENT_UPDATE'});
+    return send(200,{ok:true});
+  }catch{return send(500,{error:'DETAIL_INTERNAL_ERROR'});}
+}
+
 Deno.serve(async(req:Request)=>{
   if(req.method!=='POST'&&req.method!=='GET')return send(405,{error:'METHOD_NOT_ALLOWED'});
   const expected=Deno.env.get('BEAGU_2026_INGEST_TOKEN')||'';
@@ -50,19 +100,21 @@ Deno.serve(async(req:Request)=>{
       return send(200,{school_ids:[...schoolIds],unresolved});
     }catch{return send(500,{error:'HISTORY_INTERNAL_ERROR'});}
   }
+  const detail=req.headers.get('X-Beagu-Count-Kind')==='survey-detail-v1';
   let raw='';let bytes=0;
   try{
     const reader=req.body?.getReader();if(!reader)return send(400,{error:'MISSING_BODY'});
     const decoder=new TextDecoder();
     for(;;){
       const part=await reader.read();if(part.done)break;
-      bytes+=part.value.byteLength;if(bytes>768)return send(413,{error:'TOO_LARGE'});
+      bytes+=part.value.byteLength;if(bytes>(detail?16384:768))return send(413,{error:'TOO_LARGE'});
       raw+=decoder.decode(part.value,{stream:true});
     }
     raw+=decoder.decode();
   }catch{return send(400,{error:'INVALID_BODY'});}
   let body:any;
   try{body=JSON.parse(raw);}catch{return send(400,{error:'INVALID_JSON'});}
+  if(detail)return await receiveSurveyDetail(body,Date.now());
   if(!body||Array.isArray(body)||typeof body!=='object'||body.source_spreadsheet_id!==sourceId||
     body.first_official_day!=='2026-11-01'||
     !Number.isSafeInteger(body.official_submission_rows)||body.official_submission_rows<0||

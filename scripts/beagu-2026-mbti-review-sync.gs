@@ -12,6 +12,7 @@ const MBTI26_CONFIG=Object.freeze({
  log:"MBTI_실행로그",
  timezone:"Asia/Seoul",
  officialStart:"2026-11-01",
+ officialEnd:"2027-02-15", // same survey season as core aggregation
  version:"2026-Q14Q17-v1.0"
 });
 const MBTI26_NAMES=Object.freeze({
@@ -126,6 +127,7 @@ function refreshBeagu2026SchoolCulture(snapshot){
     scanned++;
     const day=mbti26_parseDay(r[0]);
     if(day&&day<MBTI26_CONFIG.officialStart){excluded++;continue}
+    if(day&&day>MBTI26_CONFIG.officialEnd){excluded++;continue}
     if(!day){holds.push([i+1,"","","","제출 일자 확인 불가","NEEDS_REVIEW",""]);held++;continue}
     const region=mbti26_region(r[c.region]);
     const offices=c.offices.map(j=>String(r[j]||"").trim()).filter(Boolean);
