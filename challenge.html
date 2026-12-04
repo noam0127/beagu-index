@@ -225,7 +225,21 @@ body.beagu-page-challenge #certificate .beagu-xp-head{gap:8px}
 body.beagu-page-challenge #certificate .beagu-xp-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;text-align:left}
 body.beagu-page-challenge #certificate [data-xp-remainder]{margin-inline-start:auto;text-align:right}
 body.beagu-page-challenge #certificate [data-xp-percent]{font-weight:700}
-body.beagu-page-challenge #certificate #certificateThanks:not([hidden]){display:block;width:100%;max-width:none;box-sizing:border-box;margin:10px auto 0;padding:10px;text-align:center}
+/* v1.26.03 R2: gratitude is an integral certificate footer, not a nested card.
+   Use plain capture-compatible CSS on the existing PNG root. Preserve all award rules. */
+body.beagu-page-challenge #certificate #certificateThanks:not([hidden]){
+ display:block;box-sizing:border-box;width:100%;min-width:0;max-width:none;
+ margin:12px auto 0;padding:12px 8px 2px;
+ border:0;border-top:1px solid #d8cbe9;border-radius:0;background:transparent;box-shadow:none;
+ color:#514765;font-size:14px;font-weight:600;line-height:1.65;letter-spacing:0;
+ text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:break-word
+}
+body.beagu-page-challenge #certificate #certificateThanks[data-gold="true"]:not([hidden]){
+ background:transparent;border-top-color:#dfc58e;color:#79541a
+}
+@media(max-width:390px){
+ body.beagu-page-challenge #certificate #certificateThanks:not([hidden]){padding:10px 4px 2px;font-size:13px}
+}
 body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto;bottom:auto;z-index:1;width:max-content;margin:12px 0 12px auto}
 @media(min-width:700px){body.beagu-page-challenge #certificate{padding:24px 22px}}
 </style>
