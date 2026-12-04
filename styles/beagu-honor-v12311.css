@@ -38,3 +38,22 @@ a.beagu-game-medal{text-decoration:none}
 .honor-page .honor-record-value{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .honor-page .honor-rank-breakdown{grid-column:2/-1;font-size:12px;color:#586b82;margin:0;overflow-wrap:anywhere}
 @media(max-width:360px){.honor-page .honor-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* R7: static catalog; scoped artwork sizes, without modifying certificate/card CSS. */
+.honor-page .honor-guide-group{margin:12px 0;border-top:1px solid #dce5f0;padding-top:10px}
+.honor-page .honor-guide-group summary{font-weight:750;cursor:pointer;padding:8px 0}
+.honor-page .honor-catalog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.honor-page .honor-catalog-item{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;padding:10px 6px;border:1px solid #e3e9f1;border-radius:10px;min-width:0}
+.honor-page .honor-catalog-art{display:flex;justify-content:center;align-items:center;min-width:0}
+.honor-page .honor-catalog-art .beagu-honor-medal svg{width:40px;height:48px}
+.honor-page .honor-catalog-art .beagu-game-medal{width:54px;height:48px;cursor:default}
+.honor-page .honor-catalog-art .beagu-game-medal svg{width:48px;height:38px}
+.honor-page .honor-catalog-art .clean-ordinal-medal{display:flex;justify-content:center;align-items:center;flex-direction:column}
+.honor-page .honor-catalog-art .clean-ordinal-medal svg{width:60px;height:auto}
+.honor-page .honor-catalog-art .clean-medal-label{display:none}
+.honor-page .honor-referral-icon{color:#6935ac}
+.honor-page .honor-referral-icon[data-tone="gold"]{color:#96702d}
+.honor-page .honor-referral-icon[data-tone="silver"]{color:#718399}
+.honor-page .honor-catalog-copy{min-width:0;overflow-wrap:anywhere}
+.honor-page .honor-catalog-copy p{font-size:12px;line-height:1.5;margin:3px 0}
+@media(max-width:550px){.honor-page .honor-catalog-list{grid-template-columns:minmax(0,1fr)}}
