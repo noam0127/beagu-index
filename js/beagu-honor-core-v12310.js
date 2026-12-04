@@ -23,7 +23,7 @@
   const years=[...new Set(record.years)].sort((a,b)=>a-b),n=years.length,complete=all.length===visible.length&&all.every(y=>visible.includes(y));
   const full=complete&&n===all.length;
   const points=complete?(full?100:n===0?0:n===1?10:n===2?30:n===3?60:Math.min(90,60+(n-3)*10)):null;
-  return {years,count:n,full,complete,points,label:n?(full?"전회 참여":complete?n+"회 참여":"공개 기록 "+n+"회"):""};
+  return {years,count:n,full,complete,points,label:n?(n+"개년 참여"+(complete?"":" (확인된 공개 기록)")):""};
  }
  function schoolResult(record,policy,idx){
   const p=participation(record,policy);if(!p)return null;
