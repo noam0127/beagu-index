@@ -64,10 +64,10 @@
       </div>
       <nav class="chart-card" id="adminOverview127" aria-label="관리자 기능별 바로가기">
         <h3>빠른 실행</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Heading">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a></div>
         <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p>
-        <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Heading">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
-        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a></div></details>
+        <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
+        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a><a class="secondary" href="#adminReport127">운영보고서</a></div></details>
         <details class="admin-review-disclosure"><summary>콘텐츠·게임</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminHomeNoticeSection">공지사항</a><a class="secondary" href="#adminCultureBoard" data-admin-open="adminCultureBoard">리포트·Q&amp;A</a><a class="secondary" href="#adminGamesHeading">게임 기록</a></div></details>
         <details class="admin-review-disclosure"><summary>시스템·업데이트</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminLinkRoutingSection">통합 링크 설정</a><a class="secondary" href="#adminSecurityHeading">운영·보안</a><a class="secondary" href="#adminPerfHeading">로딩·오류</a><a class="secondary" href="admin-updates.html">버전·간편 업데이트</a></div></details>
       </nav>
@@ -103,6 +103,13 @@
           </div></div>
           <div class="bar-chart" id="adminVisitChart" role="img" aria-label="기간별 방문 추이"><p class="empty">불러오는 중</p></div>
         </div>
+      </section>
+      <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
+        <div class="section-title"><h3 id="adminReport127Heading">운영보고서 · 선택 기간</h3><small>기존 관리자 집계에서 자동 생성</small></div>
+        <details class="chart-card"><summary>보고서 펼치기 (오늘 · 최근 7일 · 최근 30일 · 전체)</summary>
+          <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit" aria-live="polite">관리자 인증 후 표시됩니다.</pre>
+          <p class="help">최근 7일·30일은 기존 서버의 이동 기간이며 완료된 달력 주·월과 다릅니다. 예약 발송은 별도입니다.</p>
+        </details>
       </section>
       <section class="dash-section" aria-labelledby="adminMeasurementHeading">
         <div class="section-title"><h3 id="adminMeasurementHeading">AI 유입 · 접속 환경</h3><small>자동 집계 · 실제 AI 답변 노출률과 다름</small></div>
@@ -235,7 +242,7 @@
           <p id="adminPasswordFeedback" class="help" role="status"></p>
         </details>
       </section>
-      <section class="dash-section" aria-labelledby="adminReview2026Heading">
+      <section class="dash-section" id="adminReview2026Section" aria-labelledby="adminReview2026Heading">
         <details class="admin-review-disclosure" id="admin2026Box">
           <summary id="adminReview2026Heading">2026 최종 편집본 반영 · 자료신고</summary>
           <div id="adminReview2026"><div id="adminAuto2026" hidden></div></div>
@@ -380,7 +387,7 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=1160-dev8"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=12700-r2"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
