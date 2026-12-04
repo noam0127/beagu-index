@@ -1,7 +1,7 @@
 // Shared durable read guard. A failed budget lookup must never release protected data.
 export function readCost(action,schoolIds){
  if(action==='school')return 5;
- if(action==='ranked_schools'||action==='public_school_like_search')return 20;
+ if(action==='ranked_schools'||action==='public_school_like_search'||action==='honor_hall')return 20;
  if(action==='survey_comparisons')return 10;
  if(['percentiles','public_school_basics_2026','school_like_state','culture_batch'].includes(action))
   return Array.isArray(schoolIds)?Math.max(1,Math.min(20,schoolIds.length)):1;
