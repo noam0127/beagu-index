@@ -17,6 +17,7 @@ const MILESTONES=Object.freeze({
   "schoolParticipationHonor": "v1.23.10",
   "schoolHonorHall": "v1.23.11",
   "clearCourtPresentation": "v1.23.12",
+  "shiningCourtPresentation": "v1.26.03",
   "representativePrivacy": "v1.12.09.3",
   "surveyDisclosure": "v1.11.22",
   "surveyCardMetadata": "v1.11.23.1",
@@ -71,6 +72,10 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ if(!game&&hasFeature('shiningCourtPresentation',v))h=reverseExact(h,[
+  ['js/beagu-honor-core-v12310.js?v=12603-r3"','js/beagu-honor-core-v12310.js?v=12311-core-r5"'],
+  ['js/beagu-honor-ui-v12311.js?v=12603-r3"','js/beagu-honor-ui-v12311.js?v=12312-r9"']
+ ]);
  const pairs=[
   ['styles/beagu-game-medals-v12304.css?v=12312-r7"','styles/beagu-game-medals-v12304.css?v=12304"'],
   ['js/beagu-honor-ui-v12311.js?v=12312-r9"','js/beagu-honor-ui-v12311.js?v=12311"'],

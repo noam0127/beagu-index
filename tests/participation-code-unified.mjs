@@ -102,7 +102,8 @@ async function exercise(level){
  '#beaguParticipationSubmit','#beaguParticipationMessage','#beaguParticipationDetail',
  '#beaguParticipationCodeLabel',
  '#beaguParticipationTier','#beaguParticipationToggle',
- '[data-beagu-close]','#beaguParticipationLogout','[role="dialog"]'];
+ '[data-beagu-close]','#beaguParticipationLogout','[role="dialog"]',
+ '#beaguParticipationChallengeLink','#beaguParticipationGetLv1','#beaguParticipationGetLv2'];
  for(const id of selectors)nodes.set(id,fakeElement());
  const badge=fakeElement('a');badge.dataset.level='0';
  const modal=fakeElement('div');modal.querySelector=id=>nodes.get(id)||null;
@@ -140,6 +141,9 @@ async function exercise(level){
  new Script(ui).runInContext(context);
  assert.equal(appended,modal);
  assert.equal(badge.textContent,'Lv.0');
+ assert.equal(nodes.get('#beaguParticipationChallengeLink').hidden,true);
+ assert.equal(nodes.get('#beaguParticipationGetLv1').hidden,false);
+ assert.equal(nodes.get('#beaguParticipationGetLv2').hidden,false);
  await nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}});
  // Empty codes are always rejected locally.
  assert.equal(storage.size,0);
@@ -147,6 +151,9 @@ async function exercise(level){
  await nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}});
  assert.equal(storage.get('beagu-level-session-v1'),token);
  assert.equal(badge.textContent,'Lv.'+level);
+ assert.equal(nodes.get('#beaguParticipationChallengeLink').hidden,level<2);
+ assert.equal(nodes.get('#beaguParticipationGetLv1').hidden,true);
+ assert.equal(nodes.get('#beaguParticipationGetLv2').hidden,level>=2);
  assert.equal(nodes.get('#beaguParticipationForm').hidden,level===2);
  assert.ok(events.includes('beagu:participation-authenticated'));
  if(level===1){
