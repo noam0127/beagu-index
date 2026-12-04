@@ -33,7 +33,11 @@ assert.match(search,/document\.visibilityState!=='visible'/);
 assert.match(search,/document\.addEventListener\('visibilitychange'/);
 assert.match(search,/loadPagePercentiles\(visiblePageSchools,requestId\)/);
 assert.match(search,/api\('school',\{schoolId:id\}\)/);
-assert.match(search,/Number\(r\.year\) === 2026/);
+// Registered-edition 2026 answers are not read from legacy rows.
+assert.match(search,/if\(year===2026&&Number\(viewerTier\)!==2\)/);
+assert.match(search,/Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
+assert.match(search,/rows=\(Array\.isArray\(rows\)\?rows:\[\]\)\.filter\(row=>Number\(row\.year\)!==2026\);/);
+assert.match(search,/results2026=\[\];\s*latest2026Status='error'/);
 assert.match(search,/const sync=approved2026Views\.get\(detail\)/);
 assert.match(search,/if\(sync\)sync\(fresh,false\)/);
 assert.match(search,/approved2026Views\.get\(detail\)\?\.\(null,true\)/);
@@ -76,7 +80,10 @@ assert.match(report,/state\.years\['2026'\]\.approved=false/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\}/);
 if(manual){
  assert.match(report,/state\.tier===2&&Object\.values\(current\.items/);
- assert.match(report,/const releasedQuestions=requested===2\?/);
+ assert.match(report,/if\(tier!==2\)return \{status:'locked',percentile:null,questions:\[\],items:\{\}\}/);
+ assert.match(report,/if\(response\.edited2026!==true\)throw Error\('EDITION_UNAVAILABLE'\)/);
+ assert.match(report,/const questions=filter\.filterResults\(response\.schoolQuestionResults2026\)/);
+ assert.match(report,/const releasedQuestions=projection\.items/);
 }else assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
 assert.match(compare,/state\.public2026\.delete\(id\)/);
 assert.match(compare,/void loadApprovedSchool\(id,true\)/);
