@@ -94,7 +94,7 @@ Deno.serve(async(req:Request)=>{
   });
   if(auditError){console.error("admin_dashboard_audit_error",auditError.code);
    return send({error:"audit_unavailable"},503,origin);}
-  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel,measurement:measurementError?null:measurement,traffic_v12700:{contract:"traffic_admin_v12700",status:"policy_blocked",rows:null}}},200,origin);
+  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel,measurement:measurementError?null:measurement}},200,origin);
  }catch(e){
   console.error("admin_dashboard_unavailable",e instanceof Error?e.name:"unknown");
   return send({error:"service_unavailable"},503,origin);
