@@ -210,9 +210,19 @@ const server=http.createServer((req,res)=>{
    console.log('PASS comparison search, selection, year, section jumps, masked prices and responsive layout '+width+'px');
    }catch(e){record(e);console.error(e?.stack||String(e));console.error('comparison diagnostics',JSON.stringify(await page.evaluate(()=>({rows:document.querySelectorAll('#compareTable tbody tr').length,snapshotReady:window.BeaguStatisticsDirectoryState?.snapshot?.snapshotReady??null,feedback:document.getElementById('compareFeedback')?.textContent,loading:document.querySelector('.beagu-loading-screen:not([hidden])')?.textContent??null})).catch(()=>null)))}
    current='school detail '+width+'px';try{
-   // Anonymous demo is intentionally limited to the same public 2025 card.
-   await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
-   await page.locator('#mainContent').waitFor({state:'visible'});
+    // The release removed fabricated demo data. A demo-only URL must not select a school.
+    await page.goto(origin+'/school-report.html?demo=1',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>!new URL(location.href).searchParams.has('demo'));
+    strictAssert.equal(await page.locator('#mainContent').isVisible(),false,'demo-only URL cannot display a fabricated school');
+    strictAssert.equal(await page.locator('#welcome').isVisible(),true);
+    // Use the same offline directory-client fixture as the authenticated cases below.
+    // Only this request is intercepted; no live database, session or protected data.
+    await page.route(url=>url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('supabase-js'),route=>route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"}),{times:1});
+    await page.addInitScript(()=>{if(location.pathname==='/school-report.html'){window.__fixtureSchoolCopy='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__fixtureSchoolCopy=String(text);}}});}});
+    await page.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
+    await page.locator('#mainContent').waitFor({state:'visible'});
+    strictAssert.equal(await page.locator('#schoolName').innerText(),'검증초등학교');
+    await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    const jumps=page.locator('#reportDetailJumps');
    const guided=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.24.00')>=0;
    if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
@@ -245,13 +255,19 @@ const server=http.createServer((req,res)=>{
     strictAssert.match(await aiPanel.locator('#schoolCopyLevel').innerText(),/^Lv\.0 /);
     const copy=aiPanel.locator('#copyCurrentSchool');
     strictAssert.ok(await copy.evaluate(el=>el.getBoundingClientRect().height>=44),'copy touch target');
-    await copy.click();strictAssert.match(await aiPanel.locator('#schoolCopyStatus').innerText(),/실제 학교를 선택/,'demo cannot copy fabricated school data');
+    await copy.click();
+    await page.waitForFunction(()=>window.__fixtureSchoolCopy.startsWith('배구지수 학교정보 (Lv.0)'));
+    const copied=await page.evaluate(()=>window.__fixtureSchoolCopy);
+    strictAssert.match(copied,/학교: 검증초등학교/);
+    strictAssert.match(copied,/\[세부 조사자료\]\n열람 권한 제한/);
+    strictAssert.doesNotMatch(copied,/\[2026년 자발적 인식조사\]|\[2026 편집본 기준\]/);
+    strictAssert.match(await aiPanel.locator('#schoolCopyStatus').innerText(),/상담 준비가 완료되었습니다/);
    }else{
    await aiPanel.getByRole('button',{name:'학교 특징 분석 질문 복사',exact:true}).waitFor({state:'visible',timeout:10000});
    strictAssert.deepEqual(await aiPanel.evaluate(panel=>Array.from(panel.querySelectorAll('[data-ai-question]'),button=>button.dataset.aiQuestion)),['features','fit','compare','history'],'four original AI question actions');
    for(const label of ['학교 특징 분석 질문 복사','나에게 맞는 학교 질문 복사','학교 비교 질문 복사','역대 변화 분석 질문 복사']){const action=aiPanel.getByRole('button',{name:label,exact:true});await action.click({timeout:10000});await aiPanel.locator('textarea').waitFor({state:'visible',timeout:10000});strictAssert.match(await aiPanel.locator('textarea').inputValue(),/AI 활용 안내/,'AI question policy text retained');}
    }
-   strictAssert.equal(await page.locator('#sections .question-row').count(),0,'demo Lv0 no protected questions');
+   strictAssert.equal(await page.locator('#sections .question-row').count(),0,'Lv0 no protected questions');
    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'school detail viewport overflow');
    // Authenticate through the real client flow against an isolated signed-session API fixture.
    // No application state injection or permission bypass, no production network.
@@ -312,7 +328,7 @@ const server=http.createServer((req,res)=>{
      console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{await fixture.close()}
    }
-   console.log('PASS detail navigation, AI entry and demo access '+width+'px');
+   console.log('PASS detail navigation, AI entry and verified public-school access '+width+'px');
    }catch(e){record(e);console.error(e?.stack||String(e))}
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
