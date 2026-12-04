@@ -2,9 +2,9 @@
 (function(root,doc){root.BeaguGrowthCardUI=(function makeCardUI(root,doc){
 "use strict";
 const badges=root.BeaguGrowthBadges, idOK=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
-const point=n=>Number.isSafeInteger(n*4)&&n>=0;
+const point=n=>typeof n==='number'&&Number.isSafeInteger(n*4)&&n>=0;
 function model(projection,ctx){
- if(!badges||ctx?.level!==2||ctx.verified!==true||ctx.demo||!idOK(ctx.schoolId)||!ctx.directoryRevision||projection?.scope!=="verified_complete_growth_honor_v1"||projection.directoryRevision!==ctx.directoryRevision||projection.snapshotId!==ctx.snapshotId||typeof projection.forSchool!=="function")return null;
+ if(!badges||ctx?.level!==2||ctx.verified!==true||ctx.demo||!idOK(ctx.schoolId)||!ctx.directoryRevision||!ctx.snapshotId||projection?.scope!=="verified_complete_growth_honor_v1"||projection.directoryRevision!==ctx.directoryRevision||projection.snapshotId!==ctx.snapshotId||typeof projection.forSchool!=="function")return null;
  const r=projection.forSchool(ctx.schoolId);
  if(!r||r.schoolId!==ctx.schoolId||!r.participation?.complete||![0,10,30,60,100].includes(r.participation.points)||!point(r.gamePoints)||r.gamePoints>9||!point(r.score)||!point(r.growthPoints)||!point(r.baseHonorScore)||!r.growthBadges)return null;
  const entries=[];
