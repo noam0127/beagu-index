@@ -122,23 +122,65 @@
     return !Number.isInteger(status)||status===0||status===408||status>=500;
   }
   const retryDelay=attempt=>Math.round(3000*Math.pow(3,attempt)*(1+Math.random()));
-  window.beaguVisitReady = (async () => {
-    const attempts=guidePage?1:3;
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      try {
-        if (typeof supabaseClient === 'undefined') throw new Error('CLIENT_UNAVAILABLE');
-        // Reuse the same event UUID on retries, preventing duplicate visit events.
-        const {data,error} = await invokeTelemetry({action:'visit',visitor,event,page,...dimensions,entry_page:rawPage});
-        if (error) throw error;
-        if (validVisit(data)) {visitConfirmed=true;return true;}
-        throw new Error('INVALID_VISIT_STATS');
-      } catch (error) {
-        // Do not fight a deliberate server throttle. Jitter transient retries
-        // instead of synchronizing all browsers after an outage.
-        if (attempt === attempts-1 || !retryableTelemetry(error)) return null;
-        await new Promise(resolve => setTimeout(resolve, retryDelay(attempt)));
+  // Retain only anonymous same-tab, same-day events; never expose counts.
+  const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const keyOut='beagu-visit-outbox-v12313';
+  const current={body:{action:'visit',visitor,event,page,...dimensions,entry_page:rawPage},day:day()};
+  let queue=[current], anonymous=false, running=null, prepared=false;
+  function persist(){if(anonymous)try{sessionStorage.setItem(keyOut,JSON.stringify(queue));}catch(_){}}
+  async function prepare(){
+    if(guidePage)return;
+    try{
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error)return;
+      anonymous=!data.session;
+      if(!anonymous){sessionStorage.removeItem(keyOut);return;}
+      const old=JSON.parse(sessionStorage.getItem(keyOut)||'[]');
+      if(Array.isArray(old)){
+        const valid=old.filter(x=>x?.day===day()&&x.body?.visitor===visitor&&x.body.action==='visit'&&uuid.test(x.body.event||'')&&['index','search','result','survey','challenge'].includes(x.body.page));
+        queue=[...new Map([...valid,current].map(x=>[x.body.event,x])).values()].slice(-20);
       }
-    }
-    return null;
-  })();
+      persist();
+    }catch(_){}
+  }
+  async function drain(){
+    if(!prepared)return null;
+    if(running)return running;
+    running=(async()=>{
+      queue=queue.filter(x=>x.day===day());persist();
+      for(const item of [...queue]){
+        for(let attempt=0;attempt<(guidePage?1:3);attempt++){
+          try{
+            if(item.day!==day())return null;
+            if(anonymous){
+              const {data,error}=await supabaseClient.auth.getSession();
+              if(error)return null;
+              if(data.session){queue=[];persist();anonymous=false;return null;}
+            }
+            const {data,error}=await invokeTelemetry(item.body);
+            if(error){
+              if(Number(error.context?.status??error.status)===429)return null;
+              if(!retryableTelemetry(error)){queue=queue.filter(x=>x!==item);persist();break;}
+              throw error;
+            }
+            const result=Array.isArray(data)?data[0]:data;
+            if(result?.rate_limited)return null;
+            if(!validVisit(data))throw Error('INVALID_VISIT_STATS');
+            if(item===current&&!result.admin_excluded)visitConfirmed=true;
+            queue=queue.filter(x=>x!==item);persist();break;
+          }catch(error){
+            if(attempt===(guidePage?0:2)||!retryableTelemetry(error))return null;
+            await new Promise(resolve=>setTimeout(resolve,retryDelay(attempt)));
+          }
+        }
+      }
+      return visitConfirmed?true:null;
+    })().finally(()=>{running=null;});
+    return running;
+  }
+  window.beaguVisitReady=(async()=>{await prepare();prepared=true;return drain();})();
+  if(!guidePage){
+    window.addEventListener('online',()=>{if(anonymous)void drain();});
+    window.setInterval(()=>{if(anonymous&&queue.length&&document.visibilityState==='visible')void drain();},60000);
+  }
 })();
