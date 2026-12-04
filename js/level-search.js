@@ -17,7 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(){ ++serial; ++officeLoadSerial; clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(){ ++serial; ++officeLoadSerial; officeDirectoryCache.clear(); clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
@@ -49,6 +49,22 @@
   ).trim();
   // Exact education office names come from the verified schools table.
   let officeLoadSerial=0;
+  // R4: office names are public directory metadata, not survey results.
+  // Reuse only successful lists for a short interval within this auth context.
+  const officeDirectoryCache=new Map();
+  const OFFICE_DIRECTORY_TTL=5*60*1000;
+  async function readOfficeDirectory(region){
+    const generation=authGeneration,token=session;
+    if(!token||!region)throw Error('OFFICE_CONTEXT_REQUIRED');
+    const entry=officeDirectoryCache.get(region);
+    if(entry&&entry.generation===generation&&entry.token===token&&Date.now()-entry.at<OFFICE_DIRECTORY_TTL)return entry.values;
+    const result=await api('offices',{region});
+    if(generation!==authGeneration||token!==session||localStorage.getItem(key)!==token){const e=Error('STALE_OFFICES');e.stale=true;throw e;}
+    if(!Array.isArray(result.offices)||result.offices.length>300||result.offices.some(v=>typeof v!=='string'||!v.trim()||v.length>100))throw Error('INVALID_OFFICE_DIRECTORY');
+    const values=[...new Set(result.offices)];
+    officeDirectoryCache.set(region,{generation,token,at:Date.now(),values});
+    return values;
+  }
   const SORTS=new Set(SORT_GROUPS.flatMap(([,items])=>items.map(([key])=>key)));
   let sortDirection='asc';
   const updateSortDirection=()=>{
@@ -187,10 +203,17 @@
       if([...region.options].some(o=>o.value===back.region))region.value=back.region;
       office.replaceChildren(new Option('전체 교육청·교육지원청',''));office.disabled=!region.value;
       if(mode==='region'&&region.value){
-        try{const result=await api('offices',{region:region.value});if(generation!==authGeneration||!session)return;
-          for(const value of [...new Set(Array.isArray(result.offices)?result.offices:[])])if(typeof value==='string')office.add(new Option(shortOfficeName(value,region.value),value));
-          if([...office.options].some(o=>o.value===back.office))office.value=back.office;
-        }catch(err){if(err.unauthorized){loggedOut();return;}office.disabled=true;}
+        const restoredRegion=region.value,run=++officeLoadSerial;
+        try{
+          const values=await readOfficeDirectory(restoredRegion);
+          if(run!==officeLoadSerial||generation!==authGeneration||!session||region.value!==restoredRegion||mode!=='region')return;
+          for(const value of values)office.add(new Option(shortOfficeName(value,restoredRegion),value));
+          if(values.includes(back.office))office.value=back.office;
+        }catch(err){
+          if(run!==officeLoadSerial||generation!==authGeneration||err.stale||region.value!==restoredRegion||mode!=='region')return;
+          if(err.unauthorized){loggedOut();return;}
+          showOfficeRetry(office,restoredRegion);
+        }
       }
       if(generation!==authGeneration||!session)return;
       if(SORTS.has(back.sort)&&[...sort.options].some(o=>o.value===back.sort&&!o.disabled))sort.value=back.sort;
@@ -347,44 +370,73 @@
     finally{input.value='';submit.disabled=false;}
   });
   function selectMode(nextMode) {
+    if(mode===nextMode)return;
+    clearTimeout(timer);
+    ++officeLoadSerial;
     mode = nextMode;
     $('schoolPanel').hidden = mode !== 'school';
     $('regionPanel').hidden = mode !== 'region';
     // The interest list is independent of the selected search mode.
     $('schoolTab').setAttribute('aria-selected', String(mode === 'school'));
     $('regionTab').setAttribute('aria-selected', String(mode === 'region'));
-    search(true);
+    if(mode==='region'&&$('regionSelect').value&&$('officeSelect').disabled){
+      void loadRegionOffices(null);
+    }else void search(true);
   }
   $('schoolTab').addEventListener('click', () => selectMode('school'));
   $('regionTab').addEventListener('click', () => selectMode('region'));
 
-  $('regionSelect').addEventListener('change', async (event) => {
-    const target=typeof event.detail?.rankingOffice==='string'?event.detail.rankingOffice:null;
-    const region=$('regionSelect').value, select=$('officeSelect');
+  function showOfficeRetry(select,region){
+    select.replaceChildren(new Option(region==='재외한국학교'?'전체 국가':'전체 교육청·교육지원청',''),new Option('목록 조회 실패 · 다시 불러오기','__retry_offices__'));
+    select.disabled=false;
+  }
+  async function loadRegionOffices(target=null,onSelected=null,onlyOffices=false){
+    const region=$('regionSelect').value,select=$('officeSelect');
+    clearTimeout(timer);
     if(target!==null)invalidateSearch();
-    const run=++officeLoadSerial;
+    const run=++officeLoadSerial,generation=authGeneration,token=session;
+    const current=()=>run===officeLoadSerial&&generation===authGeneration&&session===token&&localStorage.getItem(key)===token&&$('regionSelect').value===region&&mode==='region';
     select.disabled=true;
     select.replaceChildren(new Option(region?'교육지원청 불러오는 중…':'시도를 먼저 선택하세요',''));
-    if(target===null)void search(true);else $('resultCount').textContent='교육지원청 확인 중…';
-    if(!region)return;
+    if(target===null&&!onlyOffices)void search(true);
+    else if(target!==null){$('resultCount').textContent='교육지원청 확인 중…';$('pager').hidden=true;}
+    if(!region||!token||mode!=='region')return;
     try{
-      const result=await api('offices',{region});
-      if(run!==officeLoadSerial||$('regionSelect').value!==region)return;
-      select.replaceChildren(new Option('전체 교육청·교육지원청',''));
-      const values=[...new Set(Array.isArray(result.offices)?result.offices:[])].filter(x=>typeof x==='string');
-      for(const value of values) select.add(new Option(shortOfficeName(value,region),value));
-      select.disabled=false;window.BeaguRegionExplore?.sync();
-      if(target!==null){if(!values.includes(target)){$('resultCount').textContent='해당 교육지원청을 조회할 수 없습니다.';return;}select.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});}
+      const values=await readOfficeDirectory(region);
+      if(!current())return;
+      select.replaceChildren(new Option(region==='재외한국학교'?'전체 국가':'전체 교육청·교육지원청',''));
+      for(const value of values)select.add(new Option(shortOfficeName(value,region),value));
+      select.disabled=false;
+      if(target!==null){
+        if(!values.includes(target)){
+          $('resultCount').textContent='해당 교육지원청을 찾을 수 없어 전체 지역을 표시합니다.';
+          void search(true);return;
+        }
+        select.value=target;
+        if(typeof onSelected==='function')onSelected();
+        void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});
+      }
+      window.BeaguRegionExplore?.sync();
     }catch(err){
-      if(run!==officeLoadSerial)return;
-      if(err.stale)return;
+      if(!current()||err.stale)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
-      select.replaceChildren(new Option('교육청 목록을 다시 불러오려면 시도를 다시 선택하세요',''));
-      select.disabled=true;
-      if(target!==null)$('resultCount').textContent='교육지원청을 불러오지 못했습니다. 다시 선택해 주세요.';
+      showOfficeRetry(select,region);
+      if(target!==null)void search(true);
+      window.BeaguRegionExplore?.sync();
     }
+  }
+  $('regionSelect').addEventListener('change',event=>{
+    const target=typeof event.detail?.rankingOffice==='string'?event.detail.rankingOffice:null;
+    void loadRegionOffices(target,event.detail?.onSelected);
   });
-  $('officeSelect').addEventListener('change', () => search(true));
+  $('officeSelect').addEventListener('change',()=>{
+    if($('officeSelect').value==='__retry_offices__'){
+      $('officeSelect').value='';
+      void loadRegionOffices(null,null,true);
+      return;
+    }
+    void search(true);
+  });
   $('beaguRegionReset')?.addEventListener('click',()=>{clearTimeout(timer);++officeLoadSerial;$('regionSelect').value='';$('officeSelect').replaceChildren(new Option('시도를 먼저 선택하세요',''));$('officeSelect').disabled=true;$('regionSort').value='address';sortDirection='asc';updateSortDirection();void search(true);$('regionSelect').focus();});
   window.BeaguRegionExplore?.sync();
   // 지역 찾기만 선택형 정렬을 사용합니다. 서버는 페이지 나누기 전에 정렬합니다.
@@ -1225,7 +1277,8 @@
     if(!session || $('searchPanel').hidden)return;
     const q = mode === 'school' ? $('searchInput').value.trim() : '';
     const region = mode === 'region' ? $('regionSelect').value : '';
-    const office = mode === 'region' ? $('officeSelect').value : '';
+    const selectedOffice = mode === 'region' ? $('officeSelect').value : '';
+    const office=selectedOffice==='__retry_offices__'?'':selectedOffice;
     const request = ++serial;
     window.BeaguRegionExplore?.sync();
     if ((mode === 'school' && !q) || (mode === 'region' && !region)) {
