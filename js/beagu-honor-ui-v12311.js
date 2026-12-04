@@ -118,9 +118,37 @@ function installPublicHistory(data){
  public2026=certificate?.scope==="public_valid_school_participation_v1"&&certificate.year===2026&&certificate.status==="complete"&&typeof certificate.revision==="string"&&certificate.revision.trim()&&validIds(data.schoolIdsByYear[2026])?new Set(data.schoolIdsByYear[2026]):null;
  return true;
 }
+// The public projection is updated only by a successful manual registration.
+// Anonymous read; never use the participation token or a protected membership response.
+function validateManualParticipation2026(p){
+ if(!p||typeof p!=="object"||Array.isArray(p)||Object.keys(p).sort().join(",")!=="revision,schoolIds,scope,status,year"||p.scope!=="public_valid_school_participation_v1"||p.year!==2026||p.status!=="complete"||typeof p.revision!=="string"||!/^[a-f0-9]{32}$/.test(p.revision)||!Array.isArray(p.schoolIds)||p.schoolIds.length<1||p.schoolIds.length>7000||p.schoolIds.some(id=>!core.idOK(id))||new Set(p.schoolIds).size!==p.schoolIds.length)return null;
+ return {certificate:{scope:p.scope,year:2026,status:p.status,revision:p.revision},ids:[...p.schoolIds]};
+}
+async function readManualParticipation2026(){
+ if(typeof SUPABASE_URL!=="string"||typeof SUPABASE_PUBLISHABLE_KEY!=="string")return null;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+ try{
+  const url=new URL(SUPABASE_URL+"/rest/v1/beagu_home_cumulative_stats");
+  url.searchParams.set("select","participation2026:survey_detail_v1->participation2026");
+  url.searchParams.set("id","eq.1");
+  const response=await fetch(url.toString(),{credentials:"omit",cache:"no-store",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:"application/json"},signal:controller.signal});
+  if(!response.ok)return null;
+  const rows=await response.json();
+  return Array.isArray(rows)&&rows.length===1?validateManualParticipation2026(rows[0]?.participation2026):null;
+ }catch{return null;}finally{clearTimeout(timer);}
+}
 function readPublicHistory(){
- // Shared by the original search, detail and ranking readers: one static fetch per document.
- if(!publicHistoryPending)publicHistoryPending=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>{if(!installPublicHistory(data))throw Error("INVALID_PUBLIC_HISTORY");return data;}).finally(()=>{publicHistorySettled=true;});
+ // One shared historical fetch and one bounded anonymous public aggregate read per document.
+ if(!publicHistoryPending)publicHistoryPending=Promise.all([
+  fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}),
+  readManualParticipation2026()
+ ]).then(([data,manual])=>{
+  // Keep the original history consumers separate from the new badge-only projection.
+  const history=Object.fromEntries(historicalYears.map(y=>[y,data?.schoolIdsByYear?.[y]]));
+  const combined={schoolIdsByYear:{...history,...(manual?{2026:manual.ids}:{})},publicParticipation2026:manual?.certificate??null};
+  if(!installPublicHistory(combined))throw Error("INVALID_PUBLIC_HISTORY");
+  return {...data,schoolIdsByYear:history};
+ }).finally(()=>{publicHistorySettled=true;});
  return publicHistoryPending;
 }
 function loadHistorical(){return readPublicHistory().then(()=>true,()=>false);}
