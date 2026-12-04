@@ -17,7 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(){ ++serial; ++officeLoadSerial; officeDirectoryCache.clear(); clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache)officeDirectoryCache.clear(); clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
@@ -55,7 +55,7 @@
   const OFFICE_DIRECTORY_TTL=5*60*1000;
   async function readOfficeDirectory(region){
     const generation=authGeneration,token=session;
-    if(!token||!region)throw Error('OFFICE_CONTEXT_REQUIRED');
+    if(!token||!region||localStorage.getItem(key)!==token){const e=Error('OFFICE_CONTEXT_REQUIRED');e.stale=true;throw e;}
     const entry=officeDirectoryCache.get(region);
     if(entry&&entry.generation===generation&&entry.token===token&&Date.now()-entry.at<OFFICE_DIRECTORY_TTL)return entry.values;
     const result=await api('offices',{region});
@@ -204,11 +204,13 @@
       office.replaceChildren(new Option('전체 교육청·교육지원청',''));office.disabled=!region.value;
       if(mode==='region'&&region.value){
         const restoredRegion=region.value,run=++officeLoadSerial;
+        office.disabled=true;
         try{
           const values=await readOfficeDirectory(restoredRegion);
           if(run!==officeLoadSerial||generation!==authGeneration||!session||region.value!==restoredRegion||mode!=='region')return;
           for(const value of values)office.add(new Option(shortOfficeName(value,restoredRegion),value));
           if(values.includes(back.office))office.value=back.office;
+          office.disabled=false;
         }catch(err){
           if(run!==officeLoadSerial||generation!==authGeneration||err.stale||region.value!==restoredRegion||mode!=='region')return;
           if(err.unauthorized){loggedOut();return;}
@@ -390,10 +392,18 @@
     select.replaceChildren(new Option(region==='재외한국학교'?'전체 국가':'전체 교육청·교육지원청',''),new Option('목록 조회 실패 · 다시 불러오기','__retry_offices__'));
     select.disabled=false;
   }
+  function showTargetOfficeUnavailable(message){
+    $('resultCount').textContent=message;
+    const wrap=make('div','empty beagu-explore-state');
+    wrap.append(make('p','',message));
+    const button=make('button','beagu-explore-action','전체 지역 검색');button.type='button';
+    button.addEventListener('click',()=>{ $('officeSelect').value='';void search(true); },{once:true});
+    wrap.append(button);$('results').replaceChildren(wrap);
+  }
   async function loadRegionOffices(target=null,onSelected=null,onlyOffices=false){
     const region=$('regionSelect').value,select=$('officeSelect');
     clearTimeout(timer);
-    if(target!==null)invalidateSearch();
+    if(target!==null)invalidateSearch(false);
     const run=++officeLoadSerial,generation=authGeneration,token=session;
     const current=()=>run===officeLoadSerial&&generation===authGeneration&&session===token&&localStorage.getItem(key)===token&&$('regionSelect').value===region&&mode==='region';
     select.disabled=true;
@@ -409,8 +419,7 @@
       select.disabled=false;
       if(target!==null){
         if(!values.includes(target)){
-          $('resultCount').textContent='해당 교육지원청을 찾을 수 없어 전체 지역을 표시합니다.';
-          void search(true);return;
+          showTargetOfficeUnavailable('해당 교육지원청을 찾을 수 없습니다.');return;
         }
         select.value=target;
         if(typeof onSelected==='function')onSelected();
@@ -421,7 +430,7 @@
       if(!current()||err.stale)return;
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
       showOfficeRetry(select,region);
-      if(target!==null)void search(true);
+      if(target!==null)showTargetOfficeUnavailable('교육지원청 목록을 불러오지 못했습니다. 목록을 다시 불러오거나 전체 지역을 검색해 주세요.');
       window.BeaguRegionExplore?.sync();
     }
   }
