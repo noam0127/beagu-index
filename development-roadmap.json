@@ -2503,6 +2503,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 114,
+      "version": "v1.23.08",
+      "name": "함께 만드는 코트",
+      "scope": "함께 만드는 코트 · 참여•통계 메뉴, 레벨별 설문 안내·공유, 천 명의 약속, 연도별·지역별 참여 통계 UI 및 24시간 갱신 후보 · 미확정 통계 비공개 · 서버·Apps Script 적용 별도 승인",
+      "scope_type": "survey-participation-detail",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.08-together-court-integrated",
+      "baseline_sha": "91852c84c2f75eece9e609856bee2fcc55463648",
+      "dependencies": [
+        "v1.23.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
