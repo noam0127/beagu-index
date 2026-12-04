@@ -17,7 +17,12 @@ const registeredMbti=releaseContract.hasFeature('registeredSchoolMbti',JSON.pars
 if(registeredMbti){
  assert.match(html,/js\/school-mbti-v1\.js\?v=[a-z0-9-]+/);
  assert.match(culture,/window\.BeaguRegisteredMBTI\.read\(ids\.slice\(i,i\+20\),token\)/);
- assert.match(culture,/g===generation&&token===remembered\(\)/);
+ if(releaseContract.hasFeature('schoolParticipationHonor',JSON.parse(read('release-candidate.json')).version)){
+  assert.match(culture,/g===generation&&!document\.hidden&&token===remembered\(\)/);
+  assert.match(culture,/addEventListener\('pagehide',invalidateCache\)/);
+  assert.match(culture,/if\(document\.hidden\)invalidateCache\(\)/);
+  assert.match(api,/const readHonorHall=createHonorRpcReader\(\{admin,enabled:\(\)=>false\}\)/,'Hall must remain disabled in the participation candidate');
+ }else assert.match(culture,/g===generation&&token===remembered\(\)/);
  assert.match(culture,/if\(!r\.edition\|\|edition&&edition!==r\.edition\|\|level&&level!==r\.level\)return/);
 }else assert.match(html,/js\/school-mbti-v1\.js\?v=20261118-approved-auto60-v1/);
 assert.doesNotThrow(()=>new Script(search));
