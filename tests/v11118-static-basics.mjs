@@ -22,7 +22,8 @@ for(const [metric,asc] of [['student_count',['1000002','1000003','1000001','1000
 }
 const client=fs.readFileSync('js/level-search.js','utf8');
 assert.match(client,/await api\('verify'\)/);
-assert.match(client,/ordered\.slice\(page\*LIMIT,\(page\+1\)\*LIMIT\)/);
+assert.match(client,/ordered\.slice\(requestedPage\*LIMIT,\(requestedPage\+1\)\*LIMIT\)/);
+assert.match(client,/const readPage=async requestedPage=>checkedRankPage/);
 assert.match(client,/common2026:null/);
 assert.match(client,/official\?\.student_count/);
 assert.doesNotMatch(client,/beagu_historical_mean_ranked_schools_v1|beagu_official_basics_ranked_schools_v1/);

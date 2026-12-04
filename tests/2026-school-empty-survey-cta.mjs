@@ -16,8 +16,8 @@ assert.match(css,/beagu-year-survey-link/);
 assert.match(css,/beagu-year-survey-link:focus-visible/);
 
 const a=script.indexOf('  function renderYear(');
-const b=script.indexOf('  function percentile2026(',a);
-assert.ok(a>0&&b>a,'2026 renderer and approved metrics helper must be present');
+const b=script.indexOf('  function metricValue(',a);
+assert.ok(a>0&&b>a,'Registered-edition year renderer must be present');
 
 class Node{
   constructor(tag,cls='',value=''){
@@ -70,10 +70,10 @@ draw(released,2026,[{
  year:2026,access_level:1,
  summary:{metrics:[{key:'percentile',label:'2026 배구지수',value:54,unit:'%'}]}
 }],null,'ABC1234',[],null,null,'ready',[],[],2);
-assert.equal(find(released,'beagu-year-survey-link').length,0,
-  'Approved results must not show a survey CTA');
-assert.equal(find(released,'beagu-year-empty').length,0);
-assert.ok(find(released,'beagu-approved-section').length===1);
+assert.equal(find(released,'beagu-year-survey-link').length,1,
+  'Legacy rows alone cannot establish registered 2026 results');
+assert.equal(find(released,'beagu-year-empty').length,1);
+assert.equal(find(released,'beagu-approved-section').length,0);
 assert.equal(find(released,'year-2026-button').length,1);
 console.log('PASS: Lv.2 empty 2026 school details link to the official survey, released details do not');
 
@@ -86,10 +86,11 @@ const locked=new Node('div');
 draw(locked,2026,[{year:2026,access_level:1,summary:{metrics:[{key:'percentile',label:'2026 배구지수',value:54,unit:'%'}]}}],null,'ABC1234',[],null,null,'ready',[],[{questionId:'Q01',row:-1,values:['보통이다']}],0);
 assert.equal(find(locked,'beagu-approved-section').length,0);assert.equal(find(locked,'beagu-question-block').length,0);assert.equal(find(locked,'beagu-year-release-note').length,1);
 
-// Lv1 can see approved ordinary choices, but neither sensitive answers nor Lv2-only metrics.
+// Lv1 cannot see any 2026 survey answers, including ordinary choices.
 const approvedLv1=new Node('div');
 draw(approvedLv1,2026,[{year:2026,access_level:1,summary:{metrics:[{key:'percentile',label:'2026 배구지수',value:54,unit:'%'}]}},{year:2026,access_level:2,summary:{metrics:[{key:'Q20',label:'LV2_ONLY_FIXTURE',value:44}]}}],null,'ABC1234',[],null,null,'ready',[],[{questionId:'Q01',row:-1,values:['보통이다']},{questionId:'Q31',row:-1,values:['PRIVATE_FIXTURE']},{questionId:'Q51',row:-1,values:['PRIVATE_FIXTURE']}],1);
-assert.equal(find(approvedLv1,'beagu-question-block').length,1);
-assert.ok(JSON.stringify(approvedLv1).includes('2026 배구지수'));
+assert.equal(find(approvedLv1,'beagu-question-block').length,0);
+assert.equal(find(approvedLv1,'beagu-year-release-note').length,1);
+assert.doesNotMatch(JSON.stringify(approvedLv1),/2026 배구지수|보통이다/);
 assert.doesNotMatch(JSON.stringify(approvedLv1),/LV2_ONLY_FIXTURE|PRIVATE_FIXTURE/);
 assert.equal(find(approvedLv1,'beagu-year-survey-link').length,0);
