@@ -274,7 +274,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
-<link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12304">
+<link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
 </head>
 <body class="beagu-ui-page beagu-page-report">
@@ -336,11 +336,11 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script src="js/beagu-honor-core-v12310.js?v=12311-core-r5"></script>
 <script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=12311"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=12312"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12311-prep2"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12311-prep2"></script>
-<script src="js/school-search-card-v1.js?v=12304"></script>
+<script src="js/school-search-card-v1.js?v=12312"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1701,7 +1701,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     try {
     state.catalog=JSON.parse(document.getElementById('embeddedCatalog').textContent);
     state.publicRecords=await loadJSON('data/public-school-reports-v1.json',true);
-    const participation=await loadJSON('data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2',true);
+    const participation=await window.BeaguHonorUI.readPublicHistory().catch(()=>null);
     const index=participation?.schoolIdsByYear;
     if(index && ['2023','2024','2025'].every(y=>Array.isArray(index[y])&&
        index[y].every(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id)))){
@@ -1883,10 +1883,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,level===2&&!document.hidden?state.honorMembership:null);
   }
   async function refreshHonorOnly(id){
-    const g=++honorGeneration,serial=state.reportSerial,token=state.authToken;
-    if(!honorContextCurrent(g,serial,id,token))return;
-    try{const p=await tierCall('percentiles',{schoolIds:[id],viewLevel:2});if(!honorContextCurrent(g,serial,id,token))return;state.honorMembership=p.honorParticipation2026??null;renderHonorMembership();}
-    catch{if(honorContextCurrent(g,serial,id,token)){clearHonorMembership();renderHonorMembership();}}
+    if(String(state.school?.school_id)===id)renderHonorMembership();
   }
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
