@@ -1854,12 +1854,16 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
+    if(document.hidden){registeredMbtiDetail?.clear();return;}
     if(!window.BeaguRegisteredMBTI?.detailController)return;
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(1)});
     void registeredMbtiDetail.refresh();
   }
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
+  window.addEventListener('beagu:level-state-change',()=>registeredMbtiDetail?.clear());
+  window.addEventListener('pagehide',()=>registeredMbtiDetail?.clear());
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
+  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(!document.hidden&&state.school)refreshRegisteredMbti();});
   function render(){if(!state.school)return;
     refreshRegisteredMbti();
     const s=state.school;
