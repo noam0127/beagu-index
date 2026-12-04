@@ -76,9 +76,16 @@ function mbti26_indexSchools(all){
  const byKey=new Map();
  for(const s of all){
   if(!/^[A-Z0-9]{7}$/.test(String(s.school_id)))continue;
-  const key=[mbti26_region(s.sido_standard),mbti26_office(s.support_office),mbti26_norm(s.school_name)].join("|");
-  if(!byKey.has(key))byKey.set(key,[]);
-  byKey.get(key).push(s);
+  const region=mbti26_region(s.sido_standard), name=mbti26_norm(s.school_name);
+  const keys=new Set([[region,mbti26_office(s.support_office),name].join("|")]);
+  // The survey's explicit overseas no-office choice is not a country.
+  // Index a second exact, region-scoped key; duplicate names remain ambiguous.
+  if(region==="재외한국학교"&&name)
+    keys.add([region,mbti26_office("① 국내 교육지원청 없음(재외한국학교)"),name].join("|"));
+  for(const key of keys){
+   if(!byKey.has(key))byKey.set(key,[]);
+   byKey.get(key).push(s);
+  }
  }
  if(!all.length)throw Error("학교 MASTER 비어 있음");
  return byKey;
