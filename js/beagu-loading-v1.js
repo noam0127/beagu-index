@@ -2,6 +2,10 @@
 (function(){
   'use strict';
   if(window.BeaguLoading) return;
+  // Head-loaded script: suppress the pre-enhancement compact menu only until
+  // the existing synchronous navigation setup or DOM readiness.
+  document.documentElement.classList.add('beagu-nav-boot');
+  document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('beagu-nav-boot'),{once:true});
   const DELAY_MS=350, MIN_VISIBLE_MS=300;
   let node=null, message=null, visibleAt=0, nextId=0, openTimer=null, closeTimer=null;
   const pending=new Map();
