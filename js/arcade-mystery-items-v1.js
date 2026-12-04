@@ -22,13 +22,14 @@
   {id:"bullet",good:true,name:"분필 탄환",icon:"🎯",detail:"5초 동안 자동 탄환 지원"}
  ];
  const pools={bad,good};
- const solidarityHeart=Object.freeze({id:"solidarity_heart",good:true,name:"동료의 하트",icon:"💗",detail:"집단필살기 사용 횟수 +1"});
- const solidarityRules=Object.freeze({volleyball:Object.freeze({step:500,max:15,seconds:8}),teacher_run:Object.freeze({step:1500,max:10,seconds:5})});
+ const solidarityHeart=Object.freeze({id:"solidarity_heart",good:true,name:"동료의 하트",icon:"💗",detail:"동료 게이지 +50%"});
+ const solidarityRules=Object.freeze({volleyball:Object.freeze({step:1000,max:5,seconds:6,charge:20}),teacher_run:Object.freeze({step:3000,max:3,seconds:4,charge:50})});
  function solidarityCount(game,points){
   const rule=solidarityRules[game];if(!rule)throw new Error("Unknown solidarity game");
   const safe=Number.isFinite(points)?Math.max(0,points):0;
   return Math.min(rule.max,1+Math.floor(safe/rule.step));
  }
+ function chargeSolidarity(game,value,active=false){const rule=solidarityRules[game];if(!rule)throw new Error("Unknown solidarity game");const current=Number.isFinite(value)?Math.max(0,Math.min(100,value)):0;return active?current:Math.min(100,current+rule.charge);}
  function pickHeart(allow=true){return allow&&Math.random()<.22?{...solidarityHeart}:null;}
  function drawHeart(ctx,x,y,phase=0){ctx.save();ctx.translate(x,y);const r=1+Math.sin(phase*5)*.07;ctx.scale(r,r);ctx.shadowColor="#ff7ba9";ctx.shadowBlur=12;ctx.fillStyle="#fff0f6";ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#e85b91";ctx.lineWidth=2;ctx.stroke();ctx.font="27px Apple Color Emoji,Segoe UI Emoji,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("💗",0,1);ctx.restore();}
 
@@ -87,5 +88,5 @@
   }
   ctx.restore();
  }
- window.ArcadeMysteryItems={bad,good,pools,pick,drawMystery,drawReveal,solidarityHeart,solidarityRules,solidarityCount,pickHeart,drawHeart};
+ window.ArcadeMysteryItems={bad,good,pools,pick,drawMystery,drawReveal,solidarityHeart,solidarityRules,solidarityCount,chargeSolidarity,pickHeart,drawHeart};
 })();
