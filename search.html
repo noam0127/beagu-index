@@ -481,7 +481,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   }
 
   async function loadSchools(resetPage=true,explicitEnter=false) {
-    if (resetPage) page=0;
+    if(resetPage||!Number.isSafeInteger(page)||page<0||page>500)page=0;
     const keyword=mode==='school' ? searchInput.value.trim() : '';
     const region=mode==='region' ? regionSelect.value : '';
     const office=mode==='region' ? officeSelect.value : '';
@@ -496,25 +496,37 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const loadingTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     try {
-      let query=supabaseClient.from('schools')
-        .select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'})
-        .eq('status','운영');
-      if (keyword) query=query.ilike('school_name',`%${keyword}%`);
-      if (region) query=query.eq('sido_standard',region);
-      if (office) query=query.eq('support_office',office);
-      const from=page*PAGE_SIZE;
       // 학교명 검색은 기본 가나다순, 지역 검색은 선택한 정렬을 서버에 적용합니다.
       if(mode==='region'&&!['address','school_name','like_count'].includes(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
       const sortKey=mode==='region'?`${publicSort.value}_${sortDirection}`:'school_name_asc';
       const sortColumn=sortKey.startsWith('address')?'address':'school_name';
       const ascending=sortKey.endsWith('_asc');
-      const {data,count,error}=mode==='region'&&publicSort.value==='like_count'?await window.BeaguSchoolLikes.search({searchText:keyword,region,office,direction:sortDirection,page}).then(x=>({data:x.schools,count:x.total,error:null})):await query
-        .order(sortColumn,{ascending,nullsFirst:false})
-        .order('school_name',{ascending:true,nullsFirst:false})
-        .order('school_id',{ascending:true})
-        .range(from,from+PAGE_SIZE-1);
-      if (token!==searchSerial) return;
-      if (error) throw error;
+      const byLikes=mode==='region'&&publicSort.value==='like_count';
+      const readPage=async requestedPage=>{
+        // Build a fresh request for each range, including a corrected last page.
+        let q=supabaseClient.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영');
+        if(keyword)q=q.ilike('school_name',`%${keyword.replace(/[%_\\]/g,'')}%`);
+        if(region)q=q.eq('sido_standard',region);
+        if(office)q=q.eq('support_office',office);
+        const from=requestedPage*PAGE_SIZE;
+        const result=byLikes?await window.BeaguSchoolLikes.search({searchText:keyword,region,office,direction:ascending?'asc':'desc',page:requestedPage}).then(x=>({data:x.schools,count:x.total,error:null})):await q
+          .order(sortColumn,{ascending,nullsFirst:false})
+          .order('school_name',{ascending:true,nullsFirst:false})
+          .order('school_id',{ascending:true}).range(from,from+PAGE_SIZE-1);
+        if(result.error)throw result.error;
+        const expected=Math.max(0,Math.min(PAGE_SIZE,result.count-requestedPage*PAGE_SIZE));
+        if(!Number.isSafeInteger(result.count)||result.count<0||result.count>10000||!Array.isArray(result.data)||result.data.length!==expected)throw Error('INVALID_RANK_PAGE');
+        const ids=new Set();
+        for(const row of result.data){const id=String(row?.school_id||'');if(!/^[A-Z0-9]{7}$/.test(id)||ids.has(id))throw Error('INVALID_RANK_PAGE');ids.add(id);}
+        return result;
+      };
+      let requestedPage=page,result=await readPage(requestedPage);
+      if(token!==searchSerial)return;
+      const lastPage=Math.max(0,Math.ceil(result.count/PAGE_SIZE)-1);
+      if(requestedPage>lastPage){requestedPage=lastPage;result=await readPage(requestedPage);if(token!==searchSerial)return;}
+      if(requestedPage>Math.max(0,Math.ceil(result.count/PAGE_SIZE)-1))throw Error('DIRECTORY_CHANGED');
+      page=requestedPage;
+      const {data,count}=result;
       // Render primary school results as soon as the database responds.
       // Public year badges are progressive; they must not block searching.
       const list=Array.isArray(data)?data:[];
@@ -581,8 +593,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if(event.key!=='Enter'||event.isComposing||!searchInput.value.trim())return;
     event.preventDefault();clearTimeout(searchTimer);void loadSchools(true,true);
   });
-  prevPage.addEventListener('click',()=>{if(page>0){page-=1;loadSchools(false);}});
-  nextPage.addEventListener('click',()=>{page+=1;loadSchools(false);});
+  prevPage.addEventListener('click',()=>{if(!pager.hidden&&!prevPage.disabled&&page>0){page-=1;void loadSchools(false);}});
+  nextPage.addEventListener('click',()=>{if(pager.hidden||nextPage.disabled)return;page+=1;void loadSchools(false);});
   const honorReturn=window.BeaguHonorReturn;
   honorReturn?.bind(()=>({surface:'search',mode,q:searchInput.value,region:regionSelect.value,office:officeSelect.value,sort:publicSort.value,direction:sortDirection,page}));
   const back=honorReturn?.consume('search');
