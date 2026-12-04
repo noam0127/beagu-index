@@ -5,16 +5,26 @@ const core=root.BeaguHonorCore;
 if(!core)return;
 function el(tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
 function medal(p,id){
- if(!p?.count||!core.idOK(id))return null;
- const a=el("a","beagu-honor-medal "+(p.full?"honor-gold":p.count>=3?"honor-silver":p.count===2?"honor-bronze":"honor-green"));
- a.href=core.href(id);a.setAttribute("aria-label",p.label+" · 명예의 전당");a.title=p.label+" · 명예의 전당";
+ if(!Number.isInteger(p?.count)||p.count<1||p.count>4||!core.idOK(id))return null;
+ const kind=["","certificate","bronze","silver","gold"][p.count];
+ const names=["","상장","동메달","은메달","금메달"];
+ const a=el("a","beagu-honor-medal honor-"+kind);
+ const label=names[p.count]+" · "+p.count+"개 연도 참여"+(p.complete===false?" · 2026 미확인":"");
+ a.href=core.href(id);a.setAttribute("aria-label",label+" · 명예의 전당");a.title=label+" · 명예의 전당";
  const ns="http://www.w3.org/2000/svg",s=doc.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 32 38");s.setAttribute("aria-hidden","true");
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);s.append(n);return n;}
- shape("path",{d:"M5 1h9l8 16-9 3z M19 1h8l-8 19-9-3z",fill:"currentColor"});
- shape("circle",{cx:16,cy:24,r:12,fill:"currentColor"});
- shape("circle",{cx:16,cy:24,r:9,fill:"white","fill-opacity":".85"});
- shape("text",{x:16,y:28,"text-anchor":"middle","font-size":11,"font-weight":800,fill:"currentColor"}).textContent=p.count;
- a.append(s,el("span","beagu-honor-medal-label",p.label));return a;
+ if(kind==="certificate"){
+  shape("rect",{x:4,y:3,width:24,height:29,rx:2,fill:"#fffaf0",stroke:"#64748b","stroke-width":1.6});
+  shape("path",{d:"M9 10h14M9 15h14M9 20h9",stroke:"#64748b","stroke-width":1.5,"stroke-linecap":"round",fill:"none"});
+  shape("path",{d:"M19 27l-1 9 4-3 4 3-1-9",fill:"#a27a32"});
+  shape("circle",{cx:22,cy:26,r:5,fill:"#b89246",stroke:"#fffaf0","stroke-width":1});
+ }else{
+  shape("path",{d:"M5 1h9l8 16-9 3z M19 1h8l-8 19-9-3z",fill:"currentColor"});
+  shape("circle",{cx:16,cy:24,r:12,fill:"currentColor"});
+  shape("circle",{cx:16,cy:24,r:9,fill:"white","fill-opacity":".24",stroke:"white","stroke-opacity":".72","stroke-width":1});
+  shape("path",{d:"M16 18l1.8 4 4.4.4-3.3 2.9 1 4.3-3.9-2.3-3.9 2.3 1-4.3-3.3-2.9 4.4-.4z",fill:"white","fill-opacity":".9"});
+ }
+ a.append(s);return a;
 }
 function mountParticipation(host,record,policy){
  if(!host)return 0;
