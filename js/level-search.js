@@ -105,8 +105,7 @@
   let historicalPresenceByYear={};
   const geographyComparisons=new Map(); // approved national/province benchmarks; never school responses
 
-  const historicalPresenceReady=fetch('data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2',{cache:'default'})
-    .then(r=>{if(!r.ok)throw new Error('과거 조사 기록 파일 조회 실패');return r.json()})
+  const historicalPresenceReady=window.BeaguHonorUI.readPublicHistory()
     .then(data=>{
       const years=data?.schoolIdsByYear;
       if(!years||!['2023','2024','2025'].every(y=>Array.isArray(years[y])&&
