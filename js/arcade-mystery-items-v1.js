@@ -22,8 +22,8 @@
   {id:"bullet",good:true,name:"분필 탄환",icon:"🎯",detail:"5초 동안 자동 탄환 지원"}
  ];
  const pools={bad,good};
- const solidarityHeart=Object.freeze({id:"solidarity_heart",good:true,name:"동료의 하트",icon:"💗",detail:"동료 게이지 +50%"});
- const solidarityRules=Object.freeze({volleyball:Object.freeze({step:1000,max:5,seconds:6,charge:20}),teacher_run:Object.freeze({step:3000,max:3,seconds:4,charge:50})});
+ const solidarityHeart=Object.freeze({id:"solidarity_heart",good:true,name:"동료의 하트",icon:"💗",detail:"동료 게이지 +25%"});
+ const solidarityRules=Object.freeze({volleyball:Object.freeze({step:1000,max:5,seconds:6,charge:10}),teacher_run:Object.freeze({step:3000,max:3,seconds:4,charge:25})});
  function solidarityCount(game,points){
   const rule=solidarityRules[game];if(!rule)throw new Error("Unknown solidarity game");
   const safe=Number.isFinite(points)?Math.max(0,points):0;
