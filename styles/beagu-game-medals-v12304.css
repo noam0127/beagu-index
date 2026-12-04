@@ -266,17 +266,17 @@ body.beagu-page-report #reportSchoolBasics .hero-foot>.beagu-honor-detail-slot{m
 }
 
 /* v1.23.12 R7: name-adjacent participation badges with independent links. */
-.school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden])){
+body.beagu-ui-page .school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden])){
  display:grid!important;grid-template-columns:minmax(0,max-content) auto minmax(min-content,1fr)!important;
  gap:5px!important;align-items:center!important;min-width:0
 }
-.school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden]))>.school-name-text{
+body.beagu-ui-page .school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden]))>.school-name-text{
  grid-column:1;min-width:0;max-width:100%;width:auto!important;justify-self:start;
  white-space:normal!important;overflow-wrap:anywhere;word-break:normal
 }
-.school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden])) .school-card-chevron{display:none!important}
-.school-glory-card .school-name>.beagu-honor-card-slot:not([hidden]){grid-column:2;margin:0}
-.school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden]))>.glory-header-meta{
+body.beagu-ui-page .school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden])) .school-card-chevron{display:none!important}
+body.beagu-ui-page .school-glory-card .school-name>.beagu-honor-card-slot:not([hidden]){grid-column:2;margin:0}
+body.beagu-ui-page .school-glory-card .school-name:has(>.beagu-honor-card-slot:not([hidden]))>.glory-header-meta{
  grid-column:3;justify-self:end;min-width:0;max-width:100%;flex-wrap:wrap
 }
 body.beagu-page-report #reportSchoolBasics .beagu-report-name-row{
