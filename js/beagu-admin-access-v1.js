@@ -85,6 +85,76 @@
       col.append(bar);root.append(col);
     }
   }
+  function count127(v){return Number.isSafeInteger(v)&&v>=0?v:null;}
+  function visitGroups127(rows,scale){
+ if(!Array.isArray(rows)||!["day","week","month"].includes(scale))return null;
+ const days=new Set(),groups=new Map();
+ for(const r of rows){
+  if(!r||typeof r.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(r.day)||days.has(r.day))return null;
+  const date=new Date(r.day+"T00:00:00Z");
+  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==r.day)return null;
+  days.add(r.day);
+  let key=r.day;
+  if(scale==="month")key=key.slice(0,7);
+  if(scale==="week"){date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);key=date.toISOString().slice(0,10);}
+  const group=groups.get(key)||{key,visitors:0,views:0,days:0,first:r.day,last:r.day};
+  const visitors=count127(r.visitors),views=count127(r.views);
+  if(visitors!==null&&views!==null&&visitors>views)return null;
+  group.visitors=group.visitors===null||visitors===null?null:group.visitors+visitors;
+  group.views=group.views===null||views===null?null:group.views+views;
+  group.days++;if(r.day<group.first)group.first=r.day;if(r.day>group.last)group.last=r.day;
+  groups.set(key,group);
+ }
+ return [...groups.values()].sort((a,b)=>a.key.localeCompare(b.key));
+}
+  function hourly127(data){
+ if(!Array.isArray(data?.hourly_visits))return null;
+ const slots=new Map();
+ for(const r of data.hourly_visits){if(!r||!Number.isInteger(r.hour)||r.hour<0||r.hour>23||slots.has(r.hour))return null;slots.set(r.hour,count127(r.views));}
+ const date=new Date(data.as_of),hour=Number.isFinite(date.getTime())?(date.getUTCHours()+9)%24:null;
+ return Array.from({length:24},(_,i)=>({key:String(i).padStart(2,"0"),value:data.period==="today"&&hour!==null&&i>hour?null:slots.get(i)??null,description:data.period==="today"&&hour!==null&&i>hour?"아직 집계 전":slots.get(i)==null?"미집계":`${i}시~${i+1}시`}));
+}
+  function axis127(values){
+ const max=Math.max(0,...values.filter(v=>v!==null));
+ const rough=Math.max(1,max/4),power=10**Math.floor(Math.log10(rough));
+ const step=[1,2,5,10].map(n=>n*power).find(n=>n>=rough)||power*10;
+ return {step,max:Math.ceil(Math.max(1,max)/step)*step};
+}
+  function measurement127(data,total){
+ const measured=count127(data?.visits),visitors=count127(data?.visitors),ai=count127(data?.ai_visitors),all=count127(total);
+ const valid=measured!==null&&visitors!==null&&ai!==null&&measured>=visitors&&visitors>=ai;
+ if(!valid)return {status:"조회 실패 또는 미집계",ready:false,ai:null,share:null,measured:null};
+ if(measured===0)return {status:"계측 기록 없음 · AI 유입 미확인",ready:false,ai:null,share:null,measured:0};
+ return {status:"계측 방문 "+measured.toLocaleString("ko-KR")+"회"+(all!==null&&all>=measured?" / 전체 "+all.toLocaleString("ko-KR")+"회":"")+" · "+(ai===0?"AI 출처 확인 0명 (실제 AI 유입 부재를 뜻하지 않음)":"AI 출처 확인 "+ai.toLocaleString("ko-KR")+"명")+" · 한국시간",ready:true,ai,share:visitors>0?100*ai/visitors:null,measured};
+}
+  function drawVisit127(id,rows,unit,note){
+    const root=$(id),previous=root.dataset.selected||"";root.replaceChildren();
+    root.setAttribute("role","group");
+    if(!rows?.length){delete root.dataset.selected;root.append(make("p","empty",rows===null?"미집계 · 통계 확인 불가":"해당 기간의 집계 기록이 없습니다."));return;}
+    const detail=make("p","visit127-detail",note);detail.setAttribute("role","status");detail.setAttribute("aria-live","polite");
+    const plot=make("div","visit127-plot"),axis=make("div","visit127-axis"),scroll=make("div","visit127-scroll"),bars=make("div","visit127-bars");
+    const range=axis127(rows.map(x=>x.value));
+    axis.append(make("span","visit127-unit",unit));
+    for(let n=4;n>=0;n--){const tick=make("span","visit127-tick",num(Math.round(range.max*n/4)));tick.style.top=(4-n)*25+"%";axis.append(tick);}
+    const buttons=[];
+    function select(index){const r=rows[index];root.dataset.selected=r.key;buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));detail.textContent=r.full+" · "+(r.value===null?"미집계":num(r.value)+unit)+(r.extra?" · "+r.extra:"");}
+    for(const [i,r] of rows.entries()){
+      const col=make("button","visit127-column");col.type="button";col.setAttribute("aria-pressed","false");
+      col.setAttribute("aria-label",r.full+" "+(r.value===null?"미집계":num(r.value)+unit)+(r.extra?" "+r.extra:""));
+      const track=make("span","visit127-track"),bar=make("span","visit127-bar");
+      if(r.value===null){bar.classList.add("visit127-missing");bar.style.height="0";}
+      else bar.style.height=(r.value/range.max*100)+"%";
+      const value=make("span","visit127-value",r.value===null?"—":num(r.value));track.append(bar,value);
+      col.append(track,make("span","visit127-label",r.label));col.addEventListener("click",()=>select(i));buttons.push(col);bars.append(col);
+    }
+    scroll.append(bars);plot.append(axis,scroll);root.append(plot,detail,make("p","visit127-note",note));
+    const i=rows.findIndex(r=>r.key===previous);if(i>=0)select(i);
+  }
+  function renderVisitTrend127(data){
+    const grouped=visitGroups127(data?.visit_trend,scale),unit=scale==="day"?"명":"명·일";
+    const note=(scale==="day"?"일별 추정 고유 방문자":"일별 고유 방문자의 합계(연인원) · 주·월 고유 방문자 수는 기존 API 미제공")+" · 선택 기간만 포함"+(data?.visit_trend?.length===120?" · 최근 120개 날짜 제한":"")+(scale==="month"&&grouped?.length===1?" · 다른 월을 보려면 30일 또는 전체 선택":"");
+    drawVisit127("adminVisitChart",grouped?.map(g=>({key:g.key,label:scale==="month"?g.key:g.key.slice(5),full:scale==="week"?g.key+" 주 시작":g.key,value:g.visitors,extra:"기록 범위 "+g.first+"~"+g.last+" · 페이지 방문 "+(g.views===null?"미집계":num(g.views)+"회")}))??null,unit,note);
+  }
   function renderRanks(){
     const root=$("adminSchoolRanking");root.replaceChildren();
     if(!dashboard)return;
@@ -156,21 +226,10 @@
     });
   }
   function showLiveTraffic(data){
-    const count=Number(data?.active_browsers_5m);
+    const count=count127(data?.active_browsers_5m);
     $("adminOnlineCount").textContent=Number.isSafeInteger(count)&&count>=0?num(count)+"명":"집계 확인 불가";
-    const root=$("adminHourlyChart");root.replaceChildren();
-    const slots=new Map((Array.isArray(data?.hourly_visits)?data.hourly_visits:[]).map(row=>[Number(row.hour),Number(row.views)||0]));
-    const max=Math.max(1,...slots.values());
-    for(let hour=0;hour<24;hour++){
-      const views=Math.max(0,slots.get(hour)||0);
-      const col=make("div","bar-col");
-      const rect=make("div","bar-rect");
-      rect.style.height=(views?Math.max(2,Math.round(views/max*116)):0)+"px";
-      const label=make("small","hour-label",String(hour).padStart(2,"0"));
-      col.title=hour+"시–"+(hour+1)+"시 · "+num(views)+"회";
-      col.setAttribute("aria-label",col.title);
-      col.append(rect,label);root.append(col);
-    }
+    const hourly=hourly127(data);
+    drawVisit127("adminHourlyChart",hourly?.map(r=>({key:r.key,label:r.key+"시",full:r.key+"시",value:r.value,extra:r.description}))??null,"회","한국시간 · 선택 기간의 시간대별 페이지 방문 횟수 · 고유 방문자 수는 기존 API 미제공");
     const when=data?.as_of?new Date(data.as_of).toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"시각 확인 불가";
     $("adminLiveAsOf").textContent="최근 갱신 "+when+" · 30초마다 자동 확인 · 동시 접속은 5분 활동 기준 추정치";
   }
@@ -277,7 +336,7 @@
     });
     const payload=await response.json().catch(()=>({}));
     if(!response.ok||!payload.traffic)throw Error("traffic_unavailable");
-    if(seq!==liveSeq||requestedPeriod!==period)return;
+    if(seq!==liveSeq||requestedPeriod!==period||$("adminDashboard").hidden)return;
     showLiveTraffic(payload.traffic);
     renderPerformance(payload.performance);
     renderTelemetryHealth(payload.telemetry_health);
@@ -286,6 +345,7 @@
     void refreshLiveTraffic().catch(()=>{
       $("adminLiveAsOf").textContent="실시간 통계를 갱신하지 못했습니다. 연결과 관리자 인증을 확인하세요.";
       $("adminOnlineCount").textContent="확인 불가";
+      drawVisit127("adminHourlyChart",null,"회","");
       $("adminPerfAsOf").textContent="속도 통계를 갱신하지 못했습니다. 다음 갱신에서 재시도합니다.";
       renderTelemetryHealth(null);
     });
@@ -322,20 +382,20 @@
     status.textContent="집계 "+when+" · "+num(rows.length)+"개 코드 표시"+note+
       " · 과거 링크 접속 이력은 소급하지 않습니다.";
   }
-  function renderMeasurement(data){
-    const ready=data&&typeof data==='object'&&Number(data.visits)>0;
+  function renderMeasurement(data,total){
+    const state=measurement127(data,total),ready=state.ready;
     const val=(n)=>Number.isSafeInteger(n)&&n>=0?num(n):'—';
     const pct=(n,d)=>Number.isFinite(n)&&d>0?(100*n/d).toFixed(1)+'%':'—';
     const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
-    set('adminMeasurementStatus',ready?'선택 기간 · 계측 시작 이후 · 한국시간 · 추정 방문자':'미측정 또는 선택 기간에 계측 기록 없음');
+    set('adminMeasurementStatus',state.status);
     set('adminAiVisitors',ready?val(data.ai_visitors):'—');
     set('adminAiShare',ready?pct(data.ai_visitors,data.visitors):'—');
     set('adminMobileShare',ready?pct((data.devices||[]).find(x=>x.device==='mobile')?.visits||0,data.visits):'—');
-    set('adminMeasuredVisits',ready?val(data.visits):'—');
+    set('adminMeasuredVisits',state.measured===null?'—':val(state.measured));
     const labels={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',perplexity:'Perplexity',copilot:'Copilot',mobile:'모바일',desktop:'데스크톱',tablet:'태블릿',unknown:'미확인',ios:'iOS/iPadOS',android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',chromeos:'ChromeOS'};
     const label=x=>Object.hasOwn(labels,x)?labels[x]:String(x||'미확인');
     function rows(id,list,format){const root=$(id);if(!root)return;root.replaceChildren();if(!Array.isArray(list)||!list.length){root.append(make('p','empty','계측 기록 없음'));return;}for(const item of list.slice(0,366))root.append(make('p','subtle',format(item)));}
-    const sourceRows=ready?['chatgpt','gemini','claude','perplexity','copilot'].map(source=>(data.ai_sources||[]).find(x=>x.source===source)||{source,visits:0,visitors:0,devices:[]}):[];
+    const sourceRows=ready&&Array.isArray(data.ai_sources)?['chatgpt','gemini','claude','perplexity','copilot'].map(source=>data.ai_sources.find(x=>x.source===source)||(state.ai===0?{source,visits:0,visitors:0,devices:[]}:{source,visits:null,visitors:null,devices:[]})):[];
     rows('adminAiRows',sourceRows,x=>label(x.source)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회'+(x.devices?.length?' · '+x.devices.map(d=>label(d.device)+' '+val(d.visits)+'회').join(' · '):''));
     rows('adminDeviceRows',data?.devices,x=>label(x.device)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회 ('+pct(x.visits,data.visits)+') · 학교검색 페이지 방문 '+pct(x.search_visitors,x.visitors));
     rows('adminOsRows',data?.os,x=>label(x.os)+' · '+val(x.visitors)+'명 / '+val(x.visits)+'회');
@@ -379,10 +439,10 @@
   function displayDashboard(data){
     dashboard=data;
     clearReport127(formatReport127(data,period));
-    renderMeasurement(data.measurement);
+    renderMeasurement(data.measurement,data.site?.page_views);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
       ["level",data.levels],["challenge",data.challenge],["security",data.security]])fill(name,object);
-    renderChart("adminVisitChart",data.visit_trend,"views");
+    renderVisitTrend127(data);
     renderChart("adminSearchChart",data.search_trend,"searches");
     renderChart("adminGameChart",data.game_trend,"plays");
     renderRanks();renderGames();renderScores();renderAudit();renderReferralFunnel(data.referral_funnel);
@@ -390,6 +450,9 @@
   }
   async function loadMetrics(){
     const seq=++requestSeq;
+    liveSeq++;dashboard=null;
+    for(const id of ["adminVisitChart","adminHourlyChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
+    renderMeasurement(null);
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
     clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
     const {data,error}=await auth.getSession();
@@ -415,7 +478,7 @@
     scale=button.dataset.scale;
     document.querySelectorAll("[data-scale]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn===button)));
     if(dashboard){
-      renderChart("adminVisitChart",dashboard.visit_trend,"views");
+      renderVisitTrend127(dashboard);
       renderChart("adminSearchChart",dashboard.search_trend,"searches");
       renderChart("adminGameChart",dashboard.game_trend,"plays");
     }
