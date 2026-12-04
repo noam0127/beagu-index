@@ -4,13 +4,13 @@
 const core=root.BeaguHonorCore;
 if(!core)return;
 function el(tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
-function medal(p,id){
- if(!Number.isInteger(p?.count)||p.count<1||p.count>4||!core.idOK(id))return null;
+function medal(p,id,preview=false){
+ if(!Number.isInteger(p?.count)||p.count<1||p.count>4||(!preview&&!core.idOK(id)))return null;
  const kind=["","certificate","bronze","silver","gold"][p.count];
  const names=["","상장","동메달","은메달","금메달"];
- const a=el("a","beagu-honor-medal honor-"+kind);
+ const a=el(preview?"span":"a","beagu-honor-medal honor-"+kind);
  const label=names[p.count]+" · "+p.count+"개년 참여"+(p.complete===false?" · 2026 미확인":"");
- a.href=core.href(id);a.setAttribute("aria-label",label+" · 명예의 전당");a.title=label+" · 명예의 전당";
+ if(!preview)a.href=core.href(id);a.setAttribute("aria-label",label+(preview?"":" · 명예의 전당"));a.title=label+(preview?"":" · 명예의 전당");
  const ns="http://www.w3.org/2000/svg",s=doc.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 32 38");s.setAttribute("aria-hidden","true");
  function shape(tag,attrs){const n=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);s.append(n);return n;}
  if(kind==="certificate"){
@@ -321,6 +321,6 @@ function mountCompact(data){
  if(data.omittedTies)section.append(el("p","honor-status","공동순위 학교 "+data.omittedTies+"개교 추가 · 화면 표시 한도 100개교"));
  host.append(section);return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
 bootHall();
 })(window,document);
