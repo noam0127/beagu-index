@@ -1,5 +1,5 @@
 (function(){'use strict';let generation=0;const key='beagu-level-session-v1';
- const remembered=()=>{try{return sessionStorage.getItem(key)||''}catch{return ''}};
+ const remembered=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
  function invalidateCache(){generation++;document.querySelectorAll('.beagu-mbti-badge').forEach(n=>n.remove());}
  window.addEventListener('beagu:participation-logged-out',invalidateCache);window.addEventListener('beagu:level-state-change',invalidateCache);
  async function decorateCards(host,token){if(!host||!token||token!==remembered())return;const g=++generation;
