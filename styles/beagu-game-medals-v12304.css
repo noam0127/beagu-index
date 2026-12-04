@@ -360,3 +360,11 @@ body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pai
 .growth-badge-summary:focus-visible,.growth-game-value-play>a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 body.beagu-page-report #reportSchoolBasics .beagu-report-game-value-play{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%}
 body.beagu-page-report #reportSchoolBasics .beagu-report-game-value-play>#reportGamePoints{margin-inline-end:0;white-space:normal;overflow-wrap:anywhere}
+
+/* R4.1: compact local SVG medals and watermelon seed */
+.growth-badge-summary{display:flex;align-items:center;gap:4px;min-height:36px;line-height:1.35;list-style:none}
+.growth-badge-summary::-webkit-details-marker{display:none}
+.growth-badge-summary svg{flex:0 0 auto;display:block}
+.growth-badge-summary:after{content:"▾";font-size:10px}
+.growth-nationalLike .growth-badge-summary{color:#7e2452}
+#growthHonorGuide[hidden]{display:none!important}
