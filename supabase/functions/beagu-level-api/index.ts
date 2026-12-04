@@ -3,6 +3,7 @@ import {approvedHonorMembership} from '../_shared/honor-approved-membership-v123
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {readCost,readShield} from '../_shared/read-shield-v1.mjs';
+import {createReadAdmission,isLevelReadAction} from '../_shared/read-admission-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
@@ -39,6 +40,8 @@ async function check(req:Request){
  }
  return data;
 }
+// Bound concurrent read work per instance; global database budget stays authoritative.
+const readAdmission=createReadAdmission();
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -48,7 +51,12 @@ Deno.serve(async(req:Request)=>{
  let body:Record<string,unknown>;
  try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){await reader.cancel();return send({error:'TOO_LARGE'},413,origin);}raw+=decoder.decode(part.value,{stream:true});}body=JSON.parse(raw+decoder.decode());}catch{return send({error:'INVALID_JSON'},400,origin);}
  if(!body||typeof body!=='object'||Array.isArray(body))return send({error:'INVALID_BODY'},400,origin);
+ let releaseRead:(()=>void)|null=null;
  try{
+  if(isLevelReadAction(body.action)){
+   releaseRead=await readAdmission.acquire(req.signal);
+   if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
+  }
   // Anonymous public reads use a bounded shared pool, never a caller-chosen identity.
   if(['public_school_basics_2026','public_school_like_search','school_like_state'].includes(String(body.action))){
    const status=await readShield(admin,'public',readCost(body.action,body.schoolIds));
@@ -665,5 +673,6 @@ Deno.serve(async(req:Request)=>{
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
+ finally{releaseRead?.();}
 });
 

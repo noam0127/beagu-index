@@ -1,7 +1,7 @@
 -- Execute only against disposable CI database after candidate SQL.
 begin;
 set local role service_role;
-do $
+do $$
 declare
   k text := repeat('a',64);
   k2 text := repeat('b',64);
@@ -40,7 +40,7 @@ begin
       raise exception 'shared minute quota bypass';
     end if;
   end if;
-end $;
+end $$;
 reset role;
 do $$ begin
  if has_function_privilege('anon','public.beagu_consume_read_budget_v1(text,integer)','EXECUTE') or has_function_privilege('authenticated','public.beagu_consume_read_budget_v1(text,integer)','EXECUTE') then raise exception 'public RPC grant'; end if;
