@@ -292,18 +292,18 @@ function mountCompact(data){
   if(g.childNodes.length)container.append(g);
  };
  if(data.selected){
-  const row=data.selected,section=el("section","honor-panel");
-  section.append(el("h2","",row.name+"의 훈장"));
+  const row=data.selected,section=el("section","honor-panel honor-school-panel");
+  section.append(el("h2","honor-school-heading",row.name));
   const awards=el("div","honor-rank-awards");drawAwards(row,awards);section.append(awards);
-  const stats=el("div","honor-guide-grid");
+  const stats=el("div","honor-guide-grid honor-school-stats");
   for(const [label,value] of [["참여 연도 수",row.years.length+"개년"],["종합 명예포인트",row.score+" P"],["조사 명예포인트",row.participationPoints+" P"],["게임 명예포인트",row.gamePoints+" P"]]){
-   const box=el("div","honor-stat");box.append(el("strong","honor-score",value),el("span","honor-status",label));stats.append(box);
+   const box=el("div","honor-stat"+(label==="종합 명예포인트"?" honor-stat-total":""));box.append(el("strong","honor-score",value),el("span","honor-status",label));stats.append(box);
   }
   section.append(stats,el("p","honor-status",row.rank===null?"종합 순위 없음":"전국 종합 "+row.rank+"위 (동점 포함)"));
   section.append(el("h3","","역대 조사 참여 이력"));
   const years=el("div","honor-guide-grid honor-year-grid");
   for(const y of [2023,2024,2025,2026]){
-   const entry=el("div","honor-year");entry.append(el("strong","",y),el("span","honor-status",row.years.includes(y)?"참여":"확인된 기록 없음"));years.append(entry);
+   const entry=el("div","honor-year"+(row.years.includes(y)?" honor-year-present":""));entry.append(el("strong","",y),el("span","honor-status",row.years.includes(y)?"참여":"확인된 기록 없음"));years.append(entry);
   }
   section.append(years);
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+row.schoolId;section.append(link);host.append(section);
@@ -311,11 +311,11 @@ function mountCompact(data){
  }else if(core.idOK(new URLSearchParams(root.location.search).get("school_id"))){
   const section=el("section","honor-panel");section.append(el("h2","","선택 학교"),el("p","honor-status","현재 확인된 학교별 종합 집계가 없습니다."));host.append(section);
  }
- const section=el("section","honor-panel");section.append(el("h2","","전국 명예의 전당 TOP10"),el("p","honor-status","조사 참여 연도 수에 따른 명예포인트와 게임 순위 가산점의 합계입니다."));
+ const section=el("section","honor-panel honor-top-panel");section.append(el("h2","","전국 명예의 전당 TOP10"),el("p","honor-status","조사 참여 연도 수에 따른 명예포인트와 게임 순위 가산점의 합계입니다."));
  if(!data.top.length)section.append(el("p","honor-status","확인된 명예포인트가 없습니다."));
  for(const row of data.top){
-  const line=el("div","honor-rank"),name=el("a","",row.name);name.href="school-report.html?school_id="+row.schoolId;
-  line.append(el("strong","",row.rank+"위"),name,el("span","honor-score",row.score+" P"));
+  const line=el("div","honor-rank"+(row.rank<=3?" honor-rank-leading":"")),name=el("a","honor-rank-name",row.name);name.href="school-report.html?school_id="+row.schoolId;
+  line.append(el("strong","honor-rank-number",row.rank+"위"),name,el("span","honor-score",row.score+" P"));
   const awards=el("div","honor-rank-awards");drawAwards(row,awards);line.append(awards,el("p","honor-rank-breakdown",row.years.length+"개년 참여 · 조사 "+row.participationPoints+" P · 게임 "+row.gamePoints+" P"));section.append(line);
  }
  if(data.omittedTies)section.append(el("p","honor-status","공동순위 학교 "+data.omittedTies+"개교 추가 · 화면 표시 한도 100개교"));
