@@ -47,8 +47,23 @@ async function fixture(page,tracker){
   return fulfill(route,403,{error:'ACCESS_DENIED'});
  });
  const base=endpoint.replace('beagu-level-api','');
- await page.route(base+'beagu-challenge-identity',route=>route.request().method()==='OPTIONS'?route.fulfill({status:204,headers:cors}):fulfill(route,200,{participantNo:17,identityCode:'K7M9Q2X4T8',visitorId:'01234567-89ab-cdef-0123-456789abcdef',lv2Access:true}));
- await page.route(base+'beagu-referral-link-v1',route=>route.request().method()==='OPTIONS'?route.fulfill({status:204,headers:cors}):fulfill(route,200,{link:'https://baeguindex.com/survey.html?ref='+'f'.repeat(64),level:2,validReferrals:tracker.referrals??1,provisional:false}));
+ await page.route(base+'beagu-challenge-identity',route=>{
+  const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  const personal=tracker.level===2&&req.headers()['x-beagu-session']===TOKEN2;
+  if(personal)assert.equal(Object.hasOwn(req.postDataJSON(),'visitor'),false,'Personal identity must come from server session');
+  return fulfill(route,200,{participantNo:17,identityCode:'K7M9Q2X4T8',visitorId:'01234567-89ab-cdef-0123-456789abcdef',lv2Access:personal});
+ });
+ await page.route(base+'beagu-referral-link-v1',route=>{
+  const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  const personal=tracker.level===2&&req.headers()['x-beagu-session']===TOKEN2;
+  const count=tracker.referrals??1;
+  if(personal){
+   const body=req.postDataJSON();assert.equal(Object.hasOwn(body,'deviceSecret'),false,'Bound referral must be device-independent');
+   assert.equal(body.visitor,'01234567-89ab-cdef-0123-456789abcdef');assert.equal(body.identityCode,'K7M9Q2X4T8');
+   if(count<1)return fulfill(route,403,{error:'OWNERSHIP_VERIFICATION_FAILED'});
+  }
+  return fulfill(route,200,{link:'https://baeguindex.com/survey.html?ref='+'f'.repeat(64),shortLink:'https://baeguindex.com/r/#aB3_dE-9',level:personal?2:1,validReferrals:personal?count:0,provisional:personal});
+ });
  await page.route('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',route=>route.fulfill({path:require.resolve('html2canvas/dist/html2canvas.min.js'),contentType:'application/javascript'}));
 }
 async function view(page,path){
@@ -220,7 +235,9 @@ async function hiddenCards(page){
    await fs.writeFile('artifacts/participation-auth/'+cfg.name+'-certificate-download-200.png',certificateBytes);
    tracker.referrals=0;
    await view(page,'challenge.html');await headerState(page,2);
-   await page.waitForFunction(()=>document.querySelector('#challengeReferralCount')?.textContent==='0건');
+   await page.waitForFunction(()=>document.querySelector('#challengeReferralStatus')?.textContent.includes('소유자를 확인하지 못했습니다'));
+   assert.equal(await page.locator('#challengeReferralCount').innerText(),'확인 중');
+   assert.equal(await page.locator('#capture').isDisabled(),true,'Revoked referral cannot produce a personal certificate');
    assert.equal(await page.locator('#certificateColleagues').isHidden(),true);
    assert.equal(await page.locator('#certificateThanks').isHidden(),true);
    assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
