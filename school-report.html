@@ -1449,6 +1449,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       '';
   }
   function clearTierItems(){
+    clearHonorMembership();
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     if(!state.school||state.demo)return;
@@ -1554,7 +1555,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     const beaguLoadingTask=latestOnly?null:window.BeaguLoading?.start('승인된 학교 상세자료를 불러오는 중…');
     try {
     if(!/^[A-Z0-9]{7}$/.test(id)||state.tier===0||!state.authToken)return;
-    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken;
+    const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken,honorTicket=++honorGeneration;
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     try{
       const r=await tierCall('school',{schoolId:id,viewLevel:requested});
@@ -1562,6 +1563,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       if(Number(r.level)!==requested)throw Error('REPORT_TIER_MISMATCH');
       const p=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
+      if(honorContextCurrent(honorTicket,serial,id,requestToken))state.honorMembership=p.honorParticipation2026??null;
       const latest=requested===2?r.editedPercentile:null;state.years['2026'].percentile=typeof latest==='number'&&latest>=0&&latest<=100?latest:null;state.years['2026'].approved=requested===2&&(state.years['2026'].percentile!==null||Array.isArray(r.schoolQuestionResults2026)&&r.schoolQuestionResults2026.length>0);
       state.years['2026'].commonPercentile=null;
       if(!latestOnly)state.participationYears=Array.isArray(r.participationYears)?r.participationYears.filter(y=>y===2025):[];
@@ -1656,6 +1658,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
       render();
     }catch(error){
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested)return;
+      clearHonorMembership();
       if(error.status===401||error.status===403){
         state.authLevel=0;state.authToken='';saveToken('');
         state.tier=0;clearTierItems();tierUI();render();$('tierCodePanel').hidden=false;
@@ -1781,10 +1784,10 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     document.addEventListener('click',e=>{if(!e.target.closest('.search-surface'))$('suggestions').hidden=true});
     let refreshing2026=false;
     async function refreshVisible2026(){
-      if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier!==2||state.selected!==2026||!state.school)return;
+      if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier!==2||!state.school)return;
       refreshing2026=true;
       const id=String(state.school.school_id);
-      try{await Promise.all([publicYearDB(id,true),protectedReport(id,true)]);}
+      try{if(state.selected===2026)await Promise.all([publicYearDB(id,true),protectedReport(id,true)]);else await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
@@ -1859,6 +1862,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     }
   }
   function showSchool(school,years){
+    clearHonorMembership();
     const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     const factsHost=$('reportPublicBasics2026');factsHost.querySelector('.beagu-historical-mean')?.remove();factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null);
@@ -1867,6 +1871,23 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
+  let honorGeneration=0;
+  function clearHonorMembership(){
+    honorGeneration++;state.honorMembership=null;
+    document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());
+  }
+  function honorContextCurrent(g,serial,id,token){return g===honorGeneration&&serial===state.reportSerial&&String(state.school?.school_id)===id&&state.tier===2&&state.authLevel===2&&!!token&&state.authToken===token&&remembered()===token&&!document.hidden&&!state.demo;}
+  function renderHonorMembership(){
+    const s=state.school;if(!s)return;
+    const level=state.authToken&&state.authToken===remembered()&&!state.demo?Math.min(state.tier,state.authLevel||0):0;
+    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,level===2&&!document.hidden?state.honorMembership:null);
+  }
+  async function refreshHonorOnly(id){
+    const g=++honorGeneration,serial=state.reportSerial,token=state.authToken;
+    if(!honorContextCurrent(g,serial,id,token))return;
+    try{const p=await tierCall('percentiles',{schoolIds:[id],viewLevel:2});if(!honorContextCurrent(g,serial,id,token))return;state.honorMembership=p.honorParticipation2026??null;renderHonorMembership();}
+    catch{if(honorContextCurrent(g,serial,id,token)){clearHonorMembership();renderHonorMembership();}}
+  }
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
     if(document.hidden){registeredMbtiDetail?.clear();return;}
@@ -1875,15 +1896,14 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
     void registeredMbtiDetail.refresh();
   }
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
-  window.addEventListener('beagu:level-state-change',()=>registeredMbtiDetail?.clear());
-  window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();state.reportSerial++;});
+  window.addEventListener('beagu:level-state-change',()=>{registeredMbtiDetail?.clear();clearHonorMembership();});
+  window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();clearHonorMembership();state.reportSerial++;});
   window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();}});
-  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(!document.hidden&&state.school)refreshRegisteredMbti();});
+  document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();});
   function render(){if(!state.school)return;
     refreshRegisteredMbti();
     const s=state.school;
-    // 2026 honor participation remains locked pending an approved source contract.
-    window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),state.authToken===remembered()?Math.min(state.tier,state.authLevel||0):0,state.publicParticipationByYear,null);
+    renderHonorMembership();
     window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:Math.min(state.tier,state.authLevel||0),demo:state.demo});
     const promptPanel=$('schoolAiQuestions');
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
