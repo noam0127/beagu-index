@@ -32,13 +32,16 @@ function publicSlot(parent,cls){
 }
 function card(node,record,policy){
  if(!node)return 0;
- const host=publicSlot(node.querySelector(".glory-record-years"),"beagu-honor-card-slot");
+ const heading=node.querySelector(".school-name");
+ const host=publicSlot(heading,"beagu-honor-card-slot");
+ const name=heading?.querySelector(":scope > .school-name-text");
+ if(host&&name&&name.nextElementSibling!==host)name.after(host);
  if(node.dataset.schoolId!==record?.schoolId||Number(node.dataset.accessLevel)!==policy?.level)return showPublicParticipation(host,"");
  return showPublicParticipation(host,node.dataset.schoolId);
 }
 function detail(hero,record,policy,context){
  if(!hero)return 0;
- const host=publicSlot(hero.querySelector(".hero-foot"),"beagu-honor-detail-slot");
+ const host=publicSlot(hero.querySelector(".beagu-report-name-row"),"beagu-honor-detail-slot");
  if(context?.schoolId!==record?.schoolId||context?.level!==policy?.level)return showPublicParticipation(host,"");
  return showPublicParticipation(host,context.schoolId);
 }
