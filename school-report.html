@@ -1355,13 +1355,29 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
   const requiredTier=item=>state.selected===2026?2:1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
   const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
   const saveToken=t=>{try{if(t)localStorage.setItem(TIER_SESSION_KEY,t);else localStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
+  // R2: deduplicate concurrent reads within one school, tier and session.
+  // Do not cache completed protected data or deduplicate mutations.
+  const pendingReportReads=new Map();
+  const reportReadActions=new Set(['verify','school','percentiles','survey_comparisons']);
   async function tierCall(action,other={}){
-    const response=action==='verify'&&state.authToken&&Object.keys(other).length===0&&typeof window.BeaguVerifyLevelSession==='function'
-      ?await window.BeaguVerifyLevelSession(state.authToken):await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
-      method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':state.authToken},
-      body:JSON.stringify({action,...other})
-    });
-    const body=await response.json().catch(()=>({}));
+    const token=state.authToken,requestBody=JSON.stringify({action,...other});
+    const requestKey=token&&reportReadActions.has(action)?JSON.stringify([token,state.reportSerial,state.tier,requestBody]):null;
+    let task=requestKey?pendingReportReads.get(requestKey):null;
+    if(!task){
+      task=(async()=>{
+        const response=action==='verify'&&token&&Object.keys(other).length===0&&typeof window.BeaguVerifyLevelSession==='function'
+          ?await window.BeaguVerifyLevelSession(token):await fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{
+            method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':token},body:requestBody
+          });
+        return {response,body:await response.json().catch(()=>({}))};
+      })();
+      if(requestKey){
+        pendingReportReads.set(requestKey,task);
+        const release=()=>{if(pendingReportReads.get(requestKey)===task)pendingReportReads.delete(requestKey);};
+        void task.then(release,release);
+      }
+    }
+    const {response,body}=await task;
     if(!response.ok){const error=new Error(body.error||'서버 연결 오류');error.status=response.status;throw error}
     return body;
   }
@@ -1619,7 +1635,7 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       // projection must not turn a successful school read into a survey failure.
       let honorProjection=null;
       try{
-        honorProjection=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
+        if(requested===2)honorProjection=await tierCall('percentiles',{schoolIds:[id],viewLevel:requested});
       }catch(error){
         // Authentication/authorization failure still invalidates protected data.
         if(error.status===401||error.status===403)throw error;
@@ -1854,7 +1870,9 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{min-width:0;whit
       if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier!==2||!state.school)return;
       refreshing2026=true;
       const id=String(state.school.school_id);
-      try{if(state.selected===2026)await Promise.all([publicYearDB(id,true),protectedReport(id,true)]);else await refreshHonorOnly(id);}
+      // The public latest-only path performs no 2026 database read; its
+      // extra render can clear the signed read's error state.
+      try{if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
