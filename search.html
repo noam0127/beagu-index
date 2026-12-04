@@ -584,7 +584,19 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   });
   prevPage.addEventListener('click',()=>{if(page>0){page-=1;loadSchools(false);}});
   nextPage.addEventListener('click',()=>{page+=1;loadSchools(false);});
-  if(homeSearchQuery)void loadSchools(true);
+  const honorReturn=window.BeaguHonorReturn;
+  honorReturn?.bind(()=>({surface:'search',mode,q:searchInput.value,region:regionSelect.value,office:officeSelect.value,sort:publicSort.value,direction:sortDirection,page}));
+  const back=honorReturn?.consume('search');
+  if(back){
+    mode=back.mode;schoolPanel.hidden=mode!=='school';regionPanel.hidden=mode!=='region';schoolTab.setAttribute('aria-selected',String(mode==='school'));regionTab.setAttribute('aria-selected',String(mode==='region'));
+    searchInput.value=back.q;
+    if([...regionSelect.options].some(o=>o.value===back.region))regionSelect.value=back.region;
+    populateOffices(regionSelect.value);
+    if([...officeSelect.options].some(o=>o.value===back.office))officeSelect.value=back.office;
+    if([...publicSort.options].some(o=>o.value===back.sort))publicSort.value=back.sort;
+    sortDirection=back.direction;syncSortDirection();page=back.page;
+    void loadSchools(false).then(()=>honorReturn.restoreScroll(back));
+  }else if(homeSearchQuery)void loadSchools(true);
 </script>
 <script>
   (() => {
@@ -678,7 +690,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=12310-split1"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=12311-r5"></script>
 <script defer src="js/beagu-region-interest-v1.js?v=12309-session"></script>
 </body>
 </html>
