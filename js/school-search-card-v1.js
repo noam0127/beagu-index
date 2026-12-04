@@ -273,15 +273,19 @@
    activationEvents.set(open,event);
    try{open.click();}finally{activationEvents.delete(open);}
   });
-  actions.append(mbti,experience);
+  actions.append(mbti);
   card.append(actions);
   const points=el('div','glory-points');
   const ranked=Object.prototype.hasOwnProperty.call(school,'game_points');
   const known=Number.isSafeInteger(school.game_points)&&school.game_points>=0;
   const amount=el('strong','glory-points-value',level<1?'Lv.1+':known?school.game_points.toLocaleString('ko-KR')+'점':ranked?'자료 없음':'—');
   if(level>=1&&!ranked)amount.dataset.schoolGamePoints=String(school.school_id);
-  points.append(el('span','glory-points-label','🏆 게임 누적점수'),amount);
-  card.append(points,el('div','glory-record-years'));
+  const gameValuePlay=el('span','growth-game-value-play');
+  gameValuePlay.append(amount,experience);
+  points.classList.add('growth-game-points-row');
+  points.append(el('span','glory-points-label','🏆 게임 누적점수'),gameValuePlay);
+  const honorSlot=el('section','growth-honor-slot');honorSlot.dataset.growthHonorSlot='';honorSlot.hidden=true;
+  card.append(points,honorSlot,el('div','glory-record-years'));
   updateRecordedYears(card,[]);
   if(detail)card.append(detail);
   const publishedYears=(percentile.dataset.publishedYears||'').split(',');
