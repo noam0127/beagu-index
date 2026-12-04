@@ -13,8 +13,9 @@ const labels=['홈','지역검색','학교비교','교직문화 리포트','Q&A'
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.20.10')>=0;
+const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=[links[0],links[1],links[2],links[6],links[5],'survey.html',links[9]];
-const mobileLabels=['학교검색','지역검색','비교','게임','챌린지','조사 참여','커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[links[3],links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
 const mobileHiddenLabels=minimal=>[labels[3],labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
 const humanLinks=[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]];
@@ -61,7 +62,7 @@ const server=http.createServer((req,res)=>{
    const brandBounds=await wordmark.evaluate(a=>{const b=a.getBoundingClientRect(),s=a.querySelector('.beagu-unified-name').getBoundingClientRect();return {left:b.left,right:b.right,height:b.height,textLeft:s.left,textRight:s.right};});
    assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&Math.round(brandBounds.height*100)/100>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileIntegrated&&!robot&&width<=768?[...mobileHidden(minimal),...mobileVisible]:uiHotfix&&!robot?expectedMenu(minimal):minimal?[...links,'survey.html','methodology.html','release-policy.html']:links,file+' preserved navigation routes');
-   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&width<=768?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?['조사 참여','자료 해석','공개 정책']:[])]:minimal?[...labels,'조사 참여','자료 해석','공개 정책']:labels,file+' labels match');
+   assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&width<=768?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...labels,'조사 참여','자료 해석','공개 정책']:labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
    // v1.15.06: computed style on all public pages in both rendering modes.
    const comfort=await page.evaluate(()=>{
