@@ -126,7 +126,9 @@ assert.ok(challenge.indexOf('id="challengeAccessCode"')<challenge.indexOf('id="c
 assert.match(read('js/challenge.js'),/BeaguChallengeProgress\.refresh/);
 assert.match(read('js/visit-stats.js'),/beagu-telemetry-v2/,'Preserve preexisting visit accounting via Edge');
 assert.match(read('js/visit-stats.js'),/sessionStorage/,'Browser session fallback');
-assert.match(read('js/visit-stats.js'),/invokeTelemetry\(\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\}\)/,'Reuse one event for retries');
+const visitRetrySource=read('js/visit-stats.js');
+assert.match(visitRetrySource,/const current=\{body:\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\},day:day\(\)\}/,'Capture event and dimensions once');
+assert.match(visitRetrySource,/for\(const item of \[\.\.\.queue\]\)\{\s*for\(let attempt=0;[\s\S]*?await invokeTelemetry\(item\.body\)/,'Reuse queued event body for retries');
 assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent visit totals');
 assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
 assert.doesNotMatch(home,/방문한 선생님/);
@@ -178,13 +180,13 @@ const counts=['today','month','total'].map(stat=>({dataset:{stat},textContent:'�
 const storedVisitor='11111111-1111-4111-8111-111111111111';
 const visitCalls=[],removedKeys=[],storedKeys=[];
 const visitScope={AbortController,setTimeout,clearTimeout,
- window:{setTimeout:()=>0,setInterval:()=>0},
+ window:{setTimeout:()=>0,setInterval:()=>0,addEventListener(){}},
  document:{querySelectorAll:()=>counts,addEventListener:()=>{},visibilityState:'visible'},
  localStorage:{getItem:()=>storedVisitor,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
  sessionStorage:{getItem:()=>null,setItem:k=>storedKeys.push(k),removeItem:k=>removedKeys.push(k)},
  crypto:{randomUUID:()=> '22222222-2222-4222-8222-222222222222'},
  location:{pathname:'/'},
- supabaseClient:{functions:{invoke:async(name,{body})=>{
+ supabaseClient:{auth:{getSession:async()=>({data:{session:null},error:null})},functions:{invoke:async(name,{body})=>{
   visitCalls.push({name,args:body});
   return {data:{today:'7',month:91,total:'1000'},error:null};
  }}}

@@ -2618,6 +2618,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 119,
+      "version": "v1.23.13",
+      "name": "안정적인 코트",
+      "scope": "안정적인 코트 · 방문 기록 동일 UUID 재전송 및 제한된 익명 임시 보관 · 순위 동시 요청 병합 및 방문 집계 경량화 후보(서버 적용 별도 승인) · 기존 통계 비공개·권한·계측 유지",
+      "scope_type": "telemetry-ranking-stability",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.23.13-stable-after-v12312",
+      "baseline_sha": "d55327a7be0d88cfa0e68affbf0c2ed002e372ef",
+      "dependencies": [
+        "v1.23.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
