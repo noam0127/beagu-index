@@ -43,13 +43,13 @@ async function refreshCards(host){
   const totals=await readTotals(nodes.map(n=>n.dataset.schoolGamePoints));
   if(hostRequests.get(host)!==request)return;
   for(const n of nodes){
-   if(!n.isConnected||!host.contains(n)||Number(n.closest('.school-card')?.dataset.accessLevel)<1)continue;
+   if(!n.isConnected||!host.contains(n)||![1,2].includes(Number(n.closest('.school-card')?.dataset.accessLevel)))continue;
    const v=totals.get(n.dataset.schoolGamePoints);
    n.textContent=v===undefined?'자료 없음':v.toLocaleString('ko-KR')+' P';
    n.title='보존된 과거 점수와 집계 시작 이후 검증된 점수의 합계 · 삭제된 과거 기록 제외';
    n.setAttribute('aria-label',n.textContent+' · '+n.title);
   }
- }catch(_){if(hostRequests.get(host)===request)for(const n of nodes)if(n.isConnected&&host.contains(n)&&Number(n.closest('.school-card')?.dataset.accessLevel)>=1&&n.textContent==='—')n.textContent='불러오기 실패';}finally{if(hostRequests.get(host)===request)hostRequests.delete(host);}
+ }catch(_){if(hostRequests.get(host)===request)for(const n of nodes)if(n.isConnected&&host.contains(n)&&[1,2].includes(Number(n.closest('.school-card')?.dataset.accessLevel))&&n.textContent==='—')n.textContent='불러오기 실패';}finally{if(hostRequests.get(host)===request)hostRequests.delete(host);}
 }
 window.BeaguSchoolGamePoints=Object.freeze({readTotals,rank,refreshCards});
 })();
