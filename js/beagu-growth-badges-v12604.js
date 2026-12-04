@@ -39,7 +39,9 @@
       nationalIds.add(row.schoolId);nationalRanks.add(row.rank);
       entry(row.schoolId).nationalLike=Object.freeze({...badge,rank:row.rank,region:row.region});
     }
-    if(snapshot.nationalLikes.length!==Math.min(3,snapshot.likes.length)||[...nationalRanks].some((_,i)=>!nationalRanks.has(i+1)))return null;
+    // Every national top-three member must be among its regional top three.
+    const expectedNational=[...snapshot.likes].sort((a,b)=>b.count-a.count||(a.schoolId<b.schoolId?-1:a.schoolId>b.schoolId?1:0)).slice(0,3);
+    if(snapshot.nationalLikes.length!==expectedNational.length||expectedNational.some((r,i)=>!snapshot.nationalLikes.some(x=>x.rank===i+1&&x.schoolId===r.schoolId&&x.count===r.count&&x.region===r.region)))return null;
     for(const [id,e] of result){
       e.quarters=(e.view?.quarters||0)+Math.max(e.like?.quarters||0,e.nationalLike?.quarters||0);
       result.set(id,Object.freeze({...e,points:e.quarters/4}));
