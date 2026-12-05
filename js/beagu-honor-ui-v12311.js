@@ -85,8 +85,10 @@ function mountHall(payload){
   const awards=el("div","honor-selected-awards");section.append(awards);
   const badgeHost=el("span","beagu-honor-public-hall-slot");awards.append(badgeHost);showPublicParticipation(badgeHost,id);
   const trophies=el("div","beagu-game-medals honor-selected-trophies");awards.append(trophies);wireTrophies(trophies,id,payload.gameSnapshot,payload.policy.level);
+  const note=el("p","honor-status honor-selected-status");section.append(note);
   if(selected.score!==null)section.append(el("p","honor-score","종합 명예포인트 "+selected.score+" P"));
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;section.append(link);host.append(section);
+  mountPublicHallTrophies(awards,note,id,accessEpoch);
  }
  return !!selected;
 }
@@ -210,10 +212,31 @@ function listTrophies(item,id,level,currentLevel){
  }).catch(()=>host.remove());
 }
 let compactDisplayed=false,hallManaged=false;
-function hallTrophy(link,award){
- const item=el("div","honor-award-item");item.dataset.beaguHonorProtected="1";
+function hallTrophy(link,award,isPublic=false){
+ const item=el("div","honor-award-item");if(!isPublic)item.dataset.beaguHonorProtected="1";
  item.append(link,el("strong","honor-award-name",core.labels[award.key]||award.label),el("span","honor-award-condition","해당 분야 전국 TOP10 · "+award.rank+"위"));
  return item;
+}
+// The official game TOP10 snapshot is already public; no honor_hall session or survey data is used.
+let publicHallRankLoader=null;
+function mountPublicHallTrophies(awards,note,id,ticket){
+ if(!core.idOK(id))return;
+ const api=root.BeaguGameRankSnapshot,reader=root.BeaguOfficialSchoolRankReader,medals=root.BeaguGameMedals;
+ const current=()=>ticket===accessEpoch&&awards.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id;
+ if(!api?.createLoader||typeof reader!=="function"||!medals?.select||!medals?.linkAward){note.textContent="공개 게임 순위 자료 확인 불가";return;}
+ if(!publicHallRankLoader)publicHallRankLoader=api.createLoader(reader);
+ note.textContent="학교별 게임 트로피 확인 중";
+ void publicHallRankLoader.load().then(snapshot=>{
+  if(!current())return;
+  const found=medals.select(snapshot,id),g=el("span","beagu-game-medals honor-selected-trophies");
+  for(const award of found){
+   const link=medals.linkAward(id,award,core.href(id,award.key));
+   if(link){link.href="arcade-history.html?rank="+encodeURIComponent(award.key);g.append(hallTrophy(link,award,true));}
+  }
+  awards.querySelectorAll(":scope > .honor-selected-trophies").forEach(n=>n.remove());
+  if(g.childNodes.length)awards.append(g);
+  note.textContent=g.childNodes.length?"":"획득한 게임 트로피 없음";note.hidden=!!g.childNodes.length;
+ }).catch(()=>{if(current()){note.hidden=false;note.textContent="공개 게임 순위 자료 확인 불가";}});
 }
 function setHallStatus(state){
  const host=doc.getElementById("honor-live");if(!host)return;
@@ -226,6 +249,7 @@ function setHallStatus(state){
  const note=el("p","honor-status honor-selected-status",messages[state]||"현재 확인된 학교별 종합 집계가 없습니다.");school.append(note);
  const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;school.append(link);host.append(school);
  showPublicParticipation(badge,id);
+ mountPublicHallTrophies(awards,note,id,ticket);
  void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id);});
 }
 function bootHall(){
@@ -233,7 +257,8 @@ function bootHall(){
  const epoch=accessEpoch,id=new URLSearchParams(location.search).get("school_id");
  if(!core.idOK(id))return;
  void loadHistorical().then(ok=>{
-  if(epoch!==accessEpoch||!ok||compactDisplayed||hallManaged)return;
+  if(epoch!==accessEpoch||compactDisplayed||hallManaged)return;
+  if(!ok){setHallStatus("unavailable");return;}
   const record=historicalRecord(id,0);
   mountHall({policy:historicalPolicy(0),schools:record?[{...record,name:"선택 학교"}]:[]});
  });
@@ -313,6 +338,7 @@ function mountCompact(data){
   }
   section.append(years);
   const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+row.schoolId;section.append(link);host.append(section);
+  if(!row.awards.length){const note=el("p","honor-status honor-selected-status");awards.after(note);mountPublicHallTrophies(awards,note,row.schoolId,ticket);}
   selectedGameRecords(section,row,ticket);
  }else if(core.idOK(new URLSearchParams(root.location.search).get("school_id"))){
   setHallStatus("unavailable");return true;
