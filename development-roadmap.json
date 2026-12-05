@@ -2917,6 +2917,30 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 132,
+      "version": "v1.28.04.01",
+      "name": "빛나는 기본카드",
+      "scope": "빛나는 기본카드 · 기본카드 비교 모집단 안내 삭제 및 등록 2026 학교별 자료 존재 여부 공개 명부 복구. 전체 레벨 참여 훈장·4개년 금메달 표시, 기존 조사 내용 열람 권한 및 철회 유지. 기존 서버 함수와 집계 JSONB 재사용. 금메달은 밝은 황금색, 동메달은 짙은 적갈색으로 구분.",
+      "scope_type": "public-participation-medal-card-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.28.04.01-card-metadata",
+      "baseline_sha": "ba4565b1bcbd235145df87c3cea125d0e364c2c6",
+      "dependencies": [
+        "v1.28.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ],
+      "pr": 433
     }
   ],
   "source_manifest": {
