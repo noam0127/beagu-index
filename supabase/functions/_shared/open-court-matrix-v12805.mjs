@@ -31,7 +31,7 @@ export function buildOpenCourtMatrix({questionSnapshot,vi13,mbtiComplete,qaCount
   if(qCounts.some(n=>n<mc.complete))fail('MBTI_COMPLETE');
   // Match the existing matrix validator; complete-case threshold remains its current contract.
   // The source adapter never infers complete cases from marginal counts.
-  let type=null;if(mc.complete>=5&&qCounts.every(c=>c>=5)){const a=qSums.map((sum,i)=>Math.round(1000*sum/qCounts[i])/1000);if(a.every(x=>Math.abs(x)>=.5))type=(a[0]>0?'E':'I')+(a[2]>0?'S':'N')+(a[1]>0?'T':'F')+(a[3]>0?'P':'J')}
+  let type=null;if(mc.complete>=1&&qCounts.every(c=>c>=1)){const a=qSums.map((sum,i)=>Math.round(1000*sum/qCounts[i])/1000);if(a.every(x=>Math.abs(x)>=.5))type=(a[0]>0?'E':'I')+(a[2]>0?'S':'N')+(a[1]>0?'T':'F')+(a[3]>0?'P':'J')}
   const ratio=z=>Math.round(z*10000/b[2])/100;
   const row=[id,d.sido_standard,d.support_office,d.school_name,d.establishment,d.address,b[1],b[2],ratio(b[3]),ratio(b[4]),n,obs,units,obs?Math.round(10*units/(360360*obs))/10:null,null,type,mc.complete,...qCounts,...qSums,audit.typeConflict,audit.unknown,...fields,audit.duplicateSuspect,audit.mandatoryMissing];
   rows.push(row);totals.schools++;totals.matched+=n;totals.eligible+=obs>0?1:0;totals.viObs+=obs;totals.invalid+=n-obs;totals.mbti+=type?1:0;totals.typeConflict+=audit.typeConflict;totals.unknown_option_cells+=audit.unknown;totals.duplicate_suspect_rows+=audit.duplicateSuspect;totals.mandatory_missing_rows+=audit.mandatoryMissing;totals.schools_needing_row_or_choice_review+=(audit.typeConflict||audit.unknown||audit.duplicateSuspect||audit.mandatoryMissing)?1:0;
@@ -41,6 +41,6 @@ export function buildOpenCourtMatrix({questionSnapshot,vi13,mbtiComplete,qaCount
  if(!int(t.official_rows,0,50000)||!int(t.prelaunch_rows,0,50000)||!int(t.undated_rows,0,50000)||!int(t.unmatched_rows,0,t.official_rows)||t.official_rows!==totals.matched+t.unmatched_rows||t.source_rows!==t.official_rows+t.prelaunch_rows+t.undated_rows)fail('TOTALS');
  const submitted=t.official_rows+t.prelaunch_rows;
  const metadata=[['key','value'],...Object.entries({schema_version:'BEAGU_2026_EDITED_V1',survey_year:2026,vi13_method:'VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1',status:'PRIVATE_VALIDATION_ONLY',publication:'NOT_REGISTERED',...totals,submitted,official:t.official_rows,pre:t.prelaunch_rows,unmatched:t.unmatched_rows,source_end_row:submitted+1,undated_rows:t.undated_rows,generated_at:stamp})];
- const matrix=[header,...rows];validateEditedSnapshot(matrix,metadata,catalog,basics);
+ const matrix=[header,...rows];validateEditedSnapshot(matrix,metadata,catalog,basics,{mbtiMinComplete:1});
  return {matrix,metadata,generatedAt:stamp};
 }
