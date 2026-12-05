@@ -149,6 +149,9 @@ body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0
 .beagu-page-honor .honor-school-panel .honor-award-art .beagu-game-medal{width:clamp(42px,13vw,66px);height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
 .beagu-page-honor .honor-school-panel .honor-award-art .beagu-game-medal svg{width:100%;height:auto;max-height:52px;flex:none}
 .beagu-page-honor .honor-school-panel .honor-award-art .beagu-game-medal span{height:15px;min-height:15px;width:80%;font-size:10px}
+/* v1.29.05.02: TOP10 is wider than the numeric rank labels. */
+.beagu-page-honor .honor-school-panel .honor-award-art .beagu-game-medal.navy span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:max-content;padding:1px 4px;font:800 9px/1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap;text-align:center}
+
 .beagu-page-honor .honor-school-panel .honor-award-art>svg{width:54px;height:65px;max-width:100%;filter:drop-shadow(0 2px 1px #73582d38)}
 .beagu-page-honor .honor-school-panel .honor-gold .honor-award-art{color:#F7C928}
 .beagu-page-honor .honor-school-panel .honor-silver .honor-award-art{color:#54677d}
