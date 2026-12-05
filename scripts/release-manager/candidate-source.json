@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.27.00",
-  "name": "기록하는 코트",
-  "summary": "기록하는 코트 · 참여•통계에서 2023~2025 기존 공개 누적 18,797건·4,177개교 우선 표시, 미확정 상세 통계 보류, 기존 2026 설문·공개 누적 집계 유지 · 상세 JSONB 조회 제외 · 서버 변경 없음 · 빛나는 코트의 명부 및 서버 활성화 별도 승인 조건 유지 · 간결한 코트 직접 후속, v1.26.04 제외",
-  "branch": "dev/v1.27.00-recording-court-light-after-v12605",
+  "version": "v1.27.00.01",
+  "name": "빛나는 명예",
+  "summary": "빛나는 명예 · 명예의 전당 상단 도감 버튼 및 종합 TOP10 영역 삭제, 선택 학교 훈장·상장·트로피 중앙 배치와 획득 조건 표시, 학교 미선택 시 종합 조회 차단 · 기존 학교별 집계·권한·도감 유지 · 서버 변경 없음",
+  "branch": "patch/v1.27.00.01-honor-r3",
   "baseline": {
-    "version": "v1.26.05",
-    "sha": "99c2cb0199bbfadcb7ce65df4d0bb1740a18da66"
+    "version": "v1.27.00",
+    "sha": "71756b28d66e43e298c0f9d2ce26f0f4e6d4d827"
   },
-  "scope_type": "recording-court-light",
+  "scope_type": "honor-hall-selected-school-patch",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
