@@ -30,7 +30,7 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
  if(!plan?.freshVI13||!Array.isArray(plan.schools)||!Array.isArray(matrix)||!Array.isArray(prepared?.rows)||!scopePolicy||typeof filterEdited2026Results!=='function')fail('COMPLETE_SOURCE_REQUIRED');
  const rows=prepared.rows,byId=new Map(rows.map(r=>[r.school_id,r])),matrixById=new Map(matrix.slice(1).map(r=>[r[0],r]));
  if(byId.size!==rows.length||matrixById.size!==rows.length)fail('DUPLICATE_EDITION');
- const held=new Set(heldIds);
+ const held=new Set(heldIds),planById=new Map(plan.schools.map(s=>[s.school_id,s]));
  const missing=plan.schools.filter(s=>(s.retainExisting||s.percentileCandidate!==null)&&!byId.has(s.school_id)&&!held.has(s.school_id));
  if(missing.length)fail('COMPLETE_SOURCE_MISSING_SCHOOLS');
  const allowed=new Set(scopePolicy.questionIds||[]),rules=scopePolicy.questionRules||{};
@@ -39,7 +39,7 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
  // In absence of field-specific rules, omit only that item.
  const output=rows.map(row=>{
   const raw=matrixById.get(row.school_id);if(!raw)fail('MATRIX_SCOPE');
-  const p=plan.schools.find(s=>s.school_id===row.school_id);
+  const p=planById.get(row.school_id);
   // VI13 ranking and matrix must share a comparison cohort; no hybrid percentile calculation.
   if(p?.percentileCandidate!==null&&p?.percentileCandidate!==undefined&&row.percentile!==p.percentileCandidate)fail('PERCENTILE_COHORT_MISMATCH');
   const questions=filterEdited2026Results(row.questions).filter(q=>{
@@ -61,10 +61,11 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
  // Private type aggregates from a different membership cannot be carried across.
  // Keep them private and recompute after the field/scope projection is consistent.
  const schoolDraft={...prepared.schoolDraft,schools,aggregates:{}};
- const privateDraft={...prepared.privateDraft,aggregates:{}};
+ const allTypesPreserved=Object.keys(schools).every(id=>JSON.stringify(schools[id])===JSON.stringify(prepared.schoolDraft.schools[id]));
+ const privateDraft={...prepared.privateDraft,aggregates:allTypesPreserved?prepared.privateDraft.aggregates:{}};
  return {...prepared,rows:output,schoolDraft,privateDraft,verification:{...prepared.verification,eligible:output.filter(r=>r.percentile!==null).length}};
 }
-export async function runOpenCourtHourly({now=Date.now(),lastSuccessAt=null,readSources,readCompleteMatrix,prepare,register,scopePolicy,verifiedScopeRevision,catalog,filterEdited2026Results,hash}){
+export async function runOpenCourtHourly({now=Date.now(),lastSuccessAt=null,readSources,readCompleteMatrix,prepare,register,scopePolicy,verifiedScopeRevision,catalog,filterEdited2026Results,buildComparisons,hash}){
  if(typeof readSources!=='function'||typeof readCompleteMatrix!=='function'||typeof prepare!=='function'||typeof register!=='function'||typeof hash!=='function')fail('DEPENDENCIES');
  if(lastSuccessAt!==null&&(!Number.isFinite(Date.parse(lastSuccessAt))||Date.parse(lastSuccessAt)>now))fail('LAST_SUCCESS_TIME');
  if(lastSuccessAt!==null&&now-Date.parse(lastSuccessAt)<3600000)return {status:'SKIPPED_HOURLY'};
@@ -78,9 +79,10 @@ export async function runOpenCourtHourly({now=Date.now(),lastSuccessAt=null,read
  const candidate=reconcileCompleteEdition({plan,prepared,matrix:full.matrix,scopePolicy,catalog,filterEdited2026Results,heldIds:source.heldIds});
  // No loss of existing published comparisons or MBTI research on a routine refresh.
  // R5 integration must provide a consistent recomputation or keep old edition active.
- if(source.hasPublishedComparisons||source.hasPrivateTypeAggregates)return {status:'COMPARISON_REBUILD_REQUIRED',counts:plan.counts};
- const sourceRevision=await hash(JSON.stringify([scopePolicy.revision,source.vi13At,full.generatedAt,candidate.rows,candidate.schoolDraft.schools]));
+ const comparisons=typeof buildComparisons==='function'?buildComparisons(full.matrix,scopePolicy):null;
+ if(source.hasPublishedComparisons&&comparisons===null)return {status:'COMPARISON_REBUILD_REQUIRED',counts:plan.counts};
+ const sourceRevision=await hash(JSON.stringify([scopePolicy.revision,candidate.rows,candidate.schoolDraft.schools,candidate.privateDraft.aggregates,comparisons]));
  if(sourceRevision===source.lastSourceRevision)return {status:'UNCHANGED',counts:plan.counts};
- const result=await register({prepared:candidate,scopePolicy,verifiedScopeRevision,sourceRevision,expectedEdition:source.expectedEdition,comparisons:null});
+ const result=await register({prepared:candidate,scopePolicy,verifiedScopeRevision,sourceRevision,expectedEdition:source.expectedEdition,comparisons});
  return {status:'PUBLISHED',counts:plan.counts,edition:result.edition,schools:result.schools};
 }
