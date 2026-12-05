@@ -22,7 +22,12 @@ const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).jo
 const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode(s))));
 const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const cors=(origin:string)=>({'Access-Control-Allow-Origin':allowed.has(origin)?origin:'https://baeguindex.com','Access-Control-Allow-Headers':'content-type, x-beagu-session, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'86400','Vary':'Origin'});
-const send=(body:unknown,status:number,origin:string)=>new Response(JSON.stringify(body),{status,headers:{...cors(origin),'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const send=(body:unknown,status:number,origin:string)=>{
+ if(status===503&&body&&typeof body==='object'&&'error' in body){
+  const reason=String(body.error);if(/^[A-Z_]{1,64}$/.test(reason))console.warn('beagu-level-api unavailable',reason);
+ }
+ return new Response(JSON.stringify(body),{status,headers:{...cors(origin),'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===503&&body&&typeof body==='object'&&'error' in body&&body.error==='READ_BUSY'?{'Retry-After':'2'}:{})}});
+};
 async function check(req:Request){
  const v=(req.headers.get('X-Beagu-Session')||'').trim();
  if(!/^[a-f0-9]{64}$/.test(v))return null;

@@ -198,17 +198,25 @@
     geographyComparisons.clear();
     visiblePageSchools=[];
     if(removeStored)localStorage.removeItem(key);
-    window.dispatchEvent(new Event('beagu:level-state-change'));
+    if(removeStored)window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = false;
     $('searchPanel').hidden = true;
     viewerTier=1;
     $('loginMessage').textContent = message;
+    if(!removeStored){
+      // Keep the stored token but fail closed on protected content. A retry is a fresh server check.
+      const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
+      retry.addEventListener('click',()=>{retry.disabled=true;session=localStorage.getItem(key)||'';void restoreSession();},{once:true});
+      $('loginMessage').append(' ',retry);
+      if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);}
+      return;
+    }
     // Auth is now in the shared header; never strand logged-out visitors on a blank protected page.
     if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);return;}
     const target=new URL('search.html',location.href);if(homeSearchQuery)target.searchParams.set('q',homeSearchQuery);window.location.replace(target.href);
   }
-  function loggedIn() {
-    window.dispatchEvent(new Event('beagu:level-state-change'));
+  function loggedIn(notify=true) {
+    if(notify)window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = true;
     $('searchPanel').hidden = false;
     showUpgrade();
@@ -1579,14 +1587,15 @@
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')void refreshApproved2026OnScreen();
   });
-  (async () => {
+  async function restoreSession() {
     if (!session) { loggedOut(); return; }
     const generation=authGeneration, verifyingToken=session;
     try {
       const state = await api('verify');
       if(generation!==authGeneration||session!==verifyingToken)return;
-      if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn();}
+      if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn(false);}
       else loggedOut('현재 코드가 이 등급에 미달합니다.');
     } catch (error) { if(generation===authGeneration&&session===verifyingToken)loggedOut(error.unauthorized?'인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',error.unauthorized===true); }
-  })();
+  }
+  void restoreSession();
 })();
