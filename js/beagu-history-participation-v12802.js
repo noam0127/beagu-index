@@ -48,19 +48,29 @@ function renderYear(p,d){
  d.years.forEach(y=>line(c,y.year+'년',number(y.publishedSchools),y.publishedSchools,m));
 }
 function renderRegion(p,d){
- heading(p,'전국 17개 시도',d.schoolScope);
+ heading(p,'전국 17개 시도','공개 결과가 있는 학교 수와 해당 연도 전체 초등학교 수를 비교합니다.');
  const filters=make('div','tc-ha-filter'),label=make('label','','연도'),select=make('select','');select.id='tc-ha-year';label.htmlFor=select.id;
  d.years.slice().reverse().forEach(y=>{const opt=make('option','',y.year+'년');opt.value=String(y.year);select.append(opt);});
- filters.append(label,select);p.append(filters);
+ const orderLabel=make('label','','정렬'),order=make('select','');order.id='tc-ha-sort';orderLabel.htmlFor=order.id;
+ [['rate','보유율순'],['count','학교 수순']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;order.append(o);});
+ filters.append(label,select,orderLabel,order);p.append(filters);
  const c=panel(p);
+ const sourceLinks={2023:['2023 교육통계연보 인용 통계표','https://www.kmcc.go.kr/download.do?fileSeq=60893'],2024:['2024 교육통계 개황 재게시 표','https://100yearmap.com/elementary-students-by-area'],2025:['2025 교육통계 학급규모별 학교 수 재집계','https://hateduk.tistory.com/520132']};
  function draw(){
   c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
-  const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
+  const complete=y.regions.every(r=>Number.isSafeInteger(r.eligibleSchools)&&r.eligibleSchools>0);
+  order.options[0].disabled=!complete;if(!complete)order.value='count';
+  const rate=r=>pct(r.publishedSchools,r.eligibleSchools);
+  const sorted=y.regions.slice().sort((a,b)=>(order.value==='rate'?rate(b)-rate(a):b.publishedSchools-a.publishedSchools)||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
-  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+' · '+(rate===null?'참여율 미확정':percent(rate)),r.publishedSchools,max);});
-  note(c,'합계 '+number(y.publishedSchools)+' · 해당 연도 조사 대상 학교 모집단이 검증된 경우에만 참여율 표시');
+  sorted.forEach(r=>{const v=rate(r);line(c,r.name,number(r.publishedSchools)+(v===null?' · 분모 미확정':' / '+number(r.eligibleSchools)+' · '+percent(v)),order.value==='rate'?v:r.publishedSchools,order.value==='rate'?100:max);});
+  const total=complete?sum(y.regions.map(r=>r.eligibleSchools)):null;
+  note(c,'전국 '+number(y.publishedSchools)+(total?' / '+number(total)+' · '+percent(pct(y.publishedSchools,total)):''));
+  note(c,order.value==='rate'?'막대 기준: 0~100% 공개 기록 보유율(참고).':'막대 기준: 최다 공개 학교 수 대비 비율.');
+  note(c,'분자: 공개 결과 보유 학교(학교코드 중복 제거). 분모: 교육기본통계 초등학교 본교 수(분교 제외). 전체 설문 참여율이 아니며 분교 등 집계 범위 차이가 있을 수 있습니다.');
+  const source=sourceLinks[y.year];if(source){const a=make('a','tc-note',source[0]);a.href=source[1];a.target='_blank';a.rel='noopener noreferrer';c.append(a);}
  }
- select.addEventListener('change',draw);draw();
+ select.addEventListener('change',draw);order.addEventListener('change',draw);draw();
 }
 function renderRepeat(p,d){
  heading(p,'함께 걸어온 학교들',d.schoolScope);
@@ -94,7 +104,7 @@ function renderResearch(p,d){
 const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
 async function start(){
  try{
-  const response=await fetch('data/history-participation-v12802.json?v=12802',{cache:'no-cache',credentials:'same-origin'});
+  const response=await fetch('data/history-participation-v12802.json?v=12808',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('snapshot');
   const d=await response.json();if(!valid(d))throw Error('invalid snapshot');
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');
