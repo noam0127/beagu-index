@@ -3240,6 +3240,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 148,
+      "version": "v1.29.06.01",
+      "name": "추억의 진열대",
+      "scope": "추억의 진열대 · 인증샷과 자랑하기 버튼 · 학교명 자동 모자이크 PNG 미리보기 및 저장 · 인디스쿨 라운지 연결 · 기존 공개 권한 유지",
+      "scope_type": "honor-memory-photo",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.01-honor-memory-photo",
+      "baseline_sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6",
+      "dependencies": [
+        "v1.29.05.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
