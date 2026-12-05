@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.06",
-  "name": "열여섯 가지 매력",
-  "summary": "열여섯 가지 매력 · 16종 교사 벡터 일러스트·유형 카드 개편·간결한 교직문화 해석·개인 MBTI 궁합 추천·기존 Lv.2 통계 및 철회 정책 보존",
-  "branch": "hotfix/v1.29.06-sixteen-personalities-r4",
+  "version": "v1.29.06.01",
+  "name": "추억의 진열대",
+  "summary": "추억의 진열대 · 인증샷과 자랑하기 버튼 · 학교명 자동 모자이크 PNG 미리보기 및 저장 · 인디스쿨 라운지 연결 · MBTI 개편 및 기존 공개 권한 유지",
+  "branch": "hotfix/v1.29.06.01-honor-memory-photo-r2",
   "baseline": {
-    "version": "v1.29.05.02",
-    "sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6"
+    "version": "v1.29.06",
+    "sha": "fae462893d8e6566583570e8e964bed162ee0c96"
   },
-  "scope_type": "school-mbti-ui",
+  "scope_type": "honor-memory-photo",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
