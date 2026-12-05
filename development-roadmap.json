@@ -3102,6 +3102,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 142,
+      "version": "v1.29.03.01",
+      "name": "간결한 연도 기록",
+      "scope": "간결한 연도 기록 · 상세조회 2023~2026 카드의 불필요한 승인 설명 제거, 2026 자료 없음 문구 통일, 모바일 및 데스크톱 여백 균형 · 기존 열람 권한과 조회 오류 구분 유지",
+      "scope_type": "compact-year-cards-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.03.01-compact-year-cards",
+      "baseline_sha": "edfa7963542b80d30eaef75048121e36fdb23db0",
+      "dependencies": [
+        "v1.29.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
