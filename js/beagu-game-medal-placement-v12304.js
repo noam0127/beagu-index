@@ -10,7 +10,8 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
  group=doc.createElement("span");group.className="beagu-honor-trophy-slot";group.dataset.beaguHonorProtected="1";
  const host=doc.createElement("span");host.dataset.medalContext=detail?"detail":"card";
  const count=root.BeaguHonorUI.wireTrophies(host,schoolId,snapshot,level);if(!count)return 0;
- group.append(host);target.append(group);return count;
+ group.append(host);const before=detail?target.querySelector(':scope > .beagu-report-game-value-play'):null;
+ if(before)target.insertBefore(group,before);else target.append(group);return count;
 }
 function rename(button){
  if(!button)return;
@@ -23,7 +24,9 @@ function card(node,snapshot){
 }
 function detail(node,options={}){
  if(!node)return 0;rename(node.querySelector("#reportExperienceLink"));
- return render(node.querySelector(".hero-foot"),{...options,detail:true});
+ const foot=node.querySelector(".hero-foot"),row=foot?.querySelector(":scope > #reportGameRow");
+ if(row)foot.querySelector(":scope > .beagu-honor-trophy-slot")?.remove();
+ return render(row||foot,{...options,detail:true});
 }
 root.BeaguGameMedalPlacement=Object.freeze({card,detail});
 })(window,document);
