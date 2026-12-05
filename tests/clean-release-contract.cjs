@@ -17,7 +17,16 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  const survey=read('survey.html'),menu=read('js/beagu-communication-court-v11406.js'),worker=read('scripts/beagu-survey-detail-daily-v12308.gs'),receiver=read('supabase/functions/beagu-2026-public-count-ingest/index.ts');
  assert.match(survey,/id="tc-detail" data-enabled="false"/,'Detail release remains disabled pending verified data and approval');
  assert.equal((survey.match(/supabaseClient\.from\(/g)||[]).length,1,'Only one public count read');
+ // v1.27.00 deliberately removes the deferred detail read, not the security gate.
+ const lightHistory=m.version==='v1.27.00';
+ if(lightHistory){
+  assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1)"));
+  assert.doesNotMatch(survey,/survey_detail_v1|detailEnabled|detailSnapshot|BeaguSurveyParticipation|beagu-survey-participation-v12308\.js/,'Light history must never fetch or render deferred detail');
+  assert.match(survey,/id="tc-historical"[^>]*>2023~2025 누적 18,797건 · 4,177개교/);
+  assert.match(survey,/OUR HISTORY · 2023–2025/);
+ }else{
  assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select(detailEnabled?'total_responses,total_schools,survey_detail_v1':'total_responses,total_schools').eq('id',1)"));
+ }
  assert.doesNotMatch(survey,/submit_survey|supabaseClient\.rpc|\.insert\(|\.upsert\(|\.update\(|\.delete\(/,'No survey writes');
  assert.match(survey,require('./helpers/release-contract.cjs').compare(m.version,'v1.23.09')>=0?/js\/beagu-participation-auth-v2\.js\?v=12309-session/:/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
  assert.match(survey,/id="surveyFormLink" href="\/go\/survey\//);
@@ -32,7 +41,7 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
   assert.match(receiver,/q=roster\?q\.eq\('survey_detail_v1->participation2026->>revision',roster\.revision\):q\.is\('survey_detail_v1->participation2026',null\)/);
   assert.match(receiver,/if\(prev===null\)q=q\.is\('survey_detail_v1',null\)/);
   assert.match(receiver,/if\(written\?\.length!==1\)return send\(409,\{error:'DETAIL_CONCURRENT_UPDATE'\}\)/);
-  assert.match(survey,/detailApi\.validate\(\{schema:rawDetail\.schema,as_of:rawDetail\.as_of,years:rawDetail\.years\}\)/);
+  if(!lightHistory)assert.match(survey,/detailApi\.validate\(\{schema:rawDetail\.schema,as_of:rawDetail\.as_of,years:rawDetail\.years\}\)/);
  }else assert.match(receiver,/\.update\(\{survey_detail_v1:snap\}\)\.eq\('id',1\)\.eq\('total_responses',row\.total_responses\)/);
  assert.match(receiver,/bytes>\(detail\?16384:768\)/);
  assert.ok(receiver.indexOf("if(detail)return await receiveSurveyDetail")>receiver.indexOf("return send(401,{error:'UNAUTHORIZED'})"),'New route retains existing authentication');
