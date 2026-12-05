@@ -4,6 +4,7 @@ const fs=require('node:fs/promises');
 const {chromium,webkit}=require('playwright');
 const {changed,landingPlan}=require('../tests/helpers/browser-matrix-v122.cjs');
 const useWebKit=process.argv.includes('--webkit');
+const homeNoticeRestored=require('../tests/helpers/release-contract.cjs').hasFeature('homeNoticeRestored',require('../release-info.json').version);
 const selected=landingPlan(changed(require('node:path').resolve(__dirname,'..')),useWebKit);
 const artifactDir=useWebKit?'artifacts/landing-webkit':'artifacts/landing';
 const origin='http://127.0.0.1:8128';
@@ -17,6 +18,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
     await ctx.route('**/*',r=>{
       const url=r.request().url();
+      if(url.endsWith('/functions/v1/beagu-notice-audience-v1')){const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({level:0,notices:[{audience:'all',body:'홈 공지사항 검증'}]})});}
       if(url.endsWith('/functions/v1/beagu-ranking-snapshot-v2')){
         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS'};
         if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
@@ -70,7 +72,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
 
     if(compact){await page.goto(origin+'/about.html');assert.equal(await page.getByText(originText,{exact:true}).count(),1);await page.goto(origin+'/index.html');}else{const faq=page.locator('.beagu-name-origin');assert.equal(await faq.getAttribute('open'),null);await faq.locator('summary').click();assert.equal(await faq.locator('p').innerText(),originText);assert.equal(await faq.locator('p').count(),1);await faq.locator('summary').click();}
     assert.equal(await page.locator('#beaguLevelState').count(),1);for(const selector of ['[data-beagu-xp]','[data-cumulative="responses"]','#beaguTodaySchools','#beagu2026Ranking','[data-stat="today"]','.survey-access-link'])assert.equal(await page.locator(selector).count(),minimal?0:1,selector);
-    if(minimal){assert.equal(await page.locator('main > section').count(),2);assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').waitFor({state:'visible'});await page.locator('#beagu-primary-nav').waitFor({state:'hidden'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
+    if(minimal){assert.equal(await page.locator('main > section').count(),homeNoticeRestored?3:2);if(homeNoticeRestored){const notice=page.locator('main > .beagu-home-notice');await notice.waitFor({state:'visible'});assert.equal(await notice.locator('h2').innerText(),'공지사항');const bounds=await notice.evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,rankingBottom:document.querySelector('#beaguInterest').getBoundingClientRect().bottom,last:el===el.parentElement.lastElementChild}});assert(bounds.last&&bounds.left>=-1&&bounds.right<=width+1&&bounds.top>=bounds.rankingBottom-1,JSON.stringify(bounds));}assert.equal(await page.locator('.beagu-common-footer').count(),0);await page.locator('#beagu-nav-toggle').waitFor({state:'visible'});await page.locator('#beagu-primary-nav').waitFor({state:'hidden'});}else {const footer=await page.locator('.beagu-common-footer').evaluate(el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,columns:getComputedStyle(el.querySelector('dl')).gridTemplateColumns.split(' ').length,noticeBeforeVisits:el.querySelector('.beagu-home-notice').getBoundingClientRect().bottom<=el.querySelector('.light-touch-visit').getBoundingClientRect().top+1}});assert(footer.left>=-1&&footer.right<=width+1&&footer.columns===3&&footer.noticeBeforeVisits,JSON.stringify(footer));}
     await page.screenshot({path:artifactDir+'/'+width+'-'+colorScheme+'.png',fullPage:true,animations:'disabled'});
     // Capture the intended closed home, then open the actual menu after screenshot.
     // Full-page screenshot can trigger viewport/focus changes; do not test pointer navigation across that synthetic transition.
