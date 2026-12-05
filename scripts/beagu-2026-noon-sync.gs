@@ -818,7 +818,57 @@ function refreshBeagu2026QuestionResults(snapshot) {
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
     const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
+    // R4: optional automatic edition refresh reuses this exact private aggregation.
+    // Disabled until the server source/scope contract has been verified.
+    try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}catch(_){Logger.log('OPEN_COURT_SOURCE_FAILED');}
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
     return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size};
   } finally {if(lock)lock.releaseLock();}
+}
+
+
+// v1.28.05 R4: independent candidate. Existing batch trigger only.
+function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
+ const {startedAt,values,schools}=snapshot;
+ if(questionPayload.snapshot_at!==startedAt)throw Error('OPEN_COURT_SNAPSHOT_TIME');
+ const c=questionColumns(values[0]),ids=new Map(questionPayload.schools.map(s=>[s.school_id,{school_id:s.school_id,complete:0}]));
+ const qcols=[14,15,16,17].map(n=>{
+  const hits=values[0].map((h,i)=>String(h).startsWith('Q'+n+'.')?i:-1).filter(i=>i>=0);
+  if(hits.length!==1)throw Error('OPEN_COURT_MBTI_SCHEMA');return hits[0];
+ });
+ for(let i=1;i<values.length;i++){
+  const row=values[i],day=getSubmittedDay(row[0]);if(!day||day<BEAGU26.firstOfficialResponseDay||day>BEAGU26.lastOfficialResponseDay)continue;
+  const m=resolveSchool(row,c,schools),group=m.school&&ids.get(String(m.school.school_id));if(!group)continue;
+  const valid=qcols.every((col,j)=>{
+   const v=beagu26Selections(row[col],BEAGU26_QUESTION_CATALOG['Q'+(14+j)].options,false);
+   return Array.isArray(v)&&v.length===1&&v[0]>=0&&v[0]<5;
+  });if(valid)group.complete++;
+ }
+ const qa=new Map([...ids.keys()].map(school_id=>[school_id,{school_id,conflict:new Set(),unknown:0,duplicate:new Set(),missing:new Set()}]));
+ for(const [index,id,q,,reason] of reviewRows){
+  const g=qa.get(id);if(!g)continue;
+  if(reason==='SCHOOL_TYPE_REVIEW')g.conflict.add(index);
+  else if(reason==='DUPLICATE_SUSPECT')g.duplicate.add(index);
+  else if(reason==='MANDATORY_MISSING')g.missing.add(index);
+  else if(q!=='ROW')g.unknown++;
+ }
+ const vi=beagu26BuildVI13(values,schools);
+ return {kind:'OPEN_COURT_HOURLY_V2',questionSnapshot:questionPayload,vi13:{generatedAt:startedAt,rows:vi.schools},mbtiComplete:[...ids.values()],qaCounts:[...qa.values()].map(g=>({school_id:g.school_id,typeConflict:g.conflict.size,unknown:g.unknown,duplicateSuspect:g.duplicate.size,mandatoryMissing:g.missing.size}))};
+}
+function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
+ const props=PropertiesService.getScriptProperties();
+ if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return false;
+ const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
+ if(last>0&&now>=last&&now-last<3600000)return false;
+ const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
+ // Existing ingest authentication and batch lock; no new trigger or new sheet.
+ // Do not log raw answer rows, aggregates, or token.
+ props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
+ const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
+  method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
+ });
+ if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return false;}
+ const result=JSON.parse(response.getContentText());
+ Logger.log('OPEN_COURT_STATUS '+String(result?.status||'UNKNOWN').replace(/[^A-Z_]/g,''));
+ return result?.status==='PUBLISHED'||result?.status==='UNCHANGED';
 }
