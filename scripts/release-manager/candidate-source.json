@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05",
-  "name": "다시 열린 코트",
-  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
-  "branch": "hotfix/v1.29.05-registered-open-court-r3",
+  "version": "v1.29.05.01",
+  "name": "열리는 연도 기록",
+  "summary": "열리는 연도 기록 · Lv.0에도 잠긴 연도별 기록 탭 표시 · Lv.1 인증 연결 및 인증 후 해당 탭 복귀 · 3개 탭 균등 배치 · 기존 조사자료 및 AI 상담 권한 유지",
+  "branch": "hotfix/v1.29.05.01-year-record-lock",
   "baseline": {
-    "version": "v1.29.03.03",
-    "sha": "c328457b1901dd75d91505f1f11ee2d3a5e094d4"
+    "version": "v1.29.05",
+    "sha": "3b6963989d23551295aed2e94f0bb2d517e48006"
   },
-  "scope_type": "lv1-registered-2026",
+  "scope_type": "year-record-lock-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
