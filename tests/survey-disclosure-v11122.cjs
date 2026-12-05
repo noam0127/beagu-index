@@ -14,8 +14,10 @@ const snapshot=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
 assert.match(snapshot.percentile_methods['2025'],/1,458개교/);
 if(polished){assert.match(read('index.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('index.html'),/href="methodology.html"/);}else assert.ok(read('index.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
 for(const p of ['js/statistics-compare.js','school-report.html'])assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);
-for(const p of ['js/school-search-card-v1.js','js/beagu-home-schools-v1.js']){if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)){assert.doesNotMatch(read(p),/유효 응답 건수: 공개 자료에서 확인되지 않음/,p);assert.match(read(p),/1,458개교/,p);}else assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);}
-if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion))assert.match(read('js/school-search-card-v1.js'),/if\(metadata\)card\.append\(el\('p','beagu-survey-meta',metadata\)\)/,'No empty metadata paragraph');
+const compactCard=releaseContract.compare(releaseVersion,'v1.28.04.01')>=0;
+for(const p of ['js/school-search-card-v1.js','js/beagu-home-schools-v1.js']){if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)){assert.doesNotMatch(read(p),/유효 응답 건수: 공개 자료에서 확인되지 않음/,p);if(compactCard&&p==='js/school-search-card-v1.js'){assert.doesNotMatch(read(p),/비교 모집단|beagu-survey-meta/,p);}else assert.match(read(p),/1,458개교/,p);}else assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);}
+if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)&&!compactCard)assert.match(read('js/school-search-card-v1.js'),/if\(metadata\)card\.append\(el\('p','beagu-survey-meta',metadata\)\)/,'No empty metadata paragraph');
+if(compactCard){assert.doesNotMatch(read('js/beagu-home-school-search-v1.js'),/비교 모집단/);assert.match(read('js/beagu-home-school-search-v1.js'),/querySelector\('\.beagu-survey-meta'\)\?\.remove\(\)/);assert.match(read('school-report.html'),/공개 자료에서 확인되지 않음/);assert.match(read('js/statistics-compare.js'),/1,458개교/);}
 
 if(!polished)assert.ok(read('index.html').includes('개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다.'));
 assert.equal(JSON.parse(read('release-candidate.json')).version,releaseVersion,'Candidate and release metadata must agree');

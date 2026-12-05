@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.04",
-  "name": "깊이 이해하는 코트",
-  "summary": "깊이 이해하는 코트 · 학교 MBTI 16유형 심층 설명, 모바일·데스크톱 UI 및 등록 집계 승인·철회·조회 독립 후보. 통계 공개 및 서버 적용 보류, 기존 권한 유지. 기존 CI 격리 검증 전용.",
-  "branch": "dev/v1.28.04-deep-understanding-r29",
+  "version": "v1.28.06",
+  "name": "한눈에 보는 코트",
+  "summary": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 서버 변경 없음 · 기본카드 문구 긴급패치 보존",
+  "branch": "dev/v1.28.06-overview-r6-hotfix-integrated",
   "baseline": {
-    "version": "v1.28.03",
-    "sha": "5fad0de21918e365de170231d2f963168525e28d"
+    "version": "v1.28.04",
+    "sha": "ba4565b1bcbd235145df87c3cea125d0e364c2c6"
   },
-  "scope_type": "mbti-evidence-review-candidate",
+  "scope_type": "admin-overview-lightweight",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

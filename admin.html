@@ -9,6 +9,25 @@
   <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261124-waterway1">
 <link rel="stylesheet" href="styles/beagu-home-notice-admin-v1.css?v=160b">
 <link rel="stylesheet" href="styles/beagu-culture-board-admin-v1.css?v=11406">
+<style>
+#adminHourlyChart.visit127,#adminVisitChart.visit127{height:auto;min-height:0;display:block;overflow:visible;padding:0;border:0;min-width:0}
+.visit127-plot{display:grid;grid-template-columns:46px minmax(0,1fr);gap:5px;align-items:start;padding-top:20px}
+.visit127-axis{height:136px;position:relative;color:#526881;font-size:10px;font-variant-numeric:tabular-nums;text-align:right}
+.visit127-unit{position:absolute;top:-18px;right:0}
+.visit127-tick{position:absolute;right:0;transform:translateY(-50%)}
+.visit127-scroll{overflow-x:auto;min-width:0;overscroll-behavior-inline:contain}
+.visit127-bars{display:flex;min-width:100%;width:max-content;gap:4px;align-items:stretch}
+.visit127-column{border:0;background:none;color:#203b59;padding:0;min-width:52px;flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:center;font:inherit;cursor:pointer}
+.visit127-track{position:relative;display:flex;height:136px;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#dbe5f1 calc(25% - 1px),#dbe5f1 25%);border-bottom:1px solid #b7c7d9}
+.visit127-bar{display:block;width:64%;max-width:42px;background:#2863b4;border-radius:3px 3px 0 0}
+.visit127-column[aria-pressed=true] .visit127-bar{background:#123e7a}
+.visit127-column:focus-visible{outline:2px solid #1453b5;outline-offset:-2px}
+.visit127-value{position:absolute;top:3px;left:0;right:0;font-size:10px;font-weight:700;color:#173b6a;font-variant-numeric:tabular-nums;background:#fff9}
+.visit127-label{font-size:11px;line-height:1.4;padding:8px 2px;min-height:34px;white-space:nowrap}
+.visit127-detail{min-height:44px;padding:9px;background:#f4f8ff;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+.visit127-note{font-size:12px;line-height:1.6;color:#526881;overflow-wrap:anywhere}
+@media(max-width:420px){.visit127-plot{grid-template-columns:39px minmax(0,1fr)}.visit127-column{min-width:48px}.visit127-label{font-size:10px}}
+</style>
 </head>
 <body>
   <main class="shell">
@@ -62,6 +81,66 @@
           <button id="adminLogout" type="button" class="secondary">로그아웃</button>
         </div>
       </div>
+      <nav class="chart-card" id="adminOverview127" aria-label="관리자 기능별 바로가기">
+        <h3>빠른 실행</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div>
+        <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p><p class="subtle" id="adminOverview127Status" role="status" aria-live="polite"></p>
+        <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
+        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div></details>
+        <details class="admin-review-disclosure"><summary>콘텐츠·게임</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminHomeNoticeSection">공지사항</a><a class="secondary" href="#adminCultureBoard" data-admin-open="adminCultureBoard">리포트·Q&amp;A</a><a class="secondary" href="#adminGamesHeading">게임 기록</a></div></details>
+        <details class="admin-review-disclosure"><summary>시스템·업데이트</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminLinkRoutingSection">통합 링크 설정</a><a class="secondary" href="#adminSecurityHeading">운영·보안</a><a class="secondary" href="#adminPerfHeading">로딩·오류</a><a class="secondary" href="admin-updates.html">버전·간편 업데이트</a></div></details>
+      </nav>
+      <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
+        <button type="button" data-period="today">오늘</button>
+        <button type="button" data-period="7d" aria-pressed="true">7일</button>
+        <button type="button" data-period="30d">30일</button>
+        <button type="button" data-period="all">전체</button>
+      </nav>
+      <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
+      <section class="dash-section" aria-labelledby="adminSiteHeading">
+        <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
+        <div class="metrics" id="adminSiteMetrics">
+          <article><h4>전체 페이지 방문</h4><strong data-site="page_views">—</strong></article>
+          <article><h4>추정 고유 방문자</h4><strong data-site="estimated_unique_visitors">—</strong></article>
+
+
+        </div>
+        <div class="metrics admin-live-metrics" aria-live="polite">
+          <article><h4>현재 접속 중 · 추정</h4><strong id="adminOnlineCount">집계 준비 중</strong>
+            <small>최근 5분 이내 활동한 고유 브라우저 수 · 동일 브라우저의 여러 탭은 1개</small></article>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><h4>시간대별 페이지 방문 횟수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
+          <div class="visit127" id="adminHourlyChart" role="group" aria-label="시간대별 페이지 방문 횟수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
+          <p class="subtle" id="adminLiveAsOf">실시간 접속 정보를 불러오는 중입니다.</p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><h4>방문자 추이</h4><div class="mini-tabs" id="adminTrendScale">
+            <button type="button" data-scale="day" aria-pressed="true">일간</button>
+            <button type="button" data-scale="week">주간</button>
+            <button type="button" data-scale="month">월간</button>
+          </div></div>
+          <div class="visit127" id="adminVisitChart" role="group" aria-label="기간별 방문자 추이"><p class="empty">불러오는 중</p></div>
+        </div>
+      </section>
+      <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
+        <div class="section-title"><h3 id="adminReport127Heading">운영보고서 · 선택 기간</h3><small>기존 관리자 집계에서 자동 생성</small></div>
+        <details class="chart-card"><summary>보고서 펼치기 (오늘 · 최근 7일 · 최근 30일 · 전체)</summary>
+          <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit" aria-live="polite">관리자 인증 후 표시됩니다.</pre>
+          <p class="help">최근 7일·30일은 기존 서버의 이동 기간이며 완료된 달력 주·월과 다릅니다. 예약 발송은 별도입니다.</p>
+        </details>
+      </section>
+      <section class="dash-section" aria-labelledby="adminMeasurementHeading">
+        <div class="section-title"><h3 id="adminMeasurementHeading">AI 유입 · 접속 환경</h3><small>자동 집계 · 실제 AI 답변 노출률과 다름</small></div>
+        <p id="adminMeasurementStatus" class="subtle" role="status">측정 준비 중</p>
+        <div class="metrics"><article><h4>AI 유입 추정 방문자</h4><strong id="adminAiVisitors">—</strong></article><article><h4>AI 유입 비중 (계측 방문자)</h4><strong id="adminAiShare">—</strong></article><article><h4>모바일 방문 비중</h4><strong id="adminMobileShare">—</strong></article><article><h4>계측된 페이지 방문</h4><strong id="adminMeasuredVisits">—</strong></article></div>
+        <div class="chart-card"><h4>AI별 유입 · 기기 교차 통계</h4><div id="adminAiRows" class="ranking-list"></div></div>
+        <div class="chart-card"><h4>접속 기기</h4><div id="adminDeviceRows" class="ranking-list"></div></div>
+        <details class="ranking-card admin-review-disclosure"><summary>운영체제 · AI 유입 페이지 · 유입 추이</summary><h4>운영체제</h4><div id="adminOsRows"></div><h4>AI 유입 페이지 TOP10</h4><div id="adminAiPages"></div><h4>일별 AI 유입 방문</h4><div id="adminAiTrend"></div></details>
+        <details class="ranking-card admin-review-disclosure"><summary>기기별 속도 · 검색 성공 표본</summary><div id="adminDevicePerf"></div><p class="subtle">검색 표본의 성공률은 개인별 검색 이용률이 아니며 브라우저 로딩 실패는 측정되지 않을 수 있습니다.</p></details>
+        <details class="ranking-card admin-review-disclosure"><summary>측정 범위 · 검색엔진 공식 통계</summary><p>AI 대화 노출률·인용률은 자동 확인 불가. 출처가 삭제된 유입은 추정하지 않으며, 기기 분류는 브라우저 기준입니다. 각 공식 도구의 노출·인용 지표는 별도입니다.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a></p></details>
+      </section>
+
       <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
         <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
         <div class="chart-card">
@@ -98,50 +177,15 @@
           <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
         </div>
       </section>
-      <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
-        <button type="button" data-period="today">오늘</button>
-        <button type="button" data-period="7d" aria-pressed="true">7일</button>
-        <button type="button" data-period="30d">30일</button>
-        <button type="button" data-period="all">전체</button>
-      </nav>
-      <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
-      <section class="dash-section" aria-labelledby="adminSiteHeading">
-        <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
-        <div class="metrics" id="adminSiteMetrics">
-          <article><h4>전체 페이지 방문</h4><strong data-site="page_views">—</strong></article>
-          <article><h4>추정 고유 방문자</h4><strong data-site="estimated_unique_visitors">—</strong></article>
-
-
-        </div>
-        <div class="metrics admin-live-metrics" aria-live="polite">
-          <article><h4>현재 접속 중 · 추정</h4><strong id="adminOnlineCount">집계 준비 중</strong>
-            <small>최근 5분 이내 활동한 고유 브라우저 수 · 동일 브라우저의 여러 탭은 1개</small></article>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title"><h4>시간대별 방문 수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
-          <div class="bar-chart hourly-chart" id="adminHourlyChart" role="img" aria-label="0시부터 23시까지 시간대별 방문 수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
-          <p class="subtle" id="adminLiveAsOf">실시간 접속 정보를 불러오는 중입니다.</p>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title"><h4>방문 추이</h4><div class="mini-tabs" id="adminTrendScale">
-            <button type="button" data-scale="day" aria-pressed="true">일간</button>
-            <button type="button" data-scale="week">주간</button>
-            <button type="button" data-scale="month">월간</button>
-          </div></div>
-          <div class="bar-chart" id="adminVisitChart" role="img" aria-label="기간별 방문 추이"><p class="empty">불러오는 중</p></div>
-        </div>
+      <section class="dash-section" id="adminTraffic127" aria-labelledby="adminTraffic127Heading">
+        <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>공식 통계 바로가기 · 구글폼즈 수집 준비</small></div>
+        <div class="chart-card"><h4>구글폼즈 유입</h4><p id="adminTraffic127Status" role="status">수집 준비 중 · 개인정보 검토 및 서버 승인 전까지 비활성</p><p class="help">현재는 구글폼즈 방문자 수를 따로 집계하지 않습니다. UTM은 출처 구분용이며 설문 제출 증거가 아닙니다.</p>
+          <p>조사 완료 안내용 주소 후보: <code style="overflow-wrap:anywhere">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code></p>
+          <p class="help">수집기 연결과 양식 변경 승인 후 사용합니다. 이전 유입을 소급 추정하지 않습니다.</p></div>
+        <div class="chart-card"><h4>검색엔진 키워드</h4><p>검색어·클릭·노출은 아래 공식 도구에서 확인합니다. 자동 API 연동은 이번 버전에서 제외합니다.</p>
+          <p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></p>
+          <p class="help">출처 미확인과 직접 접속은 구분할 수 없을 수 있습니다. 내부 학교 검색은 기존 학교별 집계를 사용합니다.</p></div>
       </section>
-      <section class="dash-section" aria-labelledby="adminMeasurementHeading">
-        <div class="section-title"><h3 id="adminMeasurementHeading">AI 유입 · 접속 환경</h3><small>자동 집계 · 실제 AI 답변 노출률과 다름</small></div>
-        <p id="adminMeasurementStatus" class="subtle" role="status">측정 준비 중</p>
-        <div class="metrics"><article><h4>AI 유입 추정 방문자</h4><strong id="adminAiVisitors">—</strong></article><article><h4>AI 유입 비중 (계측 방문자)</h4><strong id="adminAiShare">—</strong></article><article><h4>모바일 방문 비중</h4><strong id="adminMobileShare">—</strong></article><article><h4>계측된 페이지 방문</h4><strong id="adminMeasuredVisits">—</strong></article></div>
-        <div class="chart-card"><h4>AI별 유입 · 기기 교차 통계</h4><div id="adminAiRows" class="ranking-list"></div></div>
-        <div class="chart-card"><h4>접속 기기</h4><div id="adminDeviceRows" class="ranking-list"></div></div>
-        <details class="ranking-card admin-review-disclosure"><summary>운영체제 · AI 유입 페이지 · 유입 추이</summary><h4>운영체제</h4><div id="adminOsRows"></div><h4>AI 유입 페이지 TOP10</h4><div id="adminAiPages"></div><h4>일별 AI 유입 방문</h4><div id="adminAiTrend"></div></details>
-        <details class="ranking-card admin-review-disclosure"><summary>기기별 속도 · 검색 성공 표본</summary><div id="adminDevicePerf"></div><p class="subtle">검색 표본의 성공률은 개인별 검색 이용률이 아니며 브라우저 로딩 실패는 측정되지 않을 수 있습니다.</p></details>
-        <details class="ranking-card admin-review-disclosure"><summary>측정 범위 · 검색엔진 공식 통계</summary><p>AI 대화 노출률·인용률은 자동 확인 불가. 출처가 삭제된 유입은 추정하지 않으며, 기기 분류는 브라우저 기준입니다. 각 공식 도구의 노출·인용 지표는 별도입니다.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a></p></details>
-      </section>
-
       <section class="dash-section" aria-labelledby="adminSearchHeading">
         <div class="section-title"><h3 id="adminSearchHeading">학교 검색 · 조회</h3><small>검색·선택 이벤트와 중복 제거 조회수는 서로 다른 지표</small></div>
         <div class="metrics">
@@ -217,7 +261,7 @@
           <p id="adminPasswordFeedback" class="help" role="status"></p>
         </details>
       </section>
-      <section class="dash-section" aria-labelledby="adminReview2026Heading">
+      <section class="dash-section" id="adminReview2026Section" aria-labelledby="adminReview2026Heading">
         <details class="admin-review-disclosure" id="admin2026Box">
           <summary id="adminReview2026Heading">2026 최종 편집본 반영 · 자료신고</summary>
           <div id="adminReview2026"><div id="adminAuto2026" hidden></div></div>
@@ -362,7 +406,7 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=1160-dev8"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=12806-light2"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
