@@ -3000,9 +3000,16 @@
       "dependencies": [
         "v1.28.05.01"
       ],
-      "admin_registration": "PENDING",
-      "production": "PENDING",
-      "tests": []
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
