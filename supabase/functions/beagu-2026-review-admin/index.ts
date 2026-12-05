@@ -1,3 +1,4 @@
+import {readOpenCourtStatus} from "../_shared/open-court-admin-status-v12805.mjs";
 import {validateGeography2026} from "../_shared/edited-geography-2026-v1.mjs";
 // Private reviewer endpoint. No authentication by participation code.
 // Reads are allowed only for allowlisted Supabase Auth AAL2 sessions.
@@ -49,7 +50,7 @@ Deno.serve(async(request:Request)=>{
   input=JSON.parse(text);if(input?.action!=="edited_2026_publish_snapshot"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["open_court_status","queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -60,6 +61,17 @@ Deno.serve(async(request:Request)=>{
    {p_user:actor,p_session:claims.session_id});
   if(sessionError||active!==true)return send(origin,401,{error:"active_mfa_session_required"});
 
+  if(input.action==="open_court_status"){
+   if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
+   if(Object.keys(input).some(k=>k!=="action"))return send(origin,400,{error:"invalid_request"});
+   let scopeConfigured=false;
+   try{
+    const p=JSON.parse(Deno.env.get("BEAGU_OPEN_COURT_SCOPE_JSON")||"null");
+    scopeConfigured=p?.version==="2.0"&&typeof p.revision==="string"&&/^[A-Za-z0-9._:-]{1,100}$/.test(p.revision);
+   }catch{}
+   const status=await readOpenCourtStatus(db,{enabled:Deno.env.get("BEAGU_OPEN_COURT_AUTO_ENABLED")==="1",scopeConfigured});
+   return send(origin,200,{ok:true,status});
+  }
   if(input.action==="queue"){
    const status=typeof input.filter==="string"?input.filter:"all";
    const page=Number(input.page??0);
