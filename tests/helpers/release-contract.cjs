@@ -28,6 +28,7 @@ const MILESTONES=Object.freeze({
   "frozenOfficialGameSources": "v1.14.06",
   "publicDiscovery": "v1.14.01",
   "minimalHomeAndPrivateEditorialUi": "v1.15.13",
+  "homeNoticeRestored": "v1.29.01.01",
   "trustAndPrivateVisitCache": "v1.15.14"
 });
 function parts(v){assert.equal(typeof v,'string');assert.match(v,/^v\d+\.\d+\.\d+(?:\.\d+)?$/,'invalid release version');const a=v.slice(1).split('.').map(Number);assert.ok(a.every(Number.isSafeInteger),'invalid version component');while(a.length<4)a.push(0);return a;}

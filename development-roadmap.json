@@ -3056,6 +3056,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 140,
+      "version": "v1.29.01.01",
+      "name": "알리는 코트",
+      "scope": "알리는 코트 · 홈 최하단 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자와 AI 상담사 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
+      "scope_type": "home-notice-restoration",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.01.01-home-notice",
+      "baseline_sha": "a31ed66b6f45151dd648efd06c0f9879323a6073",
+      "dependencies": [
+        "v1.29.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
