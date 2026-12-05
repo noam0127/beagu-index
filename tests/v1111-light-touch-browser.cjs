@@ -144,7 +144,13 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const href=await link.getAttribute('href'),target=new URL(href,origin);assert.equal(target.pathname,'/school-report.html');assert.equal(target.searchParams.get('school_id'),fixture[0].school_id);assert.equal(target.searchParams.has('level'),false);
   detailRequested=false;comparisonRequested=false;const before=detailRequests.length;
   await Promise.all([page.waitForURL(target.href),link.click()]);
-  await page.waitForFunction(n=>(document.querySelector('#schoolCopyLevel')||document.querySelector('#copyCurrentSchool'))?.textContent.startsWith('Lv.'+n+' '),tier);
+  if(await page.locator('#schoolAiUnlock').count()){
+   await page.waitForFunction(n=>document.getElementById('accessTag')?.textContent.startsWith('Lv.'+n+' '),tier);
+   await page.waitForFunction(n=>document.getElementById('schoolAiTools')?.dataset.locked===String(n!==2),tier);
+   assert.equal(await page.locator('#schoolAiLocked').isHidden(),tier===2);
+   assert.equal(await page.locator('#schoolAiEnabled').isHidden(),tier!==2);
+   assert.equal(await page.locator('#copyCurrentSchool').isDisabled(),tier!==2);
+  }else await page.waitForFunction(n=>(document.querySelector('#schoolCopyLevel')||document.querySelector('#copyCurrentSchool'))?.textContent.startsWith('Lv.'+n+' '),tier);
   await page.waitForFunction(()=>!document.querySelector('#mainContent')?.hidden);
   await page.waitForFunction(n=>document.getElementById('accessTag')?.textContent.startsWith('Lv.'+n+' '),tier);
   for(let i=0;i<100&&!detailRequested;i++)await page.waitForTimeout(50);
