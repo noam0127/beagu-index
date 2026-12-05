@@ -5,7 +5,7 @@
 BEGIN;
 DO $r3_guard$
 BEGIN
- IF md5((SELECT prosrc FROM pg_proc WHERE oid='public.beagu_2026_edited_publish_v1(uuid,uuid,jsonb)'::regprocedure)) IS DISTINCT FROM '5b33767d74cfee7d54ec5ddd2d1b9b1b'
+ IF md5((SELECT prosrc FROM pg_proc WHERE oid='public.beagu_2026_edited_publish_v1(uuid,uuid,jsonb)'::regprocedure)) IS DISTINCT FROM '8e70d93f3bcb47f6a937bbfa4baa027a'
  OR md5((SELECT prosrc FROM pg_proc WHERE oid='public.beagu_2026_edited_publish_mbti_r6e(uuid,uuid,jsonb,jsonb,jsonb)'::regprocedure)) IS DISTINCT FROM 'b0133b41260a9b9a424a325aa046e2b9'
  OR md5((SELECT prosrc FROM pg_proc WHERE oid='public.beagu_2026_edited_publish_mbti_r6f(uuid,uuid,jsonb,jsonb,jsonb,jsonb)'::regprocedure)) IS DISTINCT FROM '19da2405ed604134d6f2ebbe72ab5312'
  THEN RAISE EXCEPTION 'R3 live function baseline changed'; END IF;
@@ -35,6 +35,28 @@ begin
  insert into public.beagu_edited_school_rows(survey_year,source_row,school_id,original_school_name,original_sido,original_support_office,source_tab,display_values,release_status,reviewed_by,reviewed_at)
  select 2026,first_row+row_number() over(order by s.school_id)-1,s.school_id,s.school_name,s.sido_standard,s.support_office,'2026 최종 편집본',jsonb_build_object('percentile',r->'percentile','questions',r->'questions'),'APPROVED',CASE WHEN coalesce(((p_actor IS NULL AND p_session IS NULL AND current_setting('role',true)='service_role' AND coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'role','')='service_role') AND current_setting('beagu.open_court_auto_transaction',true)='v2'),false) THEN 'AUTO:PUBLICATION_POLICY_V2' ELSE p_actor::text END,clock_timestamp()
  from jsonb_array_elements(p_rows) r join public.schools s on s.school_id=r->>'school_id';
+-- v1.28.04.01: public school presence only; no scores, answers, counts or personal data.
+UPDATE public.beagu_home_cumulative_stats h
+SET survey_detail_v1 = jsonb_set(coalesce(h.survey_detail_v1,'{}'::jsonb),'{participation2026}',
+  jsonb_build_object('scope','public_valid_school_participation_v1','year',2026,'status','complete','revision',md5(roster.ids::text),'schoolIds',roster.ids),true)
+FROM (
+ SELECT coalesce(jsonb_agg(s.school_id ORDER BY s.school_id),'[]'::jsonb) AS ids
+ FROM (
+  SELECT DISTINCT e.school_id
+  FROM public.beagu_edited_school_rows e
+  JOIN public.schools s ON s.school_id=e.school_id AND s.school_kind='초등학교' AND s.status='운영'
+  WHERE e.survey_year=2026 AND e.source_tab='2026 최종 편집본' AND e.release_status='APPROVED'
+    AND e.school_id ~ '^[A-Z0-9]{7}
+end $function$;
+
+
+    AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_civic_publication_hold w WHERE w.school_id=e.school_id AND w.active)
+    AND NOT EXISTS (SELECT 1 FROM (SELECT DISTINCT ON (d.access_level) d.decision FROM beagu_private.beagu_2026_percentile_v13_decisions d WHERE d.school_id=e.school_id ORDER BY d.access_level,d.decided_at DESC,d.id DESC) latest WHERE latest.decision='REVOKE')
+    AND NOT EXISTS (SELECT 1 FROM (SELECT a.action,a.evidence FROM beagu_private.beagu_2026_results_approval_audit a WHERE a.school_id=e.school_id ORDER BY a.recorded_at DESC,a.id DESC LIMIT 1) latest WHERE latest.action='WITHHELD' AND latest.evidence->>'decision'='HOLD')
+ ) s
+) roster
+WHERE h.id=1;
+IF NOT FOUND THEN RAISE EXCEPTION 'public participation row missing'; END IF;
  return jsonb_build_object('ok',true,'schools',n);
 end $function$;
 
