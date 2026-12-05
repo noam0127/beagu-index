@@ -88,6 +88,15 @@ function schoolHallHeading(section,id,name){
   if(title.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id)title.textContent=schoolName||"학교명 확인 불가";
  });
 }
+function hallShareActions(section){
+ const actions=el("div","honor-share-actions");
+ const photo=el("button","honor-share-action honor-photo-action");photo.type="button";
+ photo.append(el("span","honor-share-icon","📷"),el("strong","","인증샷"),el("small","","학교명 자동 모자이크"));
+ const boast=el("a","honor-share-action honor-boast-action");
+ boast.href="https://indischool.com/tweets/channels/lounge";boast.target="_blank";boast.rel="noopener noreferrer";
+ boast.append(el("span","honor-share-icon","🏆"),el("strong","","자랑하기"),el("small","","인디스쿨 라운지 ↗"));
+ actions.append(photo,boast);section.append(actions);
+}
 function mountHall(payload){
  const host=doc.getElementById("honor-live");if(!host)return false;
  host.replaceChildren();const params=new URLSearchParams(location.search),id=params.get("school_id");
@@ -103,7 +112,7 @@ function mountHall(payload){
   const trophies=el("div","beagu-game-medals honor-selected-trophies");awards.append(trophies);wireTrophies(trophies,id,payload.gameSnapshot,payload.policy.level);
   const note=el("p","honor-status honor-selected-status");section.append(note);
   if(selected.score!==null)section.append(el("p","honor-score","종합 명예포인트 "+selected.score+" P"));
-  const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;section.append(link);host.append(section);
+  hallShareActions(section);const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;section.append(link);host.append(section);
   mountPublicHallTrophies(awards,note,id,accessEpoch);
  }
  return !!selected;
@@ -265,7 +274,7 @@ function setHallStatus(state){
  const awards=el("div","honor-selected-awards"),badge=el("span","beagu-honor-public-hall-slot");awards.append(badge);school.append(awards);
  const messages={checking:"공개 참여 기록 확인 중",loading:"학교별 게임 트로피 확인 중",locked:"게임 트로피는 기존 열람 권한으로 확인할 수 있습니다.",error:"학교별 게임 트로피 확인 불가",limited:"학교별 게임 트로피 조회 제한",invalid:"학교별 게임 트로피 자료 미확인"};
  const note=el("p","honor-status honor-selected-status",messages[state]||"현재 확인된 학교별 종합 집계가 없습니다.");school.append(note);
- const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;school.append(link);host.append(school);
+ hallShareActions(school);const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;school.append(link);host.append(school);
  showPublicParticipation(badge,id);
  mountPublicHallTrophies(awards,note,id,ticket);
  void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id);});
@@ -355,7 +364,7 @@ function mountCompact(data){
    const entry=el("div","honor-year"+(row.years.includes(y)?" honor-year-present":""));entry.append(el("strong","",y),el("span","honor-status",row.years.includes(y)?"참여":"확인된 기록 없음"));years.append(entry);
   }
   section.append(years);
-  const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+row.schoolId;section.append(link);host.append(section);
+  hallShareActions(section);const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+row.schoolId;section.append(link);host.append(section);
   if(!row.awards.length){const note=el("p","honor-status honor-selected-status");awards.after(note);mountPublicHallTrophies(awards,note,row.schoolId,ticket);}
   selectedGameRecords(section,row,ticket);
  }else if(core.idOK(new URLSearchParams(root.location.search).get("school_id"))){
