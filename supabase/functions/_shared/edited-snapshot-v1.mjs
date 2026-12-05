@@ -5,7 +5,8 @@ export function parseEditedSheetUrl(value){
  const m=/^\/spreadsheets\/d\/([A-Za-z0-9_-]{20,128})(?:\/edit)?\/?$/.exec(url.pathname);
  if(!m)throw Error("INVALID_SHEET_URL");return m[1];
 }
-export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
+export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics,{mbtiMinComplete=5}={}){
+ if(![1,5].includes(mbtiMinComplete))throw Error('EDITED_SNAPSHOT_MBTI_THRESHOLD');
  const fail=reason=>{throw Error("EDITED_SNAPSHOT_"+reason)};
  const ok=(v,reason)=>{if(!v)fail(reason)};
  const int=(v,max=50000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -47,7 +48,7 @@ export function validateEditedSnapshot(matrix,metaRows,catalog,certifiedBasics){
    }
    if(i>=13&&i<=16){const counts=groups[0].c.slice(0,5);ok(counts.reduce((a,b)=>a+b,0)===qCounts[i-13]&&counts.reduce((a,b,j)=>a+(j-2)*b,0)===qSums[i-13],"MBTI_RECONCILIATION")}
   }
-  let expectedType=null;if(complete>=5&&qCounts.every(v=>v>=5)){const a=qSums.map((v,i)=>Math.round(1000*v/qCounts[i])/1000);if(a.every(v=>Math.abs(v)>=.5))expectedType=(a[0]>0?"E":"I")+(a[2]>0?"S":"N")+(a[1]>0?"T":"F")+(a[3]>0?"P":"J");}
+  let expectedType=null;if(complete>=mbtiMinComplete&&qCounts.every(v=>v>=mbtiMinComplete)){const a=qSums.map((v,i)=>Math.round(1000*v/qCounts[i])/1000);if(a.every(v=>Math.abs(v)>=.5))expectedType=(a[0]>0?"E":"I")+(a[2]>0?"S":"N")+(a[1]>0?"T":"F")+(a[3]>0?"P":"J");}
   ok(expectedType?type===expectedType:blank(type),"MBTI_TYPE");
   rows.push({id,obs,units,pct,requiresReview:!!(conflict||unrecognized||dup||mandatory)});
   matched+=n;observations+=obs;mbti+=expectedType?1:0;typeConflict+=conflict;unknown+=unrecognized;duplicates+=dup;missing+=mandatory;review+=conflict||unrecognized||dup||mandatory?1:0;
