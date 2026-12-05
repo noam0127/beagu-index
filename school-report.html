@@ -336,14 +336,14 @@ body.beagu-page-report #mainContent #reportSchoolBasics #accessTag{display:none!
 /* Demo notice remains in regionText; level state remains in tierSelector. */
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot{margin-top:4px!important;padding-top:4px!important;gap:3px 6px!important;min-height:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot:not(:has(> :not([hidden]))){display:none!important}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 5px!important}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot{display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;min-width:0;max-width:100%;margin:0!important;padding:0!important;border:0!important}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:nowrap!important;gap:2px 4px!important;min-width:0;overflow-x:auto;scrollbar-width:thin}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:0;max-width:100%;margin:0!important;padding:0!important;border:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot[hidden]{display:none!important}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot .beagu-game-medals{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px;align-items:center}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-report-game-value-play{flex:0 0 auto;white-space:nowrap}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-label{font-size:11px!important;line-height:1.25}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot .beagu-game-medals{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:1px!important;align-items:center}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-report-game-value-play{flex:0 0 auto;white-space:nowrap;gap:3px!important}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-label{font-size:11px!important;line-height:1.2;flex:0 0 auto;white-space:nowrap!important}
 body.beagu-page-report #mainContent #reportSchoolBasics #reportGamePoints{font-size:15px!important}
-body.beagu-page-report #mainContent #reportSchoolBasics #reportExperienceLink:not([hidden]){min-height:36px!important;padding:3px 7px!important}
+body.beagu-page-report #mainContent #reportSchoolBasics #reportExperienceLink:not([hidden]){min-height:36px!important;padding:3px 5px!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .court-hero-right>.bi-mbti-detail-footer{display:inline-flex;align-items:center;justify-content:flex-end;min-width:0;margin:0}
 body.beagu-page-report #mainContent #reportSchoolBasics .bi-mbti-detail-footer:not(:has(> [data-kind="type"],> [data-kind="locked"])){display:none!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .court-hero-right .bi-mbti-detail-footer__chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:24px;padding:2px 7px;border:1px solid #94b5e5;border-radius:6px;background:#f1f6ff;color:#1d4ed8;font-size:12px;font-weight:750;line-height:1.2;white-space:nowrap;text-decoration:none}
@@ -357,6 +357,10 @@ body.beagu-page-report #mainContent #tierPanel #tierSelector{gap:2px!important}
 body.beagu-page-report #mainContent #tierPanel #tierSelector .tier-button:not([hidden]){min-height:44px!important;padding:2px!important}
 body.beagu-page-report #mainContent #tierPanel #tierSelector .tier-button strong{font-size:11px!important}
 @media(max-width:360px){body.beagu-page-report #mainContent #reportSchoolBasics.school-hero{padding-inline:8px!important}body.beagu-page-report #mainContent #reportSchoolBasics .hero-top{gap:0 4px!important}body.beagu-page-report #mainContent #reportSchoolBasics .school-count-pair{gap:3px!important}}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .beagu-game-medals .beagu-game-medal{width:28px!important;min-width:28px!important;max-width:28px!important;height:32px!important;min-height:32px!important;max-height:32px!important}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .beagu-game-medals .beagu-game-medal>svg{width:23px!important;height:auto!important;aspect-ratio:32/25}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .beagu-game-medals .beagu-game-medal>span{width:28px!important;font-size:8px!important;padding-inline:0!important}
+@media(max-width:390px){body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-label{font-size:10px!important}body.beagu-page-report #mainContent #reportSchoolBasics #reportGamePoints{font-size:13px!important}body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){gap:2px!important}}
 </style>
 </head>
 <body class="beagu-ui-page beagu-page-report">
