@@ -817,10 +817,10 @@ function refreshBeagu2026QuestionResults(snapshot) {
     replaceBody(review,reviewRows,reviewHeaders.length);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
-    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
-    // R4: optional automatic edition refresh reuses this exact private aggregation.
-    // Disabled until the server source/scope contract has been verified.
+    // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
+    // A legacy approval/storage failure must not suppress this new route.
     try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}catch(_){Logger.log('OPEN_COURT_SOURCE_FAILED');}
+    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
     return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size};
   } finally {if(lock)lock.releaseLock();}
@@ -866,10 +866,11 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
   JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
   Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
  let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
- if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000)return false;
+ if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000){props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));return false;}
  // Existing ingest authentication and batch lock; no new trigger or new sheet.
  // Do not log raw answer rows, aggregates, or token.
  props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
+ props.deleteProperty('BEAGU_OPEN_COURT_ACK');
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
   method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
  });
