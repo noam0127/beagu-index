@@ -25,7 +25,7 @@ for(const p of ['search.html','search-lv1.html']){
  assert(entries.some(x=>x[1]==='game_points'));
 }
 assert.match(api,/if\(sort==='housing_price_won'&&Number\(session\.access_level\)<2\)/);
-assert.match(api,/if\(sort==='beagu_percentile_2026'&&Number\(session\.access_level\)<2\)/);
+assert.match(api,/if\(body\.action==='ranked_schools'\)\{\s*if\(Number\(session\.access_level\)<1\)/);assert.match(api,/p_sort:sort,p_direction:direction,p_page:pagination,p_level:tier/);
 if(releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-info.json')).version)){
  const admission=read('supabase/functions/_shared/read-admission-v12602.mjs');
  assert.match(admission,/isLevelReadAction=action=>\['public_school_basics_2026','public_school_like_search','school_like_state',/);

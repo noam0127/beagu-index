@@ -30,6 +30,6 @@ assert.deepEqual(safeGeography2026([{region:'부산',questionId:'Q31',row:-1,kin
 const api=fs.readFileSync('supabase/functions/beagu-level-api/index.ts','utf8'),ui=fs.readFileSync('school-report.html','utf8');
 assert.match(api,/if\(year===2026\)\{\s*if\(Number\(session.access_level\)<2\)/);
 assert.match(api,/schoolGeography2026=level===2/);
-assert.match(ui,/requiredTier=item=>state.selected===2026\?2:1/);
+assert.match(ui,/requiredTier=item=>1/);
 assert.match(ui,/state.authToken===requestToken&&requestToken===remembered\(\)/);
 console.log('PASS 1,926 synthetic entries, 17 regions, small-cell suppression, malformed/duplicate rows, protected questions, time/grid and tier gates');
