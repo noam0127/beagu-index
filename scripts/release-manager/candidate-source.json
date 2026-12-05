@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05.01",
-  "name": "월계수 진열대",
-  "summary": "월계수 진열대 · 트로피 전시칸 오른쪽 흰 여백 제거 · 이미지와 설명 정중앙 정렬 · 학교명 양쪽 대칭 금빛 월계수 · Lv.1 2026 공개 및 기존 권한 유지",
-  "branch": "hotfix/v1.29.05.01-laurel-cabinet",
+  "version": "v1.29.05.02",
+  "name": "반듯한 TOP10",
+  "summary": "반듯한 TOP10 · 명예의 전당 누적포인트 트로피 받침대 글자 잘림 수정 · TOP10 전체 글자 중앙 정렬 · 기존 월계수 및 수상진열대 유지",
+  "branch": "hotfix/v1.29.05.02-top10-fit",
   "baseline": {
-    "version": "v1.29.05",
-    "sha": "3b6963989d23551295aed2e94f0bb2d517e48006"
+    "version": "v1.29.05.01",
+    "sha": "684a79bea42377fcc528e7f750d8933c0551d3cd"
   },
-  "scope_type": "honor-cabinet-alignment",
+  "scope_type": "honor-top10-label-fit",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
