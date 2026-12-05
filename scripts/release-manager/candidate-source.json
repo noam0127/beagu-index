@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.09",
-  "name": "한눈에 보는 코트",
-  "summary": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 열린 코트 및 안정적인 코트 보존 · 신규 서버 변경 없음",
-  "branch": "dev/v1.28.09-overview-r12",
+  "version": "v1.28.09.01",
+  "name": "알리는 코트",
+  "summary": "알리는 코트 · 홈 최하단 기존 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
+  "branch": "hotfix/v1.28.09.01-home-notice",
   "baseline": {
-    "version": "v1.28.07",
-    "sha": "5c98272e486bd2f1c2cbdc12f6429ef1a8702c08"
+    "version": "v1.28.09",
+    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
   },
-  "scope_type": "admin-overview-lightweight",
+  "scope_type": "home-notice-restoration",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
