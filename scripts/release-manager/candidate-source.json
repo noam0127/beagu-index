@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05",
-  "name": "다시 열린 코트",
-  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
-  "branch": "hotfix/v1.29.05-registered-open-court-r3",
+  "version": "v1.29.06",
+  "name": "열여섯 가지 매력",
+  "summary": "열여섯 가지 매력 · 16종 교사 벡터 일러스트·유형 카드 개편·간결한 교직문화 해석·개인 MBTI 궁합 추천·기존 Lv.2 통계 및 철회 정책 보존",
+  "branch": "hotfix/v1.29.06-sixteen-personalities-r2",
   "baseline": {
-    "version": "v1.29.03.03",
-    "sha": "c328457b1901dd75d91505f1f11ee2d3a5e094d4"
+    "version": "v1.29.05",
+    "sha": "3b6963989d23551295aed2e94f0bb2d517e48006"
   },
-  "scope_type": "lv1-registered-2026",
+  "scope_type": "school-mbti-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
