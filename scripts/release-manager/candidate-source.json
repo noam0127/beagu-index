@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.09",
-  "name": "한눈에 보는 코트",
-  "summary": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 열린 코트 및 안정적인 코트 보존 · 신규 서버 변경 없음",
-  "branch": "dev/v1.28.09-overview-r12",
+  "version": "v1.29.01",
+  "name": "특별한 코트",
+  "summary": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
+  "branch": "dev/v1.29.01-counselor-lock-r6",
   "baseline": {
-    "version": "v1.28.07",
-    "sha": "5c98272e486bd2f1c2cbdc12f6429ef1a8702c08"
+    "version": "v1.28.09",
+    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
   },
-  "scope_type": "admin-overview-lightweight",
+  "scope_type": "lv2-counselor-access",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -252,18 +252,30 @@ const server=http.createServer((req,res)=>{
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
    }
-   await jumps.getByRole('link',{name:guided?'AI 상담':'AI 활용',exact:true}).click();strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'ai');
+   const counselorLocked=await page.locator('#schoolAiUnlock').count()>0;
+   await (counselorLocked?jumps.locator('a[href="#schoolAiTools"]'):jumps.getByRole('link',{name:guided?'AI 상담':'AI 활용',exact:true})).click();strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'ai');
    strictAssert.equal(await page.locator('#yearGrid [role="tab"]').count(),0,'Lv0 historical tab data absent');
    strictAssert.equal(await page.locator('#reportSurvey').isVisible(),false);
-   strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'','Lv0 AI panel stays expanded');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),true,'Lv0 copy button remains visible');
+   strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'','Lv0 AI panel stays expanded');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),!counselorLocked,'Lv0 copy button obeys access policy');
    const aiPanel=page.locator('#schoolAiQuestions');
-   if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
+   if(!counselorLocked&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const shortcuts=await aiPanel.locator('.beagu-ai-shortcuts').evaluate(nav=>({columns:getComputedStyle(nav).gridTemplateColumns.split(' ').length,links:Array.from(nav.querySelectorAll('a'),a=>({url:a.getAttribute('href'),target:a.target,rel:a.rel,height:a.getBoundingClientRect().height})),guide:nav.closest('#schoolAiQuestions').querySelector('a[href="ai-guide.html"]')?.getAttribute('href')}));
     strictAssert.equal(shortcuts.columns,width<=768?2:4);strictAssert.equal(shortcuts.guide,'ai-guide.html');
     strictAssert.deepEqual(shortcuts.links.map(a=>a.url),["https://chatgpt.com/","https://claude.ai/new","https://gemini.google.com/app","https://copilot.microsoft.com/"]);
     strictAssert.ok(shortcuts.links.every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&a.height>=44),'safe AI links and touch targets');
    }
-   if(guided){
+   if(counselorLocked){
+    strictAssert.match(await aiPanel.locator('summary').innerText(),/맞춤형 AI 상담사.*Lv\.2 전용/);
+    strictAssert.equal(await aiPanel.locator('#schoolAiLocked').isVisible(),true);
+    strictAssert.equal(await aiPanel.locator('#schoolAiEnabled').isHidden(),true);
+    strictAssert.equal(await aiPanel.locator('#copyCurrentSchool').isDisabled(),true);
+    strictAssert.deepEqual(await aiPanel.locator('.beagu-ai-capabilities li').allTextContents(),['학교 특징 분석','나와의 궁합 분석','다른 학교와 비교','연도별 변화 분석']);
+    strictAssert.ok(await aiPanel.locator('#schoolAiUnlock').evaluate(el=>el.getBoundingClientRect().height>=44));
+    await page.evaluate(()=>{window.__fixtureCounselorUpgrade=0;window.addEventListener('beagu:participation-open',e=>{window.__fixtureCounselorUpgrade=e.detail.targetLevel;},{once:true});});
+    await aiPanel.locator('#schoolAiUnlock').click();
+    strictAssert.equal(await page.evaluate(()=>window.__fixtureCounselorUpgrade),2);
+    strictAssert.equal(await page.evaluate(()=>window.__fixtureSchoolCopy),'');
+   }else if(guided){
     strictAssert.equal(await aiPanel.locator('summary').innerText(),'맞춤형 AI 상담사');
     strictAssert.equal(await aiPanel.locator('button').count(),1,'one combined copy button');
     strictAssert.deepEqual(await aiPanel.locator('.beagu-ai-capabilities li').allTextContents(),['학교 특징 분석','나와의 궁합 분석','다른 학교와 비교','연도별 변화 분석']);
@@ -320,6 +332,14 @@ const server=http.createServer((req,res)=>{
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
+     if(counselorLocked){
+      await p.locator('#reportDetailJumps a[href="#schoolAiTools"]').click();
+      strictAssert.equal(await p.locator('#schoolAiTools').getAttribute('data-locked'),String(tier!==2));
+      strictAssert.equal(await p.locator('#schoolAiLocked').isVisible(),tier===1);
+      strictAssert.equal(await p.locator('#schoolAiEnabled').isVisible(),tier===2);
+      strictAssert.equal(await p.locator('#copyCurrentSchool').isDisabled(),tier!==2);
+      if(tier===2){const shortcuts=await p.locator('.beagu-ai-shortcuts a').evaluateAll(links=>links.map(a=>({url:a.href,target:a.target,rel:a.rel,height:a.getBoundingClientRect().height})));strictAssert.deepEqual(shortcuts.map(a=>a.url),['https://chatgpt.com/','https://claude.ai/new','https://gemini.google.com/app','https://copilot.microsoft.com/']);strictAssert.ok(shortcuts.every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&a.height>=44));}
+     }
      // Fragment navigation must not re-run school selection or clear verified access.
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});

@@ -3033,6 +3033,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 139,
+      "version": "v1.29.01",
+      "name": "특별한 코트",
+      "scope": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
+      "scope_type": "lv2-counselor-access",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.29.01-counselor-lock-r6",
+      "baseline_sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c",
+      "dependencies": [
+        "v1.28.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
