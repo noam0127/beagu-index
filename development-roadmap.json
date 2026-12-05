@@ -3171,6 +3171,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 145,
+      "version": "v1.29.03.04",
+      "name": "월계수 진열대",
+      "scope": "월계수 진열대 · 트로피 전시칸 오른쪽 흰 여백 제거 · 이미지와 설명 정중앙 정렬 · 학교명 양쪽 대칭 금빛 월계수 · 기존 학교명과 훈장 데이터 유지",
+      "scope_type": "honor-cabinet-alignment",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.03.04-laurel-cabinet",
+      "baseline_sha": "c328457b1901dd75d91505f1f11ee2d3a5e094d4",
+      "dependencies": [
+        "v1.29.03.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
