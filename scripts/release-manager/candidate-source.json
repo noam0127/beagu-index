@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.06.04",
-  "name": "가지런한 공지사항",
-  "summary": "가지런한 공지사항 · 홈 최하단 공지사항을 세로형 카드로 정돈 · 모바일·PC 본문 전체 줄바꿈 및 밝은/어두운 화면 대응 · 기존 공통 및 레벨별 공지와 인증 권한 유지",
-  "branch": "hotfix/v1.29.06.04-notice-card",
+  "version": "v1.29.07",
+  "name": "초대하는 코트",
+  "summary": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
+  "branch": "dev/v1.29.07-invite-court-r33",
   "baseline": {
-    "version": "v1.29.06.03",
-    "sha": "6fdec828fe024801b4b1aef54be99d28ea3533fc"
+    "version": "v1.29.06.04",
+    "sha": "da0bd64bf8d120220dc0b38d96c4c95e45a93fb3"
   },
-  "scope_type": "home-notice-card-ui",
+  "scope_type": "volleyball-pvp-initial-release",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
