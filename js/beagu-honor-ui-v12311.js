@@ -76,7 +76,7 @@ function wireTrophies(host,schoolId,snapshot,level){
 let hallDirectory;
 function schoolHallHeading(section,id,name){
  const known=typeof name==="string"&&name.trim()&&name!=="선택 학교";
- const title=el("h2","honor-school-heading",(known?name.trim():"학교")+"의 수상진열대");
+ const title=el("h2","honor-school-heading",(known?name.trim():"학교명 확인 중"));
  section.append(title);
  if(known||!core.idOK(id))return;
  if(!hallDirectory)hallDirectory=fetch("data/public-compare-school-directory-v1.json",{cache:"default"}).then(r=>{if(!r.ok)throw Error("DIRECTORY_UNAVAILABLE");return r.json();}).then(data=>{
@@ -85,7 +85,7 @@ function schoolHallHeading(section,id,name){
  }).catch(()=>null);
  void hallDirectory.then(names=>{
   const schoolName=names?.get(id);
-  if(schoolName&&title.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id)title.textContent=schoolName+"의 수상진열대";
+  if(title.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id)title.textContent=schoolName||"학교명 확인 불가";
  });
 }
 function mountHall(payload){
