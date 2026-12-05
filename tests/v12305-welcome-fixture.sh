@@ -41,3 +41,13 @@ for role in anon authenticated; do
 done
 [[ $(p -c "select relrowsecurity from pg_class where oid='beagu_private.level2_welcome_once_v1'::regclass") == t ]]
 echo 'PASS v1.23.05 real isolated PostgreSQL simultaneous one-time claims, invalid/expired/revoked/shared sessions and role restrictions'
+
+# v1.28.01: reuse the SAME geography fixture database and container.
+# No extra container, database, or dependency. All synthetic mutations roll back.
+if [[ -f tests/v12801-mbti-review-fixture.sql ]]; then
+  cat tests/v12801-mbti-review-fixture.sql \
+      scripts/mbti-aggregate-review-publisher-v12801.candidate.sql \
+      scripts/mbti-aggregate-reader-v12801.candidate.sql \
+      tests/v12801-mbti-review-assertions.sql |
+    docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres -d postgres
+fi
