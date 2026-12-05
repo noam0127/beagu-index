@@ -60,7 +60,8 @@
   if(status==='VERIFIED_LEGACY_RESTORATION'||status==='EXISTING_PUBLIC_VALUE_PRESERVED')return STATES.MISSING;
   return failed?STATES.ERROR:STATES.MISSING;
  }
- function labelFor(state){
+ function labelFor(state,is2026=false){
+  if(is2026&&state===STATES.REVIEW)return '자료 미반영';
   return ({
    [STATES.MISSING]:'자료 없음',
    [STATES.REVIEW]:'검수 중',
@@ -111,7 +112,7 @@
      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
      track.append(fill);
     }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
-    row.append(track,el('strong','glory-year-value',value===null?labelFor(i===0?(locked?STATES.LOCKED:status2026):publicState(statuses[3-i],publicError)):value.toFixed(1)+'%'));
+    row.append(track,el('strong','glory-year-value',value===null?labelFor(i===0?(locked?STATES.LOCKED:status2026):publicState(statuses[3-i],publicError),i===0):value.toFixed(1)+'%'));
     group.append(row);
    });
    section.append(group);
@@ -127,7 +128,7 @@
   section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
   section.append(el('h3','percentile-heading',year+' 배구지수'));
   const row=el('div','glory-score-row');
-  row.append(el('strong','glory-score',value===null?labelFor(historical?publicState(statuses[fallback??2],publicError):(locked?STATES.LOCKED:status2026)):value.toFixed(1)+'%'));
+  row.append(el('strong','glory-score',value===null?labelFor(historical?publicState(statuses[fallback??2],publicError):(locked?STATES.LOCKED:status2026),!historical):value.toFixed(1)+'%'));
   if(value!==null){
    const track=el('div','glory-track'),fill=el('span','glory-fill');
    track.setAttribute('role','progressbar');track.setAttribute('aria-label','배구지수 백분위');
@@ -136,7 +137,7 @@
    track.append(fill);row.append(track);
   }
   section.append(row);
-  if(viewerTier===2&&historical)section.append(el('p','glory-fallback-note','2026 배구지수 · '+labelFor(status2026)));
+  if(viewerTier===2&&historical)section.append(el('p','glory-fallback-note','2026 배구지수 · '+labelFor(status2026,true)));
   return section;
  }
  function updateRecordedYears(card,years){
