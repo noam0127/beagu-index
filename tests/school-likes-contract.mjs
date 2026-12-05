@@ -18,9 +18,9 @@ for(const p of ['search.html','search-lv1.html']){
  assert.equal(entries.length,11);
  assert.equal(entries[0][1],'address');
  assert.equal(entries[1][1],'school_name');
- assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?3:9);
+ assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?3:10);
  assert(!entries.find(x=>x[1]==='like_count')[2].includes('disabled'));
- for(const k of ['beagu_percentile_2026','housing_price_won'])assert(entries.find(x=>x[1]===k)[2].includes('disabled'));
+ assert.equal(entries.find(x=>x[1]==='beagu_percentile_2026')[2].includes('disabled'),p==='search.html');assert(entries.find(x=>x[1]==='housing_price_won')[2].includes('disabled'));
  assert(!entries.some(x=>x[1]==='beagu_percentile_2025'));
  assert(entries.some(x=>x[1]==='game_points'));
 }
