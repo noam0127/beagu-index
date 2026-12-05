@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.09",
-  "name": "한눈에 보는 코트",
-  "summary": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 열린 코트 및 안정적인 코트 보존 · 신규 서버 변경 없음",
-  "branch": "dev/v1.28.09-overview-r12",
+  "version": "v1.29.00",
+  "name": "초대하는 코트",
+  "summary": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
+  "branch": "dev/v1.29.00-invite-court-r30",
   "baseline": {
-    "version": "v1.28.07",
-    "sha": "5c98272e486bd2f1c2cbdc12f6429ef1a8702c08"
+    "version": "v1.28.09",
+    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
   },
-  "scope_type": "admin-overview-lightweight",
+  "scope_type": "volleyball-pvp-initial-release",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
