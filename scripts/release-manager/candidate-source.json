@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01.01",
-  "name": "알리는 코트",
-  "summary": "알리는 코트 · 홈 최하단 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자와 AI 상담사 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
-  "branch": "hotfix/v1.29.01.01-home-notice",
+  "version": "v1.29.01.02",
+  "name": "간결한 연도 기록",
+  "summary": "간결한 연도 기록 · 상세조회 2023~2026 카드의 불필요한 승인 설명 제거, 2026 자료 없음 문구 통일, 모바일 및 데스크톱 여백 균형 · 기존 열람 권한과 조회 오류 구분 유지",
+  "branch": "hotfix/v1.29.01.02-compact-year-cards-r2",
   "baseline": {
-    "version": "v1.29.01",
-    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
+    "version": "v1.29.01.01",
+    "sha": "e1c5881bfc2d6741532f2c2b2a5967c01caef3fc"
   },
-  "scope_type": "home-notice-restoration",
+  "scope_type": "compact-year-cards-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
