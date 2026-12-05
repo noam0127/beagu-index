@@ -27,6 +27,27 @@
 .visit127-detail{min-height:44px;padding:9px;background:#f4f8ff;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
 .visit127-note{font-size:12px;line-height:1.6;color:#526881;overflow-wrap:anywhere}
 @media(max-width:420px){.visit127-plot{grid-template-columns:39px minmax(0,1fr)}.visit127-column{min-width:48px}.visit127-label{font-size:10px}}
+.shell{padding-bottom:max(96px,calc(72px + env(safe-area-inset-bottom,0px)))}
+#adminReport127 .tidy-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#adminReport127 .tidy-report article{min-width:0;padding:10px;border:1px solid #dbe5f1;border-radius:10px;background:#fff}
+.tidy-report article small,.tidy-status-time{display:block;color:#526881;font-size:12px;line-height:1.5}
+.tidy-report article strong{display:block;font-size:20px;line-height:1.4;color:#173b6a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tidy-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tidy-tools a,.tidy-tools button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;white-space:normal}
+.tidy-code{display:block;padding:10px;background:#f4f8ff;border-radius:8px;overflow-wrap:anywhere;font-size:12px;line-height:1.5}
+.tidy-status{display:inline-block;padding:4px 9px;border:1px solid #dbe5f1;border-radius:8px;color:#173b6a;font-size:13px;font-weight:700}
+.tidy-warning{border-left:3px solid #b45309;padding:8px 12px;background:#fff8ec;border-radius:6px;margin:12px 0}
+.tidy-warning ul,.tidy-sources ul{padding-left:18px;margin:6px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.tidy-sources{margin:12px 0}.tidy-sources summary{min-height:44px;display:list-item;padding:8px 0}
+#adminSearchChart.visit127,#adminGameChart.visit127{height:auto;min-height:0;display:block;overflow:visible;padding:0;border:0;min-width:0}
+.visit127-track.tidy-paired{gap:3px;padding:0 4px;box-sizing:border-box}
+.tidy-paired .visit127-bar{width:35%;max-width:22px}
+.tidy-paired .tidy-second{background:#147d79}
+.tidy-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#405b79;margin:8px 0}
+.tidy-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:#2863b4;margin-right:5px}
+.tidy-legend span:nth-child(2):before{background:#147d79}
+@media(min-width:760px){#adminReport127 .tidy-report{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.section-title{flex-wrap:wrap}.tidy-report article strong{font-size:18px}.tidy-tools a{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -125,9 +146,11 @@
       </section>
       <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
         <div class="section-title"><h3 id="adminReport127Heading">운영보고서 · 선택 기간</h3><small>기존 관리자 집계에서 자동 생성</small></div>
-        <details class="chart-card"><summary>보고서 펼치기 (오늘 · 최근 7일 · 최근 30일 · 전체)</summary>
-          <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit" aria-live="polite">관리자 인증 후 표시됩니다.</pre>
-          <p class="help">최근 7일·30일은 기존 서버의 이동 기간이며 완료된 달력 주·월과 다릅니다. 예약 발송은 별도입니다.</p>
+        <p id="adminReport129Status" class="help" role="status">관리자 인증 후 표시됩니다.</p>
+        <div id="adminReport129Cards" class="tidy-report"></div>
+        <details class="chart-card"><summary>상세 운영보고서 · 집계 유의사항</summary>
+          <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit">관리자 인증 후 표시됩니다.</pre>
+          <p class="help">최근 7일·30일은 이동 기간이며 달력 주·월과 다릅니다.</p>
         </details>
       </section>
       <section class="dash-section" aria-labelledby="adminMeasurementHeading">
@@ -179,11 +202,11 @@
       </section>
       <section class="dash-section" id="adminTraffic127" aria-labelledby="adminTraffic127Heading">
         <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>공식 통계 바로가기 · 구글폼즈 수집 준비</small></div>
-        <div class="chart-card"><h4>구글폼즈 유입</h4><p id="adminTraffic127Status" role="status">수집 준비 중 · 개인정보 검토 및 서버 승인 전까지 비활성</p><p class="help">현재는 구글폼즈 방문자 수를 따로 집계하지 않습니다. UTM은 출처 구분용이며 설문 제출 증거가 아닙니다.</p>
-          <p>조사 완료 안내용 주소 후보: <code style="overflow-wrap:anywhere">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code></p>
-          <p class="help">수집기 연결과 양식 변경 승인 후 사용합니다. 이전 유입을 소급 추정하지 않습니다.</p></div>
-        <div class="chart-card"><h4>검색엔진 키워드</h4><p>검색어·클릭·노출은 아래 공식 도구에서 확인합니다. 자동 API 연동은 이번 버전에서 제외합니다.</p>
-          <p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></p>
+        <div class="chart-card"><h4>구글폼즈 유입</h4><p id="adminTraffic127Status" class="tidy-status" role="status">연동 준비 중 · 미집계</p><p class="help">개인정보 검토와 수집기 연결 전까지 비활성입니다. UTM은 유입 출처 구분용이며 설문 제출 증거가 아닙니다.</p>
+          <details><summary>조사 완료 안내용 주소 후보</summary><code id="adminUtm129" class="tidy-code">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code>
+          <div class="tidy-tools"><button id="adminUtmCopy129" class="secondary" type="button">UTM 주소 복사</button></div><p id="adminUtmStatus129" class="help" role="status"></p><p class="help">양식 변경 승인 후 사용 · 이전 유입 소급 추정 없음</p></details></div>
+        <div class="chart-card"><h4>검색엔진 키워드</h4><p>자동 연동 없음 · 검색어·클릭·노출은 공식 도구에서 확인합니다.</p>
+          <div class="tidy-tools"><a class="secondary" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a><a class="secondary" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a><a class="secondary" href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></div>
           <p class="help">출처 미확인과 직접 접속은 구분할 수 없을 수 있습니다. 내부 학교 검색은 기존 학교별 집계를 사용합니다.</p></div>
       </section>
       <section class="dash-section" aria-labelledby="adminSearchHeading">
@@ -193,10 +216,10 @@
           <article><h4>학교 선택 이벤트</h4><strong data-search="school_selections">—</strong><small>중복 제거 전 · 과거 기록 포함</small></article>
           <article><h4>학교 상세 진입</h4><strong data-search="detail_entries">—</strong></article>
           <article><h4>중복 제거 학교 조회수</h4><strong data-view="total">—</strong><small>검증된 선택 · 학교·방문자·날짜당 1회 · 도입 이후 기록</small></article>
-          <article><h4>상세 진입 / 검색 이벤트</h4><strong data-search="conversion_rate">—</strong><small>개인별 전환율은 아님</small></article>
+          <article><h4>검색 1회당 상세 진입 이벤트</h4><strong data-search="conversion_rate">—</strong><small>전체 이벤트 수의 비율 · 개인별 전환율 아님</small></article>
         </div>
         <div class="chart-card"><h4>검색과 상세 진입 추이</h4>
-          <div class="bar-chart" id="adminSearchChart" role="img" aria-label="학교 검색 및 상세 진입 이벤트 추이"><p class="empty">불러오는 중</p></div>
+          <div class="visit127" id="adminSearchChart" role="group" aria-label="학교 검색 및 상세 진입 이벤트 추이"><p class="empty">불러오는 중</p></div>
         </div>
         <details class="ranking-card admin-review-disclosure"><summary>학교별 순위 펼치기</summary>
           <div class="ranking-controls">
@@ -369,7 +392,7 @@
 
         </div>
         <div class="chart-card"><h4>게임 플레이 추이</h4>
-          <div class="bar-chart" id="adminGameChart" role="img" aria-label="게임별 플레이 횟수의 날짜별 추이"><p class="empty">불러오는 중</p></div></div>
+          <div class="visit127" id="adminGameChart" role="group" aria-label="전체 게임 시작 및 완료 기록의 기간별 추이"><p class="empty">불러오는 중</p></div></div>
         <div class="ranking-card"><h4>난이도별 시작 횟수</h4><div id="adminGameDifficulty" class="pill-list"><p class="empty">불러오는 중</p></div></div>
         <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
       </details>
@@ -406,9 +429,9 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=12806-light2"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=12902-tidy1"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
-  <script defer src="js/beagu-2026-edited-admin-v1.js?v=12805-r5"></script>
+  <script defer src="js/beagu-2026-edited-admin-v1.js?v=12902-tidy1"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
 
 </body>
