@@ -2848,6 +2848,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 129,
+      "version": "v1.28.02",
+      "name": "기억을 잇는 코트",
+      "scope": "기억을 잇는 코트 · 2023~2025 원장 제출 집계와 공개 결과 보유 학교·지역·연속 참여 통계, 2025 교직문화 핵심 연구 5주제 시각화 · 기존 공개 누계 보존 · 미확정 참여율 보류 · 정적 집계 1회 조회 · 서버 변경 없음",
+      "scope_type": "historical-participation-research-static",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.28.02-history-r7-rebased",
+      "baseline_sha": "1039b729c42ca701f84dd9c1038383c22b975608",
+      "dependencies": [
+        "v1.27.00.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

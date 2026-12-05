@@ -46,6 +46,21 @@ const server=http.createServer((req,res)=>{
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    try{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
+   if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
+    const archive=page.locator('#tc-history-archive');
+    await archive.waitFor({state:'visible'});
+    const controls=archive.locator('.tc-ha-tabs button');
+    strictAssert.equal(await controls.count(),4,'four historical tabs');
+    strictAssert.match(await archive.innerText(),/18,983/);
+    const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+    strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
+    for(const [index,pattern] of [[1,/참여율 미확정/],[2,/868개교/],[3,/학교만족도/]]){
+     await controls.nth(index).click();
+     strictAssert.match(await archive.innerText(),pattern);
+     strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
+     strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
+    }
+   }
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    if(trusting){
     assert.equal(await page.locator('[data-stat="today"],[data-stat="month"],[data-stat="total"]').count(),0,file+' no public visitor totals');

@@ -1,0 +1,445 @@
+{
+  "schema": 1,
+  "asOf": "2026-12-05",
+  "baseline": {
+    "submissions": 18797,
+    "schools": 4177
+  },
+  "submissionScope": "원장 타임스탬프가 있는 제출 행 재집계. 고유 응답자 수가 아니며 기존 공개 누계와 186건 차이가 있습니다.",
+  "schoolScope": "운영 DB에서 2023~2025 공개 승인된 학교-연도별 결과를 학교코드로 중복 제거. 전체 설문 참여 학교 수와 다릅니다.",
+  "years": [
+    {
+      "year": 2023,
+      "submissions": 6098,
+      "publishedSchools": 2807,
+      "firstPublishedSchools": 2807,
+      "regions": [
+        {
+          "name": "강원",
+          "publishedSchools": 95,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경기",
+          "publishedSchools": 878,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경남",
+          "publishedSchools": 158,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경북",
+          "publishedSchools": 159,
+          "eligibleSchools": null
+        },
+        {
+          "name": "광주",
+          "publishedSchools": 69,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대구",
+          "publishedSchools": 132,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대전",
+          "publishedSchools": 92,
+          "eligibleSchools": null
+        },
+        {
+          "name": "부산",
+          "publishedSchools": 147,
+          "eligibleSchools": null
+        },
+        {
+          "name": "서울",
+          "publishedSchools": 342,
+          "eligibleSchools": null
+        },
+        {
+          "name": "세종",
+          "publishedSchools": 35,
+          "eligibleSchools": null
+        },
+        {
+          "name": "울산",
+          "publishedSchools": 71,
+          "eligibleSchools": null
+        },
+        {
+          "name": "인천",
+          "publishedSchools": 119,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전남",
+          "publishedSchools": 131,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전북",
+          "publishedSchools": 96,
+          "eligibleSchools": null
+        },
+        {
+          "name": "제주",
+          "publishedSchools": 31,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충남",
+          "publishedSchools": 150,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충북",
+          "publishedSchools": 102,
+          "eligibleSchools": null
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "submissions": 10259,
+      "publishedSchools": 3284,
+      "firstPublishedSchools": 1185,
+      "regions": [
+        {
+          "name": "강원",
+          "publishedSchools": 120,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경기",
+          "publishedSchools": 1044,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경남",
+          "publishedSchools": 213,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경북",
+          "publishedSchools": 189,
+          "eligibleSchools": null
+        },
+        {
+          "name": "광주",
+          "publishedSchools": 67,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대구",
+          "publishedSchools": 108,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대전",
+          "publishedSchools": 82,
+          "eligibleSchools": null
+        },
+        {
+          "name": "부산",
+          "publishedSchools": 218,
+          "eligibleSchools": null
+        },
+        {
+          "name": "서울",
+          "publishedSchools": 372,
+          "eligibleSchools": null
+        },
+        {
+          "name": "세종",
+          "publishedSchools": 35,
+          "eligibleSchools": null
+        },
+        {
+          "name": "울산",
+          "publishedSchools": 76,
+          "eligibleSchools": null
+        },
+        {
+          "name": "인천",
+          "publishedSchools": 150,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전남",
+          "publishedSchools": 158,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전북",
+          "publishedSchools": 104,
+          "eligibleSchools": null
+        },
+        {
+          "name": "제주",
+          "publishedSchools": 43,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충남",
+          "publishedSchools": 191,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충북",
+          "publishedSchools": 114,
+          "eligibleSchools": null
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "submissions": 2626,
+      "publishedSchools": 1458,
+      "firstPublishedSchools": 171,
+      "regions": [
+        {
+          "name": "강원",
+          "publishedSchools": 44,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경기",
+          "publishedSchools": 570,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경남",
+          "publishedSchools": 56,
+          "eligibleSchools": null
+        },
+        {
+          "name": "경북",
+          "publishedSchools": 83,
+          "eligibleSchools": null
+        },
+        {
+          "name": "광주",
+          "publishedSchools": 25,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대구",
+          "publishedSchools": 48,
+          "eligibleSchools": null
+        },
+        {
+          "name": "대전",
+          "publishedSchools": 30,
+          "eligibleSchools": null
+        },
+        {
+          "name": "부산",
+          "publishedSchools": 94,
+          "eligibleSchools": null
+        },
+        {
+          "name": "서울",
+          "publishedSchools": 170,
+          "eligibleSchools": null
+        },
+        {
+          "name": "세종",
+          "publishedSchools": 20,
+          "eligibleSchools": null
+        },
+        {
+          "name": "울산",
+          "publishedSchools": 31,
+          "eligibleSchools": null
+        },
+        {
+          "name": "인천",
+          "publishedSchools": 54,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전남",
+          "publishedSchools": 53,
+          "eligibleSchools": null
+        },
+        {
+          "name": "전북",
+          "publishedSchools": 43,
+          "eligibleSchools": null
+        },
+        {
+          "name": "제주",
+          "publishedSchools": 10,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충남",
+          "publishedSchools": 85,
+          "eligibleSchools": null
+        },
+        {
+          "name": "충북",
+          "publishedSchools": 42,
+          "eligibleSchools": null
+        }
+      ]
+    }
+  ],
+  "uniquePublishedSchools": 4163,
+  "repeat": [
+    1645,
+    1650,
+    868
+  ],
+  "research": {
+    "year": 2025,
+    "sourceRows": 2626,
+    "satisfaction": [
+      589,
+      991,
+      612,
+      213,
+      156
+    ],
+    "method": "정해진 선택지만 사용. 문항과 만족도에 모두 유효한 응답 행으로 비교. 4~5점 응답 비율이며 학교별 군집·중복 개인·공변량을 보정하지 않은 기술적 비교.",
+    "topics": [
+      {
+        "title": "업무부담과 업무분장의 공정성",
+        "interpretation": "업무분장 원칙의 준수 여부와 월간 담임교사 공문량에 따라 만족 응답 비율을 비교했습니다. 공문 2~3회 응답은 양극단 비교에서 제외했으며, 공문량은 전체 업무량을 뜻하지 않습니다.",
+        "comparisons": [
+          {
+            "title": "업무분장 원칙(Q11)",
+            "groups": [
+              {
+                "label": "원칙이 분명하고 준수됨",
+                "n": 1186,
+                "high": 943
+              },
+              {
+                "label": "원칙 미준수·부재 등",
+                "n": 1252,
+                "high": 560
+              }
+            ]
+          },
+          {
+            "title": "월간 담임교사 공문 기안 횟수(Q15)",
+            "groups": [
+              {
+                "label": "월 1회 이하",
+                "n": 770,
+                "high": 582
+              },
+              {
+                "label": "월 4회 이상",
+                "n": 696,
+                "high": 324
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "교사의 자율성과 강제적 관행",
+        "interpretation": "자율적 활동과 강제적 활동은 구분해 살펴볼 필요가 있습니다. 활동 자체가 없는 응답은 이 비교에서 제외했습니다.",
+        "comparisons": [
+          {
+            "title": "친목회(Q13)",
+            "groups": [
+              {
+                "label": "자율 운영",
+                "n": 1590,
+                "high": 1032
+              },
+              {
+                "label": "강제 운영",
+                "n": 360,
+                "high": 131
+              }
+            ]
+          },
+          {
+            "title": "스포츠활동(Q25)",
+            "groups": [
+              {
+                "label": "자율 참여",
+                "n": 1340,
+                "high": 859
+              },
+              {
+                "label": "강제 참여",
+                "n": 121,
+                "high": 37
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "교권보호와 학생 분리",
+        "interpretation": "분리 공간의 유무뿐 아니라 실제로 분리 지원이 이루어지는지 살펴볼 필요가 있습니다.",
+        "comparisons": [
+          {
+            "title": "문제학생 분리(Q14)",
+            "groups": [
+              {
+                "label": "실제 분리됨",
+                "n": 1301,
+                "high": 915
+              },
+              {
+                "label": "실제 분리되지 않음·장소 없음 등",
+                "n": 1156,
+                "high": 592
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "민주적 회의문화",
+        "interpretation": "회의에서 발언하는 기회와 협의 내용의 실제 반영을 구분해 볼 필요가 있습니다.",
+        "comparisons": [
+          {
+            "title": "협의회 내용 반영(Q19)",
+            "groups": [
+              {
+                "label": "대부분 반영·교사친화적 개선",
+                "n": 871,
+                "high": 745
+              },
+              {
+                "label": "일부 반영·미반영 등",
+                "n": 1614,
+                "high": 796
+              }
+            ]
+          },
+          {
+            "title": "회의 중 동료 반응(Q21)",
+            "groups": [
+              {
+                "label": "지원 발언",
+                "n": 1031,
+                "high": 761
+              },
+              {
+                "label": "무반응·따돌림·발언기회 없음",
+                "n": 1031,
+                "high": 411
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "학교만족도와 주요 관련 요인",
+        "interpretation": "만족도는 여러 학교문화 특성과 관련될 수 있습니다. 여기서 비교한 집단의 차이는 인과효과나 독립적 영향력의 순위가 아닙니다.",
+        "comparisons": []
+      }
+    ]
+  }
+}
