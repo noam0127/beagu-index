@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05",
-  "name": "다시 열린 코트",
-  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
-  "branch": "hotfix/v1.29.05-registered-open-court-r3",
+  "version": "v1.29.05.01",
+  "name": "월계수 진열대",
+  "summary": "월계수 진열대 · 트로피 전시칸 오른쪽 흰 여백 제거 · 이미지와 설명 정중앙 정렬 · 학교명 양쪽 대칭 금빛 월계수 · Lv.1 2026 공개 및 기존 권한 유지",
+  "branch": "hotfix/v1.29.05.01-laurel-cabinet",
   "baseline": {
-    "version": "v1.29.03.03",
-    "sha": "c328457b1901dd75d91505f1f11ee2d3a5e094d4"
+    "version": "v1.29.05",
+    "sha": "3b6963989d23551295aed2e94f0bb2d517e48006"
   },
-  "scope_type": "lv1-registered-2026",
+  "scope_type": "honor-cabinet-alignment",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
