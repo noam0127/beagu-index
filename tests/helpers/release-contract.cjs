@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const MILESTONES=Object.freeze({
   "manualEditionLv2": "v1.12.09",
+  "registeredEditionLv1": "v1.29.03.01",
   "editionBoundGeography": "v1.23.01",
   "nationwideRankingSnapshot": "v1.23.02",
   "schoolGameTrophies": "v1.23.04",
@@ -49,7 +50,7 @@ function assertEditionReadGate(source,version){
   assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_edited_read_v1'/);
   return;
  }
- assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_school_geography_read_v1',\{p_school_id:id\}\):\{data:\{active:false,schools:\{\}\},error:null\}/);
+ if(hasFeature('registeredEditionLv1',version)){assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_school_geography_read_v1',\{p_school_id:id\}\):await admin\.rpc\('beagu_2026_edited_read_v1',\{p_ids:\[id\],p_level:level\}\)/);assert.match(source,/!\[1,2\]\.includes\(level\)\|\|level>verifiedLevel/);}else assert.match(source,/level===2\?await admin\.rpc\('beagu_2026_school_geography_read_v1',\{p_school_id:id\}\):\{data:\{active:false,schools:\{\}\},error:null\}/);
  assert.match(source,/if\(level===2&&edited\.error\?\.code==='PGRST202'\)edited=await admin\.rpc\('beagu_2026_edited_read_v1',\{p_ids:\[id\],p_level:2\}\)/);
  assert.match(source,/level>verifiedLevel/);
  assert.match(source,/if\(year===2026\)\{\s*if\(Number\(session\.access_level\)<2\)return send/);
