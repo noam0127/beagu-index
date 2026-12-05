@@ -2941,6 +2941,29 @@
         "v121-games-challenge.yml"
       ],
       "pr": 433
+    },
+    {
+      "order": 134,
+      "version": "v1.28.06",
+      "name": "한눈에 보는 코트",
+      "scope": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 서버 변경 없음 · 기본카드·참여 훈장 긴급패치 보존",
+      "scope_type": "admin-overview-lightweight",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.28.06-overview-r9-approved-hotfix",
+      "baseline_sha": "c691dff3490cf34b13c9d0fcc1a2a2a3e59ac66f",
+      "dependencies": [
+        "v1.28.04.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

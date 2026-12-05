@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.04.01",
-  "name": "빛나는 기본카드",
-  "summary": "빛나는 기본카드 · 기본카드 비교 모집단 안내 삭제 및 등록 2026 학교별 자료 존재 여부 공개 명부 복구. 전체 레벨 참여 훈장·4개년 금메달 표시, 기존 조사 내용 열람 권한 및 철회 유지. 기존 서버 함수와 집계 JSONB 재사용. 금메달은 밝은 황금색, 동메달은 짙은 적갈색으로 구분.",
-  "branch": "hotfix/v1.28.04.01-card-metadata",
+  "version": "v1.28.06",
+  "name": "한눈에 보는 코트",
+  "summary": "한눈에 보는 코트 · 관리자 기능별 바로가기·기존 운영 및 AI 통계·공식 검색도구 연결·기존 집계 기반 보고서·방문 그래프 축과 터치 상세·미집계/0건 구분 · 구글폼즈 신규 계측 비활성 · 서버 변경 없음 · 기본카드·참여 훈장 긴급패치 보존",
+  "branch": "dev/v1.28.06-overview-r9-approved-hotfix",
   "baseline": {
-    "version": "v1.28.04",
-    "sha": "ba4565b1bcbd235145df87c3cea125d0e364c2c6"
+    "version": "v1.28.04.01",
+    "sha": "c691dff3490cf34b13c9d0fcc1a2a2a3e59ac66f"
   },
-  "scope_type": "public-participation-medal-card-hotfix",
+  "scope_type": "admin-overview-lightweight",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
