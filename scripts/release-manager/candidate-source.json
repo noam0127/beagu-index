@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01",
-  "name": "특별한 코트",
-  "summary": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
-  "branch": "dev/v1.29.01-counselor-lock-r6",
+  "version": "v1.29.02",
+  "name": "정돈된 운영센터",
+  "summary": "정돈된 운영센터 · 운영보고서 요약 카드·검색 및 게임 2계열 축과 터치 상세·이벤트 비율 단위 개선·UTM 복사·공식 검색도구·자동 공개 점검 항목 구분·게임 미집계와 0건 구분·모바일 여백 · 기존 집계와 권한 유지",
+  "branch": "dev/v1.29.02-tidy-admin-r1",
   "baseline": {
-    "version": "v1.28.09",
-    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
+    "version": "v1.29.01",
+    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
   },
-  "scope_type": "lv2-counselor-access",
+  "scope_type": "admin-overview-lightweight",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -3056,6 +3056,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 140,
+      "version": "v1.29.02",
+      "name": "정돈된 운영센터",
+      "scope": "정돈된 운영센터 · 운영보고서 요약 카드·검색 및 게임 2계열 축과 터치 상세·이벤트 비율 단위 개선·UTM 복사·공식 검색도구·자동 공개 점검 항목 구분·게임 미집계와 0건 구분·모바일 여백 · 기존 집계와 권한 유지",
+      "scope_type": "admin-overview-lightweight",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.29.02-tidy-admin-r1",
+      "baseline_sha": "a31ed66b6f45151dd648efd06c0f9879323a6073",
+      "dependencies": [
+        "v1.29.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
