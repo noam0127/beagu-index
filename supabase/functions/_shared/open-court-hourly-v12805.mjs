@@ -34,6 +34,7 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
  const missing=plan.schools.filter(s=>(s.retainExisting||s.percentileCandidate!==null)&&!byId.has(s.school_id)&&!held.has(s.school_id));
  if(missing.length)fail('COMPLETE_SOURCE_MISSING_SCHOOLS');
  const allowed=new Set(scopePolicy.questionIds||[]),rules=scopePolicy.questionRules||{};
+ const factual=new Set(['Q18','Q25','Q27','Q32','Q33','Q35','Q36','Q37','Q40','Q41','Q42','Q45','Q46','Q47','Q48']);
  // Never treat a generic scope or minimum count alone as proof of safety.
  // The verified policy must explicitly enable fixed-choice output and temporal release.
  // In absence of field-specific rules, omit only that item.
@@ -44,7 +45,7 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
   if(p?.percentileCandidate!==null&&p?.percentileCandidate!==undefined&&row.percentile!==p.percentileCandidate)fail('PERCENTILE_COHORT_MISMATCH');
   const questions=filterEdited2026Results(row.questions).filter(q=>{
    const rule=rules[q.questionId],meta=catalog[q.questionId];
-   if(!allowed.has(q.questionId)||!meta||!rule||rule.temporalSafe!==true||!Number.isSafeInteger(rule.minValid)||rule.minValid<2)return false;
+   if(!allowed.has(q.questionId)||!meta||!rule||rule.temporalSafe!==true||!Number.isSafeInteger(rule.minValid)||rule.minValid<1||(rule.minValid===1&&!(rule.kind==='school_fact'&&factual.has(q.questionId))))return false;
    const i=Number(q.questionId.slice(1));let groups;try{groups=JSON.parse(raw[26+i])}catch{return false}
    const g=groups?.[meta.kind==='grid'?q.row:0];
    if(!Number.isSafeInteger(g?.n)||g.n<rule.minValid)return false;
@@ -56,7 +57,7 @@ export function reconcileCompleteEdition({plan,prepared,matrix,scopePolicy,catal
  });
  const schools=Object.fromEntries(output.map(row=>{
   const s=prepared.schoolDraft.schools[row.school_id],raw=matrixById.get(row.school_id);
-  return [row.school_id,scopePolicy.mbti===true&&scopePolicy.mbtiTemporalSafe===true&&Number.isSafeInteger(scopePolicy.mbtiMinComplete)&&scopePolicy.mbtiMinComplete>=2&&raw[16]>=scopePolicy.mbtiMinComplete?s:{status:'not_published'}];
+  return [row.school_id,scopePolicy.mbti===true&&scopePolicy.mbtiTemporalSafe===true&&Number.isSafeInteger(scopePolicy.mbtiMinComplete)&&scopePolicy.mbtiMinComplete>=1&&raw[16]>=scopePolicy.mbtiMinComplete?s:{status:'not_published'}];
  }));
  // Private type aggregates from a different membership cannot be carried across.
  // Keep them private and recompute after the field/scope projection is consistent.
