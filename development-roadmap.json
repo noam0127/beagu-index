@@ -3217,6 +3217,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 147,
+      "version": "v1.29.05.02",
+      "name": "반듯한 TOP10",
+      "scope": "반듯한 TOP10 · 명예의 전당 누적포인트 트로피 받침대 글자 잘림 수정 · TOP10 전체 글자 중앙 정렬 · 기존 월계수 및 수상진열대 유지",
+      "scope_type": "honor-top10-label-fit",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.05.02-top10-fit",
+      "baseline_sha": "684a79bea42377fcc528e7f750d8933c0551d3cd",
+      "dependencies": [
+        "v1.29.05.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
