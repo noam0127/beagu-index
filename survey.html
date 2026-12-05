@@ -116,6 +116,27 @@
 .tc-detail-row progress{width:100%;height:8px;accent-color:#3458c8}
 .tc-detail-tabs button:focus-visible,.tc-detail-filter select:focus-visible{outline:2px solid #3458c8;outline-offset:2px}
 @media(max-width:390px){#tc-detail{padding:10px}.tc-detail-tabs button{font-size:13px}}
+
+/* v1.28.02: historical aggregate archive; independent of the live 2026 dashboard. */
+#tc-history-archive{min-width:0;margin-top:16px}
+#tc-history-archive[hidden]{display:none!important}
+.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;background:#eef2f9;border-radius:12px}
+.tc-ha-tabs button{min-width:0;min-height:44px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border:0;border-radius:8px;background:transparent;color:#52647d;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tc-ha-tabs button[aria-pressed="true"]{color:#fff;background:#3458c8}
+.tc-ha-tabs button:focus-visible,.tc-ha-filter select:focus-visible{outline:3px solid #6987db;outline-offset:2px}
+.tc-ha-body{display:grid;gap:12px;margin-top:14px;min-width:0}
+.tc-ha-body h3,.tc-ha-body h4{margin:0;line-height:1.45;word-break:keep-all}
+.tc-ha-body h3{font-size:17px}.tc-ha-body h4{font-size:14px;margin-top:7px}
+.tc-ha-card{display:grid;gap:10px;min-width:0;border:1px solid #dce5f1;border-radius:14px;padding:14px;background:#f8faff}
+.tc-ha-card p,.tc-ha-body>p{margin:0!important}
+.tc-ha-row{display:grid;gap:5px;min-width:0}
+.tc-ha-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;line-height:1.5;color:#52647d}
+.tc-ha-label span,.tc-ha-label strong{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.tc-ha-label strong{text-align:right;color:#243a68;font-variant-numeric:tabular-nums}
+.tc-ha-progress{width:100%;height:9px;accent-color:#3458c8}
+.tc-ha-filter{display:flex;gap:8px;align-items:center;font-size:13px}
+.tc-ha-filter select{font:inherit;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#243a68}
+@media(max-width:480px){.tc-ha-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-ha-card{padding:11px}.tc-ha-label{font-size:12px}.tc-ha-label span{flex:1}.tc-ha-label strong{max-width:56%}}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -169,6 +190,7 @@
 <h2 id="tc-history">함께 쌓아온 3년의 기록</h2>
 <p id="tc-detail" data-enabled="false" class="tc-note">연도별·지역별 상세 통계는 검증 후 공개합니다.</p>
 <p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (기존 공개 집계 기준)</p>
+<div id="tc-history-archive" hidden></div>
 </section>
 <section class="tc-section" aria-label="조사 및 자료 보호">
 <details><summary>우리가 함께 기록하는 것</summary><p>학교의 교직문화, 교사의 업무와 근무환경, 학교생활 만족도 및 근무 지속 의향을 기록합니다.</p></details>
@@ -185,6 +207,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=12802"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
