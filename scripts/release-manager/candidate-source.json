@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.03.02",
-  "name": "간결한 연도 기록",
-  "summary": "간결한 연도 기록 · 상세조회 2023~2026 카드의 불필요한 승인 설명 제거, 2026 자료 없음 문구 통일, 모바일 및 데스크톱 여백 균형 · 기존 열람 권한과 조회 오류 구분 유지",
-  "branch": "hotfix/v1.29.03.02-compact-year-cards",
+  "version": "v1.29.03.04",
+  "name": "열리는 연도 기록",
+  "summary": "열리는 연도 기록 · Lv.0에도 잠긴 연도별 기록 탭 표시 · Lv.1 인증 연결 및 인증 후 해당 탭 복귀 · 3개 탭 균등 배치 · 기존 조사자료 및 AI 상담 권한 유지",
+  "branch": "hotfix/v1.29.03.04-year-record-lock",
   "baseline": {
-    "version": "v1.29.03.01",
-    "sha": "1a66dcdcd1ef9b90a49c0aa8fa9a558901f134e0"
+    "version": "v1.29.03.02",
+    "sha": "d00341f7317ec6de0496587c762802002ecf11fa"
   },
-  "scope_type": "compact-year-cards-ui",
+  "scope_type": "year-record-lock-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
