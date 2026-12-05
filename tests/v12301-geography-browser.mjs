@@ -29,3 +29,6 @@ for(const engine of [chromium,webkit]){
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
+
+// Reuse the existing browser toolchain for the new candidate; no installation.
+if (fs.existsSync('tests/v12801-mbti-browser.mjs')) await import('./v12801-mbti-browser.mjs');
