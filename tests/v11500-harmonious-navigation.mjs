@@ -64,7 +64,8 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   const exact=(obj,keys)=>assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort());
   exact(d,'schema asOf baseline submissionScope schoolScope years uniquePublishedSchools repeat research');
   exact(d.baseline,'submissions schools');
-  for(const y of d.years){exact(y,'year submissions publishedSchools firstPublishedSchools regions');for(const r of y.regions){exact(r,'name publishedSchools eligibleSchools');assert.equal(r.eligibleSchools,null);}}
+  for(const y of d.years){exact(y,'year submissions publishedSchools firstPublishedSchools regions');for(const r of y.regions){exact(r,'name publishedSchools eligibleSchools');if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.28.08')>=0){assert.ok(Number.isSafeInteger(r.eligibleSchools)&&r.eligibleSchools>=r.publishedSchools);}else assert.equal(r.eligibleSchools,null);}}
+  if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.28.08')>=0)assert.deepEqual(d.years.map(y=>y.regions.reduce((n,r)=>n+r.eligibleSchools,0)),[6175,6183,6192]);
   exact(d.research,'year sourceRows satisfaction method topics');
   for(const t of d.research.topics){exact(t,'title interpretation comparisons');for(const c of t.comparisons){exact(c,'title groups');for(const g of c.groups)exact(g,'label n high');}}
   historyFiles.add(file);
