@@ -3148,6 +3148,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 144,
+      "version": "v1.29.03.03",
+      "name": "수상진열대",
+      "scope": "수상진열대 · 실제 선택 학교명 표시 · 학교 진열장 스타일의 균등한 훈장·트로피 배치 · 모바일과 데스크톱 정렬 및 순위 가독성 개선 · 기존 데이터와 권한 유지",
+      "scope_type": "honor-cabinet-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.03.03-award-display",
+      "baseline_sha": "d00341f7317ec6de0496587c762802002ecf11fa",
+      "dependencies": [
+        "v1.29.03.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

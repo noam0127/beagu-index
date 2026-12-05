@@ -72,6 +72,22 @@ function wireTrophies(host,schoolId,snapshot,level){
   a.append(...old.childNodes);if(host.classList.contains("honor-selected-trophies"))host.append(hallTrophy(a,m));else host.append(a);
  });return medals.length;
 }
+// Public school name only; one cacheable static directory read on the hall page.
+let hallDirectory;
+function schoolHallHeading(section,id,name){
+ const known=typeof name==="string"&&name.trim()&&name!=="선택 학교";
+ const title=el("h2","honor-school-heading",(known?name.trim():"학교명 확인 중"));
+ section.append(title);
+ if(known||!core.idOK(id))return;
+ if(!hallDirectory)hallDirectory=fetch("data/public-compare-school-directory-v1.json",{cache:"default"}).then(r=>{if(!r.ok)throw Error("DIRECTORY_UNAVAILABLE");return r.json();}).then(data=>{
+  if(!Array.isArray(data?.rows))throw Error("INVALID_DIRECTORY");
+  return new Map(data.rows.filter(r=>Array.isArray(r)&&core.idOK(r[0])&&typeof r[1]==="string"&&r[1].trim()).map(r=>[r[0],r[1].trim()]));
+ }).catch(()=>null);
+ void hallDirectory.then(names=>{
+  const schoolName=names?.get(id);
+  if(title.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id)title.textContent=schoolName||"학교명 확인 불가";
+ });
+}
 function mountHall(payload){
  const host=doc.getElementById("honor-live");if(!host)return false;
  host.replaceChildren();const params=new URLSearchParams(location.search),id=params.get("school_id");
@@ -81,7 +97,7 @@ function mountHall(payload){
  const record=core.idOK(id)?rows.find(r=>r?.schoolId===id):null;
  const selected=record?core.schoolResult(record,payload.policy,idx):null;
  if(selected){
-  const section=el("section","honor-panel");section.classList.add("honor-school-panel");section.append(el("h2","honor-school-heading",selected.name+"의 훈장 및 트로피"));
+  const section=el("section","honor-panel");section.classList.add("honor-school-panel");schoolHallHeading(section,id,selected.name);
   const awards=el("div","honor-selected-awards");section.append(awards);
   const badgeHost=el("span","beagu-honor-public-hall-slot");awards.append(badgeHost);showPublicParticipation(badgeHost,id);
   const trophies=el("div","beagu-game-medals honor-selected-trophies");awards.append(trophies);wireTrophies(trophies,id,payload.gameSnapshot,payload.policy.level);
@@ -163,7 +179,8 @@ function showPublicParticipation(host,id){
  const a=medal(p,id);
  if(a){a.dataset.beaguParticipation="1";
  if(host.classList.contains("beagu-honor-public-hall-slot")){
-  a.append(el("strong","honor-award-name",["","상장","동메달","은메달","금메달"][p.count]),el("span","honor-award-condition",p.count+"개년 조사 참여"),el("span","honor-award-condition",p.years.join(" · ")));
+  const art=el("span","honor-award-art");art.append(a.firstElementChild);
+  a.append(art,el("strong","honor-award-name",["","상장","동메달","은메달","금메달"][p.count]),el("span","honor-award-condition",p.count+"개년 조사 참여"),el("span","honor-award-condition honor-award-years",p.years.join(" · ")));
   if(!p.complete)a.append(el("span","honor-award-condition","2026년 공개 기록 미확인"));
  }
  host.append(a);}
@@ -214,7 +231,8 @@ function listTrophies(item,id,level,currentLevel){
 let compactDisplayed=false,hallManaged=false;
 function hallTrophy(link,award,isPublic=false){
  const item=el("div","honor-award-item");if(!isPublic)item.dataset.beaguHonorProtected="1";
- item.append(link,el("strong","honor-award-name",core.labels[award.key]||award.label),el("span","honor-award-condition","해당 분야 전국 TOP10 · "+award.rank+"위"));
+ const art=el("div","honor-award-art");art.append(link);
+ item.append(art,el("strong","honor-award-name",core.labels[award.key]||award.label),el("span","honor-award-condition","전국 TOP10"),el("span","honor-award-condition honor-award-rank",award.rank+"위"));
  return item;
 }
 // The official game TOP10 snapshot is already public; no honor_hall session or survey data is used.
@@ -243,7 +261,7 @@ function setHallStatus(state){
  hallManaged=true;compactDisplayed=false;const ticket=++accessEpoch;host.replaceChildren();
  const id=new URLSearchParams(root.location.search).get("school_id");
  if(!core.idOK(id))return;
- const school=el("section","honor-panel honor-school-panel");school.append(el("h2","honor-school-heading","선택 학교의 훈장 및 트로피"));
+ const school=el("section","honor-panel honor-school-panel");schoolHallHeading(school,id);
  const awards=el("div","honor-selected-awards"),badge=el("span","beagu-honor-public-hall-slot");awards.append(badge);school.append(awards);
  const messages={checking:"공개 참여 기록 확인 중",loading:"학교별 게임 트로피 확인 중",locked:"게임 트로피는 기존 열람 권한으로 확인할 수 있습니다.",error:"학교별 게임 트로피 확인 불가",limited:"학교별 게임 트로피 조회 제한",invalid:"학교별 게임 트로피 자료 미확인"};
  const note=el("p","honor-status honor-selected-status",messages[state]||"현재 확인된 학교별 종합 집계가 없습니다.");school.append(note);
@@ -324,7 +342,7 @@ function mountCompact(data){
  };
  if(data.selected){
   const row=data.selected,section=el("section","honor-panel honor-school-panel");
-  section.append(el("h2","honor-school-heading",row.name+"의 훈장 및 트로피"));
+  schoolHallHeading(section,row.schoolId,row.name);
   const awards=el("div","honor-selected-awards");drawAwards(row,awards);section.append(awards);
   const stats=el("div","honor-guide-grid honor-school-stats");
   for(const [label,value] of [["참여 연도 수",row.years.length+"개년"],["종합 명예포인트",row.score+" P"],["조사 명예포인트",row.participationPoints+" P"],["게임 명예포인트",row.gamePoints+" P"]]){
