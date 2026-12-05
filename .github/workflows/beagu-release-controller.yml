@@ -38,6 +38,7 @@ name: BAEGU release controller (admin approval)
 # Owner-authorized v1.28.09 production job dace31a7-b6b3-43bf-b6bc-0a04d9a6fe6f, immutable verified candidate b240cc3220fecc7e8a1bdf26e02a23970dd3f23c; existing signed publisher unchanged.
 # Owner-authorized v1.29.01 production job fef8f4eb-a74e-4070-8bdd-d76b20e1cd51, verified immutable candidate a31ed66b6f45151dd648efd06c0f9879323a6073; existing signed publisher unchanged.
 # Owner-authorized v1.29.01.01 production job 71ef9378-c202-4d74-83da-5f7fb22237b8, verified immutable candidate e1c5881bfc2d6741532f2c2b2a5967c01caef3fc; existing signed publisher unchanged.
+# Owner-authorized v1.29.03 production job ae545dda-a362-4c3d-a7fe-d07d09e8fbe4, verified immutable candidate edfa7963542b80d30eaef75048121e36fdb23db0; existing signed publisher unchanged.
 on:
   schedule:
     - cron: '*/5 * * * *'
