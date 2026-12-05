@@ -121,3 +121,18 @@ body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0
  .beagu-page-honor .honor-guide-group,.beagu-page-honor .honor-rank,.beagu-page-honor .honor-record-line{border-color:#46586d}
  .beagu-page-honor .honor-guide-group summary::after{color:#d4e0ef}
 }
+
+/* HP-20261205-HONOR: selected-school awards only; shared cards untouched. */
+.beagu-page-honor .honor-school-heading{text-align:center}
+.beagu-page-honor .honor-selected-awards,.beagu-page-honor .honor-selected-trophies{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:14px;min-width:0;max-width:100%}
+.beagu-page-honor .honor-selected-awards{margin:10px 0 16px}
+.beagu-page-honor .honor-selected-trophies{flex:0 1 auto}
+.beagu-page-honor .honor-selected-awards [hidden]{display:none!important}
+.beagu-page-honor .honor-selected-awards .beagu-honor-public-hall-slot{display:flex;justify-content:center;max-width:100%}
+.beagu-page-honor .honor-selected-awards .beagu-honor-medal,.beagu-page-honor .honor-award-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;max-width:140px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.beagu-page-honor .honor-selected-awards .beagu-honor-medal svg{width:48px;height:56px}
+.beagu-page-honor .honor-selected-awards .beagu-game-medal{width:62px;height:56px;flex:none}
+.beagu-page-honor .honor-selected-awards .beagu-game-medal svg{width:48px;height:38px}
+.beagu-page-honor .honor-award-name{font-size:13px;line-height:1.4;color:inherit}
+.beagu-page-honor .honor-award-condition,.beagu-page-honor .honor-selected-status{font-size:12px;line-height:1.5;text-align:center}
+@media(max-width:390px){.beagu-page-honor .honor-selected-awards,.beagu-page-honor .honor-selected-trophies{gap:10px}.beagu-page-honor .honor-selected-awards .beagu-honor-medal,.beagu-page-honor .honor-award-item{max-width:126px}}
