@@ -3332,6 +3332,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 152,
+      "version": "v1.29.06.04",
+      "name": "가지런한 공지사항",
+      "scope": "가지런한 공지사항 · 홈 최하단 공지사항을 세로형 카드로 정돈 · 모바일·PC 본문 전체 줄바꿈 및 밝은/어두운 화면 대응 · 기존 공통 및 레벨별 공지와 인증 권한 유지",
+      "scope_type": "home-notice-card-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.04-notice-card",
+      "baseline_sha": "6fdec828fe024801b4b1aef54be99d28ea3533fc",
+      "dependencies": [
+        "v1.29.06.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
