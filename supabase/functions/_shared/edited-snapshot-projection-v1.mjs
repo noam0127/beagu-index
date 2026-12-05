@@ -2,8 +2,8 @@
 // No response counts, raw text or verification metadata leave the archive.
 import {validateEditedSnapshot} from './edited-snapshot-v1.mjs';
 import {isNonAnswer2026,normalizeSchoolTime2026} from './closed-choice-privacy.mjs';
-export function projectEditedSnapshot(matrix,metadata,catalog,basics){
- const verification=validateEditedSnapshot(matrix,metadata,catalog,basics);
+export function projectEditedSnapshot(matrix,metadata,catalog,basics,options){
+ const verification=validateEditedSnapshot(matrix,metadata,catalog,basics,options);
  const rows=matrix.slice(1).map(r=>{
   const questions=[];
   for(let i=0;i<50;i++){
