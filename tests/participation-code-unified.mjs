@@ -72,7 +72,7 @@ assert.ok(migration.includes('p.valid_referrals>=1')&&migration.includes('p.upgr
 assert.ok(migration.includes('to service_role'),'RPCs are service-role only');
 if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version)){
  releaseContract.assertEditionReadGate(server,JSON.parse(read('release-info.json')).version);
- assert.ok(server.includes("if(tier!==2)return await sendSchoolProfiles({},{})"),'Lower tiers receive no 2026 percentile');
+ assert.ok(server.includes("if(![1,2].includes(tier))return await sendSchoolProfiles({},{})"),'Unauthenticated tiers receive no 2026 percentile');
  assert.ok(!server.includes("beagu_2026_lv2_released_question_results"),'No fallback to retired automatic publication');
 }else assert.ok(server.includes("beagu_2026_lv2_released_question_results"),
  'Preserve newer immediate reviewed-release feature');

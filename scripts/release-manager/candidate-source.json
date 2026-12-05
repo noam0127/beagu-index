@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.03.01",
-  "name": "하얀 별",
-  "summary": "하얀 별 · 금메달 중앙 별을 은·동메달과 동일한 흰색으로 통일 · 금색 리본·테두리와 기존 참여 기준 및 운영센터 유지",
-  "branch": "hotfix/v1.29.03.01-white-medal-star",
+  "version": "v1.29.05",
+  "name": "다시 열린 코트",
+  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
+  "branch": "hotfix/v1.29.05-registered-open-court",
   "baseline": {
-    "version": "v1.29.03",
-    "sha": "edfa7963542b80d30eaef75048121e36fdb23db0"
+    "version": "v1.29.03.01",
+    "sha": "1a66dcdcd1ef9b90a49c0aa8fa9a558901f134e0"
   },
-  "scope_type": "medal-star-presentation",
+  "scope_type": "lv1-registered-2026",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
