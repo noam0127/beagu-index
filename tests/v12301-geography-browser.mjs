@@ -20,11 +20,12 @@ for(const engine of [chromium,webkit]){
  await page.addScriptTag({content:read('js/beagu-2026-edited-admin-v1.js')});
  await page.evaluate(()=>Beagu2026ReviewAdmin.mount('viewer'));assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
  await page.evaluate(()=>Beagu2026ReviewAdmin.mount('owner'));
+ await page.locator('#adminAuto2026 details summary').filter({hasText:'비상 복구용 수동 편집본 등록'}).click();
  await page.locator('#adminAuto2026 input[type=url]').fill('https://docs.google.com/spreadsheets/d/fixture/edit');
  await page.locator('#adminAuto2026 input[type=checkbox]').check();
  await page.getByRole('button',{name:'2026 편집본 등록 및 공개'}).click();
  await page.getByText(/1개교 편집본 등록 완료/).waitFor();
- const result=await page.evaluate(()=>({payloads,calls}));assert.equal(result.calls[0],true);assert.equal(result.payloads[0].comparisonReview,'CONFIRM_REVIEWED_COMPARISONS');assert(!JSON.stringify(result.payloads).includes('synthetic-google'));
+ const result=await page.evaluate(()=>({payloads,calls}));assert.equal(result.calls[0],true);assert.equal(result.payloads.find(p=>p.action==='edited_2026_publish_snapshot')?.comparisonReview,'CONFIRM_REVIEWED_COMPARISONS');assert(!JSON.stringify(result.payloads).includes('synthetic-google'));
  await page.evaluate(()=>Beagu2026ReviewAdmin.reset());assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
  }finally{await b.close();}
 }

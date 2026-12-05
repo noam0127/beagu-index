@@ -1,5 +1,8 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {validateSnapshot} from '../_shared/results-2026.mjs';
+import {validateVI13Push} from '../_shared/vi13-sheet-sync.mjs';
+import {handleOpenCourtHourly} from '../_shared/open-court-ingest-v12805.mjs';
+import certifiedBasics from '../../../data/public-school-basics-2026-v1.json' with {type:'json'};
 import {validateWaterwayRun} from '../_shared/waterway-run-v1.mjs';
 const send=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const digest=async(s:string)=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
@@ -19,6 +22,29 @@ Deno.serve(async(req:Request)=>{
       raw+=decoder.decode(part.value,{stream:true});}
     const parsed=JSON.parse(raw+decoder.decode());
     const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
+    // Keep the currently deployed v14 private VI13 transport.
+    if(parsed?.kind==='VI13_SHEET_PUSH_V1'){
+      if(bytes>4*1024*1024)return send(413,{error:'VI13_PAYLOAD_TOO_LARGE'});
+      const values=validateVI13Push(parsed);
+      const {data,error}=await admin.rpc('beagu_2026_vi13_sheet_store_v1',{p_values:values});
+      if(error)return send(409,{error:'VI13_SNAPSHOT_NOT_ACCEPTED'});
+      return send(200,{ok:true,kind:'VI13_SHEET_PUSH_V1',schools:values[0][2],observations:values[0][3],stored:data===true});
+    }
+    if(parsed?.kind==='OPEN_COURT_HOURLY_V2'){
+      // Only this optional route publishes. Existing collection continues independently.
+      // No consent claim or scope policy from the caller is accepted.
+      if(Deno.env.get('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return send(200,{ok:true,status:'AUTO_DISABLED'});
+      let scopePolicy;
+      try{scopePolicy=JSON.parse(Deno.env.get('BEAGU_OPEN_COURT_SCOPE_JSON')||'null');}catch{return send(200,{ok:true,status:'SCOPE_UNCONFIRMED'});}
+      try{
+        const result=await handleOpenCourtHourly({payload:parsed,admin,certifiedBasics,scopePolicy,verifiedScopeRevision:scopePolicy?.revision,enabled:true});
+        return send(200,{ok:true,...result});
+      }catch(e){
+        const reason=e instanceof Error?e.message:'';
+        const safe=/^(OPEN_COURT_(?:MATRIX_|INGEST_)?[A-Z_]+|AUTO_PUBLICATION_[A-Z_]+)$/.test(reason);
+        return send(409,{ok:false,status:safe?reason:'OPEN_COURT_SOURCE_INVALID'});
+      }
+    }
     if(parsed?.kind==='WATERWAY_RUN_V1'){
       if(bytes>8192)return send(413,{error:'HEARTBEAT_TOO_LARGE'});
       const data=validateWaterwayRun(parsed);

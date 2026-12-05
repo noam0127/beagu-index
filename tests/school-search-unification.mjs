@@ -147,7 +147,7 @@ assert.equal(cell({publicValues:[null,null,null],publicError:true},0).dataset.st
 assert.equal(cell({publicValues:[32.4,null,null],publicError:true},0).dataset.state,'published');
 assert.equal(cell({publicValues:[null,null,null],status2026:'unpublished'},3).children[1].textContent,'미공개');
 assert.equal(cell({publicValues:[null,null,null],status2026:'error'},3).children[1].textContent,'불러오기 실패');
-assert.equal(cell({publicValues:[null,null,null],status2026:'review'},3).children[1].textContent,'검수 중');
+assert.equal(cell({publicValues:[null,null,null],status2026:'review'},3).children[1].textContent,'자료 미반영');
 assert.equal(cell({publicValues:[null,null,null],status2026:'loading'},3).children[1].textContent,'확인 중');
 assert.equal(cell({publicValues:[null,null,null],locked:true,status2026:'error'},3).dataset.state,'locked');
 assert.equal(cell({publicValues:[null,null,null],value2026:0,status2026:'error'},3).children[1].textContent,'0.0%');
