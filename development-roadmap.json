@@ -2964,6 +2964,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 134,
+      "version": "v1.28.05.01",
+      "name": "살아나는 통계",
+      "scope": "살아나는 통계 · MBTI 유형별 등록 통계 자동 조회, 학교 수·구성비·만족도·계속 근무 의향 복구, 기존 Lv.2 및 철회·소규모 집계 보호 유지. 신규 DB·RPC·CI·Chromium 없음.",
+      "scope_type": "registered-mbti-aggregate-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.28.05.01-mbti-live-aggregates",
+      "baseline_sha": "b5841fe4659f3c41bd01478fb53fe90661bebc84",
+      "dependencies": [
+        "v1.28.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

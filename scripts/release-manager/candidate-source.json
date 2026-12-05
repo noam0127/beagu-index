@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.05",
-  "name": "열린 코트",
-  "summary": "열린 코트 · 학교별 자동 발행, 기존 VI13·문항 집계 연결, 관리자 공개 현황 및 자료 미반영 사유, 1시간 단위 집계 후보. 빛나는 기본카드와 참여 명부·공개 철회·레벨 권한 보존. 실제 상세 원천 연결 및 서버 활성화 미완료.",
-  "branch": "dev/v1.28.05-open-court-r8",
+  "version": "v1.28.05.01",
+  "name": "살아나는 통계",
+  "summary": "살아나는 통계 · MBTI 유형별 등록 통계 자동 조회, 학교 수·구성비·만족도·계속 근무 의향 복구, 기존 Lv.2 및 철회·소규모 집계 보호 유지. 신규 DB·RPC·CI·Chromium 없음.",
+  "branch": "hotfix/v1.28.05.01-mbti-live-aggregates",
   "baseline": {
-    "version": "v1.28.04.01",
-    "sha": "c691dff3490cf34b13c9d0fcc1a2a2a3e59ac66f"
+    "version": "v1.28.05",
+    "sha": "b5841fe4659f3c41bd01478fb53fe90661bebc84"
   },
-  "scope_type": "automatic-publication-policy-v2",
+  "scope_type": "registered-mbti-aggregate-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
