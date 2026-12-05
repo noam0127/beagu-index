@@ -3309,6 +3309,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 151,
+      "version": "v1.29.06.03",
+      "name": "열리는 연도 기록",
+      "scope": "열리는 연도 기록 · Lv.0 잠금 표시 및 Lv.1 인증 연결 · 인증 후 기록 탭 복귀 · 3개 탭 균등 배치 · 기존 MBTI와 조사자료 및 AI 상담 권한 유지",
+      "scope_type": "year-record-lock-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.03-year-record-lock",
+      "baseline_sha": "695e9ec4356097fef881345e7f0d08a63717613c",
+      "dependencies": [
+        "v1.29.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

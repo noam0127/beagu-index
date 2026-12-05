@@ -245,7 +245,14 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(geometry.hero,'reportSchoolBasics');strictAssert.equal(geometry.nav,'reportDetailJumps');strictAssert.equal(geometry.display,width<=768?'block':'contents');
     if(width<=768)strictAssert.equal(geometry.position,'sticky');
    }
-   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#schoolAiTools']);
+   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
+   const lockedHistory=jumps.locator('a[href="#reportHistory"]');
+   strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
+   strictAssert.match(await lockedHistory.innerText(),/🔒 연도별 기록/);
+   await page.evaluate(()=>{window.__historyUpgrade=0;window.addEventListener('beagu:participation-open',e=>{window.__historyUpgrade=e.detail.targetLevel;},{once:true});});
+   await lockedHistory.click();strictAssert.equal(await page.evaluate(()=>window.__historyUpgrade),1);
+   strictAssert.equal(await page.locator('#reportHistory').isVisible(),false,'Lv0 detail remains protected');
+   await page.locator('#beaguParticipationOverlay [data-beagu-close]').click();
    const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
