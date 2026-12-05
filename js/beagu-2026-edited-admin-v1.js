@@ -27,16 +27,19 @@ const openCourtReasons={
 };
 function openCourtStatusPanel(g){
  const panel=el("article");panel.className="ranking-card";panel.append(el("h4","2026 자동 공개 현황"));
- const summary=el("p","자동 집계 및 편집본 등록 상태 확인 중");summary.setAttribute("role","status");
+ const summary=el("p","자동 집계 및 편집본 등록 상태 확인 중");summary.setAttribute("role","status");summary.className="tidy-status";
  const metrics=el("div");metrics.className="pill-list";
- const details=el("ul");const notes=el("p","편집본 반영률은 자동 집계 학교 중 편집본에 포함된 학교 비율입니다. 실제 열람 가능률은 공개 철회·레벨 권한에 따라 다를 수 있습니다.");notes.className="subtle";
+ const warning=el("div");warning.className="tidy-warning";warning.hidden=true;
+ const warningTitle=el("strong","점검이 필요한 항목");const warningList=el("ul");warning.append(warningTitle,warningList);
+ const sources=el("details");sources.className="tidy-sources";sources.append(el("summary","원천별 갱신 시각 · 상세 정보"));
+ const details=el("ul");sources.append(details);const notes=el("p","편집본 반영률은 자동 집계 학교 중 편집본에 포함된 학교 비율입니다. 실제 열람 가능률은 공개 철회·레벨 권한에 따라 다를 수 있습니다.");notes.className="subtle";
  const reload=el("button","현황 새로고침");reload.type="button";reload.className="secondary";
- panel.append(summary,metrics,details,notes,reload);
+ panel.append(summary,metrics,warning,sources,notes,reload);
  const num=v=>Number.isSafeInteger(v)&&v>=0?v.toLocaleString("ko-KR"):"미확인";
  const date=v=>typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"미확인";
  async function refresh(){
   if(!owner||g!==generation||reload.disabled)return;
-  reload.disabled=true;summary.textContent="현재 운영 기록을 조회합니다.";
+  reload.disabled=true;summary.textContent="현재 운영 기록을 조회합니다.";metrics.replaceChildren();details.replaceChildren();warningList.replaceChildren();warning.hidden=true;
   try{
    const {data}=await supabaseClient.auth.getSession(),token=data?.session?.access_token;
    if(!token||!owner||g!==generation)throw Error("AUTH");
@@ -44,16 +47,17 @@ function openCourtStatusPanel(g){
    const body=await r.json().catch(()=>({}));if(!r.ok||body?.status?.version!==2)throw Error(body?.error==="invalid_action"?"SERVER_VERSION":"READ");
    if(!owner||g!==generation)return;
    const s=body.status;
-   metrics.replaceChildren();details.replaceChildren();
+   metrics.replaceChildren();details.replaceChildren();warningList.replaceChildren();warning.hidden=true;
    for(const [label,value] of [["자동 집계",num(s.collected)+"개교"],["편집본 등록",num(s.registered)+"개교"],["자동 발행 기록",num(s.automatic)+"개교"],["자동 집계 반영률",typeof s.coverage==="number"&&s.coverage>=0&&s.coverage<=100?s.coverage.toFixed(2)+"%":"미확인"],["자동 집계만",num(s.autoOnly)+"개교"],["편집본만",num(s.editionOnly)+"개교"]]){
     const item=el("span",label+" · "+value);item.className="pill";metrics.append(item);
    }
    for(const [label,value] of [["VI13 최근 갱신",date(s.vi13At)],["문항별 집계",num(s.questionCount)+"개교 · "+date(s.questionAt)],["QA 수신",num(s.qaCount)+"개교 · "+date(s.qaAt)],["편집본 등록 시각",date(s.editionAt)]]){
     details.append(el("li",label+" · "+value));
    }
-   if(Array.isArray(s.reasons))for(const reason of s.reasons)if(Object.hasOwn(openCourtReasons,reason))details.append(el("li",openCourtReasons[reason]));
-   summary.textContent=(s.automaticEnabled?"자동 발행 설정 켜짐":"자동 발행 설정 꺼짐")+" · "+date(s.checkedAt)+" 조회 기준";
-  }catch(e){if(owner&&g===generation){metrics.replaceChildren();details.replaceChildren();summary.textContent=e.message==="SERVER_VERSION"?"자동 공개 현황 API가 아직 운영 서버에 반영되지 않았습니다.":"자동 공개 현황 조회 실패 · 관리자 인증 또는 서버 연결을 확인하세요."}}
+   if(Array.isArray(s.reasons))for(const reason of s.reasons)if(Object.hasOwn(openCourtReasons,reason))warningList.append(el("li",openCourtReasons[reason]));
+   warning.hidden=warningList.childElementCount===0;
+   summary.textContent=(s.automaticEnabled===true?"자동 발행 설정 켜짐":s.automaticEnabled===false?"자동 발행 설정 꺼짐":"자동 발행 설정 미확인")+" · "+date(s.checkedAt)+" 조회 기준";
+  }catch(e){if(owner&&g===generation){metrics.replaceChildren();details.replaceChildren();warningList.replaceChildren();warning.hidden=true;summary.textContent=e.message==="SERVER_VERSION"?"자동 공개 현황 API가 아직 운영 서버에 반영되지 않았습니다.":"자동 공개 현황 조회 실패 · 관리자 인증 또는 서버 연결을 확인하세요."}}
   finally{if(owner&&g===generation)reload.disabled=false;}
  }
  reload.onclick=()=>void refresh();
