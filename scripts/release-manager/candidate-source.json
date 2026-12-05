@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.07",
-  "name": "안정적인 코트",
-  "summary": "안정적인 코트 · 기존 429 완화 패치 및 30일 인증 유지, 일시적 인증 503 한 번 재시도, 검색·챌린지 재인증 복구, 동일 인증 이벤트 중복 제거, 서버 503 사유 기록 및 읽기 혼잡 Retry-After. 기존 권한·철회·비공개 보호 유지. 신규 DB·RPC·CI·Chromium 없음.",
-  "branch": "dev/v1.28.07-stable-court-r1",
+  "version": "v1.28.08",
+  "name": "균형 잡힌 코트",
+  "summary": "균형 잡힌 코트 · 2023~2025 지역별 공개 결과 보유 학교 수와 교육통계 본교 수 참고 비율, 0~100% 그래프 및 보유율·학교 수 정렬. 집계 범위 명시, 기존 2026 공개 누계 유지. 신규 DB·RPC·CI·Chromium 없음.",
+  "branch": "dev/v1.28.08-balanced-court-r2",
   "baseline": {
-    "version": "v1.28.05.01",
-    "sha": "dce2b1ca8cbc3023d19910671120f51571c3e2be"
+    "version": "v1.28.07",
+    "sha": "5c98272e486bd2f1c2cbdc12f6429ef1a8702c08"
   },
-  "scope_type": "auth-stability-existing-infrastructure",
+  "scope_type": "historical-region-coverage",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

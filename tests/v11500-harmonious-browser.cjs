@@ -54,9 +54,18 @@ const server=http.createServer((req,res)=>{
     strictAssert.match(await archive.innerText(),/18,983/);
     const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
     strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
-    for(const [index,pattern] of [[1,/참여율 미확정/],[2,/868개교/],[3,/학교만족도/]]){
+    for(const [index,pattern] of [[1,require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.08')>=0?/보유율\(참고\)/:/참여율 미확정/],[2,/868개교/],[3,/학교만족도/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
+     if(index===1&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.08')>=0){
+      strictAssert.match(await archive.innerText(),/1,458개교 \/ 6,192개교/);
+      strictAssert.ok(await archive.locator('progress').evaluateAll(a=>a.length===17&&a.every(p=>p.max===100&&p.value>=0&&p.value<=100)));
+      await archive.locator('#tc-ha-sort').selectOption('count');
+      strictAssert.match(await archive.innerText(),/최다 공개 학교 수 대비/);
+      await archive.locator('#tc-ha-year').selectOption('2024');
+      strictAssert.match(await archive.innerText(),/3,284개교 \/ 6,183개교/);
+      await archive.locator('#tc-ha-sort').selectOption('rate');
+     }
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }
