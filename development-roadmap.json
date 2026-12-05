@@ -3125,6 +3125,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 143,
+      "version": "v1.29.05",
+      "name": "다시 열린 코트",
+      "scope": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
+      "scope_type": "lv1-registered-2026",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.05-registered-open-court",
+      "baseline_sha": "1a66dcdcd1ef9b90a49c0aa8fa9a558901f134e0",
+      "dependencies": [
+        "v1.29.03.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

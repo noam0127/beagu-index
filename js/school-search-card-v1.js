@@ -88,7 +88,7 @@
    status2026='unpublished',locked=false,viewerTier=null,meanOverride}={}){
   const section=el('section','percentile-panel glory-percentile');
   // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
-  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');return meanPanel(section,publicValues,null,publicError,meanOverride);}
+  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
   if(viewerTier===2){
    const current=!locked&&valid(value2026)?value2026:null;
    const values=[current,...[2,1,0].map(i=>valid(publicValues[i])?publicValues[i]:null)];
@@ -145,12 +145,12 @@
   if(!footer)return;
   if(Array.isArray(years))footer.dataset.knownYears=years.join(',');
   const merged=[...new Set(((footer.dataset.knownYears||'')+','+(card.querySelector('.percentile-panel')?.dataset.publishedYears||'')).split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)))].sort();
-  const mayShow2026=card.dataset.accessLevel==='2';
+  const mayShow2026=['1','2'].includes(card.dataset.accessLevel);
   const visible=merged.filter(year=>year!=='2026'||mayShow2026);
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
   const text=el('span','beagu-record-text','조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음'));
-  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.2 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 2 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
+  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.1 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
   footer.replaceChildren(text);if(badge)footer.append(badge);
  }
  function formatHousingPrice(value){
@@ -185,7 +185,7 @@
  // Authorization is server-side; this presentation also denies cross-tier fields.
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
-  if(level<2&&key==='beagu_percentile_2026')return;
+  if(level<1&&key==='beagu_percentile_2026')return;
   if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count'].includes(key))||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
