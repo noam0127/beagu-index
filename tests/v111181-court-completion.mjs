@@ -42,8 +42,8 @@ if(client.includes('const SORT_GROUPS=')){
  vm.runInNewContext(client.slice(start,end)+'\nthis.sortMenuTest={syncSortMenu,sortAllowed};',ctx);
  const {syncSortMenu,sortAllowed}=ctx.sortMenuTest;
  const options=()=>select.groups.flatMap(g=>g.children);
- syncSortMenu();assert.equal(options().length,11);assert.equal(options().filter(x=>!x.disabled).length,9);
- for(const k of ['housing_price_won','beagu_percentile_2026']){assert.equal(options().find(x=>x.value===k).disabled,true);assert.equal(sortAllowed(k,1),false);}
+ syncSortMenu();assert.equal(options().length,11);assert.equal(options().filter(x=>!x.disabled).length,10);
+ assert.equal(options().find(x=>x.value==='housing_price_won').disabled,true);assert.equal(sortAllowed('housing_price_won',1),false);assert.equal(options().find(x=>x.value==='beagu_percentile_2026').disabled,false);assert.equal(sortAllowed('beagu_percentile_2026',1),true);assert.equal(sortAllowed('beagu_percentile_2026',0),false);
  assert.equal(sortAllowed('game_points',1),true);assert.equal(sortAllowed('like_count',0),true);assert.equal(options().find(x=>x.value==='like_count').disabled,false);
  ctx.viewerTier=2;syncSortMenu();assert.equal(options().filter(x=>!x.disabled).length,11);
  assert.equal(options()[0].value,'address');assert.equal(options().at(-1).value,'like_count');

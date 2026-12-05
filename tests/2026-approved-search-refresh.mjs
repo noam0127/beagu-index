@@ -34,7 +34,7 @@ assert.match(search,/document\.addEventListener\('visibilitychange'/);
 assert.match(search,/loadPagePercentiles\(visiblePageSchools,requestId\)/);
 if(releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-candidate.json')).version)){assert.match(search,/api\('school',\{schoolId:id\},requestId\)/);assert.match(search,/if\(serial!==requestId\|\|!card\.isConnected\|\|!session\)return;/);}else assert.match(search,/api\('school',\{schoolId:id\}\)/);
 // Registered-edition 2026 answers are not read from legacy rows.
-assert.match(search,/if\(year===2026&&Number\(viewerTier\)!==2\)/);
+assert.match(search,/if\(year===2026&&Number\(viewerTier\)<1\)/);
 assert.match(search,/Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
 assert.match(search,/rows=\(Array\.isArray\(rows\)\?rows:\[\]\)\.filter\(row=>Number\(row\.year\)!==2026\);/);
 assert.match(search,/results2026=\[\];\s*latest2026Status='error'/);
@@ -51,8 +51,8 @@ if(registeredMbti){
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
  releaseContract.assertEditionReadGate(api,JSON.parse(read('release-info.json')).version);
- assert.ok(api.includes("level===2&&edited.data.active===true?edited.data.schools?.[id]:null"),'Only the active edition can supply data');
- assert.ok(api.includes("level===2?filterEdited2026Results(finalRow?.questions)"),'Every released answer passes the privacy filter');
+ assert.ok(api.includes("edited.data.active===true?edited.data.schools?.[id]:null"),'Only the active edition can supply data');
+ assert.ok(api.includes("filterEdited2026Results(finalRow?.questions)"),'Every released answer passes the privacy filter');
  assert.ok(api.includes('releaseMetrics(metrics.data||[],catalog.data||[],level,false)'));
  assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results/,'No legacy automatic release fallback');
 }else{
@@ -79,8 +79,8 @@ assert.doesNotMatch(publicSearch,/\.select\('school_id,percentile'\).*\.eq\('sur
 assert.match(report,/state\.years\['2026'\]\.approved=false/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\}/);
 if(manual){
- assert.match(report,/state\.tier===2&&Object\.values\(current\.items/);
- assert.match(report,/if\(tier!==2\)return \{status:'locked',percentile:null,questions:\[\],items:\{\}\}/);
+ assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
+ assert.match(report,/if\(!\[1,2\]\.includes\(tier\)\)return \{status:'locked',percentile:null,questions:\[\],items:\{\}\}/);
  assert.match(report,/if\(response\.edited2026!==true\)throw Error\('EDITION_UNAVAILABLE'\)/);
  assert.match(report,/const questions=filter\.filterResults\(response\.schoolQuestionResults2026\)/);
  assert.match(report,/const releasedQuestions=projection\.items/);

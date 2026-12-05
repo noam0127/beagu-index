@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.03.03",
-  "name": "수상진열대",
-  "summary": "수상진열대 · 실제 선택 학교명 표시 · 학교 진열장 스타일의 균등한 훈장·트로피 배치 · 모바일과 데스크톱 정렬 및 순위 가독성 개선 · 기존 데이터와 권한 유지",
-  "branch": "hotfix/v1.29.03.03-award-display",
+  "version": "v1.29.05",
+  "name": "다시 열린 코트",
+  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 복구, Lv.2 AI상담·MBTI·비교·주택가격 유지, 철회·인증 보호. 자동 발행 자료원 연결은 미확인.",
+  "branch": "hotfix/v1.29.05-registered-open-court-r3",
   "baseline": {
-    "version": "v1.29.03.02",
-    "sha": "d00341f7317ec6de0496587c762802002ecf11fa"
+    "version": "v1.29.03.03",
+    "sha": "c328457b1901dd75d91505f1f11ee2d3a5e094d4"
   },
-  "scope_type": "honor-cabinet-ui",
+  "scope_type": "lv1-registered-2026",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

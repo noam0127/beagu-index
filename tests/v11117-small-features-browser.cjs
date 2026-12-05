@@ -42,8 +42,12 @@ const read=p=>fs.readFileSync(p,'utf8');
  assert.deepEqual(await page.locator('#graphs .percentile-panel').evaluateAll(els=>els.map(e=>e.dataset.displayYear)),['2025','average','average']);
  assert.deepEqual(await page.locator('#graphs .percentile-panel .glory-score').allTextContents(),['0.0%','8.5%','8.5%']);
  assert.deepEqual(await page.evaluate(()=>[BeaguSchoolSearchCard.historicalMean([null,0,100],null),BeaguSchoolSearchCard.historicalMean([null,null,null],null),BeaguSchoolSearchCard.historicalMean([0,null,null],null),BeaguSchoolSearchCard.historicalMean([17,null,0],72),BeaguSchoolSearchCard.historicalMean([null,null,null],72)]),[50,null,0,8.5,null]);
- assert.deepEqual(await page.locator('#graphs .glory-year-row').evaluateAll(els=>els.map(e=>e.dataset.year)),['2026','2025','2024','2023']);
- assert.deepEqual(await page.locator('#graphs .glory-year-value').allTextContents(),['72.0%','0.0%','자료 없음','17.0%']);
+ const panels=page.locator('#graphs .percentile-panel');
+ assert.equal(await panels.nth(0).locator('.glory-year-row').count(),0);
+ assert.deepEqual(await panels.nth(1).locator('.glory-year-row').evaluateAll(els=>els.map(e=>e.dataset.year)),['2026']);
+ assert.deepEqual(await panels.nth(1).locator('.glory-year-value').allTextContents(),['72.0%']);
+ assert.deepEqual(await panels.nth(2).locator('.glory-year-row').evaluateAll(els=>els.map(e=>e.dataset.year)),['2026','2025','2024','2023']);
+ assert.deepEqual(await panels.nth(2).locator('.glory-year-value').allTextContents(),['72.0%','0.0%','자료 없음','17.0%']);
  await page.evaluate(()=>{const host=document.createElement('div');host.id='card-fixture';document.body.append(host);window.cardActivations=[];window.otherActions=0;window.BeaguSchoolLikes={create(){const b=document.createElement('button');b.textContent='좋아요';b.onclick=()=>window.otherActions++;return b;}};for(const level of [0,1,2]){const percentile=document.createElement('div');percentile.className='percentile-panel';const {card,open,detail}=BeaguSchoolSearchCard.createCard({school_id:'1234567',school_name:'검증초등학교'},{level,percentile});card.id='fixture-'+level;open.addEventListener('click',event=>{event.preventDefault();window.cardActivations.push([level,BeaguSchoolSearchCard.activationEvent(open,event).isTrusted]);if(detail)detail.hidden=!detail.hidden;});host.append(card);}});
  for(const level of [0,1,2]){const card=page.locator('#fixture-'+level);assert.equal(await card.locator('.glory-actions .view-button').count(),0);assert.equal(await card.locator('.school-name-link').count(),1);await card.locator('.school-meta').click();await card.getByRole('button',{name:'좋아요'}).click();await card.locator('.school-name-link').focus();await page.keyboard.press('Enter');}
  assert.deepEqual(await page.evaluate(()=>window.cardActivations),[[0,true],[0,true],[1,true],[1,true],[2,true],[2,true]]);assert.equal(await page.evaluate(()=>window.otherActions),3);
