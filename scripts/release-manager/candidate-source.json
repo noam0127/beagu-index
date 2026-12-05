@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01",
-  "name": "특별한 코트",
-  "summary": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
-  "branch": "dev/v1.29.01-counselor-lock-r6",
+  "version": "v1.29.02",
+  "name": "다시 열린 코트",
+  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료 열람·정렬·백분위 복구. Lv.2 AI 상담·MBTI·기존 비교 권한 유지. 미등록 원자료 및 자동 발행은 별도 연결, 철회·인증 보호 유지.",
+  "branch": "hotfix/v1.29.02-open-court-lv1",
   "baseline": {
-    "version": "v1.28.09",
-    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
+    "version": "v1.29.01",
+    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
   },
-  "scope_type": "lv2-counselor-access",
+  "scope_type": "lv1-registered-2026",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
