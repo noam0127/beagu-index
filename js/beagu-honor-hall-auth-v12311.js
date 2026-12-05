@@ -36,6 +36,8 @@ if(!doc.getElementById("honor-live")||!root.BeaguHonorCompact||!root.BeaguHonorU
 const mode=doc.documentElement.dataset.honorSessionStore;
 let stores;try{stores={local:root.localStorage,session:root.sessionStorage};}catch{return;}
 const id=new URLSearchParams(root.location.search).get("school_id"),schoolId=root.BeaguHonorCore.idOK(id)?id:null;
+// No selected school: the static catalog needs no private combined honor_hall read.
+if(!schoolId){root.BeaguHonorUI.setHallStatus("locked");return;}
 let controller,expiryTimer=null,epoch=0,pending=false,queued=false,pageActive=true;
 const auth=createSession({mode,stores,verify:async token=>{
  if(typeof root.BeaguVerifyLevelSession!=="function")throw Error("VERIFY_UNAVAILABLE");
