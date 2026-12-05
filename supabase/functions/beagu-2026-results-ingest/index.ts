@@ -37,7 +37,7 @@ Deno.serve(async(req:Request)=>{
       let scopePolicy;
       try{scopePolicy=JSON.parse(Deno.env.get('BEAGU_OPEN_COURT_SCOPE_JSON')||'null');}catch{return send(200,{ok:true,status:'SCOPE_UNCONFIRMED'});}
       try{
-        const result=await handleOpenCourtHourly({payload:parsed,admin,certifiedBasics,scopePolicy,verifiedScopeRevision:Deno.env.get('BEAGU_OPEN_COURT_SCOPE_REVISION'),enabled:true});
+        const result=await handleOpenCourtHourly({payload:parsed,admin,certifiedBasics,scopePolicy,verifiedScopeRevision:scopePolicy?.revision,enabled:true});
         return send(200,{ok:true,...result});
       }catch(e){
         const reason=e instanceof Error?e.message:'';
