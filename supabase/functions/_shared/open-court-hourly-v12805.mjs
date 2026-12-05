@@ -87,9 +87,11 @@ export async function runOpenCourtHourly({now=Date.now(),lastSuccessAt=null,read
  // No loss of existing published comparisons or MBTI research on a routine refresh.
  // R5 integration must provide a consistent recomputation or keep old edition active.
  const comparisons=typeof buildComparisons==='function'?buildComparisons([full.matrix[0],...full.matrix.slice(1).filter(r=>r[25]===0)],scopePolicy):null;
- if(source.hasPublishedComparisons&&(comparisons===null||comparisons.length===0))return {status:'COMPARISON_REBUILD_REQUIRED',counts:plan.counts};
+ // Missing safe comparison values do not block school-level publication.
+ // Do not carry an old comparison cohort forward under a new edition ID.
+ const comparisonState=Array.isArray(comparisons)&&comparisons.length?'CURRENT':'NO_SAFE_COMPARISON';
  const sourceRevision=await hash(JSON.stringify([scopePolicy.revision,candidate.rows,candidate.schoolDraft.schools,candidate.privateDraft.aggregates,comparisons]));
  if(sourceRevision===source.lastSourceRevision)return {status:'UNCHANGED',counts:plan.counts};
  const result=await register({prepared:candidate,scopePolicy,verifiedScopeRevision,sourceRevision,expectedEdition:source.expectedEdition,comparisons});
- return {status:'PUBLISHED',counts:plan.counts,edition:result.edition,schools:result.schools};
+ return {status:'PUBLISHED',counts:plan.counts,edition:result.edition,schools:result.schools,comparisonState};
 }
