@@ -82,7 +82,7 @@ function reverseClearCourtAssets(h,context,v){
   ['js/beagu-game-medal-placement-v12304.js?v=12312-r6"','js/beagu-game-medal-placement-v12304.js?v='+(game?'12311':'12311-prep2')+'"'],
   ['js/beagu-game-rank-ui-v12304.js?v=12312-r6"','js/beagu-game-rank-ui-v12304.js?v='+(game?'12311':'12311-prep2')+'"']
  ];
- if(!game)pairs.push(['js/school-search-card-v1.js?v=12312"','js/school-search-card-v1.js?v=12304"']);
+ if(!game)pairs.push(['js/school-search-card-v1.js?v='+(compare(v,'v1.28.04.01')>=0?'1280401':'12312')+'"','js/school-search-card-v1.js?v=12304"']);
  return reverseExact(h,pairs);
 }
 // v1.25.01: reverse only the reviewed, byte-exact human jump/dash and help changes.
