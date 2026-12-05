@@ -2987,6 +2987,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 135,
+      "version": "v1.28.08",
+      "name": "균형 잡힌 코트",
+      "scope": "균형 잡힌 코트 · 2023~2025 지역별 공개 결과 보유 학교 수와 교육통계 본교 수 참고 비율, 0~100% 그래프 및 보유율·학교 수 정렬. 집계 범위 명시, 기존 2026 공개 누계 유지. 신규 DB·RPC·CI·Chromium 없음.",
+      "scope_type": "historical-region-coverage",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.28.08-balanced-court",
+      "baseline_sha": "dce2b1ca8cbc3023d19910671120f51571c3e2be",
+      "dependencies": [
+        "v1.28.05.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
