@@ -46,8 +46,7 @@ FROM (
   FROM public.beagu_edited_school_rows e
   JOIN public.schools s ON s.school_id=e.school_id AND s.school_kind='초등학교' AND s.status='운영'
   WHERE e.survey_year=2026 AND e.source_tab='2026 최종 편집본' AND e.release_status='APPROVED'
-    AND e.school_id ~ '^[A-Z0-9]{7}
-end $function$;
+    AND e.school_id ~ '^[A-Z0-9]{7}$'
 
 
     AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_civic_publication_hold w WHERE w.school_id=e.school_id AND w.active)
