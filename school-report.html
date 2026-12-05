@@ -394,7 +394,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   <div class="main-content" id="mainContent" hidden>
     <div class="beagu-report-sticky-group">
     <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="bi-mbti-detail-footer"></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>플레이</a></span></div></div></section>
-    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
+    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1 인증</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
@@ -1906,7 +1906,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function selectReportPanel(link){
     const jumps=$('reportDetailJumps');
     const keys={'#reportSchoolBasics':'basics','#schoolAiTools':'ai','#reportHistory':'history'};
-    if(!link||link.hidden||!keys[link.hash])return;
+    if(!link||link.hidden||!keys[link.hash]||(link.hash==='#reportHistory'&&state.tier===0))return;
     $('mainContent').dataset.reportPanel=keys[link.hash];
     jumps.dataset.panelUi='true';
     for(const a of jumps.querySelectorAll('a[href^="#"]')){
@@ -1914,24 +1914,34 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       a.setAttribute('aria-expanded',String(a===link));
     }
   }
+  let historyUnlockPending=false;
   function bind(){
     // Same-school section navigation must not trigger the school's popstate reload.
     $('reportDetailJumps').addEventListener('click',event=>{
       const link=event.target.closest('a[href^="#"]');
       if(!link||link.hidden||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if(link.hash==='#reportHistory'&&state.tier===0){
+        event.preventDefault();
+        historyUnlockPending=true;
+        void chooseTier(1);
+        if(state.tier>=1){historyUnlockPending=false;selectReportPanel(link);}
+        return;
+      }
+      historyUnlockPending=false;
       const target=document.getElementById(link.hash.slice(1));
       if(!target||target.hidden)return;
       event.preventDefault();
       selectReportPanel(link);
     });
-    $('schoolAiUnlock').addEventListener('click',()=>{if(!counselorAllowed())void chooseTier(2);});
-    for(const level of [0,1,2])$('tier'+level).addEventListener('click',()=>chooseTier(level));
+    $('schoolAiUnlock').addEventListener('click',()=>{historyUnlockPending=false;if(!counselorAllowed())void chooseTier(2);});
+    for(const level of [0,1,2])$('tier'+level).addEventListener('click',()=>{historyUnlockPending=false;chooseTier(level);});
     window.addEventListener('beagu:participation-authenticated',event=>{
       const auth=event.detail;
       if(!auth||typeof auth.token!=='string'||![1,2].includes(Number(auth.level)))return;
       state.authLevel=0;state.authToken=auth.token;saveToken(auth.token);
       if(state.school&&!state.demo){
-        const resume={year:state.selected,panel:$('reportDetailJumps').querySelector('a[aria-expanded="true"]')?.hash};
+        const resume={year:state.selected,panel:historyUnlockPending&&Number(auth.targetLevel)===1?'#reportHistory':$('reportDetailJumps').querySelector('a[aria-expanded="true"]')?.hash};
+        historyUnlockPending=false;
         state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();void restoreReportTier(auth.targetLevel,resume);
       }
     });
@@ -2102,9 +2112,12 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     window.BeaguSchoolFacilities?.render($('reportFacilities'),state.facilityModes,state.facilityResults,state.tier,state.facilitySelections);
     const overview=$('yearGrid').closest('.year-overview'),latest=$('latestYearMessage').closest('.latest-year-status'),body=$('reportHeading').closest('.report-body');
     overview.hidden=anonymous;latest.hidden=anonymous;body.hidden=anonymous;
-    const jumps=$('reportDetailJumps');jumps.classList.toggle('is-public-detail',anonymous);jumps.querySelector('a[href="#reportHistory"]').hidden=anonymous;
+    const jumps=$('reportDetailJumps');jumps.classList.remove('is-public-detail');
+    const historyJump=jumps.querySelector('a[href="#reportHistory"]');historyJump.hidden=false;
+    historyJump.dataset.locked=String(anonymous);historyJump.textContent=anonymous?'🔒 연도별 기록':'연도별 기록';
+    historyJump.setAttribute('aria-label',anonymous?'연도별 기록 · Lv.1 잠금':'연도별 기록');
     const activePanel=jumps.querySelector('a[aria-expanded="true"]');
-    if(!activePanel||activePanel.hidden)selectReportPanel(jumps.querySelector('a[href="#reportSchoolBasics"]'));
+    if(!activePanel||activePanel.hidden||(anonymous&&activePanel===historyJump))selectReportPanel(jumps.querySelector('a[href="#reportSchoolBasics"]'));
     // hidden must win against legacy page display rules.
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     $('reportBasicCard').hidden=false;
