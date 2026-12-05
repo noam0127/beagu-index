@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05.02",
-  "name": "반듯한 TOP10",
-  "summary": "반듯한 TOP10 · 명예의 전당 누적포인트 트로피 받침대 글자 잘림 수정 · TOP10 전체 글자 중앙 정렬 · 기존 월계수 및 수상진열대 유지",
-  "branch": "hotfix/v1.29.05.02-top10-fit",
+  "version": "v1.29.06.01",
+  "name": "추억의 진열대",
+  "summary": "추억의 진열대 · 인증샷과 자랑하기 버튼 · 학교명 자동 모자이크 PNG 미리보기 및 저장 · 인디스쿨 라운지 연결 · 기존 공개 권한 유지",
+  "branch": "hotfix/v1.29.06.01-honor-memory-photo",
   "baseline": {
-    "version": "v1.29.05.01",
-    "sha": "684a79bea42377fcc528e7f750d8933c0551d3cd"
+    "version": "v1.29.05.02",
+    "sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6"
   },
-  "scope_type": "honor-top10-label-fit",
+  "scope_type": "honor-memory-photo",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
