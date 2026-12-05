@@ -13,7 +13,7 @@ const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="
 for(const page of ['index.html','search.html','search-lv1.html','statistics.html','games.html','challenge.html','school-report.html']){
  const s=read(page);
  const minimal=JSON.parse(read('release-info.json')).version&&s.includes('beagu-minimal-home');
- if(minimal){assert.equal(page,'index.html');assert.doesNotMatch(s,/<section\b[^>]*data-notice-state|data-stat="(?:today|month|total)"/);assert.match(s,/href="release-policy.html"/);continue;}
+ if(minimal){assert.equal(page,'index.html');if(s.includes('id="beagu-home-notice-hotfix"')){assert.match(s,/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>\s*<\/main>/);assert.match(s,/id="beaguHomeNoticeBody"[^>]* hidden/);}else assert.doesNotMatch(s,/<section\b[^>]*data-notice-state/);assert.doesNotMatch(s,/data-stat="(?:today|month|total)"/);assert.match(s,/href="release-policy.html"/);continue;}
  const notice=/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>/.exec(s);
  assert.ok(notice,page);
  const end=s.indexOf('</main>',notice.index);

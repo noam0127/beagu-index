@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01",
-  "name": "특별한 코트",
-  "summary": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
-  "branch": "dev/v1.29.01-counselor-lock-r6",
+  "version": "v1.29.01.01",
+  "name": "알리는 코트",
+  "summary": "알리는 코트 · 홈 최하단 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자와 AI 상담사 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
+  "branch": "hotfix/v1.29.01.01-home-notice",
   "baseline": {
-    "version": "v1.28.09",
-    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
+    "version": "v1.29.01",
+    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
   },
-  "scope_type": "lv2-counselor-access",
+  "scope_type": "home-notice-restoration",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
