@@ -19,7 +19,7 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
@@ -807,14 +807,14 @@
 
   function renderYear(host, year, rows, publicValue, schoolId, modes=[], school=null,comparison=null,loadStatus='loading',selections=[],results2026=[],viewerTier=1) {
     host.replaceChildren();
-    if(year===2026&&Number(viewerTier)!==2){host.append(make('p','beagu-year-release-note','2026년 조사자료는 Lv.2 인증 후 열람할 수 있습니다.'));return;}
+    if(year===2026&&Number(viewerTier)<1){host.append(make('p','beagu-year-release-note','2026년 조사자료는 Lv.1 인증 후 열람할 수 있습니다.'));return;}
     const heading=make('div','beagu-year-header');
     heading.append(make('h3','beagu-year-title',year+'년 조사 결과'));
     heading.append(make('span','beagu-year-caption',year===2026?'등록 편집본':'문항·학교정보 비교'));
     host.append(heading);
-    if(year===2026&&Number(viewerTier)>=2){
+    if(year===2026&&Number(viewerTier)>=1){
       host.append(make('p','beagu-year-release-note',
-        'Lv.2 · 2026년 최신 조사: 학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다.'));
+        'Lv.'+viewerTier+' · 2026년 최신 조사: 학교별 공개 결과를 대표 보기로 표시하며 응답 수와 비율은 표시하지 않습니다.'));
     }
     // Fail closed on refresh errors. Never preserve an old 2026 school answer
     // after the signed API cannot re-confirm that the exact version is approved.
@@ -933,15 +933,15 @@
   const valid2026=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
   let rankPaintSerial=-1;
   function rank2026State(value,tier){
-    return tier===2&&valid2026(value)?{status:'published',value}:{status:'unpublished'};
+    return [1,2].includes(tier)&&valid2026(value)?{status:'published',value}:{status:'unpublished'};
   }
   function sync2026SortPrimary(card,current,tier){
     const node=card.querySelector('[data-sort-key="beagu_percentile_2026"] .school-sort-primary-value');
-    if(node)node.textContent=tier!==2?'Lv.2 전용':current?.status==='error'?'불러오기 실패':
+    if(node)node.textContent=tier<1?'Lv.1 전용':current?.status==='error'?'불러오기 실패':
       valid2026(current?.value)?current.value.toFixed(1)+'%':current?.status==='unpublished'?'자료 없음':'확인 중';
   }
   function rank2026NeedsRefresh(list,states,tier){
-    return tier===2&&list.some(s=>{
+    return [1,2].includes(tier)&&list.some(s=>{
       if(!Object.hasOwn(s,'beagu_percentile_2026'))return false;
       const state=states.get(String(s.school_id));
       return state?.status==='error'||(state&&((valid2026(s.beagu_percentile_2026)?s.beagu_percentile_2026:null)!==(valid2026(state.value)?state.value:null)));
@@ -1098,14 +1098,14 @@
     section.append(make('h3','school-history-heading','연도별 배구지수 백분위'));
     const historical=asPublicPercentiles(school),current=current2026.get(String(school.school_id));
     const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
-    const values=[1,2].includes(tier)?[...historical,tier===2&&valid(current?.value)?current.value:null]:historical.slice(0,3);
+    const values=[1,2].includes(tier)?[...historical,tier>=1&&valid(current?.value)?current.value:null]:historical.slice(0,3);
     const years=[1,2].includes(tier)?YEARS:[2023,2024,2025];
     const grid=make('div','percentile-grid');
     for(const year of years){
       const cell=make('div','percentile-cell');cell.dataset.year=String(year);
       const value=values[year-2023];
       const label=valid(value)?value.toFixed(1)+'%':year===2026?
-        (tier!==2?'Lv.2 전용':current?.status==='error'?'불러오기 실패':current?.status==='unpublished'?'자료 없음':'확인 중'):'자료 없음';
+        (tier<1?'Lv.1 전용':current?.status==='error'?'불러오기 실패':current?.status==='unpublished'?'자료 없음':'확인 중'):'자료 없음';
       cell.append(make('span','',year+'년'),make('strong','',label));grid.append(cell);
     }
     section.append(grid);
@@ -1247,7 +1247,7 @@
     if(rankPaintSerial!==serial){current2026=new Map();rankPaintSerial=serial;}
     // Only a fresh signed ranking response seeds the first paint. A later
     // repaint must never resurrect values removed by a live recheck.
-    if(viewerTier===2&&sortValue.startsWith('beagu_percentile_2026_')){
+    if([1,2].includes(viewerTier)&&sortValue.startsWith('beagu_percentile_2026_')){
       for(const school of list){const id=String(school.school_id);if(!current2026.has(id))current2026.set(id,rank2026State(school.beagu_percentile_2026,viewerTier));}
     }
     visiblePageSchools=Array.isArray(list)?list:[];
@@ -1533,7 +1533,7 @@
       if(serial!==requestId||!session||document.hidden)return;
       const details=[...$('results').querySelectorAll('.school-card')].filter(card=>{
         const detail=card.querySelector('.school-detail');
-        return viewerTier===2&&detail&&!detail.hidden&&detail.dataset.loaded==='1'&&
+        return [1,2].includes(viewerTier)&&detail&&!detail.hidden&&detail.dataset.loaded==='1'&&
           detail.querySelector('.year-tabs button[data-year="2026"][aria-selected="true"]')&&
           detail.querySelector('.school-year-details');
       });

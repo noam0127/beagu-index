@@ -313,7 +313,7 @@ const server=http.createServer((req,res)=>{
        let data={};
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
-        else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier===2,editedPercentile:tier===2?42.5:null};
+        else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
         else if(b.action==='percentiles')data={values:{},common2026:{}};
         else if(b.action==='survey_comparisons')data={year:b.year,region:b.region,items:{}};
        }
@@ -347,8 +347,8 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),!(tier===1&&selectedYear==='2026'),'selected survey inside history obeys level');
-     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),tier===1&&selectedYear==='2026');
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
+     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').textContent(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      strictAssert.equal(await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').isVisible(),true,'Lv'+tier+' visible verified level after navigation');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
@@ -358,8 +358,8 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
      strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
      await tabs.nth(3).click();
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier===2,'2026 tier gate');
-     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),tier===1,'2026 lock notice');
+     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
+     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false,'2026 lock notice');
      strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
@@ -378,8 +378,8 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 88, 211)');
-   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 6종 · Lv.2 정렬 2종 추가'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),8);
-   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,11);strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('Lv.1')).map(o=>o.key),['beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('Lv.2')).map(o=>o.key),['beagu_percentile_2026','housing_price_won']);
+   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 1종 추가'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),8);
+   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,11);strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('Lv.1')).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('Lv.2')).map(o=>o.key),['housing_price_won']);
    const compact=await prompt.evaluate(el=>({height:el.getBoundingClientRect().height,padding:getComputedStyle(el).paddingTop,border:getComputedStyle(el).borderTopWidth,font:parseFloat(getComputedStyle(el).fontSize)}));assert.ok(compact.height<=64&&compact.padding==='0px'&&compact.border==='0px'&&compact.font>=12,'compact upgrade '+JSON.stringify(compact));
    const layout=await page.locator('#regionPanel').evaluate(el=>({cols:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:el.clientWidth,scroll:el.scrollWidth}));assert.equal(layout.cols,width>768?2:1);assert.ok(layout.scroll<=layout.width+2);
    await page.locator('#beaguRegionReset').click();assert.equal(await page.locator('#regionSelect').inputValue(),'');assert.equal(await page.locator('#officeSelect').isDisabled(),true);assert.equal(await page.locator('#publicSort').inputValue(),'address');assert.equal(await page.locator('#publicSortDirection').innerText(),'↑');assert.equal(await page.locator('#beaguRegionSelection').innerText(),'시·도를 선택해 주세요.');

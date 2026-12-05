@@ -41,7 +41,7 @@ for(const publicSource of [search,compare,report,view])
 assert.match(api,/'Cache-Control':'no-store'/);
 if(manual){
  releaseContract.assertEditionReadGate(api,JSON.parse(read('release-candidate.json')).version);
- assert.match(api,/if\(tier!==2\)return await sendSchoolProfiles\(\{\},\{\}\)/);
+ assert.match(api,/if\(!\[1,2\]\.includes\(tier\)\)return await sendSchoolProfiles\(\{\},\{\}\)/);
  assert.doesNotMatch(api,/beagu_2026_lv2_released_question_results/);
 }else{
  assert.match(api,/level===2&&Array.isArray\(lv2Approved2026\)/);
@@ -98,7 +98,7 @@ assert.ok(all.some(x=>x.className==='beagu-year-error'));
 assert.ok(all.some(x=>x.className==='year-2026-button'));
 assert.ok(!JSON.stringify(host).includes('stale secret'));
 assert.ok(!JSON.stringify(host).includes(q01.options[0]));
-const lv1=new Node('div');draw(lv1,2026,[],null,'ABC1234',[],null,null,'error',[],[],1);assert.ok(JSON.stringify(lv1).includes('beagu-year-release-note'));assert.ok(!JSON.stringify(lv1).includes('year-2026-button'));assert.ok(!JSON.stringify(lv1).includes('beagu-question-block'));
+const lv1=new Node('div');draw(lv1,2026,[],null,'ABC1234',[],null,null,'error',[],[],1);assert.ok(JSON.stringify(lv1).includes('beagu-year-error'));assert.ok(JSON.stringify(lv1).includes('year-2026-button'));assert.ok(!JSON.stringify(lv1).includes('beagu-question-block'));
 console.log('PASS: Lv1 and Lv2 2026 caches fail closed');
 
 // Automatic opening must not bypass the school visibility tier or exception hold.
@@ -158,14 +158,13 @@ if(manual){
  const executeGate=new Function('session','body','admin','send','origin','id','check','req','return (async()=>{'+gateSource+';return {level,edited};})()');
  const runGate=(session,body,admin,send,origin,id,latest=session)=>executeGate(session,body,admin,send,origin,id,async()=>latest,{});
  for(const scenario of [
-  {verified:0,view:1,denied:true},{verified:1,view:2,denied:true},{verified:1,view:1},{verified:2,view:1},
+  {verified:0,view:1,denied:true},{verified:1,view:2,denied:true},{verified:1,view:1,active:true,schools:{ABC1234:{percentile:82.34}}},{verified:2,view:1,active:true,schools:{}},{verified:1,view:1,error:true},
   {verified:2,view:2,active:true,schools:{ABC1234:{percentile:82.34}}},
   {verified:2,view:2,active:true,schools:{}},{verified:2,view:2,active:false,schools:{}},{verified:2,view:2,error:true}
  ]){
-  const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);assert.equal(name,geography?'beagu_2026_school_geography_read_v1':'beagu_2026_edited_read_v1');if(geography)assert.deepEqual(params,{p_school_id:'ABC1234'});else assert.deepEqual(params,{p_ids:['ABC1234'],p_level:2});return scenario.error?{data:null,error:{message:'fixture'}}:{data:{active:scenario.active,schools:scenario.schools},error:null};}};
+  const calls=[];const admin={rpc:async(name,params)=>{calls.push([name,params]);assert.equal(name,geography&&scenario.view===2?'beagu_2026_school_geography_read_v1':'beagu_2026_edited_read_v1');if(geography&&scenario.view===2)assert.deepEqual(params,{p_school_id:'ABC1234'});else assert.deepEqual(params,{p_ids:['ABC1234'],p_level:scenario.view});return scenario.error?{data:null,error:{message:'fixture'}}:{data:{active:scenario.active,schools:scenario.schools},error:null};}};
   const result=await runGate({access_level:scenario.verified},{viewLevel:scenario.view},admin,(body,status)=>({body,status}),'fixture','ABC1234');
   if(scenario.denied){assert.equal(result.status,403);assert.equal(calls.length,0);}
-  else if(scenario.view===1){assert.equal(calls.length,0);assert.deepEqual(result.edited.data,{active:false,schools:{}});}
   else {assert.equal(calls.length,1);if(scenario.error)assert.equal(result.status,503);else assert.deepEqual(result.edited.data.schools,scenario.schools);}
  }
  if(bounded){
@@ -183,7 +182,7 @@ if(manual){
    else{assert.equal(calls.length,1);assert.equal(result.status,503);}
   }
  }
- console.log('PASS manual edition verified Lv2 only; denied or held data fail closed; only missing new RPC permits legacy manual edition without geography');
+ console.log('PASS registered edition verified Lv1/Lv2; denied or held data fail closed; only missing new RPC permits legacy manual edition without geography');
 }else{
 assert.match(api,/p_level:tier/); assert.match(api,/tier>verifiedTier/);
 assert.match(api,/if\(level===1&&tierPublished2026\)/);
