@@ -1,10 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {createReadAdmission,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {getEditedMbti} from '../_shared/mbti-edited-transaction.mjs';
-import {readAggregateCandidate} from '../_shared/mbti-aggregate-candidate-v12801.mjs';
-// R5 candidate remains disabled independently of the frontend or request flags.
-const AGGREGATE_REVIEW_ENABLED=false;
-
 // Registered-edition school culture type: Lv.1 and Lv.2; axis details only Lv.2.
 // Never returns raw survey rows, submission counts, or unapproved observations.
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -47,23 +43,23 @@ Deno.serve(async(req:Request)=>{
   if((Number(req.headers.get('Content-Length'))||0)>1024)return send(origin,{error:'TOO_LARGE'},413);
   const input=await req.text();if(input.length>1024)return send(origin,{error:'TOO_LARGE'},413);
   let body:any;try{body=JSON.parse(input)}catch{return send(origin,{error:'INVALID_JSON'},400)}
-  // Reserved aggregate request on the existing endpoint. The default build never
-  // calls an aggregate reader; the dormant review branch discards all values.
-  if(body?.action==='aggregate'){
-   if(!AGGREGATE_REVIEW_ENABLED)return send(origin,{error:'AGGREGATE_NOT_AVAILABLE'},403);
-   const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+digest;
-   releaseActor=actorOccupancy.acquire(actor);
-   if(!releaseActor)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
-   const result=await readAggregateCandidate({body,session,tokenHash:digest,rpc:(name:string,args:Record<string,unknown>)=>admin.rpc(name,args)});
-   return send(origin,result.body,result.status);
-  }
-  if(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
+  const aggregate=body?.action==='aggregate'&&Object.keys(body).length===1;
+  if(!aggregate&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
      body.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||
-     new Set(body.schoolIds).size!==body.schoolIds.length)
+     new Set(body.schoolIds).size!==body.schoolIds.length))
    return send(origin,{error:'INVALID_SCOPE'},400);
   const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+digest;
   releaseActor=actorOccupancy.acquire(actor);
   if(!releaseActor)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
+  if(aggregate){
+   if(Number(session.access_level)!==2||!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
+   const {data,error}=await admin.rpc('beagu_2026_edited_mbti_read_r6e',{p_token_sha256:digest,p_ids:[]});
+   if(error)return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   if(!data)return send(origin,{error:'AUTH_REQUIRED'},401);
+   // No school IDs, private aggregate object, or source cells are returned.
+   if(data.status!=='ready')return send(origin,{status:'source_unavailable'});
+   return send(origin,data);
+  }
   // The currently registered, atomically bound edition is the only source.
   // R8.1: the SQL reader checks registered-edition holds and revocations in
   // the same statement as the optional automatic hold gate, when installed.

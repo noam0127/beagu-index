@@ -133,8 +133,17 @@ function registeredMbtiServerSource(p,v){
  const root=path.resolve(__dirname,'../..');
  const edge=fs.readFileSync(path.join(root,'supabase/functions/beagu-school-culture-v1/index.ts'),'utf8');
  const browser=fs.readFileSync(path.join(root,'js/mbti-evidence-page-v12801.mjs'),'utf8');
- assert.match(edge,/const AGGREGATE_REVIEW_ENABLED=false;/,'candidate API must stay disabled');
- assert.match(browser,/const ENABLE_REVIEW_VIEW=false;/,'candidate view must stay disabled');
+ if(compare(v,'v1.28.05.01')>=0){
+  // Legacy review candidates remain unused; only the authenticated registered cohort reader is enabled.
+  assert.doesNotMatch(edge,/import[^\n]*mbti-(?:aggregate-candidate|reviewed-projection-candidate|aggregate-review-admin-candidate)/);
+  assert.match(edge,/if\(Number\(session\.access_level\)!==2\|\|!session\.identity_visitor_id\)return send\(origin,\{error:'LEVEL_REQUIRED'\},403\)/);
+  assert.match(edge,/admin\.rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:digest,p_ids:\[\]\}\)/);
+  assert.match(edge,/Cache-Control':'no-store'/);
+  assert.match(browser,/const ENABLE_REVIEW_VIEW=true;/);
+ }else{
+  assert.match(edge,/const AGGREGATE_REVIEW_ENABLED=false;/,'candidate API must stay disabled');
+  assert.match(browser,/const ENABLE_REVIEW_VIEW=false;/,'candidate view must stay disabled');
+ }
  return true;
 }
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
