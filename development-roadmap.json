@@ -2848,6 +2848,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 129,
+      "version": "v1.27.00.02",
+      "name": "함께 빛나는 명예",
+      "scope": "함께 빛나는 명예 · 명예의 전당 공개 훈장 및 공식 게임 트로피 Lv.0~2 표시, 종합 명예 조회 실패와 독립된 공개 게임 순위 조회 · 기존 권한 및 집계 유지 · 2026 공개 명부 미확인 시 추정 금지 · 서버 변경 없음",
+      "scope_type": "public-hall-trophy-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/v1.27.00.02-honor-public",
+      "baseline_sha": "1039b729c42ca701f84dd9c1038383c22b975608",
+      "dependencies": [
+        "v1.27.00.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
