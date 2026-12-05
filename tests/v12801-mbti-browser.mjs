@@ -28,14 +28,21 @@ for(const engine of [chromium,webkit]){
     if(url.origin!=='http://fixture.invalid')return route.abort();
     const path=url.pathname.slice(1);
     if(path==='js/beagu-level-state-v1.js')return route.fulfill({contentType:'application/javascript',body:"const b=document.getElementById('beaguLevelState');b.dataset.level='2';b.dataset.provisional='false';"});
-    if(path==='js/beagu-communication-court-v11406.js')return route.fulfill({contentType:'application/javascript',body:''});
+    if(path==='js/beagu-communication-court-v11406.js')return route.fulfill({contentType:'application/javascript',body:read(path)});
+    if(path==='assets/baegu-mbti-teachers-v1290602.webp')return route.fulfill({contentType:'image/webp',body:fs.readFileSync(path)});
     if(!files.has(path))return route.abort();
     const body=read(path);
     return route.fulfill({contentType:path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8',body});
    });
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://fixture.invalid/school-mbti.html#ISFP');
    assert.equal(await page.locator('.mbti-grid details[id]').count(),16,JSON.stringify(errors));
-   assert.equal(await page.locator('.mbti-grid summary svg').count(),16);
+   assert.equal(await page.locator('.mbti-grid summary svg image').count(),16);
+   assert.equal(await page.locator('.mbti-brand-mark svg').count(),1);
+   assert.equal(await page.locator('.mbti-action-link').getAttribute('href'),'search.html');
+   const sprite=await page.evaluate(async()=>{const img=new Image();img.src='assets/baegu-mbti-teachers-v1290602.webp';await img.decode();return [img.naturalWidth,img.naturalHeight]});
+   assert.deepEqual(sprite,[1024,704]);
+   assert.deepEqual(await page.locator('.mbti-grid details').evaluateAll(cards=>cards.map(c=>c.id)),["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"]);
+   if(width===390){await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');await page.locator('#beagu-nav-toggle').click();}
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
    assert.deepEqual(errors,[]);

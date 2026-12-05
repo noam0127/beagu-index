@@ -3286,6 +3286,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 150,
+      "version": "v1.29.06.02",
+      "name": "교직문화 갤러리",
+      "scope": "교직문화 갤러리 · 16종 신규 교사 일러스트 실물 이미지 적용·4색 유형 카드·브랜드 로고와 메뉴 및 링크 UI 정돈·기존 권한과 통계 보존",
+      "scope_type": "mbti-gallery-visual-refresh",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.02-portrait-and-navigation",
+      "baseline_sha": "cdc2b11143827f9908143fc4c31a9108aa6393a0",
+      "dependencies": [
+        "v1.29.06.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

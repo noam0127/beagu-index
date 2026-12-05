@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.06.01",
-  "name": "추억의 진열대",
-  "summary": "추억의 진열대 · 인증샷과 자랑하기 버튼 · 학교명 자동 모자이크 PNG 미리보기 및 저장 · 인디스쿨 라운지 연결 · MBTI 개편 및 기존 공개 권한 유지",
-  "branch": "hotfix/v1.29.06.01-honor-memory-photo-r2",
+  "version": "v1.29.06.02",
+  "name": "교직문화 갤러리",
+  "summary": "교직문화 갤러리 · 16종 신규 교사 일러스트 실물 이미지 적용·4색 유형 카드·브랜드 로고와 메뉴 및 링크 UI 정돈·기존 권한과 통계 보존",
+  "branch": "hotfix/v1.29.06.02-portrait-and-navigation",
   "baseline": {
-    "version": "v1.29.06",
-    "sha": "fae462893d8e6566583570e8e964bed162ee0c96"
+    "version": "v1.29.06.01",
+    "sha": "cdc2b11143827f9908143fc4c31a9108aa6393a0"
   },
-  "scope_type": "honor-memory-photo",
+  "scope_type": "mbti-gallery-visual-refresh",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
