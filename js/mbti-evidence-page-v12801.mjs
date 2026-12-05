@@ -18,7 +18,7 @@ function mount(){
  function reset(){
   for(const card of cards){
    card.querySelectorAll('.mbti-kpis dd').forEach(n=>{n.textContent='—';n.removeAttribute('title')});
-   card.querySelectorAll('[data-mbti-live]').forEach(n=>n.remove());const research=card.querySelector('.mbti-research');if(research)research.hidden=true;const note=card.querySelector('.mbti-evidence .mbti-note');if(note)note.textContent='Lv.2 조사 통계 · —는 자료 없음 또는 보호 대상';
+   card.querySelectorAll('[data-mbti-live]').forEach(n=>n.remove());const note=card.querySelector('.mbti-evidence .mbti-note');if(note)note.textContent='Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
   }
   status.textContent=Number(badge.dataset.level)===2?'등록 통계 조회가 필요합니다.':'Lv.2에서 등록 통계를 확인할 수 있습니다.';
  }
@@ -31,16 +31,16 @@ function mount(){
    [data.schools+'개교',data.share,data.satisfaction?.value??'—',data.retention?.value??'—'].forEach((v,i)=>{cells[i].textContent=v});
    if(data.satisfaction)cells[2].title='유효 학교 '+data.satisfaction.schools+'개교';
    if(data.retention)cells[3].title='유효 학교 '+data.retention.schools+'개교';
-   const evidence=card.querySelector('.mbti-evidence');const firstNote=evidence?.querySelector('.mbti-note');if(firstNote)firstNote.textContent='';
-   if(evidence){const note=node('p','기준일 '+view.asOf');note.dataset.mbtiLive='';note.className='mbti-note';evidence.append(note)}
+   const evidence=card.querySelector('.mbti-evidence');const firstNote=evidence?.querySelector('.mbti-note');if(firstNote)firstNote.textContent='등록 집계 · 제공 가능한 지표를 표시합니다.';
+   if(evidence){const note=node('p','등록 자료 기준일 '+view.asOf+' · 학교 가중 평균');note.dataset.mbtiLive='';note.className='mbti-note';evidence.append(note)}
    const research=card.querySelector('.mbti-research'),heading=research?.querySelector('h3');
-   if(heading&&data.features.length){research.hidden=false;
+   if(heading&&data.features.length){
     const list=document.createElement('ul');list.dataset.mbtiLive='';list.className='mbti-live-features';
     for(const f of data.features){const item=node('li',f.question+' · '+f.choice+' — 유형 '+f.value+' / 비교집단 '+f.comparison+' ('+f.kind+', '+f.schools+'개교)');list.append(item)}
     heading.after(list);
    }
   }
-  status.textContent='조사 통계 · '+view.asOf';
+  status.textContent='등록 통계 · 기준일 '+view.asOf+' · 학교별 동일 가중치';
  }
  async function readAggregate(t,signal){
   const response=await fetch(ENDPOINT,{method:'POST',cache:'no-store',credentials:'omit',signal,headers:{'Content-Type':'application/json','X-Beagu-Session':t},body:JSON.stringify({action:'aggregate'})});
