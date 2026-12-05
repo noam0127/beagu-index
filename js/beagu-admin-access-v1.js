@@ -55,8 +55,7 @@
   function fill(kind,info){
     document.querySelectorAll("[data-"+kind+"]").forEach(el=>{
       const k=el.dataset[kind],v=info?.[k];
-      el.textContent=kind==="search"&&k==="conversion_rate"?(v==null?"계산 불가":num(v)+"%"):
-        num(v);
+      el.textContent=kind==="search"&&k==="conversion_rate"?(count127(info?.searches)>0&&count127(info?.detail_entries)!==null?(info.detail_entries/info.searches).toFixed(2)+"회":"—"):num(v);
     });
   }
   function keyFor(day){
@@ -67,23 +66,26 @@
     d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
     return d.toISOString().slice(0,10);
   }
+  function eventGroups129(rows,metric,second,scaleValue){
+    if(!Array.isArray(rows)||!["day","week","month"].includes(scaleValue))return null;
+    const seen=new Set(),groups=new Map();
+    for(const r of rows){
+      if(!r||typeof r.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(r.day)||seen.has(r.day))return null;
+      const date=new Date(r.day+"T00:00:00Z");if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==r.day)return null;
+      seen.add(r.day);let key=r.day;
+      if(scaleValue==="month")key=key.slice(0,7);
+      if(scaleValue==="week"){date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);key=date.toISOString().slice(0,10);}
+      const g=groups.get(key)||{key,value:0,second:0},x=count127(r[metric]),y=count127(r[second]);
+      g.value=g.value===null||x===null?null:g.value+x;g.second=g.second===null||y===null?null:g.second+y;groups.set(key,g);
+    }
+    return [...groups.values()].sort((a,b)=>a.key.localeCompare(b.key)).slice(-120);
+  }
   function renderChart(id,rows,metric){
-    const root=$(id);root.replaceChildren();
-    const groups=new Map();
-    for(const d of rows||[]){
-      const day=String(d.day||"");
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))continue;
-      const k=keyFor(day);groups.set(k,(groups.get(k)||0)+(Number(d[metric])||0));
-    }
-    const values=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).slice(-60);
-    if(!values.length){root.append(make("p","empty","해당 기간의 기록이 없습니다."));return;}
-    const max=Math.max(1,...values.map(x=>x[1]));
-    for(const [day,count] of values){
-      const col=make("div","bar-col"),bar=make("div","bar-rect");
-      bar.style.height=Math.max(2,Math.round(count/max*120))+"px";
-      col.title=day+" · "+num(count)+"건";col.setAttribute("aria-label",col.title);
-      col.append(bar);root.append(col);
-    }
+    const search=metric==="searches",second=search?"details":"completed",names=search?["검색 확정","상세 진입"]:["게임 시작","완료 기록"];
+    const groups=eventGroups129(rows,metric,second,scale),periodName={today:"오늘","7d":"최근 7일","30d":"최근 30일",all:"전체"}[period]||"선택 기간";
+    const label={day:"일별",week:"주별(월요일 시작)",month:"월별"}[scale];
+    const note=periodName+" · "+label+" · 한국시간 · "+(search?"개인별 전환율 아님":"두 게임 합산 · 공식 세션 기록 기준")+(rows?.length===120?" · 최근 120개 기록 날짜":"")+" · 기록이 없는 날짜는 표시하지 않음";
+    drawVisit127(id,groups?.map(g=>({key:g.key,label:scale==="month"?g.key:g.key.slice(5),full:g.key+(scale==="week"?" 주 시작":""),value:g.value,second:g.second}))??null,"회",note,names);
   }
   function count127(v){return Number.isSafeInteger(v)&&v>=0?v:null;}
   function visitGroups127(rows,scale){
@@ -127,28 +129,35 @@
  if(measured===0)return {status:"계측 기록 없음 · AI 유입 미확인",ready:false,ai:null,share:null,measured:0};
  return {status:"계측 방문 "+measured.toLocaleString("ko-KR")+"회"+(all!==null&&all>=measured?" / 전체 "+all.toLocaleString("ko-KR")+"회":"")+" · "+(ai===0?"AI 출처 확인 0명 (실제 AI 유입 부재를 뜻하지 않음)":"AI 출처 확인 "+ai.toLocaleString("ko-KR")+"명")+" · 한국시간",ready:true,ai,share:visitors>0?100*ai/visitors:null,measured};
 }
-  function drawVisit127(id,rows,unit,note){
+  function drawVisit127(id,rows,unit,note,names=null){
     const root=$(id),previous=root.dataset.selected||"";root.replaceChildren();
     root.setAttribute("role","group");
     if(!rows?.length){delete root.dataset.selected;root.append(make("p","empty",rows===null?"미집계 · 통계 확인 불가":"해당 기간의 집계 기록이 없습니다."));return;}
     const detail=make("p","visit127-detail",note);detail.setAttribute("role","status");detail.setAttribute("aria-live","polite");
     const plot=make("div","visit127-plot"),axis=make("div","visit127-axis"),scroll=make("div","visit127-scroll"),bars=make("div","visit127-bars");
-    const range=axis127(rows.map(x=>x.value));
+    const range=axis127(rows.flatMap(x=>names?[x.value,x.second]:[x.value]));
     axis.append(make("span","visit127-unit",unit));
     for(let n=4;n>=0;n--){const tick=make("span","visit127-tick",num(Math.round(range.max*n/4)));tick.style.top=(4-n)*25+"%";axis.append(tick);}
     const buttons=[];
-    function select(index){const r=rows[index];root.dataset.selected=r.key;buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));detail.textContent=r.full+" · "+(r.value===null?"미집계":num(r.value)+unit)+(r.extra?" · "+r.extra:"");}
+    const shown=v=>v===null?"미집계":num(v)+unit;
+    const description=r=>r.full+" · "+(names?names[0]+" "+shown(r.value)+" · "+names[1]+" "+shown(r.second):shown(r.value))+(r.extra?" · "+r.extra:"");
+    function select(index){const r=rows[index];root.dataset.selected=r.key;buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));detail.textContent=description(r);}
     for(const [i,r] of rows.entries()){
       const col=make("button","visit127-column");col.type="button";col.setAttribute("aria-pressed","false");
-      col.setAttribute("aria-label",r.full+" "+(r.value===null?"미집계":num(r.value)+unit)+(r.extra?" "+r.extra:""));
+      col.setAttribute("aria-label",description(r));
       const track=make("span","visit127-track"),bar=make("span","visit127-bar");
       if(r.value===null){bar.classList.add("visit127-missing");bar.style.height="0";}
       else bar.style.height=(r.value/range.max*100)+"%";
-      const value=make("span","visit127-value",r.value===null?"—":num(r.value));track.append(bar,value);
+      const value=make("span","visit127-value",names?(r.value===null?"—":num(r.value))+" / "+(r.second===null?"—":num(r.second)):(r.value===null?"—":num(r.value)));
+      track.append(bar);
+      if(names){track.classList.add("tidy-paired");const secondBar=make("span","visit127-bar tidy-second");secondBar.style.height=(r.second===null?0:r.second/range.max*100)+"%";track.append(secondBar);}
+      track.append(value);
       col.append(track,make("span","visit127-label",r.label));col.addEventListener("click",()=>select(i));buttons.push(col);bars.append(col);
     }
-    scroll.append(bars);plot.append(axis,scroll);root.append(plot,detail,make("p","visit127-note",note));
-    const i=rows.findIndex(r=>r.key===previous);if(i>=0)select(i);
+    scroll.append(bars);plot.append(axis,scroll);
+    if(names){const legend=make("div","tidy-legend");for(const name of names)legend.append(make("span","",name));root.append(legend);}
+    root.append(plot,detail,make("p","visit127-note",note));
+    const i=rows.findIndex(r=>r.key===previous);if(i>=0)select(i);else if(names)select(rows.length-1);
   }
   function renderVisitTrend127(data){
     const grouped=visitGroups127(data?.visit_trend,scale),unit=scale==="day"?"명":"명·일";
@@ -179,9 +188,11 @@
     for(const [name,code] of named){
       const card=make("article","game-stat");card.append(make("h4","",name));
       const data=(dashboard?.games||[]).find(g=>g.game===code);
-      card.append(make("strong","game-value",num(data?.plays??0)+"회"));
+      const plays=Array.isArray(dashboard?.games)?(data?count127(data.plays):0):null;
+      card.append(make("strong","game-value",plays===null?"미집계":num(plays)+"회"));
+      if(plays===null||plays===0){card.append(make("p","help",plays===null?"게임 집계를 확인할 수 없습니다.":"선택 기간에 기록된 시작 세션이 없습니다. 완료율·평균 시간은 기록이 생성되면 표시됩니다."));root.append(card);continue;}
       const details=make("dl");
-      for(const [k,v] of [["완료한 게임",num(data?.completed??0)+"회"],
+      for(const [k,v] of [["완료한 게임",count127(data?.completed)===null?"미집계":num(data.completed)+"회"],
         ["완료율",data?.completion_rate==null?"계산 불가":num(data.completion_rate)+"%"],
         ["완료 게임 평균 시간",data?.average_seconds==null?"기록 없음":num(data.average_seconds)+"초"]]){
         details.append(make("dt","",k),make("dd","",v));
@@ -433,14 +444,31 @@
  "AI 출처 확인 추정 방문자: "+count(ai.ai),"AI 비중(계측 방문자 기준): "+share, "AI 계측 상태: "+ai.status,
  "관리자 권한 거부: "+count(data.security?.access_denials),
  "구글폼즈 유입: 수집 준비 중 · 검색 키워드: 공식 도구에서 확인",
- "실제 조사 제출 전환율: 이번 버전에서 제외",
- "현재 접속 · 오류 시간대: 위 실시간 통계와 하단 성능 표 별도 확인",
+ "실제 조사 제출 전환율: 아직 제공하지 않음",
+ "현재 접속 · 오류 시간대: 실시간 통계 및 성능 지표 참조",
  "AI 인용률이나 설문 제출 수로 해석하지 않습니다."].join("\n");
 }
-  function clearReport127(message){const el=$("adminReport127Text");if(el)el.textContent=message;}
+  function clearReport127(message){const el=$("adminReport127Text");if(el)el.textContent=message;$("adminReport129Cards")?.replaceChildren();if($("adminReport129Status"))$("adminReport129Status").textContent=message;}
+  function renderReport129(data){
+    clearReport127(formatReport127(data,period));
+    const root=$("adminReport129Cards"),status=$("adminReport129Status");
+    if(!root||!status)return;
+    const periods={today:"오늘(진행 중)","7d":"최근 7일","30d":"최근 30일",all:"전체"};
+    const date=new Date(data.as_of);status.textContent=(periods[period]||"선택 기간")+" · "+(Number.isFinite(date.getTime())?date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"집계 시각 미확인");
+    const ai=measurement127(data.measurement,data.site?.page_views);
+    for(const [label,value,unit] of [["페이지 방문",data.site?.page_views,"회"],["추정 고유 방문자",data.site?.estimated_unique_visitors,"명"],["학교 검색 확정",data.search?.searches,"회"],["중복 제거 학교 조회",data.school_views?.total,"회"],["챌린지 신규 참여",data.challenge?.participants,"건"],["레벨2 승급",data.challenge?.level_2_upgrades,"건"],["AI 출처 확인",ai.ai,"명"],["관리자 권한 거부",data.security?.access_denials,"건"]]){
+      const card=make("article");card.append(make("small","",label),make("strong","",count127(value)===null?"미집계":num(value)+unit));root.append(card);
+    }
+  }
+  $("adminUtmCopy129")?.addEventListener("click",async()=>{
+    const status=$("adminUtmStatus129"),source=$("adminUtm129");
+    if(!status||!source||$("adminDashboard").hidden)return;
+    try{await navigator.clipboard.writeText(source.textContent.trim());status.textContent="주소 복사 완료 · 수집기는 아직 비활성입니다.";}
+    catch{status.textContent="자동 복사가 불가능합니다. 주소를 길게 눌러 복사하세요.";}
+  });
   function displayDashboard(data){
     dashboard=data;
-    clearReport127(formatReport127(data,period));
+    renderReport129(data);
     renderMeasurement(data.measurement,data.site?.page_views);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
       ["level",data.levels],["challenge",data.challenge],["security",data.security]])fill(name,object);
@@ -453,7 +481,8 @@
   async function loadMetrics(){
     const seq=++requestSeq;
     liveSeq++;dashboard=null;
-    for(const id of ["adminVisitChart","adminHourlyChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
+    for(const id of ["adminVisitChart","adminHourlyChart","adminSearchChart","adminGameChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
+    fill("search",null);fill("view",null);$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
     renderMeasurement(null);
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
     clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
@@ -474,7 +503,7 @@
     }catch(error){
       if(seq!==requestSeq||$("adminDashboard").hidden)return;
       drawVisit127("adminVisitChart",null,"명","");drawVisit127("adminHourlyChart",null,"회","");
-      renderMeasurement(null);clearReport127("통계 조회 실패 · 미집계");
+      renderMeasurement(null);clearReport127("통계 조회 실패 · 미집계");drawVisit127("adminSearchChart",null,"회","");drawVisit127("adminGameChart",null,"회","");renderGames();
       $("adminDataAsOf").textContent="통계 조회 실패 · 이전 수치와 구분";
       throw error;
     }
