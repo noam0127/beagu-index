@@ -18,7 +18,7 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  assert.match(survey,/id="tc-detail" data-enabled="false"/,'Detail release remains disabled pending verified data and approval');
  assert.equal((survey.match(/supabaseClient\.from\(/g)||[]).length,1,'Only one public count read');
  // v1.27.00 deliberately removes the deferred detail read, not the security gate.
- const lightHistory=m.version==='v1.27.00';
+ const lightHistory=require('./helpers/release-contract.cjs').compare(m.version,'v1.27.00')>=0;
  if(lightHistory){
   assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1)"));
   assert.doesNotMatch(survey,/survey_detail_v1|detailEnabled|detailSnapshot|BeaguSurveyParticipation|beagu-survey-participation-v12308\.js/,'Light history must never fetch or render deferred detail');
