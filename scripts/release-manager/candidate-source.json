@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.26.05",
-  "name": "간결한 코트",
-  "summary": "간결한 코트 · 학교 상세조회 상단 카드 경량화, 주소 표시 제거, 좋아요·조회수 가로 배치, 우측 MBTI, 게임포인트·트로피·플레이 한 줄 정렬. 기존 접근 권한 및 데이터 보존. v1.26.03 직접 후속, v1.26.04 제외.",
-  "branch": "dev/v1.26.05-compact-detail-r13",
+  "version": "v1.27.00",
+  "name": "기록하는 코트",
+  "summary": "기록하는 코트 · 참여•통계에서 2023~2025 기존 공개 누적 18,797건·4,177개교 우선 표시, 미확정 상세 통계 보류, 기존 2026 설문·공개 누적 집계 유지 · 상세 JSONB 조회 제외 · 서버 변경 없음 · 빛나는 코트의 명부 및 서버 활성화 별도 승인 조건 유지 · 간결한 코트 직접 후속, v1.26.04 제외",
+  "branch": "dev/v1.27.00-recording-court-light-after-v12605",
   "baseline": {
-    "version": "v1.26.03",
-    "sha": "f89dfddca7db96819c8d0701d3920566f7ec0c20"
+    "version": "v1.26.05",
+    "sha": "99c2cb0199bbfadcb7ce65df4d0bb1740a18da66"
   },
-  "scope_type": "compact-school-detail-ui",
+  "scope_type": "recording-court-light",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

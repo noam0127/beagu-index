@@ -165,20 +165,10 @@
 <p id="tc-deadline-note" class="tc-note">종료 후 차기 조사까지 레벨업 불가</p>
 </section>
 <section class="tc-section" aria-labelledby="tc-history">
-<p class="tc-kicker">OUR HISTORY · 2023–2026</p>
-<h2 id="tc-history">함께 쌓아온 4년의 기록</h2>
-<div id="tc-detail" data-enabled="false">
-<div class="tc-detail-tabs" role="group" aria-label="조사 통계 구분">
-<button type="button" id="tc-tab-year" aria-pressed="true">연도별 통계</button><button type="button" id="tc-tab-region" aria-pressed="false">지역별 통계</button>
-</div>
-<div class="tc-detail-filter" id="tc-year-filter"><label for="tc-metric">통계 항목</label><select id="tc-metric"><option value="schools">참여 학교</option><option value="submissions">제출 건수</option></select></div>
-<div class="tc-detail-filter" id="tc-region-filter" hidden><label for="tc-detail-year">조사 연도</label><select id="tc-detail-year"><option>2026</option><option>2025</option><option>2024</option><option>2023</option></select><label for="tc-sort">정렬</label><select id="tc-sort"><option value="region">지역순</option><option value="rate">참여율순</option><option value="schools">참여 학교순</option></select></div>
-<div id="tc-detail-rows" class="tc-detail-rows" aria-live="polite"></div>
-<p id="tc-detail-status" class="tc-note" role="status">검증된 상세 집계가 확보되면 표시합니다.</p>
-<p class="tc-note">연도별 참여 학교는 중복될 수 있습니다. 지역별 참여율은 해당 연도 조사 대상 학교 대비 비율입니다. 미확인 값은 0으로 표시하지 않습니다.</p>
-<p class="tc-note" id="tc-detail-time">상세 통계 · 24시간 주기 갱신 예정</p>
-</div>
-<p id="tc-historical" class="tc-note">2023~2025 누적 조사 규모는 공개 집계 확인 후 표시합니다.</p>
+<p class="tc-kicker">OUR HISTORY · 2023–2025</p>
+<h2 id="tc-history">함께 쌓아온 3년의 기록</h2>
+<p id="tc-detail" data-enabled="false" class="tc-note">연도별·지역별 상세 통계는 검증 후 공개합니다.</p>
+<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (기존 공개 집계 기준)</p>
 </section>
 <section class="tc-section" aria-label="조사 및 자료 보호">
 <details><summary>우리가 함께 기록하는 것</summary><p>학교의 교직문화, 교사의 업무와 근무환경, 학교생활 만족도 및 근무 지속 의향을 기록합니다.</p></details>
@@ -195,7 +185,6 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
-<script src="js/beagu-survey-participation-v12308.js"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
@@ -235,40 +224,6 @@ share.addEventListener('click',async()=>{
  catch(_){if(!canShare())return;fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
 });
 const fmt=n=>n.toLocaleString('ko-KR');
-const detailApi=window.BeaguSurveyParticipation;
-let detailSnapshot=null,detailTab='year',basic2026=null;
-const detailEnabled=el('tc-detail').dataset.enabled==='true';
-function renderDetail(){
- if(!detailApi)return;
- const isYear=detailTab==='year';
- el('tc-tab-year').setAttribute('aria-pressed',String(isYear));el('tc-tab-region').setAttribute('aria-pressed',String(!isYear));
- el('tc-year-filter').hidden=!isYear;el('tc-region-filter').hidden=isYear;
- const root=el('tc-detail-rows');root.replaceChildren();
- const row=(name,label,value,max)=>{
-  const item=document.createElement('div');item.className='tc-detail-row';
-  const top=document.createElement('div');top.className='tc-detail-label';const a=document.createElement('span');a.textContent=name;const b=document.createElement('strong');b.textContent=label;top.append(a,b);item.append(top);
-  if(value!==null&&max>0){const p=document.createElement('progress');p.max=max;p.value=value;p.setAttribute('aria-label',name+' '+label);item.append(p);}
-  root.append(item);
- };
- if(isYear){
-  const metric=el('tc-metric').value==='submissions'?'submissions':'schools';
-  const values=detailApi.YEARS.map(y=>({year:y,n:detailSnapshot?.years.find(x=>x.year===y)?.[metric]??(y===2026&&metric==='submissions'?basic2026:null)}));
-  const max=Math.max(1,...values.map(x=>x.n??0));
-  values.forEach(x=>row(String(x.year)+(x.year===2026&&!closed?' · 조사 중':''),x.n===null?'집계 미확인':fmt(x.n)+(metric==='schools'?'개교':'건'),x.n,max));
- }else{
-  const year=Number(el('tc-detail-year').value),sort=el('tc-sort').value;
-  const values=(detailSnapshot?.years.find(x=>x.year===year)?.regions??detailApi.REGIONS.map(region=>({region,schools:null,eligible:null}))).slice();
-  if(sort==='rate')values.sort((a,b)=>(detailApi.rate(b)??-1)-(detailApi.rate(a)??-1));
-  if(sort==='schools')values.sort((a,b)=>(b.schools??-1)-(a.schools??-1));
-  values.forEach(r=>{const rate=detailApi.rate(r);row(r.region,r.schools===null?'집계 미확인':fmt(r.schools)+'개교'+(rate===null?' · 참여율 미확인':' · '+rate.toFixed(1)+'%'),rate,100);});
- }
- el('tc-detail-status').textContent=detailSnapshot?'검증된 공개 상세 집계 기준':basic2026!==null?'2026 공식 설문 제출만 기존 공개 집계로 확인됨':'검증된 상세 집계가 확보되면 표시합니다.';
- el('tc-detail-time').textContent=detailSnapshot?'상세 통계 · 최종 집계 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(detailSnapshot.as_of))+' (KST)':'상세 통계 · 24시간 주기 갱신 예정';
-}
-el('tc-tab-year').addEventListener('click',()=>{detailTab='year';renderDetail();});
-el('tc-tab-region').addEventListener('click',()=>{detailTab='region';renderDetail();});
-['tc-metric','tc-detail-year','tc-sort'].forEach(id=>el(id).addEventListener('change',renderDetail));
-renderDetail();
 function renderCounts(row){
  const responses=row?.total_responses,schools=row?.total_schools;
  if(!Number.isSafeInteger(responses)||!Number.isSafeInteger(schools)||responses<baseResponses||schools<baseSchools||schools-baseSchools>responses-baseResponses)return false;
@@ -286,10 +241,6 @@ function renderCounts(row){
  el('tc-range-end').textContent=fmt(goal)+'건';
  p.setAttribute('aria-valuetext',el('tc-progress-note').textContent);
  el('tc-dashboard').dataset.ready='true';
- basic2026=n;
- const rawDetail=row.survey_detail_v1;
- detailSnapshot=detailEnabled&&detailApi&&rawDetail?detailApi.validate({schema:rawDetail.schema,as_of:rawDetail.as_of,years:rawDetail.years}):null;
- renderDetail();
  return true;
 }
 async function loadCounts(){
@@ -299,7 +250,7 @@ async function loadCounts(){
  try{
   if(typeof supabaseClient==='undefined')throw Error('UNAVAILABLE');
   const ctrl=new AbortController();timeout=setTimeout(()=>ctrl.abort(),5000);
-  const {data,error}=await supabaseClient.from('beagu_home_cumulative_stats').select(detailEnabled?'total_responses,total_schools,survey_detail_v1':'total_responses,total_schools').eq('id',1).abortSignal(ctrl.signal).single();
+  const {data,error}=await supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1).abortSignal(ctrl.signal).single();
   if(error||!renderCounts(data))throw Error('UNAVAILABLE');
  }catch(_){el('tc-data-status').textContent='현재 공개 집계를 확인할 수 없습니다. 설문 참여는 이용하실 수 있습니다.';}
  finally{clearTimeout(timeout);}

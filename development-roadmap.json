@@ -2802,6 +2802,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 127,
+      "version": "v1.27.00",
+      "name": "기록하는 코트",
+      "scope": "기록하는 코트 · 참여•통계에서 2023~2025 기존 공개 누적 18,797건·4,177개교 우선 표시, 미확정 상세 통계 보류, 기존 2026 설문·공개 누적 집계 유지 · 상세 JSONB 조회 제외 · 서버 변경 없음 · 빛나는 코트의 명부 및 서버 활성화 별도 승인 조건 유지 · 간결한 코트 직접 후속, v1.26.04 제외",
+      "scope_type": "recording-court-light",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.27.00-recording-court-light-after-v12605",
+      "baseline_sha": "99c2cb0199bbfadcb7ce65df4d0bb1740a18da66",
+      "dependencies": [
+        "v1.26.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
