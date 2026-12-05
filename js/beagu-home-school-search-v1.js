@@ -71,8 +71,6 @@ function updatePublicPanels(index,records,failed){
   BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(id)));
   window.BeaguHonorUI?.historicalCard(card,records||null);
   card.querySelector('.beagu-survey-meta')?.remove();
-  const metadata=(panel.dataset.publishedYears||'').split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)).map(y=>y+'년: '+(y==='2025'?'백분위 비교 모집단 1,458개교':'비교 모집단 수 미확인')).join(' · ');
-  if(metadata){const node=document.createElement('p');node.className='beagu-survey-meta';node.textContent=metadata;card.querySelector('.beagu-survey-limit')?.before(node);}
  }
 }
 async function search(reset,explicit=false,forcePublic=false){
