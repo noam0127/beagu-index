@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01.01",
-  "name": "알리는 코트",
-  "summary": "알리는 코트 · 홈 최하단 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자와 AI 상담사 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
-  "branch": "hotfix/v1.29.01.01-home-notice",
+  "version": "v1.29.04",
+  "name": "초대하는 코트",
+  "summary": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
+  "branch": "dev/v1.29.04-invite-court-r32",
   "baseline": {
-    "version": "v1.29.01",
-    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
+    "version": "v1.29.01.01",
+    "sha": "e1c5881bfc2d6741532f2c2b2a5967c01caef3fc"
   },
-  "scope_type": "home-notice-restoration",
+  "scope_type": "volleyball-pvp-initial-release",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
