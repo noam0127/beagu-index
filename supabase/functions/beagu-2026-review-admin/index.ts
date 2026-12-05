@@ -67,7 +67,7 @@ Deno.serve(async(request:Request)=>{
    let scopeConfigured=false;
    try{
     const p=JSON.parse(Deno.env.get("BEAGU_OPEN_COURT_SCOPE_JSON")||"null");
-    scopeConfigured=p?.version==="2.0"&&typeof p.revision==="string"&&p.revision===Deno.env.get("BEAGU_OPEN_COURT_SCOPE_REVISION");
+    scopeConfigured=p?.version==="2.0"&&typeof p.revision==="string"&&/^[A-Za-z0-9._:-]{1,100}$/.test(p.revision);
    }catch{}
    const status=await readOpenCourtStatus(db,{enabled:Deno.env.get("BEAGU_OPEN_COURT_AUTO_ENABLED")==="1",scopeConfigured});
    return send(origin,200,{ok:true,status});
