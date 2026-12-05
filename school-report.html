@@ -409,7 +409,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
-    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.2 인증 후 열람할 수 있습니다.</p>
+    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
       <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 등록 자료를 확인 중입니다.</p></div>
     </section>
@@ -1417,7 +1417,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
   }
   const viItem=q=>/^Q(0[1-9]|1[0-3])$/.test(q);
   // Existing teacher survey questions remain restricted until individually reviewed.
-  const requiredTier=item=>state.selected===2026?2:1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
+  const requiredTier=item=>1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
   const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
   const saveToken=t=>{try{if(t)localStorage.setItem(TIER_SESSION_KEY,t);else localStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
   // R2: deduplicate concurrent reads within one school, tier and session.
@@ -1712,7 +1712,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
   // answers exclusively from the signed, filtered registered-edition projection.
   function projectRegistered2026(response,tier,id){
     if(response?.school_id!==id||Number(response.level)!==tier)throw Error('REPORT_CONTEXT_MISMATCH');
-    if(tier!==2)return {status:'locked',percentile:null,questions:[],items:{}};
+    if(![1,2].includes(tier))return {status:'locked',percentile:null,questions:[],items:{}};
     if(response.edited2026!==true)throw Error('EDITION_UNAVAILABLE');
     if(!Array.isArray(response.schoolQuestionResults2026))throw Error('INVALID_EDITION_RESULTS');
     const filter=window.Beagu2026ApprovedResults;
@@ -1953,12 +1953,12 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     document.addEventListener('click',e=>{if(!e.target.closest('.search-surface'))$('suggestions').hidden=true});
     let refreshing2026=false;
     async function refreshVisible2026(){
-      if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier!==2||!state.school)return;
+      if(refreshing2026||document.visibilityState!=='visible'||state.demo||state.tier<1||!state.school)return;
       refreshing2026=true;
       const id=String(state.school.school_id);
       // The public latest-only path performs no 2026 database read; its
       // extra render can clear the signed read's error state.
-      try{refreshRegisteredMbti();refreshReportGameAwards();if(state.selected===2026)await protectedReport(id,true);else await refreshHonorOnly(id);}
+      try{if(state.tier===2){refreshRegisteredMbti();refreshReportGameAwards();}if(state.selected===2026)await protectedReport(id,true);else if(state.tier===2)await refreshHonorOnly(id);}
       finally{refreshing2026=false}
     }
     document.addEventListener('visibilitychange',refreshVisible2026);
@@ -2098,7 +2098,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     $('reportBasicCard').hidden=false;
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),2025);
-    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier===2?num(yearData(2026).percentile):null,common2026:null,status2026:state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
+    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
     const facts=$('reportPublicBasics2026').querySelector('.glory-facts');
     const meanHost=$('reportBasicCard');
     facts?.querySelector('.beagu-historical-mean')?.remove();
@@ -2120,12 +2120,12 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
       return;
     }
     const current=yearData(2026);
-    const approvedQuestions=state.tier===2&&Object.values(current.items||{}).some(item=>item?.serverApproved===true);
+    const approvedQuestions=state.tier>=1&&Object.values(current.items||{}).some(item=>item?.serverApproved===true);
     const latestMessage=$('latestYearMessage');
     latestMessage.textContent=state.demo
       ? '가상 자료 미리보기이며, 실제 2026년 학교별 응답이나 승인 결과가 아닙니다.'
-      : state.tier!==2
-        ? '2026년 조사자료는 Lv.2에서 열람할 수 있습니다.'
+      : state.tier<1
+        ? '2026년 조사자료는 Lv.1에서 열람할 수 있습니다.'
         : approvedQuestions
         ? '2026년 등록 편집본의 문항별 결과를 확인할 수 있습니다.'
         : state.yearLookupError
@@ -2136,10 +2136,10 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     renderYearGrid();
     const graph=$('beaguYearGraph');
     if(graph&&typeof percentileChart==='function'){
-      const values=[2023,2024,2025,2026].map(y=>{if(y===2026&&!state.demo&&state.tier!==2)return null;const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100?p:null});
+      const values=[2023,2024,2025,2026].map(y=>{if(y===2026&&!state.demo&&state.tier<1)return null;const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100?p:null});
       graph.innerHTML=percentileChart(values,{blank2026:values[3]===null});
     }
-    const lockedYear=state.selected===2026&&!state.demo&&state.tier!==2;
+    const lockedYear=state.selected===2026&&!state.demo&&state.tier<1;
     $('reportYearLock').hidden=!lockedYear;
     body.hidden=lockedYear;
     body.style.display=lockedYear?'none':'';
@@ -2155,14 +2155,14 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     const years=[2023,2024,2025,2026];
     const selectYear=year=>{state.selected=year;state.category='전체 영역';state.q='';$('questionSearch').value='';render();const u=new URL(location.href);u.searchParams.set('year',String(year));history.replaceState({},'',u);$('yearGrid').querySelector('[data-year="'+year+'"]')?.focus({preventScroll:true});};
     for(const year of years){
-      const obj=yearData(year),p=year===2026&&!state.demo&&state.tier!==2?null:num(obj.percentile);
+      const obj=yearData(year),p=year===2026&&!state.demo&&state.tier<1?null:num(obj.percentile);
       const card=document.createElement('button');card.type='button';card.className='year-card'+(year===2026?' latest-year':'');card.setAttribute('role','tab');card.setAttribute('aria-selected',String(year===state.selected));card.dataset.year=String(year);card.tabIndex=year===state.selected?0:-1;card.setAttribute('aria-controls','reportSurvey');
-      const lockedYear=year===2026&&!state.demo&&state.tier!==2;
+      const lockedYear=year===2026&&!state.demo&&state.tier<1;
       const participated=!lockedYear&&(Boolean(state.publicParticipationByYear[String(year)]?.has(String(state.school?.school_id)))||(year===2025 && state.tier>=1 && state.participationYears.includes(year)));
       if(lockedYear)card.dataset.locked='true';
-      let label=lockedYear?'🔒 Lv.2 잠금':p!==null&&p>=0&&p<=100?`${p.toFixed(1)}%`:
+      let label=lockedYear?'🔒 Lv.1 잠금':p!==null&&p>=0&&p<=100?`${p.toFixed(1)}%`:
         (year===2026?(state.yearLookupError?'조회 확인 필요':obj.approved?'문항별 자료 있음':'2026 조사자료 없음'):participated?'조사 기록 있음':state.historicalLookupError?'조회 확인 필요':'자료 없음');
-      card.innerHTML=`<span class="year-label">${year}<span class="year-arrow">${year===state.selected?'●':'↗'}</span></span><span class="metric-text ${p===null?'empty-metric':''}">${escapeHTML(label)}</span><span class="metric-caption">${lockedYear?'Lv.2 인증 후 열람':participated?(year===2025?'2025 조사 참여 · 공개 결과는 별도 승인':'과거 조사 기록 있음 · 공개 결과는 별도 승인'):p===null?'승인된 백분위 없음':year===2025?'2025 조사 비교집단 내 상대적 위치':'해당 연도 공개 백분위'}</span>`;
+      card.innerHTML=`<span class="year-label">${year}<span class="year-arrow">${year===state.selected?'●':'↗'}</span></span><span class="metric-text ${p===null?'empty-metric':''}">${escapeHTML(label)}</span><span class="metric-caption">${lockedYear?'Lv.1 인증 후 열람':participated?(year===2025?'2025 조사 참여 · 공개 결과는 별도 승인':'과거 조사 기록 있음 · 공개 결과는 별도 승인'):p===null?'승인된 백분위 없음':year===2025?'2025 조사 비교집단 내 상대적 위치':'해당 연도 공개 백분위'}</span>`;
       card.addEventListener('click',()=>selectYear(year));
       card.addEventListener('keydown',event=>{const i=years.indexOf(year);const target=event.key==='ArrowRight'?years[(i+1)%years.length]:event.key==='ArrowLeft'?years[(i+years.length-1)%years.length]:event.key==='Home'?years[0]:event.key==='End'?years.at(-1):null;if(target!==null){event.preventDefault();selectYear(target);}});
       el.append(card);
@@ -2360,7 +2360,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     const data=yearData(state.selected).items?.[item.id];
     const isFreeText=state.selected===2026&&['Q31','Q50','Q51'].includes(item.id);
     const locked=!state.demo&&!isFreeText&&state.tier<requiredTier(item);
-    const itemApproved=!isFreeText && (state.demo || (!locked&&(state.selected===2026?state.tier===2&&data?.serverApproved===true: data?.serverApproved===true||(data?.publicApproved===true&&Number(data?.n)>=5))));
+    const itemApproved=!isFreeText && (state.demo || (!locked&&(state.selected===2026?state.tier>=1&&data?.serverApproved===true: data?.serverApproved===true||(data?.publicApproved===true&&Number(data?.n)>=5))));
     const displayed=itemApproved&&data&&typeof data.display==='string'?(state.demo||state.selected===2026?data.display.trim():window.BeaguHistoricalClosedChoice?.(state.selected,item.id,data.display)??null):null;
     const status=isFreeText?'전 등급 비공개':locked?'Lv.'+requiredTier(item)+' 인증 후 열람':displayed||missing;
     const row=document.createElement('article');row.className='question-row';
