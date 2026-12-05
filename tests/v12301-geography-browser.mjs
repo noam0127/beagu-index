@@ -20,7 +20,7 @@ for(const engine of [chromium,webkit]){
  await page.addScriptTag({content:read('js/beagu-2026-edited-admin-v1.js')});
  await page.evaluate(()=>Beagu2026ReviewAdmin.mount('viewer'));assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
  await page.evaluate(()=>Beagu2026ReviewAdmin.mount('owner'));
- await page.locator('#adminAuto2026 details summary').click();
+ await page.locator('#adminAuto2026 details summary').filter({hasText:'비상 복구용 수동 편집본 등록'}).click();
  await page.locator('#adminAuto2026 input[type=url]').fill('https://docs.google.com/spreadsheets/d/fixture/edit');
  await page.locator('#adminAuto2026 input[type=checkbox]').check();
  await page.getByRole('button',{name:'2026 편집본 등록 및 공개'}).click();
