@@ -2787,7 +2787,7 @@
       "scope": "간결한 코트 · 학교 상세조회 상단 카드 경량화, 주소 표시 제거, 좋아요·조회수 가로 배치, 우측 MBTI, 게임포인트·트로피·플레이 한 줄 정렬. 기존 접근 권한 및 데이터 보존. v1.26.03 직접 후속, v1.26.04 제외.",
       "scope_type": "compact-school-detail-ui",
       "status": "CANDIDATE_CI_PENDING",
-      "branch": "feature/v1.26.05-compact-detail-r1",
+      "branch": "dev/v1.26.05-compact-detail-r13",
       "baseline_sha": "f89dfddca7db96819c8d0701d3920566f7ec0c20",
       "dependencies": [
         "v1.26.03"
