@@ -2848,6 +2848,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 129,
+      "version": "v1.28.01",
+      "name": "깊이 이해하는 코트",
+      "scope": "깊이 이해하는 코트 · 학교 MBTI 16유형 심층 설명, 모바일·데스크톱 UI 및 등록 집계 승인·철회·조회 독립 후보. 통계 공개 및 서버 적용 보류, 기존 권한 유지. 기존 CI 격리 검증 전용.",
+      "scope_type": "mbti-evidence-review-candidate",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.28.01-deep-understanding-r18",
+      "baseline_sha": "1039b729c42ca701f84dd9c1038383c22b975608",
+      "dependencies": [
+        "v1.27.00.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
