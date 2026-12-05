@@ -2987,6 +2987,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 135,
+      "version": "v1.28.07",
+      "name": "안정적인 코트",
+      "scope": "안정적인 코트 · 기존 429 완화 패치 및 30일 인증 유지, 일시적 인증 503 한 번 재시도, 검색·챌린지 재인증 복구, 동일 인증 이벤트 중복 제거, 서버 503 사유 기록 및 읽기 혼잡 Retry-After. 기존 권한·철회·비공개 보호 유지. 신규 DB·RPC·CI·Chromium 없음.",
+      "scope_type": "auth-stability-existing-infrastructure",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.28.07-stable-court-r1",
+      "baseline_sha": "dce2b1ca8cbc3023d19910671120f51571c3e2be",
+      "dependencies": [
+        "v1.28.05.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

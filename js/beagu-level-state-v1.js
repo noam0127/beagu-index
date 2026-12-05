@@ -25,11 +25,20 @@
         timer=setTimeout(()=>{reject(Error('AUTH_TIMEOUT'));controller.abort();},12000);
       });
       const operation=Promise.resolve().then(async()=>{
-        const response=await fetch(VERIFY_URL,{
+        const storedAtStart=getToken();
+        const transmit=()=>fetch(VERIFY_URL,{
           method:'POST',cache:'no-store',signal:controller.signal,
           headers:{'Content-Type':'application/json','X-Beagu-Session':token},
           body:JSON.stringify({action:'verify'})
         });
+        let response=await transmit();
+        // A verify is read-only. Retry only a temporary 503, once, within the original deadline.
+        if(response.status===503&&getToken()===storedAtStart&&!controller.signal.aborted){
+          await response.arrayBuffer();
+          await new Promise(resolve=>setTimeout(resolve,350+Math.floor(Math.random()*350)));
+          if(getToken()!==storedAtStart||controller.signal.aborted)throw Error('STALE_AUTH_VERIFY');
+          response=await transmit();
+        }
         // Bound the body as well as the response headers. Keep independent bodies for consumers.
         await response.clone().arrayBuffer();
         return response;
@@ -172,7 +181,12 @@
          (event.key===null&&(observedToken||lastValidatedToken)))lockAndReload();
     }
   });
-  window.addEventListener('beagu:challenge-access-granted',refreshNow);
+  // A grant emitted immediately after the same token's verification is a UI event, not a new auth request.
+  window.addEventListener('beagu:challenge-access-granted',()=>{
+    const token=getToken();
+    if(token&&token===lastValidatedToken&&Date.now()-lastVerifiedAt<500)return;
+    void refreshNow();
+  });
   window.addEventListener('beagu:challenge-access-revoked',refreshNow);
   window.addEventListener('pageshow',event=>{if(event.persisted){if(getToken()!==observedToken)lockAndReload();else void refreshNow();}});
   window.addEventListener('focus',refreshIfVisible);
