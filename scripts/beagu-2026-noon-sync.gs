@@ -861,6 +861,12 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
  if(last>0&&now>=last&&now-last<3600000)return false;
  const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
+ const {snapshot_at,...qContent}=envelope.questionSnapshot;
+ const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+  JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
+  Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+ let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
+ if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000)return false;
  // Existing ingest authentication and batch lock; no new trigger or new sheet.
  // Do not log raw answer rows, aggregates, or token.
  props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
@@ -870,5 +876,7 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return false;}
  const result=JSON.parse(response.getContentText());
  Logger.log('OPEN_COURT_STATUS '+String(result?.status||'UNKNOWN').replace(/[^A-Z_]/g,''));
- return result?.status==='PUBLISHED'||result?.status==='UNCHANGED';
+ const success=result?.status==='PUBLISHED'||result?.status==='UNCHANGED';
+ if(success)props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
+ return success;
 }
