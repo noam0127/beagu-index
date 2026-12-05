@@ -3240,6 +3240,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 148,
+      "version": "v1.29.06",
+      "name": "열여섯 가지 매력",
+      "scope": "열여섯 가지 매력 · 16종 교사 벡터 일러스트·유형 카드 개편·간결한 교직문화 해석·개인 MBTI 궁합 추천·기존 Lv.2 통계 및 철회 정책 보존",
+      "scope_type": "school-mbti-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06-sixteen-personalities-r4",
+      "baseline_sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6",
+      "dependencies": [
+        "v1.29.05.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
