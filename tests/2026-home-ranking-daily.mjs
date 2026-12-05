@@ -28,7 +28,7 @@ if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candid
  const route=api.slice(start,end);
  assert.match(route,/return send\(\{day:null,rows:\[\]\},200,origin\)/,'Public ranking must not disclose Lv2-only survey results');
  assert.doesNotMatch(route,/admin\.rpc|readPercentileProjection|percentile_v13_values/,'Public route must not load protected 2026 data');
- assert.ok(api.includes("if(tier!==2)return await sendSchoolProfiles({},{})"));
+ assert.ok(api.includes("if(![1,2].includes(tier))return await sendSchoolProfiles({},{})"));
 }else{
  assert.ok(api.includes('readPercentileProjection(ids,tier,sendSchoolProfiles)'));assert.ok(api.includes('rows.length>10'));assert.ok(api.includes('const tier=1;'));
 assert.ok(api.includes('current.values?.[r.school_id]!==r.percentile'));

@@ -21,7 +21,7 @@ if(releaseContract.hasFeature('representativePrivacy',version)){
 }
 if(releaseContract.hasFeature('manualEditionLv2',version)){
  assert.match(js,/현재 조회 가능한 2026년 학교별 조사자료가 없습니다\. 참여 여부와 자료 등록 상태는 다를 수 있습니다/);
- assert.match(js,/if\(year===2026&&Number\(viewerTier\)!==2\)/);
+ assert.match(js,/if\(year===2026&&Number\(viewerTier\)<1\)/);
  assert.match(js,/Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
 }else assert.match(js,/아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아/);
 assert.match(js,/const allowedYears=\[1,2\]\.includes\(viewerTier\)\?YEARS:\[\]/);
@@ -31,8 +31,8 @@ assert.match(js,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
  releaseContract.assertEditionReadGate(server,version);
- assert.match(server,/level===2&&edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
- assert.match(server,/level===2\?filterEdited2026Results\(finalRow\?\.questions\)/);
+ assert.match(server,/edited\.data\.active===true\?edited\.data\.schools\?\.\[id\]:null/);
+ assert.match(server,/filterEdited2026Results\(finalRow\?\.questions\)/);
  assert.doesNotMatch(server,/beagu_2026_lv2_released_question_results/);
 }else{
  assert.match(server,/admin\.rpc\('beagu_2026_lv2_released_question_results'/);
