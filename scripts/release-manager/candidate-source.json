@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.04.01",
-  "name": "빛나는 기본카드",
-  "summary": "빛나는 기본카드 · 기본카드 비교 모집단 안내 삭제 및 등록 2026 학교별 자료 존재 여부 공개 명부 복구. 전체 레벨 참여 훈장·4개년 금메달 표시, 기존 조사 내용 열람 권한 및 철회 유지. 기존 서버 함수와 집계 JSONB 재사용. 금메달은 밝은 황금색, 동메달은 짙은 적갈색으로 구분.",
-  "branch": "hotfix/v1.28.04.01-card-metadata",
+  "version": "v1.28.05",
+  "name": "열린 코트",
+  "summary": "열린 코트 · 학교별 자동 발행, 기존 VI13·문항 집계 연결, 관리자 공개 현황 및 자료 미반영 사유, 1시간 단위 집계 후보. 빛나는 기본카드와 참여 명부·공개 철회·레벨 권한 보존. 실제 상세 원천 연결 및 서버 활성화 미완료.",
+  "branch": "dev/v1.28.05-open-court-r8",
   "baseline": {
-    "version": "v1.28.04",
-    "sha": "ba4565b1bcbd235145df87c3cea125d0e364c2c6"
+    "version": "v1.28.04.01",
+    "sha": "c691dff3490cf34b13c9d0fcc1a2a2a3e59ac66f"
   },
-  "scope_type": "public-participation-medal-card-hotfix",
+  "scope_type": "automatic-publication-policy-v2",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
