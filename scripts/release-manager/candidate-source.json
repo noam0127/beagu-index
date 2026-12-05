@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.05.01",
-  "name": "살아나는 통계",
-  "summary": "살아나는 통계 · MBTI 유형별 등록 통계 자동 조회, 학교 수·구성비·만족도·계속 근무 의향 복구, 기존 Lv.2 및 철회·소규모 집계 보호 유지. 신규 DB·RPC·CI·Chromium 없음.",
-  "branch": "hotfix/v1.28.05.01-mbti-live-aggregates",
+  "version": "v1.29.01",
+  "name": "특별한 코트",
+  "summary": "특별한 코트 · 맞춤형 AI 상담사 Lv.2 전용, 하위 레벨 메뉴와 상담 화면 숨김, 서버 재인증 후 복사, 권한 회수 시 즉시 차단. 2026 자료 Lv.1 확대는 선행 자동 공개 완료 후 별도 적용.",
+  "branch": "dev/v1.29.01-lv2-counselor",
   "baseline": {
-    "version": "v1.28.05",
-    "sha": "b5841fe4659f3c41bd01478fb53fe90661bebc84"
+    "version": "v1.28.05.01",
+    "sha": "dce2b1ca8cbc3023d19910671120f51571c3e2be"
   },
-  "scope_type": "registered-mbti-aggregate-recovery",
+  "scope_type": "lv2-counselor-access",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
