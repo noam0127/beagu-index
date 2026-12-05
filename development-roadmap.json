@@ -3079,6 +3079,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 141,
+      "version": "v1.29.01.03",
+      "name": "하얀 별",
+      "scope": "하얀 별 · 학교 참여 금메달 중앙 별을 은·동메달과 동일한 흰색으로 통일 · 기존 금색 리본과 테두리 및 참여 기준 유지",
+      "scope_type": "medal-star-presentation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.01.03-white-medal-star",
+      "baseline_sha": "e1c5881bfc2d6741532f2c2b2a5967c01caef3fc",
+      "dependencies": [
+        "v1.29.01.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
