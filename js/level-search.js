@@ -206,7 +206,7 @@
     if(!removeStored){
       // Keep the stored token but fail closed on protected content. A retry is a fresh server check.
       const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
-      retry.addEventListener('click',()=>{retry.disabled=true;session=localStorage.getItem(key)||'';void restoreSession();},{once:true});
+      retry.addEventListener('click',()=>{retry.disabled=true;session=localStorage.getItem(key)||'';window.dispatchEvent(new Event('beagu:level-state-change'));void restoreSession();},{once:true});
       $('loginMessage').append(' ',retry);
       if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);}
       return;

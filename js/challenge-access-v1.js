@@ -127,8 +127,7 @@
         lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.');
         const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
         retry.addEventListener('click',()=>{retry.disabled=true;void verifyStored();},{once:true});
-        const feedback=panel.querySelector('[role="alert"], [aria-live="polite"]');
-        if(feedback)feedback.append(' ',retry);
+        feedback.append(' ',retry);
       }
     }
   }
