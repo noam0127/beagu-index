@@ -241,7 +241,7 @@ function bootHall(){
 function clearSensitive(){
  compactDisplayed=false;accessEpoch++;hallRankLoader?.clear();
  doc.querySelectorAll("[data-beagu-honor-protected]").forEach(n=>{n.remove();});
- const hall=doc.getElementById("honor-live");if(hall)hall.replaceChildren(el("p","honor-status","열람 권한을 다시 확인해 주세요."));
+ const hall=doc.getElementById("honor-live");if(hall){hall.replaceChildren();if(core.idOK(new URLSearchParams(root.location.search).get("school_id")))hall.append(el("p","honor-status","열람 권한을 다시 확인해 주세요."));}
 }
 root.addEventListener("beagu:participation-logged-out",clearSensitive);
 root.addEventListener("beagu:level-state-change",clearSensitive);
