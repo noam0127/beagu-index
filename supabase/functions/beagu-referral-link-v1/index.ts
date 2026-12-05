@@ -3,6 +3,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 // Private referral-link issuer. A challenge identity is NOT a login credential.
 // The enrollment gate stays closed until the actual Google Form submission path
 // is wired and independently verified. No settings are changed by this code.
+// Only an actual integer credit returned by the database can activate Lv2.
+function verifiedReferralCredit(profile: {level?: unknown; validReferrals?: unknown} | null | undefined) {
+  const raw = profile?.validReferrals;
+  const count = typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 ? raw : 0;
+  return { count, earned: profile?.level === 2 && count >= 1 };
+}
 const endpoint = Deno.env.get('SUPABASE_URL')!;
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const referralKey = Deno.env.get('BEAGU_REFERRAL_HMAC_KEY') || '';
@@ -63,7 +69,7 @@ Deno.serve(async (req) => {
       return json(origin, 401, { error: 'AUTH_REQUIRED' });
     const { data: session, error: sessionError } = await db
       .from('beagu_level_sessions')
-      .select('access_level,expires_at,identity_visitor_id')
+      .select('access_level,expires_at,identity_visitor_id,identity_campaign')
       .eq('token_sha256', await digest(sessionToken))
       .maybeSingle();
     if (sessionError) return json(origin, 503, { error: 'SESSION_UNAVAILABLE' });
@@ -83,22 +89,57 @@ Deno.serve(async (req) => {
     try { body = JSON.parse(raw); }
     catch { return json(origin, 400, { error: 'INVALID_JSON' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
-        body.action !== 'issue' || typeof body.visitor !== 'string' ||
-        !uuidPattern.test(body.visitor) || typeof body.identityCode !== 'string' ||
-        !codePattern.test(body.identityCode) || typeof body.deviceSecret !== 'string' ||
-        !/^[0-9a-f]{64}$/.test(body.deviceSecret))
+        body.action !== 'issue' || typeof body.identityCode !== 'string' ||
+        !codePattern.test(body.identityCode))
       return json(origin, 400, { error: 'INVALID_REQUEST' });
-    const visitor = body.visitor.toLowerCase();
     const identityCode = body.identityCode;
-    if (session.identity_visitor_id && session.identity_visitor_id !== visitor)
-      return json(origin, 403, { error: 'VISITOR_MISMATCH' });
+    // Bound Lv2 reads use the authenticated participant, never the browser UUID.
+    // They do not create or change a device claim; ownership is checked below.
+    let visitor: string;
+    let deviceSecret: string | null = null;
+    if (session.identity_visitor_id) {
+      if (session.identity_campaign !== '2026' || Number(session.access_level) !== 2 ||
+          typeof session.identity_visitor_id !== 'string' || !uuidPattern.test(session.identity_visitor_id))
+        return json(origin, 403, { error: 'OWNERSHIP_VERIFICATION_FAILED' });
+      visitor = session.identity_visitor_id.toLowerCase();
+    } else {
+      if (typeof body.visitor !== 'string' || !uuidPattern.test(body.visitor) ||
+          typeof body.deviceSecret !== 'string' || !/^[0-9a-f]{64}$/.test(body.deviceSecret))
+        return json(origin, 400, { error: 'INVALID_REQUEST' });
+      visitor = body.visitor.toLowerCase();
+      deviceSecret = body.deviceSecret;
+    }
+
+    // Personal Lv2 sessions are already authenticated to the participant.
+    // Retrieve the existing link read-only; do not bind the new device or enroll again.
+    if (session.identity_visitor_id) {
+      if (session.identity_campaign !== '2026' || Number(session.access_level) !== 2)
+        return json(origin, 403, { error: 'OWNERSHIP_VERIFICATION_FAILED' });
+      const { data: owner, error: ownerError } = await db.rpc('beagu_earned_challenge_visitor', { p_code: identityCode });
+      if (ownerError) return json(origin, 503, { error: 'SESSION_UNAVAILABLE' });
+      if (owner !== session.identity_visitor_id)
+        return json(origin, 403, { error: 'OWNERSHIP_VERIFICATION_FAILED' });
+      const proofToken = await referralToken(visitor, identityCode);
+      const { data: existing, error: proofError } = await db.rpc('beagu_referral_existing_link_v1', {
+        p_visitor: visitor, p_identity_code: identityCode, p_referral_hash: await digest(proofToken),
+      });
+      if (proofError) return json(origin, 503, { error: 'REFERRAL_UNAVAILABLE' });
+      const credit = verifiedReferralCredit(existing);
+      if (!credit.earned || typeof existing?.shortCode !== 'string' || !/^[A-Za-z0-9_-]{8}$/.test(existing.shortCode))
+        return json(origin, 403, { error: 'OWNERSHIP_VERIFICATION_FAILED' });
+      return json(origin, 200, {
+        shortLink: 'https://baeguindex.com/r/#' + existing.shortCode,
+        link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
+        level: 2, validReferrals: credit.count, provisional: true,
+      });
+    }
 
     // A verified challenge code + a local, per-device random secret is required.
     // Bound claims reject attempts from another device that knows the UUID alone.
     const { data: bound, error: bindingError } = await db.rpc(
       'beagu_issue_challenge_identity_bound', {
         p_visitor: visitor,
-        p_device_hash: await digest(body.deviceSecret),
+        p_device_hash: await digest(deviceSecret!),
         p_existing_code: identityCode,
       },
     );
@@ -118,13 +159,15 @@ Deno.serve(async (req) => {
         if (!proofError && existing &&
             typeof existing.shortCode === 'string' &&
             /^[A-Za-z0-9_-]{8}$/.test(existing.shortCode)) {
-          const earned = Number(existing.level) === 2 &&
-            Number(existing.validReferrals) >= 1;
+          // Recovery is read-only: an unbound session must not appear promoted.
+          const credit = verifiedReferralCredit(existing);
+          const earned = credit.earned && Number(session.access_level) === 2 &&
+            session.identity_visitor_id === visitor;
           return json(origin, 200, {
             shortLink: 'https://baeguindex.com/r/#' + existing.shortCode,
             link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
             level: earned ? 2 : 1,
-            validReferrals: Number(existing.validReferrals) || 0,
+            validReferrals: credit.count,
             provisional: earned,
           });
         }
@@ -145,16 +188,23 @@ Deno.serve(async (req) => {
         return json(origin, 503, { error: 'REFERRAL_NOT_READY' });
       return json(origin, 503, { error: 'REFERRAL_UNAVAILABLE' });
     }
-    if (Number(enrollment?.level) === 2 && (Number(session.access_level) < 2 || !session.identity_visitor_id)) {
-      // A credited referral grants earned Lv2 without account creation.
-      // The visitor identity binds one pseudonymous Post-it writer across sessions.
-      // Bind the verified challenge visitor, not an account identity. This supports
-      // stable author quotas without signup and permits immediate revocation.
-      const { error: upgradeError } = await db.from('beagu_level_sessions')
+    const credit = verifiedReferralCredit(enrollment);
+    if (credit.earned && (Number(session.access_level) < 2 || !session.identity_visitor_id)) {
+      // Compare-and-set: an expired or concurrently rebound session must never
+      // be upgraded using a stale ownership check.
+      let upgrade = db.from('beagu_level_sessions')
         .update({ access_level: 2, identity_campaign: '2026', identity_visitor_id: visitor })
         .eq('token_sha256', await digest(sessionToken))
-        .lte('access_level', 2);
-      if (upgradeError)
+        .eq('access_level', session.access_level)
+        .lte('access_level', 2)
+        .gt('expires_at', new Date().toISOString());
+      upgrade = session.identity_visitor_id
+        ? upgrade.eq('identity_visitor_id', visitor)
+        : upgrade.is('identity_visitor_id', null);
+      const { data: updated, error: upgradeError } = await upgrade
+        .select('access_level,identity_visitor_id').maybeSingle();
+      if (upgradeError || !updated || Number(updated.access_level) !== 2 ||
+          updated.identity_visitor_id !== visitor)
         return json(origin, 503, { error: 'SESSION_UPGRADE_UNAVAILABLE' });
     }
     const { data: shortCode, error: shortError } = await db.rpc('beagu_referral_short_issue', {
@@ -165,9 +215,9 @@ Deno.serve(async (req) => {
     return json(origin, 200, {
       shortLink: 'https://baeguindex.com/r/#' + shortCode,
       link: 'https://baeguindex.com/survey.html?ref=' + token,
-      level: Number(enrollment?.level) === 2 ? 2 : 1,
-      validReferrals: Number.isSafeInteger(Number(enrollment?.validReferrals)) && Number(enrollment?.validReferrals)>=0 ? Number(enrollment?.validReferrals):0,
-      provisional: Number(enrollment?.level) === 2,
+      level: credit.earned ? 2 : 1,
+      validReferrals: credit.count,
+      provisional: credit.earned,
     });
   } catch (err) {
     console.error('referral link unexpected error', err instanceof Error ? err.name : 'Unknown');
