@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.28.02",
-  "name": "기억을 잇는 코트",
-  "summary": "기억을 잇는 코트 · 2023~2025 원장 제출 집계와 공개 결과 보유 학교·지역·연속 참여 통계, 2025 교직문화 핵심 연구 5주제 시각화 · 기존 공개 누계 보존 · 미확정 참여율 보류 · 정적 집계 1회 조회 · 서버 변경 없음",
-  "branch": "dev/v1.28.02-history-r7-rebased",
+  "version": "v1.28.03",
+  "name": "깊이 이해하는 코트",
+  "summary": "깊이 이해하는 코트 · 학교 MBTI 16유형 심층 설명, 모바일·데스크톱 UI 및 등록 집계 승인·철회·조회 독립 후보. 통계 공개 및 서버 적용 보류, 기존 권한 유지. 기존 CI 격리 검증 전용.",
+  "branch": "dev/v1.28.03-deep-understanding-r19",
   "baseline": {
-    "version": "v1.27.00.01",
-    "sha": "1039b729c42ca701f84dd9c1038383c22b975608"
+    "version": "v1.28.02",
+    "sha": "c8d5372f943199a159e63dfd516d570d80a066b8"
   },
-  "scope_type": "historical-participation-research-static",
+  "scope_type": "mbti-evidence-review-candidate",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
