@@ -55,7 +55,7 @@ if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candid
  assert.match(schoolApi,/tier>verifiedTier/);
  assert.match(schoolApi,/level>verifiedLevel/);
  releaseContract.assertEditionReadGate(schoolApi,JSON.parse(read('release-info.json')).version);
- assert.match(schoolApi,/if\(tier!==2\)return await sendSchoolProfiles\(\{\},\{\}\)/);
+ assert.match(schoolApi,/if\(!\[1,2\]\.includes\(tier\)\)return await sendSchoolProfiles\(\{\},\{\}\)/);
  assert.doesNotMatch(schoolApi,/beagu_2026_level_released_school_ids|beagu_2026_level_school_published|beagu_2026_lv2_released_question_results|beagu_2026_released_question_results/);
  const manualSql=read('supabase/2026-edited-upload-v11209.sql');
  assert.match(manualSql,/p_level=2/);

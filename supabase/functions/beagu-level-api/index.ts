@@ -241,8 +241,8 @@ Deno.serve(async(req:Request)=>{
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.
   async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>,honor?:unknown)=>Promise<Response>){
-   if(tier!==2)return await sendSchoolProfiles({},{});
-   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:2});
+   if(![1,2].includes(tier))return await sendSchoolProfiles({},{});
+   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:tier});
    if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
    const values:Record<string,number>={};
    if(edited.data.active===true)for(const id of ids){const p=edited.data.schools?.[id]?.percentile;if(typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100)values[id]=p;}
@@ -346,8 +346,7 @@ Deno.serve(async(req:Request)=>{
    // Property price metadata is available only to verified Lv2 sessions.
    if(sort==='housing_price_won'&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
-   if(sort==='beagu_percentile_2026'&&Number(session.access_level)<2)
-     return send({error:'LEVEL2_REQUIRED'},403,origin);
+
    // Level access is checked above, before any cached school record is fetched.
    // The RLS-protected cache contains only fields from the approved public sort view.
    // On cache read errors, preserve the original verified query as the fallback.
@@ -685,13 +684,13 @@ Deno.serve(async(req:Request)=>{
   if(!latestSession)return send({error:'AUTH_REQUIRED'},401,origin);
   if(Number(latestSession.access_level)<level||latestSession.identity_visitor_id!==session.identity_visitor_id||latestSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
   // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
-  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):{data:{active:false,schools:{}},error:null};
+  let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:level});
   if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
-  const finalRow=level===2&&edited.data.active===true?edited.data.schools?.[id]:null;
-  const schoolQuestionResults2026=level===2?filterEdited2026Results(finalRow?.questions).filter(q=>q.questionId!=='Q50'):[];
+  const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
+  const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
-  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:level===2&&edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
  finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });
