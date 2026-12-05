@@ -298,7 +298,9 @@ const server=http.createServer((req,res)=>{
      const approved=p.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='school'&&response.status()===200,{timeout:20000});
      await p.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
      await approved;
-     await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({timeout:15000});
+     // Compact detail hides the duplicate badge; verify the visible selected access control and the original approved state.
+     await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').waitFor({state:'visible',timeout:15000});
+     await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({state:'attached',timeout:15000});
      await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'attached'});
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
@@ -312,7 +314,8 @@ const server=http.createServer((req,res)=>{
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),!(tier===1&&selectedYear==='2026'),'selected survey inside history obeys level');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),tier===1&&selectedYear==='2026');
-     strictAssert.match(await p.locator('#accessTag').innerText(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
+     strictAssert.match(await p.locator('#accessTag').textContent(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
+     strictAssert.equal(await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').isVisible(),true,'Lv'+tier+' visible verified level after navigation');
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
      await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
      await tabs.nth(2).click();
