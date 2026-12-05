@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05.02",
-  "name": "반듯한 TOP10",
-  "summary": "반듯한 TOP10 · 명예의 전당 누적포인트 트로피 받침대 글자 잘림 수정 · TOP10 전체 글자 중앙 정렬 · 기존 월계수 및 수상진열대 유지",
-  "branch": "hotfix/v1.29.05.02-top10-fit",
+  "version": "v1.29.06",
+  "name": "열여섯 가지 매력",
+  "summary": "열여섯 가지 매력 · 16종 교사 벡터 일러스트·유형 카드 개편·간결한 교직문화 해석·개인 MBTI 궁합 추천·기존 Lv.2 통계 및 철회 정책 보존",
+  "branch": "hotfix/v1.29.06-sixteen-personalities-r4",
   "baseline": {
-    "version": "v1.29.05.01",
-    "sha": "684a79bea42377fcc528e7f750d8933c0551d3cd"
+    "version": "v1.29.05.02",
+    "sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6"
   },
-  "scope_type": "honor-top10-label-fit",
+  "scope_type": "school-mbti-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

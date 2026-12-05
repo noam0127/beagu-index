@@ -33,7 +33,12 @@ for(const engine of [chromium,webkit]){
     const body=read(path);
     return route.fulfill({contentType:path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8',body});
    });
-   await page.goto('http://fixture.invalid/school-mbti.html#ISFP');
+   const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://fixture.invalid/school-mbti.html#ISFP');
+   assert.equal(await page.locator('.mbti-grid details[id]').count(),16,JSON.stringify(errors));
+   assert.equal(await page.locator('.mbti-grid summary svg').count(),16);
+   assert.equal(await page.locator('.mbti-match-tags span').count(),48);
+   assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
+   assert.deepEqual(errors,[]);
    await page.locator('#mbtiEvidenceRefresh').waitFor({state:'visible'});
    assert.equal(await page.locator('.mbti-grid details').count(),16);
    await page.waitForFunction(()=>document.getElementById('ISFP').open);
