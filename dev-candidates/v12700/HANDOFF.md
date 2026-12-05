@@ -45,3 +45,7 @@ Preserved prior head fa89ae02e0d4a0eec0af01d1d9af66701dd2f421; prior tests are h
 - User approved v1.28.05. Independent branch dev/v1.28.05-overview-court from 44f4c332fd48126c814a08d091e301def82a0783; prior overview branch and its verification evidence remain intact.
 - Version metadata and admin JS cache key only; feature code unchanged. No new validation or deployment. Preserve all previous restrictions and existing successful tests.
 - Confirm latest actual operating base and release-number uniqueness before final integration or registration. Another project candidate may use the same proposed number; do not renumber or overwrite other candidates. The earlier v1.27.00 predecessor check did not establish actual application. No integration or easy-update registration yet.
+
+## Version reassignment — v1.28.06 한눈에 보는 코트
+- User approved v1.28.06 to avoid the planned v1.28.05 열린 코트 collision. Independent branch dev/v1.28.06-overview-court derived from eca36dc7ada1f85f077b5f9a63ace9e729ab3879; all prior candidate branches and evidence preserved.
+- Only release metadata, admin script cache key and this handoff updated. No behavior change or repeated validation. Final integration must use a verified actual operating base and allowlist only admin.html, js/beagu-admin-access-v1.js and release metadata. Other candidate code and public-data policy must be preserved. No registration or deployment until eligible.
