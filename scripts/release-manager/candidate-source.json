@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.06.02",
-  "name": "교직문화 갤러리",
-  "summary": "교직문화 갤러리 · 16종 신규 교사 일러스트 실물 이미지 적용·4색 유형 카드·브랜드 로고와 메뉴 및 링크 UI 정돈·기존 권한과 통계 보존",
-  "branch": "hotfix/v1.29.06.02-portrait-and-navigation",
+  "version": "v1.29.06.03",
+  "name": "열리는 연도 기록",
+  "summary": "열리는 연도 기록 · Lv.0 잠금 표시 및 Lv.1 인증 연결 · 인증 후 기록 탭 복귀 · 3개 탭 균등 배치 · 기존 MBTI와 조사자료 및 AI 상담 권한 유지",
+  "branch": "hotfix/v1.29.06.03-year-record-lock",
   "baseline": {
-    "version": "v1.29.06.01",
-    "sha": "cdc2b11143827f9908143fc4c31a9108aa6393a0"
+    "version": "v1.29.06.02",
+    "sha": "695e9ec4356097fef881345e7f0d08a63717613c"
   },
-  "scope_type": "mbti-gallery-visual-refresh",
+  "scope_type": "year-record-lock-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
