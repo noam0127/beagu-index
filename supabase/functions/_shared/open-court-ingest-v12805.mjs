@@ -50,7 +50,7 @@ export async function handleOpenCourtHourly({payload,admin,certifiedBasics,scope
   now,lastSuccessAt:latest?new Date(latest).toISOString():null,
   readSources:async()=>({vi13Rows,editionRows,questionRows:questionSnapshot.schools,vi13At:full.generatedAt,questionAt:full.generatedAt,editionAt,expectedEdition,hasPublishedComparisons:editionRows.length>0}),
   readCompleteMatrix:async()=>full,
-  prepare:({matrix,metadata})=>makePrivateAggregateDraft({matrix,metadata,catalog,basics,projectEditedSnapshot,isNonAnswer2026,asOf}),
+  prepare:({matrix,metadata})=>makePrivateAggregateDraft({matrix,metadata,catalog,basics,projectEditedSnapshot:(matrix,metadata,catalog,basics)=>projectEditedSnapshot(matrix,metadata,catalog,basics,{mbtiMinComplete:1}),isNonAnswer2026,asOf}),
   register:args=>registerAutomaticWithPrivateAggregate({...args,rpc:(name,args)=>admin.rpc(name,args)}),
   scopePolicy,verifiedScopeRevision,catalog,filterEdited2026Results,buildComparisons:projectAutomaticGeography2026,hash:sha256
  });
