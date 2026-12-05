@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01.01",
-  "name": "알리는 코트",
-  "summary": "알리는 코트 · 홈 최하단 공통 및 레벨별 공지사항 복구 · 기존 인증 및 공지 API 재사용 · 관리자와 AI 상담사 개선 보존 · 신규 DB·RPC·CI·Chromium 없음",
-  "branch": "hotfix/v1.29.01.01-home-notice",
+  "version": "v1.29.02",
+  "name": "다시 열린 코트",
+  "summary": "다시 열린 코트 · Lv.1 등록 2026 학교별 자료·백분위·정렬 열람 복구, Lv.2 AI 상담·MBTI·기존 비교·주택가격 유지. 신규 원자료 자동 발행 연결은 미확인, 철회·인증 보호 유지.",
+  "branch": "hotfix/v1.29.02-open-court-lv1-r2",
   "baseline": {
-    "version": "v1.29.01",
-    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
+    "version": "v1.29.01.01",
+    "sha": "e1c5881bfc2d6741532f2c2b2a5967c01caef3fc"
   },
-  "scope_type": "home-notice-restoration",
+  "scope_type": "lv1-registered-2026",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
