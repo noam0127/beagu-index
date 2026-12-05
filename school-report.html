@@ -370,6 +370,17 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .beagu-game-medals .beagu-game-medal>span{width:28px!important;font-size:8px!important;padding-inline:0!important}
 @media(max-width:390px){body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-label{font-size:10px!important}body.beagu-page-report #mainContent #reportSchoolBasics #reportGamePoints{font-size:13px!important}body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){gap:2px!important}}
 </style>
+<style id="compact-year-cards-v1290102">
+/* Keep the four year tabs balanced after removing redundant captions. */
+body.beagu-page-report #yearGrid{grid-auto-rows:1fr}
+body.beagu-page-report #yearGrid .year-card{box-sizing:border-box;min-height:82px;padding:12px;gap:6px;justify-content:center}
+body.beagu-page-report #yearGrid .year-card[aria-selected=true]{padding:11px}
+body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-height:1.2}
+@media(max-width:520px){
+ body.beagu-page-report #yearGrid .year-card{min-height:72px;padding:10px}
+ body.beagu-page-report #yearGrid .year-card[aria-selected=true]{padding:9px}
+}
+</style>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -2161,8 +2172,8 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
       const participated=!lockedYear&&(Boolean(state.publicParticipationByYear[String(year)]?.has(String(state.school?.school_id)))||(year===2025 && state.tier>=1 && state.participationYears.includes(year)));
       if(lockedYear)card.dataset.locked='true';
       let label=lockedYear?'🔒 Lv.2 잠금':p!==null&&p>=0&&p<=100?`${p.toFixed(1)}%`:
-        (year===2026?(state.yearLookupError?'조회 확인 필요':obj.approved?'문항별 자료 있음':'2026 조사자료 없음'):participated?'조사 기록 있음':state.historicalLookupError?'조회 확인 필요':'자료 없음');
-      card.innerHTML=`<span class="year-label">${year}<span class="year-arrow">${year===state.selected?'●':'↗'}</span></span><span class="metric-text ${p===null?'empty-metric':''}">${escapeHTML(label)}</span><span class="metric-caption">${lockedYear?'Lv.2 인증 후 열람':participated?(year===2025?'2025 조사 참여 · 공개 결과는 별도 승인':'과거 조사 기록 있음 · 공개 결과는 별도 승인'):p===null?'승인된 백분위 없음':year===2025?'2025 조사 비교집단 내 상대적 위치':'해당 연도 공개 백분위'}</span>`;
+        (year===2026?(state.yearLookupError?'조회 확인 필요':obj.approved?'문항별 자료 있음':'자료 없음'):participated?'조사 기록 있음':state.historicalLookupError?'조회 확인 필요':'자료 없음');
+      card.innerHTML=`<span class="year-label">${year}<span class="year-arrow">${year===state.selected?'●':'↗'}</span></span><span class="metric-text ${p===null?'empty-metric':''}">${escapeHTML(label)}</span>`;
       card.addEventListener('click',()=>selectYear(year));
       card.addEventListener('keydown',event=>{const i=years.indexOf(year);const target=event.key==='ArrowRight'?years[(i+1)%years.length]:event.key==='ArrowLeft'?years[(i+years.length-1)%years.length]:event.key==='Home'?years[0]:event.key==='End'?years.at(-1):null;if(target!==null){event.preventDefault();selectYear(target);}});
       el.append(card);
