@@ -3056,6 +3056,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 140,
+      "version": "v1.29.02",
+      "name": "초대하는 코트",
+      "scope": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
+      "scope_type": "volleyball-pvp-initial-release",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v1.29.02-invite-court-r31",
+      "baseline_sha": "a31ed66b6f45151dd648efd06c0f9879323a6073",
+      "dependencies": [
+        "v1.29.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

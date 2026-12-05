@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.01",
-  "name": "특별한 코트",
-  "summary": "특별한 코트 · Lv.0·1 AI 상담사 잠금 안내 및 Lv.2 승급 버튼, Lv.2 인증 후 상담 복사 허용. 2026 Lv.1 공개 확대는 선행 자동 공개 완료 후 별도 적용.",
-  "branch": "dev/v1.29.01-counselor-lock-r6",
+  "version": "v1.29.02",
+  "name": "초대하는 코트",
+  "summary": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
+  "branch": "dev/v1.29.02-invite-court-r31",
   "baseline": {
-    "version": "v1.28.09",
-    "sha": "b240cc3220fecc7e8a1bdf26e02a23970dd3f23c"
+    "version": "v1.29.01",
+    "sha": "a31ed66b6f45151dd648efd06c0f9879323a6073"
   },
-  "scope_type": "lv2-counselor-access",
+  "scope_type": "volleyball-pvp-initial-release",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
