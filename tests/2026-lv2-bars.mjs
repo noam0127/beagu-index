@@ -124,7 +124,7 @@ const make=(tag,cls,value)=>{
 };
 const draw=new Function('window','make',search.slice(a,b)+'\nreturn renderYear;')(browser.window,make);
 const legacy=[{year:2026,access_level:1,summary:{metrics:[metric]}},{year:2026,access_level:2,summary:{metrics:[{key:'Q14',label:'legacy prohibited',value:'44',unit:'점'}]}}];
-const lv1=new Node('div');draw(lv1,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[original],1);
+const lv1=new Node('div');draw(lv1,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[{questionId:'Q13',row:-1,values:[q13[1]]}],1);
 assert.equal(byClass(lv1,'beagu-question-block').length,1);
 assert.equal(byClass(lv1,'beagu-lv2-bar-track').length,0);
 assert.equal(byClass(lv1,'beagu-lv2-choice-group').length,0);assert.equal(flatten(lv1).some(n=>n.textContent.includes('legacy prohibited')),false);const lv0=new Node('div');draw(lv0,2026,legacy,null,'ABC1234',[],null,null,'ready',[],[original],0);assert.equal(byClass(lv0,'beagu-question-block').length,0);
