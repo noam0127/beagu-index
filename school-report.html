@@ -301,6 +301,10 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{margin:0 0 10px}
 body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{background:#fff;border-color:#b8cbe5;min-height:48px}
 body.beagu-page-report #schoolAiQuestions .beagu-ai-send-tip{padding:10px 12px;background:#f1f5fa;border-radius:8px;margin:10px 0;font-size:.8rem;word-break:keep-all}
 body.beagu-page-report #schoolAiQuestions .beagu-ai-guide-link{margin:12px 0 0}
+body.beagu-page-report #schoolAiEnabled[hidden],body.beagu-page-report #schoolAiLocked[hidden],body.beagu-page-report #schoolAiLockLabel[hidden]{display:none!important}
+body.beagu-page-report #schoolAiLockLabel{font-size:.78em;color:inherit;margin-left:6px}
+body.beagu-page-report #schoolAiLocked p{font-size:.88rem;line-height:1.55;word-break:keep-all}
+body.beagu-page-report #schoolAiUnlock{width:100%;min-height:48px;font-weight:750}
 body.beagu-page-report #schoolAiTools,body.beagu-page-report #schoolAiQuestions{min-width:0;max-width:100%;box-sizing:border-box}
 body.beagu-page-report #schoolAiQuestions #copyCurrentSchool>span{min-width:0;overflow-wrap:anywhere}
 body.beagu-page-report #schoolAiQuestions #copyCurrentSchool>svg{flex:none}
@@ -379,26 +383,27 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
   <div class="main-content" id="mainContent" hidden>
     <div class="beagu-report-sticky-group">
     <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="bi-mbti-detail-footer"></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>플레이</a></span></div></div></section>
-    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools">AI 상담</a></nav>
+    <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" hidden>연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1 인증</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
-    <section id="schoolAiTools" aria-label="맞춤형 AI 상담">
+    <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
-      <summary>맞춤형 AI 상담사</summary>
+      <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
       <p class="beagu-ai-intro">나의 관심사와 가치관을 이해하는 나만의 학교 상담사를 만나보세요.</p>
-      <h3 class="beagu-ai-step"><span aria-hidden="true">1</span> 나만의 상담사를 준비하세요</h3>
+      <div id="schoolAiLocked"><p>학교 특징, 나와의 궁합, 학교 비교와 연도별 변화를 분석하는 Lv.2 전용 혜택입니다.</p><button id="schoolAiUnlock" type="button" class="outline-btn">🔒 Lv.2로 잠금 해제</button></div>
+      <div id="schoolAiEnabled" hidden><h3 class="beagu-ai-step"><span aria-hidden="true">1</span> 나만의 상담사를 준비하세요</h3>
       <div class="beagu-ai-actions">
-        <button id="copyCurrentSchool" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>나만의 학교 상담사 만들기</span><small id="schoolCopyLevel">Lv.0 · 학교정보와 상담 프롬프트 복사</small></button>
+        <button id="copyCurrentSchool" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>나만의 학교 상담사 만들기</span><small id="schoolCopyLevel">Lv.2 전용 · 학교정보와 상담 프롬프트 복사</small></button>
         <span id="schoolCopyStatus" role="status" aria-live="polite" hidden></span>
       </div>
-      <ul class="beagu-ai-capabilities" aria-label="AI 상담 기능">
-        <li>학교 특징 분석</li><li>나와의 궁합 분석</li><li>다른 학교와 비교</li><li>연도별 변화 분석</li>
-      </ul>
+
       <div class="beagu-ai-handoff"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg><p>평소 사용하시던 AI에 복사한 내용을 붙여넣으세요.</p><small>나만의 학교 상담이 시작됩니다.</small></div>
       <h3 class="beagu-ai-step"><span aria-hidden="true">2</span> 평소 사용하시던 AI를 선택하세요</h3>
       <nav class="beagu-ai-shortcuts" aria-label="외부 AI 바로가기"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="ChatGPT (새 탭)">ChatGPT<span aria-hidden="true">↗</span></a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" aria-label="Claude (새 탭)">Claude<span aria-hidden="true">↗</span></a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" aria-label="Gemini (새 탭)">Gemini<span aria-hidden="true">↗</span></a><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" aria-label="Copilot (새 탭)">Copilot<span aria-hidden="true">↗</span></a></nav>
       <p class="beagu-ai-send-tip">AI 입력창에 붙여넣고 전송한 뒤 원하는 상담 번호를 선택하세요.</p>
+      </div>
+      <ul class="beagu-ai-capabilities" aria-label="AI 상담 기능"><li>학교 특징 분석</li><li>나와의 궁합 분석</li><li>다른 학교와 비교</li><li>연도별 변화 분석</li></ul>
       <p class="beagu-ai-guide-link"><a href="ai-guide.html">AI 활용 및 자료 해석 안내</a></p>
     </details>
     </section>
@@ -1483,6 +1488,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
     }
     host.append(note);
   }
+  function counselorAllowed(){return !state.demo&&state.tier===2&&state.authLevel===2&&!!state.authToken&&state.authToken===remembered();}
   function tierUI(){
     for(const level of [0,1,2]){
       const button=$('tier'+level),locked=level>state.authLevel;
@@ -1492,8 +1498,14 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
       const icon=button.querySelector('.tier-lock-icon');if(icon)icon.hidden=!locked;
     }
     $('tierCodePanel').hidden=true;
-    $('schoolCopyLevel').textContent='Lv.'+state.tier+' · 학교정보와 상담 프롬프트 복사';
-    $('copyCurrentSchool').title='현재 Lv.'+state.tier+' 학교정보와 맞춤형 상담 프롬프트 복사';
+    const counselor=counselorAllowed(),aiJump=$('reportDetailJumps').querySelector('a[href="#schoolAiTools"]');
+    aiJump.dataset.locked=String(!counselor);aiJump.textContent=counselor?'AI 상담':'🔒 AI 상담';
+    aiJump.setAttribute('aria-label',counselor?'AI 상담':'AI 상담 · Lv.2 잠금');
+    $('schoolAiTools').dataset.locked=String(!counselor);
+    $('schoolAiLockLabel').hidden=counselor;$('schoolAiLocked').hidden=counselor;$('schoolAiEnabled').hidden=!counselor;
+    $('copyCurrentSchool').disabled=!counselor||$('copyCurrentSchool').dataset.copyBusy==='true';
+    $('schoolCopyLevel').textContent='Lv.2 전용 · 학교정보와 상담 프롬프트 복사';
+    $('copyCurrentSchool').title='Lv.2 전용 맞춤형 상담 프롬프트 복사';
     $('schoolCopyStatus').textContent='';$('schoolCopyStatus').hidden=true;
     $('accessTag').textContent=state.demo?'가상 자료 · 시연':'Lv.'+state.tier+(state.tier===0?' 공개 정보':' 인증된 승인 통계');
   }
@@ -1901,6 +1913,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row .
       event.preventDefault();
       selectReportPanel(link);
     });
+    $('schoolAiUnlock').addEventListener('click',()=>{if(!counselorAllowed())void chooseTier(2);});
     for(const level of [0,1,2])$('tier'+level).addEventListener('click',()=>chooseTier(level));
     window.addEventListener('beagu:participation-authenticated',event=>{
       const auth=event.detail;
@@ -2511,15 +2524,15 @@ function r8EditionLines(selection,receivedAt){
 }
   $('copyCurrentSchool').addEventListener('click',async()=>{
     const button=$('copyCurrentSchool'),status=$('schoolCopyStatus');status.hidden=false;
-    if(button.disabled||!state.school||state.demo){status.textContent='실제 학교를 선택해 주세요.';return;}
+    if(!counselorAllowed()||button.disabled||!state.school){status.textContent='Lv.2 인증 상태에서 이용할 수 있습니다.';return;}
     const id=String(state.school.school_id),serial=state.reportSerial,tier=state.tier,token=state.authToken;
-    const stillCurrent=()=>!state.demo&&serial===state.reportSerial&&id===String(state.school?.school_id)&&tier===state.tier&&token===state.authToken&&(tier===0||remembered()===token);
+    const stillCurrent=()=>counselorAllowed()&&serial===state.reportSerial&&id===String(state.school?.school_id)&&tier===state.tier&&token===state.authToken&&remembered()===token;
     const safe=v=>typeof v==='string'&&v.length<=180&&!/[<>\r\n]|@|https?:\/\/|(?:^|\D)01[016789]-?\d{3,4}-?\d{4}(?:\D|$)/i.test(v)?v.trim():'';
     const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100?v:null;
     const lines=['배구지수 학교정보 (Lv.'+tier+')','학교: '+safe(state.school.school_name),'지역: '+safe(state.school.sido_standard||state.school.sido),'교육지원청: '+safe(state.school.support_office),'설립구분: '+safe(state.school.establishment),'출처: https://baeguindex.com/school-report.html?school_id='+encodeURIComponent(id),'복사 요청 시작 시각: '+new Date().toISOString()];
-    button.disabled=true;status.textContent='현재 공개 범위를 확인하는 중입니다.';
+    button.dataset.copyBusy='true';button.disabled=true;status.textContent='현재 공개 범위를 확인하는 중입니다.';
     try{
-      if(![0,1,2].includes(tier)||!/^[A-Z0-9]{7}$/.test(id))throw Error('invalid');
+      if(tier!==2||!stillCurrent()||!/^[A-Z0-9]{7}$/.test(id))throw Error('invalid');
       const basics=await window.BeaguPublicSchoolBasics2026.load([id]).catch(()=>null);
       const b=basics?.[id];lines.push('', '[2026 공식 학교 기본정보 · 학교알리미 기반]');
       for(const [label,key,unit] of [['학생 수','student_count','명'],['교원 수','teacher_total','명'],['남교사 비율','male_teacher_ratio','%'],['2급 정교사 비율','second_grade_teacher_ratio','%']]){
@@ -2529,7 +2542,7 @@ function r8EditionLines(selection,receivedAt){
       const p2025=number(yearData(2025).percentile);lines.push('', '[2025 자발적 인식조사 · 공개 종합 백분위]',p2025===null?'확인된 공개 백분위 없음':p2025.toFixed(1)+'백분위 (비교집단 1,458개교)');
       if(tier>0){
         const auth=await tierCall('verify');
-        if(!stillCurrent()||verifiedReportTier(auth)<tier)throw Error('auth');
+        if(!stillCurrent()||verifiedReportTier(auth)!==2)throw Error('auth');
         const r=await tierCall('school',{schoolId:id,viewLevel:tier});
         if(!stillCurrent()||r.school_id!==id||r.level!==tier)throw Error('changed');
         const editionSelection=r8SchoolEdition(r,tier,id);
@@ -2599,7 +2612,7 @@ function r8EditionLines(selection,receivedAt){
       await navigator.clipboard.writeText(lines.join('\n'));
       status.textContent='상담 준비가 완료되었습니다. 평소 사용하시던 AI에 복사한 내용을 붙여넣으세요.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
-    finally{button.disabled=false;}
+    finally{delete button.dataset.copyBusy;button.disabled=!counselorAllowed();}
   });
   initialize().catch(e=>{console.error(e);$('searchHelp').textContent='화면 초기화 중 오류가 발생했습니다.'});
 })();
