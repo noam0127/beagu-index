@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const {normalizeScriptCacheKey}=require('./script-cache-contract.cjs');
 const MILESTONES=Object.freeze({
   "manualEditionLv2": "v1.12.09",
   "registeredEditionLv1": "v1.29.05",
@@ -79,6 +80,7 @@ function reverseClearCourtAssets(h,context,v){
   ['js/school-search-card-v1.js?v=1280401"','js/school-search-card-v1.js?v=12312"'],
   ['styles/beagu-honor-v12311.css?v=1280401-medal"','styles/beagu-honor-v12311.css?v=12311"']
  ]);
+ if(!game&&hasFeature('shiningCourtPresentation',v))h=normalizeScriptCacheKey(h,'js/beagu-honor-ui-v12311.js','12603-r3');
  if(!game&&hasFeature('shiningCourtPresentation',v))h=reverseExact(h,[
   ['js/beagu-honor-core-v12310.js?v=12603-r3"','js/beagu-honor-core-v12310.js?v=12311-core-r5"'],
   ['js/beagu-honor-ui-v12311.js?v=12603-r3"','js/beagu-honor-ui-v12311.js?v=12312-r9"']
@@ -151,4 +153,4 @@ function registeredMbtiServerSource(p,v){
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
 function boundedSchoolReadServerSource(p,v){return hasFeature('boundedSchoolReads',v)&&['supabase/functions/_shared/read-admission-v12602.mjs','supabase/functions/_shared/read-reference-inflight-v12602.mjs','supabase/functions/_shared/office-directory-inflight-v12602.mjs','supabase/functions/_shared/search-housing-batch-v12602.mjs'].includes(p);}
-module.exports={boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+module.exports={normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
