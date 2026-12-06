@@ -7,3 +7,5 @@ body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer{margin-l
 body.beagu-page-report .school-hero .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip{color:inherit;border-color:currentColor;background:transparent}
 
 .school-hero .hero-foot > .bi-mbti-detail-footer > a.bi-mbti-detail-footer__chip[data-kind=type]{cursor:pointer;text-decoration:underline;text-underline-offset:2px;touch-action:manipulation}
+
+body.beagu-page-report #mainContent #reportSchoolBasics .court-hero-right .bi-mbti-detail-footer__chip[data-kind=type]{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:center}
