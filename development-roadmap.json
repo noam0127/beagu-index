@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.10",
+      "name": "편안한 코트",
+      "scope": "편안한 코트 · 안내·자료해석 7개 문서의 중복 CSS 공통화, 좁은 화면 제목·목록 여백 및 강제색상 개선, 기존 스타일 요청과 CI 재사용",
+      "scope_type": "shared-reading-comfort",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/ui-reading-comfort-20261207",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
