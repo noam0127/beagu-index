@@ -13,7 +13,7 @@ body.beagu-ui-page main > section[data-aligned-hero] > svg{display:block!importa
 body.beagu-ui-page main > section[data-aligned-hero] > .intro-graphic{display:none!important}
 @media(max-width:720px){
 body.beagu-ui-page main > section:is(.beagu-search-hero,.intro,.playground-intro)[data-aligned-hero]{height:140px!important;min-height:140px!important;padding:14px 16px!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:8px!important}
-body.beagu-ui-page main > section[data-aligned-hero] h1{font-size:clamp(19px,5.6vw,25px)!important;margin-bottom:7px!important}
+body.beagu-ui-page main > section[data-aligned-hero] h1{font-size:28px!important;margin-bottom:7px!important}
 body.beagu-ui-page main > section[data-aligned-hero] .beagu-hero-lead{font-size:13px!important;line-height:1.45!important}
 body.beagu-ui-page main > section[data-aligned-hero] > svg{width:44px!important;height:44px!important}
 }

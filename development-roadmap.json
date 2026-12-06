@@ -3636,7 +3636,7 @@
       "order": 165,
       "version": "v1.29.09.00",
       "name": "나란한 코트",
-      "scope": "지역검색·학교비교·플레이 상단 배너 높이·감성 문구·SVG 통일. 기존 기능 및 권한 유지.",
+      "scope": "나란한 코트 · 지역검색·학교비교·플레이 공통 상단 배너(모바일 140px·데스크톱 160px), 감성 문구 및 배구공 SVG, 밝은/어두운 화면 지원 · 기존 기능·권한 유지, 신규 CI·서버 없음",
       "scope_type": "aligned-heroes",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feature/v1.29.09.00-aligned-heroes",
