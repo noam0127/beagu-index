@@ -102,22 +102,38 @@ function validCurrentParticipation(p){
 function renderCurrentParticipation(p){
  const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
  host.replaceChildren();
- if(!validCurrentParticipation(p)){status.textContent='현재 확인 가능한 2026년 지역별 공개 집계가 없습니다. 확인되지 않은 참여율은 표시하지 않습니다.';return;}
- const grid=make('div','tc-region-grid');
+ if(!validCurrentParticipation(p)){status.textContent='아직 확인된 지역별 참여 기록이 없어요.';return;}
+ const shapes=JSON.parse(document.getElementById('tc-region-shapes')?.textContent||'[]');
+ if(!Array.isArray(shapes)||shapes.length!==17||new Set(shapes.map(s=>s.region)).size!==17||shapes.some(s=>!p.regions.some(r=>r.region===s.region)||typeof s.d!=='string'||!/^M[0-9,LMZ]+$/.test(s.d)))throw Error('map geometry');
+ const colors=['#e4edfc','#c2d6fa','#90b5f0','#5c88dc','#3458c8','#23429e'];
+ const shade=rate=>colors[Math.min(5,Math.floor(rate/5))];
+ const ns='http://www.w3.org/2000/svg';
+ const svg=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
+ const layout=make('div','tc-map-layout'),stage=make('div','tc-map-stage'),side=make('div','tc-map-side');
+ const map=svg('svg',{viewBox:'0 0 540 580',class:'tc-map-svg',role:'group','aria-label':'대한민국 17개 시도 참여 지도'});
  const registered=sum(p.regions.map(r=>r.schools)),eligible=sum(p.regions.map(r=>r.eligible));
- function meter(rate,label){
-  const track=make('div','tc-region-meter'),bar=make('progress','tc-region-bar'),goal=make('span','tc-region-goal-line');
-  bar.max=100;bar.value=rate;bar.setAttribute('aria-label',label+' 공개 등록 자료 보유율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;
+ const overview=make('div','tc-map-card'),nationalRate=pct(registered,eligible);
+ const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
+ overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+ const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div',''),paths=new Map();
+ select.setAttribute('aria-label','살펴볼 지역');const all=make('option','','전국 살펴보기');all.value='';select.append(all);
+ for(const r of p.regions){const option=make('option','',r.region);option.value=r.region;select.append(option);}
+ detailText.setAttribute('aria-live','polite');
+ function choose(region){
+  const r=p.regions.find(x=>x.region===region);select.value=r?r.region:'';
+  paths.forEach((path,key)=>path.setAttribute('aria-pressed',String(key===region)));
+  detailText.replaceChildren();
+  if(!r){detailText.append(make('div','tc-map-small','지도의 지역을 누르거나 위에서 선택해 보세요. 우리 지역의 이야기를 만나볼 수 있어요.'));return;}
+  const rate=pct(r.schools,r.eligible);
+  detailText.append(make('div','tc-map-card-title',r.region+'의 이야기'),make('div','tc-map-number',percent(rate)),make('div','tc-map-small',fmt(r.schools)+'개 학교가 함께했어요 · 전체 '+fmt(r.eligible)+'개교'),meter(rate));
  }
- const rate=pct(registered,eligible),overview=make('div','tc-region-overview'),heading=make('div','tc-region-card-head');
- heading.append(make('strong','','전국 자료 보유율'),make('strong','tc-region-rate',percent(rate)));
- overview.append(heading,meter(rate,'전국'),make('div','tc-region-card-foot',fmt(registered)+' / '+fmt(eligible)+'개교 · 공동 목표 30%'));
- for(const r of p.regions){
-  const rate=pct(r.schools,r.eligible),tile=make('div','tc-region-card'),head=make('div','tc-region-card-head');
-  head.append(make('strong','',r.region),make('strong','tc-region-rate',percent(rate)));
-  tile.append(head,meter(rate,r.region),make('div','tc-region-card-foot',fmt(r.schools)+' / '+fmt(r.eligible)+'개교'));grid.append(tile);
- }
- host.append(overview,grid);status.textContent='집계 확인 시각 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' · 공개 등록 자료 보유 학교 수 / 국내 운영 초등학교 목록. 전체 설문 참여 학교 수 및 기존 공식 모집단과 다를 수 있습니다. 실시간 수치가 아닙니다.';
+ select.addEventListener('change',()=>choose(select.value));detail.append(make('div','tc-map-card-title','우리 지역은 어떨까요?'),select,detailText);
+ for(const shape of shapes){const r=p.regions.find(x=>x.region===shape.region),rate=pct(r.schools,r.eligible);const path=svg('path',{d:shape.d,fill:shade(rate),'fill-rule':'evenodd',class:'tc-map-shape',tabindex:0,role:'button','aria-label':r.region+' '+percent(rate),'aria-pressed':'false','data-region':r.region});const title=svg('title',{});title.textContent=r.region+' '+percent(rate)+' · '+fmt(r.schools)+'개교';path.append(title);path.addEventListener('click',()=>choose(r.region));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(r.region);}});paths.set(r.region,path);map.append(path);}
+ const labels={'경기':[220,155],'강원':[308,105],'충북':[285,181],'충남':[189,230],'전북':[222,315],'전남':[215,390],'경북':[360,223],'경남':[307,345],'제주':[165,545]};
+ for(const [name,[x,y]] of Object.entries(labels)){const label=svg('text',{x,y,'text-anchor':'middle',class:'tc-map-label','aria-hidden':'true'});label.textContent=name;map.append(label);}
+ const legend=make('div','tc-map-legend');legend.append(make('span','','0%'));colors.forEach((color,i)=>{const swatch=make('span','tc-map-swatch');swatch.style.backgroundColor=color;swatch.title=i===5?'25% 이상':(i*5)+'~'+((i+1)*5)+'% 미만';legend.append(swatch);});legend.append(make('span','','25% 이상'));
+ stage.append(map,legend);side.append(overview,detail);layout.append(stage,side);host.append(layout);choose('');
+ status.textContent='2026년 학교 기록이 공개된 학교를 기준으로 표시했어요. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{
