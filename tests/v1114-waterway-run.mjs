@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {validateVI13Push} from '../supabase/functions/_shared/vi13-sheet-sync.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {validateWaterwayRun} from '../supabase/functions/_shared/waterway-run-v1.mjs';
@@ -123,3 +124,30 @@ console.log('PASS: bounded private heartbeat, safe reason codes, failure isolati
  assert.equal(reports.at(-1).stages[1].reason,'AUTH_CONFIG');
  assert.equal(reports.at(-1).stages[2].status,'SUCCESS');
  console.log('PASS: public release acknowledgements are distinct from private ingest success');
+
+// Actual server validator checks the synthetic scheduled VI13 wire format.
+const viSchools=Array.from({length:604},(_,i)=>({school_id:'A'+String(i+1).padStart(6,'0'),school_name:'Fixture '+i,sido_standard:'Fixture'}));
+const viAgg={schools:viSchools.map((s,i)=>({school_id:s.school_id,observations:i<120?2:1,sum_units:(i<120?2:1)*(i<2?10:20+i%70)*360360,flags:0})),unmatched:2,invalid:3,excluded:1,suspect:0};
+const viSnapshot={schools:viSchools,startedAt:new Date().toISOString(),values:[]};
+const viWire=scope.beagu26BuildVI13SheetPush(viAgg,viSnapshot);
+assert.equal(viWire.kind,'VI13_SHEET_PUSH_V1');
+assert.equal(viWire.values[0][3],724);
+assert.equal(viWire.values[0][5],730);
+assert.equal(viWire.values[2][4],1);
+assert.equal(viWire.values[3][4],1);
+assert.equal(viWire.values[2][3],99.8);
+assert.equal(viWire.values[3][3],99.8);
+assert.equal(viWire.values.at(-1)[3],0);
+assert.equal(validateVI13Push(viWire).length,606);
+assert.throws(()=>scope.beagu26BuildVI13SheetPush({...viAgg,schools:viAgg.schools.slice(1)},viSnapshot),/baseline/);
+assert.throws(()=>scope.beagu26BuildVI13SheetPush(viAgg,{...viSnapshot,schools:viSchools.slice(1)}),/schema/);
+scope.beagu26VI13ForSnapshot=()=>viAgg;
+scope.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'x'.repeat(32)})};
+let viHttp=200,viAck={ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true},viCalls=0;
+scope.UrlFetchApp={fetch:(url,options)=>{viCalls++;assert.equal(JSON.parse(options.payload).kind,'VI13_SHEET_PUSH_V1');return {getResponseCode:()=>viHttp,getContentText:()=>JSON.stringify(viAck)};}};
+assert.equal(scope.beagu26SendVI13SheetSnapshot(viSnapshot).stored,true);
+viAck.stored=false;assert.equal(scope.beagu26SendVI13SheetSnapshot(viSnapshot).stored,false);
+viAck.schools=603;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapshot),/invalid ACK/);
+viHttp=409;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapshot),/HTTP 409/);
+assert.equal(viCalls,4);
+console.log('PASS: existing private VI13 transport, exact tie ranks, wire validation and ACK failure');
