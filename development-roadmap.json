@@ -3769,6 +3769,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 171,
+      "version": "v1.31.15",
+      "name": "밝은 코트",
+      "scope": "밝은 코트 · PC·모바일 메뉴 3열 2행 통일, 커뮤니티 전체폭 배치, 비교·챌린지·커뮤니티 아이콘 복구, 라이트 화면 고정 및 설정 간소화",
+      "scope_type": "common-design-bundle",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.31.15-light-menu-integrated",
+      "baseline_sha": "7d382d62d3ad92d6507f2c95dd22705321d78edd",
+      "dependencies": [
+        "v1.31.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

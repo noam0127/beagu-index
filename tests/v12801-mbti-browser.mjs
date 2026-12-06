@@ -11,9 +11,10 @@ for(const engine of [chromium,webkit]){
  const browser=await engine.launch({headless:true});
  try{
   for(const width of [390,1280]){
-   const page=await browser.newPage({viewport:{width,height:844}});
+   const page=await browser.newPage({viewport:{width,height:844},colorScheme:'dark'});
    await page.clock.install();
    await page.addInitScript(({sample})=>{
+    localStorage.setItem('beagu-ui-theme-v1','dark');
     localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
     window.fixtureCalls=0;window.fixtureLevel=2;
     window.BeaguVerifyLevelSession=async()=>Response.json({level:window.fixtureLevel,provisional:false});
@@ -48,7 +49,10 @@ for(const engine of [chromium,webkit]){
    assert.deepEqual(sprite,[1024,704]);
    assert.deepEqual(await page.locator('.mbti-grid details').evaluateAll(cards=>cards.map(c=>c.id)),["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"]);
    await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
-   const setting=page.locator('#beaguThemeMode');await setting.selectOption('dark');assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'dark');await setting.selectOption('light');assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');await setting.selectOption('system');assert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'system');
+   assert.equal(await page.locator('#beaguThemeMode,.beagu-theme-setting').count(),0);
+   assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
+   assert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'light');
+   assert.equal(await page.locator('#beagu-primary-nav a:visible').count(),7);
    await page.locator('#beagu-nav-toggle').click();
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
