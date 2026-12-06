@@ -76,7 +76,7 @@ for(const p of ['js/beagu-court-tidy-v1110.js','js/arcade-school-picker-v1.js'])
 console.log('PASS v1.11.10 court tidy static contracts');
 
 {const source=read('js/beagu-home-schools-v1.js');assert.match(source,/court-school-experience/);assert.match(source,/teacher-volleyball\.html\?school_id=/);assert.match(source,/학교체험/);}
-{const source=read('js/school-search-card-v1.js');assert.match(source,/level===0\?'teacher-volleyball\.html':'teacher-run\.html'/);assert.match(source,/actions\.append\(mbti,experience\)/);assert.match(source,/nameText\.replaceWith\(open\)/);}
+{const source=read('js/school-search-card-v1.js');assert.match(source,/level===0\?'teacher-volleyball\.html':'teacher-run\.html'/);if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){assert.match(source,/actions\.append\(mbti\);/);assert.match(source,/points\.append\(el\('span','glory-points-label',[^\n]+\),amount,experience\);/);}else assert.match(source,/actions\.append\(mbti,experience\)/);assert.match(source,/nameText\.replaceWith\(open\)/);}
 assert.match(l,/const trigger=button;/);
 
 const showcase=read('js/beagu-home-schools-v1.js');assert.match(showcase,/anchor\.href=linkFor\(school\.id\)/);assert.match(showcase,/actions\.append\(experience\)/);assert.match(showcase,/footer\.append\(el\('span','beagu-home-school-year','2025년 기준'\),actions\)/);
@@ -100,3 +100,24 @@ assert.match(fullVolley,/volley-touch-v1\.js\?v=11111/);assert.doesNotMatch(full
 
 // 4.0 replacement is explicitly approved; historical preservation checked above.
 assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html"),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
+
+// v1.31.03 school context: new rows must not invent a rate or expose a designation before Lv.2.
+if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){
+ const card=read('js/school-search-card-v1.js'),report=read('school-report.html'),css=read('styles/school-search-card-v1.css');
+ const context=card.slice(card.indexOf('function addSchoolContext('),card.indexOf('// Canonical card tree.'));
+ assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 Lv\.2\+/g)||[]).length,2);
+ assert.match(context,/20230904 참여율/);assert.match(context,/산출 자료 미확인/);assert.match(context,/실제 참여율과 다를 수 있습니다/);assert.match(context,/연구학교 · 미조사/);
+ assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
+ assert.match(card,/facts\.prepend\(price,section\)/);assert.match(card,/glory-price-locked/);
+ assert.match(card,/prependSchoolContext\(facts,school,level\);\s*card\.append\(facts\)/);
+ assert.match(context,/section\.append\(promotion,participation\);return section/);
+ assert.match(css,/glory-facts>\.glory-context\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(read('js/public-school-basics-2026-v1.js'),/dataset\.accessLevel==='0'\)window\.BeaguSchoolSearchCard\?\.prependSchoolContext\(facts,\{\},0\)/);
+ assert.match(l,/if\(viewerTier!==2\|\|card\.dataset\.accessLevel!=='2'\)return;/);assert.match(l,/!Object\.hasOwn\(labels,designation\)/);
+ assert.match(l,/document\.querySelectorAll\('\[data-beagu-remote-designation\]'\)\.forEach\(el=>el\.remove\(\)\)/);
+ assert.match(css,/glory-context-tags:has\(>\[data-beagu-remote-designation\]\)>\.glory-remote-pending\{display:none\}/);
+ assert.match(report,/renderCards\(rows\.filter\(r=>r\.benchmark\)/);assert.match(report,/renderCards\(rows\.filter\(r=>!r\.benchmark\)/);
+ assert.match(report,/school\.unit!==national\.unit\|\|region\.unit!==national\.unit/);
+ cp.execFileSync(process.execPath,['--check','js/school-search-card-v1.js']);
+ console.log('PASS v1.31.03 card context and verified comparison source contracts');
+}
