@@ -55,4 +55,31 @@ scope.beagu26BuildVI13=(values)=>{computations++;assert.equal(values[0].length,6
 const sample={values:[['timestamp','Q01.','school','type','region','office','Q14.']],schools:[]};
 assert.equal(scope.beagu26VI13ForSnapshot(sample),scope.beagu26VI13ForSnapshot(sample));
 assert.equal(computations,1);
-console.log('PASS: bounded private heartbeat, safe reason codes, failure isolation, authentication and monotonic storage');
+// Publication failure must not silently look like a successful enabled attempt.
+const logs=[];scope.Logger={log:m=>logs.push(String(m))};
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
+scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'2026-12-06T00:00:00Z',schools:[]},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
+scope.Utilities={computeDigest:()=>[1,2,3],DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'}};
+let responseCode=200,responseBody={status:'AUTO_DISABLED'};
+scope.UrlFetchApp={fetch:()=>({getResponseCode:()=>responseCode,getContentText:()=>JSON.stringify(responseBody)})};
+assert.equal(scope.beagu26MaybePushOpenCourt({}, {}, [], 'synthetic-token'),false);
+assert.ok(logs.includes('OPEN_COURT_STATUS AUTO_DISABLED_LOCAL'));
+props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+const reset=()=>{props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');props.delete('BEAGU_OPEN_COURT_ACK');};
+for(const status of ['AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','private-secret-status']){
+ reset();responseBody={status};assert.throws(()=>scope.beagu26MaybePushOpenCourt({}, {}, [], 'synthetic-token'),/partial sync/);
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+}
+assert.ok(!logs.some(l=>l.includes('private-secret-status')));
+reset();responseCode=503;assert.throws(()=>scope.beagu26MaybePushOpenCourt({}, {}, [], 'synthetic-token'),/HTTP 503/);
+reset();responseCode=200;responseBody={status:'PUBLISHED'};
+assert.equal(scope.beagu26MaybePushOpenCourt({}, {}, [], 'synthetic-token'),true);
+assert.ok(props.has('BEAGU_OPEN_COURT_ACK'));
+assert.equal(scope.beagu26MaybePushOpenCourt({}, {}, [], 'synthetic-token'),false);
+assert.ok(logs.includes('OPEN_COURT_STATUS THROTTLED'));
+scope.refreshBeagu2026QuestionResults=()=>{throw Error('OPEN_COURT partial sync failed');};
+assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/partial sync/);
+assert.equal(reports.at(-1).stages[1].reason,'PARTIAL_SYNC');
+assert.equal(reports.at(-1).stages[2].status,'SUCCESS');
+validateWaterwayRun(reports.at(-1));
+console.log('PASS: bounded private heartbeat, safe reason codes, publication failure visibility, failure isolation, authentication and monotonic storage');
