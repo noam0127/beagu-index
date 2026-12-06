@@ -136,6 +136,20 @@
 .tc-ha-filter{display:flex;gap:8px;align-items:center;font-size:13px}
 .tc-ha-filter select{font:inherit;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#243a68}
 @media(max-width:480px){.tc-ha-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-ha-card{padding:11px}.tc-ha-label{font-size:12px}.tc-ha-label span{flex:1}.tc-ha-label strong{max-width:56%}}
+/* Desktop dark mode: paired surfaces and foregrounds, all public tiers. */
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ body.beagu-page-survey .survey-panel{color:#e6eef9!important}
+ body.beagu-page-survey .survey-panel :is(.tc-hero,.tc-numbers div,.tc-years li,.tc-ha-card),body.beagu-page-survey #tc-dashboard[data-tier="2"],body.beagu-page-survey #tc-dashboard[data-tier="2"] .tc-promise-section{background:#24364d!important;border-color:#52647d!important;color:#edf4ff!important}
+ body.beagu-page-survey .survey-panel :is(h1,h2,h3,h4){color:#f1f5ff!important}
+ body.beagu-page-survey .survey-panel :is(p,.tc-note,.tc-kicker,dt,.tc-range,.tc-ha-label,.tc-detail-label,.tc-detail-filter,.tc-scope-note,.tc-dashboard-eyebrow,summary,#tc-milestone,.tc-journey-count span){color:#c5d5e8!important}
+ body.beagu-page-survey .survey-panel :is(dd,.tc-day,.tc-journey-count strong,#tc-percent,.tc-ha-label strong,.tc-detail-label strong,.tc-metric-icon){color:#a9c9ff!important}
+ body.beagu-page-survey .survey-panel :is(.tc-detail-tabs,.tc-ha-tabs){background:#172334!important}
+ body.beagu-page-survey .survey-panel :is(.tc-detail-tabs,.tc-ha-tabs) button{color:#d3e3fa!important}
+ body.beagu-page-survey .survey-panel :is(.tc-detail-tabs,.tc-ha-tabs) button[aria-pressed="true"],body.beagu-page-survey .survey-panel .tc-years li[aria-current]{background:#3458c8!important;color:#fff!important}
+ body.beagu-page-survey .survey-panel :is(.tc-detail-filter,.tc-ha-filter) select{background:#172334!important;color:#edf4ff!important;border-color:#52647d!important}
+ body.beagu-page-survey .survey-panel .tc-actions :is(a.tc-secondary,.tc-subtle){background:#24364d!important;color:#edf4ff!important;border-color:#52647d!important}
+ body.beagu-page-survey #tc-dashboard[data-tier="2"] .tc-numbers div{background:transparent!important}
+}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
