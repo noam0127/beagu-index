@@ -3861,6 +3861,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 175,
+      "version": "v1.32.02",
+      "name": "이어지는 물길",
+      "scope": "이어지는 물길 · 2026 시간당 자동 집계·기존 VI13 비공개 저장 경로·MBTI 시트 기록·발행 전 학교 집단 보존 검사 통합 · 실제 설치 및 발행 검증 별도",
+      "scope_type": "data-automation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.02-waterway-integrated-2dd6f31",
+      "baseline_sha": "2dd6f31430dd5a6bef265bd638dd5f6471932dcf",
+      "dependencies": [
+        "v1.32.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
