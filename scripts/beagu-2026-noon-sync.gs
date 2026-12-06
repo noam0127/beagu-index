@@ -834,7 +834,7 @@ function refreshBeagu2026QuestionResults(snapshot) {
     let publicationFailure=null;
     const observePublication=status=>{
       Logger.log('OPEN_COURT_OUTCOME '+status);
-      if(!['PUBLISHED','UNCHANGED','ACK_CACHED','SKIPPED_HOURLY','LOCAL_HOURLY_SKIP'].includes(status))publicationFailure=status;
+      if(!['PUBLISHED','UNCHANGED','ACK_CACHED','SKIPPED_HOURLY'].includes(status))publicationFailure=status;
     };
     try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret,observePublication);}
     catch(_){observePublication('SOURCE_FAILED');}
@@ -896,7 +896,7 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret,onStatus=(
  });
  if(response.getResponseCode()!==200){const code=response.getResponseCode();Logger.log('OPEN_COURT_HTTP_'+code);onStatus([401,403,409,429].includes(code)?'HTTP '+code:code>=500&&code<600?'HTTP_5XX':'HTTP_OTHER');return false;}
  const result=JSON.parse(response.getContentText());
- const allowed=['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','SKIPPED_HOURLY'];
+ const allowed=['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','SKIPPED_HOURLY','VI13_STALE','QUESTION_SOURCE_STALE'];
  const status=result?.ok===true&&allowed.includes(result.status)?result.status:'INVALID_ACK';
  onStatus(status);
  Logger.log('OPEN_COURT_STATUS '+status);
