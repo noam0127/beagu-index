@@ -2,15 +2,16 @@
 (function(root){'use strict';
  const C=typeof module==='object'&&module.exports?require('./mbti-chip'):root.BeaguMBTIChipCandidate;
  const A=typeof module==='object'&&module.exports?require('./mbti-edited-adapter'):root.BeaguMBTIEditedAdapterCandidate;
+ const catalog=typeof module==='object'&&module.exports?require('./mbti-catalog'):root.BeaguMBTICatalogCandidate;
  function render(slot,{level,result,onUnlock}={}){
   const s=C.state(level,result),d=slot.ownerDocument;
   const locked=s.kind==='locked',interactive=locked&&typeof onUnlock==='function'&&!slot.closest('a,button,[role="button"]');
   const linked=s.kind==='type'&&!slot.closest?.('a,button,[role="button"],[role="link"]');
   const chip=d.createElement(linked?'a':interactive?'button':'span');
   if(linked){chip.href='school-mbti.html#'+s.type;chip.target='_top';chip.addEventListener('click',ev=>ev.stopPropagation());}chip.className='bi-mbti-detail-footer__chip';chip.dataset.kind=s.kind;
-  chip.textContent=locked?'🔒':s.kind==='type'?s.type:'—';
+  chip.textContent=locked?'🔒':s.kind==='type'?(catalog?.names[s.type]?catalog.names[s.type]+' · '+s.type:s.type):'—';
   chip.setAttribute('aria-label',locked?'학교문화 유형, Lv.1부터 확인':s.kind==='type'?'학교문화 유형 '+s.type:'학교문화 유형 미공개 또는 판정 보류');
-  if(s.kind==='type'){chip.title="자발적 응답을 바탕으로 한 참고 유형입니다. 1인의 응답만으로도 분류될 수 있으며 학교 전체를 대표하지 않습니다.";chip.setAttribute('aria-label','학교문화 유형 '+s.type+' 설명 열기 · '+chip.title);}
+  if(s.kind==='type'){chip.title="자발적 응답을 바탕으로 한 참고 유형입니다. 1인의 응답만으로도 분류될 수 있으며 학교 전체를 대표하지 않습니다.";chip.setAttribute('aria-label','학교문화 유형 '+chip.textContent+' 설명 열기 · '+chip.title);}
   if(interactive){chip.type='button';chip.addEventListener('click',ev=>{ev.stopPropagation();onUnlock(1)});}
   slot.replaceChildren(chip);return chip;
  }
