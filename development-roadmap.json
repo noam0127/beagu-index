@@ -3958,7 +3958,7 @@
       "order": 179,
       "version": "v1.32.04.01",
       "name": "학교 기본정보 표시 개선",
-      "scope": "학교 기본정보 최하단 승진 가산점·20230904 참여율 배치, Lv0/1 모든 학교 잠금, Lv2 확인된 자료만 표시",
+      "scope": "학교 기본정보 표시 개선 · 학교 기본정보 최하단 승진 가산점·20230904 참여율 배치, Lv0/1 모든 학교 잠금, Lv2 확인된 자료만 표시",
       "scope_type": "school-card-display",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "release/v1.32.04.01-card-context-2653de5",
