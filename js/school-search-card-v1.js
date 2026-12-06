@@ -175,9 +175,30 @@
   if(level>=2){
    const item=el('div','glory-fact');item.dataset.factKey='housing_price_won';
    item.append(el('span','glory-fact-label','공시가격'),el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)));
-   facts.append(item);
+   facts.prepend(item);
+  }else{
+   const item=el('div','glory-fact glory-price-locked');
+   item.append(el('span','glory-fact-label','공시가격'),el('strong','glory-fact-value','🔒 Lv.2+'));
+   facts.prepend(item);
   }
   card.append(facts);
+ }
+ function addSchoolContext(card,level){
+  const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
+  const promotion=el('div','glory-context-row beagu-promotion-meta');
+  promotion.append(el('span','glory-context-label','승진 가산점'));
+  const participation=el('div','glory-context-row');
+  participation.append(el('span','glory-context-label','20230904 참여율'));
+  if(level!==2){
+   promotion.append(el('strong','glory-context-value','🔒 Lv.2+'));
+   participation.append(el('strong','glory-context-value','🔒 Lv.2+'));
+  }else{
+   const tags=el('div','glory-context-tags');
+   tags.append(el('span','glory-context-tag','연구학교 · 미조사'),el('span','glory-context-tag glory-remote-pending','격오지·도서벽지 · 미확인'));
+   promotion.append(tags,el('small','glory-context-note','미조사 항목은 추후 업데이트합니다. 자료가 부정확할 수 있으니 개인별 가산점 인정 기준은 교육청에 확인하세요.'));
+   participation.append(el('strong','glory-context-value','산출 자료 미확인'),el('small','glory-context-note','2023년 조사기록 기준이며 실제 참여율과 다를 수 있습니다.'));
+  }
+  section.append(promotion,participation);card.append(section);
  }
  // Canonical card tree. Lv.0 opens the public report; authenticated tiers
  // toggle in-card details. All three tiers have identical visual structure.
@@ -235,6 +256,7 @@
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile);
   addFacts(card,school,level);
+  addSchoolContext(card,level);
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div','glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
