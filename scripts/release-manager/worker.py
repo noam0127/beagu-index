@@ -131,7 +131,7 @@ def delegated_request():
         raise RuntimeError("Unexpected release request event")
     body = comment.get("body")
     cid = comment.get("id")
-    if type(cid) is not int or cid <= 0 or not isinstance(body, str) or not body.startswith("BAEGU_RELEASE_REQUEST_V1\\n") or len(body) > 512:
+    if type(cid) is not int or cid <= 0 or not isinstance(body, str) or not body.startswith("BAEGU_RELEASE_REQUEST_V1\n") or len(body) > 512:
         raise RuntimeError("Invalid release request event")
     result = api("worker_delegated_request", audience="beagu-release-delegation", timeout=65,
                  comment_id=cid, body_sha256=hashlib.sha256(body.encode("utf8")).hexdigest())

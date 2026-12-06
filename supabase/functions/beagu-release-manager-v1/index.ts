@@ -300,7 +300,7 @@ async function delegationRpc(action:string,payload:Record<string,unknown>={}){
 }
 async function delegationAction(input:Record<string,unknown>,userId:string,jwt:string,origin:string){
  const action=String(input.action||"");
- if(!delegationEnabled&&action!=="delegation_revoke")return error("delegation_disabled",409,origin);
+ if(!delegationEnabled&&action==="delegation_grant")return error("delegation_disabled",409,origin);
  if(action==="delegation_status"){
   const grant=await delegationRpc("read");
   return respond({enabled:delegationEnabled,active:grant.active===true,expiresAt:grant.active===true?grant.expiresAt:null},200,origin);
