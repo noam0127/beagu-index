@@ -1,6 +1,6 @@
 import {composeDuel} from '../r18/integration.mjs';
-import {lobbyUI} from '../r15/ui.mjs';
-import {mountLobby} from './lobby.mjs';
+import {lobbyUI} from '../r15/ui.mjs?v=1290701';
+import {mountLobby} from './lobby.mjs?v=1290701';
 import {transport} from '../r12/transport.mjs';
 import {matchSession} from '../r15/match.mjs';
 import {engine} from '../r15/engine.mjs';
@@ -28,9 +28,9 @@ export function mountDuelPage({doc,win,picker,ranking,requestLobby,enabled=false
  const renderer=$renderer(canvas.getContext("2d"));
  const draw=s=>{if(!s)return;renderer.draw(s);scoreA.textContent=s.leftScore+" / 25";scoreB.textContent=s.rightScore+" / 25";court.classList.toggle("volleyball-playing",s.phase==="playing");};
  const result=resultPresenter({paint:s=>reward.textContent=s,draw});
- let core,mount,controls,poll,raf,last=null,acc=0,disposed=false,roomId=null;const memory=new Map();
+ let core,mount,controls,poll,raf,last=null,acc=0,disposed=false,roomId=null,lastConnection="idle";const memory=new Map();
  const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
- function update(s){const r=s.room,id=r?.roomId??null;if(id!==roomId){roomId=id;result.select(id);controls?.reset();if(!id||["waiting","queued","paired"].includes(r?.status))draw($engine().capture());}nameA.textContent=s.school||"내 학교";nameB.textContent=r?.opponentSchool||"상대 대기 중";mount?.render();}
+ function update(s){const r=s.room,id=r?.roomId??null;if(id!==roomId){roomId=id;result.select(id);controls?.reset();if(!id||["waiting","queued","paired"].includes(r?.status))draw($engine().capture());}nameA.textContent=s.school||"내 학교";nameB.textContent=r?.opponentSchool||"상대 대기 중";mount?.render();if(s.connection==="connecting"&&lastConnection!=="connecting")poll?.wake();lastConnection=s.connection;}
  const incoming=inviteFromHash(win.location.hash);
  core=$compose({enabled,picker,ranking,requestLobby,storage,makePC:()=>new win.RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}),makeTransport:$transport,makeController:$controller,makeOfficial:$official,makeStats:$stats,makeMatch:o=>throttleSettle($match({...o,makeEngine:$engine,makeBridge:$bridge,render:draw,impact:e=>renderer.impact(e)})),onState:update,onResult:e=>result.accept(e),onNotice:e=>{if(e.roomId&&e.roomId!==roomId)return;status.textContent=({handshake:"경기 연결 준비",playing:"경기 중",finished:"경기 종료 · 공식 기록 확인 중",connection_lost:"연결이 끊겼습니다",record_start_failed:"공식 기록 준비 실패 · 다시 참가해 주세요",school_selection_failed:"학교 확인 실패"})[e.phase]||e.phase;},confirmChange});
  mount=$mount({root,controller:core.controller,gameOrigin:win.location.origin,invitePath,incoming,onHome:()=>{result.select(null);draw($engine().capture());status.textContent="대전 상대를 선택하세요";},onSolo:()=>{const id=picker.get()?.school_id,url=$solo(win.location.origin);win.location.assign(/^[A-Z0-9]{7}$/.test(id||"")?url+"?school_id="+encodeURIComponent(id):url);},copy:async text=>{try{await win.navigator.clipboard.writeText(text);status.textContent="초대 문구 복사 완료";}catch{status.textContent=text;}}});
@@ -42,7 +42,7 @@ export function mountDuelPage({doc,win,picker,ranking,requestLobby,enabled=false
  function dispose(){if(disposed)return;disposed=true;win.cancelAnimationFrame(raf);poll.stop();controls.dispose();core.dispose();stop.removeEventListener("click",cancel);doc.removeEventListener("visibilitychange",visible);win.removeEventListener("pagehide",dispose);}
  stop.addEventListener("click",cancel);doc.addEventListener("visibilitychange",visible);win.addEventListener("pagehide",dispose);
  draw($engine().capture());poll.start();raf=win.requestAnimationFrame(frame);
- if(incoming)win.history.replaceState(null,"",win.location.pathname+win.location.search);
+ if(incoming){win.history.replaceState(null,"",win.location.pathname+win.location.search);queueMicrotask(()=>{const dialog=doc.getElementById("invite-guide");const focusSchool=()=>{const target=doc.querySelector?.("#arcade-school-picker input:not([disabled]), #lobby button[data-invite-join]:not([hidden]):not([disabled])");target?.scrollIntoView?.({block:"center"});target?.focus?.();};if(dialog?.showModal){dialog.addEventListener("close",focusSchool,{once:true});dialog.showModal();}else if(typeof win.alert==="function"){win.alert("배구 대결에 초대받았습니다. 학교를 선택한 뒤 초대받은 대결 참가 버튼을 눌러 주세요.");focusSchool();}});}
  const selected=picker.get();if(selected)void core.choose(selected);
  return {dispose,controller:core.controller};
 }

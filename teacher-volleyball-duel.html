@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>선생님 배구 · 1:1 대결</title>
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=11115-recommend">
-<link rel="stylesheet" href="styles/volleyball-duel-v1.css">
+<link rel="stylesheet" href="styles/volleyball-duel-v1.css?v=1290701">
 </head><body><main class="game-shell">
 <a href="teacher-volleyball.html">← 컴퓨터와 대결</a><h1>선생님 배구 · 1:1 대결</h1>
 <section id="duel-unavailable" class="duel-card" role="status">1:1 대결 연결 준비 중입니다. 지금은 기존 컴퓨터와 대결을 이용할 수 있습니다.</section>
@@ -15,9 +15,10 @@
 <p id="reward" role="status" aria-live="polite"></p><p id="status" role="status" aria-live="polite">학교를 선택하세요.</p><button type="button" id="stop">대전 나가기</button>
 <p>25점 선취 · 승자 포인트 2배 · 패자 포인트 1배<br>PC: 방향키·WASD, J 스파이크, K/Shift 대시. 모바일: 조이스틱과 공격 버튼.</p>
 </div></main>
+<dialog id="invite-guide" aria-labelledby="invite-guide-title"><form method="dialog"><h2 id="invite-guide-title">🏐 배구 대결에 초대받았어요!</h2><p>먼저 대표할 학교를 선택해 주세요. 학교 선택이 끝나면 <strong>초대받은 대결 참가</strong> 버튼을 눌러야 상대와 연결됩니다.</p><button type="submit" autofocus>학교 선택하러 가기</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/arcade-leaderboard-v1.js?v=11115-outcome"></script>
 <script src="js/arcade-school-picker-v1.js?v=11116-recommend-fix-11122-clarity"></script>
-<script type="module" src="js/volleyball-pvp/boot.mjs"></script>
+<script type="module" src="js/volleyball-pvp/boot.mjs?v=1290701"></script>
 </body></html>
