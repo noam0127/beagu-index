@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.00.00",
-  "name": "길을 여는 코트",
-  "summary": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.00-remote-schools",
+  "version": "v1.31.04",
+  "name": "열리는 코트",
+  "summary": "열리는 코트 · 레벨별 이용 범위 및 잠금 안내 개선, 기존 참여코드 인증 팝업 연결, AI용 공개 안내 동기화, 홈 급상승 TOP10 공개 게임 트로피 · 기존 권한·서버 유지",
+  "branch": "feature/v1.31.04-level-access-independent",
   "baseline": {
-    "version": "v1.29.09.00",
-    "sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353"
+    "version": "v1.31.00.00",
+    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
   },
-  "scope_type": "remote-school-designations",
+  "scope_type": "level-access-guidance",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
