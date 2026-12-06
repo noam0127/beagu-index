@@ -484,8 +484,7 @@ Deno.serve(async(req:Request)=>{
   const detailedKeys=new Set([
     'vice_principals','lead_teachers','classrooms','gym_spaces','cafeterias',
     'teacher_support_spaces','land_area','playground_area','admin_employees',
-    'school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio',
-    'september_participation_rate'
+    'school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio'
   ]);
   const vettedCategories:Record<string,Set<string>>={
     establishment_type:new Set(['국립','공립','사립']),
@@ -496,7 +495,7 @@ Deno.serve(async(req:Request)=>{
   const addFact=(year:number,fact_key:string,label:string,value:string,sourceYear:number,unit:string,category:boolean)=>{
     if(![2024,2025].includes(year)||!/^.{1,60}$/.test(label)||!/^.{1,60}$/.test(value)||/[<>\r\n]/.test(label+value))return;
     // Unified Lv.1: approved official school facts only, never raw teacher surveys.
-    const required=fact_key==='district_housing_price_mean'?2:(basicKeys.has(fact_key)||detailedKeys.has(fact_key))?1:99;
+    const required=['district_housing_price_mean','september_participation_rate'].includes(fact_key)?2:(basicKeys.has(fact_key)||detailedKeys.has(fact_key))?1:99;
     if(required>level)return;
     let bucket=facts.find(x=>x.year===year&&x.access_level===required);
     if(!bucket){bucket={year,access_level:required,summary:{metrics:[]}};facts.push(bucket)}
@@ -516,6 +515,7 @@ Deno.serve(async(req:Request)=>{
     if(!Number.isFinite(n)||n<0||n>cap)continue;
     const unit=typeof fact.unit==='string'&&fact.unit.length<=5?fact.unit:'';
     const k=String(fact.fact_key);
+    if(k==='september_participation_rate'&&(level!==2||y!==2025||Number(fact.source_year)!==2023||unit!=='%'||fact.fact_value==null||n>100))continue;
     // Missing values are never treated as X.
     if(k==='vice_principals'){
       if(Number.isInteger(n))addFact(y,k,'교감 2인 이상',n>=2?'O':'X',Number(fact.source_year),'',false);
