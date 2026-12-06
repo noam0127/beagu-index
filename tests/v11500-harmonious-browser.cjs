@@ -166,14 +166,26 @@ const server=http.createServer((req,res)=>{
   }
   if(!robot&&interactive&&(!unifiedLauncher||[390,1280].includes(width))){
    if(unifiedLauncher){
-    current='theme persistence '+width+'px';try{
-     await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});await page.locator('#beagu-nav-toggle').click();
-     const theme=page.locator('#beaguThemeMode');await theme.selectOption('dark');strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'dark');
-     await page.goto(origin+'/statistics.html',{waitUntil:'domcontentloaded'});strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'dark');
-     await page.locator('#beagu-nav-toggle').click();await theme.selectOption('light');strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
-     await theme.selectOption('system');strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'system');
-     await page.keyboard.press('Escape');await page.locator('#beagu-primary-nav').waitFor({state:'hidden'});
-     console.log('PASS persisted theme and launcher '+width+'px');
+    current='fixed light and complete launcher '+width+'px';try{
+     await page.emulateMedia({colorScheme:'dark'});
+     await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
+     await page.evaluate(()=>localStorage.setItem('beagu-ui-theme-v1','dark'));
+     await page.reload({waitUntil:'domcontentloaded'});
+     strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
+     strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'light');
+     await page.locator('#beagu-nav-toggle').click();
+     const menu=page.locator('#beagu-primary-nav');
+     strictAssert.deepEqual(await menu.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),mobileVisible);
+     strictAssert.equal(await menu.locator('.beagu-theme-setting,#beaguThemeMode').count(),0);
+     strictAssert.ok(await menu.locator('a:visible').evaluateAll(as=>as.every(a=>getComputedStyle(a,'::before').getPropertyValue('mask-image')!=='none')));
+     await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+     await page.goto(origin+'/statistics.html',{waitUntil:'domcontentloaded'});
+     strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
+     await page.emulateMedia({colorScheme:'light'});
+     strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
+     await page.evaluate(()=>localStorage.removeItem('beagu-ui-theme-v1'));
+     await page.emulateMedia({colorScheme:null});
+     console.log('PASS fixed light and complete launcher '+width+'px');
     }catch(e){record(e)}
    }
    for(const file of ['index.html','search.html','statistics.html']){

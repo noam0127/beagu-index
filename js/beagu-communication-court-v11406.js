@@ -12,7 +12,8 @@ var home=links.find(function(a){return a.getAttribute('href')==='index.html';});
 var compare=links.find(function(a){return a.getAttribute('href')==='statistics.html';});
 var play=links.find(function(a){return a.getAttribute('href')==='games.html';});
 var challenge=links.find(function(a){return a.getAttribute('href')==='challenge.html';});
-var community=links.find(function(a){return a.classList.contains('beagu-community-link');});
+var community=links.find(function(a){return a.classList.contains('beagu-community-link')||a.getAttribute('href')==='https://www.youtube.com/@CaribeManatee/community';});
+if(!community){community=document.createElement('a');community.href='https://www.youtube.com/@CaribeManatee/community';community.className='beagu-community-link';community.target='_blank';community.rel='noopener noreferrer';nav.appendChild(community);links.push(community);}
 var brand=inner.querySelector(':scope > a.beagu-unified-brand');
 if(brand&&!brand.classList.contains('beagu-wordmark')){brand.classList.add('beagu-wordmark');brand.classList.remove('mbti-brand');brand.setAttribute('aria-label','배구지수 BAEGUINDEX 홈으로 이동');var word=document.createElement('span');word.className='beagu-unified-name';word.textContent='BAEGU';var accent=document.createElement('span');accent.className='beagu-unified-name-accent';accent.textContent='INDEX';word.append(accent);brand.replaceChildren(word);}
 if(home){home.textContent='검색';home.setAttribute('aria-label','검색 · 홈');if(brand)brand.setAttribute('href',home.getAttribute('href'));}
@@ -75,21 +76,17 @@ var count=document.getElementById('beagu-qna-count');
 function filter(){var q=input.value.trim().toLocaleLowerCase('ko');var n=0;Array.from(document.querySelectorAll('[data-beagu-qna]')).forEach(function(e){var match=!q||e.textContent.toLocaleLowerCase('ko').includes(q);e.hidden=!match;if(match)n++;});if(count)count.textContent=n+'개 질문';}
 input.addEventListener('input',filter);document.addEventListener('beagu-qna-updated',filter);filter();
 })();
-/* v1.31.00: local-only theme preference; honor legacy same-origin color-scheme
-   media rules without cloning stylesheets, polling, or modifying access controls. */
+/* Fixed light presentation: ignore old saved preferences and OS color mode.
+   Reuse the existing same-origin stylesheet media normalization; no new requests. */
 (function(){
 'use strict';
-var root=document.documentElement,key='beagu-ui-theme-v1',system=matchMedia('(prefers-color-scheme: dark)'),allowed=['light','dark','system'],originals=new WeakMap(),mode='system';
-try{var saved=localStorage.getItem(key);if(allowed.includes(saved))mode=saved;}catch(_){}
-function setMedia(media){if(!media)return;var original=originals.get(media)||media.mediaText;if(!/prefers-color-scheme\s*:/i.test(original))return;originals.set(media,original);var next=mode==='system'?original:original.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi,function(_,color){return color.toLowerCase()===mode?'(min-width: 0px)':'(max-width: 0px) and (min-width: 1px)';});try{if(media.mediaText!==next)media.mediaText=next;}catch(_){}}
+var root=document.documentElement,mode='light',originals=new WeakMap();
+function setMedia(media){if(!media)return;var original=originals.get(media)||media.mediaText;if(!/prefers-color-scheme\s*:/i.test(original))return;originals.set(media,original);var next=original.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi,function(_,color){return color.toLowerCase()===mode?'(min-width: 0px)':'(max-width: 0px) and (min-width: 1px)';});try{if(media.mediaText!==next)media.mediaText=next;}catch(_){}}
 function scanRules(rules){for(var i=0;i<rules.length;i++){var rule=rules[i];if(rule.media)setMedia(rule.media);try{if(rule.styleSheet)scanSheet(rule.styleSheet);else if(rule.cssRules)scanRules(rule.cssRules);}catch(_){}}}
 function scanSheet(sheet){try{setMedia(sheet.media);scanRules(sheet.cssRules);}catch(_){}}
-function apply(){root.dataset.beaguTheme=mode==='system'?(system.matches?'dark':'light'):mode;root.dataset.beaguThemePreference=mode;root.style.colorScheme=root.dataset.beaguTheme;for(var i=0;i<document.styleSheets.length;i++)scanSheet(document.styleSheets[i]);var select=document.getElementById('beaguThemeMode');if(select)select.value=mode;}
-function install(){var nav=document.querySelector('#beagu-primary-nav');if(!nav||document.getElementById('beaguThemeMode'))return;var row=document.createElement('label');row.className='beagu-theme-setting';row.htmlFor='beaguThemeMode';var label=document.createElement('span');label.textContent='화면 설정';var select=document.createElement('select');select.id='beaguThemeMode';select.setAttribute('aria-label','화면 모드 선택');for(var item of [['system','시스템'],['light','라이트'],['dark','다크']]){var option=document.createElement('option');option.value=item[0];option.textContent=item[1];select.append(option);}select.value=mode;select.addEventListener('change',function(){if(!allowed.includes(select.value))return;mode=select.value;try{localStorage.setItem(key,mode);}catch(_){}apply();});row.append(label,select);nav.append(row);}
-apply();install();
-document.addEventListener('DOMContentLoaded',function(){apply();install();},{once:true});
+function apply(){root.dataset.beaguTheme=mode;root.dataset.beaguThemePreference=mode;root.style.colorScheme=mode;for(var i=0;i<document.styleSheets.length;i++)scanSheet(document.styleSheets[i]);document.querySelectorAll('.beagu-theme-setting').forEach(function(row){row.remove();});}
+apply();
+document.addEventListener('DOMContentLoaded',apply,{once:true});
 document.addEventListener('load',function(e){if(e.target?.matches?.('link[rel="stylesheet"]')&&e.target.sheet)scanSheet(e.target.sheet);},true);
-function onSystem(){if(mode==='system')apply();}if(system.addEventListener)system.addEventListener('change',onSystem);else system.addListener(onSystem);
-window.addEventListener('storage',function(e){if(e.key===key||e.key===null){mode=allowed.includes(e.newValue)?e.newValue:'system';apply();}});
-window.addEventListener('pageshow',function(){try{var v=localStorage.getItem(key);mode=allowed.includes(v)?v:'system';}catch(_){}apply();});
+window.addEventListener('pageshow',apply);
 })();
