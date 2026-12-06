@@ -12,6 +12,12 @@ import {projectAutomaticGeography2026} from './edited-geography-2026-v1.mjs';
 const idOK=x=>typeof x==='string'&&/^[A-Z0-9]{7}$/.test(x);
 const fail=reason=>{throw Error('OPEN_COURT_INGEST_'+reason)};
 const sha256=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
+// Counts only; never return school identifiers or private response data.
+export function inspectOpenCourtCohort(sourceIds,editionRows){
+ const source=new Set(sourceIds),edition=new Set(editionRows.map(r=>r.school_id));
+ let common=0;for(const id of source)if(edition.has(id))common++;
+ return {source:source.size,published:edition.size,common,sourceOnly:source.size-common,publishedOnly:edition.size-common};
+}
 export async function handleOpenCourtHourly({payload,admin,certifiedBasics,scopePolicy,verifiedScopeRevision,enabled=false,now=Date.now()}){
  if(!enabled)return {status:'AUTO_DISABLED'};
  if(!payload||payload.kind!=='OPEN_COURT_HOURLY_V2'||Object.keys(payload).sort().join(',')!=='kind,mbtiComplete,qaCounts,questionSnapshot,vi13')fail('ENVELOPE');
@@ -32,12 +38,23 @@ export async function handleOpenCourtHourly({payload,admin,certifiedBasics,scope
  if(editionRows.length>=7000||new Set(editionRows.map(x=>x.school_id)).size!==editionRows.length)fail('EDITION_SCOPE');
  const latest=editionRows.reduce((m,r)=>Math.max(m,Date.parse(r.reviewed_at||r.imported_at)||0),0);
  if(latest&&now-latest<3600000)return {status:'SKIPPED_HOURLY'};
+ // Preserve all existing published schools. Do not substitute VI13-only
+ // membership or silently drop a school from the complete source cohort.
+ const coverage=inspectOpenCourtCohort(ids,editionRows);
+ if(coverage.publishedOnly>0)return {status:'PUBLISHED_SCHOOL_SOURCE_MISSING',counts:coverage};
  const directory=new Map();
  for(let i=0;i<ids.length;i+=150){
   const batch=ids.slice(i,i+150);
   const {data,error}=await admin.from('schools').select('school_id,sido_standard,support_office,school_name,establishment,address,status,school_kind').in('school_id',batch);
   if(error||!Array.isArray(data)||data.length!==batch.length)fail('DIRECTORY');
-  for(const row of data)directory.set(String(row.school_id),row);
+  // A count match is not enough: reject duplicate or foreign IDs before matrix construction.
+  const expected=new Set(batch);
+  for(const row of data){
+   const id=String(row.school_id);
+   if(!expected.delete(id)||directory.has(id))fail('DIRECTORY_IDENTITY');
+   directory.set(id,row);
+  }
+  if(expected.size)fail('DIRECTORY_IDENTITY');
  }
  // The fresh full-question/VI13/MBTI envelope was generated from one private source read.
  // Existing validator and exact scoring are reused, not a synthetic reconstruction from QA counts.
