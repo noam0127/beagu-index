@@ -27,6 +27,46 @@ for(const engine of [chromium,webkit]){
  await page.getByText(/1개교 편집본 등록 완료/).waitFor();
  const result=await page.evaluate(()=>({payloads,calls}));assert.equal(result.calls[0],true);assert.equal(result.payloads.find(p=>p.action==='edited_2026_publish_snapshot')?.comparisonReview,'CONFIRM_REVIEWED_COMPARISONS');assert(!JSON.stringify(result.payloads).includes('synthetic-google'));
  await page.evaluate(()=>Beagu2026ReviewAdmin.reset());assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
+
+ // Reuse this existing local fixture/browser for search presentation regressions.
+ const regionSource=read('js/beagu-region-explore-v11510.js');
+ if(regionSource.includes('dataset.beaguExploreState')){
+  const regionCss=read('styles/beagu-region-explore-v11510.css');
+  await page.setViewportSize({width:320,height:844});
+  await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><select id="regionSelect"><option value="부산">부산</option><option value="재외한국학교">재외한국학교</option></select><select id="officeSelect"><option value="">전체</option><option value="A" selected>지원청 A</option></select><div id="fixture"></div>');
+  await page.addStyleTag({content:regionCss});
+  await page.addScriptTag({content:regionSource});
+  await page.evaluate(()=>{window.retries=0;window.expands=0;BeaguRegionExplore.loading(document.querySelector('#fixture'))});
+  assert.equal(await page.locator('[data-beagu-explore-state="loading"] .beagu-explore-skeleton').count(),3);
+  assert.equal(await page.locator('.beagu-explore-skeleton-group').getAttribute('aria-hidden'),'true');
+  assert.match(await page.locator('.beagu-explore-state-title').innerText(),/검색하고 있습니다/);
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'region',()=>window.expands++));
+  assert.equal(await page.locator('[data-beagu-explore-state="empty"]').count(),1);
+  assert.equal(await page.locator('[role=status]').innerText(),'검색 결과가 없습니다.');
+  await page.getByRole('button',{name:'전체 교육지원청 검색',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.expands),1);
+  await page.selectOption('#regionSelect','재외한국학교');
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'region',()=>window.expands++));
+  assert.equal(await page.getByRole('button',{name:'전체 국가 검색',exact:true}).count(),1);
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'name',()=>window.expands++));
+  assert.equal(await page.locator('#fixture button').count(),0);
+  await page.evaluate(()=>BeaguRegionExplore.error(document.querySelector('#fixture'),()=>window.retries++));
+  assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),1);
+  const retry=page.getByRole('button',{name:'다시 시도',exact:true});
+  assert.ok((await retry.boundingBox()).height>=44);
+  await retry.focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>window.retries),1);
+  for(const colorScheme of ['light','dark']){
+   await page.emulateMedia({colorScheme});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const bg=await page.locator('[data-beagu-explore-state="error"]').evaluate(e=>getComputedStyle(e).backgroundColor);
+   assert.equal(bg,colorScheme==='dark'?'rgb(57, 43, 34)':'rgb(255, 247, 237)');
+  }
+  await page.evaluate(()=>BeaguRegionExplore.loading(document.querySelector('#fixture')));
+  assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),0);
+  console.log('PASS distinct search states, unchanged expand/retry actions and mobile contrast in '+engine.name());
+ }
+
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
