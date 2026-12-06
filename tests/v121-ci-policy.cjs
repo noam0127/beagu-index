@@ -53,3 +53,23 @@ for(const [i,w] of WORKFLOWS.entries())if(!selected.includes(w.id))for(const j o
 const limited=make(runs,skips,undefined,selected);assert.equal(limited.developmentChecksPassed,true);assert.ok(limited.skippedJobs>0);assert.equal(limited.releaseEligible,false);
 assert.equal(make(runs,jobFixture,undefined,selected).developmentChecksPassed,false);
 console.log('PASS exact SHA development evidence, 36/37 stale baseline, scope skips, job/attempt mismatch rejection; no release authorization');
+
+// R9: metrics do not mistake missing times, partial samples or repeated runs for costs.
+const metrics=require('../scripts/release-manager/ci-v121-metrics.cjs');
+assert.deepEqual(metrics.stats([null,0,10,20,NaN]),{n:3,mean:10,p50:10,p95:20,max:20,total:30});
+assert.equal(metrics.sec(null,'2026-01-01T00:01:00Z'),null);
+assert.equal(metrics.sec('2026-01-01T00:01:00Z','2026-01-01T00:00:00Z'),null);
+const sampleTime={created_at:'2026-01-01T00:00:00Z',run_started_at:'2026-01-01T00:00:05Z',updated_at:'2026-01-01T00:01:05Z',pull_requests:[{number:517,head:{sha},base:{sha:base}}]};
+const metricRuns=runs.map(r=>({...r,...sampleTime}));
+const repeat={...metricRuns[0],id:99,run_attempt:2};
+const fork={...metricRuns[1],id:100,head_repository:{full_name:'other/repo'}};
+const m=metrics.summarize({total_count:200,workflow_runs:[...metricRuns,repeat,fork]},jobFixture);
+assert.equal(m.sample.official,7);assert.equal(m.sample.other,1);
+assert.equal(m.repeatedRunExcess,1);assert.equal(m.groups[0].attemptsAboveOne,1);
+assert.equal(m.groups[0].dispatchDelaySeconds.n,1);assert.equal(m.groups[0].elapsedProxySeconds.mean,60);
+assert.equal(m.jobSamples.length,6);assert.equal(m.jobSamples[0].jobQueueSeconds.n,0);
+assert.throws(()=>metrics.summarize({total_count:2,workflow_runs:[repeat,repeat]}));
+assert.throws(()=>metrics.summarize({total_count:0,workflow_runs:[repeat]}));
+const wrongJobs=structuredClone(jobFixture);wrongJobs[1].jobs[0].run_attempt=2;
+assert.deepEqual(metrics.summarize({total_count:6,workflow_runs:metricRuns},wrongJobs).excludedJobSamples,['1']);
+console.log('PASS bounded CI metrics, missing time, repeat identity, retry and wrong-attempt evidence');
