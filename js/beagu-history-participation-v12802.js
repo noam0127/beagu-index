@@ -92,7 +92,7 @@ function renderResearch(p,d){
  note(p,'자발적으로 참여한 교사의 응답을 분석한 결과로, 전체 교사의 의견을 대표하지는 않습니다. 문항별 유효 응답 수는 다르며, 자유입력과 미응답은 분석에서 제외했습니다.');
 }
 const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
-// Optional, separately verified public aggregate in the existing static history file.
+// Optional, separately verified public aggregate embedded in survey.html. Historical JSON stays unchanged.
 // Never fetch the deferred live detail or use a school roster as a denominator.
 const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 function validCurrentParticipation(p){
@@ -114,17 +114,17 @@ function renderCurrentParticipation(p){
 }
 async function start(){
  try{
-  const response=await fetch('data/history-participation-v12802.json?v=13502-record-map-r3',{cache:'no-cache',credentials:'same-origin'});
+  const response=await fetch('data/history-participation-v12802.json?v=1290709r2',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('snapshot');
   const d=await response.json();if(!valid(d))throw Error('invalid snapshot');
-  renderCurrentParticipation(d.currentParticipation);
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');
   const body=make('div','tc-ha-body');body.id='tc-ha-content';
   const buttons=views.map(([label],i)=>{const b=make('button','',label);b.type='button';b.setAttribute('aria-controls',body.id);b.addEventListener('click',()=>draw(i));nav.append(b);return b;});
   function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.replaceChildren();views[i][1](body,d);}
   root.replaceChildren(nav,body,make('p','tc-note','집계 확인일 '+d.asOf+' · 과거 조사 문항 및 산식이 달라 종합지수 연도별 증감은 비교하지 않습니다.'));
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
- }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;renderCurrentParticipation(null);}
+ }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;}
 }
+try{renderCurrentParticipation(JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null'));}catch(_){renderCurrentParticipation(null);}
 void start();
 })();
