@@ -10,3 +10,5 @@ button.bi-mbti-inline__chip{cursor:pointer;touch-action:manipulation}
 .bi-mbti-inline__chip[data-group=sp]{background:#fbf0d2;color:#795813;border-color:#e7d29a}
 
 a.bi-mbti-inline__chip[data-kind=type]{cursor:pointer;text-decoration:underline;text-underline-offset:2px;touch-action:manipulation}
+
+.bi-mbti-inline__chip[data-kind=type]{white-space:normal;overflow-wrap:anywhere;flex-shrink:1;text-align:center}

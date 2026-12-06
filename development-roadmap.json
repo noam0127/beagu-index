@@ -3746,6 +3746,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 170,
+      "version": "v1.31.14",
+      "name": "개성 있는 학교",
+      "scope": "개성 있는 학교 · 유형명과 MBTI 병기, 16개 유형별 감성문구 및 둘러보기 버튼, 학교 찾기·수동 통계 새로고침·목록 돌아가기 문구 제거 · 기존 집계·인증·캐릭터 유지 · 공통 테마·메뉴 #500 연계, 신규 API·CI 없음",
+      "scope_type": "school-mbti-design",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.31.14-school-mbti-integrated",
+      "baseline_sha": "88f8987c7aa5d3353fba60253addffe112147366",
+      "dependencies": [
+        "v1.31.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
