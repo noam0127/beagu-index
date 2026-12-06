@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.00.00",
-  "name": "길을 여는 코트",
-  "summary": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.00-remote-schools",
+  "version": "v1.31.01",
+  "name": "조화로운 코트",
+  "summary": "조화로운 코트 · 라이트·다크·시스템 화면 설정과 로컬 저장, 모바일·데스크톱 공통 9점 메뉴·영문 로고·인증 팝업 정렬, 좋아요 포인터 안내 및 공통 화면 대비 개선 · 길을 여는 코트와 기존 권한·게임·서버 유지, 신규 CI·Chromium 없음",
+  "branch": "feature/v1.31.01-harmonious-court",
   "baseline": {
-    "version": "v1.29.09.00",
-    "sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353"
+    "version": "v1.31.00.00",
+    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
   },
-  "scope_type": "remote-school-designations",
+  "scope_type": "harmonious-court",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
