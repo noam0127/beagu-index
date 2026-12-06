@@ -3654,6 +3654,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 166,
+      "version": "v1.31.00.00",
+      "name": "길을 여는 코트",
+      "scope": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
+      "scope_type": "remote-school-designations",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.31.00-remote-schools",
+      "baseline_sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353",
+      "dependencies": [
+        "v1.29.09.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

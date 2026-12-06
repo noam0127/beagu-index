@@ -1010,6 +1010,23 @@
     heading.textContent=all2026?'2026 학교 기본정보':'학교 기본정보';
     heading.title=official?'학교알리미 2026 공식 자료':ranked?'2026년 정적 공개 자료 기준':status==='UNAVAILABLE'?'2026 공식자료 조회 실패':status==='LOADING'?'2026 공식자료 확인 중':'확인된 기준연도의 세 가지 지표만 표시';
   }
+  function paintRemoteSchoolDesignation(card,designation){
+    card.querySelector('[data-beagu-remote-designation]')?.remove();
+    if(viewerTier!==2||card.dataset.accessLevel!=='2')return;
+    const labels={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+    if(typeof designation!=='string'||!Object.hasOwn(labels,designation))return;
+    const facts=card.querySelector('.glory-facts');if(!facts)return;
+    const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[designation]);
+    line.dataset.beaguRemoteDesignation='1';
+    line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
+    facts.after(line);
+  }
+  function clearRemoteSchoolDesignations(){
+    document.querySelectorAll('[data-beagu-remote-designation]').forEach(el=>el.remove());
+  }
+  window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
+  window.addEventListener('pagehide',clearRemoteSchoolDesignations);
+  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))clearRemoteSchoolDesignations();});
   let honorBatchGeneration=0;
   function invalidateHonorBatch(){honorBatchGeneration++;document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());}
   window.addEventListener('pagehide',invalidateHonorBatch);
@@ -1078,8 +1095,11 @@
       if([1,2].includes(viewerTier)){
         for(const card of $('results').querySelectorAll('.school-card')){
           const id=card.dataset.schoolId;
-          if(ids.includes(id))renderOfficial2026(card,result.official2026?.[id]||null,
-            result.official2026_status==='UNAVAILABLE'?'UNAVAILABLE':'OK',list.find(s=>String(s.school_id)===id));
+          if(ids.includes(id)){
+            renderOfficial2026(card,result.official2026?.[id]||null,
+              result.official2026_status==='UNAVAILABLE'?'UNAVAILABLE':'OK',list.find(s=>String(s.school_id)===id));
+            paintRemoteSchoolDesignation(card,viewerTier===2?result.remoteSchoolDesignations2026?.[id]:undefined);
+          }
         }
       }
     }).catch(err=>{
@@ -1090,7 +1110,10 @@
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
       if([1,2].includes(viewerTier))for(const card of $('results').querySelectorAll('.school-card'))
-        if(ids.includes(card.dataset.schoolId))renderOfficial2026(card,null,'UNAVAILABLE',list.find(s=>String(s.school_id)===card.dataset.schoolId));
+        if(ids.includes(card.dataset.schoolId)){
+          renderOfficial2026(card,null,'UNAVAILABLE',list.find(s=>String(s.school_id)===card.dataset.schoolId));
+          paintRemoteSchoolDesignation(card,undefined);
+        }
     });
   }
   function yearlyPercentileHistory(school,tier){

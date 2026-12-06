@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.09.00",
-  "name": "나란한 코트",
-  "summary": "나란한 코트 · 지역검색·학교비교·플레이 공통 상단 배너(모바일 140px·데스크톱 160px), 감성 문구 및 배구공 SVG, 밝은/어두운 화면 지원 · 기존 기능·권한 유지, 신규 CI·서버 없음",
-  "branch": "feature/v1.29.09.00-aligned-heroes",
+  "version": "v1.31.00.00",
+  "name": "길을 여는 코트",
+  "summary": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
+  "branch": "feature/v1.31.00-remote-schools",
   "baseline": {
-    "version": "v1.29.08.00",
-    "sha": "90769d4cafdf96d4e878e2cd5f034cd3dd4e2c54"
+    "version": "v1.29.09.00",
+    "sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353"
   },
-  "scope_type": "aligned-heroes",
+  "scope_type": "remote-school-designations",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -1,0 +1,2388 @@
+{
+  "source": "https://law.go.kr/LSW/flDownload.do?flSeq=160596283",
+  "effective_date": "2026-03-01",
+  "status": "draft_transcription_pending_full_verification",
+  "notes": "Mixed elementary/middle combined Gageodo campus row excluded from automatic mapping; branches must never roll up to main schools. Only exact matches by region, city and full school name. Not production approved.",
+  "rows": [
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "가거도초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "흑산초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "흑산초등학교흑산동분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "흑산초등학교홍도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "도초초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "비금초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "비금동초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "신의초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "장산초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "하의초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "거문초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "돌산초등학교두라분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "여남초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "화정초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "경호초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "고흥군",
+      "school_name": "녹동초등학교시산분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "영광군",
+      "school_name": "염산초등학교낙월분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "넙도초등학교서리분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "청산초등학교모도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "금당초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "넙도초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "생영초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "소안초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "금일초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "금일동초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "노화초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "노화북초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "노화중앙초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "보길초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "보길동초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "완도군",
+      "school_name": "청산초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "진도군",
+      "school_name": "의신초등학교모도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "진도군",
+      "school_name": "진도서초등학교가사도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "진도군",
+      "school_name": "조도초등학교거차분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "진도군",
+      "school_name": "조도초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "전남",
+      "city": "해남군",
+      "school_name": "어란진초등학교어불분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "경북",
+      "city": "울릉군",
+      "school_name": "천부초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경북",
+      "city": "울릉군",
+      "school_name": "남양초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경북",
+      "city": "울릉군",
+      "school_name": "울릉초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경북",
+      "city": "울릉군",
+      "school_name": "저동초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "인천남부초등학교이작분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "덕적초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "인천삼목초등학교장봉분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "인천용현남초등학교자월분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "인천공항초등학교신도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "오천초등학교삽시분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "청룡초등학교장고분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "청파초등학교외연도분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "충남",
+      "city": "당진시",
+      "school_name": "삼봉초등학교난지분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "전북",
+      "city": "부안군",
+      "school_name": "위도초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경남",
+      "city": "통영시",
+      "school_name": "욕지초등학교연화분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "경남",
+      "city": "통영시",
+      "school_name": "사량초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경남",
+      "city": "통영시",
+      "school_name": "욕지초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "경남",
+      "city": "통영시",
+      "school_name": "한산초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "서귀포시",
+      "school_name": "가파초등학교마라분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "서귀포시",
+      "school_name": "가파초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "제주시",
+      "school_name": "추자초등학교",
+      "branch": false
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "제주시",
+      "school_name": "추자초등학교신양분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "제주시",
+      "school_name": "한림초등학교비양분교장",
+      "branch": true
+    },
+    {
+      "type": "도서",
+      "region": "제주",
+      "city": "제주시",
+      "school_name": "우도초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "기린초등학교진동분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "용대초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "월학초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "한계초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "하남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "귀둔초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "예미초등학교운치분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "정선초등학교가수분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "백전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "갈래초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "고한초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "증산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "남선초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "남평초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "북평초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "사북초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "예미초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "함백초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "여량초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "봉양초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "정선초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "벽탄초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "정선군",
+      "school_name": "화동초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "강릉시",
+      "school_name": "숲실초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "고성군",
+      "school_name": "도학초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "삼척시",
+      "school_name": "오저초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "삼척시",
+      "school_name": "하장초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "삼척시",
+      "school_name": "도계초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "삼척시",
+      "school_name": "장원초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "삼척시",
+      "school_name": "흥전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "양양군",
+      "school_name": "상평초등학교공수전분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "양양군",
+      "school_name": "현성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "양양군",
+      "school_name": "회룡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "양양군",
+      "school_name": "상평초등학교오색분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "춘천시",
+      "school_name": "추곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "춘천시",
+      "school_name": "지촌초등학교지암분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "춘천시",
+      "school_name": "송화초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "미동초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "동점초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "함태초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "삼성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "장성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "태백초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "철암초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "통리초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "태서초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "황지중앙초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "상장초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "태백시",
+      "school_name": "황지초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "거문초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "도성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "대관령초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "안미초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "계촌초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "면온초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "평창군",
+      "school_name": "속사초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "원당초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "율전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "창촌초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "대곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "한서초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "모곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "반곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "삼생초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "홍천군",
+      "school_name": "서석초등학교청량분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "횡성군",
+      "school_name": "춘당초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "횡성군",
+      "school_name": "강림초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "횡성군",
+      "school_name": "유현초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "횡성군",
+      "school_name": "서원초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "횡성군",
+      "school_name": "안흥초등학교덕천분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "영월군",
+      "school_name": "옥동초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "영월군",
+      "school_name": "무릉초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "영월군",
+      "school_name": "마차초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "영월군",
+      "school_name": "녹전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "영월군",
+      "school_name": "구래초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "원주시",
+      "school_name": "비두초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "원주시",
+      "school_name": "황둔초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "원주시",
+      "school_name": "산현초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "화천군",
+      "school_name": "실내초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "화천군",
+      "school_name": "다목초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "강원",
+      "city": "화천군",
+      "school_name": "산양초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "가평군",
+      "school_name": "목동초등학교명지분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "가평군",
+      "school_name": "미원초등학교장락분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "가평군",
+      "school_name": "방일초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "양평군",
+      "school_name": "양동초등학교고송분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "양평군",
+      "school_name": "정배초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "여주시",
+      "school_name": "북내초등학교도전분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "여주시",
+      "school_name": "이포초등학교하호분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경기",
+      "city": "포천시",
+      "school_name": "포천삼정초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "봉화군",
+      "school_name": "소천초등학교두음분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "봉화군",
+      "school_name": "석포초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "봉화군",
+      "school_name": "소천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "봉화군",
+      "school_name": "재산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "봉화군",
+      "school_name": "서벽초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "상주시",
+      "school_name": "화북초등학교입석분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "상주시",
+      "school_name": "화북초등학교용화분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "상주시",
+      "school_name": "은척초등학교무릉분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "상주시",
+      "school_name": "화북초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "안동시",
+      "school_name": "길안초등학교길송분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "안동시",
+      "school_name": "녹전초등학교원천분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "안동시",
+      "school_name": "신성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "영덕군",
+      "school_name": "창수초등학교인천분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "울진군",
+      "school_name": "삼근초등학교옥방분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "울진군",
+      "school_name": "삼근초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "울진군",
+      "school_name": "부구초등학교삼당분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "영천시",
+      "school_name": "자천초등학교보현분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "의성군",
+      "school_name": "안평초등학교신평분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "포항시",
+      "school_name": "죽장초등학교상옥분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "포항시",
+      "school_name": "죽장초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "고령군",
+      "school_name": "개진초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "고령군",
+      "school_name": "우곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "김천시",
+      "school_name": "지례초등학교부항분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "김천시",
+      "school_name": "아천초등학교능치분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "김천시",
+      "school_name": "증산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "가은초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "농암초등학교청화분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "동로초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "동성초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "당포초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "문경초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "신기초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "문경시",
+      "school_name": "점촌북초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "성주군",
+      "school_name": "월항초등학교지방분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "영양군",
+      "school_name": "수비초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "영양군",
+      "school_name": "일월초등학교청기분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "예천군",
+      "school_name": "상리초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "청송군",
+      "school_name": "부남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경북",
+      "city": "청송군",
+      "school_name": "이전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "양산시",
+      "school_name": "원동초등학교이천분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "하동군",
+      "school_name": "묵계초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "하동군",
+      "school_name": "화개초등학교왕성분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "하동군",
+      "school_name": "갈육초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "거제시",
+      "school_name": "동부초등학교율포분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "거제시",
+      "school_name": "명사초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "거제시",
+      "school_name": "창호초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "거제시",
+      "school_name": "칠천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "거창군",
+      "school_name": "고제초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "김해시",
+      "school_name": "용산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "밀양시",
+      "school_name": "산동초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "밀양시",
+      "school_name": "산내남명초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "산청군",
+      "school_name": "신천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "산청군",
+      "school_name": "오부초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "의령군",
+      "school_name": "남산초등학교궁류분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "의령군",
+      "school_name": "낙서초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "의령군",
+      "school_name": "부림초등학교봉수분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "의령군",
+      "school_name": "유곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "창녕군",
+      "school_name": "부곡초등학교학포분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "창원시",
+      "school_name": "구산초등학교구서분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "창원시",
+      "school_name": "하천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "통영시",
+      "school_name": "산양초등학교풍화분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "함양군",
+      "school_name": "마천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "함양군",
+      "school_name": "금반초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "경남",
+      "city": "합천군",
+      "school_name": "초계초등학교덕곡분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "대구",
+      "city": "군위군",
+      "school_name": "의흥초등학교석산분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "울산",
+      "city": "울주군",
+      "school_name": "상북초등학교소호분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "해명초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "대전",
+      "city": "유성구",
+      "school_name": "남선초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "가곡초등학교보발분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "가곡초등학교대곡분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "어상천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "영춘초등학교별방분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "영춘초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "단양군",
+      "school_name": "대가초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "제천시",
+      "school_name": "한송초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "제천시",
+      "school_name": "화당초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "청주시",
+      "school_name": "미원초등학교금관분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "청주시",
+      "school_name": "용담초등학교현양원분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "괴산군",
+      "school_name": "장연초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "괴산군",
+      "school_name": "송면초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "보은군",
+      "school_name": "세중초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "보은군",
+      "school_name": "회남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "영동군",
+      "school_name": "용화초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "옥천군",
+      "school_name": "동이초등학교우산분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충북",
+      "city": "충주시",
+      "school_name": "달천초등학교매현분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "금산군",
+      "school_name": "상곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "광명초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "월전초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "미산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "개화초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "성주초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "청라초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "청보초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "보령시",
+      "school_name": "옥계초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "공주시",
+      "school_name": "덕암초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "논산시",
+      "school_name": "도산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "서산시",
+      "school_name": "부석초등학교간월도분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "예산군",
+      "school_name": "수덕초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "천안시",
+      "school_name": "위례초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "충남",
+      "city": "태안군",
+      "school_name": "이원초등학교관동분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "군산시",
+      "school_name": "무녀도초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "완주군",
+      "school_name": "동상초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "고창군",
+      "school_name": "가평초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "무주군",
+      "school_name": "부당초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "무주군",
+      "school_name": "부남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "무주군",
+      "school_name": "구천초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "무주군",
+      "school_name": "괴목초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "순창군",
+      "school_name": "동산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "순창군",
+      "school_name": "시산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "장수군",
+      "school_name": "번암초등학교동화분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "정읍시",
+      "school_name": "수곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전북",
+      "city": "진안군",
+      "school_name": "송풍초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "고흥군",
+      "school_name": "녹동초등학교소록도분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "고흥군",
+      "school_name": "영남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "광양시",
+      "school_name": "다압초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "무안군",
+      "school_name": "일로초등학교청망분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "보성군",
+      "school_name": "노동초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "순천시",
+      "school_name": "외서초등학교송광분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "순천시",
+      "school_name": "외서초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "안좌초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "암태초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "임자남초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "임자초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "자은초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "증도초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "신안군",
+      "school_name": "팔금초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "상암초등학교묘도분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "여수시",
+      "school_name": "안일초등학교백야분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "진도군",
+      "school_name": "의신초등학교접도분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "동면초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "아산초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "화순초등학교이서분교장",
+      "branch": true
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "이양초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "청풍초등학교",
+      "branch": false
+    },
+    {
+      "type": "벽지",
+      "region": "전남",
+      "city": "화순군",
+      "school_name": "한천초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "대청초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "북포초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "백령초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "옹진군",
+      "school_name": "연평초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "대월초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "교동초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "서도초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "송해초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "양사초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "하점초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "내가초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "불은초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "삼성초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "인천",
+      "city": "강화군",
+      "school_name": "명신초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "대성동초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "군내초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "마정초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "삼성초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "통일초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "탄현초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "장파초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "마지초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "적서초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "용연초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "파평초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "파양초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "웅담초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "적암초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "파주시",
+      "school_name": "연풍초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "석정초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "개곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "월곶초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "옹정초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "하성초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "김포시",
+      "school_name": "금성초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "연천군",
+      "school_name": "연천노곡초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "연천군",
+      "school_name": "백학초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "연천군",
+      "school_name": "군남초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "연천군",
+      "school_name": "연천왕산초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "경기",
+      "city": "연천군",
+      "school_name": "대광초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "양구군",
+      "school_name": "해안초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "양구군",
+      "school_name": "임당초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "양구군",
+      "school_name": "방산초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "근남초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "도창초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "김화초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "묘장초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "토성초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "청양초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "와수초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "내대초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "오덕초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "동송초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "철원군",
+      "school_name": "철원초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "고성군",
+      "school_name": "대진초등학교",
+      "branch": false
+    },
+    {
+      "type": "접적",
+      "region": "강원",
+      "city": "인제군",
+      "school_name": "서화초등학교",
+      "branch": false
+    }
+  ]
+}

@@ -34,3 +34,8 @@
 /data/class-diary* export-ignore
 /supabase/migrations/*class_diar* export-ignore
 /supabase/functions/_shared/level3-credential-v1.mjs export-ignore
+
+/dev/remote-schools-2026 export-ignore
+/dev/remote-schools-2026/** export-ignore
+/supabase/functions/_shared/remote-school-designations-2026.mjs export-ignore
+/supabase/migrations/20261206230600_remote_school_designations_2026.sql export-ignore
