@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
-<link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=11211">
+<link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=1290800">
 <script defer src="js/beagu-ai-questions-v1.js?v=11304-visualization"></script>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
@@ -128,6 +128,25 @@
           <strong>선택한 학교가 없습니다</strong><span>위에서 학교명을 검색해 추가하세요.</span><button type="button" id="compareAddFirst" class="compare-plain-button">학교 찾기</button>
           
         </div>
+        <section id="compareAiPanel" class="beagu-ai-panel compare-personal-ai" aria-labelledby="compareAiTitle">
+          <h3 id="compareAiTitle">✨ 맞춤형 AI 상담사 <small id="compareAiLevel">🔒 Lv.2 전용</small></h3>
+          <p>선생님의 교직 가치관과 성향에 맞는 학교를 찾아보세요.</p>
+          <button id="compareAiCopy" type="button" class="compare-ai-primary" aria-describedby="compareAiCopyHint">🔒 AI 학교 비교하기</button>
+          <p id="compareAiCopyHint">선택한 0개 학교의 정보와 비교 프롬프트가 복사됩니다.</p>
+          <p id="compareAiStatus" role="status" aria-live="polite"></p>
+          <textarea id="compareAiFallback" readonly hidden aria-label="직접 복사할 학교 정보와 비교 프롬프트"></textarea>
+          <div id="compareAiHandoff" hidden>
+            <p class="compare-ai-handoff">↓ 아래 AI 중 평소 자주 사용하시는 AI를 선택해 복사한 내용을 붙여넣고, 나에게 맞는 학교를 살펴보세요.</p>
+            <nav class="compare-ai-shortcuts" aria-label="외부 AI 바로가기">
+              <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+              <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+              <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+              <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot ↗</a>
+            </nav>
+            <p class="compare-ai-privacy">외부 AI에는 직접 붙여넣을 때만 자료가 전달됩니다. 해당 서비스의 저장·학습 정책을 확인하세요.</p>
+          </div>
+          <p><a href="ai-guide.html">AI 활용 및 자료 해석 안내</a></p>
+        </section>
       </div>
       <section id="compareResults" class="comparison-results" aria-labelledby="compareResultsTitle" hidden>
         <div class="comparison-results-heading">
@@ -140,7 +159,7 @@
              aria-label="선택한 학교들의 항목별 비교표, 좌우 스크롤 가능" hidden>
           <table id="compareTable" class="compare-table"></table>
         </div>
-        <details class="beagu-ai-panel compare-ai-panel" data-beagu-ai-panel><summary>AI에게 비교 질문하기</summary><p>질문 문장을 복사합니다. 현재 열람 레벨의 자료를 개인 맞춤형 AI 분석에 사용할 수 있으며 학교 자료나 인증정보는 자동 전송하지 않습니다.</p><div class="beagu-ai-actions"><button type="button" data-ai-question="features">학교 특징 분석 질문 복사</button><button type="button" data-ai-question="fit">나에게 맞는 학교 질문 복사</button><button type="button" data-ai-question="compare">학교 비교 질문 복사</button><button type="button" data-ai-question="history">역대 변화 분석 질문 복사</button></div><p role="status" aria-live="polite"></p><textarea readonly hidden aria-label="복사할 AI 질문"></textarea><p><a href="ai-guide.html">AI 활용·자료 해석 안내</a></p></details>
+        
         <p class="beagu-survey-limit">본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다.</p><details class="beagu-inline-disclosure"><summary>비교 기준</summary><p>공동주택 평균 공시가격은 학교 자체의 가격이 아니라 해당 학교가 위치한 행정동의 공동주택 평균값입니다. 승인된 공식자료가 있는 경우 Lv.2에서만 열람할 수 있습니다.</p><p>자료 없음은 0점이 아닙니다. 세부 통계는 인증 후 표시됩니다.</p><p>연도별 문항과 산식이 달라 백분위만으로 변화를 판단할 수 없습니다. 2026년 결과는 최종 편집본의 값으로 표시되며 공개중단 자료는 제외됩니다.</p></details>
       </section>
     </section>
@@ -161,7 +180,7 @@
   <script src="js/2026-questionnaire-options-v1.2.js?v=20261124-q45-wording1"></script>
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
-  <script src="js/statistics-compare.js?v=12309-session"></script>
+  <script src="js/statistics-compare.js?v=1290800-r2"></script>
   <script src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 </body>

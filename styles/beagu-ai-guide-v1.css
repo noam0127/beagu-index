@@ -1,1 +1,16 @@
 .beagu-ai-panel{margin:18px 0;padding:16px;border:1px solid #dbe4ef;border-radius:14px;background:#fff;color:#19334e;line-height:1.6}.beagu-ai-panel summary{cursor:pointer;font-weight:700;font-size:1rem}.beagu-ai-panel p{font-size:.85rem;margin:8px 0;color:#50647e}.beagu-ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.beagu-ai-actions button{font:inherit;font-size:.85rem;min-height:44px;padding:8px 12px;border:1px solid #b9cce4;border-radius:9px;background:#f1f6fc;color:#19334e;cursor:pointer}.beagu-ai-panel textarea{width:100%;min-height:120px;box-sizing:border-box;font:inherit;font-size:.85rem;padding:10px;border:1px solid #b9cce4;border-radius:9px}.beagu-ai-panel textarea[hidden]{display:none}.beagu-ai-panel a{color:#174ca1;text-decoration:underline}.beagu-ai-panel :focus-visible{outline:3px solid #2563eb;outline-offset:3px}@media(max-width:450px){.beagu-ai-actions button{flex:1 1 100%}}
+/* v1.29.08.00 personalized comparison: shared AI guide palette, no assets. */
+.compare-personal-ai{margin:16px 0 0;padding:14px;min-width:0}
+.compare-personal-ai h3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;font-size:1rem}
+.compare-personal-ai h3 small{font-size:.75rem;color:#50647e;font-weight:600}
+.compare-personal-ai .compare-ai-primary{display:block;width:100%;min-height:48px;border:1px solid #3157b9;border-radius:10px;background:#3157b9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.compare-personal-ai .compare-ai-primary[data-locked="true"],.compare-personal-ai .compare-ai-primary:disabled{background:#edf2f8;border-color:#d5dfec;color:#50647e}
+.compare-personal-ai .compare-ai-primary:disabled{cursor:default}
+.compare-personal-ai #compareAiCopyHint,.compare-personal-ai .compare-ai-handoff{text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.compare-personal-ai #compareAiStatus:empty{display:none}
+.compare-personal-ai #compareAiStatus{color:#2457a2;font-weight:600}
+.compare-personal-ai [hidden]{display:none!important}
+.compare-personal-ai .compare-ai-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.compare-personal-ai .compare-ai-shortcuts a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:5px;border:1px solid #cfdaeb;border-radius:9px;background:#f8faff;text-decoration:none;font-size:.85rem;font-weight:700}
+.compare-personal-ai .compare-ai-privacy{font-size:.75rem}
+@media(min-width:650px){.compare-personal-ai .compare-ai-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
