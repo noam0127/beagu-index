@@ -3677,6 +3677,30 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.03",
+      "name": "정돈된 정보",
+      "scope": "정돈된 정보 · 공시가격·MBTI 독립 행, 게임포인트·트로피·플레이 행과 줄바꿈, 학교명·수치 가독성, 상세 검증 수치 비교 그래프와 일반 수치·보기 카드 분리, 2023 자료 해석 안내 · 기존 권한 및 API 유지",
+      "scope_type": "school-card-layout",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.31.03-organized-school-cards",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ],
+      "pr": 515
     }
   ],
   "source_manifest": {
