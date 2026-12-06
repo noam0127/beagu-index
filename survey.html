@@ -168,6 +168,14 @@
 <p id="tc-data-status" class="tc-note" role="status">공개 집계 확인 중 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.</p>
 <p class="tc-note tc-basic-scope">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p><details class="tc-scope-note tc-lv2-only"><summary>집계 기준</summary><p class="tc-note">2026 공식 설문 제출은 2026년 11월 1일 이후 응답 행수입니다. 누적 참여 학교는 2023~2026년 확인된 중복 제거 학교 수이며, 학교 매칭이 확인되지 않은 응답은 학교 수에서 보류됩니다. 연도별·지역별 참여율은 검증된 공개 집계 확보 후 표시합니다.</p></details>
 </section>
+<section class="tc-section" aria-labelledby="tc-region-map-title">
+<h2 id="tc-region-map-title">함께 채워가는 대한민국</h2>
+<p class="tc-note">2026년 시도별 학교 참여율 · 모든 지역이 함께 30%를 향해 나아갑니다. 교직문화 점수나 순위와 무관한 참여 목표입니다.</p>
+<details id="tc-region-map-toggle"><summary>전국 17개 시도 참여 현황 보기</summary>
+<p id="tc-region-map-status" class="tc-note" role="status">검증된 공개 집계를 확인합니다.</p>
+<div id="tc-region-map" class="tc-ha-body"></div>
+</details>
+</section>
 <section class="tc-section tc-promise-section" aria-labelledby="tc-promise">
 <p class="tc-kicker">천 명의 약속</p>
 <h2 id="tc-promise">다음 교직문화 기록을 향해</h2>
@@ -207,6 +215,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=1290709r2"></script>
+<script src="js/beagu-survey-participation-v12308.js?v=12308"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
@@ -244,6 +253,38 @@ share.addEventListener('click',async()=>{
  if(!canShare())return;
  try{await navigator.clipboard.writeText(url.href);if(canShare())status.textContent='일반 조사 안내 링크를 복사했습니다.';}
  catch(_){if(!canShare())return;fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
+});
+const regionToggle=el('tc-region-map-toggle'),regionMap=el('tc-region-map'),regionMapStatus=el('tc-region-map-status');
+let regionalAttempted=false;
+function drawRegional(snapshot){
+ const api=window.BeaguSurveyParticipation,checked=api?.validate(snapshot);
+ if(!checked)return false;
+ const year=checked.years.find(y=>y.year===2026);
+ if(!year||year.regions.some(r=>api.rate(r)===null))return false;
+ const fragment=document.createDocumentFragment();
+ const grid=document.createElement('div');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(85px,1fr))';grid.style.gap='8px';
+ for(const r of year.regions){
+  const rate=api.rate(r),tile=document.createElement('div');tile.className='tc-ha-card';tile.style.padding='10px';tile.style.backgroundColor='rgba(52,88,200,'+(0.035+Math.min(rate,100)/100*0.16)+')';
+  const label=document.createElement('strong');label.textContent=r.region;
+  const value=document.createElement('span');value.textContent=rate.toFixed(1)+'%';
+  const bar=document.createElement('progress');bar.className='tc-ha-progress';bar.max=30;bar.value=Math.min(rate,30);bar.setAttribute('aria-label',r.region+' 참여율 '+rate.toFixed(1)+'%, 공동 목표 30%');
+  const count=document.createElement('small');count.textContent=r.schools.toLocaleString('ko-KR')+'/'+r.eligible.toLocaleString('ko-KR')+'개교';
+  tile.append(label,value,bar,count);grid.append(tile);
+ }
+ fragment.append(grid);regionMap.replaceChildren(fragment);
+ regionMapStatus.textContent='집계 기준 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(checked.as_of))+' · 참여 학교 수 / 해당 지역 조사 대상 학교 수';
+ return true;
+}
+regionToggle.addEventListener('toggle',async()=>{
+ if(!regionToggle.open||regionalAttempted)return;
+ regionalAttempted=true;let timer;
+ try{
+  if(typeof supabaseClient==='undefined')throw Error('UNAVAILABLE');
+  const ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),5000);
+  const {data,error}=await supabaseClient.from('beagu_home_cumulative_stats').select('snapshot_schema:survey_detail_v1->schema,snapshot_as_of:survey_detail_v1->>as_of,snapshot_years:survey_detail_v1->years').eq('id',1).abortSignal(ctrl.signal).single();
+  if(error||!drawRegional({schema:data?.snapshot_schema,as_of:data?.snapshot_as_of,years:data?.snapshot_years}))throw Error('UNAVAILABLE');
+ }catch(_){regionMap.replaceChildren();regionMapStatus.textContent='현재 확인 가능한 2026년 지역별 공개 집계가 없습니다. 확인되지 않은 참여율은 표시하지 않습니다.';}
+ finally{clearTimeout(timer);}
 });
 const fmt=n=>n.toLocaleString('ko-KR');
 function renderCounts(row){
