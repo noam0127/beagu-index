@@ -20,8 +20,10 @@ function time(value) {
  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return NaN;
  return Date.parse(value);
 }
-function checkRelease({grant, comment, evidence, current, now, consumedIds, workerVerified} = {}) {
+function checkRelease(input = {}) {
  const deny = reason => ({ok:false,reason});
+ if (!input || typeof input !== "object" || Array.isArray(input)) return deny("invalid_observation");
+ const {grant, comment, evidence, current, now, consumedIds, workerVerified} = input;
  if(workerVerified !== true) return deny("worker_unverified");
  if(!Number.isFinite(now) || !grant || grant.active !== true || grant.scope !== "production_release" ||
     grant.repo !== REPO || grant.issue !== ISSUE || grant.ownerMfaVerified !== true ||
@@ -53,6 +55,7 @@ function checkRelease({grant, comment, evidence, current, now, consumedIds, work
     evidence.manifestVersion!==request.version || evidence.manifestValid!==true ||
     !Array.isArray(evidence.latestRuns) || evidence.latestRuns.length!==WORKFLOWS.length)
    return deny("candidate_unverified");
+ if(evidence.latestRuns.some(run=>!run || typeof run!=="object" || typeof run.path!=="string")) return deny("ci_unverified");
  const byPath=new Map(evidence.latestRuns.map(run=>[run.path,run]));
  if(byPath.size!==WORKFLOWS.length || WORKFLOWS.some(name=>{
     const run=byPath.get(".github/workflows/"+name);
