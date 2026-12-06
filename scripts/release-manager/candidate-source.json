@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.11",
-  "name": "섬세한 코트",
-  "summary": "섬세한 코트 · 공통 디자인 3종 묶음(정돈된 코트·편안한 코트·섬세한 코트): 배너 높이 및 글자 확대 대응, 안내문 공통 스타일·가독성, 지역검색 로딩·빈 결과·오류 안내 개선",
-  "branch": "release/v1.31.11-common-design-bundle",
+  "version": "v1.31.12",
+  "name": "지혜로운 상담사",
+  "summary": "지혜로운 상담사 · 학교·연도별 조사자료 확인 안내 및 복사 데이터 구분 · 근거 부족 시 교직문화 순위 보류 · 상세 상담에서 학교 비교 링크 안내 · 기존 Lv.2 권한 및 조회 재사용",
+  "branch": "release/v1.31.12-wise-counselor-integrated",
   "baseline": {
-    "version": "v1.31.01",
-    "sha": "7bb1f634eb67833fea7e9ea576688add09f0f468"
+    "version": "v1.31.11",
+    "sha": "7978f6d90293714c83caaeea3bebf93c0e902ab8"
   },
-  "scope_type": "common-design-bundle",
+  "scope_type": "ai-counselor-evidence",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
