@@ -53,6 +53,7 @@ jobs:
       - run: node tests/v12301-geography-contract.mjs
       - run: node tests/2026-lv2-bars.mjs
       - run: node tests/2026-school-empty-survey-cta.mjs
+      - run: node tests/school-survey-qr-v13508.cjs
       - run: node tests/2026-approved-search-refresh.mjs
       - run: node tests/2026-lv2-n1-policy-ui.mjs
       - run: node tests/2026-lv2-school-first-v1.mjs
