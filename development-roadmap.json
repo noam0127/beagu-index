@@ -3631,6 +3631,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 165,
+      "version": "v1.29.09.00",
+      "name": "나란한 코트",
+      "scope": "지역검색·학교비교·플레이 상단 배너 높이·감성 문구·SVG 통일. 기존 기능 및 권한 유지.",
+      "scope_type": "aligned-heroes",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.29.09.00-aligned-heroes",
+      "baseline_sha": "90769d4cafdf96d4e878e2cd5f034cd3dd4e2c54",
+      "dependencies": [
+        "v1.29.08.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
