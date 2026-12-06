@@ -263,25 +263,45 @@ Deno.serve(async(req:Request)=>{
    const housing=selectSearchHousingIds(body.housingSchoolIds,ids,tier);
    if(housing.error)return send({error:housing.error===403?'ACCESS_DENIED':'INVALID_SCHOOLS'},housing.error,origin);
    const housingIds=housing.ids||[];
+   const includeSeptember=body.includeSeptemberParticipation2023===true;
+   if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin);
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
      const remoteField=projectRemoteSchoolDesignations2026(ids,tier);
-     const [{data:profiles,error:profileError},housingField]=await Promise.all([
+     const [{data:profiles,error:profileError},housingField,septemberResult]=await Promise.all([
        admin.from('beagu_2026_official_school_profiles')
          .select('school_id,disclosure_code,source_year,teacher_total,profile')
          .in('school_id',ids).eq('source_year',2026).limit(20),
-       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({})
+       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({}),
+       includeSeptember?admin.from('beagu_school_report_official_facts')
+         .select('school_id,fact_value').in('school_id',ids).eq('fact_key','september_participation_rate')
+         .eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').limit(40):Promise.resolve({data:[],error:null})
      ]);
-     if(housingIds.length){
+     const septemberField:Record<string,unknown>={};
+     if(includeSeptember){
+       const rates:Record<string,number>=Object.create(null),seen=new Set<string>(),duplicates=new Set<string>();
+       if(!septemberResult.error)for(const row of septemberResult.data||[]){
+         const schoolId=String(row.school_id);
+         if(!ids.includes(schoolId))continue;
+         if(seen.has(schoolId)){duplicates.add(schoolId);delete rates[schoolId];continue;}
+         seen.add(schoolId);
+         if(row.fact_value===null||row.fact_value===undefined||row.fact_value==='')continue;
+         const rate=Number(row.fact_value);
+         if(Number.isFinite(rate)&&rate>=0&&rate<=100&&!duplicates.has(schoolId))rates[schoolId]=rate;
+       }
+       septemberField.septemberParticipationRate2023=rates;
+       septemberField.septemberParticipationStatus=septemberResult.error?'UNAVAILABLE':'OK';
+     }
+     if(housingIds.length||includeSeptember){
        // Never release a protected batch after logout, expiry or downgrade.
        const current=await check(req);
        if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
      }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,...housingField,...remoteField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,...housingField,...remoteField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
