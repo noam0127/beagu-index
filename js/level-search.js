@@ -1032,11 +1032,13 @@
     let row=card.querySelector('[data-beagu-september-participation]');
     if(!row){row=make('p','beagu-remote-designation');row.dataset.beaguSeptemberParticipation='1';row.append(make('span','','2023년 9·4 참여율 · '),make('strong','glory-context-value','자료 없음'));const facts=card.querySelector('.glory-facts');if(!facts)return;facts.after(row);}
     const target=row.querySelector('.glory-context-value');if(target)target.textContent=value;
+    row.dataset.beaguSeptemberState='resolved';
   }
   function clearRemoteSchoolDesignations(){
     document.querySelectorAll('[data-beagu-remote-designation]').forEach(el=>el.remove());
     document.querySelectorAll('[data-beagu-september-participation]').forEach(el=>{
       const value=el.querySelector('.glory-context-value');if(value)value.textContent='🔒 Lv.2';
+      el.dataset.beaguSeptemberState='locked';
     });
   }
   window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
@@ -1097,7 +1099,8 @@
       }
       updateRank2026Notice(list);
     };
-    const includeSeptember=includeHousing&&viewerTier===2;
+    // Restore only unresolved rows on the existing refresh path (e.g. back/forward cache).
+    const includeSeptember=viewerTier===2&&(includeHousing||[...$('results').querySelectorAll('.school-card')].some(card=>ids.includes(card.dataset.schoolId)&&card.dataset.accessLevel==='2'&&card.querySelector('[data-beagu-september-participation]')?.dataset.beaguSeptemberState!=='resolved'));
     const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{}),...(includeSeptember?{includeSeptemberParticipation2023:true}:{})};
     return api('percentiles',payload,requestId).then(result=>{
       if(!batchCurrent())return;
