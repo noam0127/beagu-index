@@ -92,18 +92,38 @@ function renderResearch(p,d){
  note(p,'자발적으로 참여한 교사의 응답을 분석한 결과로, 전체 교사의 의견을 대표하지는 않습니다. 문항별 유효 응답 수는 다르며, 자유입력과 미응답은 분석에서 제외했습니다.');
 }
 const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
+// Optional, separately verified public aggregate in the existing static history file.
+// Never fetch the deferred live detail or use a school roster as a denominator.
+const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+function validCurrentParticipation(p){
+ if(!p||p.schema!==1||p.year!==2026||p.scope!=='verified_eligible_school_participation_2026'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
+ return p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
+}
+function renderCurrentParticipation(p){
+ const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
+ host.replaceChildren();
+ if(!validCurrentParticipation(p)){status.textContent='현재 확인 가능한 2026년 지역별 공개 집계가 없습니다. 확인되지 않은 참여율은 표시하지 않습니다.';return;}
+ const grid=make('div','');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(85px,1fr))';grid.style.gap='8px';
+ for(const r of p.regions){
+  const rate=pct(r.schools,r.eligible),tile=make('div','tc-ha-card');tile.style.padding='10px';tile.style.backgroundColor='rgba(52,88,200,'+(0.035+Math.min(rate,100)/100*0.16)+')';
+  const bar=make('progress','tc-ha-progress');bar.max=30;bar.value=Math.min(rate,30);bar.setAttribute('aria-label',r.region+' 참여율 '+percent(rate)+', 공동 목표 30%');
+  tile.append(make('strong','',r.region),make('span','',percent(rate)),bar,make('small','',fmt(r.schools)+'/'+fmt(r.eligible)+'개교'));grid.append(tile);
+ }
+ host.append(grid);status.textContent='집계 기준 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' · 참여 학교 수 / 해당 지역 조사 대상 학교 수';
+}
 async function start(){
  try{
   const response=await fetch('data/history-participation-v12802.json?v=1290709r2',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('snapshot');
   const d=await response.json();if(!valid(d))throw Error('invalid snapshot');
+  renderCurrentParticipation(d.currentParticipation);
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');
   const body=make('div','tc-ha-body');body.id='tc-ha-content';
   const buttons=views.map(([label],i)=>{const b=make('button','',label);b.type='button';b.setAttribute('aria-controls',body.id);b.addEventListener('click',()=>draw(i));nav.append(b);return b;});
   function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.replaceChildren();views[i][1](body,d);}
   root.replaceChildren(nav,body,make('p','tc-note','집계 확인일 '+d.asOf+' · 과거 조사 문항 및 산식이 달라 종합지수 연도별 증감은 비교하지 않습니다.'));
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
- }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;}
+ }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;renderCurrentParticipation(null);}
 }
 void start();
 })();
