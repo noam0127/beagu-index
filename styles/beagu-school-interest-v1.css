@@ -101,8 +101,8 @@ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-i
 }
 body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-honor-list-slot.beagu-game-medals:not([hidden]){
   grid-column:3;grid-row:1;align-self:start;justify-self:start;display:flex;
-  flex-direction:column;align-items:center;flex-wrap:nowrap;gap:3px;
-  width:var(--top10-award-w);min-width:0;max-width:var(--top10-award-w);padding:0;margin:5px 3px 4px 0;
+  flex-direction:row;align-items:center;flex-wrap:nowrap;gap:2px;
+  width:max-content;min-width:0;max-width:none;padding:0;margin:5px 3px 4px 0;
 }
 body.beagu-page-home #beaguInterest[data-interest-home="true"] :is(.beagu-honor-history-list-slot>.beagu-honor-medal,.beagu-game-medals>.beagu-game-medal){
   box-sizing:border-box;width:var(--top10-award-w);min-width:var(--top10-award-w);max-width:var(--top10-award-w);
