@@ -180,7 +180,7 @@
   if(level===2)price.dataset.factKey='housing_price_won';
   price.append(el('span','glory-fact-label','행정동 공동주택 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
   const section=addSchoolContext(level);
-  facts.prepend(price,section);
+  facts.append(price,section);
  }
  function addSchoolContext(level){
   const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
@@ -193,9 +193,8 @@
    participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
   }else{
    const tags=el('div','glory-context-tags');
-   tags.append(el('span','glory-context-tag','연구학교 · 미조사'),el('span','glory-context-tag glory-remote-pending','격오지·도서벽지 · 미확인'));
-   promotion.append(tags,el('small','glory-context-note','미조사 항목은 추후 업데이트합니다. 자료가 부정확할 수 있으니 개인별 가산점 인정 기준은 교육청에 확인하세요.'));
-   participation.append(el('strong','glory-fact-value glory-context-value','산출 자료 미확인'),el('small','glory-context-note','2023년 조사기록 기준이며 실제 참여율과 다를 수 있습니다.'));
+   promotion.append(tags,el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
+   promotion.hidden=true;participation.hidden=true;section.hidden=true;
   }
   section.append(promotion,participation);return section;
  }

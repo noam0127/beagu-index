@@ -77,7 +77,7 @@ function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
  // Only reverse the reviewed exact R1 school-card cache token on the home surface.
- if(!game&&compare(v,'v1.31.03')>=0){for(const key of ['13103-card-r1','13103-card-r4']){const from='js/school-search-card-v1.js?v='+key+'"';if(h.includes(from))h=reverseExact(h,[[from,'js/school-search-card-v1.js?v=1280401"']]);}}
+ if(!game&&compare(v,'v1.31.03')>=0){for(const key of ['13103-card-r1','13103-card-r4','1320401-context']){const from='js/school-search-card-v1.js?v='+key+'"';if(h.includes(from))h=reverseExact(h,[[from,'js/school-search-card-v1.js?v=1280401"']]);}}
  if(!game&&hasFeature('compactSurveyCardMetadata',v))h=reverseExact(h,[
   ['js/school-search-card-v1.js?v=1280401"','js/school-search-card-v1.js?v=12312"'],
   ['styles/beagu-honor-v12311.css?v=1280401-medal"','styles/beagu-honor-v12311.css?v=12311"']
