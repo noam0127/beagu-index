@@ -5,8 +5,9 @@ set -euo pipefail
 container="${1:?existing disposable CI container required}"
 [[ "$container" =~ ^master-fixture-[0-9]+$ ]] || { echo 'not a master fixture container'; exit 1; }
 [[ "$(docker inspect -f '{{.Config.Image}}' "$container")" == 'postgres:16' ]] || exit 1
-docker exec "$container" createdb -U postgres waterway_fixture
-sql() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d waterway_fixture "$@"; }
+# Explicit local Unix socket; never inherit a remote PGHOST from container env.
+docker exec "$container" createdb -h /var/run/postgresql -U postgres waterway_fixture
+sql() { docker exec -i "$container" psql -h /var/run/postgresql -X -v ON_ERROR_STOP=1 -U postgres -d waterway_fixture "$@"; }
 sql <<'SQL'
 create schema beagu_private;
 create schema extensions;
