@@ -58,6 +58,7 @@ name: BAEGU release controller (admin approval)
 # Owner-requested v1.29.07.11 touch-heart guidance: wake signed Pages job 09eef2fd-1960-4977-9e88-e1e07e4dabcb pinned to c1360293cb1757f20f9cb136d5bedac0a5b5b4d0 after all six CI passed.
 # Owner-requested management-account release v1.29.08.00: wake queued job 0d21332d-2293-4657-b2d0-fec657106dff pinned to 90769d4cafdf96d4e878e2cd5f034cd3dd4e2c54; retain OIDC and single publisher safeguards.
 # Owner-requested management-account release v1.29.09.00: wake queued job 5d44d6ad-da12-47e6-a6d8-2ae6640538f2 pinned to 8bdc9d66e903b3d8807c89556f9c83d20f7fc353 after all six CI passed; retain OIDC and single publisher safeguards.
+# Wake existing queued v1.31.16 signed Pages publication, pinned 682d48bc02ff97f757846a2edf598123e30ab930; no publisher logic or approval changes.
 on:
   schedule:
     - cron: '*/5 * * * *'
