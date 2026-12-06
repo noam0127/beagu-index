@@ -36,19 +36,19 @@ function heading(parent,title,note){parent.append(make('h3','',title));if(note)p
 function note(parent,s){parent.append(make('p','tc-note',s));}
 function panel(parent){const e=make('div','tc-ha-card');parent.append(e);return e;}
 function renderYear(p,d){
- heading(p,'연도별 참여 기록',d.submissionScope);
+ heading(p,'해마다 이어온 목소리','지난 세 해, 선생님들께서 보내주신 기록입니다.');
  const a=panel(p),max=Math.max(...d.years.map(y=>y.submissions));
  for(const y of d.years){line(a,y.year+'년',number(y.submissions,'건'),y.submissions,max);}
  const all=sum(d.years.map(y=>y.submissions));
- note(a,'원장 재집계 합계 '+number(all,'건')+' · 기존 공개 합계 '+number(d.baseline.submissions,'건'));
- const b=panel(p);heading(b,'전년 대비 제출 건수');
+ note(a,'다시 확인한 응답 '+number(all,'건')+' · 이전에 공개한 응답 '+number(d.baseline.submissions,'건'));
+ const b=panel(p);heading(b,'지난해보다 얼마나 달라졌을까요?');
  d.years.slice(1).forEach((y,i)=>{const prev=d.years[i].submissions;const v=prev?100*(y.submissions-prev)/prev:null;line(b,y.year+'년',v===null?'검증 후 공개':(v>0?'+':'')+percent(v));});
- const c=panel(p);heading(c,'연도별 공개 결과 보유 학교',d.schoolScope);
+ const c=panel(p);heading(c,'해마다 기록을 남긴 학교','학교별 결과가 공개된 학교를 기준으로 살펴봅니다.');
  const m=Math.max(...d.years.map(y=>y.publishedSchools));
  d.years.forEach(y=>line(c,y.year+'년',number(y.publishedSchools),y.publishedSchools,m));
 }
 function renderRegion(p,d){
- heading(p,'전국 17개 시도',d.schoolScope);
+ heading(p,'지역마다 이어온 이야기','지난해까지 학교별 기록이 공개된 학교를 살펴봅니다.');
  const filters=make('div','tc-ha-filter'),label=make('label','','연도'),select=make('select','');select.id='tc-ha-year';label.htmlFor=select.id;
  d.years.slice().reverse().forEach(y=>{const opt=make('option','',y.year+'년');opt.value=String(y.year);select.append(opt);});
  filters.append(label,select);p.append(filters);
@@ -57,17 +57,17 @@ function renderRegion(p,d){
   c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
   const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
-  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),r.publishedSchools,max);});
-  note(c,'합계 '+number(y.publishedSchools)+' · 해당 연도 조사 대상 학교 모집단이 검증된 경우에만 참여율 표시');
+  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),rate===null?r.publishedSchools:rate,rate===null?max:100);});
+  note(c,'함께 기록한 학교 '+number(y.publishedSchools)+' · 비율은 전체 학교 수를 확인할 수 있을 때 표시해요. 학교 수만 있는 막대는 지역 간 상대적인 크기입니다.');
  }
  select.addEventListener('change',draw);draw();
 }
 function renderRepeat(p,d){
- heading(p,'함께 걸어온 학교들',d.schoolScope);
- const c=panel(p);heading(c,'3개년 중복 제거 공개 결과 보유 학교 '+number(d.uniquePublishedSchools));
- d.repeat.forEach((n,i)=>line(c,(i+1)+'개년 자료 보유',number(n)+' · '+percent(pct(n,d.uniquePublishedSchools)),n,d.uniquePublishedSchools));
+ heading(p,'함께 걸어온 학교들','한 해를 넘어 이어진 학교의 기록입니다.');
+ const c=panel(p);heading(c,'세 해 동안 함께 기록한 학교 '+number(d.uniquePublishedSchools));
+ d.repeat.forEach((n,i)=>line(c,(i+1)+'년의 기록',number(n)+' · '+percent(pct(n,d.uniquePublishedSchools)),n,d.uniquePublishedSchools));
  note(c,'2개년 이상 '+percent(pct(d.repeat[1]+d.repeat[2],d.uniquePublishedSchools))+' · 같은 교사의 반복 참여 여부는 확인하지 않습니다.');
- const a=panel(p);heading(a,'연도별 최초 공개 결과 확인 학교','2023~2025 자료 범위에서 처음 확인된 학교입니다. 최초 설문 참여 시점과 다를 수 있습니다.');
+ const a=panel(p);heading(a,'처음 기록을 만난 학교','2023~2025년에 처음 공개된 학교 기록입니다. 처음 설문에 참여한 해와는 다를 수 있어요.');
  const max=Math.max(...d.years.map(y=>y.firstPublishedSchools));
  d.years.forEach(y=>line(a,y.year+'년',number(y.firstPublishedSchools),y.firstPublishedSchools,max));
 }
@@ -133,7 +133,7 @@ function renderCurrentParticipation(p){
  for(const [name,[x,y]] of Object.entries(labels)){const label=svg('text',{x,y,'text-anchor':'middle',class:'tc-map-label','aria-hidden':'true'});label.textContent=name;map.append(label);}
  const legend=make('div','tc-map-legend');legend.append(make('span','','0%'));colors.forEach((color,i)=>{const swatch=make('span','tc-map-swatch');swatch.style.backgroundColor=color;swatch.title=i===5?'25% 이상':(i*5)+'~'+((i+1)*5)+'% 미만';legend.append(swatch);});legend.append(make('span','','25% 이상'));
  stage.append(map,legend);side.append(overview,detail);layout.append(stage,side);host.append(layout);choose('');
- status.textContent='2026년 학교 기록이 공개된 학교를 기준으로 표시했어요. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{
@@ -144,7 +144,7 @@ async function start(){
   const body=make('div','tc-ha-body');body.id='tc-ha-content';
   const buttons=views.map(([label],i)=>{const b=make('button','',label);b.type='button';b.setAttribute('aria-controls',body.id);b.addEventListener('click',()=>draw(i));nav.append(b);return b;});
   function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.replaceChildren();views[i][1](body,d);}
-  root.replaceChildren(nav,body,make('p','tc-note','집계 확인일 '+d.asOf+' · 과거 조사 문항 및 산식이 달라 종합지수 연도별 증감은 비교하지 않습니다.'));
+  root.replaceChildren(nav,body,make('p','tc-note','기록 확인일 '+d.asOf+' · 해마다 질문과 계산 방식이 달라 종합지수는 해마다 직접 비교하지 않아요.'));
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
  }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;}
 }
