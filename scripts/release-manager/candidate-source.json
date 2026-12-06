@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.08",
-  "name": "함께하는 대기실",
-  "summary": "함께하는 대기실 · 컴퓨터와 대결·선생님과 대결 두 카드 버튼 및 이모지 · 랜덤 매칭만 제공 · 지정 초대 및 재대결 UI 제거 · 기존 경기 기록 유지",
-  "branch": "feature/v1.32.08-random-only-lobby",
+  "version": "v1.32.09",
+  "name": "깔끔한 유형",
+  "summary": "깔끔한 유형 · MBTI 소개 상단 등록 통계 기준일 문구 제거 · 16개 유형 둘러보기 버튼 중앙 배치와 여백 정리 · 유형별 실제 통계와 권한 유지",
+  "branch": "release/v1.32.09-mbti-browse-4aeffbb",
   "baseline": {
-    "version": "v1.32.06",
-    "sha": "0f23bf2fbf210e945ab9465635a54799d2a39a73"
+    "version": "v1.32.08",
+    "sha": "4aeffbbd7c61f88cf2cb2e9a7ee3df901e596a2a"
   },
-  "scope_type": "volleyball-lobby-ui",
+  "scope_type": "mbti-display-copy",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

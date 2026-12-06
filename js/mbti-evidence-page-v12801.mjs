@@ -22,6 +22,7 @@ function mount(){
    card.querySelectorAll('.mbti-kpis dd').forEach(n=>{n.textContent='—';n.removeAttribute('title')});
    card.querySelectorAll('[data-mbti-live]').forEach(n=>n.remove());const note=card.querySelector('.mbti-evidence .mbti-note');if(note)note.textContent='Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
   }
+  status.parentElement.hidden=false;
   status.textContent=Number(badge.dataset.level)===2?'등록 통계 확인 중 또는 일시적으로 미제공 상태입니다.':'Lv.2에서 등록 통계를 확인할 수 있습니다.';
  }
  function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
@@ -43,7 +44,8 @@ function mount(){
    }
   }
   hasFresh=true;
-  status.textContent='등록 통계 · 기준일 '+view.asOf+' · 학교별 동일 가중치';
+  status.textContent='';
+  status.parentElement.hidden=true;
  }
  async function readAggregate(t,signal){
   const response=await fetch(ENDPOINT,{method:'POST',cache:'no-store',credentials:'omit',signal,headers:{'Content-Type':'application/json','X-Beagu-Session':t},body:JSON.stringify({action:'aggregate'})});
