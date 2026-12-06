@@ -4022,6 +4022,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 182,
+      "version": "v1.32.06.01",
+      "name": "MBTI 소개 문구 정리",
+      "scope": "MBTI 소개 문구 정리 · 학교 유형 둘러보기 상단의 등록 통계 기준일·동일 가중치 문구 삭제, 권한 및 유형별 통계 유지",
+      "scope_type": "mbti-display-copy",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.06.01-mbti-note-0f23bf2",
+      "baseline_sha": "0f23bf2fbf210e945ab9465635a54799d2a39a73",
+      "dependencies": [
+        "v1.32.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
