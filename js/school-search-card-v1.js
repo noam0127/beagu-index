@@ -238,7 +238,10 @@
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div','glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
-  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
+  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'));
+  const mbtiValue=el(level===2?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  if(level!==2){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
+  badge.append(mbtiValue);
   mbti.append(badge);
   const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;

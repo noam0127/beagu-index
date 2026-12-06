@@ -15,7 +15,7 @@ export async function getEditedMbti({tokenHash,schoolIds,rpc}={}){
  if(error||!data||!['ready','not_registered'].includes(data.status))return null;
  // No browser-controlled level; only the SQL session gate can authorize the result.
  if(data.status==='not_registered')return {status:'not_registered'};
- if(![1,2].includes(data.level)||typeof data.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(data.edition)||!data.values||typeof data.values!=='object')return null;
+ if(data.level!==2||typeof data.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(data.edition)||!data.values||typeof data.values!=='object')return null;
  const values=Object.create(null);
  for(const id of schoolIds){
   const r=Object.hasOwn(data.values,id)?data.values[id]:null;

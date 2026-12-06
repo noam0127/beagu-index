@@ -462,7 +462,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=12902-lv1"></script>
+<script src="js/school-search-card-v1.js?v=13104-r3"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1387,10 +1387,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=12311-prep3">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
-<script src="js/mbti-chip.js?v=12311-prep3"></script>
-<script src="js/mbti-registered-transport-v12307.js?v=12307-r81"></script>
-<script src="js/mbti-edited-adapter.js?v=12307-r81"></script>
-<script src="js/mbti-detail-footer.js?v=12605-r2"></script>
+<script src="js/mbti-chip.js?v=13104-r3"></script>
+<script src="js/mbti-registered-transport-v12307.js?v=13104-r3"></script>
+<script src="js/mbti-edited-adapter.js?v=13104-r3"></script>
+<script src="js/mbti-detail-footer.js?v=13104-r3"></script>
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
@@ -1758,6 +1758,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         const metrics=Array.isArray(row.summary?.metrics)?row.summary.metrics:[];
         for(const metric of metrics){
           if(!metric||typeof metric!=='object'||(year===2026&&/^Q(?:31|51)(?:$|[._-])/.test(String(metric.key||''))))continue;
+          if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&requested!==2)continue;
           if(typeof metric.key==='string'&&/^Q\d{2}$/.test(metric.key)&&
              !(year===2026&&['Q31','Q51'].includes(metric.key))&&
              typeof metric.value==='number'&&Number.isFinite(metric.value)){
@@ -2078,7 +2079,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function refreshRegisteredMbti(){
     if(document.hidden){registeredMbtiDetail?.clear();return;}
     if(!window.BeaguRegisteredMBTI?.detailController)return;
-    if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(1)});
+    if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(2)});
     void registeredMbtiDetail.refresh();
   }
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());

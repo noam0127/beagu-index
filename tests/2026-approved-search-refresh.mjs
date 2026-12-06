@@ -45,7 +45,10 @@ assert.doesNotMatch(search,/Preserve the last server-approved result on transien
 assert.match(search,/\.querySelector\('\.year-tabs button\[data-year="2026"\]\[aria-selected="true"\]'\)/);
 assert.match(search,/window\.BeaguSchoolMBTI\.invalidateCache\?\.\(\)/);
 if(registeredMbti){
- assert.match(culture,/function invalidateCache\(\)\{generation\+\+;document\.querySelectorAll\('\.beagu-mbti-badge'\)\.forEach\(n=>n\.remove\(\)\);\}/);
+ assert.match(culture,/function invalidateCache\(\)\{generation\+\+;document\.querySelectorAll\('\.beagu-mbti-badge'\)\.forEach\(n=>\{/);
+ assert.match(culture,/if\(n\.closest\('\.school-card\[data-access-level="2"\]'\)\)n\.remove\(\)/);
+ assert.match(culture,/Number\(c\.dataset\.accessLevel\)===2&&/);
+ assert.match(culture,/if\(!still\(\)\|\|level!==2\)return/);
  assert.match(culture,/addEventListener\('beagu:participation-logged-out',invalidateCache\)/);
 }else assert.match(culture,/function invalidateCache\(\)\{cache\.clear\(\);\}/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);

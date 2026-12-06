@@ -7,12 +7,12 @@
   if(typeof renderChip!=='function')throw TypeError('chip renderer required');
   if(typeof readContext!=='function')throw TypeError('verified context reader required');
   let generation=0;const slots=new Map();
-  const now=()=>{const a=readContext();const verified=[1,2].includes(a?.level)&&typeof a?.session==='string'&&a.session.length>0;return {level:verified?a.level:0,edition:editionOk(a?.edition)?a.edition:null,session:verified?a.session:null}};
+  const now=()=>{const a=readContext();const verified=a?.level===2&&typeof a?.session==='string'&&a.session.length>0;return {level:verified?a.level:0,edition:editionOk(a?.edition)?a.edition:null,session:verified?a.session:null}};
   function begin(){return Object.freeze({...now(),generation});}
   function current(t){const a=now();return !!t&&t.generation===generation&&t.level===a.level&&t.edition===a.edition&&t.session===a.session;}
   function reset(){generation++;for(const slot of slots.keys())if(slot.isConnected!==false)renderChip(slot,{level:0,result:null,onUnlock:n=>onUnlock?.(n)});slots.clear();}
   function mount(ticket,slot,id,result){if(!current(ticket)||!slot?.ownerDocument||slot.isConnected===false||!D.validSchool(id)||slot.closest?.('a,button,[role="button"]'))return false;
-   const ok=ticket.level>0&&editionOk(ticket.edition)&&result?.edition===ticket.edition&&result?.year===2026&&result?.schoolId===id&&result?.status==='published'&&D.validType(result.type);
+   const ok=ticket.level===2&&editionOk(ticket.edition)&&result?.edition===ticket.edition&&result?.year===2026&&result?.schoolId===id&&result?.status==='published'&&D.validType(result.type);
    const safe=ok?{status:'published',type:result.type}:null;slots.set(slot,id);
    renderChip(slot,{level:ticket.level,result:safe,onUnlock:n=>{if(current(ticket))onUnlock?.(n)}});return true;
   }

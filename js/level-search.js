@@ -890,7 +890,7 @@
       // Only display sanitized summary.metrics released by the signed API.
       for(const metric of Array.isArray(row.summary?.metrics)?row.summary.metrics:[]){
         if(typeof metric?.label!=='string'||typeof metric?.value!=='string')continue;
-        if(metric.factKey==='district_housing_price_mean'&&Number(viewerTier)<2)continue;
+        if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&Number(viewerTier)<2)continue;
         if(Number(viewerTier)===1&&year!==2025&&(metric.key==='percentile'||/백분위/.test(metric.label)))continue;
         if(isDuplicatePublicPercentile(metric,year,publicValue))continue;
         if(metric.label.includes(String(year))&&metric.label.includes('백분위')&&publicValue!==null)
@@ -1021,8 +1021,25 @@
     line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
     facts.after(line);
   }
+  function paintSeptemberParticipation(card,result){
+    if(viewerTier!==2||card.dataset.accessLevel!=='2')return;
+    const values=result?.septemberParticipationRate2023;
+    const id=card.dataset.schoolId;
+    const n=values&&Object.hasOwn(values,id)?values[id]:null;
+    const valid=result?.septemberParticipationStatus==='OK'&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
+    const value=valid?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':result?.septemberParticipationStatus==='OK'?'자료 없음':'조회 실패';
+    // #515 may provide the marked row; otherwise use a small existing-style fact row.
+    let row=card.querySelector('[data-beagu-september-participation]');
+    if(!row){row=make('p','beagu-remote-designation');row.dataset.beaguSeptemberParticipation='1';row.append(make('span','','2023년 9·4 참여율 · '),make('strong','glory-context-value','자료 없음'));const facts=card.querySelector('.glory-facts');if(!facts)return;facts.after(row);}
+    const target=row.querySelector('.glory-context-value');if(target)target.textContent=value;
+    row.dataset.beaguSeptemberState='resolved';
+  }
   function clearRemoteSchoolDesignations(){
     document.querySelectorAll('[data-beagu-remote-designation]').forEach(el=>el.remove());
+    document.querySelectorAll('[data-beagu-september-participation]').forEach(el=>{
+      const value=el.querySelector('.glory-context-value');if(value)value.textContent='🔒 Lv.2';
+      el.dataset.beaguSeptemberState='locked';
+    });
   }
   window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
   window.addEventListener('pagehide',clearRemoteSchoolDesignations);
@@ -1082,7 +1099,9 @@
       }
       updateRank2026Notice(list);
     };
-    const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{})};
+    // Restore only unresolved rows on the existing refresh path (e.g. back/forward cache).
+    const includeSeptember=viewerTier===2&&(includeHousing||[...$('results').querySelectorAll('.school-card')].some(card=>ids.includes(card.dataset.schoolId)&&card.dataset.accessLevel==='2'&&card.querySelector('[data-beagu-september-participation]')?.dataset.beaguSeptemberState!=='resolved'));
+    const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{}),...(includeSeptember?{includeSeptemberParticipation2023:true}:{})};
     return api('percentiles',payload,requestId).then(result=>{
       if(!batchCurrent())return;
       paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
@@ -1099,6 +1118,7 @@
             renderOfficial2026(card,result.official2026?.[id]||null,
               result.official2026_status==='UNAVAILABLE'?'UNAVAILABLE':'OK',list.find(s=>String(s.school_id)===id));
             paintRemoteSchoolDesignation(card,viewerTier===2?result.remoteSchoolDesignations2026?.[id]:undefined);
+            if(includeSeptember)paintSeptemberParticipation(card,result);
           }
         }
       }
@@ -1113,6 +1133,7 @@
         if(ids.includes(card.dataset.schoolId)){
           renderOfficial2026(card,null,'UNAVAILABLE',list.find(s=>String(s.school_id)===card.dataset.schoolId));
           paintRemoteSchoolDesignation(card,undefined);
+          if(includeSeptember)paintSeptemberParticipation(card,null);
         }
     });
   }

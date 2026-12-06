@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.04",
+      "name": "열리는 코트",
+      "scope": "열리는 코트 · 레벨별 이용 범위·잠금 안내, 기존 인증 및 AI 안내 동기화, 홈 TOP10 공개 게임 트로피, 학교 MBTI 및 2023년 9·4 참여율 서버·화면 Lv.2 접근 제한, 승인된 참여율 기존 검색 배치 연동 후보 · 기존 API·CI 재사용",
+      "scope_type": "level-access-guidance",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.31.04-level-access-independent",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
