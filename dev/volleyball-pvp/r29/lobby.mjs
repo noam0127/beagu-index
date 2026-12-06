@@ -82,6 +82,7 @@ async function casLobby({read,commit,clock,randomHex,hash,resolveSchool,wait},q)
   const state=verifyState(row.state);let cursor=0;
   const lobby=durableLobby({state,schools,now:clock,token:n=>n===32?fresh:pool[cursor++],digest:v=>{if(!hashed.has(v))throw Error("invalid_digest");return hashed.get(v);}});
   const result=lobby.run(a,clean,q.token),next=verifyState(lobby.snapshot());
+  if(result.ok&&["random","resume"].includes(a)){let activeGames=0,waitingPlayers=0;for(const [,room] of next.rooms){if(room.status==="paired")activeGames++;else if(room.mode==="random"&&["waiting","queued"].includes(room.status))waitingPlayers+=room.players.length;}result.lobbyCounts={activeGames,waitingPlayers};}
   if(JSON.stringify(next).length>2000000)return bad("capacity");
   if(await commit(row.revision,next))return result;
   await wait(8+attempt*12);
