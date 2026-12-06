@@ -82,6 +82,7 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
     beagu26SendRunReport(report);
     throw Error("다른 2026 전체 집계가 실행 중입니다.");
   }
+  let skipReport=false;
   const failures=[];
   const runStage=(index,work)=>{
     const started=Date.now(),stage=report.stages[index].stage;
@@ -98,6 +99,13 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
     }
   };
   try{
+    // Lock covers the hourly bucket even while legacy 15-minute triggers coexist.
+    // Manual repair runs remain callable; failed scheduled runs retry next hour.
+    if(batch===true){
+      const props=PropertiesService.getScriptProperties(),bucket=String(Math.floor(Date.now()/3600000));
+      if(props.getProperty('BEAGU26_HOURLY_ATTEMPT_V130')===bucket){skipReport=true;return;}
+      props.setProperty('BEAGU26_HOURLY_ATTEMPT_V130',bucket);
+    }
     const snapshot=runStage(0,()=>{
       const s=readBeagu2026SourceSnapshot();
       if(s.values.length){
@@ -123,8 +131,7 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
     if(failures.length)throw failures[0];
   }finally{
     lock.releaseLock();
-    report.finished_at=new Date().toISOString();
-    beagu26SendRunReport(report);
+    if(!skipReport){report.finished_at=new Date().toISOString();beagu26SendRunReport(report);}
   }
 }
 // Compatibility for legacy installed form-submit triggers. Google Forms already
@@ -587,25 +594,19 @@ function setupBeagu2026VI13RequestTrigger(){
  // Retained compatibility entry point; request work is covered by hourly VI13 staging.
  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='pollBeagu2026VI13Requests').forEach(t=>ScriptApp.deleteTrigger(t));
 }
-function pollBeagu2026VI13Requests(){
- const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
- try{
-  const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
-  if(token.length<32)throw Error('VI13 token required');
-  const res=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':token},payload:JSON.stringify({kind:'VI13_PENDING_V1'}),muteHttpExceptions:true});
-  if(res.getResponseCode()!==200)throw Error('VI13 pending unavailable');
-  const count=JSON.parse(res.getContentText()).pending;
-  if(!Number.isInteger(count)||count<0)throw Error('VI13 invalid pending count');
-  if(count>0)refreshBeagu2026VI13Private();
- }finally{lock.releaseLock();}
+function pollBeagu2026VI13Requests(){return runBeagu2026Hourly();}
+// Private, per-run memo. No raw data or hashes are sent to a public client.
+const BEAGU26_VI13_BY_SNAPSHOT=new WeakMap();
+function beagu26VI13ForSnapshot(snapshot){
+ if(BEAGU26_VI13_BY_SNAPSHOT.has(snapshot))return BEAGU26_VI13_BY_SNAPSHOT.get(snapshot);
+ const c=questionColumns(snapshot.values[0]);
+ const last=Math.max(...c.q,c.school,c.schoolType,c.region,...c.office);
+ if(snapshot.values[0].slice(0,last+1).some(h=>/^Q(?:1[4-9]|[2-9][0-9])\./.test(String(h))))throw Error('VI13 source boundary');
+ const result=beagu26BuildVI13(snapshot.values.map(row=>row.slice(0,last+1)),snapshot.schools);
+ BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,result);return result;
 }
 function refreshBeagu2026VI13Private(snapshot){
- if(snapshot?.values&&snapshot?.schools){
-  const c=questionColumns(snapshot.values[0]);
-  const last=Math.max(...c.q,c.school,c.schoolType,c.region,...c.office);
-  if(snapshot.values[0].slice(0,last+1).some(h=>/^Q(?:1[4-9]|[2-9][0-9])\./.test(String(h))))throw Error("VI13 source boundary");
-  return beagu26StageVI13(snapshot.values.map(row=>row.slice(0,last+1)),snapshot.schools,snapshot.startedAt);
- }
+ if(snapshot?.values&&snapshot?.schools)return beagu26SendVI13Payload(beagu26VI13ForSnapshot(snapshot),snapshot.startedAt);
  const startedAt=new Date().toISOString();
  const source=SpreadsheetApp.openById(BEAGU26.sourceId).getSheetByName(BEAGU26.sourceTab);
  const headers=source.getRange(1,1,1,source.getLastColumn()).getDisplayValues()[0],c=questionColumns(headers);
@@ -615,7 +616,10 @@ function refreshBeagu2026VI13Private(snapshot){
  return beagu26StageVI13(values,schools,startedAt);
 }
 function beagu26StageVI13(values,schools,startedAt){
- const payload=beagu26BuildVI13(values,schools);payload.started_at=startedAt;
+ return beagu26SendVI13Payload(beagu26BuildVI13(values,schools),startedAt);
+}
+function beagu26SendVI13Payload(aggregate,startedAt){
+ const payload={...aggregate,started_at:startedAt};
  const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
  if(token.length<32)throw Error('VI13 token required');
  const r=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':token},payload:JSON.stringify(payload),muteHttpExceptions:true});
@@ -860,7 +864,7 @@ function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
   else if(reason==='MANDATORY_MISSING')g.missing.add(index);
   else if(q!=='ROW')g.unknown++;
  }
- const vi=beagu26BuildVI13(values,schools);
+ const vi=beagu26VI13ForSnapshot(snapshot);
  return {kind:'OPEN_COURT_HOURLY_V2',questionSnapshot:questionPayload,vi13:{generatedAt:startedAt,rows:vi.schools},mbtiComplete:[...ids.values()],qaCounts:[...qa.values()].map(g=>({school_id:g.school_id,typeConflict:g.conflict.size,unknown:g.unknown,duplicateSuspect:g.duplicate.size,mandatoryMissing:g.missing.size}))};
 }
 function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
