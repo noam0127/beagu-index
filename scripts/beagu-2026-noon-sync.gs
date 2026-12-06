@@ -151,8 +151,12 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
         }
       });
       runStage(2,()=>{
-        const result=refreshBeagu2026Stats(snapshot);
-        refreshBeagu2026VI13Private(snapshot);
+        let result,coreError=null,vi13Error=null;
+        try{result=refreshBeagu2026Stats(snapshot);}catch(e){coreError=e;}
+        // A failed review-sheet/core stage must not block independent VI13 storage.
+        try{refreshBeagu2026VI13Private(snapshot);}catch(e){vi13Error=e;}
+        if(coreError)throw coreError;
+        if(vi13Error)throw vi13Error;
         if(result&&(result.privateQaStatus==="PRIVATE_QA_ERROR"||result.publishStatus==="PUBLIC_ERROR"))throw Error("CORE_AND_QA partial sync failed");
       });
       if(typeof refreshBeagu2026SchoolCulture==="function"){

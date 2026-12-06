@@ -244,3 +244,19 @@ assert.equal(JSON.stringify(empty.events),JSON.stringify([['clear',2,1,4,2]]));
 const trailing=privateSheetFixture(4,5,false,true);assert.throws(()=>realReplaceBody(trailing.sheet,[[1,2]],2),/clear failed/);
 assert.equal(JSON.stringify(trailing.events),JSON.stringify([['write',2,1,1,2],['clear',3,1,3,2]]));
 console.log('PASS: private sheet write-first replacement and minimal trailing clear');
+
+// Keep VI13 storage independent of private core/review sheet failure.
+scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
+let coreCalls=0,vi13Calls=0,cultureCalls=0;
+scope.refreshBeagu2026Stats=()=>{coreCalls++;throw Error('HTTP 503');};
+scope.refreshBeagu2026VI13Private=()=>{vi13Calls++;};
+scope.refreshBeagu2026SchoolCulture=()=>{cultureCalls++;};
+assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/HTTP 503/);
+assert.equal(coreCalls,1);assert.equal(vi13Calls,1);assert.equal(cultureCalls,1);
+assert.equal(reports.at(-1).stages[2].status,'ERROR');
+scope.refreshBeagu2026Stats=()=>{coreCalls++;return {privateQaStatus:'SENT_1'};};
+scope.refreshBeagu2026VI13Private=()=>{vi13Calls++;throw Error('HTTP 409');};
+assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/HTTP 409/);
+assert.equal(coreCalls,2);assert.equal(vi13Calls,2);assert.equal(cultureCalls,2);
+assert.equal(reports.at(-1).stages[2].reason,'HTTP_409');
+console.log('PASS: core and VI13 independent failure isolation');
