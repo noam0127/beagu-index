@@ -28,10 +28,29 @@ export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>D
   if(peer&&failedStates.includes(connection)){const failure=connection;stop(failure);notify();}
   if(peer&&connection==="connecting"){
    if(now()-connectedAt>=45000){cleanupId=room?.roomId;stop("timeout");notify();return;}
+   const activePeer=peer,generation=peerGeneration,id=room.roomId;
+   const current=()=>peer===activePeer&&peerGeneration===generation&&room?.roomId===id;
+   let reconcile=false;
    busy=true;
-   try{const x=await call("signal_poll",{roomId:room.roomId,after:cursor});for(const m of x.messages){if(!Number.isSafeInteger(m.id)||m.id<=cursor)continue;if(!peer||!await peer.accept(m.message))throw Error("signal_rejected");cursor=m.id;}}
-   catch(e){error=e.message;if(error==="rate_limited")blockedUntil=now()+60000;else if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}else if(error==="signal_rejected"||failedStates.includes(connection)){cleanupId=room?.roomId;stop("signal_error");}}
-   finally{busy=false;notify();}
+   try{
+    const x=await call("signal_poll",{roomId:id,after:cursor});
+    if(!current())return;
+    for(const m of x.messages){
+     if(!Number.isSafeInteger(m.id)||m.id<=cursor)continue;
+     const accepted=await activePeer.accept(m.message);
+     if(!current())return;
+     if(!accepted)throw Error("signal_rejected");
+     cursor=m.id;
+    }
+   }catch(e){
+    if(!current())return;
+    error=e.message;
+    if(error==="room_unavailable"){reconcile=true;}
+    else if(error==="rate_limited")blockedUntil=now()+60000;
+    else if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}
+    else if(error==="signal_rejected"||failedStates.includes(connection)){cleanupId=id;stop("signal_error");}
+   }finally{busy=false;notify();}
+   if(reconcile&&current())await run("resume");
   }else if(!peer||peer&&connection==="connected")await run("resume");
  }
  return {run,tick,state,dispose:stop,fail:s=>{if(room?.status==="paired")cleanupId=room.roomId;stop(s);notify();}};
