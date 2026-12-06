@@ -172,12 +172,32 @@
    item.append(el('span','glory-fact-label',label),el('strong','glory-fact-value',allowed?Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix:level===0?'Lv.1+':'자료 없음'));
    facts.append(item);
   }
-  if(level>=2){
-   const item=el('div','glory-fact');item.dataset.factKey='housing_price_won';
-   item.append(el('span','glory-fact-label','공시가격'),el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)));
-   facts.append(item);
-  }
+  prependSchoolContext(facts,school,level);
   card.append(facts);
+ }
+ function prependSchoolContext(facts,school,level){
+  const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
+  if(level===2)price.dataset.factKey='housing_price_won';
+  price.append(el('span','glory-fact-label','행정동 공동주택 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
+  const section=addSchoolContext(level);
+  facts.prepend(price,section);
+ }
+ function addSchoolContext(level){
+  const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
+  const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
+  promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
+  const participation=el('div','glory-fact glory-context-row');
+  participation.append(el('span','glory-fact-label glory-context-label','20230904 참여율'));
+  if(level!==2){
+   promotion.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
+   participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
+  }else{
+   const tags=el('div','glory-context-tags');
+   tags.append(el('span','glory-context-tag','연구학교 · 미조사'),el('span','glory-context-tag glory-remote-pending','격오지·도서벽지 · 미확인'));
+   promotion.append(tags,el('small','glory-context-note','미조사 항목은 추후 업데이트합니다. 자료가 부정확할 수 있으니 개인별 가산점 인정 기준은 교육청에 확인하세요.'));
+   participation.append(el('strong','glory-fact-value glory-context-value','산출 자료 미확인'),el('small','glory-context-note','2023년 조사기록 기준이며 실제 참여율과 다를 수 있습니다.'));
+  }
+  section.append(promotion,participation);return section;
  }
  // Canonical card tree. Lv.0 opens the public report; authenticated tiers
  // toggle in-card details. All three tiers have identical visual structure.
@@ -274,14 +294,14 @@
    activationEvents.set(open,event);
    try{open.click();}finally{activationEvents.delete(open);}
   });
-  actions.append(mbti,experience);
+  actions.append(mbti);
   card.append(actions);
   const points=el('div','glory-points');
   const ranked=Object.prototype.hasOwnProperty.call(school,'game_points');
   const known=Number.isSafeInteger(school.game_points)&&school.game_points>=0;
   const amount=el('strong','glory-points-value',level<1?'Lv.1+':known?school.game_points.toLocaleString('ko-KR')+' P':ranked?'자료 없음':'—');
   if(level>=1&&!ranked)amount.dataset.schoolGamePoints=String(school.school_id);
-  points.append(el('span','glory-points-label','🏆 학교 누적 게임포인트'),amount);
+  points.append(el('span','glory-points-label','🏆 학교 누적 게임포인트'),amount,experience);
   card.append(points,el('div','glory-record-years'));
   updateRecordedYears(card,[]);
   if(detail)card.append(detail);
@@ -289,5 +309,5 @@
   window.BeaguGameRankUI?.card(card);
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
 })();

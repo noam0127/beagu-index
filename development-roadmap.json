@@ -3930,6 +3930,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 178,
+      "version": "v1.32.04",
+      "name": "정돈된 정보",
+      "scope": "정돈된 정보 · 학교 기본정보에 승진 가산점·20230904 참여율 병렬 표시, 기존 확인된 도서벽지 지정 정보 유지, 미확인 연구학교/참여율 표시, 상세 그래프·수치 분리 및 참여·통계의 지역 홍보/기록단 안내 삭제",
+      "scope_type": "school-card-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.04-organized-cards-f90680a",
+      "baseline_sha": "f90680ac2f2fc02c51a4ed2a64fa39d46573bb31",
+      "dependencies": [
+        "v1.32.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

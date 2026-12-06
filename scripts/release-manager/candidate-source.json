@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.03",
-  "name": "신속한 검증",
-  "summary": "신속한 검증 · 실제 변경 내용으로 저위험 메타·검토된 색상·소개 문구 검사 범위 차등화 · 기존 승인·정확 SHA·인증·개인정보 필수 게이트 유지",
-  "branch": "release/v1.32.03-reviewed-scope-771a442",
+  "version": "v1.32.04",
+  "name": "정돈된 정보",
+  "summary": "정돈된 정보 · 학교 기본정보에 승진 가산점·20230904 참여율 병렬 표시, 기존 확인된 도서벽지 지정 정보 유지, 미확인 연구학교/참여율 표시, 상세 그래프·수치 분리 및 참여·통계의 지역 홍보/기록단 안내 삭제",
+  "branch": "release/v1.32.04-organized-cards-f90680a",
   "baseline": {
-    "version": "v1.32.02.01",
-    "sha": "771a442471ff7afe771e3c218ebf257120a003ab"
+    "version": "v1.32.03",
+    "sha": "f90680ac2f2fc02c51a4ed2a64fa39d46573bb31"
   },
-  "scope_type": "ci-efficiency",
+  "scope_type": "school-card-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

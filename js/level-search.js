@@ -1019,7 +1019,8 @@
     const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[designation]);
     line.dataset.beaguRemoteDesignation='1';
     line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
-    facts.after(line);
+    const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
+    if(tags){line.classList.add('glory-context-tag');line.textContent=labels[designation];tags.append(line);}else facts.after(line);
   }
   function clearRemoteSchoolDesignations(){
     document.querySelectorAll('[data-beagu-remote-designation]').forEach(el=>el.remove());
