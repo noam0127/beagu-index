@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.04",
-  "name": "정돈된 정보",
-  "summary": "정돈된 정보 · 학교 기본정보에 승진 가산점·20230904 참여율 병렬 표시, 기존 확인된 도서벽지 지정 정보 유지, 미확인 연구학교/참여율 표시, 상세 그래프·수치 분리 및 참여·통계의 지역 홍보/기록단 안내 삭제",
-  "branch": "release/v1.32.04-organized-cards-f90680a",
+  "version": "v1.32.05",
+  "name": "채워가는 코트",
+  "summary": "채워가는 코트 · 2026 전국 17개 시도 공개 등록 자료 보유율 및 공동 목표 30% · 집계 시점 명시 · 실제 설문 참여율과 구분 · 기존 안내 삭제 유지",
+  "branch": "release/v1.32.05-regional-map-2653de5",
   "baseline": {
-    "version": "v1.32.03",
-    "sha": "f90680ac2f2fc02c51a4ed2a64fa39d46573bb31"
+    "version": "v1.32.04",
+    "sha": "2653de5179c3745c97bf7e1b95eb668f97c96be0"
   },
-  "scope_type": "school-card-ui",
+  "scope_type": "regional-participation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
