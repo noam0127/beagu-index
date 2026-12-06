@@ -65,7 +65,7 @@ html.arcade-history-embedded .history-shell{padding:10px;max-width:none}
 html.arcade-history-embedded .history-toolbar{margin-bottom:10px}
 </style>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
-<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=11800-ui1">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=1290901-unified-menu">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-game-rank-panel-v12304.css?v=12304">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
@@ -91,6 +91,29 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:empty,
 body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:not(:has(.beagu-honor-list-slot:not([hidden]):not(:empty))){display:none}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-awards .beagu-honor-list-slot{margin:0;gap:5px}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
+/* Match every history reading surface to the same dark-mode palette. */
+@media(prefers-color-scheme:dark){
+ body.beagu-ui-page .history-shell{--history-card:#24364d;--history-inset:#1b2a3d;--history-ink:#edf4ff;--history-muted:#c5d5e8;--history-line:#52647d;--history-accent:#a9c9ff}
+ body.beagu-ui-page .history-shell :is(.history-toolbar,.history-record,.history-empty){background:var(--history-card)!important;color:var(--history-ink)!important;border-color:var(--history-line)!important}
+ body.beagu-ui-page .history-shell :is(.history-title,.history-toolbar>summary,.history-record summary,.history-school,.history-school-link,.history-stat strong){color:var(--history-ink)!important}
+ body.beagu-ui-page .history-shell :is(.history-intro,.history-kicker,.history-note,.history-toolbar label,.history-meta,.history-stat span,.history-privacy,.history-school-rank small,.history-pages span){color:var(--history-muted)!important}
+ body.beagu-ui-page .history-shell :is(.history-back,.history-score){color:var(--history-accent)!important}
+ body.beagu-ui-page .history-shell :is(.history-stat,.history-toolbar select,.history-tab,.history-pages button){background:var(--history-inset)!important;color:var(--history-ink)!important;border-color:var(--history-line)!important}
+ body.beagu-ui-page .history-shell .history-tab[aria-current="page"]{background:#2858a8!important;color:#fff!important;border-color:#9bbdff!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-tab{background:var(--history-inset)!important;color:var(--history-ink)!important;border-color:var(--history-line)!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-tab[aria-pressed="true"]{background:#2858a8!important;color:#fff!important;border-color:#9bbdff!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-row{--rank-ink:#a9c9ff;border-color:var(--history-line)!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-row.slate{--rank-ink:#c5d5e8}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-row.gold{--rank-ink:#f0cd81}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-row.green{--rank-ink:#8de2bc}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-body>a,body.beagu-ui-page #schoolRankPanel .beagu-rank-row>a{color:var(--history-ink)!important}
+ body.beagu-ui-page #schoolRankPanel :is(.beagu-rank-body>a,.beagu-rank-row>a):is(:hover,:focus-visible){color:var(--history-accent)!important}
+ body.beagu-ui-page #schoolRankPanel :is(.beagu-rank-number,.beagu-rank-value){color:var(--rank-ink)!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-meter{background:#40516a!important}
+ body.beagu-ui-page #schoolRankPanel .beagu-rank-meter>span{background:var(--rank-ink)!important}
+ body.beagu-ui-page .history-shell .history-record details{border-color:var(--history-line)!important}
+}
+
 </style>
 </head>
 <body class="beagu-ui-page">
@@ -117,6 +140,6 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <script src="js/beagu-honor-ui-v12311.js?v=12312-r9"></script>
 <script src="js/beagu-game-rank-panel-v12304.js?v=12509"></script>
 <script src="js/arcade-history-v1.js?v=12304"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script><script defer src="js/visit-stats.js?v=12300-load2"></script><script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=11405"></script><script defer src="js/visit-stats.js?v=12300-load2"></script><script defer src="js/beagu-communication-court-v11406.js?v=1290901-unified-menu"></script>
 </body>
 </html>
