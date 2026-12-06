@@ -10,7 +10,7 @@ const html=await readFile("index.html","utf8");
 const hub=await readFile("games.html","utf8");
 const touchCourt=releaseContract.compare(JSON.parse(await readFile("release-info.json","utf8")).version,"v1.29.07.03")>=0;
 const duelEntry=touchCourt?await readFile("teacher-volleyball-duel.html","utf8"):"";
-function assertVolleyballEntry(){if(touchCourt){assert.match(hub,/href="teacher-volleyball-duel\.html">게임 시작/);assert.match(duelEntry,/href="teacher-volleyball\.html"/);assert.doesNotMatch(hub,/친구·랜덤 대결/);}else assert.match(hub,/href="teacher-volleyball\.html"/);}
+function assertVolleyballEntry(){if(touchCourt){assert.match(hub,/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/);assert.match(duelEntry,/href="teacher-volleyball\.html"/);assert.doesNotMatch(hub,/친구·랜덤 대결/);}else assert.match(hub,/href="teacher-volleyball\.html"/);}
 
 const volley=await readFile("teacher-volleyball.html","utf8");
 const currentRunner=await readFile("teacher-run.html","utf8");

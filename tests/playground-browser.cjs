@@ -46,7 +46,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      await page.goto(origin+'/games.html');
      await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
      assert.equal(await page.locator('article[data-game]').count(),3);
-     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'1:1 대전');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
+     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
      assert.equal(await page.locator('article[data-game="diary"]').count(),0);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
      if(await page.locator('#beagu-primary-nav').count()){
