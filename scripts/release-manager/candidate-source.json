@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "v1.32.00",
   "name": "효율적인 코트",
-  "summary": "효율적인 코트 · PR별 중복 실행 취소·캐시 키 계약 개선·Chromium 재사용·중복 검사 8회 제거·운영 기준 불일치 진단 · 기존 6개 CI·필수 보안·최종 SHA 검증 유지",
+  "summary": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 변경 브라우저 매트릭스 최적화",
   "branch": "feature/v1.32.00-ci-efficiency-independent",
   "baseline": {
-    "version": "v1.31.11",
-    "sha": "7978f6d90293714c83caaeea3bebf93c0e902ab8"
+    "version": "v1.31.12",
+    "sha": "88f8987c7aa5d3353fba60253addffe112147366"
   },
   "scope_type": "ci-efficiency",
   "tests": [

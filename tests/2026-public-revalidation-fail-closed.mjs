@@ -35,7 +35,7 @@ assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
 assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
-// Verify the exact local script attachment; version tokens are cache keys, not privacy policy.
+// Verify the exact local script attachment; cache keys are not privacy policy.
 releaseContract.normalizeScriptCacheKey(read('statistics.html'),'js/statistics-compare.js','verified-cache-key');
 for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);

@@ -3726,15 +3726,38 @@
     },
     {
       "order": 169,
-      "version": "v1.32.00",
-      "name": "효율적인 코트",
-      "scope": "효율적인 코트 · PR별 중복 실행 취소·캐시 키 계약 개선·Chromium 재사용·중복 검사 8회 제거·운영 기준 불일치 진단 · 기존 6개 CI·필수 보안·최종 SHA 검증 유지",
-      "scope_type": "ci-efficiency",
+      "version": "v1.31.12",
+      "name": "지혜로운 상담사",
+      "scope": "지혜로운 상담사 · 학교·연도별 조사자료 확인 안내 및 복사 데이터 구분 · 근거 부족 시 교직문화 순위 보류 · 상세 상담에서 학교 비교 링크 안내 · 기존 Lv.2 권한 및 조회 재사용",
+      "scope_type": "ai-counselor-evidence",
       "status": "CANDIDATE_CI_PENDING",
-      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "branch": "release/v1.31.12-wise-counselor-integrated",
       "baseline_sha": "7978f6d90293714c83caaeea3bebf93c0e902ab8",
       "dependencies": [
         "v1.31.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 170,
+      "version": "v1.32.00",
+      "name": "효율적인 코트",
+      "scope": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 변경 브라우저 매트릭스 최적화",
+      "scope_type": "ci-efficiency",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "baseline_sha": "88f8987c7aa5d3353fba60253addffe112147366",
+      "dependencies": [
+        "v1.31.12"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",
