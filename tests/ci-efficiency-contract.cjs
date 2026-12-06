@@ -46,3 +46,19 @@ for(const p of ['scripts/release-manager/ci-v121-scope.cjs','tests/helpers/brows
  assert.match(read(p),/git\('status','--porcelain','--untracked-files=no'\)/);
 }
 console.log('PASS UI Chromium reuse, separate pinned WebKit and fail-closed rename/drift handling');
+
+const release=read('.github/workflows/clean-release-validation.yml');
+const mandatoryStatic=jobs(release,'static_combined'),releaseGate=jobs(release,'release_gate');
+assert.match(releaseGate,/needs: \[[^\n]*static_combined[^\n]*\]/);
+assert.match(mandatoryStatic,/github\.event\.pull_request\.head\.sha/);
+for(const p of ['tests/2026-civic-feedback-safe.cjs','tests/2026-question-results-pipeline.mjs','tests/2026-level-final-approval-ui.cjs']){
+ assert.ok(mandatoryStatic.includes('node '+p));
+ assert.equal(release.split('node '+p).length,2);
+}
+const gateSource=read('scripts/release-manager/ci-v121-release-gate.cjs');
+assert.match(gateSource,/BLOCKED_STALE_BASELINE/);
+assert.match(gateSource,/BLOCKED_LIVE_VERIFICATION/);
+assert.match(gateSource,/releaseEligible:false/);
+assert.match(gateSource,/throw error;/);
+assert.match(gateSource,/assert\.ok\(final\.upstreamReady/);
+console.log('PASS same-SHA mandatory duplicate ownership and fail-closed baseline reporting');

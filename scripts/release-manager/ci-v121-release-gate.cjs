@@ -21,7 +21,12 @@ async function main(){
  assert.equal(sha,process.env.CANDIDATE_SHA);assert.ok(Number.isSafeInteger(runId)&&runId>0);
  const record=run(process.cwd(),'--check'),scope=plan();
  assert.equal(scope.head,sha);assert.ok(scope.paths.length>0&&scope.paths.length<300,'candidate diff bound');
- const baseline=await live(record,sha);
+ let baseline;
+ try{baseline=await live(record,sha);}catch(error){
+  const status=String(error?.message||'').startsWith('stale candidate: live SHA changed')?'BLOCKED_STALE_BASELINE':'BLOCKED_LIVE_VERIFICATION';
+  write({schema:1,version:record.version,sha,baseline:record.baseline.sha,scope,status,releaseEligible:false,note:'Development workflow outcomes must be checked separately for this exact SHA. Do not rerun successful checks merely to change this release status.'});
+  throw error;
+ }
  const url=new URL('https://api.github.com/repos/'+REPO+'/actions/runs');
  for(const [k,v] of Object.entries({event:'pull_request',head_sha:sha,per_page:'100'}))url.searchParams.set(k,v);
  const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GITHUB_TOKEN};
@@ -38,7 +43,11 @@ async function main(){
     const gate=jobs.jobs.filter(j=>j.name==='scope');assert.equal(gate.length,1);assert.equal(gate[0].conclusion,'success');
     for(const j of jobs.jobs.filter(j=>j.name!=='scope'))assert.equal(j.conclusion,scope.groups.includes(w.id===null?'':WORKFLOWS.find(x=>x.path===w.path).id)?'success':'skipped','group selection evidence mismatch: '+j.name);
    }
-   await live(record,sha);
+   try{await live(record,sha);}catch(error){
+    const status=String(error?.message||'').startsWith('stale candidate: live SHA changed')?'BLOCKED_STALE_BASELINE':'BLOCKED_LIVE_VERIFICATION';
+    write({schema:1,version:record.version,sha,baseline,scope,ci,status,releaseEligible:false,note:'Prior successful checks apply only to this SHA; central integration required.'});
+    throw error;
+   }
    // The trusted default-branch publisher still executes its own archive checks.
    // A candidate must never be registered if that publisher cannot build the retired archive.
    const controllerUrl='https://api.github.com/repos/'+REPO+'/contents/.github/workflows/beagu-release-controller.yml?ref=main';

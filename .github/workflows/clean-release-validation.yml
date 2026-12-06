@@ -60,14 +60,11 @@ jobs:
           node tests/v11119-court-tidy.mjs
           node tests/v11303-read-shield.mjs
           node tests/arcade-fire-court-v11115.mjs
-          node tests/2026-civic-feedback-safe.cjs
           node tests/school-likes-contract.mjs
           node tests/closed-choice-privacy-v1.mjs
           node tests/2026-public-projection-integrity.mjs
-          node tests/2026-question-results-pipeline.mjs
           node tests/2026-release-consent-gate.mjs
           node tests/2026-public-revalidation-fail-closed.mjs
-          node tests/2026-level-final-approval-ui.cjs
           python3 -m py_compile scripts/release-manager/stamp_release_info.py
       - name: Verify isolated notice and telemetry retry contracts
         run: |

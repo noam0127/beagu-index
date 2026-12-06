@@ -27,6 +27,88 @@ for(const engine of [chromium,webkit]){
  await page.getByText(/1개교 편집본 등록 완료/).waitFor();
  const result=await page.evaluate(()=>({payloads,calls}));assert.equal(result.calls[0],true);assert.equal(result.payloads.find(p=>p.action==='edited_2026_publish_snapshot')?.comparisonReview,'CONFIRM_REVIEWED_COMPARISONS');assert(!JSON.stringify(result.payloads).includes('synthetic-google'));
  await page.evaluate(()=>Beagu2026ReviewAdmin.reset());assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
+
+ // Use the same browser and page; verify actual shared hero markup and CSS without
+ // any authentication, external requests, extra browsers or new CI workflows.
+ const heroCss=read('styles/beagu-aligned-heroes-v1290900.css');
+ if(heroCss.includes('min-height:10rem!important')){
+  const heroPages=['search.html','search-lv1.html','statistics.html','games.html'];
+  const fragments=heroPages.map(file=>{
+   const source=read(file);
+   const match=source.match(/<section[^>]*\bdata-aligned-hero\b[^>]*>[\s\S]*?<\/section>/);
+   assert.ok(match,file+' existing semantic hero');
+   assert.match(source,/beagu-aligned-heroes-v1290900\.css\?v=13109-adaptive-heroes/);
+   return match[0];
+  });
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const colorScheme of ['light','dark']){
+    await page.emulateMedia({colorScheme});
+    await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0}main{width:100%}</style><body class="beagu-ui-page"><main>'+fragments.join('')+'</main></body>');
+    await page.addStyleTag({content:heroCss});
+    for(const size of [16,32]){
+     const boxes=await page.evaluate(size=>{
+      document.documentElement.style.fontSize=size+'px';
+      const w=innerWidth;
+      return {w,scroll:document.documentElement.scrollWidth,boxes:Array.from(document.querySelectorAll('[data-aligned-hero]'),el=>{
+       const box=el.getBoundingClientRect(),copy=el.querySelector('.beagu-hero-copy').getBoundingClientRect(),title=el.querySelector('h1').getBoundingClientRect(),lead=el.querySelector('.beagu-hero-lead').getBoundingClientRect(),icon=el.querySelector('svg').getBoundingClientRect();
+       return {h:box.height,fit:copy.left>=box.left-1&&copy.right<=box.right+1&&copy.top>=box.top-1&&copy.bottom<=box.bottom+1&&lead.bottom<=box.bottom+1&&title.bottom<=lead.top+1&&icon.left>=copy.right-1&&icon.right<=box.right+1,leadFont:parseFloat(getComputedStyle(el.querySelector('.beagu-hero-lead')).fontSize)};
+      })};
+     },size);
+     assert.equal(boxes.boxes.length,4);
+     assert.ok(boxes.scroll<=boxes.w+1,'no horizontal overflow '+width+'/'+colorScheme+'/'+size);
+     for(const box of boxes.boxes){
+      assert.ok(box.fit,'text and icon fit '+width+'/'+colorScheme+'/'+size+' '+JSON.stringify(box));
+      assert.ok(box.h>=(width<=720?8.75:10)*size-1,'shared minimum height');
+      assert.ok(box.leadFont>=size*.875,'readable scalable lead');
+     }
+     if(size===16&&width>=390)assert.ok(Math.max(...boxes.boxes.map(x=>x.h))-Math.min(...boxes.boxes.map(x=>x.h))<=1,'equal normal-height heroes');
+    }
+   }
+  }
+  console.log('PASS shared hero geometry, dark/light and 200% text in '+engine.name());
+ }
+
+
+ // Reuse this existing local fixture/browser for search presentation regressions.
+ const regionSource=read('js/beagu-region-explore-v11510.js');
+ if(regionSource.includes('dataset.beaguExploreState')){
+  const regionCss=read('styles/beagu-region-explore-v11510.css');
+  await page.setViewportSize({width:320,height:844});
+  await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><select id="regionSelect"><option value="부산">부산</option><option value="재외한국학교">재외한국학교</option></select><select id="officeSelect"><option value="">전체</option><option value="A" selected>지원청 A</option></select><div id="fixture"></div>');
+  await page.addStyleTag({content:regionCss});
+  await page.addScriptTag({content:regionSource});
+  await page.evaluate(()=>{window.retries=0;window.expands=0;BeaguRegionExplore.loading(document.querySelector('#fixture'))});
+  assert.equal(await page.locator('[data-beagu-explore-state="loading"] .beagu-explore-skeleton').count(),3);
+  assert.equal(await page.locator('.beagu-explore-skeleton-group').getAttribute('aria-hidden'),'true');
+  assert.match(await page.locator('.beagu-explore-state-title').innerText(),/검색하고 있습니다/);
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'region',()=>window.expands++));
+  assert.equal(await page.locator('[data-beagu-explore-state="empty"]').count(),1);
+  assert.equal(await page.locator('[role=status]').innerText(),'검색 결과가 없습니다.');
+  await page.getByRole('button',{name:'전체 교육지원청 검색',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.expands),1);
+  await page.selectOption('#regionSelect','재외한국학교');
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'region',()=>window.expands++));
+  assert.equal(await page.getByRole('button',{name:'전체 국가 검색',exact:true}).count(),1);
+  await page.evaluate(()=>BeaguRegionExplore.empty(document.querySelector('#fixture'),'name',()=>window.expands++));
+  assert.equal(await page.locator('#fixture button').count(),0);
+  await page.evaluate(()=>BeaguRegionExplore.error(document.querySelector('#fixture'),()=>window.retries++));
+  assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),1);
+  const retry=page.getByRole('button',{name:'다시 시도',exact:true});
+  assert.ok((await retry.boundingBox()).height>=44);
+  await retry.focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>window.retries),1);
+  for(const colorScheme of ['light','dark']){
+   await page.emulateMedia({colorScheme});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const bg=await page.locator('[data-beagu-explore-state="error"]').evaluate(e=>getComputedStyle(e).backgroundColor);
+   assert.equal(bg,colorScheme==='dark'?'rgb(57, 43, 34)':'rgb(255, 247, 237)');
+  }
+  await page.evaluate(()=>BeaguRegionExplore.loading(document.querySelector('#fixture')));
+  assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),0);
+  console.log('PASS distinct search states, unchanged expand/retry actions and mobile contrast in '+engine.name());
+ }
+
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
