@@ -151,3 +151,34 @@ viAck.schools=603;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapsho
 viHttp=409;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapshot),/HTTP 409/);
 assert.equal(viCalls,4);
 console.log('PASS: existing private VI13 transport, exact tie ranks, wire validation and ACK failure');
+
+// Installation inspection is owner-scoped, read-only and does not disclose property values.
+let installTriggers=['runBeagu2026Hourly','unrelatedTrigger'],installLogs=[];
+const installProps=new Map([['SUPABASE_PUBLISHABLE_KEY','fixture-public-key'],['BEAGU_2026_INGEST_TOKEN','fixture-secret-'.repeat(3)],['BEAGU_OPEN_COURT_AUTO_ENABLED','1']]);
+scope.Logger={log:m=>installLogs.push(String(m))};
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>installProps.get(k)||null})};
+scope.ScriptApp={getProjectTriggers:()=>installTriggers.map(n=>({getHandlerFunction:()=>n})),newTrigger:()=>{throw Error('inspection must not create')},deleteTrigger:()=>{throw Error('inspection must not delete')}};
+const installed=scope.inspectBeagu2026Sync();
+assert.equal(installed.triggerLayoutOK,true);
+assert.equal(installed.scope,'CURRENT_INSTALLER_ONLY');
+assert.equal(installed.hourlyTriggers,1);
+assert.equal(installed.legacyTriggers,0);
+assert.equal(installed.localAutoPublishEnabled,true);
+assert.equal(installed.ingestTokenConfigured,true);
+assert.equal(installed.publishableKeyConfigured,true);
+assert.equal(installed.actualPublication,'NOT_CHECKED');
+assert.equal(installed.serverConfiguration,'NOT_CHECKED');
+assert.ok(!installLogs.join('').includes('fixture-secret'));
+assert.ok(!installLogs.join('').includes('fixture-public-key'));
+assert.ok(!installLogs.join('').includes('unrelatedTrigger'));
+installTriggers.push('refreshBeagu2026Stats','refreshBeagu2026SchoolCulture','runBeagu2026Hourly');
+const duplicate=scope.inspectBeagu2026Sync();
+assert.equal(duplicate.triggerLayoutOK,false);
+assert.equal(duplicate.hourlyTriggers,2);
+assert.equal(duplicate.legacyTriggers,2);
+installProps.clear();
+const missing=scope.inspectBeagu2026Sync();
+assert.equal(missing.publishableKeyConfigured,false);
+assert.equal(missing.ingestTokenConfigured,false);
+assert.equal(missing.localAutoPublishEnabled,false);
+console.log('PASS: installation preflight is read-only, owner-scoped and secret-free');

@@ -26,9 +26,34 @@ const BEAGU26 = Object.freeze({
   maxResponses: 50000,
   maxSchools: 10000
 });
+// Read-only, owner-scoped installation check. Never read survey rows, send requests,
+// install triggers or expose credentials. Other users' installable triggers are not visible.
+function beagu26ManagedHandlers(){
+ return ["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests"];
+}
+function inspectBeagu2026Sync(){
+ const props=PropertiesService.getScriptProperties();
+ const handlers=beagu26ManagedHandlers(),counts={};
+ for(const name of handlers)counts[name]=0;
+ for(const trigger of ScriptApp.getProjectTriggers()){
+  const name=trigger.getHandlerFunction();
+  if(handlers.includes(name))counts[name]++;
+ }
+ const hourly=counts.runBeagu2026Hourly;
+ const legacy=handlers.filter(n=>n!=='runBeagu2026Hourly').reduce((sum,n)=>sum+counts[n],0);
+ const result={scope:'CURRENT_INSTALLER_ONLY',hourlyTriggers:hourly,legacyTriggers:legacy,
+  managedTriggerCounts:counts,triggerLayoutOK:hourly===1&&legacy===0,
+  publishableKeyConfigured:!!String(props.getProperty('SUPABASE_PUBLISHABLE_KEY')||'').trim(),
+  ingestTokenConfigured:String(props.getProperty('BEAGU_2026_INGEST_TOKEN')||'').trim().length>=32,
+  localAutoPublishEnabled:props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')==='1',
+  schoolCultureInstalled:typeof refreshBeagu2026SchoolCulture==='function',
+  serverConfiguration:'NOT_CHECKED',actualPublication:'NOT_CHECKED'};
+ Logger.log('BEAGU26_INSTALLATION_CHECK '+JSON.stringify(result));
+ return result;
+}
 function setupBeagu2026BatchTrigger() {
   // Only remove this pipeline's known legacy handlers; leave referral and unrelated jobs alone; VI13 runs in this worker.
-  const handlers=["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests"];
+  const handlers=beagu26ManagedHandlers();
   const existing=ScriptApp.getProjectTriggers().filter(t=>handlers.includes(t.getHandlerFunction()));
   // Install first, so a trigger creation failure leaves the existing schedule intact.
   ScriptApp.newTrigger("runBeagu2026Hourly").timeBased().everyHours(1).create();
@@ -278,8 +303,7 @@ function installBeagu2026Sync() {
   if(!key)throw Error("설치 중단: 스크립트 속성 SUPABASE_PUBLISHABLE_KEY가 없습니다.");
   if(token.length<32)throw Error("설치 중단: BEAGU_2026_INGEST_TOKEN은 32자 이상의 비밀 값이어야 합니다.");
   setupBeagu2026BatchTrigger();
-  const active=ScriptApp.getProjectTriggers().map(t=>t.getHandlerFunction());
-  if(active.filter(name=>name==="runBeagu2026Hourly").length!==1||active.includes("runBeagu2026QuarterHour")||active.includes("pollBeagu2026VI13Requests")||active.includes("onBeagu2026FormSubmitted")||active.includes("refreshBeagu2026AllPrivateStats"))
+  if(!inspectBeagu2026Sync().triggerLayoutOK)
     throw Error("자동 집계 트리거 설치를 확인하지 못했습니다.");
   if(typeof refreshBeagu2026SchoolCulture!=="function")
     Logger.log("Q14~Q17 스크립트가 없어 수직성 Q01~Q13만 자동 집계됩니다.");
