@@ -136,6 +136,24 @@
 .tc-ha-filter{display:flex;gap:8px;align-items:center;font-size:13px}
 .tc-ha-filter select{font:inherit;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#243a68}
 @media(max-width:480px){.tc-ha-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-ha-card{padding:11px}.tc-ha-label{font-size:12px}.tc-ha-label span{flex:1}.tc-ha-label strong{max-width:56%}}
+
+/* Regional participation: actual 0–100% scale, independent 30% goal marker. */
+#tc-region-map-toggle>summary{font-size:14px;color:#3458c8}
+#tc-region-map .tc-region-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tc-region-map .tc-region-card,#tc-region-map .tc-region-overview{display:grid;gap:10px;padding:13px;border:1px solid #e0e6f0;border-radius:12px;background:#fff;min-width:0}
+#tc-region-map .tc-region-overview{padding:16px;background:#f5f8ff;border-color:#dce5f6}
+#tc-region-map .tc-region-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:5px;min-width:0;font-size:14px;color:#243a68}
+#tc-region-map .tc-region-rate{font-size:19px;color:#3458c8;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#tc-region-map .tc-region-overview .tc-region-rate{font-size:27px}
+#tc-region-map .tc-region-meter{position:relative;min-width:0;height:8px;line-height:0}
+#tc-region-map .tc-region-bar{display:block;width:100%;height:8px;border:0;border-radius:99px;background:#e8edf6;appearance:none;-webkit-appearance:none;overflow:hidden}
+#tc-region-map .tc-region-bar::-webkit-progress-bar{background:#e8edf6;border-radius:99px}
+#tc-region-map .tc-region-bar::-webkit-progress-value{background:#3458c8;border-radius:99px}
+#tc-region-map .tc-region-bar::-moz-progress-bar{background:#3458c8;border-radius:99px}
+#tc-region-map .tc-region-goal-line{position:absolute;left:30%;top:-3px;height:14px;border-left:2px dashed #66758d;pointer-events:none}
+#tc-region-map .tc-region-card-foot{font-size:11px;color:#52647d;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#tc-region-map .tc-region-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tc-region-map .tc-region-card{padding:11px}}
+@media(max-width:340px){#tc-region-map .tc-region-card{padding:9px}#tc-region-map .tc-region-rate{font-size:16px}}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -170,8 +188,8 @@
 </section>
 <section class="tc-section" aria-labelledby="tc-region-map-title">
 <h2 id="tc-region-map-title">함께 채워가는 대한민국</h2>
-<p class="tc-note">2026년 시도별 공개 등록 자료 보유율 · 모든 지역이 함께 30%를 향해 나아갑니다. 운영 초등학교 목록 기준의 별도 지표이며 전체 설문 참여율이나 교직문화 순위와 다릅니다.</p>
-<details id="tc-region-map-toggle"><summary>전국 17개 시도 참여 현황 보기</summary>
+<p class="tc-note">2026년 시도별 공개 등록 자료 보유율 · 막대는 실제 0~100% 보유율이며, 점선은 공동 목표 30%입니다. 운영 초등학교 목록 기준의 별도 지표이며 전체 설문 참여율이나 교직문화 순위와 다릅니다.</p>
+<details id="tc-region-map-toggle" open><summary>전국 17개 시도 참여 현황 보기</summary>
 <p id="tc-region-map-status" class="tc-note" role="status">검증된 공개 집계를 확인합니다.</p>
 <div id="tc-region-map" class="tc-ha-body"></div>
 <script type="application/json" id="tc-region-map-data">{"schema":1,"year":2026,"scope":"registered_2026_public_school_presence_operating_directory_v1","asOf":"2026-12-06T16:27:14.018Z","regions":[{"region":"서울","schools":85,"eligible":610},{"region":"부산","schools":90,"eligible":305},{"region":"대구","schools":19,"eligible":237},{"region":"인천","schools":47,"eligible":277},{"region":"광주","schools":15,"eligible":158},{"region":"대전","schools":21,"eligible":155},{"region":"울산","schools":19,"eligible":124},{"region":"세종","schools":16,"eligible":55},{"region":"경기","schools":405,"eligible":1386},{"region":"강원","schools":24,"eligible":355},{"region":"충북","schools":27,"eligible":269},{"region":"충남","schools":47,"eligible":424},{"region":"전북","schools":27,"eligible":405},{"region":"전남","schools":36,"eligible":457},{"region":"경북","schools":56,"eligible":473},{"region":"경남","schools":54,"eligible":524},{"region":"제주","schools":9,"eligible":121}]}</script>
@@ -215,7 +233,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=13502-record-map-r4"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=13206-regional-true-scale"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
