@@ -66,3 +66,12 @@ body.beagu-page-mbti>.beagu-unified-header .beagu-unified-inner>.beagu-unified-n
 /* v1.31.06: page-local gallery navigation and interpretive taglines. */
 .mbti-browse-all{display:block;margin:0 0 12px;padding:10px 14px;min-height:44px;border:1px solid var(--court-line,#cbd5e1);border-radius:10px;background:var(--court-card,#fff);color:var(--court-ink,#243b64);font:inherit;font-weight:700;cursor:pointer}.mbti-browse-all[hidden]{display:none}#types{scroll-margin-top:90px}.mbti-grid details[open] summary:after{display:none;content:none}.mbti-grid>details>summary>.mbti-tagline{display:block;font-size:12px;line-height:1.45;font-weight:500;color:#475569;min-height:3em;margin:0 4px}.mbti-grid>details[open]>summary>.mbti-tagline{min-height:0;margin:0;align-self:start}.mbti-grid>details[open]>summary{grid-template-rows:auto auto auto}.mbti-grid>details[open] .mbti-portrait{grid-row:1/4}
 html[data-beagu-theme='dark'] body.beagu-page-mbti .mbti-browse-all{background:var(--court-card,#202e40);color:var(--court-ink,#edf4ff)}
+
+/* Overview controls: hide the success-only notice without retaining its flex space. */
+#mbtiEvidenceControls[hidden]{display:none!important}
+#mbtiEvidenceControls:not([hidden]){justify-content:center;text-align:center;margin:6px 0 12px}
+.mbti-browse-all:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;margin:4px auto 14px;padding:10px 21px;min-height:44px;border:1px solid #bed0f1;border-radius:999px;background:#edf3ff;color:#2458a9;font-weight:800;font-size:14px;line-height:1.4;box-shadow:0 2px 6px #1d4e8b12;text-align:center;white-space:normal;word-break:keep-all}
+.mbti-browse-all:not([hidden])::before{content:'▦';font-size:17px;line-height:1}
+.mbti-browse-all:hover:not([hidden]){background:#e1ebff;border-color:#93b4ed}
+.mbti-heading{margin-bottom:10px}
+@media(max-width:768px){.mbti-browse-all:not([hidden]){margin:2px auto 10px;padding:9px 17px;font-size:13px}.mbti-heading{margin-bottom:8px}}
