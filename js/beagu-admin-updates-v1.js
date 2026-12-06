@@ -114,12 +114,16 @@
   if(!window.confirm(c.version+" ("+short(c.sha)+")을 등록하고 실제 웹에 적용하시겠습니까? 기존 후보가 있다면 교체됩니다.\\n"+c.summary))return;
   busy=true;++refreshSeq;quickPaint();if(model)render(model);
   try{
-   const fresh=await readQuickCandidate(c.sha,c.base);
-   if(fresh.version!==c.version||fresh.summary!==c.summary||model?.state?.production_sha!==c.base||!liveIsCurrent(c.base))throw Error("후보 또는 운영 기준이 변경되었습니다.");
-   const old=snapshot.draft_sha;
-   const registered=await request("register_direct",{version:c.version,candidate_sha:c.sha,...(old&&old!==c.sha&&old!==c.base?{replace_draft_sha:old}:{})});
-   if(registered.draft_sha!==c.sha||registered.version!==c.version||registered.summary!==c.summary)throw Error("서버 등록 정보 불일치 · 실제 웹 적용 중단");
-   const result=await request("prod_direct_apply",{candidate_sha:c.sha,expected_production_sha:c.base,confirmed_direct:true});
+   let result;
+   if(model?.quick_apply_v1===true){
+    result=await request("prod_quick_apply",{candidate_sha:c.sha,version:c.version,summary:c.summary,expected_production_sha:c.base,expected_draft_sha:snapshot.draft_sha??null,confirmed_direct:true});
+   }else{
+    // Compatibility during an independently staged server rollout. Do not retry a failed write on the old route.
+    const old=snapshot.draft_sha;
+    const registered=await request("register_direct",{version:c.version,candidate_sha:c.sha,...(old&&old!==c.sha&&old!==c.base?{replace_draft_sha:old}:{})});
+    if(registered.draft_sha!==c.sha||registered.version!==c.version||registered.summary!==c.summary)throw Error("서버 등록 정보 불일치 · 실제 웹 적용 중단");
+    result=await request("prod_direct_apply",{candidate_sha:c.sha,expected_production_sha:c.base,confirmed_direct:true});
+   }
    lastDispatch=result.dispatch||null;quickCandidate=null;draftEditing=false;
    message("배포 승인 등록 완료 · 실제 웹 게시 여부는 별도로 확인합니다.");
   }catch(e){message((e.message||"간편 적용 실패")+" · 등록된 후보는 유지될 수 있습니다. 상태 확인 후 다시 승인하세요.",true);}

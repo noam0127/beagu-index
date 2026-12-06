@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.04.01",
-  "name": "학교 기본정보 표시 개선",
-  "summary": "학교 기본정보 표시 개선 · 학교 기본정보 최하단 승진 가산점·20230904 참여율 배치, Lv0/1 모든 학교 잠금, Lv2 확인된 자료만 표시",
-  "branch": "release/v1.32.04.01-card-context-2653de5",
+  "version": "v1.32.05",
+  "name": "거침없는 코트",
+  "summary": "거침없는 코트 · 간편 업데이트 서버 검증 중복 제거 및 단일 승인 요청 · 기존 MFA·정확 SHA·CI·복구·단일 발행 유지",
+  "branch": "release/v1.32.05-unblocked-433675f",
   "baseline": {
-    "version": "v1.32.04",
-    "sha": "2653de5179c3745c97bf7e1b95eb668f97c96be0"
+    "version": "v1.32.04.01",
+    "sha": "433675f9d83a64074d4ee387f1f69c8f0da0ff29"
   },
-  "scope_type": "school-card-display",
+  "scope_type": "release-controller-security",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
