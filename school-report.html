@@ -419,6 +419,14 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </details>
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
+    <section id="schoolRecordShare" class="latest-year-status" aria-label="학교별 교직문화 조사 공유" hidden style="display:none">
+      <div style="flex:1 1 220px;min-width:0"><strong>우리 학교의 기록을 이어가요</strong><p id="schoolRecordContinuity">선생님의 경험을 함께 기록해 주세요.</p><p>이미 응답하셨다면 다시 참여할 필요가 없습니다. 일반 안내 링크는 개인 추천 실적과 연결되지 않습니다.</p>
+      <a id="schoolRecordSurveyLink" class="survey-link" href="survey.html">학교별 조사 안내</a>
+      <button id="schoolRecordShareButton" type="button" class="outline-btn">학교별 참여 링크 복사</button>
+      <p id="schoolRecordShareStatus" role="status" aria-live="polite"></p>
+      <input id="schoolRecordShareFallback" type="url" readonly hidden aria-label="복사할 학교별 조사 안내 링크" style="width:100%;box-sizing:border-box">
+      </div>
+    </section>
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
@@ -2090,7 +2098,34 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
   window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden&&state.school){registeredMbtiDetail?.clear();refreshRegisteredMbti();refreshReportGameAwards();}});
   document.addEventListener('visibilitychange',()=>{registeredMbtiDetail?.clear();if(document.hidden)clearHonorMembership();else if(state.school)refreshRegisteredMbti();refreshReportGameAwards();});
+  // Share only a public school identifier, not session, level or response data.
+  const schoolRecordClose=Date.parse('2027-02-16T00:00:00+09:00');
+  const schoolRecordId=()=>!state.demo&&Date.now()<schoolRecordClose&&/^[A-Z0-9]{7}$/.test(String(state.school?.school_id||''))?String(state.school.school_id):'';
+  const schoolRecordURL=id=>'https://baeguindex.com/survey.html?school='+encodeURIComponent(id);
+  function renderSchoolRecordShare(){
+    const host=$('schoolRecordShare'),id=schoolRecordId();
+    const previous=host.dataset.school||'';
+    host.dataset.school=id;
+    host.hidden=!id;host.style.display=id?'':'none';
+    if(previous!==id||!id){$('schoolRecordShareStatus').textContent='';$('schoolRecordShareFallback').hidden=true;$('schoolRecordShareFallback').value='';}
+    if(!id){$('schoolRecordSurveyLink').href='survey.html';return;}
+    $('schoolRecordSurveyLink').href=schoolRecordURL(id);
+    const years=[2023,2024,2025].filter(y=>state.publicParticipationByYear[String(y)]?.has(id));
+    $('schoolRecordContinuity').textContent=years.length
+      ? years.join('년 · ')+'년의 교직문화 기록이 있습니다. 올해도 함께 기록해 주세요.'
+      : '선생님의 경험을 함께 기록해 주세요.';
+  }
+  $('schoolRecordShareButton').addEventListener('click',async()=>{
+    const id=schoolRecordId();if(!id)return;
+    const url=schoolRecordURL(id),status=$('schoolRecordShareStatus'),fallback=$('schoolRecordShareFallback');
+    fallback.hidden=true;fallback.value='';status.textContent='';
+    try{await navigator.clipboard.writeText(url);if(schoolRecordId()===id)status.textContent='학교별 조사 안내 링크를 복사했습니다.';}
+    catch(_){if(schoolRecordId()!==id)return;fallback.value=url;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
+  });
+  window.addEventListener('pageshow',()=>{if(state.school)renderSchoolRecordShare();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.school)renderSchoolRecordShare();});
   function render(){if(!state.school)return;
+    renderSchoolRecordShare();
     refreshRegisteredMbti();
     const s=state.school;
     renderHonorMembership();
