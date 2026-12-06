@@ -6,6 +6,7 @@ const {chromium}=require('playwright');
 const uiHotfix=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.10')>=0;
 const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.02')>=0;
+const touchCourt=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.03')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const origin='http://playground.invalid';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'};
@@ -63,7 +64,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===1?'Lv.2에 도전하세요!':tier===2?'참여 인증 정보':'참여코드 입력');
      await page.keyboard.press('Escape');
      await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
-     for(const [game,route,history] of [['volleyball','teacher-volleyball.html','volleyball_25'],['survival','teacher-run.html','teacher_run_retirement']]){
+     for(const [game,route,history] of [['volleyball',touchCourt?'teacher-volleyball-duel.html':'teacher-volleyball.html','volleyball_25'],['survival','teacher-run.html','teacher_run_retirement']]){
       const card=page.locator('[data-game="'+game+'"]');
       await card.locator('.playground-primary').click();assert.equal(new URL(page.url()).pathname,'/'+route);
       await page.goto(origin+'/games.html');
