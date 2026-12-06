@@ -420,6 +420,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
+    <section id="schoolRecordInvite" class="latest-year-status" aria-label="교직문화 기록 참여" hidden style="display:none"><div style="flex:1 1 220px;min-width:0"><strong id="schoolRecordInviteTitle">우리 학교의 이야기를 함께 기록해 주세요.</strong><p>좋았던 경험도, 아쉬웠던 경험도 모두 소중합니다. 선생님이 경험한 2026년 교직문화를 들려주세요.</p></div><a class="survey-link" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 조사 참여 ↗</a></section>
     <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
       <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 등록 자료를 확인 중입니다.</p></div>
@@ -2099,6 +2100,11 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     promptPanel.dataset.schoolName=!state.demo?String(s.school_name||'').replace(/[\r\n<>]/g,' ').slice(0,100):'';
     promptPanel.dataset.schoolId=!state.demo&&/^[A-Z0-9]{7}$/.test(String(s.school_id))?String(s.school_id):'';
     $('schoolName').textContent=s.school_name||'학교명 미확인';
+    const recordInvite=$('schoolRecordInvite');
+    const showRecordInvite=!state.demo&&Boolean(String(s.school_name||'').trim());
+    recordInvite.hidden=!showRecordInvite;
+    recordInvite.style.display=showRecordInvite?'':'none';
+    $('schoolRecordInviteTitle').textContent=showRecordInvite?String(s.school_name)+'의 이야기를 함께 기록해 주세요.':'우리 학교의 이야기를 함께 기록해 주세요.';
     $('regionText').textContent=(s.sido_standard||s.sido||'지역 정보 없음')+(state.demo?' · 가상 자료 미리보기':'');
     $('schoolAddress').textContent=s.address||'주소 정보 없음';
     const office=String(s.support_office||'').trim();
@@ -2156,7 +2162,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         ? '2026년 자료 조회 실패 · 과거 연도 기록은 계속 열람할 수 있습니다.'
         : current.approved
           ? '2026년 등록 자료를 확인할 수 있습니다. 아래 2026년 카드를 선택하세요.'
-          : '현재 조회 가능한 2026년 조사자료 없음 · 과거 조사 기록은 계속 열람할 수 있습니다.';
+          : '현재 공개된 2026년 조사자료가 없습니다. 과거 조사 기록은 계속 열람할 수 있으며, 올해 조사에도 참여하실 수 있습니다.';
     renderYearGrid();
     const graph=$('beaguYearGraph');
     if(graph&&typeof percentileChart==='function'){

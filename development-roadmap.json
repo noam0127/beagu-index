@@ -3792,6 +3792,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 172,
+      "version": "v1.31.16",
+      "name": "함께 기록하는 코트",
+      "scope": "함께 기록하는 코트 · 학교별 조사 참여 안내, 지역 맞춤 홍보글 복사, 자율 교직문화 기록 활동 안내 3종 묶음 · 기존 인증 및 자료 공개 기준 유지",
+      "scope_type": "common-design-bundle",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.31.16-record-together",
+      "baseline_sha": "e5222f5405bf7ce2512a503f694e808fe0b35c19",
+      "dependencies": [
+        "v1.31.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
