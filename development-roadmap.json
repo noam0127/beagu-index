@@ -3401,6 +3401,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 155,
+      "version": "v1.29.07.02",
+      "name": "하나의 메뉴",
+      "scope": "하나의 메뉴 · 모바일과 PC 홈 메뉴의 6개 카드 순서·아이콘 통일, 홈 외 PC 상단 6개 메뉴 동일 순서, 모든 공통 헤더에 참여•통계 보완 · 기존 권한 및 링크 보존",
+      "scope_type": "unified-menu-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.02-unified-menu",
+      "baseline_sha": "78eef8965718f17f77179c489fc63a3cb2c2c476",
+      "dependencies": [
+        "v1.29.07.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
