@@ -53,3 +53,29 @@ for(const [i,w] of WORKFLOWS.entries())if(!selected.includes(w.id))for(const j o
 const limited=make(runs,skips,undefined,selected);assert.equal(limited.developmentChecksPassed,true);assert.ok(limited.skippedJobs>0);assert.equal(limited.releaseEligible,false);
 assert.equal(make(runs,jobFixture,undefined,selected).developmentChecksPassed,false);
 console.log('PASS exact SHA development evidence, 36/37 stale baseline, scope skips, job/attempt mismatch rejection; no release authorization');
+
+
+// Exact one-line ownership verification metadata: positive and adversarial fixtures.
+const {metadataOnly}=require('../scripts/release-manager/reviewed-metadata-scope.cjs');
+const head='<!DOCTYPE html>\n<html lang="ko">\n<head>\n';
+const body='<meta charset="UTF-8">\n</head>\n<body><p>unchanged</p></body>\n';
+const before=head+body;
+const naver='  <meta name="naver-site-verification" content="'+'a'.repeat(40)+'" />\n';
+const google='  <meta name="google-site-verification" content="'+'A_b-'.repeat(10)+'" />\n';
+const paths=['index.html','release-info.json','release-candidate.json','scripts/release-manager/candidate-source.json','development-roadmap.json'];
+assert.equal(metadataOnly(paths,before,head+naver+body),true);
+assert.equal(metadataOnly(paths,before,head+google+body),true);
+for(const bad of [
+ before,head+naver+naver+body,head+naver+google+body,head+naver+body.replace('unchanged','changed'),
+ head+naver.replace(' />',' onclick="alert(1)" />')+body,
+ head+naver.replace('naver-site-verification','refresh')+body,
+ head+naver.replace('a'.repeat(40),'<script>')+body,
+ before+naver,head+naver+body.replace('</head>','</head></head>'),
+])assert.equal(metadataOnly(paths,before,bad),false);
+assert.equal(metadataOnly(paths,head+naver+body,head+naver+naver+body),false);
+assert.equal(metadataOnly([...paths,'supabase/functions/beagu-level-api/index.ts'],before,head+naver+body),false);
+assert.equal(metadataOnly([...paths,'.github/workflows/v121-school-data.yml'],before,head+naver+body),false);
+assert.equal(metadataOnly([...paths,'tests/v121-ci-policy.cjs'],before,head+naver+body),false);
+assert.equal(metadataOnly([...paths,'index.html'],before,head+naver+body),false);
+assert.equal(select(paths).full,true,'path-only call must not reduce scope without proof');
+console.log('PASS ownership metadata exact insertion, unknown/shared changes retain full scope');
