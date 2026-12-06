@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.01",
-  "name": "초대 안내 코트",
-  "summary": "초대 안내 코트 · 초대 링크 학교 선택 팝업 및 참가 안내, 연결 신호 일시 혼잡 재시도·연결 대기 개선, 모바일 가로 넘침 완화. 실제 두 기기 경기 미검증.",
-  "branch": "hotfix/v1.29.07.01-invite-guide",
+  "version": "v1.29.07.02",
+  "name": "하나의 메뉴",
+  "summary": "하나의 메뉴 · 모바일과 PC 홈 메뉴의 6개 카드 순서·아이콘 통일, 홈 외 PC 상단 6개 메뉴 동일 순서, 모든 공통 헤더에 참여•통계 보완 · 기존 권한 및 링크 보존",
+  "branch": "hotfix/v1.29.07.02-unified-menu",
   "baseline": {
     "version": "v1.29.07",
     "sha": "78eef8965718f17f77179c489fc63a3cb2c2c476"
   },
-  "scope_type": "volleyball-pvp-invite-guide-hotfix",
+  "scope_type": "unified-menu-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
