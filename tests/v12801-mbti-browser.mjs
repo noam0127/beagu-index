@@ -38,7 +38,9 @@ for(const engine of [chromium,webkit]){
    assert.equal(await page.locator('.mbti-grid details[id]').count(),16,JSON.stringify(errors));
    assert.equal(await page.locator('.mbti-grid summary svg image').count(),16);
    assert.equal(await page.locator('.mbti-brand-mark svg').count(),1);
-   assert.equal(await page.locator('.mbti-action-link').getAttribute('href'),'search.html');
+   assert.equal(await page.locator('.mbti-action-link').count(),0);
+   assert.equal(await page.locator('.mbti-tagline').count(),16);
+   assert.equal(await page.locator('#mbtiEvidenceRefresh').count(),0);
    const sprite=await page.evaluate(async()=>{const img=new Image();img.src='assets/baegu-mbti-teachers-v1290602.webp';await img.decode();return [img.naturalWidth,img.naturalHeight]});
    assert.deepEqual(sprite,[1024,704]);
    assert.deepEqual(await page.locator('.mbti-grid details').evaluateAll(cards=>cards.map(c=>c.id)),["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"]);
@@ -46,7 +48,7 @@ for(const engine of [chromium,webkit]){
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
    assert.deepEqual(errors,[]);
-   await page.locator('#mbtiEvidenceRefresh').waitFor({state:'visible'});
+   await page.locator('#mbtiBrowseAll').waitFor({state:'visible'});
    assert.equal(await page.locator('.mbti-grid details').count(),16);
    await page.waitForFunction(()=>document.getElementById('ISFP').open);
    await page.waitForFunction(()=>document.querySelector('#ISFP .mbti-kpis dd')?.textContent==='15개교');
@@ -57,7 +59,16 @@ for(const engine of [chromium,webkit]){
    assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['—','—','—','—']);
    assert.equal(await page.locator('[data-mbti-live]').count(),0);
    const before=await page.evaluate(()=>window.fixtureCalls);
-   await page.locator('#mbtiEvidenceRefresh').click();
+   await page.locator('#mbtiBrowseAll').click();
+   assert.equal(await page.locator('.mbti-grid details[open]').count(),0);
+   assert.equal(await page.locator('.mbti-grid details:visible').count(),16);
+   assert.equal(await page.evaluate(()=>location.hash),'');
+   await page.locator('#INTP summary').click();
+   await page.waitForFunction(()=>document.getElementById('INTP').open);
+   // Native details toggle is delivered asynchronously; wait for the rendered control.
+   await page.locator('#mbtiBrowseAll').waitFor({state:'visible'});
+   assert.equal(await page.locator('.mbti-grid details[open]').count(),1);
+   assert.equal(await page.locator('#mbtiBrowseAll').isVisible(),true);
    await page.waitForTimeout(100);
    assert.equal(await page.evaluate(()=>window.fixtureCalls),before);
    await page.close();
