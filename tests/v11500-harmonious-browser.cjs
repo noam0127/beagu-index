@@ -56,9 +56,11 @@ const server=http.createServer((req,res)=>{
     strictAssert.match(await archive.innerText(),/18,983/);
     const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
     strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
-    for(const [index,pattern] of [[1,/참여율 미확정/],[2,/868개교/],[3,/학교만족도/]]){
+    for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/],[3,/학교만족도/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
+     if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);}
+     if(index===3){strictAssert.match(await archive.innerText(),/2025년 설문 응답 2,626건/);strictAssert.doesNotMatch(await archive.innerText(),/원장 제출|공변량/);}
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }

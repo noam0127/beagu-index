@@ -57,7 +57,7 @@ function renderRegion(p,d){
   c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
   const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
-  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+' · '+(rate===null?'참여율 미확정':percent(rate)),r.publishedSchools,max);});
+  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),r.publishedSchools,max);});
   note(c,'합계 '+number(y.publishedSchools)+' · 해당 연도 조사 대상 학교 모집단이 검증된 경우에만 참여율 표시');
  }
  select.addEventListener('change',draw);draw();
@@ -72,7 +72,7 @@ function renderRepeat(p,d){
  d.years.forEach(y=>line(a,y.year+'년',number(y.firstPublishedSchools),y.firstPublishedSchools,max));
 }
 function renderResearch(p,d){
- const r=d.research;heading(p,'2025년 교직문화 핵심 분석','원장 제출 '+number(r.sourceRows,'건')+' · '+r.method);
+ const r=d.research;heading(p,'2025년 교직문화 핵심 분석','2025년 설문 응답 '+number(r.sourceRows,'건')+' · '+r.method);
  const total=sum(r.satisfaction),high=r.satisfaction[0]+r.satisfaction[1];
  r.topics.forEach((t,i)=>{
   const c=panel(p);heading(c,(i+1)+'. '+t.title);
@@ -80,21 +80,21 @@ function renderResearch(p,d){
    c.append(make('h4','',x.title));
    x.groups.forEach(g=>line(c,g.label,percent(pct(g.high,g.n))+' · '+fmt(g.high)+'/'+fmt(g.n)+'건',g.high/g.n*100,100));
    const a=pct(x.groups[0].high,x.groups[0].n),b=pct(x.groups[1].high,x.groups[1].n);
-   note(c,'4~5점 만족 응답 비율 차이 '+(a-b).toFixed(1)+'%p');
+   note(c,'긍정 응답 비율 차이 '+(a-b).toFixed(1)+'%p');
   });
   if(i===4){
    c.append(make('h4','','학교만족도(Q17) 분포'));
    r.satisfaction.forEach((n,j)=>line(c,(5-j)+'점',number(n,'건')+' · '+percent(pct(n,total)),n,total));
-   note(c,'4~5점 만족 응답 '+number(high,'건')+' / 유효 '+number(total,'건')+' · '+percent(pct(high,total)));
+   note(c,'긍정 응답(4~5점) '+number(high,'건')+' / 전체 유효 응답 '+number(total,'건')+' · '+percent(pct(high,total)));
   }
   note(c,t.interpretation);
  });
- note(p,'자발적 인식조사이며 전체 교사를 대표하지 않습니다. 문항별 표본이 다르고, 자유입력·미응답은 제외했습니다.');
+ note(p,'자발적으로 참여한 교사의 응답을 분석한 결과로, 전체 교사의 의견을 대표하지는 않습니다. 문항별 유효 응답 수는 다르며, 자유입력과 미응답은 분석에서 제외했습니다.');
 }
 const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
 async function start(){
  try{
-  const response=await fetch('data/history-participation-v12802.json?v=12802',{cache:'no-cache',credentials:'same-origin'});
+  const response=await fetch('data/history-participation-v12802.json?v=1290709r2',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('snapshot');
   const d=await response.json();if(!valid(d))throw Error('invalid snapshot');
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');

@@ -3539,6 +3539,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 161,
+      "version": "v1.29.07.09",
+      "name": "이어지는 목소리",
+      "scope": "이어지는 목소리 · 전 레벨 조사 진행 기간 삭제, 참여·통계 감사 문구 및 핵심 연구 5개 영역 윤문, 지역별 미확정 참여율 문구 삭제 · 기존 수치·권한·집계 유지",
+      "scope_type": "survey-voice-copy-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.09-survey-voice",
+      "baseline_sha": "08aee8b75a477c5b6c6bc9ced1eef4e8933c6988",
+      "dependencies": [
+        "v1.29.07.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
