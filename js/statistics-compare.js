@@ -512,7 +512,7 @@
     return state.selected.length>=2 && state.ready && !!state.questionCatalog &&
       state.selected.every(e=>state.approvedBySchool.has(e.id) &&
         !state.approvedLoading.has(e.id) &&
-        (e.year!==2026||!state.public2026Loading.has(e.id))) &&
+        (e.year!==2026||(!state.public2026Loading.has(e.id)&&!state.public2026Error.has(e.id)))) &&
       !elements.results.hidden && !!elements.table.tBodies[0];
   }
   function clearCompareAiFeedback(){
@@ -520,6 +520,7 @@
     const fallback=$('compareAiFallback');
     fallback.value='';fallback.hidden=true;
   }
+  let compareAiUiKey='';
   function updateCompareAi(){
     const allowed=compareAiAllowed(), copy=$('compareAiCopy');
     const n=new Set(state.selected.map(e=>e.id)).size, pairs=state.selected.length;
@@ -529,7 +530,12 @@
     $('compareAiLevel').textContent=allowed?'Lv.2':'🔒 Lv.2 전용';
     $('compareAiCopyHint').textContent='선택한 '+n+'개 학교'+(pairs!==n?'('+pairs+'개 학교·연도 조합)':'')+'의 정보와 비교 프롬프트가 복사됩니다.';
     $('compareAiHandoff').hidden=!allowed;
-    clearCompareAiFeedback();
+    const key=JSON.stringify([allowed,state.authEpoch,encodeSelection()]);
+    if(key!==compareAiUiKey){compareAiUiKey=key;clearCompareAiFeedback();}
+    // Do not retain a manual-copy payload across a refresh of protected records.
+    if(!allowed||state.selected.some(e=>state.approvedLoading.has(e.id)||state.public2026Loading.has(e.id))){
+      const fallback=$('compareAiFallback');fallback.value='';fallback.hidden=true;
+    }
   }
   function buildCompareAiText(){
     const entries=state.selected.map((entry,index)=>{
@@ -742,6 +748,7 @@
         state.approvedBySchool.set(id,approved);
     }catch(error){
       if(epoch!==state.authEpoch)return;
+      state.approvedBySchool.delete(id);
       if(error.status===401||error.status===403)
         clearAuth('인증이 만료되었습니다. 참여코드를 다시 입력해 주세요.');
       else {state.approvedBySchool.delete(id);console.warn('승인된 학교별 상세자료 확인 실패:',error);}
@@ -912,6 +919,7 @@
   });
   window.addEventListener('beagu:level-state-updated',event=>{
     if(event.detail?.status==='error'&&state.sessionToken)clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
+    else if(state.sessionToken&&Number.isInteger(event.detail?.level)&&event.detail.level<state.authLevel)clearAuth('인증 권한이 변경되었습니다. 다시 확인해 주세요.',false);
   });
   window.addEventListener('beagu:participation-logged-out',()=>{
     clearAuth('참여코드 인증이 해제되었습니다.');

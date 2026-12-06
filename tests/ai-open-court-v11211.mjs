@@ -19,7 +19,8 @@ if(guide.includes('개인화 질문 복사와 학교정보 복사는 별도 기�
 const jsonld=/<script type="application\/ld\+json">(.*?)<\/script>/gs; for(const match of guide.matchAll(jsonld)) JSON.parse(match[1]); assert.doesNotMatch(guide.replace(jsonld,'').replace(/<script defer src="js\/beagu-communication-court-v11406\.js\?v=(?:11406|11500-phase1|11500-phase1-11508-compact|11500-phase1-11508-compact-11515-preview|11500-phase1-11508-compact-11513-polished2-11515-preview|11800-ui1)"><\/script>/,'').replace("<script defer src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js\"></script><script defer src=\"js/supabase-config.js\"></script><script defer src=\"js/beagu-measurement-v1.js?v=11402\"></script><script defer src=\"js/visit-stats.js?v=11405\"></script><script defer src=\"js/beagu-home-notice-public-v1.js?v=11405\"></script>",''),/<script|<iframe|<form/i);
 for(const page of ['school-report.html','statistics.html']){
  const html=read(page);
- assert.equal((html.match(/data-beagu-ai-panel/g)||[]).length,1);
+ const personalized=page==='statistics.html'&&releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.29.08.00')>=0;
+ assert.equal((html.match(/data-beagu-ai-panel/g)||[]).length,personalized?0:1);
  if(page==='school-report.html'&&releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.24.00')>=0){
   assert.match(html,/id="schoolCopyLevel"/);assert.match(html,/맞춤형 AI 상담사/);assert.doesNotMatch(html,/data-ai-question="history"/);
   assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
@@ -27,6 +28,10 @@ for(const page of ['school-report.html','statistics.html']){
   for(const q of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(copy.includes(q));
   assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.match(copy,/filterResults\(r\.schoolQuestionResults2026\)/);
   assert.equal((copy.match(/tierCall\('school'/g)||[]).length,1);assert.doesNotMatch(copy,/BeaguRegisteredMBTI\.read/);
+ }else if(personalized){
+  assert.equal((html.match(/id="compareAiCopy"/g)||[]).length,1);assert.doesNotMatch(html,/data-ai-question=/);
+  for(const id of ['compareAiCopyHint','compareAiHandoff','compareAiFallback','compareAiStatus'])assert.ok(html.includes('id="'+id+'"'));
+  for(const url of ['https://chatgpt.com/','https://claude.ai/new','https://gemini.google.com/app','https://copilot.microsoft.com/'])assert.ok(html.includes(url));
  }else{assert.match(html,/beagu-ai-questions-v1\.js/);assert.match(html,/data-ai-question="history"/);}
 }
 for(const page of ['search.html','search-lv1.html'])assert.doesNotMatch(read(page),/data-beagu-ai-panel/);
@@ -51,3 +56,28 @@ const m=JSON.parse(read('release-info.json')),c=JSON.parse(read('release-candida
 if(releaseContract.compare(m.version,'v1.20.14')>=0){const html=read('school-report.html'),copy=html.slice(html.indexOf("$('copyCurrentSchool').addEventListener('click'"));assert.ok(copy.indexOf("if(!stillCurrent())throw Error('changed');",copy.indexOf('AI 분석 지시:'))<copy.indexOf("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요."));assert.ok(copy.indexOf("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.")<copy.indexOf("await navigator.clipboard.writeText(lines.join"));assert.equal(copy.split("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.").length,2);}
 assert.ok(releaseContract.hasFeature('publicAiGuide',m.version));assert.equal(m.version,c.version);assert.equal(m.commit,null);assert.equal(m.environment,'candidate');
 console.log('AI guide, conservative robots, fixed prompts, clipboard success/fallback, release metadata PASS');
+
+if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.29.08.00')>=0){
+ const compareSource=read('js/statistics-compare.js');
+ new vm.Script(compareSource);
+ const section=compareSource.slice(compareSource.indexOf('  const compareAiInstructions='),compareSource.indexOf('  function renderTable()'));
+ assert.ok(section.includes('공통 자료 충족률'));assert.ok(section.includes('레이더 차트'));assert.ok(section.includes('필수조건'));assert.ok(section.includes('적합도'));
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:true,dataset:{},focus(){},select(){this.selected=true}});return nodes.get(id)};
+ let stored='token',copied='',fail=false;
+ const cell=v=>({textContent:v,querySelector:()=>null});
+ const row=(label,values,group=false)=>({classList:{contains:k=>group&&k==='compare-group'},cells:[cell(label),...values.map(cell)]});
+ const state={authLevel:0,sessionToken:'token',authEpoch:1,selected:[{id:'1111111',year:2026},{id:'2222222',year:2026}],ready:true,questionCatalog:{},approvedBySchool:new Map([['1111111',{}],['2222222',{}]]),approvedLoading:new Set(),public2026Loading:new Set(),public2026Error:new Set(),directory:new Map([['1111111',{school_name:'가람초등학교'}],['2222222',{school_name:'나래초등학교'}]])};
+ const elements={results:{hidden:false},table:{tBodies:[{rows:[row('2026년 · 교직문화',[],true),row('Q01 · 업무',['값 A','값 B']),row('Q31 · 비공개',['SECRET','SECRET']),row('Q50 · 비공개',['SECRET','SECRET']),row('Q51 · 비공개',['SECRET','SECRET'])]}]},lv2Upgrade:{hidden:true},authCard:{hidden:true}};
+ const ctx={state,elements,$,SESSION_KEY:'session',localStorage:{getItem:()=>stored},encodeSelection:()=>state.selected.map(e=>e.id+':'+e.year).join(','),labelForSchool:()=> '지역',URL,window:{location:{origin:'https://baeguindex.com'}},navigator:{clipboard:{async writeText(v){if(fail)throw Error('denied');copied=v}}}};
+ const api=vm.runInNewContext(section+'\n({updateCompareAi,copyCompareAi,compareAiAllowed,compareAiReady,buildCompareAiText})',ctx);
+ api.updateCompareAi();assert.equal($('compareAiHandoff').hidden,true);await api.copyCompareAi();assert.equal(copied,'');
+ state.authLevel=1;api.updateCompareAi();await api.copyCompareAi();assert.equal(copied,'');
+ state.authLevel=2;state.authEpoch++;api.updateCompareAi();assert.equal($('compareAiHandoff').hidden,false);assert.match($('compareAiCopyHint').textContent,/2개 학교/);
+ await api.copyCompareAi();assert.match(copied,/값 A/);assert.doesNotMatch(copied,/SECRET|Q31 · 비공개|Q50 · 비공개|Q51 · 비공개/);assert.match($('compareAiStatus').textContent,/복사했습니다/);
+ api.updateCompareAi();assert.match($('compareAiStatus').textContent,/복사했습니다/);
+ fail=true;await api.copyCompareAi();assert.equal($('compareAiFallback').hidden,false);assert.equal($('compareAiFallback').selected,true);
+ stored='other';api.updateCompareAi();assert.equal($('compareAiFallback').value,'');assert.equal($('compareAiHandoff').hidden,true);
+ stored='token';api.updateCompareAi();state.approvedLoading.add('1111111');assert.equal(api.compareAiReady(),false);state.approvedLoading.clear();state.public2026Error.add('1111111');assert.equal(api.compareAiReady(),false);state.public2026Error.clear();
+ state.selected=[{id:'1111111',year:2026},{id:'1111111',year:2025}];api.updateCompareAi();assert.match($('compareAiCopyHint').textContent,/1개 학교\(2개 학교·연도 조합\)/);
+ console.log('PASS personalized comparison: level gate, stored-token revocation, selection count, clipboard success/fallback, private questions, loading/error and stable status');
+}

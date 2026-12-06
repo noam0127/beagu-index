@@ -11,7 +11,7 @@ function project(root,record){
  assert.equal(typeof summary,'string');assert.ok(summary.trim()===summary&&summary.length>=3&&summary.length<=500);
  assert.ok(summary.startsWith(name+' · '));
  assert.ok(compare(version,baseline.version)>0);assert.match(baseline.sha,SHA);
- assert.equal(typeof branch,'string');assert.match(branch,/^(?:release|dev|fix|hotfix|feat|perf|ui)\/[a-zA-Z0-9._/-]+$/);assert.ok(!branch.includes('..'));
+ assert.equal(typeof branch,'string');assert.match(branch,/^(?:release|dev|fix|hotfix|feat|feature|perf|ui)\/[a-zA-Z0-9._/-]+$/);assert.ok(!branch.includes('..'));
  assert.equal(typeof scope_type,'string');assert.ok(Array.isArray(tests)&&tests.length&&new Set(tests).size===tests.length);
  for(const t of tests)assert.ok(typeof t==='string'&&/^[a-zA-Z0-9._-]+\.yml$/.test(t)&&fs.existsSync(path.join(root,'.github/workflows',t)));
  const info=read(root,sources[0]),candidate=read(root,sources[1]),roadmap=read(root,sources[2]);
