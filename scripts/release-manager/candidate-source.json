@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.02",
-  "name": "이어지는 물길",
-  "summary": "이어지는 물길 · 2026 시간당 자동 집계·기존 VI13 비공개 저장 경로·MBTI 시트 기록·발행 전 학교 집단 보존 검사 통합 · 실제 설치 및 발행 검증 별도",
-  "branch": "release/v1.32.02-waterway-integrated-2dd6f31",
+  "version": "v1.32.02.01",
+  "name": "검색에 연결되는 코트",
+  "summary": "검색에 연결되는 코트 · 네이버 사이트 소유권 확인 메타 태그 1행 추가 · 기존 기능·인증·데이터 유지",
+  "branch": "release/v1.32.02.01-naver-integrated-6e297d8",
   "baseline": {
-    "version": "v1.32.01",
-    "sha": "2dd6f31430dd5a6bef265bd638dd5f6471932dcf"
+    "version": "v1.32.02",
+    "sha": "6e297d817732731c5b3501f5f962a99282a5c2b5"
   },
-  "scope_type": "data-automation",
+  "scope_type": "metadata-only",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

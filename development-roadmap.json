@@ -3884,6 +3884,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 176,
+      "version": "v1.32.02.01",
+      "name": "검색에 연결되는 코트",
+      "scope": "검색에 연결되는 코트 · 네이버 사이트 소유권 확인 메타 태그 1행 추가 · 기존 기능·인증·데이터 유지",
+      "scope_type": "metadata-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.02.01-naver-integrated-6e297d8",
+      "baseline_sha": "6e297d817732731c5b3501f5f962a99282a5c2b5",
+      "dependencies": [
+        "v1.32.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
