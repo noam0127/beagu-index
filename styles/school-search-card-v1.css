@@ -51,8 +51,8 @@
 
 /* R3: informational placeholders are not school designations or rates. */
 .school-card.school-glory-card .glory-facts>.glory-price-locked{grid-column:1/-1;min-width:0}
-.school-card.school-glory-card .glory-context{display:grid;gap:8px;margin:8px 0;min-width:0}
-.school-card.school-glory-card .glory-context-row{display:grid;gap:4px;min-width:0;border-top:1px solid currentColor;padding-top:7px;overflow-wrap:anywhere}
+.school-card.school-glory-card .glory-facts>.glory-context{display:grid!important;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:inherit;margin:0;min-width:0}
+.school-card.school-glory-card .glory-context-row{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-width:0;overflow-wrap:anywhere;text-align:start}
 .school-card.school-glory-card .glory-context-label{font-size:12px;font-weight:700}
 .school-card.school-glory-card .glory-context-value{font-size:13px;font-weight:750}
 .school-card.school-glory-card .glory-context-tags{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
