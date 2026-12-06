@@ -242,6 +242,25 @@ body.beagu-page-challenge #certificate #certificateThanks[data-gold="true"]:not(
 }
 body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto;bottom:auto;z-index:1;width:max-content;margin:12px 0 12px auto}
 @media(min-width:700px){body.beagu-page-challenge #certificate{padding:24px 22px}}
+/* Desktop contrast: keep light challenge cards paired with dark ink in dark mode.
+   Do not recolor the VIP credential card or change its visibility. */
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ body.beagu-page-challenge #togetherIdentityDetails{background:#fff!important;color:#203451!important;border-color:#d5e3f3!important}
+ body.beagu-page-challenge #togetherIdentityDetails>summary,
+ body.beagu-page-challenge #togetherIdentityDetails>summary>span:first-child{color:#203451!important;opacity:1!important}
+ body.beagu-page-challenge #togetherIdentityDetails>summary>#togetherCurrentAuth{color:#2458a6!important}
+ body.beagu-page-challenge #togetherIdentityDetails>summary:is(:hover,:focus-visible){background:#edf3fc!important;color:#203451!important;border-radius:8px}
+ body.beagu-page-challenge .together-benefits{background:linear-gradient(145deg,#fff,#f3edff)!important;color:#32224b!important}
+ body.beagu-page-challenge .together-benefits #togetherBenefitsTitle{color:#54328a!important}
+ body.beagu-page-challenge .together-benefits li{color:#32224b!important}
+ body.beagu-page-challenge #challengePublicPreview .clean-welcome{background:#f0f4fb!important;color:#203451!important}
+ body.beagu-page-challenge #challengePublicPreview #challengePublicTitle{color:#203451!important}
+ body.beagu-page-challenge #challengePublicPreview .clean-welcome>p{color:#465a76!important}
+ body.beagu-page-challenge #challengePublicPreview .clean-locked-preview{background:#f3f4f6!important;color:#465a76!important}
+ body.beagu-page-challenge #challengePublicPreview .clean-locked-preview>span{color:#465a76!important}
+ body.beagu-page-challenge #challengePublicPreview .clean-locked-ordinal{color:#52647d!important}
+}
+
 </style>
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
