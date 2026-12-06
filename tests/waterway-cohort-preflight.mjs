@@ -15,3 +15,8 @@ const code=fs.readFileSync('supabase/functions/_shared/open-court-ingest-v12805.
 const guard=code.indexOf("if(coverage.publishedOnly>0)return {status:'PUBLISHED_SCHOOL_SOURCE_MISSING',counts:coverage};");
 assert.ok(guard>=0&&guard<code.indexOf('const directory=new Map();')&&guard<code.indexOf('const full=buildOpenCourtMatrix('));
 console.log('PASS: 7 cohort coverage and guard assertions');
+
+// Existing validateSnapshot is tested separately; this structural regression
+// verifies the exact directory guard precedes the matrix and registration.
+assert.ok(code.includes("if(!expected.delete(id)||directory.has(id))fail('DIRECTORY_IDENTITY')"));
+assert.ok(code.indexOf("if(expected.size)fail('DIRECTORY_IDENTITY')")<code.indexOf('const full=buildOpenCourtMatrix('));

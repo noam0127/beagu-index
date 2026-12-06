@@ -47,7 +47,14 @@ export async function handleOpenCourtHourly({payload,admin,certifiedBasics,scope
   const batch=ids.slice(i,i+150);
   const {data,error}=await admin.from('schools').select('school_id,sido_standard,support_office,school_name,establishment,address,status,school_kind').in('school_id',batch);
   if(error||!Array.isArray(data)||data.length!==batch.length)fail('DIRECTORY');
-  for(const row of data)directory.set(String(row.school_id),row);
+  // A count match is not enough: reject duplicate or foreign IDs before matrix construction.
+  const expected=new Set(batch);
+  for(const row of data){
+   const id=String(row.school_id);
+   if(!expected.delete(id)||directory.has(id))fail('DIRECTORY_IDENTITY');
+   directory.set(id,row);
+  }
+  if(expected.size)fail('DIRECTORY_IDENTITY');
  }
  // The fresh full-question/VI13/MBTI envelope was generated from one private source read.
  // Existing validator and exact scoring are reused, not a synthetic reconstruction from QA counts.
