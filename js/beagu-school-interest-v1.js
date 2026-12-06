@@ -42,10 +42,12 @@
       link.setAttribute('aria-label',school.school_name+' 학교 상세페이지 보기');
       const rank=el('span','beagu-interest-rank',schools.indexOf(school)+1);
       const detail=el('span','beagu-interest-school');
-      detail.append(el('strong','',school.school_name),el('small','',school.region||''));
+      const displayName=root.dataset.interestHome==='true'?school.school_name.replace(/초등학교$/u,'초'):school.school_name;
+      const region=el('small','',school.region||'');
+      detail.append(el('strong','',displayName),region);
       link.append(rank,detail);
       const mark=window.BeaguRankingSnapshot?.rankMeta(school,lastToken===getToken()&&!!lastToken&&verifiedLevel()>=1);
-      if(mark){const tag=el('span','beagu-interest-change '+mark.kind,mark.text);tag.setAttribute('aria-label',mark.label);link.append(tag);link.setAttribute('aria-label',school.school_name+' 학교 상세페이지 보기 · '+mark.label);}
+      if(mark){const tag=el('span','beagu-interest-change '+mark.kind,mark.text);tag.setAttribute('aria-label',mark.label);if(root.dataset.interestHome==='true'){region.append(tag);}else{link.append(tag);}link.setAttribute('aria-label',school.school_name+' 학교 상세페이지 보기 · '+mark.label);}
       link.addEventListener('click',event=>{
         const level=verifiedLevel();
         const source=root.dataset.interestHome==='true'?(level===2?'search-lv2':level===1?'search-lv1':'search'):(carousel?'home-rising':'search-rising');
