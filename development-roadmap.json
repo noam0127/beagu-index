@@ -3682,7 +3682,7 @@
       "order": 167,
       "version": "v1.31.05",
       "name": "지혜로운 상담사",
-      "scope": "학교·연도별 조사자료 확인 상태 및 공식정보 구분, 상세 상담 비교 서비스 안내, 근거 부족 시 교직문화 순위 보류",
+      "scope": "지혜로운 상담사 · 학교·연도별 조사자료 확인 안내 및 복사 데이터 구분 · 근거 부족 시 교직문화 순위 보류 · 상세 상담에서 학교 비교 링크 안내 · 기존 Lv.2 권한 및 조회 재사용",
       "scope_type": "ai-counselor-evidence",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feature/v1.31.05-wise-counselor",
