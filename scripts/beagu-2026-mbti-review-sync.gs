@@ -92,11 +92,12 @@ function mbti26_classify(avg){
 }
 function mbti26_write(sheet,output,width){
  if(!sheet)throw Error("목적지 탭이 존재하지 않습니다");
- const needed=output.length+1;
- if(sheet.getMaxRows()<needed)sheet.insertRowsAfter(sheet.getMaxRows(),needed-sheet.getMaxRows());
+ if(!Array.isArray(output)||!Number.isSafeInteger(width)||width<1||output.some(row=>!Array.isArray(row)||row.length!==width))throw Error("MBTI 출력 형식 불일치");
+ const needed=output.length+1,capacity=sheet.getMaxRows();
  const previous=Math.max(0,sheet.getLastRow()-1);
- if(previous>0)sheet.getRange(2,1,previous,width).clearContent();
+ if(capacity<needed)sheet.insertRowsAfter(capacity,needed-capacity);
  if(output.length)sheet.getRange(2,1,output.length,width).setValues(output);
+ if(previous>output.length)sheet.getRange(output.length+2,1,previous-output.length,width).clearContent();
 }
 function refreshBeagu2026SchoolCulture(snapshot){
  // An older standalone clock trigger passes an Apps Script event argument.
