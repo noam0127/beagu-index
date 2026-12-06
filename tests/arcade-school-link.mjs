@@ -73,10 +73,10 @@ if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=13208-random')){
  let state={school:null,room:null,busy:false},calls=[],solo=0;
  const lobby=mountLobby({root,controller:{state:()=>state,run:async a=>{calls.push(a);return true}},onSolo:()=>solo++});
  const b=nodes.filter(n=>n.tag==='button');assert.deepEqual(b.map(n=>n.attrs['data-duel-action']),['solo','random','cancel']);
- assert.equal(b[0].textContent,'🤖 컴퓨터와 대결');assert.equal(b[1].textContent,'🏐 선생님과 대결');assert.equal(b[1].disabled,true);assert.equal(b[2].hidden,true);
+ assert.equal(b[0].textContent,'💻 컴퓨터와 대결');assert.equal(b[1].textContent,'👥 사람과 대결');assert.equal(b[1].disabled,true);assert.equal(b[2].hidden,true);
  state={school:'검증초',room:null,busy:false};lobby.render();assert.equal(b[1].disabled,false);await b[0].click();await b[1].click();assert.equal(solo,1);assert.deepEqual(calls,['random']);
  state={...state,room:{roomId:'r1',mode:'random',status:'waiting'}};lobby.render();assert.ok(b[0].hidden&&b[1].hidden&&!b[2].hidden);await b[2].click();assert.deepEqual(calls,['random','cancel']);
  state={...state,room:{roomId:'r1',mode:'random',status:'finished'}};lobby.render();assert.ok(!b[0].hidden&&!b[1].hidden&&b[2].hidden);
- assert.doesNotMatch(read('js/volleyball-pvp/r21/lobby.mjs'),/controller.run\\(["'](?:friend|join|recruit|rematch)["']/);
+ assert.doesNotMatch(read('js/volleyball-pvp/r21/lobby.mjs'),/controller\.run\(["'](?:friend|join|recruit|rematch)["']/);
  console.log('PASS two accessible entry buttons, random only, waiting cancel, new random after finish');
 }

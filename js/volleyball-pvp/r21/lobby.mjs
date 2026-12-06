@@ -6,8 +6,8 @@ export function mountLobby({root,controller,onSolo=()=>{}}){
  let phase="idle";
  const action=(id,label,fn)=>{const b=node("button",label);b.type="button";b.setAttribute("data-duel-action",id);b.addEventListener("click",async()=>{await fn();render();});return b;};
  const run=a=>controller.run(a,{roomId:controller.state().room?.roomId});
- const solo=action("solo","🤖 컴퓨터와 대결",async()=>{if(!controller.state().room||await run("home"))onSolo();});
- const random=action("random","🏐 선생님과 대결",()=>controller.run("random"));
+ const solo=action("solo","💻 컴퓨터와 대결",async()=>{if(!controller.state().room||await run("home"))onSolo();});
+ const random=action("random","👥 사람과 대결",()=>controller.run("random"));
  for(const [b,sub] of [[solo,"혼자서 즐기는 경기"],[random,"전국 선생님 랜덤 매칭"]]){b.setAttribute("class","duel-choice");const detail=node("small",sub);detail.setAttribute("class","duel-choice-detail");b.append(detail);}
  const cancel=action("cancel","대기·대결 취소",()=>run("cancel"));
  root.append(title,solo,random,status,labels,notice,cancel);
