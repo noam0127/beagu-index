@@ -657,3 +657,9 @@ body .school-card.school-glory-card>.glory-points.glory-points-play-row>.glory-p
 body .school-card.school-glory-card>.glory-points.glory-points-play-row>.beagu-honor-trophy-slot{flex:0 1 auto;margin:0;min-width:0}
 body .school-card.school-glory-card>.glory-points.glory-points-play-row>.glory-points-value{margin-inline-start:auto;white-space:nowrap;font-size:clamp(14px,4vw,19px)}
 body .school-card.school-glory-card>.glory-points.glory-points-play-row>.court-school-experience{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:auto!important;min-height:38px;padding:6px 10px;margin:0!important;border:1px solid #67ad88;border-radius:8px;background:#dff5e9!important;color:#12613c!important;font-size:12px;font-weight:750;white-space:nowrap;text-decoration:none}
+
+/* Promotion credits: neutral, unverified category chips, never imply eligibility. */
+body .school-card.school-glory-card .glory-context-facts .glory-promotion-categories{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+body .school-card.school-glory-card .glory-promotion-tag{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 7px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:650;line-height:1.4;white-space:nowrap}
+body .school-card.school-glory-card .glory-promotion .glory-promotion-status{font-size:12px;font-weight:600;color:inherit;line-height:1.5}
+body .school-card.school-glory-card .glory-promotion .glory-fact-year{font-size:11px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
