@@ -11,6 +11,7 @@ const reports=[],scope={Logger:{log(){}},LockService:{getScriptLock:()=>({tryLoc
 vm.createContext(scope);vm.runInContext(gs,scope);
 const realQuestionRefresh=scope.refreshBeagu2026QuestionResults;
 const realQuestionSend=scope.beagu26SendQuestionSnapshot;
+const realReplaceBody=scope.replaceBody;
 scope.beagu26SendRunReport=r=>reports.push(JSON.parse(JSON.stringify(r)));
 scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
 scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
@@ -213,3 +214,33 @@ responseBody={ok:true,schools:1};
 assert.equal(realQuestionSend(questionPayload,'fixture-token',true),true);
 assert.equal(realQuestionSend(questionPayload,'fixture-token',false),false);
 console.log('PASS: publisher edition/count evidence and private snapshot ACK validation');
+
+// A private sheet write failure must not deliberately erase the previous body.
+// This tests call ordering and shape, not a Sheets transactional guarantee.
+function privateSheetFixture(old,capacity,failWrite=false,failClear=false){
+ const events=[];
+ const sheet={
+  getLastRow:()=>old+1,getMaxRows:()=>capacity,
+  insertRowsAfter:(r,n)=>events.push(['expand',r,n]),
+  getRange:(r,c,n,w)=>({
+   setValues:data=>{events.push(['write',r,c,n,w]);if(failWrite)throw Error('fixture write failed');},
+   clearContent:()=>{events.push(['clear',r,c,n,w]);if(failClear)throw Error('fixture clear failed');}
+  })
+ };
+ return {sheet,events};
+}
+const same=privateSheetFixture(2,3);realReplaceBody(same.sheet,[[1,2],[3,4]],2);
+assert.equal(JSON.stringify(same.events),JSON.stringify([['write',2,1,2,2]]));
+const grow=privateSheetFixture(1,2);realReplaceBody(grow.sheet,[[1],[2],[3]],1);
+assert.equal(JSON.stringify(grow.events),JSON.stringify([['expand',2,2],['write',2,1,3,1]]));
+const shrink=privateSheetFixture(4,5);realReplaceBody(shrink.sheet,[[1,2]],2);
+assert.equal(JSON.stringify(shrink.events),JSON.stringify([['write',2,1,1,2],['clear',3,1,3,2]]));
+const failed=privateSheetFixture(4,5,true);assert.throws(()=>realReplaceBody(failed.sheet,[[1,2]],2),/write failed/);
+assert.equal(JSON.stringify(failed.events),JSON.stringify([['write',2,1,1,2]]));
+const bad=privateSheetFixture(4,5);assert.throws(()=>realReplaceBody(bad.sheet,[[1]],2),/schema/);
+assert.equal(bad.events.length,0);
+const empty=privateSheetFixture(4,5);realReplaceBody(empty.sheet,[],2);
+assert.equal(JSON.stringify(empty.events),JSON.stringify([['clear',2,1,4,2]]));
+const trailing=privateSheetFixture(4,5,false,true);assert.throws(()=>realReplaceBody(trailing.sheet,[[1,2]],2),/clear failed/);
+assert.equal(JSON.stringify(trailing.events),JSON.stringify([['write',2,1,1,2],['clear',3,1,3,2]]));
+console.log('PASS: private sheet write-first replacement and minimal trailing clear');

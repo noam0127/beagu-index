@@ -485,12 +485,17 @@ function resolveSchool(row,c,schools) {
   return {school:same[0],region,office,typeConflict,selectedType,registeredType};
 }
 function replaceBody(sheet,rows,columns) {
+  // Validate the replacement shape before touching the existing private sheet.
+  if(!Array.isArray(rows)||!Number.isSafeInteger(columns)||columns<1||
+   rows.some(row=>!Array.isArray(row)||row.length!==columns))throw Error('private sheet replacement schema');
   const necessary=rows.length+1;
-  if(sheet.getMaxRows()<necessary)sheet.insertRowsAfter(sheet.getMaxRows(),necessary-sheet.getMaxRows());
-  const old=Math.max(0,sheet.getLastRow()-1);
-  const clearRows=Math.max(old,rows.length);
-  if(clearRows)sheet.getRange(2,1,clearRows,columns).clearContent();
+  const old=Math.max(0,sheet.getLastRow()-1),capacity=sheet.getMaxRows();
+  if(capacity<necessary)sheet.insertRowsAfter(capacity,necessary-capacity);
+  // Write the new body first. Never clear a populated body before its replacement.
+  // A Sheets request failure is not a transactional rollback; later runs reconcile
+  // any trailing rows. Public snapshots remain independently protected by the DB.
   if(rows.length)sheet.getRange(2,1,rows.length,columns).setValues(rows);
+  if(old>rows.length)sheet.getRange(rows.length+2,1,old-rows.length,columns).clearContent();
 }
 function getSubmittedDay(value) {
   // Google Sheets display values can use "2026. 11. 1. 오전 ..." or ISO dates.
