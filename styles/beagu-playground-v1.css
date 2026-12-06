@@ -12,3 +12,7 @@ body.beagu-page-playground{margin:0;background:#f4f7fc;color:#20304a;font-family
 @media(max-width:600px){.playground-grid{grid-template-columns:1fr;gap:12px}.playground-art{height:100px;font-size:48px}.playground-content{padding:15px}.playground-shell{padding-top:14px}}
 
 .playground-volley .playground-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.playground-volley .playground-actions a{min-width:0;min-height:48px;padding:9px 6px;white-space:normal;word-break:keep-all}
+
+.playground-multiplayer{padding:5px 9px;border-radius:999px;background:#e4f3ec;color:#176447;font-weight:800;white-space:nowrap}
+
+.playground-card .playground-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.playground-card .playground-actions a{min-width:0;min-height:48px;padding:9px 6px;white-space:normal;word-break:keep-all}

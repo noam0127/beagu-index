@@ -3516,6 +3516,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 160,
+      "version": "v1.29.07.08",
+      "name": "함께 뛰는 코트",
+      "scope": "함께 뛰는 코트 · 두 게임 버튼 ▶️ PLAY 및 🏆 명예의 전당 통일·선생님배구 1:1 대전 태그·기존 대전 경로와 이용 레벨 유지",
+      "scope_type": "game-entry-label-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.08-unified-game-entry",
+      "baseline_sha": "d33ba39cfb10b51ae4450bccee0235a199f90e4c",
+      "dependencies": [
+        "v1.29.07.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
