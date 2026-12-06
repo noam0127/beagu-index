@@ -611,8 +611,47 @@ function beagu26VI13ForSnapshot(snapshot){
  const result=beagu26BuildVI13(snapshot.values.map(row=>row.slice(0,last+1)),snapshot.schools);
  BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,result);return result;
 }
+// Scheduled runs reuse the installed private VI13 sheet transport. Keep explicit
+// legacy request/stage entry points; never make them an hourly dependency.
+function beagu26BuildVI13SheetPush(aggregate,snapshot){
+ const directory=new Map(snapshot.schools.map(s=>[String(s.school_id),s]));
+ const rows=aggregate.schools.map(g=>{
+  const school=directory.get(g.school_id);
+  if(!school||!school.school_name||!school.sido_standard||!/^[A-Z0-9]{7}$/.test(g.school_id)||
+   !Number.isSafeInteger(g.observations)||g.observations<1||g.observations>50000||
+   !Number.isSafeInteger(g.sum_units)||g.sum_units<0||g.sum_units>g.observations*36036000||
+   !Number.isSafeInteger(g.flags)||g.flags<0||g.flags>g.observations)throw Error('VI13 source schema');
+  return [g.school_id,String(school.school_name),String(school.sido_standard),0,0,g.observations,g.sum_units,g.flags];
+ });
+ if(new Set(rows.map(r=>r[0])).size!==rows.length)throw Error('VI13 duplicate school');
+ const compare=(a,b)=>{const d=BigInt(a[6])*BigInt(b[5])-BigInt(b[6])*BigInt(a[5]);return d<0n?-1:d>0n?1:0;};
+ rows.sort((a,b)=>compare(a,b)||a[0].localeCompare(b[0]));
+ let observations=0;
+ for(let i=0;i<rows.length;){
+  let j=i+1;while(j<rows.length&&compare(rows[i],rows[j])===0)j++;
+  for(let k=i;k<j;k++){rows[k][3]=rows.length>1?Math.round(1000*(rows.length-j)/(rows.length-1))/10:0;rows[k][4]=i+1;observations+=rows[k][5];}
+  i=j;
+ }
+ const counters=[aggregate.unmatched,aggregate.invalid,aggregate.excluded];
+ if(counters.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('VI13 source counters');
+ const total=observations+counters.reduce((a,b)=>a+b,0);
+ if(rows.length<604||rows.length>10000||observations<724||total>50000)throw Error('VI13 source baseline');
+ return {kind:'VI13_SHEET_PUSH_V1',values:[['VI13_SYNC_V1',snapshot.startedAt,rows.length,observations,'VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1',total,'PRIVATE',''],['school_id','school_name','region','percentile','rank','observations','sum_units','flags'],...rows]};
+}
+function beagu26SendVI13SheetSnapshot(snapshot){
+ const payload=beagu26BuildVI13SheetPush(beagu26VI13ForSnapshot(snapshot),snapshot);
+ const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
+ if(token.length<32)throw Error('VI13 token required');
+ const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
+  method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':token},payload:JSON.stringify(payload),muteHttpExceptions:true});
+ if(response.getResponseCode()!==200)throw Error('VI13 private sheet HTTP '+response.getResponseCode());
+ const ack=JSON.parse(response.getContentText()),meta=payload.values[0];
+ // stored=false is only accepted for an exact replay in the installed RPC.
+ if(ack?.ok!==true||ack.kind!=='VI13_SHEET_PUSH_V1'||ack.schools!==meta[2]||ack.observations!==meta[3]||typeof ack.stored!=='boolean')throw Error('VI13 partial sync invalid ACK');
+ return ack;
+}
 function refreshBeagu2026VI13Private(snapshot){
- if(snapshot?.values&&snapshot?.schools)return beagu26SendVI13Payload(beagu26VI13ForSnapshot(snapshot),snapshot.startedAt);
+ if(snapshot?.values&&snapshot?.schools)return beagu26SendVI13SheetSnapshot(snapshot);
  const startedAt=new Date().toISOString();
  const source=SpreadsheetApp.openById(BEAGU26.sourceId).getSheetByName(BEAGU26.sourceTab);
  const headers=source.getRange(1,1,1,source.getLastColumn()).getDisplayValues()[0],c=questionColumns(headers);
