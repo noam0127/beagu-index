@@ -108,7 +108,11 @@ if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-in
  assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 Lv\.2\+/g)||[]).length,2);
  assert.match(context,/20230904 참여율/);assert.match(context,/산출 자료 미확인/);assert.match(context,/실제 참여율과 다를 수 있습니다/);assert.match(context,/연구학교 · 미조사/);
  assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
- assert.match(card,/facts\.prepend\(item\)/);assert.match(card,/glory-price-locked/);
+ assert.match(card,/facts\.prepend\(price,section\)/);assert.match(card,/glory-price-locked/);
+ assert.match(card,/prependSchoolContext\(facts,school,level\);\s*card\.append\(facts\)/);
+ assert.match(context,/section\.append\(promotion,participation\);return section/);
+ assert.match(css,/glory-facts>\.glory-context\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(read('js/public-school-basics-2026-v1.js'),/dataset\.accessLevel==='0'\)window\.BeaguSchoolSearchCard\?\.prependSchoolContext\(facts,\{\},0\)/);
  assert.match(l,/if\(viewerTier!==2\|\|card\.dataset\.accessLevel!=='2'\)return;/);assert.match(l,/!Object\.hasOwn\(labels,designation\)/);
  assert.match(l,/document\.querySelectorAll\('\[data-beagu-remote-designation\]'\)\.forEach\(el=>el\.remove\(\)\)/);
  assert.match(css,/glory-context-tags:has\(>\[data-beagu-remote-designation\]\)>\.glory-remote-pending\{display:none\}/);
