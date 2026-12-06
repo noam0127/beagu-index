@@ -3544,7 +3544,7 @@
       "order": 161,
       "version": "v1.29.07.09",
       "name": "이어지는 목소리",
-      "scope": "이어지는 목소리 · 참여•통계 조사 진행 기간 문구 삭제, 한 명의 목소리 및 소중한 데이터 감사 문구 적용 · 기존 인증 및 집계 유지",
+      "scope": "이어지는 목소리 · 참여•통계 제목 및 감사 문구 윤문, 지역별 참여율 미확정 문구 삭제 · 기존 인증, 집계 및 확정 참여율 유지",
       "scope_type": "survey-voice-copy-hotfix",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "hotfix/v1.29.07.09-survey-voice",

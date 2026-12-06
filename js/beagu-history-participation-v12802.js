@@ -57,7 +57,7 @@ function renderRegion(p,d){
   c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
   const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
-  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+' · '+(rate===null?'참여율 미확정':percent(rate)),r.publishedSchools,max);});
+  sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),r.publishedSchools,max);});
   note(c,'합계 '+number(y.publishedSchools)+' · 해당 연도 조사 대상 학교 모집단이 검증된 경우에만 참여율 표시');
  }
  select.addEventListener('change',draw);draw();
