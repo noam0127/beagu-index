@@ -48,3 +48,14 @@
 .school-card.school-glory-card .glory-points > .court-school-experience{order:3;margin-inline-start:auto;flex:0 0 auto;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border:1px solid currentColor;border-radius:8px;text-decoration:none;font-size:12px;font-weight:750}
 .school-card.school-glory-card .school-name > .school-name-link{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:start}
 .school-card.school-glory-card .glory-year-value{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* R3: informational placeholders are not school designations or rates. */
+.school-card.school-glory-card .glory-facts>.glory-price-locked{grid-column:1/-1;min-width:0}
+.school-card.school-glory-card .glory-context{display:grid;gap:8px;margin:8px 0;min-width:0}
+.school-card.school-glory-card .glory-context-row{display:grid;gap:4px;min-width:0;border-top:1px solid currentColor;padding-top:7px;overflow-wrap:anywhere}
+.school-card.school-glory-card .glory-context-label{font-size:12px;font-weight:700}
+.school-card.school-glory-card .glory-context-value{font-size:13px;font-weight:750}
+.school-card.school-glory-card .glory-context-tags{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.school-card.school-glory-card .glory-context-tag{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:6px;padding:2px 6px;margin:0;font-size:11px;line-height:1.5;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.school-card.school-glory-card .glory-context-tags:has(>[data-beagu-remote-designation])>.glory-remote-pending{display:none}
+.school-card.school-glory-card .glory-context-note{font-size:11px;line-height:1.55;opacity:.85}
