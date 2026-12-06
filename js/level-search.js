@@ -890,7 +890,7 @@
       // Only display sanitized summary.metrics released by the signed API.
       for(const metric of Array.isArray(row.summary?.metrics)?row.summary.metrics:[]){
         if(typeof metric?.label!=='string'||typeof metric?.value!=='string')continue;
-        if(metric.factKey==='district_housing_price_mean'&&Number(viewerTier)<2)continue;
+        if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&Number(viewerTier)<2)continue;
         if(Number(viewerTier)===1&&year!==2025&&(metric.key==='percentile'||/백분위/.test(metric.label)))continue;
         if(isDuplicatePublicPercentile(metric,year,publicValue))continue;
         if(metric.label.includes(String(year))&&metric.label.includes('백분위')&&publicValue!==null)
