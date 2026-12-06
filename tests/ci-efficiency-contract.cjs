@@ -62,3 +62,16 @@ assert.match(gateSource,/releaseEligible:false/);
 assert.match(gateSource,/throw error;/);
 assert.match(gateSource,/assert\.ok\(final\.upstreamReady/);
 console.log('PASS same-SHA mandatory duplicate ownership and fail-closed baseline reporting');
+
+// Exact test ownership is verified against all six existing workflow definitions.
+// A future change in test ownership must update this contract, not silently skip it.
+const {WORKFLOWS,ISOLATED_TEST_OWNERS}=require('../scripts/release-manager/ci-v121-policy.cjs');
+for(const [p,owner] of Object.entries(ISOLATED_TEST_OWNERS)){
+ assert.ok(fs.statSync(p).isFile());
+ const owners=WORKFLOWS.filter(w=>read(w.path).includes('node '+p)).map(w=>w.id);
+ assert.deepEqual(owners,[owner],'unexpected direct workflow test owner '+p);
+ const workflow=read(WORKFLOWS.find(w=>w.id===owner).path);
+ const owningJob=owner==='school-data'?'school-facilities-v11126__facilities':owner==='ai-mcp-publication'?'v11406-communication-court__browser':'browser_combined';
+ const job=jobs(workflow,owningJob);selected(job);assert.ok(job.includes('node '+p));
+}
+console.log('PASS isolated test owner inventory against six official CI definitions');

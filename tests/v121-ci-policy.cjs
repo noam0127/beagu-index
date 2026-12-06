@@ -17,3 +17,16 @@ const pending=runs.map((r,i)=>i===0?{...r,status:'in_progress',conclusion:null}:
 const self=evaluate({total_count:6,workflow_runs:pending},sha,{selfId:1});assert.equal(self.upstreamReady,true);assert.equal(self.ready,false);
 assert.equal(evaluate({total_count:6,workflow_runs:pending},sha,{selfId:2}).upstreamReady,false);
 console.log('PASS six exact workflow identities, latest attempt, fail-closed unknown scope and mandatory security, optional groups, final self-pending gate');
+
+const {ISOLATED_TEST_OWNERS}=require('../scripts/release-manager/ci-v121-policy.cjs');
+const required=['release-integrity','authorization-privacy'];
+for(const [path,owner] of Object.entries(ISOLATED_TEST_OWNERS)){
+ const plan=select([path,'release-info.json','docs/releases/ci.md']);
+ assert.deepEqual(plan.groups,[...required,owner]);
+ assert.equal(plan.full,false);
+ for(const unsafe of ['js/beagu-level-state-v1.js','styles/beagu-harmonious-court-v11500.css','tests/helpers/release-contract.cjs','supabase/functions/beagu-level-api/index.ts','school-report.html','.github/workflows/v121-browser-ui.yml','tests/v12801-mbti-browser.mjs','tests/v12301-geography-browser.mjs','tests/unknown.cjs','../'+path,path+'.bak'])assert.equal(select([path,unsafe]).full,true);
+}
+assert.deepEqual(select(Object.keys(ISOLATED_TEST_OWNERS)).groups,['release-integrity','authorization-privacy','school-data','browser-ui','ai-mcp-publication']);
+assert.equal(select([...Object.keys(ISOLATED_TEST_OWNERS),'js/arcade-bgm-v1.js']).full,true);
+assert.equal(select(['tests/helpers/browser-matrix-v122.cjs']).full,true);
+console.log('PASS isolated browser entrypoint scope and union, mandatory authorization, runtime/shared/unknown fail closed');
