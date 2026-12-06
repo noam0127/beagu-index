@@ -52,3 +52,18 @@ assert.match(read('js/school-search-card-v1.js'),/if\(heart\)right.append\(heart
 assert.match(read('school-report.html'),/class="school-count-pair"><span id="reportSchoolLikes"[^>]*><\/span><span id="reportSchoolViews"/);
 assert.match(read('styles/school-likes-v1.css'),/flex-direction:row;flex-wrap:nowrap/);
 console.log('PASS school-like contract');
+
+// Simulate touch/click on locked cards, independent of hover media detection.
+{
+ const {runInNewContext}=await import('node:vm');
+ let notice,level='0',writes=0,reads=0,buttons=[];
+ function element(tag){return {tag,dataset:{},attrs:{},children:[],hidden:false,disabled:false,title:'',setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},append(...a){this.children.push(...a)},querySelector(sel){return this.children.find(x=>'.'+x.className===sel)},addEventListener(k,fn){this[k]=fn}}}
+ const doc={createElement:element,body:{append(n){notice=n}},getElementById(id){return id==='beaguLevelState'?{dataset:{level}}:notice},querySelectorAll(){return buttons}};
+ const win={addEventListener(){}};
+ runInNewContext(src,{document:doc,window:win,localStorage:{getItem(){return 'test'}},fetch:async(_u,o)=>{const x=JSON.parse(o.body);if(x.action==='school_like_add')writes++;else reads++;return {ok:true,json:async()=>({canLike:level==='2',schools:[{school_id:'1234567',likes:writes,liked:writes>0}]})}},setTimeout:()=>1,clearTimeout:()=>{}});
+ const click=b=>b.click({preventDefault(){},stopPropagation(){}});
+ const b=win.BeaguSchoolLikes.create('1234567');buttons=[b];
+ for(level of ['0','1']){await win.BeaguSchoolLikes.refreshCards(doc);assert.equal(b.disabled,false);assert.equal(b.getAttribute('aria-disabled'),'false');await click(b);assert.equal(notice.textContent,'레벨 2부터 좋아요를 누를 수 있어요.');assert.equal(notice.hidden,false);assert.equal(writes,0);}
+ level='2';await win.BeaguSchoolLikes.refreshCards(doc);await click(b);assert.equal(writes,1);assert.equal(b.getAttribute('aria-pressed'),'true');await click(b);assert.equal(writes,1);
+ console.log('PASS locked touch guidance and server-gated Lv2 likes');
+}

@@ -3585,6 +3585,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 163,
+      "version": "v1.29.07.11",
+      "name": "터치하는 하트",
+      "scope": "터치하는 하트 · Lv.0·1 하트 터치 시 화면 내 안내를 즉시 표시하고 PC 마우스 오버 유지 · 기존 Lv.2 서버 확인 및 좋아요 제한 보존",
+      "scope_type": "school-like-touch-guide-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.11-touch-like-guide",
+      "baseline_sha": "2951609c1f33653afc8b5c81c3ef21c6ce1977fa",
+      "dependencies": [
+        "v1.29.07.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
