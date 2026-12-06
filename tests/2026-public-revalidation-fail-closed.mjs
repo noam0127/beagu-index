@@ -162,7 +162,8 @@ if(manual){
  assert.ok(api.includes("if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin)"));
  assert.ok(api.includes(".eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').limit(40)"));
  assert.ok(api.includes("if(housingIds.length||includeSeptember)"));
- assert.ok(search.includes("const includeSeptember=includeHousing&&viewerTier===2;"));
+ assert.ok(search.includes("const includeSeptember=viewerTier===2&&(includeHousing||"));
+ assert.ok(search.includes("dataset.beaguSeptemberState!=='resolved'"));
  assert.ok(search.includes("if(!batchCurrent())return;"));
  assert.ok(search.includes("if(viewerTier!==2||card.dataset.accessLevel!=='2')return;"));
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
