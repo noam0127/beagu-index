@@ -3774,7 +3774,7 @@
       "order": 171,
       "version": "v1.31.15",
       "name": "밝은 코트",
-      "scope": "PC·모바일 메뉴 3열 2행 통일, 커뮤니티 전체폭 배치, 비교·챌린지·커뮤니티 아이콘 복구, 라이트 화면 고정 및 설정 간소화",
+      "scope": "밝은 코트 · PC·모바일 메뉴 3열 2행 통일, 커뮤니티 전체폭 배치, 비교·챌린지·커뮤니티 아이콘 복구, 라이트 화면 고정 및 설정 간소화",
       "scope_type": "common-design-bundle",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "release/v1.31.15-light-menu-integrated",
