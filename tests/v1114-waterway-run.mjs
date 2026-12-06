@@ -56,3 +56,44 @@ const sample={values:[['timestamp','Q01.','school','type','region','office','Q14
 assert.equal(scope.beagu26VI13ForSnapshot(sample),scope.beagu26VI13ForSnapshot(sample));
 assert.equal(computations,1);
 console.log('PASS: bounded private heartbeat, safe reason codes, failure isolation, authentication and monotonic storage');
+
+
+ // Private ingest success must not mask an unconfirmed public release.
+ const cases=[['AUTO_DISABLED','AUTH_CONFIG'],['HTTP_503','HTTP_5XX'],['HTTP_429','HTTP_429'],['SCOPE_UNCONFIRMED','PARTIAL_SYNC'],['ATTEMPT_DEFERRED','PARTIAL_SYNC'],['SOURCE_FAILED','PARTIAL_SYNC'],['SKIPPED_HOURLY','PARTIAL_SYNC'],['UNCONFIRMED','PARTIAL_SYNC']];
+ for(const [publicationStatus,reason] of cases){
+  scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0,publicationStatus});
+  assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/OPEN_COURT/);
+  const report=reports.at(-1);
+  assert.equal(report.stages[1].reason,reason);
+  assert.equal(report.stages[2].status,'SUCCESS');
+  report.source_rows=0;validateWaterwayRun(report);
+ }
+ for(const publicationStatus of ['PUBLISHED','UNCHANGED','ACKNOWLEDGED_UNCHANGED']){
+  scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0,publicationStatus});
+  scope.refreshBeagu2026AllPrivateStats();
+  assert.equal(reports.at(-1).stages[1].status,'SUCCESS');
+ }
+ // Exercise the real publication client with synthetic content and fake transport.
+ const calls=[];
+ props.clear();
+ scope.Utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:()=>[1,2,3]};
+ scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'test',schools:[]},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
+ scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
+ let code=200,responseBody={ok:true,status:'PUBLISHED'};
+ scope.UrlFetchApp={fetch:()=>{calls.push(1);return {getResponseCode:()=>code,getContentText:()=>JSON.stringify(responseBody)}}};
+ const publish=()=>scope.beagu26MaybePushOpenCourt({}, {}, [],'synthetic-test-token');
+ assert.equal(publish(),'AUTO_DISABLED');
+ props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+ code=503;assert.equal(publish(),'HTTP_503');
+ assert.equal(publish(),'ATTEMPT_DEFERRED');
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ code=200;responseBody={ok:false,status:'PUBLISHED'};
+ assert.equal(publish(),'UNCONFIRMED');
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ responseBody={ok:true,status:'PUBLISHED'};
+ assert.equal(publish(),'PUBLISHED');
+ assert.equal(publish(),'ACKNOWLEDGED_UNCHANGED');
+ assert.equal(calls.length,3);
+ console.log('PASS: public release acknowledgements are distinct from private ingest success');
