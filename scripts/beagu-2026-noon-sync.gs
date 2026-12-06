@@ -831,9 +831,17 @@ function refreshBeagu2026QuestionResults(snapshot) {
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
     // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
     // A legacy approval/storage failure must not suppress this new route.
-    try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}catch(_){Logger.log('OPEN_COURT_SOURCE_FAILED');}
+    let publicationFailure=null;
+    const observePublication=status=>{
+      Logger.log('OPEN_COURT_OUTCOME '+status);
+      if(!['PUBLISHED','UNCHANGED','ACK_CACHED','SKIPPED_HOURLY'].includes(status))publicationFailure=status;
+    };
+    try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret,observePublication);}
+    catch(_){observePublication('SOURCE_FAILED');}
     const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
+    // Preserve private storage even if publication is blocked.
+    if(publicationFailure)throw Error('OPEN_COURT_PUBLICATION '+publicationFailure);
     return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size};
   } finally {if(lock)lock.releaseLock();}
 }
@@ -867,18 +875,18 @@ function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
  const vi=beagu26VI13ForSnapshot(snapshot);
  return {kind:'OPEN_COURT_HOURLY_V2',questionSnapshot:questionPayload,vi13:{generatedAt:startedAt,rows:vi.schools},mbtiComplete:[...ids.values()],qaCounts:[...qa.values()].map(g=>({school_id:g.school_id,typeConflict:g.conflict.size,unknown:g.unknown,duplicateSuspect:g.duplicate.size,mandatoryMissing:g.missing.size}))};
 }
-function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
+function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret,onStatus=()=>{}){
  const props=PropertiesService.getScriptProperties();
- if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return false;
+ if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1'){onStatus('LOCAL_AUTO_DISABLED');return false;}
  const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
- if(last>0&&now>=last&&now-last<3600000)return false;
+ if(last>0&&now>=last&&now-last<3600000){onStatus('LOCAL_HOURLY_SKIP');return false;}
  const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
  const {snapshot_at,...qContent}=envelope.questionSnapshot;
  const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
   JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
   Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
  let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
- if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000){props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));return false;}
+ if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000){props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));onStatus('ACK_CACHED');return false;}
  // Existing ingest authentication and batch lock; no new trigger or new sheet.
  // Do not log raw answer rows, aggregates, or token.
  props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
@@ -886,10 +894,13 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
   method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
  });
- if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return false;}
+ if(response.getResponseCode()!==200){const code=response.getResponseCode();Logger.log('OPEN_COURT_HTTP_'+code);onStatus([401,403,409,429].includes(code)?'HTTP '+code:code>=500&&code<600?'HTTP_5XX':'HTTP_OTHER');return false;}
  const result=JSON.parse(response.getContentText());
- Logger.log('OPEN_COURT_STATUS '+String(result?.status||'UNKNOWN').replace(/[^A-Z_]/g,''));
- const success=result?.status==='PUBLISHED'||result?.status==='UNCHANGED';
+ const allowed=['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','SKIPPED_HOURLY','VI13_STALE','QUESTION_SOURCE_STALE'];
+ const status=result?.ok===true&&allowed.includes(result.status)?result.status:'INVALID_ACK';
+ onStatus(status);
+ Logger.log('OPEN_COURT_STATUS '+status);
+ const success=status==='PUBLISHED'||status==='UNCHANGED';
  if(success)props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
  return success;
 }
