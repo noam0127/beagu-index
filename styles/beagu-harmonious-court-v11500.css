@@ -643,3 +643,17 @@ body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationD
 body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationChallengeLink:not([hidden]){grid-column:2;grid-row:1;align-self:center!important;width:auto!important;white-space:nowrap}
 body #beaguParticipationOverlay .beagu-participation-dialog[data-level="1"] #beaguParticipationDetail .beagu-participation-detail-row{grid-column:1/-1}
 @media(max-width:480px){body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail .beagu-participation-detail-row{grid-column:1/-1}body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationChallengeLink:not([hidden]){grid-column:1/-1;grid-row:2}}
+
+/* Basic card context metrics and one compact game action row. No new data reads. */
+body .school-card.school-glory-card>.glory-context-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:12px 0;padding:0;min-width:0}
+body .school-card.school-glory-card>.glory-context-facts>.glory-fact{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;overflow-wrap:anywhere}
+body .school-card.school-glory-card>.glory-context-facts>.glory-context-housing{grid-column:1/-1}
+body .school-card.school-glory-card .glory-context-facts .glory-fact-value{font-size:clamp(13px,3.5vw,17px);line-height:1.45}
+body .school-card.school-glory-card .glory-promotion-categories{display:grid;gap:3px;font-size:12px;color:#475569}
+body .school-card.school-glory-card>.glory-actions{display:flex!important;align-items:center;justify-content:space-between;min-width:0}
+body .school-card.school-glory-card>.glory-actions>.glory-mbti-slot{flex:1;min-width:0}
+body .school-card.school-glory-card>.glory-points.glory-points-play-row{display:flex!important;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 9px;min-width:0}
+body .school-card.school-glory-card>.glory-points.glory-points-play-row>.glory-points-label{flex:0 0 auto;min-width:0}
+body .school-card.school-glory-card>.glory-points.glory-points-play-row>.beagu-honor-trophy-slot{flex:0 1 auto;margin:0;min-width:0}
+body .school-card.school-glory-card>.glory-points.glory-points-play-row>.glory-points-value{margin-inline-start:auto;white-space:nowrap;font-size:clamp(14px,4vw,19px)}
+body .school-card.school-glory-card>.glory-points.glory-points-play-row>.court-school-experience{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:auto!important;min-height:38px;padding:6px 10px;margin:0!important;border:1px solid #67ad88;border-radius:8px;background:#dff5e9!important;color:#12613c!important;font-size:12px;font-weight:750;white-space:nowrap;text-decoration:none}
