@@ -589,3 +589,12 @@ body.beagu-page-search #beaguRegionInterest .beagu-interest-rank{width:auto;min-
  body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact)[data-beagu-menu-unified=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu=community] .beagu-community-text{display:none!important}
  body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact)[data-beagu-menu-unified=true] > #beagu-primary-nav.beagu-core-nav > a[data-v120-menu=community]{padding-inline:6px!important}
 }
+
+/* Desktop region-search navigation contrast. */
+@media(min-width:769px){
+ body:is(.beagu-page-search,.beagu-page-lv1) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a[href="index.html"]{color:#173d9a!important;background:#eef3ff!important;opacity:1!important}
+}
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ body:is(.beagu-page-search,.beagu-page-lv1) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a[href="index.html"]{color:#edf4ff!important;background:#243c5d!important}
+ body:is(.beagu-page-search,.beagu-page-lv1) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a[href="index.html"]:is(:hover,:focus-visible,:active){background:#344f73!important;color:#fff!important}
+}
