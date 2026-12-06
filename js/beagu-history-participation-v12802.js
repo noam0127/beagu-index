@@ -36,14 +36,14 @@ function heading(parent,title,note){parent.append(make('h3','',title));if(note)p
 function note(parent,s){parent.append(make('p','tc-note',s));}
 function panel(parent){const e=make('div','tc-ha-card');parent.append(e);return e;}
 function renderYear(p,d){
- heading(p,'해마다 이어온 목소리','지난 세 해, 선생님들께서 보내주신 기록입니다.');
+ heading(p,'해마다 이어온 목소리','지난 세 해, 선생님들께서 보내주신 응답을 모았습니다. 같은 분의 여러 응답이 포함될 수 있어요.');
  const a=panel(p),max=Math.max(...d.years.map(y=>y.submissions));
  for(const y of d.years){line(a,y.year+'년',number(y.submissions,'건'),y.submissions,max);}
  const all=sum(d.years.map(y=>y.submissions));
  note(a,'다시 확인한 응답 '+number(all,'건')+' · 이전에 공개한 응답 '+number(d.baseline.submissions,'건'));
  const b=panel(p);heading(b,'지난해보다 얼마나 달라졌을까요?');
  d.years.slice(1).forEach((y,i)=>{const prev=d.years[i].submissions;const v=prev?100*(y.submissions-prev)/prev:null;line(b,y.year+'년',v===null?'검증 후 공개':(v>0?'+':'')+percent(v));});
- const c=panel(p);heading(c,'해마다 기록을 남긴 학교','학교별 결과가 공개된 학교를 기준으로 살펴봅니다.');
+ const c=panel(p);heading(c,'해마다 기록을 남긴 학교','학교별 결과가 공개된 학교를 한 번씩 셌어요. 설문에 참여한 전체 학교 수와는 다를 수 있습니다.');
  const m=Math.max(...d.years.map(y=>y.publishedSchools));
  d.years.forEach(y=>line(c,y.year+'년',number(y.publishedSchools),y.publishedSchools,m));
 }
