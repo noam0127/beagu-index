@@ -125,3 +125,11 @@ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-i
   body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item{--top10-award-w:14px;--top10-award-h:17px}
   body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-school strong{font-size:12px}
 }
+
+/* Home ranking: region and rank change share one baseline and font size. */
+body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-school small{
+  display:flex;align-items:baseline;flex-wrap:nowrap;gap:4px;min-width:0;font-size:11px;line-height:1.3;
+}
+body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-school small>.beagu-interest-change{
+  font-size:inherit;line-height:inherit;flex:none;white-space:nowrap;
+}
