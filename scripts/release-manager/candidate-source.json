@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.05.02",
-  "name": "반듯한 TOP10",
-  "summary": "반듯한 TOP10 · 명예의 전당 누적포인트 트로피 받침대 글자 잘림 수정 · TOP10 전체 글자 중앙 정렬 · 기존 월계수 및 수상진열대 유지",
-  "branch": "hotfix/v1.29.05.02-top10-fit",
+  "version": "v1.29.06.04",
+  "name": "가지런한 공지사항",
+  "summary": "가지런한 공지사항 · 홈 최하단 공지사항을 세로형 카드로 정돈 · 모바일·PC 본문 전체 줄바꿈 및 밝은/어두운 화면 대응 · 기존 공통 및 레벨별 공지와 인증 권한 유지",
+  "branch": "hotfix/v1.29.06.04-notice-card",
   "baseline": {
-    "version": "v1.29.05.01",
-    "sha": "684a79bea42377fcc528e7f750d8933c0551d3cd"
+    "version": "v1.29.06.03",
+    "sha": "6fdec828fe024801b4b1aef54be99d28ea3533fc"
   },
-  "scope_type": "honor-top10-label-fit",
+  "scope_type": "home-notice-card-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -368,11 +368,42 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
 <style id="beagu-home-notice-hotfix">
-body.beagu-page-home main.container > .beagu-home-notice{box-sizing:border-box;flex:none;overflow-wrap:anywhere;white-space:normal}
-body.beagu-page-home .beagu-notice-common,body.beagu-page-home .beagu-tier-notice{white-space:pre-wrap;line-height:1.7;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
-body.beagu-page-home .beagu-tier-notice:not([hidden]){margin-top:12px;padding-top:12px;border-top:1px solid #d5e3f3}
-body.beagu-page-home .beagu-home-notice [hidden]{display:none!important}
-@media(prefers-color-scheme:dark){body.beagu-page-home main.container > .beagu-home-notice{background:#20334c;color:#edf4ff;border-color:#526b89}body.beagu-page-home .beagu-home-notice p{color:#c5d5e8}}
+/* Home-only card; preserve the server-controlled hidden flags and full notice text. */
+body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){
+  box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
+  grid-column:1/-1!important;align-items:start!important;justify-items:stretch!important;gap:10px!important;
+  width:100%!important;max-width:none!important;min-width:0;min-height:0!important;height:auto!important;
+  margin:0!important;padding:20px 22px!important;border:1px solid #cbd9eb!important;border-radius:16px!important;
+  background:#fff!important;color:#203750!important;text-align:left!important;box-shadow:none!important;overflow:visible!important;
+}
+body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > h2{
+  grid-column:1!important;grid-row:auto!important;margin:0!important;font-size:18px!important;font-weight:800!important;
+  line-height:1.45!important;letter-spacing:-.035em;white-space:normal!important;
+}
+body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError,#beaguTierNoticeBody){
+  grid-column:1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;max-height:none!important;margin:0!important;white-space:pre-wrap!important;
+  word-break:keep-all;overflow-wrap:anywhere!important;overflow:visible!important;text-overflow:clip!important;
+  -webkit-line-clamp:unset!important;line-clamp:none!important;font-size:14px!important;line-height:1.7!important;
+}
+body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > #beaguTierNotice:not([hidden]){
+  padding:12px 14px!important;border:1px solid #d5e3f3;border-radius:10px;
+}
+body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] #beaguTierNoticeLabel{
+  display:block;font-size:13px;font-weight:750;margin-bottom:4px;
+}
+body.beagu-page-home main#main-content > .beagu-home-notice[hidden],
+body.beagu-page-home main#main-content > .beagu-home-notice [hidden]{display:none!important}
+@media(max-width:600px){
+  body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){padding:16px 14px!important;gap:8px!important;border-radius:13px!important}
+  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > h2{font-size:17px!important}
+}
+@media(prefers-color-scheme:dark){
+  body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){background:#20334c!important;color:#edf4ff!important;border-color:#526b89!important}
+  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguNoticeError){color:#d5e2f1!important}
+  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > #beaguTierNotice:not([hidden]){background:#293e58!important;color:#edf4ff!important;border-color:#526b89!important}
+  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] #beaguTierNoticeBody{color:#d5e2f1!important}
+}
 </style>
 </head>
 

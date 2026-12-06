@@ -3240,6 +3240,121 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 148,
+      "version": "v1.29.06",
+      "name": "열여섯 가지 매력",
+      "scope": "열여섯 가지 매력 · 16종 교사 벡터 일러스트·유형 카드 개편·간결한 교직문화 해석·개인 MBTI 궁합 추천·기존 Lv.2 통계 및 철회 정책 보존",
+      "scope_type": "school-mbti-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06-sixteen-personalities-r4",
+      "baseline_sha": "1cfd525dd4f63a6f32820215ee00a8177c5286f6",
+      "dependencies": [
+        "v1.29.05.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 149,
+      "version": "v1.29.06.01",
+      "name": "추억의 진열대",
+      "scope": "추억의 진열대 · 인증샷과 자랑하기 버튼 · 학교명 자동 모자이크 PNG 미리보기 및 저장 · 인디스쿨 라운지 연결 · MBTI 개편 및 기존 공개 권한 유지",
+      "scope_type": "honor-memory-photo",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.01-honor-memory-photo-r2",
+      "baseline_sha": "fae462893d8e6566583570e8e964bed162ee0c96",
+      "dependencies": [
+        "v1.29.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 150,
+      "version": "v1.29.06.02",
+      "name": "교직문화 갤러리",
+      "scope": "교직문화 갤러리 · 16종 신규 교사 일러스트 실물 이미지 적용·4색 유형 카드·브랜드 로고와 메뉴 및 링크 UI 정돈·기존 권한과 통계 보존",
+      "scope_type": "mbti-gallery-visual-refresh",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.02-portrait-and-navigation",
+      "baseline_sha": "cdc2b11143827f9908143fc4c31a9108aa6393a0",
+      "dependencies": [
+        "v1.29.06.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 151,
+      "version": "v1.29.06.03",
+      "name": "열리는 연도 기록",
+      "scope": "열리는 연도 기록 · Lv.0 잠금 표시 및 Lv.1 인증 연결 · 인증 후 기록 탭 복귀 · 3개 탭 균등 배치 · 기존 MBTI와 조사자료 및 AI 상담 권한 유지",
+      "scope_type": "year-record-lock-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.03-year-record-lock",
+      "baseline_sha": "695e9ec4356097fef881345e7f0d08a63717613c",
+      "dependencies": [
+        "v1.29.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 152,
+      "version": "v1.29.06.04",
+      "name": "가지런한 공지사항",
+      "scope": "가지런한 공지사항 · 홈 최하단 공지사항을 세로형 카드로 정돈 · 모바일·PC 본문 전체 줄바꿈 및 밝은/어두운 화면 대응 · 기존 공통 및 레벨별 공지와 인증 권한 유지",
+      "scope_type": "home-notice-card-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.06.04-notice-card",
+      "baseline_sha": "6fdec828fe024801b4b1aef54be99d28ea3533fc",
+      "dependencies": [
+        "v1.29.06.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
