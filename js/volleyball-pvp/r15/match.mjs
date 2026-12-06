@@ -1,7 +1,7 @@
 import {finalLedger} from './contract.mjs';
 export function matchSession({role,makeEngine,makeBridge,send,render,impact=()=>{},release=async()=>false,now=()=>Date.now(),onState=()=>{}}){
  let phase="connecting",snapshot=null,lastRemote=now(),lastSend=-Infinity,lastInput=-Infinity,lastFinal=-Infinity,readySent=false,guestReady=false,started=false,acked=false,releasing=false,released=false,terminal=null,finishedAt=0,pendingPoint=false;
- const ledger=finalLedger();let buffered={spikePressed:false,dashPressed:false};
+ const ledger=finalLedger();let buffered={jump:false,spikePressed:false,dashPressed:false};
  function sendFinal(){const parts=ledger.packets(terminal);if(!parts.length)return false;for(const p of parts)if(!send("ready",p))return false;return bridge.publish({reliable:true});}
  const change=s=>{if(phase!==s){phase=s;onState(s)}};
  const validImpact=e=>e&&["left","right"].includes(e.side)&&typeof e.spike==="boolean"&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.x<=900&&e.y>=0&&e.y<=500;
@@ -38,8 +38,8 @@ export function matchSession({role,makeEngine,makeBridge,send,render,impact=()=>
    else if(pendingPoint){if(bridge.publish({reliable:true}))pendingPoint=false;}
    if(t-lastSend>=50&&phase==="playing"){bridge.publish();lastSend=t;}
   }else{
-   buffered.spikePressed ||= !!input.spikePressed;buffered.dashPressed ||= !!input.dashPressed;
-   if(t-lastInput>=50){bridge.input({...input,...buffered});buffered={spikePressed:false,dashPressed:false};lastInput=t;}
+   buffered.jump ||= !!input.jump;buffered.spikePressed ||= !!input.spikePressed;buffered.dashPressed ||= !!input.dashPressed;
+   if(t-lastInput>=50){bridge.input({...input,...buffered});buffered={jump:false,spikePressed:false,dashPressed:false};lastInput=t;}
   }
  }
  async function settle(){

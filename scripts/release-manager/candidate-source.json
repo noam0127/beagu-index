@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.02",
-  "name": "하나의 메뉴",
-  "summary": "하나의 메뉴 · 모바일과 PC 홈 메뉴의 6개 카드 순서·아이콘 통일, 홈 외 PC 상단 6개 메뉴 동일 순서, 모든 공통 헤더에 참여•통계 보완 · 기존 권한 및 링크 보존",
-  "branch": "hotfix/v1.29.07.02-unified-menu",
+  "version": "v1.29.07.03",
+  "name": "터치하는 코트",
+  "summary": "터치하는 코트 · 게임 시작 통합·명예의 전당 균등 2열·학교 선택 모달·기존 코트 직접 터치/드래그·모바일 조작 버튼 제거·매칭 완료 및 경기 시작 안내. 하나의 메뉴 보존.",
+  "branch": "hotfix/v1.29.07.03-touch-court",
   "baseline": {
-    "version": "v1.29.07",
-    "sha": "78eef8965718f17f77179c489fc63a3cb2c2c476"
+    "version": "v1.29.07.02",
+    "sha": "0d2e4820c9667f78668df88db4ad2f6485f5c077"
   },
-  "scope_type": "unified-menu-hotfix",
+  "scope_type": "volleyball-pvp-touch-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
