@@ -51,3 +51,6 @@ const cases=[
 ];
 for(const [name,mutate,reason] of cases)test(name,()=>{const x=fixture();mutate(x);assert.deepEqual(checkRelease(x),{ok:false,reason})});
 test("strict parser rejects prose, trailing newline and JSON",()=>{for(const s of ["배포",fixture().comment.body+"\n",JSON.stringify({action:"deploy"}),null])assert.equal(parseRequest(s),null)});
+
+test("malformed observation denied",()=>assert.deepEqual(checkRelease(null),{ok:false,reason:"invalid_observation"}));
+test("malformed CI evidence denied",()=>{const x=fixture();x.evidence.latestRuns[0]=null;assert.deepEqual(checkRelease(x),{ok:false,reason:"ci_unverified"})});
