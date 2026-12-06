@@ -118,7 +118,8 @@ async function directCandidate(base:string,sha:string){
  // Fetch the complete exact-SHA page without a success filter; do not hide failed or pending attempts.
  const runs=await github("/actions/runs?head_sha="+sha+"&per_page=100");
  if(!exactCleanProof(runs,sha,repo))return {error:"direct_ci_required",status:409};
- return {version,summary,files:delta.files.map((f:any)=>String(f.filename||"")).filter(Boolean)};
+ return {version,summary,files:delta.files.map((f:any)=>String(f.filename||"")).filter(Boolean),
+  scopeFiles:delta.files.flatMap((f:any)=>[f.filename,...(f.previous_filename?[f.previous_filename]:[])])};
 }
 async function state(){
  const {data,error}=await db.from("beagu_site_release_state_v1").select("*").eq("id",1).single();

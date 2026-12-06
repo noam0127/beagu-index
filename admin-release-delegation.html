@@ -2,6 +2,6 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>중앙 릴리스 권한 위임</title><link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261120-review2"></head>
 <body><main class="shell"><header class="top"><a href="admin.html">관리자 대시보드</a></header><section class="hero"><h1>중앙 릴리스 권한 위임</h1><p>기존 관리자 계정의 2단계 인증으로, 중앙 릴리스 컨트롤러의 배포 요청 권한을 최대 7일간 위임합니다. 평소에는 관리자 화면을 열지 않아도 됩니다.</p></section>
 <p id="delegationStatus" role="status" aria-live="polite">인증 확인 중</p>
-<p>대상: 배구지수 웹 운영 배포만. 지정 GitHub 계정과 연결 앱으로 작성한 정확한 요청, 최신 운영 기준 SHA 및 기존 CI 6개가 모두 검증되어야 합니다. 롤백·인증 변경·자료 공개 권한은 포함하지 않습니다. 철회는 새로운 승인을 차단하며 이미 승인된 배포를 취소하지는 않습니다.</p>
+<p>대상: 배구지수 웹 운영 배포만. 지정 GitHub 계정과 연결 앱으로 작성한 정확한 요청, 최신 운영 기준 SHA 및 기존 CI 6개가 모두 검증되어야 합니다. 롤백 명령 및 별도 관리자 권한은 포함하지 않습니다. 배포 시스템·CI 정의·백엔드 변경은 기존 관리자 승인 경로로 처리합니다. 철회는 새로운 승인을 차단하며 이미 승인된 배포를 취소하지는 않습니다.</p>
 <button id="delegationGrant" class="primary" type="button" disabled>7일 위임 승인</button> <button id="delegationRevoke" class="secondary" type="button" disabled>권한 철회</button> <a href="admin.html">관리자 로그인 / 2단계 인증</a>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script src="js/supabase-config.js"></script><script defer src="js/beagu-release-delegation-v1.js"></script></body></html>

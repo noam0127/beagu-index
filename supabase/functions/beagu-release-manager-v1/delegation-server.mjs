@@ -25,6 +25,15 @@ function verifiedDelegationClaims(p){
   String(p.run_attempt)==="1"&&p.runner_environment==="github-hosted"&&
   /^[1-9][0-9]{0,19}$/.test(String(p.run_id));
 }
+// Delegation cannot modify its own authority, CI workflow definitions or backend deployment code.
+function delegatedScope(files){
+ if(!Array.isArray(files)||files.length===0||files.length>=300)return false;
+ return files.every(f=>{
+  if(typeof f!=="string"||!f||f.startsWith("/")||f.split("/").some(p=>!p||p==="."||p==="..")||f.includes("\\"))return false;
+  if(f==="scripts/release-manager/candidate-source.json")return true;
+  return !/^(?:\.github\/|supabase\/|scripts\/release-manager\/|admin-release-delegation\.html$|js\/beagu-release-delegation-v1\.js$)/i.test(f);
+ });
+}
 async function hashBody(body){
  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(body));
  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
@@ -45,6 +54,7 @@ async function handleDelegatedRequest(input,claims,deps){
  if(!current||current.productionSha!==request.base||current.activeJob!==false)return deny("state_conflict");
  const candidate=await deps.directCandidate(request.base,request.candidate);
  if(!candidate||candidate.error||candidate.version!==request.version)return deny("candidate_unverified");
+ if(!delegatedScope(candidate.scopeFiles))return deny("delegation_scope_denied");
  const runs=await deps.github("/actions/runs?head_sha="+request.candidate+"&per_page=100");
  const latestRuns=exactRuns(runs,request.candidate);
  if(!latestRuns)return deny("ci_unverified");
@@ -62,4 +72,4 @@ async function handleDelegatedRequest(input,claims,deps){
  if(!result||result.error||typeof result.id!=="string")return deny(result?.error||"delegation_transition_conflict");
  return {ok:true,job_id:result.id,candidate_sha:proof.candidate};
 }
-export {exactRuns,verifiedDelegationClaims,hashBody,handleDelegatedRequest};
+export {exactRuns,verifiedDelegationClaims,hashBody,handleDelegatedRequest,delegatedScope};
