@@ -634,3 +634,12 @@ body.beagu-page-survey .beagu-common-footer .beagu-home-notice #beaguTierNotice 
  body.beagu-page-survey .beagu-common-footer .beagu-home-notice h2{color:#edf4ff!important}
  body.beagu-page-survey .beagu-common-footer .beagu-home-notice :is(#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError),body.beagu-page-survey .beagu-common-footer .beagu-home-notice #beaguTierNotice :is(strong,p){color:#d3e1f2!important}
 }
+
+/* Participation status: center the text within its own remaining space. */
+body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:8px!important}
+body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail .beagu-participation-detail-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-column:1;grid-row:1;align-items:center!important;align-self:stretch!important;min-width:0;width:100%}
+body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail #beaguParticipationTier{display:flex!important;justify-content:center!important;align-items:center!important;align-self:stretch!important;grid-column:1;grid-row:1;margin:0!important;text-align:center!important;min-width:0;line-height:1.4}
+body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail #beaguParticipationLogout{grid-column:2;grid-row:1;align-self:center!important;margin:0!important;white-space:nowrap}
+body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationChallengeLink:not([hidden]){grid-column:2;grid-row:1;align-self:center!important;width:auto!important;white-space:nowrap}
+body #beaguParticipationOverlay .beagu-participation-dialog[data-level="1"] #beaguParticipationDetail .beagu-participation-detail-row{grid-column:1/-1}
+@media(max-width:480px){body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationDetail .beagu-participation-detail-row{grid-column:1/-1}body #beaguParticipationOverlay .beagu-participation-dialog #beaguParticipationChallengeLink:not([hidden]){grid-column:1/-1;grid-row:2}}
