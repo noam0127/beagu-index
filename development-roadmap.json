@@ -4022,6 +4022,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 182,
+      "version": "v1.32.08",
+      "name": "함께하는 대기실",
+      "scope": "함께하는 대기실 · 컴퓨터와 대결·선생님과 대결 두 카드 버튼 및 이모지 · 랜덤 매칭만 제공 · 지정 초대 및 재대결 UI 제거 · 기존 경기 기록 유지",
+      "scope_type": "volleyball-lobby-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.08-random-only-lobby",
+      "baseline_sha": "0f23bf2fbf210e945ab9465635a54799d2a39a73",
+      "dependencies": [
+        "v1.32.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

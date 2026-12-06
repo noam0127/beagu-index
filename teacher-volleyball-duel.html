@@ -2,10 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>선생님 배구 · 1:1 대결</title>
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=11115-recommend">
-<link rel="stylesheet" href="styles/volleyball-duel-v1.css?v=1290706b">
+<link rel="stylesheet" href="styles/volleyball-duel-v1.css?v=13208-random">
 </head><body><main class="game-shell">
-<a href="teacher-volleyball.html">← 컴퓨터와 대결</a><h1>선생님 배구 · 1:1 대결</h1>
-<section id="duel-unavailable" class="duel-card" role="status">1:1 대결 연결 준비 중입니다. 지금은 기존 컴퓨터와 대결을 이용할 수 있습니다.</section>
+<h1>🏐 선생님 배구</h1>
+<section id="duel-unavailable" class="duel-card" role="status">1:1 대결 연결 준비 중입니다. 지금은 기존 컴퓨터와 대결을 이용할 수 있습니다. <a href="teacher-volleyball.html">🤖 컴퓨터와 대결</a></section>
 <div id="duel-surface" hidden>
 <div id="school-picker-home"><section id="arcade-school-picker" aria-label="학교 선택"></section></div>
 <section id="lobby" class="duel-card" aria-label="대결 상대 선택"></section>
@@ -15,11 +15,11 @@
 <p id="reward" role="status" aria-live="polite"></p><p id="status" role="status" aria-live="polite">학교를 선택하세요.</p><button type="button" id="stop">대전 나가기</button>
 <p>25점 선취 · 승자 포인트 2배 · 패자 포인트 1배<br>PC: 방향키·WASD, J 스파이크, K/Shift 대시. 모바일: 코트를 직접 터치하거나 드래그해 이동, 위쪽 터치로 점프, 터치로 스파이크.</p>
 </div></main>
-<dialog id="invite-guide" aria-labelledby="invite-guide-title"><h2 id="invite-guide-title">🏐 대표할 학교를 선택하세요</h2><p id="school-guide-copy">학교를 선택하면 컴퓨터, 친구 또는 랜덤 상대와 대결할 수 있어요.</p><div id="school-picker-modal"></div><form method="dialog"><button type="submit" class="school-guide-close">닫기</button></form></dialog>
+<dialog id="invite-guide" aria-labelledby="invite-guide-title"><h2 id="invite-guide-title">🏐 대표할 학교를 선택하세요</h2><p id="school-guide-copy">학교를 선택하면 컴퓨터 또는 랜덤으로 만난 선생님과 대결할 수 있어요.</p><div id="school-picker-modal"></div><form method="dialog"><button type="submit" class="school-guide-close">닫기</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/arcade-leaderboard-v1.js?v=11115-outcome"></script>
 <script src="js/arcade-school-picker-v1.js?v=11116-recommend-fix-11122-clarity"></script>
 <script src="js/volley-touch-v1.js?v=11111"></script>
-<script type="module" src="js/volleyball-pvp/boot.mjs?v=1290706b"></script>
+<script type="module" src="js/volleyball-pvp/boot.mjs?v=13208-random"></script>
 </body></html>
