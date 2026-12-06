@@ -172,3 +172,4 @@ jobs:
       - name: Record deployment failure
         if: failure() && steps.job.outputs.has_job == 'true'
         run: python3 scripts/release-manager/worker.py fail
+# Owner-authorized v1.29.07.09: wake signed Pages worker for queued job d0257de6-8d77-420b-bc64-93b290ba334e, exact six-CI verified SHA c4a7fce4ece7ae8fde78b17dd998206504b88190.
