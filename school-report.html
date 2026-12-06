@@ -1758,6 +1758,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         const metrics=Array.isArray(row.summary?.metrics)?row.summary.metrics:[];
         for(const metric of metrics){
           if(!metric||typeof metric!=='object'||(year===2026&&/^Q(?:31|51)(?:$|[._-])/.test(String(metric.key||''))))continue;
+          if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&requested!==2)continue;
           if(typeof metric.key==='string'&&/^Q\d{2}$/.test(metric.key)&&
              !(year===2026&&['Q31','Q51'].includes(metric.key))&&
              typeof metric.value==='number'&&Number.isFinite(metric.value)){
