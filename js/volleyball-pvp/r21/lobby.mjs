@@ -21,8 +21,7 @@ export function mountLobby({root,controller,copy,gameOrigin="",invitePath="/teac
  const again=action("again","같은 상대와 다시 대결",()=>run("rematch"));
  const withdraw=action("withdraw","재대결 요청 취소",()=>run("rematch_withdraw"));
  const decline=action("decline","재대결 거절",()=>run("rematch_cancel"));
- const home=action("home","게임 메인으로",async()=>{if(await run("home"))onHome();});
- root.append(title,status,labels,notice,solo,random,friend,join,recruit,lounge,share,cancel,again,withdraw,decline,home);
+ root.append(title,status,labels,notice,solo,random,friend,join,recruit,lounge,share,cancel,again,withdraw,decline);
  const errors={connection_failed:"상대 연결이 끊겨 코트를 반환했습니다. 다시 대결하거나 컴퓨터와 대결할 수 있어요.",invite_unavailable:"사용되었거나 만료된 링크입니다. 랜덤 대결에 참가할 수 있어요.",rate_limited:"요청이 많습니다. 잠시 후 다시 선택해 주세요.",capacity:"대기방이 가득 찼습니다.",school_unavailable:"학교를 다시 선택해 주세요.",invalid_session:"참가 시간이 만료됐습니다. 학교를 다시 선택해 주세요.",room_unavailable:"경기가 끝났습니다. 다시 참가해 주세요.",rematch_closed:"재대결 요청이 종료됐습니다."};
  function render(){
   const s=controller.state(),r=s.room,active=r&&["waiting","queued","paired"].includes(r.status),finished=r?.status==="finished",rem=r?.rematch,available=finished&&rem&&!rem.closed&&!rem.opponentGone&&Date.now()<rem.until;
@@ -33,7 +32,7 @@ export function mountLobby({root,controller,copy,gameOrigin="",invitePath="/teac
   for(const b of Object.values(buttons))b.disabled=s.busy;
   random.hidden=friend.hidden=!s.school||!!active;random.textContent=finished?"새로운 랜덤 상대와 대결":"랜덤 상대와 1:1 대결";friend.hidden=friend.hidden||finished;
   solo.hidden=!!active;join.hidden=!s.school||!linkPending||!!active;const recruiting=!!(r?.mode==="random"&&r.role==="host"&&r.status==="waiting"&&(s.canRecruit||inviteUrl(s)));recruit.hidden=lounge.hidden=!recruiting;share.hidden=!(r?.mode==="friend"&&inviteUrl(s));
-  cancel.hidden=!active;again.hidden=!available||rem.mine;again.textContent=rem?.other?"재대결 수락":"같은 상대와 다시 대결";withdraw.hidden=!available||!rem.mine;decline.hidden=!available;home.hidden=!s.school||!!active;
+  cancel.hidden=!active;again.hidden=!available||rem.mine;again.textContent=rem?.other?"재대결 수락":"같은 상대와 다시 대결";withdraw.hidden=!available||!rem.mine;decline.hidden=!available;
  }
  render();return {render,setPhase(value){phase=value;render();},selectSchool:async schoolId=>{const ok=await controller.run("school",{schoolId});render();return ok;}};
 }
