@@ -2,6 +2,9 @@ name: Clean release code-only validation
 on:
   pull_request:
     branches: ['release/base-pages-v121*']
+concurrency:
+  group: clean-release-validation-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
@@ -388,6 +391,8 @@ jobs:
       - name: Check consolidated administrator and release policy
         run: |
           node tests/v121-ci-policy.cjs
+          node tests/script-cache-contract.cjs
+          node tests/ci-efficiency-contract.cjs
           node tests/v121-admin-ci-compatibility.cjs
       - name: Verify exact six-run release evidence and live baseline (read only)
         env:
