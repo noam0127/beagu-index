@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.01",
+      "name": "조화로운 코트",
+      "scope": "조화로운 코트 · 라이트·다크·시스템 화면 설정과 로컬 저장, 모바일·데스크톱 공통 9점 메뉴·영문 로고·인증 팝업 정렬, 좋아요 포인터 안내 및 공통 화면 대비 개선 · 길을 여는 코트와 기존 권한·게임·서버 유지, 신규 CI·Chromium 없음",
+      "scope_type": "harmonious-court",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.31.01-harmonious-court",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
