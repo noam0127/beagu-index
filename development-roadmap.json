@@ -3562,6 +3562,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 162,
+      "version": "v1.29.07.10",
+      "name": "안내하는 하트",
+      "scope": "안내하는 하트 · Lv.0·1 학교카드 하트 마우스 오버 및 모바일 터치 시 Lv.2 좋아요 안내 · 기존 서버 인증·학교당 1회 제한 유지",
+      "scope_type": "school-like-guide-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.10-like-guide",
+      "baseline_sha": "c4a7fce4ece7ae8fde78b17dd998206504b88190",
+      "dependencies": [
+        "v1.29.07.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
