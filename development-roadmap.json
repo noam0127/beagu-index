@@ -4068,6 +4068,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 184,
+      "version": "v1.32.10",
+      "name": "찾기 쉬운 코트",
+      "scope": "찾기 쉬운 코트 · 지역검색 0904 참여율·승진 가산점 정렬 추가 · Lv.2 검증 · 참여율 오름·내림차순 및 미확인 뒤로 · 가산점 확인 자료 우선",
+      "scope_type": "protected-regional-sort",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.10-protected-sorts-47d1a76",
+      "baseline_sha": "47d1a76052be567fcdbf3f578dca09052e4d27fd",
+      "dependencies": [
+        "v1.32.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

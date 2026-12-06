@@ -42,10 +42,10 @@ if(client.includes('const SORT_GROUPS=')){
  vm.runInNewContext(client.slice(start,end)+'\nthis.sortMenuTest={syncSortMenu,sortAllowed};',ctx);
  const {syncSortMenu,sortAllowed}=ctx.sortMenuTest;
  const options=()=>select.groups.flatMap(g=>g.children);
- syncSortMenu();assert.equal(options().length,11);assert.equal(options().filter(x=>!x.disabled).length,10);
+ syncSortMenu();assert.equal(options().length,13);assert.equal(options().filter(x=>!x.disabled).length,10);for(const key of ['september_participation_rate','promotion_designation']){assert.equal(options().find(x=>x.value===key).disabled,true);assert.equal(sortAllowed(key,1),false);assert.equal(sortAllowed(key,0),false);}
  assert.equal(options().find(x=>x.value==='housing_price_won').disabled,true);assert.equal(sortAllowed('housing_price_won',1),false);assert.equal(options().find(x=>x.value==='beagu_percentile_2026').disabled,false);assert.equal(sortAllowed('beagu_percentile_2026',1),true);assert.equal(sortAllowed('beagu_percentile_2026',0),false);
  assert.equal(sortAllowed('game_points',1),true);assert.equal(sortAllowed('like_count',0),true);assert.equal(options().find(x=>x.value==='like_count').disabled,false);
- ctx.viewerTier=2;syncSortMenu();assert.equal(options().filter(x=>!x.disabled).length,11);
+ ctx.viewerTier=2;syncSortMenu();assert.equal(options().filter(x=>!x.disabled).length,13);const keys=options().map(x=>x.value);assert.deepEqual(keys.slice(keys.indexOf('male_teacher_ratio'),keys.indexOf('male_teacher_ratio')+3),['male_teacher_ratio','september_participation_rate','promotion_designation']);assert.equal(sortAllowed('september_participation_rate',2),true);assert.equal(sortAllowed('promotion_designation',2),true);
  assert.equal(options()[0].value,'address');assert.equal(options().at(-1).value,'like_count');
  select.value='housing_price_won';ctx.sortDirection='desc';ctx.viewerTier=1;syncSortMenu();
  assert.equal(select.value,'address');assert.equal(ctx.sortDirection,'asc');assert.equal(options().find(x=>x.value==='housing_price_won').disabled,true);

@@ -19,15 +19,16 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
     if(select.dataset.sortTier!==String(tier)){
       const fragment=document.createDocumentFragment();
-      const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text] of items){const option=new Option((locked?'🔒 ':'')+text,key);option.disabled=locked;group.append(option);}fragment.append(group);};
-      for(const [label,items] of SORT_GROUPS)append(label,items.filter(([, ,min])=>min<=tier));
-      for(const locked of [1,2].filter(x=>x>tier))append('🔒 Lv.'+locked+' 전용 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([, ,min])=>min===locked),true);
+      const inlineLocked=key=>['september_participation_rate','promotion_designation'].includes(key);
+      const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text,min] of items){const denied=locked||min>tier;const option=new Option((denied?'🔒 ':'')+text+(denied&&inlineLocked(key)?' (Lv.2)':''),key);option.disabled=denied;group.append(option);}fragment.append(group);};
+      for(const [label,items] of SORT_GROUPS)append(label,items.filter(([key,,min])=>min<=tier||inlineLocked(key)));
+      for(const locked of [1,2].filter(x=>x>tier))append('🔒 Lv.'+locked+' 전용 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([key,,min])=>min===locked&&!inlineLocked(key)),true);
       select.replaceChildren(fragment);select.dataset.sortTier=String(tier);
     }
     select.value=sortAllowed(previous,tier)?previous:'address';
@@ -81,10 +82,13 @@
   let sortDirection='asc';
   const updateSortDirection=()=>{
     const button=$('regionSortDirection');
+    const promotion=$('regionSort').value==='promotion_designation';
+    button.disabled=promotion;
     const ascending=sortDirection==='asc';
-    button.textContent=ascending?'↑':'↓';
+    button.textContent=promotion?'✓':ascending?'↑':'↓';
     button.setAttribute('aria-label',ascending?'현재 오름차순, 내림차순으로 전환':'현재 내림차순, 오름차순으로 전환');
     button.title=ascending?'현재 오름차순 · 클릭하면 내림차순':'현재 내림차순 · 클릭하면 오름차순';
+    if(promotion){button.setAttribute('aria-label','승진 가산점 확인 자료 우선');button.title='확인된 가산점 자료가 있는 학교 우선';}
   };
   // Only the visible name is shortened. The option value remains the verified
   // exact school-support office string used for server-side filtering.
@@ -532,6 +536,7 @@
     void search(true);
   });
   $('regionSortDirection').addEventListener('click',()=>{
+    if($('regionSort').value==='promotion_designation')return;
     sortDirection=sortDirection==='asc'?'desc':'asc';
     updateSortDirection();
     void search(true);

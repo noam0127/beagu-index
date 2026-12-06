@@ -15,7 +15,8 @@ for(const p of ['search.html','search-lv1.html','school-report.html'])assert.mat
 for(const p of ['search.html','search-lv1.html']){
  const html=read(p),menu=html.match(/<select id="(?:publicSort|regionSort)"[^>]*>([\s\S]*?)<\/select>/)[1];
  const entries=[...menu.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)];
- assert.equal(entries.length,11);
+ assert.equal(entries.length,13);
+ const male=entries.findIndex(x=>x[1]==='male_teacher_ratio');assert.deepEqual(entries.slice(male+1,male+3).map(x=>x[1]),['september_participation_rate','promotion_designation']);assert(entries.slice(male+1,male+3).every(x=>x[2].includes('disabled')));
  assert.equal(entries[0][1],'address');
  assert.equal(entries[1][1],'school_name');
  assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?3:10);

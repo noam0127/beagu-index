@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.09",
-  "name": "열리는 코트",
-  "summary": "열리는 코트 · MBTI 소개 문구·중앙 버튼 정리 · Lv.2 학교 MBTI 및 20230904 참여율 권한 보호 · 홈 공개 게임 트로피 · 랜덤 대결 진행 경기·대기 인원 및 공개 모집 문구·라운지 링크",
-  "branch": "release/v1.32.09-integrated-court-4aeffbb",
+  "version": "v1.32.10",
+  "name": "찾기 쉬운 코트",
+  "summary": "찾기 쉬운 코트 · 지역검색 0904 참여율·승진 가산점 정렬 추가 · Lv.2 검증 · 참여율 오름·내림차순 및 미확인 뒤로 · 가산점 확인 자료 우선",
+  "branch": "release/v1.32.10-protected-sorts-47d1a76",
   "baseline": {
-    "version": "v1.32.08",
-    "sha": "4aeffbbd7c61f88cf2cb2e9a7ee3df901e596a2a"
+    "version": "v1.32.09",
+    "sha": "47d1a76052be567fcdbf3f578dca09052e4d27fd"
   },
-  "scope_type": "combined-level-mbti-volleyball",
+  "scope_type": "protected-regional-sort",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
