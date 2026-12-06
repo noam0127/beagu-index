@@ -1,6 +1,6 @@
 import {composeDuel} from '../r18/integration.mjs';
 import {lobbyUI} from '../r15/ui.mjs?v=1290701';
-import {mountLobby} from './lobby.mjs?v=1290706b';
+import {mountLobby} from './lobby.mjs?v=1290901-clear';
 import {transport} from '../r12/transport.mjs';
 import {matchSession} from '../r15/match.mjs?v=1290703';
 import {engine} from '../r15/engine.mjs';
