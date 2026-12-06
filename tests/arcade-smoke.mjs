@@ -8,6 +8,10 @@ const api="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderbo
 const origin={"Origin":base,"Content-Type":"application/json"};
 const html=await readFile("index.html","utf8");
 const hub=await readFile("games.html","utf8");
+const touchCourt=releaseContract.compare(JSON.parse(await readFile("release-info.json","utf8")).version,"v1.29.07.03")>=0;
+const duelEntry=touchCourt?await readFile("teacher-volleyball-duel.html","utf8"):"";
+function assertVolleyballEntry(){if(touchCourt){assert.match(hub,/href="teacher-volleyball-duel\.html">게임 시작/);assert.match(duelEntry,/href="teacher-volleyball\.html"/);assert.doesNotMatch(hub,/친구·랜덤 대결/);}else assert.match(hub,/href="teacher-volleyball\.html"/);}
+
 const volley=await readFile("teacher-volleyball.html","utf8");
 const currentRunner=await readFile("teacher-run.html","utf8");
 // Retain historical 3.0 gameplay contracts against its immutable last source.
@@ -597,7 +601,7 @@ const eventScore=id=>new Function("activeEvent",[
 ].join("\n"))(id?{id}:null);
 assert.equal(eventScore(null),100);
 assert.equal(eventScore("focus"),135);
-assert.match(hub,/href="teacher-volleyball\.html"/);
+assertVolleyballEntry();
 assert.match(hub,/href="teacher-run\.html"/);
 console.log("PASS: 5-second career ages 24–62, five career stages, events, promotion choices and final rush");
 
@@ -741,7 +745,7 @@ assert.match(runner,/shackle\.dir=player\.x>oldX\?-1:1/);
 assert.match(runner,/drawItems\(\);drawMystery\(\);drawPatternHazards\(\);drawChalkHelpers\(\);drawChalk\(\);drawShackle\(\);playerDraw\(\)/);
 assert.match(runner,/chalkShots=\[\];chalkCooldown=\.35/,"projectiles reset on new run");
 assert.match(runner,/chalkShots=\[\];chalkCooldown=\.4/,"projectiles reset on next day");
-assert.match(hub,/href="teacher-volleyball\.html"/);
+assertVolleyballEntry();
 assert.match(hub,/href="teacher-run\.html"/);
 console.log("PASS: EXTREME dual volleyballs and both dragging shackles; EASY/NORMAL helper clones and automatic chalk aiming");
 
@@ -860,7 +864,7 @@ assert.match(backend,/recorded,score,top10/,"API returns whether result survived
 console.log("PASS: conditional congratulations, core action rewards, input parity and automatic tiered ranking");
 
 // Both TOP10 panels are initially folded and remain user-controlled during redraws.
-assert.match(hub,/href="teacher-volleyball\.html"/);assert.match(hub,/href="teacher-run\.html"/);
+assertVolleyballEntry();assert.match(hub,/href="teacher-run\.html"/);
 assert.match(volley,/arcade-leaderboard-v1\.js\?v=[a-zA-Z0-9-]+/);
 assert.match(runner,/arcade-leaderboard-v1\.js\?v=[a-zA-Z0-9-]+/);
 assert.match(shared,/this\.expanded=false/);
