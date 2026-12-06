@@ -423,6 +423,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <div style="flex:1 1 220px;min-width:0"><strong>우리 학교의 기록을 이어가요</strong><p id="schoolRecordContinuity">선생님의 경험을 함께 기록해 주세요.</p><p>이미 응답하셨다면 다시 참여할 필요가 없습니다. 일반 안내 링크는 개인 추천 실적과 연결되지 않습니다.</p>
       <a id="schoolRecordSurveyLink" class="survey-link" href="survey.html">학교별 조사 안내</a>
       <button id="schoolRecordShareButton" type="button" class="outline-btn">학교별 참여 링크 복사</button>
+      <button id="schoolRecordQrButton" type="button" class="outline-btn" aria-expanded="false" aria-controls="schoolRecordQr">QR코드 보기</button>
+      <div id="schoolRecordQr" hidden style="margin:8px 0;text-align:center"></div>
       <p id="schoolRecordShareStatus" role="status" aria-live="polite"></p>
       <input id="schoolRecordShareFallback" type="url" readonly hidden aria-label="복사할 학교별 조사 안내 링크" style="width:100%;box-sizing:border-box">
       </div>
@@ -1399,6 +1401,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/mbti-registered-transport-v12307.js?v=12307-r81"></script>
 <script src="js/mbti-edited-adapter.js?v=12307-r81"></script>
 <script src="js/mbti-detail-footer.js?v=12605-r2"></script>
+<script src="js/beagu-school-survey-qr-v13508.js?v=13508-r2"></script>
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
@@ -2107,7 +2110,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const previous=host.dataset.school||'';
     host.dataset.school=id;
     host.hidden=!id;host.style.display=id?'':'none';
-    if(previous!==id||!id){$('schoolRecordShareStatus').textContent='';$('schoolRecordShareFallback').hidden=true;$('schoolRecordShareFallback').value='';}
+    if(previous!==id||!id){$('schoolRecordShareStatus').textContent='';$('schoolRecordShareFallback').hidden=true;$('schoolRecordShareFallback').value='';resetSchoolRecordQr();}
     if(!id){$('schoolRecordSurveyLink').href='survey.html';return;}
     $('schoolRecordSurveyLink').href=schoolRecordURL(id);
     const years=[2023,2024,2025].filter(y=>state.publicParticipationByYear[String(y)]?.has(id));
@@ -2115,6 +2118,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       ? years.join('년 · ')+'년의 교직문화 기록이 있습니다. 올해도 함께 기록해 주세요.'
       : '선생님의 경험을 함께 기록해 주세요.';
   }
+  function resetSchoolRecordQr(){const box=$('schoolRecordQr'),btn=$('schoolRecordQrButton');box.replaceChildren();box.hidden=true;btn.setAttribute('aria-expanded','false');btn.textContent='QR코드 보기';}
+  $('schoolRecordQrButton').addEventListener('click',()=>{const id=schoolRecordId(),box=$('schoolRecordQr'),btn=$('schoolRecordQrButton');if(!id||!box.hidden){resetSchoolRecordQr();return;}try{const api=window.BeaguSchoolSurveyQR,svg=api?.schoolURL(id)===schoolRecordURL(id)?api.makeSvg(document,id):null;if(!svg)throw Error('unavailable');box.replaceChildren(svg);box.hidden=false;btn.setAttribute('aria-expanded','true');btn.textContent='QR코드 닫기';}catch(_){resetSchoolRecordQr();$('schoolRecordShareStatus').textContent='QR코드를 표시할 수 없습니다. 학교별 참여 링크 복사를 이용해 주세요.';}});
   $('schoolRecordShareButton').addEventListener('click',async()=>{
     const id=schoolRecordId();if(!id)return;
     const url=schoolRecordURL(id),status=$('schoolRecordShareStatus'),fallback=$('schoolRecordShareFallback');
