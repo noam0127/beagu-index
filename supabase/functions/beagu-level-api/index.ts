@@ -9,6 +9,7 @@ import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
+import {projectRemoteSchoolDesignations2026} from '../_shared/remote-school-designations-2026.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
@@ -264,6 +265,7 @@ Deno.serve(async(req:Request)=>{
    const housingIds=housing.ids||[];
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
+     const remoteField=projectRemoteSchoolDesignations2026(ids,tier);
      const [{data:profiles,error:profileError},housingField]=await Promise.all([
        admin.from('beagu_2026_official_school_profiles')
          .select('school_id,disclosure_code,source_year,teacher_total,profile')
@@ -277,9 +279,9 @@ Deno.serve(async(req:Request)=>{
      }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,...housingField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,...remoteField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,...housingField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,...remoteField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
