@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Isolated PvP transport smoke test</title><body>
+<h1>Isolated PvP transport smoke test</h1>
+<p>Run only on a local test server from the checked-out repository root. This uses two real peer connections within one browser, local in-memory signaling and no ICE servers. It does not contact production or prove separate-device or cross-network play, gameplay synchronization, or points.</p>
+<pre id="result">RUNNING</pre>
+<script type="module">
+import {transport} from '../../../js/volleyball-pvp/r12/transport.mjs';
+const result=document.getElementById('result');
+const states={host:[],guest:[]}, packets={host:[],guest:[]}, errors=[];
+const pcs={host:new RTCPeerConnection({iceServers:[]}),guest:new RTCPeerConnection({iceServers:[]})};
+const peers={};
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(predicate,ms=10000){const end=performance.now()+ms;while(!predicate()){if(errors.length)throw Error(errors.join('; '));if(performance.now()>end)throw Error('timeout');await delay(25);}}
+function assert(value,label){if(!value)throw Error(label);}
+try{
+ for(const role of ['host','guest']){
+  const other=role==='host'?'guest':'host';
+  peers[role]=transport({pc:pcs[role],role,signal:message=>{const copy=JSON.parse(JSON.stringify(message));setTimeout(()=>peers[other].accept(copy).catch(e=>errors.push(String(e))),0);},onPacket:p=>packets[role].push(p),onState:s=>states[role].push(s)});
+ }
+ await peers.guest.start();await peers.host.start();
+ await until(()=>states.host.includes('connected')&&states.guest.includes('connected'));
+ assert(peers.host.send('point',{score:[25,15]}),'host control send');
+ assert(peers.guest.send('ready',{type:'ready'}),'guest control send');
+ assert(peers.host.send('motion',{x:42}),'host motion send');
+ assert(peers.guest.send('motion',{x:84}),'guest motion send');
+ await until(()=>packets.guest.some(p=>p.kind==='point'&&p.data.score[0]===25)&&packets.host.some(p=>p.kind==='ready')&&packets.guest.some(p=>p.kind==='motion'&&p.data.x===42)&&packets.host.some(p=>p.kind==='motion'&&p.data.x===84));
+ assert(peers.host.send('finish',{score:[25,15]}),'finish send');
+ await until(()=>packets.guest.some(p=>p.kind==='finish'&&p.data.score[1]===15));
+ peers.host.close();peers.guest.close();
+ assert(!peers.host.send('point',{}),'send after close');
+ result.textContent='PASS: real local WebRTC channels; bidirectional control and motion; finish packet; close guard. No production API, no game simulation, no points, no cross-network test.';
+}catch(e){result.textContent='FAIL: '+String(e)+' '+JSON.stringify({states,errors});}
+finally{for(const p of Object.values(peers))p.close();for(const pc of Object.values(pcs))pc.close();}
+</script></body></html>
