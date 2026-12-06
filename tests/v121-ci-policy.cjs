@@ -30,3 +30,26 @@ assert.deepEqual(select(Object.keys(ISOLATED_TEST_OWNERS)).groups,['release-inte
 assert.equal(select([...Object.keys(ISOLATED_TEST_OWNERS),'js/arcade-bgm-v1.js']).full,true);
 assert.equal(select(['tests/helpers/browser-matrix-v122.cjs']).full,true);
 console.log('PASS isolated browser entrypoint scope and union, mandatory authorization, runtime/shared/unknown fail closed');
+
+// R8: the development report is advisory, never a release gate.
+const {JOBS,diagnose}=require('../scripts/release-manager/ci-v121-development-report.cjs');
+const base='b'.repeat(40),scopeGroups=WORKFLOWS.map(w=>w.id);
+const jobFixture=Object.fromEntries(runs.map((r,i)=>[r.id,{total_count:JOBS[WORKFLOWS[i].id].length,jobs:JOBS[WORKFLOWS[i].id].map((name,k)=>({name,id:1000+i*100+k,head_sha:sha,run_id:r.id,run_attempt:r.run_attempt,status:'completed',conclusion:'success'}))}]));
+const make=(rs=runs,js=jobFixture,live={environment:'production',commit:base,version:'v1.31.14'},groups=scopeGroups)=>diagnose({sha,base,groups,runs:{total_count:rs.length,workflow_runs:rs},jobsById:js,live});
+const green=make();assert.equal(green.action,'PRESERVE_EXACT_SHA_RESULTS');assert.equal(green.passedJobs,37);assert.equal(green.developmentChecksPassed,true);assert.equal(green.releaseEligible,false);
+const badGate=structuredClone(jobFixture);badGate[1].jobs.find(j=>j.name==='exact SHA release gate').conclusion='failure';
+const badRuns=runs.map((r,i)=>i===0?{...r,conclusion:'failure'}:r);
+const stale=make(badRuns,badGate,{environment:'production',commit:'c'.repeat(40),version:'v1.31.15'});
+assert.equal(stale.action,'CENTRAL_INTEGRATION_REQUIRED');assert.equal(stale.developmentChecksPassed,true);assert.equal(stale.passedJobs,36);assert.equal(stale.failedJobs.length,1);assert.equal(stale.officialWorkflowSuccess,false);assert.equal(stale.releaseEligible,false);
+assert.equal(make(badRuns,badGate).action,'INSPECT_FAILED_JOBS_ONLY');
+assert.equal(make(runs,jobFixture,null).action,'VERIFY_LIVE_BASELINE');
+for(const field of ['head_sha','run_id','run_attempt','name']){
+ const changed=structuredClone(jobFixture);changed[2].jobs[0][field]='wrong';
+ const out=make(runs,changed);assert.equal(out.developmentChecksPassed,false);assert.equal(out.action,'INSPECT_INCOMPLETE_EVIDENCE');
+}
+const incomplete=structuredClone(jobFixture);incomplete[2].jobs.pop();assert.equal(make(runs,incomplete).developmentChecksPassed,false);
+const selected=['release-integrity','authorization-privacy','browser-ui'],skips=structuredClone(jobFixture);
+for(const [i,w] of WORKFLOWS.entries())if(!selected.includes(w.id))for(const j of skips[runs[i].id].jobs)if(j.name!=='scope')j.conclusion='skipped';
+const limited=make(runs,skips,undefined,selected);assert.equal(limited.developmentChecksPassed,true);assert.ok(limited.skippedJobs>0);assert.equal(limited.releaseEligible,false);
+assert.equal(make(runs,jobFixture,undefined,selected).developmentChecksPassed,false);
+console.log('PASS exact SHA development evidence, 36/37 stale baseline, scope skips, job/attempt mismatch rejection; no release authorization');
