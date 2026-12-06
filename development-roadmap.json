@@ -3999,6 +3999,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 181,
+      "version": "v1.32.06",
+      "name": "채워가는 코트",
+      "scope": "채워가는 코트 · 2026 전국 17개 시도 공개 등록 자료 보유율 및 공동 목표 30% · 집계 시점 명시 · 전체 설문 참여율과 구분",
+      "scope_type": "regional-participation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.06-regional-map-d841fc5",
+      "baseline_sha": "d841fc5a5237bde7230a1f484a579d8f3655696f",
+      "dependencies": [
+        "v1.32.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
