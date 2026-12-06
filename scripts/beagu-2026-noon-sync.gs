@@ -831,9 +831,13 @@ function refreshBeagu2026QuestionResults(snapshot) {
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
     // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
     // A legacy approval/storage failure must not suppress this new route.
-    try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}catch(_){Logger.log('OPEN_COURT_SOURCE_FAILED');}
+    let publicationFailed=false;
+    try{if(snapshot)beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}catch(_){publicationFailed=true;Logger.log('OPEN_COURT_SOURCE_FAILED');}
     const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
+    // Preserve private collection even when the optional publication attempt fails.
+    // Existing bounded heartbeat reports PARTIAL_SYNC; never report this stage as success.
+    if(publicationFailed)throw Error('OPEN_COURT partial sync failed');
     return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size};
   } finally {if(lock)lock.releaseLock();}
 }
@@ -869,16 +873,16 @@ function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
 }
 function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  const props=PropertiesService.getScriptProperties();
- if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return false;
+ if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1'){Logger.log('OPEN_COURT_STATUS AUTO_DISABLED_LOCAL');return false;}
  const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
- if(last>0&&now>=last&&now-last<3600000)return false;
+ if(last>0&&now>=last&&now-last<3600000){Logger.log('OPEN_COURT_STATUS THROTTLED');return false;}
  const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
  const {snapshot_at,...qContent}=envelope.questionSnapshot;
  const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
   JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
   Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
  let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
- if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000){props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));return false;}
+ if(ack&&ack.hash===fingerprint&&now>=ack.at&&now-ack.at<24*3600000){props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));Logger.log('OPEN_COURT_STATUS ACK_UNCHANGED');return false;}
  // Existing ingest authentication and batch lock; no new trigger or new sheet.
  // Do not log raw answer rows, aggregates, or token.
  props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
@@ -886,10 +890,12 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
   method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
  });
- if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return false;}
+ if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());throw Error('OPEN_COURT HTTP '+response.getResponseCode());}
  const result=JSON.parse(response.getContentText());
- Logger.log('OPEN_COURT_STATUS '+String(result?.status||'UNKNOWN').replace(/[^A-Z_]/g,''));
- const success=result?.status==='PUBLISHED'||result?.status==='UNCHANGED';
- if(success)props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
- return success;
+ const known=['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','THROTTLED'];
+ const status=known.includes(result?.status)?result.status:'UNKNOWN';
+ Logger.log('OPEN_COURT_STATUS '+status);
+ if(status!=='PUBLISHED'&&status!=='UNCHANGED')throw Error('OPEN_COURT partial sync failed');
+ props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
+ return true;
 }
