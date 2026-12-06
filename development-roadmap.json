@@ -3470,6 +3470,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 158,
+      "version": "v1.29.07.06",
+      "name": "모집하는 코트",
+      "scope": "모집하는 코트 · 왼쪽 모집글 복사(공개 초대 링크 발급 및 포함), 오른쪽 인디스쿨 라운지 새 탭 연결 · 기존 지정 상대 초대 링크 복사 및 매칭 유지",
+      "scope_type": "volleyball-recruit-lounge-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.06-recruit-lounge",
+      "baseline_sha": "11d2948f69ef93e53c7dde0890ed798701207078",
+      "dependencies": [
+        "v1.29.07.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

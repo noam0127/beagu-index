@@ -47,3 +47,20 @@ assert.equal(verifyRoute(),'https://baeguindex.com/school-report.html?school_id=
 assert.equal(verifyRoute('A123456','bad'),'https://baeguindex.com/school-report.html?school_id=A123456');
 assert.equal(verifyRoute('../../admin'),'https://baeguindex.com/search.html');
 console.log('PASS ranking school links and direct detail route; invalid school rejected, no authentication request');
+
+// Recruitment controls: one-click issue/copy, existing invite reuse, and external lounge link.
+if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=1290706')){
+ const {mountLobby}=await import('../js/volleyball-pvp/r21/lobby.mjs');
+ const nodes=[];const doc={createElement(tag){return {tag,attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}}}};
+ const root={ownerDocument:doc,append(...items){nodes.push(...items)}};
+ const token='a'.repeat(48);let state={school:'검증초',room:{roomId:'r1',mode:'random',role:'host',status:'waiting'},canRecruit:true,invite:null,busy:false};let calls=0,copied=[];
+ const controller={state:()=>state,run:async action=>{assert.equal(action,'recruit');calls++;state={...state,invite:token};return true}};
+ const lobby=mountLobby({root,controller,copy:async v=>copied.push(await v),gameOrigin:'https://baeguindex.com'});
+ const left=nodes.find(n=>'data-recruit-copy' in n.attrs),right=nodes.find(n=>'data-recruit-lounge' in n.attrs);
+ assert.equal(left.textContent,'모집글 복사');assert.equal(right.textContent,'인디스쿨에서 모집');assert.equal(right.href,'https://indischool.com/tweets/channels/lounge');assert.equal(right.target,'_blank');assert.equal(right.rel,'noopener noreferrer');assert.equal(left.hidden,false);assert.equal(right.hidden,false);
+ await left.click();assert.equal(calls,1);assert.match(copied[0],/선생님 배구/);assert.ok(copied[0].endsWith('https://baeguindex.com/teacher-volleyball-duel.html#invite='+token));
+ await left.click();assert.equal(calls,1);assert.equal(copied[1],copied[0]);
+ state={...state,room:{...state.room,mode:'friend'},canRecruit:false};lobby.render();assert.equal(left.hidden,true);assert.equal(right.hidden,true);const share=nodes.find(n=>n.textContent==='초대 링크 복사');assert.equal(share.hidden,false);await share.click();assert.equal(copied[2],'https://baeguindex.com/teacher-volleyball-duel.html#invite='+token);
+ state={...state,room:{...state.room,status:'paired'},invite:null};lobby.render();assert.equal(share.hidden,true);assert.equal(right.hidden,true);
+ console.log('PASS one-click recruitment copy and separate lounge navigation');
+}

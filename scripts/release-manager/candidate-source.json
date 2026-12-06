@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.05",
-  "name": "터치하는 코트",
-  "summary": "터치하는 코트 · 게임 시작 통합·명예의 전당 균등 2열·학교 선택 모달·기존 코트 직접 터치/드래그·모바일 조작 버튼 제거·매칭 완료 및 경기 시작 안내. 하나의 메뉴 및 소통하는 메뉴 보존.",
-  "branch": "hotfix/v1.29.07.05-touch-court",
+  "version": "v1.29.07.06",
+  "name": "모집하는 코트",
+  "summary": "모집하는 코트 · 왼쪽 모집글 복사(공개 초대 링크 발급 및 포함), 오른쪽 인디스쿨 라운지 새 탭 연결 · 기존 지정 상대 초대 링크 복사 및 매칭 유지",
+  "branch": "hotfix/v1.29.07.06-recruit-lounge",
   "baseline": {
-    "version": "v1.29.07.04",
-    "sha": "7b3a693f5e44b05d430f059f5de93b26bd623336"
+    "version": "v1.29.07.05",
+    "sha": "11d2948f69ef93e53c7dde0890ed798701207078"
   },
-  "scope_type": "volleyball-pvp-touch-ui",
+  "scope_type": "volleyball-recruit-lounge-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
