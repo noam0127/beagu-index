@@ -16,3 +16,5 @@ body.beagu-page-report .school-hero .hero-top>.court-hero-right{flex:0 0 auto;di
 .court-hero-right .access-tag{align-self:flex-end}
 @media(max-width:420px){.school-count-pair,.glory-header-meta.school-count-pair{gap:5px}}
 @media(prefers-color-scheme:dark){.school-count-pair .school-like-glyph{color:#f58dad}}
+
+.school-like-button[aria-disabled=true]:not(:disabled){cursor:help}
