@@ -6,3 +6,20 @@
 #lobby button[data-recruit-copy],#lobby a[data-recruit-lounge]{flex:1 1 45%;min-width:0;min-height:44px;padding:10px 8px;border:0;border-radius:8px;background:#7be3ca;color:#12334b;font:700 14px system-ui;display:grid;place-items:center;text-align:center;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}#status textarea{display:block;width:100%;margin-top:8px;padding:8px;font:inherit;white-space:pre-wrap;box-sizing:border-box}
 
 #lobby button[data-recruit-copy],#lobby a[data-recruit-lounge]{min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;line-height:1.3;text-wrap:balance}#lobby .recruit-link-hint{font-size:11px;font-weight:600;color:#23485b;line-height:1.3}
+
+/* Arcade mode cards: one semantic button per mode, no nested controls. */
+#lobby{gap:14px;padding:18px 14px 16px;background:linear-gradient(160deg,#233c60,#142943);border-color:#466789}
+#lobby h2{text-align:center;font-size:19px;font-weight:850;letter-spacing:-.035em;margin:3px 0 8px;color:#f5faff}
+#lobby button.duel-choice{--mode-light:#62b9ff;--mode-base:#175dc1;--mode-bottom:#103b83;--mode-rim:#8bd0ff;position:relative;isolation:isolate;flex:1 1 calc(50% - 7px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:184px;padding:16px 8px 12px;border:2px solid var(--mode-rim);border-radius:19px;background:radial-gradient(ellipse at 50% 0%,#ffffff30,transparent 58%),linear-gradient(165deg,var(--mode-base),var(--mode-bottom));color:#fff;font-size:16px;line-height:1.3;text-align:center;box-shadow:inset 0 2px 0 #ffffff50,0 5px 0 #07192e,0 9px 16px #07132566;word-break:keep-all;transition:transform .16s,filter .16s,box-shadow .16s}
+#lobby button.duel-choice[data-duel-action="random"]{--mode-light:#68f0d1;--mode-base:#168564;--mode-bottom:#07553e;--mode-rim:#88f3d1}
+#lobby .duel-choice-icon{display:grid;place-items:center;width:64px;height:64px;font-size:38px;line-height:1;border-radius:20px;background:#ffffff20;border:1px solid #ffffff55;box-shadow:inset 0 1px 0 #ffffff55,0 5px 10px #051d3b55}
+#lobby .duel-choice-name{font-size:clamp(15px,4.1vw,21px);font-weight:900;letter-spacing:-.04em;color:#fff}
+#lobby .duel-choice-detail{font-size:clamp(10px,2.8vw,13px);font-weight:650;color:#f2f8ff}
+#lobby .duel-choice-start{display:block;width:min(100%,180px);padding:7px 5px;border-radius:9px;background:#061c36a8;border:1px solid #ffffff45;color:#fff;font-size:13px;font-weight:900;letter-spacing:.075em;box-shadow:inset 0 1px 0 #ffffff25;margin-top:3px}
+#lobby button.duel-choice:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12);box-shadow:inset 0 2px 0 #ffffff50,0 8px 0 #07192e,0 12px 20px #07132577}
+#lobby button.duel-choice:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffff30,0 1px 0 #07192e}
+#lobby button.duel-choice:disabled{opacity:.52;filter:saturate(.55)}
+#lobby button.duel-choice:focus-visible{outline:3px solid #ffe9a4;outline-offset:3px}
+#lobby p[role=status]{text-align:center;margin:4px 0 0}#lobby p:empty{display:none}
+@media(max-width:350px){#lobby{gap:9px;padding:14px 9px}#lobby button.duel-choice{flex-basis:calc(50% - 5px);padding:12px 4px 10px;min-height:168px}#lobby .duel-choice-icon{width:52px;height:52px;font-size:31px}}
+@media(prefers-reduced-motion:reduce){#lobby button.duel-choice{transition:none}}

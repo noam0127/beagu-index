@@ -1,5 +1,5 @@
 import {DUEL_ENABLED,DUEL_LOBBY_ENDPOINT} from './config.mjs';
-import {mountDuelPage} from './r21/page.mjs?v=1290706b';
+import {mountDuelPage} from './r21/page.mjs?v=13208-arcade';
 import {makeBrowserLobby,timer} from './r27/gateway-http.mjs';
 function chooseDuelAvailability({enabled,origin,rtc,dependencies}){
  return enabled===true&&origin==="https://baeguindex.com"&&rtc===true&&dependencies===true;
