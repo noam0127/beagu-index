@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.08",
-  "name": "함께 뛰는 코트",
-  "summary": "함께 뛰는 코트 · 두 게임 버튼 ▶️ PLAY 및 🏆 명예의 전당 통일·선생님배구 다른 사람과 대결 태그·기존 대전 경로와 이용 레벨 유지",
-  "branch": "hotfix/v1.29.07.08-unified-game-entry",
+  "version": "v1.29.07.09",
+  "name": "이어지는 목소리",
+  "summary": "이어지는 목소리 · 참여•통계 조사 진행 기간 문구 삭제, 한 명의 목소리 및 소중한 데이터 감사 문구 적용 · 기존 인증 및 집계 유지",
+  "branch": "hotfix/v1.29.07.09-survey-voice",
   "baseline": {
-    "version": "v1.29.07.07",
-    "sha": "d33ba39cfb10b51ae4450bccee0235a199f90e4c"
+    "version": "v1.29.07.08",
+    "sha": "08aee8b75a477c5b6c6bc9ced1eef4e8933c6988"
   },
-  "scope_type": "game-entry-label-hotfix",
+  "scope_type": "survey-voice-copy-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
