@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.10",
-  "name": "안내하는 하트",
-  "summary": "안내하는 하트 · Lv.0·1 학교카드 하트 마우스 오버 및 모바일 터치 시 Lv.2 좋아요 안내 · 기존 서버 인증·학교당 1회 제한 유지",
-  "branch": "hotfix/v1.29.07.10-like-guide",
+  "version": "v1.29.07.11",
+  "name": "터치하는 하트",
+  "summary": "터치하는 하트 · Lv.0·1 하트 터치 시 화면 내 안내를 즉시 표시하고 PC 마우스 오버 유지 · 기존 Lv.2 서버 확인 및 좋아요 제한 보존",
+  "branch": "hotfix/v1.29.07.11-touch-like-guide",
   "baseline": {
-    "version": "v1.29.07.09",
-    "sha": "c4a7fce4ece7ae8fde78b17dd998206504b88190"
+    "version": "v1.29.07.10",
+    "sha": "2951609c1f33653afc8b5c81c3ef21c6ce1977fa"
   },
-  "scope_type": "school-like-guide-hotfix",
+  "scope_type": "school-like-touch-guide-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
