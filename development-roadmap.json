@@ -3769,6 +3769,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 171,
+      "version": "v1.32.00",
+      "name": "효율적인 코트",
+      "scope": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 및 소개문 변경 최적화",
+      "scope_type": "ci-efficiency",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "baseline_sha": "7d382d62d3ad92d6507f2c95dd22705321d78edd",
+      "dependencies": [
+        "v1.31.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

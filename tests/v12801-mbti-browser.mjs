@@ -8,7 +8,7 @@ const pageSource=read('js/mbti-evidence-page-v12801.mjs');
 assert.equal(pageSource.split('const ENABLE_REVIEW_VIEW=true;').length,2);
 const sample={status:'ready',level:2,edition:'2026:1001:30',asOf:'2026-01-01',source:'registered_2026_edited_sheet',classifiedSchools:30,types:{ISFP:{schools:15,satisfaction:{schools:12,mean:4},retention:null,features:[{questionId:'Q01',row:-1,question:'가상 문항',choice:'그렇다',kind:'school_weighted_choice_rate',schools:12,mean:60,overall:50}]}}};
 for(const engine of [chromium,webkit]){
- const browser=await engine.launch({headless:true});
+ const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:844}});

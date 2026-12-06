@@ -2,6 +2,9 @@ name: v1.21 ai-mcp-publication validation
 on:
   pull_request:
     branches: ['release/base-pages-v121*']
+concurrency:
+  group: v121-ai-mcp-publication-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -202,7 +205,6 @@ jobs:
           node tests/playback-contract.cjs
           node tests/2026-public-revalidation-fail-closed.mjs
           node tests/participation-code-unified.mjs
-          node tests/v11401-discovery.mjs
           node tests/v11500-harmonious-navigation.mjs
       - name: Inventory version dependencies and duplicate checks
         run: node scripts/release-manager/ci-dependency-audit.cjs /tmp/beagu-ci-audit.json
@@ -242,8 +244,6 @@ jobs:
       - run: node --test tests/v11406-editorial-files.mjs
       - run: node scripts/publish-editorials.mjs --check
       - run: node tests/v11405-transfer-court.cjs
-      - run: node tests/survey-disclosure-v11122.cjs
-      - run: node tests/v11401-discovery.mjs
   v11406-communication-court__browser:
     needs: scope
     if: ${{ needs.scope.outputs.run == 'true' }}
@@ -263,7 +263,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - name: Reuse runner Chromium when available; pinned fallback
+        run: |
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            timeout 120s npx playwright install --with-deps chromium
+          fi
       - run: node tests/v11406-communication-browser.cjs
   v11406-communication-court__isolated-postgres:
     needs: scope
@@ -347,6 +355,4 @@ jobs:
       - run: node tests/clean-release-info-runtime.cjs
       - run: node tests/v11406-communication-court.cjs
       - run: node tests/v11405-transfer-court.cjs
-      - run: node tests/survey-disclosure-v11122.cjs
-      - run: node tests/v11401-discovery.mjs
       - run: node --check js/beagu-culture-board-public-v1.js && node --check js/beagu-release-info-v1.js
