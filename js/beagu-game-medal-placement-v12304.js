@@ -10,7 +10,7 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
  group=doc.createElement("span");group.className="beagu-honor-trophy-slot";group.dataset.beaguHonorProtected="1";
  const host=doc.createElement("span");host.dataset.medalContext=detail?"detail":"card";
  const count=root.BeaguHonorUI.wireTrophies(host,schoolId,snapshot,level);if(!count)return 0;
- group.append(host);const before=detail?target.querySelector(':scope > .beagu-report-game-value-play'):null;
+ group.append(host);const before=detail?target.querySelector(':scope > .beagu-report-game-value-play'):target.querySelector(':scope > .glory-points-value');
  if(before)target.insertBefore(group,before);else target.append(group);return count;
 }
 function rename(button){
