@@ -8,6 +8,7 @@ const api=read('supabase/functions/beagu-2026-results-ingest/index.ts');
 const sql=read('supabase/2026-waterway-run-telemetry-v1.sql');
 const reports=[],scope={Logger:{log(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}};
 vm.createContext(scope);vm.runInContext(gs,scope);
+const realQuestionRefresh=scope.refreshBeagu2026QuestionResults;
 scope.beagu26SendRunReport=r=>reports.push(JSON.parse(JSON.stringify(r)));
 scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
 scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
@@ -56,3 +57,42 @@ const sample={values:[['timestamp','Q01.','school','type','region','office','Q14
 assert.equal(scope.beagu26VI13ForSnapshot(sample),scope.beagu26VI13ForSnapshot(sample));
 assert.equal(computations,1);
 console.log('PASS: bounded private heartbeat, safe reason codes, failure isolation, authentication and monotonic storage');
+
+ // Actual Apps Script publication path: HTTP 200 alone is not a publication acknowledgment.
+ const state=new Map(),outcomes=[];
+ const properties={getProperty:k=>state.get(k)||null,setProperty:(k,v)=>state.set(k,v),deleteProperty:k=>state.delete(k)};
+ scope.PropertiesService={getScriptProperties:()=>properties};
+ scope.Utilities={DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:()=>[1,2]};
+ scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'test'},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
+ let http=200,reply={ok:true,status:'PUBLISHED'},calls=0;
+ scope.UrlFetchApp={fetch:()=>{calls++;return {getResponseCode:()=>http,getContentText:()=>JSON.stringify(reply)}}};
+ const push=()=>scope.beagu26MaybePushOpenCourt({}, {}, [], 'test',status=>outcomes.push(status));
+ assert.equal(push(),false);
+ assert.equal(outcomes.at(-1),'LOCAL_AUTO_DISABLED');
+ assert.equal(calls,0);
+ for(const status of ['AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY']){
+   state.clear();state.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');reply={ok:true,status};
+   assert.equal(push(),false);assert.equal(outcomes.at(-1),status);
+   assert.equal(state.has('BEAGU_OPEN_COURT_ACK'),false);
+ }
+ state.clear();state.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');http=409;
+ assert.equal(push(),false);assert.equal(outcomes.at(-1),'HTTP 409');
+ assert.equal(state.has('BEAGU_OPEN_COURT_ACK'),false);
+ state.clear();state.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');http=200;reply={ok:false,status:'PUBLISHED'};
+ assert.equal(push(),false);assert.equal(outcomes.at(-1),'INVALID_ACK');
+ state.clear();state.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');reply={ok:true,status:'PUBLISHED'};
+ assert.equal(push(),true);assert.equal(outcomes.at(-1),'PUBLISHED');
+ assert.ok(state.has('BEAGU_OPEN_COURT_ACK'));
+ state.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ assert.equal(push(),false);assert.equal(outcomes.at(-1),'ACK_CACHED');
+ // A blocked publication does not prevent legacy private ingestion, but is not a successful stage.
+ state.clear();state.set('BEAGU_2026_INGEST_TOKEN','x'.repeat(32));
+ const sheet={getRange:()=>({setValues(){}})};
+ scope.SpreadsheetApp={openById:()=>({getSheetByName:()=>sheet})};
+ scope.beagu26BuildResults=()=>({schools:[],reviewRows:[]});
+ scope.replaceBody=()=>{};
+ let legacySends=0;
+ scope.beagu26SendQuestionSnapshot=()=>{legacySends++;return true;};
+ assert.throws(()=>realQuestionRefresh({startedAt:'test',values:[],schools:[]}),/LOCAL_AUTO_DISABLED/);
+ assert.equal(legacySends,1);
+ console.log('PASS: explicit publication outcomes, acknowledgment checks and private-ingest preservation');
