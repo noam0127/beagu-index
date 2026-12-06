@@ -2,6 +2,12 @@
 (()=>{'use strict';
  const ID=/^[A-Z0-9]{7}$/,ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api',key='beagu-level-session-v1';
  const LOCK_GUIDE='레벨 2부터 좋아요를 누를 수 있어요.';
+ let guideTimer=0;
+ function showGuide(message){
+  let notice=document.getElementById('beaguSchoolLikeGuide');
+  if(!notice){notice=document.createElement('div');notice.id='beaguSchoolLikeGuide';notice.className='school-like-guide';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.body.append(notice);}
+  notice.textContent=message;notice.hidden=false;clearTimeout(guideTimer);guideTimer=setTimeout(()=>{notice.hidden=true;},2800);
+ }
  let epoch=0;const counts=new Map(),mine=new Set(),pending=new Set();
  const token=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
  async function call(action,args,t=token()){
@@ -14,7 +20,7 @@
  b.querySelector('.school-like-count').textContent=Number.isSafeInteger(n)?n.toLocaleString('ko-KR'):'—';
  const busy=pending.has(id),locked=!canLike&&!liked&&!busy;
  b.setAttribute('aria-pressed',String(liked));b.disabled=liked||busy;
- b.setAttribute('aria-disabled',String(!canLike||liked||busy));
+ b.setAttribute('aria-disabled',String(liked||busy));
  b.dataset.likeLocked=String(locked);
  b.title=liked?'이미 좋아요를 누른 학교':busy?'좋아요 처리 중':canLike?'학교 좋아요 (학교당 한 번)':document.getElementById('beaguLevelState')?.dataset.level==='2'?'좋아요 권한을 확인하는 중입니다.':LOCK_GUIDE;
  b.setAttribute('aria-label',b.title+' · '+(Number.isSafeInteger(n)?n+'개':'확인 중'));
@@ -39,8 +45,8 @@
  b.addEventListener('click',async e=>{
  e.preventDefault();e.stopPropagation();
  if(b.disabled||pending.has(id)||mine.has(id))return;
- if(b.dataset.canLike!=='true'||b.getAttribute('aria-disabled')==='true'){
-  if(b.title===LOCK_GUIDE&&window.matchMedia?.('(hover: none)').matches)window.alert(LOCK_GUIDE);
+ if(b.dataset.canLike!=='true'||b.dataset.likeLocked==='true'){
+  showGuide(document.getElementById('beaguLevelState')?.dataset.level==='2'?'좋아요 권한을 확인하는 중입니다.':LOCK_GUIDE);
   return;
  }
  const g=epoch,t=token();pending.add(id);nodes(id).forEach(n=>paint(n,false));
