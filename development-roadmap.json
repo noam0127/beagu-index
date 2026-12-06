@@ -3412,7 +3412,7 @@
       "branch": "hotfix/v1.29.07.02-unified-menu",
       "baseline_sha": "78eef8965718f17f77179c489fc63a3cb2c2c476",
       "dependencies": [
-        "v1.29.07.01"
+        "v1.29.07"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",
