@@ -62,6 +62,8 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  issue_comment:
+    types: [created]
   push:
     branches: [main]
     paths:
@@ -76,11 +78,28 @@ permissions:
   pages: write
   actions: read
   id-token: write
-concurrency:
-  group: github-pages-direct
-  cancel-in-progress: false
 jobs:
+  delegated-release-request:
+    name: Verify explicit delegated request (no Pages access)
+    if: github.event_name == 'issue_comment' && github.event.issue.number == 501 && !github.event.issue.pull_request && github.actor_id == '128855058' && startsWith(github.event.comment.body, 'BAEGU_RELEASE_REQUEST_V1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+      pages: none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Submit verified delegated request
+        run: python3 scripts/release-manager/worker.py delegated_request
   approved-release:
+    if: github.event_name != 'issue_comment'
+    concurrency:
+      group: github-pages-direct
+      cancel-in-progress: false
     name: Publish only admin-requested, approved SHA
     runs-on: ubuntu-latest
     timeout-minutes: 14

@@ -5,6 +5,7 @@ A signed GitHub Actions OIDC identity authorizes claims/acks to the
 MFA-protected Supabase release queue. Every artifact uses immutable SHAs.
 """
 import json
+import hashlib
 import os
 import pathlib
 import re
@@ -22,13 +23,13 @@ SHA = re.compile(r"^[0-9a-f]{40}$")
 AUDIENCE = "beagu-release-worker"
 
 
-def token():
+def token(audience=AUDIENCE):
     endpoint = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL")
     credential = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
     if not endpoint or not credential:
         raise RuntimeError("This command must run in GitHub Actions with id-token: write")
     separator = "&" if "?" in endpoint else "?"
-    url = endpoint + separator + "audience=" + AUDIENCE
+    url = endpoint + separator + "audience=" + audience
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + credential})
     with urllib.request.urlopen(req, timeout=15) as response:
         value = json.load(response)["value"]
@@ -37,15 +38,15 @@ def token():
     return value
 
 
-def api(action, **fields):
+def api(action, audience=AUDIENCE, timeout=25, **fields):
     body = json.dumps({"action": action, **fields}).encode()
     req = urllib.request.Request(API, data=body, method="POST", headers={
-        "Authorization": "Bearer " + token(),
+        "Authorization": "Bearer " + token(audience),
         "Content-Type": "application/json",
         "apikey": PUBLIC_KEY,
         "User-Agent": "beaguindex-release-controller-v1",
     })
-    with urllib.request.urlopen(req, timeout=25) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.load(response)
 
 
@@ -119,9 +120,31 @@ def build():
     print("Build ready:", str(OUTPUT), "prod", production[:8], "direct only")
 
 
+def delegated_request():
+    # Read the GitHub-provided event snapshot, never run comment contents as code.
+    if os.environ.get("GITHUB_EVENT_NAME") != "issue_comment" or os.environ.get("GITHUB_REPOSITORY") != "noam0127/beagu-index":
+        raise RuntimeError("Delegated request requires the repository's comment-created event")
+    event = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf8"))
+    issue = event.get("issue") or {}
+    comment = event.get("comment") or {}
+    if event.get("action") != "created" or issue.get("number") != 501 or issue.get("pull_request") or (event.get("sender") or {}).get("id") != 128855058:
+        raise RuntimeError("Unexpected release request event")
+    body = comment.get("body")
+    cid = comment.get("id")
+    if type(cid) is not int or cid <= 0 or not isinstance(body, str) or not body.startswith("BAEGU_RELEASE_REQUEST_V1\\n") or len(body) > 512:
+        raise RuntimeError("Invalid release request event")
+    result = api("worker_delegated_request", audience="beagu-release-delegation", timeout=65,
+                 comment_id=cid, body_sha256=hashlib.sha256(body.encode("utf8")).hexdigest())
+    if result.get("queued") is not True:
+        raise RuntimeError("Delegated approval not granted")
+    print("Delegated request queued; existing signed publisher will execute", result.get("job_id"))
+
+
 def main():
     op = sys.argv[1] if len(sys.argv) > 1 else ""
-    if op == "next":
+    if op == "delegated_request":
+        delegated_request()
+    elif op == "next":
         sha = os.environ["GITHUB_SHA"]
         if not SHA.fullmatch(sha):
             raise ValueError("Untrusted GitHub SHA")
@@ -145,7 +168,7 @@ def main():
             result = api("worker_fail", job_id=plan["job_id"])
         print("Release worker", op, json.dumps(result, ensure_ascii=False))
     else:
-        raise SystemExit("usage: worker.py next|build|complete|fail")
+        raise SystemExit("usage: worker.py next|build|complete|fail|delegated_request")
 
 
 if __name__ == "__main__":
