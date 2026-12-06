@@ -9,20 +9,20 @@ export function composeDuel({picker,ranking,requestLobby,storage,makePC,makeTran
   if(!room?.roomId||!chosen||chosen.school_name!==room.mySchool)throw Error("school_mismatch");
   const id=room.roomId,record=makeOfficial({schoolId:chosen.school_id,request:ranking.request.bind(ranking),makeStats});
   if(!record)throw Error("record_unavailable");
-  let closed=false,starting=false,ready=false,submitted=false,net,game;
+  let closed=false,failed=false,starting=false,ready=false,submitted=false,net,game;
   const entry={id,tick:input=>{if(!closed&&ready){game.tick(input);finish();}},draw:()=>game?.draw(),state:()=>game?.state(),settle:()=>game?.settle()};
   function finish(){
    const s=game.state();if(s.phase!=="finished"||submitted||!ready)return;
    submitted=true;const terminal=s.snapshot;
    Promise.resolve(record.finish(terminal)).then(result=>{if(!disposed)onResult({roomId:id,result,confirmed:!!result,snapshot:terminal});},()=>{if(!disposed)onResult({roomId:id,result:null,confirmed:false,snapshot:terminal});});
   }
-  function fail(code){if(closed)return;game.disconnect();opts.onState(code);}
+  function fail(code){if(closed||failed)return;failed=true;game.disconnect();opts.onState(code);}
   game=makeMatch({role:opts.role,send:(kind,data)=>!closed&&!!net?.send(kind,data),release:()=>controller.run("finish",{roomId:id}),onState:phase=>{if(!closed&&current===entry){onNotice({roomId:id,phase});if(phase==="connection_lost")queueMicrotask(()=>{if(!closed&&current===entry)controller.fail("connection_lost");});}}});
-  net=makeTransport({pc:makePC(),role:opts.role,signal:opts.signal,onPacket:p=>{if(closed)return;if(ready||opts.role==="host"&&p?.kind==="ready"&&p.data?.type==="ready"){game.receive(p);if(ready)finish();}},onState:s=>{
-   if(closed)return;
+  net=makeTransport({pc:makePC(),role:opts.role,signal:opts.signal,onPacket:p=>{if(closed||failed)return;if(ready||opts.role==="host"&&p?.kind==="ready"&&p.data?.type==="ready"){game.receive(p);if(ready)finish();}},onState:s=>{
+   if(closed||failed)return;
    if(s==="connected"){
     if(starting)return;starting=true;
-    Promise.resolve(record.start()).then(ok=>{if(closed){record.cancel();return;}if(!ok){fail("signal_error");onNotice({roomId:id,phase:"record_start_failed"});return;}ready=true;opts.onState("connected");game.connected();},()=>{if(!closed)fail("signal_error");});
+    Promise.resolve(record.start()).then(ok=>{if(closed||failed){record.cancel();return;}if(!ok){fail("signal_error");onNotice({roomId:id,phase:"record_start_failed"});return;}ready=true;opts.onState("connected");game.connected();},()=>{if(!closed&&!failed)fail("signal_error");});
    }else if(["failed","disconnected","channel_error","signal_error","closed"].includes(s)){if(game.state().phase==="finished"){finish();return;}fail(s);}else opts.onState(s);
   }});
   current=entry;

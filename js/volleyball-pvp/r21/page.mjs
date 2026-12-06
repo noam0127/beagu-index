@@ -1,5 +1,5 @@
-import {composeDuel} from '../r18/integration.mjs';
-import {lobbyUI} from '../r15/ui.mjs?v=1290701';
+import {composeDuel} from '../r18/integration.mjs?v=dev0507r5';
+import {lobbyUI} from '../r15/ui.mjs?v=1290701-dev0507r5';
 import {mountLobby} from './lobby.mjs?v=1290706b';
 import {transport} from '../r12/transport.mjs';
 import {matchSession} from '../r15/match.mjs?v=1290703';
