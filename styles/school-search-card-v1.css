@@ -45,6 +45,6 @@
 .school-card.school-glory-card .glory-points > .glory-points-label{order:0;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .school-card.school-glory-card .glory-points > .glory-points-value{order:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .school-card.school-glory-card .glory-points > .beagu-honor-trophy-slot{order:2;min-width:0;margin-inline-start:0!important}
-.school-card.school-glory-card .glory-points > .court-school-experience{order:3;margin-inline-start:auto;flex:0 0 auto;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.school-card.school-glory-card .glory-points > .court-school-experience{order:3;margin-inline-start:auto;flex:0 0 auto;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border:1px solid currentColor;border-radius:8px;text-decoration:none;font-size:12px;font-weight:750}
 .school-card.school-glory-card .school-name > .school-name-link{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:start}
 .school-card.school-glory-card .glory-year-value{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
