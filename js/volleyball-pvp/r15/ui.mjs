@@ -1,6 +1,6 @@
 export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>Date.now()}){
- let peerGeneration=0,cleanupId=null;let token=storage.getItem("pvp-r6-token"),room=null,school=null,invite=null,peer=null,cursor=0,busy=false,connection="idle",error="",blockedUntil=0,connectedAt=0;
- const state=()=>({room,school,invite,busy,connection,error,blockedUntil,canRecruit:room?.mode==="random"&&room.role==="host"&&room.status==="waiting"&&now()-room.createdAt>=15000&&now()<room.expiresAt});
+ let peerGeneration=0,cleanupId=null;let token=storage.getItem("pvp-r6-token"),room=null,school=null,invite=null,peer=null,cursor=0,busy=false,connection="idle",error="",blockedUntil=0,connectedAt=0,lobbyCounts=null;
+ const state=()=>({room,school,invite,busy,connection,error,blockedUntil,lobbyCounts,canRecruit:room?.mode==="random"&&room.role==="host"&&room.status==="waiting"&&now()-room.createdAt>=15000&&now()<room.expiresAt});
  const notify=()=>onChange(state());
  function stop(next="idle"){peerGeneration++;const old=peer;peer=null;cursor=0;connection=next;if(old)old.close();}
  const failedStates=["timeout","failed","disconnected","channel_error","signal_error","closed","connection_lost"];
@@ -16,11 +16,12 @@ export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>D
   try{
    if(!token){if(a==="resume")return true;const x=await call("session");token=x.token;storage.setItem("pvp-r6-token",token);}
    const x=await call(a,b);
+   lobbyCounts=x.lobbyCounts??null;
    if(a==="school"){school=x.schoolName;room=null;invite=null;stop();}
    else if(x.room===null){stop();room=null;invite=null;school=x.schoolName;}
    else if(x.roomId){if(room?.roomId!==x.roomId){stop();invite=null;}if(!room||room.roomId!==x.roomId||x.revision>=room.revision){room=x;school=x.mySchool;if(x.invite)invite=x.invite;if(x.status!=="waiting"){invite=null;if(x.status!=="paired")stop();}if(x.status==="paired")await connect();}}
    error="";return true;
-  }catch(e){error=e.message;if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}if(error==="rate_limited")blockedUntil=now()+60000;return false;}finally{busy=false;notify();}
+  }catch(e){lobbyCounts=null;error=e.message;if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}if(error==="rate_limited")blockedUntil=now()+60000;return false;}finally{busy=false;notify();}
  }
  async function tick(){
   if(busy||now()<blockedUntil)return;

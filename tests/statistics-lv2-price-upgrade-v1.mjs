@@ -17,7 +17,7 @@ assert.match(js,/Lv\.1 인증은 그대로 유지됩니다/);
 assert.match(js,/district_housing_price_mean/);
 assert.match(js,/state\.authLevel<1/);
 assert.match(js,/₩ •••,•••,•••/);
-assert.match(server,/fact_key==='district_housing_price_mean'\?2:/);
+assert.match(server,/\['district_housing_price_mean','september_participation_rate'\]\.includes\(fact_key\)\?2:/);
 assert.match(js,/key==='district_housing_price_mean' && \(!state\.sessionToken \|\| state\.authLevel<2\)/);
 assert.match(server,/sort==='housing_price_won'&&Number\(session\.access_level\)<2/);
 assert.match(js,/if\(state\.authLevel<2&&factKey==='district_housing_price_mean'\)continue;/);

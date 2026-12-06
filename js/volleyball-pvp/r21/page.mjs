@@ -1,6 +1,6 @@
 import {composeDuel} from '../r18/integration.mjs';
-import {lobbyUI} from '../r15/ui.mjs?v=1290701';
-import {mountLobby} from './lobby.mjs?v=13208-arcade';
+import {lobbyUI} from '../r15/ui.mjs?v=13209-queue';
+import {mountLobby} from './lobby.mjs?v=13209-queue';
 import {transport} from '../r12/transport.mjs';
 import {matchSession} from '../r15/match.mjs?v=1290703';
 import {engine} from '../r15/engine.mjs';
@@ -37,7 +37,7 @@ export function mountDuelPage({doc,win,picker,ranking,requestLobby,enabled=false
  function openSchoolGuide(){if(!dialog?.showModal||!schoolNode||!schoolModal||dialog.open)return;const title=doc.getElementById("invite-guide-title"),copy=doc.getElementById("school-guide-copy");schoolModal.append(schoolNode);dialog.showModal();schoolNode.querySelector?.("input")?.focus?.();}
  dialog?.addEventListener?.("close",()=>{schoolHome?.append?.(schoolNode);});
  core=$compose({enabled,picker,ranking,requestLobby,storage,makePC:()=>new win.RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}),makeTransport:$transport,makeController:$controller,makeOfficial:$official,makeStats:$stats,makeMatch:o=>throttleSettle($match({...o,makeEngine:$engine,makeBridge:$bridge,render:draw,impact:e=>renderer.impact(e)})),onState:update,onResult:e=>result.accept(e),onNotice:e=>{if(e.roomId&&e.roomId!==roomId)return;mount?.setPhase?.(e.phase);status.textContent=({handshake:"매칭되었습니다! 게임 시작까지 잠시 기다려 주세요.",playing:"경기 중",finished:"경기 종료 · 공식 기록 확인 중",connection_lost:"연결이 끊겼습니다",record_start_failed:"공식 기록 준비 실패 · 다시 참가해 주세요",school_selection_failed:"학교 확인 실패"})[e.phase]||e.phase;},confirmChange});
- mount=$mount({root,controller:core.controller,onSolo:()=>{const id=picker.get()?.school_id,url=$solo(win.location.origin);win.location.assign(/^[A-Z0-9]{7}$/.test(id||"")?url+"?school_id="+encodeURIComponent(id):url);}});
+ mount=$mount({root,controller:core.controller,copy:async text=>{if(win.navigator.clipboard?.writeText){try{await win.navigator.clipboard.writeText(text);return;}catch{}}const field=doc.createElement("textarea");field.value=text;field.readOnly=true;field.setAttribute("aria-label","직접 복사할 게임 초대 문구");status.textContent="자동 복사가 제한되었습니다. 아래 문구를 복사해 주세요.";status.append(field);field.focus();field.select();try{if(doc.execCommand?.("copy")){field.remove();status.textContent="초대 문구 복사 완료";return;}}catch{}throw Error("manual_copy");},onSolo:()=>{const id=picker.get()?.school_id,url=$solo(win.location.origin);win.location.assign(/^[A-Z0-9]{7}$/.test(id||"")?url+"?school_id="+encodeURIComponent(id):url);}});
  controls=$controls({doc,win,canvas,getSnapshot:()=>latestSnapshot,active:()=>core.match()?.phase==="playing"});
  poll=$scheduler({tick:()=>core.controller.tick(),state:()=>core.controller.state(),hidden:()=>doc.hidden});
  const cancel=()=>{const r=core.controller.state().room;if(r&&["waiting","queued","paired"].includes(r.status)&&win.confirm("대결을 나갈까요?"))void core.controller.run("cancel",{roomId:r.roomId});};

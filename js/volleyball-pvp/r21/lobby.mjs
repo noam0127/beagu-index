@@ -1,5 +1,5 @@
 // Two entry choices; human games always enter the existing random queue.
-export function mountLobby({root,controller,onSolo=()=>{}}){
+export function mountLobby({root,controller,copy=async()=>{throw Error('clipboard_unavailable')},onSolo=()=>{}}){
  const doc=root.ownerDocument,node=(tag,label)=>{const n=doc.createElement(tag);n.textContent=label;return n;};
  const title=node("h2","어떤 상대와 대결할까요?"),status=node("p","학교를 선택하세요"),labels=node("p",""),notice=node("p","");
  status.setAttribute("role","status");notice.setAttribute("aria-live","polite");
@@ -15,7 +15,12 @@ export function mountLobby({root,controller,onSolo=()=>{}}){
   name.setAttribute("class","duel-choice-name");detail.setAttribute("class","duel-choice-detail");start.setAttribute("class","duel-choice-start");start.setAttribute("aria-hidden","true");b.append(icon,name,detail,start);
  }
  const cancel=action("cancel","대기·대결 취소",()=>run("cancel"));
- root.append(title,solo,random,status,labels,notice,cancel);
+ const counts=node("p","경기 수·대기자 수 확인 중");counts.setAttribute("class","duel-live-counts");counts.setAttribute("aria-live","polite");
+ const recruit=node("div","");recruit.setAttribute("class","duel-public-recruit");
+ const copyButton=action("public-copy","📋 게임 초대 문구 복사",async()=>{try{await copy("🏐 선생님 배구 한 게임 하실래요?\n전국 선생님과 랜덤으로 만나는 실시간 배구!\n학교를 선택하고 사람과 대결을 눌러 주세요.\nhttps://baeguindex.com/teacher-volleyball-duel.html");copyStatus.textContent="초대 문구와 링크를 복사했어요.";}catch{copyStatus.textContent="복사하지 못했어요. 다시 시도해 주세요.";}}); 
+ const lounge=node("a","💬 배구지수 라운지");lounge.href="https://indischool.com/tweets/channels/lounge";lounge.target="_blank";lounge.rel="noopener noreferrer";
+ const copyStatus=node("small","");copyStatus.setAttribute("aria-live","polite");recruit.append(copyButton,lounge,copyStatus);
+ root.append(title,solo,random,status,labels,notice,counts,recruit,cancel);
  const errors={connection_failed:"상대 연결이 끊겼습니다. 다시 참가해 주세요.",rate_limited:"요청이 많습니다. 잠시 후 다시 선택해 주세요.",capacity:"대기방이 가득 찼습니다.",school_unavailable:"학교를 다시 선택해 주세요.",invalid_session:"참가 시간이 만료됐습니다. 학교를 다시 선택해 주세요.",room_unavailable:"경기가 끝났습니다. 다시 참가해 주세요."};
  function render(){
   const s=controller.state(),r=s.room,active=!!r&&["waiting","queued","paired"].includes(r.status)&&phase!=="finished";
@@ -26,6 +31,11 @@ export function mountLobby({root,controller,onSolo=()=>{}}){
   for(const b of [solo,random,cancel])b.disabled=!!s.busy;
   const locked=!!r&&["waiting","queued","paired"].includes(r.status);
   solo.hidden=random.hidden=locked;random.disabled=!!s.busy||!s.school;cancel.hidden=!active;
+  const waiting=r?.mode==="random"&&["waiting","queued"].includes(r.status);
+  counts.hidden=recruit.hidden=!waiting;
+  const v=s.lobbyCounts;counts.textContent=Number.isSafeInteger(v?.activeGames)&&v.activeGames>=0&&v.activeGames<=10&&Number.isSafeInteger(v?.waitingPlayers)&&v.waitingPlayers>=0&&v.waitingPlayers<=80?"진행 중 "+v.activeGames+"경기 / 10경기 · 대기자 "+v.waitingPlayers+"명":"현재 경기·대기자 수 확인 불가";
+  copyButton.disabled=!!s.busy;
+  if(!waiting)copyStatus.textContent="";
   title.hidden=locked;labels.hidden=!r;notice.hidden=!notice.textContent;
  }
  render();return {render,setPhase(value){phase=value;render();},selectSchool:async schoolId=>{const ok=await controller.run("school",{schoolId});render();return ok;}};

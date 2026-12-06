@@ -57,7 +57,7 @@ if(client.includes('const SORT_GROUPS=')){
 assert.match(client,/BeaguSchoolGamePoints\.rank\(rows,localRankPoints\.totals,direction\)/);
 assert.match(client,/ordered\.slice\(requestedPage\*LIMIT,\(requestedPage\+1\)\*LIMIT\)/);
 assert.match(server,/sort==='housing_price_won'&&Number\(session\.access_level\)<2/);
-assert.match(server,/fact_key==='district_housing_price_mean'\?2:/);
+assert.match(server,/\['district_housing_price_mean','september_participation_rate'\]\.includes\(fact_key\)\?2:/);
 assert.match(compare,/key==='district_housing_price_mean' && \(!state\.sessionToken \|\| state\.authLevel<2\)/);
 assert.match(read('js/school-search-card-v1.js'),/card\.append\(points,el\('div','glory-record-years'\)\)/);
 console.log('PASS offline point batch, zero/missing/failure, sort, rounding and tier contracts');

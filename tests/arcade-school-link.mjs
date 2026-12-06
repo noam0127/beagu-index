@@ -66,16 +66,16 @@ if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=1290706b')){
 }
 
 // The current entry surface exposes only solo and random; no invite or rematch actions.
-if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=13208-arcade')){
+if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=13209-queue')){
  const {mountLobby}=await import('../js/volleyball-pvp/r21/lobby.mjs');
  const nodes=[],doc={createElement(tag){return {tag,attrs:{},children:[],append(...items){this.children.push(...items)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}}}};
  const root={ownerDocument:doc,append(...items){nodes.push(...items)}};
- let state={school:null,room:null,busy:false},calls=[],solo=0;
- const lobby=mountLobby({root,controller:{state:()=>state,run:async a=>{calls.push(a);return true}},onSolo:()=>solo++});
+ let state={school:null,room:null,busy:false},calls=[],solo=0,copied=[];
+ const lobby=mountLobby({root,controller:{state:()=>state,run:async a=>{calls.push(a);return true}},onSolo:()=>solo++,copy:async value=>copied.push(value)});
  const b=nodes.filter(n=>n.tag==='button');assert.deepEqual(b.map(n=>n.attrs['data-duel-action']),['solo','random','cancel']);
  assert.equal(b[0].attrs['aria-label'],'컴퓨터와 대결 · 혼자서 즐기는 경기');assert.equal(b[1].attrs['aria-label'],'사람과 대결 · 전국 선생님 랜덤 매칭');assert.deepEqual(b[0].children.map(n=>n.textContent),['💻','컴퓨터와 대결','혼자서 즐기는 경기','▶ PLAY']);assert.deepEqual(b[1].children.map(n=>n.textContent),['👥','사람과 대결','전국 선생님 랜덤 매칭','▶ MATCH']);assert.ok(b.slice(0,2).every(n=>n.children.every(k=>k.tag!=='button')));assert.equal(b[1].disabled,true);assert.equal(b[2].hidden,true);
  state={school:'검증초',room:null,busy:false};lobby.render();assert.equal(b[1].disabled,false);await b[0].click();await b[1].click();assert.equal(solo,1);assert.deepEqual(calls,['random']);
- state={...state,room:{roomId:'r1',mode:'random',status:'waiting'}};lobby.render();assert.ok(b[0].hidden&&b[1].hidden&&!b[2].hidden);await b[2].click();assert.deepEqual(calls,['random','cancel']);
+ state={...state,lobbyCounts:{activeGames:3,waitingPlayers:2},room:{roomId:'r1',mode:'random',status:'waiting'}};lobby.render();const panel=nodes.find(n=>n.attrs.class==='duel-public-recruit'),counts=nodes.find(n=>n.attrs.class==='duel-live-counts');assert.equal(panel.hidden,false);assert.match(counts.textContent,/3경기.*2명/);await panel.children[0].click();assert.match(copied[0],/https:\/\/baeguindex\.com\/teacher-volleyball-duel\.html$/);assert.doesNotMatch(copied[0],/#invite=/);assert.equal(panel.children[1].href,'https://indischool.com/tweets/channels/lounge');assert.ok(b[0].hidden&&b[1].hidden&&!b[2].hidden);await b[2].click();assert.deepEqual(calls,['random','cancel']);
  state={...state,room:{roomId:'r1',mode:'random',status:'finished'}};lobby.render();assert.ok(!b[0].hidden&&!b[1].hidden&&b[2].hidden);
  assert.doesNotMatch(read('js/volleyball-pvp/r21/lobby.mjs'),/controller\.run\(["'](?:friend|join|recruit|rematch)["']/);
  console.log('PASS two accessible entry buttons, random only, waiting cancel, new random after finish');

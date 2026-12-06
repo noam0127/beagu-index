@@ -92,7 +92,8 @@ if(releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-ca
  assert.doesNotMatch(cultureApi,/beagu_2026_level_released_school_ids|beagu_school_question_aggregates/);
  assert.match(adapter,/rpc\('beagu_2026_edited_mbti_read_r6e',\{p_token_sha256:tokenHash,p_ids:schoolIds\}\)/);
  assert.match(adapter,/if\(error\|\|!data\|\|!/);
- assert.match(adapter,/if\(!\[1,2\]\.includes\(data\.level\)/);
+ assert.match(adapter,/if\(data\.level!==2\|\|/);
+ assert.match(cultureApi,/if\(Number\(session\.access_level\)!==2\)return send\(origin,\{error:'LEVEL_REQUIRED'\},403\)/);
  assert.match(adapter,/if\(data\.level===2\)/);
 }else{
  assert.match(cultureApi,/beagu_2026_level_released_school_ids/);
