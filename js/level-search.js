@@ -1011,7 +1011,7 @@
     heading.title=official?'학교알리미 2026 공식 자료':ranked?'2026년 정적 공개 자료 기준':status==='UNAVAILABLE'?'2026 공식자료 조회 실패':status==='LOADING'?'2026 공식자료 확인 중':'확인된 기준연도의 세 가지 지표만 표시';
   }
   function paintRemoteSchoolDesignation(card,designation){
-    card.querySelector('[data-beagu-remote-designation]')?.remove();
+    const old=card.querySelector('[data-beagu-remote-designation]');if(old)hideRemoteDesignation(old);
     if(viewerTier!==2||card.dataset.accessLevel!=='2')return;
     const labels={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
     if(typeof designation!=='string'||!Object.hasOwn(labels,designation))return;
@@ -1020,10 +1020,15 @@
     line.dataset.beaguRemoteDesignation='1';
     line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
     const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
-    if(tags){line.classList.add('glory-context-tag');line.textContent=labels[designation];tags.append(line);}else facts.after(line);
+    if(tags){line.classList.add('glory-context-tag');line.textContent=labels[designation];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
+  }
+  function hideRemoteDesignation(el){
+    const row=el.closest('.glory-context-row'),section=el.closest('.glory-context');el.remove();
+    if(row&&!row.querySelector('.glory-context-tag'))row.hidden=true;
+    if(section&&!section.querySelector('.glory-context-row:not([hidden])'))section.hidden=true;
   }
   function clearRemoteSchoolDesignations(){
-    document.querySelectorAll('[data-beagu-remote-designation]').forEach(el=>el.remove());
+    document.querySelectorAll('[data-beagu-remote-designation]').forEach(hideRemoteDesignation);
   }
   window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
   window.addEventListener('pagehide',clearRemoteSchoolDesignations);

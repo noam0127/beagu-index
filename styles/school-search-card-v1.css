@@ -57,5 +57,6 @@
 .school-card.school-glory-card .glory-context-value{font-size:13px;font-weight:750}
 .school-card.school-glory-card .glory-context-tags{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
 .school-card.school-glory-card .glory-context-tag{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:6px;padding:2px 6px;margin:0;font-size:11px;line-height:1.5;font-weight:650;max-width:100%;overflow-wrap:anywhere}
-.school-card.school-glory-card .glory-context-tags:has(>[data-beagu-remote-designation])>.glory-remote-pending{display:none}
+.school-card.school-glory-card .glory-context[hidden],.school-card.school-glory-card .glory-context-row[hidden]{display:none!important}
+.school-card.school-glory-card .glory-facts>.glory-context{order:999}
 .school-card.school-glory-card .glory-context-note{font-size:11px;line-height:1.55;opacity:.85}

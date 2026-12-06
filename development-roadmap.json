@@ -3953,6 +3953,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 179,
+      "version": "v1.32.04.01",
+      "name": "학교 기본정보 표시 개선",
+      "scope": "학교 기본정보 최하단 승진 가산점·20230904 참여율 배치, Lv0/1 모든 학교 잠금, Lv2 확인된 자료만 표시",
+      "scope_type": "school-card-display",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.04.01-card-context-2653de5",
+      "baseline_sha": "2653de5179c3745c97bf7e1b95eb668f97c96be0",
+      "dependencies": [
+        "v1.32.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
