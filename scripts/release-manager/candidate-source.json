@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.06",
-  "name": "모집하는 코트",
-  "summary": "모집하는 코트 · 왼쪽 모집글 복사(공개 초대 링크 발급 및 포함), 오른쪽 인디스쿨 라운지 새 탭 연결 · 기존 지정 상대 초대 링크 복사 및 매칭 유지",
-  "branch": "hotfix/v1.29.07.06-recruit-lounge",
+  "version": "v1.29.07.07",
+  "name": "가지런한 훈장",
+  "summary": "가지런한 훈장 · 홈 TOP10 상장·메달·트로피 20×24px 통일, 학교명 옆 배치 및 긴 학교명 줄바꿈",
+  "branch": "hotfix/v1.29.07.07-compact-home-awards",
   "baseline": {
-    "version": "v1.29.07.05",
-    "sha": "11d2948f69ef93e53c7dde0890ed798701207078"
+    "version": "v1.29.07.06",
+    "sha": "65f5abc32002f71485c09e3e7f93f7330eea8356"
   },
-  "scope_type": "volleyball-recruit-lounge-hotfix",
+  "scope_type": "home-top10-compact-awards-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
