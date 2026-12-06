@@ -1,29 +1,31 @@
 export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>Date.now()}){
- let peerGeneration=0,cleanupId=null;let token=storage.getItem("pvp-r6-token"),room=null,school=null,invite=null,peer=null,cursor=0,busy=false,connection="idle",error="",blockedUntil=0,connectedAt=0;
+ let peerGeneration=0,cleanupId=null,disposed=false;let token=storage.getItem("pvp-r6-token"),room=null,school=null,invite=null,peer=null,cursor=0,busy=false,connection="idle",error="",blockedUntil=0,connectedAt=0;
  const state=()=>({room,school,invite,busy,connection,error,blockedUntil,canRecruit:room?.mode==="random"&&room.role==="host"&&room.status==="waiting"&&now()-room.createdAt>=15000&&now()<room.expiresAt});
- const notify=()=>onChange(state());
+ const notify=()=>{if(!disposed)onChange(state());};
  function stop(next="idle"){peerGeneration++;const old=peer;peer=null;cursor=0;connection=next;if(old)old.close();}
  const failedStates=["timeout","failed","disconnected","channel_error","signal_error","closed","connection_lost"];
  async function call(a,b={}){const x=await request(a,b,token);if(!x?.ok)throw Error(x?.code||"unavailable");return x;}
  async function connect(){
-  if(peer||room?.status!=="paired"||failedStates.includes(connection))return;
+  if(disposed||peer||room?.status!=="paired"||failedStates.includes(connection))return;
   const id=room.roomId,generation=++peerGeneration;connection="connecting";connectedAt=now();
-  try{peer=makeTransport({role:room.role,signal:async message=>{for(let attempt=0;;attempt++){try{return await call("signal_send",{roomId:id,message});}catch(e){if(e.message!=="busy"||attempt>=2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}},onState:s=>{if(room?.roomId===id&&peer&&generation===peerGeneration){connection=s;if(failedStates.includes(s))cleanupId=id;notify();}}});
-  await peer.start();}catch(e){cleanupId=id;stop("signal_error");throw e;}
+  try{peer=makeTransport({role:room.role,signal:async message=>{for(let attempt=0;;attempt++){if(disposed||generation!==peerGeneration||room?.roomId!==id)throw Error("stale_peer");try{return await call("signal_send",{roomId:id,message});}catch(e){if(e.message!=="busy"||attempt>=2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}},onState:s=>{if(room?.roomId===id&&peer&&generation===peerGeneration){connection=s;if(failedStates.includes(s))cleanupId=id;notify();}}});
+  await peer.start();}catch(e){if(disposed||generation!==peerGeneration)return;cleanupId=id;stop("signal_error");throw e;}
  }
  async function run(a,b={}){
-  if(busy||now()<blockedUntil)return false;busy=true;notify();
+  if(disposed||busy||now()<blockedUntil)return false;busy=true;notify();
   try{
-   if(!token){if(a==="resume")return true;const x=await call("session");token=x.token;storage.setItem("pvp-r6-token",token);}
+   if(!token){if(a==="resume")return true;const x=await call("session");if(disposed)return false;token=x.token;storage.setItem("pvp-r6-token",token);}
    const x=await call(a,b);
+   if(disposed)return false;
    if(a==="school"){school=x.schoolName;room=null;invite=null;stop();}
    else if(x.room===null){stop();room=null;invite=null;school=x.schoolName;}
    else if(x.roomId){if(room?.roomId!==x.roomId){stop();invite=null;}if(!room||room.roomId!==x.roomId||x.revision>=room.revision){room=x;school=x.mySchool;if(x.invite)invite=x.invite;if(x.status!=="waiting"){invite=null;if(x.status!=="paired")stop();}if(x.status==="paired")await connect();}}
+   if(disposed)return false;
    error="";return true;
-  }catch(e){error=e.message;if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}if(error==="rate_limited")blockedUntil=now()+60000;return false;}finally{busy=false;notify();}
+  }catch(e){if(disposed)return false;error=e.message;if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}if(error==="rate_limited")blockedUntil=now()+60000;return false;}finally{busy=false;notify();}
  }
  async function tick(){
-  if(busy||now()<blockedUntil)return;
+  if(disposed||busy||now()<blockedUntil)return;
   if(cleanupId){const id=cleanupId;if(room?.roomId===id&&room.status==="paired"){const failed=connection;const ok=await run("cancel",{roomId:id});if(ok){cleanupId=null;error="connection_failed";notify();}else if(error==="room_unavailable"){cleanupId=null;await run("resume");}else{connection=failed;notify();}return;}cleanupId=null;}
   if(peer&&failedStates.includes(connection)){const failure=connection;stop(failure);notify();}
   if(peer&&connection==="connecting"){
@@ -53,7 +55,7 @@ export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>D
    if(reconcile&&current())await run("resume");
   }else if(!peer||peer&&connection==="connected")await run("resume");
  }
- return {run,tick,state,dispose:stop,fail:s=>{if(room?.status==="paired")cleanupId=room.roomId;stop(s);notify();}};
+ return {run,tick,state,dispose(){if(disposed)return;disposed=true;cleanupId=null;stop();},fail:s=>{if(disposed)return;if(room?.status==="paired")cleanupId=room.roomId;stop(s);notify();}};
 }
 export function mountLobby({root,controller,copy,gameOrigin="",incoming=null,onHome=()=>{},onSolo=()=>{}}){
  const doc=root.ownerDocument,node=(tag,label)=>{const n=doc.createElement(tag);n.textContent=label;return n;};
