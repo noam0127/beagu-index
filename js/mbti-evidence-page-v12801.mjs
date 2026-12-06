@@ -1,6 +1,6 @@
-/* R9 isolated browser integration. Default disabled; not a publication control.
- * Server must independently authorize the response in the existing SQL reader.
- * No request on page load, no polling, no persistent statistics cache. */
+/* Registered statistics UI. Server independently authorizes the existing reader.
+ * Initial authenticated read, then lifecycle/intent-driven recovery only.
+ * No polling or persistent statistics cache. */
 import {buildEvidenceView} from './mbti-evidence-view-v12801.mjs';
 import {createEvidenceController} from './mbti-evidence-controller-v12801.mjs';
 const ENABLE_REVIEW_VIEW=true;
@@ -13,9 +13,11 @@ function mount(){
  const cards=Array.from(document.querySelectorAll('.mbti-grid details[id]')).filter(el=>/^[EI][SN][TF][JP]$/.test(el.id));
  if(cards.length!==16)return;
  const token=()=>{try{return localStorage.getItem(KEY)||''}catch{return ''}};
- let epoch=0,verifiedToken='',verified=false,authPending=null;
+ const RETRY_DELAY_MS=15000;
+ let epoch=0,verifiedToken='',verified=false,authPending=null,hasFresh=false,lastAttempt=-Infinity;
  function context(){return {level:Number(badge.dataset.level),current:verified&&verifiedToken===token()&&badge.dataset.provisional==='false',visible:!document.hidden,token:token(),epoch,edition:null};}
  function reset(){
+  hasFresh=false;
   for(const card of cards){
    card.querySelectorAll('.mbti-kpis dd').forEach(n=>{n.textContent='—';n.removeAttribute('title')});
    card.querySelectorAll('[data-mbti-live]').forEach(n=>n.remove());const note=card.querySelector('.mbti-evidence .mbti-note');if(note)note.textContent='Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
@@ -40,6 +42,7 @@ function mount(){
     heading.after(list);
    }
   }
+  hasFresh=true;
   status.textContent='등록 통계 · 기준일 '+view.asOf+' · 학교별 동일 가중치';
  }
  async function readAggregate(t,signal){
@@ -52,10 +55,17 @@ function mount(){
  function refreshCurrent(){
   if(document.hidden||Number(badge.dataset.level)!==2||badge.dataset.provisional!=='false'||!token()){invalidate();return;}
   if(authPending)return;
-  verified=true;verifiedToken=token();
+  verified=true;verifiedToken=token();lastAttempt=Date.now();
   const task=controller.refresh();authPending=task;void task.finally(()=>{if(authPending===task)authPending=null;});
  }
 
+ // After removal of the manual refresh control, an intentional type opening
+ // can recover expired or failed data. Fresh/pending data never triggers a read.
+ for(const card of cards)card.addEventListener('toggle',()=>{
+  const c=context();
+  if(!card.open||hasFresh||authPending||!c.current||c.level!==2||!c.visible||Date.now()-lastAttempt<RETRY_DELAY_MS)return;
+  refreshCurrent();
+ });
  for(const event of ['beagu:level-state-change','beagu:participation-logged-out','beagu:challenge-access-granted','beagu:challenge-access-revoked','pagehide'])window.addEventListener(event,invalidate);
  window.addEventListener('beagu:level-state-updated',event=>{if(event.detail?.level!==2||event.detail?.provisional===true){invalidate();return;}if(verifiedToken!==token()){invalidate();refreshCurrent();}});
  window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null)invalidate()});

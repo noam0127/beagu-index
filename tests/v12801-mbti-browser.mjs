@@ -12,6 +12,7 @@ for(const engine of [chromium,webkit]){
  try{
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:844}});
+   await page.clock.install();
    await page.addInitScript(({sample})=>{
     localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
     window.fixtureCalls=0;window.fixtureLevel=2;
@@ -55,6 +56,22 @@ for(const engine of [chromium,webkit]){
    assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['15개교','50.0%','4.00 / 5','—']);
    assert.match(await page.locator('#ISFP [data-mbti-live]').last().innerText(),/가상 문항/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   // Fresh data is shared across all 16 cards without another read.
+   const freshCalls=await page.evaluate(()=>window.fixtureCalls);
+   await page.locator('#mbtiBrowseAll').click();
+   await page.locator('#INTP summary').click();
+   await page.locator('#mbtiBrowseAll').waitFor({state:'visible'});
+   await page.waitForTimeout(100);
+   assert.equal(await page.evaluate(()=>window.fixtureCalls),freshCalls);
+   // Expiry clears protected values; it never polls or extends their lifetime.
+   await page.clock.fastForward(300001);
+   assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['—','—','—','—']);
+   assert.equal(await page.evaluate(()=>window.fixtureCalls),freshCalls);
+   // One deliberate reopening requests a fresh authorized aggregate.
+   await page.locator('#mbtiBrowseAll').click();
+   await page.locator('#ISFP summary').click();
+   await page.waitForFunction(()=>document.querySelector('#ISFP .mbti-kpis dd')?.textContent==='15개교');
+   assert.equal(await page.evaluate(()=>window.fixtureCalls),freshCalls+1);
    await page.evaluate(()=>{window.fixtureLevel=1;document.getElementById('beaguLevelState').dataset.level='1';window.dispatchEvent(new CustomEvent('beagu:level-state-updated',{detail:{level:1}}));});
    assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['—','—','—','—']);
    assert.equal(await page.locator('[data-mbti-live]').count(),0);
@@ -75,4 +92,4 @@ for(const engine of [chromium,webkit]){
   }
  }finally{await browser.close();}
 }
-console.log('PASS R13 MBTI actual page Chromium/WebKit 390/1280, authenticated automatic projection and downgrade');
+console.log('PASS R13 MBTI actual page Chromium/WebKit 390/1280, authenticated projection, no polling, expiry recovery and downgrade');
