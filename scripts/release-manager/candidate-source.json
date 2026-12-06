@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.01",
-  "name": "조화로운 코트",
-  "summary": "조화로운 코트 · 라이트·다크·시스템 화면 설정과 로컬 저장, 모바일·데스크톱 공통 9점 메뉴·영문 로고·인증 팝업 정렬, 좋아요 포인터 안내 및 공통 화면 대비 개선 · 길을 여는 코트와 기존 권한·게임·서버 유지, 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.01-harmonious-court",
+  "version": "v1.31.05",
+  "name": "지혜로운 상담사",
+  "summary": "지혜로운 상담사 · 학교·연도별 조사자료 확인 안내 및 복사 데이터 구분 · 근거 부족 시 교직문화 순위 보류 · 상세 상담에서 학교 비교 링크 안내 · 기존 Lv.2 권한 및 조회 재사용",
+  "branch": "release/v1.31.05-wise-counselor-integrated",
   "baseline": {
-    "version": "v1.31.00.00",
-    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
+    "version": "v1.31.01",
+    "sha": "7bb1f634eb67833fea7e9ea576688add09f0f468"
   },
-  "scope_type": "harmonious-court",
+  "scope_type": "ai-counselor-evidence",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -3700,6 +3700,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 168,
+      "version": "v1.31.05",
+      "name": "지혜로운 상담사",
+      "scope": "지혜로운 상담사 · 학교·연도별 조사자료 확인 안내 및 복사 데이터 구분 · 근거 부족 시 교직문화 순위 보류 · 상세 상담에서 학교 비교 링크 안내 · 기존 Lv.2 권한 및 조회 재사용",
+      "scope_type": "ai-counselor-evidence",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.31.05-wise-counselor-integrated",
+      "baseline_sha": "7bb1f634eb67833fea7e9ea576688add09f0f468",
+      "dependencies": [
+        "v1.31.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

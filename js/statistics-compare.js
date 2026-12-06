@@ -521,14 +521,18 @@
     fallback.value='';fallback.hidden=true;
   }
   let compareAiUiKey='';
-  function updateCompareAi(){
+  function updateCompareAi(showSurveyStatus=false){
     const allowed=compareAiAllowed(), copy=$('compareAiCopy');
     const n=new Set(state.selected.map(e=>e.id)).size, pairs=state.selected.length;
     copy.textContent=allowed?'✨ AI 학교 비교하기':'🔒 AI 학교 비교하기';
     copy.dataset.locked=String(!allowed);
     copy.disabled=allowed && pairs<2;
     $('compareAiLevel').textContent=allowed?'Lv.2':'🔒 Lv.2 전용';
-    $('compareAiCopyHint').textContent='선택한 '+n+'개 학교'+(pairs!==n?'('+pairs+'개 학교·연도 조합)':'')+'의 정보와 비교 프롬프트가 복사됩니다.';
+    $('compareAiCopyHint').textContent='선택한 '+n+'개 학교'+(pairs!==n?'('+pairs+'개 학교·연도 조합)':'')+'의 정보와 비교 프롬프트가 복사됩니다. 복사 전에 선택 연도별 교직문화 조사자료 확인 여부를 살펴보세요. 공식 학교정보는 조사자료가 아닙니다.';
+    if(allowed&&showSurveyStatus&&compareAiReady()){
+      const {entries}=collectCompareAiData();
+      $('compareAiCopyHint').textContent+=' '+entries.map(e=>e.school+' '+e.year+'년: '+e.조사자료_확인상태).join(' / ');
+    }
     $('compareAiHandoff').hidden=!allowed;
     const key=JSON.stringify([allowed,state.authEpoch,encodeSelection()]);
     if(key!==compareAiUiKey){compareAiUiKey=key;clearCompareAiFeedback();}
@@ -537,28 +541,46 @@
       const fallback=$('compareAiFallback');fallback.value='';fallback.hidden=true;
     }
   }
-  function buildCompareAiText(){
+  function collectCompareAiData(){
     const entries=state.selected.map((entry,index)=>{
       const school=state.directory.get(entry.id);
       return {index:index+1,school:school.school_name,region:labelForSchool(school),year:entry.year};
     });
     const rows=[];let group='';
+    const coverage=entries.map(()=>({questions:false,summary:false,percentile:false}));
     for(const tr of elements.table.tBodies[0].rows){
       if(tr.classList.contains('compare-group')){group=tr.cells[0].textContent.trim();continue;}
       if(tr.cells.length!==entries.length+1)continue;
       const label=tr.cells[0].textContent.trim();
       if(/^2026년/.test(group)&&/^Q(?:31|50|51)\b/.test(label))continue;
-      const values=Array.from(tr.cells).slice(1).map(td=>{
-        if(td.querySelector('.compare-other-year'))return '해당 연도 아님';
+      const groupYear=group.match(/^(20\d{2})년/);
+      const category=group==='기본사항'||label.startsWith('편집본 공식 학교정보 ·')?'공식 학교정보':
+        group==='배구지수 · 선택 연도별 공개 기록'?'교직문화 조사 공개 기록':
+        groupYear&&/^Q\d{2}\b/.test(label)?'교직문화 조사 문항':
+        label.startsWith('승인된 설문 영역 요약 ·')?'교직문화 조사 요약':'기타 안내';
+      const values=Array.from(tr.cells).slice(1).map((td,index)=>{
+        if(td.querySelector('.compare-other-year')||(groupYear&&Number(groupYear[1])!==entries[index].year))return '해당 연도 아님';
         const fact=td.querySelector('.compare-basic-value');
         if(fact)return Array.from(fact.children).map(node=>node.textContent.trim()).filter(Boolean).join(' · ');
-        return td.textContent.trim()||'자료 없음';
+        const value=td.textContent.trim()||'자료 없음';
+        if(category==='교직문화 조사 문항'&&td.querySelector('.compare-approved-value')&&value!=='자료 없음')coverage[index].questions=true;
+        if(category==='교직문화 조사 요약'&&td.querySelector('.compare-approved-value')&&value!=='자료 없음')coverage[index].summary=true;
+        if(category==='교직문화 조사 공개 기록'&&label==='공개 백분위'&&td.querySelector('.compare-percent'))coverage[index].percentile=true;
+        return value;
       });
-      rows.push({group,항목:label,값:values});
+      rows.push({group,자료종류:category,항목:label,값:values});
     }
+    entries.forEach((entry,index)=>{
+      const c=coverage[index];
+      entry.조사자료_확인상태=c.questions||c.summary?'세부 조사자료 확인':c.percentile?'공개 백분위만 확인':'조사자료 미확인';
+    });
+    return {entries,rows};
+  }
+  function buildCompareAiText(){
+    const {entries,rows}=collectCompareAiData();
     const link=new URL('statistics.html',window.location.origin+'/');
     link.searchParams.set('compare',encodeSelection());
-    return compareAiInstructions+'\n\n===== 비교 데이터 (값 배열은 비교 대상 순서와 일치) =====\n'+
+    return compareAiInstructions+'\n\n[학교·연도별 자료 확인] 비교대상의 조사자료_확인상태와 비교항목의 자료종류를 먼저 검토하세요. 공식 학교정보·기타 안내는 교직문화 조사 근거가 아닙니다. 조사자료 미확인은 미참여를 의미하지 않으며 공개 백분위만 확인된 경우 세부 문화·문항·표본을 추정하지 마세요. 선택 연도의 조사 근거가 없는 대상이 포함되면 교직문화 궁합 점수·순위를 보류하고 확인된 기본정보의 사실 비교와 추가 자료 안내만 제공하세요. 다른 연도나 학교의 값으로 결측을 보완하지 마세요. 필요한 학교·연도 자료는 https://baeguindex.com/statistics.html 에서 확인한 후 다시 복사하도록 안내하세요.'+'\n\n===== 비교 데이터 (값 배열은 비교 대상 순서와 일치) =====\n'+
       JSON.stringify({출처:'배구지수',조회_복사시각:new Date().toISOString(),비교링크:link.href,비교대상:entries,비교항목:rows},null,2);
   }
   async function copyCompareAi(){
@@ -662,6 +684,7 @@
       }
     }
     elements.table.replaceChildren(createHeader(),body);
+    updateCompareAi(true);
     $('compareSectionJumps')?.querySelectorAll('button[data-compare-section]').forEach(b=>{b.disabled=!$(b.dataset.compareSection);});
     ensureStickyHeader();
     refreshStickyHeader();
