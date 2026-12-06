@@ -51,6 +51,7 @@ name: BAEGU release controller (admin approval)
 # Owner-requested v1.29.06.03: wake existing signed Pages worker for queued job e80a32a7-9fda-4c10-8b6e-a49f34ee2012 pinned to 6fdec828fe024801b4b1aef54be99d28ea3533fc.
 # Owner-requested v1.29.06.04: wake existing signed Pages worker for queued job 55789301-d904-437d-b01e-79b1546a28c9 pinned to da0bd64bf8d120220dc0b38d96c4c95e45a93fb3.
 # Owner-authorized menu priority release: wake signed Pages worker for queued job f5d1ce0f-c911-4aca-81df-ca3d45d8d015, pinned 0d2e4820c9667f78668df88db4ad2f6485f5c077.
+# Owner-authorized desktop menu release: wake signed Pages worker for queued job 6f592405-6e93-47d1-a07e-7db63368c928, pinned 7b3a693f5e44b05d430f059f5de93b26bd623336.
 on:
   schedule:
     - cron: '*/5 * * * *'
