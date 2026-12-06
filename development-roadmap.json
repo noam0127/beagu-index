@@ -3749,15 +3749,38 @@
     },
     {
       "order": 170,
-      "version": "v1.32.00",
-      "name": "효율적인 코트",
-      "scope": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 변경 브라우저 매트릭스 최적화",
-      "scope_type": "ci-efficiency",
+      "version": "v1.31.14",
+      "name": "개성 있는 학교",
+      "scope": "개성 있는 학교 · 유형명과 MBTI 병기, 16개 유형별 감성문구 및 둘러보기 버튼, 학교 찾기·수동 통계 새로고침·목록 돌아가기 문구 제거 · 기존 집계·인증·캐릭터 유지 · 공통 테마·메뉴 #500 연계, 신규 API·CI 없음",
+      "scope_type": "school-mbti-design",
       "status": "CANDIDATE_CI_PENDING",
-      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "branch": "release/v1.31.14-school-mbti-integrated",
       "baseline_sha": "88f8987c7aa5d3353fba60253addffe112147366",
       "dependencies": [
         "v1.31.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 171,
+      "version": "v1.32.00",
+      "name": "효율적인 코트",
+      "scope": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 및 소개문 변경 최적화",
+      "scope_type": "ci-efficiency",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "baseline_sha": "7d382d62d3ad92d6507f2c95dd22705321d78edd",
+      "dependencies": [
+        "v1.31.14"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",

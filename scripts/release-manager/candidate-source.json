@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "v1.32.00",
   "name": "효율적인 코트",
-  "summary": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 변경 브라우저 매트릭스 최적화",
+  "summary": "효율적인 코트 · 기존 6개 CI 유지·중복 검사 제거·Chromium 재사용·독립 테스트 범위·검토된 색상 및 소개문 변경 최적화",
   "branch": "feature/v1.32.00-ci-efficiency-independent",
   "baseline": {
-    "version": "v1.31.12",
-    "sha": "88f8987c7aa5d3353fba60253addffe112147366"
+    "version": "v1.31.14",
+    "sha": "7d382d62d3ad92d6507f2c95dd22705321d78edd"
   },
   "scope_type": "ci-efficiency",
   "tests": [

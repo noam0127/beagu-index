@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{
  if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.13')>=0)await require('./v12013-ranking-arrival.cjs')(browser,root);
  const matrix=require('./helpers/browser-matrix-v122.cjs');
  const paths=matrix.changed(root);
- const selected=matrix.plan(pages,paths,{reviewedColor:matrix.reviewedColorOnly(root,paths)});
+ const selected=matrix.plan(pages,paths,{reviewedColor:matrix.reviewedColorOnly(root,paths),reviewedIntro:matrix.reviewedIntroOnly(root,paths)});
  const expectedVisits=selected.cases.reduce((n,c)=>n+c.pages.length,0);
  console.log('Browser matrix',selected.mode,expectedVisits,'page visits');
  for(const {robot,width,pages:casePages,interactive} of selected.cases){

@@ -25,7 +25,7 @@ function prove(paths,reviewed,before,after,refsBefore,refsAfter,readPage){
  if(!isHeroColorPaths(paths)||!Array.isArray(refsBefore)||!Array.isArray(refsAfter)||!same(refsBefore,PAGES)||!same(refsAfter,PAGES)||!cssColorOnly(reviewed,before,after))return false;
  return PAGES.every(p=>{const pair=readPage(p);return Array.isArray(pair)&&pair.length===2&&linkOnly(pair[0],pair[1]);});
 }
-function reviewedColorOnly(root,paths){
+function proveGitColor(root,paths,reviewed){
  if(!isHeroColorPaths(paths))return false;
  try{
   const record=JSON.parse(fs.readFileSync(root+'/scripts/release-manager/candidate-source.json','utf8'));
@@ -41,7 +41,8 @@ function reviewedColorOnly(root,paths){
    if(!x.startsWith(rev+':'))throw Error('unknown grep reference');
    return x.slice(rev.length+1);
   }).filter(p=>!p.startsWith('tests/')&&!p.startsWith('docs/releases/')&&!p.startsWith('.github/')&&!META.has(p));
-  return prove(paths,get(REVIEWED,ASSET),get(base,ASSET),get(head,ASSET),refs(base),refs(head),p=>[get(base,p),get(head,p)]);
+  return prove(paths,get(reviewed,ASSET),get(base,ASSET),get(head,ASSET),refs(base),refs(head),p=>[get(base,p),get(head,p)]);
  }catch{return false;}
 }
-module.exports={ASSET,PAGES,isHeroColorPaths,cssColorOnly,linkOnly,prove,reviewedColorOnly};
+function reviewedColorOnly(root,paths){return proveGitColor(root,paths,REVIEWED);}
+module.exports={ASSET,PAGES,isHeroColorPaths,cssColorOnly,linkOnly,prove,reviewedColorOnly,proveGitColor};
