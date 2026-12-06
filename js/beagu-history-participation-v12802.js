@@ -92,6 +92,26 @@ function renderResearch(p,d){
  note(p,'자발적으로 참여한 교사의 응답을 분석한 결과로, 전체 교사의 의견을 대표하지는 않습니다. 문항별 유효 응답 수는 다르며, 자유입력과 미응답은 분석에서 제외했습니다.');
 }
 const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
+// Optional, separately verified public aggregate embedded in survey.html. Historical JSON stays unchanged.
+// Never fetch the deferred live detail or use a school roster as a denominator.
+const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+function validCurrentParticipation(p){
+ if(!p||p.schema!==1||p.year!==2026||p.scope!=='registered_2026_public_school_presence_operating_directory_v1'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
+ return Object.keys(p).sort().join(',')==='asOf,regions,schema,scope,year'&&p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
+}
+function renderCurrentParticipation(p){
+ const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
+ host.replaceChildren();
+ if(!validCurrentParticipation(p)){status.textContent='현재 확인 가능한 2026년 지역별 공개 집계가 없습니다. 확인되지 않은 참여율은 표시하지 않습니다.';return;}
+ const grid=make('div','');grid.style.display='grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(85px,1fr))';grid.style.gap='8px';
+ for(const r of p.regions){
+  const rate=pct(r.schools,r.eligible),tile=make('div','tc-ha-card');tile.style.padding='10px';tile.style.backgroundColor='rgba(52,88,200,'+(0.035+Math.min(rate,100)/100*0.16)+')';
+  const bar=make('progress','tc-ha-progress');bar.max=30;bar.value=Math.min(rate,30);bar.setAttribute('aria-label',r.region+' 공개 등록 자료 보유율 '+percent(rate)+', 공동 목표 30%');
+  tile.append(make('strong','',r.region),make('span','',percent(rate)),bar,make('small','',fmt(r.schools)+'/'+fmt(r.eligible)+'개교'));grid.append(tile);
+ }
+ const registered=sum(p.regions.map(r=>r.schools)),eligible=sum(p.regions.map(r=>r.eligible));
+ host.append(make('p','tc-note','전국 '+fmt(registered)+'/'+fmt(eligible)+'개교 · '+percent(pct(registered,eligible))),grid);status.textContent='집계 확인 시각 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' · 공개 등록 자료 보유 학교 수 / 국내 운영 초등학교 목록. 전체 설문 참여 학교 수 및 기존 공식 모집단과 다를 수 있습니다. 실시간 수치가 아닙니다.';
+}
 async function start(){
  try{
   const response=await fetch('data/history-participation-v12802.json?v=1290709r2',{cache:'no-cache',credentials:'same-origin'});
@@ -105,5 +125,6 @@ async function start(){
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
  }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;}
 }
+try{renderCurrentParticipation(JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null'));}catch(_){renderCurrentParticipation(null);}
 void start();
 })();

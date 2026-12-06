@@ -168,6 +168,15 @@
 <p id="tc-data-status" class="tc-note" role="status">공개 집계 확인 중 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.</p>
 <p class="tc-note tc-basic-scope">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p><details class="tc-scope-note tc-lv2-only"><summary>집계 기준</summary><p class="tc-note">2026 공식 설문 제출은 2026년 11월 1일 이후 응답 행수입니다. 누적 참여 학교는 2023~2026년 확인된 중복 제거 학교 수이며, 학교 매칭이 확인되지 않은 응답은 학교 수에서 보류됩니다. 연도별·지역별 참여율은 검증된 공개 집계 확보 후 표시합니다.</p></details>
 </section>
+<section class="tc-section" aria-labelledby="tc-region-map-title">
+<h2 id="tc-region-map-title">함께 채워가는 대한민국</h2>
+<p class="tc-note">2026년 시도별 공개 등록 자료 보유율 · 모든 지역이 함께 30%를 향해 나아갑니다. 운영 초등학교 목록 기준의 별도 지표이며 전체 설문 참여율이나 교직문화 순위와 다릅니다.</p>
+<details id="tc-region-map-toggle"><summary>전국 17개 시도 참여 현황 보기</summary>
+<p id="tc-region-map-status" class="tc-note" role="status">검증된 공개 집계를 확인합니다.</p>
+<div id="tc-region-map" class="tc-ha-body"></div>
+<script type="application/json" id="tc-region-map-data">{"schema":1,"year":2026,"scope":"registered_2026_public_school_presence_operating_directory_v1","asOf":"2026-12-06T16:27:14.018Z","regions":[{"region":"서울","schools":85,"eligible":610},{"region":"부산","schools":90,"eligible":305},{"region":"대구","schools":19,"eligible":237},{"region":"인천","schools":47,"eligible":277},{"region":"광주","schools":15,"eligible":158},{"region":"대전","schools":21,"eligible":155},{"region":"울산","schools":19,"eligible":124},{"region":"세종","schools":16,"eligible":55},{"region":"경기","schools":405,"eligible":1386},{"region":"강원","schools":24,"eligible":355},{"region":"충북","schools":27,"eligible":269},{"region":"충남","schools":47,"eligible":424},{"region":"전북","schools":27,"eligible":405},{"region":"전남","schools":36,"eligible":457},{"region":"경북","schools":56,"eligible":473},{"region":"경남","schools":54,"eligible":524},{"region":"제주","schools":9,"eligible":121}]}</script>
+</details>
+</section>
 <section class="tc-section tc-promise-section" aria-labelledby="tc-promise">
 <p class="tc-kicker">천 명의 약속</p>
 <h2 id="tc-promise">다음 교직문화 기록을 향해</h2>
@@ -206,7 +215,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=1290709r2"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=13502-record-map-r4"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';

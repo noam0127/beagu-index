@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.35.02",
+      "name": "채워가는 코트",
+      "scope": "채워가는 코트 · 지역별 공개 등록 자료 보유율 및 30% 공동 목표 · 독립 검증용 예정 번호",
+      "scope_type": "regional-record-map",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.35.02-regional-record-map",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
