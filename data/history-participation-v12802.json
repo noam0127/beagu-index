@@ -441,5 +441,98 @@
         "comparisons": []
       }
     ]
+  },
+  "currentParticipation": {
+    "schema": 1,
+    "year": 2026,
+    "scope": "registered_2026_public_school_presence_operating_directory_v1",
+    "asOf": "2026-12-06T16:27:14.018Z",
+    "regions": [
+      {
+        "region": "서울",
+        "schools": 85,
+        "eligible": 610
+      },
+      {
+        "region": "부산",
+        "schools": 90,
+        "eligible": 305
+      },
+      {
+        "region": "대구",
+        "schools": 19,
+        "eligible": 237
+      },
+      {
+        "region": "인천",
+        "schools": 47,
+        "eligible": 277
+      },
+      {
+        "region": "광주",
+        "schools": 15,
+        "eligible": 158
+      },
+      {
+        "region": "대전",
+        "schools": 21,
+        "eligible": 155
+      },
+      {
+        "region": "울산",
+        "schools": 19,
+        "eligible": 124
+      },
+      {
+        "region": "세종",
+        "schools": 16,
+        "eligible": 55
+      },
+      {
+        "region": "경기",
+        "schools": 405,
+        "eligible": 1386
+      },
+      {
+        "region": "강원",
+        "schools": 24,
+        "eligible": 355
+      },
+      {
+        "region": "충북",
+        "schools": 27,
+        "eligible": 269
+      },
+      {
+        "region": "충남",
+        "schools": 47,
+        "eligible": 424
+      },
+      {
+        "region": "전북",
+        "schools": 27,
+        "eligible": 405
+      },
+      {
+        "region": "전남",
+        "schools": 36,
+        "eligible": 457
+      },
+      {
+        "region": "경북",
+        "schools": 56,
+        "eligible": 473
+      },
+      {
+        "region": "경남",
+        "schools": 54,
+        "eligible": 524
+      },
+      {
+        "region": "제주",
+        "schools": 9,
+        "eligible": 121
+      }
+    ]
   }
 }
