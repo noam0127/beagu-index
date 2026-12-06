@@ -56,6 +56,11 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   assert.equal(reviewedHome.split(levelTrophyKey).length,2,'single reviewed public trophy asset');
   reviewedHome=reviewedHome.replace(levelTrophyKey,'js/beagu-honor-ui-v12311.js?v=12603-r3"');
  }
+ const levelCardKey='js/school-search-card-v1.js?v=13104-r3"';
+ if(reviewedHome.includes(levelCardKey)){
+  assert.equal(reviewedHome.split(levelCardKey).length,2,'single reviewed level card asset');
+  reviewedHome=reviewedHome.replace(levelCardKey,'js/school-search-card-v1.js?v=1280401"');
+ }
  reviewedHome=releaseContract.stripTrophyHome(reviewedHome,JSON.parse(read('release-info.json')).version);
  assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){
