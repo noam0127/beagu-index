@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.00.00",
-  "name": "길을 여는 코트",
-  "summary": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.00-remote-schools",
+  "version": "v1.31.00.01",
+  "name": "하나의 물길 — 통합 후보",
+  "summary": "2026 시간당 단일 수집·원본 재사용·자동 발행 응답 검증·기존 비공개 집계 및 권한 유지. 실환경 설치 및 자동 발행 검증 미완료.",
+  "branch": "dev/2026-waterway-unified-integration",
   "baseline": {
-    "version": "v1.29.09.00",
-    "sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353"
+    "version": "v1.31.00.00",
+    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
   },
-  "scope_type": "remote-school-designations",
+  "scope_type": "hourly-source-consolidation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
