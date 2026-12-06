@@ -13,6 +13,7 @@ scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
 scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
 scope.refreshBeagu2026Stats=()=>({privateQaStatus:'SENT_1',publishStatus:'PUBLISHED'});
 scope.refreshBeagu2026SchoolCulture=()=>{};
+scope.refreshBeagu2026VI13Private=()=>{};
 scope.refreshBeagu2026AllPrivateStats();
 assert.equal(reports[0].stages.every(s=>s.status==='SUCCESS'),true);
 // Synthetic empty fixture has no headers, so count remains unknown.
@@ -35,4 +36,23 @@ assert.ok(api.indexOf('if(diff)return send(401')<api.indexOf("parsed?.kind==='WA
 assert.match(sql,/enable row level security/);
 assert.match(sql,/old\.finished_at<excluded\.finished_at/);
 assert.match(sql,/revoke all on function public\.beagu_2026_waterway_record_run_v1\(jsonb\) from public,anon,authenticated/);
+// All legacy scheduled entrypoints share one hourly bucket; manual repair remains available.
+const props=new Map();
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v)})};
+scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
+scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
+const before=reports.length;
+scope.runBeagu2026Hourly();
+scope.runBeagu2026QuarterHour();
+scope.pollBeagu2026VI13Requests();
+assert.equal(reports.length,before+1);
+scope.refreshBeagu2026AllPrivateStats();
+assert.equal(reports.length,before+2);
+// The two VI13 consumers share a private, Q01–13-only aggregate per run.
+let computations=0;
+scope.questionColumns=()=>({q:[1],school:2,schoolType:3,region:4,office:[5]});
+scope.beagu26BuildVI13=(values)=>{computations++;assert.equal(values[0].length,6);return {schools:[]};};
+const sample={values:[['timestamp','Q01.','school','type','region','office','Q14.']],schools:[]};
+assert.equal(scope.beagu26VI13ForSnapshot(sample),scope.beagu26VI13ForSnapshot(sample));
+assert.equal(computations,1);
 console.log('PASS: bounded private heartbeat, safe reason codes, failure isolation, authentication and monotonic storage');
