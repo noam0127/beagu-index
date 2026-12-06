@@ -56,6 +56,7 @@ name: BAEGU release controller (admin approval)
 # Owner-authorized v1.29.07.08: wake signed Pages worker for queued job 5232aff3-685d-448a-acbc-e5327e61875c, exact six-CI verified SHA 08aee8b75a477c5b6c6bc9ced1eef4e8933c6988.
 # Owner-requested v1.29.07.10 school-like guide: wake signed Pages job 5795cf76-72b7-46a9-9098-6edc98bb4dbe pinned to 2951609c1f33653afc8b5c81c3ef21c6ce1977fa after all six CI passed.
 # Owner-requested v1.29.07.11 touch-heart guidance: wake signed Pages job 09eef2fd-1960-4977-9e88-e1e07e4dabcb pinned to c1360293cb1757f20f9cb136d5bedac0a5b5b4d0 after all six CI passed.
+# Owner-requested management-account release v1.29.08.00: wake queued job 0d21332d-2293-4657-b2d0-fec657106dff pinned to 90769d4cafdf96d4e878e2cd5f034cd3dd4e2c54; retain OIDC and single publisher safeguards.
 on:
   schedule:
     - cron: '*/5 * * * *'
