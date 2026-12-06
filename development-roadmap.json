@@ -3682,7 +3682,7 @@
       "order": 167,
       "version": "v1.31.03",
       "name": "정돈된 정보",
-      "scope": "정돈된 정보 · 공시가격·MBTI 독립 행, 게임포인트·트로피·플레이 행과 줄바꿈, 학교명·수치 가독성, 상세 검증 수치 비교 그래프와 일반 수치·보기 카드 분리, 2023 자료 해석 안내 · 기존 권한 및 API 유지",
+      "scope": "정돈된 정보 · 공시가격 상단·MBTI 독립 행, 승진 가산점 태그 및 20230904 참여율 미확인·잠금 안내, 게임포인트·트로피·플레이 행, 상세 그래프형·수치형 분리와 2023 해석 안내 · 실제 미확보 자료 추정 금지, 기존 권한·API 유지",
       "scope_type": "school-card-layout",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feature/v1.31.03-organized-school-cards",
