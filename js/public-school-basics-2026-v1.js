@@ -55,6 +55,8 @@
    val.textContent=valid?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:failed?'조회 실패':'자료 없음';
    item.append(name,val);facts.append(item);
   }
+  // The public search renderer replaces its fact grid on every refresh. Only recreate locked rows, never read protected values.
+  if(host.classList.contains('public-official-basics')&&host.closest('.school-card')?.dataset.accessLevel==='0')window.BeaguSchoolSearchCard?.prependSchoolContext(facts,{},0);
   const historical=host.id==='reportPublicBasics2026'?host.querySelector('.beagu-historical-mean'):null;
   if(historical)facts.append(historical);
   host.replaceChildren(title,facts);

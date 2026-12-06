@@ -55,6 +55,9 @@
 
 
 
+/* v1.31.03: group only verified comparable averages; keep other values in separate cards. */
+.beagu-report-card-kind{font-size:12px;line-height:1.5;font-weight:750;color:var(--muted);margin:10px 0 6px}
+.beagu-organized-summary .summary-metric{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 /* 검증된 수치형 평균만 가로선에 표시합니다. 전국 평균은 언제나 중앙입니다. */
 .summary-metric.compare-metric{display:block;padding:15px 14px;min-width:0}
 .summary-metric.compare-metric>.compare-label{display:block;font-weight:800;color:#253754;margin-bottom:5px}
@@ -474,7 +477,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=12902-lv1"></script>
+<script src="js/school-search-card-v1.js?v=13103-card-r4"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1396,7 +1399,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
-<script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
+<script src="js/public-school-basics-2026-v1.js?v=13103-context-r4"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13106"></script>
@@ -1610,19 +1613,20 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         '아래에서 문항별 보기와 공개가 승인된 전국·지역 비교를 확인할 수 있습니다.</p>';return;
     }
     const groups=['편집본 공식 학교정보','승인된 설문 영역 요약'];
+    const benchmarkFor=x=>x.group==='편집본 공식 학교정보'&&!singleSchoolFacts.has(normalizedOverviewLabel(x.label))?schoolBenchmark(x):'';
     box.innerHTML='<h4>Lv.1 추가 분석</h4>'+
       (state.selected===2025&&unique.some(x=>x.group==='승인된 설문 영역 요약')
         ?'<p class="approved-empty">2025년 영역별 점수는 응답 1건인 학교도 포함한 참여 응답의 요약값입니다. 학교 전체 교사 의견을 대표하는 평균으로 해석하지 마세요. 개인별 응답 목록·자유서술은 포함하지 않습니다.</p>':'')+
+      (state.selected===2023?'<p class="approved-empty">2023년은 당시 조사 문항과 산식에 따른 기록입니다. 다른 연도의 백분위 및 문항 점수와 직접 비교하지 않도록 주의해 주세요.</p>':'')+
       groups.map(g=>{
-        const rows=unique.filter(x=>(x.group||'승인된 설문 영역 요약')===g);
-        return rows.length?'<h5 class="approved-subheading">'+escapeHTML(g==='편집본 공식 학교정보'?'연도별 학교 지표':g)+'</h5><div class="summary-metrics">'+
-          rows.map(x=>{
+        const rows=unique.filter(x=>(x.group||'승인된 설문 영역 요약')===g).map(x=>({x,benchmark:benchmarkFor(x)}));
+        const renderCards=(entries,title)=>entries.length?'<h6 class="beagu-report-card-kind">'+title+'</h6><div class="summary-metrics beagu-organized-summary">'+
+          entries.map(({x,benchmark})=>{
             const official=x.group==='편집본 공식 학교정보';
             const onlySchool=official&&singleSchoolFacts.has(normalizedOverviewLabel(x.label));
             const compared=official&&x.comparisonKind&&!onlySchool;
             const kind=x.comparisonKind==='mode'?'최다 선택 보기':'평균';
             const safe=v=>typeof v==='string'&&v.length<90?escapeHTML(formatOfficialFact(x,v)):'비교 자료 없음';
-            const benchmark=compared?schoolBenchmark(x):'';
             return '<div class="summary-metric'+(benchmark?' compare-metric':(onlySchool?' school-only-metric':''))+'"><span class="'+(benchmark?'compare-label':'')+'">'+escapeHTML(x.label)+'</span>'+
               (benchmark|| (compared?
                 '<div class="school-compare-grid">'+
@@ -1633,6 +1637,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
                 '<strong>'+escapeHTML(formatOfficialFact(x,x.value))+'</strong>'))+
               ''+'</div>';
           }).join('')+'</div>':'';
+        return rows.length?'<h5 class="approved-subheading">'+escapeHTML(g==='편집본 공식 학교정보'?'연도별 학교 지표':g)+'</h5>'+
+          renderCards(rows.filter(r=>r.benchmark),'그래프형 · 전국·지역 비교')+
+          renderCards(rows.filter(r=>!r.benchmark),'수치형·보기형'):' ';
       }).join('')+
       '';
   }
