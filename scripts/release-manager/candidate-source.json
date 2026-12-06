@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.02.01",
-  "name": "검색에 연결되는 코트",
-  "summary": "검색에 연결되는 코트 · 네이버 사이트 소유권 확인 메타 태그 1행 추가 · 기존 기능·인증·데이터 유지",
-  "branch": "release/v1.32.02.01-naver-integrated-6e297d8",
+  "version": "v1.32.03",
+  "name": "신속한 검증",
+  "summary": "신속한 검증 · 실제 변경 내용으로 저위험 메타·검토된 색상·소개 문구 검사 범위 차등화 · 기존 승인·정확 SHA·인증·개인정보 필수 게이트 유지",
+  "branch": "release/v1.32.03-reviewed-scope-771a442",
   "baseline": {
-    "version": "v1.32.02",
-    "sha": "6e297d817732731c5b3501f5f962a99282a5c2b5"
+    "version": "v1.32.02.01",
+    "sha": "771a442471ff7afe771e3c218ebf257120a003ab"
   },
-  "scope_type": "metadata-only",
+  "scope_type": "ci-efficiency",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

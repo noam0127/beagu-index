@@ -3907,6 +3907,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 177,
+      "version": "v1.32.03",
+      "name": "신속한 검증",
+      "scope": "신속한 검증 · 실제 변경 내용으로 저위험 메타·검토된 색상·소개 문구 검사 범위 차등화 · 기존 승인·정확 SHA·인증·개인정보 필수 게이트 유지",
+      "scope_type": "ci-efficiency",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.03-reviewed-scope-771a442",
+      "baseline_sha": "771a442471ff7afe771e3c218ebf257120a003ab",
+      "dependencies": [
+        "v1.32.02.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -57,6 +57,15 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   assert.ok(afterHome.indexOf(naverMeta)>afterHome.indexOf('<head>')&&afterHome.indexOf(naverMeta)<afterHome.indexOf('</head>'),'Naver ownership tag in head');
   reviewedHome=reviewedHome.replace(naverMeta,'');
  }
+ // Google ownership verification may be added in the same reviewed head slot.
+ // Match the exact narrow shape; all remaining historical source must still match.
+ if(afterHome.toLowerCase().includes('google-site-verification')){
+  const google=[...afterHome.matchAll(/^  <meta name="google-site-verification" content="[A-Za-z0-9_-]{16,128}" \/>\n/gm)];
+  assert.equal(google.length,1,'one well-formed Google ownership tag');
+  assert.ok(google[0].index>afterHome.indexOf('<head>')&&google[0].index<afterHome.indexOf('</head>'),'Google ownership tag in head');
+  assert.equal(afterHome.toLowerCase().split('google-site-verification').length,2);
+  reviewedHome=reviewedHome.replace(google[0][0],'');
+ }
  reviewedHome=releaseContract.stripTrophyHome(reviewedHome,JSON.parse(read('release-info.json')).version);
  assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){
