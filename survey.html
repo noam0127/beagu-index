@@ -137,23 +137,35 @@
 .tc-ha-filter select{font:inherit;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#243a68}
 @media(max-width:480px){.tc-ha-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-ha-card{padding:11px}.tc-ha-label{font-size:12px}.tc-ha-label span{flex:1}.tc-ha-label strong{max-width:56%}}
 
-/* Regional participation: actual 0–100% scale, independent 30% goal marker. */
-#tc-region-map-toggle>summary{font-size:14px;color:#3458c8}
-#tc-region-map .tc-region-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#tc-region-map .tc-region-card,#tc-region-map .tc-region-overview{display:grid;gap:10px;padding:13px;border:1px solid #e0e6f0;border-radius:12px;background:#fff;min-width:0}
-#tc-region-map .tc-region-overview{padding:16px;background:#f5f8ff;border-color:#dce5f6}
-#tc-region-map .tc-region-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:5px;min-width:0;font-size:14px;color:#243a68}
-#tc-region-map .tc-region-rate{font-size:19px;color:#3458c8;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-#tc-region-map .tc-region-overview .tc-region-rate{font-size:27px}
-#tc-region-map .tc-region-meter{position:relative;min-width:0;height:8px;line-height:0}
-#tc-region-map .tc-region-bar{display:block;width:100%;height:8px;border:0;border-radius:99px;background:#e8edf6;appearance:none;-webkit-appearance:none;overflow:hidden}
-#tc-region-map .tc-region-bar::-webkit-progress-bar{background:#e8edf6;border-radius:99px}
-#tc-region-map .tc-region-bar::-webkit-progress-value{background:#3458c8;border-radius:99px}
-#tc-region-map .tc-region-bar::-moz-progress-bar{background:#3458c8;border-radius:99px}
-#tc-region-map .tc-region-goal-line{position:absolute;left:30%;top:-3px;height:14px;border-left:2px dashed #66758d;pointer-events:none}
-#tc-region-map .tc-region-card-foot{font-size:11px;color:#52647d;font-variant-numeric:tabular-nums}
-@media(max-width:600px){#tc-region-map .tc-region-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tc-region-map .tc-region-card{padding:11px}}
-@media(max-width:340px){#tc-region-map .tc-region-card{padding:9px}#tc-region-map .tc-region-rate{font-size:16px}}
+/* 2026 participation map; scoped to survey page. */
+#tc-region-map{gap:15px}
+.tc-map-intro{color:#64748b;font-size:14px;line-height:1.75}
+#tc-region-map .tc-map-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:center}
+#tc-region-map .tc-map-stage{background:#f5f8fd;border:1px solid #e1e9f5;border-radius:18px;min-width:0;padding:10px}
+#tc-region-map .tc-map-svg{width:100%;height:auto;max-height:460px;display:block;margin:auto}
+#tc-region-map .tc-map-shape{stroke:#fff;stroke-width:1.2;stroke-linejoin:round;cursor:pointer;outline:none;vector-effect:non-scaling-stroke}
+#tc-region-map .tc-map-shape:hover,#tc-region-map .tc-map-shape:focus-visible,#tc-region-map .tc-map-shape[aria-pressed="true"]{stroke:#173c91;stroke-width:2.4}
+#tc-region-map .tc-map-label{font-size:15px;font-weight:700;fill:#183b73;paint-order:stroke;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round;pointer-events:none}
+#tc-region-map .tc-map-side{display:grid;gap:12px;min-width:0}
+#tc-region-map .tc-map-card{padding:17px;border:1px solid #e0e8f5;border-radius:16px;background:#fff;display:grid;gap:10px;min-width:0}
+#tc-region-map .tc-map-card-title{font-size:15px;font-weight:700;color:#243a68}
+#tc-region-map .tc-map-number{font-size:clamp(27px,5vw,37px);font-weight:800;letter-spacing:-.045em;color:#3458c8;font-variant-numeric:tabular-nums}
+#tc-region-map .tc-map-small{font-size:12px;line-height:1.6;color:#64748b}
+#tc-region-map .tc-map-card select{min-height:44px;width:100%;border:1px solid #dbe5f3;border-radius:10px;background:#fff;color:#243a68;padding:8px;font:inherit}
+#tc-region-map .tc-map-card select:focus-visible{outline:2px solid #3458c8;outline-offset:2px}
+#tc-region-map .tc-map-meter{position:relative;height:8px;margin:5px 0}
+#tc-region-map .tc-map-bar{display:block;width:100%;height:8px;appearance:none;-webkit-appearance:none;border:0;background:#e8edf6;border-radius:99px;overflow:hidden}
+#tc-region-map .tc-map-bar::-webkit-progress-bar{background:#e8edf6;border-radius:99px}
+#tc-region-map .tc-map-bar::-webkit-progress-value{background:#3458c8;border-radius:99px}
+#tc-region-map .tc-map-bar::-moz-progress-bar{background:#3458c8;border-radius:99px}
+#tc-region-map .tc-map-goal{position:absolute;left:30%;top:-3px;height:14px;border-left:2px dashed #66758d;pointer-events:none}
+#tc-region-map .tc-map-legend{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#64748b;padding:3px 0}
+#tc-region-map .tc-map-swatch{display:inline-block;width:18px;height:9px;border-radius:3px}
+#tc-region-map-status{font-size:11px;color:#64748b;line-height:1.65}
+.survey-panel .tc-hero{padding-block:24px}
+.survey-panel .tc-section h2{letter-spacing:-.035em}
+.survey-panel .tc-section .tc-note{line-height:1.75}
+@media(max-width:660px){#tc-region-map .tc-map-layout{grid-template-columns:minmax(0,1fr);gap:12px}#tc-region-map .tc-map-svg{max-height:370px}#tc-region-map .tc-map-card{padding:14px}}
 </style>
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -180,30 +192,29 @@
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
 <h2 id="tc-collective">우리는 함께 기록하고 있습니다.</h2>
 <dl class="tc-numbers">
-<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg><span>2026 공식 설문 제출</span></dt><dd id="tc-responses">—</dd></div>
-<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21V10l9-7 9 7v11H3zm6 0v-6h6v6M12 8v3M6 13h1m10 0h1"/></svg><span>2023~2026 누적 참여 학교</span></dt><dd id="tc-schools">—</dd></div>
+<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg><span>올해 모인 목소리</span></dt><dd id="tc-responses">—</dd></div>
+<div><dt><svg class="tc-metric-icon tc-lv2-only" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21V10l9-7 9 7v11H3zm6 0v-6h6v6M12 8v3M6 13h1m10 0h1"/></svg><span>4년 동안 함께한 학교</span></dt><dd id="tc-schools">—</dd></div>
 </dl>
-<p id="tc-data-status" class="tc-note" role="status">공개 집계 확인 중 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.</p>
-<p class="tc-note tc-basic-scope">2026년 참여 학교 수와 지역별 참여율은 해당 연도의 검증된 공개 집계가 확보되면 표시합니다.</p><details class="tc-scope-note tc-lv2-only"><summary>집계 기준</summary><p class="tc-note">2026 공식 설문 제출은 2026년 11월 1일 이후 응답 행수입니다. 누적 참여 학교는 2023~2026년 확인된 중복 제거 학교 수이며, 학교 매칭이 확인되지 않은 응답은 학교 수에서 보류됩니다. 연도별·지역별 참여율은 검증된 공개 집계 확보 후 표시합니다.</p></details>
+<p id="tc-data-status" class="tc-note" role="status">선생님들의 소중한 기록을 불러오고 있습니다.</p>
+<p class="tc-note tc-basic-scope">올해의 참여는 아래 지도에서 만나보세요.</p><details class="tc-scope-note tc-lv2-only"><summary>이 숫자에 담긴 이야기</summary><p class="tc-note">올해 모인 목소리은 2026년 11월 1일 이후 응답 행수입니다. 누적 참여 학교는 2023~2026년 확인된 중복 제거 학교 수이며, 학교 매칭이 확인되지 않은 응답은 학교 수에서 보류됩니다. 연도별·지역별 참여율은 검증된 공개 집계 확보 후 표시합니다.</p></details>
 </section>
 <section class="tc-section" aria-labelledby="tc-region-map-title">
-<h2 id="tc-region-map-title">함께 채워가는 대한민국</h2>
-<p class="tc-note">2026년 시도별 공개 등록 자료 보유율 · 막대는 실제 0~100% 보유율이며, 점선은 공동 목표 30%입니다. 운영 초등학교 목록 기준의 별도 지표이며 전체 설문 참여율이나 교직문화 순위와 다릅니다.</p>
-<details id="tc-region-map-toggle" open><summary>전국 17개 시도 참여 현황 보기</summary>
-<p id="tc-region-map-status" class="tc-note" role="status">검증된 공개 집계를 확인합니다.</p>
+<p class="tc-kicker">OUR VOICES · 2026</p><h2 id="tc-region-map-title">함께 채워가는 대한민국</h2>
+<p class="tc-map-intro">한 학교, 한 학교의 목소리가 모여 지도를 채워갑니다. 짙은 색일수록 그 지역의 학교들이 더 많이 함께하고 있어요.</p>
 <div id="tc-region-map" class="tc-ha-body"></div>
+<p id="tc-region-map-status" class="tc-note" role="status">참여의 모습을 불러오고 있습니다.</p>
+<script type="application/json" id="tc-region-shapes">[{"region":"서울","d":"M213,133L208,137L205,133L195,137L192,130L187,133L189,127L183,124L187,119L193,122L195,115L199,114L201,117L203,110L209,110L212,116L211,124L217,122Z"},{"region":"부산","d":"M351,371L350,381L348,375ZM370,374L368,370L372,372L372,375ZM375,365L373,367L375,370L372,371L370,366L366,375L365,371L362,377L361,369L360,372L359,369L356,372L357,368L355,372L351,372L352,369L348,366L353,363L355,365L355,359L364,357L366,352L373,350L374,343L379,345L381,341L386,341L389,348L385,349L383,361Z"},{"region":"대구","d":"M322,297L315,295L317,288L322,286L321,290L324,291L327,287L326,282L328,284L335,279L335,272L330,274L327,265L329,262L327,260L324,262L323,257L319,258L317,255L320,247L328,253L334,253L335,259L348,261L352,258L356,262L356,266L353,265L350,271L344,271L344,269L340,274L345,289L345,294L342,294L342,299L339,300L340,307L334,310L333,306L329,306L325,316L314,319L316,315L312,309L319,309L315,303Z"},{"region":"인천","d":"M130,153L135,157L133,159L128,158ZM157,157L156,154L162,152L162,155ZM165,128L169,131L157,138L150,134L162,127ZM170,124L175,123L169,121L174,116L186,122L182,128L185,133L184,137L173,146L169,145L175,144L169,138L173,138L169,135L171,131L173,132L170,130ZM149,116L148,112L143,109L146,105L148,105L147,109L152,111ZM143,98L149,100L140,105L139,100ZM157,97L163,102L163,113L166,118L154,121L151,116L155,114L150,109L150,101ZM17,95L18,99L15,100L13,98ZM16,82L20,84L16,88L11,88L9,82Z"},{"region":"광주","d":"M183,354L185,358L196,354L199,361L204,362L202,371L184,375L182,369L176,370L174,361L177,358L180,359Z"},{"region":"대전","d":"M234,230L235,235L240,235L242,232L243,239L248,240L243,246L242,257L238,261L232,253L232,259L229,262L230,260L225,256L226,253L222,251L225,239L229,238Z"},{"region":"울산","d":"M393,334L395,337L392,343L394,344L389,347L386,341L381,342L381,336L374,334L369,327L364,327L362,324L366,322L365,317L371,316L370,311L376,308L382,308L389,316L393,312L400,314L402,325L399,331L401,331L397,333L397,328L394,326L396,330L393,329L396,332L394,334L392,332Z"},{"region":"세종","d":"M217,220L215,219L216,211L213,209L215,207L227,211L225,215L227,222L233,223L236,227L229,238L222,239L219,236L216,229L219,224Z"},{"region":"경기","d":"M186,181L186,177L185,177L182,177L183,174L176,168L178,164L174,165L176,161L173,160L175,159L172,156L169,156L171,159L168,158L167,161L165,159L168,156L165,151L168,152L172,148L168,153L172,154L175,159L173,155L174,161L178,160L175,159L177,154L182,154L183,157L184,155L184,159L187,151L193,154L188,150L172,148L178,146L181,140L186,141L186,139L182,140L185,135L182,131L183,125L188,126L187,133L192,130L195,137L202,133L208,137L215,132L217,122L211,124L212,116L209,110L203,110L201,117L199,114L195,115L195,120L191,123L187,119L186,122L182,122L176,116L169,121L164,113L163,102L168,104L175,102L177,105L176,84L189,81L186,80L191,77L191,69L200,66L198,64L201,57L207,59L208,56L216,56L220,66L227,62L225,68L228,68L228,71L237,68L240,79L251,84L252,92L245,96L247,104L243,108L248,107L246,116L253,115L259,121L267,121L271,126L264,130L268,137L264,143L265,150L263,150L263,159L259,166L253,164L252,173L249,172L248,176L240,175L238,180L234,180L235,184L226,187L226,191L215,183L195,190L195,188L190,189L189,181ZM185,162L177,168L183,174L185,173L183,174L183,168L188,166L185,165L187,164L186,160Z"},{"region":"충북","d":"M282,154L287,158L286,161L290,161L293,157L297,159L299,155L305,159L311,158L308,163L305,163L307,167L315,164L318,170L324,167L325,170L334,171L336,174L330,176L330,179L319,187L318,199L313,200L305,193L301,195L301,199L294,197L290,200L288,198L286,205L289,209L280,206L278,211L273,212L278,213L278,220L274,214L272,219L267,220L276,227L272,240L275,244L271,247L271,253L275,250L280,255L286,253L288,260L282,260L283,267L280,274L274,278L270,276L264,279L264,277L259,277L259,274L256,276L252,271L251,258L246,255L242,256L243,246L248,240L243,239L242,232L240,235L235,235L236,227L233,223L227,222L225,217L227,208L231,204L235,206L237,204L230,194L227,194L226,187L235,184L234,180L238,180L240,175L248,176L249,172L252,173L253,164L259,166L262,159L266,166L276,165L277,157Z"},{"region":"충남","d":"M168,177L178,182L178,180L185,182L187,190L191,192L202,186L210,186L211,183L218,184L235,200L237,204L229,205L226,211L219,207L213,209L216,211L215,219L219,222L216,229L219,236L222,239L225,238L222,251L226,253L225,256L230,260L229,262L232,259L232,253L238,261L245,255L251,258L250,267L254,272L252,280L245,276L246,281L239,282L238,277L233,278L230,267L223,268L223,272L219,270L212,274L207,271L206,265L200,264L193,266L192,274L176,280L173,270L168,266L161,266L164,264L166,254L162,247L169,245L160,241L165,236L161,235L159,221L151,217L145,222L144,207L134,212L135,208L140,208L134,204L131,209L131,203L134,195L138,202L136,191L145,190L146,182L148,192L145,195L147,197L144,197L145,200L149,198L148,194L151,197L151,192L157,190L154,188L156,186L150,186L149,183L153,183L148,180L155,178L158,180L162,174ZM149,234L147,221L151,219L156,240L151,239Z"},{"region":"전북","d":"M146,318L147,320L142,323L144,321L142,320ZM164,312L167,310L161,299L157,297L160,298L162,295L162,295L165,287L163,283L182,281L182,277L192,274L193,266L199,264L206,265L207,271L212,274L219,270L223,272L223,268L230,267L233,278L238,277L239,282L245,282L245,276L252,280L253,273L255,273L256,276L259,274L259,277L264,277L264,279L272,276L276,284L271,293L262,296L262,299L256,303L254,318L250,325L253,326L254,334L257,336L251,349L241,343L237,344L234,350L218,348L218,346L210,350L206,348L208,342L205,341L207,338L205,333L200,337L201,340L197,341L193,334L189,334L189,331L181,335L183,338L180,344L175,345L174,348L170,346L169,350L164,349L164,345L161,345L161,338L156,337L160,329L166,326L170,326L170,329L171,323L177,327L175,321L162,322L159,320L159,316ZM174,300L179,300L176,291L171,291L170,285L165,286L160,298L168,312Z"},{"region":"전남","d":"M49,471L52,475L47,473ZM169,464L165,468L162,466L164,462L172,465ZM174,460L177,462L175,469L172,466ZM194,459L196,464L191,465L190,462ZM167,457L172,459L171,462L166,461ZM125,448L129,449L129,452L124,452ZM201,446L204,448L200,450ZM189,444L194,446L193,449L182,446L187,447ZM202,444L205,442L206,445L211,446L208,445L206,449L207,446ZM175,447L173,442L179,440L184,451L178,451ZM198,439L195,445L191,443L191,439L195,441ZM189,436L188,438L192,441L187,441L184,445L183,439ZM206,434L209,437L208,440L207,437L205,438L204,434ZM240,433L244,433L246,438L242,439ZM220,431L222,432L220,437L214,438L210,434L211,431L214,433ZM240,426L240,429L244,431L238,431ZM265,429L267,431L262,430L259,426L264,425ZM142,421L147,423L146,425L149,425L153,432L150,432L152,433L149,440L147,438L137,445L132,444L133,441L129,440L129,436L132,436L131,434L137,429L138,431ZM126,417L131,421L130,425L124,427L126,426L124,424L129,422L125,419ZM123,416L127,422L124,424ZM134,413L138,417L132,419L131,415ZM73,412L78,411L74,417ZM263,413L262,407L265,407L267,410L264,410L268,414L266,422L260,418ZM119,406L123,410L117,414L115,409ZM129,403L135,404L136,410L133,410L133,407L128,409L127,403ZM121,399L121,404L118,405L118,403L117,408L114,408L113,402L116,403ZM134,399L135,404L128,401ZM131,392L134,396L129,400L126,395L131,395ZM262,391L263,393L259,393L260,390ZM146,388L150,390L147,394L152,395L150,399L149,395L140,395L145,394L144,389ZM128,390L130,391L125,396L124,393L119,393L122,389L126,389L126,386L130,389ZM262,385L266,391L260,389ZM133,377L136,383L132,385L133,380L129,380ZM134,374L138,377L133,377L132,374ZM134,365L131,367L131,374L125,374L125,371ZM250,406L248,399L245,399L247,396L244,394L245,391L241,392L242,396L239,397L238,394L235,398L230,396L237,398L233,407L238,414L242,415L240,416L244,421L242,423L240,420L240,422L235,421L238,425L237,429L235,428L234,432L230,431L229,436L224,432L225,429L212,427L214,420L216,421L218,415L221,415L222,409L225,408L225,414L228,414L229,405L224,407L221,404L218,411L213,409L206,417L199,417L203,419L201,422L203,424L199,427L201,433L192,434L193,438L185,433L185,416L184,430L181,431L183,433L172,439L171,448L166,448L164,451L164,444L159,444L163,439L163,436L161,438L158,435L160,435L158,432L160,429L157,428L159,426L155,424L153,427L153,424L146,423L145,416L143,417L142,414L145,404L151,411L152,403L158,402L157,400L150,401L155,396L152,380L152,388L146,387L148,386L145,383L146,381L150,383L149,380L153,376L150,376L147,371L147,375L144,374L142,379L140,374L138,376L134,373L134,370L143,371L142,366L148,367L150,364L148,371L150,370L151,374L153,371L154,377L159,373L157,372L159,370L155,369L150,362L152,359L149,361L149,358L149,360L146,359L146,355L150,355L148,355L149,351L152,352L153,344L158,346L154,342L155,337L160,337L161,345L163,344L164,349L168,350L170,346L174,348L175,345L180,344L183,338L181,335L188,331L189,334L195,336L197,341L200,341L200,337L205,333L207,337L205,341L208,342L206,348L210,350L218,346L218,348L234,350L237,344L241,343L249,349L253,362L266,378L264,384L261,382L262,385L254,392L253,390L256,389L253,390L251,384L249,388L252,390L250,393L254,395L253,397L265,394L263,402L265,406L259,408L256,404L255,409L252,409L254,417L247,414L247,411L250,411L247,408ZM166,414L167,412L164,413L160,406L153,406L153,408L159,409ZM187,375L191,372L196,371L199,373L199,371L202,371L204,362L200,362L196,354L188,358L183,357L182,354L180,359L177,358L174,361L176,362L174,368L176,370L182,369L183,374Z"},{"region":"경북","d":"M411,275L412,279L406,287L408,293L401,315L393,312L389,316L382,308L376,308L370,311L371,316L368,315L364,319L355,316L348,323L339,320L332,322L327,318L326,309L329,306L333,306L334,310L339,308L339,300L342,299L342,294L345,294L340,274L344,269L344,271L350,271L353,265L356,266L356,262L352,258L348,261L335,259L334,253L328,253L320,247L317,255L319,258L323,257L324,262L325,260L329,262L327,264L329,273L335,272L335,279L328,284L326,282L327,287L324,291L321,290L322,286L317,288L315,295L323,298L317,299L315,303L319,310L312,309L316,315L314,319L308,314L297,315L296,313L300,312L300,306L293,300L294,298L278,295L278,292L274,291L276,284L273,278L280,274L283,267L282,260L287,261L288,258L286,253L280,255L276,250L271,253L271,247L275,244L272,240L276,227L267,220L272,219L273,214L278,220L278,213L273,212L278,211L280,206L289,209L286,205L288,198L290,200L294,197L301,199L301,195L305,193L313,200L318,199L319,187L336,173L345,177L346,171L356,176L358,171L370,173L373,170L379,176L384,176L383,172L386,168L394,165L395,170L399,173L398,192L403,202L403,211L398,216L401,228L400,237L395,246L396,266L400,270L394,276L398,276L397,279L401,281L409,271ZM519,125L520,132L516,135L511,133L510,128Z"},{"region":"경남","d":"M327,404L329,405L325,403ZM302,399L300,399L301,396L305,398ZM321,400L323,398L325,403L321,404ZM307,418L302,419L302,415L306,418L308,416ZM299,397L297,395L301,394L302,396ZM314,397L315,399L319,397L318,404L315,403L313,397L310,398ZM286,388L284,393L287,390L288,396L291,397L281,396L280,393ZM275,385L278,387L275,393L280,400L282,397L289,398L287,410L286,408L280,409L280,402L276,403L275,408L270,405L272,402L268,393ZM326,388L334,391L332,383L336,384L336,381L339,381L338,376L342,377L340,393L342,391L344,393L340,397L342,396L343,401L337,399L338,402L335,404L339,406L334,406L333,410L330,409L333,407L330,406L332,402L327,402L332,396L329,395L326,399L322,396L322,391ZM311,389L310,384L306,390L302,385L299,386L300,391L289,388L286,385L288,371L286,377L281,376L284,377L284,382L283,380L283,382L281,380L278,382L276,377L275,385L266,386L265,375L253,362L249,349L253,347L252,343L257,335L254,334L255,330L250,323L254,318L256,303L262,299L262,296L271,293L272,289L277,291L278,295L294,298L293,300L300,306L300,312L296,315L308,314L316,319L319,316L325,316L326,312L330,321L339,320L344,323L352,321L355,316L360,316L362,319L366,318L366,322L362,324L364,327L369,327L376,336L382,338L381,343L379,345L374,343L374,349L366,352L364,357L355,359L355,365L354,363L348,364L352,369L348,371L350,372L347,372L349,370L347,369L345,369L346,373L343,372L344,370L339,370L340,365L338,368L336,365L334,367L331,360L335,358L331,358L329,362L332,366L330,367L334,371L332,373L335,373L330,375L332,373L329,373L331,371L327,368L326,370L320,369L322,372L313,375L313,378L323,373L321,376L324,379L316,381L319,381L318,393L320,388L322,392L315,397L313,395L318,394L314,393L315,391L314,393L308,391Z"},{"region":"제주","d":"M142,558L135,553L135,545L146,533L184,523L191,528L194,527L195,533L198,534L187,550L184,549L172,556L160,557L162,558L155,555L147,556L145,560Z"},{"region":"강원","d":"M348,87L354,97L369,112L368,117L374,122L374,128L377,130L375,131L380,134L386,148L393,155L394,166L386,168L383,172L384,176L379,176L373,170L369,174L358,171L356,176L346,171L345,177L340,176L334,171L325,170L324,167L318,170L315,164L307,167L305,163L308,163L311,158L305,159L301,155L297,159L293,157L290,161L286,161L285,155L281,154L277,157L276,165L266,166L263,162L263,150L265,150L264,143L268,137L264,130L271,124L267,121L259,121L253,115L246,116L248,107L243,108L247,104L245,96L252,92L251,84L240,79L237,68L228,71L228,68L225,68L227,62L220,66L216,56L212,57L210,51L212,52L214,48L216,52L215,50L220,47L231,50L233,46L240,47L242,50L252,46L271,52L274,49L279,49L282,53L290,51L293,47L299,48L299,44L305,42L306,36L310,37L307,34L311,32L311,22L314,21L312,22L317,24L320,37L325,42L335,69Z"}]</script>
 <script type="application/json" id="tc-region-map-data">{"schema":1,"year":2026,"scope":"registered_2026_public_school_presence_operating_directory_v1","asOf":"2026-12-06T16:27:14.018Z","regions":[{"region":"서울","schools":85,"eligible":610},{"region":"부산","schools":90,"eligible":305},{"region":"대구","schools":19,"eligible":237},{"region":"인천","schools":47,"eligible":277},{"region":"광주","schools":15,"eligible":158},{"region":"대전","schools":21,"eligible":155},{"region":"울산","schools":19,"eligible":124},{"region":"세종","schools":16,"eligible":55},{"region":"경기","schools":405,"eligible":1386},{"region":"강원","schools":24,"eligible":355},{"region":"충북","schools":27,"eligible":269},{"region":"충남","schools":47,"eligible":424},{"region":"전북","schools":27,"eligible":405},{"region":"전남","schools":36,"eligible":457},{"region":"경북","schools":56,"eligible":473},{"region":"경남","schools":54,"eligible":524},{"region":"제주","schools":9,"eligible":121}]}</script>
-</details>
 </section>
 <section class="tc-section tc-promise-section" aria-labelledby="tc-promise">
-<p class="tc-kicker">천 명의 약속</p>
-<h2 id="tc-promise">다음 교직문화 기록을 향해</h2>
+<p class="tc-kicker">다음 천 개의 목소리</p>
+<h2 id="tc-promise">한 걸음 더, 함께</h2>
 <div class="tc-journey-count tc-lv2-only tc-when-ready" aria-hidden="true"><strong id="tc-journey-current"></strong><span id="tc-journey-goal"></span></div>
-<div class="tc-milestone-heading"><p id="tc-milestone">집계 확인 후 다음 1,000건 단위 목표를 표시합니다.</p><span id="tc-percent" class="tc-lv2-only tc-when-ready" aria-hidden="true"></span></div>
+<div class="tc-milestone-heading"><p id="tc-milestone">다음 천 개의 목소리를 향해 나아가고 있습니다.</p><span id="tc-percent" class="tc-lv2-only tc-when-ready" aria-hidden="true"></span></div>
 <progress id="tc-progress" max="1000" value="0" aria-label="다음 천 건 단위 목표 진행률" hidden></progress>
 <div class="tc-range tc-lv2-only tc-when-ready" aria-hidden="true"><span id="tc-range-start"></span><span id="tc-range-end"></span></div>
 <p id="tc-progress-note" class="tc-note"></p>
-<p class="tc-note">목표 도달과 실제 데이터 갱신 완료는 구분합니다. 데이터 갱신은 검증된 편집본을 기준으로 합니다.</p>
+<p class="tc-note">보내주신 목소리는 확인을 거쳐 차근차근 기록에 더해집니다.</p>
 </section>
 </div>
 <section class="tc-section tc-deadline" aria-labelledby="tc-date">
@@ -214,8 +225,8 @@
 <section class="tc-section" aria-labelledby="tc-history">
 <p class="tc-kicker">OUR HISTORY · 2023–2025</p>
 <h2 id="tc-history">함께 쌓아온 3년의 기록</h2>
-<p id="tc-detail" data-enabled="false" class="tc-note">연도별·지역별 상세 통계는 검증 후 공개합니다.</p>
-<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (기존 공개 집계 기준)</p>
+<p id="tc-detail" data-enabled="false" class="tc-note">지난 시간에 함께한 학교들의 기록을 모으고 있습니다.</p>
+<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교</p>
 <div id="tc-history-archive" hidden></div>
 </section>
 <section class="tc-section" aria-label="조사 및 자료 보호">
@@ -233,7 +244,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=13206-regional-true-scale"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=13206-regional-choropleth"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
@@ -247,7 +258,7 @@ function paint(){
  const confirmed=level==='1'||level==='2';
  el('tc-dashboard').dataset.tier=level;
  el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'한 명의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
- el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님께서 보내주신 데이터가 대한민국 초등학교의 오늘을 기록하고, 더 나은 내일을 열어갑니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
+ el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님께서 전해주신 목소리가 대한민국 초등학교의 오늘을 기록하고, 더 나은 내일을 열어갑니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
  form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent=confirmed?'2026 공식 설문 바로가기 ↗':'2026 공식 설문 참여하기 ↗';
  share.hidden=closed||!confirmed;share.textContent=level==='2'?'더 많은 동료에게 조사 알리기 ↗':'동료 선생님께 조사 알리기 ↗';
  if(confirmed)form.before(share);else share.before(form);
@@ -278,8 +289,8 @@ function renderCounts(row){
  if(!Number.isSafeInteger(responses)||!Number.isSafeInteger(schools)||responses<baseResponses||schools<baseSchools||schools-baseSchools>responses-baseResponses)return false;
  const n=responses-baseResponses,goal=(Math.floor(n/1000)+1)*1000,step=n%1000;
  el('tc-responses').textContent=fmt(n)+'건';el('tc-schools').textContent=fmt(schools)+'개교';
- el('tc-data-status').textContent='기존 공개 누적 집계 기준 · 제출 건수는 고유 참여자 수와 다를 수 있습니다.';
- el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교 (기존 공개 집계 기준)';
+ el('tc-data-status').textContent='한 분 한 분의 응답이 모여 오늘의 기록이 됩니다. (응답 건수 기준)';
+ el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교';
  el('tc-milestone').textContent='다음 목표까지 '+fmt(goal-n)+'건의 목소리가 남았습니다.';
  const p=el('tc-progress');p.value=step;p.hidden=false;
  el('tc-progress-note').textContent='현재 구간 '+fmt(n-step)+'~'+fmt(goal)+'건 중 '+Math.floor(step/10)+'% · 현재 '+fmt(n)+'건';
@@ -301,7 +312,7 @@ async function loadCounts(){
   const ctrl=new AbortController();timeout=setTimeout(()=>ctrl.abort(),5000);
   const {data,error}=await supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1).abortSignal(ctrl.signal).single();
   if(error||!renderCounts(data))throw Error('UNAVAILABLE');
- }catch(_){el('tc-data-status').textContent='현재 공개 집계를 확인할 수 없습니다. 설문 참여는 이용하실 수 있습니다.';}
+ }catch(_){el('tc-data-status').textContent='참여 현황을 잠시 불러오지 못했어요. 설문에는 계속 참여하실 수 있습니다.';}
  finally{clearTimeout(timeout);}
 }
 sync();
