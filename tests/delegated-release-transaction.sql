@@ -14,7 +14,8 @@ CREATE TABLE public.beagu_admin_audit_events(id bigint GENERATED ALWAYS AS IDENT
 ALTER TABLE public.beagu_admin_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.beagu_admin_audit_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.beagu_admin_accounts,public.beagu_admin_audit_events FROM public,anon,authenticated;
-GRANT SELECT ON public.beagu_admin_accounts TO service_role;
+-- Match existing production SELECT + row-lock UPDATE privileges in this disposable fixture only.
+GRANT SELECT,UPDATE ON public.beagu_admin_accounts TO service_role;
 GRANT SELECT,INSERT ON public.beagu_admin_audit_events TO service_role;
 GRANT USAGE,SELECT ON SEQUENCE public.beagu_admin_audit_events_id_seq TO service_role;
 INSERT INTO public.beagu_admin_accounts VALUES ('00000000-0000-0000-0000-000000000001',true,'owner');
