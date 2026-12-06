@@ -405,6 +405,50 @@ body.beagu-page-home main#main-content > .beagu-home-notice [hidden]{display:non
   body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] #beaguTierNoticeBody{color:#d5e2f1!important}
 }
 </style>
+
+<style id="beagu-home-top10-awards-v1290707">
+/* Home only: independent links, uniform 20 x 24px award footprints, no extra requests. */
+#beaguInterest[data-interest-home="true"] .beagu-interest-item{
+  --top10-award-w:20px;--top10-award-h:24px;
+  grid-template-columns:minmax(0,max-content) max-content max-content minmax(0,1fr);
+  align-content:start;align-items:start;
+}
+#beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-interest-link{
+  grid-column:1;grid-row:1;justify-self:start;align-content:start;align-self:stretch;
+  width:auto;max-width:100%;min-width:0;min-height:54px;gap:2px 4px;
+}
+#beaguInterest[data-interest-home="true"] .beagu-interest-school,
+#beaguInterest[data-interest-home="true"] .beagu-interest-school strong{
+  min-width:0;max-width:100%;white-space:normal!important;word-break:normal;
+  overflow-wrap:anywhere!important;overflow:visible;text-overflow:clip;line-height:1.3;
+}
+#beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-honor-history-list-slot:not([hidden]){
+  grid-column:2;grid-row:1;align-self:start;justify-self:start;
+  box-sizing:border-box;width:var(--top10-award-w);min-width:0;max-width:var(--top10-award-w);
+  padding:0;margin:5px 2px 0 0;gap:0;
+}
+#beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-honor-list-slot.beagu-game-medals:not([hidden]){
+  grid-column:3;grid-row:1;align-self:start;justify-self:start;display:flex;
+  flex-direction:column;align-items:center;flex-wrap:nowrap;gap:3px;
+  width:var(--top10-award-w);min-width:0;max-width:var(--top10-award-w);padding:0;margin:5px 3px 4px 0;
+}
+#beaguInterest[data-interest-home="true"] :is(.beagu-honor-history-list-slot>.beagu-honor-medal,.beagu-game-medals>.beagu-game-medal){
+  box-sizing:border-box;width:var(--top10-award-w);min-width:var(--top10-award-w);max-width:var(--top10-award-w);
+  height:var(--top10-award-h);min-height:var(--top10-award-h);max-height:var(--top10-award-h);padding:0;gap:0;
+}
+#beaguInterest[data-interest-home="true"] .beagu-honor-history-list-slot>.beagu-honor-medal>svg{
+  width:var(--top10-award-w)!important;height:var(--top10-award-h)!important;
+  min-width:0;max-width:100%;aspect-ratio:auto;
+}
+#beaguInterest[data-interest-home="true"] .beagu-game-medals>.beagu-game-medal>svg{
+  width:var(--top10-award-w);height:15.625px;min-width:0;max-width:100%;aspect-ratio:32/25;
+}
+#beaguInterest[data-interest-home="true"] .beagu-game-medals>.beagu-game-medal>span{
+  width:var(--top10-award-w);height:8px;min-height:8px;max-height:8px;padding:0;
+  font-size:7px;line-height:1;white-space:nowrap;
+}
+#beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-honor-list-slot[hidden]{display:none!important}
+</style>
 </head>
 
 <body class="beagu-ui-page beagu-page-home beagu-minimal-home">
