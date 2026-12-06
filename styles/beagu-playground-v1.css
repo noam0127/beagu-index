@@ -16,3 +16,5 @@ body.beagu-page-playground{margin:0;background:#f4f7fc;color:#20304a;font-family
 .playground-multiplayer{padding:5px 9px;border-radius:999px;background:#e4f3ec;color:#176447;font-weight:800;white-space:nowrap}
 
 .playground-card .playground-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.playground-card .playground-actions a{min-width:0;min-height:48px;padding:9px 6px;white-space:normal;word-break:keep-all}
+
+@media(min-width:769px) and (prefers-color-scheme:dark){body.beagu-page-playground .playground-card .playground-content h3{color:#f1f5ff!important}body.beagu-page-playground .playground-card .playground-content p{color:#c5d5e8!important}body.beagu-page-playground .playground-card .playground-tags{color:#c5d5e8!important}}

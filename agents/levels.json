@@ -7,18 +7,18 @@
   "canonical_url": "https://baeguindex.com/levels.html",
   "representation": "agent",
   "visibility": "public",
-  "content": "BAEGUINDEX LEVELS\n\n# 참여할수록 더넓어지는 학교정보\n\n레벨에 따라 열람할 수 있는 정보가 달라집니다.\n\n인증 확인 중\n레벨 확인 후 이용 가능한 자료가 표시됩니다.\n\nLEVEL 0\n\n## 둘러보기\n\n인증 없이 누구나 시작할 수 있어요.\n\n- 학교 검색과 공개 백분위 확인\n\n- 공개된 학교 기본 정보 열람\n\n- 선생님배구 게임 이용\n\n공개자료 보기\n\nLEVEL 1\n\n## 깊이 보기\n\n2026 설문 참여로 받은 참여코드로 인증해요.\n\n- 학교별 상세 조사 결과 열람\n\n- 학교별 정보와 조사 결과 비교\n\n- Lv.1 전용 게임 및 챌린지 이용\n\n참여코드 입력\n\nLEVEL 2\n\n## 함께 넓히기\n\n챌린지에서 유효 추천 설문 1건을 달성하면 Lv.2로 레벨업!\n\n- Lv.1에서 볼 수 있는 정보 모두\n\n- 확장 상세자료 열람\n\n- Lv.2 전용 게임 이용\n\nLv.2 달성하기 — 챌린지",
+  "content": "BAEGUINDEX LEVELS\n\n# 참여할수록 더 넓어지는 학교정보\n\n레벨에 따라 열람할 수 있는 정보가 달라집니다.\n\nLEVEL 0\n\n## 둘러보기\n\n인증 없이 누구나 이용할 수 있어요.\n\n- 학교·지역 검색 및 기본 학교정보\n- 공개된 2025 배구지수와 기본 학교 비교\n- 실시간 급상승 학교·지역 TOP10 및 공개 훈장\n- 선생님배구 — 컴퓨터·실시간 상대 대결\n- 참여·통계의 공개 자료와 게임 기록\n\n학교 검색하기\n\nLEVEL 1\n\n## 깊이 보기\n\n2026 교직문화 조사에 참여하고 받은 참여코드로 인증하세요.\n\n- Lv.0의 모든 기능\n- 2026 학교별 공개 조사 결과와 상세 학교정보\n- 연도별 조사 기록 및 공개 범위 내 전국·지역 비교\n- 학교별 상세자료 비교\n- 험난한 교직생활 게임\n- 나의 참여 인증서와 전용 추천 링크\n\n설문 참여·인증하기\n\nLEVEL 2\n\n## 함께 넓히기\n\n나의 추천 링크로 유효 설문 참여 1건을 달성하면 Lv.2로 레벨업할 수 있어요.\n\n- Lv.1의 모든 기능\n- 확장된 연도별 상세자료 및 4개년 배구지수 비교\n- 학교 교직문화 MBTI(공개 자료가 있는 학교)\n- 행정구역 공동주택 평균 공시가격\n- 학교 좋아요 누르기\n- 맞춤형 AI 상담 및 AI 학교 비교\n\nLv.2 도전하기\n\n조사 결과와 비교 지표는 해당 학교·연도의 공개 가능한 자료가 있을 때 제공됩니다. 자료 없음과 레벨 제한은 구분됩니다.",
   "references": [
     {
-      "label": "공개자료 보기",
-      "url": "https://baeguindex.com/search.html"
+      "label": "학교 검색하기",
+      "url": "https://baeguindex.com/index.html"
     },
     {
-      "label": "참여코드 입력",
-      "url": "https://baeguindex.com/search.html"
+      "label": "설문 참여·인증하기",
+      "url": "https://baeguindex.com/challenge.html"
     },
     {
-      "label": "Lv.2 달성하기 — 챌린지",
+      "label": "Lv.2 도전하기",
       "url": "https://baeguindex.com/challenge.html"
     }
   ],

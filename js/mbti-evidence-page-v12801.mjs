@@ -9,7 +9,7 @@ function mount(){
  const KEY='beagu-level-session-v1';
  const ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-culture-v1';
  const button=document.getElementById('mbtiEvidenceRefresh'),status=document.getElementById('mbtiEvidenceStatus'),badge=document.getElementById('beaguLevelState');
- if(!button||!status||!badge)return;
+ if(!status||!badge)return;
  const cards=Array.from(document.querySelectorAll('.mbti-grid details[id]')).filter(el=>/^[EI][SN][TF][JP]$/.test(el.id));
  if(cards.length!==16)return;
  const token=()=>{try{return localStorage.getItem(KEY)||''}catch{return ''}};
@@ -48,14 +48,14 @@ function mount(){
  }
  const controller=createEvidenceController({readContext:context,readAggregate,buildView:buildEvidenceView,paint,reset,maxAgeMs:300000});
  function invalidate(){epoch++;verified=false;verifiedToken='';authPending=null;controller.invalidate();}
- button.hidden=false;reset();
+ reset();
  function refreshCurrent(){
   if(document.hidden||Number(badge.dataset.level)!==2||badge.dataset.provisional!=='false'||!token()){invalidate();return;}
   if(authPending)return;
   verified=true;verifiedToken=token();
   const task=controller.refresh();authPending=task;void task.finally(()=>{if(authPending===task)authPending=null;});
  }
- button.addEventListener('click',refreshCurrent);
+ button?.addEventListener('click',refreshCurrent);
 
  for(const event of ['beagu:level-state-change','beagu:participation-logged-out','beagu:challenge-access-granted','beagu:challenge-access-revoked','pagehide'])window.addEventListener(event,invalidate);
  window.addEventListener('beagu:level-state-updated',event=>{if(event.detail?.level!==2||event.detail?.provisional===true){invalidate();return;}if(verifiedToken!==token()){invalidate();refreshCurrent();}});
