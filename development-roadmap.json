@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.09",
+      "name": "정돈된 코트",
+      "scope": "정돈된 코트 · 지역검색·학교비교·플레이 공통 배너의 동일 최소 높이 유지, 글자 확대·좁은 화면 자동 높이 확장 및 강제색상 대비, 기존 브라우저 검증 재사용",
+      "scope_type": "adaptive-heroes",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/ui-adaptive-heroes-20261207",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

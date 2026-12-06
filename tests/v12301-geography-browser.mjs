@@ -27,6 +27,48 @@ for(const engine of [chromium,webkit]){
  await page.getByText(/1개교 편집본 등록 완료/).waitFor();
  const result=await page.evaluate(()=>({payloads,calls}));assert.equal(result.calls[0],true);assert.equal(result.payloads.find(p=>p.action==='edited_2026_publish_snapshot')?.comparisonReview,'CONFIRM_REVIEWED_COMPARISONS');assert(!JSON.stringify(result.payloads).includes('synthetic-google'));
  await page.evaluate(()=>Beagu2026ReviewAdmin.reset());assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
+
+ // Use the same browser and page; verify actual shared hero markup and CSS without
+ // any authentication, external requests, extra browsers or new CI workflows.
+ const heroCss=read('styles/beagu-aligned-heroes-v1290900.css');
+ if(heroCss.includes('min-height:10rem!important')){
+  const heroPages=['search.html','search-lv1.html','statistics.html','games.html'];
+  const fragments=heroPages.map(file=>{
+   const source=read(file);
+   const match=source.match(/<section[^>]*\bdata-aligned-hero\b[^>]*>[\s\S]*?<\/section>/);
+   assert.ok(match,file+' existing semantic hero');
+   assert.match(source,/beagu-aligned-heroes-v1290900\.css\?v=13109-adaptive-heroes/);
+   return match[0];
+  });
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const colorScheme of ['light','dark']){
+    await page.emulateMedia({colorScheme});
+    await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0}main{width:100%}</style><body class="beagu-ui-page"><main>'+fragments.join('')+'</main></body>');
+    await page.addStyleTag({content:heroCss});
+    for(const size of [16,32]){
+     const boxes=await page.evaluate(size=>{
+      document.documentElement.style.fontSize=size+'px';
+      const w=innerWidth;
+      return {w,scroll:document.documentElement.scrollWidth,boxes:Array.from(document.querySelectorAll('[data-aligned-hero]'),el=>{
+       const box=el.getBoundingClientRect(),copy=el.querySelector('.beagu-hero-copy').getBoundingClientRect(),title=el.querySelector('h1').getBoundingClientRect(),lead=el.querySelector('.beagu-hero-lead').getBoundingClientRect(),icon=el.querySelector('svg').getBoundingClientRect();
+       return {h:box.height,fit:copy.left>=box.left-1&&copy.right<=box.right+1&&copy.top>=box.top-1&&copy.bottom<=box.bottom+1&&lead.bottom<=box.bottom+1&&title.bottom<=lead.top+1&&icon.left>=copy.right-1&&icon.right<=box.right+1,leadFont:parseFloat(getComputedStyle(el.querySelector('.beagu-hero-lead')).fontSize)};
+      })};
+     },size);
+     assert.equal(boxes.boxes.length,4);
+     assert.ok(boxes.scroll<=boxes.w+1,'no horizontal overflow '+width+'/'+colorScheme+'/'+size);
+     for(const box of boxes.boxes){
+      assert.ok(box.fit,'text and icon fit '+width+'/'+colorScheme+'/'+size+' '+JSON.stringify(box));
+      assert.ok(box.h>=(width<=720?8.75:10)*size-1,'shared minimum height');
+      assert.ok(box.leadFont>=size*.875,'readable scalable lead');
+     }
+     if(size===16&&width>=390)assert.ok(Math.max(...boxes.boxes.map(x=>x.h))-Math.min(...boxes.boxes.map(x=>x.h))<=1,'equal normal-height heroes');
+    }
+   }
+  }
+  console.log('PASS shared hero geometry, dark/light and 200% text in '+engine.name());
+ }
+
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
