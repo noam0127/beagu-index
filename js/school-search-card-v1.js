@@ -183,8 +183,9 @@
    context.append(item);return item;
   };
   const promotion=metric('승진점수','promotion_points','추후 업데이트','아직 조사되지 않은 항목입니다.');
-  if(!locked){const categories=el('div','glory-promotion-categories');categories.append(el('span','','연구 · 미조사'),el('span','','격오지·도서벽지 · 미조사'));promotion.append(categories);}
-  metric('20230904 참여율','participation_rate_20230904','자료 확인 필요','2023년 조사기록');
+  if(!locked){const categories=el('div','glory-promotion-categories');categories.append(el('span','','연구 · 미조사'),el('span','','격오지·도서벽지 · 미조사'));promotion.append(categories,el('span','glory-fact-year','실제 승진 가산점과 다를 수 있습니다.'));}
+  const participation=metric('20230904 참여율','participation_rate_20230904','자료 확인 필요','2023년 조사기록');
+  if(!locked)participation.append(el('span','glory-fact-year','조사 응답을 바탕으로 하며 실제 참여율과 다를 수 있습니다.'));
   const housing=metric('공시가격','housing_price_won',locked?'':formatHousingPrice(school.housing_price_won));
   housing.classList.add('glory-context-housing');
   card.append(context);
