@@ -157,6 +157,16 @@
 <input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
 </div>
 </section>
+<section class="tc-section" id="tc-region-invite" aria-labelledby="tc-region-invite-title" hidden style="display:none">
+<h2 id="tc-region-invite-title">우리 지역의 이야기를 함께 기록해요</h2>
+<p class="tc-note">지역의 선생님께 일반 조사 안내를 전달해 보세요. 이미 응답한 선생님은 다시 참여할 필요가 없습니다.</p>
+<label for="tc-invite-region">지역 선택</label>
+<select id="tc-invite-region" style="max-width:100%;padding:8px;margin:8px"><option value="">지역을 선택하세요</option><option>서울</option><option>부산</option><option>대구</option><option>인천</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>경기</option><option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option></select>
+<div class="tc-actions"><button type="button" id="tc-region-copy" disabled>지역 맞춤 홍보글 복사</button></div>
+<p id="tc-region-copy-status" role="status" aria-live="polite"></p>
+<textarea id="tc-region-copy-fallback" readonly hidden rows="7" aria-label="복사할 지역 맞춤 홍보글" style="width:100%;box-sizing:border-box"></textarea>
+<p class="tc-note">일반 안내 링크이며 개인 추천 실적과 연결되지 않습니다.</p>
+</section>
 <div id="tc-dashboard" data-tier="checking" data-ready="false">
 <section class="tc-section tc-collective-section" aria-labelledby="tc-collective">
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
@@ -226,6 +236,10 @@ function paint(){
  if(confirmed)form.before(share);else share.before(form);
  auth.hidden=closed||level!=='0';duplicate.hidden=closed||!confirmed;
  if(closed||!confirmed){el('tc-share-fallback').hidden=true;el('tc-share-status').textContent='';}
+ const regionInvite=el('tc-region-invite');
+ regionInvite.hidden=closed||!confirmed;
+ regionInvite.style.display=regionInvite.hidden?'none':'';
+ if(regionInvite.hidden){el('tc-invite-region').value='';el('tc-region-copy').disabled=true;el('tc-region-copy-fallback').hidden=true;el('tc-region-copy-fallback').value='';el('tc-region-copy-status').textContent='';}
 }
 function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);el('tc-dday').textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;paint();}
 function sync(){const badge=el('beaguLevelState');const raw=badge?.dataset.level;level=/^[012]$/.test(raw||'')?raw:'checking';if(level==='2'&&badge?.dataset.provisional==='true')level='1';dateRefresh();}
@@ -244,6 +258,19 @@ share.addEventListener('click',async()=>{
  if(!canShare())return;
  try{await navigator.clipboard.writeText(url.href);if(canShare())status.textContent='일반 조사 안내 링크를 복사했습니다.';}
  catch(_){if(!canShare())return;fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
+});
+const inviteRegions=["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"];
+const regionSelect=el('tc-invite-region'),regionCopy=el('tc-region-copy'),regionStatus=el('tc-region-copy-status'),regionFallback=el('tc-region-copy-fallback');
+const regionAllowed=()=>!closed&&(level==='1'||level==='2')&&inviteRegions.includes(regionSelect.value);
+regionSelect.addEventListener('change',()=>{regionCopy.disabled=!regionAllowed();regionStatus.textContent='';regionFallback.hidden=true;regionFallback.value='';});
+regionCopy.addEventListener('click',async()=>{
+ if(!regionAllowed())return;
+ const region=regionSelect.value;
+ const message=region+' 초등학교 선생님들께 부탁드립니다.\n\n배구지수에서 2026년 초등학교 교직문화를 기록하고 있습니다. 도시와 농어촌, 크고 작은 학교의 다양한 경험이 고르게 담길 수 있도록 함께해 주세요. 좋았던 경험도, 아쉬웠던 경험도 소중합니다. 이미 응답하셨다면 다시 참여하지 않으셔도 됩니다.\n\nhttps://baeguindex.com/survey.html';
+ const stillAllowed=()=>regionAllowed()&&regionSelect.value===region;
+ regionFallback.hidden=true;regionFallback.value='';regionStatus.textContent='';
+ try{await navigator.clipboard.writeText(message);if(stillAllowed())regionStatus.textContent='지역 맞춤 홍보글을 복사했습니다.';}
+ catch(_){if(!stillAllowed())return;regionFallback.value=message;regionFallback.hidden=false;regionFallback.focus();regionFallback.select();regionStatus.textContent='아래 홍보글을 직접 복사해 주세요.';}
 });
 const fmt=n=>n.toLocaleString('ko-KR');
 function renderCounts(row){
