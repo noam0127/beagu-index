@@ -3378,6 +3378,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 154,
+      "version": "v1.29.07.01",
+      "name": "초대 안내 코트",
+      "scope": "초대 안내 코트 · 초대 링크 학교 선택 팝업 및 참가 안내, 연결 신호 일시 혼잡 재시도·연결 대기 개선, 모바일 가로 넘침 완화. 실제 두 기기 경기 미검증.",
+      "scope_type": "volleyball-pvp-invite-guide-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.01-invite-guide",
+      "baseline_sha": "78eef8965718f17f77179c489fc63a3cb2c2c476",
+      "dependencies": [
+        "v1.29.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -8,7 +8,7 @@ export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>D
  async function connect(){
   if(peer||room?.status!=="paired"||failedStates.includes(connection))return;
   const id=room.roomId,generation=++peerGeneration;connection="connecting";connectedAt=now();
-  try{peer=makeTransport({role:room.role,signal:message=>call("signal_send",{roomId:id,message}),onState:s=>{if(room?.roomId===id&&peer&&generation===peerGeneration){connection=s;if(failedStates.includes(s))cleanupId=id;notify();}}});
+  try{peer=makeTransport({role:room.role,signal:async message=>{for(let attempt=0;;attempt++){try{return await call("signal_send",{roomId:id,message});}catch(e){if(e.message!=="busy"||attempt>=2)throw e;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}}},onState:s=>{if(room?.roomId===id&&peer&&generation===peerGeneration){connection=s;if(failedStates.includes(s))cleanupId=id;notify();}}});
   await peer.start();}catch(e){cleanupId=id;stop("signal_error");throw e;}
  }
  async function run(a,b={}){
@@ -27,7 +27,7 @@ export function lobbyUI({request,storage,makeTransport,onChange=()=>{},now=()=>D
   if(cleanupId){const id=cleanupId;if(room?.roomId===id&&room.status==="paired"){const failed=connection;const ok=await run("cancel",{roomId:id});if(ok){cleanupId=null;error="connection_failed";notify();}else if(error==="room_unavailable"){cleanupId=null;await run("resume");}else{connection=failed;notify();}return;}cleanupId=null;}
   if(peer&&failedStates.includes(connection)){const failure=connection;stop(failure);notify();}
   if(peer&&connection==="connecting"){
-   if(now()-connectedAt>=30000){cleanupId=room?.roomId;stop("timeout");notify();return;}
+   if(now()-connectedAt>=45000){cleanupId=room?.roomId;stop("timeout");notify();return;}
    busy=true;
    try{const x=await call("signal_poll",{roomId:room.roomId,after:cursor});for(const m of x.messages){if(!Number.isSafeInteger(m.id)||m.id<=cursor)continue;if(!peer||!await peer.accept(m.message))throw Error("signal_rejected");cursor=m.id;}}
    catch(e){error=e.message;if(error==="rate_limited")blockedUntil=now()+60000;else if(error==="invalid_session"){stop();token=null;room=null;school=null;invite=null;storage.removeItem("pvp-r6-token");}else if(error==="signal_rejected"||failedStates.includes(connection)){cleanupId=room?.roomId;stop("signal_error");}}
