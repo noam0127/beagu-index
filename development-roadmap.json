@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.35.05",
+      "name": "다시 만나는 코트",
+      "scope": "다시 만나는 코트 · 다년도 재참여 안내 및 학교별 링크·QR코드 · 독립 검증용 예정 번호",
+      "scope_type": "school-record-share",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.35.08-school-share-continuity",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
