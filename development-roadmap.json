@@ -4045,29 +4045,6 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
-    },
-    {
-      "order": 183,
-      "version": "v1.32.09",
-      "name": "깔끔한 유형",
-      "scope": "깔끔한 유형 · MBTI 소개 상단 등록 통계 기준일 문구 제거 · 16개 유형 둘러보기 버튼 중앙 배치와 여백 정리 · 유형별 실제 통계와 권한 유지",
-      "scope_type": "mbti-display-copy",
-      "status": "CANDIDATE_CI_PENDING",
-      "branch": "release/v1.32.09-mbti-browse-4aeffbb",
-      "baseline_sha": "4aeffbbd7c61f88cf2cb2e9a7ee3df901e596a2a",
-      "dependencies": [
-        "v1.32.08"
-      ],
-      "admin_registration": "NOT_REGISTERED",
-      "production": "NOT_APPROVED",
-      "tests": [
-        "clean-release-validation.yml",
-        "v121-authorization-privacy.yml",
-        "v121-school-data.yml",
-        "v121-browser-ui.yml",
-        "v121-ai-mcp-publication.yml",
-        "v121-games-challenge.yml"
-      ]
     }
   ],
   "source_manifest": {

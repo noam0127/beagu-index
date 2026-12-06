@@ -237,6 +237,21 @@ function listTrophies(item,id,level,currentLevel){
   if(!wireTrophies(host,id,snapshot,level))host.remove();
  }).catch(()=>host.remove());
 }
+// Home TOP10 trophies derive only from the existing anonymous official game snapshot.
+function publicListTrophies(item,id){
+ if(!item||!core.idOK(id)||!root.BeaguGameRankUI?.loader)return;
+ const api=root.BeaguGameMedals;
+ if(!api?.select||!api?.linkAward)return;
+ const host=el("span","beagu-honor-list-slot beagu-game-medals");host.hidden=true;item.append(host);
+ void root.BeaguGameRankUI.loader.load().then(snapshot=>{
+  if(!item.isConnected||host.parentNode!==item||!core.gameIndex(snapshot)){host.remove();return;}
+  for(const award of api.select(snapshot,id)){
+   const link=api.linkAward(id,award,core.href(id,award.key));
+   if(link)host.append(link);
+  }
+  if(host.childNodes.length)host.hidden=false;else host.remove();
+ }).catch(()=>host.remove());
+}
 let compactDisplayed=false,hallManaged=false;
 function hallTrophy(link,award,isPublic=false){
  const item=el("div","honor-award-item");if(!isPublic)item.dataset.beaguHonorProtected="1";
@@ -372,6 +387,6 @@ function mountCompact(data){
  }
  return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,publicListTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
 bootHall();
 })(window,document);

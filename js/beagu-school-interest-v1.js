@@ -57,7 +57,9 @@
         item.classList.add('beagu-rank-arrival');
         item.style.setProperty('--beagu-rank-delay',String((schools.indexOf(school))*60)+'ms');
       }
-      item.append(link);window.BeaguHonorUI?.historicalList(item,String(school.school_id),verifiedLevel());window.BeaguHonorUI?.listTrophies(item,String(school.school_id),verifiedLevel(),verifiedLevel);list.append(item);
+      item.append(link);window.BeaguHonorUI?.historicalList(item,String(school.school_id),verifiedLevel());list.append(item);
+      if(root.dataset.interestHome==='true'&&topTen)window.BeaguHonorUI?.publicListTrophies(item,String(school.school_id));
+      else window.BeaguHonorUI?.listTrophies(item,String(school.school_id),verifiedLevel(),verifiedLevel);
     }
     message.hidden=schools.length>0;
     if(!schools.length)message.textContent='최근 72시간 급상승 학교가 없습니다.';

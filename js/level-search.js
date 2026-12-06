@@ -890,7 +890,7 @@
       // Only display sanitized summary.metrics released by the signed API.
       for(const metric of Array.isArray(row.summary?.metrics)?row.summary.metrics:[]){
         if(typeof metric?.label!=='string'||typeof metric?.value!=='string')continue;
-        if(metric.factKey==='district_housing_price_mean'&&Number(viewerTier)<2)continue;
+        if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&Number(viewerTier)<2)continue;
         if(Number(viewerTier)===1&&year!==2025&&(metric.key==='percentile'||/백분위/.test(metric.label)))continue;
         if(isDuplicatePublicPercentile(metric,year,publicValue))continue;
         if(metric.label.includes(String(year))&&metric.label.includes('백분위')&&publicValue!==null)
@@ -1027,9 +1027,25 @@
     if(row&&!row.querySelector('.glory-context-tag'))row.hidden=true;
     if(section&&!section.querySelector('.glory-context-row:not([hidden])'))section.hidden=true;
   }
+  function paintSeptemberParticipation(card,result){
+    if(viewerTier!==2||card.dataset.accessLevel!=='2'||document.hidden)return;
+    const row=card.querySelector('[data-beagu-september-participation]');if(!row)return;
+    const values=result?.septemberParticipationRate2023,id=card.dataset.schoolId;
+    const n=values&&Object.hasOwn(values,id)?values[id]:null;
+    const valid=result?.septemberParticipationStatus==='OK'&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
+    row.querySelector('.glory-context-value')?.remove();
+    if(valid)row.append(make('strong','glory-fact-value glory-context-value',n.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%'));
+    row.hidden=!valid;row.dataset.beaguSeptemberState=result?.septemberParticipationStatus==='OK'?'resolved':'unresolved';
+    const section=row.closest('.glory-context');if(section)section.hidden=!section.querySelector('.glory-context-row:not([hidden])');
+  }
   function clearRemoteSchoolDesignations(){
     document.querySelectorAll('[data-beagu-remote-designation]').forEach(hideRemoteDesignation);
+    document.querySelectorAll('.school-card[data-access-level="2"] [data-beagu-september-participation]').forEach(row=>{
+      row.querySelector('.glory-context-value')?.remove();row.hidden=true;row.dataset.beaguSeptemberState='unresolved';
+      const section=row.closest('.glory-context');if(section)section.hidden=!section.querySelector('.glory-context-row:not([hidden])');
+    });
   }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRemoteSchoolDesignations();});
   window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
   window.addEventListener('pagehide',clearRemoteSchoolDesignations);
   window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))clearRemoteSchoolDesignations();});
@@ -1088,7 +1104,9 @@
       }
       updateRank2026Notice(list);
     };
-    const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{})};
+    // Restore only unresolved rows on the existing refresh path (e.g. back/forward cache).
+    const includeSeptember=viewerTier===2&&(includeHousing||[...$('results').querySelectorAll('.school-card')].some(card=>ids.includes(card.dataset.schoolId)&&card.dataset.accessLevel==='2'&&card.querySelector('[data-beagu-september-participation]')?.dataset.beaguSeptemberState!=='resolved'));
+    const payload={schoolIds:ids,viewLevel:viewerTier,...(housingIds.length?{housingSchoolIds:housingIds}:{}),...(includeSeptember?{includeSeptemberParticipation2023:true}:{})};
     return api('percentiles',payload,requestId).then(result=>{
       if(!batchCurrent())return;
       paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
@@ -1105,6 +1123,7 @@
             renderOfficial2026(card,result.official2026?.[id]||null,
               result.official2026_status==='UNAVAILABLE'?'UNAVAILABLE':'OK',list.find(s=>String(s.school_id)===id));
             paintRemoteSchoolDesignation(card,viewerTier===2?result.remoteSchoolDesignations2026?.[id]:undefined);
+            if(includeSeptember&&honorCurrent())paintSeptemberParticipation(card,result);
           }
         }
       }
@@ -1119,6 +1138,7 @@
         if(ids.includes(card.dataset.schoolId)){
           renderOfficial2026(card,null,'UNAVAILABLE',list.find(s=>String(s.school_id)===card.dataset.schoolId));
           paintRemoteSchoolDesignation(card,undefined);
+          if(includeSeptember&&honorCurrent())paintSeptemberParticipation(card,null);
         }
     });
   }

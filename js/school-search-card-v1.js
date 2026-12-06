@@ -186,7 +186,7 @@
   const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
   const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
   promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
-  const participation=el('div','glory-fact glory-context-row');
+  const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','20230904 참여율'));
   if(level!==2){
    promotion.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
@@ -257,7 +257,10 @@
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div','glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
-  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
+  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'));
+  const mbtiValue=el(level===2?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  if(level!==2){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
+  badge.append(mbtiValue);
   mbti.append(badge);
   const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;
