@@ -62,3 +62,7 @@ body.beagu-page-mbti>.beagu-unified-header .beagu-unified-inner>.beagu-unified-n
 }
 @media(max-width:350px){.mbti-brand-word small{display:none}.mbti-grid>details[open]>summary{grid-template-columns:105px minmax(0,1fr)}.mbti-heading .mbti-action-link{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.beagu-page-mbti *, .beagu-page-mbti *::before,.beagu-page-mbti *::after{scroll-behavior:auto!important}}
+
+/* v1.31.06: page-local gallery navigation and interpretive taglines. */
+.mbti-browse-all{display:block;margin:0 0 12px;padding:10px 14px;min-height:44px;border:1px solid var(--court-line,#cbd5e1);border-radius:10px;background:var(--court-card,#fff);color:var(--court-ink,#243b64);font:inherit;font-weight:700;cursor:pointer}.mbti-browse-all[hidden]{display:none}#types{scroll-margin-top:90px}.mbti-grid details[open] summary:after{display:none;content:none}.mbti-grid>details>summary>.mbti-tagline{display:block;font-size:12px;line-height:1.45;font-weight:500;color:#475569;min-height:3em;margin:0 4px}.mbti-grid>details[open]>summary>.mbti-tagline{min-height:0;margin:0;align-self:start}.mbti-grid>details[open]>summary{grid-template-rows:auto auto auto}.mbti-grid>details[open] .mbti-portrait{grid-row:1/4}
+html[data-beagu-theme='dark'] body.beagu-page-mbti .mbti-browse-all{background:var(--court-card,#202e40);color:var(--court-ink,#edf4ff)}
