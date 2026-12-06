@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07.02",
-  "name": "하나의 메뉴",
-  "summary": "하나의 메뉴 · 모바일과 PC 홈 메뉴의 6개 카드 순서·아이콘 통일, 홈 외 PC 상단 6개 메뉴 동일 순서, 모든 공통 헤더에 참여•통계 보완 · 기존 권한 및 링크 보존",
-  "branch": "hotfix/v1.29.07.02-unified-menu",
+  "version": "v1.29.07.04",
+  "name": "소통하는 메뉴",
+  "summary": "소통하는 메뉴 · 데스크톱 홈 외 상단 BEAGU INDEX 영문 로고 및 커뮤니티 추가, 7개 메뉴 한 줄 정렬, 좁은 화면 커뮤니티 아이콘 축약 · 모바일과 홈 메뉴 및 기존 권한 보존",
+  "branch": "hotfix/v1.29.07.04-desktop-community",
   "baseline": {
-    "version": "v1.29.07",
-    "sha": "78eef8965718f17f77179c489fc63a3cb2c2c476"
+    "version": "v1.29.07.02",
+    "sha": "0d2e4820c9667f78668df88db4ad2f6485f5c077"
   },
-  "scope_type": "unified-menu-hotfix",
+  "scope_type": "desktop-community-hotfix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

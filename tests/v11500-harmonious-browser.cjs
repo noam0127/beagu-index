@@ -14,6 +14,7 @@ const labels=['홈','지역검색','학교비교','교직문화 리포트','Q&A'
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.20.10')>=0;
 const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.02')>=0;
+const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=[links[0],links[1],links[2],links[6],links[5],'survey.html',links[9]];
 const mobileLabels=['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
@@ -152,7 +153,7 @@ const server=http.createServer((req,res)=>{
       await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await nav.waitFor({state:'hidden'});
       assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,'rotation restores focus when nav collapses');
      }
-    }else{await nav.waitFor({state:'visible'});if(uiHotfix)assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),(unifiedMenu?mobileVisible.slice(0,6):humanLinks.slice(0,5)),'desktop primary links');}
+    }else{await nav.waitFor({state:'visible'});if(uiHotfix)assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),(unifiedMenu?(desktopCommunity?mobileVisible:mobileVisible.slice(0,6)):humanLinks.slice(0,5)),'desktop primary links');if(desktopCommunity){const geometry=await nav.locator('a:visible').evaluateAll(as=>as.map(a=>{const r=a.getBoundingClientRect();return {y:r.top+r.height/2,left:r.left,right:r.right};}));assert.ok(geometry.every((r,i)=>Math.abs(r.y-geometry[0].y)<=2&&(!i||r.left>=geometry[i-1].right-1)),'desktop seven links on one row '+JSON.stringify(geometry));assert.equal(await nav.locator('[data-v120-menu=community]').getAttribute('target'),'_blank');assert.equal(await nav.locator('[data-v120-menu=community] small').isVisible(),false);}}
     assert.equal(await page.locator('.beagu-header-code').count(),0,file+' no duplicate inline form');
     assert.equal(await page.locator('.beagu-release-panel').count(),0,file+' no debug panel');if(await page.locator('body.beagu-minimal-home').count())assert.equal(await page.locator('[data-stat]').count(),0);
    }

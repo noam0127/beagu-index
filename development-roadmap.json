@@ -3424,6 +3424,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 156,
+      "version": "v1.29.07.04",
+      "name": "소통하는 메뉴",
+      "scope": "소통하는 메뉴 · 데스크톱 홈 외 상단 BEAGU INDEX 영문 로고 및 커뮤니티 추가, 7개 메뉴 한 줄 정렬, 좁은 화면 커뮤니티 아이콘 축약 · 모바일과 홈 메뉴 및 기존 권한 보존",
+      "scope_type": "desktop-community-hotfix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.04-desktop-community",
+      "baseline_sha": "0d2e4820c9667f78668df88db4ad2f6485f5c077",
+      "dependencies": [
+        "v1.29.07.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

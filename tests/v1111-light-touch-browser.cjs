@@ -4,6 +4,7 @@ const {execFileSync}=require('node:child_process');
 const releaseContract=require('./helpers/release-contract.cjs');
 const mobileIntegrated=releaseContract.compare(require('../release-info.json').version,'v1.20.10')>=0;
 const unifiedMenu=releaseContract.compare(require('../release-info.json').version,'v1.29.07.02')>=0;
+const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=['index.html','search.html','statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
 const mobileHidden=['culture-reports.html','faq.html','about.html','ai-guide.html'];
@@ -22,7 +23,7 @@ async function checkMenu(menu,toggle,width,home=false){
    for(const href of [...mobileHidden,...(home?['methodology.html','release-policy.html']:[])])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);
   }
   await pageEscape(toggle,menu);
- }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileVisible.slice(0,6));assert.deepEqual(await menu.locator('a:visible').allTextContents(),['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel]);}}
+ }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),(desktopCommunity?mobileVisible:mobileVisible.slice(0,6)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube']:['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel]));}}
 }
 async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.waitFor({state:'hidden'});}
 
