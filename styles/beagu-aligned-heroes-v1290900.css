@@ -6,7 +6,7 @@ body.beagu-ui-page main > section:is(.beagu-search-hero,.intro,.playground-intro
 }
 body.beagu-ui-page main > section[data-aligned-hero]::after{display:none!important}
 body.beagu-ui-page main > section[data-aligned-hero] > .beagu-hero-copy{display:block!important;min-width:0!important;padding:0!important;margin:0!important;max-width:none!important}
-body.beagu-ui-page main > section[data-aligned-hero] h1{display:block!important;font-size:28px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:-.04em!important;color:inherit!important;margin:0 0 10px!important;max-width:none!important;text-align:left!important;text-wrap:initial!important}
+body.beagu-ui-page main > section[data-aligned-hero] h1{display:block!important;font-size:28px!important;font-weight:800!important;line-height:1.35!important;letter-spacing:-.04em!important;color:inherit!important;margin:0 0 10px!important;max-width:none!important;text-align:left!important;text-wrap:initial!important}
 body.beagu-ui-page main > section[data-aligned-hero] h1 span{display:inline!important;color:inherit!important}
 body.beagu-ui-page main > section[data-aligned-hero] .beagu-hero-lead{display:block!important;font-size:15px!important;font-weight:500!important;line-height:1.55!important;color:#425b75!important;margin:0!important;text-align:left!important;word-break:keep-all;overflow-wrap:anywhere}
 body.beagu-ui-page main > section[data-aligned-hero] > svg{display:block!important;position:static!important;inset:auto!important;transform:none!important;width:68px!important;height:68px!important;max-width:100%!important;opacity:.8!important;color:#5b8dd2!important;pointer-events:none}
