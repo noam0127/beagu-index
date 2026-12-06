@@ -21,3 +21,21 @@ body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt a{color:#2458d
 .beagu-explore-skeleton span+span{width:40%;height:9px}
 @media(max-width:768px){.beagu-region-explore:not([hidden]){grid-template-columns:minmax(0,1fr);gap:6px}}
 @media(prefers-color-scheme:dark){body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt{color:#c5d5e8}body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt a{color:#a9c9ff}.beagu-explore-skeleton span{background:#52667e}}
+
+/* Explicit visual search states; only presentation, no request or permission changes. */
+.beagu-explore-state[data-beagu-explore-state]{box-sizing:border-box;min-width:0;width:100%;border:1px solid #c6d3e3;border-radius:12px;background:#f6f8fc;color:#19334e;padding:18px 12px;gap:8px}
+.beagu-explore-state[data-beagu-explore-state="error"]{border-color:#c89a76;background:#fff7ed;color:#713f12}
+.beagu-explore-state-title{display:block;font-size:1rem;line-height:1.5;font-weight:750;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+.beagu-explore-state-message{font-size:.875rem;line-height:1.65;overflow-wrap:anywhere;word-break:keep-all}
+.beagu-explore-loading>.beagu-explore-state-title{font-size:.875rem;font-weight:600;text-align:center}
+.beagu-explore-skeleton-group{display:grid;gap:8px}
+.beagu-explore-state[data-beagu-explore-state] .beagu-explore-action{min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:8px 14px}
+@media(prefers-color-scheme:dark){
+ .beagu-explore-state[data-beagu-explore-state]{background:#20334c;border-color:#526b89;color:#edf4ff}
+ .beagu-explore-state[data-beagu-explore-state="error"]{background:#392b22;border-color:#b88b60;color:#ffdfb8}
+}
+@media(forced-colors:active){
+ .beagu-explore-state[data-beagu-explore-state]{background:Canvas;color:CanvasText;border-color:CanvasText}
+ .beagu-explore-state[data-beagu-explore-state] .beagu-explore-action{color:ButtonText;border-color:ButtonText}
+ .beagu-explore-skeleton span{border:1px solid CanvasText;background:Canvas}
+}

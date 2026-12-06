@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.01",
-  "name": "조화로운 코트",
-  "summary": "조화로운 코트 · 라이트·다크·시스템 화면 설정과 로컬 저장, 모바일·데스크톱 공통 9점 메뉴·영문 로고·인증 팝업 정렬, 좋아요 포인터 안내 및 공통 화면 대비 개선 · 길을 여는 코트와 기존 권한·게임·서버 유지, 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.01-harmonious-court",
+  "version": "v1.31.11",
+  "name": "섬세한 코트",
+  "summary": "섬세한 코트 · 공통 디자인 3종 묶음(정돈된 코트·편안한 코트·섬세한 코트): 배너 높이 및 글자 확대 대응, 안내문 공통 스타일·가독성, 지역검색 로딩·빈 결과·오류 안내 개선",
+  "branch": "release/v1.31.11-common-design-bundle",
   "baseline": {
-    "version": "v1.31.00.00",
-    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
+    "version": "v1.31.01",
+    "sha": "7bb1f634eb67833fea7e9ea576688add09f0f468"
   },
-  "scope_type": "harmonious-court",
+  "scope_type": "common-design-bundle",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
