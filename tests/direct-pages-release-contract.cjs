@@ -4,7 +4,7 @@ const BASE='a'.repeat(40),DRAFT='b'.repeat(40),OTHER='c'.repeat(40),BLOB='d'.rep
 const version='v1.2.0',summary='정돈 · UI 개선',repo='noam0127/beagu-index';
 const src=fs.readFileSync('supabase/functions/beagu-release-manager-v1/index.ts','utf8');
 const state={id:1,production_sha:BASE,production_version:'old',draft_sha:OTHER,draft_version:'old-draft',draft_summary:'old draft',staging_sha:OTHER,public_data_blob_sha:BLOB};
-const jobs=[],audit=[];let allowMfa=true,allowCI=true,stale=false,handler;
+const jobs=[],audit=[];let allowMfa=true,allowCI=true,stale=false,handler,githubReads=0;
 function query(table){
  let operation='select',value=null,filters=[];
  const rows=()=>table==='beagu_site_release_state_v1'?[state]:table==='beagu_site_release_jobs_v1'?jobs:table==='beagu_admin_accounts'?[{user_id:'owner',role:'owner',enabled:true}]:[];
@@ -18,7 +18,7 @@ function query(table){
  return q;
 }
 const db={from:query,auth:{getUser:async()=>({data:{user:{id:'owner'}},error:null})},rpc:async(name,args)=>{if(name!=="beagu_release_transition_v2")return {data:allowMfa,error:null};const p=args.p_payload;let data;if(args.p_action==="register"){if(state.production_sha!==p.base||state.draft_sha!==p.expected_draft)data={error:"direct_draft_conflict"};else{Object.assign(state,{draft_sha:p.sha,draft_version:p.version,draft_summary:p.summary});data={draft_sha:p.sha}}}else if(args.p_action==="enqueue"){if(jobs.some(j=>["queued","running"].includes(j.status)))data={error:"release_in_progress"};else if(state.production_sha!==p.from_sha||state.draft_sha!==p.to_sha)data={error:"direct_draft_conflict"};else{const j={id:"00000000-0000-0000-0000-000000000001",status:"queued",...p};jobs.push(j);data={id:j.id}}}else if(args.p_action==="complete"){const j=jobs.find(j=>j.id===p.job_id);if(!j||j.status!=="running"||state.production_sha!==j.from_sha)data={error:"stale_production_base"};else{state.production_sha=j.to_sha;state.production_version=j.version;j.status="deployed";data={ok:true,version:j.version}}}return {data,error:null}}};
-const mockFetch=async(url)=>{const p=String(url);
+const mockFetch=async(url)=>{githubReads++;const p=String(url);
  let data;
  if(p.includes('/compare/'))data={status:stale?'diverged':'ahead',merge_base_commit:{sha:BASE},files:[{filename:'index.html'}]};
  else if(p.includes('/contents/release-candidate.json'))data={content:Buffer.from(JSON.stringify({version,summary})).toString('base64')};
@@ -49,6 +49,20 @@ async function call(action,fields={},token=jwt){const headers={'Content-Type':'a
  assert.equal((await call('worker_complete',{job_id:jobs[0].id},'worker.stub.token')).status,200);assert.equal(state.production_sha,DRAFT);assert.equal(jobs[0].status,'deployed');assert.equal((await call('worker_complete',{job_id:jobs[0].id},'worker.stub.token')).status,200);
  jobs.splice(0);jobs.push({id:'00000000-0000-0000-0000-000000000002',action:'stage_apply',target:'staging',to_sha:OTHER,status:'queued'});
  const retired=(await call('worker_next',{head_sha:OTHER,data_blob_sha:BLOB},'worker.stub.token')).body;assert.equal(retired.has_job,false);assert.equal(jobs[0].status,'failed');
+ jobs.splice(0);Object.assign(state,{production_sha:BASE,draft_sha:OTHER,draft_version:'old-draft',draft_summary:'old draft'});
+ const quick={candidate_sha:DRAFT,version,summary,expected_production_sha:BASE,expected_draft_sha:OTHER,confirmed_direct:true};
+ assert.equal((await call('status')).body.quick_apply_v1,true);
+ allowMfa=false;assert.equal((await call('prod_quick_apply',quick)).status,403);allowMfa=true;
+ assert.equal((await call('prod_quick_apply',{...quick,confirmed_direct:false})).status,409);
+ assert.equal((await call('prod_quick_apply',{...quick,expected_draft_sha:DRAFT})).status,409);
+ assert.equal((await call('prod_quick_apply',{...quick,expected_production_sha:OTHER})).status,409);
+ allowCI=false;assert.equal((await call('prod_quick_apply',quick)).body.error,'direct_ci_required');allowCI=true;
+ stale=true;assert.equal((await call('prod_quick_apply',quick)).body.error,'direct_candidate_stale');stale=false;
+ assert.equal((await call('prod_quick_apply',{...quick,summary:'tampered'})).body.error,'direct_version_mismatch');
+ assert.equal(jobs.length,0);assert.equal(state.draft_sha,OTHER);
+ const before=githubReads;assert.equal((await call('prod_quick_apply',quick)).status,202);assert.equal(githubReads-before,3);
+ assert.equal(jobs.length,1);assert.equal(jobs[0].to_sha,DRAFT);assert.equal(state.production_sha,BASE);
+ assert.equal((await call('prod_quick_apply',quick)).body.error,'release_in_progress');assert.equal(jobs.length,1);
  const ui=fs.readFileSync('js/beagu-admin-updates-v1.js','utf8');new vm.Script(ui);assert.match(ui,/request\("prod_direct_apply"/);assert.match(ui,/readyKey===key/);assert.match(ui,/\|\|!ready\|\|/);assert.match(ui,/confirmed_direct:true/);
  console.log('PASS: owner MFA, legacy rejection, exact CI and SHA, draft conflict, registration without publication, confirmed queue, staging retirement, UI fail-closed contract');
 })().catch(e=>{console.error(e);process.exitCode=1});

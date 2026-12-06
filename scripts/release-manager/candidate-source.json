@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.03",
-  "name": "신속한 검증",
-  "summary": "신속한 검증 · 실제 변경 내용으로 저위험 메타·검토된 색상·소개 문구 검사 범위 차등화 · 기존 승인·정확 SHA·인증·개인정보 필수 게이트 유지",
-  "branch": "release/v1.32.03-reviewed-scope-771a442",
+  "version": "v1.32.04",
+  "name": "거침없는 코트",
+  "summary": "거침없는 코트 · 간편 업데이트 서버 검증 중복 제거 및 단일 승인 요청 · 기존 MFA·정확 SHA·CI·복구·단일 발행 유지",
+  "branch": "feature/v1.32.04-unblocked-release",
   "baseline": {
-    "version": "v1.32.02.01",
-    "sha": "771a442471ff7afe771e3c218ebf257120a003ab"
+    "version": "v1.32.03",
+    "sha": "f90680ac2f2fc02c51a4ed2a64fa39d46573bb31"
   },
-  "scope_type": "ci-efficiency",
+  "scope_type": "release-controller-security",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
