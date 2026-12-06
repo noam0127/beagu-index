@@ -2,6 +2,9 @@ name: v1.21 games-challenge validation
 on:
   pull_request:
     branches: ['release/base-pages-v121*']
+concurrency:
+  group: v121-games-challenge-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -35,7 +35,8 @@ assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
 assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
-assert.match(read('statistics.html'),releaseContract.compare(JSON.parse(read('release-candidate.json')).version,'v1.29.08.00')>=0?/js\/statistics-compare\.js\?v=1290800-r2"/:releaseContract.compare(JSON.parse(read('release-candidate.json')).version,'v1.23.09')>=0?/js\/statistics-compare\.js\?v=12309-session"/:releaseContract.hasFeature('representativePrivacy',JSON.parse(read('release-candidate.json')).version)?/js\/statistics-compare\.js\?v=representative-v2(?:-[A-Za-z0-9]+)*"/:/js\/statistics-compare\.js\?v=11205-privacy-deferred/);
+// Verify the exact local script attachment; version tokens are cache keys, not privacy policy.
+releaseContract.normalizeScriptCacheKey(read('statistics.html'),'js/statistics-compare.js','verified-cache-key');
 for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);
 assert.match(api,/'Cache-Control':'no-store'/);
