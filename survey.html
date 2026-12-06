@@ -28,7 +28,6 @@
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
 .survey-panel .tc-hero{background:#f3f6fd;border:1px solid #dce5f5;border-radius:18px;padding:clamp(16px,4vw,26px)}
 .survey-panel .tc-kicker{font-size:13px;font-weight:800;color:#3155b9;margin:0 0 10px;line-height:1.5}
-#tc-status{display:inline-block;margin-left:6px;font-size:11px;color:#52647d}
 .survey-panel #tc-title{font-size:clamp(26px,6vw,38px);line-height:1.3;letter-spacing:-.045em;margin:0 0 12px;word-break:keep-all}
 .survey-panel .tc-actions{display:grid;gap:9px;margin-top:18px}
 .survey-panel .tc-actions a,.survey-panel .tc-actions button{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#3458c8;color:white;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;line-height:1.5;word-break:keep-all}
@@ -145,7 +144,7 @@
 
 <main class="survey-panel" id="main-content">
 <section class="tc-hero" aria-labelledby="tc-title">
-<p class="tc-kicker">2026 배구지수 교직문화 조사 <span id="tc-status">종료 예정일 안내</span></p>
+<p class="tc-kicker">2026 배구지수 교직문화 조사</p>
 <h1 id="tc-title">선생님의 학교는<br>어떤 학교인가요?</h1>
 <p id="tc-intro">선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.</p>
 <p id="referralNotice" role="status" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 인증 연결에 문제가 발생했습니다. 일반 설문은 아래에서 참여할 수 있습니다.</p>
@@ -220,7 +219,7 @@ function daysUntil(now){return Math.max(0,Math.floor((close-1+kst)/dayMs)-Math.f
 function paint(){
  const confirmed=level==='1'||level==='2';
  el('tc-dashboard').dataset.tier=level;
- el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'혼자의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
+ el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'한 명의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
  el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님이 이어주신 목소리들이 대한민국 초등학교의 오늘을 기록하고 있습니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
  form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent=confirmed?'2026 공식 설문 바로가기 ↗':'2026 공식 설문 참여하기 ↗';
  share.hidden=closed||!confirmed;share.textContent=level==='2'?'더 많은 동료에게 조사 알리기 ↗':'동료 선생님께 조사 알리기 ↗';
@@ -228,7 +227,7 @@ function paint(){
  auth.hidden=closed||level!=='0';duplicate.hidden=closed||!confirmed;
  if(closed||!confirmed){el('tc-share-fallback').hidden=true;el('tc-share-status').textContent='';}
 }
-function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);el('tc-dday').textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;el('tc-status').textContent=closed?'종료 예정일 경과':'조사 진행 기간';paint();}
+function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);el('tc-dday').textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;paint();}
 function sync(){const badge=el('beaguLevelState');const raw=badge?.dataset.level;level=/^[012]$/.test(raw||'')?raw:'checking';if(level==='2'&&badge?.dataset.provisional==='true')level='1';dateRefresh();}
 window.addEventListener('beagu:level-state-updated',sync);
 window.addEventListener('beagu:participation-logged-out',()=>{level='0';dateRefresh();});
