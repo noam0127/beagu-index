@@ -155,6 +155,10 @@ if(manual){
   assert.match(cultureApi,/if\(Number\(session.access_level\)!==2\)return send/);
   assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
  }
+ // Verified 2023 9·4 participation is a Lv.2 school fact, not a public survey response.
+ assert.ok(api.includes("['district_housing_price_mean','september_participation_rate'].includes(fact_key)?2:"));
+ assert.ok(api.includes("if(k==='september_participation_rate'&&(level!==2||y!==2025||Number(fact.source_year)!==2023||unit!=='%'||fact.fact_value==null||n>100))continue;"));
+ assert.ok(report.includes("if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&requested!==2)continue;"));
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);
