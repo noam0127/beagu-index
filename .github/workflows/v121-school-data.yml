@@ -171,7 +171,15 @@ jobs:
       - run: node tests/school-facilities-v11126.mjs
       - run: node tests/school-facts-v112011.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - name: Reuse runner Chromium when available; pinned fallback
+        run: |
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          else
+            timeout 120s npx playwright install --with-deps chromium
+          fi
       - run: node tests/school-facilities-browser-v11126.mjs
       - run: node tests/school-facts-browser-v112011.mjs
   school-likes-validation__fixture:

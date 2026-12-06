@@ -392,6 +392,7 @@ jobs:
         run: |
           node tests/v121-ci-policy.cjs
           node tests/script-cache-contract.cjs
+          node tests/ci-efficiency-contract.cjs
           node tests/v121-admin-ci-compatibility.cjs
       - name: Verify exact six-run release evidence and live baseline (read only)
         env:
