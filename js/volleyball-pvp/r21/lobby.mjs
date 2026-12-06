@@ -8,7 +8,12 @@ export function mountLobby({root,controller,onSolo=()=>{}}){
  const run=a=>controller.run(a,{roomId:controller.state().room?.roomId});
  const solo=action("solo","💻 컴퓨터와 대결",async()=>{if(!controller.state().room||await run("home"))onSolo();});
  const random=action("random","👥 사람과 대결",()=>controller.run("random"));
- for(const [b,sub] of [[solo,"혼자서 즐기는 경기"],[random,"전국 선생님 랜덤 매칭"]]){b.setAttribute("class","duel-choice");const detail=node("small",sub);detail.setAttribute("class","duel-choice-detail");b.append(detail);}
+ for(const [b,emoji,label,sub,cta] of [[solo,"💻","컴퓨터와 대결","혼자서 즐기는 경기","▶ PLAY"],[random,"👥","사람과 대결","전국 선생님 랜덤 매칭","▶ MATCH"]]){
+  b.setAttribute("class","duel-choice");b.setAttribute("aria-label",label+" · "+sub);b.textContent="";
+  const icon=node("span",emoji),name=node("strong",label),detail=node("small",sub),start=node("span",cta);
+  icon.setAttribute("class","duel-choice-icon");icon.setAttribute("aria-hidden","true");
+  name.setAttribute("class","duel-choice-name");detail.setAttribute("class","duel-choice-detail");start.setAttribute("class","duel-choice-start");start.setAttribute("aria-hidden","true");b.append(icon,name,detail,start);
+ }
  const cancel=action("cancel","대기·대결 취소",()=>run("cancel"));
  root.append(title,solo,random,status,labels,notice,cancel);
  const errors={connection_failed:"상대 연결이 끊겼습니다. 다시 참가해 주세요.",rate_limited:"요청이 많습니다. 잠시 후 다시 선택해 주세요.",capacity:"대기방이 가득 찼습니다.",school_unavailable:"학교를 다시 선택해 주세요.",invalid_session:"참가 시간이 만료됐습니다. 학교를 다시 선택해 주세요.",room_unavailable:"경기가 끝났습니다. 다시 참가해 주세요."};
