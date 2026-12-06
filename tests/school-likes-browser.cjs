@@ -36,8 +36,10 @@ async function open(t,mobile=false){
  const geometry=await p.locator('.school-count-pair').first().evaluate(n=>{const h=n.querySelector('.school-like-button').getBoundingClientRect(),v=n.querySelector('.school-view-count').getBoundingClientRect();return {sameLine:Math.abs((h.top+h.bottom)/2-(v.top+v.bottom)/2)<2,ordered:h.right<=v.left+1,wrap:getComputedStyle(n).flexWrap,direction:getComputedStyle(n).flexDirection}});assert.deepEqual(geometry,{sameLine:true,ordered:true,wrap:'nowrap',direction:'row'});
  return {ctx,p,hearts};
 }
-const first=await open('',true);assert.equal(await first.hearts.first().isDisabled(),true);assert.equal(await first.p.locator('.school-like-count').first().innerText(),'0');
-const lower=await open(d);assert.equal(await lower.hearts.first().isDisabled(),true);
+const first=await open('',true);assert.equal(await first.hearts.first().isEnabled(),true);assert.equal(await first.hearts.first().getAttribute('data-like-locked'),'true');assert.equal(await first.p.locator('.school-like-count').first().innerText(),'0');
+await first.hearts.first().tap();assert.equal(await first.p.locator('#beaguSchoolLikeGuide').isVisible(),true);assert.equal(await first.p.locator('#beaguSchoolLikeGuide').innerText(),'레벨 2부터 좋아요를 누를 수 있어요.');assert.equal(writes,0);
+const lower=await open(d,true);assert.equal(await lower.hearts.first().isEnabled(),true);assert.equal(await lower.hearts.first().getAttribute('data-like-locked'),'true');await lower.hearts.first().tap();assert.equal(await lower.p.locator('#beaguSchoolLikeGuide').isVisible(),true);assert.equal(await lower.p.locator('#beaguSchoolLikeGuide').innerText(),'레벨 2부터 좋아요를 누를 수 있어요.');assert.equal(writes,0);
+const desktopLower=await open(d);await desktopLower.hearts.first().hover();assert.equal(await desktopLower.hearts.first().getAttribute('title'),'레벨 2부터 좋아요를 누를 수 있어요.');await desktopLower.hearts.first().click();assert.equal(writes,0);await desktopLower.ctx.close();
 const earned=await open(a,true);assert.equal(await earned.hearts.first().isEnabled(),true);
 await earned.hearts.first().tap();await earned.p.waitForFunction(()=>[...document.querySelectorAll('[data-school-like-id]')].every(b=>b.getAttribute('aria-pressed')==='true'&&b.disabled&&b.querySelector('.school-like-count').textContent==='1'));
 assert.equal(writes,1);
@@ -51,7 +53,7 @@ let release;hold={wait:new Promise(r=>release=r)};const before=requests.length;
 await earned.p.evaluate(()=>{void BeaguSchoolLikes.refreshCards()});await earned.p.waitForTimeout(150);assert(requests.length>before);
 await earned.p.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('beagu:level-state-change'))},key);
 await earned.p.waitForFunction(()=>document.querySelector('[data-school-like-id]').getAttribute('aria-pressed')==='false');
-release();await earned.p.waitForTimeout(100);assert.equal(await earned.hearts.first().getAttribute('aria-pressed'),'false');assert.equal(await earned.hearts.first().isDisabled(),true);
+release();await earned.p.waitForTimeout(100);assert.equal(await earned.hearts.first().getAttribute('aria-pressed'),'false');assert.equal(await earned.hearts.first().isEnabled(),true);assert.equal(await earned.hearts.first().getAttribute('data-like-locked'),'true');await earned.hearts.first().tap();assert.equal(await earned.p.locator('#beaguSchoolLikeGuide').isVisible(),true);assert.equal(writes,2);
 for(const item of [first,lower,earned,second,different])await item.ctx.close();
 console.log('PASS actual Chromium heart placement, Lv0/Lv1 read-only, mobile/desktop likes, cross-device identity, public sort pagination and stale logout response');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
