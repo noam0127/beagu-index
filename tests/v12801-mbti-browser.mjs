@@ -65,6 +65,9 @@ for(const engine of [chromium,webkit]){
    assert.equal(await page.evaluate(()=>location.hash),'');
    await page.locator('#INTP summary').click();
    await page.waitForFunction(()=>document.getElementById('INTP').open);
+   // Native details toggle is delivered asynchronously; wait for the rendered control.
+   await page.locator('#mbtiBrowseAll').waitFor({state:'visible'});
+   assert.equal(await page.locator('.mbti-grid details[open]').count(),1);
    assert.equal(await page.locator('#mbtiBrowseAll').isVisible(),true);
    await page.waitForTimeout(100);
    assert.equal(await page.evaluate(()=>window.fixtureCalls),before);
