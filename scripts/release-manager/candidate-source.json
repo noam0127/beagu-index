@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.01",
-  "name": "다시 만나는 코트",
-  "summary": "다시 만나는 코트 · 학교별 공개 조사 참여 링크 복사·QR코드 및 다년도 기록 안내 · 기존 참여 안내와 인증·자료 공개 기준 유지",
-  "branch": "release/v1.32.01-record-return-integrated-1ec286b",
+  "version": "v1.32.02",
+  "name": "이어지는 물길",
+  "summary": "이어지는 물길 · 2026 시간당 자동 집계·기존 VI13 비공개 저장 경로·MBTI 시트 기록·발행 전 학교 집단 보존 검사 통합 · 실제 설치 및 발행 검증 별도",
+  "branch": "release/v1.32.02-waterway-integrated-2dd6f31",
   "baseline": {
-    "version": "v1.32.00",
-    "sha": "1ec286b6291547c65912a209be7dc17aef084355"
+    "version": "v1.32.01",
+    "sha": "2dd6f31430dd5a6bef265bd638dd5f6471932dcf"
   },
-  "scope_type": "common-design-bundle",
+  "scope_type": "data-automation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
