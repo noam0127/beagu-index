@@ -29,7 +29,7 @@ function changed(root){
   if(process.env.CANDIDATE_SHA&&process.env.CANDIDATE_SHA!==head)return null;
   git('merge-base','--is-ancestor',base,head);
   if(git('status','--porcelain','--untracked-files=no').trim())return null;
-  return git('diff','--name-only','-z',base,head).split('\0').filter(Boolean);
+  return git('diff','--no-renames','--name-only','-z',base,head).split('\0').filter(Boolean);
  }catch{return null;}
 }
 function landingPlan(paths,webkit=false){

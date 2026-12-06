@@ -3680,15 +3680,38 @@
     },
     {
       "order": 167,
-      "version": "v1.32.00",
-      "name": "효율적인 코트",
-      "scope": "효율적인 코트 · 구형 캐시 키 고정 검사 개선 및 PR별 오래된 검증 실행 취소 · 6개 CI·필수 인증·개인정보·최종 운영 SHA 검증 유지",
-      "scope_type": "ci-efficiency",
+      "version": "v1.31.01",
+      "name": "조화로운 코트",
+      "scope": "조화로운 코트 · 라이트·다크·시스템 화면 설정과 로컬 저장, 모바일·데스크톱 공통 9점 메뉴·영문 로고·인증 팝업 정렬, 좋아요 포인터 안내 및 공통 화면 대비 개선 · 길을 여는 코트와 기존 권한·게임·서버 유지, 신규 CI·Chromium 없음",
+      "scope_type": "harmonious-court",
       "status": "CANDIDATE_CI_PENDING",
-      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "branch": "feature/v1.31.01-harmonious-court",
       "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
       "dependencies": [
         "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 168,
+      "version": "v1.32.00",
+      "name": "효율적인 코트",
+      "scope": "효율적인 코트 · PR별 중복 실행 취소·캐시 키 계약 개선·기존 Chromium 재사용·동일 범위 중복 검사 제거 · WebKit·필수 인증·최종 SHA 검증 유지",
+      "scope_type": "ci-efficiency",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.00-ci-efficiency-independent",
+      "baseline_sha": "7bb1f634eb67833fea7e9ea576688add09f0f468",
+      "dependencies": [
+        "v1.31.01"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",

@@ -8,7 +8,8 @@ function plan(){
  if(!SHA.test(base)||!SHA.test(head))throw Error('invalid baseline/head');
  if(process.env.CANDIDATE_SHA&&process.env.CANDIDATE_SHA!==head)throw Error('checkout mismatch');
  execFileSync('git',['merge-base','--is-ancestor',base,head]);
- const paths=git('diff','--name-only','-z',base,head).split('\0').filter(Boolean);
+ if(git('status','--porcelain','--untracked-files=no').trim())throw Error('tracked candidate drift');
+ const paths=git('diff','--no-renames','--name-only','-z',base,head).split('\0').filter(Boolean);
  return {head,base,paths,...select(paths)};
 }
 if(require.main===module){

@@ -30,3 +30,19 @@ for(const p of ['tests/school-facilities-browser-v11126.mjs','tests/school-facts
 }
 assert.match(read('.github/workflows/v121-browser-ui.yml'),/webkit/);
 console.log('PASS same-scope duplicate ownership, future regression, reusable Chromium and pinned fallback, WebKit preserved');
+
+const ui=read('.github/workflows/v121-browser-ui.yml'),uiJob=jobs(ui,'browser_combined');
+selected(uiJob);
+assert.match(uiJob,/timeout 180s npx playwright install --with-deps webkit/);
+assert.match(uiJob,/timeout 180s npx playwright install --with-deps chromium webkit/);
+assert.match(uiJob,/BEAGU_CHROMIUM_PATH=\$browser/);
+for(const p of ['scripts/test-school-first-landing.cjs','scripts/test-participation-browser.cjs','tests/v12301-geography-browser.mjs','tests/v12801-mbti-browser.mjs']){
+ const code=read(p);assert.match(code,/BEAGU_CHROMIUM_PATH/);
+ if(p.endsWith('.mjs'))assert.match(code,/engine===chromium&&process\.env\.BEAGU_CHROMIUM_PATH/);
+}
+assert.match(uiJob,/node scripts\/test-school-first-landing\.cjs --webkit/);
+for(const p of ['scripts/release-manager/ci-v121-scope.cjs','tests/helpers/browser-matrix-v122.cjs']){
+ assert.match(read(p),/git\('diff','--no-renames','--name-only','-z',base,head\)/);
+ assert.match(read(p),/git\('status','--porcelain','--untracked-files=no'\)/);
+}
+console.log('PASS UI Chromium reuse, separate pinned WebKit and fail-closed rename/drift handling');

@@ -8,7 +8,7 @@ const pageSource=read('js/mbti-evidence-page-v12801.mjs');
 assert.equal(pageSource.split('const ENABLE_REVIEW_VIEW=true;').length,2);
 const sample={status:'ready',level:2,edition:'2026:1001:30',asOf:'2026-01-01',source:'registered_2026_edited_sheet',classifiedSchools:30,types:{ISFP:{schools:15,satisfaction:{schools:12,mean:4},retention:null,features:[{questionId:'Q01',row:-1,question:'가상 문항',choice:'그렇다',kind:'school_weighted_choice_rate',schools:12,mean:60,overall:50}]}}};
 for(const engine of [chromium,webkit]){
- const browser=await engine.launch({headless:true});
+ const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:844}});
@@ -37,12 +37,16 @@ for(const engine of [chromium,webkit]){
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://fixture.invalid/school-mbti.html#ISFP');
    assert.equal(await page.locator('.mbti-grid details[id]').count(),16,JSON.stringify(errors));
    assert.equal(await page.locator('.mbti-grid summary svg image').count(),16);
-   assert.equal(await page.locator('.mbti-brand-mark svg').count(),1);
+   assert.equal(await page.locator('.beagu-unified-brand.beagu-wordmark').count(),1);
+   assert.equal(await page.locator('.beagu-unified-brand .beagu-unified-name').textContent(),'BAEGUINDEX');
+   assert.equal(await page.locator('.mbti-brand-mark svg').count(),0);
    assert.equal(await page.locator('.mbti-action-link').getAttribute('href'),'search.html');
    const sprite=await page.evaluate(async()=>{const img=new Image();img.src='assets/baegu-mbti-teachers-v1290602.webp';await img.decode();return [img.naturalWidth,img.naturalHeight]});
    assert.deepEqual(sprite,[1024,704]);
    assert.deepEqual(await page.locator('.mbti-grid details').evaluateAll(cards=>cards.map(c=>c.id)),["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"]);
-   if(width===390){await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');await page.locator('#beagu-nav-toggle').click();}
+   await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
+   const setting=page.locator('#beaguThemeMode');await setting.selectOption('dark');assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'dark');await setting.selectOption('light');assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');await setting.selectOption('system');assert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'system');
+   await page.locator('#beagu-nav-toggle').click();
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
    assert.deepEqual(errors,[]);

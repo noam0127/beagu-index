@@ -6,7 +6,7 @@ const html=read('school-report.html'),start=html.indexOf('  function ordinalChoi
 const visual=html.slice(start,html.indexOf('  // 반복된 응답 방법',start));
 const style=Array.from(html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g),m=>m[1]).join('\n');
 for(const engine of [chromium,webkit]){
- const b=await engine.launch({headless:true});
+ const b=await engine.launch({headless:true,...(engine===chromium&&process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
  const page=await b.newPage({viewport:{width:390,height:844}});
  await page.route('**/*',r=>r.abort());

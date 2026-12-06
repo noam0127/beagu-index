@@ -19,3 +19,5 @@ body.beagu-page-report .school-hero .hero-top>.court-hero-right{flex:0 0 auto;di
 
 .school-like-button[data-like-locked=true]{cursor:help;pointer-events:auto!important;touch-action:manipulation}
 .school-like-guide{position:fixed;z-index:2147483000;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:#253548;color:#fff;box-shadow:0 4px 18px #0003;font:600 14px/1.5 system-ui,sans-serif;text-align:center;white-space:normal;pointer-events:none}.school-like-guide[hidden]{display:none!important}
+
+.school-like-guide.school-like-guide-pointer{bottom:auto;transform:none;padding:7px 10px;border-radius:7px;font-size:12px;max-width:calc(100vw - 16px);text-align:left}
