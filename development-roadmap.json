@@ -3907,6 +3907,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 177,
+      "version": "v1.32.04",
+      "name": "거침없는 코트",
+      "scope": "거침없는 코트 · 간편 업데이트 서버 검증 중복 제거 및 단일 승인 요청 · 기존 MFA·정확 SHA·CI·복구·단일 발행 유지",
+      "scope_type": "release-controller-security",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/v1.32.04-unblocked-release",
+      "baseline_sha": "771a442471ff7afe771e3c218ebf257120a003ab",
+      "dependencies": [
+        "v1.32.02.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
