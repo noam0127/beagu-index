@@ -237,6 +237,23 @@ function listTrophies(item,id,level,currentLevel){
   if(!wireTrophies(host,id,snapshot,level))host.remove();
  }).catch(()=>host.remove());
 }
+// Public home TOP10 game awards; never reads protected survey records.
+function publicListTrophies(item,id){
+ if(!item||!core.idOK(id))return;
+ const api=root.BeaguGameRankSnapshot,reader=root.BeaguOfficialSchoolRankReader,medals=root.BeaguGameMedals;
+ if(!api?.createLoader||typeof reader!=="function"||!medals?.select||!medals?.linkAward)return;
+ if(item.querySelector(":scope > .beagu-public-game-trophies"))return;
+ const host=el("span","beagu-honor-list-slot beagu-game-medals beagu-public-game-trophies");host.hidden=true;item.append(host);
+ if(!publicHallRankLoader)publicHallRankLoader=api.createLoader(reader);
+ void publicHallRankLoader.load().then(snapshot=>{
+  if(!item.isConnected||host.parentNode!==item)return;
+  for(const award of medals.select(snapshot,id)){
+   const link=medals.linkAward(id,award,core.href(id,award.key));
+   if(link){link.href="arcade-history.html?rank="+encodeURIComponent(award.key);host.append(link);}
+  }
+  if(host.childNodes.length)host.hidden=false;else host.remove();
+ }).catch(()=>host.remove());
+}
 let compactDisplayed=false,hallManaged=false;
 function hallTrophy(link,award,isPublic=false){
  const item=el("div","honor-award-item");if(!isPublic)item.dataset.beaguHonorProtected="1";
@@ -372,6 +389,6 @@ function mountCompact(data){
  }
  return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,publicListTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
 bootHall();
 })(window,document);
