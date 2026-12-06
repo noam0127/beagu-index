@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.29.07",
-  "name": "초대하는 코트",
-  "summary": "초대하는 코트 · 지정 상대·랜덤 1:1 대결, 최대 10경기 및 대기열·재대결, 25점 선취·승자 포인트 2배, 기존 컴퓨터 대결 유지. Apps Script 대신 기존 Supabase의 격리 매칭 테이블 1개와 기존 기록 서버 v35 연동. 실제 세션·학교 선택·친구방 생성 확인, 두 기기 경기와 실제 포인트 적립 미검증. 신규 RPC·CI·Chromium·Vercel 없음.",
-  "branch": "dev/v1.29.07-invite-court-r33",
+  "version": "v1.29.07.02",
+  "name": "터치하는 코트",
+  "summary": "터치하는 코트 · 게임 시작 통합·명예의 전당 2열·실제 학교선택 팝업·코트 직접 터치/드래그 조작·모바일 조작판 삭제·매칭 후 경기 시작 안내. 기존 초대 안내 패치 포함.",
+  "branch": "hotfix/v1.29.07.02-touch-court",
   "baseline": {
-    "version": "v1.29.06.04",
-    "sha": "da0bd64bf8d120220dc0b38d96c4c95e45a93fb3"
+    "version": "v1.29.07",
+    "sha": "78eef8965718f17f77179c489fc63a3cb2c2c476"
   },
-  "scope_type": "volleyball-pvp-initial-release",
+  "scope_type": "volleyball-pvp-touch-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
