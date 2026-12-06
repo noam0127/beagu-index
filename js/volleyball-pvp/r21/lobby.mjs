@@ -1,7 +1,7 @@
 export function mountLobby({root,controller,copy,gameOrigin="",invitePath="/teacher-volleyball-duel.html",incoming=null,onHome=()=>{},onSolo=()=>{}}){
  const doc=root.ownerDocument,node=(tag,label)=>{const n=doc.createElement(tag);n.textContent=label;return n;};
  const title=node("h2","어떤 상대와 대결할까요?"),status=node("p","학교를 선택하세요"),labels=node("p",""),notice=node("p","");status.setAttribute("role","status");notice.setAttribute("aria-live","polite");
- let linkPending=incoming;const buttons={};
+ let linkPending=incoming,phase="idle";const buttons={};
  const action=(id,label,fn)=>{const b=node("button",label);b.type="button";b.addEventListener("click",async()=>{await fn();render();});buttons[id]=b;return b;};
  const run=(a)=>controller.run(a,{roomId:controller.state().room?.roomId});
  const solo=action("solo","컴퓨터와 대결",async()=>{if(!controller.state().room||await run("home"))onSolo();});
@@ -22,12 +22,12 @@ export function mountLobby({root,controller,copy,gameOrigin="",invitePath="/teac
   const s=controller.state(),r=s.room,active=r&&["waiting","queued","paired"].includes(r.status),finished=r?.status==="finished",rem=r?.rematch,available=finished&&rem&&!rem.closed&&!rem.opponentGone&&Date.now()<rem.until;
   const failed=["timeout","failed","disconnected","channel_error","signal_error","connection_lost","closed"].includes(s.connection);
   labels.textContent=(s.school||"학교 미선택")+" VS "+(r?.opponentSchool||"상대 대기 중");
-  status.textContent=failed?"상대와 연결하지 못했습니다. 취소 후 다시 참가하거나 컴퓨터와 대결하세요.":r?.status==="paired"?(s.connection==="connecting"?"상대와 경기 연결 중 · 두 기기에서 화면을 유지해 주세요":s.connection==="connected"?"상대 연결 완료 · 경기 준비 중":"상대 연결 준비 중"):r?.status==="queued"?"현재 10경기 진행 중 · 대기 "+r.queuePosition+"번":r?.status==="waiting"?"상대 선생님을 기다리는 중":finished?(available?(rem.mine?"내 동의 완료 · 상대 응답 대기":rem.other?"상대가 재대결을 원합니다":"재대결 여부를 선택하세요"):"재대결 요청 종료 · 새로운 상대 선택 가능"):r?.status==="expired"?"참가 시간이 만료됐습니다. 다시 대결할 수 있어요.":r?.status==="cancelled"?"경기가 취소됐습니다.":s.school?(linkPending?"학교 선택 완료 · 아래 참가 버튼을 눌러 주세요":"대전 상대를 선택하세요"):(linkPending?"초대받은 대결입니다. 먼저 학교를 선택하세요":"학교를 선택하세요");
+  status.textContent=failed?"상대와 연결하지 못했습니다. 취소 후 다시 참가하거나 컴퓨터와 대결하세요.":r?.status==="paired"?(phase==="playing"?"경기 중":phase==="finished"?"경기 종료 · 공식 기록 확인 중":"매칭되었습니다! 게임 시작까지 잠시 기다려 주세요. 두 기기에서 화면을 유지해 주세요."):r?.status==="queued"?"현재 10경기 진행 중 · 대기 "+r.queuePosition+"번":r?.status==="waiting"?"상대 선생님을 기다리는 중":finished?(available?(rem.mine?"내 동의 완료 · 상대 응답 대기":rem.other?"상대가 재대결을 원합니다":"재대결 여부를 선택하세요"):"재대결 요청 종료 · 새로운 상대 선택 가능"):r?.status==="expired"?"참가 시간이 만료됐습니다. 다시 대결할 수 있어요.":r?.status==="cancelled"?"경기가 취소됐습니다.":s.school?(linkPending?"학교 선택 완료 · 아래 참가 버튼을 눌러 주세요":"대전 상대를 선택하세요"):(linkPending?"초대받은 대결입니다. 먼저 학교를 선택하세요":"학교를 선택하세요");
   notice.textContent=errors[s.error]||s.error||"";
   for(const b of Object.values(buttons))b.disabled=s.busy;
   random.hidden=friend.hidden=!s.school||!!active;random.textContent=finished?"새로운 랜덤 상대와 대결":"랜덤 상대와 1:1 대결";friend.hidden=friend.hidden||finished;
   solo.hidden=!!active;join.hidden=!s.school||!linkPending||!!active;recruit.hidden=!s.canRecruit;share.hidden=!(active&&r.status==="waiting"&&s.invite);share.textContent=r?.mode==="random"?"인디 라운지 모집 문구 복사":"초대 링크 복사";
   cancel.hidden=!active;again.hidden=!available||rem.mine;again.textContent=rem?.other?"재대결 수락":"같은 상대와 다시 대결";withdraw.hidden=!available||!rem.mine;decline.hidden=!available;home.hidden=!s.school||!!active;
  }
- render();return {render,selectSchool:async schoolId=>{const ok=await controller.run("school",{schoolId});render();return ok;}};
+ render();return {render,setPhase(value){phase=value;render();},selectSchool:async schoolId=>{const ok=await controller.run("school",{schoolId});render();return ok;}};
 }

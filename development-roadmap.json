@@ -3401,6 +3401,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 155,
+      "version": "v1.29.07.02",
+      "name": "터치하는 코트",
+      "scope": "터치하는 코트 · 게임 시작 통합·명예의 전당 2열·실제 학교선택 팝업·코트 직접 터치/드래그 조작·모바일 조작판 삭제·매칭 후 경기 시작 안내. 기존 초대 안내 패치 포함.",
+      "scope_type": "volleyball-pvp-touch-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "hotfix/v1.29.07.02-touch-court",
+      "baseline_sha": "78eef8965718f17f77179c489fc63a3cb2c2c476",
+      "dependencies": [
+        "v1.29.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
