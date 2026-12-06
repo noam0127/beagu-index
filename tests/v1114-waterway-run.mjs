@@ -10,6 +10,7 @@ const sql=read('supabase/2026-waterway-run-telemetry-v1.sql');
 const reports=[],scope={Logger:{log(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}};
 vm.createContext(scope);vm.runInContext(gs,scope);
 const realQuestionRefresh=scope.refreshBeagu2026QuestionResults;
+const realQuestionSend=scope.beagu26SendQuestionSnapshot;
 scope.beagu26SendRunReport=r=>reports.push(JSON.parse(JSON.stringify(r)));
 scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
 scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
@@ -79,7 +80,7 @@ console.log('PASS: bounded private heartbeat, safe reason codes, failure isolati
  const calls=[];
  props.clear();
  scope.Utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:()=>[1,2,3]};
- scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'test',schools:[]},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
+ scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'test',schools:[{school_id:'A000001'}]},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
  scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
  let code=200,responseBody={ok:true,status:'PUBLISHED'};
  scope.UrlFetchApp={fetch:()=>{calls.push(1);return {getResponseCode:()=>code,getContentText:()=>JSON.stringify(responseBody)}}};
@@ -94,7 +95,7 @@ console.log('PASS: bounded private heartbeat, safe reason codes, failure isolati
  assert.equal(publish(),'UNCONFIRMED');
  assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
  props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
- responseBody={ok:true,status:'PUBLISHED'};
+ responseBody={ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:1};
  assert.equal(publish(),'PUBLISHED');
  assert.equal(publish(),'ACKNOWLEDGED_UNCHANGED');
  assert.equal(calls.length,3);
@@ -182,3 +183,33 @@ assert.equal(missing.publishableKeyConfigured,false);
 assert.equal(missing.ingestTokenConfigured,false);
 assert.equal(missing.localAutoPublishEnabled,false);
 console.log('PASS: installation preflight is read-only, owner-scoped and secret-free');
+
+// Require the actual publisher's registration evidence; cached ACK is never
+// written for malformed success or an unchanged response without a new edition.
+props.clear();props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
+scope.UrlFetchApp={fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(responseBody)})};
+scope.Logger={log(){}};
+for(const value of [
+ {ok:true,status:'PUBLISHED'},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:2},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:2',schools:1},
+ {ok:true,status:'PUBLISHED',edition:'private-invalid-edition',schools:1},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:'1'}
+]){
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody=value;
+ assert.equal(publish(),'UNCONFIRMED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+}
+props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody={ok:true,status:'UNCHANGED'};
+assert.equal(publish(),'UNCHANGED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody={ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:1};
+assert.equal(publish(),'PUBLISHED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),true);
+const questionPayload={snapshot_at:'test',schools:[{school_id:'A000001'}]};
+for(const value of [{ok:true},{ok:true,schools:0},{ok:true,schools:'1'},{ok:false,schools:1}]){
+ responseBody=value;assert.throws(()=>realQuestionSend(questionPayload,'fixture-token',true),/invalid ACK/);
+ assert.equal(props.has('BEAGU_2026_QUESTION_SNAPSHOT_ACK_V1'),false);
+}
+responseBody={ok:true,schools:1};
+assert.equal(realQuestionSend(questionPayload,'fixture-token',true),true);
+assert.equal(realQuestionSend(questionPayload,'fixture-token',false),false);
+console.log('PASS: publisher edition/count evidence and private snapshot ACK validation');

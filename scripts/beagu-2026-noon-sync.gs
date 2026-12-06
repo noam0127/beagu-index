@@ -874,7 +874,7 @@ function beagu26SendQuestionSnapshot(payload,secret,force=false) {
   });
   if(response.getResponseCode()!==200)throw Error('비공개 문항 집계 전송 실패 HTTP '+response.getResponseCode());
   const result=JSON.parse(response.getContentText());
-  if(result?.ok!==true)throw Error('비공개 문항 집계 전송 확인 실패');
+  if(result?.ok!==true||!Number.isSafeInteger(result.schools)||result.schools!==payload.schools.length)throw Error('비공개 문항 집계 partial sync invalid ACK');
   props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
   return true;
 }
@@ -963,8 +963,16 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  });
  if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return 'HTTP_'+response.getResponseCode();}
  const result=JSON.parse(response.getContentText());
- const status=result?.ok===true&&['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY','PUBLISHED_SCHOOL_SOURCE_MISSING'].includes(result.status)?result.status:'UNCONFIRMED';
+ let status=result?.ok===true&&['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY','PUBLISHED_SCHOOL_SOURCE_MISSING'].includes(result.status)?result.status:'UNCONFIRMED';
+ // The installed publisher returns the registered edition and its exact school count.
+ // A bare PUBLISHED string is not sufficient evidence. UNCHANGED is not a new edition.
+ if(status==='PUBLISHED'){
+  const count=envelope.questionSnapshot.schools.length;
+  if(!Number.isSafeInteger(result.schools)||count<1||result.schools!==count||
+   typeof result.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(result.edition)||
+   Number(result.edition.split(':')[2])!==count)status='UNCONFIRMED';
+ }
  Logger.log('OPEN_COURT_STATUS '+status);
- if(status==='PUBLISHED'||status==='UNCHANGED')props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
+ if(status==='PUBLISHED')props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
  return status;
 }
