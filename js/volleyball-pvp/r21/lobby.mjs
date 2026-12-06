@@ -11,9 +11,11 @@ export function mountLobby({root,controller,copy,gameOrigin="",invitePath="/teac
  join.setAttribute("data-invite-join","");
  const inviteUrl=s=>s.room?.status==="waiting"&&/^[a-f0-9]{48}$/.test(s.invite||"")?gameOrigin+invitePath+"#invite="+s.invite:null;
  const recruitText=s=>{const url=inviteUrl(s);if(!url||s.room.mode!=="random")throw Error("recruit_link_unavailable");return "🏐 선생님 배구 한 게임 하실래요?\n전국 선생님들과 실시간 1:1 배구 대결!\n25점 선취 · 승리 포인트 2배\n학교 선택 후 바로 참가할 수 있어요.\n"+url;};
- const recruit=action("recruit","모집글 복사",async()=>{const s=controller.state();if(s.invite){await copy(recruitText(s));return;}if(!s.canRecruit)return;const roomId=s.room.roomId;await copy((async()=>{if(!await run("recruit"))throw Error("recruit_link_unavailable");const next=controller.state();if(next.room?.roomId!==roomId)throw Error("recruit_link_unavailable");return recruitText(next);})());});
+ const recruit=action("recruit","📋 모집글 복사",async()=>{const s=controller.state();if(s.invite){await copy(recruitText(s));return;}if(!s.canRecruit)return;const roomId=s.room.roomId;await copy((async()=>{if(!await run("recruit"))throw Error("recruit_link_unavailable");const next=controller.state();if(next.room?.roomId!==roomId)throw Error("recruit_link_unavailable");return recruitText(next);})());});
  recruit.setAttribute("data-recruit-copy","");
- const lounge=node("a","인디스쿨에서 모집");lounge.href="https://indischool.com/tweets/channels/lounge";lounge.target="_blank";lounge.rel="noopener noreferrer";lounge.setAttribute("data-recruit-lounge","");
+ recruit.setAttribute("aria-label","모집글 복사 · 초대 링크 포함");
+ const linkHint=node("small","🔗 초대 링크 포함");linkHint.setAttribute("class","recruit-link-hint");recruit.append(linkHint);
+ const lounge=node("a","📣 인디스쿨에서 모집");lounge.href="https://indischool.com/tweets/channels/lounge";lounge.target="_blank";lounge.rel="noopener noreferrer";lounge.setAttribute("data-recruit-lounge","");
  const share=action("share","초대 링크 복사",async()=>{const s=controller.state(),url=inviteUrl(s);if(url&&s.room.mode==="friend")await copy(url);});
  const cancel=action("cancel","대기·대결 취소",()=>run("cancel"));
  const again=action("again","같은 상대와 다시 대결",()=>run("rematch"));
