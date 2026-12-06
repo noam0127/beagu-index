@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {validateVI13Push} from '../supabase/functions/_shared/vi13-sheet-sync.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {validateWaterwayRun} from '../supabase/functions/_shared/waterway-run-v1.mjs';
@@ -8,11 +9,15 @@ const api=read('supabase/functions/beagu-2026-results-ingest/index.ts');
 const sql=read('supabase/2026-waterway-run-telemetry-v1.sql');
 const reports=[],scope={Logger:{log(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}};
 vm.createContext(scope);vm.runInContext(gs,scope);
+const realQuestionRefresh=scope.refreshBeagu2026QuestionResults;
+const realQuestionSend=scope.beagu26SendQuestionSnapshot;
+const realReplaceBody=scope.replaceBody;
 scope.beagu26SendRunReport=r=>reports.push(JSON.parse(JSON.stringify(r)));
 scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
 scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
 scope.refreshBeagu2026Stats=()=>({privateQaStatus:'SENT_1',publishStatus:'PUBLISHED'});
 scope.refreshBeagu2026SchoolCulture=()=>{};
+scope.refreshBeagu2026VI13Private=()=>{};
 scope.refreshBeagu2026AllPrivateStats();
 assert.equal(reports[0].stages.every(s=>s.status==='SUCCESS'),true);
 // Synthetic empty fixture has no headers, so count remains unknown.
@@ -35,4 +40,223 @@ assert.ok(api.indexOf('if(diff)return send(401')<api.indexOf("parsed?.kind==='WA
 assert.match(sql,/enable row level security/);
 assert.match(sql,/old\.finished_at<excluded\.finished_at/);
 assert.match(sql,/revoke all on function public\.beagu_2026_waterway_record_run_v1\(jsonb\) from public,anon,authenticated/);
+// All legacy scheduled entrypoints share one hourly bucket; manual repair remains available.
+const props=new Map();
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v)})};
+scope.readBeagu2026SourceSnapshot=()=>({values:[],schools:[]});
+scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
+const before=reports.length;
+scope.runBeagu2026Hourly();
+scope.runBeagu2026QuarterHour();
+scope.pollBeagu2026VI13Requests();
+assert.equal(reports.length,before+1);
+scope.refreshBeagu2026AllPrivateStats();
+assert.equal(reports.length,before+2);
+// The two VI13 consumers share a private, Q01–13-only aggregate per run.
+let computations=0;
+scope.questionColumns=()=>({q:[1],school:2,schoolType:3,region:4,office:[5]});
+scope.beagu26BuildVI13=(values)=>{computations++;assert.equal(values[0].length,6);return {schools:[]};};
+const sample={values:[['timestamp','Q01.','school','type','region','office','Q14.']],schools:[]};
+assert.equal(scope.beagu26VI13ForSnapshot(sample),scope.beagu26VI13ForSnapshot(sample));
+assert.equal(computations,1);
 console.log('PASS: bounded private heartbeat, safe reason codes, failure isolation, authentication and monotonic storage');
+
+
+ // Private ingest success must not mask an unconfirmed public release.
+ const cases=[['AUTO_DISABLED','AUTH_CONFIG'],['HTTP_503','HTTP_5XX'],['HTTP_429','HTTP_429'],['SCOPE_UNCONFIRMED','PARTIAL_SYNC'],['ATTEMPT_DEFERRED','PARTIAL_SYNC'],['SOURCE_FAILED','PARTIAL_SYNC'],['SKIPPED_HOURLY','PARTIAL_SYNC'],['UNCONFIRMED','PARTIAL_SYNC']];
+ for(const [publicationStatus,reason] of cases){
+  scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0,publicationStatus});
+  assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/OPEN_COURT/);
+  const report=reports.at(-1);
+  assert.equal(report.stages[1].reason,reason);
+  assert.equal(report.stages[2].status,'SUCCESS');
+  report.source_rows=0;validateWaterwayRun(report);
+ }
+ for(const publicationStatus of ['PUBLISHED','UNCHANGED','ACKNOWLEDGED_UNCHANGED']){
+  scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0,publicationStatus});
+  scope.refreshBeagu2026AllPrivateStats();
+  assert.equal(reports.at(-1).stages[1].status,'SUCCESS');
+ }
+ // Exercise the real publication client with synthetic content and fake transport.
+ const calls=[];
+ props.clear();
+ scope.Utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:()=>[1,2,3]};
+ scope.beagu26BuildOpenCourtEnvelope=()=>({questionSnapshot:{snapshot_at:'test',schools:[{school_id:'A000001'}]},vi13:{rows:[]},mbtiComplete:[],qaCounts:[]});
+ scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
+ let code=200,responseBody={ok:true,status:'PUBLISHED'};
+ scope.UrlFetchApp={fetch:()=>{calls.push(1);return {getResponseCode:()=>code,getContentText:()=>JSON.stringify(responseBody)}}};
+ const publish=()=>scope.beagu26MaybePushOpenCourt({}, {}, [],'synthetic-test-token');
+ assert.equal(publish(),'AUTO_DISABLED');
+ props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+ code=503;assert.equal(publish(),'HTTP_503');
+ assert.equal(publish(),'ATTEMPT_DEFERRED');
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ code=200;responseBody={ok:false,status:'PUBLISHED'};
+ assert.equal(publish(),'UNCONFIRMED');
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ responseBody={ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:1};
+ assert.equal(publish(),'PUBLISHED');
+ assert.equal(publish(),'ACKNOWLEDGED_UNCHANGED');
+ assert.equal(calls.length,3);
+ // Keep #505's fixed vocabulary logging and #506's actual private ingest regression.
+ const logs=[];scope.Logger={log:m=>logs.push(String(m))};
+ props.clear();props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+ responseBody={ok:true,status:'PRIVATE_UNEXPECTED_STATUS'};
+ assert.equal(publish(),'UNCONFIRMED');
+ assert.ok(!logs.some(l=>l.includes('PRIVATE_UNEXPECTED_STATUS')));
+ assert.ok(logs.includes('OPEN_COURT_STATUS UNCONFIRMED'));
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');
+ responseBody={ok:true,status:'PUBLISHED_SCHOOL_SOURCE_MISSING'};
+ assert.equal(publish(),'PUBLISHED_SCHOOL_SOURCE_MISSING');
+ assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+ props.clear();props.set('BEAGU_2026_INGEST_TOKEN','x'.repeat(32));
+ const sheet={getRange:()=>({setValues(){}})};
+ scope.SpreadsheetApp={openById:()=>({getSheetByName:()=>sheet})};
+ scope.beagu26BuildResults=()=>({schools:[],reviewRows:[]});
+ scope.replaceBody=()=>{};
+ let legacySends=0;
+ scope.beagu26SendQuestionSnapshot=()=>{legacySends++;return true;};
+ const result=realQuestionRefresh({startedAt:'test',values:[],schools:[]});
+ assert.equal(result.publicationStatus,'AUTO_DISABLED');
+ assert.equal(legacySends,1);
+ scope.refreshBeagu2026QuestionResults=()=>result;
+ assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/OPEN_COURT/);
+ assert.equal(reports.at(-1).stages[1].reason,'AUTH_CONFIG');
+ assert.equal(reports.at(-1).stages[2].status,'SUCCESS');
+ console.log('PASS: public release acknowledgements are distinct from private ingest success');
+
+// Actual server validator checks the synthetic scheduled VI13 wire format.
+const viSchools=Array.from({length:604},(_,i)=>({school_id:'A'+String(i+1).padStart(6,'0'),school_name:'Fixture '+i,sido_standard:'Fixture'}));
+const viAgg={schools:viSchools.map((s,i)=>({school_id:s.school_id,observations:i<120?2:1,sum_units:(i<120?2:1)*(i<2?10:20+i%70)*360360,flags:0})),unmatched:2,invalid:3,excluded:1,suspect:0};
+const viSnapshot={schools:viSchools,startedAt:new Date().toISOString(),values:[]};
+const viWire=scope.beagu26BuildVI13SheetPush(viAgg,viSnapshot);
+assert.equal(viWire.kind,'VI13_SHEET_PUSH_V1');
+assert.equal(viWire.values[0][3],724);
+assert.equal(viWire.values[0][5],730);
+assert.equal(viWire.values[2][4],1);
+assert.equal(viWire.values[3][4],1);
+assert.equal(viWire.values[2][3],99.8);
+assert.equal(viWire.values[3][3],99.8);
+assert.equal(viWire.values.at(-1)[3],0);
+assert.equal(validateVI13Push(viWire).length,606);
+assert.throws(()=>scope.beagu26BuildVI13SheetPush({...viAgg,schools:viAgg.schools.slice(1)},viSnapshot),/baseline/);
+assert.throws(()=>scope.beagu26BuildVI13SheetPush(viAgg,{...viSnapshot,schools:viSchools.slice(1)}),/schema/);
+scope.beagu26VI13ForSnapshot=()=>viAgg;
+scope.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'x'.repeat(32)})};
+let viHttp=200,viAck={ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true},viCalls=0;
+scope.UrlFetchApp={fetch:(url,options)=>{viCalls++;assert.equal(JSON.parse(options.payload).kind,'VI13_SHEET_PUSH_V1');return {getResponseCode:()=>viHttp,getContentText:()=>JSON.stringify(viAck)};}};
+assert.equal(scope.beagu26SendVI13SheetSnapshot(viSnapshot).stored,true);
+viAck.stored=false;assert.equal(scope.beagu26SendVI13SheetSnapshot(viSnapshot).stored,false);
+viAck.schools=603;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapshot),/invalid ACK/);
+viHttp=409;assert.throws(()=>scope.beagu26SendVI13SheetSnapshot(viSnapshot),/HTTP 409/);
+assert.equal(viCalls,4);
+console.log('PASS: existing private VI13 transport, exact tie ranks, wire validation and ACK failure');
+
+// Installation inspection is owner-scoped, read-only and does not disclose property values.
+let installTriggers=['runBeagu2026Hourly','unrelatedTrigger'],installLogs=[];
+const installProps=new Map([['SUPABASE_PUBLISHABLE_KEY','fixture-public-key'],['BEAGU_2026_INGEST_TOKEN','fixture-secret-'.repeat(3)],['BEAGU_OPEN_COURT_AUTO_ENABLED','1']]);
+scope.Logger={log:m=>installLogs.push(String(m))};
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>installProps.get(k)||null})};
+scope.ScriptApp={getProjectTriggers:()=>installTriggers.map(n=>({getHandlerFunction:()=>n})),newTrigger:()=>{throw Error('inspection must not create')},deleteTrigger:()=>{throw Error('inspection must not delete')}};
+const installed=scope.inspectBeagu2026Sync();
+assert.equal(installed.triggerLayoutOK,true);
+assert.equal(installed.scope,'CURRENT_INSTALLER_ONLY');
+assert.equal(installed.hourlyTriggers,1);
+assert.equal(installed.legacyTriggers,0);
+assert.equal(installed.localAutoPublishEnabled,true);
+assert.equal(installed.ingestTokenConfigured,true);
+assert.equal(installed.publishableKeyConfigured,true);
+assert.equal(installed.actualPublication,'NOT_CHECKED');
+assert.equal(installed.serverConfiguration,'NOT_CHECKED');
+assert.ok(!installLogs.join('').includes('fixture-secret'));
+assert.ok(!installLogs.join('').includes('fixture-public-key'));
+assert.ok(!installLogs.join('').includes('unrelatedTrigger'));
+installTriggers.push('refreshBeagu2026Stats','refreshBeagu2026SchoolCulture','runBeagu2026Hourly');
+const duplicate=scope.inspectBeagu2026Sync();
+assert.equal(duplicate.triggerLayoutOK,false);
+assert.equal(duplicate.hourlyTriggers,2);
+assert.equal(duplicate.legacyTriggers,2);
+installProps.clear();
+const missing=scope.inspectBeagu2026Sync();
+assert.equal(missing.publishableKeyConfigured,false);
+assert.equal(missing.ingestTokenConfigured,false);
+assert.equal(missing.localAutoPublishEnabled,false);
+console.log('PASS: installation preflight is read-only, owner-scoped and secret-free');
+
+// Require the actual publisher's registration evidence; cached ACK is never
+// written for malformed success or an unchanged response without a new edition.
+props.clear();props.set('BEAGU_OPEN_COURT_AUTO_ENABLED','1');
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
+scope.UrlFetchApp={fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(responseBody)})};
+scope.Logger={log(){}};
+for(const value of [
+ {ok:true,status:'PUBLISHED'},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:2},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:2',schools:1},
+ {ok:true,status:'PUBLISHED',edition:'private-invalid-edition',schools:1},
+ {ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:'1'}
+]){
+ props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody=value;
+ assert.equal(publish(),'UNCONFIRMED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+}
+props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody={ok:true,status:'UNCHANGED'};
+assert.equal(publish(),'UNCHANGED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),false);
+props.delete('BEAGU_OPEN_COURT_LAST_ATTEMPT');responseBody={ok:true,status:'PUBLISHED',edition:'2026:42:1',schools:1};
+assert.equal(publish(),'PUBLISHED');assert.equal(props.has('BEAGU_OPEN_COURT_ACK'),true);
+const questionPayload={snapshot_at:'test',schools:[{school_id:'A000001'}]};
+for(const value of [{ok:true},{ok:true,schools:0},{ok:true,schools:'1'},{ok:false,schools:1}]){
+ responseBody=value;assert.throws(()=>realQuestionSend(questionPayload,'fixture-token',true),/invalid ACK/);
+ assert.equal(props.has('BEAGU_2026_QUESTION_SNAPSHOT_ACK_V1'),false);
+}
+responseBody={ok:true,schools:1};
+assert.equal(realQuestionSend(questionPayload,'fixture-token',true),true);
+assert.equal(realQuestionSend(questionPayload,'fixture-token',false),false);
+console.log('PASS: publisher edition/count evidence and private snapshot ACK validation');
+
+// A private sheet write failure must not deliberately erase the previous body.
+// This tests call ordering and shape, not a Sheets transactional guarantee.
+function privateSheetFixture(old,capacity,failWrite=false,failClear=false){
+ const events=[];
+ const sheet={
+  getLastRow:()=>old+1,getMaxRows:()=>capacity,
+  insertRowsAfter:(r,n)=>events.push(['expand',r,n]),
+  getRange:(r,c,n,w)=>({
+   setValues:data=>{events.push(['write',r,c,n,w]);if(failWrite)throw Error('fixture write failed');},
+   clearContent:()=>{events.push(['clear',r,c,n,w]);if(failClear)throw Error('fixture clear failed');}
+  })
+ };
+ return {sheet,events};
+}
+const same=privateSheetFixture(2,3);realReplaceBody(same.sheet,[[1,2],[3,4]],2);
+assert.equal(JSON.stringify(same.events),JSON.stringify([['write',2,1,2,2]]));
+const grow=privateSheetFixture(1,2);realReplaceBody(grow.sheet,[[1],[2],[3]],1);
+assert.equal(JSON.stringify(grow.events),JSON.stringify([['expand',2,2],['write',2,1,3,1]]));
+const shrink=privateSheetFixture(4,5);realReplaceBody(shrink.sheet,[[1,2]],2);
+assert.equal(JSON.stringify(shrink.events),JSON.stringify([['write',2,1,1,2],['clear',3,1,3,2]]));
+const failed=privateSheetFixture(4,5,true);assert.throws(()=>realReplaceBody(failed.sheet,[[1,2]],2),/write failed/);
+assert.equal(JSON.stringify(failed.events),JSON.stringify([['write',2,1,1,2]]));
+const bad=privateSheetFixture(4,5);assert.throws(()=>realReplaceBody(bad.sheet,[[1]],2),/schema/);
+assert.equal(bad.events.length,0);
+const empty=privateSheetFixture(4,5);realReplaceBody(empty.sheet,[],2);
+assert.equal(JSON.stringify(empty.events),JSON.stringify([['clear',2,1,4,2]]));
+const trailing=privateSheetFixture(4,5,false,true);assert.throws(()=>realReplaceBody(trailing.sheet,[[1,2]],2),/clear failed/);
+assert.equal(JSON.stringify(trailing.events),JSON.stringify([['write',2,1,1,2],['clear',3,1,3,2]]));
+console.log('PASS: private sheet write-first replacement and minimal trailing clear');
+
+// Keep VI13 storage independent of private core/review sheet failure.
+scope.refreshBeagu2026QuestionResults=()=>({basicReviewRows:0});
+let coreCalls=0,vi13Calls=0,cultureCalls=0;
+scope.refreshBeagu2026Stats=()=>{coreCalls++;throw Error('HTTP 503');};
+scope.refreshBeagu2026VI13Private=()=>{vi13Calls++;};
+scope.refreshBeagu2026SchoolCulture=()=>{cultureCalls++;};
+assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/HTTP 503/);
+assert.equal(coreCalls,1);assert.equal(vi13Calls,1);assert.equal(cultureCalls,1);
+assert.equal(reports.at(-1).stages[2].status,'ERROR');
+scope.refreshBeagu2026Stats=()=>{coreCalls++;return {privateQaStatus:'SENT_1'};};
+scope.refreshBeagu2026VI13Private=()=>{vi13Calls++;throw Error('HTTP 409');};
+assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/HTTP 409/);
+assert.equal(coreCalls,2);assert.equal(vi13Calls,2);assert.equal(cultureCalls,2);
+assert.equal(reports.at(-1).stages[2].reason,'HTTP_409');
+console.log('PASS: core and VI13 independent failure isolation');
