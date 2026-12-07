@@ -48,7 +48,7 @@ function renderYear(p,d){
  d.years.forEach(y=>line(c,y.year+'년',number(y.publishedSchools),y.publishedSchools,m));
 }
 function renderRegion(p,d){
- heading(p,'지역마다 이어온 이야기','지난해까지 학교별 기록이 공개된 학교를 살펴봅니다.');
+ heading(p,'지역마다 이어온 이야기','2023~2025년 전국 17개 시도에서 학교별 기록이 공개된 학교 수를 연도별로 살펴봅니다.');
  const filters=make('div','tc-ha-filter'),label=make('label','','연도'),select=make('select','');select.id='tc-ha-year';label.htmlFor=select.id;
  d.years.slice().reverse().forEach(y=>{const opt=make('option','',y.year+'년');opt.value=String(y.year);select.append(opt);});
  filters.append(label,select);p.append(filters);
