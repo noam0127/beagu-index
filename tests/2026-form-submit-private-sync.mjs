@@ -51,7 +51,8 @@ assert.ok(!JSON.stringify(reviewRows).includes('부장은'));
 assert.ok(!JSON.stringify(reviewRows).includes('학교별 자체 방식'));
 assert.match(js,/2026_기타응답_검수대기/);
 assert.match(js,/function onBeagu2026FormSubmitted/);
-assert.match(js,/newTrigger\("runBeagu2026QuarterHour"\)\.timeBased\(\)\.everyMinutes\(15\)/);
+assert.match(js,/newTrigger\("runBeagu2026Hourly"\)\.timeBased\(\)\.everyHours\(1\)/);
+assert.doesNotMatch(js,/newTrigger\("runBeagu2026QuarterHour"\)/);
 assert.match(js,/refreshBeagu2026AllPrivateStats\(\);/);
 assert.match(js,/if\(typeof refreshBeagu2026SchoolCulture==="function"\)/);
 assert.match(js,/firstOfficialResponseDay: "2026-11-01"/);
@@ -98,7 +99,9 @@ assert.equal(signals.get(3).has('MANDATORY_MISSING'),true);
 assert.equal(signals.get(4).has('SCHOOL_TYPE_REVIEW'),true);
 assert.equal(signals.has(5),false);
 const yearAfter=validRow.slice();yearAfter[0]='2027. 1. 1 오후 1:00:00';
-assert.equal(scope.beagu26RowReviewSignals([header,yearAfter,yearAfter],cols,directory).size,0);
+assert.equal(scope.beagu26RowReviewSignals([header,yearAfter,yearAfter],cols,directory).size,2);
+const afterSeason=validRow.slice();afterSeason[0]='2027. 2. 16 오후 1:00:00';
+assert.equal(scope.beagu26RowReviewSignals([header,afterSeason,afterSeason],cols,directory).size,0);
 const dateOnly=validRow.slice();dateOnly[0]='2026. 11. 24';
 assert.equal(scope.beagu26RowReviewSignals([header,dateOnly,dateOnly],cols,directory).size,0);
 const rowFixtureCatalog={};
@@ -112,6 +115,8 @@ assert.equal(rowResult.reviewRows.filter(r=>r[4]==='MANDATORY_MISSING').length,1
 assert.equal(rowResult.reviewRows.filter(r=>r[4]==='SCHOOL_TYPE_REVIEW').length,1);
 assert.equal(JSON.stringify(rowResult.reviewRows).includes(validRow[0]),false);
 
+const props=new Map();
+scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
 const invoked=[];
 const snapshot={values:[],schools:[]};
 let locked=false;
@@ -128,7 +133,9 @@ scope.refreshBeagu2026SchoolCulture=input=>{assert.equal(input,snapshot);invoked
 scope.onBeagu2026FormSubmitted({range:{getSheet:()=>({getName:()=> '설문지 응답 시트1'})}});
 assert.equal(invoked.length,0,'Form submission must not launch a full rebuild');
 expectedTimeout=1000;
+scope.runBeagu2026Hourly();
 scope.runBeagu2026QuarterHour();
+scope.pollBeagu2026VI13Requests();
 expectedTimeout=180000;
 assert.deepEqual(invoked,['read','questions','core','culture'],'Every output must use the same source snapshot');
 assert.equal(locked,false);
@@ -148,4 +155,4 @@ scope.refreshBeagu2026Stats=input=>{assert.equal(input,snapshot);invoked.push('c
 scope.refreshBeagu2026AllPrivateStats();
 assert.deepEqual(invoked.slice(-4),['read','questions','core','culture'],'A later retry must use a fresh snapshot and complete all stages');
 assert.equal(locked,false);
-console.log('PASS: 2026 quarter-hour trigger path, one official row, school-type review, Q01-Q17 private auto aggregation');
+console.log('PASS: 2026 hourly trigger path, legacy trigger deduplication, official season, school-type review, Q01-Q17 private auto aggregation');

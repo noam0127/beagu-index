@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.31.00.00",
-  "name": "길을 여는 코트",
-  "summary": "길을 여는 코트 · 2026 법정 도서·벽지·접적지역 학교 323개 Lv.2 기본카드 표시 · 17개 미매칭 보류 · 연구학교 제외 · 기존 인증 및 조회 요청 재사용 · 신규 CI·Chromium 없음",
-  "branch": "feature/v1.31.00-remote-schools",
+  "version": "v1.31.99",
+  "name": "물길 프로젝트",
+  "summary": "물길 프로젝트 · 시간당 단일 수집·발행 결과 판정·기존 비공개 수집 유지 · 기존 권한 및 공개 정책 보존 · 실제 설치·발행 검증 필요",
+  "branch": "dev/waterway-consolidated-handoff",
   "baseline": {
-    "version": "v1.29.09.00",
-    "sha": "8bdc9d66e903b3d8807c89556f9c83d20f7fc353"
+    "version": "v1.31.00.00",
+    "sha": "535d749d6539cf0ea062f10b064966f2ea48b46f"
   },
-  "scope_type": "remote-school-designations",
+  "scope_type": "waterway-consolidated-handoff",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -3677,6 +3677,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 167,
+      "version": "v1.31.99",
+      "name": "물길 프로젝트",
+      "scope": "물길 프로젝트 · 시간당 단일 수집·발행 결과 판정·기존 비공개 수집 유지 · 기존 권한 및 공개 정책 보존 · 실제 설치·발행 검증 필요",
+      "scope_type": "waterway-consolidated-handoff",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/waterway-consolidated-handoff",
+      "baseline_sha": "535d749d6539cf0ea062f10b064966f2ea48b46f",
+      "dependencies": [
+        "v1.31.00.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

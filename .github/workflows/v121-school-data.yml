@@ -53,6 +53,10 @@ jobs:
       - run: node tests/2026-approved-search-refresh.mjs
       - run: node tests/2026-lv2-n1-policy-ui.mjs
       - run: node tests/2026-lv2-school-first-v1.mjs
+      - name: Validate existing private hourly automation fixtures
+        run: |
+          node tests/2026-form-submit-private-sync.mjs
+          node tests/v1114-waterway-run.mjs
       - run: node tests/school-loading-rls-static.cjs
       - name: Verify no tracked source mutation
         run: git diff --exit-code && git diff --cached --exit-code
