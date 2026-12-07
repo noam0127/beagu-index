@@ -8,7 +8,8 @@ WITH collected AS (
  WHERE survey_year=2026 AND school_id IS NOT NULL
 ), registered AS (
  SELECT DISTINCT school_id FROM public.beagu_edited_school_rows
- WHERE survey_year=2026 AND release_status='APPROVED' AND school_id IS NOT NULL
+ WHERE survey_year=2026 AND source_tab='2026 최종 편집본'
+ AND release_status='APPROVED' AND school_id IS NOT NULL
 ), counts AS (
  SELECT count(*) FILTER (WHERE c.school_id IS NOT NULL) AS collected,
  count(*) FILTER (WHERE r.school_id IS NOT NULL) AS registered,
@@ -21,7 +22,7 @@ WITH collected AS (
  (SELECT max(updated_at) FROM public.beagu_2026_qa_ingest_staging WHERE survey_year=2026) AS source_at,
  (SELECT max(updated_at) FROM beagu_private.beagu_2026_question_coverage WHERE survey_year=2026) AS coverage_at,
  (SELECT max(generated_at) FROM beagu_private.beagu_2026_vi13_sheet_snapshot_v1) AS vi13_at,
- (SELECT max(imported_at) FROM public.beagu_edited_school_rows WHERE survey_year=2026 AND release_status='APPROVED') AS registered_at,
+ (SELECT max(imported_at) FROM public.beagu_edited_school_rows WHERE survey_year=2026 AND source_tab='2026 최종 편집본' AND release_status='APPROVED') AS registered_at,
  (SELECT count(*) FROM beagu_private.beagu_2026_edition_archive_v1) AS edition_archive_count,
  (SELECT count(*) FROM beagu_private.beagu_2026_edition_selection_log_v1) AS edition_selection_events,
  (SELECT max(selected_at) FROM beagu_private.beagu_2026_edition_selection_v1) AS edition_selected_at

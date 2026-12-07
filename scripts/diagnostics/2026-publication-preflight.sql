@@ -12,12 +12,12 @@ WITH expected(label,signature,route) AS (
 ), resolved AS (
  SELECT *,to_regprocedure(signature) AS fn FROM expected
 )
-SELECT label,signature,route,
+-- Keep RPC checks and the table check in one result set. Some SQL clients
+-- return only the final statement, which previously hid all six RPC checks.
+SELECT now() AT TIME ZONE 'Asia/Seoul' AS checked_kst,label,signature,route,
  CASE WHEN fn IS NULL THEN 'MISSING_SIGNATURE'
  WHEN NOT has_function_privilege('service_role',fn,'EXECUTE') THEN 'SERVICE_PERMISSION_MISSING'
  WHEN has_function_privilege('anon',fn,'EXECUTE') OR has_function_privilege('authenticated',fn,'EXECUTE') THEN 'CLIENT_EXECUTE_PRESENT'
- ELSE 'SERVICE_ONLY_EXECUTE_CHECK_PASSED' END AS status
+ ELSE 'SERVICE_ONLY_EXECUTE_CHECK_PASSED' END AS status,
+ to_regclass('beagu_private.beagu_2026_waterway_runs_v1') IS NOT NULL AS heartbeat_table_exists
 FROM resolved ORDER BY label;
-
--- Separately confirm presence of the existing bounded monitoring table.
-SELECT to_regclass('beagu_private.beagu_2026_waterway_runs_v1') IS NOT NULL AS heartbeat_table_exists;
