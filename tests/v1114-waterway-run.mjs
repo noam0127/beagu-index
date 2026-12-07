@@ -173,6 +173,15 @@ assert.equal(installed.serverConfiguration,'NOT_CHECKED');
 assert.ok(!installLogs.join('').includes('fixture-secret'));
 assert.ok(!installLogs.join('').includes('fixture-public-key'));
 assert.ok(!installLogs.join('').includes('unrelatedTrigger'));
+// A direct VI13 trigger bypasses the shared snapshot and must not look like a clean hourly install.
+installTriggers.push('refreshBeagu2026VI13Private');
+const directVI13=scope.inspectBeagu2026Sync();
+assert.equal(directVI13.triggerLayoutOK,false);
+assert.equal(directVI13.hourlyTriggers,1);
+assert.equal(directVI13.legacyTriggers,1);
+assert.equal(directVI13.managedTriggerCounts.refreshBeagu2026VI13Private,1);
+assert.deepEqual(installTriggers,['runBeagu2026Hourly','unrelatedTrigger','refreshBeagu2026VI13Private']);
+installTriggers.pop();
 installTriggers.push('refreshBeagu2026Stats','refreshBeagu2026SchoolCulture','runBeagu2026Hourly');
 const duplicate=scope.inspectBeagu2026Sync();
 assert.equal(duplicate.triggerLayoutOK,false);
@@ -183,7 +192,28 @@ const missing=scope.inspectBeagu2026Sync();
 assert.equal(missing.publishableKeyConfigured,false);
 assert.equal(missing.ingestTokenConfigured,false);
 assert.equal(missing.localAutoPublishEnabled,false);
+// The owner-authorized installer removes the direct VI13 schedule only after a new hourly trigger exists.
+installTriggers=['runBeagu2026Hourly','refreshBeagu2026VI13Private','unrelatedTrigger','referralTrigger'];
+const installOperations=[];
+scope.ScriptApp={
+ getProjectTriggers:()=>installTriggers.map(n=>({getHandlerFunction:()=>n})),
+ newTrigger:name=>({timeBased:()=>({everyHours:hours=>({create:()=>{
+  assert.equal(name,'runBeagu2026Hourly');assert.equal(hours,1);
+  installOperations.push('create:'+name);installTriggers.push(name);
+ }})})}),
+ deleteTrigger:trigger=>{
+  const name=trigger.getHandlerFunction();installOperations.push('delete:'+name);
+  installTriggers.splice(installTriggers.indexOf(name),1);
+ }
+};
+scope.setupBeagu2026BatchTrigger();
+assert.deepEqual(installOperations,['create:runBeagu2026Hourly','delete:runBeagu2026Hourly','delete:refreshBeagu2026VI13Private']);
+assert.deepEqual(installTriggers,['unrelatedTrigger','referralTrigger','runBeagu2026Hourly']);
+const migrated=scope.inspectBeagu2026Sync();
+assert.equal(migrated.triggerLayoutOK,true);
+assert.equal(migrated.managedTriggerCounts.refreshBeagu2026VI13Private,0);
 console.log('PASS: installation preflight is read-only, owner-scoped and secret-free');
+console.log('PASS: direct VI13 trigger detection and owner-authorized migration preserve unrelated schedules');
 
 // Require the actual publisher's registration evidence; cached ACK is never
 // written for malformed success or an unchanged response without a new edition.

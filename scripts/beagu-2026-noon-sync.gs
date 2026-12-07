@@ -29,7 +29,8 @@ const BEAGU26 = Object.freeze({
 // Read-only, owner-scoped installation check. Never read survey rows, send requests,
 // install triggers or expose credentials. Other users' installable triggers are not visible.
 function beagu26ManagedHandlers(){
- return ["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests"];
+ // A direct VI13 trigger enters the legacy no-snapshot route, outside the hourly worker.
+ return ["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests","refreshBeagu2026VI13Private"];
 }
 function inspectBeagu2026Sync(){
  const props=PropertiesService.getScriptProperties();
