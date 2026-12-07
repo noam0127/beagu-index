@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const pages=["index.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
 const expected=["index.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
@@ -103,6 +104,18 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const openCourtFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.28.05')>=0?new Set(["supabase/2026-open-court-v12805-r3.sql","supabase/functions/_shared/edited-geography-2026-v1.mjs","supabase/functions/_shared/edited-snapshot-projection-v1.mjs","supabase/functions/_shared/edited-snapshot-v1.mjs","supabase/functions/_shared/mbti-edited-private-aggregate-r6f.mjs","supabase/functions/_shared/open-court-admin-status-v12805.mjs","supabase/functions/_shared/open-court-hourly-v12805.mjs","supabase/functions/_shared/open-court-ingest-v12805.mjs","supabase/functions/_shared/open-court-matrix-v12805.mjs","supabase/functions/_shared/vi13-sheet-sync.mjs","supabase/functions/beagu-2026-results-ingest/index.ts","supabase/functions/beagu-2026-review-admin/index.ts"]):new Set();if(releaseContract.hasFeature('registeredEditionLv1',JSON.parse(read('release-info.json')).version))openCourtFiles.add('supabase/2026-registered-lv1-v12902.sql');
  if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.31.00.00')>=0)for(const p of ["supabase/functions/_shared/remote-school-designations-2026.mjs","supabase/migrations/20261206230600_remote_school_designations_2026.sql"])openCourtFiles.add(p);
  if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.32.05')>=0)openCourtFiles.add('supabase/functions/beagu-release-manager-v1/index.ts');
+
+ // DEV-0565: allow only the two reviewed telemetry SQL files, preserving their gateway-only ACL.
+ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.33.06')>=0){
+  for(const [path,digest] of [
+   ['supabase/candidates/telemetry-validation-only-v1.sql','cb16082f21036bef46667e20d2a8887257e6b5059c9f208736a598f39ba65f04'],
+   ['supabase/candidates/telemetry-validation-only-v1-rollback.sql','ab94b14fc28658d379ed54fcfe721a547c53e3dffc65798da5200eb2d6b27294']
+  ]){
+   const actual=createHash('sha256').update(read(path)).digest('hex');
+   assert.equal(actual,digest,path+' must retain the reviewed function bodies and service-role-only permissions');
+   openCourtFiles.add(path);
+  }
+ }
  assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);

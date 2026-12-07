@@ -4344,6 +4344,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 196,
+      "version": "v1.33.06",
+      "name": "가볍게 기록하는 코트",
+      "scope": "가볍게 기록하는 코트 · 방문 통계의 반복 제한 집계 제거 · 입력 검증·중복 방지·관리자 제외·정확한 방문 집계 유지",
+      "scope_type": "telemetry-quota-cost",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/telemetry-quota-cost-20261207",
+      "baseline_sha": "8563554b7f26789f9dc9997d072cab227be405b2",
+      "dependencies": [
+        "v1.33.05.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

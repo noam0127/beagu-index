@@ -161,6 +161,15 @@ jobs:
         env:
           PGPASSWORD: fixture_only
         run: psql -h 127.0.0.1 -U postgres -d measurement_fixture -v ON_ERROR_STOP=1 -f tests/fixtures/v11402-measurement-db.sql
+      - name: Verify telemetry validation and idempotent visits in the existing disposable PostgreSQL
+        env:
+          PGPASSWORD: fixture_only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE telemetry_fixture'
+          psql -h 127.0.0.1 -U postgres -d telemetry_fixture -v ON_ERROR_STOP=1 \
+            -f tests/telemetry-validation-only-fixture.sql \
+            -f supabase/candidates/telemetry-validation-only-v1.sql \
+            -f tests/telemetry-validation-only-assertions.sql
   v11403-citation-code-only__citation:
     needs: scope
     if: ${{ needs.scope.outputs.run == 'true' }}
