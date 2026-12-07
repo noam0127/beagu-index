@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.33.07",
-  "name": "다시 찾는 코트",
-  "summary": "다시 찾는 코트 · 공개 참여 기록의 일시적 실패 후 재검색·뒤로가기 복구 · 정상 자료 재사용 · 자동 화면 전환의 중복 요청 방지",
-  "branch": "fix/honor-public-recovery-20261207",
+  "version": "v1.34.00",
+  "name": "지역을 읽는 코트",
+  "summary": "지역을 읽는 코트 · 지도 아래 지역 안내 우선 배치 · 17개 시도 교직문화 특징 57개 · 여러 해 반복된 특징과 2026년 발견 구분",
+  "branch": "feature/regional-stories-20261207",
   "baseline": {
-    "version": "v1.33.06",
-    "sha": "97b2577449b84d218d75d43b7d229fcf72d51849"
+    "version": "v1.33.07",
+    "sha": "c428e6c54771f122acaec4805a689b7ff975400e"
   },
-  "scope_type": "honor-public-recovery",
+  "scope_type": "regional-culture-stories",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
