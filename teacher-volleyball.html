@@ -642,9 +642,9 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     specialMeter.setAttribute("aria-valuenow",String(view.gauge));
     specialFill.style.width=view.gauge+"%";specialValue.textContent=view.gauge+"%";
     specialLabel.textContent=view.armed?"예약 완료":view.ready?"준비 완료":view.phase!=="idle"?"강타!":"토스로 충전";
-    specialHint.textContent=state.phase==="paused"?"일시정지":view.armed?"공 터치!":view.ready?(coarse?"터치하세요":"SPACE"):view.phase!=="idle"?"발동!":"충전 중";
+    specialHint.textContent=state.phase==="paused"?"일시정지":state.phase==="point"?"다음 랠리":view.armed?"공 터치!":view.ready?(coarse?"터치하세요":"SPACE"):view.phase!=="idle"?"발동!":"충전 중";
     specialButton.disabled=state.phase!=="playing"||!view.ready;
-    specialButton.setAttribute("aria-label",state.phase==="paused"?"스파이크, 일시정지 중":view.armed?"스파이크 예약됨, 다음 공을 받아내세요":view.ready?(coarse?"스파이크 준비 완료, 터치하세요":"스파이크 준비 완료, 스페이스를 누르세요"):"스파이크 게이지 "+view.gauge+"퍼센트");
+    specialButton.setAttribute("aria-label",state.phase==="paused"?"스파이크, 일시정지 중":state.phase==="point"?"스파이크, 다음 랠리 대기 중":view.armed?"스파이크 예약됨, 다음 공을 받아내세요":view.ready?(coarse?"스파이크 준비 완료, 터치하세요":"스파이크 준비 완료, 스페이스를 누르세요"):"스파이크 게이지 "+view.gauge+"퍼센트");
   }
   function cancelSpecialRally(){
     special.cancelRally();specialBall=null;cinematic.hide();syncSpecialHUD();

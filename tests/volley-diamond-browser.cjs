@@ -21,17 +21,19 @@ module.exports=async function(browser){
  const hook=`
   window.__specialQA={state,special,cinematic,ctx,canvas,courtElement,
     setup(mode,full){
-      state.phase='playing';state.activeFrames=420;state.flash=0;state.impactFrames=0;
+      state.phase='playing';pauseOverlay.hidden=true;setStatus('');state.activeFrames=420;state.flash=0;state.impactFrames=0;
       state.leftScore=7;state.rightScore=4;special.reset();resetPositions();
       ball.x=245;ball.y=185;ball.vx=0;ball.vy=0;state.hitStopFrames=0;
       for(let i=0;i<(mode==='charging'?5:10);i++)special.charge({vx:4,vy:4,ballY:200,playerVy:0});
       if(mode==='armed')special.arm();
-      if(mode==='point'||mode==='paused')state.phase=mode;
+      if(mode==='point')state.phase='point';
+      if(mode==='paused')pause();
       courtElement.classList.toggle('arcade-fullscreen-fallback',full);
       document.documentElement.classList.toggle('arcade-fullscreen-document',full);
       syncUI();syncSpecialHUD();render();cinematic.hide();
     },
     showPhase(phase,ratio=.5){
+      state.phase='playing';pauseOverlay.hidden=true;syncUI();
       special.reset();ball.x=245;ball.y=185;
       for(let i=0;i<10;i++)special.charge({vx:4,vy:4,ballY:200,playerVy:0});
       special.arm();beginSpecial(ball);
@@ -86,7 +88,7 @@ module.exports=async function(browser){
        const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
        const hud=rect('.volley-special-hud'),button=rect('#volley-special-button'),pause=rect('#pause'),fullscreen=rect('.arcade-fullscreen-toggle'),caption=rect('.volley-special-caption'),label=rect('#volley-special-label'),value=rect('#volley-special-value'),court=rect('.court'),game=rect('#game');
        const center=document.elementFromPoint(button.x+button.width/2,button.y+button.height/2);
-       return {hud,button,pause,fullscreenButton:fullscreen,caption,label,value,court,game,viewportHeight:innerHeight,hudHidden:document.querySelector('#volley-special-hud').hidden,buttonText:document.querySelector('#volley-special-button>span').textContent,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
+       return {hud,button,pause,fullscreenButton:fullscreen,caption,label,value,court,game,viewportHeight:innerHeight,hudHidden:document.querySelector('#volley-special-hud').hidden,buttonText:document.querySelector('#volley-special-button>span').textContent,pauseOverlayHidden:document.querySelector('#volley-pause-overlay').hidden,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
         buttonPauseOverlap:overlap(button,pause),buttonFullscreenOverlap:overlap(button,fullscreen),hudPauseOverlap:overlap(hud,pause),hudFullscreenOverlap:overlap(hud,fullscreen),
         specialTouch64:button.width>=64&&button.height>=64,pauseTouch44:pause.width>=44&&pause.height>=44,
         fullscreenTouch44:fullscreen.width>=44&&fullscreen.height>=44,
@@ -104,6 +106,8 @@ module.exports=async function(browser){
       check(measured.hud.bottom<=measured.court.bottom+1&&measured.hud.x>=measured.court.x,'HUD stays within court control strip',info);
       check(measured.gauge===(mode==='charging'?'50%':'100%'),'Gauge and label agree',info);
       check(measured.disabled===(mode!=='ready'),'Only fully charged unarmed action is enabled',info);
+      check(measured.pauseOverlayHidden===(mode!=='paused'),'Pause case uses the actual pause overlay',info);
+      if(mode==='point')check(measured.hint==='다음 랠리','Rally break does not invite an inactive tap',info);
       if(mode==='ready'){
        check(measured.button.y>=0&&measured.button.bottom<=measured.viewportHeight+1,'Ready action is inside the viewport before hit testing',info);
        check(measured.buttonCenterHitsSpecial,'Special control must receive pointer input',info);

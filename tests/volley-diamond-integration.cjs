@@ -124,6 +124,7 @@ hudState.pause();hudState.syncSpecialHUD();assert.equal(hud.hidden,false);assert
 hudState.point(false);
 assert.equal(hudState.state.phase,'point');assert.equal(hud.hidden,false,'rally break retains the control strip');
 assert.equal(hudState.specialButton.disabled,true);assert.equal(hudState.special.view().gauge,100);
+assert.equal(hudState.nodes('volley-special-hint').textContent,'다음 랠리');
 assert.equal(hudState.activateSuperSpike(),false);
 for(const phase of ['ready','starting','finished']){
  hudState.state.phase=phase;hudState.syncSpecialHUD();
