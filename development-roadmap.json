@@ -4114,6 +4114,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 186,
+      "version": "v1.32.12",
+      "name": "한눈에 읽는 코트",
+      "scope": "한눈에 읽는 코트 · 학교 상세 외 화면의 반응형 여백·안내 문구·게임 메뉴·이동 버튼 정리",
+      "scope_type": "non-school-responsive-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.12-responsive-ui-4cfb071",
+      "baseline_sha": "4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff",
+      "dependencies": [
+        "v1.32.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

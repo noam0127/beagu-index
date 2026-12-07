@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.11",
-  "name": "바로 읽는 코트",
-  "summary": "바로 읽는 코트 · 2026 승인 조회와 과거 비교 분리 · 학교상세 기본카드와 최신 결과 우선 표시 · 공지 중복 요청 병합 · 기존 세션·공개 철회·비공개 문항 보호 유지",
-  "branch": "perf/2026-read-performance",
+  "version": "v1.32.12",
+  "name": "한눈에 읽는 코트",
+  "summary": "한눈에 읽는 코트 · 학교 상세 외 화면의 반응형 여백·안내 문구·게임 메뉴·이동 버튼 정리",
+  "branch": "release/v1.32.12-responsive-ui-4cfb071",
   "baseline": {
-    "version": "v1.32.10",
-    "sha": "425dff532fe09adf293f4c9695e8de4ca9ef65aa"
+    "version": "v1.32.11",
+    "sha": "4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff"
   },
-  "scope_type": "protected-school-read-performance",
+  "scope_type": "non-school-responsive-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

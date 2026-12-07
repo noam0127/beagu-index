@@ -1,0 +1,186 @@
+/* Spacing and controls for non-school screens. Only opted-in pages load this sheet. */
+[data-court-layout] {
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+  --section-gap: clamp(1rem, 2vw, 1.5rem);
+  --control-height: 2.75rem;
+  --focus-ring: #2159bd;
+}
+[data-court-layout] main :is(h1, h2, h3, summary, label) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+[data-court-layout] :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+[data-court-layout="reading"] body {
+  margin: 0;
+  padding: 0;
+}
+[data-court-layout="reading"] body > main,
+html[data-court-layout="reading"] body.beagu-page-policy > main.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--section-gap) var(--page-gutter) 2rem;
+}
+html[data-court-layout="reading"] body > .beagu-unified-header.beagu-unified-header,
+html[data-court-layout="reading"] body.beagu-page-policy > .beagu-unified-header {
+  width: 100%;
+  margin: 0;
+}
+[data-court-layout="reading"] main :is(article, .hero, section, aside) > :first-child,
+[data-court-layout="reading"] main > h1:first-child {
+  margin-block-start: 0;
+}
+[data-court-layout="reading"] main :is(section, aside) > :last-child {
+  margin-block-end: 0;
+}
+[data-court-layout="reading"] main :is(article > section, article > aside, main > section) {
+  padding: var(--section-gap);
+  margin-block: var(--section-gap);
+}
+[data-court-layout="reading"] main :is(p, li, dd) {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+[data-court-layout="reading"] .guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+[data-court-layout="reading"] .guide-actions a,
+[data-court-layout="reading"] main a.cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: .5rem .875rem;
+  border: 1px solid #c5d5e8;
+  border-radius: .625rem;
+  color: #204e9e;
+  background: #f1f6fd;
+  font-weight: 650;
+  text-decoration: none;
+}
+[data-court-layout="browse"] main :is(.history-back, .history-tab, .history-pages button, .honor-action, .mbti-resource-link),
+[data-court-layout="admin"] main .link-button {
+  min-height: var(--control-height);
+}
+[data-court-layout="browse"] main :is(.history-back, .history-tab, .honor-action, .mbti-resource-link) {
+  display: inline-flex;
+  align-items: center;
+}
+[data-court-layout="browse"] main .history-back {
+  margin-block-end: .5rem;
+}
+[data-court-layout="browse"] main .history-toolbar {
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+[data-court-layout="browse"] :is(.mbti-hero, .history-head, .beagu-level-guide-hero) {
+  margin-block-end: var(--section-gap);
+}
+[data-court-layout="browse"] .beagu-level-guide-title-line {
+  white-space: normal;
+}
+[data-court-layout="admin"] main.shell {
+  padding-inline: var(--page-gutter);
+}
+[data-court-layout="admin"] main .hero {
+  padding-block: var(--section-gap) .5rem;
+}
+[data-court-layout="admin"] main .hero h1 {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  line-height: 1.3;
+}
+[data-court-layout="admin"] main .hero p:last-child {
+  margin: 0;
+  line-height: 1.65;
+}
+[data-court-layout="arcade"] { --focus-ring: #7eb7ff; }
+[data-court-layout="arcade"] :is(.teacher-run-inline-auth, .duel-card) {
+  overflow-wrap: anywhere;
+}
+[data-court-layout="arcade"] .teacher-run-inline-auth input {
+  min-width: 0;
+  font-size: 1rem;
+}
+[data-court-layout="arcade"] :is(.teacher-run-inline-auth button, .school-guide-close) {
+  min-height: var(--control-height);
+}
+[data-court-layout="message"] {
+  color-scheme: light;
+  background: #f4f6fa;
+  color: #172b4d;
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  line-height: 1.65;
+}
+[data-court-layout="message"] body {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(1.5rem, 9vh, 5rem) var(--page-gutter);
+  color: inherit;
+  background: inherit;
+}
+[data-court-layout="message"] main,
+[data-court-layout="message"] body > noscript > a {
+  box-sizing: border-box;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #d7e0ed;
+  border-radius: .875rem;
+  background: #fff;
+}
+[data-court-layout="message"] h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  line-height: 1.35;
+}
+[data-court-layout="message"] p { margin: .75rem 0; }
+[data-court-layout="message"] a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  max-width: 100%;
+  padding: .5rem .875rem;
+  border-radius: .625rem;
+  background: #2458c6;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+[data-court-layout="message"] body > noscript > a { color: #204e9e; }
+[data-court-layout="message"] main > :last-child { margin-bottom: 0; }
+[data-court-layout="message"] main > h1 + a { margin-top: 1rem; }
+
+@media (max-width: 48rem) {
+  [data-court-layout="browse"] body > main:is(.history-shell, .mbti-page, .playground-shell, .honor-page) {
+    box-sizing: border-box;
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  [data-court-layout="browse"] body:is(.beagu-page-search, .beagu-page-lv1, .beagu-page-compare) > main:is(.container, .shell) {
+    box-sizing: border-box;
+    width: calc(100% - var(--page-gutter) - var(--page-gutter));
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  [data-court-layout="browse"] .history-toolbar select,
+  [data-court-layout="browse"] .compare-ai-handoff,
+  [data-court-layout="browse"] .tc-actions > * {
+    max-width: 100%;
+  }
+  [data-court-layout="reading"] .guide-actions a { flex: 1 1 9rem; justify-content: center; }
+}
+@media (forced-colors: active) {
+  [data-court-layout] { --focus-ring: Highlight; }
+  [data-court-layout="message"] a { border: 1px solid LinkText; }
+}

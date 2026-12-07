@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-court-layout="admin">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,6 +20,7 @@
     .enroll-fields input{min-width:0}
     .enroll-note{font-size:12px;color:#667c96;margin-top:15px;line-height:1.65}
   </style>
+<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 </head>
 <body>
 <main class="shell enroll-shell">
@@ -29,7 +30,7 @@
     <span class="admin-tag">계정 소유 확인</span>
   </header>
   <section class="hero" aria-labelledby="enrollTitle">
-    <p class="eyebrow">PRIVATE ADMIN ENROLLMENT</p>
+    
     <h1 id="enrollTitle">관리자 계정 등록</h1>
     <p>미리 승인된 이메일의 소유자만 관리자 권한을 활성화할 수 있습니다.</p>
   </section>
@@ -39,7 +40,7 @@
 
   <section class="panel" id="enrollLoginPanel">
     <h2>기존 관리자 계정 로그인</h2>
-    <p class="help">신규 계정 생성은 제공하지 않습니다. 기존 승인 계정으로 로그인하세요.</p>
+    <p class="help">승인된 관리자 계정의 이메일과 비밀번호를 입력하세요.</p>
     <form id="enrollLoginForm" class="enroll-fields">
       <label for="enrollLoginEmail">이메일</label>
       <input id="enrollLoginEmail" type="email" autocomplete="username" maxlength="254" required>
