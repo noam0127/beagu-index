@@ -29,6 +29,13 @@ returns jsonb language sql as $f$
  select jsonb_build_object('school_id',id,'school_response_rows',n,
  'school_match_status','EXACT_REGION_OFFICE_NAME','questions',jsonb_build_array(jsonb_build_object('id','Q01','invalid',0,'valid',n)))
 $f$;
+create function public.fixture_pack(snapshot jsonb)
+returns jsonb language sql as $f$
+ select jsonb_set(snapshot,'{schools}',coalesce((
+   select jsonb_agg(jsonb_set(s,'{questions}',to_jsonb((s->'questions')::text)) order by ord)
+   from jsonb_array_elements(snapshot->'schools') with ordinality as school(s,ord)
+ ),'[]'::jsonb)) || '{"transport_format":"QUESTION_JSON_V1"}'::jsonb
+$f$;
 do $t$begin
  if current_database()<>'waterway_fixture' then raise exception 'fixture only';end if;
  if has_function_privilege('anon','public.beagu_2026_replace_results_snapshot(jsonb)','EXECUTE')
@@ -56,8 +63,13 @@ do $t$begin
  raise exception 'unchanged registration count';end if;
  if exists(select 1 from public.beagu_2026_results_snapshot r join public.fixture_before b using(school_id)
  where to_jsonb(r) is distinct from to_jsonb(b)) then raise exception 'unchanged metadata mutated';end if;
- if public.beagu_2026_replace_results_snapshot(public.fixture_payload(now()-interval '2 minutes',
- jsonb_build_array(public.fixture_school('A000001',1),public.fixture_school('A000002',2),public.fixture_school('A000004',1))))<>3 then
+ if public.beagu_2026_replace_results_snapshot(public.fixture_pack(public.fixture_payload(now()-interval '150 seconds',
+ jsonb_build_array(public.fixture_school('A000001',1),public.fixture_school('A000002',1),public.fixture_school('A000003',1)))))<>3 then
+ raise exception 'packed unchanged registration count';end if;
+ if exists(select 1 from public.beagu_2026_results_snapshot r join public.fixture_before b using(school_id)
+ where to_jsonb(r) is distinct from to_jsonb(b)) then raise exception 'packed canonical hash or approval changed';end if;
+ if public.beagu_2026_replace_results_snapshot(public.fixture_pack(public.fixture_payload(now()-interval '2 minutes',
+ jsonb_build_array(public.fixture_school('A000001',1),public.fixture_school('A000002',2),public.fixture_school('A000004',1)))))<>3 then
  raise exception 'mixed registration count';end if;
  if exists(select 1 from public.beagu_2026_results_snapshot r join public.fixture_before b using(school_id)
  where r.school_id='A000001' and to_jsonb(r) is distinct from to_jsonb(b)) then raise exception 'unchanged approval lost';end if;
@@ -73,16 +85,26 @@ create table public.fixture_checkpoint as select jsonb_build_object('rows',
  (select jsonb_agg(to_jsonb(r) order by school_id) from public.beagu_2026_results_snapshot r),
  'sync',(select to_jsonb(s) from beagu_private.beagu_2026_results_sync s where singleton)) as state;
 do $t$
-declare bad jsonb; accepted boolean; baseline jsonb;
+declare bad jsonb; accepted boolean; baseline jsonb; packed jsonb; canonical jsonb;
 begin
  select state into baseline from public.fixture_checkpoint;
+ canonical:=public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',9),public.fixture_school('A000002',1)));
+ packed:=public.fixture_pack(canonical);
  for bad in select v from (values
  (public.fixture_payload(now()-interval '5 minutes',jsonb_build_array(public.fixture_school('A000001',1)))),
  (public.fixture_payload(now()+interval '10 minutes',jsonb_build_array(public.fixture_school('A000001',1)))),
  (public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',1),public.fixture_school('A000001',1)))),
  (public.fixture_payload(now(),jsonb_build_array(public.fixture_school('BAD',1)))),
  (public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',2),public.fixture_school('A999999',1)))),
- (public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',0))))
+ (public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',0)))),
+ (packed || '{"transport_format":"UNKNOWN"}'::jsonb),
+ (packed || '{"transport_format":null}'::jsonb),
+ (packed || '{"transport_format":1}'::jsonb),
+ (packed - 'transport_format'),
+ (canonical || '{"transport_format":"QUESTION_JSON_V1"}'::jsonb),
+ (jsonb_set(packed,'{schools,1,questions}','[]'::jsonb)),
+ (jsonb_set(packed,'{schools,1,questions}',to_jsonb('{'::text))),
+ (jsonb_set(packed,'{schools,1,questions}',to_jsonb('{}'::text)))
  ) as bad_rows(v) loop
   accepted:=true;
   begin perform public.beagu_2026_replace_results_snapshot(bad);
@@ -111,7 +133,7 @@ set role service_role;
 do $t$
 begin
  begin
-  perform public.beagu_2026_replace_results_snapshot(public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',3))));
+  perform public.beagu_2026_replace_results_snapshot(public.fixture_pack(public.fixture_payload(now(),jsonb_build_array(public.fixture_school('A000001',3)))));
   raise exception 'busy call unexpectedly succeeded';
  exception when lock_not_available then null;end;
 end$t$;
@@ -135,3 +157,59 @@ end$t$;
 reset role;
 select 'PASS: actual candidate RPC / permissions / unchanged / changed / withdrawal / invalid rollback / lock 55P03 / retry' as result;
 SQL
+# Reuse this same isolated PostgreSQL job for the actual 1,013-school shape.
+# Node emits only synthetic input into psql; survey data and hosted DB are absent.
+node --input-type=module <<'JS' | sql -q
+import assert from 'node:assert/strict';
+import {catalog} from './supabase/functions/_shared/questionnaire-2026.mjs';
+import {sourceId,validateSnapshot,snapshotRpcTransport} from './supabase/functions/_shared/results-2026.mjs';
+const questions=Object.entries(catalog).flatMap(([id,m])=>(m.kind==='grid'?m.rows:[null]).map((_,row)=>({
+ id,row:m.kind==='grid'?row:-1,valid:0,invalid:0,
+ counts:(m.kind==='grid'?m.columns:m.options).map(()=>0),minutes_sum:0
+})));
+assert.equal(questions.length,109);
+assert.equal(questions.reduce((n,q)=>n+q.counts.length,0),585);
+const original={source_spreadsheet_id:sourceId,official_start_day:'2026-11-01',schema_version:1,
+ snapshot_at:new Date().toISOString(),
+ totals:{source_rows:1013,official_rows:1013,prelaunch_rows:0,unmatched_rows:0,undated_rows:0},
+ schools:Array.from({length:1013},(_,i)=>({school_id:'B'+String(i+1).padStart(6,'0'),
+  school_response_rows:1,school_match_status:'EXACT_REGION_OFFICE_NAME',questions}))};
+const before=JSON.stringify(original),seen=new WeakSet();
+function freeze(value){if(value&&typeof value==='object'&&!seen.has(value)){
+ seen.add(value);Object.values(value).forEach(freeze);Object.freeze(value);}}
+freeze(original);
+const packed=snapshotRpcTransport(validateSnapshot(original));
+assert.equal(JSON.stringify(original),before);
+assert.equal(packed.transport_format,'QUESTION_JSON_V1');
+assert.ok(packed.schools.every(s=>typeof s.questions==='string'));
+const {transport_format,...decoded}=packed;
+decoded.schools=packed.schools.map(s=>({...s,questions:JSON.parse(s.questions)}));
+assert.deepEqual(decoded,original);
+assert.equal(validateSnapshot(decoded),decoded);
+assert.throws(()=>validateSnapshot(packed),/INVALID_SNAPSHOT/);
+console.error('PASS: canonical validation / lossless full-size transport / original immutable / external packed input rejected');
+const wire=JSON.stringify({p_snapshot:packed});
+process.stdout.write([
+ "insert into public.schools select 'B'||lpad(n::text,6,'0') from generate_series(1,1013) n;",
+ "create table public.fixture_full_wire(payload json);",
+ "insert into public.fixture_full_wire values ($fixture_wire$"+wire+"$fixture_wire$::json);",
+ "grant select on public.fixture_full_wire to service_role;",
+ "set statement_timeout='8s';",
+ "set role service_role;",
+ "do $t$",
+ "declare started timestamptz:=clock_timestamp(); result integer; elapsed_ms numeric;",
+ "begin",
+ " if current_setting('statement_timeout')<>'8s' then raise exception 'fixture timeout not applied';end if;",
+ " select public.beagu_2026_replace_results_snapshot(body.p_snapshot) into result",
+ " from public.fixture_full_wire as wire cross join lateral json_to_record(wire.payload) as body(p_snapshot jsonb);",
+ " if result<>1013 or (select count(*) from public.beagu_2026_results_snapshot)<>1013 then",
+ "  raise exception 'full-size snapshot incomplete';end if;",
+ " if exists(select 1 from public.beagu_2026_results_snapshot where jsonb_array_length(questions)<>109",
+ "  or approval_status<>'WITHHELD') then raise exception 'full-size snapshot shape/approval changed';end if;",
+ " elapsed_ms:=extract(epoch from clock_timestamp()-started)*1000;",
+ " raise notice 'PASS: full-size service-role RPC / 1013 schools / 109 questions / 8s cap / % ms',round(elapsed_ms,2);",
+ "end$t$;",
+ "reset role;",
+ "reset statement_timeout;"
+].join('\n')+'\n');
+JS

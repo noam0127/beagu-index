@@ -31,6 +31,12 @@ export function validateSnapshot(data,now=Date.now()) {
   if(total+t.unmatched_rows!==t.official_rows)throw Error('INVALID_MATCHED_TOTAL');
   return data;
 }
+// Internal transport only, after validateSnapshot. Avoid building one enormous
+// JSONB tree in PostgREST; the existing RPC restores each school's exact object.
+export function snapshotRpcTransport(data) {
+  return {...data,transport_format:'QUESTION_JSON_V1',schools:data.schools.map(school=>
+    ({...school,questions:JSON.stringify(school.questions)}))};
+}
 // Called only after the DB's evidence/hash/24-hour gate. Return whitelist labels
 // and modes only; never return distributions, counts, source rows, or evidence.
 // Defense in depth: revalidate the stored aggregate before deriving a public label.

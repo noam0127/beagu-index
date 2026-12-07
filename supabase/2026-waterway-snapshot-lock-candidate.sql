@@ -7,6 +7,7 @@ declare
  previous_time timestamptz;
  school_ids text[];
  distinct_ids integer;
+ packed_questions boolean := p_snapshot ? 'transport_format';
 begin
  if p_snapshot->>'source_spreadsheet_id' is distinct from '1T_rEz1LqX97pC9gOv33SRmspK2IizTU3wFtxA8P1pC4'
    or p_snapshot->>'official_start_day' is distinct from '2026-11-01'
@@ -20,6 +21,20 @@ begin
  end if;
  if jsonb_array_length(p_snapshot->'schools')>10000 or jsonb_typeof(p_snapshot->'totals') is distinct from 'object' then
    raise exception 'invalid snapshot size or totals';
+ end if;
+ -- Edge validates the complete canonical snapshot before this lossless packing.
+ -- Keep legacy callers valid; never accept an unrecognized or mixed encoding.
+ if packed_questions and (p_snapshot->>'transport_format' is distinct from 'QUESTION_JSON_V1'
+   or jsonb_typeof(p_snapshot->'transport_format') is distinct from 'string') then
+   raise exception 'invalid snapshot transport';
+ end if;
+ if exists (
+   select 1 from jsonb_array_elements(p_snapshot->'schools') as school(payload)
+   where jsonb_typeof(payload) is distinct from 'object'
+     or jsonb_typeof(payload->'questions') is distinct from
+       case when packed_questions then 'string' else 'array' end
+ ) then
+   raise exception 'invalid snapshot school encoding';
  end if;
  select coalesce(array_agg(payload->>'school_id'),array[]::text[]),count(distinct payload->>'school_id')
  into school_ids,distinct_ids
@@ -40,7 +55,15 @@ begin
    select payload->>'school_id' as school_id, (payload->>'school_response_rows')::integer as response_rows,
      payload->>'school_match_status' as match_status, payload->'questions' as questions,
      encode(extensions.digest(payload::text,'sha256'),'hex') as payload_hash
-   from jsonb_array_elements(p_snapshot->'schools') as school(payload)
+   from jsonb_array_elements(p_snapshot->'schools') as wire(body)
+   cross join lateral (
+     -- Decode only one school's questions at a time. OFFSET 0 prevents the
+     -- planner from repeating the cast for every field/hash expression.
+     select case when packed_questions
+       then jsonb_set(wire.body,'{questions}',(wire.body->>'questions')::jsonb)
+       else wire.body end as payload
+     offset 0
+   ) as school
  )
  insert into public.beagu_2026_results_snapshot as existing
    (school_id,school_response_rows,school_match_status,questions,payload_sha256,source_snapshot_at)
