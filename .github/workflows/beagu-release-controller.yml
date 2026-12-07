@@ -1,4 +1,5 @@
 name: BAEGU release controller (admin approval)
+# DEV-0552: wake the already MFA-approved Pages job db6275e4-61b3-4ddd-b996-9a9f2ca2fee7 for immutable candidate 4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff.
 # Explicit staging-only request 2026-11-22: wake existing signed OIDC release worker; production SHA remains pinned.
 # Emergency fix: verified latest main SHA, admin-recorded production deploy; stale staging cannot replace it.
 # Authorized 2026-11-23 hotfix: production job 4dd58c2f-16a4-477c-8944-85277283a358 publishes pinned c2ac5615 after QA.
