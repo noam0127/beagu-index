@@ -4367,6 +4367,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 197,
+      "version": "v1.33.07",
+      "name": "다시 찾는 코트",
+      "scope": "다시 찾는 코트 · 공개 참여 기록의 일시적 실패 후 재검색·뒤로가기 복구 · 정상 자료 재사용 · 자동 화면 전환의 중복 요청 방지",
+      "scope_type": "honor-public-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/honor-public-recovery-20261207",
+      "baseline_sha": "97b2577449b84d218d75d43b7d229fcf72d51849",
+      "dependencies": [
+        "v1.33.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

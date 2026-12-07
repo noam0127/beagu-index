@@ -1,7 +1,7 @@
 import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Script} from 'node:vm';
+import {Script,createContext} from 'node:vm';
 const read=path=>readFileSync(path,'utf8');
 const route=read('search-lv2.html');
 const html=read('search-lv1.html');
@@ -167,3 +167,236 @@ assert.equal(revokedHall.counts.requests[0].signal.aborted,true);
 revokedHall.pending[0](new Response(JSON.stringify(honorSnapshot)));await honorTick();
 assert.equal(revokedHall.counts.mounted.length,0,'a late private reply must stay hidden after logout');
 console.log('PASS: public hall lifecycle without private storage/verify/fetch; unchanged private authorization, validation and logout cancellation');
+
+// Run the actual public UI, including its DOM callbacks, source caches and hall adapter.
+class HonorElement{
+ constructor(tag='span',className=''){
+  this.tag=tag;this.className=className;this.children=[];this.parentNode=null;this.dataset={};this.attrs={};this.style={};this.handlers=new Map();this.hidden=false;this.attached=false;this.value='';this._text='';
+  this.classList={contains:name=>this.className.split(/\s+/).includes(name),add:(...names)=>{this.className=[...new Set([...this.className.split(/\s+/).filter(Boolean),...names])].join(' ');}};
+ }
+ get childNodes(){return this.children;}get firstElementChild(){return this.children[0]||null;}
+ get nextElementSibling(){return this.parentNode?.children[this.parentNode.children.indexOf(this)+1]||null;}
+ get isConnected(){return this.attached||!!this.parentNode?.isConnected;}
+ get textContent(){return this._text+this.children.map(node=>node.textContent).join('');}
+ set textContent(value){this._text=String(value);for(const node of this.children)node.parentNode=null;this.children=[];}
+ setAttribute(key,value){this.attrs[key]=String(value);}removeAttribute(key){delete this.attrs[key];delete this[key];}
+ append(...nodes){for(const node of nodes){node.remove();node.parentNode=this;this.children.push(node);}}
+ prepend(node){node.remove();node.parentNode=this;this.children.unshift(node);}
+ replaceChildren(...nodes){for(const child of this.children)child.parentNode=null;this.children=[];this._text='';this.append(...nodes);}
+ remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(node=>node!==this);this.parentNode=null;}}
+ after(node){const parent=this.parentNode;if(!parent)return;node.remove();node.parentNode=parent;parent.children.splice(parent.children.indexOf(this)+1,0,node);}
+ replaceWith(node){this.after(node);this.remove();}
+ all(){return this.children.flatMap(node=>[node,...node.all()]);}
+ querySelectorAll(selector){
+  const direct=selector.startsWith(':scope > ');if(direct)selector=selector.slice(9);
+  const attr=selector.match(/^\[data-([a-z-]+)\]$/),key=attr?.[1].replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
+  return (direct?this.children:this.all()).filter(node=>key?Object.hasOwn(node.dataset,key):selector.startsWith('.')&&node.classList.contains(selector.slice(1)));
+ }
+ querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
+ addEventListener(name,fn){if(!this.handlers.has(name))this.handlers.set(name,[]);this.handlers.get(name).push(fn);}
+ emit(name,event={}){for(const fn of this.handlers.get(name)||[])fn(event);}
+}
+const honorDeferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+const honorResponse=(data,ok=true)=>({ok,json:async()=>data});
+const publicHistoryFixture={schoolIdsByYear:{2023:['A000001','B000002'],2024:['A000001'],2025:['A000001']}};
+const publicManualFixture={scope:'public_valid_school_participation_v1',year:2026,status:'complete',revision:'a'.repeat(32),schoolIds:['A000001']};
+function publicHonorFixture({hall=false,adapter=true,responses={}}={}){
+ const body=new HonorElement('main');body.attached=true;
+ const live=hall?new HonorElement('main'):null;if(live)body.append(live);
+ const events=new Map(),timers=new Map(),nodes=new Map();let timerId=0;
+ if(live)nodes.set('honor-live',live);
+ const state={requests:[],privateReads:0,responses:{history:honorResponse(publicHistoryFixture),manual:honorResponse([{participation2026:publicManualFixture}]),directory:honorResponse({rows:[['A000001','가학교'],['B000002','나학교']]}),percentiles:honorResponse({}),...responses}};
+ const root={URL,URLSearchParams,AbortController,Map,Set,console,location:{search:hall?'?school_id=A000001':'',href:'https://fixture.test/index.html',origin:'https://fixture.test'},SUPABASE_URL:'https://public.fixture.test',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',
+  addEventListener(name,fn){if(!events.has(name))events.set(name,[]);events.get(name).push(fn);},
+  setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);},
+  fetch:async(url,options={})=>{
+   const href=String(url),kind=href.includes('public-2023-2025-school-records')?'history':href.includes('/beagu_home_cumulative_stats')?'manual':href.includes('public-compare-school-directory')?'directory':href.includes('public-lv0-percentiles')?'percentiles':'private';
+   state.requests.push({kind,options});assert.notEqual(kind,'private','public honor never requests protected endpoints');
+   if(kind==='manual'){
+    assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');
+    assert.deepEqual(Object.keys(options.headers).sort(),['Accept','apikey']);assert.equal(options.headers.apikey,'fixture-public-key');
+    const parsed=new URL(href);assert.equal(parsed.searchParams.get('select'),'participation2026:survey_detail_v1->participation2026');assert.equal(parsed.searchParams.get('id'),'eq.1');
+   }
+   const response=state.responses[kind];if(response instanceof Error)throw response;
+   return typeof response==='function'?response(options):response;
+  }
+ };
+ root.window=root;
+ root.document={documentElement:{dataset:{honorMode:'public'}},readyState:'complete',hidden:false,visibilityState:'visible',getElementById:id=>nodes.get(id)||null,querySelector:selector=>body.querySelector(selector),querySelectorAll:selector=>body.querySelectorAll(selector),createElement:tag=>new HonorElement(tag),createElementNS:(_ns,tag)=>new HonorElement(tag),addEventListener(){}};
+ for(const name of ['localStorage','sessionStorage'])Object.defineProperty(root,name,{get(){state.privateReads++;throw Error('public honor must not read a token store');}});
+ const context=createContext(root);
+ new Script(read('js/beagu-honor-core-v12310.js')+'\n'+read('js/beagu-honor-ui-v12311.js')+(hall&&adapter?'\n'+honorAdapter:'')).runInContext(context);
+ const card=(id='A000001')=>{
+  const node=new HonorElement('article','school-card');node.dataset.schoolId=id;node.dataset.accessLevel='0';
+  const heading=new HonorElement('h3','school-name'),name=new HonorElement('span','school-name-text');name.textContent=id;heading.append(name);node.append(heading,new HonorElement('div','percentile-panel'));return node;
+ };
+ return {root,context,state,body,live,nodes,timers,card,ui:root.BeaguHonorUI,count:kind=>state.requests.filter(request=>request.kind===kind).length,emit:(name,event={})=>{for(const fn of events.get(name)||[])fn(event);}};
+}
+for(const failed of ['history','manual']){
+ const f=publicHonorFixture({responses:{[failed]:new Error('fixture offline')}}),card=f.card();f.body.append(card);
+ f.ui.historicalCard(card);await honorTick();
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1);
+ assert.equal(f.ui.publicParticipation('A000001')?.complete??null,failed==='manual'?false:null);
+ for(let i=0;i<8;i++){
+  f.ui.historicalCard(card); // Same-card hydration and automatic authorized refresh.
+  f.ui.authorizedCards([card],0,undefined,{schoolIds:['A000001'],year:2026});
+  const item=new HonorElement('li');f.body.append(item);f.ui.historicalList(item,'A000001',0); // A new carousel host is not a query.
+  await honorTick();
+ }
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'painting after failure cannot retry');
+ assert.equal(await f.ui.loadHistorical(false),failed==='manual');
+ f.state.responses[failed]=failed==='history'?honorResponse(publicHistoryFixture):honorResponse([{participation2026:publicManualFixture}]);
+ const retry=f.ui.readPublicHistory();assert.equal(f.ui.readPublicHistory(),retry,'concurrent explicit reads share one attempt');
+ f.ui.historicalCard(card);await retry;await honorTick();
+ assert.equal(f.ui.publicParticipation('A000001').count,4);assert.equal(f.ui.publicParticipation('A000001').complete,true);
+ assert.equal(card.querySelector('[data-beagu-participation]').attrs['aria-label'].includes('4개년'),true);
+ assert.equal(f.count(failed),2);assert.equal(f.count(failed==='history'?'manual':'history'),1,'successful source is not requested again');
+ for(let i=0;i<5;i++)await f.ui.loadHistorical();
+ assert.equal(f.count(failed),2);assert.equal(f.state.privateReads,0);assert.equal(f.timers.size,0);
+}
+{
+ const manual=honorDeferred(),f=publicHonorFixture({responses:{history:new Error('history failed first'),manual:()=>manual.promise}});
+ const request=f.ui.readPublicHistory();let settled=false;void request.then(()=>{settled=true;},()=>{settled=true;});await honorTick();
+ assert.equal(settled,false,'a rejected history source does not release a still-running shared manual read');
+ for(let i=0;i<30;i++)assert.equal(f.ui.readPublicHistory(),request);
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1);
+ manual.resolve(honorResponse([{participation2026:publicManualFixture}]));await assert.rejects(request,/history failed first/);
+ f.state.responses.history=honorResponse(publicHistoryFixture);await f.ui.readPublicHistory();
+ assert.equal(f.count('history'),2);assert.equal(f.count('manual'),1);
+}
+for(const response of [honorResponse(null,false),{ok:true,json:async()=>{throw Error('invalid JSON');}},honorResponse([]),honorResponse([{participation2026:{...publicManualFixture,status:'withdrawn'}}])]){
+ const f=publicHonorFixture({responses:{manual:response}});await f.ui.loadHistorical();
+ assert.equal(f.ui.publicParticipation('A000001').complete,false);
+ await honorTick();assert.equal(f.count('manual'),1);
+ f.state.responses.manual=honorResponse([{participation2026:publicManualFixture}]);await f.ui.loadHistorical();
+ assert.equal(f.ui.publicParticipation('A000001').complete,true);assert.equal(f.count('history'),1);assert.equal(f.count('manual'),2);
+}
+{
+ const f=publicHonorFixture({responses:{manual:({signal})=>new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('fixture timeout'))))}});
+ const first=f.ui.loadHistorical();assert.equal(f.timers.size,1);
+ const timer=[...f.timers.values()][0];assert.equal(timer.ms,4500);timer.fn();await first;
+ assert.equal(f.timers.size,0);assert.equal(f.ui.publicParticipation('A000001').complete,false);
+ f.state.responses.manual=honorResponse([{participation2026:publicManualFixture}]);await f.ui.loadHistorical();
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),2);
+}
+{
+ const manual=honorDeferred(),f=publicHonorFixture({responses:{manual:()=>manual.promise}}),card=f.card();f.body.append(card);
+ f.ui.historicalCard(card);card.dataset.schoolId='B000002';f.ui.historicalCard(card);
+ manual.resolve(honorResponse([{participation2026:publicManualFixture}]));await honorTick();
+ const badge=card.querySelector('[data-beagu-participation]');assert.ok(badge.href.includes('school_id=B000002'));assert.match(badge.attrs['aria-label'],/1개년/);
+ assert.doesNotMatch(badge.attrs['aria-label'],/4개년/,'late school A completion cannot paint over school B');
+}
+for(const failed of ['history','manual']){
+ const f=publicHonorFixture({hall:true,responses:{[failed]:new Error('fixture offline')}});await honorTick();
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1);
+ if(failed==='manual')assert.match(f.live.textContent,/2026년 공개 기록 미확인/);
+ f.state.responses[failed]=failed==='history'?honorResponse(publicHistoryFixture):honorResponse([{participation2026:publicManualFixture}]);
+ f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
+ assert.equal(f.ui.publicParticipation('A000001').count,4);assert.doesNotMatch(f.live.textContent,/2026년 공개 기록 미확인/);
+ assert.equal(f.count(failed),2);assert.equal(f.count(failed==='history'?'manual':'history'),1);
+ f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();assert.equal(f.count(failed),2);assert.equal(f.state.privateReads,0);
+}
+{
+ const f=publicHonorFixture({hall:true,adapter:false,responses:{history:new Error('fixture offline')}});await honorTick();
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'boot fallback paints once without an immediate retry');
+}
+{
+ const manual=honorDeferred(),f=publicHonorFixture({hall:true,responses:{manual:()=>manual.promise}});
+ const old=f.live.querySelector('.beagu-honor-public-hall-slot');f.emit('pagehide');assert.equal(old.isConnected,false);
+ manual.resolve(honorResponse([{participation2026:publicManualFixture}]));await honorTick();
+ assert.equal(old.childNodes.length,0);assert.equal(f.live.querySelector('[data-beagu-participation]'),null,'a late reply cannot restore the removed hall');
+ f.emit('pageshow',{persisted:true});await honorTick();assert.match(f.live.textContent,/4개년/);assert.equal(f.count('manual'),1);
+}
+
+// Drive the real home form handler: initial render, data hydration and a fresh submit.
+function installHomeSearch(f){
+ const form=new HonorElement('form','beagu-home-school-search');f.body.append(form);
+ for(const id of ['homeSchoolSearch','homeSchoolResults','homeSchoolCards','homeSchoolResultCount','homeSchoolPager','homeSchoolPrev','homeSchoolNext','homeSchoolPage','homeSchoolProtected']){
+  const node=new HonorElement();f.nodes.set(id,node);f.body.append(node);
+ }
+ const school={school_id:'A000001',school_name:'가학교'};let searches=0;
+ f.root.matchMedia=()=>({matches:false});
+ f.root.supabaseClient={from:()=>{const query={};for(const method of ['select','eq','ilike','order'])query[method]=()=>query;query.range=async()=>{searches++;return {data:[school],count:1,error:null};};return query;}};
+ f.root.BeaguPublic={buildIndex:()=>new Map(),values:()=>[]};
+ f.root.BeaguPublicSchoolBasics2026={load:async()=>({}),render(){}};
+ f.root.BeaguSchoolSearchCard={createCard:school=>({card:f.card(school.school_id),open:new HonorElement('a')}),percentiles:()=>new HonorElement('div','percentile-panel'),updateRecordedYears(){}};
+ new Script(read('js/beagu-home-school-search-v1.js')).runInContext(f.context);
+ f.nodes.get('homeSchoolSearch').value='가학교';
+ return {submit:()=>form.emit('submit',{preventDefault(){},isTrusted:true}),searches:()=>searches};
+}
+for(const failed of ['history','manual']){
+ const f=publicHonorFixture({responses:{[failed]:new Error('fixture offline')}}),home=installHomeSearch(f);
+ home.submit();await honorTick();assert.equal(home.searches(),1);assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1);
+ const first=f.nodes.get('homeSchoolCards').firstElementChild;
+ if(failed==='manual')assert.match(first.querySelector('[data-beagu-participation]').attrs['aria-label'],/2026 미확인/);
+ f.state.responses[failed]=failed==='history'?honorResponse(publicHistoryFixture):honorResponse([{participation2026:publicManualFixture}]);
+ home.submit();await honorTick();assert.equal(home.searches(),2);
+ const current=f.nodes.get('homeSchoolCards').firstElementChild;assert.notEqual(current,first);assert.equal(first.isConnected,false);
+ assert.match(current.querySelector('[data-beagu-participation]').attrs['aria-label'],/4개년/);
+ assert.equal(f.count(failed),2);assert.equal(f.count(failed==='history'?'manual':'history'),1);assert.equal(f.count('percentiles'),1);
+}
+{
+ const percentiles=honorDeferred(),f=publicHonorFixture({responses:{manual:new Error('fixture offline'),percentiles:()=>percentiles.promise}}),home=installHomeSearch(f);
+ home.submit();await honorTick();assert.equal(home.searches(),1);
+ assert.match(f.nodes.get('homeSchoolCards').firstElementChild.querySelector('[data-beagu-participation]').attrs['aria-label'],/2026 미확인/);
+ f.state.responses.manual=honorResponse([{participation2026:publicManualFixture}]);home.submit();await honorTick();
+ assert.match(f.nodes.get('homeSchoolCards').firstElementChild.querySelector('[data-beagu-participation]').attrs['aria-label'],/4개년/,'recovered honor must paint while the separate percentile file is still pending');
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),2);assert.equal(f.count('percentiles'),1);
+ percentiles.resolve(honorResponse({}));await honorTick();assert.equal(f.count('manual'),2,'late percentile hydration cannot retry honor again');
+}
+
+// Execute the existing search entry/hydration functions against the real honor UI.
+const honorPiece=(source,start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);};
+const protectedHistory=honorPiece(search,'  function loadHistoricalPresence()','  const loaded = fetch(');
+const protectedSearch=honorPiece(search,'  let activeSearch=null;','  // Poll only');
+const anonymousHistory=honorPiece(publicSearch,'  function loadPublicParticipation()','    let percentileIndex');
+const anonymousSearch=honorPiece(publicSearch,'  async function loadSchools(','  schoolTab.addEventListener(');
+function installSearchEntry(f,protectedMode){
+ const host=new HonorElement('div');f.body.append(host);
+ const state={school:{school_id:'A000001',school_name:'가학교'},paints:[],hydrates:[],requests:0,errors:[]};
+ f.root.BeaguRegionExplore={sync(){},loading(){},error(){state.errors.push('search error');}};
+ const paint=list=>{state.paints.push(list.map(row=>row.school_id));host.replaceChildren();for(const row of list){const card=f.card(row.school_id);card.dataset.accessLevel=protectedMode?'2':'0';host.append(card);f.ui.historicalCard(card);}};
+ const body=`
+  const window=fixture.root,document=window.document,results=host,performance={now:()=>0};
+  const console={warn(){},error:error=>state.errors.push(error)};
+  let page=0,mode='school',sortDirection='asc',serial=0,searchSerial=0,viewerTier=2,authGeneration=1,session='fixture-token',key='session';
+  let visiblePageSchools=[],visibleSchools=[],historicalPresenceByYear={},publicParticipationByYear={},public2026=new Map(),current2026=new Map();
+  let publicStaticAvailable=true,publicLoadError=false,percentileStaticLoaded=true,percentileLoadError=false;
+  const LIMIT=20,PAGE_SIZE=20,SORTS=new Set(),sortAllowed=()=>true,checkedRankPage=value=>value;
+  const searchInput={value:'가학교'},regionSelect={value:''},officeSelect={value:''},publicSort={value:'address'},resultCount={},pager={},searchPanel={hidden:false};
+  const nodes={searchInput,regionSelect,officeSelect,regionSort:publicSort,resultCount,pager,searchPanel,results};
+  const $=id=>nodes[id],localStorage={getItem:()=>session},loaded=Promise.resolve(),basicsReady=Promise.resolve(),percentileReady=Promise.resolve();
+  const api=async action=>{assert.equal(action,'ranked_schools');state.requests++;return {schools:[state.school],total:1};};
+  const supabaseClient={from:()=>{const query={};for(const name of ['select','eq','ilike','order'])query[name]=()=>query;query.range=async()=>{state.requests++;return {data:[state.school],count:1,error:null};};return query;}};
+  const render=paint,renderSchools=paint,refreshCardAuxiliary=()=>{};
+  const refreshCardPublicData=(list,request)=>{assert.equal(request,serial);state.hydrates.push(list.map(row=>row.school_id));for(const card of host.children)fixture.ui.historicalCard(card,historicalPresenceByYear);};
+  const readPublic2026=async()=>new Map();
+  ${protectedMode?protectedHistory+'\n'+protectedSearch:anonymousHistory+'\n'+anonymousSearch}
+  return {run:(retry=true)=>${protectedMode?'search':'loadSchools'}(true,false,retry),select:id=>{state.school={school_id:id,school_name:id};searchInput.value=id;}};
+ `;
+ const api=new Function('fixture','host','state','paint','assert',body)(f,host,state,paint,assert);
+ return {...api,host,state};
+}
+for(const protectedMode of [false,true])for(const failed of ['history','manual']){
+ const f=publicHonorFixture({responses:{[failed]:new Error('fixture offline')}}),entry=installSearchEntry(f,protectedMode);await honorTick();
+ await entry.run(false);await honorTick(); // Initial URL/authenticated redraw must reuse the first attempt.
+ assert.equal(entry.state.errors.length,0);assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1);
+ f.state.responses[failed]=failed==='history'?honorResponse(publicHistoryFixture):honorResponse([{participation2026:publicManualFixture}]);
+ await entry.run();await honorTick();assert.equal(entry.state.errors.length,0);
+ assert.match(entry.host.querySelector('[data-beagu-participation]').attrs['aria-label'],/4개년/);
+ assert.equal(f.count(failed),2);assert.equal(f.count(failed==='history'?'manual':'history'),1);
+ await entry.run(false);await honorTick();assert.equal(f.count(failed),2,'automatic authenticated redraw cannot restart a completed attempt');
+}
+{
+ const f=publicHonorFixture({responses:{manual:new Error('fixture offline')}}),entry=installSearchEntry(f,true);await honorTick();
+ const delayed=honorDeferred();f.state.responses.manual=()=>delayed.promise;
+ await entry.run();entry.select('B000002');await entry.run();assert.equal(f.count('manual'),2);
+ delayed.resolve(honorResponse([{participation2026:publicManualFixture}]));await honorTick();
+ assert.deepEqual(entry.state.hydrates,[['B000002']],'only the current search receives delayed public hydration');
+ const badge=entry.host.querySelector('[data-beagu-participation]');assert.ok(badge.href.includes('B000002'));assert.match(badge.attrs['aria-label'],/1개년/);
+}
+for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
+ const source=read(page);assert.equal(source.split('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"').length,2,page+' has exactly one recovered UI asset');
+ releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js','hp20261207recovery');
+}
+console.log('PASS: real public honor caches, bounded explicit recovery, BFCache, home/anonymous/protected search hydration and stale-view guards');

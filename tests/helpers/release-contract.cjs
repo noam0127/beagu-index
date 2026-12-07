@@ -76,6 +76,7 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ if(game&&h.includes('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"'))h=reverseExact(h,[['js/beagu-honor-ui-v12311.js?v=hp20261207recovery"','js/beagu-honor-ui-v12311.js?v=12312-r9"']]);
  // Only reverse the reviewed exact R1 school-card cache token on the home surface.
  if(!game&&compare(v,'v1.31.03')>=0){for(const key of ['13103-card-r1','13103-card-r4','1320401-context','13104-r3']){const from='js/school-search-card-v1.js?v='+key+'"';if(h.includes(from))h=reverseExact(h,[[from,'js/school-search-card-v1.js?v=1280401"']]);}}
  if(!game&&hasFeature('compactSurveyCardMetadata',v))h=reverseExact(h,[
