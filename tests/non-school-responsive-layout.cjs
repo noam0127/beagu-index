@@ -1,0 +1,69 @@
+'use strict';
+const assert = require('node:assert/strict');
+
+module.exports = async function checkNonSchoolLayout(browser, origin) {
+  const games = ['teacher-volleyball.html', 'teacher-volleyball-duel.html', 'teacher-run.html', 'teacher-run-4-preview.html'];
+  const reading = ['about.html', 'ai-guide.html', 'culture-reports.html', 'democratic-culture.html', 'faq.html', 'methodology.html', 'release-policy.html', 'research.html', 'school-culture.html', 'teacher-transfer.html', 'work-environment.html'];
+  const browse = ['index.html', 'search.html', 'search-lv1.html', 'statistics.html', 'survey.html', 'challenge.html', 'games.html', 'arcade-history.html', 'levels.html', 'honor-hall.html', 'school-mbti.html'];
+  const admin = ['admin.html', 'admin-enroll.html', 'admin-updates.html'];
+  const retired = ['postit.html', 'teacher-class-diary.html', 'teacher-class-diary-play.html', 'teacher-class-diary-entry.html'];
+  const routes = [...reading, ...browse, ...admin, ...games, ...retired];
+  const fallbacks = ['go/index.html', 'go/archive/index.html', 'go/game-end/index.html', 'go/game/index.html', 'go/legacy/index.html', 'go/survey/index.html', 'js/challenge.html', 'r/index.html', 'search-lv2.html'];
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    try {
+      await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+      const page = await context.newPage();
+      for (const file of routes) {
+        await page.goto(origin + '/' + file, { waitUntil: 'load' });
+        const label = file + ' at ' + width + 'px';
+        const metrics = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          content: document.documentElement.scrollWidth,
+          stylesheet: [...document.styleSheets].some(s => s.href?.endsWith('/beagu-page-layout-v1.css') && s.cssRules.length > 0)
+        }));
+        if (file !== 'index.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
+        assert.ok(metrics.content <= metrics.width + 1, label + ' overflows by ' + (metrics.content - metrics.width) + 'px');
+        if (reading.includes(file)) {
+          const box = await page.locator('main').boundingBox();
+          assert.ok(box.width <= 768 + 1, label + ' article measure');
+        }
+        if (games.includes(file)) {
+          const dialog = page.locator('dialog:modal');
+          if (await dialog.count()) await page.keyboard.press('Escape');
+          const menu = page.locator('#beagu-nav-toggle');
+          await menu.click();
+          assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);
+          assert.equal(await page.locator('#beagu-primary-nav [data-v120-menu]:visible').count(), 7, label + ' menu destinations');
+          await page.keyboard.press('Escape');
+          assert.equal(await menu.getAttribute('aria-expanded'), 'false', label);
+        }
+        if (file === 'arcade-history.html') {
+          assert.equal(await page.locator('.history-back').getAttribute('href'), 'games.html');
+        }
+        if (retired.includes(file)) {
+          assert.ok((await page.locator('main a').boundingBox()).height >= 44, label + ' home action');
+        }
+      }
+      // Isolate the manual continuation state from the automatic redirects being tested elsewhere.
+      await page.route('**/*.html', async route => {
+        const response = await route.fetch();
+        const body = (await response.text())
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<meta\b[^>]*http-equiv=["']refresh["'][^>]*>/gi, '')
+          .replace(/<\/?noscript>/gi, '');
+        await route.fulfill({ response, body });
+      });
+      for (const file of fallbacks) {
+        await page.goto(origin + '/' + file, { waitUntil: 'load' });
+        const link = page.locator('a:visible').first();
+        const box = await link.boundingBox();
+        assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1, file + ' manual link at ' + width + 'px');
+      }
+      console.log('Manual continuations: ' + fallbacks.length + ' at ' + width + 'px');
+      console.log('Non-school layout: ' + routes.length + ' live documents at ' + width + 'px');
+    } finally {
+      await context.close();
+    }
+  }
+};
