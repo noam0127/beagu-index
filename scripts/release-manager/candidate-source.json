@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.10",
-  "name": "찾기 쉬운 코트",
-  "summary": "찾기 쉬운 코트 · 지역검색 0904 참여율·승진 가산점 정렬 추가 · Lv.2 검증 · 참여율 오름·내림차순 및 미확인 뒤로 · 가산점 확인 자료 우선",
-  "branch": "release/v1.32.10-protected-sorts-47d1a76",
+  "version": "v1.32.12",
+  "name": "한눈에 읽는 코트",
+  "summary": "한눈에 읽는 코트 · 학교 상세 외 화면의 반응형 여백·안내 문구·게임 메뉴·이동 버튼 정리",
+  "branch": "ui/non-school-responsive-20261207",
   "baseline": {
-    "version": "v1.32.09",
-    "sha": "47d1a76052be567fcdbf3f578dca09052e4d27fd"
+    "version": "v1.32.10",
+    "sha": "425dff532fe09adf293f4c9695e8de4ca9ef65aa"
   },
-  "scope_type": "protected-regional-sort",
+  "scope_type": "non-school-responsive-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
