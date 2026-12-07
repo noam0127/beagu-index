@@ -17,7 +17,8 @@
   margin: 0;
   padding: 0;
 }
-[data-court-layout="reading"] body > main {
+[data-court-layout="reading"] body > main,
+html[data-court-layout="reading"] body.beagu-page-policy > main.wrap {
   box-sizing: border-box;
   width: 100%;
   max-width: 48rem;

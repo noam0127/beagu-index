@@ -15,44 +15,50 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
     try {
       await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
       const page = await context.newPage();
+      page.setDefaultTimeout(3500);
       for (const file of routes) {
-        await page.goto(origin + '/' + file, { waitUntil: 'load' });
-        const label = file + ' at ' + width + 'px';
-        const metrics = await page.evaluate(() => ({
-          width: document.documentElement.clientWidth,
-          content: document.documentElement.scrollWidth,
-          stylesheet: [...document.styleSheets].some(s => s.href?.endsWith('/beagu-page-layout-v1.css') && s.cssRules.length > 0)
-        }));
-        if (file !== 'index.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
-        if (metrics.content > metrics.width + 1) {
-          const elements = await page.locator('body *').evaluateAll(nodes => nodes
-            .filter(node => node.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
-            .slice(0, 6).map(node => node.tagName + (node.id ? '#' + node.id : '.' + [...node.classList].join('.'))));
-          failures.push(label + ' overflows by ' + (metrics.content - metrics.width) + 'px: ' + elements.join(', '));
-        }
-        if (reading.includes(file)) {
-          const box = await page.locator('main').boundingBox();
-          assert.ok(box.width <= 768 + 1, label + ' article measure');
-        }
-        if (games.includes(file)) {
-          const dialog = page.locator('dialog:modal');
-          if (await dialog.count()) await page.keyboard.press('Escape');
-          const menu = page.locator('#beagu-nav-toggle');
-          await menu.click();
-          assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);
-          assert.equal(await page.locator('#beagu-primary-nav [data-v120-menu]:visible').count(), 7, label + ' menu destinations');
-          await page.keyboard.press('Escape');
-          assert.equal(await menu.getAttribute('aria-expanded'), 'false', label);
-        }
-        if (file === 'arcade-history.html') {
-          assert.equal(await page.locator('.history-back').getAttribute('href'), 'games.html');
-        }
-        if (retired.includes(file)) {
-          assert.ok((await page.locator('main a').boundingBox()).height >= 44, label + ' home action');
+        try {
+          await page.goto(origin + '/' + file, { waitUntil: 'load' });
+          const label = file + ' at ' + width + 'px';
+          const metrics = await page.evaluate(() => ({
+            width: document.documentElement.clientWidth,
+            content: document.documentElement.scrollWidth,
+            stylesheet: [...document.styleSheets].some(s => s.href?.endsWith('/beagu-page-layout-v1.css') && s.cssRules.length > 0)
+          }));
+          if (file !== 'index.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
+          if (metrics.content > metrics.width + 1) {
+            const elements = await page.locator('body *').evaluateAll(nodes => nodes
+              .filter(node => node.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+              .slice(0, 6).map(node => node.tagName + (node.id ? '#' + node.id : '.' + [...node.classList].join('.'))));
+            failures.push(label + ' overflows by ' + (metrics.content - metrics.width) + 'px: ' + elements.join(', '));
+          }
+          if (reading.includes(file)) {
+            const box = await page.locator('main').boundingBox();
+            const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+            assert.ok(box.width <= 48 * rem + 1, label + ' article measure');
+          }
+          if (games.includes(file)) {
+            const dialog = page.locator('dialog:modal');
+            if (await dialog.count()) await page.keyboard.press('Escape');
+            const menu = page.locator('#beagu-nav-toggle');
+            await menu.click();
+            assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);
+            assert.equal(await page.locator('#beagu-primary-nav [data-v120-menu]:visible').count(), 7, label + ' menu destinations');
+            await page.keyboard.press('Escape');
+            assert.equal(await menu.getAttribute('aria-expanded'), 'false', label);
+          }
+          if (file === 'arcade-history.html') {
+            assert.equal(await page.locator('.history-back').getAttribute('href'), 'games.html');
+          }
+          if (retired.includes(file)) {
+            assert.ok((await page.locator('main a').boundingBox()).height >= 44, label + ' home action');
+          }
+        } catch (error) {
+          failures.push(file + ' at ' + width + 'px: ' + error.message);
         }
       }
       // Isolate the manual continuation state from the automatic redirects being tested elsewhere.
-      await page.route('**/*.html', async route => {
+      await page.route(url => url.origin === origin && url.pathname.endsWith('.html'), async route => {
         const response = await route.fetch();
         const body = (await response.text())
           .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')

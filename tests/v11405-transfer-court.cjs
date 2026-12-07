@@ -23,32 +23,7 @@ assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직
 const version=JSON.parse(read('release-info.json')).version;
 assert.ok(releaseContract.hasFeature('transferHome',version));
 assert.equal(JSON.parse(read('release-candidate.json')).version,version);
-// Remove only the reviewed game-entry markup before the historical whole-file comparison.
-function priorGameLayout(html, old) {
- const header = /<header class="beagu-unified-header">[\s\S]*?<\/header>/;
- const assets = [
-  '<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">',
-  '<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">',
-  '<script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>',
-  '<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">',
-  '</head>'
- ].join('\n');
- const reviewed = [
-  ['<html lang="ko" data-court-layout="arcade">', '<html lang="ko">'],
-  [assets, '</head>'],
-  [read('games.html').match(header)[0], old.match(header)[0]]
- ];
- if (html.includes('id="teacher-run-code"')) reviewed.push(
-  ['for="teacher-run-code">참여코드</label>', 'for="teacher-run-code">인증번호(참여코드)</label>'],
-  ['placeholder="참여코드를 입력하세요"', 'placeholder="발급받은 인증번호 입력"']
- );
- for (const [after, before] of reviewed) {
-  assert.equal(html.split(after).length, 2, 'one reviewed game-entry edit: '+after.slice(0,60));
-  html = html.replace(after, () => before);
- }
- return html;
-}
-for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224';const old=execFileSync('git',['show',base+':'+path],{encoding:'utf8',maxBuffer:4*1024*1024});const stripRetired=h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,'');const source=releaseContract.stripTrophyHud(read(path),path,version);const actual=releaseContract.compare(version,'v1.23.00')>=0?source.replaceAll('js/beagu-page-performance-v1.js?v=12300-load2"','js/beagu-page-performance-v1.js?v=11402"').replaceAll('js/beagu-presence-games-v1.js?v=12300-load2"','js/beagu-presence-games-v1.js?v=20261120-gateway2"'):source;const authCacheOnly=releaseContract.hasFeature('openingCourtWelcome',version)?actual.replaceAll('js/beagu-participation-auth-v2.js?v=12305-welcome"','js/beagu-participation-auth-v2.js?v=112061-stability"').replaceAll('js/beagu-level-state-v1.js?v=12309-session"','js/beagu-level-state-v1.js?v=112061-stability"').replaceAll('styles/beagu-participation-auth-v2.css?v=12309-session"','styles/beagu-participation-auth-v2.css?v=20261127-deferred"').replaceAll('js/beagu-participation-auth-v2.js?v=12309-session"','js/beagu-participation-auth-v2.js?v=112061-stability"').replaceAll('js/beagu-game-lv1-gate-v1.js?v=12309-session"','js/beagu-game-lv1-gate-v1.js?v=20261123-priority2"').replaceAll('js/run4-official-client-v1.js?v=12309-session"','js/run4-official-client-v1.js?v=11111"'):actual;assert.equal(priorGameLayout(authCacheOnly,old),retired?stripRetired(old):old,path+' game source unchanged except approved retired assets, telemetry and auth cache revision');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
+for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224';const old=execFileSync('git',['show',base+':'+path],{encoding:'utf8',maxBuffer:4*1024*1024});const stripRetired=h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,'');const source=releaseContract.stripTrophyHud(read(path),path,version);const actual=releaseContract.compare(version,'v1.23.00')>=0?source.replaceAll('js/beagu-page-performance-v1.js?v=12300-load2"','js/beagu-page-performance-v1.js?v=11402"').replaceAll('js/beagu-presence-games-v1.js?v=12300-load2"','js/beagu-presence-games-v1.js?v=20261120-gateway2"'):source;const authCacheOnly=releaseContract.hasFeature('openingCourtWelcome',version)?actual.replaceAll('js/beagu-participation-auth-v2.js?v=12305-welcome"','js/beagu-participation-auth-v2.js?v=112061-stability"').replaceAll('js/beagu-level-state-v1.js?v=12309-session"','js/beagu-level-state-v1.js?v=112061-stability"').replaceAll('styles/beagu-participation-auth-v2.css?v=12309-session"','styles/beagu-participation-auth-v2.css?v=20261127-deferred"').replaceAll('js/beagu-participation-auth-v2.js?v=12309-session"','js/beagu-participation-auth-v2.js?v=112061-stability"').replaceAll('js/beagu-game-lv1-gate-v1.js?v=12309-session"','js/beagu-game-lv1-gate-v1.js?v=20261123-priority2"').replaceAll('js/run4-official-client-v1.js?v=12309-session"','js/run4-official-client-v1.js?v=11111"'):actual;assert.equal(authCacheOnly,retired?stripRetired(old):old,path+' game source unchanged except approved retired assets, telemetry and auth cache revision');assert.doesNotMatch(read(path),/beagu-common-footer|beagu-transfer-court-v11405/);}
 const diff=execFileSync('git',['diff','--name-only',retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224','HEAD'],{encoding:'utf8'});
 const linkFiles=releaseContract.compare(version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();
 assert.doesNotMatch(diff.split('\n').filter(p=>!(releaseContract.compare(version,'v1.28.02')>=0&&p==='data/history-participation-v12802.json')&&!linkFiles.has(p)&&!(retired&&p==='data/class-diary-art-manifest-v1.json')).join('\n'),/^(data\/|vercel\.json)/m);
