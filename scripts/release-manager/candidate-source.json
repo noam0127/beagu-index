@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.10",
-  "name": "찾기 쉬운 코트",
-  "summary": "찾기 쉬운 코트 · 지역검색 0904 참여율·승진 가산점 정렬 추가 · Lv.2 검증 · 참여율 오름·내림차순 및 미확인 뒤로 · 가산점 확인 자료 우선",
-  "branch": "release/v1.32.10-protected-sorts-47d1a76",
+  "version": "v1.32.11",
+  "name": "바로 읽는 코트",
+  "summary": "바로 읽는 코트 · 2026 승인 조회와 과거 비교 분리 · 학교상세 기본카드와 최신 결과 우선 표시 · 공지 중복 요청 병합 · 기존 세션·공개 철회·비공개 문항 보호 유지",
+  "branch": "perf/2026-read-performance",
   "baseline": {
-    "version": "v1.32.09",
-    "sha": "47d1a76052be567fcdbf3f578dca09052e4d27fd"
+    "version": "v1.32.10",
+    "sha": "425dff532fe09adf293f4c9695e8de4ca9ef65aa"
   },
-  "scope_type": "protected-regional-sort",
+  "scope_type": "protected-school-read-performance",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

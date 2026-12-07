@@ -337,14 +337,14 @@
     return await sendRead();
   }
   async function api(action, payload = {}, requestSerial=null) {
-    const generation=authGeneration, requestToken=session;
-    const body=JSON.stringify({action,...payload});
+    const generation=authGeneration, requestToken=session,requestTier=viewerTier;
+    const body=JSON.stringify({action,...(action==='school'?{viewLevel:requestTier}:{}),...payload});
     const scopeCurrent=()=>requestSerial===null||requestSerial===serial;
     const requestKey=requestToken&&coalescedActions.has(action)?JSON.stringify([generation,requestToken,requestSerial,body]):null;
     let task=requestKey?pendingSignedReads.get(requestKey):null;
     if(!task){
       task=(async()=>{
-        const current=()=>scopeCurrent()&&generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
+        const current=()=>scopeCurrent()&&requestTier===viewerTier&&generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
         const transmit=async()=>{
           const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
             ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
@@ -364,11 +364,13 @@
       }
     }
     const {response,data}=await task;
-    if(!scopeCurrent()||generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
+    if(!scopeCurrent()||requestTier!==viewerTier||generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
     if (response.status === 401 || (response.status === 403 && data.error !== 'LEVEL2_REQUIRED' && data.error !== 'ACCESS_DENIED')) {
       const error = new Error('인증 만료'); error.unauthorized = true; throw error;
     }
     if (!response.ok) { const error=new Error(data.error || '서버 오류'); error.status=response.status; throw error; }
+    if(action==='school'&&(data.school_id!==String(payload.schoolId)||Number(data.level)!==requestTier))throw Error('SCHOOL_CONTEXT_MISMATCH');
+    if(action==='school'&&payload.scope!=='history'&&(data.edited2026!==true||!Array.isArray(data.schoolQuestionResults2026)))throw Error('EDITION_UNAVAILABLE');
     return data;
   }
 
@@ -578,8 +580,8 @@
       const kind=domain?'평균':comparison?.comparisonKind==='mode'?'최빈 보기':'평균';
       for(const [name,v,role] of [
         ['우리 학교',value,'school'],
-        ['지역 '+kind,comparison?.regionalAverage||'비교 자료 없음','regional'],
-        ['전국 '+kind,comparison?.nationalAverage||'비교 자료 없음','national']
+        ['지역 '+kind,comparison?.regionalAverage||(comparison?.regionalError?'조회 실패':'비교 자료 없음'),'regional'],
+        ['전국 '+kind,comparison?.nationalAverage||(comparison?.nationalError?'조회 실패':'비교 자료 없음'),'national']
       ]){
         const cell=make('div','compare-value '+role);
         cell.append(make('span','compare-value-label',name),make('strong','compare-value-text',v));
@@ -810,7 +812,7 @@
     host.append(section);
   }
 
-  function renderYear(host, year, rows, publicValue, schoolId, modes=[], school=null,comparison=null,loadStatus='loading',selections=[],results2026=[],viewerTier=1) {
+  function renderYear(host, year, rows, publicValue, schoolId, modes=[], school=null,comparison=null,loadStatus='loading',selections=[],results2026=[],viewerTier=1,historyErrors={}) {
     host.replaceChildren();
     if(year===2026&&Number(viewerTier)<1){host.append(make('p','beagu-year-release-note','2026년 조사자료는 Lv.1 인증 후 열람할 수 있습니다.'));return;}
     const heading=make('div','beagu-year-header');
@@ -831,13 +833,14 @@
       retry.addEventListener('click',async()=>{
         retry.disabled=true;
         try{
-          const fresh=await api('school',{schoolId:String(schoolId)});
+          const fresh=await api('school',{schoolId:String(schoolId),scope:'latest'},serial);
           const owner=host.closest('.school-detail');
           const sync=owner&&approved2026Views.get(owner);
           if(sync)sync(fresh,false);
           else renderYear(host,2026,fresh.rows,null,schoolId,fresh.schoolQuestionModes,null,null,
             'ready',fresh.schoolQuestionSelections,fresh.schoolQuestionResults2026,Number(fresh.level));
         }catch(e){
+          if(e.stale||!host.isConnected)return;
           if(e.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
           retry.disabled=false;
         }
@@ -867,13 +870,14 @@
         reload.disabled=true;
         reload.textContent='자료 확인 중...';
         try {
-          const fresh=await api('school',{schoolId:String(schoolId)});
+          const fresh=await api('school',{schoolId:String(schoolId),scope:'latest'},serial);
           const owner=host.closest('.school-detail');
           const sync=owner&&approved2026Views.get(owner);
           if(sync)sync(fresh,false);
           else renderYear(host,2026,fresh.rows,null,schoolId,fresh.schoolQuestionModes,null,null,
             'ready',fresh.schoolQuestionSelections,fresh.schoolQuestionResults2026,Number(fresh.level));
         } catch(e) {
+          if(e.stale||!host.isConnected)return;
           if(e.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
           const owner=host.closest('.school-detail');
           const sync=owner&&approved2026Views.get(owner);
@@ -904,6 +908,8 @@
           label:metric.label,value:metric.factKey==='district_housing_price_mean'?BeaguSchoolSearchCard.formatHousingPrice(metric.value):metric.value,group:metric.group,
           nationalAverage:metric.factKey==='district_housing_price_mean'&&metric.nationalAverage!=null?BeaguSchoolSearchCard.formatHousingPrice(metric.nationalAverage):metric.nationalAverage,regionalAverage:metric.factKey==='district_housing_price_mean'&&metric.regionalAverage!=null?BeaguSchoolSearchCard.formatHousingPrice(metric.regionalAverage):metric.regionalAverage,
           comparisonKind:metric.comparisonKind,referenceYear:metric.referenceYear,
+          nationalError:Boolean(historyErrors[metric.group==='편집본 공식 학교정보'?(metric.comparisonKind==='mode'?'officialCategories':'officialNumbers'):'domains']),
+          regionalError:Boolean(historyErrors.region||historyErrors[metric.group==='편집본 공식 학교정보'?(metric.comparisonKind==='mode'?'officialCategories':'officialNumbers'):'domains']),
           factKey:metric.factKey,schoolOnly:metric.schoolOnly
         });
       }
@@ -1173,7 +1179,7 @@
     section.append(make('p','beagu-school-basic-note','연도마다 조사 문항과 비교 기준이 다르므로 백분위를 직접적인 추세로 해석하지 않습니다.'));
     return section;
   }
-  function showDetails(host,rows,school,modes=[],selections=[],results2026=[],viewerTier=1) {
+  function showDetails(host,rows,school,modes=[],selections=[],results2026=[],viewerTier=1,initialResponse=null) {
     if(![1,2].includes(viewerTier)){host.replaceChildren(make('p','beagu-detail-feedback','Lv.1 인증 후 상세조회할 수 있습니다.'));return;}
     const facilities=make('section','beagu-facilities');
     window.BeaguSchoolFacilities?.render(facilities,modes,results2026,viewerTier,selections);
@@ -1182,7 +1188,7 @@
     const historySection=host.querySelector('.beagu-yearly-percentiles');
     const allowedYears=[1,2].includes(viewerTier)?YEARS:[];
     const section=make('section','detail beagu-history-detail');
-    const vals=asPublicPercentiles(school);
+    let vals=asPublicPercentiles(school);
     const prefix='beagu-history-'+String(school.school_id);
     historySection.id=prefix+'-history';historySection.tabIndex=-1;
     section.id=prefix+'-survey';section.tabIndex=-1;
@@ -1201,6 +1207,27 @@
     content.tabIndex=0;
     let currentYear=null;
     let latest2026Status='ready';
+    let historyStatus=initialResponse?.scope==='latest'?'idle':initialResponse?.historyStatus==='UNAVAILABLE'?'error':initialResponse?.historyStatus==='PARTIAL'?'partial':'ready';
+    let historyErrors=initialResponse?.historyErrors||{},historyRead=null;
+    const detailSerial=serial,detailGeneration=authGeneration,detailToken=session;
+    const detailCurrent=()=>detailSerial===serial&&detailGeneration===authGeneration&&detailToken===session&&detailToken===localStorage.getItem(key)&&host.isConnected&&!host.hidden;
+    function loadHistory(){
+      if(historyRead)return historyRead;
+      historyStatus='loading';
+      historyRead=api('school',{schoolId:school.school_id,scope:'history'},detailSerial).then(fresh=>{
+        if(!detailCurrent())return;
+        if(fresh.historyStatus==='UNAVAILABLE'||!Array.isArray(fresh.rows)||!Array.isArray(fresh.schoolQuestionModes))throw Error('HISTORY_UNAVAILABLE');
+        rows=fresh.rows;modes=fresh.schoolQuestionModes;
+        selections=Array.isArray(fresh.schoolQuestionSelections)?fresh.schoolQuestionSelections:[];
+        historyErrors=fresh.historyErrors||{};historyStatus=fresh.historyStatus==='PARTIAL'?'partial':'ready';
+        window.BeaguSchoolFacilities?.render(facilities,modes,results2026,viewerTier,selections);
+      }).catch(error=>{
+        if(!detailCurrent()||error.stale)return;
+        if(error.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
+        historyStatus='error';
+      }).finally(()=>{historyRead=null;});
+      return historyRead;
+    }
     const readyByYear=new Map();
     function markSelectedYear(year){
       const card=host.closest('.school-card');
@@ -1220,10 +1247,20 @@
       const draw=(data,status)=>{
         content.removeAttribute('aria-busy');
         renderYear(content,year,rows,viewerTier===1&&year!==2025?null:vals[year-2023]??null,
-          school.school_id,modes,school,data,status,selections,results2026,viewerTier);
+          school.school_id,modes,school,data,status,selections,results2026,viewerTier,historyErrors);
         window.BeaguSchoolFacilities?.fold(content,year);
+        if(year!==2026&&['partial','error'].includes(historyStatus)){
+          const note=make('p','beagu-detail-feedback is-error',historyStatus==='error'?'과거 연도 자료 조회 실패 · 2026년 결과는 유지됩니다.':'일부 과거 비교자료 조회 실패 · 확인된 학교 자료는 유지됩니다.');
+          const retry=make('button','year-2026-button','과거 자료 다시 조회');retry.type='button';
+          retry.addEventListener('click',()=>{retry.disabled=true;void loadHistory().then(()=>{if(detailCurrent()&&currentYear===year)choose(year);});});
+          note.append(retry);content.prepend(note);
+        }
       };
       if(year===2026){draw(null,latest2026Status);return;}
+      if(historyStatus==='idle'||historyStatus==='loading'){
+        content.setAttribute('aria-busy','true');content.replaceChildren(make('p','beagu-detail-feedback','선택한 연도 결과를 불러오는 중…'));
+        void loadHistory().then(()=>{if(detailCurrent()&&currentYear===year)choose(year);});return;
+      }
       if(readyByYear.has(year)){draw(readyByYear.get(year),'ready');return;}
       const region=String(school.sido_standard||school.sido||'');
       content.setAttribute('aria-busy','true');
@@ -1264,15 +1301,26 @@
     }
     section.append(tabs,content);
     host.append(section);
+    void loaded.then(()=>{
+      if(!detailCurrent())return;
+      vals=asPublicPercentiles(school);
+      const refreshed=yearlyPercentileHistory(school,viewerTier);refreshed.id=historySection.id;refreshed.tabIndex=-1;
+      historySection.replaceWith(refreshed);
+      if(currentYear!==2026&&currentYear!==null)choose(currentYear);
+    });
     approved2026Views.set(host,(fresh,failed)=>{
       if(failed){
         rows=(Array.isArray(rows)?rows:[]).filter(row=>Number(row.year)!==2026);
         results2026=[];
         latest2026Status='error';
       }else{
-        rows=Array.isArray(fresh?.rows)?fresh.rows:[];
-        modes=Array.isArray(fresh?.schoolQuestionModes)?fresh.schoolQuestionModes:[];
-        selections=Array.isArray(fresh?.schoolQuestionSelections)?fresh.schoolQuestionSelections:[];
+        // Latest-only responses deliberately omit history. Refreshing 2026 must
+        // retain already verified historical tabs and facilities.
+        if(fresh?.scope!=='latest'){
+          if(Array.isArray(fresh?.rows))rows=fresh.rows;
+          if(Array.isArray(fresh?.schoolQuestionModes))modes=fresh.schoolQuestionModes;
+          if(Array.isArray(fresh?.schoolQuestionSelections))selections=fresh.schoolQuestionSelections;
+        }
         results2026=Array.isArray(fresh?.schoolQuestionResults2026)?fresh.schoolQuestionResults2026:[];
         viewerTier=Number(fresh?.level)||viewerTier;
         latest2026Status='ready';
@@ -1361,11 +1409,10 @@
         detail.replaceChildren(make('p','beagu-detail-feedback','상세 결과를 불러오는 중…'));
         const detailTask=window.BeaguLoading?.start('역대 조사결과를 불러오는 중…');
         try{
-          const data=await api('school',{schoolId:school.school_id},serial);
-          await loaded;
+          const data=await api('school',{schoolId:school.school_id,scope:'latest'},serial);
           // The signed-session API enforces access rights and release status.
           if(!detail.isConnected||detail.hidden)return;
-          showDetails(detail,data.rows,school,data.schoolQuestionModes,data.schoolQuestionSelections,data.schoolQuestionResults2026,Number(data.level));
+          showDetails(detail,data.rows,school,data.schoolQuestionModes,data.schoolQuestionSelections,data.schoolQuestionResults2026,Number(data.level),data);
           if(housing)detail.prepend(housing);
           const schoolTools=make('a','beagu-school-ai-link','Lv.'+(Number(data.level)===2?2:1)+' 학교정보 제공 · AI 질문');
           schoolTools.href='school-report.html?school_id='+encodeURIComponent(String(school.school_id));
@@ -1599,7 +1646,7 @@
         const id=String(card.dataset.schoolId||'');
         if(!/^[A-Z0-9]{7}$/.test(id))return;
         try{
-          const fresh=await api('school',{schoolId:id},requestId);
+          const fresh=await api('school',{schoolId:id,scope:'latest'},requestId);
           if(serial!==requestId||!card.isConnected||!session)return;
           const detail=card.querySelector('.school-detail');
           const tab=detail?.querySelector('.year-tabs button[data-year="2026"][aria-selected="true"]');
@@ -1610,6 +1657,7 @@
           else renderYear(content,2026,fresh.rows,null,id,fresh.schoolQuestionModes,null,null,
             'ready',fresh.schoolQuestionSelections,fresh.schoolQuestionResults2026,Number(fresh.level));
         }catch(error){
+          if(error.stale)return;
           if(error.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
           if(serial!==requestId||!card.isConnected||!session)return;
           // A network failure may coincide with a withdrawn school release.

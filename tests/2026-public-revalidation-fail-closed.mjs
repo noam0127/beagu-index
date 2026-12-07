@@ -30,7 +30,7 @@ assert.match(compare,/cached\.items\[2026\]=\{\}/);
 assert.match(compare,/cached\.summaries\[2026\]=\[\]/);
 assert.match(compare,/if\(epoch!==state\.authEpoch\|\|token!==state\.sessionToken\)return/);
 // A failed signed recheck must clear protected 2026 state on both full and latest-only reads.
-assert.match(report,/\}catch\(error\)\{\s*if\(serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*clearHonorMembership\(\);/);
+assert.match(report,/\}catch\(error\)\{\s*if\(read!==latestReportRead\|\|serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*state\.latestLoading=false;\s*clearHonorMembership\(\);/);
 assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
 assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
@@ -167,11 +167,11 @@ if(manual){
  assert.ok(search.includes("dataset.beaguSeptemberState!=='resolved'"));
  assert.ok(search.includes("if(!batchCurrent())return;"));
  assert.ok(search.includes("if(viewerTier!==2||card.dataset.accessLevel!=='2')return;"));
- const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
+ const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const readHistory=async()=>{',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);
  const bounded=releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-candidate.json')).version);
- // The 2026 read moved after the historical queries and final session check.
+ // Full reads authorize after historical work; latest skips historical work.
  // Execute both real authorization blocks, preserving denial and fallback assertions.
  const lateBegin=api.indexOf('  const latestSession=await check(req);',end);
  const lateEnd=api.indexOf('  const finalRow=',lateBegin);
@@ -244,3 +244,6 @@ for(const scenario of [{active:true,schools:{ABC1234:{percentile:82.34}},error:n
 console.log('PASS final edited edition uses verified downward scope only, no legacy fallback after hold or read failure');
 
 }
+
+// Exercise the actual scoped handler in the existing privacy validation suite.
+await import('./2026-school-read-scope.mjs');

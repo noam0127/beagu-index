@@ -464,6 +464,11 @@ Deno.serve(async(req:Request)=>{
   const verifiedLevel=Number(session.access_level);
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
+  const scope=body.scope===undefined?'full':body.scope;
+  if(typeof scope!=='string'||!['full','latest','history'].includes(scope))return send({error:'INVALID_SCHOOL_SCOPE'},400,origin);
+  // The existing endpoint and session gates serve each section independently.
+  // A latest read never enters the historical query path; history never reads 2026.
+  const readHistory=async()=>{
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
    admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
@@ -491,26 +496,33 @@ Deno.serve(async(req:Request)=>{
 
   // These are pre-aggregated APPROVED official school facts only. The view is
   // service-role restricted: never query teacher responses or raw files.
+  const historyErrors:Record<string,string>={};
+  const comparison=async(name:string,read:()=>PromiseLike<any>)=>{
+    try{
+      const result=await read();
+      if(!result.error)return result;
+    }catch(_){/* Optional comparison transport failures are section-local. */}
+    historyErrors[name]='COMPARISON_DATA_UNAVAILABLE';
+    return {data:null,error:true};
+  };
   const [schoolRegion,nationalRegionalNumbers,nationalRegionalCategories,domainReferences]=await Promise.all([
-    admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle(),
-    references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
+    comparison('region',()=>admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle()),
+    comparison('officialNumbers',()=>references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
       .select('survey_year,source_year,fact_key,scope,region,average_value')
-      .in('survey_year',[2024,2025]).limit(1000)),
-    references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
+      .in('survey_year',[2024,2025]).limit(1000))),
+    comparison('officialCategories',()=>references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
       .select('survey_year,reference_year,fact_key,scope,region,mode_value')
-      .in('survey_year',[2024,2025]).limit(600)),
-    references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
-      .select('domain_label,scope,region,average_value').limit(160))
+      .in('survey_year',[2024,2025]).limit(600))),
+    comparison('domains',()=>references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
+      .select('domain_label,scope,region,average_value').limit(160)))
   ]);
-  if(schoolRegion.error||nationalRegionalNumbers.error||nationalRegionalCategories.error||domainReferences.error)
-    return send({error:'COMPARISON_DATA_UNAVAILABLE'},503,origin);
   const schoolSido=String(schoolRegion.data?.sido_standard||'');
   const domainIndex=new Map<string,{national?:string;regional?:string}>();
   for(const row of domainReferences.data||[]){
     const label=String(row.domain_label||''),scope=String(row.scope||'');
     const region=String(row.region||''),value=Number(row.average_value);
     if(!label||!Number.isFinite(value)||value<0||value>100||
-       !(scope==='national'||(scope==='regional'&&region===schoolSido)))continue;
+       !(scope==='national'||(scope==='regional'&&schoolSido&&region===schoolSido)))continue;
     const item=domainIndex.get(label)||{};
     const score=value.toLocaleString('ko-KR',{maximumFractionDigits:2})+'점';
     if(scope==='national')item.national=score;
@@ -519,7 +531,7 @@ Deno.serve(async(req:Request)=>{
   }
   const index=new Map<string,{national?:unknown;regional?:unknown}>();
   const put=(y:number,year:number,k:string,scope:string,region:string,v:unknown)=>{
-    if(scope!=='national'&&!(scope==='regional'&&region===schoolSido))return;
+    if(scope!=='national'&&!(scope==='regional'&&schoolSido&&region===schoolSido))return;
     const key=[y,year,k].join(':');
     const found=index.get(key)||{};
     if(scope==='national')found.national=v;
@@ -742,19 +754,39 @@ Deno.serve(async(req:Request)=>{
   for(const year of [...new Set(safe.map((m:any)=>m.year))]){
    rows.push({year,access_level:year===2026?1:2,summary:{metrics:safe.filter((m:any)=>m.year===year)}});
   }
+  return {rows,schoolQuestionModes,schoolQuestionSelections,participationYears,
+    historyStatus:Object.keys(historyErrors).length?'PARTIAL':'OK',historyErrors};
+  };
+  let history:Record<string,unknown>={};
+  if(scope!=='latest'){
+    // There are no session or registered-edition reads inside readHistory.
+    // Keep transport failures in that section; authorization failures stay fatal.
+    const result=await readHistory().catch(()=>send({error:'DATA_UNAVAILABLE'},503,origin));
+    // Preserve the legacy full-school failure contract for core history reads.
+    // Only optional comparison failures are partial; latest reads skip both.
+    if(result instanceof Response)return result;
+    history=result;
+  }
   // Recheck the session after historical work. Read the registered 2026
   // edition last so slow historical lookups cannot prolong an old snapshot.
   const latestSession=await check(req);
   if(!latestSession)return send({error:'AUTH_REQUIRED'},401,origin);
   if(Number(latestSession.access_level)<level||latestSession.identity_visitor_id!==session.identity_visitor_id||latestSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  if(scope==='history')return send({school_id:id,level,scope,...history},200,origin);
   // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
   let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:level});
   if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
+  if(typeof edited.data.active!=='boolean'||!edited.data.schools||typeof edited.data.schools!=='object'||Array.isArray(edited.data.schools)||Object.keys(edited.data.schools).some(schoolId=>schoolId!==id))return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
-  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  // An authorization revoked while the registered edition is in flight cannot
+  // publish its response, even when the earlier session check succeeded.
+  const finalSession=await check(req);
+  if(!finalSession)return send({error:'AUTH_REQUIRED'},401,origin);
+  if(Number(finalSession.access_level)<level||finalSession.identity_visitor_id!==session.identity_visitor_id||finalSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  return send({school_id:id,level,scope,...history,schoolQuestionResults2026,schoolGeography2026,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
  finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });

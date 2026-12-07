@@ -4091,6 +4091,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 185,
+      "version": "v1.32.11",
+      "name": "바로 읽는 코트",
+      "scope": "바로 읽는 코트 · 2026 승인 조회와 과거 비교 분리 · 학교상세 기본카드와 최신 결과 우선 표시 · 공지 중복 요청 병합 · 기존 세션·공개 철회·비공개 문항 보호 유지",
+      "scope_type": "protected-school-read-performance",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "perf/2026-read-performance",
+      "baseline_sha": "425dff532fe09adf293f4c9695e8de4ca9ef65aa",
+      "dependencies": [
+        "v1.32.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
