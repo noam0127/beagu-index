@@ -4206,6 +4206,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 190,
+      "version": "v1.33.01",
+      "name": "다시 확인하는 코트",
+      "scope": "다시 확인하는 코트 · 학교상세에서 인증 확인이 지연되면 보호 자료를 숨기고 다시 확인할 수 있으며, 세션 만료·접근 거절·자료 조회 실패를 구분합니다.",
+      "scope_type": "school-report-auth-retry",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/school-report-auth-retry-5d97a80",
+      "baseline_sha": "5d97a80f68b0c6c064f4857ada0241f0e258048f",
+      "dependencies": [
+        "v1.33.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

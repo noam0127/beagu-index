@@ -3,7 +3,11 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const html=readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
-const source=html.slice(html.indexOf('  function projectRegistered2026('),html.indexOf('  async function loadJSON('));
+const source=[
+  html.slice(html.indexOf('  function currentReportAuthProblem('),html.indexOf('  function tierUI(')),
+  html.slice(html.indexOf('  const reportAuthLoadingTasks='),html.indexOf('  let restoreAttempt=')),
+  html.slice(html.indexOf('  function projectRegistered2026('),html.indexOf('  async function loadJSON('))
+].join('\n');
 const id='7761038';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const latest=(level=1,extra={})=>({school_id:id,level,scope:'latest',edited2026:true,editedPercentile:72,schoolQuestionResults2026:[{questionId:'Q01',display:'보통'}],...extra});
@@ -19,7 +23,7 @@ function fixture(tier=1){
     geographyComparisonCache:{},canonicalRegion:x=>x,remembered:()=>token,saveToken:t=>{token=t;},
     clearHonorMembership(){},clearTierItems(){for(const year of Object.values(state.years))year.items={};},tierUI(){},
     render(){renders.push({latest:state.years['2026'].percentile,history:state.historyStatus});},
-    $(key){if(!nodes.has(key))nodes.set(key,{});return nodes.get(key);},
+    $(key){if(!nodes.has(key))nodes.set(key,{querySelector:()=>null});return nodes.get(key);},
     buildYears:()=>Object.fromEntries([2023,2024,2025].map(y=>[y,{items:{}}])),
     tierCall:async(action,payload)=>{calls.push({action,...payload});return payload.scope==='latest'?latest(tier):history;}
   });
