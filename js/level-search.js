@@ -984,11 +984,12 @@
   // Source years are explicit. The historical sort cache uses 2024 teacher
   // ratios; the 2026 full-staff projection is NOT a certified elementary
   // teacher denominator and must not silently replace those ratios.
-  function renderOfficial2026(card,profile,status,school){
+  function renderOfficial2026(card,profile,status,school,publicOnly=false){
     if(![1,2].includes(viewerTier)||Number(card.dataset.accessLevel)!==viewerTier)return;
     const facts=card.querySelector('.glory-facts');
     if(!facts)return;
     const official=officialBasicsIndex.get(String(school?.school_id));
+    if(publicOnly&&!official)return;
     const ranked=school?.staticFactsOnly===true;
     const ready=!ranked&&profile?.source_year===2026;
     const number=(v,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
@@ -1007,6 +1008,12 @@
     for(const [key,latest,previous,previousYear,unit] of fields){
       const item=facts.querySelector('[data-fact-key="'+key+'"]');
       if(!item)continue;
+      // A delayed public file may fill its own fields, but cannot erase a
+      // newer signed value or failure for fields absent from that file.
+      if(publicOnly&&latest===null){
+        if(item.querySelector('.glory-fact-year')?.textContent!=='2026년 기준')all2026=false;
+        continue;
+      }
       const value=latest!==null?latest:previous;
       const year=latest!==null?2026:previousYear;
       const known=Number.isInteger(year)&&year>=2000&&year<=2026;
@@ -1109,7 +1116,7 @@
             BeaguSchoolSearchCard.updateRecordedYears(card);
           }
           const history=card.querySelector('.beagu-yearly-percentiles');
-          if(history)history.replaceWith(yearlyPercentileHistory(school,viewerTier));
+          if(history)history.replaceChildren(...yearlyPercentileHistory(school,viewerTier).childNodes);
           break;
         }
       }
@@ -1304,8 +1311,10 @@
     void loaded.then(()=>{
       if(!detailCurrent())return;
       vals=asPublicPercentiles(school);
-      const refreshed=yearlyPercentileHistory(school,viewerTier);refreshed.id=historySection.id;refreshed.tabIndex=-1;
-      historySection.replaceWith(refreshed);
+      const refreshed=yearlyPercentileHistory(school,viewerTier);
+      // Section links retain this exact target; only replace its graph contents.
+      historySection.replaceChildren(...refreshed.childNodes);
+      if(currentYear!==null)markSelectedYear(currentYear);
       if(currentYear!==2026&&currentYear!==null)choose(currentYear);
     });
     approved2026Views.set(host,(fresh,failed)=>{
@@ -1451,6 +1460,28 @@
     void window.BeaguSchoolViewCounts?.refreshCards(host);
     void window.BeaguSchoolGamePoints?.refreshCards(host);
   }
+  function refreshCardPublicData(list,requestId){
+    if(requestId!==serial||!session||session!==localStorage.getItem(key))return;
+    const schools=new Map(list.map(s=>[String(s.school_id),s]));
+    for(const card of $('results').querySelectorAll('.school-card')){
+      const id=card.dataset.schoolId,school=schools.get(id);
+      if(!school||Number(card.dataset.accessLevel)!==viewerTier)continue;
+      // Keep the existing card and its signed decorations. The current map
+      // already reflects the latest batch, including withdrawal or failure.
+      card.querySelector('.percentile-panel')?.replaceWith(percentilePanel(school));
+      const history=card.querySelector('.beagu-yearly-percentiles');
+      if(history){
+        const next=yearlyPercentileHistory(school,viewerTier);
+        const selected=card.querySelector('.year-tabs button[aria-selected="true"]')?.dataset.year;
+        if(selected)for(const cell of next.querySelectorAll('.percentile-cell'))
+          cell.classList.toggle('is-current-year',cell.dataset.year===selected);
+        history.replaceChildren(...next.childNodes);
+      }
+      BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>historicalPresenceByYear[y]?.has(id)));
+      window.BeaguHonorUI?.historicalCard(card,historicalPresenceByYear);
+      renderOfficial2026(card,null,'OK',school,true);
+    }
+  }
   // R5: only public directory/point inputs are reused; protected rank
   // responses always come from a fresh signed request.
   let localRankInputs=null,localRankPoints=null,localRankPending=null;
@@ -1587,10 +1618,11 @@
       if(entry.explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
       // Do not wait for 750KB public snapshot before drawing the selected schools.
-      // First paint is immediate; issue supplemental reads once after the
-      // historical/static enrichment has settled, not on both renders.
+      // Start signed and auxiliary reads once, immediately after first paint.
+      // Public history and official files hydrate the existing cards later.
       render(data,count,sortValue,false,true);
       perfSucceeded=true;
+      refreshCardAuxiliary(data,request);
       void (async()=>{
         await Promise.all([loaded,historicalPresenceReady,basicsReady]);
         if(!stillCurrent())return;
@@ -1599,14 +1631,9 @@
           catch(e){publicLoadError=true;console.warn('Lv.1 백분위 DB 재조회 실패',e)}
         }
         if(!stillCurrent())return;
-        // Never close a detail the teacher already expanded while auxiliary data loaded.
-        if($('results').querySelector('.glory-detail-trigger[aria-expanded="true"]')){
-          refreshCardAuxiliary(data,request);return;
-        }
-        render(data,count,sortValue);
+        refreshCardPublicData(data,request);
       })().catch(error=>{
         console.warn('레벨1 공개 보조자료 표시 실패',error);
-        if(stillCurrent())refreshCardAuxiliary(data,request);
       });
     } catch (error) {
       if (request !== serial || error.stale) return;

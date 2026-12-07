@@ -1672,12 +1672,27 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     state.years=buildYears(String(state.school.school_id));
     state.approvedSummary={};state.participationYears=[];state.selected=year;state.yearLookupError=false;state.historicalLookupError=false;state.historyStatus='idle';state.historyErrors={};state.latestLoading=state.tier>=1;state.reportSerial++;
   }
+  // Share only an unfinished public read. A later refresh still rechecks
+  // publication status; signed data and completed responses are never retained.
+  const pendingPublic2025Reads=new Map();
+  function readPublic2025(id){
+    const pending=pendingPublic2025Reads.get(id);if(pending)return pending;
+    const request=Promise.resolve().then(()=>client().from('beagu_2025_empirical_percentiles')
+      .select('national_percentile').eq('school_id',id).eq('publication_status','PUBLISHED').maybeSingle());
+    pendingPublic2025Reads.set(id,request);
+    const clear=()=>{if(pendingPublic2025Reads.get(id)===request)pendingPublic2025Reads.delete(id);};
+    void request.then(clear,clear);
+    return request;
+  }
   // Historical published values only. The signed registered-edition read
   // exclusively controls 2026 data and its lookup status.
   async function publicYearDB(id){
     if(!client()||!/^[A-Z0-9]{7}$/.test(id))return;
     const serial=state.reportSerial;
     try{
+      // These public projections are independent. Start both reads before
+      // awaiting either, including during the initial authentication restore.
+      const rankedRead=readPublic2025(id).catch(error=>({data:null,error}));
       const result=state.tier===0?{data:[],error:null}:await client().from('beagu_school_report_yearly')
         .select('survey_year,percentile').eq('school_id',id).eq('publication_status','PUBLISHED').in('survey_year',[2023,2024,2025]);
       if(result.error)throw result.error;
@@ -1686,8 +1701,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         const y=Number(row.survey_year),p=num(row.percentile);
         if([2023,2024].includes(y)&&p!==null&&p>=0&&p<=100)state.years[String(y)].percentile=p;
       }
-      const ranked=await client().from('beagu_2025_empirical_percentiles')
-        .select('national_percentile').eq('school_id',id).eq('publication_status','PUBLISHED').maybeSingle();
+      const ranked=await rankedRead;
       if(serial!==state.reportSerial||String(state.school?.school_id)!==id)return;
       if(ranked.error)throw ranked.error;
       if(ranked.data){

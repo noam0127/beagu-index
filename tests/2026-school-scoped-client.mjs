@@ -193,4 +193,62 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   vm.runInContext(initialize,ctx);await ctx.initialize();
   assert.deepEqual(events,['school','auxiliary','signed']);
 }
-console.log('PASS: scoped school clients preserve latest/history, reject stale responses, and initialize independently');
+// Run the actual public-year reader with independent delayed transports. Only
+// simultaneous public 2025 reads may be shared across an authentication restore.
+{
+  const part=html.slice(html.indexOf('  const pendingPublic2025Reads='),html.indexOf('  async function questionCatalogDB('));
+  function publicFixture(tier=1){
+    const state={tier,reportSerial:1,school:{school_id:id},years:Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{percentile:null}]))};
+    state.years['2026'].percentile=72;
+    const calls=[],queues={beagu_school_report_yearly:[],beagu_2025_empirical_percentiles:[]};let renders=0;
+    const ctx=vm.createContext({state,Map,Promise,Number,String,console:{warn(){}},num:v=>v==null?null:Number(v),render:()=>renders++,
+      client:()=>({from(table){
+        const request={table,filters:{}};
+        const run=()=>{calls.push(request);const response=queues[table]?.shift();assert.ok(response,'unexpected public request: '+table);return response.promise;};
+        return {select(){return this;},eq(k,v){request.filters[k]=v;return this;},in:run,maybeSingle:run};
+      }})});
+    vm.runInContext(part,ctx);
+    const enqueue=table=>{const pending=deferred();queues[table].push(pending);return pending;};
+    return {state,calls,ctx,enqueue,renders:()=>renders};
+  }
+  {
+    const f=publicFixture(),yearly=f.enqueue('beagu_school_report_yearly'),ranked=f.enqueue('beagu_2025_empirical_percentiles');
+    const reading=f.ctx.publicYearDB(id);await Promise.resolve();
+    assert.equal(f.calls.length,2,'2025 read starts while yearly read remains unresolved');
+    ranked.resolve({data:{national_percentile:61},error:null});
+    yearly.resolve({data:[{survey_year:2024,percentile:44}],error:null});await reading;
+    assert.equal(f.state.years['2024'].percentile,44);assert.equal(f.state.years['2025'].percentile,61);
+    assert.equal(f.state.years['2026'].percentile,72,'public reads never modify the signed 2026 projection');
+    assert.ok(f.calls.every(c=>c.filters.publication_status==='PUBLISHED'));
+  }
+  {
+    const f=publicFixture(0),ranked=f.enqueue('beagu_2025_empirical_percentiles');
+    const anonymous=f.ctx.publicYearDB(id);await Promise.resolve();
+    f.state.reportSerial++;f.state.tier=1;
+    const yearly=f.enqueue('beagu_school_report_yearly'),restored=f.ctx.publicYearDB(id);await Promise.resolve();
+    assert.equal(f.calls.filter(c=>c.table==='beagu_2025_empirical_percentiles').length,1,'authentication restore shares the unfinished public request');
+    yearly.resolve({data:[],error:null});ranked.resolve({data:{national_percentile:61},error:null});await Promise.all([anonymous,restored]);
+    assert.equal(f.renders(),1,'the superseded anonymous reader cannot redraw the authenticated state');
+    f.state.reportSerial++;f.state.tier=0;f.state.years['2025'].percentile=null;
+    const fresh=f.enqueue('beagu_2025_empirical_percentiles'),reading=f.ctx.publicYearDB(id);await Promise.resolve();
+    assert.equal(f.calls.filter(c=>c.table==='beagu_2025_empirical_percentiles').length,2,'completed public data is not cached');
+    fresh.resolve({data:null,error:null});await reading;
+    assert.equal(f.state.years['2025'].percentile,null,'a withdrawn public value is not replayed');
+  }
+  for(const change of [f=>f.state.reportSerial++,f=>f.state.school={school_id:'7761039'}]){
+    const f=publicFixture(0),ranked=f.enqueue('beagu_2025_empirical_percentiles');
+    const reading=f.ctx.publicYearDB(id);await Promise.resolve();change(f);
+    ranked.resolve({data:{national_percentile:61},error:null});await reading;
+    assert.equal(f.state.years['2025'].percentile,null);assert.equal(f.renders(),0,'stale public responses cannot repaint a different context');
+  }
+  {
+    const f=publicFixture(0),failed=f.enqueue('beagu_2025_empirical_percentiles');
+    const first=f.ctx.publicYearDB(id);await Promise.resolve();failed.reject(Error('temporary public read failure'));await first;
+    assert.equal(f.state.historicalLookupError,true);
+    const fresh=f.enqueue('beagu_2025_empirical_percentiles'),second=f.ctx.publicYearDB(id);await Promise.resolve();
+    assert.equal(f.calls.length,2,'a failed in-flight read is removed before retry');
+    fresh.resolve({data:{national_percentile:62},error:null});await second;
+    assert.equal(f.state.historicalLookupError,false);assert.equal(f.state.years['2025'].percentile,62);
+  }
+}
+console.log('PASS: scoped school clients preserve latest/history, reject stale responses, share only unfinished public reads, and initialize independently');
