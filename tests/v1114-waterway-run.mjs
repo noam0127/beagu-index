@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {buildOpenCourtMatrix} from '../supabase/functions/_shared/open-court-matrix-v12805.mjs';
 import {validateVI13Push} from '../supabase/functions/_shared/vi13-sheet-sync.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -358,3 +359,71 @@ const exactCallsBeforeFailure=exactResolverCalls;
 assert.throws(()=>realResolverBuild(resolverValues,resolverSchools,()=>{throw Error('fixture resolver failure');}),/fixture resolver failure/);
 assert.equal(exactResolverCalls,exactCallsBeforeFailure);
 console.log('PASS: optional VI13 resolver delegates aggregation and review signals while hourly matching stays exact');
+
+// Private VI13 storage reuses the installed resolver without changing the public cohort.
+const memoScope={Logger:{log(){}}};
+vm.createContext(memoScope);vm.runInContext(gs,memoScope);
+const memoColumns={q:Array.from({length:13},(_,i)=>i+1),school:14,schoolType:15,region:16,office:[17]};
+const memoSchools=[{school_id:'A000001',status:'운영'},{school_id:'A000002',status:'운영'}];
+const memoHeaders=['timestamp',...Array.from({length:13},(_,i)=>'Q'+String(i+1).padStart(2,'0')+'.'),'school','type','region','office','Q14.','Q15.','Q16.','Q17.'];
+const memoValues=[memoHeaders,['2026-12-07 12:34:56',...Array(13).fill('fixture-answer'),'name','type','region','office',...Array(4).fill('excluded-after-Q13')]];
+const memoSnapshot=()=>({startedAt:new Date().toISOString(),values:memoValues,schools:memoSchools});
+let sourceReadAttempts=0,exactBuilds=0,privateBuilds=0,failPrivate=false;
+memoScope.readBeagu2026SourceSnapshot=memoScope.fetchSchools=()=>{sourceReadAttempts++;throw Error('must reuse supplied snapshot');};
+memoScope.questionColumns=()=>memoColumns;
+memoScope.resolveSchool=()=>({school:memoSchools[0]});
+memoScope.getSubmittedDay=()=> '2026-12-07';
+memoScope.beagu26Selections=()=>[0];
+const privateResolver=()=>({school:memoSchools[1]});
+memoScope.beagu26VI13Resolve=privateResolver;
+memoScope.beagu26BuildVI13=(values,schools,resolve)=>{
+ assert.equal(schools,memoSchools);assert.ok(values.every(r=>r.length===18));
+ assert.ok(!values.some(r=>r.includes('excluded-after-Q13')));
+ if(resolve===privateResolver){privateBuilds++;if(failPrivate)throw Error('private resolver fixture failure');return {schools:[{school_id:'A000002',observations:1,sum_units:360360}]};}
+ assert.equal(resolve,undefined);exactBuilds++;return {schools:[{school_id:'A000001',observations:1,sum_units:360360}]};
+};
+const memoFirst=memoSnapshot(),exactMemo=memoScope.beagu26VI13ForSnapshot(memoFirst);
+assert.equal(memoScope.beagu26VI13ForSnapshot(memoFirst),exactMemo);assert.equal(exactBuilds,1);
+let privateWireAggregate=null;
+memoScope.beagu26BuildVI13SheetPush=(aggregate,snapshot)=>{
+ privateWireAggregate=aggregate;assert.equal(snapshot.values,memoValues);
+ return {kind:'VI13_SHEET_PUSH_V1',values:[['VI13_SYNC_V1',snapshot.startedAt,604,724]]};
+};
+const privatePropertyReads=[];
+memoScope.PropertiesService={getScriptProperties:()=>({getProperty:key=>{privatePropertyReads.push(key);return 'fixture-token'.repeat(3);}})};
+memoScope.UrlFetchApp={fetch:(url,options)=>{
+ assert.equal(JSON.parse(options.payload).kind,'VI13_SHEET_PUSH_V1');
+ return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true})};
+}};
+memoScope.beagu26SendVI13SheetSnapshot(memoFirst);
+const privateMemo=privateWireAggregate;
+assert.notEqual(privateMemo,exactMemo);assert.equal(privateBuilds,1);
+memoScope.beagu26SendVI13SheetSnapshot(memoFirst);assert.equal(privateWireAggregate,privateMemo);assert.equal(privateBuilds,1);
+const memoEnvelope=snapshot=>memoScope.beagu26BuildOpenCourtEnvelope(snapshot,{snapshot_at:snapshot.startedAt,schools:[{school_id:'A000001'}]},[]);
+assert.equal(memoEnvelope(memoFirst).vi13.rows,exactMemo.schools);assert.equal(exactBuilds,1);
+const memoSecond=memoSnapshot();
+memoScope.beagu26SendVI13SheetSnapshot(memoSecond);assert.equal(privateBuilds,2);
+assert.equal(memoEnvelope(memoSecond).vi13.rows[0].school_id,'A000001');assert.equal(exactBuilds,2);
+delete memoScope.beagu26VI13Resolve;
+memoScope.beagu26SendVI13SheetSnapshot(memoSnapshot());
+assert.equal(privateWireAggregate.schools[0].school_id,'A000001');assert.equal(exactBuilds,3);
+assert.equal(privateBuilds,2);assert.ok(privatePropertyReads.every(k=>k==='BEAGU_2026_INGEST_TOKEN'));
+memoScope.beagu26VI13Resolve=privateResolver;
+const memoFailure=memoSnapshot();failPrivate=true;
+assert.throws(()=>memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver),/private resolver fixture failure/);
+assert.equal(memoScope.beagu26VI13ForSnapshot(memoFailure).schools[0].school_id,'A000001');
+failPrivate=false;
+const recoveredPrivate=memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver);
+assert.equal(recoveredPrivate.schools[0].school_id,'A000002');
+assert.equal(memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver),recoveredPrivate);
+assert.equal(privateBuilds,4);assert.equal(exactBuilds,4);assert.equal(sourceReadAttempts,0);
+// Actual server guards still reject a VI13-only identity and incompatible per-school counts.
+const cohortStamp=new Date().toISOString(),cohortQuestion={snapshot_at:cohortStamp,totals:{},schools:[{school_id:'A000001',school_response_rows:1,questions:[]}]};
+const cohortArgs={questionSnapshot:cohortQuestion,vi13:{generatedAt:cohortStamp,rows:privateMemo.schools},mbtiComplete:[],qaCounts:[],directory:new Map(),basics:new Map(),catalog:{},validateEditedSnapshot(){}};
+assert.throws(()=>buildOpenCourtMatrix(cohortArgs),/OPEN_COURT_MATRIX_SOURCE_COHORT/);
+assert.throws(()=>buildOpenCourtMatrix({...cohortArgs,
+ vi13:{generatedAt:cohortStamp,rows:[{school_id:'A000001',observations:2,sum_units:360360}]},
+ mbtiComplete:[{school_id:'A000001',complete:0}],qaCounts:[{school_id:'A000001',typeConflict:0,unknown:0,duplicateSuspect:0,mandatoryMissing:0}],
+ directory:new Map([['A000001',{status:'운영',school_kind:'초등학교'}]]),basics:new Map([['A000001',['A000001',20,10,5,5]]])
+}),/OPEN_COURT_MATRIX_COUNTS/);
+console.log('PASS: private resolver memo isolation, exact public cohort, no source reread and existing server guards');

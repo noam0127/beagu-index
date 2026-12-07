@@ -637,13 +637,16 @@ function setupBeagu2026VI13RequestTrigger(){
 function pollBeagu2026VI13Requests(){return runBeagu2026Hourly();}
 // Private, per-run memo. No raw data or hashes are sent to a public client.
 const BEAGU26_VI13_BY_SNAPSHOT=new WeakMap();
-function beagu26VI13ForSnapshot(snapshot){
- if(BEAGU26_VI13_BY_SNAPSHOT.has(snapshot))return BEAGU26_VI13_BY_SNAPSHOT.get(snapshot);
+function beagu26VI13ForSnapshot(snapshot,resolve=resolveSchool){
+ let memo=BEAGU26_VI13_BY_SNAPSHOT.get(snapshot);
+ if(memo&&memo.has(resolve))return memo.get(resolve);
  const c=questionColumns(snapshot.values[0]);
  const last=Math.max(...c.q,c.school,c.schoolType,c.region,...c.office);
  if(snapshot.values[0].slice(0,last+1).some(h=>/^Q(?:1[4-9]|[2-9][0-9])\./.test(String(h))))throw Error('VI13 source boundary');
- const result=beagu26BuildVI13(snapshot.values.map(row=>row.slice(0,last+1)),snapshot.schools);
- BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,result);return result;
+ const values=snapshot.values.map(row=>row.slice(0,last+1));
+ const result=resolve===resolveSchool?beagu26BuildVI13(values,snapshot.schools):beagu26BuildVI13(values,snapshot.schools,resolve);
+ if(!memo){memo=new Map();BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,memo);}
+ memo.set(resolve,result);return result;
 }
 // Scheduled runs reuse the installed private VI13 sheet transport. Keep explicit
 // legacy request/stage entry points; never make them an hourly dependency.
@@ -673,7 +676,9 @@ function beagu26BuildVI13SheetPush(aggregate,snapshot){
  return {kind:'VI13_SHEET_PUSH_V1',values:[['VI13_SYNC_V1',snapshot.startedAt,rows.length,observations,'VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1',total,'PRIVATE',''],['school_id','school_name','region','percentile','rank','observations','sum_units','flags'],...rows]};
 }
 function beagu26SendVI13SheetSnapshot(snapshot){
- const payload=beagu26BuildVI13SheetPush(beagu26VI13ForSnapshot(snapshot),snapshot);
+ // Preserve the installed standalone resolver only for private sheet storage; public envelopes keep exact matching.
+ const resolve=typeof beagu26VI13Resolve==='function'?beagu26VI13Resolve:resolveSchool;
+ const payload=beagu26BuildVI13SheetPush(beagu26VI13ForSnapshot(snapshot,resolve),snapshot);
  const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
  if(token.length<32)throw Error('VI13 token required');
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
