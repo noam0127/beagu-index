@@ -4137,6 +4137,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 187,
+      "version": "v1.32.13",
+      "name": "채워가는 코트",
+      "scope": "채워가는 코트 · 17개 시도 참여 지도와 지역별 통계 읽기 개선",
+      "scope_type": "regional-participation-map",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v1.32.13-regional-map-02af2d0",
+      "baseline_sha": "02af2d09f2c19997bfe26e45a2d04333045ee5d7",
+      "dependencies": [
+        "v1.32.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
