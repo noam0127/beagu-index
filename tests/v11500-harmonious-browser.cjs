@@ -27,7 +27,7 @@ const expectedMenu=minimal=>[...humanLinks,...(minimal?['survey.html','methodolo
 const server=http.createServer((req,res)=>{
  const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}
- const ext=path.extname(file);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'})[ext]||'application/octet-stream');
+ const ext=path.extname(file);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'})[ext]||'application/octet-stream');
  fs.createReadStream(file).pipe(res);
 });
 (async()=>{
@@ -39,6 +39,9 @@ const server=http.createServer((req,res)=>{
  const matrix=require('./helpers/browser-matrix-v122.cjs');
  const paths=matrix.changed(root);
  const selected=matrix.plan(pages,paths,{reviewedColor:matrix.reviewedColorOnly(root,paths),reviewedIntro:matrix.reviewedIntroOnly(root,paths)});
+ if (!paths || paths.some(p=>p==='styles/beagu-page-layout-v1.css'||p==='tests/non-school-responsive-layout.cjs')) {
+  await require('./non-school-responsive-layout.cjs')(browser,origin);
+ }
  const expectedVisits=selected.cases.reduce((n,c)=>n+c.pages.length,0);
  console.log('Browser matrix',selected.mode,expectedVisits,'page visits');
  for(const {robot,width,pages:casePages,interactive} of selected.cases){
