@@ -214,7 +214,7 @@
 <link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
 <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
-<script defer src="js/beagu-level-state-v1.js?v=12309-session"></script>
+<script defer src="js/beagu-level-state-v1.js?v=report-auth-status"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=12309-session">
 <script defer src="js/beagu-participation-auth-v2.js?v=12309-session"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
@@ -400,6 +400,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1 인증</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
+    <div id="reportAuthFeedback" class="tier-code-panel" hidden>
+      <p id="reportAuthStatus" role="status"></p>
+      <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
+    </div>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
@@ -1516,11 +1520,22 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     host.append(note);
   }
   function counselorAllowed(){return !state.demo&&state.tier===2&&state.authLevel===2&&!!state.authToken&&state.authToken===remembered();}
+  function currentReportAuthProblem(){
+    const problem=state.reportAuthProblem;
+    return problem && problem.serial===state.reportSerial && problem.school===state.school &&
+      problem.token===remembered() ? problem : null;
+  }
   function tierUI(){
+    const problem=currentReportAuthProblem();
+    if(!problem)state.reportAuthProblem=null;
+    $('reportAuthFeedback').hidden=!problem;
+    $('reportAuthStatus').textContent=problem?.message||'';
+    $('retryReportAuth').hidden=!problem?.retryable;
+    $('retryReportAuth').disabled=!!problem?.pending;
     for(const level of [0,1,2]){
       const button=$('tier'+level),locked=level>state.authLevel;
       button.dataset.locked=String(locked);
-      button.setAttribute('aria-pressed',String(level===state.tier));
+      button.setAttribute('aria-pressed',String(level===state.tier&&!problem?.retryable));
       button.setAttribute('aria-label','Lv.'+level+(locked?' 잠금 · 참여코드로 레벨업':' 열람'));
       const icon=button.querySelector('.tier-lock-icon');if(icon)icon.hidden=!locked;
     }
@@ -1648,6 +1663,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       '';
   }
   function clearTierItems(){
+    state.reportAuthProblem=null;
     clearHonorMembership();
     clearHistoricalComparisonState();
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
@@ -1708,26 +1724,52 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     if(!Number.isFinite(expiry)||expiry<=Date.now())return 0;
     return Number(auth.level)===2?(auth.provisional===false?2:1):Number(auth.level)===1?1:0;
   }
+  const reportAuthLoadingTasks=new Set();
+  function lockReportAfterAuthFailure(status,preferred=0,resume=null){
+    const unauthorized=status===401,forbidden=status===403;
+    const previous=currentReportAuthProblem();
+    const viewTier=preferred||state.requestedTier||previous?.preferred;
+    const view=resume||previous?.resume||(state.tier>0?{
+      year:state.selected,panel:$('reportDetailJumps').querySelector('a[aria-expanded="true"]')?.hash
+    }:null);
+    state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+    if((unauthorized||forbidden)&&remembered())saveToken('');
+    clearTierItems();
+    // Only release loading indicators for this report's invalidated signed work.
+    for(const task of reportAuthLoadingTasks)window.BeaguLoading?.finish(task);
+    reportAuthLoadingTasks.clear();
+    state.reportAuthProblem={
+      serial:state.reportSerial,school:state.school,token:remembered(),
+      retryable:!unauthorized&&!forbidden,preferred:viewTier,resume:view,
+      message:unauthorized?'인증이 만료되었거나 해제되었습니다. 다시 인증해 주세요.':
+        forbidden?'이 자료의 열람 권한이 없습니다. 인증 등급을 확인해 주세요.':
+        '인증 상태를 확인할 수 없습니다. 다시 시도해 주세요.'
+    };
+    render();
+  }
+  let restoreAttempt=0;
   async function restoreReportTier(preferred=0,resume=null){
     const token=remembered(),serial=state.reportSerial,id=String(state.school?.school_id);
     if(!token||!state.school||state.demo)return;
+    const attempt=++restoreAttempt;
+    const current=()=>attempt===restoreAttempt && serial===state.reportSerial &&
+      id===String(state.school?.school_id) && token===remembered() && token===state.authToken;
     state.authToken=token;
+    let level;
     try{
       const check=await tierCall('verify');
-      if(serial!==state.reportSerial||id!==String(state.school?.school_id)||token!==remembered()||token!==state.authToken)return;
-      const level=verifiedReportTier(check);
+      if(!current())return;
+      level=verifiedReportTier(check);
       if(!level){const error=Error('invalid session');error.status=401;throw error;}
-      state.authLevel=level;
-      if(resume&&[2023,2024,2025,2026].includes(resume.year))state.selected=resume.year;
-      const pending=chooseTier([1,2].includes(preferred)&&preferred<=level?preferred:level);
-      if(resume?.panel){const link=[...$('reportDetailJumps').querySelectorAll('a[href^="#"]')].find(a=>a.hash===resume.panel&&!a.hidden);if(link)selectReportPanel(link);}
-      await pending;
     }catch(error){
-      if(serial!==state.reportSerial||token!==state.authToken||token!==remembered())return;
-      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
-      if(error.status===401||error.status===403)saveToken('');
-      clearTierItems();tierUI();render();
+      if(current())lockReportAfterAuthFailure(error.status,preferred,resume);
+      return;
     }
+    state.authLevel=level;
+    if(resume&&[2023,2024,2025,2026].includes(resume.year))state.selected=resume.year;
+    const pending=chooseTier([1,2].includes(preferred)&&preferred<=level?preferred:level);
+    if(resume?.panel){const link=[...$('reportDetailJumps').querySelectorAll('a[href^="#"]')].find(a=>a.hash===resume.panel&&!a.hidden);if(link)selectReportPanel(link);}
+    await pending;
   }
   async function chooseTier(level){
     if(!state.school||state.demo)return;
@@ -1871,8 +1913,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }catch(error){
       if(!current())return;
       if(error.status===401||error.status===403){
-        state.authLevel=0;state.authToken='';saveToken('');state.tier=0;state.requestedTier=0;
-        clearTierItems();tierUI();render();
+        lockReportAfterAuthFailure(error.status);
       }else{
         state.historyStatus='error';render();
       }
@@ -1891,6 +1932,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
   async function protectedReport(id,latestOnly=false){
     const beaguLoadingTask=latestOnly?null:window.BeaguLoading?.start('학교 상세자료를 불러오는 중…');
+    if(beaguLoadingTask)reportAuthLoadingTasks.add(beaguLoadingTask);
     try {
     if(!/^[A-Z0-9]{7}$/.test(id)||state.tier===0||!state.authToken)return;
     const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken,read=++latestReportRead;
@@ -1926,9 +1968,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       state.latestLoading=false;
       clearHonorMembership();
       if(error.status===401||error.status===403){
-        state.authLevel=0;state.authToken='';saveToken('');
-        state.tier=0;clearTierItems();tierUI();render();$('tierCodePanel').hidden=false;
-        $('tierError').textContent='인증 유효기간이 끝났습니다. 코드를 다시 입력해 주세요.';
+        lockReportAfterAuthFailure(error.status);
       }else{
         state.facilityResults=[];
         state.yearLookupError=true;
@@ -1946,7 +1986,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       }
     }
     } finally {
-      if(beaguLoadingTask)window.BeaguLoading?.finish(beaguLoadingTask);
+      if(beaguLoadingTask){
+        reportAuthLoadingTasks.delete(beaguLoadingTask);
+        window.BeaguLoading?.finish(beaguLoadingTask);
+      }
     }
   }
   async function loadJSON(url,optional=false){
@@ -1999,8 +2042,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }
     if(params.has('year')){const y=Number(params.get('year'));if([2023,2024,2025,2026].includes(y)){state.selected=y;render()}}
     void loadPublicReportAssets();
+    if(beaguLoadingTask)reportAuthLoadingTasks.add(beaguLoadingTask);
     await restoreReportTier();
     } finally {
+      if(beaguLoadingTask)reportAuthLoadingTasks.delete(beaguLoadingTask);
       document.documentElement.classList.remove('beagu-report-boot');
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
@@ -2019,6 +2064,16 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
   let historyUnlockPending=false;
   function bind(){
+    $('retryReportAuth').addEventListener('click',()=>{
+      const problem=currentReportAuthProblem();
+      if(!problem?.retryable||problem.pending)return;
+      problem.pending=true;
+      $('retryReportAuth').disabled=true;
+      void restoreReportTier(problem.preferred,problem.resume);
+      if($('beaguLevelState')?.dataset.level==='error'&&typeof window.BeaguVerifyLevelSession==='function'){
+        window.dispatchEvent(new Event('beagu:level-state-change'));
+      }
+    });
     // Same-school section navigation must not trigger the school's popstate reload.
     $('reportDetailJumps').addEventListener('click',event=>{
       const link=event.target.closest('a[href^="#"]');
@@ -2041,6 +2096,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     window.addEventListener('beagu:participation-authenticated',event=>{
       const auth=event.detail;
       if(!auth||typeof auth.token!=='string'||![1,2].includes(Number(auth.level)))return;
+      if(state.selectingReportSchool)state.selectingReportSchool.denial=0;
       state.authLevel=0;state.authToken=auth.token;saveToken(auth.token);
       if(state.school&&!state.demo){
         const resume={year:state.selected,panel:historyUnlockPending&&Number(auth.targetLevel)===1?'#reportHistory':$('reportDetailJumps').querySelector('a[aria-expanded="true"]')?.hash};
@@ -2050,11 +2106,24 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     });
     window.addEventListener('beagu:level-state-updated',event=>{
       if(event.detail?.status!=='error'||!state.authToken)return;
-      ++state.reportSerial;state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
-      for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
-      clearTierItems();tierUI();render();
+      if(!state.school||state.demo)++state.reportSerial;
+      if(state.authToken===remembered()){
+        lockReportAfterAuthFailure();
+      }else{
+        state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+        clearTierItems();render();
+      }
     });
-    window.addEventListener('beagu:participation-logged-out',()=>{
+    window.addEventListener('beagu:participation-logged-out',event=>{
+      const status=event.detail?.status;
+      if(status===401||status===403){
+        if(remembered())return;
+        ++state.reportSerial;
+        if(!state.school&&state.selectingReportSchool)state.selectingReportSchool.denial=status;
+        lockReportAfterAuthFailure(status);
+        return;
+      }
+      if(state.selectingReportSchool)state.selectingReportSchool.denial=0;
       ++state.reportSerial;state.authLevel=0;state.authToken='';saveToken('');
       for(const key of Object.keys(geographyComparisonCache))delete geographyComparisonCache[key];
       state.tier=0;state.requestedTier=0;clearTierItems();tierUI();render();
@@ -2143,7 +2212,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   let schoolSelection=0;
   async function selectSchoolById(id,preserveURL=true){
     const selection=++schoolSelection;
+    const selecting=state.selectingReportSchool={denial:0};
     ++state.reportSerial;
+    if(state.reportAuthProblem){state.reportAuthProblem=null;$('reportAuthFeedback').hidden=true;}
     const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…',{immediate:true});
     try {
     if(!client()){$('searchHelp').textContent='학교검색 연결 설정을 찾지 못했습니다.';return}
@@ -2155,8 +2226,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       if(error)throw error;
       if(!data){$('searchHelp').textContent='해당 학교를 찾을 수 없습니다.';return}
       showSchool(data,buildYears(id));publicYearDB(String(id));$('schoolInput').value=data.school_name;
+      if(selecting.denial&&!remembered())lockReportAfterAuthFailure(selecting.denial);
     }catch(e){if(selection!==schoolSelection)return;console.warn(e);$('searchHelp').textContent='학교 정보를 조회하지 못했습니다.'}
     } finally {
+      if(state.selectingReportSchool===selecting)state.selectingReportSchool=null;
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
