@@ -1,3 +1,4 @@
+import './2026-school-scoped-client.mjs';
 import releaseContract from './helpers/release-contract.cjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

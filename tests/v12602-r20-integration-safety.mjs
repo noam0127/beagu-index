@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const ui=readFileSync('js/level-search.js','utf8'),server=readFileSync('supabase/functions/beagu-level-api/index.ts','utf8');
 const part=ui.slice(ui.indexOf('  const pendingSignedReads='),ui.indexOf("  $('loginForm').addEventListener"));
-const make=new Function('state',`let serial=1,authGeneration=1,session='token',key='key',base='endpoint';const localStorage={getItem:()=>state.token};const window={};const fetch=async(_,opt)=>{const payload=JSON.parse(opt.body);state.sends.push(payload);return await new Promise(resolve=>state.waiting.push(()=>resolve({ok:true,status:200,json:async()=>({id:payload.schoolId||payload.searchText})})));};${part} return {api,next:()=>++serial,stats:()=>screenReads.stats()};`);
+const make=new Function('state',`let serial=1,authGeneration=1,viewerTier=1,session='token',key='key',base='endpoint';const localStorage={getItem:()=>state.token};const window={};const fetch=async(_,opt)=>{const payload=JSON.parse(opt.body);state.sends.push(payload);return await new Promise(resolve=>state.waiting.push(()=>resolve({ok:true,status:200,json:async()=>({id:payload.schoolId||payload.searchText})})));};${part} return {api,next:()=>++serial,stats:()=>screenReads.stats()};`);
 const state={token:'token',sends:[],waiting:[]},f=make(state);
 const first=Array.from({length:3},(_,i)=>f.api('school',{schoolId:String(i)},1));
 const obsolete=f.api('ranked_schools',{searchText:'old'},1);
@@ -19,7 +19,7 @@ state.waiting[3]();assert.deepEqual(await fresh,{id:'new'});assert.deepEqual(awa
 assert.deepEqual(f.stats(),{active:0,waiting:0});
 const renewed=f.api('ranked_schools',{searchText:'new'},2);assert.equal(state.sends.length,5);state.waiting[4]();await renewed;
 assert.ok(ui.includes("api('percentiles',payload,requestId)"));
-assert.ok(ui.includes("api('school',{schoolId:id},requestId)"));
+assert.ok(ui.includes("api('school',{schoolId:id,scope:'latest'},requestId)"));
 assert.ok(ui.includes("delete detail.dataset.loaded;approved2026Views.delete(detail);detail.replaceChildren();"));
 assert.ok(ui.includes("if(!detail.isConnected||detail.hidden)return;"));
 const section=server.slice(server.indexOf('  const id=String(body.schoolId||'),server.indexOf(' }catch(err){if(err instanceof Error'));
@@ -27,7 +27,7 @@ assert.ok(section.indexOf("const latestSession=await check(req)")>section.indexO
 assert.ok(section.indexOf("await admin.rpc('beagu_2026_school_geography_read_v1'")>section.indexOf('const latestSession='));
 assert.ok(section.indexOf('const finalRow=')>section.indexOf("EDITED_DATA_UNAVAILABLE"));
 const late=section.slice(section.indexOf('  const latestSession='),section.indexOf('  const schoolQuestionResults2026='));
-const evaluate=new Function('state',`return (async()=>{const req={},origin='',id='1234567',level=2,session={identity_visitor_id:'v',identity_campaign:'2026'},check=async()=>{state.calls.push('auth');return state.auth;},send=(body,status)=>({body,status}),admin={rpc:async(name)=>{state.calls.push(name);return state.result;}};${late}return {row:finalRow};})();`);
+const evaluate=new Function('state',`return (async()=>{const req={},origin='',id='1234567',level=2,scope='full',session={identity_visitor_id:'v',identity_campaign:'2026'},check=async()=>{state.calls.push('auth');return state.auth;},send=(body,status)=>({body,status}),admin={rpc:async(name)=>{state.calls.push(name);return state.result;}};${late}return {row:finalRow};})();`);
 const auth={access_level:2,identity_visitor_id:'v',identity_campaign:'2026'};
 let s={auth:null,calls:[],result:{data:{active:true,schools:{'1234567':{percentile:99}}}}};
 assert.deepEqual(await evaluate(s),{body:{error:'AUTH_REQUIRED'},status:401});assert.deepEqual(s.calls,['auth']);
