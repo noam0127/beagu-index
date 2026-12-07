@@ -91,3 +91,79 @@ if(manual){
 assert.match(compare,/state\.public2026\.delete\(id\)/);
 assert.match(compare,/void loadApprovedSchool\(id,true\)/);
 console.log('PASS: legacy Lv2 redirects; visible unified search refreshes 2026 approved-only releases every minute');
+
+// Exercise the real hall adapter and compact validator without a browser or live requests.
+assert.match(read('honor-hall.html'),/<html\b[^>]*data-honor-mode="public"/);
+const honorModules=read('js/beagu-honor-core-v12310.js')+'\n'+read('js/beagu-honor-compact-v12311.js');
+const honorAdapter=read('js/beagu-honor-hall-auth-v12311.js');
+const honorToken='a'.repeat(64);
+const honorSnapshot={scope:'verified_honor_compact_v1',level:2,editionId:'b'.repeat(64),top:[],selected:null,omittedTies:0};
+function hallFixture({mode,schoolId='A000001',level=2,deferred=false,payload=honorSnapshot}={}){
+ const events=new Map(),documentEvents=new Map(),timers=new Map();let timerId=0,view='empty';
+ const counts={stores:0,tokens:0,verify:0,controllers:0,requests:[],statuses:[],mounted:[]},pending=[];
+ const listen=(map,name,fn)=>{if(!map.has(name))map.set(name,[]);map.get(name).push(fn);};
+ const dispatch=(map,name,event={})=>{for(const fn of map.get(name)||[])fn(event);};
+ const store={getItem(){counts.tokens++;return level?honorToken:'';}};
+ const ui={setHallStatus(state){counts.statuses.push(state);view='public';},clearSensitive(){view='cleared';},mountCompact(data){counts.mounted.push(data);view='compact';}};
+ const root={location:{search:schoolId?'?school_id='+schoolId:''},BeaguHonorUI:ui,
+  addEventListener(name,fn){listen(events,name,fn);},
+  BeaguVerifyLevelSession:async()=>{counts.verify++;return new Response(JSON.stringify({level,provisional:false,expires_at:new Date(Date.now()+60000).toISOString()}));},
+  fetch:async(url,options)=>{
+   assert.equal(url,'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api');
+   counts.requests.push(options);
+   if(deferred)return new Promise(resolve=>pending.push(resolve));
+   return new Response(JSON.stringify(payload));
+  },
+  URLSearchParams,AbortController,
+  setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);}
+ };
+ root.window=root;
+ root.document={documentElement:{dataset:{honorMode:mode,honorSessionStore:'local'}},readyState:'loading',getElementById:id=>id==='honor-live'?{}:null,addEventListener(name,fn){listen(documentEvents,name,fn);}};
+ for(const key of ['localStorage','sessionStorage'])Object.defineProperty(root,key,{get(){counts.stores++;return store;}});
+ // Production UI registers these clearing listeners before the adapter.
+ for(const event of ['beagu:participation-logged-out','beagu:level-state-change','pagehide'])listen(events,event,ui.clearSensitive);
+ new Script(honorModules).runInNewContext(root);
+ const compact=root.BeaguHonorCompact;
+ root.BeaguHonorCompact={...compact,createController(options){counts.controllers++;return compact.createController(options);}};
+ new Script(honorAdapter).runInNewContext(root);
+ return {counts,pending,view:()=>view,emit:(name,event)=>dispatch(events,name,event),ready:()=>dispatch(documentEvents,'DOMContentLoaded')};
+}
+const honorTick=()=>new Promise(resolve=>setImmediate(resolve));
+for(const level of [0,1,2]){
+ const f=hallFixture({mode:'public',level});
+ assert.deepEqual(f.counts.statuses,['checking'],'public hall mounts once before authentication');
+ f.ready();f.emit('pageshow',{persisted:false});
+ f.emit('beagu:level-state-updated',{detail:{status:String(level),level,provisional:false}});
+ await honorTick();
+ assert.equal(f.counts.statuses.length,1,'DOMContentLoaded, initial pageshow and badge updates do not duplicate the public mount');
+ for(const event of ['beagu:participation-logged-out','beagu:level-state-change']){
+  const before=f.counts.statuses.length;f.emit(event);
+  assert.equal(f.view(),'public','public panel is restored after the earlier sensitive-content clear');
+  assert.equal(f.counts.statuses.length,before+1);
+ }
+ f.emit('pagehide');const before=f.counts.statuses.length;
+ f.emit('beagu:participation-logged-out');f.emit('beagu:level-state-change');f.ready();
+ assert.equal(f.view(),'cleared');assert.equal(f.counts.statuses.length,before,'inactive document cannot rebuild the public panel');
+ f.emit('pageshow',{persisted:true});
+ assert.equal(f.view(),'public');assert.equal(f.counts.statuses.length,before+1,'BFCache restore rebuilds the public panel once');
+ assert.equal(f.counts.stores,0);assert.equal(f.counts.tokens,0);assert.equal(f.counts.verify,0);assert.equal(f.counts.controllers,0);assert.equal(f.counts.requests.length,0);assert.equal(f.counts.mounted.length,0);
+}
+for(const schoolId of ['', 'invalid']){
+ const f=hallFixture({mode:'public',schoolId});f.ready();await honorTick();
+ assert.deepEqual(f.counts.statuses,['locked']);assert.equal(f.counts.stores,0);assert.equal(f.counts.requests.length,0);
+}
+const privateHall=hallFixture({mode:undefined});
+privateHall.ready();await honorTick();
+assert.equal(privateHall.counts.verify,1);assert.equal(privateHall.counts.controllers,1);assert.equal(privateHall.counts.requests.length,1);
+assert.deepEqual(JSON.parse(privateHall.counts.requests[0].body),{action:'honor_hall',schoolId:'A000001'});
+assert.equal(privateHall.counts.requests[0].headers['X-Beagu-Session'],honorToken);assert.equal(privateHall.counts.mounted.length,1);
+const lockedHall=hallFixture({mode:undefined,level:1});lockedHall.ready();await honorTick();
+assert.equal(lockedHall.counts.requests.length,0);assert.equal(lockedHall.counts.statuses.at(-1),'locked');
+const invalidHall=hallFixture({mode:undefined,payload:{...honorSnapshot,level:1}});invalidHall.ready();await honorTick();
+assert.equal(invalidHall.counts.mounted.length,0);assert.equal(invalidHall.counts.statuses.at(-1),'invalid');
+const revokedHall=hallFixture({mode:undefined,deferred:true});revokedHall.ready();await honorTick();
+assert.equal(revokedHall.counts.requests.length,1);revokedHall.emit('beagu:participation-logged-out');
+assert.equal(revokedHall.counts.requests[0].signal.aborted,true);
+revokedHall.pending[0](new Response(JSON.stringify(honorSnapshot)));await honorTick();
+assert.equal(revokedHall.counts.mounted.length,0,'a late private reply must stay hidden after logout');
+console.log('PASS: public hall lifecycle without private storage/verify/fetch; unchanged private authorization, validation and logout cancellation');
