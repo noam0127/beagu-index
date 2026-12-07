@@ -119,7 +119,15 @@ const FREE_COURT_REVERSE=Object.freeze([
     "PC J 스파이크, K/Shift 대시"
   ]
 ]);
-function stripFreeCourt(h,p,v){return p==='teacher-volleyball.html'&&compare(v,'v1.25.01')>=0?reverseExact(h,FREE_COURT_REVERSE):h;}
+function stripFreeCourt(h,p,v){
+ if(p!=='teacher-volleyball.html'||compare(v,'v1.25.01')<0)return h;
+ // Reverse only the reviewed gravity and matching help text before the original exact-byte check.
+ if(compare(v,'v1.32.14')>=0)h=reverseExact(h,[
+  ['      // Constant gravity accelerates the fall from the apex through landing.\n      p.vy+=.49;\n','      // Low gravity in the top 36px creates hang time without permanent hovering.\n      p.vy+=p.y-ceiling<36?.14:.40;\n'],
+  ['위쪽 터치 시 빠른 점프 · 중력 낙하 · 공중 좌우 이동 · 화면을 누른 채 이동하면','위쪽 터치 시 빠른 점프 · 최고점 체공 · 공중 좌우 이동 · 화면을 누른 채 이동하면']
+ ]);
+ return reverseExact(h,FREE_COURT_REVERSE);
+}
 function stripHonorGame(h,p,v){h=stripFreeCourt(h,p,v);return hasFeature('schoolHonorHall',v)&&['teacher-run.html','teacher-volleyball.html'].includes(p)?reverseExact(reverseClearCourtAssets(h,'game',v),HONOR_GAME_REVERSE):h;}
 // Remove only the reviewed game-entry markup before the historical whole-file comparison.
 function priorGameLayout(html, file, version) {

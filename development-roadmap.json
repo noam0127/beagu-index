@@ -4137,6 +4137,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 187,
+      "version": "v1.32.14",
+      "name": "중력을 따르는 코트",
+      "scope": "중력을 따르는 코트 · 배구 점프 후 일정한 중력 가속으로 낙하 · 기존 점프 높이·상승·터치·키보드·날개 동작 유지",
+      "scope_type": "volleyball-fall-gravity",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/v1.32.14-volleyball-gravity",
+      "baseline_sha": "02af2d09f2c19997bfe26e45a2d04333045ee5d7",
+      "dependencies": [
+        "v1.32.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
