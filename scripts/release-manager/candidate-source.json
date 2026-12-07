@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.33.03",
-  "name": "먼저 읽는 코트",
-  "summary": "먼저 읽는 코트 · 검색의 2026 조회를 공개 파일 준비와 분리 · 공개 백분위 중복 요청 병합 및 병렬 조회 · 펼친 학교 상세와 연도별 기록 바로가기 유지",
-  "branch": "perf/school-read-overlap-20261207",
+  "version": "v1.33.04",
+  "name": "다시 알리는 코트",
+  "summary": "다시 알리는 코트 · 공지사항 일시적 503에 한해 기존 10초 제한 내 단 한 번 재확인 · 인증 철회·숨김·권한 거절·429 보호 유지",
+  "branch": "fix/notice-recovery-20261207",
   "baseline": {
-    "version": "v1.33.02",
-    "sha": "1eef6c0134d92cbd0930909f0794e33c56d03c01"
+    "version": "v1.33.03",
+    "sha": "0247c4aead0b9e9b1a44c03540d4dafeb048d88b"
   },
-  "scope_type": "school-read-overlap",
+  "scope_type": "notice-transient-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

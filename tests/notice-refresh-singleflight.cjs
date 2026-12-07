@@ -63,7 +63,7 @@ async function run(){
  assert.equal(f.section.dataset.noticeState,'empty');
  f.emit('focus');assert.equal(f.requests.length,5,'a verified empty result is briefly fresh');
  f.advance(30001);f.emit('focus');
- await f.complete(5,{},503);
+ await f.complete(5,{},500);
  assert.equal(f.section.dataset.noticeState,'unavailable','backend failures do not become empty notices');
  f.emit('focus');assert.equal(f.requests.length,7,'failed reads are not cached');
  f.advance(10000);await flush();
@@ -89,6 +89,46 @@ async function run(){
  await f.complete(10,notice(1,'downgraded'));
  assert.equal(f.nodes.beaguTierNoticeBody.textContent,'level-downgraded');
 
+ const transient=fixture();
+ await transient.complete(0,{},503);
+ assert.equal(transient.section.dataset.noticeState,'loading','transient 503 remains loading during bounded retry');
+ transient.emit('focus');transient.emit('pageshow');
+ assert.equal(transient.requests.length,1,'passive refresh shares retry flight');
+ transient.advance(300);await flush();
+ assert.equal(transient.requests.length,2,'exactly one delayed retry');
+ assert.equal(transient.requests[1].options.signal,transient.requests[0].options.signal,'retry preserves overall deadline');
+ await transient.complete(1,notice(1,'retried'));
+ assert.equal(transient.nodes.beaguTierNoticeBody.textContent,'level-retried');
+ const repeated=fixture();
+ await repeated.complete(0,{},503);repeated.advance(300);await flush();
+ await repeated.complete(1,{},503);repeated.advance(1000);await flush();
+ assert.equal(repeated.requests.length,2,'no unbounded retries');
+ assert.equal(repeated.section.dataset.noticeState,'unavailable');
+ const revoked=fixture();
+ await revoked.complete(0,{},503);
+ revoked.storage.removeItem(key);revoked.emit('beagu:challenge-access-revoked');
+ revoked.advance(300);await flush();
+ assert.equal(revoked.requests.length,2,'revocation suppresses old retry');
+ assert.equal(revoked.requests[1].options.headers['X-Beagu-Session'],undefined);
+ await revoked.complete(1,notice(0,'revoked'));
+ assert.equal(revoked.nodes.beaguTierNoticeBody.textContent,'level-revoked');
+ for(const status of [401,403,429]){
+  const denied=fixture();await denied.complete(0,{},status);denied.advance(300);await flush();
+  assert.equal(denied.requests.length,1,'no retry on '+status);
+  assert.equal(denied.section.dataset.noticeState,'unavailable');
+ }
+ const late=fixture();
+ late.advance(8501);await late.complete(0,{},503);late.advance(300);await flush();
+ assert.equal(late.requests.length,1,'too little deadline budget suppresses retry');
+ assert.equal(late.section.dataset.noticeState,'unavailable');
+ const deadline=fixture();
+ deadline.advance(8000);await deadline.complete(0,{},503);deadline.advance(300);await flush();
+ assert.equal(deadline.requests.length,2);deadline.advance(1700);await flush();
+ assert.equal(deadline.requests[1].options.signal.aborted,true);
+ assert.equal(deadline.section.dataset.noticeState,'unavailable','original timeout still governs the retry');
+ const hidden=fixture();
+ await hidden.complete(0,{},503);hidden.visibility(true);hidden.advance(300);await flush();
+ assert.equal(hidden.requests.length,1,'hidden page does not retry');
  const publicOnly=fixture('');
  await publicOnly.complete(0,notice(2,'invalid-level'));
  assert.equal(publicOnly.section.dataset.noticeState,'unavailable','unsigned requests cannot display a protected audience');
