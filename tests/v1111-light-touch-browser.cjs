@@ -56,7 +56,15 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  if(a==='login')return route.fulfill({status:200,headers:cors,body:JSON.stringify({level:tier,token:'b'.repeat(64)})});
  if(a==='verify')data={level:tier,provisional:false,expires_at:'2027-01-01T00:00:00Z'};
  else if(a==='ranked_schools'){const b=route.request().postDataJSON();sorted ||= b.sort==='housing_price_won';data={schools:fixture.map(({housing_price_won,...v})=>tier===2?{...v,housing_price_won}:v),total:fixture.length};}
- else if(a==='school'){detailRequested=true;detailRequests.push({body:route.request().postDataJSON(),token});data={level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[]};}
+ else if(a==='school'){
+  const b=route.request().postDataJSON(),scope=b.scope||'full';
+  assert.ok(['full','latest','history'].includes(scope));
+  assert.ok(b.viewLevel===undefined||b.viewLevel===tier,'fixture preserves server-verified view level');
+  detailRequested=true;detailRequests.push({body:b,token});
+  data={school_id:b.schoolId,level:tier,scope,
+   ...(scope!=='latest'?{rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],participationYears:[],historyStatus:'OK',historyErrors:{}}:{}),
+   ...(scope!=='history'?{edited2026:true,editedPercentile:72.5,schoolQuestionResults2026:[],schoolGeography2026:null}:{})};
+ }
  else if(a==='offices')data={offices:['동래교육지원청']};
  else if(a==='percentiles')data={values:{}};
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
@@ -157,7 +165,19 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.waitForFunction(n=>document.getElementById('accessTag')?.textContent.startsWith('Lv.'+n+' '),tier);
   for(let i=0;i<100&&!detailRequested;i++)await page.waitForTimeout(50);
   assert.equal(detailRequested,true);assert.ok(detailRequests.slice(before).some(x=>x.body.schoolId===fixture[0].school_id&&x.body.viewLevel===tier&&x.token));
-  if(tier===1){for(let i=0;i<100&&!comparisonRequested;i++)await page.waitForTimeout(50);assert.equal(comparisonRequested,true);}
+  await page.waitForFunction(()=>document.getElementById('latestYearMessage')?.textContent==='2026년 등록 자료를 확인할 수 있습니다. 아래 2026년 카드를 선택하세요.');
+  assert.match(await page.locator('#reportBasicCard').innerText(),/72\.5%/,'registered latest value is rendered');
+  const reads=detailRequests.slice(before);
+  assert.ok(reads.some(x=>x.body.scope==='latest'),'initial result uses latest scope');
+  assert.equal(reads.some(x=>!x.body.scope||x.body.scope==='full'),false,'initial result does not duplicate a full-school read');
+  assert.equal(comparisonRequested,false,'historical comparisons wait until the history panel is used');
+  // Arm the observer before opening: an already selected historical year may
+  // load immediately when the panel becomes visible.
+  const historyResponse=page.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().postDataJSON()?.action==='survey_comparisons'&&response.request().postDataJSON()?.year===2025);
+  await page.locator('#reportDetailJumps a[href="#reportHistory"]').click();
+  await page.locator('#yearGrid [data-year="2025"]').click();
+  await historyResponse;
+  assert.equal(comparisonRequested,true,'choosing a historical year still loads its comparisons');
   assert.equal(await page.locator('#mainContent').isVisible(),true);
   assert.equal(await page.locator('.school-detail[data-loaded="1"]').count(),0);
  }
