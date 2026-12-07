@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.14",
-  "name": "중력을 따르는 코트",
-  "summary": "중력을 따르는 코트 · 배구 점프 후 일정한 중력 가속으로 낙하 · 기존 점프 높이·상승·터치·키보드·날개 동작 유지",
-  "branch": "fix/v1.32.14-volleyball-gravity",
+  "version": "v1.32.15",
+  "name": "채워가는 코트",
+  "summary": "채워가는 코트 · 17개 시도 참여 지도와 지역별 통계 읽기 개선",
+  "branch": "release/v1.32.15-regional-map-6ee28cd",
   "baseline": {
-    "version": "v1.32.12",
-    "sha": "02af2d09f2c19997bfe26e45a2d04333045ee5d7"
+    "version": "v1.32.14",
+    "sha": "6ee28cdd6bb826c66fdb8aa25a9010965ec5f67a"
   },
-  "scope_type": "volleyball-fall-gravity",
+  "scope_type": "regional-participation-map",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
