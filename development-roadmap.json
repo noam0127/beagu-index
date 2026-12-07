@@ -4321,6 +4321,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 195,
+      "version": "v1.33.05.01",
+      "name": "차곡차곡 알리는 코트",
+      "scope": "차곡차곡 알리는 코트 · 참여·통계의 한 걸음 더, 함께 상자 하단에 1,000건마다 웹에 자료가 업데이트된다는 안내 추가",
+      "scope_type": "participation-update-note",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/participation-thousand-update-note-20261207",
+      "baseline_sha": "a8fcaabdbcc94b0e5a13b68ff026b9da679c3408",
+      "dependencies": [
+        "v1.33.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
