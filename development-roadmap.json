@@ -4298,6 +4298,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 194,
+      "version": "v1.33.05",
+      "name": "명예를 잇는 코트",
+      "scope": "명예를 잇는 코트 · 명예의 전당 공개 훈장·게임 트로피 조회로 통일 · 중단된 비공개 조회 제거 · 로그아웃·뒤로가기 후 공개 화면 복원",
+      "scope_type": "honor-public-read",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/honor-public-read-20261207",
+      "baseline_sha": "c6a8082f0af16f675593924b82ab15c1a7e67905",
+      "dependencies": [
+        "v1.33.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

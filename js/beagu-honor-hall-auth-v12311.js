@@ -31,13 +31,25 @@ function createSession({mode,stores,verify,now=()=>Date.now(),onRevoke=()=>{}}){
  return Object.freeze({session,authenticate,revoke,storageChanged,outcome:()=>outcome,expiresAt:()=>state?.expiresAt??null});
 }
 root.BeaguHonorSession=Object.freeze({createSession});
-if(!doc.getElementById("honor-live")||!root.BeaguHonorCompact||!root.BeaguHonorUI)return;
-// Current site uses the existing local 30-day session; no fallback or token migration.
-const mode=doc.documentElement.dataset.honorSessionStore;
-let stores;try{stores={local:root.localStorage,session:root.sessionStorage};}catch{return;}
+if(!doc.getElementById("honor-live")||!root.BeaguHonorUI)return;
 const id=new URLSearchParams(root.location.search).get("school_id"),schoolId=root.BeaguHonorCore.idOK(id)?id:null;
 // No selected school: the static catalog needs no private combined honor_hall read.
 if(!schoolId){root.BeaguHonorUI.setHallStatus("locked");return;}
+// Public badges and official game trophies do not use the disabled combined hall read.
+if(doc.documentElement.dataset.honorMode==="public"){
+ let pageActive=true;
+ const renderPublic=()=>{if(pageActive)root.BeaguHonorUI.setHallStatus("checking");};
+ // The UI's earlier listeners clear sensitive content before this public-only rebuild.
+ root.addEventListener('beagu:participation-logged-out',renderPublic);
+ root.addEventListener('beagu:level-state-change',renderPublic);
+ root.addEventListener('pagehide',()=>{pageActive=false;});
+ root.addEventListener('pageshow',e=>{pageActive=true;if(e.persisted)renderPublic();});
+ renderPublic();return;
+}
+if(!root.BeaguHonorCompact)return;
+// Current site uses the existing local 30-day session; no fallback or token migration.
+const mode=doc.documentElement.dataset.honorSessionStore;
+let stores;try{stores={local:root.localStorage,session:root.sessionStorage};}catch{return;}
 let controller,expiryTimer=null,epoch=0,pending=false,queued=false,pageActive=true;
 const auth=createSession({mode,stores,verify:async token=>{
  if(typeof root.BeaguVerifyLevelSession!=="function")throw Error("VERIFY_UNAVAILABLE");
