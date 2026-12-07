@@ -89,25 +89,23 @@ async function resolveSchool(rawId:unknown):Promise<SchoolChoice|null>{
  const q=new URLSearchParams({select:"school_id,school_name,sido_standard",school_id:"eq."+rawId,school_kind:"eq.초등학교",status:"eq.운영",limit:"1"});
  // Fetch school identity and approved yearly metrics concurrently instead of
  // serial network round-trips. A missing/inactive school is still rejected.
- const years=[2023,2024,2025,2026];
+ // This game has no survey session. All public difficulty inputs stop at 2025.
+ const years=[2023,2024,2025];
  const p=new URLSearchParams({
    select:"survey_year,percentile",
    school_id:"eq."+rawId,
-   survey_year:"in.(2023,2024,2025,2026)",
+   survey_year:"in.(2023,2024,2025)",
    publication_status:"eq.PUBLISHED",
    privacy_reviewed:"eq.true",
-   limit:"4"
+   limit:"3"
  });
  const [rows,annualRows]=await Promise.all([
    db("schools?"+q) as Promise<School[]>,
    db("beagu_school_report_yearly?"+p) as Promise<Array<{survey_year:number;percentile:number|null}>>
  ]);
  const school=rows[0];if(!school)return null;
- let allow2026=false;
- try{allow2026=(await db("rpc/beagu_2026_level_school_published","POST",{p_school_id:rawId,p_level:0}))===true;}catch{/* fail closed */}
  const percentiles=new Map<number,number>();
  for(const row of annualRows){
-   if(Number(row.survey_year)===2026&&!allow2026)continue;
    const raw=row.percentile;
    if(raw===null||raw===undefined||raw==="")continue;
    const value=Number(raw);
@@ -138,7 +136,7 @@ async function recommendSchool(tier:Difficulty):Promise<SchoolChoice|null>{
   if(!task){
    task=(async()=>{
     const lower=({easy:0,normal:20,hard:40,very_hard:60,extreme:80})[tier];
-    const q=new URLSearchParams({select:"school_id",survey_year:"in.(2023,2024,2025,2026)",publication_status:"eq.PUBLISHED",privacy_reviewed:"eq.true",percentile:"gte."+lower,order:"school_id.asc",limit:"120"});
+    const q=new URLSearchParams({select:"school_id",survey_year:"in.(2023,2024,2025)",publication_status:"eq.PUBLISHED",privacy_reviewed:"eq.true",percentile:"gte."+lower,order:"school_id.asc",limit:"120"});
     q.append("percentile",tier==="extreme"?"lte.100":"lt."+(lower+20));
     // An average may belong to a tier even when no individual year does.
     // Prefer likely yearly matches, then try a bounded broad public scan.

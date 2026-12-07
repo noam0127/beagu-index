@@ -133,7 +133,7 @@ function renderCurrentParticipation(p){
  for(const [name,[x,y]] of Object.entries(labels)){const label=svg('text',{x,y,'text-anchor':'middle',class:'tc-map-label','aria-hidden':'true'});label.textContent=name;map.append(label);}
  const legend=make('div','tc-map-legend');legend.append(make('span','','0%'));colors.forEach((color,i)=>{const swatch=make('span','tc-map-swatch');swatch.style.backgroundColor=color;swatch.title=i===5?'25% 이상':(i*5)+'~'+((i+1)*5)+'% 미만';legend.append(swatch);});legend.append(make('span','','25% 이상'));
  stage.append(map,legend);side.append(overview,detail);layout.append(stage,side);host.append(layout);choose('');
- status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ status.textContent='자료 확인 시점에 2026년 기록이 공개됐던 학교의 과거 집계입니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 기준 · 지도는 현재 접수 건수나 현재 공개 판본을 나타내지 않습니다. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{

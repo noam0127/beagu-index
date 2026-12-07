@@ -216,7 +216,7 @@
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
 <script defer src="js/beagu-level-state-v1.js?v=report-auth-status"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=12309-session">
-<script defer src="js/beagu-participation-auth-v2.js?v=12309-session"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=12309-session-index-20261207"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
 <link rel="stylesheet" href="styles/beagu-fullset-school-v11111.css?v=11111-1">
 <style id="court-renewal-compact">
@@ -481,7 +481,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=13104-r3"></script>
+<script src="js/school-search-card-v1.js?v=13104-r3-index-20261207"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1397,7 +1397,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
 }</script>
 <script src="js/2026-questionnaire-options-v1.2.js?v=20261124-q45-wording1"></script>
-<script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
+<script src="js/2026-approved-question-results.js?v=correct-response-v1-index-20261207"></script>
 <link rel="stylesheet" href="styles/school-facilities-v11126.css?v=112011">
 <script src="js/school-facilities-v11126.js?v=closed-choice-privacy1"></script>
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
@@ -1796,9 +1796,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     if(typeof filter?.filterResults!=='function'||typeof filter?.summary!=='function')throw Error('EDITION_RENDERER_UNAVAILABLE');
     const questions=filter.filterResults(response.schoolQuestionResults2026);
     const items=filter.summary(questions);
-    const p=response.editedPercentile,percentile=typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100?p:null;
+    const basis=tier===2?filter.indexBasis?.(response):null;
+    const p=basis?response.editedPercentile:null,percentile=typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100?p:null;
     const status=percentile!==null||questions.length?'ready':'empty';
-    return {status,percentile,questions,items};
+    return {status,percentile,questions,items,basis};
   }
   let latestReportRead=0,historyReportRead=0;
   function applyReportHistory(r,requested,id){
@@ -1945,7 +1946,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       // R10: badges use the complete public participation index only.
       // No extra signed percentile request is needed for this detail view.
       if(read!==latestReportRead||serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken||remembered()!==requestToken)return;
-      state.years['2026'].percentile=projection.percentile;state.years['2026'].approved=projection.status==='ready';
+      state.years['2026'].indexBasis=projection.basis;state.years['2026'].percentile=projection.percentile;state.years['2026'].approved=projection.status==='ready';
       state.years['2026'].commonPercentile=null;
       state.years['2026'].items={};
       state.approvedSummary['2026']=[];
@@ -1975,7 +1976,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         // Fail closed: the old school-level answers might have been revoked
         // since they were first displayed. Leave older verified years intact.
         state.years['2026'].items={};
-        state.years['2026'].percentile=null;state.years['2026'].commonPercentile=null;state.years['2026'].approved=false;
+        state.years['2026'].indexBasis=null;state.years['2026'].percentile=null;state.years['2026'].commonPercentile=null;state.years['2026'].approved=false;
         state.approvedSummary['2026']=[];
         render();
         console.warn('인증된 집계 DB 조회 실패 · 2026 결과 숨김',error);
@@ -2336,8 +2337,11 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     // hidden must win against legacy page display rules.
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     $('reportBasicCard').hidden=false;
-    if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),2025);
-    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
+    if(state.tier===0){
+      const host=$('reportBasicCard');renderSchoolSurveySnapshot(host,2025);
+      if(window.BeaguSchoolSearchCard)host.prepend(window.BeaguSchoolSearchCard.percentiles({viewerTier:0,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile))}));
+    }
+    else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier===2?num(yearData(2026).percentile):null,indexBasis:state.tier===2&&!state.latestLoading&&!state.yearLookupError?yearData(2026).indexBasis:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
     const facts=$('reportPublicBasics2026').querySelector('.glory-facts');
     const meanHost=$('reportBasicCard');
     facts?.querySelector('.beagu-historical-mean')?.remove();
@@ -2345,9 +2349,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       const panel=meanHost.querySelector('.percentile-panel'),row=panel?.querySelector('.glory-score-row'),score=row?.querySelector('.glory-score');
       if(score){
         const item=document.createElement('div');item.className='glory-fact beagu-historical-mean';
-        const title=document.createElement('span');title.className='glory-fact-label';title.textContent='평균 배구지수(2023~2025)';
+        const title=document.createElement('span');title.className='glory-fact-label';title.textContent=panel.querySelector('.percentile-heading').textContent;
         const value=document.createElement('strong');value.className='glory-fact-value';value.textContent=score.textContent;
-        const note=document.createElement('small');note.className='beagu-historical-mean-note';note.textContent='2023~2025년 유효 자료 평균 · 2026년 제외';
+        const note=document.createElement('small');note.className='beagu-historical-mean-note';note.textContent='유효한 연도별 배구지수의 평균';
         item.append(title,value,note);facts.append(item);
         panel.querySelector('.percentile-heading')?.remove();row.remove();
         if(!panel.querySelector('.glory-four-year'))meanHost.hidden=true;
@@ -2377,7 +2381,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     renderYearGrid();
     const graph=$('beaguYearGraph');
     if(graph&&typeof percentileChart==='function'){
-      const values=[2023,2024,2025,2026].map(y=>{if(y===2026&&!state.demo&&state.tier<1)return null;const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100?p:null});
+      const values=[2023,2024,2025,2026].map(y=>{if(y===2026&&(state.tier!==2||!yearData(2026).indexBasis))return null;const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100?p:null});
       graph.innerHTML=percentileChart(values,{blank2026:values[3]===null});
     }
     const lockedYear=state.selected===2026&&!state.demo&&state.tier<1;
@@ -2396,7 +2400,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const years=[2023,2024,2025,2026];
     const selectYear=year=>{state.selected=year;state.category='전체 영역';state.q='';$('questionSearch').value='';render();const u=new URL(location.href);u.searchParams.set('year',String(year));history.replaceState({},'',u);$('yearGrid').querySelector('[data-year="'+year+'"]')?.focus({preventScroll:true});};
     for(const year of years){
-      const obj=yearData(year),p=year===2026&&!state.demo&&state.tier<1?null:num(obj.percentile);
+      const obj=yearData(year),p=year===2026&&(state.tier!==2||!obj.indexBasis)?null:num(obj.percentile);
       const card=document.createElement('button');card.type='button';card.className='year-card'+(year===2026?' latest-year':'');card.setAttribute('role','tab');card.setAttribute('aria-selected',String(year===state.selected));card.dataset.year=String(year);card.tabIndex=year===state.selected?0:-1;card.setAttribute('aria-controls','reportSurvey');
       const lockedYear=year===2026&&!state.demo&&state.tier<1;
       const participated=!lockedYear&&(Boolean(state.publicParticipationByYear[String(year)]?.has(String(state.school?.school_id)))||(year===2025 && state.tier>=1 && state.participationYears.includes(year)));
@@ -2414,7 +2418,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   // Never turn participation alone into a fictitious survey score.
   function renderSchoolSurveySnapshot(host=$('schoolSurveySnapshot'),year=state.selected){
     if(!host)return;
-    const entry=yearData(year),p=num(entry.percentile);
+    const entry=yearData(year),p=year===2026&&(state.tier!==2||!entry.indexBasis)?null:num(entry.percentile);
     const valid=p!==null&&p>=0&&p<=100;
     const recorded=Boolean(state.publicParticipationByYear[String(year)]?.has(String(state.school?.school_id)))||
       (year===2025&&state.participationYears.includes(year));
@@ -2446,7 +2450,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       const metadata=document.createElement('p');metadata.className='beagu-survey-meta';metadata.textContent=year===2025?'유효 응답 건수: 공개 자료에서 확인되지 않음 · 백분위 비교 모집단: 1,458개교':'백분위 비교 모집단 수: 공개 자료에서 확인되지 않음';host.append(metadata);
     }else{
       const empty=document.createElement('p');empty.className='school-survey-snapshot__empty';
-      empty.textContent=recorded?'조사 기록은 확인됐지만, 학교별 종합 백분위는 공개되지 않았습니다.'
+      empty.textContent=year===2026&&state.tier!==2?'2026년 배구지수는 Lv.2에서 열람할 수 있습니다.':recorded?'조사 기록은 확인됐지만, 학교별 종합 백분위는 공개되지 않았습니다.'
         :year===2026?(state.latestLoading?'2026년 자료 확인 중…':state.yearLookupError?'2026년 자료 조회에 실패했습니다.':entry.approved?'문항별 자료는 있으나 종합 백분위는 없습니다.':'현재 조회 가능한 2026년 종합 백분위가 없습니다.')
         :'이 학교·연도의 공개 승인된 종합 백분위가 없습니다.';
       host.append(empty);
@@ -2819,7 +2823,7 @@ function r8EditionLines(selection,receivedAt){
               if(value&&label)lines.push(q.questionId+' '+label+': '+value);
             }
           }else if(r.edited2026===true){
-            const p=number(r.editedPercentile);if(p!==null)lines.push('종합 백분위: '+p);
+            const p=window.Beagu2026ApprovedResults?.indexBasis?.(r)?number(r.editedPercentile):null;if(p!==null)lines.push('종합 백분위: '+p);
             const catalogue=window.Beagu2026Questionnaire||{};
             const approved=window.Beagu2026ApprovedResults?.filterResults(r.schoolQuestionResults2026)||[];
             for(const item of approved){

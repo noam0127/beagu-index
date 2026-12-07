@@ -12,6 +12,9 @@ import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/offic
 import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../supabase/functions/_shared/closed-choice-privacy.mjs';
 import {releaseMetrics,legacyRows} from '../supabase/functions/_shared/release-policy.mjs';
+import {indexBasisFor,registeredIndex} from '../supabase/functions/_shared/school-index-basis.mjs';
+import {projectOfficialProfiles2026} from '../supabase/functions/_shared/official-school-profile-2026.mjs';
+import {projectRemoteSchoolDesignations2026} from '../supabase/functions/_shared/remote-school-designations-2026.mjs';
 import {catalog} from '../supabase/functions/_shared/questionnaire-2026.mjs';
 
 // Execute the production handler and real authorization, admission, projection,
@@ -22,12 +25,13 @@ const source=stripTypeScriptTypes(readFileSync(path,'utf8').replace(/^import[^\n
 const comparisonTables=['schools','beagu_official_numeric_comparisons','beagu_official_category_comparisons','beagu_2025_domain_comparisons_v1'];
 const historicalFields=['rows','schoolQuestionModes','schoolQuestionSelections','participationYears'];
 const latestFields=['schoolQuestionResults2026','schoolGeography2026','edited2026','editedPercentile'];
-const row={percentile:71.25,questions:[
+const basis={edition:'2026:40:2',asOf:'2026-12-05'};
+const row={_indexSourceRow:40,percentile:71.25,questions:[
   {questionId:'Q01',row:-1,values:[catalog.Q01.options[0]]},
   ...['Q31','Q50','Q51'].map(questionId=>({questionId,row:-1,values:['PRIVATE_FIXTURE']})),
 ]};
 function fixture(options={}){
- const calls=[],state={checks:0,revoked:false,earned:true,edited:{active:true,schools:{[school]:row}},...options};
+ const calls=[],state={checks:0,revoked:false,earned:true,edited:{active:true,indexBasis:basis,schools:{[school]:row}},...options};
  let handler;
  const client={from(table){
    const filters=[];
@@ -59,19 +63,27 @@ function fixture(options={}){
  },async rpc(name,args){
    calls.push({rpc:name,args});
    if(name==='beagu_has_earned_challenge_visitor')return {data:state.earned,error:state.earnedError?{code:'57014'}:null};
-   assert.ok(['beagu_2026_school_geography_read_v1','beagu_2026_edited_read_v1'].includes(name),'Unexpected RPC '+name);
+   if(name==='beagu_school_percentile_rank_v12306'){
+     if(state.beforeRank)state.beforeRank(state);
+     return {data:state.ranked,error:null};
+   }
+   assert.ok(['beagu_2026_index_basis_read_v1','beagu_2026_school_geography_read_v1','beagu_2026_edited_read_v1'].includes(name),'Unexpected RPC '+name);
    assert.equal(args.p_school_id??args.p_ids?.[0],school);
    if(name==='beagu_2026_edited_read_v1')assert.equal(args.p_level,state.viewLevel??state.level??2);
    if(state.missingGeography&&name==='beagu_2026_school_geography_read_v1')return {data:null,error:{code:'PGRST202'}};
    if(state.beforeEdition)await state.beforeEdition(state);
    if(state.editionError)return {data:null,error:{code:'57014'}};
+   if(name==='beagu_2026_edited_read_v1'){
+     const {indexBasis,...legacy}=state.edited;
+     return {data:legacy,error:null};
+   }
    return {data:state.edited,error:null};
  }};
  runInNewContext(source,{
    createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
    createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,
    createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,
-   historicalChoice,filterEdited2026Results,releaseMetrics,legacyRows,
+   historicalChoice,filterEdited2026Results,releaseMetrics,legacyRows,projectOfficialProfiles2026,projectRemoteSchoolDesignations2026,indexBasisFor,registeredIndex,
    Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{handler=fn}},
    createClient:()=>client,fetch:()=>{throw Error('Network prohibited');},
    Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto:webcrypto,atob,btoa,
@@ -85,12 +97,15 @@ function fixture(options={}){
 }
 let cases=0;
 async function test(name,run){await run();cases++;console.log('PASS',name);}
-const expectLatest=result=>{
+const expectLatest=(result,expected=result.body.level===2?row.percentile:null)=>{
  assert.equal(result.status,200);
  assert.equal(result.body.school_id,school);
- assert.equal(result.body.editedPercentile,row.percentile);
+ assert.equal(result.body.editedPercentile,expected);
+ assert.equal(result.body.rankPolicy,'tier_history_v2');
+ if(result.body.level===1)assert.equal(Object.hasOwn(result.body,'indexBasis'),false);
  assert.deepEqual(result.body.schoolQuestionResults2026,[{questionId:'Q01',row:-1,values:[catalog.Q01.options[0]]}]);
  assert.ok(!JSON.stringify(result.body).includes('PRIVATE_FIXTURE'));
+ assert.ok(!JSON.stringify(result.body).includes('_indexSourceRow'));
 };
 for(const level of [1,2])await test('latest Lv'+level+' completes with historical queries stalled indefinitely',async()=>{
  const f=fixture({level,historyNever:true});
@@ -168,8 +183,53 @@ await test('history response also revalidates session before returning',async()=
  const result=await f.read({scope:'history'});assert.equal(result.status,401);assert.equal(Object.hasOwn(result.body,'rows'),false);
 });
 await test('legacy geography fallback and validated scope/identifier remain compatible',async()=>{
- const f=fixture({missingGeography:true});expectLatest(await f.read({scope:'latest'}));assert.equal(f.calls.filter(x=>x.rpc?.startsWith('beagu_2026_')).length,2);
+ const f=fixture({missingGeography:true});expectLatest(await f.read({scope:'latest'}),null);assert.equal(f.calls.filter(x=>x.rpc?.startsWith('beagu_2026_')).length,2);
  for(const scope of ['unknown',['latest'],null])assert.equal((await fixture().read({scope})).status,400);
  const bad=fixture();assert.equal((await bad.read({schoolId:'bad',scope:'latest'})).status,400);assert.equal(bad.calls.some(x=>x.rpc?.startsWith('beagu_2026_')),false);
+});
+await test('Lv1 index and ordering are independent of the registered 2026 school value',async()=>{
+ const rank={action:'ranked_schools',region:'경기',page:0};
+ let previous;
+ for(const percentile of [0,100]){
+  const f=fixture({level:1,edited:{active:true,indexBasis:basis,schools:{[school]:{...row,percentile}}},ranked:{
+    rankPolicy:'tier_history_v2',total:1,schools:[{school_id:school,beagu_percentile_mean:31,mean_year_count:2,beagu_percentile_2026:percentile}]
+  }});
+  const detail=await f.read({scope:'latest'});expectLatest(detail,null);
+  const batch=await f.read({action:'percentiles',schoolIds:[school]});
+  assert.equal(batch.status,200);assert.deepEqual(batch.body.values,{});assert.equal(batch.body.level,1);
+  assert.ok(!Object.hasOwn(batch.body,'indexBasis')&&!Object.hasOwn(batch.body,'honorParticipation2026'));
+  assert.ok(!f.calls.some(c=>c.rpc==='beagu_2026_index_basis_read_v1'));
+  const denied=await f.read({...rank,sort:'beagu_percentile_2026'});assert.equal(denied.status,403);
+  assert.ok(!f.calls.some(c=>c.rpc==='beagu_school_percentile_rank_v12306'));
+  const history=await f.read({...rank,sort:'beagu_percentile_mean'});assert.equal(history.status,200);
+  assert.ok(!Object.hasOwn(history.body.schools[0],'beagu_percentile_2026')&&!Object.hasOwn(history.body,'indexBasis'));
+  if(previous)assert.deepEqual([detail.body,batch.body,history.body],previous);
+  previous=[detail.body,batch.body,history.body];
+ }
+});
+await test('verified batch and mean bind to a registered edition and keep real zero',async()=>{
+ const edited={active:true,indexBasis:basis,schools:{[school]:{...row,percentile:0}}};
+ const f=fixture({edited,ranked:{rankPolicy:'tier_history_v2',indexBasis:basis,total:1,schools:[{school_id:school,beagu_percentile_mean:30,mean_year_count:4}]}});
+ const detail=await f.read({scope:'latest'});expectLatest(detail,0);assert.deepEqual(detail.body.indexBasis,basis);
+ const batch=await f.read({action:'percentiles',schoolIds:[school]});
+ assert.equal(batch.status,200);assert.deepEqual(batch.body.values,{[school]:0});assert.deepEqual(batch.body.indexBasis,basis);assert.equal(batch.body.level,2);
+ const query={action:'ranked_schools',sort:'beagu_percentile_mean',region:'경기',page:0};
+ const rank=await f.read(query);assert.equal(rank.status,200);assert.equal(rank.body.schools[0].mean_year_count,4);assert.deepEqual(rank.body.indexBasis,basis);assert.equal(rank.body.level,2);
+ f.state.ranked={...f.state.ranked,rankPolicy:'outdated'};assert.equal((await f.read(query)).status,503);
+ for(const badBasis of [null,{...basis,asOf:'2026-02-30'},{...basis,edition:'other'}]){
+  f.state.edited={...edited,indexBasis:badBasis};const invalid=await f.read({scope:'latest'});expectLatest(invalid,null);assert.ok(!Object.hasOwn(invalid.body,'indexBasis'));
+ }
+ for(const sourceRow of [undefined,39,42,'40']){
+  f.state.edited={active:true,indexBasis:basis,schools:{[school]:{...row,_indexSourceRow:sourceRow}}};
+  const mismatched=await f.read({scope:'latest'});expectLatest(mismatched,null);assert.ok(!Object.hasOwn(mismatched.body,'indexBasis'));
+  const withheld=await f.read({action:'percentiles',schoolIds:[school]});assert.deepEqual(withheld.body.values,{});
+ }
+ const down=await f.read({...query,sort:'beagu_percentile_2026',viewLevel:1});assert.equal(down.status,403);
+});
+await test('session revocation prevents a protected batch or rank from completing',async()=>{
+ const rank={rankPolicy:'tier_history_v2',indexBasis:basis,total:0,schools:[]};
+ const batch=await fixture({beforeEdition:s=>{s.level=1;}}).read({action:'percentiles',schoolIds:[school]});
+ const ordered=await fixture({ranked:rank,beforeRank:s=>{s.revoked=true;}}).read({action:'ranked_schools',sort:'beagu_percentile_2026',region:'경기',page:0});
+ for(const result of [batch,ordered]){assert.equal(result.status,403);assert.deepEqual(Object.keys(result.body),['error']);}
 });
 console.log('PASS school read scope actual-handler fixture:',cases,'cases; no production I/O');

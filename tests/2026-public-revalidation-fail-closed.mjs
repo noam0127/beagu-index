@@ -33,7 +33,7 @@ assert.match(compare,/if\(epoch!==state\.authEpoch\|\|token!==state\.sessionToke
 assert.match(report,/\}catch\(error\)\{\s*if\(read!==latestReportRead\|\|serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*state\.latestLoading=false;\s*clearHonorMembership\(\);/);
 assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
 assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
-assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
+assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.indexBasis=null;state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
 // Verify the exact local script attachment; cache keys are not privacy policy.
 releaseContract.normalizeScriptCacheKey(read('statistics.html'),'js/statistics-compare.js','verified-cache-key');
@@ -162,7 +162,8 @@ if(manual){
  assert.ok(report.includes("if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&requested!==2)continue;"));
  assert.ok(api.includes("if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin)"));
  assert.ok(api.includes(".eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').limit(40)"));
- assert.ok(api.includes("if(housingIds.length||includeSeptember)"));
+ assert.ok(api.includes("if(tier===2){"));
+ assert.ok(api.includes("current.identity_visitor_id!==session.identity_visitor_id||current.identity_campaign!==session.identity_campaign"));
  assert.ok(search.includes("const includeSeptember=viewerTier===2&&(includeHousing||"));
  assert.ok(search.includes("dataset.beaguSeptemberState!=='resolved'"));
  assert.ok(search.includes("if(!batchCurrent())return;"));

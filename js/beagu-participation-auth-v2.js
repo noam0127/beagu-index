@@ -94,7 +94,7 @@
   form.hidden=level>=2&&!canRebind;
   heading.textContent=level===1?'Lv.2에 도전하세요!':level>=2?'참여 인증 정보':'참여코드 입력';
   description.hidden=level<2;
-  description.textContent=canRebind?'개인 Lv.2 참여코드로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다.':'';
+  description.textContent=canRebind?'개인 Lv.2 참여코드로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다. 참여코드는 다른 사람과 공유하거나 동시에 사용하지 마세요.':'';
   modal.querySelector('[role="dialog"]').dataset.level=String(level);
   label.textContent=canRebind?'개인 Lv.2 참여코드':level===1?'Lv.2 참여코드':'참여코드';
   code.placeholder=canRebind?'개인 Lv.2 참여코드를 입력하세요':level===1?'Lv.2 참여코드를 입력하세요':'참여코드를 입력하세요';
@@ -102,7 +102,7 @@
   if(requestedLevel>0&&!form.hidden){
    heading.textContent='Lv.'+requestedLevel+' 레벨업';
    description.hidden=false;
-   description.textContent=requestedLevel===2?'챌린지 달성 후 받은 Lv.2 참여코드를 입력하세요.':'설문 참여 후 받은 Lv.1 참여코드를 입력하세요.';
+   description.textContent=requestedLevel===2?'챌린지 달성 후 받은 Lv.2 참여코드를 입력하세요. 참여코드는 다른 사람과 공유하거나 동시에 사용하지 마세요.':'설문 참여 후 받은 Lv.1 참여코드를 입력하세요.';
    label.textContent='Lv.'+requestedLevel+' 참여코드';
    code.placeholder=label.textContent+'를 입력하세요';
    submit.textContent='Lv.'+requestedLevel+' 인증하기';

@@ -20,8 +20,12 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  // v1.27.00 deliberately removes the deferred detail read, not the security gate.
  const lightHistory=require('./helpers/release-contract.cjs').compare(m.version,'v1.27.00')>=0;
  if(lightHistory){
-  assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1)"));
-  assert.doesNotMatch(survey,/survey_detail_v1|detailEnabled|detailSnapshot|BeaguSurveyParticipation|beagu-survey-participation-v12308\.js/,'Light history must never fetch or render deferred detail');
+  const receipt=survey.match(/supabaseClient\.from\('beagu_home_cumulative_stats'\)\.select\('([^']+)'\)\.eq\('id',1\)/);
+  assert.ok(receipt,'Read the single public receipt summary');
+  const summary=['active','version','unit','step','edition','asOf'].map(k=>'policy_'+(k==='asOf'?'as_of':k)+':survey_detail_v1->valid_submission_publication_v1->'+(['unit','edition','asOf'].includes(k)?'>':'')+k);
+  assert.deepEqual(receipt[1].split(','),['total_responses','total_schools','updated_at',...summary]);
+  assert.equal(survey.replace(receipt[0],'').includes('survey_detail_v1'),false);
+  assert.doesNotMatch(survey,/detailEnabled|detailSnapshot|BeaguSurveyParticipation|beagu-survey-participation-v12308\.js/,'Light history must never fetch or render deferred detail');
   assert.match(survey,/id="tc-historical"[^>]*>2023~2025 누적 18,797건 · 4,177개교/);
   assert.match(survey,/OUR HISTORY · 2023–2025/);
  }else{

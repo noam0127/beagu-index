@@ -248,13 +248,12 @@
     elements.clear.disabled=!state.selected.length;
     elements.copy.disabled=!state.selected.length;
   }
-  // The anonymous API is RLS-restricted to reviewed, manually released
-  // 2026 rows with a 24-hour cooldown. Do not query draft or raw survey data.
+  // Registered school indices and their edition belong to the signed Lv.2 session.
   async function loadPublic2026(ids, refresh=false) {
     const requested=[...new Set(ids.map(String))].filter(id=>
       /^[A-Z0-9]{7}$/.test(id) &&
       (refresh || !state.public2026Checked.has(id)) && !state.public2026Loading.has(id));
-    if(!state.sessionToken||state.authLevel<1)return;
+    if(!state.sessionToken||state.authLevel!==2||state.authProvisional)return;
     if(!requested.length || typeof supabaseClient==='undefined')return;
     requested.forEach(id=>{
       state.public2026.delete(id);
@@ -263,13 +262,18 @@
       state.public2026Loading.add(id);
     });
     renderTable();
+    const token=state.sessionToken,epoch=state.authEpoch;
     try{
-      const token=state.sessionToken,epoch=state.authEpoch;
-      const result=state.authLevel>=1&&token?await authRequest('percentiles',{schoolIds:requested},token):{values:{}};
+      const result=await authRequest('percentiles',{schoolIds:requested,viewLevel:2},token);
+      const basis=window.Beagu2026ApprovedResults?.indexBasis?.(result);
       if(epoch!==state.authEpoch||token!==state.sessionToken)return;
-      for(const id of requested){state.public2026.delete(id);state.public2026Error.delete(id);const v=result.values?.[id];if(typeof v==='number'&&v>=0&&v<=100)state.public2026.set(id,v);}
+      for(const id of requested){
+        const raw=result.values?.[id],value=typeof raw==='number'&&Number.isFinite(raw)&&raw>=0&&raw<=100?raw:null;
+        state.public2026.set(id,{value,basis});
+      }
       requested.forEach(id=>state.public2026Checked.add(id));
     }catch(error){
+      if(epoch!==state.authEpoch||token!==state.sessionToken)return;
       console.warn('2026년 공개 승인 기록 조회 실패',error);
       requested.forEach(id=>{
         state.public2026.delete(id);
@@ -277,19 +281,21 @@
         state.public2026Error.add(id);
       });
     }finally{
-      requested.forEach(id=>state.public2026Loading.delete(id));
-      renderTable();
+      if(epoch===state.authEpoch&&token===state.sessionToken){requested.forEach(id=>state.public2026Loading.delete(id));renderTable();}
     }
   }
   function percentile(school,year) {
     if(year===2026){
       const id=String(school.school_id);
-      const value=state.public2026.get(id);
-      if(typeof value==='number')return {value,label:'공개 기록',kind:'yes'};
+      if(state.authLevel!==2||state.authProvisional||!state.sessionToken)return {value:null,label:'Lv.2 전용',kind:'locked'};
+      const current=state.public2026.get(id);
       if(state.public2026Loading.has(id)||(!state.public2026Checked.has(id)&&!state.public2026Error.has(id)))
         return {value:null,label:'확인 중',kind:'pending'};
       if(state.public2026Error.has(id))return {value:null,label:'조회 실패',kind:'failure'};
-      return {value:null,label:'미공개',kind:'empty'};
+      const sameEdition=current?.basis&&state.selected.filter(e=>e.year===2026).every(e=>
+        state.public2026.get(e.id)?.basis===current.basis&&state.approvedBySchool.get(e.id)?.indexBasis===current.basis);
+      if(!sameEdition)return {value:null,label:'공개 판본 확인 필요',kind:'pending'};
+      return current.value===null?{value:null,label:'미공개',kind:'empty'}:{value:current.value,label:current.basis.split('|')[1]+' 공개 판본 기준',kind:'yes'};
     }
     if (!state.snapshotReady) return {value:null,label:'연결 오류',kind:'failure'};
     const row=state.snapshot.get(String(school.school_id));
@@ -628,6 +634,7 @@
       if (d.value===null) return make('span',d.label,'compare-unavailable');
       const wrap=make('div');
       wrap.append(make('strong',d.value.toFixed(1)+'%','compare-percent'));
+      if(y===2026)wrap.append(make('small',d.label));
       const track=make('div',null,'compare-percent-track');
       const fill=make('span'); fill.style.width=d.value+'%';track.append(fill);wrap.append(track);
       return wrap;
@@ -717,6 +724,7 @@
     state.approvedLoading.add(id);
     const cached=state.approvedBySchool.get(id);
     if(cached){
+      cached.indexBasis=null;
       cached.items[2026]={};
       cached.summaries[2026]=[];
     }
@@ -725,6 +733,7 @@
       const data=await authRequest('school',{schoolId:id},token);
       if(epoch!==state.authEpoch||token!==state.sessionToken)return;
       const approved={
+        indexBasis:state.authLevel===2&&!state.authProvisional&&data?.school_id===id?window.Beagu2026ApprovedResults?.indexBasis?.(data):null,
         items:{2023:{},2024:{},2025:{},2026:{}},
         summaries:{2023:[],2024:[],2025:[],2026:[]},
         basicFacts:{2024:{},2025:{}}
@@ -734,6 +743,7 @@
         if(!YEARS.includes(year) || ![1,2].includes(Number(row?.access_level)) || Number(row.access_level)>state.authLevel)continue;
         for(const metric of Array.isArray(row?.summary?.metrics)?row.summary.metrics:[]){
           if(!metric||typeof metric!=='object')continue;
+          if(year===2026&&(/percentile|beagu_percentile/i.test(String(metric.key||''))||/배구지수|백분위/.test(String(metric.label||''))))continue;
           if(/^Q\d{2}$/.test(metric.key||'') &&
             typeof metric.value==='number'&&Number.isFinite(metric.value) &&
             validServerText(metric.unit||'',20)){

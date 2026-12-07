@@ -1,3 +1,4 @@
+import {indexBasisFor,registeredIndex} from '../_shared/school-index-basis.mjs';
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 // Post-it's data and author identities never become directly queryable with
@@ -95,8 +96,8 @@ async function schoolInfo(ids:string[]){
  const [s,m,p]=await Promise.all([
    db.from("schools").select("school_id,school_name,sido_standard,sido").in("school_id",unique),
    db.from("beagu_lv1_school_sort_index").select("school_id,student_count,student_reference_year").in("school_id",unique),
-   db.from("beagu_school_report_yearly").select("school_id,survey_year,percentile,valid_observation_count,unique_respondents_reviewed,school_identity_reviewed,small_cell_reviewed,differencing_reviewed,manual_release_approved,manual_release_at,manual_release_by,release_evidence,source_status,updated_at")
-    .in("school_id",unique).eq("publication_status","PUBLISHED").eq("privacy_reviewed",true)
+   db.from("beagu_school_report_yearly").select("school_id,survey_year,percentile")
+    .in("school_id",unique).in("survey_year",[2023,2024,2025]).eq("publication_status","PUBLISHED").eq("privacy_reviewed",true)
     .order("survey_year",{ascending:false})
  ]);
  if(s.error)throw s.error;
@@ -107,30 +108,29 @@ async function schoolInfo(ids:string[]){
   map[row.school_id].students=Number.isFinite(n)&&n>=0?n:null;
   map[row.school_id].student_year=Number(row.student_reference_year)||null;
  }
- const allowed2026=new Set<string>();
- for(let i=0;i<unique.length;i+=20){
-  const {data,error}=await db.rpc("beagu_2026_level_released_school_ids",{p_ids:unique.slice(i,i+20),p_level:0});
-  if(!error&&Array.isArray(data))for(const id of data)if(typeof id==="string")allowed2026.add(id);
- }
  for(const row of p.data||[]){
-  if(!map[row.school_id]||map[row.school_id].percentile_year!==undefined)continue;
-  // Service-role reads bypass RLS: reproduce the public annual release guard.
-  if(Number(row.survey_year)===2026){
-    if(!allowed2026.has(row.school_id))continue;
-    const before=Date.now()-24*3600000;
-    if(!(Number(row.valid_observation_count)>=1 && row.unique_respondents_reviewed===true &&
-      row.school_identity_reviewed===true && row.small_cell_reviewed===true &&
-      row.differencing_reviewed===true && row.manual_release_approved===true &&
-      row.manual_release_at && row.manual_release_by && row.release_evidence &&
-      row.source_status==="VETTED_2026_RELEASE" &&
-      new Date(row.manual_release_at).getTime()<=before &&
-      new Date(row.updated_at).getTime()<=before))continue;
-  }else if(![2023,2024,2025].includes(Number(row.survey_year)))continue;
+  if(!map[row.school_id]||map[row.school_id].percentile_year!==undefined||![2023,2024,2025].includes(Number(row.survey_year)))continue;
   const value=row.percentile==null?NaN:Number(row.percentile);
   if(Number.isFinite(value)&&value>=0&&value<=100){
    map[row.school_id].percentile=Number(value.toFixed(1));
    map[row.school_id].percentile_year=Number(row.survey_year);
   }
+ }
+ // Read at most 20 selected schools per existing batch. A changed or unverified
+ // edition leaves all chips on their independently approved historical data.
+ let basis:{edition:string;asOf:string}|null=null;
+ const scores=new Map<string,number>();
+ for(let i=0;i<unique.length;i+=20){
+  const ids=unique.slice(i,i+20);
+  const result=await Promise.resolve(db.rpc("beagu_2026_index_basis_read_v1",{p_ids:ids})).catch(()=>null);
+  const data=result?.data;
+  const current=result&&!result.error&&data?.active===true?indexBasisFor(data.indexBasis):null;
+  if(!current||(basis&&(basis.edition!==current.edition||basis.asOf!==current.asOf)))return map;
+  basis=current;
+  for(const id of ids){const v=registeredIndex(data.schools?.[id],basis);if(v!==null&&map[id])scores.set(id,v);}
+ }
+ for(const [id,score] of scores){
+  map[id].percentile=Number(score.toFixed(1));map[id].percentile_year=2026;map[id].indexBasis=basis;
  }
  return map;
 }
@@ -229,12 +229,17 @@ Deno.serve(async(req:Request)=>{
    if(!viewer)return fail(req,"LEVEL_REQUIRED",403);
    const member=await verifiedMember(req,viewer);
    if(action==="writer_status")return respond(req,{linked:Boolean(member)});
+   const sendSchoolRead=async(value:unknown)=>{
+    const current=await identity(req,2);
+    if(!current||current.visitor!==viewer.visitor||current.id!==viewer.id)return fail(req,"LEVEL_REQUIRED",403);
+    return respond(req,value);
+   };
    if(action==="school_info"){
     const ids=(url.searchParams.get("school_ids")||"").split(",").filter(Boolean);
     if(ids.length<1||ids.length>5||ids.some(x=>!SCHOOL_ID.test(x)))
       return fail(req,"INVALID_SCHOOLS");
     const schools=await schoolInfo(ids);
-    return respond(req,{schools});
+    return await sendSchoolRead({schools});
    }
    if(action==="schools"){
     const q=(url.searchParams.get("q")||"").replace(/[%_\\]/g,"").trim().slice(0,25);
@@ -242,7 +247,7 @@ Deno.serve(async(req:Request)=>{
     const {data,error}=await db.from("schools").select("school_id").ilike("school_name",`%${q}%`).limit(12);
     if(error)throw error;
     const schools=await schoolInfo((data||[]).map(x=>x.school_id));
-    return respond(req,{schools:(data||[]).map(x=>schools[x.school_id]).filter(Boolean)});
+    return await sendSchoolRead({schools:(data||[]).map(x=>schools[x.school_id]).filter(Boolean)});
    }
    if(action==="posts"){
     const schoolId=url.searchParams.get("school_id")||"";
@@ -284,7 +289,7 @@ Deno.serve(async(req:Request)=>{
     let posts=await enrich(data||[],"post",member?.id||null);
     if(term)posts=posts.map(p=>({...p,comment_match:matchedComments.has(p.id)}));
     if(sort==="popular")posts=posts.sort((a,b)=>b.likes-a.likes||b.created_at.localeCompare(a.created_at)).slice(0,30);
-    return respond(req,{posts});
+    return await sendSchoolRead({posts});
    }
    if(action==="comments"){
     // The Lv2 check above also guards comment reads before post lookup.

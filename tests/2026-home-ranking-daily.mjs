@@ -18,7 +18,7 @@ assert.ok(validPayload({level:2,day:null,rows:[]},2));assert.ok(!validPayload({.
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/2026-home-ranking-daily-v1.sql'),js=read('js/beagu-home-ranking-v1.js');
 if(releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(read('release-info.json')).version)){assert.doesNotMatch(html,/id="beaguTodaySchools"|id="beagu2026Ranking"|<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}else{assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Ranking"'));
-assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}assert.match(js,/if\(!root\|\|root.hidden\)return/);
+assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}assert.match(js,/if\(root\)root.hidden=true/);assert.doesNotMatch(js,/manualSnapshot|"school_id"\s*:/,'No school rows are embedded in public client JavaScript');
 assert.ok(api.indexOf('const session=await check(req)')>api.indexOf("if(body.action==='home_ranking_2026')"));
 assert.ok(!js.includes('X-Beagu-Session'));
 if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version)){

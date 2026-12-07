@@ -42,6 +42,8 @@ class Node {
     this.children=[];
     this.append(...nodes);
   }
+  prepend(...nodes){for(const n of nodes)n.parent=this;this.children.unshift(...nodes);}
+  querySelector(selector){return find(this,n=>selector==='.'+n.className)[0]||null;}
   setAttribute(name,value){this.attrs[name]=String(value);}
   getAttribute(name){return this.attrs[name]??null;}
   removeAttribute(name){delete this.attrs[name];}
@@ -78,7 +80,7 @@ const choice=browser.window.Beagu2026Questionnaire.Q01.options[0];
 const answer={questionId:qid,row:-1,values:[choice]};
 const sensitive={questionId:'Q31',row:-1,values:[choice]};
 const approvedResponse={
-  level:1,
+  level:1,school_id:schoolId,edited2026:true,
   rows:[],
   schoolQuestionModes:[],
   schoolQuestionSelections:[],
@@ -87,7 +89,7 @@ const approvedResponse={
 const withheldResponse={...approvedResponse,schoolQuestionResults2026:[]};
 
 const rendererStart=search.indexOf('  function renderYear(');
-const rendererEnd=search.indexOf('  function percentile2026(',rendererStart);
+const rendererEnd=search.indexOf('  function metricValue(',rendererStart);
 const viewStart=search.indexOf('  function showDetails(');
 const viewEnd=search.indexOf('  function render(',viewStart);
 assert.ok(rendererStart>0&&rendererEnd>rendererStart&&viewStart>rendererEnd&&viewEnd>viewStart,
@@ -111,11 +113,11 @@ const renderWrapped=(host,year,...args)=>{
 };
 const showDetails=new Function(
  'make','renderYear','asPublicPercentiles','YEARS','level',
- 'loadGeographyComparisons','session','approved2026Views','window','yearlyPercentileHistory','current2026',
+ 'loadGeographyComparisons','session','approved2026Views','window','yearlyPercentileHistory','current2026','serial','authGeneration','key','localStorage','loaded',
  search.slice(viewStart,viewEnd)+'\nreturn showDetails;'
 )(
  make,renderWrapped,()=>[null,null,null,null],[2023,2024,2025,2026],
- 1,async()=>({}),'synthetic-session',approved2026Views,browser.window,()=>make('section','synthetic-yearly-history'),new Map()
+ 1,async()=>({}),'synthetic-session',approved2026Views,browser.window,()=>make('section','beagu-yearly-percentiles'),new Map(),1,1,'fixture',{getItem:()=> 'synthetic-session'},new Promise(()=>{})
 );
 const card=make('article','school-card');
 const detail=make('div','school-detail');
@@ -145,7 +147,7 @@ synchronize(approvedResponse,false);
 assert.ok(visibleText(detail).includes(choice));
 synchronize(null,true);
 assert.ok(!visibleText(detail).includes(choice));
-assert.ok(visibleText(detail).includes('최신 공개 승인 상태를 확인하지 못했습니다'));
+assert.ok(visibleText(detail).includes('2026년 자료 조회에 일시적으로 실패했습니다.'));
 tab2025.events.click();
 tab2026.events.click();
 assert.ok(!visibleText(detail).includes(choice),'An error cannot resurrect an old closure value');
@@ -193,8 +195,7 @@ await loadApprovedSchool(schoolId,true);
 assert.equal(comparisonState.approvedBySchool.get(schoolId).items[2026].Q01,choice);
 apiMode='offline';
 await loadApprovedSchool(schoolId,true);
-assert.deepEqual(Object.keys(comparisonState.approvedBySchool.get(schoolId).items[2026]),[]);
-assert.equal(comparisonState.approvedBySchool.get(schoolId).items[2025].Q01,history.modeOption);
+assert.equal(comparisonState.approvedBySchool.has(schoolId),false,'A failed recheck clears the entire signed school response');
 assert.ok(renderCount>=8,'Comparison should rerender around approval changes');
 
 // Public 2026 percentile path: approved, withdrawn, connection failure.
@@ -208,24 +209,27 @@ const percentileRequest=async(action,payload,token)=>{
   assert.deepEqual(payload.schoolIds,[schoolId]);
   assert.equal(token,'synthetic-session');
   if(percentileMode==='offline')throw new Error('synthetic network error');
-  return {values:percentileMode==='approved'?{[schoolId]:73.5}:{}};
+  return {level:2,rankPolicy:'tier_history_v2',indexBasis:{edition:'2026:42:1',asOf:'2026-12-07'},values:percentileMode==='approved'?{[schoolId]:73.5}:{}};
 };
-const loadPublic2026=new Function('state','supabaseClient','renderTable','console','authRequest',
+const loadPublic2026=new Function('state','supabaseClient','renderTable','console','authRequest','window',
  comparison.slice(publicStart,publicEnd)+'\nreturn loadPublic2026;'
-)(comparisonState,supabaseClient,()=>{renderCount++;},console,percentileRequest);
+)(comparisonState,supabaseClient,()=>{renderCount++;},console,percentileRequest,browser.window);
 await loadPublic2026([schoolId]);
-assert.equal(comparisonState.public2026.get(schoolId),73.5);
+assert.equal(comparisonState.public2026.has(schoolId),false,'Lv.1 never requests the index');
+comparisonState.authLevel=2;
+await loadPublic2026([schoolId]);
+assert.equal(comparisonState.public2026.get(schoolId)?.value,73.5);
 percentileMode='withheld';
 await loadPublic2026([schoolId],true);
-assert.ok(!comparisonState.public2026.has(schoolId),'A revoked public percentile must disappear');
+assert.equal(comparisonState.public2026.get(schoolId)?.value,null,'A revoked percentile must disappear');
 percentileMode='approved';
 await loadPublic2026([schoolId],true);
-assert.equal(comparisonState.public2026.get(schoolId),73.5);
+assert.equal(comparisonState.public2026.get(schoolId)?.value,73.5);
 percentileMode='offline';
 await loadPublic2026([schoolId],true);
 assert.ok(!comparisonState.public2026.has(schoolId));
 assert.ok(comparisonState.public2026Error.has(schoolId));
 assert.ok(!comparisonState.public2026Checked.has(schoolId));
 console.log('PASS: Synthetic school search detail -> 2026 answer -> year tab -> withdrawal -> recheck error');
-console.log('PASS: Synthetic authenticated comparison -> withdrawal -> API error preserves 2025, hides 2026');
-console.log('PASS: Synthetic public comparison percentile -> withdrawal/error clears stale 2026 value');
+console.log('PASS: Synthetic authenticated comparison -> withdrawal -> API error clears the signed response');
+console.log('PASS: Synthetic Lv.2 comparison percentile -> withdrawal/error clears stale 2026 value');

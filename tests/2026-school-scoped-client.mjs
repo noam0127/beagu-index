@@ -8,9 +8,12 @@ const source=[
   html.slice(html.indexOf('  const reportAuthLoadingTasks='),html.indexOf('  let restoreAttempt=')),
   html.slice(html.indexOf('  function projectRegistered2026('),html.indexOf('  async function loadJSON('))
 ].join('\n');
+const approvedModule={window:{}};
+vm.runInNewContext(readFileSync(new URL('../js/2026-approved-question-results.js',import.meta.url),'utf8'),approvedModule);
+const indexBasis=approvedModule.window.Beagu2026ApprovedResults.indexBasis;
 const id='7761038';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-const latest=(level=1,extra={})=>({school_id:id,level,scope:'latest',edited2026:true,editedPercentile:72,schoolQuestionResults2026:[{questionId:'Q01',display:'보통'}],...extra});
+const latest=(level=1,extra={})=>({school_id:id,level,scope:'latest',rankPolicy:'tier_history_v2',indexBasis:{edition:'2026:42:1',asOf:'2026-12-07'},edited2026:true,editedPercentile:72,schoolQuestionResults2026:[{questionId:'Q01',display:'보통'}],...extra});
 const history={school_id:id,level:1,scope:'history',historyStatus:'OK',rows:[],schoolQuestionModes:[{year:2025,questionId:'Q01',modeOption:'과거 보기'}],schoolQuestionSelections:[],participationYears:[2025]};
 function fixture(tier=1){
   const state={school:{school_id:id,sido:'경기'},reportSerial:1,tier,authLevel:tier,authToken:'fixture-session',requestedTier:tier,years:Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{},percentile:null}])),approvedSummary:{},facilityResults:[],historyStatus:'idle'};
@@ -19,7 +22,7 @@ function fixture(tier=1){
   let token=state.authToken;
   const calls=[],renders=[],nodes=new Map();
   const context=vm.createContext({state,console:{warn(){}},Object,Array,Number,String,Error,Promise,
-    window:{Beagu2026ApprovedResults:{filterResults:rows=>rows,summary:rows=>Object.fromEntries(rows.map(x=>[x.questionId,x.display]))},BeaguHistoricalClosedChoice:(_y,_q,v)=>v},
+    window:{Beagu2026ApprovedResults:{indexBasis,filterResults:rows=>rows,summary:rows=>Object.fromEntries(rows.map(x=>[x.questionId,x.display]))},BeaguHistoricalClosedChoice:(_y,_q,v)=>v},
     geographyComparisonCache:{},canonicalRegion:x=>x,remembered:()=>token,saveToken:t=>{token=t;},
     clearHonorMembership(){},clearTierItems(){for(const year of Object.values(state.years))year.items={};},tierUI(){},
     render(){renders.push({latest:state.years['2026'].percentile,history:state.historyStatus});},
@@ -35,13 +38,14 @@ for(const tier of [1,2]){
   const f=fixture(tier);
   await f.context.protectedReport(id,true);
   assert.equal(f.calls.length,1);assert.equal(f.calls[0].scope,'latest');
-  assert.equal(f.state.years['2026'].percentile,72);
+  assert.equal(f.state.years['2026'].percentile,tier===2?72:null);
+  assert.equal(f.state.years['2026'].items.Q01.display,'보통');
   assert.equal(f.state.years['2025'].items.Q02.display,'검증된 과거 보기');
   assert.equal(f.state.years['2025'].percentile,51,'2026 refresh preserves history');
 }
 {
-  const f=fixture(),held=deferred();
-  f.context.tierCall=async(_action,payload)=>{f.calls.push(payload);return payload.scope==='latest'?latest():held.promise;};
+  const f=fixture(2),held=deferred();
+  f.context.tierCall=async(_action,payload)=>{f.calls.push(payload);return payload.scope==='latest'?latest(2):held.promise;};
   await f.context.protectedReport(id);
   assert.deepEqual(f.calls.map(x=>x.scope),['latest','history']);
   assert.equal(f.renders[0].latest,72,'latest is rendered before history completes');
@@ -192,5 +196,19 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
     restoreReportTier:async()=>events.push('signed'),$:()=>({})});
   vm.runInContext(initialize,ctx);await ctx.initialize();
   assert.deepEqual(events,['school','auxiliary','signed']);
+}
+{
+  const search=readFileSync(new URL('../js/level-search.js',import.meta.url),'utf8');
+  const panel=search.slice(search.indexOf('  function percentilePanel('),search.indexOf('  // Independently public'));
+  const ctx=vm.createContext({viewerTier:1,mode:'region',$:()=>({value:'beagu_percentile_mean'}),
+    displayedRankBasis:null,publicIndex:new Map(),publicLoadError:false,current2026:new Map(),asPublicPercentiles:()=>[0,null,20],
+    BeaguSchoolSearchCard:{percentiles:options=>options}});
+  vm.runInContext(panel,ctx);
+  const school={school_id:id,beagu_percentile_mean:33.3};
+  assert.equal(ctx.percentilePanel(school).meanOverride,33.3,'A historical ranking card uses its signed sort value');
+  ctx.mode='school';assert.equal(ctx.percentilePanel(school).meanOverride,undefined);
+  ctx.mode='region';ctx.viewerTier=2;ctx.displayedRankBasis='2026:42:1|2026-12-07';
+  assert.equal(ctx.percentilePanel(school).meanOverride,undefined,'Lv.2 rank and card must agree on edition and date');
+  ctx.current2026.set(id,{basis:ctx.displayedRankBasis});assert.equal(ctx.percentilePanel(school).meanOverride,33.3);
 }
 console.log('PASS: scoped school clients preserve latest/history, reject stale responses, and initialize independently');

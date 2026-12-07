@@ -109,5 +109,14 @@ function normalizeSchoolTime2026(id,value){
     }
     host.append(section);return true;
   }
-  window.Beagu2026ApprovedResults={render,summary,filterResults};
+  // Used only with a response from the signed index API.
+  function indexBasis(response){
+    const basis=response?.indexBasis;
+    if(response?.level!==2||response.rankPolicy!=='tier_history_v2'||!basis||
+       typeof basis.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(basis.edition)||
+       typeof basis.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(basis.asOf)||
+       !Number.isFinite(Date.parse(basis.asOf))||new Date(basis.asOf).toISOString().slice(0,10)!==basis.asOf)return null;
+    return basis.edition+'|'+basis.asOf;
+  }
+  window.Beagu2026ApprovedResults={render,summary,filterResults,indexBasis};
 })();

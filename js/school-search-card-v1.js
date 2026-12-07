@@ -61,6 +61,7 @@
   return failed?STATES.ERROR:STATES.MISSING;
  }
  function labelFor(state,is2026=false){
+  if(is2026&&state==='unverified')return '공개 판본 확인 필요';
   if(is2026&&state===STATES.REVIEW)return '자료 미반영';
   return ({
    [STATES.MISSING]:'자료 없음',
@@ -71,33 +72,37 @@
    [STATES.LOADING]:'확인 중'
   })[state]||'자료 없음';
  }
- function historicalMean(publicValues=[],common2026=null){
+ function historicalMean(publicValues=[],current=null){
   const values=publicValues.slice(0,3).filter(valid);
+  if(valid(current))values.push(current);
   return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
  }
- function meanPanel(section,publicValues,common2026,publicError,meanOverride){
-  const value=meanOverride===undefined?historicalMean(publicValues):valid(meanOverride)?meanOverride:null,row=el('div','glory-score-row');
+ function meanPanel(section,publicValues,current,publicError,meanOverride,inclusive=false,confirmed=true){
+  const value=meanOverride===undefined?historicalMean(publicValues,current):valid(meanOverride)?meanOverride:null,row=el('div','glory-score-row');
   section.dataset.displayYear='average';section.setAttribute('aria-label','역대 배구지수 평균');
-  section.append(el('h3','percentile-heading','평균 배구지수(2023~2025)'));
-  row.append(el('strong','glory-score',value===null?(publicError?'불러오기 실패':'자료 없음'):value.toFixed(1)+'%'));
+  section.append(el('h3','percentile-heading',inclusive?'역대 배구지수 (2023–2026)':'역대 배구지수 (2023–2025)'));
+  row.append(el('strong','glory-score',value===null?(!confirmed?'공개 판본 확인 필요':publicError?'불러오기 실패':'자료 없음'):value.toFixed(1)+'%'));
   if(value!==null){const track=el('div','glory-track'),fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label','역대 배구지수 평균');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';track.append(fill);row.append(track);}
   section.append(row);
   return section;
  }
- function percentiles({publicValues=[],statuses=[],publicError=false,value2026=null,common2026=null,
-   status2026='unpublished',locked=false,viewerTier=null,meanOverride}={}){
+ function percentiles({publicValues=[],statuses=[],publicError=false,value2026=null,
+   status2026='unpublished',locked=false,viewerTier=null,meanOverride,indexBasis=null}={}){
   const section=el('section','percentile-panel glory-percentile');
-  // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
-  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
+  if(viewerTier!==2){
+   section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).join(',');
+   return meanPanel(section,publicValues,null,publicError,viewerTier===1?meanOverride:undefined);
+  }
   if(viewerTier===2){
-   const current=!locked&&valid(value2026)?value2026:null;
+   const current=indexBasis&&!locked&&valid(value2026)?value2026:null;
    const values=[current,...[2,1,0].map(i=>valid(publicValues[i])?publicValues[i]:null)];
    const years=[2026,2025,2024,2023];
    const first=values.findIndex(v=>v!==null),latest=first<0?0:first;
    section.dataset.displayYear=String(years[latest]);
    section.dataset.publishedYears=years.filter((_,i)=>values[i]!==null).slice().reverse().join(',');
    section.setAttribute('aria-label','2026~2023 배구지수 백분위');
-   meanPanel(section,publicValues,null,publicError,meanOverride);
+   meanPanel(section,publicValues,current,publicError,indexBasis?meanOverride:null,true,Boolean(indexBasis));
+   if(indexBasis)section.append(el('small','beagu-source-caption',indexBasis.split('|')[1]+' 공개 판본 기준'));
    const group=el('div','glory-four-year');
    years.forEach((year,i)=>{
     const value=values[i],row=el('div','glory-year-row');
@@ -118,27 +123,7 @@
    section.append(group);
    return section;
   }
-  const current=!locked&&viewerTier!==0&&viewerTier!==1&&valid(value2026)?value2026:null;
-  const historical=viewerTier===0||viewerTier===1;
-  const fallback=viewerTier===2?[2,1,0].find(i=>valid(publicValues[i])):2;
-  const year=historical?2023+(fallback??2):2026;
-  const value=historical?(valid(publicValues[fallback])?publicValues[fallback]:null):current;
-  section.dataset.displayYear=String(year);
-  section.setAttribute('aria-label',year+' 배구지수 백분위');
-  section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
-  section.append(el('h3','percentile-heading',year+' 배구지수'));
-  const row=el('div','glory-score-row');
-  row.append(el('strong','glory-score',value===null?labelFor(historical?publicState(statuses[fallback??2],publicError):(locked?STATES.LOCKED:status2026),!historical):value.toFixed(1)+'%'));
-  if(value!==null){
-   const track=el('div','glory-track'),fill=el('span','glory-fill');
-   track.setAttribute('role','progressbar');track.setAttribute('aria-label','배구지수 백분위');
-   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
-   track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';
-   track.append(fill);row.append(track);
-  }
-  section.append(row);
-  if(viewerTier===2&&historical)section.append(el('p','glory-fallback-note','2026 배구지수 · '+labelFor(status2026,true)));
-  return section;
+
  }
  function updateRecordedYears(card,years){
   const footer=card.querySelector('.glory-record-years');
@@ -150,7 +135,7 @@
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
   const text=el('span','beagu-record-text','조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음'));
-  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.1 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
+  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.1 잠금');lock.setAttribute('aria-label','2026년 조사 기록은 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
   footer.replaceChildren(text);if(badge)footer.append(badge);
  }
  function formatHousingPrice(value){
@@ -204,7 +189,7 @@
  // Authorization is server-side; this presentation also denies cross-tier fields.
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
-  if(level<1&&key==='beagu_percentile_2026')return;
+  if(level!==2&&key==='beagu_percentile_2026')return;
   if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count'].includes(key))||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
@@ -222,7 +207,7 @@
    case 'beagu_percentile_2025':
     label='2025 배구지수';value=numeric(school.beagu_percentile_2025,'%',{maximumFractionDigits:2});break;
    case 'beagu_percentile_mean':
-    label='평균 배구지수(2023~2025)'+(Number.isInteger(school.mean_year_count)&&school.mean_year_count>=1&&school.mean_year_count<=3?' · '+school.mean_year_count+'개년':'');value=valid(school.beagu_percentile_mean)?school.beagu_percentile_mean.toFixed(1)+'%':'자료 없음';break;
+    label=(level===2?'역대 배구지수 (2023–2026)':'역대 배구지수 (2023–2025)')+(Number.isInteger(school.mean_year_count)&&school.mean_year_count>=1&&school.mean_year_count<=(level===2?4:3)?' · '+school.mean_year_count+'개년':'');value=valid(school.beagu_percentile_mean)?school.beagu_percentile_mean.toFixed(1)+'%':'자료 없음';break;
    case 'beagu_percentile_2026':
     label='2026 배구지수';value=valid(school.beagu_percentile_2026)?school.beagu_percentile_2026.toFixed(1)+'%':'자료 없음';break;
    case 'like_count':

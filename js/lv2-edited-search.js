@@ -168,12 +168,6 @@ function metrics2026(rows){
   .flatMap(r=>Array.isArray(r.summary?.metrics)?r.summary.metrics:[])
   .filter(m=>typeof m?.label==='string'&&(typeof m.value==='number'||typeof m.value==='string')&&!/응답|관측|표본|횟수|회수/i.test(m.label));
 }
-function percentile2026(rows){
- for(const m of metrics2026((Array.isArray(rows)?rows:[]).filter(r=>Number(r.access_level)===1))){
-  if(m.key!=='percentile')continue;
-  const n=Number(m.value);if(Number.isFinite(n)&&n>=0&&n<=100)return n;
- }return null;
-}
 function percentilePanel(school){
  const id=String(school.school_id),info=percentIndex.get(id),current=current2026.get(id);
  return BeaguSchoolSearchCard.percentiles({
@@ -182,7 +176,7 @@ function percentilePanel(school){
    publicError:publicLoadError,
    value2026:current?.value??null,
    status2026:current?.status||'loading',
-   locked:false
+   locked:false,viewerTier:2,indexBasis:current?.basis
  });
 }
 function renderPagePercentiles(results,requestId){
@@ -208,10 +202,11 @@ function renderPagePercentiles(results,requestId){
  }).catch(e=>{publicLoadError=true;console.warn('Lv.2 공개 백분위 로딩 실패',e);refresh();});
  api('beagu-level-api','percentiles',{schoolIds:ids}).then(response=>{
   if(serial!==requestId)return;
+  const basis=window.Beagu2026ApprovedResults?.indexBasis?.(response);
   for(const id of ids){
-   const n=response.values?.[id];
+   const n=basis?response.values?.[id]:null;
    current2026.set(id,typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100
-    ?{status:'published',value:n}:{status:'unpublished'});
+    ?{status:'published',value:n,basis}:{status:'unpublished',basis});
   }
   refresh();
  }).catch(e=>{

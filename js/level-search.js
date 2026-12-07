@@ -17,16 +17,16 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
-  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
+  function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); displayedRankBasis=null; visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",2],["beagu_percentile_mean","역대 배구지수 (2023–2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
     if(select.dataset.sortTier!==String(tier)){
       const fragment=document.createDocumentFragment();
       const inlineLocked=key=>['september_participation_rate','promotion_designation'].includes(key);
-      const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text,min] of items){const denied=locked||min>tier;const option=new Option((denied?'🔒 ':'')+text+(denied&&inlineLocked(key)?' (Lv.2)':''),key);option.disabled=denied;group.append(option);}fragment.append(group);};
+      const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text,min] of items){const denied=locked||min>tier;const sortLabel=key==='beagu_percentile_mean'&&tier===2?'역대 배구지수 (2023–2026)':text;const option=new Option((denied?'🔒 ':'')+sortLabel+(denied&&inlineLocked(key)?' (Lv.2)':''),key);option.disabled=denied;group.append(option);}fragment.append(group);};
       for(const [label,items] of SORT_GROUPS)append(label,items.filter(([key,,min])=>min<=tier||inlineLocked(key)));
       for(const locked of [1,2].filter(x=>x>tier))append('🔒 Lv.'+locked+' 전용 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([key,,min])=>min===locked&&!inlineLocked(key)),true);
       select.replaceChildren(fragment);select.dataset.sortTier=String(tier);
@@ -126,7 +126,7 @@
     return node;
   };
   let publicIndex = new Map(), publicStaticAvailable = false, publicLoadError = false;
-  let current2026 = new Map();
+  let current2026 = new Map(),displayedRankBasis=null;
   let officialBasicsIndex=new Map(),officialBasicsAvailable=false;
   let officialBasicsPending=null;
   function loadOfficialBasics(){
@@ -943,16 +943,17 @@
   function metricValue(m) { return String(m.value)+(m.unit && !String(m.value).endsWith(m.unit) ? m.unit : ''); }
   const valid2026=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
   let rankPaintSerial=-1;
-  function rank2026State(value,tier){
-    return [1,2].includes(tier)&&valid2026(value)?{status:'published',value}:{status:'unpublished'};
+  function rank2026State(value,tier,basis){
+    if(tier!==2||!basis)return {status:'unverified'};
+    return valid2026(value)?{status:'published',value,basis}:{status:'unpublished',basis};
   }
   function sync2026SortPrimary(card,current,tier){
     const node=card.querySelector('[data-sort-key="beagu_percentile_2026"] .school-sort-primary-value');
-    if(node)node.textContent=tier<1?'Lv.1 전용':current?.status==='error'?'불러오기 실패':
+    if(node)node.textContent=tier!==2?'Lv.2 전용':current?.status==='error'?'불러오기 실패':
       valid2026(current?.value)?current.value.toFixed(1)+'%':current?.status==='unpublished'?'자료 없음':'확인 중';
   }
   function rank2026NeedsRefresh(list,states,tier){
-    return [1,2].includes(tier)&&list.some(s=>{
+    return tier===2&&list.some(s=>{
       if(!Object.hasOwn(s,'beagu_percentile_2026'))return false;
       const state=states.get(String(s.school_id));
       return state?.status==='error'||(state&&((valid2026(s.beagu_percentile_2026)?s.beagu_percentile_2026:null)!==(valid2026(state.value)?state.value:null)));
@@ -967,13 +968,15 @@
   function percentilePanel(school) {
     const id=String(school.school_id);
     const index=publicIndex.get(id),current=current2026.get(id);
+    const sortedMean=mode==='region'&&$('regionSort').value==='beagu_percentile_mean';
+    const sameRankScope=viewerTier===1||(displayedRankBasis&&current?.basis===displayedRankBasis);
     return BeaguSchoolSearchCard.percentiles({
       publicValues:asPublicPercentiles(school),
       statuses:index?.statuses || [],
       publicError:publicLoadError,
       value2026:current?.value ?? null,
-      common2026:null, // The 2023–2025 mean never includes 2026.
-      meanOverride:Object.hasOwn(school,'beagu_percentile_mean')?school.beagu_percentile_mean:undefined,
+      indexBasis:viewerTier===2?current?.basis:null,
+      meanOverride:sortedMean&&sameRankScope&&Object.hasOwn(school,'beagu_percentile_mean')?school.beagu_percentile_mean:undefined,
       status2026:current?.status || 'loading',
       locked:false,viewerTier
     });
@@ -1122,9 +1125,11 @@
       if(!batchCurrent())return;
       paintSearchHousing(housingIds,result,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,viewerTier===2?result.honorParticipation2026:null);
+      const basis=window.Beagu2026ApprovedResults?.indexBasis?.(result);
+      if(displayedRankBasis&&basis!==displayedRankBasis){invalidateRankOrder();return;}
       for(const id of ids){
-        const n=result.values?.[id];
-        current2026.set(id,rank2026State(n,viewerTier));
+        const n=viewerTier===2?result.values?.[id]:null;
+        current2026.set(id,rank2026State(n,viewerTier,basis));
       }
       refresh();
       if([1,2].includes(viewerTier)){
@@ -1143,6 +1148,7 @@
       if(err.unauthorized){loggedOut('인증이 만료되었습니다. 다시 로그인하세요.');return;}
       paintSearchHousing(housingIds,null,requestId,housingGeneration,honorToken);
       if(honorCurrent())window.BeaguHonorUI?.authorizedCards([...$('results').querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),viewerTier,historicalPresenceByYear,null);
+      if(displayedRankBasis){invalidateRankOrder();return;}
       for(const id of ids)current2026.set(id,{status:'error'});
       refresh();
       if([1,2].includes(viewerTier))for(const card of $('results').querySelectorAll('.school-card'))
@@ -1153,13 +1159,19 @@
         }
     });
   }
+  function invalidateRankOrder(){
+    invalidateSearch(false);
+    const retry=make('button','beagu-explore-action','공개 판본 기준 순위 다시 조회');
+    retry.type='button';retry.addEventListener('click',()=>void search(false),{once:true});
+    $('resultCount').append('현재 공개 판본을 확인할 수 없습니다. ',retry);
+  }
   function yearlyPercentileHistory(school,tier){
     const section=make('section','beagu-yearly-percentiles');
     section.append(make('h3','school-history-heading','연도별 배구지수 백분위'));
     const historical=asPublicPercentiles(school),current=current2026.get(String(school.school_id));
     const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
-    const values=[1,2].includes(tier)?[...historical,tier>=1&&valid(current?.value)?current.value:null]:historical.slice(0,3);
-    const years=[1,2].includes(tier)?YEARS:[2023,2024,2025];
+    const values=tier===2?[...historical,valid(current?.value)?current.value:null]:historical.slice(0,3);
+    const years=tier===2?YEARS:[2023,2024,2025];
     const grid=make('div','percentile-grid');
     for(const year of years){
       const cell=make('div','percentile-cell');cell.dataset.year=String(year);
@@ -1349,8 +1361,8 @@
     if(rankPaintSerial!==serial){current2026=new Map();rankPaintSerial=serial;}
     // Only a fresh signed ranking response seeds the first paint. A later
     // repaint must never resurrect values removed by a live recheck.
-    if([1,2].includes(viewerTier)&&sortValue.startsWith('beagu_percentile_2026_')){
-      for(const school of list){const id=String(school.school_id);if(!current2026.has(id))current2026.set(id,rank2026State(school.beagu_percentile_2026,viewerTier));}
+    if(viewerTier===2&&displayedRankBasis&&/^beagu_percentile_(?:2026|mean)_/.test(sortValue)){
+      for(const school of list){const id=String(school.school_id);if(!current2026.has(id))current2026.set(id,rank2026State(school.beagu_percentile_2026,viewerTier,displayedRankBasis));}
     }
     visiblePageSchools=Array.isArray(list)?list:[];
     const host = $('results'); host.dataset.searchMode=mode; host.replaceChildren();
@@ -1565,7 +1577,7 @@
       visiblePageSchools=[];
       $('results').replaceChildren(); $('resultCount').textContent = ''; $('pager').hidden = true; return;
     }
-    $('resultCount').textContent = '검색 중...';$('pager').hidden=true;visiblePageSchools=[];current2026.clear();window.BeaguRegionExplore?.loading($('results'));
+    $('resultCount').textContent = '검색 중...';$('pager').hidden=true;visiblePageSchools=[];current2026.clear();displayedRankBasis=null;window.BeaguRegionExplore?.loading($('results'));
     const searchTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     try {
@@ -1575,13 +1587,19 @@
       const requestToken=session,requestGeneration=authGeneration,requestTier=viewerTier;
       const stillCurrent=()=>request===serial&&requestToken===session&&requestToken===localStorage.getItem(key)&&requestGeneration===authGeneration&&requestTier===viewerTier;
       const local=sort==='game_points'||['student_count','junior_teacher_ratio','male_teacher_ratio'].includes(sort);
-      const readPage=async requestedPage=>checkedRankPage(local?await localPublicRank(q,region,office,sort,direction,request,requestedPage):await api('ranked_schools',{searchText:q,region,office,sort,direction,page:requestedPage},request),requestedPage);
+      const readPage=async requestedPage=>checkedRankPage(local?await localPublicRank(q,region,office,sort,direction,request,requestedPage):await api('ranked_schools',{searchText:q,region,office,sort,direction,page:requestedPage,viewLevel:requestTier},request),requestedPage);
       let requestedPage=page,response=await readPage(requestedPage);
       if(!stillCurrent())return;
       const lastPage=Math.max(0,Math.ceil(response.total/LIMIT)-1);
       if(requestedPage>lastPage){requestedPage=lastPage;response=await readPage(requestedPage);if(!stillCurrent())return;}
       if(requestedPage>Math.max(0,Math.ceil(response.total/LIMIT)-1))throw Error('DIRECTORY_CHANGED');
       page=requestedPage;
+      const indexSort=sort==='beagu_percentile_2026'||sort==='beagu_percentile_mean';
+      if(indexSort&&(response.rankPolicy!=='tier_history_v2'||response.level!==viewerTier)){invalidateRankOrder();return;}
+      if(indexSort&&viewerTier===2){
+        displayedRankBasis=window.Beagu2026ApprovedResults?.indexBasis?.(response);
+        if(!displayedRankBasis){invalidateRankOrder();return;}
+      }
       const data=response.schools,count=response.total;
       if(!stillCurrent())return;
       if(entry.explicitEnter&&q&&count===1&&data.length===1)

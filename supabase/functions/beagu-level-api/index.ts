@@ -1,3 +1,4 @@
+import {indexBasisFor,registeredIndex} from '../_shared/school-index-basis.mjs';
 import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
@@ -18,6 +19,7 @@ const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:fa
 // Limited rollout: keep the hall disabled regardless of pre-existing environment settings.
 const readHonorHall=createHonorRpcReader({admin,enabled:()=>false});
 const allowed=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
+type IndexBasis={edition:string;asOf:string};
 const bytes=new TextEncoder();
 const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).join('');
 const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode(s))));
@@ -241,14 +243,19 @@ Deno.serve(async(req:Request)=>{
   }
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.
-  async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>,honor?:unknown)=>Promise<Response>){
+  async function readPercentileProjection(ids:string[],tier:number,sendSchoolProfiles:(values:Record<string,number>,common2026?:Record<string,number>,honor?:unknown,indexBasis?:IndexBasis|null)=>Promise<Response>){
    if(![1,2].includes(tier))return await sendSchoolProfiles({},{});
-   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:tier});
+   if(tier===1)return await sendSchoolProfiles({},{});
+   let edited=await admin.rpc('beagu_2026_index_basis_read_v1',{p_ids:ids});
+   // During a staged rollout, the legacy RPC can still supply approved medal membership.
+   // It carries no common edition timestamp, so its numeric result is never published here.
+   if(edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:tier});
    if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
    const values:Record<string,number>={};
-   if(edited.data.active===true)for(const id of ids){const p=edited.data.schools?.[id]?.percentile;if(typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<=100)values[id]=p;}
+   const basis=edited.data.active===true?indexBasisFor(edited.data.indexBasis):null;
+   if(basis)for(const id of ids){const p=registeredIndex(edited.data.schools?.[id],basis);if(p!==null)values[id]=p;}
    const honor=approvedHonorMembership({verifiedLevel:Number(session.access_level),viewLevel:tier,identityVerified:!!session.identity_visitor_id,ids,edited:edited.data});
-   return await sendSchoolProfiles(values,{},honor);
+   return await sendSchoolProfiles(values,{},honor,basis);
   }
   if(body.action==='percentiles'){
    // Batch only a vetted 2026 percentile, never raw survey rows, counts or metadata.
@@ -265,8 +272,9 @@ Deno.serve(async(req:Request)=>{
    const housingIds=housing.ids||[];
    const includeSeptember=body.includeSeptemberParticipation2023===true;
    if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin);
-   const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
+   const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown,indexBasis?:IndexBasis|null)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
+     const basisField={level:tier,rankPolicy:'tier_history_v2',...(tier===2&&indexBasis?{indexBasis}:{})};
      const remoteField=projectRemoteSchoolDesignations2026(ids,tier);
      const [{data:profiles,error:profileError},housingField,septemberResult]=await Promise.all([
        admin.from('beagu_2026_official_school_profiles')
@@ -292,16 +300,16 @@ Deno.serve(async(req:Request)=>{
        septemberField.septemberParticipationRate2023=rates;
        septemberField.septemberParticipationStatus=septemberResult.error?'UNAVAILABLE':'OK';
      }
-     if(housingIds.length||includeSeptember){
+     if(tier===2){
        // Never release a protected batch after logout, expiry or downgrade.
        const current=await check(req);
-       if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
+       if(!current||Number(current.access_level)!==2||current.identity_visitor_id!==session.identity_visitor_id||current.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
      }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...basisField,...honorField,...housingField,...remoteField,...septemberField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...basisField,...honorField,...housingField,...remoteField,...septemberField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
@@ -415,17 +423,23 @@ Deno.serve(async(req:Request)=>{
    // The RLS-protected cache contains only fields from the approved public sort view.
    // On cache read errors, preserve the original verified query as the fallback.
    if(sort==='beagu_percentile_mean'||sort==='beagu_percentile_2026'){
-    const tier=Number(session.access_level);
+    const verifiedTier=Number(session.access_level);
+    const tier=body.viewLevel===undefined?verifiedTier:body.viewLevel;
+    if(![1,2].includes(tier)||tier>verifiedTier||(sort==='beagu_percentile_2026'&&tier!==2))return send({error:'ACCESS_DENIED'},403,origin);
     const {data:ranked,error}=await admin.rpc('beagu_school_percentile_rank_v12306',{p_keyword:searchText,p_region:region,p_office:office,p_sort:sort,p_direction:direction,p_page:pagination,p_level:tier});
-    if(error||!ranked||!Array.isArray(ranked.schools)||!Number.isSafeInteger(ranked.total)||ranked.total<0||ranked.schools.length!==Math.max(0,Math.min(20,ranked.total-pagination*20)))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
+    if(error||ranked?.rankPolicy!=='tier_history_v2'||!Array.isArray(ranked.schools)||!Number.isSafeInteger(ranked.total)||ranked.total<0||ranked.schools.length!==Math.max(0,Math.min(20,ranked.total-pagination*20)))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
+    const basis=tier===2?indexBasisFor(ranked.indexBasis):null;
+    if(tier===2&&((ranked.indexBasis!=null&&!basis)||(sort==='beagu_percentile_2026'&&!basis)))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
     const ids=new Set<string>();
     for(const r of ranked.schools){
-     if(!r||typeof r.school_id!=='string'||!(/^[A-Z0-9]{7}$/.test(r.school_id))||ids.has(r.school_id)||!Object.hasOwn(r,sort)||(r[sort]!==null&&(typeof r[sort]!=='number'||!Number.isFinite(r[sort])||r[sort]<0||r[sort]>100))||(sort==='beagu_percentile_mean'&&(!Number.isInteger(r.mean_year_count)||r.mean_year_count<0||r.mean_year_count>3||((r[sort]===null)!==(r.mean_year_count===0)))))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
+     if(!r||typeof r.school_id!=='string'||!(/^[A-Z0-9]{7}$/.test(r.school_id))||ids.has(r.school_id)||!Object.hasOwn(r,sort)||(r[sort]!==null&&(typeof r[sort]!=='number'||!Number.isFinite(r[sort])||r[sort]<0||r[sort]>100))||(sort==='beagu_percentile_mean'&&(!Number.isInteger(r.mean_year_count)||r.mean_year_count<0||r.mean_year_count>(tier===2&&basis?4:3)||((r[sort]===null)!==(r.mean_year_count===0)))))return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
      ids.add(r.school_id);
     }
     const fields=['school_id','school_name','sido','sido_standard','support_office','address','establishment','school_kind','status','beagu_percentile_2025','student_count','student_reference_year','junior_teacher_ratio','male_teacher_ratio','view_count',sort,...(sort==='beagu_percentile_mean'?['mean_year_count']:[]),...(tier===2?['housing_price_won']:[])];
     const schools=ranked.schools.map((r:any)=>Object.fromEntries(fields.filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])));
-    return send({schools,total:ranked.total,page:pagination,sort,direction,nulls:'last'},200,origin);
+    const current=await check(req);
+    if(!current||Number(current.access_level)<tier||current.identity_visitor_id!==session.identity_visitor_id||current.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+    return send({schools,total:ranked.total,page:pagination,sort,direction,nulls:'last',level:tier,rankPolicy:'tier_history_v2',...(basis?{indexBasis:basis}:{})},200,origin);
    }
    if(sort==='like_count'){
     const {data:ranked,error:rankError}=await admin.rpc('beagu_school_like_search_v1',{p_keyword:searchText,p_region:region,p_office:office,p_direction:direction,p_page:pagination});
@@ -779,6 +793,8 @@ Deno.serve(async(req:Request)=>{
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   if(typeof edited.data.active!=='boolean'||!edited.data.schools||typeof edited.data.schools!=='object'||Array.isArray(edited.data.schools)||Object.keys(edited.data.schools).some(schoolId=>schoolId!==id))return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
+  const indexBasis=level===2&&finalRow?indexBasisFor(edited.data.indexBasis):null;
+  const editedPercentile=registeredIndex(finalRow,indexBasis);
   const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
   // An authorization revoked while the registered edition is in flight cannot
@@ -786,7 +802,7 @@ Deno.serve(async(req:Request)=>{
   const finalSession=await check(req);
   if(!finalSession)return send({error:'AUTH_REQUIRED'},401,origin);
   if(Number(finalSession.access_level)<level||finalSession.identity_visitor_id!==session.identity_visitor_id||finalSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
-  return send({school_id:id,level,scope,...history,schoolQuestionResults2026,schoolGeography2026,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  return send({school_id:id,level,scope,...history,schoolQuestionResults2026,schoolGeography2026,rankPolicy:'tier_history_v2',edited2026:edited.data.active===true,editedPercentile,...(editedPercentile!==null&&indexBasis?{indexBasis}:{})},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
  finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });
