@@ -1,5 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import {validateSnapshot} from '../_shared/results-2026.mjs';
+import {validateSnapshot,snapshotRpcTransport} from '../_shared/results-2026.mjs';
 import {validateVI13Push} from '../_shared/vi13-sheet-sync.mjs';
 import {handleOpenCourtHourly} from '../_shared/open-court-ingest-v12805.mjs';
 import certifiedBasics from '../../../data/public-school-basics-2026-v1.json' with {type:'json'};
@@ -63,7 +63,7 @@ Deno.serve(async(req:Request)=>{
       return error?send(409,{error:'VI13_STAGE_REJECTED'}):send(200,data);
     }
     const data=validateSnapshot(parsed);
-    const {data:result,error}=await admin.rpc('beagu_2026_replace_results_snapshot',{p_snapshot:data});
+    const {data:result,error}=await admin.rpc('beagu_2026_replace_results_snapshot',{p_snapshot:snapshotRpcTransport(data)});
     if(error)return send(409,{error:'SNAPSHOT_NOT_ACCEPTED'});
     return send(200,{ok:true,schools:result});
   }catch{return send(400,{error:'INVALID_AGGREGATE_SNAPSHOT'});}
