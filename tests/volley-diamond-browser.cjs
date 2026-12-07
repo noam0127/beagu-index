@@ -76,13 +76,15 @@ module.exports=async function(browser){
     for(const fullscreen of [false,true]){
      for(const mode of ['charging','ready','armed']){
       await page.evaluate(({mode,fullscreen})=>window.__specialQA.setup(mode,fullscreen),{mode,fullscreen});
-      if(!fullscreen)await page.evaluate(()=>document.querySelector('.court').scrollIntoView({block:'center'}));
+      // A wide non-fullscreen court is taller than a landscape viewport. Bring
+      // its controls into view before hit testing, just as a user scrolls to them.
+      if(!fullscreen)await page.locator('#volley-special-button').scrollIntoViewIfNeeded();
       const measured=await page.evaluate(()=>{
        const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
        const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
        const hud=rect('.volley-special-hud'),button=rect('#volley-special-button'),pause=rect('#pause'),fullscreen=rect('.arcade-fullscreen-toggle'),caption=rect('.volley-special-caption'),label=rect('#volley-special-label'),value=rect('#volley-special-value'),court=rect('.court'),game=rect('#game');
        const center=document.elementFromPoint(button.x+button.width/2,button.y+button.height/2);
-       return {hud,button,pause,fullscreen,caption,label,value,court,game,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
+       return {hud,button,pause,fullscreenButton:fullscreen,caption,label,value,court,game,viewportHeight:innerHeight,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
         buttonPauseOverlap:overlap(button,pause),buttonFullscreenOverlap:overlap(button,fullscreen),hudPauseOverlap:overlap(hud,pause),hudFullscreenOverlap:overlap(hud,fullscreen),
         specialTouch44:button.width>=44&&button.height>=44,pauseTouch44:pause.width>=44&&pause.height>=44,
         // The existing fullscreen control is 40px on mobile; record without changing its contract.
@@ -96,9 +98,13 @@ module.exports=async function(browser){
       check(measured.gauge===(mode==='charging'?'50%':'100%'),'Gauge and label agree',info);
       check(measured.disabled===(mode!=='ready'),'Only fully charged unarmed action is enabled',info);
       if(mode==='ready'){
+       check(measured.button.y>=0&&measured.button.bottom<=measured.viewportHeight+1,'Ready action is inside the viewport before hit testing',info);
        check(measured.buttonCenterHitsSpecial,'Special control must receive pointer input',info);
        check(measured.hint.includes(measured.coarse?'터치':'SPACE'),'Input hint matches pointer type',info);
-       if(width===390)await screenshot(page,'mobile-390-ready-'+(fullscreen?'fullscreen':'normal')+'.png');
+       if(width===390){
+        await page.waitForFunction(()=>{const fill=document.querySelector('#volley-special-fill');return fill.getBoundingClientRect().width>=fill.parentElement.clientWidth-.5;});
+        await screenshot(page,'mobile-390-ready-'+(fullscreen?'fullscreen':'normal')+'.png');
+       }
        if(measured.coarse)await page.locator('#volley-special-button').tap();
        else await page.keyboard.press('Space');
        check(await page.evaluate(()=>window.__specialQA.special.view().armed),'Actual touch/Space handler arms special',info);
