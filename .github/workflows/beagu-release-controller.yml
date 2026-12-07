@@ -1,4 +1,5 @@
 name: BAEGU release controller (admin approval)
+# DEV-0559: wake the existing MFA-approved Pages job 2001552f-8c91-4c58-badb-e82d0039b9de for verified v1.33.00 at 5d97a80f68b0c6c064f4857ada0241f0e258048f.
 # DEV-0557: wake the existing MFA-approved Pages job 5d190254-8059-4afc-bf1a-cbf822fe6ddd for verified v1.32.14 at 6ee28cdd6bb826c66fdb8aa25a9010965ec5f67a.
 # DEV-0554: wake the approved production job for v1.32.12 at 02af2d09f2c19997bfe26e45a2d04333045ee5d7.
 # DEV-0552: wake the already MFA-approved Pages job db6275e4-61b3-4ddd-b996-9a9f2ca2fee7 for immutable candidate 4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff.
