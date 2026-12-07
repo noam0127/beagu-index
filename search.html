@@ -234,7 +234,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="js/beagu-honor-core-v12310.js?v=12603-r3"></script>
 <script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=12603-r3"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=hp20261207recovery"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/school-search-card-v1.js?v=13104-r3"></script>
@@ -354,14 +354,15 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   };
 
   let publicParticipationByYear={};
-  const participationReady=window.BeaguHonorUI.readPublicHistory()
+  function loadPublicParticipation(){return window.BeaguHonorUI.readPublicHistory()
     .then(data=>{
       const index=data?.schoolIdsByYear;
       if(!index||!['2023','2024','2025'].every(y=>Array.isArray(index[y])&&
         index[y].every(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id))))return;
       publicParticipationByYear=Object.fromEntries(
         ['2023','2024','2025'].map(y=>[y,new Set(index[y])]));
-    }).catch(error=>{console.warn('학교별 조사 기록 조회 실패, 기존 공개 자료만 표시',error)});
+    }).catch(error=>{console.warn('학교별 조사 기록 조회 실패, 기존 공개 자료만 표시',error)});}
+  const participationReady=loadPublicParticipation();
     let percentileIndex = new Map();
   let percentileLoadError = false, percentileStaticLoaded = false;
   const percentileReady = fetch('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1', {cache:'default'})
@@ -482,7 +483,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     void window.BeaguSchoolGamePoints?.refreshCards(results);
   }
 
-  async function loadSchools(resetPage=true,explicitEnter=false) {
+  async function loadSchools(resetPage=true,explicitEnter=false,retryPublicHistory=true) {
     if(resetPage||!Number.isSafeInteger(page)||page<0||page>500)page=0;
     const keyword=mode==='school' ? searchInput.value.trim() : '';
     const region=mode==='region' ? regionSelect.value : '';
@@ -497,6 +498,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     window.BeaguRegionExplore.loading(results);
     const loadingTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
+    const historyReady=retryPublicHistory?loadPublicParticipation():participationReady;
     try {
       // 학교명 검색은 기본 가나다순, 지역 검색은 선택한 정렬을 서버에 적용합니다.
       if(mode==='region'&&!['address','school_name','like_count'].includes(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
@@ -540,7 +542,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       perfSucceeded=true;
       void (async()=>{
         const [base,latest]=await Promise.allSettled([
-          Promise.all([percentileReady,participationReady]),readPublic2026(list)
+          Promise.all([percentileReady,historyReady]),readPublic2026(list)
         ]);
         if(token!==searchSerial)return;
         if(base.status==='rejected')console.warn('공개 연도 정보 확인 실패',base.reason);
@@ -609,7 +611,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if([...publicSort.options].some(o=>o.value===back.sort))publicSort.value=back.sort;
     sortDirection=back.direction;syncSortDirection();page=back.page;
     void loadSchools(false).then(()=>honorReturn.restoreScroll(back));
-  }else if(homeSearchQuery)void loadSchools(true);
+  }else if(homeSearchQuery)void loadSchools(true,false,false);
 </script>
 <script>
   (() => {

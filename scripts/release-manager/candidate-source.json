@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.33.06",
-  "name": "가볍게 기록하는 코트",
-  "summary": "가볍게 기록하는 코트 · 방문 통계의 반복 제한 집계 제거 · 입력 검증·중복 방지·관리자 제외·정확한 방문 집계 유지",
-  "branch": "fix/telemetry-quota-cost-20261207",
+  "version": "v1.33.07",
+  "name": "다시 찾는 코트",
+  "summary": "다시 찾는 코트 · 공개 참여 기록의 일시적 실패 후 재검색·뒤로가기 복구 · 정상 자료 재사용 · 자동 화면 전환의 중복 요청 방지",
+  "branch": "fix/honor-public-recovery-20261207",
   "baseline": {
-    "version": "v1.33.05.01",
-    "sha": "8563554b7f26789f9dc9997d072cab227be405b2"
+    "version": "v1.33.06",
+    "sha": "97b2577449b84d218d75d43b7d229fcf72d51849"
   },
-  "scope_type": "telemetry-quota-cost",
+  "scope_type": "honor-public-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -149,14 +149,15 @@
   let historicalPresenceByYear={};
   const geographyComparisons=new Map(); // approved national/province benchmarks; never school responses
 
-  const historicalPresenceReady=window.BeaguHonorUI.readPublicHistory()
+  function loadHistoricalPresence(){return window.BeaguHonorUI.readPublicHistory()
     .then(data=>{
       const years=data?.schoolIdsByYear;
       if(!years||!['2023','2024','2025'].every(y=>Array.isArray(years[y])&&
           years[y].every(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id))))return;
       historicalPresenceByYear=Object.fromEntries(
         ['2023','2024','2025'].map(y=>[y,new Set(years[y])]));
-    }).catch(e=>{console.warn('조사 기록이 표시되지 않아도 기존 검색은 유지됩니다.',e)});
+    }).catch(e=>{console.warn('조사 기록이 표시되지 않아도 기존 검색은 유지됩니다.',e)});}
+  const historicalPresenceReady=loadHistoricalPresence();
 
   const loaded = fetch('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1', {cache:'default'})
     .then(r => { if (!r.ok) throw new Error('PUBLIC_DATA_UNAVAILABLE'); return r.json(); })
@@ -226,7 +227,7 @@
     showUpgrade();
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
-    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1');
+    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
   }
   function restoreHonorSearch(){
     const helper=window.BeaguHonorReturn,back=helper?.consume('protected');
@@ -293,7 +294,7 @@
     }catch(error){
       if(targetGeneration!==authGeneration||error.stale)return;
       console.warn('학교 고유번호 상세조회 실패 · 이름 검색으로 전환합니다.',error);
-      if($('searchInput').value.trim())void search(true);
+      if($('searchInput').value.trim())void search(true,false,false);
     }
   }
 
@@ -412,7 +413,7 @@
     visiblePageSchools=[];
     loggedIn();
     $('searchInput').focus();
-    if($('searchInput').value.trim()||$('regionSelect').value)void search(true);
+    if($('searchInput').value.trim()||$('regionSelect').value)void search(true,false,false);
   });
   window.addEventListener('beagu:participation-logged-out',()=>loggedOut());
   window.addEventListener('beagu:level-state-updated',event=>{
@@ -422,7 +423,7 @@
     if(session && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
     if(session && saved===session && !$('searchPanel').hidden && (verified===1||verified===2) && verified!==viewerTier){
       ++authGeneration;invalidateSearch();viewerTier=verified;showUpgrade();
-      if(!$('searchPanel').hidden)void search(true);
+      if(!$('searchPanel').hidden)void search(true,false,false);
     }
   });
   $('lv2UpgradeForm').addEventListener('submit',async event=>{
@@ -449,7 +450,7 @@
       window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',
         {detail:{token:result.token,level:2,provisional:checked.provisional===true}}));
       window.dispatchEvent(new Event('beagu:level-state-change'));
-      if($('searchInput').value.trim()||$('regionSelect').value)void search(true);
+      if($('searchInput').value.trim()||$('regionSelect').value)void search(true,false,false);
     }catch(_){message.textContent='코드를 확인해 주세요. 기존 Lv.1 인증은 유지됩니다.';}
     finally{input.value='';submit.disabled=false;}
   });
@@ -1563,7 +1564,7 @@
   // R3: share an entire in-progress search, not only the signed fetch.
   // A completed protected result is never reused; a fresh search rechecks release state.
   let activeSearch=null;
-  function search(reset,explicitEnter=false){
+  function search(reset,explicitEnter=false,retryPublicHistory=true){
     if (reset||!Number.isSafeInteger(page)||page<0||page>500)page=0;
     const searchKey=JSON.stringify([authGeneration,viewerTier,mode,page,
       mode==='school'?$('searchInput').value.trim():$('regionSelect').value,
@@ -1573,9 +1574,10 @@
     if(activeSearch&&activeSearch.key===searchKey&&activeSearch.token===session&&
        activeSearch.request===serial&&session===localStorage.getItem(key)){
       activeSearch.explicitEnter ||= explicitEnter;
+      activeSearch.retryPublicHistory ||= retryPublicHistory;
       return activeSearch.promise;
     }
-    const entry={key:searchKey,token:session,request:null,explicitEnter,promise:null};
+    const entry={key:searchKey,token:session,request:null,explicitEnter,retryPublicHistory,promise:null};
     activeSearch=entry;
     entry.promise=searchFresh(false,entry);
     entry.request=serial;
@@ -1617,6 +1619,7 @@
       if(!stillCurrent())return;
       if(entry.explicitEnter&&q&&count===1&&data.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(data[0].school_id),1,'search-lv1');
+      const historyReady=entry.retryPublicHistory?loadHistoricalPresence():historicalPresenceReady;
       // Do not wait for 750KB public snapshot before drawing the selected schools.
       // Start signed and auxiliary reads once, immediately after first paint.
       // Public history and official files hydrate the existing cards later.
@@ -1624,7 +1627,7 @@
       perfSucceeded=true;
       refreshCardAuxiliary(data,request);
       void (async()=>{
-        await Promise.all([loaded,historicalPresenceReady,basicsReady]);
+        await Promise.all([loaded,historyReady,basicsReady]);
         if(!stillCurrent())return;
         if(!publicStaticAvailable&&!data.some(s=>s.staticFactsOnly)){
           try{await recoverPublicIndex(data)}
