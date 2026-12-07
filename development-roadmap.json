@@ -4229,6 +4229,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 191,
+      "version": "v1.33.02",
+      "name": "손끝의 코트",
+      "scope": "손끝의 코트 · 인디스쿨 라운지 표기 통일 · 스파이크 버튼과 충전 게이지 재배치 · 모바일·PC·전체화면 조작 영역 정리",
+      "scope_type": "volleyball-mobile-spike-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/spike-mobile-lounge-20261207",
+      "baseline_sha": "11fc1fbbbb3ad98db3d15a19088a6c640b4b3f5b",
+      "dependencies": [
+        "v1.33.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
