@@ -18,7 +18,7 @@ export function mountLobby({root,controller,copy=async()=>{throw Error('clipboar
  const counts=node("p","경기 수·대기자 수 확인 중");counts.setAttribute("class","duel-live-counts");counts.setAttribute("aria-live","polite");
  const recruit=node("div","");recruit.setAttribute("class","duel-public-recruit");
  const copyButton=action("public-copy","📋 게임 초대 문구 복사",async()=>{try{await copy("🏐 선생님 배구 한 게임 하실래요?\n전국 선생님과 랜덤으로 만나는 실시간 배구!\n학교를 선택하고 사람과 대결을 눌러 주세요.\nhttps://baeguindex.com/teacher-volleyball-duel.html");copyStatus.textContent="초대 문구와 링크를 복사했어요.";}catch{copyStatus.textContent="복사하지 못했어요. 다시 시도해 주세요.";}}); 
- const lounge=node("a","💬 배구지수 라운지");lounge.href="https://indischool.com/tweets/channels/lounge";lounge.target="_blank";lounge.rel="noopener noreferrer";
+ const lounge=node("a","💬 인디스쿨 라운지");lounge.href="https://indischool.com/tweets/channels/lounge";lounge.target="_blank";lounge.rel="noopener noreferrer";
  const copyStatus=node("small","");copyStatus.setAttribute("aria-live","polite");recruit.append(copyButton,lounge,copyStatus);
  root.append(title,solo,random,status,labels,notice,counts,recruit,cancel);
  const errors={connection_failed:"상대 연결이 끊겼습니다. 다시 참가해 주세요.",rate_limited:"요청이 많습니다. 잠시 후 다시 선택해 주세요.",capacity:"대기방이 가득 찼습니다.",school_unavailable:"학교를 다시 선택해 주세요.",invalid_session:"참가 시간이 만료됐습니다. 학교를 다시 선택해 주세요.",room_unavailable:"경기가 끝났습니다. 다시 참가해 주세요."};

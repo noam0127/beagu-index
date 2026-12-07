@@ -21,16 +21,19 @@ module.exports=async function(browser){
  const hook=`
   window.__specialQA={state,special,cinematic,ctx,canvas,courtElement,
     setup(mode,full){
-      state.phase='playing';state.activeFrames=420;state.flash=0;state.impactFrames=0;
+      state.phase='playing';pauseOverlay.hidden=true;setStatus('');state.activeFrames=420;state.flash=0;state.impactFrames=0;
       state.leftScore=7;state.rightScore=4;special.reset();resetPositions();
       ball.x=245;ball.y=185;ball.vx=0;ball.vy=0;state.hitStopFrames=0;
       for(let i=0;i<(mode==='charging'?5:10);i++)special.charge({vx:4,vy:4,ballY:200,playerVy:0});
       if(mode==='armed')special.arm();
+      if(mode==='point')state.phase='point';
+      if(mode==='paused')pause();
       courtElement.classList.toggle('arcade-fullscreen-fallback',full);
       document.documentElement.classList.toggle('arcade-fullscreen-document',full);
       syncUI();syncSpecialHUD();render();cinematic.hide();
     },
     showPhase(phase,ratio=.5){
+      state.phase='playing';pauseOverlay.hidden=true;syncUI();
       special.reset();ball.x=245;ball.y=185;
       for(let i=0;i<10;i++)special.charge({vx:4,vy:4,ballY:200,playerVy:0});
       special.arm();beginSpecial(ball);
@@ -74,7 +77,8 @@ module.exports=async function(browser){
    try{
     const page=await context.newPage();await load(page);
     for(const fullscreen of [false,true]){
-     for(const mode of ['charging','ready','armed']){
+     let stableControls;
+     for(const mode of ['charging','ready','armed','point','paused']){
       await page.evaluate(({mode,fullscreen})=>window.__specialQA.setup(mode,fullscreen),{mode,fullscreen});
       // A wide non-fullscreen court is taller than a landscape viewport. Bring
       // its controls into view before hit testing, just as a user scrolls to them.
@@ -84,26 +88,33 @@ module.exports=async function(browser){
        const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
        const hud=rect('.volley-special-hud'),button=rect('#volley-special-button'),pause=rect('#pause'),fullscreen=rect('.arcade-fullscreen-toggle'),caption=rect('.volley-special-caption'),label=rect('#volley-special-label'),value=rect('#volley-special-value'),court=rect('.court'),game=rect('#game');
        const center=document.elementFromPoint(button.x+button.width/2,button.y+button.height/2);
-       return {hud,button,pause,fullscreenButton:fullscreen,caption,label,value,court,game,viewportHeight:innerHeight,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
+       return {hud,button,pause,fullscreenButton:fullscreen,caption,label,value,court,game,viewportHeight:innerHeight,hudHidden:document.querySelector('#volley-special-hud').hidden,buttonText:document.querySelector('#volley-special-button>span').textContent,pauseOverlayHidden:document.querySelector('#volley-pause-overlay').hidden,gauge:document.querySelector('#volley-special-value').textContent,hint:document.querySelector('#volley-special-hint').textContent,disabled:document.querySelector('#volley-special-button').disabled,
         buttonPauseOverlap:overlap(button,pause),buttonFullscreenOverlap:overlap(button,fullscreen),hudPauseOverlap:overlap(hud,pause),hudFullscreenOverlap:overlap(hud,fullscreen),
-        specialTouch44:button.width>=44&&button.height>=44,pauseTouch44:pause.width>=44&&pause.height>=44,
-        // The existing fullscreen control is 40px on mobile; record without changing its contract.
+        specialTouch64:button.width>=64&&button.height>=64,pauseTouch44:pause.width>=44&&pause.height>=44,
         fullscreenTouch44:fullscreen.width>=44&&fullscreen.height>=44,
         captionOverflow:Math.max(0,value.right-caption.right,label.right+2-value.x),buttonCenterHitsSpecial:!!center?.closest('#volley-special-button'),hudCourtOverlap:Math.max(0,game.bottom-hud.y),coarse:matchMedia('(pointer:coarse)').matches};
       });
       const info={width,height,fullscreen,mode};report.cases.push({...info,...measured});
       for(const key of ['buttonPauseOverlap','buttonFullscreenOverlap','hudPauseOverlap','hudFullscreenOverlap','captionOverflow','hudCourtOverlap'])check(measured[key]<=1,key,{...info,value:measured[key]});
-      check(measured.specialTouch44&&measured.pauseTouch44,'Special and pause require 44px touch targets',info);
+      check(measured.specialTouch64&&measured.pauseTouch44&&measured.fullscreenTouch44,'Spike needs a 64px target; both utility buttons need 44px targets',info);
+      check(measured.fullscreenButton.right+8<=measured.hud.x,'Utility buttons have space before charge and attack',info);
+      check(Math.abs(measured.pause.y-measured.fullscreenButton.y)<=1,'Pause and fullscreen align in the utility group',info);
+      check(measured.buttonText==='스파이크'&&!measured.hudHidden,'Spike wording and stable control strip remain visible during rallies and pause',info);
+      const position={height:measured.court.height,hudRight:measured.hud.right-measured.court.right,hudBottom:measured.hud.bottom-measured.court.bottom,buttonX:measured.button.x-measured.court.x};
+      if(stableControls)check(Object.keys(position).every(k=>Math.abs(position[k]-stableControls[k])<=1),'Rally and pause transitions do not shift controls',{...info,position,stableControls});
+      else stableControls=position;
       check(measured.hud.bottom<=measured.court.bottom+1&&measured.hud.x>=measured.court.x,'HUD stays within court control strip',info);
       check(measured.gauge===(mode==='charging'?'50%':'100%'),'Gauge and label agree',info);
       check(measured.disabled===(mode!=='ready'),'Only fully charged unarmed action is enabled',info);
+      check(measured.pauseOverlayHidden===(mode!=='paused'),'Pause case uses the actual pause overlay',info);
+      if(mode==='point')check(measured.hint==='다음 랠리','Rally break does not invite an inactive tap',info);
       if(mode==='ready'){
        check(measured.button.y>=0&&measured.button.bottom<=measured.viewportHeight+1,'Ready action is inside the viewport before hit testing',info);
        check(measured.buttonCenterHitsSpecial,'Special control must receive pointer input',info);
        check(measured.hint.includes(measured.coarse?'터치':'SPACE'),'Input hint matches pointer type',info);
-       if(width===390){
+       if(width===320||width===390){
         await page.waitForFunction(()=>{const fill=document.querySelector('#volley-special-fill');return fill.getBoundingClientRect().width>=fill.parentElement.clientWidth-.5;});
-        await screenshot(page,'mobile-390-ready-'+(fullscreen?'fullscreen':'normal')+'.png');
+        await screenshot(page,'mobile-'+width+'-ready-'+(fullscreen?'fullscreen':'normal')+'.png');
        }
        if(measured.coarse)await page.locator('#volley-special-button').tap();
        else await page.keyboard.press('Space');

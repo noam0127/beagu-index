@@ -121,6 +121,8 @@ const FREE_COURT_REVERSE=Object.freeze([
 ]);
 function stripFreeCourt(h,p,v){
  if(p!=='teacher-volleyball.html'||compare(v,'v1.25.01')<0)return h;
+ // v1.33.02 only restores the reviewed spike HUD presentation to its published baseline.
+ if(compare(v,'v1.33.02')>=0)h=reverseExact(h,require('./volley-mobile-spike-reviewed-delta-v13302.json'));
  // Exact reviewed feature hunks preserve the unchanged historical gameplay/auth contracts.
  if(compare(v,'v1.33.00')>=0)h=reverseExact(h,require('./volley-special-reviewed-delta.json'));
  // Reverse only the reviewed gravity and matching help text before the original exact-byte check.

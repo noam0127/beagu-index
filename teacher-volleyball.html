@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142847">
 <title>선생님배구 1.0 | 배구지수</title>
-<link rel="stylesheet" href="styles/volley-special-v1.css?v=13300">
+<link rel="stylesheet" href="styles/volley-special-v1.css?v=13302-spike">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -205,9 +205,9 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       <div id="volley-mini-points" class="beagu-game-points-mini" hidden aria-label="경과시간 및 게임 포인트"><time id="volley-mini-time">00:00</time><strong id="volley-mini-score">0</strong></div>
       <canvas tabindex="0" id="game" width="900" height="500" role="img" aria-label="파란 선생님과 분홍 선생님이 네트를 사이에 두고 배구하는 게임 화면"></canvas>
       <div class="volley-special-hud" id="volley-special-hud" hidden>
-        <div class="volley-special-meter" role="progressbar" aria-label="필살기 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="volley-special-fill"></span></div>
+        <div class="volley-special-meter" role="progressbar" aria-label="스파이크 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="volley-special-fill"></span></div>
         <div class="volley-special-caption"><strong id="volley-special-label">토스로 충전</strong><span id="volley-special-value">0%</span></div>
-        <button id="volley-special-button" type="button" disabled><span>◆ 필살기</span><small id="volley-special-hint">토스로 충전</small></button>
+        <button id="volley-special-button" type="button" disabled><svg class="volley-spike-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><span>스파이크</span><small id="volley-special-hint">충전 중</small></button>
         <span id="volley-special-announcement" class="volley-special-sr" role="status" aria-live="polite"></span>
       </div>
       <div class="status arcade-center-notice" id="status" role="status" aria-live="polite" hidden></div>
@@ -234,7 +234,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     </div>
   <div class="actions"><button type="button" id="sound" class="sound-toggle" aria-label="소리 켜기" aria-pressed="false" title="효과음 및 배경음악">🔇</button><button type="button" id="start">▶ 시작</button><button type="button" class="auxiliary" id="help" aria-label="게임 방법" title="게임 방법">?</button></div>
   <p class="arcade-bgm-credit">🎵 BGM: 불꽃의 코트 오리지널 5단계 음악 · 호환용 CC0: <a href="https://opengameart.org/content/keep-your-dream-alive-seamless-loop" target="_blank" rel="noopener noreferrer">Keep your dream alive! · congusbongus (CC0)</a></p>
-  <div class="mini-help" id="help-panel" hidden>🏁 25점 이상에서 2점 차로 승리(듀스 지원 서버 기준) · 24:24부터 듀스 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 경기 승리 최단 시간은 별도 기록 · 🏐 화면 터치·드래그 이동 · 위쪽 터치 시 빠른 점프 · 중력 낙하 · 공중 좌우 이동 · 화면을 누른 채 이동하면 스파이크 자동 발동 (모바일 대시 없음) · EASY/날개 아이템에서만 비행 · 토스 성공으로 필살기 충전(빠른 공·낮은 공일수록 추가 충전) · 완충 시 모바일 필살기 버튼 터치 / PC SPACE → 다음 공에 다이아몬드 강타 · 높은 난이도에서는 상대가 수비할 수 있음 · PC W/↑ 점프, 완충 전 SPACE 점프, J 스파이크, K/Shift 대시(점프 중 방향 전환 가능) · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
+  <div class="mini-help" id="help-panel" hidden>🏁 25점 이상에서 2점 차로 승리(듀스 지원 서버 기준) · 24:24부터 듀스 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 경기 승리 최단 시간은 별도 기록 · 🏐 화면 터치·드래그 이동 · 위쪽 터치 시 빠른 점프 · 중력 낙하 · 공중 좌우 이동 · 화면을 누른 채 이동하면 스파이크 자동 발동 (모바일 대시 없음) · EASY/날개 아이템에서만 비행 · 토스 성공으로 스파이크 충전(빠른 공·낮은 공일수록 추가 충전) · 게이지 100% → 모바일 스파이크 버튼 터치 / PC SPACE → 다음 공에 다이아몬드 강타 · 높은 난이도에서는 상대가 수비할 수 있음 · PC W/↑ 점프, 완충 전 SPACE 점프, J 스파이크, K/Shift 대시(점프 중 방향 전환 가능) · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
   
   <div id="arcade-top10" aria-label="선생님배구 최고 점수 및 경기 승리 최단 시간 순위"></div>
 </main>
@@ -624,8 +624,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   function activateSuperSpike(){
     if(state.phase!=="playing"||!special.arm())return false;
     keys.jump=false;state.spikeBufferFrames=0;
-    specialAnnouncement.textContent="필살기 준비 완료! 다음 공을 터치하세요.";
-    setStatus("◆ 필살기 준비! 다음 공을 받아내세요");
+    specialAnnouncement.textContent="스파이크 준비 완료! 다음 공을 터치하세요.";
+    setStatus("◆ 스파이크 준비! 다음 공을 받아내세요");
     tone(740,.07,"triangle",.035,0,1100);
     syncSpecialHUD();
     return true;
@@ -634,17 +634,17 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     const view=special.view(),coarse=specialCoarse.matches;
     const key=[state.phase,view.gauge,view.armed,view.phase,coarse].join(":");
     if(key===specialHudKey)return;
-    specialHudKey=key;specialHud.hidden=state.phase!=="playing";
+    specialHudKey=key;specialHud.hidden=!["playing","point","paused"].includes(state.phase);
     specialHud.classList.toggle("is-ready",view.ready);
     specialHud.classList.toggle("is-armed",view.armed);
     specialHud.classList.toggle("is-active",view.phase!=="idle");
     specialHud.classList.toggle("is-coarse",coarse);
     specialMeter.setAttribute("aria-valuenow",String(view.gauge));
     specialFill.style.width=view.gauge+"%";specialValue.textContent=view.gauge+"%";
-    specialLabel.textContent=view.armed?"공 터치!":view.ready?"충전 완료":view.phase!=="idle"?"필살기!":"토스 충전";
-    specialHint.textContent=view.armed?"다음 공 터치":view.ready?(coarse?"터치하세요":"SPACE 누르기"):view.phase!=="idle"?"발동!":"토스로 충전";
+    specialLabel.textContent=view.armed?"예약 완료":view.ready?"준비 완료":view.phase!=="idle"?"강타!":"토스로 충전";
+    specialHint.textContent=state.phase==="paused"?"일시정지":state.phase==="point"?"다음 랠리":view.armed?"공 터치!":view.ready?(coarse?"터치하세요":"SPACE"):view.phase!=="idle"?"발동!":"충전 중";
     specialButton.disabled=state.phase!=="playing"||!view.ready;
-    specialButton.setAttribute("aria-label",view.armed?"필살기 예약됨, 다음 공을 받아내세요":view.ready?(coarse?"필살기 준비 완료, 터치하세요":"필살기 준비 완료, 스페이스를 누르세요"):"필살기 게이지 "+view.gauge+"퍼센트");
+    specialButton.setAttribute("aria-label",state.phase==="paused"?"스파이크, 일시정지 중":state.phase==="point"?"스파이크, 다음 랠리 대기 중":view.armed?"스파이크 예약됨, 다음 공을 받아내세요":view.ready?(coarse?"스파이크 준비 완료, 터치하세요":"스파이크 준비 완료, 스페이스를 누르세요"):"스파이크 게이지 "+view.gauge+"퍼센트");
   }
   function cancelSpecialRally(){
     special.cancelRally();specialBall=null;cinematic.hide();syncSpecialHUD();
@@ -653,8 +653,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     const wasReady=special.view().ready;
     special.charge({vx:incomingVx,vy:incomingVy,ballY:ball.y,playerVy:p.vy});
     if(!wasReady&&special.view().ready){
-      specialAnnouncement.textContent=specialCoarse.matches?"필살기 충전 완료! 필살기 버튼을 터치하세요.":"필살기 충전 완료! 스페이스를 누르세요.";
-      setStatus(specialCoarse.matches?"◆ 충전 완료! 필살기 버튼 터치":"◆ 충전 완료! SPACE를 누르세요");
+      specialAnnouncement.textContent=specialCoarse.matches?"스파이크 충전 완료! 스파이크 버튼을 터치하세요.":"스파이크 충전 완료! 스페이스를 누르세요.";
+      setStatus(specialCoarse.matches?"◆ 충전 완료! 스파이크 버튼 터치":"◆ 충전 완료! SPACE를 누르세요");
       tone(980,.09,"triangle",.035);
     }
     syncSpecialHUD();
@@ -682,7 +682,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       hitBall.vx=-10.5*ballSpeedFactor();hitBall.vy=-12*ballSpeedFactor();hitBall.cooldown=14;
       hitBall.trail.length=0;hitBall.shadowFrames=18;hitBall.shadowColor="#8e3c70";
     }
-    setStatus("◆ 상대가 필살기를 받아냈어요! 랠리 계속");syncSpecialHUD();
+    setStatus("◆ 상대가 스파이크를 받아냈어요! 랠리 계속");syncSpecialHUD();
   }
   const cheerMilestones={
     5:"✨ 첫 고비를 넘었어요! 다음은 10점!",

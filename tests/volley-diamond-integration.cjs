@@ -111,6 +111,29 @@ assert.match(mobile.nodes('volley-special-hint').textContent,/터치/);
 const buttonEvent=event('');mobile.specialButton.events.click(buttonEvent);
 assert.equal(buttonEvent.prevented,1);assert.equal(buttonEvent.stopped,1);assert.equal(mobile.special.view().armed,true);
 
+// The control strip keeps its place across pauses and rally breaks; only play can arm.
+const hudState=make({coarse:true});fillByHits(hudState);hudState.syncSpecialHUD();
+const hud=hudState.nodes('volley-special-hud');
+assert.equal(hud.hidden,false);assert.equal(hudState.specialButton.disabled,false);
+hudState.pause();hudState.syncSpecialHUD();
+assert.equal(hud.hidden,false,'pause retains the control strip');assert.equal(hudState.specialButton.disabled,true);
+assert.equal(hudState.nodes('volley-special-hint').textContent,'일시정지');
+assert.match(hudState.specialButton.attrs['aria-label'],/일시정지/);
+assert.equal(hudState.activateSuperSpike(),false);assert.equal(hudState.special.view().armed,false);
+hudState.pause();hudState.syncSpecialHUD();assert.equal(hud.hidden,false);assert.equal(hudState.specialButton.disabled,false);
+hudState.point(false);
+assert.equal(hudState.state.phase,'point');assert.equal(hud.hidden,false,'rally break retains the control strip');
+assert.equal(hudState.specialButton.disabled,true);assert.equal(hudState.special.view().gauge,100);
+assert.equal(hudState.nodes('volley-special-hint').textContent,'다음 랠리');
+assert.equal(hudState.activateSuperSpike(),false);
+for(const phase of ['ready','starting','finished']){
+ hudState.state.phase=phase;hudState.syncSpecialHUD();
+ assert.equal(hud.hidden,true,'no control strip in '+phase);assert.equal(hudState.specialButton.disabled,true);
+ assert.equal(hudState.activateSuperSpike(),false);
+}
+hudState.state.phase='playing';hudState.resetPositions();hudState.syncSpecialHUD();
+assert.equal(hud.hidden,false);assert.equal(hudState.specialButton.disabled,false,'full gauge remains ready after a rally break');
+
 // A launch exits the actual multi-ball loop before a second, ground-bound ball can score.
 const success=make();fillByHits(success);assert.equal(success.activateSuperSpike(),true);
 placeContact(success,{vx:0,vy:0,y:390});
