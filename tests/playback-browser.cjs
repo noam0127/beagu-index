@@ -68,4 +68,5 @@ for(const compact of [false,true]){
   console.log('PASS actual canvas PNG download compact='+compact);
  }finally{await p.close();}
 }
+await require('./volley-diamond-browser.cjs')(browser);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

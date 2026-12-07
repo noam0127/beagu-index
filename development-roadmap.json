@@ -4183,6 +4183,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 189,
+      "version": "v1.33.00",
+      "name": "번쩍이는 코트",
+      "scope": "번쩍이는 코트 · 토스 충전 필살기와 눈빛 컷인·다이아몬드 강타",
+      "scope_type": "volleyball-diamond-special",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/volley-diamond-special-20261207",
+      "baseline_sha": "ea1779157ab4c5bf4694d8eb300435c22eddfaf5",
+      "dependencies": [
+        "v1.32.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

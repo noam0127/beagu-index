@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import releaseContract from "./helpers/release-contract.cjs";
 import {execFileSync} from "node:child_process";
 import {readFile} from "node:fs/promises";
+import vm from "node:vm";
 
 const base="https://baeguindex.com";
 const api="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderboard";
@@ -327,23 +328,24 @@ console.log("PASS: school selection first, note under input, blue-struck duplica
 
 // Independent new game rules preserve the retired score contracts for old sessions.
 const runProfilesMatch=runner.match(/const difficultyProfiles=(\{[\s\S]*?\n\s*\});/);
-const volleySpecialMatch=volley.match(/const specialProfiles=(\{[\s\S]*?\n\s*\});/);
-assert.ok(runProfilesMatch&&volleySpecialMatch,"five-tier profiles");
+const specialWindow={};vm.runInNewContext(await readFile("js/volley-diamond-special-v1.js","utf8"),{window:specialWindow,Math});
+assert.ok(runProfilesMatch,"five-tier profiles");
 const parseProfile=match=>new Function("return "+match[1])();
-const runProfiles=parseProfile(runProfilesMatch),specialProfiles=parseProfile(volleySpecialMatch);
+const runProfiles=parseProfile(runProfilesMatch),specialRates=specialWindow.BeaguVolleySpecial.successRates;
 const tiers=["easy","normal","hard","very_hard","extreme"];
 for(let i=0;i<tiers.length;i++){
- const level=tiers[i];assert.ok(runProfiles[level]&&specialProfiles[level]);
+ const level=tiers[i];assert.ok(runProfiles[level]&&specialRates[level]>0&&specialRates[level]<=1);
  if(i){
   assert.ok(runProfiles[level].startingLife<runProfiles[tiers[i-1]].startingLife);
-  assert.ok(specialProfiles[level].cooldown>specialProfiles[tiers[i-1]].cooldown);
+  assert.ok(specialRates[level]<specialRates[tiers[i-1]]);
  }
 }
 assert.doesNotMatch(volley,/id="player-energy-progress"|id="cpu-energy-progress"|id="volley-lives"/);
 assert.doesNotMatch(volley,/leftEnergy|rightEnergy|energyProfiles|energyFactor|receiveHealProfiles|healFrames|loseLife|resetEnergy|체력|목숨/);
 assert.match(volley,/function activateSuperSpike\(\)/);
 assert.match(runner,/id="run-health-progress"|id="run-lives"/);
-assert.match(volley,/now-lastTapAt<=320/);
+assert.match(volley,/state\.phase!=="playing"\|\|!special\.arm\(\)/);
+assert.doesNotMatch(volley,/specialCooldownFrames|specialChargeFrames|lastTapAt/);
 assert.match(runner,/tapGesture\.up\(e\)&&state==="playing"\)activateSpecial\(\)/);
 assert.match(picker,/🏫 학교 선택/);
 assert.match(backend,/function validatedSurvivalSeconds/);
@@ -468,15 +470,16 @@ assert.ok(pointStart>0&&pointEnd>pointStart);
 const pointSrc=volley.slice(pointStart,pointEnd);
 function pointCase(player,cpu,leftWins){
  const state={phase:"playing",leftScore:player,rightScore:cpu,serveLeft:true,winStreak:0,bestStreak:0,flash:0};
- return new Function("state","side",[
+ return new Function("state","side","special",[
   'const MATCH_TARGET=25,POINT_GAIN=100,POINT_LOSS=50;let rallyHistory="";const matchEnded=(p,c)=>Math.max(p,c)>=25;const matchTarget=()=>25;',
   'const cheerMilestones={5:"첫 고비",10:"10점",15:"15점",20:"20점",23:"23점",24:"24점"};',
   'const pointEncouragement=()=>"+100 또는 -50";',
   'let finished=0;const setStatus=()=>{},tone=()=>{},syncUI=()=>{};',
+  'const cancelSpecialRally=()=>special.cancelRally();',
   'const finishMatch=()=>{finished++;state.phase="finished";};',
   pointSrc,
   'point(side);return {p:state.leftScore,c:state.rightScore,finished,phase:state.phase,serveLeft:state.serveLeft};'
- ].join("\n"))(state,leftWins);
+ ].join("\n"))(state,leftWins,specialWindow.BeaguVolleySpecial.create());
 }
 assert.deepEqual(pointCase(24,20,true),{p:25,c:20,finished:1,phase:"finished",serveLeft:false});
 assert.deepEqual(pointCase(16,24,false),{p:16,c:25,finished:1,phase:"finished",serveLeft:true});
@@ -510,7 +513,7 @@ const ballCreateStart=volley.indexOf("function createMysteryBall(");
 const ballCreateEnd=volley.indexOf("function changeMysteryBalls(",ballCreateStart);
 assert.ok(ballCreateStart>0&&ballCreateEnd>ballCreateStart);
 const createMysteryBallSource=volley.slice(ballCreateStart,ballCreateEnd);
-const serveSpeed=(tier,serveLeft=true)=>new Function("tier","serveLeft",[
+const serveSpeed=(tier,serveLeft=true)=>new Function("tier","serveLeft","special",[
  "const ballSpeedProfiles="+speedMatch[1],
  "const ballSpeedFactor=()=>ballSpeedProfiles[tier];",
  "const FLOOR=451,NET_X=450,currentDifficulty=tier,state={serveLeft},left={},right={},ball={trail:[]};",
@@ -518,8 +521,9 @@ const serveSpeed=(tier,serveLeft=true)=>new Function("tier","serveLeft",[
  "let desiredBalls=tier===\"extreme\"?2:1;",
  createMysteryBallSource,
  "const cloneProfiles={easy:2,normal:1,hard:0,very_hard:0,extreme:0};",
+ "const cancelSpecialRally=()=>special.cancelRally();",
  resetSource,"resetPositions();return {vx:ball.vx,vy:ball.vy};"
-].join("\n"))(tier,serveLeft);
+].join("\n"))(tier,serveLeft,specialWindow.BeaguVolleySpecial.create());
 assert.ok(Math.abs(serveSpeed("easy").vx)<Math.abs(serveSpeed("hard").vx));
 assert.ok(Math.abs(serveSpeed("hard").vx)<Math.abs(serveSpeed("extreme").vx));
 assert.ok(serveSpeed("extreme",false).vx<0);
@@ -528,9 +532,9 @@ assert.doesNotMatch(volley,/id="volley-current-score"|id="player-energy"|id="cpu
 console.log("PASS: tier speeds, boss appearance, clean 25-point score HUD and two-ball serve");
 
 // Volleyball impact and boss strike cues remain unchanged by timer rules.
-assert.match(volley,/state\.hitStopFrames=charged\?5:bossStrike\?4:3/);
+assert.match(volley,/state\.hitStopFrames=bossStrike\?4:3/);
 assert.match(volley,/if\(state\.hitStopFrames>0\)\{state\.hitStopFrames--;return;\}/);
-assert.match(volley,/state\.impactFrames=charged\?19:bossStrike\?15:11/);
+assert.match(volley,/state\.impactFrames=bossStrike\?15:11/);
 assert.match(volley,/ctx\.arc\(state\.impactX,state\.impactY,15\+75\*t/);
 assert.match(volley,/state\.bossWarnFrames=currentDifficulty==="extreme"\?39:32/);
 assert.match(volley,/const bossStrike=p\.side==="right"&&state\.bossWarnFrames>0/);
@@ -619,18 +623,19 @@ const hitStart=volley.indexOf("function playerHit(p,ball=activeBalls[0]) {");
 const hitEnd=volley.indexOf("function finishMatch(early=false)",hitStart);
 assert.ok(hitStart>0&&hitEnd>hitStart);
 const hitSrc=volley.slice(hitStart,hitEnd);
-const contact=new Function("ball","state","p","tier",[
+const contact=new Function("ball","state","p","tier","special",[
  'const currentDifficulty=tier,R=48,NET_X=450,NET_TOP=342,AUTO_SPIKE_SPEED=8;',
  'const battle={allyReach:1,enemyReach:1,allyAttack:1,enemyAttack:1,enemySmashChance:0};',
  'const ballSpeedFactor=()=>1,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));',
  'const setStatus=()=>{},tone=()=>{},spikeSound=()=>{},isMysteryBuff=()=>false;',
+ 'const chargeSpecial=(p,b,vx,vy)=>special.charge({vx,vy,ballY:b.y,playerVy:p.vy});',
  hitSrc,'playerHit(p,ball);return {ball,state,p};'
 ].join("\n"));
 function contactCase(tier="hard",spike=false){
  const ball={x:248,y:376,vx:-8,vy:3,cooldown:0,spin:0,trail:[],shadowFrames:0};
- const state={specialChargeFrames:0,bossWarnFrames:0,playFrames:100,spikes:0,hitStopFrames:0,impactFrames:0};
+ const state={bossWarnFrames:0,playFrames:100,spikes:0,hitStopFrames:0,impactFrames:0};
  const p={x:210,y:420,vx:0,vy:0,impactSpeed:spike?12:0,side:"left",contactFrames:0};
- return contact(ball,state,p,tier);
+ return contact(ball,state,p,tier,specialWindow.BeaguVolleySpecial.create());
 }
 const reception=contactCase();
 assert.ok(Math.hypot(reception.ball.x-248,reception.ball.y-376)<=12.01);
@@ -650,15 +655,16 @@ const cloneProfileMatch=volley.match(/const cloneProfiles=(\{[^}]+\});/);
 assert.ok(cloneProfileMatch,"helper clones exist");
 const cloneCounts=new Function("return "+cloneProfileMatch[1])();
 assert.deepEqual(cloneCounts,{easy:2,normal:1,hard:0,very_hard:0,extreme:0});
-const formation=(tier,serveLeft=true)=>new Function("tier","serveLeft",[
+const formation=(tier,serveLeft=true)=>new Function("tier","serveLeft","special",[
  "const currentDifficulty=tier,FLOOR=451,NET_X=450,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));",
  "const volleyShackle={x:0,dir:-1},left={},right={},ball={trail:[]},secondBall={trail:[]},enemyMinion={},bonusFriend={};",
  "const state={serveLeft},activeBalls=[ball],clones=[],cloneProfiles="+cloneProfileMatch[1],
  "let desiredBalls=tier===\"extreme\"?2:1;",
  createMysteryBallSource,
  "const ballSpeedFactor=()=>1;",
+ "const cancelSpecialRally=()=>special.cancelRally();",
  resetSource,"resetPositions();return {balls:activeBalls.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy})),clones:clones.map(c=>({...c})),shackle:volleyShackle};"
-].join("\n"))(tier,serveLeft);
+].join("\n"))(tier,serveLeft,specialWindow.BeaguVolleySpecial.create());
 for(const tier of levels){
  const x=formation(tier);
  assert.equal(x.balls.length,tier==="extreme"?2:1,tier+" ball count");
