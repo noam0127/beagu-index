@@ -4367,6 +4367,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 197,
+      "version": "v1.34.00",
+      "name": "지역을 읽는 코트",
+      "scope": "지역을 읽는 코트 · 지도 아래 지역 안내 우선 배치 · 17개 시도 교직문화 특징 57개 · 여러 해 반복된 특징과 2026년 발견 구분",
+      "scope_type": "regional-culture-stories",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/regional-stories-20261207",
+      "baseline_sha": "97b2577449b84d218d75d43b7d229fcf72d51849",
+      "dependencies": [
+        "v1.33.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

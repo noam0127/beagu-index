@@ -71,6 +71,38 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }
+    if([390,1280].includes(width)){
+     const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
+     strictAssert.equal(stories.regions.length,17,'all regional story records');
+     await page.setViewportSize({width:storyWidth,height:900});
+     try{
+      const map=page.locator('#tc-region-map'),select=map.locator('select');
+      await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
+      strictAssert.deepEqual(await map.locator('.tc-map-side > .tc-map-card > .tc-map-card-title').allTextContents(),['우리 지역은 어떨까요?','올해 함께 기록한 학교'],'region card before national card');
+      strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.dataset.region))).sort(),stories.regions.map(r=>r.region).sort(),'map and stories cover the same 17 regions');
+      const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(stories.asOf));
+      for(const region of stories.regions){
+       strictAssert.ok(region.stories.length>=2&&region.stories.length<=5,region.region+' two to five supported stories');
+       await select.selectOption(region.region);
+       await page.waitForFunction(expected=>document.querySelectorAll('#tc-region-map .tc-story-item').length===expected,region.stories.length);
+       strictAssert.equal(await map.locator('.tc-map-shape[aria-pressed="true"]').getAttribute('data-region'),region.region,'selection synchronized');
+       strictAssert.deepEqual(await map.locator('.tc-story-title').allTextContents(),region.stories.map(s=>s.title),region.region+' actual titles');
+       strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),region.stories.map(s=>s.text),region.region+' actual explanation');
+       strictAssert.deepEqual(await map.locator('.tc-story-evidence').allTextContents(),region.stories.map(s=>s.evidence),region.region+' exact comparison evidence');
+       const storyText=await map.locator('.tc-story-block').innerText();
+       strictAssert.ok(storyText.includes('특징 집계일 '+date),'story aggregate date');
+       if(region.note)strictAssert.ok(storyText.includes(region.note),region.region+' sample note');
+       strictAssert.ok(await map.locator('.tc-story-block,.tc-story-item').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),region.region+' story overflow '+storyWidth+'px');
+      }
+      await select.selectOption('서울');await map.locator('.tc-map-shape[data-region="제주"]').click();
+      strictAssert.equal(await select.inputValue(),'제주','pointer selection updates region');
+      const layout=await map.evaluate(el=>{const stage=el.querySelector('.tc-map-stage').getBoundingClientRect(),cards=el.querySelector('.tc-map-side').children,region=cards[0].getBoundingClientRect(),national=cards[1].getBoundingClientRect();return {mapBottom:stage.bottom,mapTop:stage.top,regionTop:region.top,regionBottom:region.bottom,nationalTop:national.top,overflow:el.scrollWidth>el.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};});
+      strictAssert.equal(layout.overflow,false,'regional layout overflow '+storyWidth+'px');
+      strictAssert.ok(layout.regionBottom<=layout.nationalTop+1,'regional card precedes national geometry');
+      strictAssert.ok(storyWidth===390?layout.mapBottom<=layout.regionTop+1:Math.abs(layout.mapTop-layout.regionTop)<=2,'map and regional card geometry '+storyWidth+'px');
+      console.log('PASS regional stories '+storyWidth+'px: 17 regions, actual text/evidence, 2–5 stories, sample note, date, selection and overflow');
+     }finally{await page.setViewportSize({width,height:900});}
+    }
    }
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    if(trusting){
