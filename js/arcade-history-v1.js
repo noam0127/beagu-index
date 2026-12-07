@@ -109,7 +109,7 @@
  async function load(){
   const token=++requestId;
   syncUrl();
-  $("pageInfo").textContent=page+"페이지";
+  $("pageInfo").textContent=page+" 페이지";
   prev.disabled=true;next.disabled=true;
   list.replaceChildren(el("div","history-empty","상위 100개 기록을 불러오는 중…"));
   try{

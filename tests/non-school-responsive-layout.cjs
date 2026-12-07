@@ -9,6 +9,7 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
   const retired = ['postit.html', 'teacher-class-diary.html', 'teacher-class-diary-play.html', 'teacher-class-diary-entry.html'];
   const routes = [...reading, ...browse, ...admin, ...games, ...retired];
   const fallbacks = ['go/index.html', 'go/archive/index.html', 'go/game-end/index.html', 'go/game/index.html', 'go/legacy/index.html', 'go/survey/index.html', 'js/challenge.html', 'r/index.html', 'search-lv2.html'];
+  const failures = [];
   for (const width of [390, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     try {
@@ -23,7 +24,12 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
           stylesheet: [...document.styleSheets].some(s => s.href?.endsWith('/beagu-page-layout-v1.css') && s.cssRules.length > 0)
         }));
         if (file !== 'index.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
-        assert.ok(metrics.content <= metrics.width + 1, label + ' overflows by ' + (metrics.content - metrics.width) + 'px');
+        if (metrics.content > metrics.width + 1) {
+          const elements = await page.locator('body *').evaluateAll(nodes => nodes
+            .filter(node => node.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+            .slice(0, 6).map(node => node.tagName + (node.id ? '#' + node.id : '.' + [...node.classList].join('.'))));
+          failures.push(label + ' overflows by ' + (metrics.content - metrics.width) + 'px: ' + elements.join(', '));
+        }
         if (reading.includes(file)) {
           const box = await page.locator('main').boundingBox();
           assert.ok(box.width <= 768 + 1, label + ' article measure');
@@ -66,4 +72,5 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
       await context.close();
     }
   }
+  assert.equal(failures.length, 0, failures.join('\n'));
 };

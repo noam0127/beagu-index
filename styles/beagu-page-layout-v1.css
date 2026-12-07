@@ -24,7 +24,8 @@
   margin: 0 auto;
   padding: var(--section-gap) var(--page-gutter) 2rem;
 }
-[data-court-layout="reading"] body > .beagu-unified-header {
+html[data-court-layout="reading"] body > .beagu-unified-header.beagu-unified-header,
+html[data-court-layout="reading"] body.beagu-page-policy > .beagu-unified-header {
   width: 100%;
   margin: 0;
 }

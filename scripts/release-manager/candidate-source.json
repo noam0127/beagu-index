@@ -3,7 +3,7 @@
   "version": "v1.32.12",
   "name": "한눈에 읽는 코트",
   "summary": "한눈에 읽는 코트 · 학교 상세 외 화면의 반응형 여백·안내 문구·게임 메뉴·이동 버튼 정리",
-  "branch": "design/non-school-responsive-ui-20261207",
+  "branch": "ui/non-school-responsive-20261207",
   "baseline": {
     "version": "v1.32.10",
     "sha": "425dff532fe09adf293f4c9695e8de4ca9ef65aa"
