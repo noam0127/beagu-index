@@ -121,6 +121,8 @@ const FREE_COURT_REVERSE=Object.freeze([
 ]);
 function stripFreeCourt(h,p,v){
  if(p!=='teacher-volleyball.html'||compare(v,'v1.25.01')<0)return h;
+ // Exact reviewed feature hunks preserve the unchanged historical gameplay/auth contracts.
+ if(compare(v,'v1.33.00')>=0)h=reverseExact(h,require('./volley-special-reviewed-delta.json'));
  // Reverse only the reviewed gravity and matching help text before the original exact-byte check.
  if(compare(v,'v1.32.14')>=0)h=reverseExact(h,[
   ['      // Constant gravity accelerates the fall from the apex through landing.\n      p.vy+=.49;\n','      // Low gravity in the top 36px creates hang time without permanent hovering.\n      p.vy+=p.y-ceiling<36?.14:.40;\n'],

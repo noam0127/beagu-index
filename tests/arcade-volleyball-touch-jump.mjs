@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {createRequire} from 'node:module';
 const source=readFileSync('teacher-volleyball.html','utf8');
 assert.doesNotMatch(source,/id="volley-joystick"|id="volley-spike"|id="volley-dash"|id="volley-mobile-jump"/);
 assert.doesNotMatch(source,/id="volley-attack"/);assert.match(source,/attackPointer=event.pointerId;requestSpike\(\)/);
@@ -9,7 +10,7 @@ assert.match(source,/\["pointercancel","lostpointercapture"\]/);assert.match(sou
 assert.match(source,/state\.spikeBufferFrames=SPIKE_BUFFER/);
 assert.match(source,/state\.dashCooldownFrames=DASH_COOLDOWN/);
 assert.match(source,/const vertical=hasPlayerWings\(\)&&canPlayerJump\(\)\?inputY:0/);
-assert.match(source,/impactSpeed >= AUTO_SPIKE_SPEED\|\|state\.spikeBufferFrames>0\|\|charged/);
+assert.match(source,/impactSpeed >= AUTO_SPIKE_SPEED\|\|state\.spikeBufferFrames>0/);
 const w={};vm.runInNewContext(readFileSync('js/volley-touch-v1.js','utf8'),{window:w,Math});
 const start=source.indexOf('  function controlPlayer(p, direction, jump, speed, jumpStrength=12.8) {'),end=source.indexOf('  function moveClones()',start);
 const ms=source.indexOf('    const flightAllowed=hasPlayerWings()&&canPlayerJump();'),me=source.indexOf('    if(currentDifficulty==="extreme"){',ms);
@@ -60,3 +61,7 @@ for(const difficulty of ['normal','hard','very_hard']){
  assert(falling.left.y<420&&falling.left.vy<0,'a fresh press jumps after landing');
 }
 console.log('PASS direct touch target, constant fall acceleration, landing/rejump, flight hover and expiry, shackles, mobile held attack and desktop keyboard');
+// Reuse the existing game CI job for the contact-driven special and its real-page wiring.
+const require=createRequire(import.meta.url);
+require('./volley-diamond-special.cjs');
+require('./volley-diamond-integration.cjs');
