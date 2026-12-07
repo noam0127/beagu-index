@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.32.12",
-  "name": "한눈에 읽는 코트",
-  "summary": "한눈에 읽는 코트 · 학교 상세 외 화면의 반응형 여백·안내 문구·게임 메뉴·이동 버튼 정리",
-  "branch": "release/v1.32.12-responsive-ui-4cfb071",
+  "version": "v1.32.13",
+  "name": "채워가는 코트",
+  "summary": "채워가는 코트 · 17개 시도 참여 지도와 지역별 통계 읽기 개선",
+  "branch": "release/v1.32.13-regional-map-02af2d0",
   "baseline": {
-    "version": "v1.32.11",
-    "sha": "4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff"
+    "version": "v1.32.12",
+    "sha": "02af2d09f2c19997bfe26e45a2d04333045ee5d7"
   },
-  "scope_type": "non-school-responsive-ui",
+  "scope_type": "regional-participation-map",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
