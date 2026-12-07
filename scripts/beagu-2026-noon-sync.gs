@@ -658,7 +658,7 @@ function beagu26BuildVI13SheetPush(aggregate,snapshot){
   return [g.school_id,String(school.school_name),String(school.sido_standard),0,0,g.observations,g.sum_units,g.flags];
  });
  if(new Set(rows.map(r=>r[0])).size!==rows.length)throw Error('VI13 duplicate school');
- const compare=(a,b)=>{const d=BigInt(a[6])*BigInt(b[5])-BigInt(b[6])*BigInt(a[5]);return d<0n?-1:d>0n?1:0;};
+ const compare=(a,b)=>{const d=BigInt(a[6])*BigInt(b[5])-BigInt(b[6])*BigInt(a[5]);return d<BigInt(0)?-1:d>BigInt(0)?1:0;};
  rows.sort((a,b)=>compare(a,b)||a[0].localeCompare(b[0]));
  let observations=0;
  for(let i=0;i<rows.length;){

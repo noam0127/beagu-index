@@ -143,6 +143,23 @@ assert.equal(viWire.values.at(-1)[3],0);
 assert.equal(validateVI13Push(viWire).length,606);
 assert.throws(()=>scope.beagu26BuildVI13SheetPush({...viAgg,schools:viAgg.schools.slice(1)},viSnapshot),/baseline/);
 assert.throws(()=>scope.beagu26BuildVI13SheetPush(viAgg,{...viSnapshot,schools:viSchools.slice(1)}),/schema/);
+// Apps Script's save parser rejects bigint literals; keep constructor-based exact arithmetic.
+const gasBigIntLiteral=/\b(?:0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+|\d+)n\b/;
+assert.doesNotMatch(gs,gasBigIntLiteral);
+assert.doesNotMatch(read('scripts/beagu-2026-mbti-review-sync.gs'),gasBigIntLiteral);
+// Both integer inputs are safe, but cross-products exceed 2^53 and differ by exactly one.
+const nearAgg={...viAgg,schools:viAgg.schools.map((s,i)=>i<2?{...s,observations:i===0?24000:23999,sum_units:i===0?863999999999:863963999999}:s)};
+assert.equal(nearAgg.schools[0].sum_units*23999-nearAgg.schools[1].sum_units*24000,0);
+assert.equal(BigInt(nearAgg.schools[0].sum_units)*BigInt(23999)-BigInt(nearAgg.schools[1].sum_units)*BigInt(24000),BigInt(1));
+const nearWire=scope.beagu26BuildVI13SheetPush(nearAgg,viSnapshot);
+assert.deepEqual(Array.from(nearWire.values.slice(-2),r=>[r[0],r[4]]),[['A000002',603],['A000001',604]]);
+assert.equal(validateVI13Push(nearWire).length,606);
+const nearReversed=scope.beagu26BuildVI13SheetPush({...nearAgg,schools:[...nearAgg.schools].reverse()},viSnapshot);
+assert.deepEqual(Array.from(nearReversed.values.slice(-2),r=>[r[0],r[4]]),[['A000002',603],['A000001',604]]);
+const tiedAgg={...nearAgg,schools:nearAgg.schools.map((s,i)=>i<2?{...s,observations:i===0?24000:12000,sum_units:i===0?864000000000:432000000000}:s)};
+const tiedWire=scope.beagu26BuildVI13SheetPush(tiedAgg,viSnapshot);
+assert.deepEqual(Array.from(tiedWire.values.slice(-2),r=>[r[0],r[4]]),[['A000001',603],['A000002',603]]);
+console.log('PASS: Apps Script constructor syntax preserves exact near-tie and equal-ratio ranks');
 scope.beagu26VI13ForSnapshot=()=>viAgg;
 scope.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'x'.repeat(32)})};
 let viHttp=200,viAck={ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true},viCalls=0;
