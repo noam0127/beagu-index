@@ -5,8 +5,8 @@
   "summary": "가볍게 기록하는 코트 · 방문 통계의 반복 제한 집계 제거 · 입력 검증·중복 방지·관리자 제외·정확한 방문 집계 유지",
   "branch": "fix/telemetry-quota-cost-20261207",
   "baseline": {
-    "version": "v1.33.05",
-    "sha": "a8fcaabdbcc94b0e5a13b68ff026b9da679c3408"
+    "version": "v1.33.05.01",
+    "sha": "8563554b7f26789f9dc9997d072cab227be405b2"
   },
   "scope_type": "telemetry-quota-cost",
   "tests": [
