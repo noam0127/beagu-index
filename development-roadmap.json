@@ -4275,6 +4275,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 193,
+      "version": "v1.33.04",
+      "name": "다시 알리는 코트",
+      "scope": "다시 알리는 코트 · 공지사항 일시적 503에 한해 기존 10초 제한 내 단 한 번 재확인 · 인증 철회·숨김·권한 거절·429 보호 유지",
+      "scope_type": "notice-transient-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/notice-recovery-20261207",
+      "baseline_sha": "0247c4aead0b9e9b1a44c03540d4dafeb048d88b",
+      "dependencies": [
+        "v1.33.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -20,11 +20,19 @@ function refresh(force=false){
  return operation;
 }
 async function load(){
- const seq=++generation,start=token();controller?.abort();controller=new AbortController();const requestController=controller,signal=requestController.signal;const timer=setTimeout(()=>requestController.abort(),10000);clear();
+ const seq=++generation,start=token();controller?.abort();controller=new AbortController();const requestController=controller,signal=requestController.signal;const startedAt=Date.now(),timer=setTimeout(()=>requestController.abort(),10000);clear();
  const current=()=>seq===generation&&token()===start&&!signal.aborted;
  try{
  const headers={apikey:SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"};if(start)headers["X-Beagu-Session"]=start;
- const res=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify({action:"public_read"}),cache:"no-store",signal});if(!current())return;
+ const read=()=>fetch(endpoint,{method:"POST",headers,body:JSON.stringify({action:"public_read"}),cache:"no-store",signal});
+ let res=await read();if(signal.aborted)throw Error("notice");if(!current())return;
+ // One read-only retry for a transient service failure, within the original deadline.
+ // Never retry 429, auth denial, or a revoked/hidden session; share the same flight.
+ if(res.status===503&&Date.now()-startedAt<=8500){
+  await new Promise(resolve=>setTimeout(resolve,300));
+  if(signal.aborted)throw Error("notice");if(!current())return;
+  res=await read();if(signal.aborted)throw Error("notice");if(!current())return;
+ }
  if(!res.ok)throw Error("notice");const data=await res.json();if(!current())return;
  if(![0,1,2].includes(data.level)||!Array.isArray(data.notices)||(!start&&data.level!==0))throw Error("response");
  const render=(audience,node)=>{const n=data.notices.find(x=>x.audience===audience&&typeof x.body==="string"&&x.body.trim());node.textContent=n?.body||"";return !!n;};
