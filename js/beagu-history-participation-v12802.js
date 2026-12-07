@@ -95,6 +95,27 @@ const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여
 // Optional, separately verified public aggregate embedded in survey.html. Historical JSON stays unchanged.
 // Never fetch the deferred live detail or use a school roster as a denominator.
 const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+const storyLabels={recurring:'여러 해 반복된 특징',new_2026:'2026년 새로 살펴본 특징',current_2026:'2026년에 보이는 모습'};
+const shortText=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
+function validRegionalStories(d){
+ if(!d||d.schema!==1||d.scope!=='regional_public_culture_summary_v1'||typeof d.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*Z)?$/.test(d.asOf)||!Number.isFinite(Date.parse(d.asOf))||!Array.isArray(d.regions)||d.regions.length!==17)return false;
+ if(d.note!==undefined&&!shortText(d.note,600))return false;
+ if(new Set(d.regions.map(r=>r?.region)).size!==17)return false;
+ return d.regions.every(r=>r&&regionNames.includes(r.region)&&(r.note===undefined||shortText(r.note,300))&&Array.isArray(r.stories)&&r.stories.length<=5&&new Set(r.stories.map(s=>s?.id)).size===r.stories.length&&r.stories.every(s=>{
+  if(!s||!shortText(s.id,100)||!Object.hasOwn(storyLabels,s.kind)||!shortText(s.title,100)||!shortText(s.text,600)||!shortText(s.evidence,800)||!Array.isArray(s.years)||!s.years.length||s.years.length>4||new Set(s.years).size!==s.years.length||!s.years.every(y=>Number.isInteger(y)&&y>=2023&&y<=2026))return false;
+  return s.kind==='recurring'?s.years.length>=2:s.years.includes(2026);
+ }));
+}
+let regionalStoriesRequest;
+function loadRegionalStories(){
+ if(!regionalStoriesRequest)regionalStoriesRequest=(async()=>{
+  const response=await fetch('data/regional-culture-stories-v1.json?v=regional-stories-v1',{cache:'no-cache',credentials:'same-origin'});
+  if(!response.ok)throw Error('regional stories');
+  const d=await response.json();if(!validRegionalStories(d))throw Error('invalid regional stories');
+  return d;
+ })();
+ return regionalStoriesRequest;
+}
 function validCurrentParticipation(p){
  if(!p||p.schema!==1||p.year!==2026||p.scope!=='registered_2026_public_school_presence_operating_directory_v1'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
  return Object.keys(p).sort().join(',')==='asOf,regions,schema,scope,year'&&p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
@@ -115,24 +136,49 @@ function renderCurrentParticipation(p){
  const overview=make('div','tc-map-card'),nationalRate=pct(registered,eligible);
  const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
  overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
- const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div',''),paths=new Map();
+ const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div','tc-map-detail'),paths=new Map();
+ let selectedRegion='',storiesData=null,storiesState='loading';
  select.setAttribute('aria-label','살펴볼 지역');const all=make('option','','전국 살펴보기');all.value='';select.append(all);
  for(const r of p.regions){const option=make('option','',r.region);option.value=r.region;select.append(option);}
  detailText.setAttribute('aria-live','polite');
+ function appendStories(region){
+  const block=make('section','tc-story-block');block.setAttribute('aria-label',region+' 교직문화 특징');
+  block.append(make('h3','tc-story-heading','기록에서 발견한 '+region+'의 모습'));
+  const regional=storiesData?.regions.find(r=>r.region===region),stories=regional?.stories;
+  if(!stories?.length){
+   block.append(make('p','tc-story-note',storiesState==='loading'?'지역의 기록을 살펴보고 있어요.':storiesState==='error'?'지역 이야기를 잠시 불러오지 못했어요.':region+'의 특징은 비교할 수 있는 기록이 더 모이면 전해 드릴게요.'));
+  }else{
+   const list=make('ul','tc-story-list');
+   for(const story of stories.slice(0,5)){
+    const item=make('li','tc-story-item'),tag=make('span','tc-story-tag',storyLabels[story.kind]);tag.dataset.kind=story.kind;
+    item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',story.text),make('p','tc-story-evidence',story.evidence));
+    list.append(item);
+   }
+   block.append(list);
+  }
+  if(regional?.note)block.append(make('p','tc-story-note',regional.note));
+  if(storiesData){
+   const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(storiesData.asOf));
+   block.append(make('p','tc-story-note',(storiesData.note?storiesData.note+' ':'')+'특징 집계일 '+date));
+  }
+  detailText.append(block);
+ }
  function choose(region){
-  const r=p.regions.find(x=>x.region===region);select.value=r?r.region:'';
+  const r=p.regions.find(x=>x.region===region);selectedRegion=r?r.region:'';select.value=selectedRegion;
   paths.forEach((path,key)=>path.setAttribute('aria-pressed',String(key===region)));
   detailText.replaceChildren();
   if(!r){detailText.append(make('div','tc-map-small','지도의 지역을 누르거나 위에서 선택해 보세요. 우리 지역의 이야기를 만나볼 수 있어요.'));return;}
   const rate=pct(r.schools,r.eligible);
-  detailText.append(make('div','tc-map-card-title',r.region+'의 이야기'),make('div','tc-map-number',percent(rate)),make('div','tc-map-small',fmt(r.schools)+'개 학교가 함께했어요 · 전체 '+fmt(r.eligible)+'개교'),meter(rate));
+  detailText.append(make('div','tc-map-card-title',r.region+'의 이야기'),make('div','tc-map-number',percent(rate)),make('div','tc-map-small',fmt(r.schools)+'개 학교가 함께했어요 · 전체 '+fmt(r.eligible)+'개교'),meter(rate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+  appendStories(r.region);
  }
  select.addEventListener('change',()=>choose(select.value));detail.append(make('div','tc-map-card-title','우리 지역은 어떨까요?'),select,detailText);
  for(const shape of shapes){const r=p.regions.find(x=>x.region===shape.region),rate=pct(r.schools,r.eligible);const path=svg('path',{d:shape.d,fill:shade(rate),'fill-rule':'evenodd',class:'tc-map-shape',tabindex:0,role:'button','aria-label':r.region+' '+percent(rate),'aria-pressed':'false','data-region':r.region});const title=svg('title',{});title.textContent=r.region+' '+percent(rate)+' · '+fmt(r.schools)+'개교';path.append(title);path.addEventListener('click',()=>choose(r.region));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(r.region);}});paths.set(r.region,path);map.append(path);}
  const labels={'경기':[220,155],'강원':[308,105],'충북':[285,181],'충남':[189,230],'전북':[222,315],'전남':[215,390],'경북':[360,223],'경남':[307,345],'제주':[165,545]};
  for(const [name,[x,y]] of Object.entries(labels)){const label=svg('text',{x,y,'text-anchor':'middle',class:'tc-map-label','aria-hidden':'true'});label.textContent=name;map.append(label);}
  const legend=make('div','tc-map-legend');legend.append(make('span','','0%'));colors.forEach((color,i)=>{const swatch=make('span','tc-map-swatch');swatch.style.backgroundColor=color;swatch.title=i===5?'25% 이상':(i*5)+'~'+((i+1)*5)+'% 미만';legend.append(swatch);});legend.append(make('span','','25% 이상'));
- stage.append(map,legend);side.append(overview,detail);layout.append(stage,side);host.append(layout);choose('');
+ stage.append(map,legend);side.append(detail,overview);layout.append(stage,side);host.append(layout);choose('');
+ void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
  status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
