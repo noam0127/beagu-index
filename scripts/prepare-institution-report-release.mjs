@@ -59,10 +59,11 @@ export async function prepare({root,expectedSha,asOf,stageFiles=stage}){
  const out=path.join(temp,'reports');let created=false;const changed=[];
  try{
   const audit=await stageFiles({root,out,asOf});
-  must(audit.status==='candidate-not-published'||audit.reportCount>0,'CANDIDATE_STAGE_INVALID');
+  must(audit.status==='candidate-not-published'&&Number.isSafeInteger(audit.reportCount)&&audit.reportCount>0&&/^[a-f0-9]{32}$/.test(audit.sourceRevision),'CANDIDATE_STAGE_INVALID');
   must(audit.reportCount===audit.htmlFiles&&audit.reportCount===audit.jsonFiles&&audit.brokenInternalLinks===0&&audit.sitemapUrls===audit.reportCount+1,'CANDIDATE_STAGE_INVALID');
   await fs.access(path.join(out,'links.json'));
-  await fs.access(path.join(out,'candidate-source-audit.json'));
+  const sourceAudit=JSON.parse(await fs.readFile(path.join(out,'candidate-source-audit.json'),'utf8'));
+  must(sourceAudit.status==='candidate-not-published'&&sourceAudit.sourceRevision===audit.sourceRevision&&sourceAudit.reportCount===audit.reportCount&&sourceAudit.asOf===asOf,'STAGED_SOURCE_AUDIT_MISMATCH');
   must(git(root,'rev-parse','HEAD')===expectedSha&&!git(root,'status','--porcelain','--untracked-files=all'),'WORKTREE_CHANGED_DURING_BUILD');
   for(const p of paths)must(await fs.readFile(path.join(root,p),'utf8')===input[p],'DISCOVERY_SOURCE_CHANGED '+p);
   await fs.mkdir(target);created=true;
