@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.11",
-  "name": "연구를 이어 읽는 코트",
-  "summary": "연구를 이어 읽는 코트 · Lv.2 AI 상담 프롬프트와 공개 연구 자료원 일치 · 2023~2026 횡단연구 12개·학교 단위 잠정 비교 4개 AI용 원문 제공 · 공개 자료 검색·인용 경로 연결 및 접근 제한 유지",
-  "branch": "feat/ai-research-source-sync-20261208",
+  "version": "v1.34.11.01",
+  "name": "트로피를 향한 코트",
+  "summary": "트로피를 향한 코트 · 학교 기본카드·상세조회 트로피받기 한 줄 버튼 · 입체 민트색 버튼과 작은 트로피+ 장식 · 기존 게임·학교 연결·권한 유지",
+  "branch": "fix/school-trophy-cta-20261208",
   "baseline": {
-    "version": "v1.34.09",
-    "sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3"
+    "version": "v1.34.11",
+    "sha": "76c033ab2ddfea9674900e9d700be86c4a765b76"
   },
-  "scope_type": "public-ai-research-discovery",
+  "scope_type": "school-trophy-cta-copy",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
