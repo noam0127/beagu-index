@@ -75,7 +75,25 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=(?:[\w-]+-11514|12300-load2|12313)"/,p);
  }
- for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
+ // The FAQ remains editorially paused. The culture report now opens ONLY previously
+ // reviewed human-public manuscripts; agent-only editorials are not a human feed.
+ const faq=read('faq.html'),culture=read('culture-reports.html');
+ assert.match(faq,/data-editorial-paused="true"/);
+ assert.doesNotMatch(faq,/beagu-culture-board-public-v1\.js/);
+ assert.doesNotMatch(culture,/data-editorial-paused="true"/);
+ assert.match(culture,/id="culture-list-original"/);
+ assert.match(culture,/id="culture-list-reading"/);
+ assert.match(culture,/js\/beagu-culture-magazine-v1\.js/);
+ assert.doesNotMatch(culture,/beagu-culture-board-public-v1\.js/);
+ const cultureFeed=read('js/beagu-culture-magazine-v1.js');
+ assert.match(cultureFeed,/publications\/human\/index\.json/);
+ assert.match(cultureFeed,/audience\s*===?\s*['"]human['"]/);
+ assert.doesNotMatch(cultureFeed,/agents\/editorials|raw_question|beagu-2026-private-qa/);
+ assert.match(cultureFeed,/articleSlug|ownDetail|fetchJson/);
+ const cultureCatalog=JSON.parse(read('data/culture-magazine-v1.json'));
+ assert.equal(cultureCatalog.visibility,'human-public-only');
+ assert.equal(cultureCatalog.studies.length,9);
+ assert.equal(Object.keys(cultureCatalog.teasers).length,30);
  for(const dir of ['publications/human','agents/editorials']){
   for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
  }
