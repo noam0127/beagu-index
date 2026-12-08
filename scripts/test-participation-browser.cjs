@@ -29,6 +29,7 @@ async function fixture(page,tracker){
    return fulfill(route,401,{error:'INVALID_CODE'});
   }
   if(body.action==='verify'){
+   if(tracker.verifyUnavailable)return fulfill(route,503,{error:'AUTH_CHECK_UNAVAILABLE'});
    if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
@@ -129,6 +130,34 @@ async function resultSave(page,compact){
 async function hiddenCards(page){
  for(const card of await page.locator('#lv1QuickAuth,#loginPanel,#compareLv1AuthPanel,#challengeAccessPanel,#lv2UpgradeCard,#compareLv2Upgrade,#playLv2Upgrade').all())assert.equal(await card.isVisible(),false,'Retired body code card must be hidden');
 }
+async function recoverAuthScreen(page,tracker,route,hostId,protectedId){
+ await view(page,route);await headerState(page,2);
+ await page.waitForFunction(({hostId,protectedId})=>protectedId
+  ?document.getElementById(protectedId)?.hidden===false
+  :document.getElementById(hostId)?.classList.contains('is-authenticated'),{hostId,protectedId});
+ tracker.verifyUnavailable=true;
+ await page.evaluate(()=>window.dispatchEvent(new Event('beagu:level-state-change')));
+ const panel=page.locator('#'+hostId+'[data-beagu-auth-retry="true"]');
+ await panel.waitFor({state:'visible'});
+ const retry=panel.locator('.beagu-auth-message button');
+ await retry.waitFor({state:'visible'});
+ assert.equal(await panel.locator('form').isVisible(),false,'Recovery must not reopen retired code entry');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),TOKEN2,'Temporary failure preserves the existing session');
+ if(protectedId)assert.equal(await page.locator('#'+protectedId).isVisible(),false,'Protected screen must stay closed during an auth error');
+ else assert.equal(await panel.evaluate(n=>n.classList.contains('is-authenticated')),false,'Comparison must discard its authenticated state');
+ const box=await retry.boundingBox(),size=page.viewportSize();
+ assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=size.width+1,'Retry is a visible, usable mobile touch target');
+ tracker.verifyUnavailable=false;
+ await retry.click();
+ await headerState(page,2);
+ await page.waitForFunction(({hostId,protectedId})=>{
+  const host=document.getElementById(hostId);
+  return host?.dataset.beaguAuthRetry!=='true'&&(protectedId
+   ?document.getElementById(protectedId)?.hidden===false:host?.classList.contains('is-authenticated'));
+ },{hostId,protectedId});
+ await hiddenCards(page);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),TOKEN2,'Recovery must not replace the existing session');
+}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  await fs.mkdir('artifacts/participation-auth',{recursive:true});
@@ -191,6 +220,11 @@ async function hiddenCards(page){
    for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,2);await hiddenCards(page);
    }
+   for(const [route,hostId,protectedId] of [
+    ['search-lv1.html','loginPanel','searchPanel'],
+    ['statistics.html','compareLv1AuthPanel',null],
+    ['challenge.html','challengeAccessPanel','challengeProtected']
+   ])await recoverAuthScreen(page,tracker,route,hostId,protectedId);
    assert.equal(await page.locator('#challengeMemberOverlay').count(),0);
    await view(page,'challenge.html');await headerState(page,2);
    await open(page);

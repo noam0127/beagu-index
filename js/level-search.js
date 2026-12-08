@@ -17,6 +17,7 @@
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
   let authGeneration = 0;
+  let authRetryToken='',authRetryPending=null,authRetryAutomaticUsed=false;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
   const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","평균 배구지수(2023~2025)",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
@@ -194,7 +195,34 @@
     publicLoadError=false;
   }
 
+  function clearAuthRetry(){
+    authRetryToken='';authRetryPending=null;authRetryAutomaticUsed=false;
+    delete $('loginPanel').dataset.beaguAuthRetry;
+  }
+  function retryAuthentication(automatic=false){
+    const token=authRetryToken;
+    if(!token||localStorage.getItem(key)!==token){clearAuthRetry();return Promise.resolve();}
+    if(authRetryPending)return authRetryPending;
+    if(automatic&&authRetryAutomaticUsed)return Promise.resolve();
+    // One automatic attempt per failure episode; an explicit button can always retry.
+    authRetryAutomaticUsed=true;
+    const task=Promise.resolve().then(async()=>{
+      if(authRetryToken!==token||localStorage.getItem(key)!==token)return;
+      session=token;
+      const restoring=restoreSession();
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      await restoring;
+    });
+    authRetryPending=task;
+    const done=()=>{if(authRetryPending===task)authRetryPending=null;};
+    void task.then(done,done);return task;
+  }
   function loggedOut(message = '',removeStored=true) {
+    const retryToken=removeStored?'':session||authRetryToken;
+    if(retryToken&&localStorage.getItem(key)===retryToken){
+      if(authRetryToken!==retryToken)authRetryAutomaticUsed=false;
+      authRetryToken=retryToken;$('loginPanel').dataset.beaguAuthRetry='true';
+    }else clearAuthRetry();
     ++authGeneration;
     invalidateSearch();
     session = '';
@@ -211,7 +239,7 @@
     if(!removeStored){
       // Keep the stored token but fail closed on protected content. A retry is a fresh server check.
       const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
-      retry.addEventListener('click',()=>{retry.disabled=true;session=localStorage.getItem(key)||'';window.dispatchEvent(new Event('beagu:level-state-change'));void restoreSession();},{once:true});
+      retry.addEventListener('click',()=>{retry.disabled=true;void retryAuthentication();},{once:true});
       $('loginMessage').append(' ',retry);
       if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);}
       return;
@@ -221,6 +249,8 @@
     const target=new URL('search.html',location.href);if(homeSearchQuery)target.searchParams.set('q',homeSearchQuery);window.location.replace(target.href);
   }
   function loggedIn(notify=true) {
+    const recovering=authRetryToken===session&&!!session;
+    clearAuthRetry();$('loginMessage').textContent='';
     if(notify)window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = true;
     $('searchPanel').hidden = false;
@@ -228,6 +258,7 @@
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
     else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
+    else if(recovering&&($('searchInput').value.trim()||$('regionSelect').value))void search(false,false,false);
   }
   function restoreHonorSearch(){
     const helper=window.BeaguHonorReturn,back=helper?.consume('protected');
@@ -419,6 +450,8 @@
   window.addEventListener('beagu:level-state-updated',event=>{
     const verified=event.detail?.level;
     const saved=localStorage.getItem(key)||'';
+    if(authRetryToken&&saved!==authRetryToken)clearAuthRetry();
+    if(authRetryToken&&(verified===1||verified===2)){void retryAuthentication(true);return;}
     if(session && event.detail?.status==='error'){loggedOut('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);return;}
     if(session && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
     if(session && saved===session && !$('searchPanel').hidden && (verified===1||verified===2) && verified!==viewerTier){

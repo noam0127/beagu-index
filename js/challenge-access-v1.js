@@ -13,6 +13,7 @@
   const toggle=document.getElementById('challengeAccessToggle');
   let activeToken='';
   let requestSerial=0;
+  let authRetryToken='',authRetryPending=null,authRetryAutomaticUsed=false;
 
   const session=()=>{
     try{return localStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
@@ -54,7 +55,31 @@
     toggle.setAttribute('aria-pressed',String(reveal));
     toggle.setAttribute('aria-label',reveal?'참여코드 숨기기':'참여코드 표시');
   });
-  function lock(text=''){
+  function clearAuthRetry(){
+    authRetryToken='';authRetryPending=null;authRetryAutomaticUsed=false;
+    delete panel.dataset.beaguAuthRetry;
+  }
+  function retryAuthentication(automatic=false){
+    const token=authRetryToken;
+    if(!token||session()!==token){clearAuthRetry();return Promise.resolve();}
+    if(authRetryPending)return authRetryPending;
+    if(automatic&&authRetryAutomaticUsed)return Promise.resolve();
+    authRetryAutomaticUsed=true;
+    const task=Promise.resolve().then(async()=>{
+      if(authRetryToken!==token||session()!==token)return;
+      const restoring=verifyStored();
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      await restoring;
+    });
+    authRetryPending=task;
+    const done=()=>{if(authRetryPending===task)authRetryPending=null;};
+    void task.then(done,done);return task;
+  }
+  function lock(text='',retryToken=''){
+    if(retryToken&&session()===retryToken){
+      if(authRetryToken!==retryToken)authRetryAutomaticUsed=false;
+      authRetryToken=retryToken;panel.dataset.beaguAuthRetry='true';
+    }else clearAuthRetry();
     activeToken='';
     protectedArea.hidden=true;
     panel.hidden=false;
@@ -65,10 +90,16 @@
     authState(0);
     button.disabled=false;
     message(text);
+    if(authRetryToken){
+      const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
+      retry.addEventListener('click',()=>{retry.disabled=true;void retryAuthentication();},{once:true});
+      feedback.append(' ',retry);
+    }
     window.dispatchEvent(new Event('beagu:challenge-access-revoked'));
   }
   function unlock(token,level=1,accountLevel=level,provisional=false){
     if(!token)return;
+    clearAuthRetry();
     activeToken=token;
     panel.hidden=false;
     form.hidden=true;
@@ -124,10 +155,7 @@
         clearSaved();
         lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');
       }else{
-        lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.');
-        const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
-        retry.addEventListener('click',()=>{retry.disabled=true;void verifyStored();},{once:true});
-        feedback.append(' ',retry);
+        lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.',token);
       }
     }
   }
@@ -192,8 +220,10 @@
     lock('');
   });
   window.addEventListener('beagu:level-state-updated',event=>{
+    if(authRetryToken&&session()!==authRetryToken)clearAuthRetry();
+    if(authRetryToken&&(event.detail?.level===1||event.detail?.level===2)){void retryAuthentication(true);return;}
     if(!activeToken)return;
-    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.');return;}
+    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',activeToken);return;}
     if(event.detail?.status==='0' && !session()){
       ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');return;
     }

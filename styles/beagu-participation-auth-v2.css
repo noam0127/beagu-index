@@ -151,6 +151,17 @@ border-radius:12px;text-align:center}}
 
 /* v1.11.13: one header authentication input; retain legacy elements for page scripts only. */
 body.beagu-header-auth-only :is(.beagu-retired-auth-card,#lv2UpgradeCard,#compareLv2Upgrade,#playLv2Upgrade,.beagu-levelup-status){display:none!important}
+/* Temporary verification failures need a visible recovery action even when
+   the shared header owns code entry. Only the status message is restored. */
+body.beagu-header-auth-only :is(#loginPanel,#compareLv1AuthPanel,#challengeAccessPanel)[data-beagu-auth-retry="true"]:not([hidden]){
+display:block!important;box-sizing:border-box;max-width:760px;margin:16px auto;padding:14px 18px;
+border:1px solid #d6e1f0;border-radius:14px;background:#f5f8fd;color:#243f63}
+body.beagu-header-auth-only .beagu-retired-auth-card[data-beagu-auth-retry="true"]>:not(.beagu-auth-message){display:none!important}
+body.beagu-header-auth-only .beagu-retired-auth-card[data-beagu-auth-retry="true"]>.beagu-auth-message{
+display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:0;line-height:1.6;text-align:center}
+body.beagu-header-auth-only .beagu-retired-auth-card[data-beagu-auth-retry="true"]>.beagu-auth-message button{
+min-height:44px;padding:9px 16px;border:1px solid #2458b9;border-radius:10px;background:#2458b9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+body.beagu-header-auth-only .beagu-retired-auth-card[data-beagu-auth-retry="true"]>.beagu-auth-message button:disabled{opacity:.6;cursor:wait}
 .beagu-header-auth.beagu-level-state-container{display:flex;align-items:center;justify-content:flex-end;gap:6px;max-width:100%;min-width:0}
 .beagu-header-auth .beagu-header-code[hidden]{display:none!important}
 .beagu-header-auth .beagu-header-code{position:relative;display:flex;align-items:center;gap:0;margin:0;padding:0;min-width:0;width:clamp(105px,15vw,170px);border:1px solid #cbd8e9;border-radius:10px;background:white;box-sizing:border-box}

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.02",
-  "name": "지역을 잇는 코트",
-  "summary": "지역을 잇는 코트 · 지역별 학교 규모·교원 구성·9월 4일 참여 특징 우선 안내 · 교직문화 특징 추가 · 지역 이야기 복사와 인디스쿨 라운지 연결",
-  "branch": "feature/regional-profiles-20261208",
+  "version": "v1.34.04",
+  "name": "다시 열리는 코트",
+  "summary": "다시 열리는 코트 · 일시 인증 오류 뒤 검색·학교비교·챌린지 복구 · 보이는 인증 재시도 · 같은 세션의 새 서버 확인과 만료·철회·응답 경쟁 보호",
+  "branch": "fix/auth-screen-recovery-20261208",
   "baseline": {
-    "version": "v1.34.01",
-    "sha": "f64f894c3c5e57a7fa142f28d1b00734edc6b095"
+    "version": "v1.34.02",
+    "sha": "016df2785b297a3c37912034ac312af32e114eba"
   },
-  "scope_type": "regional-school-profiles-and-sharing",
+  "scope_type": "auth-screen-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

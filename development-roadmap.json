@@ -4459,6 +4459,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 201,
+      "version": "v1.34.04",
+      "name": "다시 열리는 코트",
+      "scope": "다시 열리는 코트 · 일시 인증 오류 뒤 검색·학교비교·챌린지 복구 · 보이는 인증 재시도 · 같은 세션의 새 서버 확인과 만료·철회·응답 경쟁 보호",
+      "scope_type": "auth-screen-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/auth-screen-recovery-20261208",
+      "baseline_sha": "016df2785b297a3c37912034ac312af32e114eba",
+      "dependencies": [
+        "v1.34.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

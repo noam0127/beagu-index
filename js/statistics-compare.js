@@ -46,6 +46,28 @@
   function notice(message) { elements.feedback.textContent=message; }
   const SESSION_KEY='beagu-level-session-v1';
   const AUTH_URL=()=>SUPABASE_URL+'/functions/v1/beagu-level-api';
+  let authRetryToken='',authRetryPending=null,authRetryAutomaticUsed=false;
+  const storedAuthToken=()=>{try{return localStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}};
+  function clearAuthRetry(){
+    authRetryToken='';authRetryPending=null;authRetryAutomaticUsed=false;
+    delete elements.authCard.dataset.beaguAuthRetry;
+  }
+  function retryAuthentication(automatic=false){
+    const token=authRetryToken;
+    if(!token||storedAuthToken()!==token){clearAuthRetry();return Promise.resolve();}
+    if(authRetryPending)return authRetryPending;
+    if(automatic&&authRetryAutomaticUsed)return Promise.resolve();
+    authRetryAutomaticUsed=true;
+    const task=Promise.resolve().then(async()=>{
+      if(authRetryToken!==token||storedAuthToken()!==token)return;
+      const restoring=verifyStoredSession();
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      await restoring;
+    });
+    authRetryPending=task;
+    const done=()=>{if(authRetryPending===task)authRetryPending=null;};
+    void task.then(done,done);return task;
+  }
   function authMessage(message) { elements.authMessage.textContent=message; }
   function updateAuthUI() {
     const authenticated=state.authLevel>=1 && !!state.sessionToken;
@@ -62,6 +84,11 @@
     elements.authCard.classList.toggle('is-authenticated',authenticated);
   }
   function clearAuth(message='',removeStored=true) {
+    const retryToken=removeStored?'':state.sessionToken||authRetryToken||storedAuthToken();
+    if(retryToken&&storedAuthToken()===retryToken){
+      if(authRetryToken!==retryToken)authRetryAutomaticUsed=false;
+      authRetryToken=retryToken;elements.authCard.dataset.beaguAuthRetry='true';
+    }else clearAuthRetry();
     state.authEpoch++;
     state.sessionToken='';
     state.authLevel=0;
@@ -72,9 +99,14 @@
     elements.lv2Code.value='';
     elements.lv2Message.textContent='';
     if(removeStored){try{localStorage.removeItem(SESSION_KEY)}catch(_){}}
-    window.dispatchEvent(new Event('beagu:level-state-change'));
+    if(removeStored)window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage(message);
+    if(authRetryToken){
+      const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
+      retry.addEventListener('click',()=>{retry.disabled=true;void retryAuthentication();},{once:true});
+      elements.authMessage.append(' ',retry);
+    }
     renderTable();
   }
   async function authRequest(action,payload={},token='') {
@@ -97,6 +129,7 @@
     for(const id of new Set(state.selected.map(x=>x.id)))loadApprovedSchool(id);
   }
   function activateAuth(token,level,provisional=false) {
+    clearAuthRetry();
     state.authEpoch++;
     state.public2026.clear();state.public2026Checked.clear();state.public2026Loading.clear();state.public2026Error.clear();
     state.sessionToken=token;
@@ -118,14 +151,13 @@
     },0);
   }
   async function verifyStoredSession() {
-    let token='';
-    try{token=localStorage.getItem(SESSION_KEY)||''}catch(_){}
+    const token=storedAuthToken();
     if(!token){updateAuthUI();return}
     const epoch=++state.authEpoch;
     elements.authBadge.textContent='인증 확인 중';
     try{
       const result=await authRequest('verify',{},token);
-      if(epoch!==state.authEpoch)return;
+      if(epoch!==state.authEpoch||storedAuthToken()!==token)return;
       const level=Number(result?.level);
       if(!Number.isInteger(level)||level<1) {
         clearAuth('기존 인증이 유효하지 않습니다. 참여코드를 다시 입력해 주세요.');
@@ -133,12 +165,11 @@
       }
       activateAuth(token,level,result.provisional===true);
     }catch(error){
-      if(epoch!==state.authEpoch)return;
+      if(epoch!==state.authEpoch||storedAuthToken()!==token)return;
       if(error.status===401||error.status===403){
         clearAuth('인증 유효기간이 끝났습니다. 참여코드를 다시 입력해 주세요.');
       }else{
-        updateAuthUI();
-        authMessage('기존 인증을 확인하지 못했습니다. 연결을 확인하거나 참여코드를 다시 입력해 주세요.');
+        clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
       }
     }
   }
@@ -941,6 +972,8 @@
       activateAuth(next.token,Number(next.level),next.provisional===true);
   });
   window.addEventListener('beagu:level-state-updated',event=>{
+    if(authRetryToken&&storedAuthToken()!==authRetryToken)clearAuthRetry();
+    if(authRetryToken&&(event.detail?.level===1||event.detail?.level===2)){void retryAuthentication(true);return;}
     if(event.detail?.status==='error'&&state.sessionToken)clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
     else if(state.sessionToken&&Number.isInteger(event.detail?.level)&&event.detail.level<state.authLevel)clearAuth('인증 권한이 변경되었습니다. 다시 확인해 주세요.',false);
   });
