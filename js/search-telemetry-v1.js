@@ -8,7 +8,7 @@
  if(window.BeaguSearchTelemetry)return; // preserve the existing action dedup state if loaded twice
  const ID=/^[A-Z0-9]{7}$/;
  const PAGES=Object.freeze({'search':0,'search-lv1':1,'search-lv2':2,'school-report':0});
- const TYPES=new Set(['search_confirmed','school_selected','detail_viewed']);
+ const TYPES=new Set(['search_confirmed','school_selected','detail_viewed','ai_prompt_copied']);
  const recent=new Map(),viewed=new Set();
  const uuid=()=>typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():null;
  const now=()=>Date.now();
@@ -89,5 +89,7 @@
   if(action)viewed.add(key);
   return action;
  }
- window.BeaguSearchTelemetry=Object.freeze({searchConfirmed,selected,selectedFromReport,detailViewed});
+ // One non-blocking event per confirmed clipboard copy, without changing visitor/page-view counts.
+ function promptCopied(id){return emit(id,'ai_prompt_copied',0,'school-report');}
+ window.BeaguSearchTelemetry=Object.freeze({searchConfirmed,selected,selectedFromReport,detailViewed,promptCopied});
 })();
