@@ -98,6 +98,13 @@
       "list_url": "https://baeguindex.com/agents/editorials/index.json",
       "detail_url_template": "https://baeguindex.com/agents/editorials/{slug}.json",
       "scope": "버전 업데이트로 독립 발행된 AI·에이전트용 공개 원고. 인간 전용 원고 제외."
+    },
+    "research_stories": {
+      "title": "배구지수 참여·통계의 공개 연구 이야기",
+      "human_url": "https://baeguindex.com/survey.html#tc-history-archive",
+      "markdown_url": "https://baeguindex.com/agents/research-stories.md",
+      "as_of": "2026-12-08",
+      "scope": "검증된 공개 집계 요약만. 원응답·학교별 비공개 자료·인증 자료 제외. 연도별 비교집단의 차이와 학교 단위 잠정 비교의 한계를 함께 읽어야 함."
     }
   },
   "notes": "독립 원고는 버전 업데이트 단위로 공개합니다. 기존 정적 안내와 접수형 Q&A의 공개 정책은 유지합니다."
