@@ -197,6 +197,42 @@
 .survey-panel .tc-section h2{letter-spacing:-.035em}
 .survey-panel .tc-section .tc-note{line-height:1.75}
 @media(max-width:660px){#tc-region-map .tc-map-layout{grid-template-columns:minmax(0,1fr);gap:12px}#tc-region-map .tc-map-svg{max-height:370px}#tc-region-map .tc-map-card{padding:14px}}
+
+/* DEV-0600: visible overview, on-demand region/research/archive panels; original data is untouched. */
+#tc-hub{min-width:0;margin:18px 0 0}
+#tc-hub .tc-hub-heading{display:grid;gap:6px;margin-bottom:14px}
+#tc-hub .tc-hub-heading h2{margin:0;color:#1b2e51;letter-spacing:-.04em;font-size:clamp(21px,5vw,25px);line-height:1.45}
+#tc-hub .tc-hub-heading p{margin:0;color:#52647d;font-size:13px;line-height:1.75;word-break:keep-all}
+#tc-hub .tc-hub-eyebrow{color:#3458c8!important;font-size:11px!important;font-weight:800;letter-spacing:.06em}
+#tc-hub .tc-hub-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;border-radius:13px;background:#edf2fa}
+#tc-hub .tc-hub-tab{min-width:0;min-height:48px;padding:8px 4px;border:1px solid transparent;border-radius:9px;background:transparent;color:#52647d;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+#tc-hub .tc-hub-tab[aria-selected="true"]{background:#3458c8;color:#fff}
+#tc-hub .tc-hub-tab:focus-visible,#tc-hub .tc-hub-link:focus-visible,#tc-hub summary:focus-visible{outline:3px solid #6987db;outline-offset:2px}
+#tc-hub .tc-hub-panel{min-width:0;padding-top:12px}
+#tc-hub .tc-hub-panel[hidden]{display:none!important}
+#tc-hub .tc-hub-welcome{padding:14px 16px;border:1px solid #dce5f1;border-radius:13px;background:#f6f8fd;display:grid;gap:5px}
+#tc-hub .tc-hub-welcome strong{font-size:16px;line-height:1.6;color:#243a68}
+#tc-hub .tc-hub-welcome p{margin:0;font-size:13px;line-height:1.7;color:#52647d;word-break:keep-all}
+#tc-hub .tc-hub-feature-section{margin:20px 0 8px;display:grid;gap:11px}
+#tc-hub .tc-hub-feature-section h3{margin:0;font-size:18px;color:#243a68}
+#tc-hub .tc-hub-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tc-hub .tc-hub-feature{display:grid;gap:9px;min-width:0;padding:15px;border:1px solid #dce5f1;border-radius:13px}
+#tc-hub .tc-hub-feature small{font-size:11px;color:#52647d;line-height:1.5}
+#tc-hub .tc-hub-feature strong{font-size:15px;color:#243a68;line-height:1.6;word-break:keep-all}
+#tc-hub .tc-hub-feature p{margin:0;color:#52647d;font-size:12px;line-height:1.8;word-break:keep-all}
+#tc-hub .tc-hub-link{min-height:44px;box-sizing:border-box;justify-self:start;align-self:end;padding:10px 12px;border:1px solid #dce5f1;border-radius:10px;background:#eef3fd;color:#294eb8;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+#tc-hub .tc-hub-more{margin:15px 0 0;padding:0 14px;border:1px solid #dce5f1;border-radius:13px}
+#tc-hub .tc-hub-more>summary,#tc-hub .tc-hub-trust>summary{box-sizing:border-box;min-height:48px;padding:15px 0;font-size:13px;line-height:1.6;font-weight:750;color:#3458c8;cursor:pointer;word-break:keep-all}
+#tc-hub .tc-hub-trust{border-top:1px solid #dce5f1;margin-top:18px;padding:0 3px}
+#tc-hub .tc-hub-trust>summary{color:#52647d;font-size:12px}
+#tc-hub .tc-hub-trust-body{padding:0 8px 12px;display:grid;gap:8px;color:#52647d;font-size:12px;line-height:1.8;word-break:keep-all}
+#tc-hub .tc-hub-trust-body p{margin:0}
+#tc-hub .tc-hub-trust-body a{color:#294eb8}
+#tc-hub[data-view="history"] .tc-ha-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tc-hub[data-view="history"] .tc-ha-tabs button:nth-child(4),#tc-hub[data-view="research"] .tc-ha-tabs{display:none!important}
+#tc-hub .tc-hub-research-view #tc-historical{display:none!important}
+@media(max-width:480px){#tc-hub .tc-hub-tab{font-size:12px}#tc-hub .tc-hub-features{grid-template-columns:minmax(0,1fr)}#tc-hub .tc-hub-feature{padding:13px}#tc-hub .tc-hub-welcome{padding:13px}}
+
 </style>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-research-stories-v1.css?v=research-stories-v1">
@@ -270,7 +306,78 @@
 </section>
 <div class="survey-actions tc-back"><a class="secondary" id="backToSchool" href="search.html">학교 검색으로 돌아가기</a></div>
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
-</main></div><script>(()=>{const params=new URLSearchParams(location.search);
+</main></div><script id="tc-participation-hub-v1">
+(()=>{
+'use strict';
+const main=document.getElementById('main-content'),hero=main?.querySelector('.tc-hero'),dashboard=document.getElementById('tc-dashboard');
+const region=dashboard?.querySelector('.tc-section[aria-labelledby="tc-region-map-title"]'),promise=dashboard?.querySelector('.tc-promise-section');
+const deadline=main?.querySelector('.tc-deadline'),historySection=main?.querySelector('.tc-section[aria-labelledby="tc-history"]'),archive=document.getElementById('tc-history-archive');
+if(!main||!hero||!dashboard||!region||!promise||!deadline||!historySection||!archive)return;
+const el=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;};
+const keys=['home','region','research','history'],labels=['한눈에','지역','연구','기록'],hub=el('section'),head=el('div','tc-hub-heading');
+hub.id='tc-hub';hub.setAttribute('aria-label','참여·통계 주제별 자료');
+head.append(el('p','tc-hub-eyebrow','BAEGU INDEX · PARTICIPATION & RESEARCH'),el('h2','','우리가 함께 읽는 교직문화'),el('p','','참여의 발자취부터 지역의 이야기, 선생님들의 연구까지 필요한 내용만 골라보세요.'));
+const nav=el('div','tc-hub-tabs'),body=el('div','tc-hub-panels'),panels={},tabs={};
+nav.id='tc-hub-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','참여·통계 자료 선택');
+keys.forEach((key,i)=>{
+ const b=el('button','tc-hub-tab',labels[i]);b.type='button';b.id='tc-hub-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls','tc-hub-panel-'+key);b.setAttribute('aria-selected','false');b.tabIndex=-1;nav.append(b);tabs[key]=b;
+ const p=el('div','tc-hub-panel');p.id='tc-hub-panel-'+key;p.hidden=true;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);panels[key]=p;body.append(p);
+});
+hero.insertAdjacentElement('afterend',hub);hub.append(head,nav,body);
+const welcome=el('div','tc-hub-welcome');welcome.append(el('strong','','선생님들의 기록으로 학교의 일상을 살펴봅니다.'),el('p','','올해의 참여 현황을 먼저 보고, 관심 있는 지역과 연구는 각각의 화면에서 더 자세히 읽을 수 있어요.'));
+panels.home.append(welcome,dashboard);panels.region.append(region);panels.history.append(historySection);
+const more=el('details','tc-hub-more');more.append(el('summary','','다음 천 개의 목소리와 조사 기간'),promise,deadline);dashboard.append(more);
+const features=el('section','tc-hub-feature-section'),cards=el('div','tc-hub-features');
+features.setAttribute('aria-label','함께 읽으면 좋은 연구');features.append(el('h3','','선생님들이 살펴볼 이야기'));
+for(const [tag,title,description] of [
+ ['2025년 · 병가와 회복','아픈 날, 마음 편히 쉬고 싶어서','아플 때 마음 편히 쉴 수 있는 분위기도 학교를 고를 때 살펴볼 주제입니다.'],
+ ['2026년 · 만족과 근무','좋은 학교와 머물고 싶은 학교 사이','만족과 계속근무의향을 서로 다른 질문으로 살펴봅니다.']
+]){
+ const card=el('article','tc-hub-feature'),action=el('button','tc-hub-link','연구 읽어보기');action.type='button';action.addEventListener('click',()=>activate('research',true));
+ card.append(el('small','',tag),el('strong','',title),el('p','',description),action);cards.append(card);
+}
+features.append(cards);panels.home.append(features);
+const trust=el('details','tc-hub-trust'),trustBody=el('div','tc-hub-trust-body');
+trust.append(el('summary','','이 숫자의 출처와 읽는 방법'),trustBody);
+trustBody.append(el('p','','응답 건수, 참여 학교 수, 학교별 공개 기록 수는 서로 다른 집계입니다. 자료마다 조사연도·집계일·분모를 확인해 주세요.'),el('p','','배구지수는 자발적 참여를 바탕으로 합니다. 관련성을 인과관계나 전국 전체 학교의 비율로 단정하지 않으며 비공개 응답은 공개하지 않습니다.'));
+const method=el('a','','자료 해석과 공개 기준');method.href='methodology.html';trustBody.append(method);hub.append(trust);
+const h2=document.getElementById('tc-history'),kicker=historySection.querySelector('.tc-kicker');
+const savedTitle=h2.textContent,savedKicker=kicker?.textContent||'';
+let active='home';
+function chooseInner(key){
+ const bs=archive.querySelectorAll('.tc-ha-tabs button');if(bs.length!==4)return;
+ const i=key==='research'?3:0;if(bs[i].getAttribute('aria-pressed')!=='true')bs[i].click();
+}
+function activate(key,hash){
+ if(!panels[key])key='home';active=key;hub.dataset.view=key;
+ keys.forEach(k=>{const chosen=k===key;panels[k].hidden=!chosen;tabs[k].setAttribute('aria-selected',String(chosen));tabs[k].tabIndex=chosen?0:-1;});
+ if(key==='research'||key==='history'){
+  panels[key].append(historySection);
+  historySection.classList.toggle('tc-hub-research-view',key==='research');
+  h2.textContent=key==='research'?'선생님들의 하루를 읽는 연구':savedTitle;
+  if(kicker)kicker.textContent=key==='research'?'OUR RESEARCH · 2023–2026':savedKicker;
+  chooseInner(key);
+ }
+ if(hash&&window.history?.replaceState)window.history.replaceState(window.history.state,'','#tc-hub-'+key);
+}
+keys.forEach(key=>tabs[key].addEventListener('click',()=>activate(key,true)));
+nav.addEventListener('keydown',event=>{
+ if(!['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;
+ event.preventDefault();const i=keys.indexOf(active);
+ const next=event.key==='Home'?0:event.key==='End'?keys.length-1:(i+(event.key==='ArrowRight'?1:-1)+keys.length)%keys.length;
+ activate(keys[next],true);tabs[keys[next]].focus();
+});
+new MutationObserver(()=>{if(active==='research'||active==='history')chooseInner(active);}).observe(archive,{childList:true});
+function fromHash(){
+ const h=location.hash;
+ if(h==='#tc-region-map-title'||h==='#tc-region-map'||h==='#tc-hub-region')return 'region';
+ if(h==='#tc-history-archive'||h==='#tc-ha-content'||h==='#tc-hub-research')return 'research';
+ if(h==='#tc-history'||h==='#tc-hub-history')return 'history';
+ return 'home';
+}
+activate(fromHash(),false);window.addEventListener('hashchange',()=>activate(fromHash(),false));
+})();
+</script><script>(()=>{const params=new URLSearchParams(location.search);
 const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.getElementById('backToSchool');a.href='school-report.html?school_id='+encodeURIComponent(id);a.textContent='학교 결과로 돌아가기'}})();</script>
 <script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>
 <script src="js/beagu-referral-form-v1.js?v=20261121-funnel1"></script>
