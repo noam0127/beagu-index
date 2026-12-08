@@ -1,4 +1,5 @@
 name: BAEGU release controller (admin approval)
+# DEV-0578: wake the existing MFA-approved Pages job d890d23a-2e6e-409c-93df-3d2e00b6a98b for six-CI verified immutable candidate e2932dd586fd5a39d6092572914e5f65a5063640; retain the single signed publisher.
 # DEV-0573: wake the normally MFA-approved queued job cc8fb00e for six-CI verified immutable candidate 0a4e81414f493885ea5114328d4f617b3ba58072; use a fresh run after duplicate-artifact protection stopped the prior attempt.
 # DEV-0575: wake the existing MFA-approved Pages job 32adb219-6b61-46cd-b948-7102e509a669 for six-CI verified immutable candidate 271ffcef06f8d272f1fd494e9c2fbbc54df926f7.
 # DEV-0572: wake the existing MFA-approved Pages job 1660e16d-a87e-41e4-ab45-272aeb5f21b1 for six-CI verified immutable candidate 4edc9ab268dc2def3a428ad9815bde4726f1c6c5.
