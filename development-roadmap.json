@@ -4689,6 +4689,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 211,
+      "version": "v1.35.20",
+      "name": "AI 상담을 세는 코트",
+      "scope": "AI 상담을 세는 코트 · 클립보드 복사 성공 이벤트만 기존 학교 이용 이벤트에 구분 기록 · 관리자에게 기간별 복사 성공 건수 표시 · 방문/학교 조회수 불변 · 인증 및 조사자료 보호",
+      "scope_type": "ai-consultation-copy-event-reuse",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/ai-prompt-copy-metrics-20261209",
+      "baseline_sha": "76c033ab2ddfea9674900e9d700be86c4a765b76",
+      "dependencies": [
+        "v1.34.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
