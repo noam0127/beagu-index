@@ -15,8 +15,8 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
 }
 function rename(button){
  if(!button)return;
- if(button.textContent.trim()==="학교체험")button.textContent="플레이";
- const label=button.getAttribute("aria-label");if(label?.includes("학교체험"))button.setAttribute("aria-label",label.replace("학교체험","플레이"));
+ if(["학교체험","플레이","PLAY"].includes(button.textContent.trim()))button.textContent="트로피 획득하기";
+ const label=button.getAttribute("aria-label");if(label&&/(학교체험|플레이|\bPLAY\b)/.test(label))button.setAttribute("aria-label",label.replace(/학교체험|플레이|\bPLAY\b/g,"트로피 획득하기"));
 }
 function card(node,snapshot){
  if(!node)return 0;rename(node.querySelector(".court-school-experience"));

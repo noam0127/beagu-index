@@ -33,6 +33,8 @@ const css=['styles/school-search-card-v1.css','styles/school-view-counts-v1.css'
   assert.equal(await card.locator('.school-view-number').textContent(),'3,218');
   assert.equal(await card.locator('.glory-points-value').textContent(),'128,450 P');
   assert.equal(await card.locator('.court-school-experience').getAttribute('href'),(tier?'teacher-run.html':'teacher-volleyball.html')+'?school_id=1234567');
+  assert.equal(await card.locator('.court-school-experience').textContent(),'트로피 획득하기');
+  assert.match(await card.locator('.court-school-experience').getAttribute('aria-label'),/트로피 획득하기/);
   assert.equal(await card.locator('.percentile-grid,.percentile-graph').count(),0);
   assert.equal(await card.locator('.glory-fact-value').first().textContent(),tier?'624명':'Lv.1+');
   if(tier){assert.equal(await card.locator('.school-detail').isVisible(),false);await card.locator('.glory-detail-trigger').click();assert.equal(await card.locator('.school-detail').isVisible(),true);}
