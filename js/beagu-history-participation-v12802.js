@@ -156,15 +156,17 @@ function renderCurrentParticipation(p){
   const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(value));
   function appendGroup(items,group,title,footnote){
    if(!items.length)return;
-   const section=make('section','tc-story-group'),list=make('ul','tc-story-list');section.dataset.storyGroup=group;section.setAttribute('aria-label',title);
+   const section=make('section','tc-story-group'),list=make('ul','tc-story-list'),sources=make('details','tc-story-sources'),sourceBody=make('div','tc-story-sources-body');section.dataset.storyGroup=group;section.setAttribute('aria-label',title);
+   sources.append(make('summary','','근거와 자료 안내'));
    section.append(make('p','tc-story-group-heading',title));shared.push('['+title+']');
    for(const [index,story] of items.entries()){
     const item=make('li','tc-story-item'),tag=make('span','tc-story-tag',storyLabels[story.kind]);tag.dataset.kind=story.kind;
-    item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',story.text),make('p','tc-story-evidence',story.evidence));
+    item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',story.text));
     list.append(item);
+    const source=make('div','tc-story-source');source.append(make('p','tc-story-source-title',story.title),make('p','tc-story-evidence',story.evidence));sourceBody.append(source);
     shared.push((index+1)+'. '+story.title+'\n'+storyLabels[story.kind]+'\n'+story.text+'\n'+story.evidence+'\n자료 연도: '+story.years.map(y=>y+'년').join(', '));
    }
-   section.append(list,make('p','tc-story-note',footnote));block.append(section);shared.push(footnote);
+   sourceBody.append(make('p','tc-story-note',footnote));sources.append(sourceBody);section.append(list,sources);block.append(section);shared.push(footnote);
   }
   if(!profiles.length&&!stories.length){
    block.append(make('p','tc-story-note',storiesState==='loading'?'지역의 기록을 살펴보고 있어요.':storiesState==='error'?'지역 이야기를 잠시 불러오지 못했어요.':region+'의 특징은 비교할 수 있는 기록이 더 모이면 전해 드릴게요.'));
