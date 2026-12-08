@@ -84,6 +84,7 @@ for(const [pathname,search,hash] of [
     window:{BEAGU_REFERRAL_FORM_CONFIG:{entryName:'entry.2096012680',formUrl:'https://docs.google.com/forms/d/e/FORM/viewform'}},
     document:{documentElement:{classList:{remove:()=>{throw Error('unexpected fallback')}}},getElementById:()=>null},
     location:loc,URLSearchParams,URL,crypto:crypto.webcrypto,
+    setTimeout,clearTimeout,AbortController,
     localStorage:{getItem:()=>null,setItem:()=>{}},
     fetch:async()=>({ok:true,json:async()=>({proof})}),
   });

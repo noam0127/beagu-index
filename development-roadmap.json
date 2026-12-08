@@ -4551,6 +4551,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 205,
+      "version": "v1.34.06",
+      "name": "방문을 잇는 코트",
+      "scope": "방문을 잇는 코트 · 방문 수집 인증 대기 복구 · 추천링크 재시도와 이동 기록 보완 · 추천 응답 복구 중단 방지 · 관리자 실제 저장 현황",
+      "scope_type": "visit-referral-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/visit-referral-recovery-20261208",
+      "baseline_sha": "e2932dd586fd5a39d6092572914e5f65a5063640",
+      "dependencies": [
+        "v1.34.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

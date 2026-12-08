@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.05",
-  "name": "다시 잇는 학교",
-  "summary": "다시 잇는 학교 · 재외한국학교 조회 누락 복구 · 최신 조회 실패와 과거 자료 분리 · 조사 기록 표시 및 실제 기록 연도 우선 선택",
-  "branch": "fix/overseas-records-20261208",
+  "version": "v1.34.06",
+  "name": "방문을 잇는 코트",
+  "summary": "방문을 잇는 코트 · 방문 수집 인증 대기 복구 · 추천링크 재시도와 이동 기록 보완 · 추천 응답 복구 중단 방지 · 관리자 실제 저장 현황",
+  "branch": "fix/visit-referral-recovery-20261208",
   "baseline": {
-    "version": "v1.34.04",
-    "sha": "0a4e81414f493885ea5114328d4f617b3ba58072"
+    "version": "v1.34.05",
+    "sha": "e2932dd586fd5a39d6092572914e5f65a5063640"
   },
-  "scope_type": "overseas-school-history-recovery",
+  "scope_type": "visit-referral-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
