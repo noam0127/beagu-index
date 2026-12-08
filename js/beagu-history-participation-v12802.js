@@ -72,6 +72,12 @@ function renderRepeat(p,d){
  d.years.forEach(y=>line(a,y.year+'년',number(y.firstPublishedSchools),y.firstPublishedSchools,max));
 }
 function renderResearch(p,d){
+ heading(p,'선생님의 하루를 읽는 연구');
+ if(window.BeaguResearchStories?.mount)window.BeaguResearchStories.mount(p);
+ const legacy=make('details','tc-rs-legacy'),summary=make('summary','','2025년 핵심 분석 더 보기'),body=make('div','tc-rs-legacy-body');
+ summary.append(make('span','tc-rs-legacy-description','2025년 설문 응답 '+number(d.research.sourceRows,'건')+' · 학교만족도와 교직문화'));
+ if(!window.BeaguResearchStories?.mount)legacy.open=true;
+ legacy.append(summary,body);p.append(legacy);p=body;
  const r=d.research;heading(p,'2025년 교직문화 핵심 분석','2025년 설문 응답 '+number(r.sourceRows,'건')+' · '+r.method);
  const total=sum(r.satisfaction),high=r.satisfaction[0]+r.satisfaction[1];
  r.topics.forEach((t,i)=>{
