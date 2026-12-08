@@ -23,3 +23,13 @@
 6. 현재 운영판을 다시 대조하고 새 후보에 필요한 기존 CI/권한/서버·브라우저 검증. Edge 운영 readback 대조 및 중앙 승인된 경로로 순차 반영. draft 상태에서 발행/자동 종료 금지.
 
 운영 상태를 변경하지 않은 개발 착수 체크포인트다. 이 문서는 완전 통제 또는 배포 성공을 증명하지 않는다.
+
+
+## 2차 체크포인트 (2026-12-08)
+- 운영 baseline 재확인: v1.34.06.02 / 76d4044a330ef7c63dbbc6dea38224bf000f32d0. 라우팅 원장 revision 1~2 모두 survey-open; 운영 상태 변경 없음.
+- 두 등록부의 설문 관련 16행 및 별도 Forms 4행에서 편집 ID 후보 중복 제거. Google Drive metadata 직접 확인: 7/7 Google Forms, owner 권한 및 공유관리 가능. 2023 초등, 2024 초등(파일 제목상 사본), 2025 초등·중등·시범·문항조사, 2026 본조사. 2024 실제 배포 원본 여부는 별도 검증. 편집권한과 응답 공개/접수 상태는 동일하지 않다. MASTER 설문 기록 분류: 단축 10, 편집 4, 제출 1, 기타 1. 10개 단축과 양식 ID 대응, 이메일 신청 양식, 나머지 응답 링크의 소유·접수·종료 문구 실측 미완료.
+- 신규 추천 발급은 현재 routing policy 조회 실패/홈 연결/종료/개별 비설문 시 중단 후보. 기존 소유권 검증·기존 프로필 읽기·검증된 실적을 통한 승급 경로 유지. 기존 저장 링크는 유효하며 클라이언트 공유 기능만 비활성. 정책 조회와 발급 DB mutation 간 동시성 원자성은 아직 보장하지 않으므로 실제 운영 전 transaction-level guard 또는 동등 검증 필요.
+- ingest는 서명 검증 후 제출 시각 당시 정책 revision을 조회. 명시적인 survey-closed 시기의 제출만 terminal no-credit(HTTP200) 처리하여 복구 checkpoint를 멈추지 않음. 최초 revision 전 제출은 이전 수집기간 보존, 정책 조회 오류는 HTTP503. 일반 설문 답변 접수·공개와는 별개이며 원본 삭제 없음.
+- 신규 owner-only Apps Script helper scripts/beagu-form-link-control.gs: private Script Properties로 기존 두 등록부 접근, 단축 주소 리디렉션 및 편집/응답 URL 매칭, Form ID별 dedup, 실제 접수·게시·종료 문구 확인, 승인된 목적/연도/공개 응답 URL이 일치할 때만 명시적 per-form message-only/close. 이메일 신청/미승인 양식 제외, 예전 상태 대조 및 읽기 후 재검증. 자동 트리거/공개 웹앱 없음. 미설치 및 실환경 미실행.
+- exact candidate e7e89fc296117892375f3db92932e9cf72bc0c02의 파일 직접 재조회 후 격리 JS fixture 37 assertions PASS (JS 구문, 모의 Forms 읽기·변경 보호, policy 모드, 제출시각별 종료, 신규 발급 static guards). 이 검증은 해당 SHA 및 시험 범위에서만 인정. 실제 Edge/Forms 및 기존 전체 CI 아님.
+- 다음 작업: 실제 원본 FormApp read-only 결과(편집 링크 대조/접수/문구/단축 alias)를 권한 있는 환경에서 확보, 관리자 화면으로 안전하게 최소 상태를 연결; 외부 69개 코드별 실제 적용 검증; exact SHA 재검증 및 중앙 승인.
