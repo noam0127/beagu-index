@@ -893,6 +893,52 @@ function beagu26SendQuestionSnapshot(payload,secret,force=false) {
   props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
   return true;
 }
+// Preserve private review sheets while skipping redundant million-cell writes.
+// A missing/mismatched sheet or a partial write always forces a full reconciliation.
+// At least once every 24 hours, rewrite even unchanged data to repair manual edits.
+function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows){
+  const columns=['학교ID','문항','하위문항번호','선택응답수','검증불가수','보기별빈도_JSON','시각합계_분','학교매칭','공개상태'];
+  const reviewHeaders=['원본행번호','학교ID','문항','하위문항번호','검수유형','집계상태'];
+  const props=PropertiesService.getScriptProperties();
+  const key='BEAGU_2026_REVIEW_SHEETS_ACK_V1';
+  // Private QA signals must contribute to the fingerprint even when the
+  // published school aggregates themselves have not changed.
+  const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    JSON.stringify([payload.schools,reviewRows]),Utilities.Charset.UTF_8)
+    .map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+  const now=Date.now(),totalQuestions=payload.schools.reduce((n,s)=>n+s.questions.length,0);
+  const tabName='2026_문항별_검수대기',reviewName='2026_전문항_기타_검수대기';
+  const existing=master.getSheetByName(tabName),existingReview=master.getSheetByName(reviewName);
+  const ready=(sheet,headers,count)=>{
+    if(!sheet||sheet.getLastRow()!==count+1)return false;
+    const actual=sheet.getRange(1,1,1,headers.length).getDisplayValues()[0];
+    return headers.every((name,i)=>actual[i]===name);
+  };
+  let ack=null;try{ack=JSON.parse(props.getProperty(key)||'null');}catch(_){}
+  if(ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&
+    ack.at<=now&&now-ack.at<24*3600000&&
+    ready(existing,columns,totalQuestions)&&ready(existingReview,reviewHeaders,reviewRows.length)){
+    Logger.log('BEAGU26_PRIVATE_REVIEW_UNCHANGED');
+    return false;
+  }
+  // Sheets writes are not transactional. Keep the marker cleared until BOTH
+  // sheets are written; any partial failure is retried by the next run.
+  props.deleteProperty(key);
+  const tab=existing||master.insertSheet(tabName);
+  tab.getRange(1,1,1,columns.length).setValues([columns]);
+  const rows=[];
+  payload.schools.forEach(s=>s.questions.forEach(q=>rows.push([
+    s.school_id,q.id,q.row,q.valid,q.invalid,JSON.stringify(q.counts),
+    q.minutes_sum,s.school_match_status,'WITHHELD'])));
+  replaceBody(tab,rows,columns.length);
+  const review=existingReview||master.insertSheet(reviewName);
+  review.getRange(1,1,1,reviewHeaders.length).setValues([reviewHeaders]);
+  replaceBody(review,reviewRows,reviewHeaders.length);
+  props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
+  Logger.log('BEAGU26_PRIVATE_REVIEW_REFRESHED');
+  return true;
+}
+
 function refreshBeagu2026QuestionResults(snapshot) {
   const lock=snapshot?null:LockService.getScriptLock();
   if(lock&&!lock.tryLock(30000))throw Error('질문별 집계 실행 중');
@@ -901,16 +947,7 @@ function refreshBeagu2026QuestionResults(snapshot) {
     const {reviewRows, ...payload}=beagu26BuildResults(values,schools,BEAGU26_QUESTION_CATALOG);
     payload.snapshot_at=startedAt;
     const master=SpreadsheetApp.openById(BEAGU26.destinationId);
-    const tab=master.getSheetByName('2026_문항별_검수대기')||master.insertSheet('2026_문항별_검수대기');
-    const columns=['학교ID','문항','하위문항번호','선택응답수','검증불가수','보기별빈도_JSON','시각합계_분','학교매칭','공개상태'];
-    tab.getRange(1,1,1,columns.length).setValues([columns]);
-    const rows=[];
-    payload.schools.forEach(s=>s.questions.forEach(q=>rows.push([s.school_id,q.id,q.row,q.valid,q.invalid,JSON.stringify(q.counts),q.minutes_sum,s.school_match_status,'WITHHELD'])));
-    replaceBody(tab,rows,columns.length);
-    const review=master.getSheetByName('2026_전문항_기타_검수대기')||master.insertSheet('2026_전문항_기타_검수대기');
-    const reviewHeaders=['원본행번호','학교ID','문항','하위문항번호','검수유형','집계상태'];
-    review.getRange(1,1,1,reviewHeaders.length).setValues([reviewHeaders]);
-    replaceBody(review,reviewRows,reviewHeaders.length);
+    beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
     // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
