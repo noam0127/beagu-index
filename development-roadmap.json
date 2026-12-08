@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.06.05",
+      "name": "흔적을 잇는 코트",
+      "scope": "흔적을 잇는 코트 · 추천 설문 이동 기록을 명시적 CORS keepalive로 전송 · no-referrer 유지 · 증명 발급·승급·서명·접근 보호 불변",
+      "scope_type": "referral-handoff-cors",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/referral-handoff-cors-20261208",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
