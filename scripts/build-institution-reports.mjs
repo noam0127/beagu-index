@@ -131,14 +131,42 @@ export function html(report){
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(report.title)} | 배구지수</title><meta name="description" content="${esc(report.title+" — "+report.asOf+" 기준 확인된 기록, 개선 계획 및 연구의 해석 한계")}"><link rel="canonical" href="${esc(report.canonical)}"><meta name="robots" content="index,follow"><link rel="alternate" type="application/json" href="${esc(report.canonical.replace(/\.html$/,".json"))}"><style>body{margin:0 auto;padding:1.25rem;max-width:52rem;font:17px/1.75 system-ui,sans-serif;color:#203249;background:#fff}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.35}h2{font-size:1.25rem}section{border-top:1px solid #dce3ed;margin:1.3rem 0;padding-top:.5rem}a{color:#164d9b}p,li{overflow-wrap:anywhere}small{color:#52647b}@media(prefers-color-scheme:dark){body{background:#142132;color:#e8f0f9}a{color:#b3d5ff}}</style></head><body><header><a href="/culture-reports.html">배구지수 교직문화리포트</a> · <a href="/agents/institution-reports/index.html">맞춤 보고서 목록</a></header><main><h1>${esc(report.title)}</h1><p><small>배구지수 자체 발행 · ${esc(report.asOf)} · 비공식 개선 제안</small></p>${para(report.disclosure)}${report.sections.map(s=>`<section><h2>${esc(s.heading)}</h2>${s.body.map(para).join("")}</section>`).join("")}<section><h2>연결된 기관·학교 보고서</h2>${links(report.links)}</section><section><h2>자료 출처 및 정정</h2>${links(report.sources)}<p>근거의 변경이나 정정이 필요한 경우 <a href="/faq.html">배구지수 문의 안내</a>를 확인하세요. 공개 기록 기준: ${esc(report.sourceRevision.history)} · 2026 참여판 ${esc(report.sourceRevision.participation2026)}.</p></section></main></body></html>\n`;
 }
+
+export function samePublicCertificate(a,b){
+ const valid=c=>c?.year===2026&&c.scope==="public_valid_school_participation_v1"&&c.status==="complete"&&typeof c.revision==="string"&&/^[a-f0-9]{32}$/.test(c.revision)&&Array.isArray(c.schoolIds)&&c.schoolIds.length>0&&c.schoolIds.every(id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id))&&new Set(c.schoolIds).size===c.schoolIds.length;
+ return valid(a)&&valid(b)&&a.revision===b.revision&&JSON.stringify([...a.schoolIds].sort())===JSON.stringify([...b.schoolIds].sort());
+}
+const reportUrlForIndex=()=>"https://baeguindex.com/agents/institution-reports/index.html";
+export function verifyReportFiles(built,readText){
+ const urls=new Set(built.reports.map(r=>r.canonical)),keys=new Set();let htmlFiles=0,jsonFiles=0;
+ if(urls.size!==built.reports.length||built.manifest.total!==built.reports.length)throw Error("REPORT_OUTPUT_COUNT_MISMATCH");
+ for(const report of built.reports){
+  if(!/^(?:school\/[A-Z0-9]{7}|office\/[a-f0-9-]+|region\/[a-f0-9-]+|national|ministry)$/.test(report.key)||keys.has(report.key))throw Error("REPORT_OUTPUT_KEY_INVALID");
+  keys.add(report.key);
+  if(!report.links.every(l=>urls.has(l.url)))throw Error("REPORT_OUTPUT_LINK_MISMATCH "+report.key);
+  if(readText(report.key+".json")!==JSON.stringify(report,null,2)+"\n")throw Error("REPORT_OUTPUT_JSON_MISMATCH "+report.key);
+  jsonFiles++;
+  if(readText(report.key+".html")!==html(report))throw Error("REPORT_OUTPUT_HTML_MISMATCH "+report.key);
+  htmlFiles++;
+ }
+ const index=JSON.parse(readText("index.json"));
+ if(index.total!==built.manifest.total||index.sourceRevision!==built.manifest.sourceRevision||index.allReports.length!==urls.size||new Set(index.allReports.map(r=>r.url)).size!==urls.size||!index.allReports.every(r=>urls.has(r.url)))throw Error("REPORT_OUTPUT_INDEX_MISMATCH");
+ const locs=[...readText("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ if(locs.length!==urls.size+1||new Set(locs).size!==locs.length||!locs.includes(reportUrlForIndex())||locs.some(url=>url!==reportUrlForIndex()&&!urls.has(url)))throw Error("REPORT_OUTPUT_SITEMAP_MISMATCH");
+ return {reportCount:keys.size,htmlFiles,jsonFiles,sitemapUrls:locs.length,brokenInternalLinks:0};
+}
+
 const here=fileURLToPath(import.meta.url);
 if(process.argv[1]&&path.resolve(process.argv[1])===here){
  const arg=(name)=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
- const root=path.resolve(arg('--root')||process.cwd()), input=arg('--participation'), asOf=arg('--as-of'), out=arg('--out');
- if(!input||!asOf||!out)throw Error('Usage: node scripts/build-institution-reports.mjs --participation <public certificate JSON> --as-of YYYY-MM-DD --out <new output directory>');
+ const root=path.resolve(arg('--root')||process.cwd()), input=arg('--participation'), recheck=arg('--recheck-participation'), asOf=arg('--as-of'), out=arg('--out');
+ if(!input||!recheck||!asOf||!out)throw Error('Usage: node scripts/build-institution-reports.mjs --participation <public certificate JSON> --recheck-participation <independently refreshed public certificate JSON> --as-of YYYY-MM-DD --out <new output directory>');
+ if(path.resolve(input)===path.resolve(recheck))throw Error('PUBLIC_CERTIFICATE_RECHECK_REQUIRED');
  const target=path.resolve(out);if(fs.existsSync(target))throw Error('OUTPUT_EXISTS_USE_FRESH_DIRECTORY');
  const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));const paths=["data/public-compare-school-directory-v1.json","data/public-2023-2025-school-records-v2.json","data/public-school-basics-2026-v1.json","data/research-stories-v1.json","data/regional-culture-stories-v1.json","data/history-participation-v12802.json"];
- const built=buildReports(...paths.map(p=>read(path.join(root,p))),read(input),asOf,read(path.join(root,"data/public-lv0-percentiles-v1.2.json")));
+ const certificate=read(input),freshCertificate=read(recheck);
+ if(!samePublicCertificate(certificate,freshCertificate))throw Error("PUBLIC_CERTIFICATE_CHANGED_REBUILD_REQUIRED");
+ const built=buildReports(...paths.map(p=>read(path.join(root,p))),freshCertificate,asOf,read(path.join(root,"data/public-lv0-percentiles-v1.2.json")));
  const write=(p,s)=>{const file=path.join(target,p);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,s,'utf8')};
  for(const report of built.reports){write(report.key+'.html',html(report));write(report.key+'.json',JSON.stringify(report,null,2)+'\n')}
  const list=built.reports.filter(r=>r.level==='province'||r.level==='national'||r.level==='ministry');
@@ -146,8 +174,15 @@ if(process.argv[1]&&path.resolve(process.argv[1])===here){
  write('index.json',JSON.stringify(index,null,2)+'\n');
  // Compact link registry: only generated, publicly accessible report paths, no survey values.
  const linkRegistry={schema:"beagu.institution-report-links.v1",targetYear:2027,schools:built.reports.filter(r=>r.level==="school").map(r=>r.schoolCode),offices:built.reports.filter(r=>r.level==="office").map(r=>[r.region,r.name,r.key]),regions:built.reports.filter(r=>r.level==="province").map(r=>[r.region,r.name,r.key])};
- write('links.json',JSON.stringify(linkRegistry)+'\n');
+ // The link registry is written only after validating the complete output tree.
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  write('index.html','<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027학년도 전국 맞춤 교직문화 개선 보고서 | 배구지수</title><link rel="canonical" href="https://baeguindex.com/agents/institution-reports/index.html"></head><body><main><h1>2027학년도 전국 맞춤 교직문화 개선 보고서</h1><p>배구지수 자체 발행 · 비공식 개선 제안 · '+esc(asOf)+'</p><p>단위학교와 교육지원청은 시도별 보고서에서 찾을 수 있습니다. 미검증 기관명·관할은 발행 전 확인합니다.</p><ul>'+list.map(r=>'<li><a href="'+esc(r.canonical)+'">'+esc(r.title)+'</a></li>').join('')+'</ul><p><a href="/culture-reports.html">교직문화 리포트</a></p></main></body></html>');
- console.log(JSON.stringify(built.manifest));
+ const xmlEscape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
+ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[reportUrlForIndex(),...built.reports.map(r=>r.canonical)].map(url=>'<url><loc>'+xmlEscape(url)+'</loc></url>').join('\n')+'\n</urlset>\n');
+ // Validate real on-disk JSON/HTML against the exact generator, before exposing links.
+ const audit=verifyReportFiles(built,p=>fs.readFileSync(path.join(target,p),'utf8'));
+ if(audit.reportCount!==built.manifest.total)throw Error('REPORT_OUTPUT_COUNT_MISMATCH');
+ write('links.json',JSON.stringify(linkRegistry)+'\n');
+ write('build-audit.json',JSON.stringify({...audit,status:'candidate-not-published',sourceRevision:freshCertificate.revision,targetYear:2027},null,2)+'\n');
+ console.log(JSON.stringify({...built.manifest,outputAudit:audit}));
 }
