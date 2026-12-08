@@ -87,7 +87,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  assert.doesNotMatch(culture,/beagu-culture-board-public-v1\.js/);
  const cultureFeed=read('js/beagu-culture-magazine-v1.js');
  assert.match(cultureFeed,/publications\/human\/index\.json/);
- assert.match(cultureFeed,/audience\s*===?\s*['"]human['"]/);
+ assert.match(cultureFeed,/index\.audience!=='human'/);
  assert.doesNotMatch(cultureFeed,/agents\/editorials|raw_question|beagu-2026-private-qa/);
  assert.match(cultureFeed,/articleSlug|ownDetail|fetchJson/);
  const cultureCatalog=JSON.parse(read('data/culture-magazine-v1.json'));
