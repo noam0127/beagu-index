@@ -76,6 +76,8 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ // Exact reviewed home trophy CTA stylesheet cache revision; retain all prior byte comparisons.
+ if(!game&&compare(v,'v1.34.09.01')>=0&&h.includes('styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-key1"'))h=reverseExact(h,[['styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-key1"','styles/beagu-game-medals-v12304.css?v=12312-r7"']]);
  // Reviewed school CTA patch: reverse only the two exact home asset cache keys.
  // Retain the historical exact-byte comparison and duplicate rejection.
  if(!game&&compare(v,'v1.34.09.01')>=0&&h.includes('js/school-search-card-v1.js?v=13104-r3-trophy-cta2"'))h=reverseExact(h,[

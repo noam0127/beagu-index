@@ -382,6 +382,14 @@ const server=http.createServer((req,res)=>{
     await page.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
     await page.locator('#mainContent').waitFor({state:'visible'});
     strictAssert.equal(await page.locator('#schoolName').innerText(),'검증초등학교');
+     if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.34.09.01')>=0){
+      const trophy=page.locator('#reportExperienceLink');await trophy.waitFor({state:'visible'});
+      strictAssert.equal(await trophy.textContent(),'트로피받기');
+      strictAssert.equal(await trophy.getAttribute('href'),'teacher-volleyball.html?school_id=7003900');
+      const key=await trophy.evaluate(n=>{const s=getComputedStyle(n),r=document.createRange();r.selectNodeContents(n);return {background:s.backgroundImage,bottom:s.borderBottomWidth,color:s.color,cursor:s.cursor,whiteSpace:s.whiteSpace,lines:r.getClientRects().length};});
+      strictAssert.match(key.background,/linear-gradient/);strictAssert.equal(key.bottom,'3px');strictAssert.equal(key.color,'rgb(20, 88, 59)');strictAssert.equal(key.cursor,'pointer');strictAssert.equal(key.whiteSpace,'nowrap');strictAssert.equal(key.lines,1);
+      console.log('PASS detail trophy CTA visual and single line '+width+'px');
+     }
     await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    const jumps=page.locator('#reportDetailJumps');
    const guided=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.24.00')>=0;
