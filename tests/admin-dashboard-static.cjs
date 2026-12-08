@@ -70,5 +70,6 @@ assert.equal(pulse.collectorStatus({hourly_monitor:{checked_at:"2026-12-08T00:00
 const manifest=JSON.parse(file("release-candidate.json"));
 const releaseInfo=JSON.parse(file("release-info.json"));
 assert.equal(manifest.version,releaseInfo.version,"Candidate manifest and release info must match");
-assert.match(manifest.summary,/운영관제/);
+assert.equal(manifest.summary,releaseInfo.changes[0],"Candidate summary must match current release history");
+assert.ok(releaseInfo.changes.some(change=>/살피는 코트 · 관리자 운영관제 6대 지표/.test(change)),"Preserve the operations monitoring release history");
 console.log("PASS: admin dashboard syntax, MFA gating, user metrics, private aggregation, and unlisted public navigation");

@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.06.05",
+      "name": "연구를 이어 읽는 코트",
+      "scope": "연구를 이어 읽는 코트 · Lv.2 AI 상담 프롬프트와 공개 연구 자료원 일치 · 2023~2026 횡단연구 12개·학교 단위 잠정 비교 4개 AI용 원문 제공 · 공개 자료 검색·인용 경로 연결 및 접근 제한 유지",
+      "scope_type": "public-ai-research-discovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/ai-research-source-sync-20261208",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
