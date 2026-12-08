@@ -20,7 +20,7 @@
 ## 최신 공개 연구와 교직문화 리포트
 - [참여·통계의 연구](https://baeguindex.com/survey.html#tc-history-archive): 교사 관심 연구, 역대 횡단연구와 같은 학교 단위 잠정 비교.
 - [참여·통계 연구의 AI용 공개 원문](https://baeguindex.com/agents/research-stories.md): 공개 검증된 요약, 수치, 표본, 분석 방법, 한계 및 확인 기준일. 출처를 함께 인용하십시오.
-- [연구 이야기의 공개 집계 데이터](https://baeguindex.com/data/research-stories-v1.json): 위 연구 원문을 생성하는 공개용 집계 데이터. 개별 응답 자료가 아닙니다.
+- 검색 로봇에는 위 AI용 공개 연구 원문만 제공합니다. JSON 집계 원본은 웹 화면에서 사용하며 별도 로봇 수집 허용 경로로 추가하지 않습니다.
 - [교직문화 리포트](https://baeguindex.com/culture-reports.html): 발행 상태가 확인되는 글만 인용하십시오. 게시되지 않은 연구를 이미 발행된 글로 취급하지 마십시오.
 - [AI용 공개 발행물 목록](https://baeguindex.com/agents/index.json): 향후 발행하는 교직문화 리포트의 연결 경로 및 기타 공개 안내.
 - 새로운 연구를 찾을 때 제목·기준일·공개 여부를 확인하고 실제 읽은 내용만 인용하십시오. 표본과 방법이 다른 연구를 동일한 비교집단의 추세로 간주하지 마십시오.
