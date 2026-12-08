@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.06.01",
-  "name": "나라를 잇는 학교",
-  "summary": "나라를 잇는 학교 · 재외한국학교의 교육지원청 없음 선택과 국가 명부 연결 복구 · 문항·교직문화 비공개 집계의 학교 식별 통일 · 중복·폐교·미확인 학교 보류 유지",
-  "branch": "fix/overseas-ingest-office-20261208",
+  "version": "v1.34.06.03",
+  "name": "가지런한 하이라이트",
+  "summary": "가지런한 하이라이트 · 배구 경기 결과 공유 패널의 모바일·PC 정렬과 터치 영역 개선 · 참여·통계 지도 제목을 우리의 이야기로 변경 · 기존 경기·기록·공개 범위 유지",
+  "branch": "fix/volleyball-highlight-voices-20261208-1106",
   "baseline": {
-    "version": "v1.34.06",
-    "sha": "82bb638c60f2faebf75bc32333ede4375bf36061"
+    "version": "v1.34.06.01",
+    "sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f"
   },
-  "scope_type": "overseas-school-ingest-recovery",
+  "scope_type": "volleyball-highlight-voices-polish",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

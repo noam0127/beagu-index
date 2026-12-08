@@ -4597,6 +4597,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 207,
+      "version": "v1.34.06.03",
+      "name": "가지런한 하이라이트",
+      "scope": "가지런한 하이라이트 · 배구 경기 결과 공유 패널의 모바일·PC 정렬과 터치 영역 개선 · 참여·통계 지도 제목을 우리의 이야기로 변경 · 기존 경기·기록·공개 범위 유지",
+      "scope_type": "volleyball-highlight-voices-polish",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/volleyball-highlight-voices-20261208-1106",
+      "baseline_sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f",
+      "dependencies": [
+        "v1.34.06.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
