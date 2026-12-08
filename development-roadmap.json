@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.10",
+      "name": "이어지는 목소리",
+      "scope": "이어지는 목소리 · 기존 개인 추천링크에 관리자 조사 종료·홈페이지 유입 정책 적용 · 종료 후 Google Forms 직접 주소 안내 · 기존 추천 실적 보존",
+      "scope_type": "referral-survey-closure",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/referral-survey-closure-20261208",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -78,6 +78,17 @@
       });
       const {res, data} = await Promise.race([request, deadline]);
       if (currentAttempt !== attempt || redirected) return;
+      if (res.ok && data.destination !== undefined) {
+        // Fixed same-site targets only. Do not forward the referral code or
+        // record a survey handoff when the administrator has redirected traffic.
+        const target = data.destination === 'home' ? 'https://baeguindex.com/'
+          : data.destination === 'game' ? 'https://baeguindex.com/teacher-volleyball.html' : null;
+        if (!target) throw Error('REFERRAL_DESTINATION_INVALID');
+        redirected = true;
+        try { location.replace(target); }
+        catch (error) { redirected = false; throw error; }
+        return;
+      }
       if (!res.ok || typeof data.proof !== 'string' ||
           !/^BR1\.[a-f0-9]{64}\.[a-f0-9-]{36}\.\d{10}\.[a-f0-9]{64}$/.test(data.proof))
         throw Error('CHECKIN_UNAVAILABLE');

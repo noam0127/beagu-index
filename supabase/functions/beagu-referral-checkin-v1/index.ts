@@ -10,6 +10,19 @@ const hex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, '0')).
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   {auth:{persistSession:false,autoRefreshToken:false}});
+// Reuse the administrator's existing route policy; never accept client destinations.
+// A non-survey route never mints a recommendation proof.
+function referralDestination(config: any) {
+  if (!config || config.schema !== 1 || !config.routes ||
+      !['home','survey','game'].includes(config.routes.survey)) return null;
+  switch (config.mode) {
+    case 'survey-open': return 'survey';
+    case 'home':
+    case 'survey-closed': return 'home';
+    case 'individual': return config.routes.survey;
+    default: return null;
+  }
+}
 const shortPattern=/^[A-Za-z0-9_-]{8}$/;
 const shaPattern = /^[0-9a-f]{64}$/;
 async function mac(message: string) {
@@ -50,8 +63,7 @@ Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response(null,{status:204,headers:headersFor(origin)});
   if (req.method !== 'POST') return json(origin,405,{error:'METHOD_NOT_ALLOWED'});
   if (origin && !originAllowlist.has(origin)) return json(origin,403,{error:'ORIGIN_NOT_ALLOWED'});
-  if (Deno.env.get('BEAGU_REFERRAL_CHECKIN_ENABLED') !== 'true' || secret.length < 32)
-    return json(origin,503,{error:'REFERRAL_NOT_READY'});
+  const checkinEnabled = Deno.env.get('BEAGU_REFERRAL_CHECKIN_ENABLED') === 'true' && secret.length >= 32;
   if ((Number(req.headers.get('content-length'))||0)>512)
     return json(origin,413,{error:'TOO_LARGE'});
   let body:Record<string,unknown>;
@@ -63,6 +75,7 @@ Deno.serve(async req => {
   if (!body || typeof body!=='object' || Array.isArray(body))
     return json(origin,400,{error:'INVALID_REQUEST'});
   if (body.action==='handoff') {
+    if (!checkinEnabled) return json(origin,503,{error:'REFERRAL_NOT_READY'});
     // Best-effort "attempted redirect" signal, never proof of Google Form load.
     if(typeof body.proof!=='string')return json(origin,400,{error:'INVALID_REQUEST'});
     const match=proofPattern.exec(body.proof);
@@ -82,6 +95,13 @@ Deno.serve(async req => {
      typeof body.respondent!=='string'||!uuid.test(body.respondent))
     return json(origin,400,{error:'INVALID_REQUEST'});
   try {
+    // One read of the existing policy; no extra browser request, table, or endpoint.
+    const {data: policy, error: policyError} = await db.from('beagu_link_policy_revisions_v1')
+      .select('config').order('revision',{ascending:false}).limit(1).maybeSingle();
+    const destination = policyError ? null : referralDestination(policy?.config);
+    if (!destination) return json(origin,503,{error:'REFERRAL_POLICY_UNAVAILABLE'});
+    if (destination !== 'survey') return json(origin,200,{destination});
+    if (!checkinEnabled) return json(origin,503,{error:'REFERRAL_NOT_READY'});
     // A proof binds a *browser visitor id*, not a verified individual.
     // It is only an anti-replay hint; it does not establish teacher identity.
     const exp=Math.floor(Date.now()/1000)+24*60*60;
