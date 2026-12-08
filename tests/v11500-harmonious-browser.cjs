@@ -73,6 +73,7 @@ const server=http.createServer((req,res)=>{
     }
     if([390,1280].includes(width)){
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
+     strictAssert.equal(stories.schema,2,'regional profiles share the existing static request');
      strictAssert.equal(stories.regions.length,17,'all regional story records');
      await page.setViewportSize({width:storyWidth,height:900});
      try{
@@ -80,28 +81,51 @@ const server=http.createServer((req,res)=>{
       await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
       strictAssert.deepEqual(await map.locator('.tc-map-side > .tc-map-card > .tc-map-card-title').allTextContents(),['우리 지역은 어떨까요?','올해 함께 기록한 학교'],'region card before national card');
       strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.dataset.region))).sort(),stories.regions.map(r=>r.region).sort(),'map and stories cover the same 17 regions');
-      const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(stories.asOf));
+      const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(value));
+      await page.evaluate(()=>{window.__regionalClipboardDescriptor=Object.getOwnPropertyDescriptor(navigator,'clipboard');window.__regionalCopyWrites=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__regionalCopyWrites.push(value);}}});});
+      let copyCount=0;
       for(const region of stories.regions){
-       strictAssert.ok(region.stories.length>=2&&region.stories.length<=5,region.region+' two to five supported stories');
+       strictAssert.ok(region.profileStories.length<=8&&region.stories.length>=3&&region.stories.length<=6,region.region+' supported profile and culture counts');
+       const visibleStories=[...region.profileStories,...region.stories];
        await select.selectOption(region.region);
-       await page.waitForFunction(expected=>document.querySelectorAll('#tc-region-map .tc-story-item').length===expected,region.stories.length);
+       await page.waitForFunction(expected=>document.querySelectorAll('#tc-region-map .tc-story-item').length===expected,visibleStories.length);
        strictAssert.equal(await map.locator('.tc-map-shape[aria-pressed="true"]').getAttribute('data-region'),region.region,'selection synchronized');
-       strictAssert.deepEqual(await map.locator('.tc-story-title').allTextContents(),region.stories.map(s=>s.title),region.region+' actual titles');
-       strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),region.stories.map(s=>s.text),region.region+' actual explanation');
-       strictAssert.deepEqual(await map.locator('.tc-story-evidence').allTextContents(),region.stories.map(s=>s.evidence),region.region+' exact comparison evidence');
+       strictAssert.deepEqual(await map.locator('.tc-story-group').evaluateAll(es=>es.map(e=>e.dataset.storyGroup)),[...(region.profileStories.length?['profile']:[]),'culture'],region.region+' school profile before culture');
+       strictAssert.deepEqual(await map.locator('.tc-story-title').allTextContents(),visibleStories.map(s=>s.title),region.region+' actual titles');
+       strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),visibleStories.map(s=>s.text),region.region+' actual explanation');
+       strictAssert.deepEqual(await map.locator('.tc-story-evidence').allTextContents(),visibleStories.map(s=>s.evidence),region.region+' exact comparison evidence');
        const storyText=await map.locator('.tc-story-block').innerText();
-       strictAssert.ok(storyText.includes('특징 집계일 '+date),'story aggregate date');
+       strictAssert.ok(storyText.includes('교직문화 특징 집계일 '+date(stories.asOf)),'culture aggregate date');
+       if(region.profileStories.length)strictAssert.ok(storyText.includes(stories.profileNote)&&storyText.includes('학교·교원 특징 집계일 '+date(stories.profileAsOf)),'profile scope and aggregate date');
        if(region.note)strictAssert.ok(storyText.includes(region.note),region.region+' sample note');
-       strictAssert.ok(await map.locator('.tc-story-block,.tc-story-item').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),region.region+' story overflow '+storyWidth+'px');
+       strictAssert.ok(await map.locator('.tc-story-block,.tc-story-item,.tc-story-actions').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),region.region+' story overflow '+storyWidth+'px');
+       await map.locator('button.tc-story-action').click();
+       await page.waitForFunction(n=>window.__regionalCopyWrites.length===n,++copyCount);
+       const copied=await page.evaluate(()=>window.__regionalCopyWrites.at(-1));
+       strictAssert.ok(copied.includes('기록에서 발견한 '+region.region+'의 모습')&&copied.includes('https://baeguindex.com/survey.html#tc-region-map-title'),region.region+' selected region and canonical source copied');
+       for(const story of visibleStories)for(const value of [story.title,story.text,story.evidence,...story.years.map(y=>y+'년')])strictAssert.ok(copied.includes(value),region.region+' copies displayed feature, evidence and year');
+       strictAssert.ok(copied.includes('교직문화 특징 집계일 '+date(stories.asOf))&&(!region.note||copied.includes(region.note)),'copied culture date and regional note');
+       if(region.profileStories.length)strictAssert.ok(copied.includes(stories.profileNote)&&copied.includes('학교·교원 특징 집계일 '+date(stories.profileAsOf)),'copied profile scope and date');
       }
       await select.selectOption('서울');await map.locator('.tc-map-shape[data-region="제주"]').click();
       strictAssert.equal(await select.inputValue(),'제주','pointer selection updates region');
+      const lounge=map.locator('a.tc-story-action');strictAssert.equal(await lounge.textContent(),'인디스쿨 라운지');strictAssert.equal(await lounge.getAttribute('href'),'https://indischool.com/tweets/channels/lounge');strictAssert.equal(await lounge.getAttribute('target'),'_blank');strictAssert.equal(await lounge.getAttribute('rel'),'noopener noreferrer');
+      await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('test clipboard denied');};});
+      await map.locator('button.tc-story-action').focus();await page.keyboard.press('Enter');
+      const manual=map.locator('.tc-story-copy-manual');await manual.waitFor({state:'visible'});
+      strictAssert.equal(await manual.inputValue(),await page.evaluate(()=>window.__regionalCopyWrites.at(-1)),'manual fallback preserves all copied content');
+      strictAssert.ok(await manual.evaluate(e=>e.readOnly&&e===document.activeElement&&e.selectionStart===0&&e.selectionEnd===e.value.length),'keyboard copy failure selects read-only fallback');
+      strictAssert.match(await map.locator('.tc-story-copy-status').innerText(),/직접 복사/);
+      const actions=await map.locator('.tc-story-actions').evaluate(el=>{const r=el.getBoundingClientRect(),block=el.closest('.tc-story-block').getBoundingClientRect(),items=[...el.children].map(e=>e.getBoundingClientRect());return {right:r.right,blockRight:block.right,bottom:r.bottom,blockBottom:block.bottom,tappable:items.every(e=>e.height>=44),contained:items.every(e=>e.left>=r.left-1&&e.right<=r.right+1)};});
+      strictAssert.ok(actions.tappable&&actions.contained&&Math.abs(actions.right-actions.blockRight)<=1&&Math.abs(actions.bottom-actions.blockBottom)<=1,'small actions remain at bottom right with touch targets');
+      strictAssert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/data/regional-culture-stories-v1.json')).length),1,'one regional data request after all selections and copy actions');
       const layout=await map.evaluate(el=>{const stage=el.querySelector('.tc-map-stage').getBoundingClientRect(),cards=el.querySelector('.tc-map-side').children,region=cards[0].getBoundingClientRect(),national=cards[1].getBoundingClientRect();return {mapBottom:stage.bottom,mapTop:stage.top,regionTop:region.top,regionBottom:region.bottom,nationalTop:national.top,overflow:el.scrollWidth>el.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};});
       strictAssert.equal(layout.overflow,false,'regional layout overflow '+storyWidth+'px');
       strictAssert.ok(layout.regionBottom<=layout.nationalTop+1,'regional card precedes national geometry');
       strictAssert.ok(storyWidth===390?layout.mapBottom<=layout.regionTop+1:Math.abs(layout.mapTop-layout.regionTop)<=2,'map and regional card geometry '+storyWidth+'px');
-      console.log('PASS regional stories '+storyWidth+'px: 17 regions, actual text/evidence, 2–5 stories, sample note, date, selection and overflow');
-     }finally{await page.setViewportSize({width,height:900});}
+      await select.selectOption('서울');strictAssert.equal(await map.locator('.tc-story-copy-manual').isVisible(),false,'region change clears manual copy content');strictAssert.equal(await map.locator('.tc-story-copy-status').textContent(),'','region change clears copy feedback');
+      console.log('PASS regional stories '+storyWidth+'px: 17 regions, profiles before culture, actual text/evidence, separate dates, full copy, keyboard fallback, lounge, selection and overflow');
+     }finally{await page.evaluate(()=>{if(window.__regionalClipboardDescriptor)Object.defineProperty(navigator,'clipboard',window.__regionalClipboardDescriptor);else delete navigator.clipboard;delete window.__regionalClipboardDescriptor;delete window.__regionalCopyWrites;});await page.setViewportSize({width,height:900});}
     }
    }
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;

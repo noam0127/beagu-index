@@ -95,21 +95,29 @@ const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여
 // Optional, separately verified public aggregate embedded in survey.html. Historical JSON stays unchanged.
 // Never fetch the deferred live detail or use a school roster as a denominator.
 const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
-const storyLabels={recurring:'여러 해 반복된 특징',new_2026:'2026년 새로 살펴본 특징',current_2026:'2026년에 보이는 모습'};
+const storyLabels={school_profile:'학교·교원 통계에서 살펴본 특징',recurring:'여러 해 반복된 특징',new_2026:'2026년 새로 살펴본 특징',current_2026:'2026년에 보이는 모습',historical_snapshot:'2025년 기록에서 살펴본 특징'};
 const shortText=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
+const storyDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)&&Number.isFinite(Date.parse(value));
+function validStory(s,profile){
+ if(!s||!shortText(s.id,100)||!Object.hasOwn(storyLabels,s.kind)||(profile?s.kind!=='school_profile':s.kind==='school_profile')||!shortText(s.title,100)||!shortText(s.text,600)||!shortText(s.evidence,800)||!Array.isArray(s.years)||!s.years.length||s.years.length>4||new Set(s.years).size!==s.years.length||!s.years.every(y=>Number.isInteger(y)&&y>=2023&&y<=2026))return false;
+ if(profile)return true;
+ if(s.kind==='historical_snapshot')return s.years.length===1&&s.years[0]===2025;
+ return s.kind==='recurring'?s.years.length>=2:s.years.includes(2026);
+}
 function validRegionalStories(d){
- if(!d||d.schema!==1||d.scope!=='regional_public_culture_summary_v1'||typeof d.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*Z)?$/.test(d.asOf)||!Number.isFinite(Date.parse(d.asOf))||!Array.isArray(d.regions)||d.regions.length!==17)return false;
- if(d.note!==undefined&&!shortText(d.note,600))return false;
+ if(!d||d.schema!==2||d.scope!=='regional_public_stories_v2'||!storyDate(d.asOf)||!storyDate(d.profileAsOf)||!Array.isArray(d.regions)||d.regions.length!==17)return false;
+ if((d.note!==undefined&&!shortText(d.note,600))||!shortText(d.profileNote,600))return false;
  if(new Set(d.regions.map(r=>r?.region)).size!==17)return false;
- return d.regions.every(r=>r&&regionNames.includes(r.region)&&(r.note===undefined||shortText(r.note,300))&&Array.isArray(r.stories)&&r.stories.length<=5&&new Set(r.stories.map(s=>s?.id)).size===r.stories.length&&r.stories.every(s=>{
-  if(!s||!shortText(s.id,100)||!Object.hasOwn(storyLabels,s.kind)||!shortText(s.title,100)||!shortText(s.text,600)||!shortText(s.evidence,800)||!Array.isArray(s.years)||!s.years.length||s.years.length>4||new Set(s.years).size!==s.years.length||!s.years.every(y=>Number.isInteger(y)&&y>=2023&&y<=2026))return false;
-  return s.kind==='recurring'?s.years.length>=2:s.years.includes(2026);
- }));
+ return d.regions.every(r=>{
+  if(!r||!regionNames.includes(r.region)||(r.note!==undefined&&!shortText(r.note,300))||!Array.isArray(r.profileStories)||r.profileStories.length>8||!Array.isArray(r.stories)||r.stories.length>6)return false;
+  const stories=[...r.profileStories,...r.stories];
+  return new Set(stories.map(s=>s?.id)).size===stories.length&&r.profileStories.every(s=>validStory(s,true))&&r.stories.every(s=>validStory(s,false));
+ });
 }
 let regionalStoriesRequest;
 function loadRegionalStories(){
  if(!regionalStoriesRequest)regionalStoriesRequest=(async()=>{
-  const response=await fetch('data/regional-culture-stories-v1.json?v=regional-stories-v1',{cache:'no-cache',credentials:'same-origin'});
+  const response=await fetch('data/regional-culture-stories-v1.json?v=regional-stories-v2',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('regional stories');
   const d=await response.json();if(!validRegionalStories(d))throw Error('invalid regional stories');
   return d;
@@ -142,24 +150,48 @@ function renderCurrentParticipation(p){
  for(const r of p.regions){const option=make('option','',r.region);option.value=r.region;select.append(option);}
  detailText.setAttribute('aria-live','polite');
  function appendStories(region){
-  const block=make('section','tc-story-block');block.setAttribute('aria-label',region+' 교직문화 특징');
+  const block=make('section','tc-story-block');block.setAttribute('aria-label',region+' 학교·교원과 교직문화 특징');
   block.append(make('h3','tc-story-heading','기록에서 발견한 '+region+'의 모습'));
-  const regional=storiesData?.regions.find(r=>r.region===region),stories=regional?.stories;
-  if(!stories?.length){
-   block.append(make('p','tc-story-note',storiesState==='loading'?'지역의 기록을 살펴보고 있어요.':storiesState==='error'?'지역 이야기를 잠시 불러오지 못했어요.':region+'의 특징은 비교할 수 있는 기록이 더 모이면 전해 드릴게요.'));
-  }else{
-   const list=make('ul','tc-story-list');
-   for(const story of stories.slice(0,5)){
+  const regional=storiesData?.regions.find(r=>r.region===region),profiles=regional?.profileStories||[],stories=regional?.stories||[],shared=['[배구지수] 기록에서 발견한 '+region+'의 모습'];
+  const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(value));
+  function appendGroup(items,group,title,footnote){
+   if(!items.length)return;
+   const section=make('section','tc-story-group'),list=make('ul','tc-story-list');section.dataset.storyGroup=group;section.setAttribute('aria-label',title);
+   section.append(make('p','tc-story-group-heading',title));shared.push('['+title+']');
+   for(const [index,story] of items.entries()){
     const item=make('li','tc-story-item'),tag=make('span','tc-story-tag',storyLabels[story.kind]);tag.dataset.kind=story.kind;
     item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',story.text),make('p','tc-story-evidence',story.evidence));
     list.append(item);
+    shared.push((index+1)+'. '+story.title+'\n'+storyLabels[story.kind]+'\n'+story.text+'\n'+story.evidence+'\n자료 연도: '+story.years.map(y=>y+'년').join(', '));
    }
-   block.append(list);
+   section.append(list,make('p','tc-story-note',footnote));block.append(section);shared.push(footnote);
   }
-  if(regional?.note)block.append(make('p','tc-story-note',regional.note));
+  if(!profiles.length&&!stories.length){
+   block.append(make('p','tc-story-note',storiesState==='loading'?'지역의 기록을 살펴보고 있어요.':storiesState==='error'?'지역 이야기를 잠시 불러오지 못했어요.':region+'의 특징은 비교할 수 있는 기록이 더 모이면 전해 드릴게요.'));
+  }
   if(storiesData){
-   const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(storiesData.asOf));
-   block.append(make('p','tc-story-note',(storiesData.note?storiesData.note+' ':'')+'특징 집계일 '+date));
+   appendGroup(profiles,'profile','학교와 선생님들의 모습',storiesData.profileNote+' 학교·교원 특징 집계일 '+date(storiesData.profileAsOf));
+   appendGroup(stories,'culture','교직문화에서 살펴본 특징',(storiesData.note?storiesData.note+' ':'')+'교직문화 특징 집계일 '+date(storiesData.asOf));
+  }
+  if(regional?.note){block.append(make('p','tc-story-note',regional.note));shared.push(regional.note);}
+  if(profiles.length||stories.length){
+   const actions=make('div','tc-story-actions'),copy=make('button','tc-story-action','내용 복사'),lounge=make('a','tc-story-action','인디스쿨 라운지'),feedback=make('p','tc-story-note tc-story-copy-status'),manual=make('textarea','tc-story-copy-manual');
+   copy.type='button';lounge.href='https://indischool.com/tweets/channels/lounge';lounge.target='_blank';lounge.rel='noopener noreferrer';lounge.setAttribute('aria-label','인디스쿨 라운지 (새 탭)');
+   feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');manual.readOnly=true;manual.rows=6;manual.hidden=true;manual.setAttribute('aria-label',region+' 특징 수동 복사용 텍스트');
+   const value=shared.concat('출처: 배구지수\nhttps://baeguindex.com/survey.html#tc-region-map-title').join('\n\n');
+   copy.addEventListener('click',async()=>{
+    copy.disabled=true;
+    try{
+     if(!navigator.clipboard?.writeText)throw Error('clipboard');
+     await navigator.clipboard.writeText(value);
+     if(selectedRegion!==region||!block.isConnected)return;
+     manual.hidden=true;feedback.textContent='내용을 복사했어요.';
+    }catch{
+     if(selectedRegion!==region||!block.isConnected)return;
+     manual.value=value;manual.hidden=false;manual.focus();manual.select();feedback.textContent='자동 복사를 사용할 수 없어요. 선택된 내용을 직접 복사해 주세요.';
+    }finally{copy.disabled=false;}
+   });
+   actions.append(copy,lounge);block.append(feedback,manual,actions);
   }
   detailText.append(block);
  }
