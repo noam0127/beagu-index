@@ -28,7 +28,8 @@ function fmt(v){return v.toLocaleString('ko-KR',{maximumFractionDigits:2});}
 function paint(rows,kind){list.replaceChildren();for(const row of rows){const li=el('li','');const a=el('a','discovery-link');a.href='school-report.html?school_id='+encodeURIComponent(row.id);const detail=el('span','discovery-identity');detail.append(el('strong','',row.name),el('small','',[row.region,row.office].filter(Boolean).join(' · ')));const val=kind==='size'?fmt(row.value)+'명 · '+fmt(row.difference)+'명 차이':(kind==='history'||kind==='current')?fmt(row.value)+'백분위 · '+fmt(row.difference)+'p 차이'+(kind==='history'&&historyYear==='mean'?' · '+row.years.join('/'):''):row.type;a.append(detail,el('span','discovery-value',val),el('span','discovery-arrow','›'));li.append(a);list.append(li);}status.textContent=rows.length?'':'확인된 추천 학교가 없습니다.';}
 function verifiedLevel(c){try{return !invalidated&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token)&&localStorage.getItem('beagu-level-session-v1')===c.token&&!document.hidden?c.level:0;}catch{return 0;}}
 function contextNow(){return typeof sourceContext==='function'?sourceContext():ctx;}
-function invalidate(){invalidated=true;serial++;key='';buttons.forEach((b,i)=>{b.textContent=modes[i][1]+(minLevel(modes[i][0])>0?' 🔒':'');});if(mode!=='size'){list.replaceChildren();description.textContent='인증 상태를 다시 확인해 주세요.';status.textContent='';historyChoice.hidden=true;}}
+function suspend(){serial++;key='';buttons.forEach((b,i)=>{b.textContent=modes[i][1]+(minLevel(modes[i][0])>0?' 🔒':'');});if(mode!=='size'){list.replaceChildren();description.textContent='인증 상태를 다시 확인해 주세요.';status.textContent='';historyChoice.hidden=true;}}
+function invalidate(){invalidated=true;suspend();}
 async function refresh(){
  const c=contextNow();ctx=c;if(!c||c.demo||!idOk(c.id)){invalidate();host.hidden=true;return;}
  if(school!==c.id){school=c.id;mode='size';historyYear='mean';yearSelect.value=historyYear;key='';serial++;}
@@ -60,10 +61,11 @@ async function refresh(){
  }catch(_){if(current()){list.replaceChildren();status.textContent='추천 자료를 확인하지 못했습니다. 다시 탭을 선택해 주세요.';key='';}}
 }
 root.BeaguSchoolDiscovery=Object.freeze({update(readContext){sourceContext=readContext;invalidated=false;void refresh();},invalidate});
-for(const event of ['beagu:participation-logged-out','beagu:level-state-change','pagehide'])root.addEventListener(event,invalidate);
+for(const event of ['beagu:participation-logged-out','beagu:level-state-change'])root.addEventListener(event,invalidate);
+root.addEventListener('pagehide',suspend);
 root.addEventListener('beagu:level-state-updated',e=>{const c=contextNow(),level=Number(e.detail?.level);if(e.detail?.status==='error'||level===0||([1,2].includes(level)&&level<(c?.level||0)))invalidate();});
 root.addEventListener('storage',e=>{if(e.key==='beagu-level-session-v1'||e.key===null){invalidate();if(sourceContext)void refresh();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidate();else if(sourceContext)void refresh();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(sourceContext)void refresh();});
 root.addEventListener('pageshow',()=>{if(sourceContext)void refresh();});
 
 })();
