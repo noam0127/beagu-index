@@ -46,6 +46,7 @@ function render(d){
 }
 const input=JSON.parse(fs.readFileSync(source,'utf8'));
 if(input.scope!=='public_teacher_research_stories_v1')throw new Error('Refusing to render nonpublic research input');
+if(input.schema!==1||!Array.isArray(input.crossSection?.years)||input.crossSection.years.length!==4||!Array.isArray(input.longitudinal?.cards))throw new Error('Refusing unexpected research collection format');
 const result=render(input);
 if(process.argv.includes('--check')){
  if(!fs.existsSync(destination)||fs.readFileSync(destination,'utf8')!==result)throw new Error('AI research mirror is not current');
