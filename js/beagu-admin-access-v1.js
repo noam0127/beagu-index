@@ -58,6 +58,13 @@
       el.textContent=kind==="search"&&k==="conversion_rate"?(count127(info?.searches)>0&&count127(info?.detail_entries)!==null?(info.detail_entries/info.searches).toFixed(2)+"회":"—"):num(v);
     });
   }
+  // The table constraint allows the original three action types plus ai_prompt_copied.
+  // Derive the new count from the existing MFA-protected dashboard aggregate.
+  function aiPromptCopies(info){
+    const values=['all_events','searches','school_selections','detail_entries'].map(key=>count127(info?.[key]));
+    if(values.some(n=>n===null))return null;
+    return count127(values[0]-values[1]-values[2]-values[3]);
+  }
   function keyFor(day){
     if(scale==="day")return day;
     if(scale==="month")return day.slice(0,7);
@@ -455,6 +462,8 @@
     dashboard=data;
     renderReport129(data);
     renderMeasurement(data.measurement,data.site?.page_views);
+    const copyCount=aiPromptCopies(data.search);
+    $('adminAiPromptCopies').textContent=copyCount===null?'—':num(copyCount);
     for(const [name,object] of [["site",data.site],["search",data.search],["view",data.school_views],
       ["level",data.levels],["challenge",data.challenge],["security",data.security]])fill(name,object);
     renderVisitTrend127(data);
@@ -468,7 +477,7 @@
     const seq=++requestSeq;
     liveSeq++;dashboard=null;window.BeaguAdminPulse?.clear();
     for(const id of ["adminVisitChart","adminHourlyChart","adminSearchChart","adminGameChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
-    fill("search",null);fill("view",null);$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
+    fill("search",null);fill("view",null);$('adminAiPromptCopies').textContent='—';$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
     renderMeasurement(null);
     $("adminDataAsOf").textContent="통계를 불러오는 중입니다.";
     clearReport127("선택 기간 통계를 불러오는 중입니다. 실패 시 이전 수치를 표시하지 않습니다.");
@@ -489,7 +498,7 @@
     }catch(error){
       if(seq!==requestSeq||$("adminDashboard").hidden)return;
       drawVisit127("adminVisitChart",null,"명","");drawVisit127("adminHourlyChart",null,"회","");
-      renderMeasurement(null);clearReport127("통계 조회 실패 · 미집계");drawVisit127("adminSearchChart",null,"회","");drawVisit127("adminGameChart",null,"회","");renderGames();
+      renderMeasurement(null);$('adminAiPromptCopies').textContent='—';clearReport127("통계 조회 실패 · 미집계");drawVisit127("adminSearchChart",null,"회","");drawVisit127("adminGameChart",null,"회","");renderGames();
       $("adminDataAsOf").textContent="통계 조회 실패 · 이전 수치와 구분";
       throw error;
     }

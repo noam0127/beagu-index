@@ -2979,6 +2979,7 @@ function r8EditionLines(selection,receivedAt){
       if(!stillCurrent())throw Error('changed');
       lines.push('', '복사 시도 시각: '+new Date().toISOString());
       await navigator.clipboard.writeText(lines.join('\n'));
+      if(stillCurrent())window.BeaguSearchTelemetry?.promptCopied?.(id);
       status.textContent='상담 준비가 완료되었습니다. 평소 사용하시던 AI에 복사한 내용을 붙여넣으세요.';
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
     finally{delete button.dataset.copyBusy;button.disabled=!counselorAllowed();}

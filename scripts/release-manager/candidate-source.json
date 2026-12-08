@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.11",
-  "name": "연구를 이어 읽는 코트",
-  "summary": "연구를 이어 읽는 코트 · Lv.2 AI 상담 프롬프트와 공개 연구 자료원 일치 · 2023~2026 횡단연구 12개·학교 단위 잠정 비교 4개 AI용 원문 제공 · 공개 자료 검색·인용 경로 연결 및 접근 제한 유지",
-  "branch": "feat/ai-research-source-sync-20261208",
+  "version": "v1.35.20",
+  "name": "AI 상담을 세는 코트",
+  "summary": "AI 상담을 세는 코트 · 클립보드 복사 성공 이벤트만 기존 학교 이용 이벤트에 구분 기록 · 관리자에게 기간별 복사 성공 건수 표시 · 방문/학교 조회수 불변 · 인증 및 조사자료 보호",
+  "branch": "feat/ai-prompt-copy-metrics-20261209",
   "baseline": {
-    "version": "v1.34.09",
-    "sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3"
+    "version": "v1.34.11",
+    "sha": "76c033ab2ddfea9674900e9d700be86c4a765b76"
   },
-  "scope_type": "public-ai-research-discovery",
+  "scope_type": "ai-consultation-copy-event-reuse",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
