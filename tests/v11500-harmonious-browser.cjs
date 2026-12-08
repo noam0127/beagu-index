@@ -48,12 +48,15 @@ const server=http.createServer((req,res)=>{
   const context=await browser.newContext({viewport:{width,height:900},javaScriptEnabled:!robot});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
   const page=await context.newPage();
+  let researchRequests=0;
+  page.on('request',request=>{if(request.url().startsWith(origin+'/data/research-stories-v1.json'))researchRequests++;});
   if(unifiedLauncher)page.setDefaultTimeout(10000);
   if(trusting&&!robot)await page.addInitScript(()=>{if(['/index.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
   for(const file of casePages){
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    if(unifiedLauncher)console.log('CHECK '+current);
    try{
+   researchRequests=0;
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
     const archive=page.locator('#tc-history-archive');
@@ -63,6 +66,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.match(await archive.innerText(),/18,983/);
     const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
     strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
+    strictAssert.equal(researchRequests,0,'research stories remain deferred before opening research');
     for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/],[3,/학교만족도/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
@@ -72,6 +76,47 @@ const server=http.createServer((req,res)=>{
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }
     if([390,1280].includes(width)){
+     if(fs.existsSync(path.join(root,'data/research-stories-v1.json'))){
+      const research=JSON.parse(fs.readFileSync(path.join(root,'data/research-stories-v1.json'),'utf8'));
+      const reader=archive.locator('.tc-research-stories'),choices=reader.locator('.tc-rs-choices button');
+      await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
+      strictAssert.deepEqual(await choices.locator('.tc-rs-choice-title').allTextContents(),['그때, 우리 학교의 모습','시간이 들려주는 변화'],'two research journeys');
+      strictAssert.equal(await choices.nth(0).getAttribute('aria-pressed'),'true','historical snapshots selected initially');
+      strictAssert.equal(await reader.getByRole('button',{name:'2025년 이야기',exact:true}).getAttribute('aria-pressed'),'true','2025 snapshot selected initially');
+      const noOverflow=async()=>strictAssert.ok(await reader.locator('.tc-rs-choices,.tc-rs-years,.tc-rs-card,.tc-rs-evidence').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2))&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'research reader horizontal overflow '+width+'px');
+      strictAssert.ok(await reader.locator('button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)),'research controls at least 44px');
+      const screenshots=process.env.BEAGU_RESEARCH_SCREENSHOTS;
+      async function screenshot(name){if(screenshots&&width===390){fs.mkdirSync(screenshots,{recursive:true});await reader.evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(screenshots,name),animations:'disabled'});}}
+      await screenshot('research-past-390.png');
+      let snapshots=0;
+      for(const year of research.crossSection.years){
+       await reader.getByRole('button',{name:year.year+'년 이야기',exact:true}).click();
+       strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),year.cards.map(c=>c.title),'actual '+year.year+' research titles');
+       strictAssert.deepEqual(await reader.locator('.tc-rs-value').allTextContents(),year.cards.map(c=>c.stat.value+c.stat.unit),'actual '+year.year+' displayed research values');
+       strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year),'selected year announced');
+       const evidence=reader.locator('.tc-rs-evidence').first();await evidence.locator('summary').click();
+       strictAssert.ok(await evidence.innerText().then(t=>t.includes(year.cards[0].evidence.sample)&&t.includes(year.cards[0].evidence.source)&&year.cards[0].evidence.limitations.every(n=>t.includes(n))),'actual '+year.year+' sample, source and limitations');
+       await noOverflow();snapshots+=year.cards.length;
+      }
+      strictAssert.equal(snapshots,12,'twelve year-specific research stories');
+      await choices.nth(1).focus();await page.keyboard.press('Space');
+      strictAssert.equal(await choices.nth(1).getAttribute('aria-pressed'),'true','keyboard switches to longitudinal research');
+      strictAssert.equal(await reader.locator('.tc-rs-years').isVisible(),false,'snapshot years hidden for longitudinal research');
+      strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),research.longitudinal.cards.map(c=>c.title),'four actual school-pair research titles');
+      strictAssert.equal(await reader.locator('.tc-rs-card').count(),4,'four school-pair stories');
+      strictAssert.deepEqual(await reader.locator('.tc-rs-comparison dd').allTextContents(),research.longitudinal.cards.flatMap(c=>[c.comparison.from.toFixed(2)+'%',c.comparison.to.toFixed(2)+'%']),'paired school means shown to two decimals');
+      const comparisonEvidence=reader.locator('.tc-rs-evidence').first();await comparisonEvidence.locator('summary').click();
+      strictAssert.ok((await comparisonEvidence.innerText()).includes(research.longitudinal.cards[0].evidence.sample),'school-pair sample visible');
+      await noOverflow();await screenshot('research-change-390.png');
+      const legacy=archive.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
+      strictAssert.equal(await legacy.locator('.tc-rs-legacy-body > .tc-ha-card').count(),5,'all five existing 2025 research topics preserved');
+      strictAssert.match(await legacy.innerText(),/학교만족도\(Q17\) 분포/);
+      await controls.nth(0).click();await controls.nth(3).click();
+      await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
+      strictAssert.equal(await archive.locator('.tc-research-stories').count(),1,'one reader after returning to research');
+      strictAssert.equal(researchRequests,1,'one research JSON request across years, journeys and re-entry');
+      console.log('PASS research stories '+width+'px: 12 snapshots, four paired-school stories, source/sample disclosures, keyboard, existing five topics, request reuse and overflow');
+     }
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
      strictAssert.equal(stories.regions.length,17,'all regional story records');
      await page.setViewportSize({width:storyWidth,height:900});

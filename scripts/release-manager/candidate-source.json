@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.01",
-  "name": "학교를 읽는 코트",
-  "summary": "학교를 읽는 코트 · 학교카드 글자와 항목 순서 통일 · 상세 평균·연도별 지수 시각화 복원 및 2026 기본정보 분리 · 조회 중·자료 없음 구분",
-  "branch": "feature/school-card-ux-20261208",
+  "version": "v1.34.02",
+  "name": "시간을 읽는 코트",
+  "summary": "시간을 읽는 코트 · 핵심 연구 아래 두 연구 이야기 버튼 · 2023~2026년 연구 12개와 같은 학교의 변화 4개 · 연도별 근거와 학교 선택 질문",
+  "branch": "feature/research-stories-20261208",
   "baseline": {
-    "version": "v1.34.00",
-    "sha": "43d5b570c302fa56eb2030ee78c65ac3b7276b7d"
+    "version": "v1.34.01",
+    "sha": "f64f894c3c5e57a7fa142f28d1b00734edc6b095"
   },
-  "scope_type": "school-card-readability",
+  "scope_type": "teacher-research-stories",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

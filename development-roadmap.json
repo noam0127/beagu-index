@@ -4436,6 +4436,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 200,
+      "version": "v1.34.02",
+      "name": "시간을 읽는 코트",
+      "scope": "시간을 읽는 코트 · 핵심 연구 아래 두 연구 이야기 버튼 · 2023~2026년 연구 12개와 같은 학교의 변화 4개 · 연도별 근거와 학교 선택 질문",
+      "scope_type": "teacher-research-stories",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/research-stories-20261208",
+      "baseline_sha": "f64f894c3c5e57a7fa142f28d1b00734edc6b095",
+      "dependencies": [
+        "v1.34.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
