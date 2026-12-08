@@ -78,6 +78,13 @@
       });
       const {res, data} = await Promise.race([request, deadline]);
       if (currentAttempt !== attempt || redirected) return;
+      if (res.ok && data.destination === 'home') {
+        // Closed/redirected referral links never forward a proof or a raw token.
+        redirected = true;
+        try { location.replace('https://baeguindex.com/'); }
+        catch (error) { redirected = false; throw error; }
+        return;
+      }
       if (!res.ok || typeof data.proof !== 'string' ||
           !/^BR1\.[a-f0-9]{64}\.[a-f0-9-]{36}\.\d{10}\.[a-f0-9]{64}$/.test(data.proof))
         throw Error('CHECKIN_UNAVAILABLE');
