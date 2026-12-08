@@ -1,0 +1,168 @@
+/* DEV-0588: Read-only operations pulse. All input comes from the existing
+ * AAL2-gated administrator dashboard; no client telemetry or new requests. */
+(() => {
+  "use strict";
+  const get=id=>document.getElementById(id);
+  const state={analytics:null,period:"30d",live:null,performance:null,telemetry:null};
+  const integer=value=>{
+    if(value==null||value==="")return null;
+    const n=Number(value);
+    return Number.isFinite(n)&&n>=0?n:null;
+  };
+  const format=value=>value==null?"확인 불가":Math.round(value).toLocaleString("ko-KR");
+  const set=(id,value,note,tone)=>{
+    const el=get(id);if(el)el.textContent=value;
+    const sub=get(id+"Note");if(sub&&note!==undefined)sub.textContent=note;
+    if(el&&tone)el.parentElement.dataset.tone=tone;
+  };
+  function seoulDay(value){
+    const d=new Date(value);
+    if(!Number.isFinite(d.getTime()))return null;
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",
+      year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+    const read=t=>Number(parts.find(p=>p.type===t)?.value);
+    return Date.UTC(read("year"),read("month")-1,read("day"));
+  }
+  // Compare completed calendar days (yesterday through seven days back) against
+  // the preceding seven days; today is excluded to avoid partial-day bias.
+  function weeklyVisits(data,period){
+    if(!["30d","all"].includes(period)||!Array.isArray(data?.visit_trend))return null;
+    const today=seoulDay(data.as_of);if(today==null)return null;
+    let recent=0,previous=0;
+    for(const row of data.visit_trend){
+      const day=String(row?.day||"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))continue;
+      const distance=Math.round((today-Date.parse(day+"T00:00:00Z"))/86400000);
+      const count=integer(row.views);if(count==null)continue;
+      if(distance>=1&&distance<=7)recent+=count;
+      else if(distance>=8&&distance<=14)previous+=count;
+    }
+    return {recent,previous,percent:previous>0?
+      100*(recent-previous)/previous:null};
+  }
+  function performanceSummary(data){
+    if(!data||!Array.isArray(data.rows))return null;
+    const rows=data.rows.filter(x=>x&&integer(x.samples)>0);
+    const screen=rows.filter(x=>x.operation==="navigation"&&
+      integer(x.samples)>=10&&integer(x.p90_ms)!=null)
+      .sort((a,b)=>Number(b.p90_ms)-Number(a.p90_ms))[0]||null;
+    const actions=rows.filter(x=>["school_search","school_selection",
+      "compare_directory"].includes(x.operation));
+    let samples=0,failures=0;
+    for(const row of actions){
+      const n=integer(row.samples);
+      const failed=integer(row.failures);
+      if(n==null)continue;
+      samples+=n;
+      if(failed!=null)failures+=Math.min(n,failed);
+      else if(integer(row.failure_rate)!=null)
+        failures+=n*Math.min(100,Number(row.failure_rate))/100;
+    }
+    return {screen,samples,failures,
+      failureRate:samples?100*failures/samples:null};
+  }
+  function collectorStatus(data,now=Date.now()){
+    if(!data)return {kind:"unknown",label:"확인 불가",
+      note:"최근 24시간 수집 통계를 조회하지 못했습니다."};
+    const m=data.hourly_monitor;
+    if(!m?.checked_at)return {kind:"unknown",label:"점검 기록 없음",
+      note:"방문 수집 자동 점검 결과가 아직 없습니다."};
+    const elapsed=now-Date.parse(m.checked_at);
+    if(!Number.isFinite(elapsed)||elapsed<0||elapsed>150*60000)
+      return {kind:"warning",label:"점검 지연",
+        note:"최근 점검 결과가 150분 이상 지연되었습니다."};
+    if(m.status==="warning")return {kind:"warning",label:"수집 이상 의심",
+      note:"방문·접속 수집에 이상 신호가 있습니다. 원인 확인이 필요합니다."};
+    if(m.status==="normal")return {kind:"normal",label:"수집 점검 정상",
+      note:"방문 수집 표본 검사 기준 · 사이트 전체 정상 판정은 아닙니다."};
+    return {kind:"unknown",label:"표본 부족",
+      note:"검사 표본이 부족하여 정상 여부를 판단할 수 없습니다."};
+  }
+  const screenNames={
+    index:"홈",search:"학교 검색", "search-lv1":"학교 검색 Lv.1",
+    statistics:"참여통계", "school-report":"학교 상세",
+    result:"조사결과",challenge:"챌린지",
+    volleyball:"선생님배구","teacher-run":"교직생활"
+  };
+  function render(){
+    const a=state.analytics,trend=weeklyVisits(a,state.period);
+    const detail=integer(a?.search?.detail_entries);
+    set("adminPulseDetail",detail==null?"확인 불가":format(detail)+"회",
+      "선택 기간의 상세 진입 이벤트 · 고유 이용자 수 아님");
+    if(!["30d","all"].includes(state.period)){
+      set("adminPulseGrowth","비교 기간 변경 필요","30일 또는 전체를 선택하면 이전 7일과 비교합니다.");
+    }else if(!trend||trend.percent==null){
+      set("adminPulseGrowth","비교 불가",trend?
+        "지난 7일 "+format(trend.recent)+"회 · 앞선 7일 "+format(trend.previous)+"회":
+        "방문 일별 집계가 없습니다.");
+    }else{
+      const change=Math.round(trend.percent);
+      set("adminPulseGrowth",(change>0?"+":"")+change+"%",
+        "완료된 최근 7일 "+format(trend.recent)+"회 · 앞선 7일 "+format(trend.previous)+"회",
+        change<=-20?"warning":"normal");
+    }
+    const live=state.live;
+    const online=integer(live?.active_browsers_5m);
+    set("adminPulseOnline",online==null?"확인 불가":format(online)+"개",
+      "최근 5분 활동한 브라우저 추정치 · 사람 수 아님");
+    const health=collectorStatus(state.telemetry);
+    const saved=integer(state.telemetry?.saved_visits_24h);
+    set("adminPulseHealth",health.label,
+      health.note+(saved==null?"":" · 24시간 저장 방문 "+format(saved)+"회"),health.kind);
+    const perf=performanceSummary(state.performance);
+    const p90=integer(perf?.screen?.p90_ms);
+    set("adminPulseSpeed",p90==null?"표본 없음":
+      (p90/1000).toFixed(1)+"초",
+      p90==null?"10개 이상 성공 표본이 있는 페이지 로딩 없음":
+        (screenNames[perf.screen.page]||perf.screen.page)+" · P90 · "+format(perf.screen.samples)+"개 표본",
+      p90>=3000?"warning":"normal");
+    const rate=perf?.failureRate;
+    set("adminPulseFailures",rate==null?"표본 없음":rate.toFixed(1)+"%",
+      rate==null?"검색·학교 선택·비교 작업의 측정 표본 없음":
+        "작업 표본 "+format(perf.samples)+"건 · HTTP 5xx 전체 비율 아님",
+      perf?.samples>=20&&rate>=5?"warning":"normal");
+    const findings=[];
+    if(health.kind==="warning")findings.push(health.label+" — 방문 수집 로그와 최근 저장 흐름을 점검하세요.");
+    else if(health.kind==="unknown")findings.push("방문 수집 점검 결과가 불충분합니다. 정상으로 판단하지 마세요.");
+    if(rate!=null&&perf.samples>=20&&rate>=5)
+      findings.push("검색·선택·비교 실패 표본이 5% 이상입니다. 해당 작업의 브라우저 오류를 살펴보세요.");
+    if(p90!=null&&p90>=3000)
+      findings.push("가장 느린 페이지의 P90이 3초 이상입니다. 해당 화면의 로딩 경로를 우선 점검하세요.");
+    if(trend&&trend.previous>=20&&trend.percent<=-20)
+      findings.push("완료된 최근 7일 방문 수가 이전 7일보다 20% 이상 줄었습니다. 유입 경로와 공개 상태를 확인하세요.");
+    if(!findings.length)findings.push(
+      state.live&&state.telemetry&&state.performance?
+        "표시 가능한 수집 표본에서 우선 경고는 없습니다. 인증 오류·HTTP 5xx는 별도 서버 로그를 확인해야 합니다.":
+        "진단 자료가 아직 모두 도착하지 않았습니다. 조회 실패를 정상으로 간주하지 않습니다.");
+    const root=get("adminPulseFindings");if(root){
+      root.replaceChildren();
+      findings.slice(0,4).forEach(message=>{
+        const li=document.createElement("li");li.textContent=message;root.append(li);
+      });
+    }
+  }
+  // Open the collapsed ancestor panels for existing quick-action anchor links.
+  // This never changes a role or authorization state.
+  document.addEventListener("click",event=>{
+    const link=event.target?.closest?.('a[href^="#"]');
+    if(!link)return;
+    const target=get(decodeURIComponent((link.getAttribute("href")||"").slice(1)));
+    if(!target)return;
+    let ancestor=target;
+    while(ancestor){
+      if(ancestor.tagName==="DETAILS")ancestor.open=true;
+      ancestor=ancestor.parentElement;
+    }
+  },true);
+  window.BeaguAdminPulse={
+    weeklyVisits,performanceSummary,collectorStatus,
+    renderDashboard:(data,period)=>{state.analytics=data;state.period=period;render();},
+    renderLive:(traffic,performance,telemetry)=>{
+      state.live=traffic;state.performance=performance;state.telemetry=telemetry;render();
+    },
+    clear:()=>{
+      state.analytics=null;state.live=null;state.performance=null;state.telemetry=null;
+      render();
+    }
+  };
+})();

@@ -4597,6 +4597,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 207,
+      "version": "v1.34.06.02",
+      "name": "살피는 코트",
+      "scope": "살피는 코트 · 관리자 운영관제 6대 지표와 방문 수집 이상·속도·작업 실패율, 방문 변화, 상세관리 간소화",
+      "scope_type": "admin-operations-pulse",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/admin-operations-pulse-20261208",
+      "baseline_sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f",
+      "dependencies": [
+        "v1.34.06.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

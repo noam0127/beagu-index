@@ -11,7 +11,7 @@
   const sections = ["adminLogin","adminMfa","adminDashboard"];
   let activeFactorId = "";
   let pending = false;
-  let period='7d',scale='day',dashboard=null,requestSeq=0,liveSeq=0,liveTimer=null;
+  let period='30d',scale='day',dashboard=null,requestSeq=0,liveSeq=0,liveTimer=null;
 
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
@@ -334,6 +334,7 @@
     showLiveTraffic(payload.traffic);
     renderPerformance(payload.performance);
     renderTelemetryHealth(payload.telemetry_health);
+    window.BeaguAdminPulse?.renderLive(payload.traffic,payload.performance,payload.telemetry_health);
   }
   function refreshLiveSafely(){
     const request=refreshLiveTraffic(),seq=liveSeq,requestedPeriod=period;
@@ -344,6 +345,7 @@
       drawVisit127("adminHourlyChart",null,"회","");
       $("adminPerfAsOf").textContent="속도 통계를 갱신하지 못했습니다. 다음 갱신에서 재시도합니다.";
       renderTelemetryHealth(null);
+      window.BeaguAdminPulse?.renderLive(null,null,null);
     });
   }
   function renderReferralFunnel(data){
@@ -459,11 +461,12 @@
     renderChart("adminSearchChart",data.search_trend,"searches");
     renderChart("adminGameChart",data.game_trend,"plays");
     renderRanks();renderGames();renderScores();renderAudit();renderReferralFunnel(data.referral_funnel);
+    window.BeaguAdminPulse?.renderDashboard(data,period);
     $("adminDataAsOf").textContent="집계 시각: "+new Date(data.as_of).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false})+" · 개인정보 비표시";
   }
   async function loadMetrics(){
     const seq=++requestSeq;
-    liveSeq++;dashboard=null;
+    liveSeq++;dashboard=null;window.BeaguAdminPulse?.clear();
     for(const id of ["adminVisitChart","adminHourlyChart","adminSearchChart","adminGameChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
     fill("search",null);fill("view",null);$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
     renderMeasurement(null);
@@ -648,7 +651,7 @@
     try {
       await auth.signOut();
       activeFactorId = "";
-      dashboard=null;requestSeq++;renderMeasurement(null);
+      dashboard=null;requestSeq++;renderMeasurement(null);window.BeaguAdminPulse?.clear();
       $("adminReferralFunnelRows").replaceChildren();
       $("adminReferralFunnelStatus").textContent="인증 후 표시됩니다.";
       $("adminReferralCodeSearch").value="";
