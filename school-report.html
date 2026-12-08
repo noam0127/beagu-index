@@ -2248,6 +2248,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   let schoolSelection=0;
   async function selectSchoolById(id,preserveURL=true){
     const selection=++schoolSelection;
+    // Invalidate pending public report links before the new school lookup (including failure).
+    void window.BeaguInstitutionReports?.school($('beaguSchoolImprovementReport'),'');
+    void window.BeaguInstitutionReports?.region($('beaguSchoolOfficeImprovementReport'),'');
     const selecting=state.selectingReportSchool={denial:0};
     ++state.reportSerial;
     if(state.reportAuthProblem){state.reportAuthProblem=null;$('reportAuthFeedback').hidden=true;}
