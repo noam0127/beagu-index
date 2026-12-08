@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.03.01",
-  "name": "간추려 읽는 코트",
-  "summary": "간추려 읽는 코트 · 지역 특징의 비교 근거와 자료 안내를 기본 접기 · 펼쳐보기와 전체 내용 복사 유지",
-  "branch": "feature/regional-notes-toggle-20261208",
+  "version": "v1.34.05",
+  "name": "다시 잇는 학교",
+  "summary": "다시 잇는 학교 · 재외한국학교 조회 누락 복구 · 최신 조회 실패와 과거 자료 분리 · 조사 기록 표시 및 실제 기록 연도 우선 선택",
+  "branch": "fix/overseas-records-20261208",
   "baseline": {
-    "version": "v1.34.03",
-    "sha": "4edc9ab268dc2def3a428ad9815bde4726f1c6c5"
+    "version": "v1.34.03.01",
+    "sha": "271ffcef06f8d272f1fd494e9c2fbbc54df926f7"
   },
-  "scope_type": "regional-notes-disclosure",
+  "scope_type": "overseas-school-history-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
