@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -47,6 +47,23 @@ for(const r of built.reports){
  assert.ok(r.sections.some(s=>s.heading.includes('배구지수')&&s.body.join(' ').includes('자발적')));
  assert.ok(r.links.every(l=>urls.has(l.url)));
  assert.ok(r.sources.length>=4);
+ // Only public research comparisons, never school-specific protected question results.
+ if(r.level==='school'){
+  const qs=r.improvementPlan.tasks.flatMap(t=>t.questionChecks);
+  assert.equal(qs.length,7);
+  assert.equal(new Set(qs.map(q=>q.id)).size,7);
+  assert.ok(qs.every(q=>q.year===2025&&q.reference.sourceRef==='X'&&q.schoolMeasurement.status==='not-connected'&&q.schoolMeasurement.value===null&&q.schoolMeasurement.numerator===null&&q.schoolMeasurement.denominator===null));
+  assert.ok(qs.every(q=>q.reference.groups.every(g=>g.percent===Math.round(1000*g.numerator/g.n)/10)));
+  const z=r.sections.find(s=>s.heading==='문항별 연구 근거와 학교 확인 계획');
+  assert.equal(z.body.length,14);
+  assert.ok(z.provenance.every((p,i)=>p.sourceRefs.includes(i%2?'M6':'X')&&p.kind===(i%2?'proposal':'research-reference')));
+ }else{
+  const a=r.bottomUpActionSummary;
+  assert.equal(a.questionCoverage.length,7);
+  assert.ok(a.questionCoverage.every(q=>q.plannedSchools===a.schools&&q.unmeasuredSchools===a.schools));
+  assert.ok(a.actionGroups.every(g=>g.questionRefs.length>0&&g.questionRefs.every(q=>q.supportRoute&&q.year===2025)));
+  assert.equal(a.actionGroups.reduce((n,g)=>n+g.schools*g.questionRefs.length,0),a.schools*7);
+ }
  assert.equal(r.numericProvenance.schema,'beagu.numeric-provenance.v1');
  const catalogue=r.numericProvenance.catalog;
  for(const sect of r.sections){
@@ -80,4 +97,11 @@ assert.ok(sample.numericProvenance.catalog.B.version.includes('schoolinfo-2026-c
 assert.ok(sample.sections.find(s=>s.heading==='2027학년도 실행 일정과 환류').provenance.every(p=>p.kind==='proposal'));
 const [d,h,b,re,reg,hist]=data;
 assert.throws(()=>attachNumericProvenance({level:'school',sections:[{heading:'새 미검증 수치',body:['95%']} ]},{directory:d,history:h,basics:b,research:re,regional:reg,historical:hist,cert,percentiles}),/MISSING_NUMERIC_PROVENANCE_RULE/);
+const q11=sample.improvementPlan.tasks.flatMap(t=>t.questionChecks).find(q=>q.id==='Q11');
+assert.equal(q11.reference.groups[0].numerator,943);
+assert.equal(q11.reference.groups[0].n,1186);
+assert.equal(q11.reference.groups[0].percent,79.5);
+const bad=structuredClone(hist);
+bad.research.topics[0].comparisons[0].groups[0].n=0;
+assert.throws(()=>buildQuestionActionCrosswalk(bad),/QUESTION_CROSSWALK_INVALID/);
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
