@@ -4436,6 +4436,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 200,
+      "version": "v1.34.02",
+      "name": "지역을 잇는 코트",
+      "scope": "지역을 잇는 코트 · 지역별 학교 규모·교원 구성·9월 4일 참여 특징 우선 안내 · 교직문화 특징 추가 · 지역 이야기 복사와 인디스쿨 라운지 연결",
+      "scope_type": "regional-school-profiles-and-sharing",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/regional-profiles-20261208",
+      "baseline_sha": "f64f894c3c5e57a7fa142f28d1b00734edc6b095",
+      "dependencies": [
+        "v1.34.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
