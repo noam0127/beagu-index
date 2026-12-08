@@ -40,7 +40,7 @@ declare
 begin
  if p_key is null or p_key !~ '^(r[0-9]{3}|ext-[a-z0-9-]{3,50})$'
    or p_reader_hash is null or p_reader_hash !~ '^[0-9a-f]{64}$'
-   or p_action not in ('view','heart','unheart') then
+   or p_action is null or p_action not in ('view','heart','unheart') then
   raise exception 'invalid_engagement_request' using errcode='22023';
  end if;
  insert into public.beagu_culture_article_counts_v1 (article_key) values (p_key)
