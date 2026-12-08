@@ -4579,7 +4579,7 @@
       "order": 206,
       "version": "v1.34.07",
       "name": "연구를 전하는 코트",
-      "scope": "연구를 전하는 코트 · 검증된 2026 교직문화 탐색연구 3편의 AI용 독립 게시 및 인용 근거·해석 한계 보강 · 기존 49편과 인간용 화면·비공개 원자료 보존",
+      "scope": "연구를 전하는 코트 · 2026년 이견 안전감·실제 휴식·만족과 계속근무의향 분석 3편을 AI용 공개 게시글로 추가 · 기존 49편·보호 자료·인간용 UI 유지",
       "scope_type": "ai-research-editorial-publication",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feat/ai-culture-research-posts-20261208",
