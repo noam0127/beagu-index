@@ -76,8 +76,28 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=(?:[\w-]+-11514|12300-load2|12313|visitref20261208)"/,p);
  }
  for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
+ // Only the three explicitly reviewed public research briefs may extend the AI index.
+ // All 49 legacy entries and existing individual documents must remain unchanged.
+ const reviewedBriefs=['study-2026-actual-rest','study-2026-safe-voice','study-2026-satisfaction-staying'];
  for(const dir of ['publications/human','agents/editorials']){
-  for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
+  for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile())){
+   const file=dir+'/'+p.name;
+   if(dir==='agents/editorials'&&p.name==='index.json'){
+    const current=JSON.parse(read(file)),original=JSON.parse(old(file));
+    assert.deepEqual({...current,items:current.items.filter(item=>!reviewedBriefs.includes(item.slug))},original,'legacy AI editorial index and metadata preserved');
+    assert.deepEqual(current.items.filter(item=>reviewedBriefs.includes(item.slug)).map(item=>item.slug).sort(),reviewedBriefs,'only three approved AI research briefs added');
+    continue;
+   }
+   if(dir==='agents/editorials'&&reviewedBriefs.includes(p.name.slice(0,-5))){
+    const doc=JSON.parse(read(file));
+    assert.equal(doc.slug,p.name.slice(0,-5));
+    assert.equal(doc.audience,'agent');
+    assert.equal(doc.visibility,'public');
+    assert.equal(doc.category,'analysis2026');
+    continue;
+   }
+   assert.equal(read(file),old(file),file+' unchanged');
+  }
  }
  for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),old(p));
  // The two source manuscripts carry the same notice asset as their rendered pages.
@@ -120,7 +140,8 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    openCourtFiles.add(path);
   }
  }
- assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ const reviewedEditorialFiles=new Set(['agents/editorials/index.json',...reviewedBriefs.map(slug=>'agents/editorials/'+slug+'.json')]);
+ assert.doesNotMatch(diff.split('\n').filter(p=>!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.07",
+      "name": "연구를 전하는 코트",
+      "scope": "연구를 전하는 코트 · 2026년 이견 안전감·실제 휴식·만족과 계속근무의향 분석 3편을 AI용 공개 게시글로 추가 · 기존 49편·보호 자료·인간용 UI 유지",
+      "scope_type": "ai-research-editorial-publication",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/ai-culture-research-posts-20261208",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
