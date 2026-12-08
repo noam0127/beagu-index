@@ -134,7 +134,9 @@ function refreshBeagu2026SchoolCulture(snapshot){
     const offices=c.offices.map(j=>String(r[j]||"").trim()).filter(Boolean);
     const name=mbti26_norm(r[c.school]);
     const office=offices.length===1?mbti26_office(offices[0]):"";
-    const schoolMatches=schools.get([region,office,name].join("|"))||[];
+    const overseas=offices.length===1&&typeof beagu26OverseasNoOfficeMatches==="function"
+      ?beagu26OverseasNoOfficeMatches(directory,region,offices[0],r[c.school]):null;
+    const schoolMatches=overseas||schools.get([region,office,name].join("|"))||[];
     if(!region||!name||!office||offices.length!==1||schoolMatches.length!==1){
       const reason=offices.length!==1?"교육지원청 미선택 또는 중복":
        !region||!name?"지역 또는 학교명 없음":schoolMatches.length>1?"중복 학교명·지원청":"학교 MASTER 미매칭";
