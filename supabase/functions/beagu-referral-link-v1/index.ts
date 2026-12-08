@@ -43,6 +43,22 @@ const json = (origin: string, status: number, data: unknown) =>
       'Referrer-Policy': 'no-referrer',
     },
   });
+// Reuse the existing MFA-managed revision ledger; no new table or public writer.
+// The proof entry belongs to this specific verified Form, not an arbitrary future Form.
+const referralFormAliases = new Set([
+  'https://forms.gle/TPyCakK6Sj2zchRy7',
+  'https://docs.google.com/forms/d/e/1FAIpQLSf3fY3b4amMyIpBLpU4tK69Bf3ZNVQ2r7eH2vBUUn0gxz7lYQ/viewform',
+]);
+async function referralDestination(): Promise<'survey'|'home'> {
+  const {data,error}=await db.from('beagu_link_policy_revisions_v1')
+    .select('config').order('revision',{ascending:false}).limit(1).maybeSingle();
+  const cfg=data?.config;
+  if(error||!cfg||cfg.schema!==1||!['survey-open','home','survey-closed','individual'].includes(cfg.mode)||
+     !cfg.routes||!['home','survey','game'].includes(cfg.routes.survey))
+    throw Error('LINK_POLICY_UNAVAILABLE');
+  if(cfg.mode==='home'||cfg.mode==='survey-closed'||(cfg.mode==='individual'&&cfg.routes.survey!=='survey'))return 'home';
+  return referralFormAliases.has(cfg.surveyUrl)?'survey':'home';
+}
 async function referralToken(visitor: string, code: string) {
   // Deterministic, opaque, site-specific token: no identity code in the URL.
   // Never reuse a database service role key for token signing.
@@ -98,6 +114,12 @@ Deno.serve(async (req) => {
     if (session.identity_visitor_id && session.identity_visitor_id !== visitor)
       return json(origin, 403, { error: 'VISITOR_MISMATCH' });
 
+    // Read-only retrieval remains available if invitation sharing is closed.
+    // If policy is unavailable, do not create new referral profiles or codes.
+    let referralsOpen = false;
+    try { referralsOpen = await referralDestination() === 'survey'; }
+    catch (_) { /* fail closed for new issuance, not for earned records */ }
+
     // Personal Lv2 sessions are already authenticated to the participant.
     // Retrieve the existing link read-only; do not bind the new device or enroll again.
     if (session.identity_visitor_id) {
@@ -118,7 +140,7 @@ Deno.serve(async (req) => {
       return json(origin, 200, {
         shortLink: 'https://baeguindex.com/r/#' + existing.shortCode,
         link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
-        level: 2, validReferrals: credit.count, provisional: true,
+        level: 2, validReferrals: credit.count, provisional: true, referralsOpen,
       });
     }
 
@@ -158,7 +180,7 @@ Deno.serve(async (req) => {
             link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
             level: earned ? 2 : 1,
             validReferrals: credit.count,
-            provisional: earned,
+            provisional: earned, referralsOpen,
           });
         }
       }
@@ -166,12 +188,14 @@ Deno.serve(async (req) => {
     }
 
     const token = await referralToken(visitor, identityCode);
-    const { data: enrollment, error: enrollError } = await db.rpc(
-      'beagu_referral_enroll', {
-        p_visitor: visitor, p_identity_code: identityCode,
-        p_referral_hash: await digest(token),
-      },
-    );
+    // A closed campaign may retrieve an existing profile and award a
+    // previously verified credit, but must not enroll a new referral profile.
+    const args = {p_visitor: visitor, p_identity_code: identityCode, p_referral_hash: await digest(token)};
+    const { data: enrollment, error: enrollError } = referralsOpen
+      ? await db.rpc('beagu_referral_enroll', args)
+      : await db.rpc('beagu_referral_existing_link_v1', args);
+    if(!referralsOpen && !enrollError && !enrollment)
+      return json(origin, 409, {error:'REFERRAL_CAMPAIGN_INACTIVE'});
     if (enrollError) {
       // public_enabled intentionally remains false during integration.
       if (enrollError.code === '42501')
@@ -197,9 +221,9 @@ Deno.serve(async (req) => {
           updated.identity_visitor_id !== visitor)
         return json(origin, 503, { error: 'SESSION_UPGRADE_UNAVAILABLE' });
     }
-    const { data: shortCode, error: shortError } = await db.rpc('beagu_referral_short_issue', {
-      p_hash: await digest(token),
-    });
+    const { data: shortCode, error: shortError } = referralsOpen
+      ? await db.rpc('beagu_referral_short_issue', {p_hash: await digest(token)})
+      : {data:enrollment?.shortCode,error:null};
     if (shortError || typeof shortCode !== 'string' || !/^[A-Za-z0-9_-]{8}$/.test(shortCode))
       return json(origin, 503, { error: 'REFERRAL_UNAVAILABLE' });
     return json(origin, 200, {
@@ -207,7 +231,7 @@ Deno.serve(async (req) => {
       link: 'https://baeguindex.com/survey.html?ref=' + token,
       level: credit.earned ? 2 : 1,
       validReferrals: credit.count,
-      provisional: credit.earned,
+      provisional: credit.earned, referralsOpen,
     });
   } catch (err) {
     console.error('referral link unexpected error', err instanceof Error ? err.name : 'Unknown');
