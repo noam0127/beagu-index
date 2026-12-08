@@ -1,0 +1,34 @@
+name: Institution reports candidate artifact (non-deploy)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - release/base-pages-v121-dev0592-institution-reports
+permissions:
+  contents: read
+concurrency:
+  group: institution-report-candidate-593
+  cancel-in-progress: true
+jobs:
+  stage:
+    if: github.event.pull_request.number == 593 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/institution-culture-reports-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and verify exact candidate report files (no publication)
+        run: |
+          node scripts/stage-institution-reports.mjs --as-of "$(TZ=Asia/Seoul date +%F)" --out "$RUNNER_TEMP/institution-report-candidate"
+      - name: Preserve candidate files for central reviewed release
+        uses: actions/upload-artifact@v4
+        with:
+          name: institution-report-candidate-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/institution-report-candidate/
+          if-no-files-found: error
+          retention-days: 3
