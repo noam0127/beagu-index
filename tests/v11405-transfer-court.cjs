@@ -52,7 +52,7 @@ if(releaseContract.compare(version,'v1.33.06')>=0){
 }
 
 const cultureBackendHashes=new Map([
-  ['supabase/sql/culture_article_engagement_v1_install.sql','4288f787427ef3aa24870636cf3807cc4b6c503e'],
+  ['supabase/sql/culture_article_engagement_v1_install.sql','502fae400d2faa24ee0698571cd32268dd0d401d'],
   ['supabase/functions/beagu-culture-engagement-v1/index.ts','2187ce0d67e25a8403962707300ff86daca523ac']
 ]);
 // DEV-0604: byte-pinned feature-specific server sources, not a broad allowlist bypass.
@@ -62,6 +62,9 @@ for(const [source,expectedBlob] of cultureBackendHashes){
   assert.equal(actual,expectedBlob,source+' must retain the reviewed RLS/service-role implementation');
 }
 const cultureSql=read('supabase/sql/culture_article_engagement_v1_install.sql');
+assert.ok(cultureSql.includes("p_key ~ '^r0(0[1-9]|[12][0-9]|30)$'"),'only reviewed human report numbers are accepted');
+assert.ok(cultureSql.includes('or p_key in ('),'only reviewed external studies are accepted');
+assert.equal(cultureSql.split('$function$;').length-1,1,'single complete SQL function definition');
 const cultureEdge=read('supabase/functions/beagu-culture-engagement-v1/index.ts');
 for(const clause of ['enable row level security','revoke all on public.beagu_culture_article_counts_v1 from public, anon, authenticated','revoke all on public.beagu_culture_article_claims_v1 from public, anon, authenticated',"grant execute on function public.beagu_culture_article_engage_v1(text,text,text) to service_role"]){
   assert.ok(cultureSql.includes(clause),'culture engagement SQL security control missing: '+clause);
