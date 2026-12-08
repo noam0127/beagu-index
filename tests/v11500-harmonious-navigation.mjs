@@ -75,7 +75,25 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
   if(h.includes('js/visit-stats.js?v='))assert.match(h,/js\/visit-stats\.js\?v=(?:[\w-]+-11514|12300-load2|12313|visitref20261208)"/,p);
  }
- for(const p of ['faq.html','culture-reports.html']){assert.match(read(p),/data-editorial-paused="true"/);assert.doesNotMatch(read(p),/beagu-culture-board-public-v1\.js/);}
+ // The FAQ remains editorially paused. The culture report now opens ONLY previously
+ // reviewed human-public manuscripts; agent-only editorials are not a human feed.
+ const faq=read('faq.html'),culture=read('culture-reports.html');
+ assert.match(faq,/data-editorial-paused="true"/);
+ assert.doesNotMatch(faq,/beagu-culture-board-public-v1\.js/);
+ assert.doesNotMatch(culture,/data-editorial-paused="true"/);
+ assert.match(culture,/id="culture-list-original"/);
+ assert.match(culture,/id="culture-list-reading"/);
+ assert.match(culture,/js\/beagu-culture-magazine-v1\.js/);
+ assert.doesNotMatch(culture,/beagu-culture-board-public-v1\.js/);
+ const cultureFeed=read('js/beagu-culture-magazine-v1.js');
+ assert.match(cultureFeed,/publications\/human\/index\.json/);
+ assert.match(cultureFeed,/index\.audience!=='human'/);
+ assert.doesNotMatch(cultureFeed,/agents\/editorials|raw_question|beagu-2026-private-qa/);
+ assert.match(cultureFeed,/articleSlug|ownDetail|fetchJson/);
+ const cultureCatalog=JSON.parse(read('data/culture-magazine-v1.json'));
+ assert.equal(cultureCatalog.visibility,'human-public-only');
+ assert.equal(cultureCatalog.studies.length,9);
+ assert.equal(Object.keys(cultureCatalog.teasers).length,30);
  for(const dir of ['publications/human','agents/editorials']){
   for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile()))assert.equal(read(dir+'/'+p.name),old(dir+'/'+p.name),dir+'/'+p.name+' unchanged');
  }
@@ -120,7 +138,26 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    openCourtFiles.add(path);
   }
  }
- assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ // DEV-0604: precisely scoped, human-public culture magazine data + engagement backend.
+ // Retain the broad ban on unrelated data/DB/auth and robots mutations.
+ const reviewedCultureBackend=new Set([
+  'data/culture-magazine-v1.json',
+  'supabase/sql/culture_article_engagement_v1_install.sql',
+  'supabase/functions/beagu-culture-engagement-v1/index.ts'
+ ]);
+ const cultureSql=read('supabase/sql/culture_article_engagement_v1_install.sql');
+ for(const table of ['beagu_culture_article_counts_v1','beagu_culture_article_claims_v1']){
+  assert.match(cultureSql,new RegExp('alter table public\\.'+table+' enable row level security;'));
+  assert.match(cultureSql,new RegExp('revoke all on public\\.'+table+' from public, anon, authenticated;'));
+ }
+ assert.match(cultureSql,/revoke all on function public\.beagu_culture_article_engage_v1\(text,text,text\) from public, anon, authenticated;/);
+ assert.match(cultureSql,/grant execute on function public\.beagu_culture_article_engage_v1\(text,text,text\) to service_role;/);
+ const cultureEdge=read('supabase/functions/beagu-culture-engagement-v1/index.ts');
+ assert.match(cultureEdge,/SUPABASE_SERVICE_ROLE_KEY/);
+ assert.match(cultureEdge,/allowedKey/);
+ assert.match(cultureEdge,/readerHash/);
+ assert.doesNotMatch(cultureEdge,/raw_question|private_qa|raw_user_meta_data|SUPABASE_SERVICE_ROLE_KEY.*console/);
+ assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

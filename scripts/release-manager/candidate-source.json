@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.06.02",
-  "name": "살피는 코트",
-  "summary": "살피는 코트 · 관리자 운영관제 6대 지표와 방문 수집 이상·속도·작업 실패율, 방문 변화, 상세관리 간소화",
-  "branch": "feat/admin-operations-pulse-20261208",
+  "version": "v1.34.08",
+  "name": "함께 읽는 코트",
+  "summary": "함께 읽는 코트 · 교직문화 리포트 인간용 2열 게시판과 자체발행 30편·국내외 연구 9편 · 게시·조회·하트순 정렬·공유·인디라운지 및 별도 익명 집계",
+  "branch": "feat/culture-reports-human-magazine-20261208",
   "baseline": {
-    "version": "v1.34.06.01",
-    "sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f"
+    "version": "v1.34.06.02",
+    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
   },
-  "scope_type": "admin-operations-pulse",
+  "scope_type": "culture-magazine-human",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
