@@ -282,10 +282,10 @@
    detail.setAttribute('aria-label',String(school.school_name||'학교')+' 상세정보');
    open.setAttribute('aria-controls',detail.id);
   }
-  const experience=el('a','court-school-experience','트로피 획득하기');
+  const experience=el('a','court-school-experience','트로피받기');
   const game=level===0?'teacher-volleyball.html':'teacher-run.html';
   experience.href=game+'?school_id='+encodeURIComponent(String(school.school_id));
-  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 트로피 획득하기 · '+(level===0?'선생님배구':'험난한 교직생활'));
+  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 트로피받기 · '+(level===0?'선생님배구':'험난한 교직생활'));
   const nameText=card.querySelector('.school-name-text');
   open.classList.add('school-name-text');
   nameText.replaceWith(open);

@@ -78,9 +78,9 @@ function reverseClearCourtAssets(h,context,v){
  const game=context==='game';
  // Reviewed school CTA patch: reverse only the two exact home asset cache keys.
  // Retain the historical exact-byte comparison and duplicate rejection.
- if(!game&&compare(v,'v1.34.09.01')>=0&&h.includes('js/school-search-card-v1.js?v=13104-r3-trophy-cta1"'))h=reverseExact(h,[
-  ['js/school-search-card-v1.js?v=13104-r3-trophy-cta1"','js/school-search-card-v1.js?v=13104-r3"'],
-  ['js/beagu-game-medal-placement-v12304.js?v=12312-r6-trophy-cta1"','js/beagu-game-medal-placement-v12304.js?v=12312-r6"']
+ if(!game&&compare(v,'v1.34.09.01')>=0&&h.includes('js/school-search-card-v1.js?v=13104-r3-trophy-cta2"'))h=reverseExact(h,[
+  ['js/school-search-card-v1.js?v=13104-r3-trophy-cta2"','js/school-search-card-v1.js?v=13104-r3"'],
+  ['js/beagu-game-medal-placement-v12304.js?v=12312-r6-trophy-cta2"','js/beagu-game-medal-placement-v12304.js?v=12312-r6"']
  ]);
  if(game&&h.includes('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"'))h=reverseExact(h,[['js/beagu-honor-ui-v12311.js?v=hp20261207recovery"','js/beagu-honor-ui-v12311.js?v=12312-r9"']]);
  // Only reverse the reviewed exact R1 school-card cache token on the home surface.
