@@ -8,9 +8,15 @@ const directory=data[0],history=data[1];
 const known=new Set(Object.values(history.schoolIdsByYear).flat());
 const added=directory.rows.find(r=>!known.has(r[0]))[0];
 const cert={year:2026,scope:'public_valid_school_participation_v1',status:'complete',revision:'a'.repeat(32),schoolIds:[added]};
-const built=buildReports(...data,cert,'2026-12-08');
+const percentiles=read('data/public-lv0-percentiles-v1.2.json');
+const built=buildReports(...data,cert,'2026-12-08',percentiles);
 assert.equal(built.manifest.targetYear,2027);
-assert.equal(built.manifest.counts.school,known.size+1);
+assert.equal(built.manifest.counts.school,directory.count);
+assert.equal(built.manifest.recordedSchools,known.size+1);
+assert.equal(built.manifest.unrecordedSchools,directory.count-known.size-1);
+assert.ok(built.reports.some(r=>r.level==='school'&&!r.recordYears.length&&r.peerComparisonStatus==='group-comparison'));
+assert.ok(built.reports.filter(r=>r.level==='school').every(r=>r.sections.some(s=>s.heading==='유사 학교 공개자료 비교')));
+assert.ok(built.reports.filter(r=>r.level==='office').every(r=>r.sections.some(s=>s.heading==='유사 교육지원청 공개자료 비교')));
 assert.equal(built.manifest.counts.province,17);
 assert.equal(built.manifest.counts.ministry,1);
 assert.equal(built.manifest.counts.national,1);
@@ -32,7 +38,7 @@ for(const r of built.reports){
  assert.ok(rendered.includes('비공식 개선 제안'));
  assert.ok(!rendered.includes('service_role'));
 }
-assert.throws(()=>buildReports(...data,{...cert,schoolIds:['ZZZZZZZ']},'2026-12-08'),/UNMATCHED_RECORDS/);
-assert.throws(()=>buildReports(...data,{...cert,status:'pending'},'2026-12-08'),/CERTIFICATE_INVALID/);
-assert.throws(()=>buildReports(...data,{...cert,schoolIds:[added,added]},'2026-12-08'),/CERTIFICATE_INVALID/);
+assert.throws(()=>buildReports(...data,{...cert,schoolIds:['ZZZZZZZ']},'2026-12-08',percentiles),/UNMATCHED_RECORDS/);
+assert.throws(()=>buildReports(...data,{...cert,status:'pending'},'2026-12-08',percentiles),/CERTIFICATE_INVALID/);
+assert.throws(()=>buildReports(...data,{...cert,schoolIds:[added,added]},'2026-12-08',percentiles),/CERTIFICATE_INVALID/);
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
