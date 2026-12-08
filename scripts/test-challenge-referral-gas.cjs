@@ -135,6 +135,49 @@ assert.throws(()=>env.reconcileBeaguReferralResponses(),/TRANSIENT_OUTAGE/);
 assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),checkpointAfter);
 
 
+/* Recovery must continue after known 422, without rewarding rejected proof or
+   treating ambiguous key/configuration failures as completed work. */
+const oldCheckpoint=Date.now()-120000;
+const lateProof='BR1.'+'a'.repeat(64)+'.ab8afb27-c498-42c1-8df6-064b6b8102a4.1000000000.'+'f'.repeat(64);
+const freshProof='BR1.'+'a'.repeat(64)+'.ab8afb27-c498-42c1-8df6-064b6b8102a4.'+
+  String(Math.floor(Date.now()/1000)+3600)+'.'+'f'.repeat(64);
+const makeResponse=(id,p)=>({...event.response,getId:()=>id,getItemResponses:()=>[
+  {getItem:()=>({getId:()=>fieldId}),getResponse:()=>p},
+]});
+const rejectedResponse=makeResponse('response_rejected_001',lateProof);
+const nextResponse=makeResponse('response_followup_001',freshProof);
+const seen=[];
+const reply=(status,body)=>({getResponseCode:()=>status,getContentText:()=>JSON.stringify(body)});
+form.getResponses=()=>[rejectedResponse,nextResponse];
+props.set('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(oldCheckpoint));
+env.UrlFetchApp.fetch=(_url,opts)=>{
+  const id=JSON.parse(opts.payload).formResponseId;seen.push(id);
+  return id===rejectedResponse.getId()?reply(422,{error:'PROOF_OUT_OF_WINDOW'}):reply(200,{ok:true,decision:'credited'});
+};
+env.reconcileBeaguReferralResponses();
+assert.deepEqual(seen,[rejectedResponse.getId(),nextResponse.getId()]);
+assert.ok(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS'))>oldCheckpoint);
+assert.ok(logs.some(s=>s.includes('확정 1건, 재확인 0건')));
+assert.throws(()=>env.onBeaguReferralFormSubmitted({source:form,response:rejectedResponse}),/HTTP 422/);
+const ambiguous=makeResponse('response_ambiguous_001',freshProof);
+form.getResponses=()=>[ambiguous,nextResponse];
+seen.length=0;
+props.set('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(oldCheckpoint));
+env.UrlFetchApp.fetch=(_url,opts)=>{
+  const id=JSON.parse(opts.payload).formResponseId;seen.push(id);
+  return id===ambiguous.getId()?reply(422,{error:'INVALID_PROOF'}):reply(200,{ok:true,decision:'credited'});
+};
+assert.throws(()=>env.reconcileBeaguReferralResponses(),/재확인 필요/);
+assert.deepEqual(seen,[ambiguous.getId(),nextResponse.getId()]);
+assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+for(const [status,error] of [[422,'UNKNOWN'],[401,'AUTH_REQUIRED'],[503,'CREDIT_UNAVAILABLE']]){
+  env.UrlFetchApp.fetch=()=>reply(status,{error});
+  assert.throws(()=>env.reconcileBeaguReferralResponses(),new RegExp('HTTP '+status));
+  assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+}
+assert.ok(!logs.join('|').includes(ambiguous.getId()));
+assert.ok(!logs.join('|').includes(freshProof));
+
 env.UrlFetchApp.fetch=(endpoint,options)=>{
   assert.match(endpoint,/beagu-referral-ingest-v1/);
   assert.deepEqual(JSON.parse(options.payload),{action:'preflight'});
@@ -144,4 +187,59 @@ env.UrlFetchApp.fetch=(endpoint,options)=>{
 };
 env.testBeaguReferralConnection();
 assert.ok(logs.some(s=>s.includes('비밀키 일치 확인')),'preflight connects to server without a survey');
+
+// Compatibility shape: the installed script predates optional quality signals.
+// Exercise only the recovery delta; do not add a new quality payload or policy.
+const qualityStart=code.indexOf('function beaguReferralSubmissionQuality_(');
+const qualityEnd=code.indexOf('\n/** FormTriggerBuilder',qualityStart);
+assert.ok(qualityStart>=0&&qualityEnd>qualityStart,'known optional helper boundary');
+const legacySource=(code.slice(0,qualityStart)+code.slice(qualityEnd))
+  .replace('submittedAt:timestamp.toISOString(),proof:proof,\n      ...beaguReferralSubmissionQuality_(event.response)',
+    'submittedAt:timestamp.toISOString(),proof:proof');
+assert.ok(!legacySource.includes('beaguReferralSubmissionQuality_'));
+const legacyProps=new Map(props),legacyLogs=[],legacyPayloads=[];
+let legacyResponses=[],legacyReply=()=>reply(200,{ok:true,decision:'credited'});
+const legacyForm={...form,getResponses:()=>legacyResponses};
+const legacyEnv={
+  SpreadsheetApp:env.SpreadsheetApp,
+  FormApp:{...env.FormApp,openByUrl:()=>legacyForm},
+  PropertiesService:{getScriptProperties:()=>({
+    getProperty:k=>legacyProps.get(k)||'',setProperty:(k,v)=>legacyProps.set(k,v),
+  })},
+  ScriptApp:env.ScriptApp,
+  UrlFetchApp:{fetch(_url,opts){
+    const payload=JSON.parse(opts.payload);legacyPayloads.push(payload);
+    assert.deepEqual(Object.keys(payload).sort(),
+      ['sourceSpreadsheetId','formResponseId','submittedAt','proof'].sort(),
+      'the installed-shape fixture must not add quality fields');
+    return legacyReply(payload);
+  }},
+  Logger:{log:v=>legacyLogs.push(v)},Date,JSON,String,Number,Object,Error,
+};
+vm.createContext(legacyEnv);
+vm.runInContext(legacySource,legacyEnv);
+function resetLegacy(responses,rejection){
+  legacyResponses=responses;legacyPayloads.length=0;
+  legacyProps.set('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(oldCheckpoint));
+  legacyReply=payload=>payload.formResponseId===responses[0].getId()
+    ?rejection:reply(200,{ok:true,decision:'credited'});
+}
+resetLegacy([rejectedResponse,nextResponse],reply(422,{error:'PROOF_OUT_OF_WINDOW'}));
+legacyEnv.reconcileBeaguReferralResponses();
+assert.equal(legacyPayloads.length,2,'terminal rejection does not stop later real responses');
+assert.ok(Number(legacyProps.get('BEAGU_REFERRAL_RECONCILE_FROM_MS'))>oldCheckpoint);
+assert.throws(()=>legacyEnv.onBeaguReferralFormSubmitted({source:legacyForm,response:rejectedResponse}),/HTTP 422/);
+resetLegacy([ambiguous,nextResponse],reply(422,{error:'INVALID_PROOF'}));
+assert.throws(()=>legacyEnv.reconcileBeaguReferralResponses(),/재확인 필요/);
+assert.equal(legacyPayloads.length,2,'ambiguous rejection still permits later responses');
+assert.equal(Number(legacyProps.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+for(const [status,error] of [[422,'UNKNOWN'],[401,'AUTH_REQUIRED'],[503,'CREDIT_UNAVAILABLE']]){
+  resetLegacy([ambiguous,nextResponse],reply(status,{error}));
+  assert.throws(()=>legacyEnv.reconcileBeaguReferralResponses(),new RegExp('HTTP '+status));
+  assert.equal(legacyPayloads.length,1,'unknown or transport rejection retains the existing stop');
+  assert.equal(Number(legacyProps.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+}
+assert.ok(!legacyLogs.join('|').includes(freshProof));
+assert.ok(!legacyLogs.join('|').includes(lateProof));
+assert.ok(!legacyLogs.join('|').includes(ambiguous.getId()));
 console.log('PASS: owner-only field install, idempotency, trigger, rejection, minimal response metadata');

@@ -259,17 +259,13 @@
 
         </div>
         <div class="chart-card" id="adminTelemetryHealthPanel">
-          <div class="chart-title"><h4>방문·접속 통계 수집 보호 상태</h4><small>최근 24시간 · 추가 개인정보 저장 없음</small></div>
+          <div class="chart-title"><h4>방문 기록 수집 현황</h4><small>최근 24시간 · 실제 저장 기록 기준</small></div>
           <div class="metrics">
-            <article><h4>서버 검사 요청</h4><strong data-telemetry="guard_attempts">—</strong></article>
-            <article><h4>정상 통과</h4><strong data-telemetry="guard_allowed">—</strong></article>
-            <article><h4>요청량 초과 차단</h4><strong data-telemetry="guard_source_limited">—</strong></article>
-            <article><h4>신규 ID 급증 차단</h4><strong data-telemetry="guard_id_rotation_limited">—</strong></article>
             <article><h4>실제 저장된 방문</h4><strong data-telemetry="saved_visits_24h">—</strong></article>
           </div>
-          <p class="subtle" id="adminTelemetryAsOf">서버 보호 통계를 불러오는 중입니다.</p>
-          <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">완료된 시간대의 자동 점검 결과를 확인하는 중입니다.</p>
-          <p class="subtle">검사 요청에는 브라우저·자동화 테스트가 포함될 수 있습니다. 집계는 이번 계측 추가 시점부터 시작합니다. 수집 오류율(HTTP 5xx)과 정상 이용자 오탐률은 이 표에서 계산하지 않으며 Supabase Edge Function 로그와 별도로 확인해야 합니다. 서버 검사를 통과한 요청도 이전 이벤트 중복 방지 때문에 방문 기록 수와 다를 수 있습니다.</p>
+          <p class="subtle" id="adminTelemetryAsOf">최근 방문 저장 시각을 확인하는 중입니다.</p>
+          <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">실제 저장된 방문 기록을 확인하는 중입니다.</p>
+          <p class="subtle">수집 방식 변경으로 중단된 이전 요청량 검사·차단 집계는 표시하지 않습니다. 저장 기록은 순방문자 수와 다르며, 기록이 없다는 사실만으로 수집 중단을 판단할 수 없습니다. 수집 요청 실패는 서버 로그에서 별도로 확인합니다.</p>
         </div>
         <details class="ranking-card admin-review-disclosure"><summary>최근 관리자 감사 기록</summary><div id="adminAudit" class="audit-list"><p class="empty">기록을 불러오는 중입니다.</p></div></details>
         <details class="ranking-card password-card admin-review-disclosure">
@@ -430,7 +426,7 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=12902-tidy1"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=visitref20261208"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12902-tidy1"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>

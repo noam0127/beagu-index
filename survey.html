@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" data-court-layout="browse"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f7f8fc">
-<title>2026 배구지수 교직문화 조사 | 배구지수</title><script>if(new URLSearchParams(location.search).has('ref'))document.documentElement.classList.add('beagu-referral-pending');</script><style>html.beagu-referral-pending body{visibility:hidden}</style><link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
+<title>2026 배구지수 교직문화 조사 | 배구지수</title><script>if(new URLSearchParams(location.search).has('ref'))document.documentElement.classList.add('beagu-referral-pending');</script><style>html.beagu-referral-pending #referralNotice{display:block}#referralRetry[hidden]{display:none!important}</style><link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <style>body{margin:0;background:#f6f8fc;color:#162642;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 .survey-shell{max-width:700px;margin:auto;padding:38px 20px 65px}.survey-panel{background:#fff;border:1px solid #dce5f1;border-radius:22px;padding:30px 28px;box-shadow:0 10px 30px rgba(30,58,101,.06)}
 .survey-kicker{font-size:12px;font-weight:800;color:#2563eb}h1{font-size:30px;letter-spacing:-.045em;margin:8px 0 12px}
@@ -210,8 +210,9 @@
 <p class="tc-kicker">2026 배구지수 교직문화 조사</p>
 <h1 id="tc-title">선생님의 학교는<br>어떤 학교인가요?</h1>
 <p id="tc-intro">선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.</p>
-<p id="referralNotice" role="status" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 링크를 확인할 수 없습니다. 아래 버튼으로 일반 설문에 참여할 수 있습니다.</p>
+<p id="referralNotice" role="status" aria-live="polite" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 설문으로 연결하고 있어요. 잠시만 기다려 주세요.</p>
 <div class="tc-actions">
+<button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
 <a id="surveyFormLink" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
 <button type="button" id="tc-share" hidden>동료 선생님께 조사 알리기 ↗</button>
 <button type="button" id="tc-auth" class="tc-subtle" hidden>참여코드 인증하기</button>
@@ -273,10 +274,10 @@
 </main></div><script>(()=>{const params=new URLSearchParams(location.search);
 const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.getElementById('backToSchool');a.href='school-report.html?school_id='+encodeURIComponent(id);a.textContent='학교 결과로 돌아가기'}})();</script>
 <script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>
-<script src="js/beagu-referral-form-v1.js?v=20261121-funnel1"></script>
+<script src="js/beagu-referral-form-v1.js?v=visitref20261208"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
-<script defer src="js/visit-stats.js?v=12313"></script>
+<script defer src="js/visit-stats.js?v=visitref20261208"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=regional-notes-v1-research-v1"></script>
