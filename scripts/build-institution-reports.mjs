@@ -103,7 +103,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
 // Data snapshot identifiers are retained separately from human-readable citation links.
 export function attachNumericProvenance(report,inputs){
  const {directory,history,basics,research,regional,historical,cert,percentiles}=inputs;
- const item=(label,url,dataset,version,method,limit)=>({label,url,dataset,version:String(version),method,limit});
+ const item=(label,url,dataset,version,method,limit)=>{if(![label,url,dataset,version,method,limit].every(v=>typeof v==="string"&&v.trim()&&!/^(?:undefined|null)$/i.test(v.trim())))throw Error("NUMERIC_SOURCE_METADATA_MISSING "+dataset);return {label,url,dataset,version,method,limit}};
  const catalog={
   D:item("배구지수 공개 학교 명부","https://baeguindex.com/search.html","data/public-compare-school-directory-v1.json",directory.generated_at,"고유 학교코드로 학교명·지역·관할 표기·설립유형 연결; 현재 명부 분모","외부 법정 관할과 최신 개폐교 검증은 별도 필요."),
   B:item("학교알리미 2026 학교 공시자료","https://www.schoolinfo.go.kr/","data/public-school-basics-2026-v1.json",basics.version+" / 공시연도 "+basics.source_year,"학교코드별 학생 수 및 공시 초등 정교사1·2급·준교사 수; 60명 이하·600명 이상 등은 자체 분석 구간","원본 공시의 개별 갱신일은 이 스냅샷에 없음; 결측은 0이 아님."),
@@ -201,7 +201,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  const covText=c=>`현재 명부 ${fmt(c.total)}개교 중 한 해 이상 확인된 조사기록 ${fmt(c.n)}개교(${pc(c.n,c.total)}), 두 해 이상 ${fmt(c.repeat)}개교. 연도별 기록 확인: ${c.annual.join(" · ")}. 현재 명부 기준 기록 보유 비율로 당시 전체 학교 참여율이나 교원 응답률과 다릅니다. 학교알리미 학생 수 확인 ${fmt(c.knownSize)}개교 중 60명 이하 ${fmt(c.small)}개교, 600명 이상 ${fmt(c.large)}개교(분석용 구간).`;
  const evidence=historical.research.topics.flatMap(t=>t.comparisons.map(c=>({title:t.title+" — "+c.title,text:`${historical.research.year}년 조사 · `+c.groups.map(g=>`${g.label}: 만족도 4~5점 ${fmt(g.high)}/${fmt(g.n)}건(${pc(g.high,g.n)})`).join(" / ")+". "+t.interpretation+" "+historical.research.method+" 인과·개별 학교 결과가 아닙니다."})));
  must(evidence.length>=6,"EVIDENCE_INCOMPLETE");
- const regEvidence=r=>{let x=regionalMap.get(r);return x?[...(x.profileStories??[]),...(x.stories??[])].map(s=>({title:s.title,text:s.text+" 근거: "+s.evidence+" "+(s.kind==="school_profile"?regional.profileNote:regional.note)})):[]};
+ const regEvidence=r=>{let x=regionalMap.get(r);return x?[...(x.profileStories??[]),...(x.stories??[])].map(s=>({title:s.title,text:s.text+" 지표 ID: "+s.id+" · 조사/공시연도: "+s.years.join("·")+"년. 근거: "+s.evidence+" "+(s.kind==="school_profile"?regional.profileNote:regional.note)})):[]};
  const researchEvidence=[...research.crossSection.years.flatMap(y=>y.cards.map(c=>({title:`${y.year}년 · ${c.title}`,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 분석 ID: ${c.evidence.analysisId} · 조사기간: ${c.evidence.period}. 출처: ${c.evidence.source}.`}))),...research.longitudinal.cards.map(c=>({title:c.title,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 분석 ID: ${c.evidence.analysisId} · 조사기간: ${c.evidence.period}. 출처: ${c.evidence.source}.`}))];
  const officeRegistrySource={label:"학교안전공제중앙회 통학버스 관할관청 등록현황 (기관명 대조용, 개별 학교 법정 관할은 별도 확인)",url:"https://www.schoolsafe24.or.kr/front/scbus/scbusFcltRegSttstListAjax.do"};
  const mergerSource={label:"전남광주통합특별시교육청 조직도 및 24개 교육지원청",url:"https://gen.go.kr/sub/page.php?page_code=introduce_06_02"};
