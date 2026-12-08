@@ -155,6 +155,17 @@ function renderCurrentParticipation(p){
  select.setAttribute('aria-label','살펴볼 지역');const all=make('option','','전국 살펴보기');all.value='';select.append(all);
  for(const r of p.regions){const option=make('option','',r.region);option.value=r.region;select.append(option);}
  detailText.setAttribute('aria-live','polite');
+const profileMethodology={
+ "profile_small_schools_le60": "학교 규모를 살피기 위한 분석용 구간이에요.",
+ "profile_large_schools_ge600": "학교 규모를 살피기 위한 분석용 구간이에요.",
+ "profile_male_teacher_ratio": "분모는 공시된 초등 정교사1급·2급·준교사 인원 합계이며, 지역 교원을 모두 합친 성비와는 달라요.",
+ "profile_second_grade_teacher_ratio": "분모는 공시된 초등 정교사1급·2급·준교사 인원 합계예요. 자격 구분을 나타내며 신규·저연차 교사의 비율과 같지는 않아요.",
+ "profile_0904_participation_mean": "0%·100% 및 일부 소규모 학교가 제외된 승인자료로, 지역 전체 교원의 참여율을 뜻하지 않아요."
+};
+function storyPresentation(story){
+ const note=profileMethodology[story.id];
+ return note&&story.text.endsWith(' '+note)?{text:story.text.slice(0,-note.length-1),note}:{text:story.text,note:''};
+}
  function appendStories(region){
   const block=make('section','tc-story-block');block.setAttribute('aria-label',region+' 학교·교원과 교직문화 특징');
   block.append(make('h3','tc-story-heading','기록에서 발견한 '+region+'의 모습'));
@@ -166,10 +177,12 @@ function renderCurrentParticipation(p){
    sources.append(make('summary','','근거와 자료 안내'));
    section.append(make('p','tc-story-group-heading',title));shared.push('['+title+']');
    for(const [index,story] of items.entries()){
-    const item=make('li','tc-story-item'),tag=make('span','tc-story-tag',storyLabels[story.kind]);tag.dataset.kind=story.kind;
-    item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',story.text));
+    const item=make('li','tc-story-item'),tag=make('span','tc-story-tag',storyLabels[story.kind]),presentation=storyPresentation(story);tag.dataset.kind=story.kind;
+    item.append(tag,make('h4','tc-story-title',story.title),make('p','tc-story-text',presentation.text));
     list.append(item);
-    const source=make('div','tc-story-source');source.append(make('p','tc-story-source-title',story.title),make('p','tc-story-evidence',story.evidence));sourceBody.append(source);
+    const source=make('div','tc-story-source');source.append(make('p','tc-story-source-title',story.title),make('p','tc-story-evidence',story.evidence));
+    if(presentation.note)source.append(make('p','tc-story-note tc-story-methodology',presentation.note));
+    sourceBody.append(source);
     shared.push((index+1)+'. '+story.title+'\n'+storyLabels[story.kind]+'\n'+story.text+'\n'+story.evidence+'\n자료 연도: '+story.years.map(y=>y+'년').join(', '));
    }
    sourceBody.append(make('p','tc-story-note',footnote));sources.append(sourceBody);section.append(list,sources);block.append(section);shared.push(footnote);
