@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.09",
-  "name": "한눈에 담는 코트",
-  "summary": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
-  "branch": "feature/school-basic-facts-overview-20261208",
+  "version": "v1.34.09.02",
+  "name": "가지런한 하이라이트",
+  "summary": "가지런한 하이라이트 · 배구 경기 결과 공유 패널의 모바일·PC 정렬과 터치 영역 개선 · 참여·통계 지도 제목을 우리의 이야기로 변경 · 기존 경기·기록·공개 범위 유지",
+  "branch": "fix/volleyball-highlight-voices-20261208-r2",
   "baseline": {
-    "version": "v1.34.07",
-    "sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10"
+    "version": "v1.34.09",
+    "sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3"
   },
-  "scope_type": "school-detail-basics-reference",
+  "scope_type": "volleyball-highlight-voices-polish",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
