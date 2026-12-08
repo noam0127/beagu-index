@@ -4700,16 +4700,17 @@
       "branch": "feat/school-discovery-20261208",
       "baseline_sha": "76c033ab2ddfea9674900e9d700be86c4a765b76",
       "dependencies": [
-        "격리 SQL·권한·Edge 검증",
-        "중앙 정확 SHA 검증과 승인"
+        "v1.34.11"
       ],
       "admin_registration": "PENDING",
       "production": "NOT_DEPLOYED",
       "tests": [
-        {
-          "name": "isolated SQL, UI, Edge and exact SHA CI",
-          "result": "PENDING"
-        }
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
       ]
     }
   ],

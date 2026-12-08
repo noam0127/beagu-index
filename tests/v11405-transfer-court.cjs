@@ -43,7 +43,16 @@ if(releaseContract.compare(version,'v1.33.06')>=0){
   openCourtFiles.add(path);
  }
 }
-assert.ok(backend.every(p=>openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+assert.ok(backend.every(p=>openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
+ assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
+ assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
+ assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-interest-v1/index.ts',version),true);
+ const culture=read('supabase/functions/beagu-school-culture-v1/index.ts'),interest=read('supabase/functions/beagu-school-interest-v1/index.ts');
+ assert.ok(culture.indexOf('if(Number(session.access_level)!==2)')>=0&&culture.indexOf('if(Number(session.access_level)!==2)')<culture.indexOf('if(similarCurrent){'));
+ assert.match(culture,/beagu_discovery_current_v1/);assert.match(culture,/beagu_discovery_mbti_candidates_v1/);
+ assert.match(interest,/beagu_discovery_today_v1/);
+}
 const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
 assert.equal(read('sitemap.xml'),version!=='v1.14.05'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap);
 console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');
