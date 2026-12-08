@@ -1,9 +1,8 @@
 name: Institution reports candidate artifact (non-deploy)
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  push:
     branches:
-      - release/base-pages-v121-dev0592-institution-reports
+      - feat/institution-culture-reports-20261208
 permissions:
   contents: read
 concurrency:
@@ -11,13 +10,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   stage:
-    if: github.event.pull_request.number == 593 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/institution-culture-reports-20261208'
+    if: github.repository == 'noam0127/beagu-index' && github.ref == 'refs/heads/feat/institution-culture-reports-20261208'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -60,7 +59,7 @@ jobs:
       - name: Preserve integrated rehearsal files for central review
         uses: actions/upload-artifact@v4
         with:
-          name: institution-report-integration-rehearsal-${{ github.event.pull_request.head.sha }}
+          name: institution-report-integration-rehearsal-${{ github.sha }}
           path: ${{ runner.temp }}/institution-report-integration-rehearsal/
           if-no-files-found: error
           retention-days: 3
