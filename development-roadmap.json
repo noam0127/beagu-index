@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.08.02",
+      "name": "함께 찾아 읽는 코트",
+      "scope": "함께 찾아 읽는 코트 · 참여·통계 네 영역 구성 및 지역 해석 주의 문구 접기 · 원자료·집계·권한·전체 복사 유지",
+      "scope_type": "participation-research-navigation-and-regional-methodology",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/integrated-participation-ui-20261208-76d4044",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
