@@ -119,7 +119,7 @@ export function buildSchoolActionPlan(s){
  return {schema:"beagu.school-action-register.v1",schoolCode:s.id,scope:"public-context-and-proposed-checks",evidenceState,recordStatus,schoolQuestionEvidence:"not-connected",schoolFacts:{students:s.students,certifiedTeachers:s.teachers,recordYears:s.years},tasks};
 }
 export function aggregateSchoolActionPlans(xs,planIndex){
- const seen=new Set(),byTask=new Map();let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;
+ const seen=new Set(),byTask=new Map(),byQuestion=new Map();let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;
  for(const s of xs){
   if(seen.has(s.id))throw Error("DUPLICATE_CHILD_SCHOOL");seen.add(s.id);
   const plan=planIndex.get(s.id);
@@ -127,9 +127,21 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   if(plan.recordStatus==="record-unconfirmed")recordUnconfirmed++;
   if(plan.recordStatus!=="recent-record-confirmed")recentUnconfirmed++;
   if(plan.schoolQuestionEvidence==="not-connected")questionEvidenceUnavailable++;
-  for(const t of plan.tasks)byTask.set(t.id,(byTask.get(t.id)||0)+1);
+  const questionSeen=new Set();
+  for(const t of plan.tasks){
+   const qrefs=(t.questionChecks??[]).map(q=>({id:q.id,year:q.year,domain:q.domain,supportRoute:q.office}));
+   const old=byTask.get(t.id);
+   if(old&&JSON.stringify(old.questionRefs)!==JSON.stringify(qrefs))throw Error("ACTION_QUESTION_MAPPING_MISMATCH "+t.id);
+   byTask.set(t.id,{schools:(old?.schools??0)+1,questionRefs:qrefs});
+   for(const q of t.questionChecks??[]){
+    if(questionSeen.has(q.id))throw Error("DUPLICATE_CHILD_QUESTION "+q.id);questionSeen.add(q.id);
+    const oldq=byQuestion.get(q.id)??{id:q.id,year:q.year,domain:q.domain,plannedSchools:0,unmeasuredSchools:0};
+    oldq.plannedSchools++;if(q.schoolMeasurement.status==="not-connected")oldq.unmeasuredSchools++;
+    byQuestion.set(q.id,oldq);
+   }
+  }
  }
- return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,actionGroups:[...byTask].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id,schools])=>({id,title:taskLabels[id],schools}))};
+ return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,questionCoverage:[...byQuestion.values()].sort((a,b)=>a.id.localeCompare(b.id)),actionGroups:[...byTask].sort((a,b)=>b[1].schools-a[1].schools||a[0].localeCompare(b[0])).map(([id,g])=>({id,title:taskLabels[id],...g}))};
 }
 
 
@@ -166,7 +178,7 @@ export function attachNumericProvenance(report,inputs){
   "2027학년도 개선 목표":()=>propose(),
   "2027학년도 실행 일정과 환류":()=>propose(),
   "2027년 배구지수와 함께 지속적으로 기록하기":()=>propose(),
-  "핵심 지원과제 — 하위 학교 실행계획 종합":()=>refs(["A","D","B","H","C"],"derived-proposal-count","학교코드별 제안 과제 수의 합산; 실제 문제/요청 건수 아님."),
+  "핵심 지원과제 — 하위 학교 실행계획 종합":()=>refs(["A","D","B","H","C","X"],"derived-proposal-count","학교코드별 제안 과제 수의 합산; 실제 문제/요청 건수 아님."),
   "학교의 기록과 진단 범위":()=>refs(empirical,"observed-context","고유 학교코드에 공시·공개 조사기록을 연결. 교원 수 범위와 기록의 의미를 구분."),
   "유사 학교 공개자료 비교":peer,
   "유사 교육지원청 공개자료 비교":peer,
@@ -202,7 +214,7 @@ export function attachNumericProvenance(report,inputs){
   if(!rule)throw Error("MISSING_NUMERIC_PROVENANCE_RULE "+s.heading);
   s.provenance=s.body.map(p=>{const a=rule(p);for(const id of a.sourceRefs){if(!catalog[id])throw Error("UNKNOWN_SOURCE "+id);used.add(id)}return a});
  }
- const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C"]})};
+ const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","X"]})};
  for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
  report.numericProvenance={schema:"beagu.numeric-provenance.v1",fieldSources,catalog:Object.fromEntries([...used].sort().map(id=>[id,catalog[id]])),policy:"본문의 문단별 출처 ID와 아래 원자료·버전·산식·한계를 함께 읽어야 합니다. 제안 일정/목표와 실측 수치를 구분합니다."};
  return report;
@@ -261,7 +273,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  };
  const attachBottomUp=(r,xs)=>{
   const a=aggregateSchoolActionPlans(xs,schoolActionIndex);r.bottomUpActionSummary=a;r.sources.push(...improvementSources);
-  r.sections.unshift(section("핵심 지원과제 — 하위 학교 실행계획 종합",["학교 "+fmt(a.schools)+"개교의 고유 코드별 실행대장을 중복 없이 합산했습니다. "+a.scope+".","조사기록 미확인 "+fmt(a.recordUnconfirmed)+"개교, 2026 공개 기록 미확인 "+fmt(a.recentUnconfirmed)+"개교, 충분표본 학교 문항 집계 미연결 "+fmt(a.questionEvidenceUnavailable)+"개교. 이는 자료 보강 필요 범위이지 실제 교직문화 위험 발생 수가 아닙니다.",...a.actionGroups.map(g=>g.title+" 확인·지원 제안 대상 "+fmt(g.schools)+"개교."),"이 범위에 대해 지원 필요성을 먼저 확인하고 실제 요청·자원·해결 결과가 검증되면 정책과 예산에 반영합니다."]));
+  r.sections.unshift(section("핵심 지원과제 — 하위 학교 실행계획 종합",["학교 "+fmt(a.schools)+"개교의 고유 코드별 실행대장을 중복 없이 합산했습니다. "+a.scope+".","조사기록 미확인 "+fmt(a.recordUnconfirmed)+"개교, 2026 공개 기록 미확인 "+fmt(a.recentUnconfirmed)+"개교, 충분표본 학교 문항 집계 미연결 "+fmt(a.questionEvidenceUnavailable)+"개교. 이는 자료 보강 필요 범위이지 실제 교직문화 위험 발생 수가 아닙니다.",...a.actionGroups.map(g=>g.title+" 확인·지원 제안 대상 "+fmt(g.schools)+"개교."+ (g.questionRefs.length?" 연결된 2025 연구 문항과 지원 경로: "+g.questionRefs.map(q=>q.id+" "+q.domain+" — "+q.supportRoute).join(" / ")+".":"")),"이 범위에 대해 지원 필요성을 먼저 확인하고 실제 요청·자원·해결 결과가 검증되면 정책과 예산에 반영합니다."]));
  };
  const link=(key,label)=>({url:reportUrl(key),label});
  const supportGroups=new Map();for(const s of domestic.filter(s=>s.local)){let k=officeKey(s.region,s.office);if(!supportGroups.has(k))supportGroups.set(k,[]);supportGroups.get(k).push(s)}
