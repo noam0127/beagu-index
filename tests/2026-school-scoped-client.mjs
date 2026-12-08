@@ -335,3 +335,9 @@ console.log('PASS: scoped school clients preserve latest/history, reject stale r
  const {readFileSync}=await import('node:fs');
  console.log('PASS school discovery:',await testDiscovery(readFileSync(new URL('../js/school-discovery-v1.js',import.meta.url),'utf8')),'assertions');
 }
+
+{
+ const {default:testFeed}=await import('./today-school-feed-v1.cjs');
+ const {readFileSync}=await import('node:fs');
+ console.log('PASS today-school-feed:',await testFeed(readFileSync(new URL('../js/today-school-feed-v1.js',import.meta.url),'utf8')),'assertions');
+}
