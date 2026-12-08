@@ -12,7 +12,7 @@ const el=(tag,txt,klass)=>{const n=document.createElement(tag);if(txt!==undefine
 const append=(parent,...children)=>{parent.append(...children);return parent;};
 const link=(label,url,klass)=>{const n=el('a',label,klass);n.href=url;return n;};
 const safeId=id=>typeof id==='string'&&/^(?:r\d{3}|ext-[a-z0-9-]{3,50})$/.test(id);
-const publicDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return '';return s.split('-').map((v,i)=>i===0?v:String(Number(v))).join('. ')+'.';};
+const publicDate=s=>{if(/^\d{4}$/.test(s||''))return s+'년';if(/^\d{4}-\d\d$/.test(s||'')){const a=s.split('-');return a[0]+'년 '+Number(a[1])+'월';}if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return '';return s.split('-').map((v,i)=>i===0?v:String(Number(v))).join('. ')+'.';};
 const reportUrl=id=>canonical+'?article='+encodeURIComponent(id);
 const sourceUrl=id=>canonical+'?source='+encodeURIComponent(id);
 const postUrl=item=>item.kind==='report'?reportUrl(item.id):sourceUrl(item.id);
