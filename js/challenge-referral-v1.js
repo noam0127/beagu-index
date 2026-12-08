@@ -31,6 +31,7 @@
   let active = false;
   let generation = 0;
   let currentLink = '';
+  let referralsOpen = true;
   let lastIdentity = null;
   let upgraded = false;
   let lastReferrals = 0;
@@ -100,18 +101,19 @@
 
     // Invitation links must remain visible and copyable after promotion.
     title.textContent = '나의 전용 조사 링크';
-    tag.textContent = '링크 공유하기';
+    tag.textContent = referralsOpen ? '링크 공유하기' : '추천 공유 중단';
     referralCount.textContent = countKnown ? count.toLocaleString('ko-KR') + '건' : '확인 중';
     panel.dataset.state = upgraded ? 'earned' : 'pending';
     linkField.value = currentLink;
     linkField.setAttribute('aria-label', '내 전용 조사 링크');
     copyButton.textContent = '링크 복사';
     renderMeter(count,countKnown);
-    if(share){share.hidden=!currentLink;share.disabled=!currentLink;}
+    if(share){share.hidden=!currentLink||!referralsOpen;share.disabled=!currentLink||!referralsOpen;}
   }
   function reset() {
     ++generation;
     currentLink = '';
+    referralsOpen = true;
     linkField.value = '';
     linkField.hidden = true;
     copyButton.hidden = true;
@@ -163,6 +165,16 @@
         if(retry)retry.hidden=false;
         return;
       }
+      if(response.status===409 && payload.error==='REFERRAL_CAMPAIGN_INACTIVE'){
+        referralsOpen=false;currentLink='';linkField.value='';linkField.hidden=true;
+        copyButton.hidden=true;copyButton.disabled=true;
+        if(share){share.hidden=true;share.disabled=true;}
+        if(fallback){fallback.hidden=true;fallback.value='';}
+        if(retry)retry.hidden=true;
+        tag.textContent='추천 공유 중단';
+        status.textContent='현재 신규 추천링크 발급이 중단되어 있어요. 기존 인증은 유지됩니다.';
+        return;
+      }
       if (!response.ok) {const error=Error(payload.error || 'UNAVAILABLE');error.status=response.status;throw error;}
       if (typeof payload.link !== 'string' ||
           !/^https:\/\/baeguindex\.com\/survey\.html\?ref=[a-f0-9]{64}$/.test(payload.link))
@@ -175,10 +187,12 @@
       currentLink = typeof payload.shortLink === 'string' &&
         /^https:\/\/baeguindex\.com\/r\/#[A-Za-z0-9_-]{8}$/.test(payload.shortLink)
         ? payload.shortLink : payload.link;
-      linkField.hidden = false;
+      referralsOpen=payload.referralsOpen!==false;
+      if(!referralsOpen){currentLink='';if(fallback){fallback.hidden=true;fallback.value='';}}
+      linkField.hidden = !referralsOpen;
       if(retry)retry.hidden=true;
-      copyButton.hidden = false;
-      copyButton.disabled = false;
+      copyButton.hidden = !referralsOpen;
+      copyButton.disabled = !referralsOpen;
 
       // Only a server-approved, credited referral can upgrade the PERSONAL CODE.
       // A link visit, self-declared level, or incomplete payload cannot do so.
@@ -198,7 +212,9 @@
           {detail:{level:promoted?2:1,validReferrals:count,verified:true,bound:detail.bound===true}}));
       }
       const loginLevel = Number(get('challengeAccessPanel')?.getAttribute('data-auth-level') || 0);
-      status.textContent = promoted
+      status.textContent = !referralsOpen
+        ? '현재 추천 공유가 중단되어 있어요. 확인된 추천 실적과 기존 인증은 유지됩니다.'
+        : promoted
         ? 'Lv.2 참여코드와 전용 조사 링크가 확인되었습니다.'
         : loginLevel >= 2
           ? '동료의 설문 참여가 확인되면 추천이 누적됩니다.'
@@ -215,7 +231,7 @@
   }
   retry?.addEventListener('click',()=>{if(active&&lastIdentity)void load(lastIdentity)});
   copyButton.addEventListener('click', async () => {
-    if (!active || !currentLink || localStorage.getItem(sessionKey)!==activeToken) return;
+    if (!active || !referralsOpen || !currentLink || localStorage.getItem(sessionKey)!==activeToken) return;
     try {
       await navigator.clipboard.writeText(currentLink);
       status.textContent = '전용 조사 링크를 복사했습니다.';
@@ -226,9 +242,9 @@
     }
   });
   share?.addEventListener('click',async()=>{
-    if(!active||!currentLink||localStorage.getItem(sessionKey)!==activeToken)return;
+    if(!active||!referralsOpen||!currentLink||localStorage.getItem(sessionKey)!==activeToken)return;
     const url=currentLink,token=activeToken;
-    const stillCurrent=()=>active&&currentLink===url&&activeToken===token&&localStorage.getItem(sessionKey)===token;
+    const stillCurrent=()=>active&&referralsOpen&&currentLink===url&&activeToken===token&&localStorage.getItem(sessionKey)===token;
     const text='2026 배구지수 조사에 함께해 주세요!\n\n선생님들의 참여로 전국 초등학교의 근무환경을 함께 기록하고 있습니다.\n\n아래 링크를 통해 조사에 참여하실 수 있습니다.\n\n'+url;
     try{
       if(!navigator.clipboard?.writeText)throw Error('UNAVAILABLE');
