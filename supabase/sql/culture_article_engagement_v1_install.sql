@@ -38,7 +38,58 @@ declare
  current_hearts bigint := 0;
  is_liked boolean := false;
 begin
- if p_key is null or p_key !~ '^(r[0-9]{3}|ext-[a-z0-9-]{3,50})$'
+ if p_key is null or not (p_key ~ '^r0(0[1-9]|[12][0-9]|30)
+   or p_reader_hash is null or p_reader_hash !~ '^[0-9a-f]{64}$'
+   or p_action is null or p_action not in ('view','heart','unheart') then
+  raise exception 'invalid_engagement_request' using errcode='22023';
+ end if;
+ insert into public.beagu_culture_article_counts_v1 (article_key) values (p_key)
+ on conflict (article_key) do nothing;
+
+ if p_action='view' then
+  insert into public.beagu_culture_article_claims_v1(article_key,reader_hash,action,last_at)
+  values(p_key,p_reader_hash,'view',now())
+  on conflict(article_key,reader_hash,action)
+  do update set last_at=excluded.last_at
+   where public.beagu_culture_article_claims_v1.last_at < now()-interval '24 hours';
+  get diagnostics affected = row_count;
+  if affected>0 then
+   update public.beagu_culture_article_counts_v1 set views=views+1,updated_at=now() where article_key=p_key;
+  end if;
+ elsif p_action='heart' then
+  insert into public.beagu_culture_article_claims_v1(article_key,reader_hash,action,last_at)
+  values(p_key,p_reader_hash,'heart',now())
+  on conflict(article_key,reader_hash,action) do nothing;
+  get diagnostics affected = row_count;
+  if affected>0 then
+   update public.beagu_culture_article_counts_v1 set hearts=hearts+1,updated_at=now() where article_key=p_key;
+  end if;
+ else
+  delete from public.beagu_culture_article_claims_v1
+   where article_key=p_key and reader_hash=p_reader_hash and action='heart';
+  get diagnostics affected = row_count;
+  if affected>0 then
+   update public.beagu_culture_article_counts_v1 set hearts=greatest(0,hearts-1),updated_at=now()
+   where article_key=p_key;
+  end if;
+ end if;
+
+ select views,hearts into current_views,current_hearts
+  from public.beagu_culture_article_counts_v1 where article_key=p_key;
+ select exists (
+  select 1 from public.beagu_culture_article_claims_v1
+  where article_key=p_key and reader_hash=p_reader_hash and action='heart'
+ ) into is_liked;
+ return jsonb_build_object('views',current_views,'hearts',current_hearts,'liked',is_liked);
+end;
+$function$;
+revoke all on function public.beagu_culture_article_engage_v1(text,text,text) from public, anon, authenticated;
+grant execute on function public.beagu_culture_article_engage_v1(text,text,text) to service_role;
+ or p_key in (
+   'ext-kedi-ai-2026','ext-oecd-talis','ext-oecd-policy-korea',
+   'ext-kci-culture-2022','ext-kci-leadership-2022','ext-kci-generation-2024',
+   'ext-teacher-retention-meta','ext-intention-actual-turnover','ext-school-climate-2026'
+ ))
    or p_reader_hash is null or p_reader_hash !~ '^[0-9a-f]{64}$'
    or p_action is null or p_action not in ('view','heart','unheart') then
   raise exception 'invalid_engagement_request' using errcode='22023';

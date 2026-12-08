@@ -16,6 +16,7 @@ const publicDate=s=>{if(/^\d{4}$/.test(s||''))return s+'년';if(/^\d{4}-\d\d$/.t
 const reportUrl=id=>canonical+'?article='+encodeURIComponent(id);
 const sourceUrl=id=>canonical+'?source='+encodeURIComponent(id);
 const postUrl=item=>item.kind==='report'?reportUrl(item.id):sourceUrl(item.id);
+const localPostUrl=item=>'culture-reports.html?'+(item.kind==='report'?'article=':'source=')+encodeURIComponent(item.id);
 const countText=(item,key)=>{const v=state.counts[item.id]?.[key];return state.available&&Number.isSafeInteger(v)?new Intl.NumberFormat('ko-KR').format(v):'—';};
 function browserVisitor(){
  try{let v=localStorage.getItem('beagu_culture_reader_v1');if(!/^[0-9a-f-]{36}$/i.test(v||'')){v=crypto.randomUUID();localStorage.setItem('beagu_culture_reader_v1',v);}return v;}
@@ -82,7 +83,7 @@ function renderItem(item){
  const type=el('span',item.kind==='report'?'배구지수 발행':item.type,'culture-type');
  append(meta,type,el('span',item.kind==='report'?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
  if(item.kind!=='report')meta.append(el('span',item.publisher));
- const head=link(item.title,postUrl(item),'culture-item-title');
+ const head=link(item.title,localPostUrl(item),'culture-item-title');
  const summary=el('p',item.teaser,'culture-summary');
  const foot=el('div',undefined,'culture-item-foot'),views=el('div',undefined,'culture-engagement');
  append(views,el('span','조회 '+countText(item,'views')));
@@ -154,7 +155,7 @@ function updateDetailMetrics(item){
 function openDetailBase(item){
  grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
  const article=el('article',undefined,'culture-article');
- const back=link('← 교직문화 리포트 목록',canonical,'culture-back');
+ const back=link('← 교직문화 리포트 목록','culture-reports.html','culture-back');
  const meta=el('div',undefined,'culture-meta');
  meta.append(el('span',item.kind==='report'?'배구지수 자체발행':item.type,'culture-type'));
  meta.append(el('span',item.kind==='report'?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
@@ -212,7 +213,7 @@ async function init(){
    try{if(article!==null&&/^r\d{3}$/.test(article))await ownDetail(article);
        else if(source!==null&&safeId(source))await studyDetail(source);
        else throw Error('invalid');}
-   catch{grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기',canonical,'culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
+   catch{grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기','culture-reports.html','culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
   }
  }catch{sections.report.replaceChildren(el('p','발행 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));sections.study.replaceChildren(el('p','연구 소개를 불러오지 못했습니다.','culture-state'));}
 }
