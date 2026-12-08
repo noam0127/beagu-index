@@ -59,22 +59,33 @@ const server=http.createServer((req,res)=>{
    researchRequests=0;
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
+    const hub=page.locator('#tc-hub'),hubTabs=hub.locator('[role="tab"]');
+    await hub.waitFor({state:'visible'});
+    strictAssert.deepEqual(await hubTabs.allTextContents(),['한눈에','지역','연구','기록'],'four views');
+    strictAssert.equal(await hubTabs.nth(0).getAttribute('aria-selected'),'true','overview selected by default');
+    strictAssert.equal(await page.locator('#tc-dashboard').isVisible(),true,'existing public dashboard in overview');
+    strictAssert.equal(await page.locator('#tc-region-map').isVisible(),false,'region deferred visually');
+    await hubTabs.nth(3).click();
     const archive=page.locator('#tc-history-archive');
     await archive.waitFor({state:'visible'});
     const controls=archive.locator('.tc-ha-tabs button');
     strictAssert.equal(await controls.count(),4,'four historical tabs');
     strictAssert.match(await archive.innerText(),/18,983/);
     const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
-    strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
+    strictAssert.equal(columns,3,'three history tabs');
     strictAssert.equal(researchRequests,0,'research stories remain deferred before opening research');
-    for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/],[3,/학교만족도/]]){
+    for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
      if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);}
-     if(index===3){strictAssert.match(await archive.innerText(),/2025년 설문 응답 2,626건/);strictAssert.doesNotMatch(await archive.innerText(),/원장 제출|공변량/);}
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }
+    await hubTabs.nth(2).click();
+    strictAssert.equal(await controls.nth(3).getAttribute('aria-pressed'),'true','original research renderer selected');
+    strictAssert.match(await archive.innerText(),/2025년 설문 응답 2,626건/);
+    strictAssert.doesNotMatch(await archive.innerText(),/원장 제출|공변량/);
+    strictAssert.equal(await archive.locator('.tc-ha-tabs').isVisible(),false,'redundant archive tabs hidden on research');
     if([390,1280].includes(width)){
      if(fs.existsSync(path.join(root,'data/research-stories-v1.json'))){
       const research=JSON.parse(fs.readFileSync(path.join(root,'data/research-stories-v1.json'),'utf8'));
@@ -111,7 +122,7 @@ const server=http.createServer((req,res)=>{
       const legacy=archive.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
       strictAssert.equal(await legacy.locator('.tc-rs-legacy-body > .tc-ha-card').count(),5,'all five existing 2025 research topics preserved');
       strictAssert.match(await legacy.innerText(),/학교만족도\(Q17\) 분포/);
-      await controls.nth(0).click();await controls.nth(3).click();
+      await hubTabs.nth(3).click();await hubTabs.nth(2).click();
       await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
       strictAssert.equal(await archive.locator('.tc-research-stories').count(),1,'one reader after returning to research');
       strictAssert.equal(researchRequests,1,'one research JSON request across years, journeys and re-entry');
@@ -122,7 +133,9 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(stories.regions.length,17,'all regional story records');
      await page.setViewportSize({width:storyWidth,height:900});
      try{
+      await hubTabs.nth(1).click();
       const map=page.locator('#tc-region-map'),select=map.locator('select');
+      strictAssert.equal(await map.isVisible(),true,'existing region map visible on region tab');
       await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
       strictAssert.deepEqual(await map.locator('.tc-map-side > .tc-map-card > .tc-map-card-title').allTextContents(),['우리 지역은 어떨까요?','올해 함께 기록한 학교'],'region card before national card');
       strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.dataset.region))).sort(),stories.regions.map(r=>r.region).sort(),'map and stories cover the same 17 regions');
@@ -182,6 +195,12 @@ const server=http.createServer((req,res)=>{
       console.log('PASS regional stories '+storyWidth+'px: 17 regions, collapsed evidence with keyboard toggle, profiles before culture, actual text/evidence, separate dates, full copy, keyboard fallback, lounge, selection and overflow');
      }finally{await page.evaluate(()=>{if(window.__regionalClipboardDescriptor)Object.defineProperty(navigator,'clipboard',window.__regionalClipboardDescriptor);else delete navigator.clipboard;delete window.__regionalClipboardDescriptor;delete window.__regionalCopyWrites;});await page.setViewportSize({width,height:900});}
     }
+    await hubTabs.nth(0).click();
+    strictAssert.equal(await hubTabs.nth(0).getAttribute('aria-selected'),'true','return to overview');
+    strictAssert.equal(await page.locator('#tc-history-archive').isVisible(),false,'history content hidden but preserved');
+    await hubTabs.nth(0).focus();await page.keyboard.press('ArrowRight');
+    strictAssert.equal(await hubTabs.nth(1).getAttribute('aria-selected'),'true','keyboard changes selected tab');
+    strictAssert.equal(await hubTabs.nth(1).evaluate(e=>document.activeElement===e),true,'keyboard focus follows active tab');
    }
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    if(trusting){
