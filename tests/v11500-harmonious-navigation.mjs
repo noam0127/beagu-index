@@ -1,4 +1,5 @@
 import reviewedRegionalStories from './helpers/regional-stories-contract.cjs';
+import reviewedResearchStories from './helpers/research-stories-contract.cjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -91,6 +92,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   assert.equal(source.replace(noticeTag,previousNoticeTag),old(path),path+' unchanged except exact notice cache token');
  }
  const regionalStoryFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.34.00')>=0?reviewedRegionalStories(read):new Set();
+ const researchStoryFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.34.04')>=0?reviewedResearchStories(read):new Set();
  const diff=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'});const linkFiles=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();const historyFiles=new Set();
  if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.28.02')>=0){
   const file='data/history-participation-v12802.json',d=JSON.parse(read(file));
@@ -118,7 +120,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    openCourtFiles.add(path);
   }
  }
- assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ assert.doesNotMatch(diff.split('\n').filter(p=>!noticeManuscripts.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

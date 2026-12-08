@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.03.01",
-  "name": "간추려 읽는 코트",
-  "summary": "간추려 읽는 코트 · 지역 특징의 비교 근거와 자료 안내를 기본 접기 · 펼쳐보기와 전체 내용 복사 유지",
-  "branch": "feature/regional-notes-toggle-20261208",
+  "version": "v1.34.04",
+  "name": "시간을 읽는 코트",
+  "summary": "시간을 읽는 코트 · 핵심 연구 아래 두 연구 이야기 버튼 · 2023~2026년 연구 12개와 같은 학교의 변화 4개 · 연도별 근거와 학교 선택 질문",
+  "branch": "feature/research-stories-20261208",
   "baseline": {
-    "version": "v1.34.03",
-    "sha": "4edc9ab268dc2def3a428ad9815bde4726f1c6c5"
+    "version": "v1.34.03.01",
+    "sha": "271ffcef06f8d272f1fd494e9c2fbbc54df926f7"
   },
-  "scope_type": "regional-notes-disclosure",
+  "scope_type": "teacher-research-stories",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
