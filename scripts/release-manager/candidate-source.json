@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.09",
-  "name": "한눈에 담는 코트",
-  "summary": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
-  "branch": "feature/school-basic-facts-overview-20261208",
+  "version": "v1.34.13",
+  "name": "빛나는 지역의 코트",
+  "summary": "빛나는 지역의 코트 · 지역찾기 시도교육청 슬로건 자동 표시 · 공통 테마와 간결한 높이 · 교육지원청 변경 시 유지 · 추가 서버 요청 없음",
+  "branch": "feat/region-education-motto-20261209",
   "baseline": {
-    "version": "v1.34.07",
-    "sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10"
+    "version": "v1.34.09",
+    "sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3"
   },
-  "scope_type": "school-detail-basics-reference",
+  "scope_type": "compact-region-slogan",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
