@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.06",
-  "name": "방문을 잇는 코트",
-  "summary": "방문을 잇는 코트 · 방문 수집 인증 대기 복구 · 추천링크 재시도와 이동 기록 보완 · 추천 응답 복구 중단 방지 · 관리자 실제 저장 현황",
-  "branch": "fix/visit-referral-recovery-20261208",
+  "version": "v1.34.08",
+  "name": "찾아 읽는 코트",
+  "summary": "찾아 읽는 코트 · 참여·통계를 한눈에·지역·연구·기록 네 영역으로 정리 · 참여/연구 원자료·집계·인증 보존 · 출처·분모 안내 및 모바일 키보드 탐색",
+  "branch": "feat/participation-trust-hub-20261208",
   "baseline": {
-    "version": "v1.34.05",
-    "sha": "e2932dd586fd5a39d6092572914e5f65a5063640"
+    "version": "v1.34.06",
+    "sha": "82bb638c60f2faebf75bc32333ede4375bf36061"
   },
-  "scope_type": "visit-referral-recovery",
+  "scope_type": "participation-research-navigation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
