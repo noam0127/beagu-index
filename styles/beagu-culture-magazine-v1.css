@@ -1,4 +1,4 @@
-:root{color-scheme:light}
+:root{color-scheme:light;--bg:#f5f8fc;--paper:#fff;--ink:#19344f;--muted:#546c80;--line:#dce6f1;--accent:#17509b}
 body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.65}
 .culture-magazine a{color:#17509b;text-underline-offset:3px}
 .culture-magazine :is(a,button,select):focus-visible{outline:3px solid #0a6db3;outline-offset:3px}
@@ -38,8 +38,8 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
 .culture-footer-note{font-size:.85rem;line-height:1.75;color:#64788a;margin:25px 2px}
 .culture-footer-note a{font-weight:700}
 .culture-state{padding:16px 6px;color:#60758a;font-size:.92rem}
-.culture-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.culture-status:focus{clip:auto;width:auto;height:auto;position:static}
+.culture-status{font-size:.8rem;color:#6d8395;margin:6px 2px 0;line-height:1.6}
+.culture-grid[hidden],#culture-detail[hidden],.culture-hero[hidden],.culture-more[hidden],.culture-toolrow[hidden]{display:none!important}
 .culture-article{max-width:800px;margin:0 auto;background:#fff;border:1px solid #e1e9f0;border-radius:18px;padding:clamp(18px,4.2vw,48px);box-shadow:0 12px 38px rgba(18,52,82,.06)}
 .culture-article .culture-back{display:inline-block;font-size:.86rem;font-weight:750;margin-bottom:18px;text-decoration:none}
 .culture-article h1{font-size:clamp(1.55rem,4vw,2.25rem);color:#193955;line-height:1.36;letter-spacing:-.04em;word-break:keep-all;margin:14px 0}
