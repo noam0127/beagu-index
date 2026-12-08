@@ -35,4 +35,42 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
 $f$;
 REVOKE ALL ON FUNCTION public.beagu_discovery_today_v1() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.beagu_discovery_today_v1() TO service_role;
+
+-- Lv.2 only current-year discovery. Fail closed if an additional automatic
+-- release gate appears; integrate that gate before enabling this route.
+CREATE OR REPLACE FUNCTION public.beagu_discovery_current_v1(p_token_sha256 text,p_school_id text)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
+DECLARE picked text[]; expected jsonb; checked jsonb; value jsonb;
+BEGIN
+ IF p_token_sha256 IS NULL OR p_token_sha256 !~ '^[a-f0-9]{64}
+ OR p_school_id IS NULL OR p_school_id !~ '^[A-Z0-9]{7}
+
+ OR NOT EXISTS(SELECT 1 FROM public.beagu_level_sessions s WHERE s.token_sha256=p_token_sha256 AND s.access_level=2 AND s.identity_visitor_id IS NOT NULL AND s.expires_at>now()) THEN RETURN NULL; END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='beagu_2026_auto_hidden_ids') THEN RETURN jsonb_build_object('status','source_changed'); END IF;
+ IF EXISTS(SELECT 1 FROM public.beagu_edited_school_rows r WHERE r.survey_year=2026 AND r.source_tab='2026 최종 편집본' AND r.release_status='APPROVED' GROUP BY r.school_id HAVING count(*)<>1) THEN RETURN jsonb_build_object('status','source_unavailable'); END IF;
+ WITH eligible AS MATERIALIZED (
+   SELECT r.school_id,CASE WHEN jsonb_typeof(r.display_values->'percentile')='number' THEN (r.display_values->>'percentile')::numeric END AS v
+   FROM public.beagu_edited_school_rows r JOIN public.schools s ON s.school_id=r.school_id AND s.status='운영'
+   WHERE r.survey_year=2026 AND r.source_tab='2026 최종 편집본' AND r.release_status='APPROVED' AND r.school_id ~ '^[A-Z0-9]{7}
+
+   AND NOT EXISTS(SELECT 1 FROM beagu_private.beagu_2026_civic_publication_hold h WHERE h.school_id=r.school_id AND h.active)
+   AND NOT EXISTS(SELECT 1 FROM beagu_private.beagu_2026_percentile_v13_decisions d WHERE d.id=(SELECT d2.id FROM beagu_private.beagu_2026_percentile_v13_decisions d2 WHERE d2.school_id=r.school_id AND d2.access_level=2 ORDER BY d2.decided_at DESC,d2.id DESC LIMIT 1) AND d.decision='REVOKE')
+ ), target AS (SELECT v FROM eligible WHERE school_id=p_school_id AND v BETWEEN 0 AND 100),
+ nearest AS (SELECT e.school_id,e.v,abs(e.v-t.v) AS diff FROM eligible e CROSS JOIN target t WHERE e.school_id<>p_school_id AND e.v BETWEEN 0 AND 100 ORDER BY diff,e.school_id LIMIT 5)
+ SELECT ARRAY[p_school_id]||ARRAY(SELECT school_id FROM nearest ORDER BY diff,school_id),
+ (SELECT jsonb_build_object('status','ready','level',2,'year',2026,'schoolId',p_school_id,'target',t.v,'matches',coalesce((SELECT jsonb_agg(jsonb_build_object('schoolId',school_id,'value',v) ORDER BY diff,school_id) FROM nearest),'[]'::jsonb)) FROM target t)
+ INTO picked,expected;
+ IF expected IS NULL THEN RETURN jsonb_build_object('status','source_unavailable'); END IF;
+ -- Reuse the existing protected 2026 reader; no result is released if the
+ -- target or any selected candidate differs from the authoritative projection.
+ checked:=public.beagu_2026_edited_read_v1(picked,2);
+ IF checked->>'active' IS DISTINCT FROM 'true' OR checked->'schools'->p_school_id->'percentile' IS DISTINCT FROM expected->'target' THEN RETURN jsonb_build_object('status','source_unavailable'); END IF;
+ FOR value IN SELECT * FROM jsonb_array_elements(expected->'matches') LOOP
+   IF checked->'schools'->(value->>'schoolId')->'percentile' IS DISTINCT FROM value->'value' THEN RETURN jsonb_build_object('status','source_unavailable'); END IF;
+ END LOOP;
+ RETURN expected;
+END $f$;
+REVOKE ALL ON FUNCTION public.beagu_discovery_current_v1(text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.beagu_discovery_current_v1(text,text) TO service_role;
+
 COMMIT;
