@@ -33,3 +33,14 @@
 - 신규 owner-only Apps Script helper scripts/beagu-form-link-control.gs: private Script Properties로 기존 두 등록부 접근, 단축 주소 리디렉션 및 편집/응답 URL 매칭, Form ID별 dedup, 실제 접수·게시·종료 문구 확인, 승인된 목적/연도/공개 응답 URL이 일치할 때만 명시적 per-form message-only/close. 이메일 신청/미승인 양식 제외, 예전 상태 대조 및 읽기 후 재검증. 자동 트리거/공개 웹앱 없음. 미설치 및 실환경 미실행.
 - exact candidate e7e89fc296117892375f3db92932e9cf72bc0c02의 파일 직접 재조회 후 격리 JS fixture 37 assertions PASS (JS 구문, 모의 Forms 읽기·변경 보호, policy 모드, 제출시각별 종료, 신규 발급 static guards). 이 검증은 해당 SHA 및 시험 범위에서만 인정. 실제 Edge/Forms 및 기존 전체 CI 아님.
 - 다음 작업: 실제 원본 FormApp read-only 결과(편집 링크 대조/접수/문구/단축 alias)를 권한 있는 환경에서 확보, 관리자 화면으로 안전하게 최소 상태를 연결; 외부 69개 코드별 실제 적용 검증; exact SHA 재검증 및 중앙 승인.
+
+
+## 3차 체크포인트 — 기존 권한 요청 링크 복구 (2026-12-09 KST)
+- 실제 Drive 권한 요청 이메일 2건의 원본 ID를 대조. Google Docs 1개 / Google Sheets 1개, 모두 owner-only. 이전 비공개 원본 보존본 2개 확인.
+- 전환 직전 native copy 2개를 신규 owner-only 백업 폴더에 저장. Docs 본문 일치, Sheets 4개 탭의 구조/숨김 상태/표본 셀 일치 확인. 전체 의존성·Apps Script 복원 검증까지 완료된 것은 아님.
+- 기존 원본 ID 유지, Docs의 안내 본문 및 Sheets의 기존 안내 탭 B7만 최신 공식 웹과 /go/survey/ 영구 링크로 변경. 실제 저장 및 링크 readback 완료. 과거 이메일 신청 URL을 안내에서 제거하되 양식 자체는 변경하지 않음.
+- Docs는 안내 본문 외 헤더 빈 텍스트, 단일 탭, 댓글 0 확인. Sheets는 숨김 데이터 탭 3개 보존(숨김만으로 비공개가 보장되지 않으므로 외부 공유 금지).
+- 기존 소유자 전용 등록부에 '권한 요청 링크' 탭 신설, REQ-001/002의 기존 링크·과거 원본·전환 직전 백업·목적지·권한·남은 조치 기록 후 readback. 개인 이메일·private file ID·원문 데이터는 공개 GitHub에 기록하지 않음.
+- 현재 두 원본의 일반 액세스 owner-only. 연결된 도구에는 링크가 있는 모든 사용자 대상 권한 부여 기능이 없으므로 공개 전환하지 않았음. Docs는 익명 뷰어 공유/확인 필요, Sheets는 원본 의존성·완전 복원 검증과 안전한 안내 전용화 및 공유 확인이 먼저 필요. 현재 방문자가 권한 요청 없이 접근한다고 표시하면 안 됨.
+- 관리자 UI 설계: 소유자 등록부의 안전한 집계와 최소 상태만 기존 MFA 관리 경로로 표시(신규 권한요청 / 백업 / 안내 변경 / 외부 접근 검증 / 차단 사유). 안내 갱신과 실제 익명 접근 성공을 분리. 신규 외부 링크는 /go/survey/ 등 기존 중앙 정책을 사용.
+- 운영 사이트/설문 접수/DB/Edge/사용자 권한 변경 없음. 공식 CI 및 중앙 배포 미완료.
