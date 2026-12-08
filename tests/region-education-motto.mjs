@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const source=fs.readFileSync(new URL('../js/beagu-region-explore-v11510.js',import.meta.url),'utf8');
 const nodes={};
 class Element{
-  constructor(tag){this.tag=tag;this.dataset={};this.children=[];this.attrs={};this.hidden=false;this.value='';this.listeners={};}
+  constructor(tag){this.tag=tag;this.dataset={};this.children=[];this.attrs={};this.hidden=false;this.value='';this.listeners={};this.textContent='';}
   set id(v){nodes[v]=this;this._id=v;}get id(){return this._id;}
   setAttribute(k,v){this.attrs[k]=v;}append(...nodes){this.children.push(...nodes);}
   replaceChildren(...nodes){this.children=nodes;}addEventListener(k,f){this.listeners[k]=f;}
@@ -19,13 +19,15 @@ const select=(value)=>{r.value=value;r.selectedOptions=[{textContent:value}];syn
 select('');assert.equal(nodes.beaguEducationMotto,undefined);
 const codes='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
 const found={};
-for(const code of codes){select(code);const b=nodes.beaguEducationMotto;assert.equal(b.hidden,false);assert.equal(b.dataset.region,code);assert.equal(b.children.length,3);assert.match(b.children[2].href,/^https:\/\//);assert.match(b.children[0].textContent,/교육청 · (슬로건|교육비전)$/);assert.ok(b.children[1].textContent.length>2);found[code]=b.children[1].textContent;}
+for(const code of codes){select(code);const b=nodes.beaguEducationMotto;assert.equal(b.hidden,false);assert.equal(b.dataset.region,code);assert.equal(b.children.length,0);assert.ok(b.textContent.length>2);assert.ok(!b.textContent.includes('공식 출처'));found[code]=b.textContent;}
 assert.equal(found.광주,found.전남);
 select('강원');const b=nodes.beaguEducationMotto,children=b.children;
-o.value='강릉';o.selectedOptions=[{textContent:'강릉'}];sync();assert.equal(b.children,children);assert.equal(b.children[1].textContent,'모두가 빛나는 강원교육');
-select('재외한국학교');assert.equal(b.hidden,true);assert.equal(b.children.length,0);
+o.value='강릉';o.selectedOptions=[{textContent:'강릉'}];sync();assert.equal(b.children,children);assert.equal(b.textContent,'모두가 빛나는 강원교육');
+select('재외한국학교');assert.equal(b.hidden,true);assert.equal(b.textContent,'');
 select('북구');assert.equal(b.hidden,true);
 select('서울');assert.equal(b.hidden,false);select('');assert.equal(b.hidden,true);
 assert.equal(nodes.regionPanel.children.length,1);
-for(const path of ['search.html','search-lv1.html']){const html=fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');assert.ok(html.includes('beagu-region-explore-v11510.js?v=region-motto-20261209'));assert.ok(html.includes('beagu-region-explore-v11510.css?v=region-motto-20261209'));}
+for(const path of ['search.html','search-lv1.html']){const html=fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');assert.ok(html.includes('beagu-region-explore-v11510.js?v=region-motto-compact-20261209'));assert.ok(html.includes('beagu-region-explore-v11510.css?v=region-motto-compact-20261209'));}
+const css=fs.readFileSync(new URL('../styles/beagu-region-explore-v11510.css',import.meta.url),'utf8');
+const mottoStyle=css.split('/* Compact regional motto:')[1];assert.ok(mottoStyle.includes('var(--court-subtle'));assert.ok(mottoStyle.includes('var(--court-accent'));assert.ok(mottoStyle.includes('padding:4px 8px'));assert.ok(mottoStyle.includes('font-size:14px'));assert.ok(!/text-shadow|box-shadow|linear-gradient|animation:/.test(mottoStyle));
 console.log('region motto: 17 keys, merged office, district invariance, hide/reset, unique banner, both search pages passed');

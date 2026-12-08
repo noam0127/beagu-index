@@ -112,7 +112,7 @@ function syncMotto(){
   if(!region||!panel)return;
   let banner=$('beaguEducationMotto');
   const record=Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,region.value)?OFFICE_MOTTOS[region.value]:null;
-  if(!record){if(banner){banner.hidden=true;banner.replaceChildren();delete banner.dataset.region}return;}
+  if(!record){if(banner){banner.hidden=true;banner.textContent='';delete banner.dataset.region}return;}
   if(!banner){
     banner=make('div','beagu-education-motto');
     banner.id='beaguEducationMotto';
@@ -120,13 +120,8 @@ function syncMotto(){
     panel.append(banner);
   }
   if(banner.dataset.region!==region.value){
-    const [name,phrase,kind,url]=record;
-    const label=make('span','beagu-education-motto-label',name+' · '+kind);
-    const title=make('strong','beagu-education-motto-text',phrase);
-    const source=make('a','beagu-education-motto-source','공식 출처');
-    source.href=url;source.target='_blank';source.rel='noopener noreferrer';
-    source.setAttribute('aria-label',name+' '+kind+' 공식 출처 (새 창)');
-    banner.replaceChildren(label,title,source);
+    // Retain provenance in the records, but display only the phrase.
+    banner.textContent=record[1];
     banner.dataset.region=region.value;
   }
   banner.hidden=false;
