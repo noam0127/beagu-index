@@ -1666,7 +1666,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function clearTierItems(){
     state.reportAuthProblem=null;
     clearHonorMembership();
-    clearReportReferenceFacts();
+    if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     clearHistoricalComparisonState();
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     if(!state.school||state.demo)return;
