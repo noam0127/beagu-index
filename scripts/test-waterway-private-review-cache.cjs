@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const crypto=require('node:crypto');
-const state={now:1000000,props:new Map(),sheets:new Map(),logs:[],failReviewBody:false};
+const state={now:1000000,props:new Map(),sheets:new Map(),logs:[],failReviewBody:false,failFlush:false,flushes:0};
 const makeSheet=name=>({
   name,headers:[],body:[],writes:0,capacity:100,
   getLastRow(){return this.body.length+1},
@@ -45,11 +45,16 @@ const sandbox={
     DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},
     computeDigest:(_alg,value)=>Array.from(crypto.createHash('sha256').update(value,'utf8').digest())
   },
+  SpreadsheetApp:{flush(){
+    assert.equal(state.props.has('BEAGU_2026_REVIEW_SHEETS_ACK_V1'),false,'ACK must be absent before flush');
+    state.flushes++;
+    if(state.failFlush)throw Error('simulated flush failure');
+  }},
   Logger:{log:msg=>state.logs.push(String(msg))}
 };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'beagu-2026-noon-sync.gs'),'utf8'),sandbox,{filename:'beagu-2026-noon-sync.gs'});
-const run=(payload,reviewRows)=>sandbox.beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows);
+const run=(payload,reviewRows,force=false)=>sandbox.beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,force);
 const payload={schools:[{school_id:'ABCDEFG',school_match_status:'EXACT_REGION_OFFICE_NAME',
   questions:[{id:'Q01',row:-1,valid:1,invalid:0,counts:[1],minutes_sum:0}]}]};
 let reviewRows=[[2,'ABCDEFG','Q01',-1,'OTHER','WITHHELD']];
@@ -58,8 +63,12 @@ const key='BEAGU_2026_REVIEW_SHEETS_ACK_V1';
 assert.equal(run(payload,reviewRows),true,'first run must populate both private sheets');
 assert.ok(state.props.has(key),'first successful dual write must be acknowledged');
 let before=writes();
+const beforeFlush=state.flushes;
 assert.equal(run(payload,reviewRows),false,'unchanged data must skip all writes');
 assert.equal(writes(),before,'skip must not touch either review sheet');
+assert.equal(state.flushes,beforeFlush,'skip must not flush pending changes');
+assert.equal(run(payload,reviewRows,true),true,'direct manual refresh must rewrite unchanged sheets');
+assert.equal(state.flushes,beforeFlush+1,'manual refresh must flush before acknowledgement');
 reviewRows=[[2,'ABCDEFG','Q01',-1,'CHECK','WITHHELD']];
 assert.equal(run(payload,reviewRows),true,'review-only changes must refresh sheets');
 payload.schools[0].questions[0].valid=2;
@@ -82,4 +91,12 @@ assert.equal(sheet.body[0][3],3,'latest question data must be retained');
 const review=state.sheets.get('2026_전문항_기타_검수대기');
 assert.equal(review.body[0][4],'CHECK','latest QA signals must be retained');
 assert.ok(!state.logs.some(message=>message.includes('ABCDEFG')),'logs must not contain school identifiers');
-console.log('waterway private review cache: 10 targeted assertions passed');
+state.failFlush=true;
+payload.schools[0].questions[0].valid=4;
+assert.throws(()=>run(payload,reviewRows),/simulated flush failure/);
+assert.equal(state.props.has(key),false,'failed flush cannot retain a successful ACK');
+state.failFlush=false;
+assert.equal(run(payload,reviewRows),true,'failed flush must be retried');
+assert.equal(sheet.body[0][3],4,'retry must retain the newest aggregate');
+assert.ok(state.props.has(key),'successful retry must record ACK');
+console.log('waterway private review cache: all assertions passed');
