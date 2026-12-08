@@ -135,6 +135,49 @@ assert.throws(()=>env.reconcileBeaguReferralResponses(),/TRANSIENT_OUTAGE/);
 assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),checkpointAfter);
 
 
+/* Recovery must continue after known 422, without rewarding rejected proof or
+   treating ambiguous key/configuration failures as completed work. */
+const oldCheckpoint=Date.now()-120000;
+const lateProof='BR1.'+'a'.repeat(64)+'.ab8afb27-c498-42c1-8df6-064b6b8102a4.1000000000.'+'f'.repeat(64);
+const freshProof='BR1.'+'a'.repeat(64)+'.ab8afb27-c498-42c1-8df6-064b6b8102a4.'+
+  String(Math.floor(Date.now()/1000)+3600)+'.'+'f'.repeat(64);
+const makeResponse=(id,p)=>({...event.response,getId:()=>id,getItemResponses:()=>[
+  {getItem:()=>({getId:()=>fieldId}),getResponse:()=>p},
+]});
+const rejectedResponse=makeResponse('response_rejected_001',lateProof);
+const nextResponse=makeResponse('response_followup_001',freshProof);
+const seen=[];
+const reply=(status,body)=>({getResponseCode:()=>status,getContentText:()=>JSON.stringify(body)});
+form.getResponses=()=>[rejectedResponse,nextResponse];
+props.set('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(oldCheckpoint));
+env.UrlFetchApp.fetch=(_url,opts)=>{
+  const id=JSON.parse(opts.payload).formResponseId;seen.push(id);
+  return id===rejectedResponse.getId()?reply(422,{error:'PROOF_OUT_OF_WINDOW'}):reply(200,{ok:true,decision:'credited'});
+};
+env.reconcileBeaguReferralResponses();
+assert.deepEqual(seen,[rejectedResponse.getId(),nextResponse.getId()]);
+assert.ok(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS'))>oldCheckpoint);
+assert.ok(logs.some(s=>s.includes('확정 1건, 재확인 0건')));
+assert.throws(()=>env.onBeaguReferralFormSubmitted({source:form,response:rejectedResponse}),/HTTP 422/);
+const ambiguous=makeResponse('response_ambiguous_001',freshProof);
+form.getResponses=()=>[ambiguous,nextResponse];
+seen.length=0;
+props.set('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(oldCheckpoint));
+env.UrlFetchApp.fetch=(_url,opts)=>{
+  const id=JSON.parse(opts.payload).formResponseId;seen.push(id);
+  return id===ambiguous.getId()?reply(422,{error:'INVALID_PROOF'}):reply(200,{ok:true,decision:'credited'});
+};
+assert.throws(()=>env.reconcileBeaguReferralResponses(),/재확인 필요/);
+assert.deepEqual(seen,[ambiguous.getId(),nextResponse.getId()]);
+assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+for(const [status,error] of [[422,'UNKNOWN'],[401,'AUTH_REQUIRED'],[503,'CREDIT_UNAVAILABLE']]){
+  env.UrlFetchApp.fetch=()=>reply(status,{error});
+  assert.throws(()=>env.reconcileBeaguReferralResponses(),new RegExp('HTTP '+status));
+  assert.equal(Number(props.get('BEAGU_REFERRAL_RECONCILE_FROM_MS')),oldCheckpoint);
+}
+assert.ok(!logs.join('|').includes(ambiguous.getId()));
+assert.ok(!logs.join('|').includes(freshProof));
+
 env.UrlFetchApp.fetch=(endpoint,options)=>{
   assert.match(endpoint,/beagu-referral-ingest-v1/);
   assert.deepEqual(JSON.parse(options.payload),{action:'preflight'});
