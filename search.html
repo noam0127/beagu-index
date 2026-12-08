@@ -134,6 +134,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
 <link rel="stylesheet" href="styles/beagu-aligned-heroes-v1290900.css?v=13109-adaptive-heroes">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
+<style>.beagu-institution-report-link:not([hidden]){display:block;box-sizing:border-box;margin:.45rem 0;padding:.65rem .8rem;border:1px solid #8caecf;border-radius:.7rem;color:inherit;background:rgba(120,166,210,.10);font-size:.85rem;font-weight:650;line-height:1.45;text-decoration:none;overflow-wrap:anywhere;word-break:keep-all}.beagu-institution-report-link[hidden]{display:none!important}.beagu-institution-report-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style>
 </head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -192,6 +193,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   </div>
   
 <div class="beagu-region-selection"><span id="beaguRegionSelection" role="status">시·도를 선택해 주세요.</span><button id="beaguRegionReset" type="button">초기화</button></div>
+<a id="beaguRegionImprovementReport" class="beagu-institution-report-link" hidden></a>
   <div class="beagu-search-sort beagu-public-sort">
      <label for="publicSort">정렬 기준</label>
      <div class="beagu-sort-controls">
@@ -223,6 +225,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-region-explore-v11510.js?v=region-feedback-20261207"></script>
+<script src="js/beagu-institution-report-links-v1.js?v=2027-1"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
@@ -490,6 +493,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const region=mode==='region' ? regionSelect.value : '';
     const office=mode==='region' ? officeSelect.value : '';
     const token=++searchSerial;
+    void window.BeaguInstitutionReports?.region(document.getElementById('beaguRegionImprovementReport'),region,office);
     visibleSchools=[];
     window.BeaguRegionExplore.sync();
     if ((mode==='school' && !keyword) || (mode==='region' && !region)) {
