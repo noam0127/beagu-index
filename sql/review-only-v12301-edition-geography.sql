@@ -37,7 +37,7 @@ CREATE OR REPLACE FUNCTION public.beagu_2026_school_geography_read_v1(p_school_i
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
  SELECT public.beagu_2026_edited_read_v1(array[p_school_id],2)
    || jsonb_build_object('geographyRegion',s.sido_standard,'geography',public.beagu_2026_geography_read_v1(s.sido_standard))
- FROM public.schools s WHERE s.school_id=p_school_id AND s.status='운영' AND s.school_kind='초등학교';
+ FROM public.schools s WHERE s.school_id=p_school_id AND s.status='운영' AND s.school_kind IN ('초등학교','재외한국학교');
 $$;
 REVOKE ALL ON FUNCTION public.beagu_2026_school_geography_read_v1(text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.beagu_2026_school_geography_read_v1(text) TO service_role;

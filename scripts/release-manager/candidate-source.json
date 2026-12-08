@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.34.05",
+  "version": "v1.34.06",
   "name": "방문을 잇는 코트",
   "summary": "방문을 잇는 코트 · 방문 수집 인증 대기 복구 · 추천링크 재시도와 이동 기록 보완 · 추천 응답 복구 중단 방지 · 관리자 실제 저장 현황",
   "branch": "fix/visit-referral-recovery-20261208",
   "baseline": {
-    "version": "v1.34.04",
-    "sha": "0a4e81414f493885ea5114328d4f617b3ba58072"
+    "version": "v1.34.05",
+    "sha": "e2932dd586fd5a39d6092572914e5f65a5063640"
   },
   "scope_type": "visit-referral-recovery",
   "tests": [
