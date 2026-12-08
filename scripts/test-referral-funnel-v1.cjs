@@ -23,6 +23,18 @@ assert.match(checkin,/beagu_referral_funnel_record_v1/);
 assert.match(checkin,/BEAGU_REFERRAL_FUNNEL_BROWSER_V1/);
 assert.match(checkin,/body\.action==='handoff'/);
 assert.match(checkin,/BEAGU_REFERRAL_CHECKIN_V1\|/);
+// Execute the actual pure server-side policy resolver in isolation.
+const resolverSource=checkin.slice(checkin.indexOf('function referralDestination('),checkin.indexOf('const shortPattern=')).replace('config: any','config');
+const resolveReferral=vm.runInNewContext(resolverSource+'\nreferralDestination');
+for(const [mode,route,expected] of [
+ ['survey-open','home','survey'],['home','survey','home'],['survey-closed','survey','home'],
+ ['individual','home','home'],['individual','game','game'],['individual','survey','survey'],
+ ['unknown','survey',null],['survey-open','https://example.com',null]
+])assert.equal(resolveReferral({schema:1,mode,routes:{survey:route}}),expected);
+assert.equal(resolveReferral(null),null);
+assert.equal(resolveReferral({schema:2,mode:'survey-open',routes:{survey:'survey'}}),null);
+assert.ok(checkin.indexOf("db.from('beagu_link_policy_revisions_v1')") < checkin.indexOf('const exp=Math.floor(Date.now()'));
+assert.ok(checkin.indexOf("if (destination !== 'survey')") < checkin.indexOf('const exp=Math.floor(Date.now()'));
 assert.ok(admin.indexOf("claims.aal!==\"aal2\"") < admin.indexOf("beagu_admin_referral_funnel_v1"),
   'MFA must be verified before the analytics RPC');
 assert.ok(admin.indexOf("beagu_admin_active_mfa_session") < admin.indexOf("beagu_admin_referral_funnel_v1"),
@@ -81,6 +93,26 @@ async function test(){
    h.click();await tick();assert.equal(redirects.length,1,'successful handoff cannot be repeated');
  }
 
+ // Old short and long links obey the existing route policy without any proof,
+ // survey handoff, or referral token in the new URL.
+ for(const [path,search,hash] of [
+   ['/r/','','#iQbnIaqI'],
+   ['/survey.html','?ref='+'a'.repeat(64),'']
+ ])for(const [destination,target] of [
+   ['home','https://baeguindex.com/'],
+   ['game','https://baeguindex.com/teacher-volleyball.html']
+ ]){
+   const closed=harness({path,search,hash,request:()=>response(true,{destination})});
+   await tick();
+   assert.deepEqual(closed.redirects,[target]);
+   assert.equal(closed.calls.length,1);
+   assert.equal(closed.beacons.length,0);
+   assert.equal(closed.timers.size,0);
+ }
+ const arbitrary=harness({request:()=>response(true,{destination:'https://example.com',proof})});
+ await tick();assert.equal(arbitrary.redirects.length,0);assert.equal(arbitrary.beacons.length,0);
+ const policyError=harness({request:()=>response(false,{error:'REFERRAL_POLICY_UNAVAILABLE'})});
+ await tick();assert.equal(policyError.redirects.length,0);assert.equal(policyError.beacons.length,0);
  // A refused check-in exposes one deliberate retry, keeps the same visitor
  // even with unavailable storage, and cannot duplicate the in-flight request.
  const retried=deferred();let submitted=0;
