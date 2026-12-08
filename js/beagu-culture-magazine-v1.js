@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const sections={report:$('culture-list-original'),study:$('culture-list-reading')};
 if(!sections.report||!sections.study)return;
 const more={report:$('culture-more-original'),study:$('culture-more-reading')};
-const detail=$('culture-detail'),grid=$('culture-grid'),toolbar=$('culture-toolbar'),sort=$('culture-sort'),status=$('culture-live-status');
+const detail=$('culture-detail'),grid=$('culture-grid'),toolbar=$('culture-toolbar'),hero=document.querySelector('.culture-hero'),sort=$('culture-sort'),status=$('culture-live-status');
 const canonical='https://baeguindex.com/culture-reports.html';
 const lounge='https://indischool.com/';
 const state={report:[],study:[],teasers:{},featured:[],counts:{},available:false,visitor:'',shown:{report:5,study:5}};
@@ -12,7 +12,7 @@ const el=(tag,txt,klass)=>{const n=document.createElement(tag);if(txt!==undefine
 const append=(parent,...children)=>{parent.append(...children);return parent;};
 const link=(label,url,klass)=>{const n=el('a',label,klass);n.href=url;return n;};
 const safeId=id=>typeof id==='string'&&/^(?:r\d{3}|ext-[a-z0-9-]{3,50})$/.test(id);
-const publicDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return '';return s.replaceAll('-','. ')+'일';};
+const publicDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return '';return s.split('-').map((v,i)=>i===0?v:String(Number(v))).join('. ')+'.';};
 const reportUrl=id=>canonical+'?article='+encodeURIComponent(id);
 const sourceUrl=id=>canonical+'?source='+encodeURIComponent(id);
 const postUrl=item=>item.kind==='report'?reportUrl(item.id):sourceUrl(item.id);
@@ -152,7 +152,7 @@ function updateDetailMetrics(item){
  if(actions)actions.replaceChildren(likeButton(item),shareButton(item),loungeButton());
 }
 function openDetailBase(item){
- grid.hidden=true;toolbar.hidden=true;detail.hidden=false;detail.replaceChildren();
+ grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
  const article=el('article',undefined,'culture-article');
  const back=link('← 교직문화 리포트 목록',canonical,'culture-back');
  const meta=el('div',undefined,'culture-meta');
@@ -212,7 +212,7 @@ async function init(){
    try{if(article!==null&&/^r\d{3}$/.test(article))await ownDetail(article);
        else if(source!==null&&safeId(source))await studyDetail(source);
        else throw Error('invalid');}
-   catch{grid.hidden=true;toolbar.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기',canonical,'culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
+   catch{grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기',canonical,'culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
   }
  }catch{sections.report.replaceChildren(el('p','발행 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));sections.study.replaceChildren(el('p','연구 소개를 불러오지 못했습니다.','culture-state'));}
 }
