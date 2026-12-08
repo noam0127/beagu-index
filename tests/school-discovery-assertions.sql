@@ -28,3 +28,29 @@ BEGIN
  IF public.beagu_discovery_current_v1(repeat('a',64),'1000000')->>'status' IS DISTINCT FROM 'source_unavailable' THEN RAISE EXCEPTION 'duplicate source'; END IF;
 END $test$;
 SELECT 'PASS isolated discovery SQL fixtures; synthetic reader only';
+
+-- Execute the actual SECURITY DEFINER routines with the service role,
+-- not just with a superuser checking ACL metadata.
+SET ROLE service_role;
+DO $role$
+BEGIN
+ IF public.beagu_discovery_current_v1(repeat('b',64),'1000000') IS NOT NULL THEN RAISE EXCEPTION 'service role Lv1 gate'; END IF;
+ IF public.beagu_discovery_today_v1()->>'status' IS DISTINCT FROM 'ready' THEN RAISE EXCEPTION 'service role feed'; END IF;
+ IF public.beagu_discovery_mbti_candidates_v1(repeat('c',64),'1000000') IS NOT NULL THEN RAISE EXCEPTION 'expired MBTI gate'; END IF;
+END $role$;
+RESET ROLE;
+-- Direct calls from lower DB roles must fail even with a known valid token.
+SET ROLE anon;
+DO $deny$
+BEGIN
+ BEGIN PERFORM public.beagu_discovery_current_v1(repeat('a',64),'1000000'); RAISE EXCEPTION 'anonymous execution succeeded'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM public.beagu_discovery_today_v1(); RAISE EXCEPTION 'anonymous feed execution succeeded'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $deny$;
+RESET ROLE;
+SET ROLE authenticated;
+DO $deny$
+BEGIN
+ BEGIN PERFORM public.beagu_discovery_mbti_candidates_v1(repeat('a',64),'1000000'); RAISE EXCEPTION 'authenticated execution succeeded'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $deny$;
+RESET ROLE;
+SELECT 'PASS actual synthetic service role execution and direct lower-role denial';
