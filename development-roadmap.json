@@ -4574,6 +4574,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 206,
+      "version": "v1.34.06.01",
+      "name": "나라를 잇는 학교",
+      "scope": "나라를 잇는 학교 · 재외한국학교의 교육지원청 없음 선택과 국가 명부 연결 복구 · 문항·교직문화 비공개 집계의 학교 식별 통일 · 중복·폐교·미확인 학교 보류 유지",
+      "scope_type": "overseas-school-ingest-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/overseas-ingest-office-20261208",
+      "baseline_sha": "82bb638c60f2faebf75bc32333ede4375bf36061",
+      "dependencies": [
+        "v1.34.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -469,6 +469,17 @@ function beagu26AuditPriorExactMatches(values,schools,priorRows,holdRows) {
   }
   return result;
 }
+// The overseas Form has one explicit "no domestic office" choice; the
+// directory stores the country instead. Resolve only that exact choice against
+// one operating overseas school with an exact normalized name and known country.
+// An empty array is a rejection, never permission to fall back to a partial name.
+function beagu26OverseasNoOfficeMatches(schools,region,office,name) {
+  if(region!=="재외한국학교"||normalize(office)!=="국내교육지원청없음재외한국학교")return null;
+  const schoolName=normalize(name);
+  if(!schoolName)return [];
+  return schools.filter(s=>s.status==="운영"&&regionOf(s.sido_standard)==="재외한국학교"
+    &&normalize(s.school_name)===schoolName&&!!normalizeOffice(s.support_office));
+}
 function resolveSchool(row,c,schools) {
   const schoolName=normalize(row[c.school]);
   const region=regionOf(row[c.region]);
@@ -477,16 +488,17 @@ function resolveSchool(row,c,schools) {
   const office=normalizeOffice(officeNames[0]);
   if(!office)return {error:"교육지원청을 식별할 수 없음"};
   const index=BEAGU26_SCHOOL_INDEXES.get(schools);
-  const same=index?(index.get(JSON.stringify([region,office,schoolName]))||[]):schools.filter(s=>regionOf(s.sido_standard)===region
+  const overseas=beagu26OverseasNoOfficeMatches(schools,region,officeNames[0],row[c.school]);
+  const same=overseas||(index?(index.get(JSON.stringify([region,office,schoolName]))||[]):schools.filter(s=>regionOf(s.sido_standard)===region
     &&normalize(s.school_name)===schoolName
-    &&normalizeOffice(s.support_office)===office);
+    &&normalizeOffice(s.support_office)===office));
   if(same.length!==1)return {error:same.length===0?"학교 MASTER 미매칭":"동일명 학교 중복",region,office};
   // B04 is used for a *review flag*, not as a replacement for the unique
   // region + office + school-name identity match.
   const selectedType=String(row[c.schoolType]||"").match(/(?:공립|국립|사립)/)?.[0]||"";
   const registeredType=String(same[0].establishment||"").match(/(?:공립|국립|사립)/)?.[0]||"";
   const typeConflict=!!selectedType&&!!registeredType&&selectedType!==registeredType;
-  return {school:same[0],region,office,typeConflict,selectedType,registeredType};
+  return {school:same[0],region,office:overseas?normalizeOffice(same[0].support_office):office,typeConflict,selectedType,registeredType};
 }
 function replaceBody(sheet,rows,columns) {
   // Validate the replacement shape before touching the existing private sheet.

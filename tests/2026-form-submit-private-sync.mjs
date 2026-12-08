@@ -115,6 +115,78 @@ assert.equal(rowResult.reviewRows.filter(r=>r[4]==='MANDATORY_MISSING').length,1
 assert.equal(rowResult.reviewRows.filter(r=>r[4]==='SCHOOL_TYPE_REVIEW').length,1);
 assert.equal(JSON.stringify(rowResult.reviewRows).includes(validRow[0]),false);
 
+// Synthetic overseas identity: only the Form's exact no-office choice may use
+// a unique operating overseas directory entry. No private source rows appear here.
+const overseasSchool={school_id:'9900991',school_name:'가상한국학교',sido_standard:'재외한국학교',
+ support_office:'가상국',establishment:'사립',status:'운영'};
+const overseasRow=validRow.slice();
+overseasRow[1]='재외한국학교';overseasRow[6]='① 국내 교육지원청 없음(재외한국학교)';
+overseasRow[21]='가상 한국학교';overseasRow[22]='③ 사립초등학교';
+for(let j=14;j<=17;j++)overseasRow[23+j]='B에 조금 가깝다';
+for(const indexed of [false,true]){
+ const resolve=(input,directory,columns=cols)=>{
+  const fixture=directory.map(s=>({...s}));
+  if(indexed)scope.beagu26PrepareSchoolIndex(fixture);
+  return scope.resolveSchool(input,columns,fixture);
+ };
+ const recovered=resolve(overseasRow,[overseasSchool]);
+ assert.equal(recovered.school?.school_id,'9900991');
+ assert.equal(recovered.office,'가상국');
+ assert.equal(recovered.typeConflict,false);
+ const countryRow=overseasRow.slice();countryRow[6]='가상국';
+ assert.equal(resolve(countryRow,[overseasSchool]).school?.school_id,'9900991','explicit country stays exact');
+ const conflictRow=overseasRow.slice();conflictRow[22]='② 공립초등학교';
+ assert.equal(resolve(conflictRow,[overseasSchool]).typeConflict,true,'school-type review remains required');
+ assert.equal(resolve(overseasRow,[overseasSchool,{...overseasSchool,school_id:'9900992',support_office:'다른국'}]).school,undefined,'ambiguous overseas names stay held');
+ assert.equal(resolve(overseasRow,[{...overseasSchool,status:'폐교'}]).school,undefined,'closed schools cannot use the exception');
+ assert.equal(resolve(overseasRow,[{...overseasSchool,status:undefined}]).school,undefined,'unknown status cannot use the exception');
+ assert.equal(resolve(overseasRow,[{...overseasSchool,support_office:''}]).school,undefined,'country must exist in the directory');
+ assert.equal(resolve(overseasRow,[{...overseasSchool,sido_standard:'인천'}]).school,undefined,'domestic names never satisfy an overseas match');
+ const partialRow=overseasRow.slice();partialRow[21]='가상';
+ assert.equal(resolve(partialRow,[overseasSchool]).school,undefined,'partial names never match');
+ for(const officeValue of ['','없음','교육지원청 없음(재외한국학교)','다른국']){
+  const rejected=overseasRow.slice();rejected[6]=officeValue;
+  assert.equal(resolve(rejected,[overseasSchool]).school,undefined,'unknown or mismatched office must not fall back');
+ }
+ const domesticRow=overseasRow.slice();domesticRow[1]='인천';
+ assert.equal(resolve(domesticRow,[{...overseasSchool,sido_standard:'인천',support_office:'북부교육지원청'}]).school,undefined,'domestic no-office fallback is forbidden');
+ const duplicateOffice=overseasRow.slice();duplicateOffice[2]='가상국';
+ assert.equal(resolve(duplicateOffice,[overseasSchool],{...cols,office:[6,2]}).school,undefined,'multiple office values stay held');
+}
+const overseasDirectory=[overseasSchool];
+scope.beagu26PrepareSchoolIndex(overseasDirectory);
+const overseasResult=scope.beagu26BuildResults([header,overseasRow],overseasDirectory,rowFixtureCatalog);
+assert.equal(overseasResult.totals.unmatched_rows,0);
+assert.equal(overseasResult.schools.length,1);
+assert.equal(overseasResult.schools[0].school_id,'9900991');
+assert.equal(overseasResult.schools[0].school_match_status,'EXACT_REGION_OFFICE_NAME');
+
+// The private Q14–Q17 worksheet must use the same narrow identity exception.
+// All Sheet operations below are in-memory fakes; no transport is provided.
+const fakeSheets=new Map();
+for(const name of ['MBTI_학교별_검수대기','MBTI_학교매칭_보류','MBTI_실행로그','MBTI_기타응답_검수대기']){
+ const thisSheet={rows:[],getLastRow:()=>1,getMaxRows:()=>100,
+  getRange:startRow=>({setValues(values){if(startRow===2)thisSheet.rows=values;},clearContent(){}}),appendRow(){}};
+ fakeSheets.set(name,thisSheet);
+}
+scope.SpreadsheetApp={openById:()=>({getSheetByName:name=>fakeSheets.get(name)})};
+scope.Utilities={formatDate:()=> '2026-12-08 12:00:00'};
+scope.refreshBeagu2026SchoolCulture({values:[header,overseasRow],schools:overseasDirectory});
+assert.equal(fakeSheets.get('MBTI_학교별_검수대기').rows[0][0],'9900991');
+assert.equal(fakeSheets.get('MBTI_학교별_검수대기').rows[0][2],'가상국');
+assert.equal(fakeSheets.get('MBTI_학교매칭_보류').rows.length,0);
+assert.equal(fakeSheets.get('MBTI_학교별_검수대기').rows[0][19],'PENDING','matching must not authorize publication');
+for(const heldDirectory of [
+ [{...overseasSchool,status:'폐교'}],
+ [overseasSchool,{...overseasSchool,school_id:'9900992',support_office:'다른국'}]
+]){
+ for(const sheet of fakeSheets.values())sheet.rows=[];
+ scope.refreshBeagu2026SchoolCulture({values:[header,overseasRow],schools:heldDirectory});
+ assert.equal(fakeSheets.get('MBTI_학교별_검수대기').rows.length,0);
+ assert.equal(fakeSheets.get('MBTI_학교매칭_보류').rows.length,1,'culture must not retry a rejected overseas match');
+}
+console.log('PASS: exact overseas no-office identity, closed/ambiguous/domestic rejection, and private core/culture aggregation');
+
 const props=new Map();
 scope.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)})};
 const invoked=[];
