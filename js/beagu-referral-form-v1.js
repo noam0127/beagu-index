@@ -87,20 +87,17 @@
       // Best-effort signal immediately before handing off to Google Forms.
       // Does NOT establish that the Form loaded or that an answer was submitted.
       const handoff = JSON.stringify({action:'handoff',proof:data.proof});
-      let queued = false;
+      // Both referral pages use no-referrer. A text/plain sendBeacon is
+      // no-cors, so its Origin can be null and the server correctly rejects it.
+      // Explicit CORS preserves the allowed site Origin without a Referer or
+      // credentials. Keepalive still permits delivery during navigation.
       try {
-        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-          queued = navigator.sendBeacon(CHECKIN_URL,new Blob([handoff],{type:'text/plain'})) === true;
-        }
-      } catch (_) { /* Try the existing keepalive path if the beacon was refused. */ }
-      if (!queued) {
-        try {
-          void fetch(CHECKIN_URL,{
-            method:'POST',cache:'no-store',keepalive:true,
-            headers:{'Content-Type':'text/plain'},body:handoff
-          }).catch(()=>{});
-        } catch (_) { /* A failed tracking ping must not block the survey. */ }
-      }
+        void fetch(CHECKIN_URL,{
+          method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+          cache:'no-store',keepalive:true,
+          headers:{'Content-Type':'text/plain'},body:handoff
+        }).catch(()=>{});
+      } catch (_) { /* A failed tracking ping must not block the survey. */ }
       redirected = true;
       try { location.replace(form.toString()); }
       catch (error) { redirected = false; throw error; }
