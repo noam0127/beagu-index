@@ -275,7 +275,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
-<link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=13401-readable">
+<link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=dev0579-basic-reference">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
@@ -404,8 +404,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <p id="reportAuthStatus" role="status"></p>
       <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
     </div>
-    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
+    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="한눈에 보는 학교"></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
+    <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 추가 기본정보" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
       <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
@@ -439,7 +440,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       </div>
     </div>
     </section>
-    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" style="width:100%;max-width:480px;margin:0 auto"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
+    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" hidden aria-hidden="true"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
       <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 등록 자료를 확인 중입니다.</p></div>
     </section>
@@ -1681,6 +1682,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function clearTierItems(){
     state.reportAuthProblem=null;
     clearHonorMembership();
+    if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     clearHistoricalComparisonState();
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
     if(!state.school||state.demo)return;
@@ -2091,7 +2093,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     if(link.hash==='#reportHistory')void fetchHistoricalGeography(state.selected);
     jumps.dataset.panelUi='true';
     for(const a of jumps.querySelectorAll('a[href^="#"]')){
-      a.setAttribute('aria-controls',keys[a.hash]==='basics'?'reportPublicBasics2026 reportFacilities reportBasicCard':a.hash.slice(1));
+      a.setAttribute('aria-controls',keys[a.hash]==='basics'?'reportPublicBasics2026 reportReferenceFacts reportFacilities reportBasicCard':a.hash.slice(1));
       a.setAttribute('aria-expanded',String(a===link));
     }
   }
@@ -2247,6 +2249,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const selection=++schoolSelection;
     const selecting=state.selectingReportSchool={denial:0};
     ++state.reportSerial;
+    if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     if(state.reportAuthProblem){state.reportAuthProblem=null;$('reportAuthFeedback').hidden=true;}
     const beaguLoadingTask=window.BeaguLoading?.start('학교 정보를 확인하는 중…',{immediate:true});
     try {
@@ -2269,6 +2272,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function showSchool(school,years){
     ++schoolSelection;
     clearHonorMembership();
+    if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     const factsHost=$('reportPublicBasics2026');factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null,false,true);
@@ -2332,6 +2336,95 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   });
   window.addEventListener('pageshow',()=>{if(state.school)renderSchoolRecordShare();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.school)renderSchoolRecordShare();});
+
+  // Lv.2 reference facts use the existing signed percentile response.
+  // Never store signed values in a public directory or reuse them across schools/sessions.
+  let reportReferenceEpoch=0,reportReferenceContext='';
+  function clearReportReferenceFacts(){
+    reportReferenceEpoch++;reportReferenceContext='';
+    const host=$('reportReferenceFacts');if(host){host.replaceChildren();host.hidden=true;}
+  }
+  function showReportReferenceFacts(rows,level){
+    const host=$('reportReferenceFacts');if(!host)return;
+    host.replaceChildren();host.hidden=false;
+    const heading=document.createElement('h3');heading.textContent='추가 기본정보';heading.className='report-reference-title';
+    const info=document.createElement('p');info.className='report-reference-note';
+    info.textContent=level===2?'확인된 자료만 표시합니다. 미확인은 지정 없음이나 0을 뜻하지 않습니다.':'🔒 Lv.2에서 확인할 수 있는 학교 참고정보입니다.';
+    const grid=document.createElement('div');grid.className='report-reference-grid';
+    for(const item of rows){
+      const row=document.createElement('div');row.className='report-reference-item';
+      const name=document.createElement('span');name.className='report-reference-label';name.textContent=item.label;
+      const value=document.createElement('strong');value.className='report-reference-value';value.textContent=item.value;
+      row.append(name,value);
+      if(item.note){const note=document.createElement('small');note.className='report-reference-caption';note.textContent=item.note;row.append(note);}
+      grid.append(row);
+    }
+    host.append(heading,info,grid);
+  }
+  function renderReportReferenceFacts(){
+    const schoolId=String(state.school?.school_id||'');
+    const host=$('reportReferenceFacts');
+    if(!host)return;
+    if(state.demo||!/^[A-Z0-9]{7}$/.test(schoolId)){clearReportReferenceFacts();return;}
+    const labels=['공동주택 평균 공시가격','승진 가산점 참고','2023년 9·4 참여율'];
+    if(state.selectingReportSchool&&state.tier===2){clearReportReferenceFacts();return;}
+    const valid=state.tier===2&&state.authLevel>=2&&!document.hidden&&!!state.authToken&&state.authToken===remembered();
+    if(!valid){
+      if(reportReferenceContext!=='locked:'+schoolId+':'+state.tier){
+        clearReportReferenceFacts();
+        reportReferenceContext='locked:'+schoolId+':'+state.tier;
+        showReportReferenceFacts(labels.map(label=>({label,value:'🔒 Lv.2',note:''})),state.tier);
+      }
+      return;
+    }
+    const context=JSON.stringify([schoolId,state.reportSerial,state.tier,state.authToken]);
+    if(reportReferenceContext===context)return; // No extra protected request on unrelated renders.
+    const epoch=++reportReferenceEpoch,token=state.authToken,serial=state.reportSerial;
+    reportReferenceContext=context;
+    const stillCurrent=()=>epoch===reportReferenceEpoch&&reportReferenceContext===context&&
+      state.reportSerial===serial&&String(state.school?.school_id)===schoolId&&state.tier===2&&
+      state.authLevel>=2&&state.authToken===token&&remembered()===token&&!state.demo&&!document.hidden;
+    showReportReferenceFacts(labels.map(label=>({label,value:'확인 중',note:''})),2);
+    void tierCall('percentiles',{schoolIds:[schoolId],viewLevel:2,housingSchoolIds:[schoolId],includeSeptemberParticipation2023:true})
+      .then(result=>{
+        if(!stillCurrent())return;
+        const own=Object.prototype.hasOwnProperty;
+        const housing=result?.housingPrices,hasHousing=housing&&typeof housing==='object'&&!Array.isArray(housing)&&own.call(housing,schoolId);
+        const housingAmount=hasHousing?housing[schoolId]:null;
+        const housingOk=result?.housingPricesStatus==='OK';
+        const housingValid=housingOk&&typeof housingAmount==='number'&&Number.isFinite(housingAmount)&&housingAmount>0;
+        const housingLabel=!housingOk?'조회 실패':housingValid?window.BeaguSchoolSearchCard.formatHousingPrice(housingAmount):hasHousing?'자료 없음':'자료 미확인';
+        const remote=result?.remoteSchoolDesignations2026;
+        const hasRemote=remote&&typeof remote==='object'&&!Array.isArray(remote)&&own.call(remote,schoolId);
+        const designation=hasRemote?remote[schoolId]:undefined;
+        const types={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+        const remoteLabel=typeof designation==='string'&&own.call(types,designation)?types[designation]:'자료 미확인';
+        const participation=result?.septemberParticipationRate2023;
+        const hasParticipation=participation&&typeof participation==='object'&&!Array.isArray(participation)&&own.call(participation,schoolId);
+        const participationValue=hasParticipation?participation[schoolId]:null;
+        const participationOk=result?.septemberParticipationStatus==='OK';
+        const participationValid=participationOk&&typeof participationValue==='number'&&Number.isFinite(participationValue)&&participationValue>=0&&participationValue<=100;
+        const participationLabel=!participationOk?'조회 실패':participationValid?participationValue.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':hasParticipation?'자료 없음':'자료 미확인';
+        showReportReferenceFacts([
+          {label:labels[0],value:housingLabel,note:'학교가 위치한 행정동 기준 · 개별 주택 가격 아님'},
+          {label:labels[1],value:remoteLabel,note:'개인별 인정 여부는 교육청 확인 필요'},
+          {label:labels[2],value:participationLabel,note:'2023년 9월 4일 참여율 · 확인된 원자료 기준'}
+        ],2);
+      })
+      .catch(error=>{
+        if(!stillCurrent())return;
+        // A failed or denied signed request must never leave a previous protected value visible.
+        if(error?.status===401||error?.status===403){lockReportAfterAuthFailure(error.status);return;}
+        showReportReferenceFacts(labels.map(name=>({label:name,value:'조회 실패',note:''})),2);
+      });
+  }
+  window.addEventListener('beagu:level-state-change',clearReportReferenceFacts);
+  window.addEventListener('beagu:participation-logged-out',clearReportReferenceFacts);
+  window.addEventListener('pagehide',clearReportReferenceFacts);
+  window.addEventListener('pageshow',()=>{if(state.school&&!document.hidden)renderReportReferenceFacts();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReportReferenceFacts();else if(state.school)renderReportReferenceFacts();});
+  window.addEventListener('storage',e=>{if(e.key===TIER_SESSION_KEY||e.key===null){clearReportReferenceFacts();if(state.school)renderReportReferenceFacts();}});
+
   function render(){if(!state.school)return;
     selectDefaultReportYear();
     renderSchoolRecordShare();
@@ -2371,6 +2464,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     $('reportBasicCard').hidden=false;
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),state.selected===2026?2025:state.selected);
     else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,recordedYears:recordedReportYears(),publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
+    const overviewHeading=document.createElement('h3');overviewHeading.className='report-overview-title';overviewHeading.textContent='한눈에 보는 학교';$('reportBasicCard').prepend(overviewHeading);
+    renderReportReferenceFacts();
     // Keep the historical mean beside its year rows, separate from 2026 official facts.
     // The shared renderer preserves the existing tier and published-value checks.
     if(!anonymous){
@@ -2404,7 +2499,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
           : '현재 공개된 2026년 조사자료가 없습니다. 과거 조사 기록은 계속 열람할 수 있으며, 올해 조사에도 참여하실 수 있습니다.';
     renderYearGrid();
     const graph=$('beaguYearGraph');
-    if(graph&&typeof percentileChart==='function'){
+    if(graph&&!graph.hidden&&typeof percentileChart==='function'){
       const values=[2023,2024,2025,2026].map(y=>{if(y===2026&&!state.demo&&state.tier<1)return null;const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100?p:null});
       graph.innerHTML=percentileChart(values,{blank2026:values[3]===null});
     }
@@ -2467,7 +2562,9 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       const fill=document.createElement('span');fill.style.width=p.toFixed(1)+'%';track.append(fill);
       const bounds=document.createElement('div');bounds.className='school-survey-snapshot__bounds';
       bounds.innerHTML='<span>0백분위</span><span>100백분위</span>';
-      host.append(track,bounds);
+      // The top overview already carries the percentile visualization.
+      // In the selected-year detail, keep the value and explanation but not a second bar.
+      if(host.id!=='schoolSurveySnapshot')host.append(track,bounds);
       const note=document.createElement('p');note.className='school-survey-snapshot__note';
       note.textContent=year===2025?'참여 응답으로 산출한 종합 백분위입니다. 응답 기록이 적은 학교도 포함되며, 학교 전체 교사의 의견을 대표하는 값은 아닙니다.':'학교별로 공개 승인된 종합지표입니다. 개별 문항의 평균이나 선택 결과와는 다릅니다.';
       host.append(note);
