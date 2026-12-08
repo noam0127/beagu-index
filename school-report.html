@@ -275,7 +275,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
-<link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=11511">
+<link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=13401-readable">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
@@ -404,6 +404,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <p id="reportAuthStatus" role="status"></p>
       <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
     </div>
+    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
@@ -426,7 +427,6 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </details>
     </section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
-    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section id="schoolRecordInvite" class="latest-year-status" aria-label="교직문화 기록 참여" hidden style="display:none"><div style="flex:1 1 220px;min-width:0"><strong id="schoolRecordInviteTitle">우리 학교의 이야기를 함께 기록해 주세요.</strong><p>좋았던 경험도, 아쉬웠던 경험도 모두 소중합니다. 선생님이 경험한 2026년 교직문화를 들려주세요.</p></div><a class="survey-link" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 조사 참여 ↗</a>
     <div id="schoolRecordShare" aria-label="학교별 교직문화 조사 공유" hidden style="display:none;flex:1 1 100%;min-width:0">
       <div style="flex:1 1 220px;min-width:0"><strong>우리 학교의 기록을 이어가요</strong><p id="schoolRecordContinuity">선생님의 경험을 함께 기록해 주세요.</p><p>이미 응답하셨다면 다시 참여할 필요가 없습니다. 일반 안내 링크는 개인 추천 실적과 연결되지 않습니다.</p>
@@ -1403,7 +1403,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
-<script src="js/public-school-basics-2026-v1.js?v=13103-context-r4"></script>
+<script src="js/public-school-basics-2026-v1.js?v=13401-readable"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2252,7 +2252,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     clearHonorMembership();
     const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
-    const factsHost=$('reportPublicBasics2026');factsHost.querySelector('.beagu-historical-mean')?.remove();factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null);
+    const factsHost=$('reportPublicBasics2026');factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null,false,true);
     if(!state.demo){const id=String(school.school_id);void window.BeaguPublicSchoolBasics2026.load([id]).then(data=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,data[id]);}).catch(()=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,null,true);});}
     const experience=document.getElementById('reportExperienceLink');
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
@@ -2352,19 +2352,14 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     $('reportBasicCard').hidden=false;
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),2025);
     else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
-    const facts=$('reportPublicBasics2026').querySelector('.glory-facts');
-    const meanHost=$('reportBasicCard');
-    facts?.querySelector('.beagu-historical-mean')?.remove();
-    if(!anonymous&&!state.demo&&facts){
-      const panel=meanHost.querySelector('.percentile-panel'),row=panel?.querySelector('.glory-score-row'),score=row?.querySelector('.glory-score');
-      if(score){
-        const item=document.createElement('div');item.className='glory-fact beagu-historical-mean';
-        const title=document.createElement('span');title.className='glory-fact-label';title.textContent='평균 배구지수(2023~2025)';
-        const value=document.createElement('strong');value.className='glory-fact-value';value.textContent=score.textContent;
-        const note=document.createElement('small');note.className='beagu-historical-mean-note';note.textContent='2023~2025년 유효 자료 평균 · 2026년 제외';
-        item.append(title,value,note);facts.append(item);
-        panel.querySelector('.percentile-heading')?.remove();row.remove();
-        if(!panel.querySelector('.glory-four-year'))meanHost.hidden=true;
+    // Keep the historical mean beside its year rows, separate from 2026 official facts.
+    // The shared renderer preserves the existing tier and published-value checks.
+    if(!anonymous){
+      const panel=$('reportBasicCard').querySelector('.percentile-panel');
+      if(panel){
+        const note=document.createElement('p');note.className='report-percentile-note';
+        note.textContent='2023~2025년 유효 자료 평균 · 2026년 제외';
+        panel.querySelector('.glory-score-row')?.after(note);
       }
     }
     if(anonymous){

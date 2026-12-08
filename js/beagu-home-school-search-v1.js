@@ -53,7 +53,7 @@ function render(list,index,records,failed){
  const row=index.get(String(school.school_id));const {card,open}=BeaguSchoolSearchCard.createCard(school,{level:0,percentile:BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],publicError:failed,locked:true,viewerTier:0}),sortBy:'school_name'});
  BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))));
  window.BeaguHonorUI?.historicalCard(card,records||null);
- const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null);}
+ const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null,false,true);}
  open.addEventListener('click',event=>window.BeaguSearchTelemetry?.selected(String(school.school_id),0,'search',BeaguSchoolSearchCard.activationEvent(open,event)));
  activeCards.push({school,open,card});cards.append(card);}
  links();

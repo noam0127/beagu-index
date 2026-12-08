@@ -321,6 +321,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#beaguParticipationOverlay [data-beagu-close]').click();
    const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
+   strictAssert.ok(await page.evaluate(()=>document.getElementById('reportBasicCard').getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top),'public summary precedes official facts');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
@@ -378,7 +379,7 @@ const server=http.createServer((req,res)=>{
      await fixture.route('**/*',async route=>{
       const u=new URL(route.request().url());
       if(u.origin===origin)return route.continue();
-      if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"});
+      if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:table==='beagu_2025_empirical_percentiles'?{national_percentile:40}:table==='beagu_school_report_yearly'?[{survey_year:2023,percentile:20},{survey_year:2024,percentile:60}]:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"});
       if(u.hostname.endsWith('.supabase.co')){
        const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
@@ -405,6 +406,23 @@ const server=http.createServer((req,res)=>{
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
+     await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
+     strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
+     const summary=await p.locator('#reportBasicCard').evaluate(el=>({
+      heading:el.querySelector('.percentile-heading')?.textContent,
+      note:el.querySelector('.report-percentile-note')?.textContent,
+      beforeFacts:el.getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top,
+      separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
+      rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
+      tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
+     }));
+     strictAssert.equal(summary.heading,'평균 배구지수(2023~2025)');
+     strictAssert.equal(summary.note,'2023~2025년 유효 자료 평균 · 2026년 제외');
+     strictAssert.ok(summary.beforeFacts&&summary.separate,'historical mean and 2026 official facts keep distinct sections');
+     strictAssert.equal(summary.rows.length,tier===1?1:4);
+     strictAssert.ok(summary.rows.every(row=>row.display==='grid'&&row.columns===(tier===1?2:3)&&!row.overflow),'year rows remain aligned at every tested width');
+     strictAssert.equal(summary.tracks.length,tier===1?1:5,'mean and authorized yearly bars are present');
+     strictAssert.ok(summary.tracks.every(track=>track.height>=7&&track.width>0&&Math.abs(track.fill/track.width*100-track.value)<1),'authorized percentile bars match their numeric values');
      if(counselorLocked){
       await p.locator('#reportDetailJumps a[href="#schoolAiTools"]').click();
       strictAssert.equal(await p.locator('#schoolAiTools').getAttribute('data-locked'),String(tier!==2));

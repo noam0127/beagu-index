@@ -11,6 +11,17 @@ assert.equal(data.rows.reduce((n,r)=>n+r[1],0),2217424);
 for(const [id,n,t,m,s] of data.rows){const p=index.get(id);assert.equal(p.student_count,n);assert.equal(p.teacher_total,t);assert.equal(p.male_teacher_ratio,Math.round(m*10000/t)/100);assert.equal(p.second_grade_teacher_ratio,Math.round(s*10000/t)/100);}
 assert.throws(()=>api.parseIndex({...data,rows:[...data.rows.slice(0,-1),data.rows[0]]}));
 assert.throws(()=>api.parseIndex({...data,rows:data.rows.map((r,i)=>i===0?[r[0],r[1],0,0,0]:r)}));
+// Loading, a resolved missing school, and a failed read are distinct states.
+const node=()=>({children:[],dataset:{},classList:{contains:()=>false},
+ append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;}});
+ctx.document={createElement:node};
+const host=node(),displayed=()=>host.children[1].children.map(item=>item.children[1].textContent);
+api.render(host,null,false,true);assert.deepEqual(displayed(),Array(4).fill('확인 중'));
+api.render(host,undefined);assert.deepEqual(displayed(),Array(4).fill('자료 없음'));
+api.render(host,null,true);assert.deepEqual(displayed(),Array(4).fill('조회 실패'));
+api.render(host,null,true,true);assert.deepEqual(displayed(),Array(4).fill('조회 실패'));
+api.render(host,{source_year:2026,student_count:0,teacher_total:1,male_teacher_ratio:0,second_grade_teacher_ratio:0});
+assert.deepEqual(displayed(),['0명','1명','0%','0%']);
 ctx.window.BeaguPublic={values:r=>r||[null,null,null]};
 const rows=[{school_id:'1000001',school_name:'A'},{school_id:'1000002',school_name:'B'},{school_id:'1000003',school_name:'C'},{school_id:'1000004',school_name:'D'}];
 const basics=new Map([['1000001',{student_count:100,male_teacher_ratio:20,second_grade_teacher_ratio:5}],['1000002',{student_count:0,male_teacher_ratio:80,second_grade_teacher_ratio:25}],['1000003',{student_count:40,male_teacher_ratio:0,second_grade_teacher_ratio:0}]]);
@@ -27,4 +38,4 @@ assert.match(client,/const readPage=async requestedPage=>checkedRankPage/);
 assert.match(client,/common2026:null/);
 assert.match(client,/official\?\.student_count/);
 assert.doesNotMatch(client,/beagu_historical_mean_ranked_schools_v1|beagu_official_basics_ranked_schools_v1/);
-console.log('PASS 6277 static official facts, all four global sorts, nulls, auth and existing public scope');
+console.log('PASS 6277 static official facts, loading/missing/failure/zero states, all four global sorts, nulls, auth and existing public scope');
