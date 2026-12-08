@@ -4689,6 +4689,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 211,
+      "version": "v1.34.11.01",
+      "name": "트로피를 향한 코트",
+      "scope": "트로피를 향한 코트 · 학교 기본카드·상세조회 트로피받기 한 줄 버튼 · 입체 민트색 버튼과 작은 트로피+ 장식 · 기존 게임·학교 연결·권한 유지",
+      "scope_type": "school-trophy-cta-copy",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/school-trophy-cta-20261208",
+      "baseline_sha": "76c033ab2ddfea9674900e9d700be86c4a765b76",
+      "dependencies": [
+        "v1.34.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

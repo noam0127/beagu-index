@@ -277,7 +277,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=dev0579-basic-reference">
 <link rel="stylesheet" href="styles/beagu-report-navigation-v12012.css?v=12012">
-<link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
+<link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
 <style id="beagu-ai-guided-court-v12400">
 /* Report-only presentational UI. No data, authorization or external requests. */
@@ -347,7 +347,7 @@ body.beagu-page-report #mainContent #reportSchoolBasics #accessTag{display:none!
 /* Demo notice remains in regionText; level state remains in tierSelector. */
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot{margin-top:4px!important;padding-top:4px!important;gap:3px 6px!important;min-height:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot:not(:has(> :not([hidden]))){display:none!important}
-body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:nowrap!important;gap:2px 4px!important;min-width:0;overflow-x:auto;scrollbar-width:thin}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap!important;gap:2px 4px!important;min-width:0;overflow-x:auto;scrollbar-width:thin}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:0;max-width:100%;margin:0!important;padding:0!important;border:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot[hidden]{display:none!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot .beagu-game-medals{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:1px!important;align-items:center}
@@ -396,7 +396,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   <section class="search-surface" aria-label="학교 검색"><div class="search-heading"><label for="schoolInput">🔎 학교 검색</label></div><div class="input-wrap"><input id="schoolInput" type="search" autocomplete="off" placeholder="예: 서울개원초등학교, 강릉초등학교" aria-autocomplete="list" aria-controls="suggestions"><button id="clearSearch" type="button" aria-label="검색어 지우기">×</button></div><div class="suggestions" id="suggestions" role="listbox" hidden></div><div class="search-help" id="searchHelp" aria-live="polite"></div></section>
   <div class="main-content" id="mainContent" hidden>
     <div class="beagu-report-sticky-group">
-    <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="bi-mbti-detail-footer"></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>플레이</a></span></div></div></section>
+    <section class="school-hero" id="reportSchoolBasics" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="bi-mbti-detail-footer"></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div><div class="hero-foot"><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피받기</a></span></div></div></section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="등급별 열람"><div class="tier-selector" id="tierSelector"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0 공개</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1 인증</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2 참여자</strong></button></div><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
@@ -479,10 +479,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script>
 <script src="js/beagu-honor-ui-v12311.js?v=hp20261207recovery"></script>
-<script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4"></script>
+<script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4-trophy-cta2"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=20261208-overseas-history"></script>
+<script src="js/school-search-card-v1.js?v=20261208-overseas-history-trophy-cta2"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
