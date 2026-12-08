@@ -94,10 +94,20 @@ const server=http.createServer((req,res)=>{
        strictAssert.deepEqual(await map.locator('.tc-story-title').allTextContents(),visibleStories.map(s=>s.title),region.region+' actual titles');
        strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),visibleStories.map(s=>s.text),region.region+' actual explanation');
        strictAssert.deepEqual(await map.locator('.tc-story-evidence').allTextContents(),visibleStories.map(s=>s.evidence),region.region+' exact comparison evidence');
-       const storyText=await map.locator('.tc-story-block').innerText();
+       strictAssert.equal(await map.locator('.tc-story-sources').count(),region.profileStories.length?2:1,'one evidence disclosure per group');
+       strictAssert.equal(await map.locator('.tc-story-sources[open]').count(),0,'regional evidence starts collapsed');
+       const storyText=await map.locator('.tc-story-block').textContent();
        strictAssert.ok(storyText.includes('교직문화 특징 집계일 '+date(stories.asOf)),'culture aggregate date');
        if(region.profileStories.length)strictAssert.ok(storyText.includes(stories.profileNote)&&storyText.includes('학교·교원 특징 집계일 '+date(stories.profileAsOf)),'profile scope and aggregate date');
-       if(region.note)strictAssert.ok(storyText.includes(region.note),region.region+' sample note');
+       if(region.note)strictAssert.ok((await map.locator('.tc-story-block').innerText()).includes(region.note),region.region+' visible sample note');
+       if(region.region==='인천'){
+        const disclosure=map.locator('.tc-story-sources').first(),summary=disclosure.locator('summary');
+        strictAssert.equal(await disclosure.locator('.tc-story-evidence').first().isVisible(),false,'comparison evidence hidden initially');
+        await summary.focus();await page.keyboard.press('Enter');
+        strictAssert.equal(await disclosure.locator('.tc-story-evidence').first().isVisible(),true,'keyboard opens comparison evidence');
+        strictAssert.ok(await disclosure.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'expanded evidence fits viewport');
+        await page.keyboard.press('Space');strictAssert.equal(await disclosure.getAttribute('open'),null,'keyboard closes evidence');
+       }
        strictAssert.ok(await map.locator('.tc-story-block,.tc-story-item,.tc-story-actions').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),region.region+' story overflow '+storyWidth+'px');
        await map.locator('button.tc-story-action').click();
        await page.waitForFunction(n=>window.__regionalCopyWrites.length===n,++copyCount);
@@ -124,7 +134,7 @@ const server=http.createServer((req,res)=>{
       strictAssert.ok(layout.regionBottom<=layout.nationalTop+1,'regional card precedes national geometry');
       strictAssert.ok(storyWidth===390?layout.mapBottom<=layout.regionTop+1:Math.abs(layout.mapTop-layout.regionTop)<=2,'map and regional card geometry '+storyWidth+'px');
       await select.selectOption('서울');strictAssert.equal(await map.locator('.tc-story-copy-manual').isVisible(),false,'region change clears manual copy content');strictAssert.equal(await map.locator('.tc-story-copy-status').textContent(),'','region change clears copy feedback');
-      console.log('PASS regional stories '+storyWidth+'px: 17 regions, profiles before culture, actual text/evidence, separate dates, full copy, keyboard fallback, lounge, selection and overflow');
+      console.log('PASS regional stories '+storyWidth+'px: 17 regions, collapsed evidence with keyboard toggle, profiles before culture, actual text/evidence, separate dates, full copy, keyboard fallback, lounge, selection and overflow');
      }finally{await page.evaluate(()=>{if(window.__regionalClipboardDescriptor)Object.defineProperty(navigator,'clipboard',window.__regionalClipboardDescriptor);else delete navigator.clipboard;delete window.__regionalClipboardDescriptor;delete window.__regionalCopyWrites;});await page.setViewportSize({width,height:900});}
     }
    }

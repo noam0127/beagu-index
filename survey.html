@@ -167,6 +167,13 @@
 #tc-region-map .tc-story-text{margin:0;font-size:13px;line-height:1.75;color:#425675;word-break:keep-all;overflow-wrap:anywhere}
 #tc-region-map .tc-story-evidence,#tc-region-map .tc-story-note{margin:0;font-size:11px;line-height:1.75;color:#64748b;word-break:keep-all;overflow-wrap:anywhere}
 #tc-region-map .tc-story-evidence{font-variant-numeric:tabular-nums}
+#tc-region-map .tc-story-sources{margin:0;padding:0;min-width:0}
+#tc-region-map .tc-story-sources>summary{box-sizing:border-box;min-height:44px;padding:12px 0;cursor:pointer;font-size:11px;line-height:1.6;color:#64748b;list-style-position:inside}
+#tc-region-map .tc-story-sources>summary:hover{color:#243a68}
+#tc-region-map .tc-story-sources>summary:focus-visible{outline:2px solid #3458c8;outline-offset:2px}
+#tc-region-map .tc-story-sources-body{display:grid;gap:14px;min-width:0;padding:2px 0 4px}
+#tc-region-map .tc-story-source{display:grid;gap:3px;min-width:0}
+#tc-region-map .tc-story-source-title{margin:0;font-size:11px;line-height:1.75;font-weight:700;color:#52647d;word-break:keep-all;overflow-wrap:anywhere}
 #tc-region-map .tc-story-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0}
 #tc-region-map .tc-story-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:6px 9px;box-sizing:border-box;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#52647d;font:inherit;font-size:11px;line-height:1.5;text-decoration:none;cursor:pointer}
 #tc-region-map .tc-story-action:hover{background:#f5f8fd;color:#243a68}
@@ -270,7 +277,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=12313"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=regional-stories-v2"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=regional-notes-v1"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
