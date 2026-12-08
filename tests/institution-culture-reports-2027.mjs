@@ -22,6 +22,17 @@ assert.equal(built.manifest.counts.ministry,1);
 assert.equal(built.manifest.counts.national,1);
 assert.equal(built.manifest.unmatched,0);
 assert.equal(built.manifest.total,built.reports.length);
+// The two historical analysis regions belong to one legally integrated education office.
+const crosscheck=read('data/institution-office-name-crosscheck-20261208.json');
+const expectedOffices=new Set(crosscheck.rows.map(r=>r.region+'|'+r.directoryName));
+const officeReports=built.reports.filter(r=>r.level==='office');
+assert.equal(officeReports.length,expectedOffices.size);
+assert.ok(officeReports.every(r=>expectedOffices.has(r.region+'|'+r.name)));
+const merged=built.reports.filter(r=>r.level==='province'&&['광주','전남'].includes(r.region));
+assert.equal(merged.length,2);
+assert.ok(merged.every(r=>r.name.includes('전남광주통합특별시교육청')&&r.sections.some(s=>s.heading==='2027년 행정체계와 분석 범위')&&r.sources.some(s=>s.url.includes('ordinSeq=2176285'))));
+assert.ok(built.reports.find(r=>r.level==='province'&&r.region==='경기').sections.some(s=>s.heading==='2027년 관할 변경 대응'));
+assert.ok(built.reports.filter(r=>['national','ministry'].includes(r.level)).every(r=>r.sections.some(s=>s.heading==='2027년 행정체계와 분석 범위')&&r.sections.some(s=>s.heading==='2027년 관할 변경 대응')));
 const urls=new Set(built.reports.map(r=>r.canonical));
 assert.equal(urls.size,built.reports.length);
 for(const r of built.reports){
