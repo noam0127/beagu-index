@@ -50,7 +50,27 @@ if(releaseContract.compare(version,'v1.33.06')>=0){
   openCourtFiles.add(path);
  }
 }
-assert.ok(backend.every(p=>openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+
+const cultureBackendHashes=new Map([
+  ['supabase/sql/culture_article_engagement_v1_install.sql','4288f787427ef3aa24870636cf3807cc4b6c503e'],
+  ['supabase/functions/beagu-culture-engagement-v1/index.ts','2187ce0d67e25a8403962707300ff86daca523ac']
+]);
+// DEV-0604: byte-pinned feature-specific server sources, not a broad allowlist bypass.
+// Any backend change requires a new explicit source review; other server files stay blocked.
+for(const [source,expectedBlob] of cultureBackendHashes){
+  const actual=execFileSync('git',['hash-object',source],{encoding:'utf8'}).trim();
+  assert.equal(actual,expectedBlob,source+' must retain the reviewed RLS/service-role implementation');
+}
+const cultureSql=read('supabase/sql/culture_article_engagement_v1_install.sql');
+const cultureEdge=read('supabase/functions/beagu-culture-engagement-v1/index.ts');
+for(const clause of ['enable row level security','revoke all on public.beagu_culture_article_counts_v1 from public, anon, authenticated','revoke all on public.beagu_culture_article_claims_v1 from public, anon, authenticated',"grant execute on function public.beagu_culture_article_engage_v1(text,text,text) to service_role"]){
+  assert.ok(cultureSql.includes(clause),'culture engagement SQL security control missing: '+clause);
+}
+assert.ok(cultureSql.includes('create or replace function public.beagu_culture_article_engage_v1'));
+assert.ok(cultureEdge.includes("SUPABASE_SERVICE_ROLE_KEY"));
+assert.ok(cultureEdge.includes("crypto.subtle.digest('SHA-256'"));
+assert.ok(cultureEdge.includes("allowedKey(data.key)"));
+assert.ok(backend.every(p=>cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
 assert.equal(read('sitemap.xml'),version!=='v1.14.05'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap);
 console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');
