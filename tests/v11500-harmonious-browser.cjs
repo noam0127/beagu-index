@@ -422,7 +422,7 @@ const server=http.createServer((req,res)=>{
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
         else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
-        else if(b.action==='percentiles')data={values:{},common2026:{}};
+        else if(b.action==='percentiles')data={values:{},common2026:{},housingPricesStatus:'OK',housingPrices:{'7003900':123000000},remoteSchoolDesignations2026:{'7003900':'도서'},septemberParticipationStatus:'OK',septemberParticipationRate2023:{'7003900':0}};
         else if(b.action==='survey_comparisons')data={year:b.year,region:b.region,items:{}};
        }
        return route.fulfill({status:200,headers,body:JSON.stringify(data)});
@@ -442,6 +442,17 @@ const server=http.createServer((req,res)=>{
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
+     strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');
+     strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),false,'redundant trend illustration is not displayed');
+     strictAssert.equal(await p.locator('#schoolSurveySnapshot .school-survey-snapshot__track').count(),0,'selected year should not repeat the overview bar');
+     strictAssert.equal(await p.locator('#reportReferenceFacts').isVisible(),true,'additional basic facts stay in one fixed section');
+     if(tier===2){
+       await p.locator('#reportReferenceFacts .report-reference-value').filter({hasText:'도서지역'}).waitFor({state:'visible'});
+       strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('0%'),'verified 0% September participation remains visible');
+     }else{
+       strictAssert.equal(await p.locator('#reportReferenceFacts .report-reference-value').count(),3);
+       strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('🔒 Lv.2'),'Lv1 never receives the signed reference facts');
+     }
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
