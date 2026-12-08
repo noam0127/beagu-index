@@ -40,4 +40,31 @@ assert(/revoke all on function public\.beagu_admin_dashboard_v1\(text\) from pub
 assert(/grant execute on function public\.beagu_admin_dashboard_v1\(text\) to service_role/i.test(sql));
 assert(/before insert on beagu_private\.school_view_daily/.test(sessionSql));
 assert(!/service_role|SUPABASE_SERVICE_ROLE_KEY/.test(html));
+
+// DEV-0588, operations pulse reuses the authenticated analytics response.
+const vm=require("node:vm");
+const pulseSrc=file("js/beagu-admin-pulse-v1.js");
+execFileSync(process.execPath,["--check","js/beagu-admin-pulse-v1.js"],{stdio:"inherit"});
+for(const id of ["adminPulseHealth","adminPulseOnline","adminPulseGrowth",
+ "adminPulseDetail","adminPulseSpeed","adminPulseFailures","adminPulseFindings",
+ "adminAnalyticsDetails","adminManagementDetails"])
+ assert(html.includes('id="'+id+'"'),"Missing operations UI "+id);
+assert(/window\.BeaguAdminPulse\?\.renderDashboard\(data,period\)/.test(client));
+assert(/window\.BeaguAdminPulse\?\.renderLive\(payload\.traffic,payload\.performance,payload\.telemetry_health\)/.test(client));
+assert(!/\bfetch\s*\(|functions\.invoke\(/.test(pulseSrc),"Pulse must not make any separate requests");
+const ctx={window:{},document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener:()=>{}}};
+vm.runInNewContext(pulseSrc,ctx);
+const pulse=ctx.window.BeaguAdminPulse;
+const days=Array.from({length:14},(_,i)=>({day:new Date(Date.UTC(2026,11,7-i)).toISOString().slice(0,10),views:i<7?20:10}));
+const t=pulse.weeklyVisits({as_of:"2026-12-08T10:00:00+09:00",visit_trend:days},"30d");
+assert.equal(t.recent,140);assert.equal(t.previous,70);assert.equal(t.percent,100);
+assert.equal(pulse.weeklyVisits({visit_trend:days},"7d"),null);
+const perf=pulse.performanceSummary({rows:[{page:"school-report",operation:"navigation",samples:20,p90_ms:4000},
+ {page:"search",operation:"school_search",samples:20,failures:2,failure_rate:10},
+ {page:"search",operation:"school_selection",samples:20,failures:0,failure_rate:0}]});
+assert.equal(perf.screen.page,"school-report");
+assert.equal(perf.samples,40);assert.equal(perf.failureRate,5);
+assert.equal(pulse.collectorStatus(null).kind,"unknown");
+assert.equal(pulse.collectorStatus({hourly_monitor:{checked_at:"2026-12-08T00:00:00Z",status:"normal"}},Date.parse("2026-12-08T03:00:00Z")).kind,"warning");
+
 console.log("PASS: admin dashboard syntax, MFA gating, user metrics, private aggregation, and unlisted public navigation");
