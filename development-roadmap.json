@@ -4528,6 +4528,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 204,
+      "version": "v1.34.05",
+      "name": "다시 잇는 학교",
+      "scope": "다시 잇는 학교 · 재외한국학교 조회 누락 복구 · 최신 조회 실패와 과거 자료 분리 · 조사 기록 표시 및 실제 기록 연도 우선 선택",
+      "scope_type": "overseas-school-history-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/overseas-records-20261208",
+      "baseline_sha": "0a4e81414f493885ea5114328d4f617b3ba58072",
+      "dependencies": [
+        "v1.34.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
