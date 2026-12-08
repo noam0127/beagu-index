@@ -70,5 +70,10 @@ assert.equal(pulse.collectorStatus({hourly_monitor:{checked_at:"2026-12-08T00:00
 const manifest=JSON.parse(file("release-candidate.json"));
 const releaseInfo=JSON.parse(file("release-info.json"));
 assert.equal(manifest.version,releaseInfo.version,"Candidate manifest and release info must match");
-assert.match(manifest.summary,/운영관제/);
+// Past releases must remain covered even when a different feature is the candidate.
+const roadmap=JSON.parse(file("development-roadmap.json"));
+const adminRelease=roadmap.versions.find(x=>x.version==="v1.34.06.02");
+assert.equal(adminRelease?.name,"살피는 코트","administrative monitoring release must remain in version history");
+assert.match(adminRelease.scope,/운영관제/);
+assert.ok(releaseInfo.changes.some(x=>typeof x==="string"&&/운영관제/.test(x)),"existing admin-monitoring change remains in cumulative release history");
 console.log("PASS: admin dashboard syntax, MFA gating, user metrics, private aggregation, and unlisted public navigation");
