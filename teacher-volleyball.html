@@ -176,6 +176,59 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
+<style id="volleyball-highlight-polish-20261208">
+/* Presentation only: keep the existing share, image save, opt-in and ranking handlers. */
+body.beagu-minimal-volley .arcade-share-panel {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+  box-sizing:border-box; min-width:0; max-width:100%; margin:12px 0 18px;
+  padding:14px; border:1px solid #527496; border-radius:14px;
+  background:#142a46; color:#eef7ff;
+}
+body.beagu-minimal-volley .arcade-share-panel > :is(h3,label,textarea,a,p,section) {
+  grid-column:1/-1; min-width:0; box-sizing:border-box;
+}
+body.beagu-minimal-volley .arcade-share-panel > h3 {
+  margin:0; font:800 17px/1.4 system-ui,sans-serif; color:#f2f7ff; text-align:left;
+}
+body.beagu-minimal-volley .arcade-share-panel > label {
+  display:flex; align-items:center; gap:9px; min-height:44px; margin:0;
+  font:650 13px/1.4 system-ui,sans-serif; color:#d6e7fa; cursor:pointer;
+}
+body.beagu-minimal-volley .arcade-share-panel > label > input {
+  width:20px; height:20px; flex:0 0 20px; margin:0; accent-color:#78ddc4;
+}
+body.beagu-minimal-volley .arcade-share-panel > textarea {
+  display:block; width:100%; max-width:100%; min-height:88px; margin:0;
+  padding:12px; border:1px solid #6687a5; border-radius:10px; resize:vertical;
+  background:#0d2038; color:#f1f7ff; font:500 13px/1.55 system-ui,sans-serif;
+  overflow-wrap:anywhere;
+}
+body.beagu-minimal-volley .arcade-share-panel > :is(button,a) {
+  display:flex; align-items:center; justify-content:center; min-width:0;
+  width:100%; min-height:44px; box-sizing:border-box; margin:0; padding:10px 7px;
+  border:1px solid #6c8eac; border-radius:10px; background:#254462; color:#f3faff;
+  font:750 13px/1.4 system-ui,sans-serif; text-align:center; text-decoration:none;
+  white-space:normal; overflow-wrap:anywhere; cursor:pointer;
+}
+body.beagu-minimal-volley .arcade-share-panel > button:first-of-type {
+  background:#78ddc4; color:#112f43; border-color:#a1f5e0;
+}
+body.beagu-minimal-volley .arcade-share-panel > a {
+  background:#e9cb8d; color:#23324a; border-color:#f5e0b4;
+}
+body.beagu-minimal-volley .arcade-share-panel > :is(button,a,textarea):focus-visible,
+body.beagu-minimal-volley .arcade-share-panel > label > input:focus-visible {
+  outline:3px solid #ffe2a0; outline-offset:2px;
+}
+body.beagu-minimal-volley .arcade-share-panel > p[role="status"] {
+  margin:0; color:#c7dbed; font:500 12px/1.5 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+body.beagu-minimal-volley .arcade-share-panel > p[role="status"]:empty {display:none;}
+@media(max-width:340px) {
+  body.beagu-minimal-volley .arcade-share-panel {padding:10px;gap:8px;}
+  body.beagu-minimal-volley .arcade-share-panel > button {grid-column:1/-1;}
+}
+</style>
 </head>
 <body class="arcade-body beagu-ui-page beagu-page-game beagu-minimal-volley">
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html" aria-current="page">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
