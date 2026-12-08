@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.09",
-  "name": "한눈에 담는 코트",
-  "summary": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
-  "branch": "feature/school-basic-facts-overview-20261208",
+  "version": "v1.34.12",
+  "name": "닮은 학교를 찾아주는 코트",
+  "summary": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계",
+  "branch": "feat/school-discovery-20261208",
   "baseline": {
-    "version": "v1.34.07",
-    "sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10"
+    "version": "v1.34.09",
+    "sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3"
   },
-  "scope_type": "school-detail-basics-reference",
+  "scope_type": "school-discovery-protected-feed",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
