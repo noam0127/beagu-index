@@ -2252,7 +2252,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function showSchool(school,years){
     ++schoolSelection;
     clearHonorMembership();
-    clearReportReferenceFacts();
+    if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     const factsHost=$('reportPublicBasics2026');factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null,false,true);
