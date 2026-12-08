@@ -4654,8 +4654,7 @@
       "branch": "feat/institution-culture-reports-20261208",
       "baseline_sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10",
       "dependencies": [
-        "v1.34.07",
-        "#587"
+        "v1.34.07"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",
