@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const html=readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
+const yearSelectionSource=html.slice(html.indexOf('  function yearData('),html.indexOf('  function client('));
 const source=[
   html.slice(html.indexOf('  function currentReportAuthProblem('),html.indexOf('  function tierUI(')),
   html.slice(html.indexOf('  const reportAuthLoadingTasks='),html.indexOf('  let restoreAttempt=')),
@@ -55,6 +56,49 @@ for(const tier of [1,2]){
   await f.context.protectedReport(id);
   assert.equal(f.calls.length,1,'old Edge full response is reused without a duplicate school request');
   assert.equal(f.state.years['2025'].items.Q01.display,'과거 보기');
+}
+// A 2026 lookup failure must not hide independently approved historical modes.
+// No percentile, summary row or 2026 result is needed to render an older record.
+for(const tier of [1,2])for(const status of [undefined,429,503]){
+  const f=fixture(tier);
+  for(const year of Object.values(f.state.years)){year.items={};year.percentile=null;}
+  f.state.years['2026'].items.Q01={display:'stale latest fixture',serverApproved:true};
+  f.state.years['2026'].percentile=72;
+  f.context.SUPABASE_URL='https://fixture.invalid';
+  f.context.fetch=async()=>({ok:true,json:async()=>({rows:[]})});
+  f.context.tierCall=async(_action,payload)=>{
+    f.calls.push(payload);
+    if(payload.scope==='latest')throw Object.assign(Error('injected latest failure'),{status});
+    return {...history,level:tier,participationYears:[],schoolQuestionModes:[{year:2024,questionId:'Q01',modeOption:'과거 보기'}]};
+  };
+  await f.context.protectedReport(id);
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(f.calls.map(x=>x.scope),['latest','history'],'failed latest requests historical data once');
+  assert.equal(f.state.historyStatus,'ready');
+  assert.equal(f.state.years['2024'].items.Q01.display,'과거 보기');
+  assert.equal(f.state.years['2024'].percentile,null,'historical presence never invents a percentile');
+  assert.equal(f.state.yearLookupError,true,'successful history does not hide the latest outage');
+  assert.equal(f.state.years['2026'].percentile,null);
+  assert.equal(Object.keys(f.state.years['2026'].items).length,0,'failed latest remains closed');
+}
+for(const status of [401,403]){
+  const f=fixture();
+  f.context.tierCall=async(_action,payload)=>{
+    f.calls.push(payload);
+    throw Object.assign(Error('injected authentication denial'),{status});
+  };
+  await f.context.protectedReport(id);
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(f.calls.map(x=>x.scope),['latest'],'authentication denial must not start historical reads');
+  assert.equal(f.state.tier,0);
+  assert.equal(f.state.authToken,'');
+  assert.ok(Object.values(f.state.years).every(year=>Object.keys(year.items).length===0),'denied sessions lose all protected historical values');
+}
+for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier=2;},f=>f.setToken('different-session'),f=>{f.state.reportSerial++;}]){
+  const f=fixture(),held=deferred();
+  f.context.tierCall=(_action,payload)=>{f.calls.push(payload);return held.promise;};
+  const reading=f.context.protectedReport(id);change(f);held.reject(Object.assign(Error('superseded latest failure'),{status:503}));await reading;
+  assert.deepEqual(f.calls.map(x=>x.scope),['latest'],'superseded latest failures cannot start history for an obsolete context');
 }
 for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier=2;},f=>f.setToken('different-session'),f=>{f.state.reportSerial++;}]){
   const f=fixture(),held=deferred();f.context.tierCall=()=>held.promise;
@@ -112,10 +156,10 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   assert.ok(!f.state.approvedSummary['2025'].some(x=>x.value==='999'),'superseded edited history cannot append stale values');
 }
 {
-  const part=html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'));
-  const held=deferred(),nodes=new Map(),state={reportSerial:0,demo:false};
+  const part=yearSelectionSource+'\n'+html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'));
+  const held=deferred(),nodes=new Map(),state={reportSerial:0,demo:false,publicParticipationByYear:{}};
   const node=()=>({dataset:{},replaceChildren(){},append(){},querySelector:()=>({remove(){},textContent:''})});
-  const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,
+  const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
     $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null},
     window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load:async()=>({})}},
     clearHonorMembership(){},tierUI(){},render(){},publicYearDB(){},num:x=>x==null?null:Number(x),
@@ -126,6 +170,37 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   ctx.showSchool({school_id:'7761039',school_name:'new'},ctx.buildYears());
   held.resolve({data:{school_id:id,school_name:'old'},error:null});await oldLookup;
   assert.equal(state.school.school_id,'7761039','direct search selection invalidates an older URL lookup');
+  ctx.location.search='?school_id='+id+'&year=2024';
+  ctx.showSchool({school_id:id,school_name:'explicit year'},ctx.buildYears());
+  assert.equal(state.selected,2024);assert.equal(state.selectedExplicit,true,'a valid year URL remains explicit across school initialization');
+}
+// Run the actual default-year selector with record-only schools and late assets.
+{
+  const state={school:{school_id:id},tier:1,demo:false,selected:2026,selectedExplicit:false,
+    publicParticipationByYear:{2024:new Set([id])},participationYears:[],approvedSummary:{},
+    years:Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{},percentile:null,approved:false}]))};
+  const ctx=vm.createContext({state,Set,Number,String,Object,Array,num:v=>v==null?null:Number(v)});
+  vm.runInContext(yearSelectionSource,ctx);
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2024,'2024-only record is selected without a percentile');
+  state.publicParticipationByYear[2025]=new Set([id]);
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2025,'a later recorded year wins before explicit selection');
+  state.years[2026].approved=true;
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2026,'published current-year questions take precedence without requiring a score');
+  state.selected=2023;state.selectedExplicit=true;
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2023,'late current/history data cannot move an explicit year');
+  state.selectedExplicit=false;state.years[2026].approved=false;state.publicParticipationByYear={};
+  state.years[2024].items.Q01={display:'approved mode',serverApproved:true};
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2024,'approved modes are enough when the public presence file is delayed');
+  state.years[2025].percentile=0;
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2025,'zero is a real percentile');
+  state.years[2025].percentile=null;state.years[2024].items={};
+  state.approvedSummary[2023]=[{label:'approved summary',value:'12'}];
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2023,'approved summaries count as historical results');
+  state.tier=0;state.publicParticipationByYear[2024]=new Set([id]);
+  state.years[2025].items.Q01={display:'protected fixture',serverApproved:true};
+  state.years[2026].approved=true;
+  ctx.selectDefaultReportYear();assert.equal(state.selected,2024,'anonymous selection uses public history and ignores protected modes/current-year results');
+  assert.deepEqual(Array.from(ctx.recordedReportYears()),[2024]);
 }
 {
   const box={classList:{toggle(){}},innerHTML:''};
@@ -154,6 +229,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const part=search.slice(search.indexOf('  function showDetails('),search.indexOf('  function render(list',search.indexOf('  function showDetails(')));
   const held=deferred();
   const ctx=vm.createContext({make,serial:1,authGeneration:1,session:'fixture-session',key:'fixture',localStorage:{getItem:()=> 'fixture-session'},window:{},YEARS:[2023,2024,2025,2026],loaded:held.promise,
+    URLSearchParams,location:{search:''},historicalPresenceByYear:{},historicalPresenceReady:held.promise,valid2026:v=>typeof v==='number'&&v>=0&&v<=100,
     asPublicPercentiles:()=>[1,2,3],yearlyPercentileHistory:()=>make('section','beagu-yearly-percentiles'),current2026:new Map([[id,{status:'published'}]]),approved2026Views:syncs,
     renderYear:(_host,year,rows,_pv,_id,modes,_school,_comparison,status,_selections,results)=>draws.push({year,rows,modes,status,results}),
     loadGeographyComparisons:async()=>({}),loggedOut:()=>assert.fail('unexpected logout'),

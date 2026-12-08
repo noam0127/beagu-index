@@ -26,7 +26,7 @@ if(releaseContract.hasFeature('manualEditionLv2',version)){
 }else assert.match(js,/아직 공개 근거·재식별 검토 및 최종 승인이 완료되지 않아/);
 assert.match(js,/const allowedYears=\[1,2\]\.includes\(viewerTier\)\?YEARS:\[\]/);
 assert.match(js,/if\(!allowedYears\.includes\(year\)\)return/);
-assert.match(js,/choose\(\[1,2\]\.includes\(viewerTier\)&&\(current2026\.get\(String\(school\.school_id\)\)\?\.status==='published'\|\|firstAvailable===2026\)\?2026:2025\)/);
+assert.match(js,/choose\(allowedYears\.includes\(requestedYear\)\?requestedYear:preferredYear\(\),allowedYears\.includes\(requestedYear\)\)/);
 assert.match(js,/window\.Beagu2026ApprovedResults\?\.render\(host,results2026,\{level:viewerTier\}\)/);
 const manual=releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candidate.json')).version);
 if(manual){
