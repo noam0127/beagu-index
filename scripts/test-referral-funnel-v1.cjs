@@ -67,16 +67,21 @@ async function test(){
    assert.equal(h.elements.referralNotice.hidden,false,'pending navigation has readable progress');
    assert.equal(h.elements.referralFallback.hidden,false,'short link never waits on a hidden empty main');
    await tick();
-   assert.equal(calls.length,1,'only one signed check-in request');
+   assert.equal(calls.length,2,'one signed check-in and one handoff request');
    assert.equal(calls[0].body.action,'checkin');
    assert.equal(redirects.length,1,'auto navigation');
    const target=new URL(redirects[0]);
    assert.equal(target.hostname,'docs.google.com');
    assert.equal(target.searchParams.get('entry.2096012680'),proof);
-   assert.equal(beacons.length,1,'handoff is attempted before navigation');
-   const handoff=JSON.parse(await beacons[0].blob.text());
-   assert.equal(handoff.action,'handoff');
-   assert.equal(handoff.proof,proof);
+   assert.equal(beacons.length,0,'no no-cors beacon on no-referrer pages');
+   const handoff=calls[1];
+   assert.equal(handoff.body.action,'handoff');
+   assert.equal(handoff.body.proof,proof);
+   assert.equal(handoff.opts.keepalive,true);
+   assert.equal(handoff.opts.mode,'cors');
+   assert.equal(handoff.opts.credentials,'omit');
+   assert.equal(handoff.opts.referrerPolicy,'no-referrer');
+   assert.equal(handoff.opts.headers['Content-Type'],'text/plain');
    assert.equal(h.timers.size,0,'successful navigation clears its timer');
    h.click();await tick();assert.equal(redirects.length,1,'successful handoff cannot be repeated');
  }
@@ -107,7 +112,8 @@ async function test(){
  assert.equal(delayed.redirects.length,0,'expired old response cannot redirect during retry');
  fresh.resolve(response());await tick();
  assert.equal(delayed.redirects.length,1,'only the new verified response redirects');
- assert.equal(delayed.beacons.length,1,'old response cannot send handoff');
+ assert.equal(delayed.calls.filter(call=>call.body.action==='handoff').length,1,'old response cannot send handoff');
+ assert.equal(delayed.beacons.length,0);
 
  const stalledBody=deferred();
  const body=harness({request:()=>({ok:true,status:200,json:()=>stalledBody.promise})});
@@ -116,18 +122,27 @@ async function test(){
  stalledBody.resolve({proof});await tick();
  assert.equal(body.redirects.length,0,'late JSON cannot redirect after timeout');
 
- for(const beacon of ['refuse','throw','absent']){
-   const fallback=harness({beacon,request:call=>call.body.action==='handoff'?Promise.reject(Error('tracking unavailable')):response()});
+ for(const fail of ['reject','throw','http403']){
+   const fallback=harness({request:call=>{
+     if(call.body.action!=='handoff')return response();
+     if(fail==='throw')throw Error('tracking unavailable');
+     if(fail==='reject')return Promise.reject(Error('tracking unavailable'));
+     return {ok:false,status:403,json:async()=>({error:'ORIGIN_NOT_ALLOWED'})};
+   }});
    await tick();
    const handoffs=fallback.calls.filter(call=>call.body.action==='handoff');
-   assert.equal(handoffs.length,1,'unaccepted beacon uses one fetch fallback');
+   assert.equal(handoffs.length,1,'one best-effort tracking request');
    assert.equal(handoffs[0].opts.keepalive,true);
+   assert.equal(handoffs[0].opts.mode,'cors');
+   assert.equal(handoffs[0].opts.credentials,'omit');
+   assert.equal(handoffs[0].opts.referrerPolicy,'no-referrer');
    assert.equal(handoffs[0].body.proof,proof);
+   assert.equal(fallback.beacons.length,0,'failure must not retry via no-cors');
    assert.equal(fallback.redirects.length,1,'tracking failure cannot block signed Form navigation');
  }
 
  const malformed=harness({request:()=>response(true,{proof:'unverified'})});
- await tick();assert.equal(malformed.redirects.length,0);assert.equal(malformed.beacons.length,0);
+ await tick();assert.equal(malformed.redirects.length,0);assert.equal(malformed.beacons.length,0);assert.equal(malformed.calls.filter(call=>call.body.action==='handoff').length,0);
  assert.equal(malformed.elements.referralRetry.hidden,false);
  const blocked=harness({blockedNavigation:true});await tick();
  assert.equal(blocked.redirects.length,0);
@@ -143,7 +158,10 @@ async function test(){
  assert.equal(ordinary.elements.referralNotice.hidden,true);
  assert.doesNotMatch(read('survey.html'),/html\.beagu-referral-pending body\{visibility:hidden\}/,'a stalled recommendation must not hide the survey');
  assert.match(read('r/index.html'),/<main id="referralFallback">/,'short link starts with readable progress');
- for(const file of ['r/index.html','survey.html'])assert.match(read(file),/id="referralRetry"/);
- console.log('PASS: signed referral redirect, 503 retry, request/body deadline, late-response isolation, single flight, stable visitor and beacon fallback');
+ for(const file of ['r/index.html','survey.html']){
+   assert.match(read(file),/id="referralRetry"/);
+   assert.match(read(file),/<meta name="referrer" content="no-referrer">/,'referrer privacy must remain unchanged');
+ }
+ console.log('PASS: signed referral redirect, 503 retry, request/body deadline, late-response isolation, single flight, stable visitor and CORS keepalive handoff');
 }
 test().catch(error=>{console.error(error);process.exitCode=1;});
