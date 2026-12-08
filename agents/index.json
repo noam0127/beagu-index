@@ -103,7 +103,6 @@
       "title": "배구지수 참여·통계의 공개 연구 이야기",
       "human_url": "https://baeguindex.com/survey.html#tc-history-archive",
       "markdown_url": "https://baeguindex.com/agents/research-stories.md",
-      "data_url": "https://baeguindex.com/data/research-stories-v1.json",
       "as_of": "2026-12-08",
       "scope": "검증된 공개 집계 요약만. 원응답·학교별 비공개 자료·인증 자료 제외. 연도별 비교집단의 차이와 학교 단위 잠정 비교의 한계를 함께 읽어야 함."
     }
