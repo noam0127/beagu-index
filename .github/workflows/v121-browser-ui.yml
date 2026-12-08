@@ -2,6 +2,9 @@ name: v1.21 browser-ui validation
 on:
   pull_request:
     branches: ['release/base-pages-v121*']
+concurrency:
+  group: v121-browser-ui-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -80,7 +83,14 @@ jobs:
       - name: Install one pinned Chromium toolchain
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.56.1 html2canvas@1.4.1
-          npx playwright install --with-deps chromium webkit
+          browser=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$browser" ]; then
+            "$browser" --version
+            echo "BEAGU_CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+            timeout 180s npx playwright install --with-deps webkit
+          else
+            timeout 180s npx playwright install --with-deps chromium webkit
+          fi
       - name: Test desktop/mobile participation-code flow on local static pages
         run: |
           python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/participation-browser.log 2>&1 &

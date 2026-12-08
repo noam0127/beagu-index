@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-court-layout="arcade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142847">
 <title>선생님배구 1.0 | 배구지수</title>
+<link rel="stylesheet" href="styles/volley-special-v1.css?v=13302-spike">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -150,8 +151,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=11210-open-court">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
 <script defer src="js/beagu-level-state-v1.js?v=12309-session"></script>
-<link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=12309-session">
-<script defer src="js/beagu-participation-auth-v2.js?v=12309-session"></script>
+<link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
+<script defer src="js/beagu-participation-auth-v2.js?v=auth20261208recovery"></script>
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/arcade-playback-v1.css?v=140">
 <link rel="stylesheet" href="styles/arcade-result-share-v1.css?v=11113-save">
@@ -171,9 +172,13 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 </style>
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=12311">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">
+<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
+<script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
+<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 </head>
 <body class="arcade-body beagu-ui-page beagu-page-game beagu-minimal-volley">
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand" href="index.html" aria-label="BAEGUINDEX 홈으로 이동"><span class="beagu-unified-mark" aria-hidden="true">B</span><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈코트</a><a href="search.html">학교검색</a><a href="statistics.html">학교비교</a><a href="games.html" aria-current="page">플레이코트</a><a href="challenge.html">챌린지</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)"><svg class="beagu-community-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A8 8 0 1 1 20 11.5Z"/></svg><span class="beagu-community-text"><span>커뮤니티</span><small>카리브해매너티 · YouTube</small></span><svg class="beagu-community-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html" aria-current="page">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main class="game-shell">
   <section id="arcade-school-picker" aria-label="게임 시작 전 학교 선택"></section>
@@ -199,6 +204,12 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       <button type="button" id="pause" class="arcade-playback" disabled hidden aria-label="일시정지" title="일시정지">⏸ 일시정지</button>
       <div id="volley-mini-points" class="beagu-game-points-mini" hidden aria-label="경과시간 및 게임 포인트"><time id="volley-mini-time">00:00</time><strong id="volley-mini-score">0</strong></div>
       <canvas tabindex="0" id="game" width="900" height="500" role="img" aria-label="파란 선생님과 분홍 선생님이 네트를 사이에 두고 배구하는 게임 화면"></canvas>
+      <div class="volley-special-hud" id="volley-special-hud" hidden>
+        <div class="volley-special-meter" role="progressbar" aria-label="스파이크 게이지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="volley-special-fill"></span></div>
+        <div class="volley-special-caption"><strong id="volley-special-label">토스로 충전</strong><span id="volley-special-value">0%</span></div>
+        <button id="volley-special-button" type="button" disabled><svg class="volley-spike-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><span>스파이크</span><small id="volley-special-hint">충전 중</small></button>
+        <span id="volley-special-announcement" class="volley-special-sr" role="status" aria-live="polite"></span>
+      </div>
       <div class="status arcade-center-notice" id="status" role="status" aria-live="polite" hidden></div>
       <div class="volley-ready-overlay" id="volley-ready-overlay" aria-labelledby="volley-ready-title">
         <div class="volley-ready-panel">
@@ -223,7 +234,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     </div>
   <div class="actions"><button type="button" id="sound" class="sound-toggle" aria-label="소리 켜기" aria-pressed="false" title="효과음 및 배경음악">🔇</button><button type="button" id="start">▶ 시작</button><button type="button" class="auxiliary" id="help" aria-label="게임 방법" title="게임 방법">?</button></div>
   <p class="arcade-bgm-credit">🎵 BGM: 불꽃의 코트 오리지널 5단계 음악 · 호환용 CC0: <a href="https://opengameart.org/content/keep-your-dream-alive-seamless-loop" target="_blank" rel="noopener noreferrer">Keep your dream alive! · congusbongus (CC0)</a></p>
-  <div class="mini-help" id="help-panel" hidden>🏁 25점 이상에서 2점 차로 승리(듀스 지원 서버 기준) · 24:24부터 듀스 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 경기 승리 최단 시간은 별도 기록 · 🏐 화면 터치·드래그 이동 · 위쪽 터치 시 빠른 점프 · 최고점 체공 · 공중 좌우 이동 · 화면을 누른 채 이동하면 스파이크 자동 발동 (모바일 대시 없음) · EASY/날개 아이템에서만 비행 · 화면을 빠르게 두 번 터치하면 필살기 · PC J 스파이크, K/Shift 대시(점프 중 방향 전환 가능) · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
+  <div class="mini-help" id="help-panel" hidden>🏁 25점 이상에서 2점 차로 승리(듀스 지원 서버 기준) · 24:24부터 듀스 · 득점 +100점 · 실점 −50점 · 플레이 1초마다 +4점(최대 15분) · 승리 시 점수 차 ×1~×6 · 중간 종료해도 점수 기록 · 경기 승리 최단 시간은 별도 기록 · 🏐 화면 터치·드래그 이동 · 위쪽 터치 시 빠른 점프 · 중력 낙하 · 공중 좌우 이동 · 화면을 누른 채 이동하면 스파이크 자동 발동 (모바일 대시 없음) · EASY/날개 아이템에서만 비행 · 토스 성공으로 스파이크 충전(빠른 공·낮은 공일수록 추가 충전) · 게이지 100% → 모바일 스파이크 버튼 터치 / PC SPACE → 다음 공에 다이아몬드 강타 · 높은 난이도에서는 상대가 수비할 수 있음 · PC W/↑ 점프, 완충 전 SPACE 점프, J 스파이크, K/Shift 대시(점프 중 방향 전환 가능) · EASY 날개·동료·관리자 · NORMAL 동료 · VERY HARD 적 부하 가끔 등장 · EXTREME 공 2개·족쇄·적 부하 · 빨강/파랑 물음표 랜덤 아이템 · EASY 자유비행 · 기타 난이도 네트 높이 점프 제한(날개 획득 시 비행) · 공 추가/삭제(최소 1개·최대 5개)</div>
   
   <div id="arcade-top10" aria-label="선생님배구 최고 점수 및 경기 승리 최단 시간 순위"></div>
 </main>
@@ -242,12 +253,14 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <script src="js/arcade-bgm-v1.js?v=20261123-cc0-v1"></script>
 <script src="js/arcade-fire-court-bgm-v1.js?v=11119-audio"></script>
 <script src="js/volley-touch-v1.js?v=11111"></script>
+<script src="js/volley-diamond-special-v1.js?v=13300"></script>
+<script src="js/volley-special-cinematic-v1.js?v=13300"></script>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12311"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12311"></script>
 <script src="js/beagu-game-medals-v12304.js?v=12311"></script>
 <script src="js/beagu-honor-core-v12310.js?v=12311-core-r5"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311-nav2"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=12312-r9"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=hp20261207recovery"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/arcade-result-share-v1.js?v=12311"></script>
@@ -295,15 +308,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   const ballSpeedProfiles={easy:.80,normal:.91,hard:1,very_hard:1.13,extreme:1.27};
   const ballSpeedFactor=()=>ballSpeedProfiles[currentDifficulty]||ballSpeedProfiles.hard;
   const cloneProfiles={easy:2,normal:1,hard:0,very_hard:0,extreme:0};
-  const specialProfiles={
-    easy:{cooldown:12,chargeFrames:540},
-    normal:{cooldown:16,chargeFrames:480},
-    hard:{cooldown:20,chargeFrames:450},
-    very_hard:{cooldown:24,chargeFrames:420},
-    extreme:{cooldown:28,chargeFrames:390}
-  };
   const diffName={easy:"EASY",normal:"NORMAL",hard:"HARD",very_hard:"VERY HARD",extreme:"EXTREME"};
-  let currentDifficulty="normal",battle=battleProfiles.normal,specialProfile=specialProfiles.hard,startTicket=0,lastTapAt=0,lastMoveDirection=1;
+  let currentDifficulty="normal",battle=battleProfiles.normal,startTicket=0,lastMoveDirection=1;
   schoolPicker.onChange=school=>{
     if(state.phase==="ready"||state.phase==="finished"){
       setStatus(!school ? "" :
@@ -312,7 +318,6 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       if(state.phase==="ready"){
         const tier=school?.difficulty||"hard";
         currentDifficulty=tier;
-        specialProfile=specialProfiles[tier]||specialProfiles.hard;
         resetPower();
       }
       syncUI();
@@ -360,10 +365,18 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   let attackPointer=null;
   const state = { phase:"ready",leftScore:0,rightScore:0,serveLeft:true,pointTicks:0,flash:0,winner:"",
     message:"경기 시작을 눌러주세요!",spikes:0,aiRecalc:0,aiTargetX:688,aiJump:false,
-    specialCooldownFrames:0,specialChargeFrames:0,spikeBufferFrames:0,dashFrames:0,dashCooldownFrames:0,dashX:1,dashY:0,uiTick:0,playFrames:0,activeFrames:0,
+    spikeBufferFrames:0,dashFrames:0,dashCooldownFrames:0,dashX:1,dashY:0,uiTick:0,playFrames:0,activeFrames:0,
     hitStopFrames:0,impactFrames:0,impactX:0,impactY:0,bossWarnFrames:0,bossCooldownFrames:0,
     maxDeficit:0,winStreak:0,bestStreak:0,pointCheer:"",recordBroken:false,timeRecordBroken:false,endedEarly:false,
     rescueUsed:false,qualityText:"",qualityFrames:0,winCheer:"" };
+  const special=window.BeaguVolleySpecial.create({reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches});
+  const cinematic=window.BeaguVolleyCinematic.create({court:courtElement,gameCanvas:canvas});
+  const specialHud=document.getElementById("volley-special-hud"),specialButton=document.getElementById("volley-special-button");
+  const specialMeter=specialHud.querySelector('[role="progressbar"]'),specialFill=document.getElementById("volley-special-fill");
+  const specialLabel=document.getElementById("volley-special-label"),specialValue=document.getElementById("volley-special-value");
+  const specialHint=document.getElementById("volley-special-hint"),specialAnnouncement=document.getElementById("volley-special-announcement");
+  const specialCoarse=window.matchMedia("(pointer: coarse)");
+  let specialBall=null,specialHudKey="";
   const left = { x: 210, y: FLOOR - 31, vy: 0, vx: 0, impactSpeed: 0, side: "left", jumpLock: false, contactFrames:0 };
   const right = { x: 690, y: FLOOR - 31, vy: 0, vx: 0, side: "right", jumpLock: false, contactFrames:0 };
   const ball = { x: 228, y: 218, vx: 0, vy: 0, spin:0, cooldown: 0, trail: [], shadowFrames:0, shadowColor:"#203f65" };
@@ -596,8 +609,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     if(soundOn){unlockSound();tone(660,.09,"sine",.055);}
   });
   function resetPower(){
-    state.specialCooldownFrames=0;state.specialChargeFrames=0;
-    state.uiTick=0;lastTapAt=0;
+    special.reset();specialBall=null;cinematic.hide();specialAnnouncement.textContent="";
+    state.uiTick=0;syncSpecialHUD();
     updateMatchScoreUI();
   }
   function updateMatchScoreUI(){
@@ -609,12 +622,67 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     document.getElementById("volley-bonus-label").textContent="플레이 +"+bonus.toLocaleString("ko-KR")+"점";
   }
   function activateSuperSpike(){
-    if(state.phase!=="playing"||state.specialCooldownFrames>0||state.specialChargeFrames>0)return false;
-    state.specialCooldownFrames=specialProfile.cooldown*60;
-    state.specialChargeFrames=specialProfile.chargeFrames;
-    state.flash=18;
-    setStatus("⚡ 슈퍼 스파이크 준비!");
+    if(state.phase!=="playing"||!special.arm())return false;
+    keys.jump=false;state.spikeBufferFrames=0;
+    specialAnnouncement.textContent="스파이크 준비 완료! 다음 공을 터치하세요.";
+    setStatus("◆ 스파이크 준비! 다음 공을 받아내세요");
+    tone(740,.07,"triangle",.035,0,1100);
+    syncSpecialHUD();
     return true;
+  }
+  function syncSpecialHUD(){
+    const view=special.view(),coarse=specialCoarse.matches;
+    const key=[state.phase,view.gauge,view.armed,view.phase,coarse].join(":");
+    if(key===specialHudKey)return;
+    specialHudKey=key;specialHud.hidden=!["playing","point","paused"].includes(state.phase);
+    specialHud.classList.toggle("is-ready",view.ready);
+    specialHud.classList.toggle("is-armed",view.armed);
+    specialHud.classList.toggle("is-active",view.phase!=="idle");
+    specialHud.classList.toggle("is-coarse",coarse);
+    specialMeter.setAttribute("aria-valuenow",String(view.gauge));
+    specialFill.style.width=view.gauge+"%";specialValue.textContent=view.gauge+"%";
+    specialLabel.textContent=view.armed?"예약 완료":view.ready?"준비 완료":view.phase!=="idle"?"강타!":"토스로 충전";
+    specialHint.textContent=state.phase==="paused"?"일시정지":state.phase==="point"?"다음 랠리":view.armed?"공 터치!":view.ready?(coarse?"터치하세요":"SPACE"):view.phase!=="idle"?"발동!":"충전 중";
+    specialButton.disabled=state.phase!=="playing"||!view.ready;
+    specialButton.setAttribute("aria-label",state.phase==="paused"?"스파이크, 일시정지 중":state.phase==="point"?"스파이크, 다음 랠리 대기 중":view.armed?"스파이크 예약됨, 다음 공을 받아내세요":view.ready?(coarse?"스파이크 준비 완료, 터치하세요":"스파이크 준비 완료, 스페이스를 누르세요"):"스파이크 게이지 "+view.gauge+"퍼센트");
+  }
+  function cancelSpecialRally(){
+    special.cancelRally();specialBall=null;cinematic.hide();syncSpecialHUD();
+  }
+  function chargeSpecial(p,ball,incomingVx,incomingVy){
+    const wasReady=special.view().ready;
+    special.charge({vx:incomingVx,vy:incomingVy,ballY:ball.y,playerVy:p.vy});
+    if(!wasReady&&special.view().ready){
+      specialAnnouncement.textContent=specialCoarse.matches?"스파이크 충전 완료! 스파이크 버튼을 터치하세요.":"스파이크 충전 완료! 스페이스를 누르세요.";
+      setStatus(specialCoarse.matches?"◆ 충전 완료! 스파이크 버튼 터치":"◆ 충전 완료! SPACE를 누르세요");
+      tone(980,.09,"triangle",.035);
+    }
+    syncSpecialHUD();
+  }
+  function beginSpecial(ball){
+    if(!special.start({x:ball.x,y:ball.y,opponentX:right.x},currentDifficulty))return false;
+    specialBall=ball;ball.vx=0;ball.vy=0;ball.trail.length=0;
+    state.hitStopFrames=0;state.impactFrames=0;state.qualityFrames=0;state.flash=0;
+    state.spikes++;releaseKeys(true);left.contactFrames=12;
+    setStatus("");spikeSound(true);syncSpecialHUD();return true;
+  }
+  function stepSpecial(){
+    const previous=special.view().phase,event=special.step(),view=special.view();
+    const position=event?event.position:view.position;
+    if(specialBall){specialBall.x=position.x;specialBall.y=position.y;specialBall.spin+=.45;}
+    if(view.phase==="defended"&&previous==="flight"){
+      right.x=clamp(position.x+29,NET_X+NET_W/2+36,W-35);
+      right.y=clamp(position.y+15,NET_TOP+37,FLOOR-31);right.vy=0;right.contactFrames=12;
+      tone(310,.10,"triangle",.035);
+    }
+    if(!event)return;
+    const hitBall=specialBall;specialBall=null;
+    if(event.type==="score"){point(true);return;}
+    if(hitBall){
+      hitBall.vx=-10.5*ballSpeedFactor();hitBall.vy=-12*ballSpeedFactor();hitBall.cooldown=14;
+      hitBall.trail.length=0;hitBall.shadowFrames=18;hitBall.shadowColor="#8e3c70";
+    }
+    setStatus("◆ 상대가 스파이크를 받아냈어요! 랠리 계속");syncSpecialHUD();
   }
   const cheerMilestones={
     5:"✨ 첫 고비를 넘었어요! 다음은 10점!",
@@ -688,6 +756,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     updateMatchScoreUI();
   }
   function resetPositions() {
+    cancelSpecialRally();
     Object.assign(left, { x: 210, y: FLOOR - 31, vx: 0, vy: 0, impactSpeed: 0, jumpLock: false, contactFrames:0 });
     volleyShackle.x=left.x-54;volleyShackle.dir=-1;
     Object.assign(right, { x: 690, y: FLOOR - 31, vx: 0, vy: 0, jumpLock: false, contactFrames:0 });
@@ -739,7 +808,6 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     }
     currentDifficulty=school.difficulty;
     battle=battleProfiles[currentDifficulty]||battleProfiles.hard;
-    specialProfile=specialProfiles[currentDifficulty]||specialProfiles.hard;
     resetPower();
     state.spikeBufferFrames=0;state.dashFrames=0;state.dashCooldownFrames=0;lastMoveDirection=1;
     desiredBalls=currentDifficulty==="extreme"?2:1;
@@ -773,7 +841,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     desiredBalls=1;
     resetMystery();
     state.hitStopFrames=0;state.impactFrames=0;state.bossWarnFrames=0;state.bossCooldownFrames=0;
-    specialProfile=specialProfiles.hard;resetPower();
+    resetPower();
     schoolPicker.setLocked(false);
     if(!keepSchool)schoolPicker.resetForChange();
     pauseOverlay.hidden=true;pauseStatus.textContent="";
@@ -823,16 +891,21 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     Object.keys(keys).forEach(k => { keys[k] = false; });
     touchControl.clear();
     endAttack();
-    lastTapAt=0;
     if(!preserveMomentum){state.dashFrames=0;state.spikeBufferFrames=0;left.vy=0;left.impactSpeed=0;}
   }
-  // Desktop: WASD/arrows move, W/Space jump, J spikes, Shift/K dashes.
+  // Space jumps until full; a fresh Space press then arms the special. W/up always jump.
   const codes = { KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right",
     KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",Space:"jump" };
   document.addEventListener("keydown",e=>{
     if(e.target?.closest?.("input,textarea,select,[contenteditable]"))return;
     if(e.key==="Escape"&&["playing","point","paused"].includes(state.phase)&&!document.fullscreenElement&&!document.webkitFullscreenElement&&!document.querySelector(".arcade-fullscreen-fallback")){e.preventDefault();if(!e.repeat)pause();return;}
     if(!["playing","point"].includes(state.phase))return;
+    if(e.code==="Space"){
+      const view=special.view();
+      if(view.ready||view.armed||view.phase!=="idle"){
+        e.preventDefault();keys.jump=false;if(!e.repeat&&view.ready)activateSuperSpike();return;
+      }
+    }
     if(e.code==="KeyJ"){e.preventDefault();if(!e.repeat)requestSpike();return;}
     if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyK"){
       e.preventDefault();if(!e.repeat)requestDash();return;
@@ -844,6 +917,10 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   });
   document.addEventListener("keyup",e=>{
     const key=codes[e.code];if(key)keys[key]=false;
+  });
+  specialButton.addEventListener("pointerdown",event=>event.stopPropagation());
+  specialButton.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();unlockSound();activateSuperSpike();canvas.focus({preventScroll:true});
   });
   // Direct court targeting. Horizontal movement uses the existing speed and court bounds.
   // A tap above the player requests one grounded jump; only EASY/wings may fly.
@@ -871,10 +948,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   canvas.addEventListener("pointerup",event=>{touchControl.up(event.pointerId,hasPlayerWings()&&canPlayerJump());endAttack(event);});
   for(const type of ["pointercancel","lostpointercapture"])canvas.addEventListener(type,event=>{touchControl.cancel(event.pointerId);endAttack(event);});
   function requestSpike(){
-    if(state.phase!=="playing")return false;
-    const now=Date.now();
-    if(lastTapAt&&now-lastTapAt<=320){activateSuperSpike();lastTapAt=0;}
-    else lastTapAt=now;
+    if(state.phase!=="playing"||special.view().phase!=="idle")return false;
     state.spikeBufferFrames=SPIKE_BUFFER;
     return true;
   }
@@ -943,8 +1017,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       p.y-=rise;
       p.vy=remaining<=rise+.01?0:-rise;
     }else{
-      // Low gravity in the top 36px creates hang time without permanent hovering.
-      p.vy+=p.y-ceiling<36?.14:.40;
+      // Constant gravity accelerates the fall from the apex through landing.
+      p.vy+=.49;
       p.y+=p.vy;
     }
     if(p.y>=floor){p.y=floor;p.vy=0;}
@@ -1084,7 +1158,10 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     const contactDistance=Math.hypot(dx,dy);
     if(ball.cooldown>0||contactDistance>reach+R)return;
     const incomingVx=ball.vx,incomingVy=ball.vy;
-    const charged=p.side==="left"&&state.specialChargeFrames>0;
+    if(p.side==="left"){
+      if(special.view().armed&&beginSpecial(ball))return;
+      chargeSpecial(p,ball,incomingVx,incomingVy);
+    }
     const accuracy=p.side==="left"?Math.max(0,1-contactDistance/(reach+R)):0;
     const precise=p.side==="left"&&accuracy>.42&&Math.abs(p.vx)>2.2;
     if(precise){
@@ -1094,12 +1171,12 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       state.impactX=ball.x;state.impactY=ball.y;
       tone(920,.085,"triangle",.04);
     }
-    const spike = p.side === "left" && (p.impactSpeed >= AUTO_SPIKE_SPEED||state.spikeBufferFrames>0||charged);
+    const spike = p.side === "left" && (p.impactSpeed >= AUTO_SPIKE_SPEED||state.spikeBufferFrames>0);
     if(p.side==="left"&&spike)state.spikeBufferFrames=0;
     const bossStrike=p.side==="right"&&state.bossWarnFrames>0&&
       (currentDifficulty==="very_hard"||currentDifficulty==="extreme");
     const cpuSmash=p.side==="right"&&(bossStrike||Math.random()<battle.enemySmashChance);
-    const attack=p.side==="left" ? (charged?23.5:spike?16.5:11.5)*battle.allyAttack :
+    const attack=p.side==="left" ? (spike?16.5:11.5)*battle.allyAttack :
       (bossStrike?14.5:cpuSmash?13.2:10.8)*battle.enemyAttack;
     ball.vx=(sign*attack+clamp(p.vx,-12,12)*.16+(precise?1.9:0))*ballSpeedFactor();
     // Aim by the teacher's actual diagonal movement at impact:
@@ -1110,12 +1187,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       ?Math.max(5.5,Math.min(14,attack*.62))
       :-Math.max(8,Math.min(19,attack*.72));
     ball.vy=(diagonalAim?directedVy:
-      p.side==="left"?(charged?-8.8:spike?-7.4:-11.8):
+      p.side==="left"?(spike?-7.4:-11.8):
       bossStrike?(state.playFrames%2===0?-6.6:-11.2):cpuSmash?-8.5:-12.8)*ballSpeedFactor();
-    if(charged){
-      state.specialChargeFrames=0;state.flash=32;
-      setStatus("⚡ 필살기! 슈퍼 스파이크!");
-    }
     if(bossStrike){state.bossWarnFrames=0;state.flash=19;}
     // Push only enough to separate overlapping hit areas (max 12px); never
     // teleport the ball to a fixed spot beside the teacher.
@@ -1140,17 +1213,17 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     ball.cooldown=10;
     if(spike||cpuSmash){
       // A short, bounded hit-stop and impact ring make successful smashes feel weighty.
-      state.hitStopFrames=charged?5:bossStrike?4:3;
-      state.impactFrames=charged?19:bossStrike?15:11;
+      state.hitStopFrames=bossStrike?4:3;
+      state.impactFrames=bossStrike?15:11;
       state.impactX=ball.x;state.impactY=ball.y;
-      ball.shadowFrames=charged?26:18;
+      ball.shadowFrames=18;
       ball.shadowColor=p.side==="left"?"#244363":"#762b4b";
       ball.trail.length=0;
-      spikeSound(charged);
+      spikeSound(false);
     }else{
       tone(p.side==="left"?440:390,.07,"triangle",.023);
     }
-    if (spike) { state.flash=charged?32:9;state.spikes+=1; }
+    if (spike) { state.flash=9;state.spikes+=1; }
   }
   function volleyballCongratulations(cpu,difficulty,streak,newScore,newFast){
     const margin=MATCH_TARGET-cpu;
@@ -1173,6 +1246,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     if(state.phase==="finished"||state.phase==="ready"||state.phase==="starting")return;
     if(early&&activeTenths()<40){setStatus("4초 이상 플레이하면 기록을 남길 수 있어요");return;}
     state.phase="finished";state.endedEarly=early;
+    cancelSpecialRally();
     const won=matchEnded(state.leftScore,state.rightScore)&&state.leftScore>state.rightScore;
     const elapsedTenths=activeTenths(),bonus=getSurvivalBonus(elapsedTenths);
     const base=getBaseMatchScore(state.leftScore,state.rightScore);
@@ -1219,6 +1293,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   function point(leftWins) {
     if(state.phase!=="playing")return;
     state.phase="point";
+    cancelSpecialRally();
     state.pointTicks=24; // ~0.4 s: do not make every score a blocking intermission
     state.serveLeft=!leftWins;
     rallyHistory+=leftWins?"P":"C";
@@ -1248,6 +1323,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   }
   function step() {
     if(state.phase==="paused")return;
+    // A single simulation clock freezes players, extra balls, items and match time.
+    if(state.phase==="playing"&&special.view().phase!=="idle"){stepSpecial();return;}
     if(state.phase==="playing"){
       state.activeFrames++;
       if(state.activeFrames%60===0)updateMatchScoreUI();
@@ -1266,8 +1343,6 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       if(state.bossWarnFrames>0)state.bossWarnFrames--;
       if(state.bossCooldownFrames>0)state.bossCooldownFrames--;
       state.playFrames++;
-      if(state.specialCooldownFrames>0)state.specialCooldownFrames--;
-      if(state.specialChargeFrames>0)state.specialChargeFrames--;
       if(state.spikeBufferFrames>0)state.spikeBufferFrames--;
       if(state.dashCooldownFrames>0)state.dashCooldownFrames--;
     }
@@ -1357,6 +1432,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       }
     }
     playerHit(left,ball);
+    if(special.view().phase!=="idle")return;
     for(const ally of activeAllies())if(cloneHit(ally,ball))break;
     playerHit(right,ball);
     enemyMinionHit(ball);
@@ -1591,6 +1667,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       ctx.translate((Math.random()-.5)*2*shake,(Math.random()-.5)*2*shake);
     }
     background();
+    if(state.phase==="playing")cinematic.drawCourt(ctx,special.view());
     for(const ally of activeAllies()){
       ctx.save();ctx.globalAlpha=.58;
       drawTeacher(ally,ally.name==="관리자"?"#8d9fcd":"#50bdb5");
@@ -1686,6 +1763,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     let loops = 0;
     while (accumulator >= 1 / 60 && loops < 4) { step(); accumulator -= 1 / 60; loops++; }
     render();
+    syncSpecialHUD();
+    if(state.phase==="playing")cinematic.renderOverlay(special.view());else cinematic.hide();
     requestAnimationFrame(frame);
   }
   // Embedded game content determines iframe height, not the iframe viewport.

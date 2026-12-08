@@ -27,5 +27,7 @@ for(const key of keys)assert.ok(src.indexOf("references.read('"+key+"'")>src.ind
 assert.ok(src.includes("await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id})"));
 assert.ok(src.includes("if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);"));
 assert.ok(src.includes("if(legacy.error||metrics.error||catalog.error||curated2025.error)return send({error:'DATA_UNAVAILABLE'},503,origin);"));
-assert.ok(src.includes("if(schoolRegion.error||nationalRegionalNumbers.error||nationalRegionalCategories.error||domainReferences.error)"));
+for(const section of ['region','officialNumbers','officialCategories','domains'])assert.ok(src.includes("comparison('"+section+"',()=>"));
+assert.ok(src.includes("historyErrors[name]='COMPARISON_DATA_UNAVAILABLE'"));
+assert.ok(src.includes("historyStatus:Object.keys(historyErrors).length?'PARTIAL':'OK',historyErrors"));
 console.log('PASS 8 concurrent detail readers: four shared reference reads instead of 32; no completed-response cache; fresh error recovery; separate instances');

@@ -13,12 +13,12 @@ let directoryPromise=null;
 const searchInFlight=new Map();
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
 function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true);}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
-function data(){if(!dataPromise)dataPromise=Promise.allSettled([read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x)),window.BeaguHonorUI.readPublicHistory().then(x=>x.schoolIdsByYear)]);return dataPromise;}
+function data(retry){if(!dataPromise)dataPromise=read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x));return Promise.allSettled([dataPromise,window.BeaguHonorUI.readPublicHistory(retry).then(x=>x.schoolIdsByYear)]);}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};
 function links(){for(const {school,open} of activeCards){open.href='school-report.html?school_id='+encodeURIComponent(school.school_id);}}
-function levelChanged(){links();const n=tier();if(!section.hidden&&keyword&&n!==shownTier)void search(true,false);}
+function levelChanged(){links();const n=tier();if(!section.hidden&&keyword&&n!==shownTier)void search(true,false,false,false);}
 window.addEventListener('beagu:level-state-updated',levelChanged);window.addEventListener('beagu:participation-authenticated',levelChanged);window.addEventListener('beagu:participation-logged-out',levelChanged);window.addEventListener('beagu:level-state-change',levelChanged);
 // Only public fallback data is reused; never cache restricted results or a completed DB search.
 function directory(){
@@ -53,7 +53,7 @@ function render(list,index,records,failed){
  const row=index.get(String(school.school_id));const {card,open}=BeaguSchoolSearchCard.createCard(school,{level:0,percentile:BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],publicError:failed,locked:true,viewerTier:0}),sortBy:'school_name'});
  BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))));
  window.BeaguHonorUI?.historicalCard(card,records||null);
- const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null);}
+ const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null,false,true);}
  open.addEventListener('click',event=>window.BeaguSearchTelemetry?.selected(String(school.school_id),0,'search',BeaguSchoolSearchCard.activationEvent(open,event)));
  activeCards.push({school,open,card});cards.append(card);}
  links();
@@ -73,16 +73,17 @@ function updatePublicPanels(index,records,failed){
   card.querySelector('.beagu-survey-meta')?.remove();
  }
 }
-async function search(reset,explicit=false,forcePublic=false){
+async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=true){
  if(reset){PAGE_SIZE=pageSizeForViewport();page=0;keyword=input.value.trim().slice(0,80);}
  const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
  if(!keyword){section.hidden=true;return;}
  section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}status.textContent='학교를 찾는 중…';
  try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){status.textContent+=' · 검색 결과가 없습니다.';return;}
  if(explicit&&!fallback&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id)))window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');
+ const publicData=data(retryPublicHistory);
  render(rows,new Map(),null,false);
  const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';
- const [pct,rec]=await data();if(gen!==serial)return;updatePublicPanels(pct.status==='fulfilled'?pct.value:new Map(),rec.status==='fulfilled'?rec.value:null,pct.status!=='fulfilled');
+ const [pct,rec]=await publicData;if(gen!==serial)return;updatePublicPanels(pct.status==='fulfilled'?pct.value:new Map(),rec.status==='fulfilled'?rec.value:null,pct.status!=='fulfilled');
  }catch{if(gen===serial){status.textContent='학교 검색에 실패했습니다. 다시 검색해 주세요.';cards.replaceChildren();}}
 }
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
@@ -93,5 +94,5 @@ honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page
 const back=honorReturn?.consume('home');
 const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
 if(back?.q){input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn.restoreScroll(back));}
-else if(initial){input.value=initial;void search(true);}
+else if(initial){input.value=initial;void search(true,false,false,false);}
 })();

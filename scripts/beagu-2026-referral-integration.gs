@@ -105,7 +105,7 @@ function beaguReferralSubmissionQuality_(formResponse){
 }
 
 /** FormTriggerBuilder에서 제공하는 FormResponse만 처리합니다. */
-function onBeaguReferralFormSubmitted(event){
+function onBeaguReferralFormSubmitted(event,recovering){
   if(!event || !event.response || !event.source)return;
   const props=PropertiesService.getScriptProperties();
   const formId=String(props.getProperty('BEAGU_REFERRAL_FORM_ID')||'');
@@ -132,8 +132,27 @@ function onBeaguReferralFormSubmitted(event){
     }),
     muteHttpExceptions:true
   });
-  if(result.getResponseCode()!==200)
-    throw Error('추천 검사 서버 오류 HTTP '+result.getResponseCode());
+  const status=result.getResponseCode();
+  if(status===422 && recovering===true){
+    let rejected={};
+    try{rejected=JSON.parse(result.getContentText());}catch(_){}
+    if(rejected && (rejected.error==='INVALID_PROOF'||rejected.error==='PROOF_OUT_OF_WINDOW')){
+      // A signature mismatch can reflect server key configuration, and a future
+      // timestamp can become valid. Do not discard such an ambiguous rejection.
+      const parts=proof.split('.');
+      const exp=Number(parts[3])*1000;
+      const submitted=timestamp.getTime();
+      const invalidUuid=!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parts[2]);
+      const immutableWindow=Number.isFinite(submitted)&&(
+        submitted<Date.parse('2026-11-01T00:00:00+09:00') ||
+        submitted<exp-24*60*60*1000-5*60*1000 || submitted>exp);
+      const terminal=(rejected.error==='INVALID_PROOF'&&invalidUuid)||
+        (rejected.error==='PROOF_OUT_OF_WINDOW'&&immutableWindow);
+      return terminal?'terminal-rejection':'deferred-rejection';
+    }
+  }
+  if(status!==200)
+    throw Error('추천 검사 서버 오류 HTTP '+status);
   const parsed=JSON.parse(result.getContentText());
   if(parsed.ok!==true)throw Error('추천 검사 서버 결과 이상');
   // Never log response ID, proof, respondent UUID or survey data.
@@ -167,12 +186,20 @@ function reconcileBeaguReferralResponses(){
     throw Error('복구 대상 응답이 2,000건을 초과해 자동 처리를 보류했습니다.');
   // Only now submitted rows are processed in the form trigger itself.
   // Here, the existing handler is called with the verified Form object.
+  let terminalRejections=0,deferredRejections=0;
   for(const response of responses){
     const time=response.getTimestamp();
     if(!(time instanceof Date)||time.getTime()>start+5*60*1000)
       continue;
-    onBeaguReferralFormSubmitted({source:form,response});
+    const outcome=onBeaguReferralFormSubmitted({source:form,response},true);
+    if(outcome==='terminal-rejection')terminalRejections++;
+    if(outcome==='deferred-rejection')deferredRejections++;
   }
+  // Aggregate diagnostics only; never include proof, response ID or answers.
+  if(terminalRejections||deferredRejections)
+    Logger.log('추천 복구 거절 집계: 확정 '+terminalRejections+'건, 재확인 '+deferredRejections+'건');
+  if(deferredRejections)
+    throw Error('추천 복구 재확인 필요 · 기존 복구 기준 시점 유지');
   props.setProperty('BEAGU_REFERRAL_RECONCILE_FROM_MS',String(start));
   Logger.log('추천 제출 장애 복구 스캔 완료 · 개인정보 또는 제출 원문 비기록');
 }

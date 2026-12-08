@@ -263,25 +263,45 @@ Deno.serve(async(req:Request)=>{
    const housing=selectSearchHousingIds(body.housingSchoolIds,ids,tier);
    if(housing.error)return send({error:housing.error===403?'ACCESS_DENIED':'INVALID_SCHOOLS'},housing.error,origin);
    const housingIds=housing.ids||[];
+   const includeSeptember=body.includeSeptemberParticipation2023===true;
+   if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin);
    const sendSchoolProfiles=async(values:Record<string,number>,common2026:Record<string,number>={},honor?:unknown)=>{
      const honorField=honor?{honorParticipation2026:honor}:{};
      const remoteField=projectRemoteSchoolDesignations2026(ids,tier);
-     const [{data:profiles,error:profileError},housingField]=await Promise.all([
+     const [{data:profiles,error:profileError},housingField,septemberResult]=await Promise.all([
        admin.from('beagu_2026_official_school_profiles')
          .select('school_id,disclosure_code,source_year,teacher_total,profile')
          .in('school_id',ids).eq('source_year',2026).limit(20),
-       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({})
+       housingIds.length?readSearchHousingPrices(admin,housingIds):Promise.resolve({}),
+       includeSeptember?admin.from('beagu_school_report_official_facts')
+         .select('school_id,fact_value').in('school_id',ids).eq('fact_key','september_participation_rate')
+         .eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').limit(40):Promise.resolve({data:[],error:null})
      ]);
-     if(housingIds.length){
+     const septemberField:Record<string,unknown>={};
+     if(includeSeptember){
+       const rates:Record<string,number>=Object.create(null),seen=new Set<string>(),duplicates=new Set<string>();
+       if(!septemberResult.error)for(const row of septemberResult.data||[]){
+         const schoolId=String(row.school_id);
+         if(!ids.includes(schoolId))continue;
+         if(seen.has(schoolId)){duplicates.add(schoolId);delete rates[schoolId];continue;}
+         seen.add(schoolId);
+         if(row.fact_value===null||row.fact_value===undefined||row.fact_value==='')continue;
+         const rate=Number(row.fact_value);
+         if(Number.isFinite(rate)&&rate>=0&&rate<=100&&!duplicates.has(schoolId))rates[schoolId]=rate;
+       }
+       septemberField.septemberParticipationRate2023=rates;
+       septemberField.septemberParticipationStatus=septemberResult.error?'UNAVAILABLE':'OK';
+     }
+     if(housingIds.length||includeSeptember){
        // Never release a protected batch after logout, expiry or downgrade.
        const current=await check(req);
        if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
      }
      if(profileError){
        console.error('official_school_profiles_2026_unavailable',profileError.code||'unknown');
-       return send({values,common2026,...honorField,...housingField,...remoteField,official2026_status:'UNAVAILABLE'},200,origin);
+       return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026_status:'UNAVAILABLE'},200,origin);
      }
-     return send({values,common2026,...honorField,...housingField,...remoteField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
+     return send({values,common2026,...honorField,...housingField,...remoteField,...septemberField,official2026:projectOfficialProfiles2026(profiles,ids,tier),official2026_status:'OK'},200,origin);
    };
    return await readPercentileProjection(ids,tier,sendSchoolProfiles);
 
@@ -339,7 +359,7 @@ Deno.serve(async(req:Request)=>{
    const sort=typeof body.sort==='string'?body.sort:'school_name';
    const direction=typeof body.direction==='string'?body.direction:(sort==='school_name'||sort==='address'?'asc':'desc');
    const pagination=Number(body.page);
-   const sorts=new Set(['school_name','address','beagu_percentile_2025','beagu_percentile_mean','beagu_percentile_2026','student_count','junior_teacher_ratio','male_teacher_ratio','housing_price_won','view_count','like_count']);
+   const sorts=new Set(['school_name','address','beagu_percentile_2025','beagu_percentile_mean','beagu_percentile_2026','student_count','junior_teacher_ratio','male_teacher_ratio','housing_price_won','view_count','like_count','september_participation_rate','promotion_designation']);
    if(!sorts.has(sort)||!['asc','desc'].includes(direction)||!Number.isSafeInteger(pagination)||pagination<0||pagination>500||
       searchText.length>80||region.length>24||office.length>100||
       !/^[가-힣A-Za-z·\s]*$/.test(region)||/[\x00-\x1f]/.test(searchText+office)||
@@ -348,6 +368,48 @@ Deno.serve(async(req:Request)=>{
    // Property price metadata is available only to verified Lv2 sessions.
    if(sort==='housing_price_won'&&Number(session.access_level)<2)
      return send({error:'LEVEL2_REQUIRED'},403,origin);
+
+   // Protected sorts never expose an ordering to lower levels; paginate only after ranking.
+   if(sort==='september_participation_rate'||sort==='promotion_designation'){
+    if(Number(session.access_level)!==2)return send({error:'LEVEL2_REQUIRED'},403,origin);
+    const fields='school_id,school_name,sido,sido_standard,support_office,address,establishment,school_kind,status,beagu_percentile_2025,student_count,student_reference_year,junior_teacher_ratio,male_teacher_ratio,view_count,housing_price_won';
+    const readDirectory=async(table:string)=>{
+     const rows:any[]=[],seen=new Set<string>();let total:number|null=null;const size=500;
+     for(let from=0;from===0||from<(total??0);from+=size){
+      let q=admin.from(table).select('school_id,school_name',{count:'exact'});
+      if(searchText)q=q.ilike('school_name','%'+searchText.replace(/[%_\\]/g,'')+'%');
+      if(region)q=q.eq('sido_standard',region);if(office)q=q.eq('support_office',office);
+      const result=await q.order('school_id',{ascending:true}).range(from,from+size-1);
+      if(result.error||!Array.isArray(result.data)||!Number.isSafeInteger(result.count)||result.count<0||result.count>10000||(total!==null&&result.count!==total)||result.data.length!==Math.max(0,Math.min(size,result.count-from)))throw Error('DIRECTORY_UNAVAILABLE');
+      total=result.count;
+      for(const row of result.data){if(!/^[A-Z0-9]{7}$/.test(row.school_id)||seen.has(row.school_id))throw Error('DIRECTORY_CHANGED');seen.add(row.school_id);rows.push(row);}
+     }return {rows,total:total??0,table};
+    };
+    const directory=async()=>{try{return await readDirectory('beagu_lv1_school_sort_cache_v1');}catch{return await readDirectory('beagu_lv1_school_sort_index');}};
+    const readRates=async()=>{
+     const rates=new Map<string,number>(),seen=new Set<string>();let total:number|null=null;const size=500;
+     for(let from=0;from===0||from<(total??0);from+=size){
+      const r=await admin.from('beagu_school_report_official_facts').select('school_id,fact_value',{count:'exact'}).eq('fact_key','september_participation_rate').eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').order('school_id',{ascending:true}).range(from,from+size-1);
+      if(r.error||!Array.isArray(r.data)||!Number.isSafeInteger(r.count)||r.count<0||r.count>10000||(total!==null&&r.count!==total)||r.data.length!==Math.max(0,Math.min(size,r.count-from)))throw Error('PARTICIPATION_UNAVAILABLE');
+      total=r.count;
+      for(const row of r.data){const id=String(row.school_id),v=row.fact_value;if(seen.has(id)){rates.delete(id);continue;}seen.add(id);if(/^[A-Z0-9]{7}$/.test(id)&&v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100)rates.set(id,Number(v));}
+     }return rates;
+    };
+    try{
+     const [d,rates]=await Promise.all([directory(),sort==='september_participation_rate'?readRates():Promise.resolve(new Map<string,number>())]);
+     const marks=sort==='promotion_designation'?projectRemoteSchoolDesignations2026(d.rows.map(r=>r.school_id),2).remoteSchoolDesignations2026??{}:{};
+     const value=(r:any)=>sort==='promotion_designation'?(Object.hasOwn(marks,r.school_id)?1:null):(rates.get(r.school_id)??null);
+     d.rows.sort((a,b)=>{const av=value(a),bv=value(b);if(av===null&&bv!==null)return 1;if(bv===null&&av!==null)return -1;if(av!==null&&bv!==null&&av!==bv)return (av-bv)*(direction==='asc'&&sort!=='promotion_designation'?1:-1);return String(a.school_name).localeCompare(String(b.school_name),'ko')||a.school_id.localeCompare(b.school_id);});
+     const ids=d.rows.slice(pagination*20,pagination*20+20).map(r=>r.school_id);
+     const hydrated=ids.length?await admin.from(d.table).select(fields).in('school_id',ids):{data:[],error:null};
+     if(hydrated.error||!Array.isArray(hydrated.data)||hydrated.data.length!==ids.length)throw Error('DIRECTORY_CHANGED');
+     const byId=new Map(hydrated.data.map((r:any)=>[r.school_id,r]));
+     if(ids.some(id=>!byId.has(id)))throw Error('DIRECTORY_CHANGED');
+     const current=await check(req);
+     if(!current||Number(current.access_level)!==2)return send({error:'ACCESS_DENIED'},403,origin);
+     return send({schools:ids.map(id=>byId.get(id)),total:d.total,page:pagination,sort,direction:sort==='promotion_designation'?'desc':direction,nulls:'last'},200,origin);
+    }catch(e){console.warn('protected_rank_unavailable');return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);}
+   }
 
    // Level access is checked above, before any cached school record is fetched.
    // The RLS-protected cache contains only fields from the approved public sort view.
@@ -402,6 +464,11 @@ Deno.serve(async(req:Request)=>{
   const verifiedLevel=Number(session.access_level);
   const level=body.viewLevel===undefined?verifiedLevel:body.viewLevel;
   if(typeof level!=='number'||![1,2].includes(level)||level>verifiedLevel)return send({error:'ACCESS_DENIED'},403,origin);
+  const scope=body.scope===undefined?'full':body.scope;
+  if(typeof scope!=='string'||!['full','latest','history'].includes(scope))return send({error:'INVALID_SCHOOL_SCOPE'},400,origin);
+  // The existing endpoint and session gates serve each section independently.
+  // A latest read never enters the historical query path; history never reads 2026.
+  const readHistory=async()=>{
   const [legacy,metrics,catalog,curated2025]=await Promise.all([
    level===2?admin.from('beagu_level_data').select('survey_year,access_level,summary,release_status').eq('school_id',id).eq('release_status','approved').lt('survey_year',2026).order('survey_year').limit(20):Promise.resolve({data:[],error:null}),
    admin.from('beagu_release_metrics_v2').select('survey_year,question_id,access_level,value,release_version,approval_status,privacy_status,identity_reviewed,question_reviewed,small_cell_reviewed,differencing_reviewed,approved_at,approved_by,approval_evidence').eq('school_id',id).eq('approval_status','APPROVED').lt('survey_year',2026).lte('access_level',level).order('release_version',{ascending:false}).limit(1000),
@@ -429,26 +496,33 @@ Deno.serve(async(req:Request)=>{
 
   // These are pre-aggregated APPROVED official school facts only. The view is
   // service-role restricted: never query teacher responses or raw files.
+  const historyErrors:Record<string,string>={};
+  const comparison=async(name:string,read:()=>PromiseLike<any>)=>{
+    try{
+      const result=await read();
+      if(!result.error)return result;
+    }catch(_){/* Optional comparison transport failures are section-local. */}
+    historyErrors[name]='COMPARISON_DATA_UNAVAILABLE';
+    return {data:null,error:true};
+  };
   const [schoolRegion,nationalRegionalNumbers,nationalRegionalCategories,domainReferences]=await Promise.all([
-    admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle(),
-    references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
+    comparison('region',()=>admin.from('schools').select('sido_standard').eq('school_id',id).maybeSingle()),
+    comparison('officialNumbers',()=>references.read('official-number-comparisons',()=>admin.from('beagu_official_numeric_comparisons')
       .select('survey_year,source_year,fact_key,scope,region,average_value')
-      .in('survey_year',[2024,2025]).limit(1000)),
-    references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
+      .in('survey_year',[2024,2025]).limit(1000))),
+    comparison('officialCategories',()=>references.read('official-category-comparisons',()=>admin.from('beagu_official_category_comparisons')
       .select('survey_year,reference_year,fact_key,scope,region,mode_value')
-      .in('survey_year',[2024,2025]).limit(600)),
-    references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
-      .select('domain_label,scope,region,average_value').limit(160))
+      .in('survey_year',[2024,2025]).limit(600))),
+    comparison('domains',()=>references.read('domain-comparisons-2025',()=>admin.from('beagu_2025_domain_comparisons_v1')
+      .select('domain_label,scope,region,average_value').limit(160)))
   ]);
-  if(schoolRegion.error||nationalRegionalNumbers.error||nationalRegionalCategories.error||domainReferences.error)
-    return send({error:'COMPARISON_DATA_UNAVAILABLE'},503,origin);
   const schoolSido=String(schoolRegion.data?.sido_standard||'');
   const domainIndex=new Map<string,{national?:string;regional?:string}>();
   for(const row of domainReferences.data||[]){
     const label=String(row.domain_label||''),scope=String(row.scope||'');
     const region=String(row.region||''),value=Number(row.average_value);
     if(!label||!Number.isFinite(value)||value<0||value>100||
-       !(scope==='national'||(scope==='regional'&&region===schoolSido)))continue;
+       !(scope==='national'||(scope==='regional'&&schoolSido&&region===schoolSido)))continue;
     const item=domainIndex.get(label)||{};
     const score=value.toLocaleString('ko-KR',{maximumFractionDigits:2})+'점';
     if(scope==='national')item.national=score;
@@ -457,7 +531,7 @@ Deno.serve(async(req:Request)=>{
   }
   const index=new Map<string,{national?:unknown;regional?:unknown}>();
   const put=(y:number,year:number,k:string,scope:string,region:string,v:unknown)=>{
-    if(scope!=='national'&&!(scope==='regional'&&region===schoolSido))return;
+    if(scope!=='national'&&!(scope==='regional'&&schoolSido&&region===schoolSido))return;
     const key=[y,year,k].join(':');
     const found=index.get(key)||{};
     if(scope==='national')found.national=v;
@@ -484,8 +558,7 @@ Deno.serve(async(req:Request)=>{
   const detailedKeys=new Set([
     'vice_principals','lead_teachers','classrooms','gym_spaces','cafeterias',
     'teacher_support_spaces','land_area','playground_area','admin_employees',
-    'school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio',
-    'september_participation_rate'
+    'school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio'
   ]);
   const vettedCategories:Record<string,Set<string>>={
     establishment_type:new Set(['국립','공립','사립']),
@@ -496,7 +569,7 @@ Deno.serve(async(req:Request)=>{
   const addFact=(year:number,fact_key:string,label:string,value:string,sourceYear:number,unit:string,category:boolean)=>{
     if(![2024,2025].includes(year)||!/^.{1,60}$/.test(label)||!/^.{1,60}$/.test(value)||/[<>\r\n]/.test(label+value))return;
     // Unified Lv.1: approved official school facts only, never raw teacher surveys.
-    const required=fact_key==='district_housing_price_mean'?2:(basicKeys.has(fact_key)||detailedKeys.has(fact_key))?1:99;
+    const required=['district_housing_price_mean','september_participation_rate'].includes(fact_key)?2:(basicKeys.has(fact_key)||detailedKeys.has(fact_key))?1:99;
     if(required>level)return;
     let bucket=facts.find(x=>x.year===year&&x.access_level===required);
     if(!bucket){bucket={year,access_level:required,summary:{metrics:[]}};facts.push(bucket)}
@@ -516,6 +589,7 @@ Deno.serve(async(req:Request)=>{
     if(!Number.isFinite(n)||n<0||n>cap)continue;
     const unit=typeof fact.unit==='string'&&fact.unit.length<=5?fact.unit:'';
     const k=String(fact.fact_key);
+    if(k==='september_participation_rate'&&(level!==2||y!==2025||Number(fact.source_year)!==2023||unit!=='%'||fact.fact_value==null||n>100))continue;
     // Missing values are never treated as X.
     if(k==='vice_principals'){
       if(Number.isInteger(n))addFact(y,k,'교감 2인 이상',n>=2?'O':'X',Number(fact.source_year),'',false);
@@ -680,19 +754,39 @@ Deno.serve(async(req:Request)=>{
   for(const year of [...new Set(safe.map((m:any)=>m.year))]){
    rows.push({year,access_level:year===2026?1:2,summary:{metrics:safe.filter((m:any)=>m.year===year)}});
   }
+  return {rows,schoolQuestionModes,schoolQuestionSelections,participationYears,
+    historyStatus:Object.keys(historyErrors).length?'PARTIAL':'OK',historyErrors};
+  };
+  let history:Record<string,unknown>={};
+  if(scope!=='latest'){
+    // There are no session or registered-edition reads inside readHistory.
+    // Keep transport failures in that section; authorization failures stay fatal.
+    const result=await readHistory().catch(()=>send({error:'DATA_UNAVAILABLE'},503,origin));
+    // Preserve the legacy full-school failure contract for core history reads.
+    // Only optional comparison failures are partial; latest reads skip both.
+    if(result instanceof Response)return result;
+    history=result;
+  }
   // Recheck the session after historical work. Read the registered 2026
   // edition last so slow historical lookups cannot prolong an old snapshot.
   const latestSession=await check(req);
   if(!latestSession)return send({error:'AUTH_REQUIRED'},401,origin);
   if(Number(latestSession.access_level)<level||latestSession.identity_visitor_id!==session.identity_visitor_id||latestSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  if(scope==='history')return send({school_id:id,level,scope,...history},200,origin);
   // No automatic survey fallback: the registered manual edition is the sole 2026 survey source.
   let edited=level===2?await admin.rpc('beagu_2026_school_geography_read_v1',{p_school_id:id}):await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:level});
   if(level===2&&edited.error?.code==='PGRST202')edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
+  if(typeof edited.data.active!=='boolean'||!edited.data.schools||typeof edited.data.schools!=='object'||Array.isArray(edited.data.schools)||Object.keys(edited.data.schools).some(schoolId=>schoolId!==id))return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
   const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
-  return send({school_id:id,level,rows,schoolQuestionModes,schoolQuestionSelections,schoolQuestionResults2026,schoolGeography2026,participationYears,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
+  // An authorization revoked while the registered edition is in flight cannot
+  // publish its response, even when the earlier session check succeeded.
+  const finalSession=await check(req);
+  if(!finalSession)return send({error:'AUTH_REQUIRED'},401,origin);
+  if(Number(finalSession.access_level)<level||finalSession.identity_visitor_id!==session.identity_visitor_id||finalSession.identity_campaign!==session.identity_campaign)return send({error:'ACCESS_DENIED'},403,origin);
+  return send({school_id:id,level,scope,...history,schoolQuestionResults2026,schoolGeography2026,edited2026:edited.data.active===true,editedPercentile:finalRow?.percentile??null},200,origin);
  }catch(err){if(err instanceof Error&&err.message==='AUTH_CHECK_UNAVAILABLE')return send({error:'AUTH_CHECK_UNAVAILABLE'},503,origin);console.error('beagu-level-api error',err instanceof Error?err.name:'Error');return send({error:'INTERNAL_ERROR'},500,origin);}
  finally{releaseActor?.();releaseRead?.();releaseToken?.();}
 });

@@ -29,6 +29,7 @@ async function fixture(page,tracker){
    return fulfill(route,401,{error:'INVALID_CODE'});
   }
   if(body.action==='verify'){
+   if(tracker.verifyFailure)return fulfill(route,tracker.verifyFailure,{error:'AUTH_CHECK_UNAVAILABLE'});
    if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
@@ -129,8 +130,82 @@ async function resultSave(page,compact){
 async function hiddenCards(page){
  for(const card of await page.locator('#lv1QuickAuth,#loginPanel,#compareLv1AuthPanel,#challengeAccessPanel,#lv2UpgradeCard,#compareLv2Upgrade,#playLv2Upgrade').all())assert.equal(await card.isVisible(),false,'Retired body code card must be hidden');
 }
+async function transientRecovery(page,tracker,level){
+ for(const [route,selector] of [['search-lv1.html','#loginPanel'],['statistics.html','#compareLv1AuthPanel'],['challenge.html','#challengeAccessPanel']]){
+  tracker.verifyFailure=503;
+  await view(page,route);
+  const card=page.locator(selector);
+  await card.waitFor({state:'visible'});
+  await card.getByRole('button',{name:'인증 다시 확인',exact:true}).waitFor({state:'visible'});
+  assert.equal(await card.getAttribute('data-beagu-auth-recovery'),'true');
+  assert.equal(await card.locator('form').isVisible(),false,'Recovery exposes the retry, not retired sign-in forms');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),tracker.token,'Temporary failure preserves the existing synthetic session');
+  tracker.verifyFailure=0;
+  await card.getByRole('button',{name:'인증 다시 확인',exact:true}).click();
+  await headerState(page,level);
+  await card.waitFor({state:'hidden'});
+ }
+ tracker.verifyFailure=503;
+ await page.locator('#beaguLevelState').click();
+ const retry=page.locator('#beaguParticipationRetry');
+ await retry.waitFor({state:'visible'});
+ assert.equal(await page.locator('#beaguParticipationForm').isVisible(),false);
+ tracker.verifyFailure=0;await retry.click();
+ await headerState(page,level);await retry.waitFor({state:'hidden'});
+ await page.locator('[data-beagu-close]').click();
+ await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
+}
+async function referralRecovery(page){
+ const checkin=endpoint.replace('beagu-level-api','beagu-referral-checkin-v1');
+ const proof='BR1.'+'f'.repeat(64)+'.cccccccc-cccc-4ccc-8ccc-cccccccccccc.1700000000.'+'e'.repeat(64);
+ const expected=new URL('https://docs.google.com/forms/d/e/1FAIpQLSf3fY3b4amMyIpBLpU4tK69Bf3ZNVQ2r7eH2vBUUn0gxz7lYQ/viewform');
+ expected.searchParams.set('usp','pp_url');expected.searchParams.set('entry.2096012680',proof);
+ let active;
+ await page.route(checkin,route=>{
+  const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  const body=req.postDataJSON();
+  if(body.action==='handoff'){assert.equal(body.proof,proof);return fulfill(route,200,{ok:true});}
+  assert.equal(body.action,'checkin');assert.equal(body.ref,active.ref);
+  active.calls.push(body);
+  if(active.calls.length===1){active.held=route;return;}
+  assert.equal(active.calls.length,2,'Only an explicit retry starts another check-in');
+  assert.equal(body.respondent,active.calls[0].respondent,'Retry preserves the same visitor');
+  return fulfill(route,200,{proof});
+ });
+ // Intercept the destination document too: no Google Form is opened or submitted.
+ await page.route(url=>url.hostname==='docs.google.com',route=>{
+  if(!route.request().isNavigationRequest())return route.abort();
+  assert.equal(route.request().method(),'GET');
+  assert.equal(route.request().url(),expected.toString());
+  return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Local referral fixture</title><p id="referralFormFixture">Signed referral handoff received by the local fixture.</p>'});
+ });
+ for(const [path,ref,statusSelector] of [
+  ['r/#aB3_dE-9','aB3_dE-9','#referralSubmitFeedback'],
+  ['survey.html?ref='+'f'.repeat(64),'f'.repeat(64),'#referralNotice']
+ ]){
+  active={ref,calls:[],held:null};
+  const started=page.waitForRequest(req=>req.url()===checkin&&req.method()==='POST'&&req.postDataJSON()?.action==='checkin');
+  await page.goto(origin+'/'+path,{waitUntil:'domcontentloaded',timeout:22000});await started;
+  const status=page.locator(statusSelector),retry=page.locator('#referralRetry');
+  await status.waitFor({state:'visible'});
+  assert.match(await status.innerText(),/추천 설문으로 연결하고 있어요/);
+  assert.equal(await page.locator('body').isVisible(),true,'Pending referral must not blank the page');
+  assert.equal(await retry.isHidden(),true);
+  assert.ok(active.held,'First check-in remains pending while the message is visible');
+  await fulfill(active.held,503,{error:'CHECKIN_UNAVAILABLE'});
+  await retry.waitFor({state:'visible'});
+  assert.match(await status.innerText(),/다시 확인/);
+  await retry.scrollIntoViewIfNeeded();
+  const box=await retry.boundingBox(),size=page.viewportSize();
+  assert(box&&box.width>0&&box.height>=40&&box.x>=-1&&box.x+box.width<=size.width+1&&box.y>=-1&&box.y+box.height<=size.height+1,'Referral retry fits the desktop/mobile viewport');
+  await Promise.all([page.waitForURL(url=>url.hostname==='docs.google.com',{waitUntil:'domcontentloaded'}),retry.click()]);
+  await page.locator('#referralFormFixture').waitFor({state:'visible'});
+  assert.equal(page.url(),expected.toString());
+  assert.equal(active.calls.length,2);
+ }
+}
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  await fs.mkdir('artifacts/participation-auth',{recursive:true});
  try{
   for(const cfg of [
@@ -180,6 +255,7 @@ async function hiddenCards(page){
    for(const route of ['search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,1);await hiddenCards(page);
    }
+   await transientRecovery(page,tracker,1);
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill(LV1);
    await page.locator('#beaguParticipationSubmit').click();
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('기존 Lv.1 인증은 유지'));
@@ -270,10 +346,11 @@ async function hiddenCards(page){
    await open(page);await page.keyboard.press('Escape');
    assert.equal(await page.locator('#beaguParticipationOverlay').isHidden(),true);
    await resultSave(page,false);await resultSave(page,true);
+   await referralRecovery(page);
    const authErrors=errors.filter(e=>e.includes('beagu-participation-auth-v2'));
    assert.deepEqual(authErrors,[],'No shared UI exceptions');
    await ctx.close();
   }
-  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, no retired Lv3 entry, authenticated entered-code card, private PNG, always-visible notice, persistence and revoke');
+  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, no retired Lv3 entry, authenticated entered-code card, private PNG, always-visible notice, persistence, revoke and visible referral retry with mocked signed handoff');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

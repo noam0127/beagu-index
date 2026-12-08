@@ -29,8 +29,7 @@ const BEAGU26 = Object.freeze({
 // Read-only, owner-scoped installation check. Never read survey rows, send requests,
 // install triggers or expose credentials. Other users' installable triggers are not visible.
 function beagu26ManagedHandlers(){
- // A direct VI13 trigger enters the legacy no-snapshot route, outside the hourly worker.
- return ["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests","refreshBeagu2026VI13Private","refreshBeagu2026VI13SheetSync"];
+ return ["refreshBeagu2026Stats","refreshBeagu2026SchoolCulture","refreshBeagu2026AllPrivateStats","onBeagu2026FormSubmitted","runBeagu2026QuarterHour","runBeagu2026Hourly","pollBeagu2026VI13Requests"];
 }
 function inspectBeagu2026Sync(){
  const props=PropertiesService.getScriptProperties();
@@ -470,6 +469,17 @@ function beagu26AuditPriorExactMatches(values,schools,priorRows,holdRows) {
   }
   return result;
 }
+// The overseas Form has one explicit "no domestic office" choice; the
+// directory stores the country instead. Resolve only that exact choice against
+// one operating overseas school with an exact normalized name and known country.
+// An empty array is a rejection, never permission to fall back to a partial name.
+function beagu26OverseasNoOfficeMatches(schools,region,office,name) {
+  if(region!=="재외한국학교"||normalize(office)!=="국내교육지원청없음재외한국학교")return null;
+  const schoolName=normalize(name);
+  if(!schoolName)return [];
+  return schools.filter(s=>s.status==="운영"&&regionOf(s.sido_standard)==="재외한국학교"
+    &&normalize(s.school_name)===schoolName&&!!normalizeOffice(s.support_office));
+}
 function resolveSchool(row,c,schools) {
   const schoolName=normalize(row[c.school]);
   const region=regionOf(row[c.region]);
@@ -478,16 +488,17 @@ function resolveSchool(row,c,schools) {
   const office=normalizeOffice(officeNames[0]);
   if(!office)return {error:"교육지원청을 식별할 수 없음"};
   const index=BEAGU26_SCHOOL_INDEXES.get(schools);
-  const same=index?(index.get(JSON.stringify([region,office,schoolName]))||[]):schools.filter(s=>regionOf(s.sido_standard)===region
+  const overseas=beagu26OverseasNoOfficeMatches(schools,region,officeNames[0],row[c.school]);
+  const same=overseas||(index?(index.get(JSON.stringify([region,office,schoolName]))||[]):schools.filter(s=>regionOf(s.sido_standard)===region
     &&normalize(s.school_name)===schoolName
-    &&normalizeOffice(s.support_office)===office);
+    &&normalizeOffice(s.support_office)===office));
   if(same.length!==1)return {error:same.length===0?"학교 MASTER 미매칭":"동일명 학교 중복",region,office};
   // B04 is used for a *review flag*, not as a replacement for the unique
   // region + office + school-name identity match.
   const selectedType=String(row[c.schoolType]||"").match(/(?:공립|국립|사립)/)?.[0]||"";
   const registeredType=String(same[0].establishment||"").match(/(?:공립|국립|사립)/)?.[0]||"";
   const typeConflict=!!selectedType&&!!registeredType&&selectedType!==registeredType;
-  return {school:same[0],region,office,typeConflict,selectedType,registeredType};
+  return {school:same[0],region,office:overseas?normalizeOffice(same[0].support_office):office,typeConflict,selectedType,registeredType};
 }
 function replaceBody(sheet,rows,columns) {
   // Validate the replacement shape before touching the existing private sheet.
@@ -611,15 +622,15 @@ function refreshBeagu2026Stats(snapshot) {
 }
 
 // VI13 private nationwide reaggregation. Only Q01-Q13 are used.
-function beagu26BuildVI13(values,schools,resolve=resolveSchool){
+function beagu26BuildVI13(values,schools){
  const c=questionColumns(values[0]);beagu26PrepareSchoolIndex(schools);
- const signals=beagu26RowReviewSignals(values,c,schools,resolve),groups=new Map();
+ const signals=beagu26RowReviewSignals(values,c,schools),groups=new Map();
  let unmatched=0,invalid=0,excluded=0,suspect=0;
  const domains=[[0,1,2,3,4,11,12],[5,6,7,8],[9,10]];
  for(let i=1;i<values.length;i++){
   const row=values[i];if(!row[0]&&!row[c.school])continue;
   const day=getSubmittedDay(row[0]);if(!day){invalid++;continue;}if(day<BEAGU26.firstOfficialResponseDay||day>'2027-02-15'){excluded++;continue;}
-  const m=resolve(row,c,schools);if(!m.school||m.school.status!=='운영'){unmatched++;continue;}
+  const m=resolveSchool(row,c,schools);if(!m.school||m.school.status!=='운영'){unmatched++;continue;}
   let unknown=false;const scores=c.q.map((col,j)=>{try{return questionScore(j+1,row[col]);}catch{unknown=true;return null;}});
   const n=scores.filter(v=>v!==null).length;
   if(n<9||domains.some((d,j)=>d.filter(k=>scores[k]!==null).length<[4,2,1][j])){invalid++;continue;}
@@ -637,16 +648,13 @@ function setupBeagu2026VI13RequestTrigger(){
 function pollBeagu2026VI13Requests(){return runBeagu2026Hourly();}
 // Private, per-run memo. No raw data or hashes are sent to a public client.
 const BEAGU26_VI13_BY_SNAPSHOT=new WeakMap();
-function beagu26VI13ForSnapshot(snapshot,resolve=resolveSchool){
- let memo=BEAGU26_VI13_BY_SNAPSHOT.get(snapshot);
- if(memo&&memo.has(resolve))return memo.get(resolve);
+function beagu26VI13ForSnapshot(snapshot){
+ if(BEAGU26_VI13_BY_SNAPSHOT.has(snapshot))return BEAGU26_VI13_BY_SNAPSHOT.get(snapshot);
  const c=questionColumns(snapshot.values[0]);
  const last=Math.max(...c.q,c.school,c.schoolType,c.region,...c.office);
  if(snapshot.values[0].slice(0,last+1).some(h=>/^Q(?:1[4-9]|[2-9][0-9])\./.test(String(h))))throw Error('VI13 source boundary');
- const values=snapshot.values.map(row=>row.slice(0,last+1));
- const result=resolve===resolveSchool?beagu26BuildVI13(values,snapshot.schools):beagu26BuildVI13(values,snapshot.schools,resolve);
- if(!memo){memo=new Map();BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,memo);}
- memo.set(resolve,result);return result;
+ const result=beagu26BuildVI13(snapshot.values.map(row=>row.slice(0,last+1)),snapshot.schools);
+ BEAGU26_VI13_BY_SNAPSHOT.set(snapshot,result);return result;
 }
 // Scheduled runs reuse the installed private VI13 sheet transport. Keep explicit
 // legacy request/stage entry points; never make them an hourly dependency.
@@ -661,7 +669,7 @@ function beagu26BuildVI13SheetPush(aggregate,snapshot){
   return [g.school_id,String(school.school_name),String(school.sido_standard),0,0,g.observations,g.sum_units,g.flags];
  });
  if(new Set(rows.map(r=>r[0])).size!==rows.length)throw Error('VI13 duplicate school');
- const compare=(a,b)=>{const d=BigInt(a[6])*BigInt(b[5])-BigInt(b[6])*BigInt(a[5]);return d<BigInt(0)?-1:d>BigInt(0)?1:0;};
+ const compare=(a,b)=>{const d=BigInt(a[6])*BigInt(b[5])-BigInt(b[6])*BigInt(a[5]);return d<0n?-1:d>0n?1:0;};
  rows.sort((a,b)=>compare(a,b)||a[0].localeCompare(b[0]));
  let observations=0;
  for(let i=0;i<rows.length;){
@@ -676,9 +684,7 @@ function beagu26BuildVI13SheetPush(aggregate,snapshot){
  return {kind:'VI13_SHEET_PUSH_V1',values:[['VI13_SYNC_V1',snapshot.startedAt,rows.length,observations,'VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1',total,'PRIVATE',''],['school_id','school_name','region','percentile','rank','observations','sum_units','flags'],...rows]};
 }
 function beagu26SendVI13SheetSnapshot(snapshot){
- // Preserve the installed standalone resolver only for private sheet storage; public envelopes keep exact matching.
- const resolve=typeof beagu26VI13Resolve==='function'?beagu26VI13Resolve:resolveSchool;
- const payload=beagu26BuildVI13SheetPush(beagu26VI13ForSnapshot(snapshot,resolve),snapshot);
+ const payload=beagu26BuildVI13SheetPush(beagu26VI13ForSnapshot(snapshot),snapshot);
  const token=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
  if(token.length<32)throw Error('VI13 token required');
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
@@ -741,7 +747,7 @@ function beagu26Selections(value, options, multiple) {
 // Only identical second-level timestamps and all 13 identical mandatory
 // selections at the same uniquely matched school are duplicate suspects.
 // Never remove rows on suspicion, persist fingerprints or export them.
-function beagu26RowReviewSignals(values,c,schools,resolve=resolveSchool) {
+function beagu26RowReviewSignals(values,c,schools) {
   const signals=new Map(),seen=new Map();
   if(!Array.isArray(c.q)||c.q.length!==13)return signals;
   const add=(i,reason)=>{
@@ -751,7 +757,7 @@ function beagu26RowReviewSignals(values,c,schools,resolve=resolveSchool) {
   for(let i=1;i<values.length;i++){
     const r=values[i],day=getSubmittedDay(r[0]);
     if(!day||day<'2026-11-01'||day>'2027-02-15')continue;
-    const match=resolve(r,c,schools);
+    const match=resolveSchool(r,c,schools);
     if(!match.school)continue;
     if(match.typeConflict)add(i,'SCHOOL_TYPE_REVIEW');
     const core=c.q.map(j=>String(r[j]||'').trim());

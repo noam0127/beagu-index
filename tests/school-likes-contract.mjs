@@ -15,7 +15,8 @@ for(const p of ['search.html','search-lv1.html','school-report.html'])assert.mat
 for(const p of ['search.html','search-lv1.html']){
  const html=read(p),menu=html.match(/<select id="(?:publicSort|regionSort)"[^>]*>([\s\S]*?)<\/select>/)[1];
  const entries=[...menu.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)];
- assert.equal(entries.length,11);
+ assert.equal(entries.length,13);
+ const male=entries.findIndex(x=>x[1]==='male_teacher_ratio');assert.deepEqual(entries.slice(male+1,male+3).map(x=>x[1]),['september_participation_rate','promotion_designation']);assert(entries.slice(male+1,male+3).every(x=>x[2].includes('disabled')));
  assert.equal(entries[0][1],'address');
  assert.equal(entries[1][1],'school_name');
  assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?3:10);
@@ -58,8 +59,8 @@ console.log('PASS school-like contract');
  const {runInNewContext}=await import('node:vm');
  let notice,level='0',writes=0,reads=0,buttons=[];
  function element(tag){return {tag,dataset:{},attrs:{},children:[],hidden:false,disabled:false,title:'',setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},append(...a){this.children.push(...a)},querySelector(sel){return this.children.find(x=>'.'+x.className===sel)},addEventListener(k,fn){this[k]=fn}}}
- const doc={createElement:element,body:{append(n){notice=n}},getElementById(id){return id==='beaguLevelState'?{dataset:{level}}:notice},querySelectorAll(){return buttons}};
- const win={addEventListener(){}};
+ const doc={addEventListener(){},createElement:element,body:{append(n){notice=n}},getElementById(id){return id==='beaguLevelState'?{dataset:{level}}:notice},querySelectorAll(){return buttons}};
+ const win={addEventListener(){},matchMedia(){return {matches:false}}};
  runInNewContext(src,{document:doc,window:win,localStorage:{getItem(){return 'test'}},fetch:async(_u,o)=>{const x=JSON.parse(o.body);if(x.action==='school_like_add')writes++;else reads++;return {ok:true,json:async()=>({canLike:level==='2',schools:[{school_id:'1234567',likes:writes,liked:writes>0}]})}},setTimeout:()=>1,clearTimeout:()=>{}});
  const click=b=>b.click({preventDefault(){},stopPropagation(){}});
  const b=win.BeaguSchoolLikes.create('1234567');buttons=[b];

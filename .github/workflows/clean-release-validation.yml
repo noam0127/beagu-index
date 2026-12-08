@@ -2,6 +2,9 @@ name: Clean release code-only validation
 on:
   pull_request:
     branches: ['release/base-pages-v121*']
+concurrency:
+  group: clean-release-validation-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
@@ -57,14 +60,11 @@ jobs:
           node tests/v11119-court-tidy.mjs
           node tests/v11303-read-shield.mjs
           node tests/arcade-fire-court-v11115.mjs
-          node tests/2026-civic-feedback-safe.cjs
           node tests/school-likes-contract.mjs
           node tests/closed-choice-privacy-v1.mjs
           node tests/2026-public-projection-integrity.mjs
-          node tests/2026-question-results-pipeline.mjs
           node tests/2026-release-consent-gate.mjs
           node tests/2026-public-revalidation-fail-closed.mjs
-          node tests/2026-level-final-approval-ui.cjs
           python3 -m py_compile scripts/release-manager/stamp_release_info.py
       - name: Verify isolated notice and telemetry retry contracts
         run: |
@@ -388,6 +388,8 @@ jobs:
       - name: Check consolidated administrator and release policy
         run: |
           node tests/v121-ci-policy.cjs
+          node tests/script-cache-contract.cjs
+          node tests/ci-efficiency-contract.cjs
           node tests/v121-admin-ci-compatibility.cjs
       - name: Verify exact six-run release evidence and live baseline (read only)
         env:

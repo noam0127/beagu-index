@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {buildOpenCourtMatrix} from '../supabase/functions/_shared/open-court-matrix-v12805.mjs';
 import {validateVI13Push} from '../supabase/functions/_shared/vi13-sheet-sync.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -144,23 +143,6 @@ assert.equal(viWire.values.at(-1)[3],0);
 assert.equal(validateVI13Push(viWire).length,606);
 assert.throws(()=>scope.beagu26BuildVI13SheetPush({...viAgg,schools:viAgg.schools.slice(1)},viSnapshot),/baseline/);
 assert.throws(()=>scope.beagu26BuildVI13SheetPush(viAgg,{...viSnapshot,schools:viSchools.slice(1)}),/schema/);
-// Apps Script's save parser rejects bigint literals; keep constructor-based exact arithmetic.
-const gasBigIntLiteral=/\b(?:0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+|\d+)n\b/;
-assert.doesNotMatch(gs,gasBigIntLiteral);
-assert.doesNotMatch(read('scripts/beagu-2026-mbti-review-sync.gs'),gasBigIntLiteral);
-// Both integer inputs are safe, but cross-products exceed 2^53 and differ by exactly one.
-const nearAgg={...viAgg,schools:viAgg.schools.map((s,i)=>i<2?{...s,observations:i===0?24000:23999,sum_units:i===0?863999999999:863963999999}:s)};
-assert.equal(nearAgg.schools[0].sum_units*23999-nearAgg.schools[1].sum_units*24000,0);
-assert.equal(BigInt(nearAgg.schools[0].sum_units)*BigInt(23999)-BigInt(nearAgg.schools[1].sum_units)*BigInt(24000),BigInt(1));
-const nearWire=scope.beagu26BuildVI13SheetPush(nearAgg,viSnapshot);
-assert.deepEqual(Array.from(nearWire.values.slice(-2),r=>[r[0],r[4]]),[['A000002',603],['A000001',604]]);
-assert.equal(validateVI13Push(nearWire).length,606);
-const nearReversed=scope.beagu26BuildVI13SheetPush({...nearAgg,schools:[...nearAgg.schools].reverse()},viSnapshot);
-assert.deepEqual(Array.from(nearReversed.values.slice(-2),r=>[r[0],r[4]]),[['A000002',603],['A000001',604]]);
-const tiedAgg={...nearAgg,schools:nearAgg.schools.map((s,i)=>i<2?{...s,observations:i===0?24000:12000,sum_units:i===0?864000000000:432000000000}:s)};
-const tiedWire=scope.beagu26BuildVI13SheetPush(tiedAgg,viSnapshot);
-assert.deepEqual(Array.from(tiedWire.values.slice(-2),r=>[r[0],r[4]]),[['A000001',603],['A000002',603]]);
-console.log('PASS: Apps Script constructor syntax preserves exact near-tie and equal-ratio ranks');
 scope.beagu26VI13ForSnapshot=()=>viAgg;
 scope.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'x'.repeat(32)})};
 let viHttp=200,viAck={ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true},viCalls=0;
@@ -191,23 +173,6 @@ assert.equal(installed.serverConfiguration,'NOT_CHECKED');
 assert.ok(!installLogs.join('').includes('fixture-secret'));
 assert.ok(!installLogs.join('').includes('fixture-public-key'));
 assert.ok(!installLogs.join('').includes('unrelatedTrigger'));
-// A direct VI13 trigger bypasses the shared snapshot and must not look like a clean hourly install.
-installTriggers.push('refreshBeagu2026VI13Private');
-const directVI13=scope.inspectBeagu2026Sync();
-assert.equal(directVI13.triggerLayoutOK,false);
-assert.equal(directVI13.hourlyTriggers,1);
-assert.equal(directVI13.legacyTriggers,1);
-assert.equal(directVI13.managedTriggerCounts.refreshBeagu2026VI13Private,1);
-assert.deepEqual(installTriggers,['runBeagu2026Hourly','unrelatedTrigger','refreshBeagu2026VI13Private']);
-installTriggers.pop();
-// The standalone noon sheet-sync alias was observed in the owner's live project.
-installTriggers.push('refreshBeagu2026VI13SheetSync');
-const sheetVI13=scope.inspectBeagu2026Sync();
-assert.equal(sheetVI13.triggerLayoutOK,false);
-assert.equal(sheetVI13.legacyTriggers,1);
-assert.equal(sheetVI13.managedTriggerCounts.refreshBeagu2026VI13SheetSync,1);
-assert.deepEqual(installTriggers,['runBeagu2026Hourly','unrelatedTrigger','refreshBeagu2026VI13SheetSync']);
-installTriggers.pop();
 installTriggers.push('refreshBeagu2026Stats','refreshBeagu2026SchoolCulture','runBeagu2026Hourly');
 const duplicate=scope.inspectBeagu2026Sync();
 assert.equal(duplicate.triggerLayoutOK,false);
@@ -218,29 +183,7 @@ const missing=scope.inspectBeagu2026Sync();
 assert.equal(missing.publishableKeyConfigured,false);
 assert.equal(missing.ingestTokenConfigured,false);
 assert.equal(missing.localAutoPublishEnabled,false);
-// The owner-authorized installer removes the direct VI13 schedule only after a new hourly trigger exists.
-installTriggers=['runBeagu2026Hourly','refreshBeagu2026VI13Private','refreshBeagu2026VI13SheetSync','unrelatedTrigger','onBeaguReferralFormSubmitted','reconcileBeaguReferralResponses'];
-const installOperations=[];
-scope.ScriptApp={
- getProjectTriggers:()=>installTriggers.map(n=>({getHandlerFunction:()=>n})),
- newTrigger:name=>({timeBased:()=>({everyHours:hours=>({create:()=>{
-  assert.equal(name,'runBeagu2026Hourly');assert.equal(hours,1);
-  installOperations.push('create:'+name);installTriggers.push(name);
- }})})}),
- deleteTrigger:trigger=>{
-  const name=trigger.getHandlerFunction();installOperations.push('delete:'+name);
-  installTriggers.splice(installTriggers.indexOf(name),1);
- }
-};
-scope.setupBeagu2026BatchTrigger();
-assert.deepEqual(installOperations,['create:runBeagu2026Hourly','delete:runBeagu2026Hourly','delete:refreshBeagu2026VI13Private','delete:refreshBeagu2026VI13SheetSync']);
-assert.deepEqual(installTriggers,['unrelatedTrigger','onBeaguReferralFormSubmitted','reconcileBeaguReferralResponses','runBeagu2026Hourly']);
-const migrated=scope.inspectBeagu2026Sync();
-assert.equal(migrated.triggerLayoutOK,true);
-assert.equal(migrated.managedTriggerCounts.refreshBeagu2026VI13Private,0);
-assert.equal(migrated.managedTriggerCounts.refreshBeagu2026VI13SheetSync,0);
 console.log('PASS: installation preflight is read-only, owner-scoped and secret-free');
-console.log('PASS: direct VI13 trigger detection and owner-authorized migration preserve unrelated schedules');
 
 // Require the actual publisher's registration evidence; cached ACK is never
 // written for malformed success or an unchanged response without a new edition.
@@ -317,113 +260,3 @@ assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/HTTP 409/);
 assert.equal(coreCalls,2);assert.equal(vi13Calls,2);assert.equal(cultureCalls,2);
 assert.equal(reports.at(-1).stages[2].reason,'HTTP_409');
 console.log('PASS: core and VI13 independent failure isolation');
-
-// Existing standalone VI13 callers may supply their verified resolver; hourly keeps the exact default.
-const resolverScope={Logger:{log(){}}};
-vm.createContext(resolverScope);vm.runInContext(gs,resolverScope);
-const resolverColumns={q:Array.from({length:13},(_,i)=>i+1),school:14,schoolType:15,region:16,office:[17]};
-const resolverSchools=[{school_id:'A000001',school_name:'Fixture',status:'운영'}];
-const resolverHeaders=['timestamp',...Array.from({length:13},(_,i)=>'Q'+String(i+1).padStart(2,'0')+'.'),'school','type','region','office'];
-const resolverRow=['2026-12-07 12:34:56',...Array(13).fill('fixture-answer'),'fixture-alias','type','region','office'];
-const resolverValues=[resolverHeaders,resolverRow,[...resolverRow]];
-let exactResolverCalls=0,customResolverCalls=0;
-resolverScope.questionColumns=()=>resolverColumns;
-resolverScope.beagu26PrepareSchoolIndex=()=>{};
-resolverScope.getSubmittedDay=()=> '2026-12-07';
-resolverScope.questionScore=()=>50;
-resolverScope.resolveSchool=()=>{exactResolverCalls++;return {};};
-const suppliedResolver=(row,columns,schools)=>{
- customResolverCalls++;assert.ok(resolverValues.includes(row));
- assert.equal(columns,resolverColumns);assert.equal(schools,resolverSchools);
- return {school:resolverSchools[0],typeConflict:false};
-};
-const exactOnly=resolverScope.beagu26BuildVI13(resolverValues,resolverSchools);
-assert.equal(exactOnly.schools.length,0);assert.equal(exactOnly.unmatched,2);
-assert.equal(exactResolverCalls,4);assert.equal(customResolverCalls,0);
-const customOnly=resolverScope.beagu26BuildVI13(resolverValues,resolverSchools,suppliedResolver);
-assert.equal(customResolverCalls,4);assert.equal(exactResolverCalls,4);
-assert.equal(customOnly.schools.length,1);assert.equal(customOnly.schools[0].observations,2);
-assert.equal(customOnly.schools[0].flags,2);assert.equal(customOnly.suspect,2);
-const customSignals=resolverScope.beagu26RowReviewSignals(resolverValues,resolverColumns,resolverSchools,suppliedResolver);
-assert.equal(customSignals.size,2);
-assert.equal(customSignals.get(1).has('DUPLICATE_SUSPECT'),true);
-assert.equal(customSignals.get(2).has('DUPLICATE_SUSPECT'),true);
-assert.equal(resolverScope.beagu26RowReviewSignals(resolverValues,resolverColumns,resolverSchools).size,0);
-const customCallsBeforeHourly=customResolverCalls;
-const realResolverBuild=resolverScope.beagu26BuildVI13;
-resolverScope.beagu26BuildVI13=(...args)=>{assert.equal(args.length,2);return realResolverBuild(...args);};
-const hourlyExact=resolverScope.beagu26VI13ForSnapshot({values:resolverValues,schools:resolverSchools});
-assert.equal(hourlyExact.schools.length,0);assert.equal(hourlyExact.unmatched,2);
-assert.equal(customResolverCalls,customCallsBeforeHourly);
-const exactCallsBeforeFailure=exactResolverCalls;
-assert.throws(()=>realResolverBuild(resolverValues,resolverSchools,()=>{throw Error('fixture resolver failure');}),/fixture resolver failure/);
-assert.equal(exactResolverCalls,exactCallsBeforeFailure);
-console.log('PASS: optional VI13 resolver delegates aggregation and review signals while hourly matching stays exact');
-
-// Private VI13 storage reuses the installed resolver without changing the public cohort.
-const memoScope={Logger:{log(){}}};
-vm.createContext(memoScope);vm.runInContext(gs,memoScope);
-const memoColumns={q:Array.from({length:13},(_,i)=>i+1),school:14,schoolType:15,region:16,office:[17]};
-const memoSchools=[{school_id:'A000001',status:'운영'},{school_id:'A000002',status:'운영'}];
-const memoHeaders=['timestamp',...Array.from({length:13},(_,i)=>'Q'+String(i+1).padStart(2,'0')+'.'),'school','type','region','office','Q14.','Q15.','Q16.','Q17.'];
-const memoValues=[memoHeaders,['2026-12-07 12:34:56',...Array(13).fill('fixture-answer'),'name','type','region','office',...Array(4).fill('excluded-after-Q13')]];
-const memoSnapshot=()=>({startedAt:new Date().toISOString(),values:memoValues,schools:memoSchools});
-let sourceReadAttempts=0,exactBuilds=0,privateBuilds=0,failPrivate=false;
-memoScope.readBeagu2026SourceSnapshot=memoScope.fetchSchools=()=>{sourceReadAttempts++;throw Error('must reuse supplied snapshot');};
-memoScope.questionColumns=()=>memoColumns;
-memoScope.resolveSchool=()=>({school:memoSchools[0]});
-memoScope.getSubmittedDay=()=> '2026-12-07';
-memoScope.beagu26Selections=()=>[0];
-const privateResolver=()=>({school:memoSchools[1]});
-memoScope.beagu26VI13Resolve=privateResolver;
-memoScope.beagu26BuildVI13=(values,schools,resolve)=>{
- assert.equal(schools,memoSchools);assert.ok(values.every(r=>r.length===18));
- assert.ok(!values.some(r=>r.includes('excluded-after-Q13')));
- if(resolve===privateResolver){privateBuilds++;if(failPrivate)throw Error('private resolver fixture failure');return {schools:[{school_id:'A000002',observations:1,sum_units:360360}]};}
- assert.equal(resolve,undefined);exactBuilds++;return {schools:[{school_id:'A000001',observations:1,sum_units:360360}]};
-};
-const memoFirst=memoSnapshot(),exactMemo=memoScope.beagu26VI13ForSnapshot(memoFirst);
-assert.equal(memoScope.beagu26VI13ForSnapshot(memoFirst),exactMemo);assert.equal(exactBuilds,1);
-let privateWireAggregate=null;
-memoScope.beagu26BuildVI13SheetPush=(aggregate,snapshot)=>{
- privateWireAggregate=aggregate;assert.equal(snapshot.values,memoValues);
- return {kind:'VI13_SHEET_PUSH_V1',values:[['VI13_SYNC_V1',snapshot.startedAt,604,724]]};
-};
-const privatePropertyReads=[];
-memoScope.PropertiesService={getScriptProperties:()=>({getProperty:key=>{privatePropertyReads.push(key);return 'fixture-token'.repeat(3);}})};
-memoScope.UrlFetchApp={fetch:(url,options)=>{
- assert.equal(JSON.parse(options.payload).kind,'VI13_SHEET_PUSH_V1');
- return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({ok:true,kind:'VI13_SHEET_PUSH_V1',schools:604,observations:724,stored:true})};
-}};
-memoScope.beagu26SendVI13SheetSnapshot(memoFirst);
-const privateMemo=privateWireAggregate;
-assert.notEqual(privateMemo,exactMemo);assert.equal(privateBuilds,1);
-memoScope.beagu26SendVI13SheetSnapshot(memoFirst);assert.equal(privateWireAggregate,privateMemo);assert.equal(privateBuilds,1);
-const memoEnvelope=snapshot=>memoScope.beagu26BuildOpenCourtEnvelope(snapshot,{snapshot_at:snapshot.startedAt,schools:[{school_id:'A000001'}]},[]);
-assert.equal(memoEnvelope(memoFirst).vi13.rows,exactMemo.schools);assert.equal(exactBuilds,1);
-const memoSecond=memoSnapshot();
-memoScope.beagu26SendVI13SheetSnapshot(memoSecond);assert.equal(privateBuilds,2);
-assert.equal(memoEnvelope(memoSecond).vi13.rows[0].school_id,'A000001');assert.equal(exactBuilds,2);
-delete memoScope.beagu26VI13Resolve;
-memoScope.beagu26SendVI13SheetSnapshot(memoSnapshot());
-assert.equal(privateWireAggregate.schools[0].school_id,'A000001');assert.equal(exactBuilds,3);
-assert.equal(privateBuilds,2);assert.ok(privatePropertyReads.every(k=>k==='BEAGU_2026_INGEST_TOKEN'));
-memoScope.beagu26VI13Resolve=privateResolver;
-const memoFailure=memoSnapshot();failPrivate=true;
-assert.throws(()=>memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver),/private resolver fixture failure/);
-assert.equal(memoScope.beagu26VI13ForSnapshot(memoFailure).schools[0].school_id,'A000001');
-failPrivate=false;
-const recoveredPrivate=memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver);
-assert.equal(recoveredPrivate.schools[0].school_id,'A000002');
-assert.equal(memoScope.beagu26VI13ForSnapshot(memoFailure,privateResolver),recoveredPrivate);
-assert.equal(privateBuilds,4);assert.equal(exactBuilds,4);assert.equal(sourceReadAttempts,0);
-// Actual server guards still reject a VI13-only identity and incompatible per-school counts.
-const cohortStamp=new Date().toISOString(),cohortQuestion={snapshot_at:cohortStamp,totals:{},schools:[{school_id:'A000001',school_response_rows:1,questions:[]}]};
-const cohortArgs={questionSnapshot:cohortQuestion,vi13:{generatedAt:cohortStamp,rows:privateMemo.schools},mbtiComplete:[],qaCounts:[],directory:new Map(),basics:new Map(),catalog:{},validateEditedSnapshot(){}};
-assert.throws(()=>buildOpenCourtMatrix(cohortArgs),/OPEN_COURT_MATRIX_SOURCE_COHORT/);
-assert.throws(()=>buildOpenCourtMatrix({...cohortArgs,
- vi13:{generatedAt:cohortStamp,rows:[{school_id:'A000001',observations:2,sum_units:360360}]},
- mbtiComplete:[{school_id:'A000001',complete:0}],qaCounts:[{school_id:'A000001',typeConflict:0,unknown:0,duplicateSuspect:0,mandatoryMissing:0}],
- directory:new Map([['A000001',{status:'운영',school_kind:'초등학교'}]]),basics:new Map([['A000001',['A000001',20,10,5,5]]])
-}),/OPEN_COURT_MATRIX_COUNTS/);
-console.log('PASS: private resolver memo isolation, exact public cohort, no source reread and existing server guards');

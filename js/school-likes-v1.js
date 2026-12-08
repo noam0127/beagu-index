@@ -2,7 +2,21 @@
 (()=>{'use strict';
  const ID=/^[A-Z0-9]{7}$/,ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api',key='beagu-level-session-v1';
  const LOCK_GUIDE='레벨 2부터 좋아요를 누를 수 있어요.';
- let guideTimer=0;
+ let guideTimer=0,hoverButton=null,hoverNotice=null;
+ const desktop=()=>window.matchMedia('(min-width:769px) and (hover:hover) and (pointer:fine)').matches;
+ const guideText=()=>document.getElementById('beaguLevelState')?.dataset.level==='2'?'좋아요 권한을 확인하는 중입니다.':LOCK_GUIDE;
+ function hideHover(){if(hoverNotice)hoverNotice.hidden=true;hoverButton=null;}
+ function hoverGuide(b,e){
+  if(!desktop()||b.dataset.likeLocked!=='true'||b.disabled||e?.pointerType==='touch')return;
+  if(!hoverNotice){hoverNotice=document.createElement('div');hoverNotice.className='school-like-guide school-like-guide-pointer';hoverNotice.id='beaguSchoolLikeHoverGuide';hoverNotice.setAttribute('role','tooltip');document.body.append(hoverNotice);}
+  hoverButton=b;hoverNotice.textContent=guideText();hoverNotice.hidden=false;
+  const rect=b.getBoundingClientRect(),x=e?.clientX??rect.right,y=e?.clientY??rect.top;
+  const w=hoverNotice.offsetWidth,h=hoverNotice.offsetHeight;
+  hoverNotice.style.left=Math.max(8,Math.min(x+14,window.innerWidth-w-8))+'px';
+  hoverNotice.style.top=Math.max(8,y+18+h<=window.innerHeight?y+18:y-h-12)+'px';
+ }
+ window.addEventListener('scroll',hideHover,{capture:true,passive:true});window.addEventListener('resize',hideHover);window.addEventListener('blur',hideHover);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideHover();});
  function showGuide(message){
   let notice=document.getElementById('beaguSchoolLikeGuide');
   if(!notice){notice=document.createElement('div');notice.id='beaguSchoolLikeGuide';notice.className='school-like-guide';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.body.append(notice);}
@@ -23,7 +37,7 @@
  b.setAttribute('aria-disabled',String(liked||busy));
  b.dataset.likeLocked=String(locked);
  b.title=liked?'이미 좋아요를 누른 학교':busy?'좋아요 처리 중':canLike?'학교 좋아요 (학교당 한 번)':document.getElementById('beaguLevelState')?.dataset.level==='2'?'좋아요 권한을 확인하는 중입니다.':LOCK_GUIDE;
- b.setAttribute('aria-label',b.title+' · '+(Number.isSafeInteger(n)?n+'개':'확인 중'));
+ b.setAttribute('aria-label',b.title+' · '+(Number.isSafeInteger(n)?n+'개':'확인 중'));if(locked&&desktop())b.removeAttribute('title');if(!locked&&hoverButton===b)hideHover();
  }
  function nodes(id){return [...document.querySelectorAll('[data-school-like-id]')].filter(b=>b.dataset.schoolLikeId===id);}
  function apply(data,ids,g,t){
@@ -42,11 +56,13 @@
  const b=document.createElement('button');b.type='button';b.className='school-like-button';b.dataset.schoolLikeId=id;
  const glyph=document.createElement('span');glyph.className='school-like-glyph';glyph.setAttribute('aria-hidden','true');
  const count=document.createElement('strong');count.className='school-like-count';b.append(glyph,count);paint(b);
+ b.addEventListener('pointerenter',e=>hoverGuide(b,e));b.addEventListener('pointermove',e=>{if(hoverButton===b)hoverGuide(b,e);});b.addEventListener('pointerleave',()=>{if(hoverButton===b)hideHover();});
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))hoverGuide(b);});b.addEventListener('blur',()=>{if(hoverButton===b)hideHover();});
  b.addEventListener('click',async e=>{
  e.preventDefault();e.stopPropagation();
  if(b.disabled||pending.has(id)||mine.has(id))return;
  if(b.dataset.canLike!=='true'||b.dataset.likeLocked==='true'){
-  showGuide(document.getElementById('beaguLevelState')?.dataset.level==='2'?'좋아요 권한을 확인하는 중입니다.':LOCK_GUIDE);
+  if(desktop()&&e.pointerType!=='touch')hoverGuide(b,e.detail?e:undefined);else showGuide(guideText());
   return;
  }
  const g=epoch,t=token();pending.add(id);nodes(id).forEach(n=>paint(n,false));
@@ -56,7 +72,7 @@
  });
  return b;
  }
- function reset(){++epoch;mine.clear();pending.clear();document.querySelectorAll('[data-school-like-id]').forEach(b=>{b.dataset.canLike='false';paint(b)});void refreshCards();}
+ function reset(){hideHover();++epoch;mine.clear();pending.clear();document.querySelectorAll('[data-school-like-id]').forEach(b=>{b.dataset.canLike='false';paint(b)});void refreshCards();}
  window.addEventListener('beagu:level-state-change',reset);window.addEventListener('beagu:participation-logged-out',reset);
  window.BeaguSchoolLikes=Object.freeze({create,refreshCards,search:args=>call('public_school_like_search',args,'')});
 })();

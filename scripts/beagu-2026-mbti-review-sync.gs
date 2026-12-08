@@ -92,11 +92,12 @@ function mbti26_classify(avg){
 }
 function mbti26_write(sheet,output,width){
  if(!sheet)throw Error("목적지 탭이 존재하지 않습니다");
- const needed=output.length+1;
- if(sheet.getMaxRows()<needed)sheet.insertRowsAfter(sheet.getMaxRows(),needed-sheet.getMaxRows());
+ if(!Array.isArray(output)||!Number.isSafeInteger(width)||width<1||output.some(row=>!Array.isArray(row)||row.length!==width))throw Error("MBTI 출력 형식 불일치");
+ const needed=output.length+1,capacity=sheet.getMaxRows();
  const previous=Math.max(0,sheet.getLastRow()-1);
- if(previous>0)sheet.getRange(2,1,previous,width).clearContent();
+ if(capacity<needed)sheet.insertRowsAfter(capacity,needed-capacity);
  if(output.length)sheet.getRange(2,1,output.length,width).setValues(output);
+ if(previous>output.length)sheet.getRange(output.length+2,1,previous-output.length,width).clearContent();
 }
 function refreshBeagu2026SchoolCulture(snapshot){
  // An older standalone clock trigger passes an Apps Script event argument.
@@ -133,7 +134,9 @@ function refreshBeagu2026SchoolCulture(snapshot){
     const offices=c.offices.map(j=>String(r[j]||"").trim()).filter(Boolean);
     const name=mbti26_norm(r[c.school]);
     const office=offices.length===1?mbti26_office(offices[0]):"";
-    const schoolMatches=schools.get([region,office,name].join("|"))||[];
+    const overseas=offices.length===1&&typeof beagu26OverseasNoOfficeMatches==="function"
+      ?beagu26OverseasNoOfficeMatches(directory,region,offices[0],r[c.school]):null;
+    const schoolMatches=overseas||schools.get([region,office,name].join("|"))||[];
     if(!region||!name||!office||offices.length!==1||schoolMatches.length!==1){
       const reason=offices.length!==1?"교육지원청 미선택 또는 중복":
        !region||!name?"지역 또는 학교명 없음":schoolMatches.length>1?"중복 학교명·지원청":"학교 MASTER 미매칭";

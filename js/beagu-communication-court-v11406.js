@@ -12,8 +12,10 @@ var home=links.find(function(a){return a.getAttribute('href')==='index.html';});
 var compare=links.find(function(a){return a.getAttribute('href')==='statistics.html';});
 var play=links.find(function(a){return a.getAttribute('href')==='games.html';});
 var challenge=links.find(function(a){return a.getAttribute('href')==='challenge.html';});
-var community=links.find(function(a){return a.classList.contains('beagu-community-link');});
+var community=links.find(function(a){return a.classList.contains('beagu-community-link')||a.getAttribute('href')==='https://www.youtube.com/@CaribeManatee/community';});
+if(!community){community=document.createElement('a');community.href='https://www.youtube.com/@CaribeManatee/community';community.className='beagu-community-link';community.target='_blank';community.rel='noopener noreferrer';nav.appendChild(community);links.push(community);}
 var brand=inner.querySelector(':scope > a.beagu-unified-brand');
+if(brand&&!brand.classList.contains('beagu-wordmark')){brand.classList.add('beagu-wordmark');brand.classList.remove('mbti-brand');brand.setAttribute('aria-label','배구지수 BAEGUINDEX 홈으로 이동');var word=document.createElement('span');word.className='beagu-unified-name';word.textContent='BAEGU';var accent=document.createElement('span');accent.className='beagu-unified-name-accent';accent.textContent='INDEX';word.append(accent);brand.replaceChildren(word);}
 if(home){home.textContent='검색';home.setAttribute('aria-label','검색 · 홈');if(brand)brand.setAttribute('href',home.getAttribute('href'));}
 if(compare)compare.textContent='비교';
 if(play){play.textContent='플레이';play.classList.remove('beagu-human-nav-extra');}
@@ -49,10 +51,10 @@ function mobileMenu(){
 // v1.20.02: launcher motion only; no changes to authentication or content visibility.
 if(/^(?:|index\.html|search\.html|search-lv1\.html|school-report\.html|statistics\.html|games\.html|challenge\.html|culture-reports\.html|faq\.html|about\.html|ai-guide\.html|levels\.html|research\.html|methodology\.html|survey\.html|release-policy\.html|school-culture\.html|work-environment\.html|democratic-culture\.html|arcade-history\.html)$/i.test(location.pathname.split('/').pop()||'')){document.body.dataset.beaguMotion='v1';if(!document.body.classList.contains('beagu-minimal-home'))document.body.dataset.beaguHomeTheme='v1';}
 var minimalHome=document.body.classList.contains('beagu-minimal-home');
-function compact(){return minimalHome||narrow.matches;}
-var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-controls',nav.id);
+function compact(){return true;}
+var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-label','메뉴 열기');toggle.setAttribute('aria-controls',nav.id);
 inner.insertBefore(toggle,nav);
-function setOpen(open){toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('beagu-nav-collapsed',!open&&compact());}
+function setOpen(open){toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');nav.classList.toggle('beagu-nav-collapsed',!open&&compact());}
 function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
 function close(restoreFocus){if(!compact()||!isOpen())return;setOpen(false);if(restoreFocus)toggle.focus();}
 function sync(){var active=document.activeElement,focusWasInNav=nav.contains(active),focusWasOnToggle=active===toggle;mobileMenu();var badge=inner.querySelector(':scope > .beagu-level-state-container');inner.classList.toggle('beagu-nav-compact',compact());if(minimalHome){if(badge&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);if(toggle.nextElementSibling!==nav)inner.insertBefore(toggle,nav);if(badge&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);if(nav!==inner.lastElementChild)inner.appendChild(nav);if(badge&&toggle.nextElementSibling!==badge)inner.insertBefore(toggle,badge);}else if(compact()&&inner.firstElementChild!==toggle)inner.prepend(toggle);if(badge){if(!minimalHome&&compact()){if(badge!==inner.lastElementChild)inner.appendChild(badge);}else if(!minimalHome&&!compact()&&nav.nextElementSibling!==badge)nav.after(badge);if(badge.contains(active)&&document.activeElement!==active)active.focus();}if(compact()&&badge&&toggle.nextElementSibling!==badge)inner.insertBefore(toggle,badge);toggle.hidden=!compact();setOpen(!compact());if(compact()&&focusWasInNav)toggle.focus();else if(!compact()&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]:not(.beagu-human-nav-extra)')||nav.querySelector('a[href]:not(.beagu-human-nav-extra)'))?.focus();}
@@ -63,14 +65,28 @@ document.addEventListener('click',function(e){if(!header.contains(e.target))clos
 header.addEventListener('focusout',function(e){if(e.relatedTarget&&!header.contains(e.relatedTarget))close(false);});
 nav.addEventListener('click',function(e){if(!e.target.closest('a[href]'))return;
 // Let the native anchor activation finish before hiding its ancestor or moving focus.
-if(minimalHome){setTimeout(function(){close(nav.contains(document.activeElement));},0);return;}
-close(nav.contains(document.activeElement));});
+setTimeout(function(){close(nav.contains(document.activeElement));},0);});
 if(narrow.addEventListener)narrow.addEventListener('change',sync);else if(narrow.addListener)narrow.addListener(sync);
 sync();
+if(!inner.querySelector(':scope > .beagu-level-state-container')){var badgeContainer=document.querySelector('.beagu-level-state-container');if(badgeContainer){inner.insertBefore(badgeContainer,nav);sync();}}
 })();
 (function(){
 'use strict';var input=document.getElementById('beagu-qna-search');if(!input)return;
 var count=document.getElementById('beagu-qna-count');
 function filter(){var q=input.value.trim().toLocaleLowerCase('ko');var n=0;Array.from(document.querySelectorAll('[data-beagu-qna]')).forEach(function(e){var match=!q||e.textContent.toLocaleLowerCase('ko').includes(q);e.hidden=!match;if(match)n++;});if(count)count.textContent=n+'개 질문';}
 input.addEventListener('input',filter);document.addEventListener('beagu-qna-updated',filter);filter();
+})();
+/* Fixed light presentation: ignore old saved preferences and OS color mode.
+   Reuse the existing same-origin stylesheet media normalization; no new requests. */
+(function(){
+'use strict';
+var root=document.documentElement,mode='light',originals=new WeakMap();
+function setMedia(media){if(!media)return;var original=originals.get(media)||media.mediaText;if(!/prefers-color-scheme\s*:/i.test(original))return;originals.set(media,original);var next=original.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi,function(_,color){return color.toLowerCase()===mode?'(min-width: 0px)':'(max-width: 0px) and (min-width: 1px)';});try{if(media.mediaText!==next)media.mediaText=next;}catch(_){}}
+function scanRules(rules){for(var i=0;i<rules.length;i++){var rule=rules[i];if(rule.media)setMedia(rule.media);try{if(rule.styleSheet)scanSheet(rule.styleSheet);else if(rule.cssRules)scanRules(rule.cssRules);}catch(_){}}}
+function scanSheet(sheet){try{setMedia(sheet.media);scanRules(sheet.cssRules);}catch(_){}}
+function apply(){root.dataset.beaguTheme=mode;root.dataset.beaguThemePreference=mode;root.style.colorScheme=mode;for(var i=0;i<document.styleSheets.length;i++)scanSheet(document.styleSheets[i]);document.querySelectorAll('.beagu-theme-setting').forEach(function(row){row.remove();});}
+apply();
+document.addEventListener('DOMContentLoaded',apply,{once:true});
+document.addEventListener('load',function(e){if(e.target?.matches?.('link[rel="stylesheet"]')&&e.target.sheet)scanSheet(e.target.sheet);},true);
+window.addEventListener('pageshow',apply);
 })();

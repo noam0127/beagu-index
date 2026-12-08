@@ -10,6 +10,7 @@
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
  let requestedLevel=0,rebindRequested=false,busy=false,lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
+ let authRevision=0,clearingRejectedSession=false;
  const el=(tag,cls,text)=>{
   const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;
  };
@@ -42,6 +43,7 @@
    <button type="submit" id="beaguParticipationSubmit">Lv.1 인증</button>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
+  <button id="beaguParticipationRetry" type="button" hidden>인증 다시 확인</button>
   <nav class="beagu-participation-links" aria-label="참여 및 승급">
    <a id="beaguParticipationGetLv1" href="${survey}" target="_blank" rel="noopener noreferrer">Lv.1 참여코드 받기</a>
    <a id="beaguParticipationGetLv2" href="challenge.html">Lv.2 참여코드 받기</a>
@@ -56,6 +58,7 @@
  const code=modal.querySelector('#beaguParticipationCode');
  const submit=modal.querySelector('#beaguParticipationSubmit');
  const message=modal.querySelector('#beaguParticipationMessage');
+ const retry=modal.querySelector('#beaguParticipationRetry');
  const detail=modal.querySelector('#beaguParticipationDetail');
  const tierText=modal.querySelector('#beaguParticipationTier');
  const toggle=modal.querySelector('#beaguParticipationToggle');
@@ -75,6 +78,7 @@
  const labelFor=n=>n>=2?'♛ Lv.2 · 챌린지 달성':n>=1?'✓ Lv.1 · 설문 참여 완료':'참여코드 입력';
  function stored(){try{return localStorage.getItem(KEY)||''}catch(_){return ''}}
  function paint(level){
+  retry.hidden=true;
   lastLevel=level;
   const text=labelFor(level);
   const accountLevel=level===2&&verifiedAccount===3?3:level;
@@ -110,6 +114,14 @@
   if(level>=1){
    tierText.textContent=text;
   }
+ }
+ function paintVerificationProblem(){
+  heading.textContent='인증 상태 확인';
+  description.hidden=true;description.textContent='';
+  detail.hidden=false;tierText.textContent='저장된 인증 확인 필요';
+  form.hidden=true;retry.hidden=false;
+  modal.querySelector('#beaguParticipationChallengeLink').hidden=true;
+  message.textContent='서버 연결이 원활하지 않습니다. 기존 인증을 유지한 채 다시 확인해 주세요.';
  }
  function close(){
   rebindRequested=false;requestedLevel=0;
@@ -179,30 +191,50 @@
  }
  async function verifyCurrent(){
   const token=stored();
-  if(!token)return;
+  const revision=authRevision;
+  if(!token)return 'missing';
   try{
    const result=await request('verify',{},token);
-   if(stored()!==token)return;
-   if(Number(result.level)<1||Number(result.level)>2)throw Error('INVALID_LEVEL');
-   verifiedToken=token;verifiedLevel=Number(result.level);verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3&&verifiedLevel===2?3:verifiedLevel;
+   if(stored()!==token||revision!==authRevision)return 'changed';
+   const level=Number(result.level);
+   if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
+   verifiedToken=token;verifiedLevel=level;verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3&&verifiedLevel===2?3:verifiedLevel;
    // The level-state module also rechecks on every route/focus.
-   if(!modal.hidden)paint(Number(result.level));
+   if(!modal.hidden){message.textContent='';paint(level);}
+   return 'verified';
   }catch(e){
+   // A late error belongs only to the session that was checked.
+   if(stored()!==token||revision!==authRevision){
+    // The shared badge may already have removed this same rejected session.
+    // An explicit logout or another tab's identity change still cancels the attempt.
+    if((e.status===401||e.status===403)&&!stored()&&verifiedLevel===0&&revision===authRevision)return 'invalid';
+    return 'changed';
+   }
    if(e.status===401||e.status===403){
-    if(stored()!==token)return;
     try{localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
     verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;
-    window.dispatchEvent(new Event('beagu:level-state-change'));
+    clearingRejectedSession=true;
+    try{window.dispatchEvent(new Event('beagu:level-state-change'));}
+    finally{clearingRejectedSession=false;}
+    if(!modal.hidden){
+     paint(0);
+     message.textContent=e.status===403?'열람 권한이 확인되지 않습니다. 참여코드를 다시 입력해 주세요.':
+      '인증이 만료되었거나 해제되었습니다. 참여코드를 다시 입력해 주세요.';
+    }
+    return stored()?'changed':'invalid';
    }
-   if(stored()===token){verifiedToken='';verifiedLevel=null;verifiedProvisional=null;verifiedAccount=0;lastLevel=0;}
-   if(!modal.hidden){
-    if(e.status===401||e.status===403)paint(0);
-    message.textContent=e.status===401||e.status===403?
-      '인증이 만료되었거나 해제되었습니다. 참여코드를 다시 입력해 주세요.':
-      '서버 연결이 원활하지 않습니다. 기존 인증을 유지한 채 다시 확인해 주세요.';
-   }
+   verifiedToken='';verifiedLevel=null;verifiedProvisional=null;verifiedAccount=0;lastLevel=0;
+   if(!modal.hidden)paintVerificationProblem();
+   return 'unavailable';
   }
  }
+ retry.addEventListener('click',async()=>{
+  if(busy||retry.disabled)return;
+  retry.disabled=true;message.textContent='인증 상태 확인 중…';
+  // Badge and page recovery share this concurrent verification, not a cached grant.
+  window.dispatchEvent(new Event('beagu:level-state-change'));
+  try{await verifyCurrent();}finally{retry.disabled=false;}
+ });
  badge.setAttribute('role','button');
  badge.addEventListener('click',e=>{e.preventDefault();open()});
  badge.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();open()}});
@@ -294,11 +326,14 @@
  }
  async function authenticate(code,submit,message){
   if(busy)return;
-  const startToken=stored();
+  const revision=authRevision;
+  let startToken=stored();
   if(startToken&&(verifiedToken!==startToken||verifiedLevel===null)){
    busy=true;submit.disabled=true;message.textContent='인증 상태 확인 중…';
-   try{await verifyCurrent();}finally{busy=false;submit.disabled=false;}
-   if(stored()!==startToken||verifiedToken!==startToken||verifiedLevel===null){message.textContent='인증 상태를 확인할 수 없습니다. 다시 시도하세요.';return;}
+   let outcome;
+   try{outcome=await verifyCurrent();}finally{busy=false;submit.disabled=false;}
+   if(outcome==='invalid'&&!stored())startToken='';
+   else if(stored()!==startToken||verifiedToken!==startToken||verifiedLevel===null){message.textContent='인증 상태를 확인할 수 없습니다. 다시 시도하세요.';return;}
   }
   const minimum=verifiedLevel??0;
   const targetLevel=requestedLevel;
@@ -320,6 +355,7 @@
    const level=Number(checked.level);
    if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
    if(stored()!==startToken)return;
+   if(revision!==authRevision)return;
    if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
    if(targetLevel===1&&level<1){message.textContent='Lv.1 참여코드를 확인해 주세요.';return;}
    if(rebinding&&(level!==2||checked.provisional!==false)){message.textContent='개인 Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
@@ -334,6 +370,12 @@
    verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
    message.textContent='';paint(level);
    if(!modal.hidden)close();
+   // Commit the server-verified identity to every page before optional cleanup or celebration.
+   // Neither an old logout request nor a welcome dialog may hold a successful login hostage.
+   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{
+    detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true,firstLevelUp:false,...(targetLevel?{targetLevel}:{})}
+   }));
+   window.dispatchEvent(new Event('beagu:level-state-change'));
    if(startToken&&startToken!==result.token)try{await request('logout',{},startToken)}catch(_){}
    let firstLevelUp=false;
    if(welcomeCapable&&level===2&&checked.provisional===false&&stored()===result.token){
@@ -344,12 +386,6 @@
     }catch(_){/* Optional celebration never prevents successful authentication. */}
    }
    if(stored()!==result.token)return;
-   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{
-    // A celebration grant must be explicitly issued once by the server for a stable personal identity.
-    // Missing grant (including legacy servers and shared codes) is intentionally silent.
-    detail:{token:result.token,level,accountLevel:checked.accountLevel??level,provisional:checked.provisional===true,firstLevelUp,...(targetLevel?{targetLevel}:{})}
-   }));
-   window.dispatchEvent(new Event('beagu:level-state-change'));
    if(document.body.classList.contains('beagu-page-search')){
     const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);
    }
@@ -388,9 +424,19 @@
  window.addEventListener('beagu:level-state-updated',event=>{
   const n=event.detail?.level;
   if(Number.isInteger(n)&&n>=0&&n<=2){verifiedToken=stored();verifiedLevel=n;verifiedProvisional=typeof event.detail?.provisional==='boolean'?event.detail.provisional:null;verifiedAccount=n===2&&event.detail?.accountLevel===3?3:n;paint(n);handleChallengeEntry(n);}
-  else {if(verifiedToken!==stored()){verifiedLevel=null;verifiedToken='';verifiedProvisional=null;verifiedAccount=0;}badge.textContent=event.detail?.status==='checking'?'확인 중':'확인 불가';}
+  else {
+   if(verifiedToken!==stored()||event.detail?.status==='error'){verifiedLevel=null;verifiedToken='';verifiedProvisional=null;verifiedAccount=0;}
+   badge.textContent=event.detail?.status==='checking'?'확인 중':'확인 불가';
+   if(event.detail?.status==='error'&&stored()&&!modal.hidden)paintVerificationProblem();
+  }
  });
  window.addEventListener('beagu:participation-open',open);
+ window.addEventListener('beagu:participation-logged-out',event=>{
+  if(!clearingRejectedSession&&event.detail?.status!==401&&event.detail?.status!==403)++authRevision;
+ });
+ window.addEventListener('storage',event=>{
+  if(event.storageArea===localStorage&&(event.key===KEY||event.key===null))++authRevision;
+ });
  const level=Number(badge.dataset.level);
  if(Number.isInteger(level)&&level>=0&&level<=2){verifiedToken=stored();verifiedLevel=level;verifiedProvisional=badge.dataset.provisional==='true'?true:badge.dataset.provisional==='false'?false:null;verifiedAccount=level===2&&badge.dataset.accountLevel==='3'?3:level;paint(level);handleChallengeEntry(level);}
  else if(!stored()){verifiedLevel=0;paint(0);handleChallengeEntry(0);}

@@ -158,3 +158,18 @@ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-i
 body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:has(>.beagu-honor-history-list-slot:not([hidden]))>.beagu-game-medals:not([hidden]){
   max-width:calc(3 * var(--top10-award-w) + 2px);
 }
+
+/* Desktop TOP10 hover contrast. */
+@media(min-width:769px) and (hover:hover) and (pointer:fine){
+ body.beagu-page-home #beaguInterest[data-interest-home="true"]{--top10-hover:#e8f0fc;--top10-ink:#172c48;--top10-muted:#52647b;--top10-rank:#2054b6;--top10-up:#b42318;--top10-down:#2457ae}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within){background:var(--top10-hover)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item>.beagu-interest-link:is(:hover,:focus-visible,:active){background:transparent!important;color:var(--top10-ink)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within) .beagu-interest-school strong{color:var(--top10-ink)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within) .beagu-interest-school small{color:var(--top10-muted)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within) .beagu-interest-rank{color:var(--top10-rank)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within) .beagu-interest-change:is(.new,.up){color:var(--top10-up)!important}
+ body.beagu-page-home #beaguInterest[data-interest-home="true"] .beagu-interest-item:is(:hover,:focus-within) .beagu-interest-change.down{color:var(--top10-down)!important}
+}
+@media(min-width:769px) and (hover:hover) and (pointer:fine) and (prefers-color-scheme:dark){
+ body.beagu-page-home #beaguInterest[data-interest-home="true"]{--top10-hover:#344e70;--top10-ink:#f1f5ff;--top10-muted:#c5d5e8;--top10-rank:#b4d1ff;--top10-up:#ffaaa4;--top10-down:#a9c9ff}
+}

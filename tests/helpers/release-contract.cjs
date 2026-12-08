@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const {normalizeScriptCacheKey}=require('./script-cache-contract.cjs');
 const MILESTONES=Object.freeze({
   "manualEditionLv2": "v1.12.09",
   "registeredEditionLv1": "v1.29.05",
@@ -75,10 +76,14 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ if(game&&h.includes('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"'))h=reverseExact(h,[['js/beagu-honor-ui-v12311.js?v=hp20261207recovery"','js/beagu-honor-ui-v12311.js?v=12312-r9"']]);
+ // Only reverse the reviewed exact R1 school-card cache token on the home surface.
+ if(!game&&compare(v,'v1.31.03')>=0){for(const key of ['13103-card-r1','13103-card-r4','1320401-context','13104-r3']){const from='js/school-search-card-v1.js?v='+key+'"';if(h.includes(from))h=reverseExact(h,[[from,'js/school-search-card-v1.js?v=1280401"']]);}}
  if(!game&&hasFeature('compactSurveyCardMetadata',v))h=reverseExact(h,[
   ['js/school-search-card-v1.js?v=1280401"','js/school-search-card-v1.js?v=12312"'],
   ['styles/beagu-honor-v12311.css?v=1280401-medal"','styles/beagu-honor-v12311.css?v=12311"']
  ]);
+ if(!game&&hasFeature('shiningCourtPresentation',v))h=normalizeScriptCacheKey(h,'js/beagu-honor-ui-v12311.js','12603-r3');
  if(!game&&hasFeature('shiningCourtPresentation',v))h=reverseExact(h,[
   ['js/beagu-honor-core-v12310.js?v=12603-r3"','js/beagu-honor-core-v12310.js?v=12311-core-r5"'],
   ['js/beagu-honor-ui-v12311.js?v=12603-r3"','js/beagu-honor-ui-v12311.js?v=12312-r9"']
@@ -115,9 +120,50 @@ const FREE_COURT_REVERSE=Object.freeze([
     "PC J 스파이크, K/Shift 대시"
   ]
 ]);
-function stripFreeCourt(h,p,v){return p==='teacher-volleyball.html'&&compare(v,'v1.25.01')>=0?reverseExact(h,FREE_COURT_REVERSE):h;}
+function stripFreeCourt(h,p,v){
+ if(p!=='teacher-volleyball.html'||compare(v,'v1.25.01')<0)return h;
+ // v1.33.02 only restores the reviewed spike HUD presentation to its published baseline.
+ if(compare(v,'v1.33.02')>=0)h=reverseExact(h,require('./volley-mobile-spike-reviewed-delta-v13302.json'));
+ // Exact reviewed feature hunks preserve the unchanged historical gameplay/auth contracts.
+ if(compare(v,'v1.33.00')>=0)h=reverseExact(h,require('./volley-special-reviewed-delta.json'));
+ // Reverse only the reviewed gravity and matching help text before the original exact-byte check.
+ if(compare(v,'v1.32.14')>=0)h=reverseExact(h,[
+  ['      // Constant gravity accelerates the fall from the apex through landing.\n      p.vy+=.49;\n','      // Low gravity in the top 36px creates hang time without permanent hovering.\n      p.vy+=p.y-ceiling<36?.14:.40;\n'],
+  ['위쪽 터치 시 빠른 점프 · 중력 낙하 · 공중 좌우 이동 · 화면을 누른 채 이동하면','위쪽 터치 시 빠른 점프 · 최고점 체공 · 공중 좌우 이동 · 화면을 누른 채 이동하면']
+ ]);
+ return reverseExact(h,FREE_COURT_REVERSE);
+}
 function stripHonorGame(h,p,v){h=stripFreeCourt(h,p,v);return hasFeature('schoolHonorHall',v)&&['teacher-run.html','teacher-volleyball.html'].includes(p)?reverseExact(reverseClearCourtAssets(h,'game',v),HONOR_GAME_REVERSE):h;}
-function stripTrophyHud(h,p,v){h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
+// Remove only the reviewed game-entry markup before the historical whole-file comparison.
+function priorGameLayout(html, file, version) {
+ if (compare(version, 'v1.32.12') < 0 || !html.includes('data-court-layout="arcade"')) return html;
+ const root = path.resolve(__dirname, '../..');
+ const reference = require('node:child_process').execFileSync('git', ['show', '425dff532fe09adf293f4c9695e8de4ca9ef65aa:'+file], {cwd: root, encoding: 'utf8', maxBuffer: 4*1024*1024});
+ const header = /<header class="beagu-unified-header">[\s\S]*?<\/header>/;
+ const assets = [
+  '<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">',
+  '<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">',
+  '<script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>',
+  '<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">',
+  '</head>'
+ ].join('\n');
+ const reviewed = [
+  ['<html lang="ko" data-court-layout="arcade">', '<html lang="ko">'],
+  [assets, '</head>'],
+  [fs.readFileSync(path.join(root, 'games.html'), 'utf8').match(header)[0], reference.match(header)[0]]
+ ];
+ if (html.includes('id="teacher-run-code"')) reviewed.push(
+  ['for="teacher-run-code">참여코드</label>', 'for="teacher-run-code">인증번호(참여코드)</label>'],
+  ['placeholder="참여코드를 입력하세요"', 'placeholder="발급받은 인증번호 입력"']
+ );
+ for (const [after, before] of reviewed) {
+  assert.equal(html.split(after).length, 2, 'one reviewed game-entry edit: '+after.slice(0,60));
+  html = html.replace(after, () => before);
+ }
+ return html;
+}
+
+function stripTrophyHud(h,p,v){h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
 function stripHonorHome(h,v){if(hasFeature('schoolHonorHall',v))h=reverseExact(reverseClearCourtAssets(h,'home',v),HONOR_HOME_REVERSE);return hasFeature('schoolParticipationHonor',v)?["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12310-split1\">\n","<script src=\"js/beagu-honor-core-v12310.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-data-v12311.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-ui-v12311.js?v=12310-split1\"></script>\n"].reduce(stripExact,h):h;}
 function stripTrophyHome(h,v){h=stripHonorHome(h,v);if(!hasFeature('schoolGameTrophies',v))return h;h=stripExact(h,"<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n");const block="  <script src=\"js/beagu-game-rank-reader-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12304\"></script>\n<script src=\"js/school-search-card-v1.js?v=12304\"></script>";assert.equal(h.split(block).length,2);return h.replace(block,"  <script src=\"js/school-search-card-v1.js?v=11800-ui1\"></script>");}
 function schoolTrophyServerSource(p,v){return hasFeature('schoolGameTrophies',v)&&p==='supabase/functions/arcade-leaderboard/index.ts';}
@@ -151,4 +197,4 @@ function registeredMbtiServerSource(p,v){
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
 function boundedSchoolReadServerSource(p,v){return hasFeature('boundedSchoolReads',v)&&['supabase/functions/_shared/read-admission-v12602.mjs','supabase/functions/_shared/read-reference-inflight-v12602.mjs','supabase/functions/_shared/office-directory-inflight-v12602.mjs','supabase/functions/_shared/search-housing-batch-v12602.mjs'].includes(p);}
-module.exports={boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+module.exports={normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

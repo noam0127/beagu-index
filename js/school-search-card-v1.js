@@ -75,20 +75,23 @@
   const values=publicValues.slice(0,3).filter(valid);
   return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
  }
- function meanPanel(section,publicValues,common2026,publicError,meanOverride){
+ function meanPanel(section,publicValues,common2026,publicError,meanOverride,hasRecords=false){
   const value=meanOverride===undefined?historicalMean(publicValues):valid(meanOverride)?meanOverride:null,row=el('div','glory-score-row');
   section.dataset.displayYear='average';section.setAttribute('aria-label','역대 배구지수 평균');
   section.append(el('h3','percentile-heading','평균 배구지수(2023~2025)'));
-  row.append(el('strong','glory-score',value===null?(publicError?'불러오기 실패':'자료 없음'):value.toFixed(1)+'%'));
+  row.append(el('strong','glory-score',value===null?(publicError?'불러오기 실패':hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%'));
   if(value!==null){const track=el('div','glory-track'),fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label','역대 배구지수 평균');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';track.append(fill);row.append(track);}
   section.append(row);
   return section;
  }
  function percentiles({publicValues=[],statuses=[],publicError=false,value2026=null,common2026=null,
-   status2026='unpublished',locked=false,viewerTier=null,meanOverride}={}){
+   status2026='unpublished',locked=false,viewerTier=null,meanOverride,recordedYears=[]}={}){
   const section=el('section','percentile-panel glory-percentile');
+  // Participation is a public presence flag, never a substitute score or bar.
+  const recorded=new Set((Array.isArray(recordedYears)?recordedYears:[]).map(String).filter(y=>/^(2023|2024|2025)$/.test(y)));
+  const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
   // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
-  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
+  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
   if(viewerTier===2){
    const current=!locked&&valid(value2026)?value2026:null;
    const values=[current,...[2,1,0].map(i=>valid(publicValues[i])?publicValues[i]:null)];
@@ -97,7 +100,7 @@
    section.dataset.displayYear=String(years[latest]);
    section.dataset.publishedYears=years.filter((_,i)=>values[i]!==null).slice().reverse().join(',');
    section.setAttribute('aria-label','2026~2023 배구지수 백분위');
-   meanPanel(section,publicValues,null,publicError,meanOverride);
+   meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);
    const group=el('div','glory-four-year');
    years.forEach((year,i)=>{
     const value=values[i],row=el('div','glory-year-row');
@@ -112,7 +115,7 @@
      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
      track.append(fill);
     }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
-    row.append(track,el('strong','glory-year-value',value===null?labelFor(i===0?(locked?STATES.LOCKED:status2026):publicState(statuses[3-i],publicError),i===0):value.toFixed(1)+'%'));
+    row.append(track,el('strong','glory-year-value',value===null?(i===0?labelFor(locked?STATES.LOCKED:status2026,true):historicalLabel(year,3-i)):value.toFixed(1)+'%'));
     group.append(row);
    });
    section.append(group);
@@ -120,7 +123,7 @@
   }
   const current=!locked&&viewerTier!==0&&viewerTier!==1&&valid(value2026)?value2026:null;
   const historical=viewerTier===0||viewerTier===1;
-  const fallback=viewerTier===2?[2,1,0].find(i=>valid(publicValues[i])):2;
+  const fallback=historical?[2,1,0].find(i=>valid(publicValues[i])||recorded.has(String(2023+i)))??2:2;
   const year=historical?2023+(fallback??2):2026;
   const value=historical?(valid(publicValues[fallback])?publicValues[fallback]:null):current;
   section.dataset.displayYear=String(year);
@@ -128,7 +131,7 @@
   section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
   section.append(el('h3','percentile-heading',year+' 배구지수'));
   const row=el('div','glory-score-row');
-  row.append(el('strong','glory-score',value===null?labelFor(historical?publicState(statuses[fallback??2],publicError):(locked?STATES.LOCKED:status2026),!historical):value.toFixed(1)+'%'));
+  row.append(el('strong','glory-score',value===null?(historical?historicalLabel(year,fallback):labelFor(locked?STATES.LOCKED:status2026,true)):value.toFixed(1)+'%'));
   if(value!==null){
    const track=el('div','glory-track'),fill=el('span','glory-fill');
    track.setAttribute('role','progressbar');track.setAttribute('aria-label','배구지수 백분위');
@@ -172,12 +175,31 @@
    item.append(el('span','glory-fact-label',label),el('strong','glory-fact-value',allowed?Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix:level===0?'Lv.1+':'자료 없음'));
    facts.append(item);
   }
-  if(level>=2){
-   const item=el('div','glory-fact');item.dataset.factKey='housing_price_won';
-   item.append(el('span','glory-fact-label','공시가격'),el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)));
-   facts.append(item);
-  }
+  prependSchoolContext(facts,school,level);
   card.append(facts);
+ }
+ function prependSchoolContext(facts,school,level){
+  const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
+  if(level===2)price.dataset.factKey='housing_price_won';
+  price.append(el('span','glory-fact-label','행정동 공동주택 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
+  const section=addSchoolContext(level);
+  facts.append(price,section);
+ }
+ function addSchoolContext(level){
+  const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
+  const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
+  promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
+  const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
+  participation.append(el('span','glory-fact-label glory-context-label','20230904 참여율'));
+  if(level!==2){
+   promotion.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
+   participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
+  }else{
+   const tags=el('div','glory-context-tags');
+   promotion.append(tags,el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
+   promotion.hidden=true;participation.hidden=true;section.hidden=true;
+  }
+  section.append(promotion,participation);return section;
  }
  // Canonical card tree. Lv.0 opens the public report; authenticated tiers
  // toggle in-card details. All three tiers have identical visual structure.
@@ -238,7 +260,10 @@
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div','glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
-  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'),el('strong','beagu-mbti-text',level===0?'Lv.1+':'확인 중'));
+  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'));
+  const mbtiValue=el(level===2?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  if(level!==2){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
+  badge.append(mbtiValue);
   mbti.append(badge);
   const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
   let detail=null;
@@ -274,14 +299,14 @@
    activationEvents.set(open,event);
    try{open.click();}finally{activationEvents.delete(open);}
   });
-  actions.append(mbti,experience);
+  actions.append(mbti);
   card.append(actions);
   const points=el('div','glory-points');
   const ranked=Object.prototype.hasOwnProperty.call(school,'game_points');
   const known=Number.isSafeInteger(school.game_points)&&school.game_points>=0;
   const amount=el('strong','glory-points-value',level<1?'Lv.1+':known?school.game_points.toLocaleString('ko-KR')+' P':ranked?'자료 없음':'—');
   if(level>=1&&!ranked)amount.dataset.schoolGamePoints=String(school.school_id);
-  points.append(el('span','glory-points-label','🏆 학교 누적 게임포인트'),amount);
+  points.append(el('span','glory-points-label','🏆 학교 누적 게임포인트'),amount,experience);
   card.append(points,el('div','glory-record-years'));
   updateRecordedYears(card,[]);
   if(detail)card.append(detail);
@@ -289,5 +314,5 @@
   window.BeaguGameRankUI?.card(card);
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
 })();

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {createRequire} from 'node:module';
 const source=readFileSync('teacher-volleyball.html','utf8');
 assert.doesNotMatch(source,/id="volley-joystick"|id="volley-spike"|id="volley-dash"|id="volley-mobile-jump"/);
 assert.doesNotMatch(source,/id="volley-attack"/);assert.match(source,/attackPointer=event.pointerId;requestSpike\(\)/);
@@ -9,7 +10,7 @@ assert.match(source,/\["pointercancel","lostpointercapture"\]/);assert.match(sou
 assert.match(source,/state\.spikeBufferFrames=SPIKE_BUFFER/);
 assert.match(source,/state\.dashCooldownFrames=DASH_COOLDOWN/);
 assert.match(source,/const vertical=hasPlayerWings\(\)&&canPlayerJump\(\)\?inputY:0/);
-assert.match(source,/impactSpeed >= AUTO_SPIKE_SPEED\|\|state\.spikeBufferFrames>0\|\|charged/);
+assert.match(source,/impactSpeed >= AUTO_SPIKE_SPEED\|\|state\.spikeBufferFrames>0/);
 const w={};vm.runInNewContext(readFileSync('js/volley-touch-v1.js','utf8'),{window:w,Math});
 const start=source.indexOf('  function controlPlayer(p, direction, jump, speed, jumpStrength=12.8) {'),end=source.indexOf('  function moveClones()',start);
 const ms=source.indexOf('    const flightAllowed=hasPlayerWings()&&canPlayerJump();'),me=source.indexOf('    if(currentDifficulty==="extreme"){',ms);
@@ -39,4 +40,28 @@ const dash=make('normal'),plain=make('normal');dash.state.dashFrames=8;plain.key
 const held=make('normal');held.attackPointer=1;held.keys.right=true;for(let i=0;i<20;i++){frame(held);assert.equal(held.state.dashFrames,0);assert.equal(held.state.spikeBufferFrames,19);}
 const mobile=make('normal');mobile.mobile=true;mobile.state.dashFrames=8;mobile.keys.right=true;frame(mobile);assert.equal(mobile.state.dashFrames,0);
 const pc=make('normal');pc.keys.right=true;pc.keys.jump=true;frame(pc);assert(pc.left.x>180&&pc.left.y<420);
-console.log('PASS direct touch target, jump/gravity, flight hover and expiry, shackles, mobile held attack and desktop keyboard');
+for(const difficulty of ['normal','hard','very_hard']){
+ const falling=make(difficulty);falling.keys.jump=true;
+ let apex=420,previousVy=0,fallFrames=0,landed=false;
+ for(let i=0;i<100;i++){
+  const before=falling.left.y;
+  frame(falling);
+  apex=Math.min(apex,falling.left.y);
+  if(falling.left.y===420){assert(fallFrames>0);assert.equal(falling.left.vy,0);landed=true;break;}
+  if(falling.left.vy>0){
+   assert(Math.abs(falling.left.vy-previousVy-.49)<1e-9,'constant downward acceleration at every height');
+   assert(Math.abs(falling.left.y-before-falling.left.vy)<1e-9,'fall distance follows accumulated velocity');
+   previousVy=falling.left.vy;fallFrames++;
+  }
+ }
+ assert(landed,'jump must land within the frame budget');assert.equal(apex,264,'existing jump height');
+ assert(fallFrames>10,'gravity is integrated across the descent');
+ for(let i=0;i<5;i++){frame(falling);assert.equal(falling.left.y,420,'held jump does not retrigger');}
+ falling.keys.jump=false;frame(falling);falling.keys.jump=true;frame(falling);
+ assert(falling.left.y<420&&falling.left.vy<0,'a fresh press jumps after landing');
+}
+console.log('PASS direct touch target, constant fall acceleration, landing/rejump, flight hover and expiry, shackles, mobile held attack and desktop keyboard');
+// Reuse the existing game CI job for the contact-driven special and its real-page wiring.
+const require=createRequire(import.meta.url);
+require('./volley-diamond-special.cjs');
+require('./volley-diamond-integration.cjs');

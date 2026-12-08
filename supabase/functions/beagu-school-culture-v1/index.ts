@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {createReadAdmission,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {getEditedMbti} from '../_shared/mbti-edited-transaction.mjs';
-// Registered-edition school culture type: Lv.1 and Lv.2; axis details only Lv.2.
+// Registered-edition school culture type and axis details: Lv.2 only.
 // Never returns raw survey rows, submission counts, or unapproved observations.
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
 const origins=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
@@ -40,6 +40,8 @@ Deno.serve(async(req:Request)=>{
   if(sessionError||!session||Number(session.access_level)<1||
      !Number.isFinite(Date.parse(session.expires_at))||Date.parse(session.expires_at)<=Date.now())
    return send(origin,{error:'AUTH_REQUIRED'},401);
+  // Reject lower verified tiers before reading any school-specific payload.
+  if(Number(session.access_level)!==2)return send(origin,{error:'LEVEL_REQUIRED'},403);
   if((Number(req.headers.get('Content-Length'))||0)>1024)return send(origin,{error:'TOO_LARGE'},413);
   const input=await req.text();if(input.length>1024)return send(origin,{error:'TOO_LARGE'},413);
   let body:any;try{body=JSON.parse(input)}catch{return send(origin,{error:'INVALID_JSON'},400)}

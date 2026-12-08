@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-court-layout="browse">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -96,7 +96,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   border-radius:3px;
 }
 </style>
-  <link rel="stylesheet" href="styles/school-search-card-v1.css?v=20261123-sort-primary1">
+  <link rel="stylesheet" href="styles/school-search-card-v1.css?v=13401-readable">
   <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
@@ -107,11 +107,11 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
 <link rel="stylesheet" href="styles/beagu-auth-unified-v1.css?v=20261119-auth1">
 <script defer src="js/beagu-level-state-v1.js?v=12309-session"></script>
-<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=12302">
+<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=13100-theme-r1">
 <link rel="stylesheet" href="styles/beagu-search-compare-unity-v1.css?v=20261123-priority2">
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
-<link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=12309-session">
-<script defer src="js/beagu-participation-auth-v2.js?v=12309-session"></script>
+<link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
+<script defer src="js/beagu-participation-auth-v2.js?v=auth20261208recovery"></script>
 <link rel="stylesheet" href="styles/beagu-global-notice-v1.css?v=20261123-notice1">
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <script defer src="js/beagu-release-info-v1.js?v=11405"></script>
@@ -125,14 +125,15 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
-<script defer src="js/beagu-communication-court-v11406.js?v=11800-ui1"></script>
-<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=12011">
+<script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">
 <link rel="stylesheet" href="styles/beagu-intuitive-court-v11509.css?v=11509">
-<link rel="stylesheet" href="styles/beagu-region-explore-v11510.css?v=11510">
+<link rel="stylesheet" href="styles/beagu-region-explore-v11510.css?v=region-feedback-20261207">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
-<link rel="stylesheet" href="styles/beagu-aligned-heroes-v1290900.css?v=1290900">
+<link rel="stylesheet" href="styles/beagu-aligned-heroes-v1290900.css?v=13109-adaptive-heroes">
+<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 </head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -180,13 +181,13 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </section>
   
 <section id="regionPanel" class="beagu-region-explore" role="tabpanel" aria-labelledby="regionTab">
-  <div class="field-group"><label class="field-label" for="regionSelect">1. 시도 선택</label>
+  <div class="field-group"><label class="field-label" for="regionSelect">시도 선택</label>
     <select id="regionSelect" class="region-select">
       <option value="">17개 시도·재외한국학교 선택</option>
       <option>서울</option><option>부산</option><option>대구</option><option>인천</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>경기</option><option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option><option value="재외한국학교">재외한국학교</option>
     </select>
   </div>
-  <div class="field-group"><label class="field-label" for="officeSelect">2. 교육지원청 / 국가 선택</label>
+  <div class="field-group"><label class="field-label" for="officeSelect">교육지원청 또는 국가 선택</label>
     <select id="officeSelect" class="region-select" disabled><option value="">시도를 먼저 선택하세요</option></select>
   </div>
   
@@ -194,10 +195,10 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   <div class="beagu-search-sort beagu-public-sort">
      <label for="publicSort">정렬 기준</label>
      <div class="beagu-sort-controls">
-       <select id="publicSort" aria-describedby="publicSortLevelHelp"><optgroup label="학교 기본정보"><option value="address">주소</option><option value="school_name">학교명</option></optgroup><optgroup label="이용자 반응"><option value="like_count">좋아요 수</option></optgroup><optgroup label="🔒 Lv.1 전용 정렬"><option value="beagu_percentile_2026" disabled>🔒 2026 배구지수</option><option value="beagu_percentile_mean" disabled>🔒 평균 배구지수</option><option value="student_count" disabled>🔒 학생수</option><option value="junior_teacher_ratio" disabled>🔒 2정교사비</option><option value="male_teacher_ratio" disabled>🔒 남교사비</option><option value="game_points" disabled>🔒 포인트순</option><option value="view_count" disabled>🔒 조회수</option></optgroup><optgroup label="🔒 Lv.2 전용 정렬"><option value="housing_price_won" disabled>🔒 공동주택 평균 공시가격</option></optgroup></select>
+       <select id="publicSort" aria-describedby="publicSortLevelHelp"><optgroup label="학교 기본정보"><option value="address">주소</option><option value="school_name">학교명</option></optgroup><optgroup label="이용자 반응"><option value="like_count">좋아요 수</option></optgroup><optgroup label="🔒 Lv.1 전용 정렬"><option value="beagu_percentile_2026" disabled>🔒 2026 배구지수</option><option value="beagu_percentile_mean" disabled>🔒 평균 배구지수</option><option value="student_count" disabled>🔒 학생수</option><option value="junior_teacher_ratio" disabled>🔒 2정교사비</option><option value="male_teacher_ratio" disabled>🔒 남교사비</option><option value="september_participation_rate" disabled>🔒 0904 참여율 (Lv.2)</option><option value="promotion_designation" disabled>🔒 승진 가산점 (Lv.2)</option><option value="game_points" disabled>🔒 포인트순</option><option value="view_count" disabled>🔒 조회수</option></optgroup><optgroup label="🔒 Lv.2 전용 정렬"><option value="housing_price_won" disabled>🔒 공동주택 평균 공시가격</option></optgroup></select>
        <button id="publicSortDirection" class="beagu-sort-direction" type="button" aria-label="현재 오름차순, 내림차순으로 전환" title="현재 오름차순 · 클릭하면 내림차순">↑</button>
      </div>
-     <p id="publicSortLevelHelp" class="beagu-public-sort-help beagu-sort-level-prompt"><span aria-hidden="true">🔒</span> Lv.1 정렬 7종 · Lv.2 정렬 1종 추가 <a href="search-lv1.html" id="beaguSortUpgrade">레벨업 →</a></p>
+     <p id="publicSortLevelHelp" class="beagu-public-sort-help beagu-sort-level-prompt"><span aria-hidden="true">🔒</span> Lv.1 정렬 7종 · Lv.2 정렬 3종 추가 <a href="search-lv1.html" id="beaguSortUpgrade">레벨업 →</a></p>
    </div>
 </section>
 <div id="resultCount" class="result-count" aria-live="polite"></div>
@@ -221,8 +222,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/beagu-region-explore-v11510.js?v=11510"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=12309-session"></script>
+<script src="js/beagu-region-explore-v11510.js?v=region-feedback-20261207"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
@@ -233,14 +234,14 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="js/beagu-honor-core-v12310.js?v=12603-r3"></script>
 <script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=12603-r3"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=hp20261207recovery"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=12902-lv1"></script>
-  <script src="js/public-school-basics-2026-v1.js?v=11700-priority"></script>
+<script src="js/school-search-card-v1.js?v=20261208-overseas-history"></script>
+  <script src="js/public-school-basics-2026-v1.js?v=13401-readable"></script>
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
-  <link rel="stylesheet" href="styles/school-likes-v1.css?v=1290711-touch-guide">
-<script src="js/school-likes-v1.js?v=1290711-touch-guide"></script>
+  <link rel="stylesheet" href="styles/school-likes-v1.css?v=13100-theme-r1">
+<script src="js/school-likes-v1.js?v=13100-theme-r1"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script>
   const searchInput = document.getElementById('searchInput');
@@ -353,14 +354,15 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   };
 
   let publicParticipationByYear={};
-  const participationReady=window.BeaguHonorUI.readPublicHistory()
+  function loadPublicParticipation(){return window.BeaguHonorUI.readPublicHistory()
     .then(data=>{
       const index=data?.schoolIdsByYear;
       if(!index||!['2023','2024','2025'].every(y=>Array.isArray(index[y])&&
         index[y].every(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id))))return;
       publicParticipationByYear=Object.fromEntries(
         ['2023','2024','2025'].map(y=>[y,new Set(index[y])]));
-    }).catch(error=>{console.warn('학교별 조사 기록 조회 실패, 기존 공개 자료만 표시',error)});
+    }).catch(error=>{console.warn('학교별 조사 기록 조회 실패, 기존 공개 자료만 표시',error)});}
+  const participationReady=loadPublicParticipation();
     let percentileIndex = new Map();
   let percentileLoadError = false, percentileStaticLoaded = false;
   const percentileReady = fetch('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1', {cache:'default'})
@@ -409,6 +411,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const value2026=public2026.get(String(school.school_id))??null;
     return BeaguSchoolSearchCard.percentiles({
       publicValues:BeaguPublic.values(row),
+      recordedYears:['2023','2024','2025'].filter(y=>publicParticipationByYear[y]?.has(String(school.school_id))),
       statuses:row?.statuses || [],
       publicError:percentileLoadError,
       value2026,
@@ -471,7 +474,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     });
     const generation=searchSerial;
     const basicsCards=[...results.querySelectorAll('.school-card')];
-    for(const c of basicsCards){const old=c.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);window.BeaguPublicSchoolBasics2026.render(host,null);}}
+    for(const c of basicsCards){const old=c.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);window.BeaguPublicSchoolBasics2026.render(host,null,false,true);}}
     void window.BeaguPublicSchoolBasics2026.load(schools.map(s=>String(s.school_id))).then(data=>{
       if(generation!==searchSerial)return;
       for(const c of basicsCards)if(c.isConnected)window.BeaguPublicSchoolBasics2026.render(c.querySelector('.public-official-basics'),data[c.dataset.schoolId]);
@@ -481,7 +484,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     void window.BeaguSchoolGamePoints?.refreshCards(results);
   }
 
-  async function loadSchools(resetPage=true,explicitEnter=false) {
+  async function loadSchools(resetPage=true,explicitEnter=false,retryPublicHistory=true) {
     if(resetPage||!Number.isSafeInteger(page)||page<0||page>500)page=0;
     const keyword=mode==='school' ? searchInput.value.trim() : '';
     const region=mode==='region' ? regionSelect.value : '';
@@ -496,6 +499,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     window.BeaguRegionExplore.loading(results);
     const loadingTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
+    const historyReady=retryPublicHistory?loadPublicParticipation():participationReady;
     try {
       // 학교명 검색은 기본 가나다순, 지역 검색은 선택한 정렬을 서버에 적용합니다.
       if(mode==='region'&&!['address','school_name','like_count'].includes(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
@@ -539,7 +543,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       perfSucceeded=true;
       void (async()=>{
         const [base,latest]=await Promise.allSettled([
-          Promise.all([percentileReady,participationReady]),readPublic2026(list)
+          Promise.all([percentileReady,historyReady]),readPublic2026(list)
         ]);
         if(token!==searchSerial)return;
         if(base.status==='rejected')console.warn('공개 연도 정보 확인 실패',base.reason);
@@ -608,7 +612,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if([...publicSort.options].some(o=>o.value===back.sort))publicSort.value=back.sort;
     sortDirection=back.direction;syncSortDirection();page=back.page;
     void loadSchools(false).then(()=>honorReturn.restoreScroll(back));
-  }else if(homeSearchQuery)void loadSchools(true);
+  }else if(homeSearchQuery)void loadSchools(true,false,false);
 </script>
 <script>
   (() => {
@@ -697,7 +701,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     }
   })();
 </script>
-<script src="js/visit-stats.js?v=12313"></script>
+<script src="js/visit-stats.js?v=visitref20261208"></script>
 <script src="js/search-telemetry-v1.js?v=12300-load2"></script>
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 

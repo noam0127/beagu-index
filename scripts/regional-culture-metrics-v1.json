@@ -1,0 +1,2303 @@
+{
+  "schema": "beagu.regional-culture-metrics.v1",
+  "version": "2026-12-07",
+  "purpose": "시도별 공개 요약을 만드는 비공개 집계 작업용 문항 정의. 원응답·학교별 결과는 포함하지 않음.",
+  "sources": [
+    "js/historical-original-questions.js",
+    "js/historical-questionnaire-choices.js",
+    "js/2026-questionnaire-options-v1.2.js",
+    "책집필 연구 v2.14: 2025~2026 있다/없다 8개 대응 문항"
+  ],
+  "aggregation": {
+    "unit": "school_balanced_positive_response_percentage",
+    "schoolFormula": "100 * count(positiveOptions) / count(validOptions)",
+    "regionFormula": "해당 문항의 유효 응답이 있는 각 학교 비율의 비가중 산술평균",
+    "displayUnit": "학교별 응답 비율의 평균",
+    "minimumSchools": 10,
+    "rareOutcomeRule": "해당 지역과 비교지역 모두 유효 학교 10개·유효 응답 10건 이상이며 분자에 기여한 학교와 비분자에 기여한 학교가 각각 3개 이상인 요약만 공개한다. 학교별 값은 공개하지 않는다.",
+    "sourceCohortRequired": true,
+    "sourceCohortNote": "문항 연도·시즌을 검증한 응답만 집계한다. 시즌 혼합 원장의 모든 숫자를 해당 연도 응답으로 간주하지 않는다.",
+    "sameSchoolPanel": false,
+    "nonAnswerRule": "빈칸, 미등록 값, 기타 자유입력, 모름·판단불가·비해당은 분모에서 제외한다. validOptions에 명시된 실질적 중간·조건부 답변은 분모에 포함한다.",
+    "historicalRule": "연도별 지역-비교지역 차이를 각각 구한다. related_topic인 지표는 차이 방향의 반복만 설명하고 수치의 연속 변화·동등척도·동일학교 변화로 해석하지 않는다.",
+    "responseVsSchoolRule": "개인 응답 비율이나 해당 관행 학교 비율로 바꿔 부르지 않는다. 학교별 비율을 평균한 수치라는 집계 단위를 유지한다.",
+    "minimumValidResponses": 10,
+    "minimumSchoolsWithPositiveResponses": 3,
+    "minimumSchoolsWithNonPositiveResponses": 3,
+    "comparison": "같은 연도·같은 문항의 해당 지역 대 나머지 16개 시도. 비교지역 역시 학교별 비율의 비가중 평균을 사용한다."
+  },
+  "matching": {
+    "canonical": "각 연도 정의의 validOptions와 제외 보기는 공식 코드북의 정확한 문자열이다.",
+    "allowedLabelNormalization": [
+      "앞뒤 공백 제거",
+      "연속 공백을 한 칸으로 정리",
+      "번호 접두사(원형숫자, 숫자+점:, 숫자+구분기호)를 분리한 뒤 나머지 문구를 코드북과 대조",
+      "라벨 말미의 단일 마침표 유무 차이만 허용"
+    ],
+    "numberedInputRule": "번호가 붙은 입력은 나머지 문구가 해당 순번의 코드북 보기와 일치할 때만 인식한다. 숫자 접두사만 보고 분류하지 않는다.",
+    "bareNumericRule": "2023·2024의 검증된 숫자 원장에서는 rawBareCodeMap만 사용한다. 2025·2026의 맨숫자는 별도 출처 확인 없이 허용하지 않는다.",
+    "noFuzzyMatch": true,
+    "noFreeTextOutput": true
+  },
+  "historicalClasses": {
+    "related_topic": "같은 주제이나 질문·척도·응답대상이 달라 연도별 상대적 차이의 반복만 비교",
+    "common_cutoff_changed_scope": "동일한 수치 경계로 재분류 가능하나 문항 범위·응답대상이 달라 단순 증감 해석 금지",
+    "paired_factual_2025_2026": "2025~2026 문구·있다/없다 보기를 기존 연구에서 대조한 사실항목; 현재 지역별 반복표본 분석이며 동일학교 종단효과는 아님",
+    "current_only": "2026 안에서만 비교. 올해 새로 살핀 특징이며 올해 새로 생긴 현상이라는 뜻은 아님"
+  },
+  "metrics": [
+    {
+      "id": "oral_reporting",
+      "family": "autonomy",
+      "title": "관리자 구두·대면보고",
+      "titles": {
+        "high": "관리자에게 직접 보고하는 관행이 두드러져요",
+        "low": "관리자에게 직접 보고하는 관행이 덜 두드러져요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2023의 보고 빈도·당연시, 2024~2025의 강요, 2026의 연가·조퇴 대면보고 동의도는 동일 척도가 아니다.",
+      "years": {
+        "2023": {
+          "questionId": "Q03",
+          "row": -1,
+          "sourceQuestion": "조퇴시 관리자에게 구두보고를 해야하는가?",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안하는 게 당연하다",
+            "2점: 안한다",
+            "3점: 적게 한다",
+            "4점: 보통",
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "많이 한다 또는 하는 게 당연하다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2024": {
+          "questionId": "Q02",
+          "row": -1,
+          "sourceQuestion": "조퇴시 관리자에게 구두보고를 하는가?",
+          "positiveIndices": [
+            3,
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "4점: 한다(강요)",
+            "5점: 많이 한다(강요)",
+            "6점: 관리자에게 나의 모든 걸 보고해야한다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안한다",
+            "2점: 적게 한다(자율)",
+            "3점: 한다(자율)",
+            "4점: 한다(강요)",
+            "5점: 많이 한다(강요)",
+            "6점: 관리자에게 나의 모든 걸 보고해야한다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "한다(강요), 많이 한다(강요), 관리자에게 모든 것을 보고한다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q01",
+          "row": -1,
+          "sourceQuestion": "[조퇴 구두보고 강제여부] 조퇴 시 관리자에게 구두보고를 하는가?",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "④ 안 하면 누가 하라고 시킨다(강요)",
+            "⑤ 구두보고 없이 조퇴할 수 없다(강요)"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 그런 일이 존재한다는 게 믿을 수 없다",
+            "② 나는 하지 않는데 가끔 누가 한다(자율)",
+            "③ 모두 하는 편이다(자율)",
+            "④ 안 하면 누가 하라고 시킨다(강요)",
+            "⑤ 구두보고 없이 조퇴할 수 없다(강요)"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "안 하면 보고하라고 시키거나 구두보고 없이 조퇴할 수 없다는 응답",
+          "sourceColumnOneBased": 20
+        },
+        "2026": {
+          "questionId": "Q02",
+          "row": -1,
+          "sourceQuestion": "연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "연가·조퇴 때 관리자에게 직접 찾아가 보고해야 한다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "gender_age_informal_work",
+      "family": "allocation",
+      "title": "성별·나이에 따른 비공식 업무",
+      "titles": {
+        "high": "성별·나이에 따른 비공식 업무 부담이 두드러져요",
+        "low": "성별·나이에 따른 비공식 업무 부담이 덜 두드러져요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2023의 수행 빈도·당연시와 후속 연도의 거절 부담·강제성을 직접 같은 비율로 해석하지 않는다.",
+      "years": {
+        "2023": {
+          "questionId": "Q06",
+          "row": -1,
+          "sourceQuestion": "특정 성별, 특정 나이의 교사가 맡아하는 비공식 업무가 있는가?(행사보조, 의자정리, 친목회 간부, 제설작업 등등)",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안하는 게 당연하다",
+            "2점: 안한다",
+            "3점: 적게 한다",
+            "4점: 보통",
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "많이 한다 또는 하는 게 당연하다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2024": {
+          "questionId": "Q06",
+          "row": -1,
+          "sourceQuestion": "특정 성별, 특정 나이의 교사만이 맡아하는 비공식 업무가 있는가?(행사보조, 의자정리, 친목회 간부, 제설작업 등등)",
+          "positiveIndices": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "3점: 안하면 눈치를 준다",
+            "4점: 안하면 욕먹는다",
+            "5점: 관리자가 지시한다",
+            "6점: 너무나도 당연해서 문제라고 생각한 적이 없다."
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 없다",
+            "2점: 있는데 자율적이다",
+            "3점: 안하면 눈치를 준다",
+            "4점: 안하면 욕먹는다",
+            "5점: 관리자가 지시한다",
+            "6점: 너무나도 당연해서 문제라고 생각한 적이 없다."
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "눈치, 비난, 관리자 지시 또는 당연시 중 하나를 선택한 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q24",
+          "row": -1,
+          "sourceQuestion": "[성별·나이에 따른 비공식업무] 특정 집단만 맡는 비공식 업무가 있는가?\n(회의시 과자세팅, 조회시 상장전달, 제설 및 의자정리, 친목회 간부 등)",
+          "positiveIndices": [
+            2,
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "③ 안 하면 눈치 준다",
+            "④ 안 하면 욕먹는다",
+            "⑤ 너무 당연해서 문제라 생각하지 않는다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 없다",
+            "② 있는데 자율적이다",
+            "③ 안 하면 눈치 준다",
+            "④ 안 하면 욕먹는다",
+            "⑤ 너무 당연해서 문제라 생각하지 않는다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "눈치, 비난 또는 당연시 중 하나를 선택한 응답",
+          "sourceColumnOneBased": 43
+        },
+        "2026": {
+          "questionId": "Q13",
+          "row": -1,
+          "sourceQuestion": "성별·나이를 이유로 비공식 업무를 맡기는 일이 있습니까?",
+          "positiveIndices": [
+            2,
+            3
+          ],
+          "positiveOptions": [
+            "거절하면 눈치나 부담을 준다",
+            "사실상 거절하기 어렵다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "그런 일이 없다",
+            "요청은 있지만 자유롭게 거절할 수 있다",
+            "거절하면 눈치나 부담을 준다",
+            "사실상 거절하기 어렵다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다",
+            "기타"
+          ],
+          "positiveDefinition": "거절하면 눈치나 부담을 주거나 사실상 거절하기 어렵다는 응답"
+        }
+      }
+    },
+    {
+      "id": "junior_staff_workload",
+      "family": "allocation",
+      "title": "신규·전입·저연차 업무 부담",
+      "titles": {
+        "high": "신규·전입·저연차에게 맡기는 업무 부담이 두드러져요",
+        "low": "신규·전입·저연차에게 맡기는 업무 부담이 덜 두드러져요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2026 Q08은 저연차 등을 이유로 한 우선배정의 한 측면이다. 전체 업무분장 공정성이나 Q06·Q07·Q09 전체와 같지 않다.",
+      "years": {
+        "2023": {
+          "questionId": "Q09",
+          "row": -1,
+          "sourceQuestion": "학기초 업무분장에서 원칙없이 저연차 교사나 마음씨 좋은 교사가 고강도 업무를 맡는가?",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 많이 맡는다",
+            "6점: 맡는 게 당연하다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안맡는 게 당연하다",
+            "2점: 안맡는다",
+            "3점: 조금 맡는다",
+            "4점: 보통",
+            "5점: 많이 맡는다",
+            "6점: 맡는 게 당연하다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "저연차 등에게 고강도 업무를 많이 맡기거나 맡는 게 당연하다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2024": {
+          "questionId": "Q09",
+          "row": -1,
+          "sourceQuestion": "학기초 업무분장에서 원칙없이 전입교사, 저연차 교사, 마음씨 좋은 교사가 고강도 업무를 맡는가?",
+          "positiveIndices": [
+            5
+          ],
+          "positiveOptions": [
+            "6점: 학폭, 기피학년은 신규와 전입교사가 맡는 게 당연하다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 업무분장원칙이 분명하고 지켜진다",
+            "2점: 업무분장원칙이 존재하지만 지켜지지 않는다",
+            "3점: 업무분장원칙이 없다",
+            "4점: 소수의 특정 구성원에 의해 업무분장이 정해진다",
+            "5점: 업무분장에 대한 의논조차 하지 않는다",
+            "6점: 학폭, 기피학년은 신규와 전입교사가 맡는 게 당연하다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "학폭·기피학년은 신규와 전입교사가 맡는 게 당연하다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q11",
+          "row": -1,
+          "sourceQuestion": "[비합리적 업무분장] 원칙없이 신규·저연차 교사가 고강도 업무를 맡는가?",
+          "positiveIndices": [
+            4
+          ],
+          "positiveOptions": [
+            "⑤ 힘없는 신규·저연차가 기피 업무를 당연히 맡는다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 원칙이 분명하고 지켜진다",
+            "② 원칙은 있으나 지켜지지 않는다",
+            "③ 원칙이 없다",
+            "④ 원칙이 없이 소수에 의해 정해진다",
+            "⑤ 힘없는 신규·저연차가 기피 업무를 당연히 맡는다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "힘없는 신규·저연차가 기피 업무를 당연히 맡는다는 응답",
+          "sourceColumnOneBased": 30
+        },
+        "2026": {
+          "questionId": "Q08",
+          "row": -1,
+          "sourceQuestion": "신규·전입·저연차라는 이유만으로 특정 업무(학년·교과 교육과정 계획 포함)를 우선 맡긴다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "신규·전입·저연차라는 이유만으로 특정 업무를 우선 맡긴다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "vacation_duty",
+      "family": "workload",
+      "title": "방학 중 근무조",
+      "titles": {
+        "high": "방학 중 근무·근무조 배정이 두드러져요",
+        "low": "방학 중 근무·근무조 배정이 덜 두드러져요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2024에 대응 문항이 없다. 2023의 근무 빈도, 2025의 근무조 결정 주체, 2026의 희망과 관계없는 배정을 동일 발생률로 묶지 않는다.",
+      "years": {
+        "2023": {
+          "questionId": "Q02",
+          "row": -1,
+          "sourceQuestion": "방학 중 담임교사가 학교근무를 하는가?",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안하는 게 당연하다",
+            "2점: 안한다",
+            "3점: 적게 한다",
+            "4점: 보통",
+            "5점: 많이 한다",
+            "6점: 하는 게 당연하다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "방학 중 많이 근무하거나 근무하는 게 당연하다는 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q05",
+          "row": -1,
+          "sourceQuestion": "[방학중근무] 방학 중 담임교사가 근무하는가?",
+          "positiveIndices": [
+            4
+          ],
+          "positiveOptions": [
+            "⑤ 몇몇 교사 혹은 관리자들의 주도에 의해 근무조가 결정된다."
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 안 한다",
+            "② 나는 안 하지만 누군가 한다(자율)",
+            "③ 자율적으로 하루 정도 근무한다.",
+            "④ 구성원들이 자율적으로 방학 근무조를 꾸려 근무한다",
+            "⑤ 몇몇 교사 혹은 관리자들의 주도에 의해 근무조가 결정된다."
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "몇몇 교사 또는 관리자 주도로 방학 근무조가 결정된다는 응답",
+          "sourceColumnOneBased": 24
+        },
+        "2026": {
+          "questionId": "Q12",
+          "row": -1,
+          "sourceQuestion": "방학 중 교사 근무조·당번을 어떻게 운영합니까?",
+          "positiveIndices": [
+            2,
+            3
+          ],
+          "positiveOptions": [
+            "희망과 관계없이 배정하지만 조정할 수 있다",
+            "희망과 관계없이 배정하고 조정하기 어렵다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "운영하지 않는다",
+            "희망자만 참여한다",
+            "희망과 관계없이 배정하지만 조정할 수 있다",
+            "희망과 관계없이 배정하고 조정하기 어렵다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다",
+            "기타"
+          ],
+          "positiveDefinition": "희망과 관계없이 근무조·당번을 배정한다는 두 보기의 응답",
+          "note": "조정할 수 있다는 보기와 조정하기 어렵다는 보기를 합산하므로 조정 불가능 비율이라 부르지 않는다."
+        }
+      }
+    },
+    {
+      "id": "monthly_documents_under_one",
+      "family": "workload",
+      "title": "월평균 공문 1건 미만",
+      "titles": {
+        "high": "월평균 공문 1건 미만이라는 응답이 많아요",
+        "low": "월평균 공문 1건 미만이라는 응답이 적어요"
+      },
+      "historicalClass": "common_cutoff_changed_scope",
+      "comparabilityNote": "공통 수치 경계는 월 1건 미만이다. 2026은 담임인 본인의 명시된 기안 범위를 묻고 과거는 학교 담임의 일반적 수준을 물었다.",
+      "years": {
+        "2023": {
+          "questionId": "Q13",
+          "row": -1,
+          "sourceQuestion": "담임교사가 기안하는 공문의 개수를 선택 해주세요.  (★한달 평균)",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "1점: 1회미만"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 1회미만",
+            "2점: 1~2회",
+            "3점: 3~4회",
+            "4점: 5~6회",
+            "5점: 7~8회",
+            "6점: 9회 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "월평균 1회 미만",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2024": {
+          "questionId": "Q13",
+          "row": -1,
+          "sourceQuestion": "담임교사가 기안하는 공문의 개수를 선택 해주세요.  (★한달 평균)",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "1점: 1회 미만"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 1회 미만",
+            "2점: 1~2회",
+            "3점: 3~4회",
+            "4점: 5~6회",
+            "5점: 7~8회",
+            "6점: 9회 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "월평균 1회 미만",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q15",
+          "row": -1,
+          "sourceQuestion": "[담임교사 공문량] 담임교사가 한 달 평균 기안하는 공문 수는 몇 회인가?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "① 1회미만"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 1회미만",
+            "② 1회",
+            "③ 2~3회",
+            "④ 4~5회",
+            "⑤ 6회 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "월평균 1회 미만",
+          "sourceColumnOneBased": 34
+        },
+        "2026": {
+          "questionId": "Q24",
+          "row": -1,
+          "sourceQuestion": "담임교사인 본인이 한 달에 작성하는 공문은 몇 건입니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "월평균 1건 미만"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "월평균 1건 미만",
+            "월평균 1~2건",
+            "월평균 3~5건",
+            "월평균 6건 이상"
+          ],
+          "excludedOptions": [
+            "담임교사가 아니다",
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "담임 본인의 월평균 공문 1건 미만"
+        }
+      }
+    },
+    {
+      "id": "sports_participation_pressure",
+      "family": "autonomy",
+      "title": "스포츠활동 참여 부담",
+      "titles": {
+        "high": "스포츠활동 참여 압박이 두드러져요",
+        "low": "스포츠활동 참여 압박이 덜 두드러져요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2024~2025만 연결한다. 2023 배구 실시 빈도와 2026 종목 존재 여부를 강제성으로 해석하지 않는다. 2026 Q01은 친목·체육·회식 전체의 불참 수용으로 별도 집계한다.",
+      "years": {
+        "2024": {
+          "questionId": "Q01",
+          "row": -1,
+          "sourceQuestion": "근무시간 중 교직원 스포츠활동(배구, 탁구, 배드민턴 등)에 강제로 참여해야하는가?",
+          "positiveIndices": [
+            3,
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "4점: 한다(강요)",
+            "5점: 많이 한다(강요)",
+            "6점: 미쳤다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 안한다",
+            "2점: 적게 한다(자율)",
+            "3점: 한다(자율)",
+            "4점: 한다(강요)",
+            "5점: 많이 한다(강요)",
+            "6점: 미쳤다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "한다(강요), 많이 한다(강요), 가장 높은 강도 보기(미쳤다)의 응답",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q25",
+          "row": -1,
+          "sourceQuestion": "[스포츠활동 강제성] 근무시간 중 스포츠 활동(배구, 탁구, 배드민턴) 참여 여부는 어떠한가?",
+          "positiveIndices": [
+            2,
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "③ 가지 않으면 눈치 준다",
+            "④ 가지 않으면 뒷담한다",
+            "⑤ 가지 않으면 대놓고 욕한다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 스포츠활동이 없다",
+            "② 자율적이다",
+            "③ 가지 않으면 눈치 준다",
+            "④ 가지 않으면 뒷담한다",
+            "⑤ 가지 않으면 대놓고 욕한다"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "불참 시 눈치, 뒷담 또는 공개 비난을 받는다는 응답",
+          "sourceColumnOneBased": 44
+        }
+      }
+    },
+    {
+      "id": "declining_activities_accepted",
+      "family": "autonomy",
+      "title": "친목·체육·회식 불참 수용",
+      "titles": {
+        "high": "불참 의사가 자연스럽게 받아들여진다는 응답이 많아요",
+        "low": "불참 의사가 자연스럽게 받아들여진다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q01",
+          "row": -1,
+          "sourceQuestion": "교직원 친목·체육·회식에 참여하지 않겠다는 선택이 자연스럽게 받아들여진다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "친목·체육·회식 불참 선택이 자연스럽게 받아들여진다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "extra_sick_leave_permission",
+      "family": "autonomy",
+      "title": "병가 사용의 추가 요구",
+      "titles": {
+        "high": "병가에 추가 허락·자제 요구가 있다는 응답이 많아요",
+        "low": "병가에 추가 허락·자제 요구가 있다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q03",
+          "row": -1,
+          "sourceQuestion": "병가 사용 시 정해진 복무 절차 외의 허락을 받거나 사용 자제를 요구받는다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "정해진 절차 외 병가 허락 또는 사용 자제를 요구받는다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "dissent_pressure",
+      "family": "voice",
+      "title": "다른 의견을 말할 때의 부담",
+      "titles": {
+        "high": "다른 의견을 말할 때 압박을 걱정하는 응답이 많아요",
+        "low": "다른 의견을 말할 때 압박을 걱정하는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q04",
+          "row": -1,
+          "sourceQuestion": "관리자나 다수와 다른 의견을 말하면 불이익이나 관계상의 압박이 걱정된다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "다른 의견을 말하면 불이익이나 관계상 압박이 걱정된다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "custom_over_judgment",
+      "family": "autonomy",
+      "title": "전문적 판단보다 관행 요구",
+      "titles": {
+        "high": "전문적 판단보다 관행을 따르라는 요구가 두드러져요",
+        "low": "전문적 판단보다 관행을 따르라는 요구가 덜 두드러져요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q05",
+          "row": -1,
+          "sourceQuestion": "수업·평가·학급 운영에서 전문적 판단보다 기존 관행을 따르도록 요구받는다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "수업·평가·학급 운영에서 전문적 판단보다 기존 관행을 따르도록 요구받는다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "allocation_criteria_shared",
+      "family": "allocation",
+      "title": "업무·보직 배정 기준 공유",
+      "titles": {
+        "high": "업무·보직 배정 기준을 공유한다는 응답이 많아요",
+        "low": "업무·보직 배정 기준을 공유한다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q06",
+          "row": -1,
+          "sourceQuestion": "업무·보직 배정 기준이 구성원에게 공유되어 있다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "업무·보직 배정 기준이 구성원에게 공유되어 있다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "allocation_criteria_consistent",
+      "family": "allocation",
+      "title": "업무·보직 배정 기준의 일관성",
+      "titles": {
+        "high": "업무·보직 배정 기준을 일관되게 적용한다는 응답이 많아요",
+        "low": "업무·보직 배정 기준을 일관되게 적용한다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q07",
+          "row": -1,
+          "sourceQuestion": "업무·보직 배정 기준이 사람에 따라 달라지지 않고 일관되게 적용된다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "업무·보직 배정 기준이 사람에 따라 달라지지 않고 일관되게 적용된다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "decisions_reconsidered",
+      "family": "voice",
+      "title": "업무·운영 결정 재검토",
+      "titles": {
+        "high": "이의를 제기하면 재검토할 수 있다는 응답이 많아요",
+        "low": "이의를 제기하면 재검토할 수 있다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q09",
+          "row": -1,
+          "sourceQuestion": "업무 배정이나 학교 운영 결정에 이의를 제기하면 조정·재검토를 받을 수 있다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "업무 배정이나 학교 운영 결정에 이의를 제기하면 조정·재검토를 받을 수 있다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "parent_complaint_shared_response",
+      "family": "support",
+      "title": "학부모 민원 공동 대응",
+      "titles": {
+        "high": "심각한 학부모 민원에 함께 대응한다는 응답이 많아요",
+        "low": "심각한 학부모 민원에 함께 대응한다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q10",
+          "row": -1,
+          "sourceQuestion": "심각한 학부모 민원·갈등이 생기면 관리자 등 학교 차원에서 함께 대응한다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "심각한 학부모 민원·갈등이 생기면 학교 차원에서 함께 대응한다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "student_guidance_shared_response",
+      "family": "support",
+      "title": "어려운 학생지도 공동 대응",
+      "titles": {
+        "high": "어려운 학생지도에 함께 대응한다는 응답이 많아요",
+        "low": "어려운 학생지도에 함께 대응한다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 동일 문항 안에서 지역 간 비교한다. 새로 측정한 항목을 올해 새로 발생한 현상으로 표현하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q11",
+          "row": -1,
+          "sourceQuestion": "교사 혼자 감당하기 어려운 학생지도 문제가 생기면 관리자 등이 함께 대응한다.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "교사 혼자 감당하기 어려운 학생지도 문제에 관리자 등이 함께 대응한다에 그렇다 또는 매우 그렇다"
+        }
+      }
+    },
+    {
+      "id": "preterm_required_days_four_plus",
+      "family": "workload",
+      "title": "새학년 준비 지정 출근 4일 이상",
+      "titles": {
+        "high": "새학년 준비 출근을 4일 이상 지정했다는 응답이 많아요",
+        "low": "새학년 준비 출근을 4일 이상 지정했다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 지정 출근만 포함하며 자율 출근은 제외한다. 출근일 구간의 중간값을 실제 평균 일수로 만들지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q18",
+          "row": -1,
+          "sourceQuestion": "새학년 준비를 위해 지정된 출근일은 며칠입니까?",
+          "positiveIndices": [
+            2,
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "4~5일",
+            "6~7일",
+            "8일 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "1일 이하",
+            "2~3일",
+            "4~5일",
+            "6~7일",
+            "8일 이상"
+          ],
+          "excludedOptions": [
+            "잘 모르거나 당시 참여하지 않았다"
+          ],
+          "positiveDefinition": "지정 출근일 4~5일, 6~7일, 8일 이상의 합계"
+        }
+      }
+    },
+    {
+      "id": "after_hours_contacts_four_plus",
+      "family": "workload",
+      "title": "퇴근 후·휴일 업무연락 4일 이상",
+      "titles": {
+        "high": "퇴근 후·휴일 연락을 4일 이상 받았다는 응답이 많아요",
+        "low": "퇴근 후·휴일 연락을 4일 이상 받았다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 실제 근무기간 중 받은 날의 수다. 월평균 횟수나 같은 길이의 노출기간으로 해석하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q21",
+          "row": -1,
+          "sourceQuestion": "올해, 퇴근 후 또는 휴일 중에 업무연락을 받은 날은 며칠입니까?",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "4~7일",
+            "8일 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "0일",
+            "1일",
+            "2~3일",
+            "4~7일",
+            "8일 이상"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "퇴근 후 또는 휴일 업무연락을 받은 날 4~7일 또는 8일 이상"
+        }
+      }
+    },
+    {
+      "id": "weekly_lessons_twenty_two_plus",
+      "family": "workload",
+      "title": "주당 수업 22시간 이상",
+      "titles": {
+        "high": "주당 수업 22시간 이상이라는 응답이 많아요",
+        "low": "주당 수업 22시간 이상이라는 응답이 적어요"
+      },
+      "historicalClass": "common_cutoff_changed_scope",
+      "comparabilityNote": "2024는 고학년 담임 기준, 2026은 담임 본인의 정규시수이며 보결·방과후를 제외한다. 동일 임계값이어도 4개년 동일 표집·측정은 아니다.",
+      "years": {
+        "2023": {
+          "questionId": "Q14",
+          "row": -1,
+          "sourceQuestion": "담임교사 일주일 평균시수를 선택해주세요.",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 22~23",
+            "6점: 24이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 16미만",
+            "2점: 16~17",
+            "3점: 18~19",
+            "4점: 20~21",
+            "5점: 22~23",
+            "6점: 24이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "주당 22~23시간 또는 24시간 이상",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2024": {
+          "questionId": "Q14",
+          "row": -1,
+          "sourceQuestion": "담임교사의 실제 일주일 평균시수를 선택해주세요.(고학년 기준)",
+          "positiveIndices": [
+            4,
+            5
+          ],
+          "positiveOptions": [
+            "5점: 22~23시간",
+            "6점: 24시간 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "validOptions": [
+            "1점: 16시간 미만",
+            "2점: 16~17시간",
+            "3점: 18~19시간",
+            "4점: 20~21시간",
+            "5점: 22~23시간",
+            "6점: 24시간 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "고학년 담임 주당 22~23시간 또는 24시간 이상",
+          "rawBareCodeMap": {
+            "1": 0,
+            "2": 1,
+            "3": 2,
+            "4": 3,
+            "5": 4,
+            "6": 5
+          }
+        },
+        "2025": {
+          "questionId": "Q07",
+          "row": -1,
+          "sourceQuestion": "[담임교사 평균시수] 담임교사의 실제 주당 평균 시수는 얼마인가?",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "④ 22시간",
+            "⑤ 23시간 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 19시간 이하",
+            "② 20시간",
+            "③ 21시간",
+            "④ 22시간",
+            "⑤ 23시간 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "담임 주당 22시간 또는 23시간 이상",
+          "sourceColumnOneBased": 26
+        },
+        "2026": {
+          "questionId": "Q23",
+          "row": -1,
+          "sourceQuestion": "담임교사인 본인의 주당 정규 수업 시수는 얼마입니까?",
+          "positiveIndices": [
+            2,
+            3
+          ],
+          "positiveOptions": [
+            "22시간",
+            "23시간 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "19시간 이하",
+            "20~21시간",
+            "22시간",
+            "23시간 이상"
+          ],
+          "excludedOptions": [
+            "담임교사가 아니다",
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "담임 본인의 주당 정규 수업 22시간 또는 23시간 이상"
+        }
+      }
+    },
+    {
+      "id": "monthly_documents_six_plus",
+      "family": "workload",
+      "title": "월평균 공문 6건 이상",
+      "titles": {
+        "high": "월평균 공문 6건 이상이라는 응답이 많아요",
+        "low": "월평균 공문 6건 이상이라는 응답이 적어요"
+      },
+      "historicalClass": "common_cutoff_changed_scope",
+      "comparabilityNote": "2025~2026의 6건 이상 경계만 연결 가능하다. 2023~2024의 5~6회 구간을 쪼개어 6회 이상 비율을 만들지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q15",
+          "row": -1,
+          "sourceQuestion": "[담임교사 공문량] 담임교사가 한 달 평균 기안하는 공문 수는 몇 회인가?",
+          "positiveIndices": [
+            4
+          ],
+          "positiveOptions": [
+            "⑤ 6회 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① 1회미만",
+            "② 1회",
+            "③ 2~3회",
+            "④ 4~5회",
+            "⑤ 6회 이상"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "월평균 공문 6회 이상",
+          "sourceColumnOneBased": 34
+        },
+        "2026": {
+          "questionId": "Q24",
+          "row": -1,
+          "sourceQuestion": "담임교사인 본인이 한 달에 작성하는 공문은 몇 건입니까?",
+          "positiveIndices": [
+            3
+          ],
+          "positiveOptions": [
+            "월평균 6건 이상"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "월평균 1건 미만",
+            "월평균 1~2건",
+            "월평균 3~5건",
+            "월평균 6건 이상"
+          ],
+          "excludedOptions": [
+            "담임교사가 아니다",
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "담임 본인의 월평균 공문 6건 이상"
+        }
+      }
+    },
+    {
+      "id": "complaint_first_admin_team",
+      "family": "support",
+      "title": "학부모 민원의 첫 대응자",
+      "titles": {
+        "high": "민원을 관리자·담당팀이 먼저 맡는다는 응답이 많아요",
+        "low": "민원을 관리자·담당팀이 먼저 맡는다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "사안에 따라 크게 다르다는 응답은 실질적 보기이므로 분모에 포함한다. 낮은 비율을 곧바로 담임 단독 대응 비율로 바꾸지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q28",
+          "row": -1,
+          "sourceQuestion": "학부모 민원은 주로 누가 처음 대응합니까?",
+          "positiveIndices": [
+            2
+          ],
+          "positiveOptions": [
+            "관리자나 별도 담당팀"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "담임교사",
+            "담임교사와 부장교사 등",
+            "관리자나 별도 담당팀",
+            "사안에 따라 크게 다르다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다",
+            "기타"
+          ],
+          "positiveDefinition": "학부모 민원 최초 대응자가 관리자나 별도 담당팀이라는 응답"
+        }
+      }
+    },
+    {
+      "id": "student_separation_teaching_continues",
+      "family": "support",
+      "title": "학생 분리 중 수업 지속",
+      "titles": {
+        "high": "학생 분리 뒤 수업을 계속할 수 있다는 응답이 많아요",
+        "low": "학생 분리 뒤 수업을 계속할 수 있다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "다른 담당자가 맡지만 일관되지 않다는 응답은 분모에는 포함하되 이 지표의 분자에는 넣지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q30",
+          "row": -1,
+          "sourceQuestion": "수업 중 학생 분리가 필요하면 어떻게 대응합니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "다른 담당자가 맡아 교사는 수업을 계속한다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "validOptions": [
+            "다른 담당자가 맡아 교사는 수업을 계속한다",
+            "다른 담당자가 맡지만 일관되지는 않다",
+            "분리해도 수업하는 교사가 함께 맡아야 한다",
+            "분리할 여건이 없어 수업 교사가 교실에서 대응한다"
+          ],
+          "excludedOptions": [
+            "경험이 없거나 판단하기 어렵다",
+            "기타"
+          ],
+          "positiveDefinition": "다른 담당자가 학생 분리를 맡아 교사는 수업을 계속한다는 응답"
+        }
+      }
+    },
+    {
+      "id": "can_take_brief_rest",
+      "family": "rest",
+      "title": "근무 중 잠시 휴식",
+      "titles": {
+        "high": "필요할 때 잠시 쉴 수 있다는 응답이 많아요",
+        "low": "필요할 때 잠시 쉴 수 있다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "휴게실의 존재 여부와 다른 실제 휴식 가능성이다. 다른 이유로 쉬기 어렵다는 폐쇄형 보기는 유효 분모에 포함한다.",
+      "years": {
+        "2026": {
+          "questionId": "Q38",
+          "row": -1,
+          "sourceQuestion": "근무 중 업무에서 벗어나 잠시 쉴 수 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "필요할 때 잠시 쉴 수 있다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "필요할 때 잠시 쉴 수 있다",
+            "공간은 있지만 업무 때문에 쉬기 어렵다",
+            "업무 여유는 있지만 쉴 공간이 부족하다",
+            "업무와 공간 문제로 쉬기 어렵다",
+            "다른 이유로 쉬기 어렵다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "필요할 때 잠시 쉴 수 있다는 응답"
+        }
+      }
+    },
+    {
+      "id": "school_satisfaction",
+      "family": "evaluation",
+      "title": "현재 학교 근무 만족",
+      "titles": {
+        "high": "현재 학교 근무에 만족한다는 응답이 많아요",
+        "low": "현재 학교 근무에 만족한다는 응답이 적어요"
+      },
+      "historicalClass": "related_topic",
+      "comparabilityNote": "2025의 별점 상위 두 보기와 2026의 만족 진술 긍정 두 보기는 같은 주제이나 동일 척도가 아니다. 만족과 계속근무 의향은 분리한다.",
+      "years": {
+        "2025": {
+          "questionId": "Q17",
+          "row": -1,
+          "sourceQuestion": "[학교 만족도] 학교 만족도는 어느 정도인가?",
+          "positiveIndices": [
+            0,
+            1
+          ],
+          "positiveOptions": [
+            "① ★★★★★ (매우 만족)",
+            "② ★★★★☆"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "① ★★★★★ (매우 만족)",
+            "② ★★★★☆",
+            "③ ★★★☆☆",
+            "④ ★★☆☆☆",
+            "⑤ ★☆☆☆☆(매우 불만족)"
+          ],
+          "excludedOptions": [],
+          "positiveDefinition": "학교 만족도 별점 4개 또는 5개",
+          "sourceColumnOneBased": 36
+        },
+        "2026": {
+          "questionId": "Q49",
+          "row": 0,
+          "sourceQuestion": "현재 학교에 대한 종합평가를 알려 주세요.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "전반적으로 현재 학교에서 근무하는 데 만족한다에 그렇다 또는 매우 그렇다",
+          "sourceRow": "전반적으로 현재 학교에서 근무하는 데 만족한다"
+        }
+      }
+    },
+    {
+      "id": "desire_to_continue",
+      "family": "evaluation",
+      "title": "개인 사정을 제외한 계속근무 의향",
+      "titles": {
+        "high": "개인 사정을 제외하면 계속 근무하고 싶다는 응답이 많아요",
+        "low": "개인 사정을 제외하면 계속 근무하고 싶다는 응답이 적어요"
+      },
+      "historicalClass": "current_only",
+      "comparabilityNote": "2026 신규 문항이며 실제 잔류·전보 행동 또는 단순 만족도로 대체하지 않는다.",
+      "years": {
+        "2026": {
+          "questionId": "Q49",
+          "row": 1,
+          "sourceQuestion": "현재 학교에 대한 종합평가를 알려 주세요.",
+          "positiveIndices": [
+            3,
+            4
+          ],
+          "positiveOptions": [
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "validIndices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "validOptions": [
+            "전혀 그렇지 않다",
+            "그렇지 않다",
+            "보통이다",
+            "그렇다",
+            "매우 그렇다"
+          ],
+          "excludedOptions": [
+            "판단하기 어렵다"
+          ],
+          "positiveDefinition": "거주지·가족·통근·의무전보 등 개인 이동 사정을 제외하면 계속 근무하고 싶다에 그렇다 또는 매우 그렇다",
+          "sourceRow": "개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다"
+        }
+      }
+    },
+    {
+      "id": "teacher_traffic_duty",
+      "family": "work_practice",
+      "title": "교사의 교통·주차지도",
+      "titles": {
+        "high": "교사가 교통·주차지도를 맡는다는 응답이 많아요",
+        "low": "교사가 교통·주차지도를 맡는다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q33",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [교사가 교문 앞 교통지도·주차지도를 한다.*]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "교사가 교문 교통지도·주차지도를 맡는다에 있다",
+          "sourceColumnOneBased": 52,
+          "sourceColumnLetter": "AZ"
+        },
+        "2026": {
+          "questionId": "Q27",
+          "row": 4,
+          "sourceQuestion": "다음 업무·복무 관행이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "교사가 교문 교통지도·주차지도를 맡는다에 있다",
+          "sourceRow": "교사가 교문 교통지도·주차지도를 맡는다",
+          "sourceColumnLetter": "BE"
+        }
+      }
+    },
+    {
+      "id": "teacher_photo_yearbook",
+      "family": "work_practice",
+      "title": "졸업앨범 교사 사진",
+      "titles": {
+        "high": "졸업앨범에 교사 사진을 싣는다는 응답이 많아요",
+        "low": "졸업앨범에 교사 사진을 싣는다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q34",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [졸업앨범 제작 시 교사 사진이 포함된다.*]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "졸업앨범에 교사 사진을 싣는다에 있다",
+          "sourceColumnOneBased": 53,
+          "sourceColumnLetter": "BA"
+        },
+        "2026": {
+          "questionId": "Q40",
+          "row": 4,
+          "sourceQuestion": "다음 급식·복지·관행이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "졸업앨범에 교사 사진을 싣는다에 있다",
+          "sourceRow": "졸업앨범에 교사 사진을 싣는다",
+          "sourceColumnLetter": "CD"
+        }
+      }
+    },
+    {
+      "id": "milk_meals",
+      "family": "facilities",
+      "title": "우유급식",
+      "titles": {
+        "high": "우유급식이 있다는 응답이 많아요",
+        "low": "우유급식이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q38",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [우유급식이 있다.]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "우유급식이 있다에 있다",
+          "sourceColumnOneBased": 57,
+          "sourceColumnLetter": "BE"
+        },
+        "2026": {
+          "questionId": "Q40",
+          "row": 0,
+          "sourceQuestion": "다음 급식·복지·관행이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "우유급식이 있다에 있다",
+          "sourceRow": "우유급식",
+          "sourceColumnLetter": "BZ"
+        }
+      }
+    },
+    {
+      "id": "classroom_meals",
+      "family": "facilities",
+      "title": "교실급식",
+      "titles": {
+        "high": "교실급식이 있다는 응답이 많아요",
+        "low": "교실급식이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q39",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [교실급식이 있다.]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "교실급식이 있다에 있다",
+          "sourceColumnOneBased": 58,
+          "sourceColumnLetter": "BF"
+        },
+        "2026": {
+          "questionId": "Q40",
+          "row": 1,
+          "sourceQuestion": "다음 급식·복지·관행이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "교실급식이 있다에 있다",
+          "sourceRow": "교실급식",
+          "sourceColumnLetter": "CA"
+        }
+      }
+    },
+    {
+      "id": "grade_head_leave_approval",
+      "family": "work_practice",
+      "title": "조퇴 결재선의 학년부장",
+      "titles": {
+        "high": "조퇴 결재선에 학년부장이 있다는 응답이 많아요",
+        "low": "조퇴 결재선에 학년부장이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q42",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [조퇴결재라인에 학년부장이 있다]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "조퇴 결재선에 학년부장이 포함된다에 있다",
+          "sourceColumnOneBased": 61,
+          "sourceColumnLetter": "BI"
+        },
+        "2026": {
+          "questionId": "Q27",
+          "row": 2,
+          "sourceQuestion": "다음 업무·복무 관행이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "조퇴 결재선에 학년부장이 포함된다에 있다",
+          "sourceRow": "조퇴 결재선에 학년부장이 포함된다",
+          "sourceColumnLetter": "BC"
+        }
+      }
+    },
+    {
+      "id": "neulbom_director",
+      "family": "support_system",
+      "title": "늘봄실장",
+      "titles": {
+        "high": "늘봄실장이 있다는 응답이 많아요",
+        "low": "늘봄실장이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q45",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [늘봄실장이 있다.]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "늘봄실장이 있다에 있다",
+          "sourceColumnOneBased": 64,
+          "sourceColumnLetter": "BL"
+        },
+        "2026": {
+          "questionId": "Q32",
+          "row": 3,
+          "sourceQuestion": "다음 학교 조직·운영 체계 및 사업이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "늘봄실장이 있다에 있다",
+          "sourceRow": "늘봄실장",
+          "sourceColumnLetter": "BM"
+        }
+      }
+    },
+    {
+      "id": "complaint_response_team",
+      "family": "support_system",
+      "title": "학부모 민원 1차 대응팀",
+      "titles": {
+        "high": "학부모 민원 대응팀이 있다는 응답이 많아요",
+        "low": "학부모 민원 대응팀이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q48",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [민원대응팀(학부모 민원 1차 대응팀)이 있다.]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "학부모 민원 1차 대응팀이 있다에 있다",
+          "sourceColumnOneBased": 67,
+          "sourceColumnLetter": "BO"
+        },
+        "2026": {
+          "questionId": "Q32",
+          "row": 0,
+          "sourceQuestion": "다음 학교 조직·운영 체계 및 사업이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "학부모 민원 1차 대응팀이 있다에 있다",
+          "sourceRow": "학부모 민원 1차 대응팀",
+          "sourceColumnLetter": "BJ"
+        }
+      }
+    },
+    {
+      "id": "teaching_relief_work_team",
+      "family": "support_system",
+      "title": "업무전담팀",
+      "titles": {
+        "high": "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
+        "low": "수업이 적거나 없는 업무전담팀이 있다는 응답이 적어요"
+      },
+      "historicalClass": "paired_factual_2025_2026",
+      "comparabilityNote": "기존 연구 v2.14에서 문항과 있다/없다 응답을 대응시켰다. 지역별 차이를 곧바로 동일학교의 연도별 변화로 해석하지 않는다.",
+      "years": {
+        "2025": {
+          "questionId": "Q49",
+          "row": -1,
+          "sourceQuestion": "(31~50)아래는 있다, 없다 혹은 모름을 체크해주세요 [업무전담팀(수업이 적거나·없는 교사로 구성)이 있다.]",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "모름"
+          ],
+          "positiveDefinition": "수업이 적거나 없는 교사로 구성된 업무전담팀이 있다에 있다",
+          "sourceColumnOneBased": 68,
+          "sourceColumnLetter": "BP"
+        },
+        "2026": {
+          "questionId": "Q32",
+          "row": 1,
+          "sourceQuestion": "다음 학교 조직·운영 체계 및 사업이 있습니까?",
+          "positiveIndices": [
+            0
+          ],
+          "positiveOptions": [
+            "있다"
+          ],
+          "validIndices": [
+            0,
+            1
+          ],
+          "validOptions": [
+            "있다",
+            "없다"
+          ],
+          "excludedOptions": [
+            "잘 모르겠다"
+          ],
+          "positiveDefinition": "수업이 적거나 없는 교사로 구성된 업무전담팀이 있다에 있다",
+          "sourceRow": "수업이 적거나 없는 교사로 구성된 업무전담팀",
+          "sourceColumnLetter": "BK"
+        }
+      }
+    }
+  ]
+}

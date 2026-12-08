@@ -39,6 +39,12 @@ const WORKFLOWS=[
 ];
 const REPO='noam0127/beagu-index';
 const SHA=/^[a-f0-9]{40}$/;
+const ISOLATED_TEST_OWNERS=Object.freeze({
+ 'tests/school-facilities-browser-v11126.mjs':'school-data',
+ 'tests/school-facts-browser-v112011.mjs':'school-data',
+ 'tests/v11406-communication-browser.cjs':'ai-mcp-publication',
+ 'tests/v11500-harmonious-browser.cjs':'browser-ui'
+});
 function select(paths){
  const all=WORKFLOWS.map(x=>x.id),required=WORKFLOWS.filter(x=>x.mandatory).map(x=>x.id),chosen=new Set(required),reasons=[];
  if(!Array.isArray(paths)||!paths.length)return {groups:all,full:true,reasons:['empty-or-unknown-change-set']};
@@ -51,7 +57,8 @@ function select(paths){
   if(/^docs\/releases\/[^/]+\.md$/.test(p)){reasons.push('internal-doc:'+p);continue}
   if(/^(?:agents\/|ai\/|llms\.txt$)/.test(p)){chosen.add('ai-mcp-publication');reasons.push('AI:'+p);continue}
   if(/^js\/arcade-[a-zA-Z0-9._-]+\.js$/.test(p)){for(const g of ['games-challenge','school-data','browser-ui'])chosen.add(g);reasons.push('game:'+p);continue}
-  // Shared UI, data, authentication, test and workflow changes cannot be narrowed safely.
+  if(Object.hasOwn(ISOLATED_TEST_OWNERS,p)){const owner=ISOLATED_TEST_OWNERS[p];chosen.add(owner);reasons.push('isolated-test:'+owner+':'+p);continue}
+  // Shared UI, data, authentication, shared test and workflow changes cannot be narrowed safely.
   return {groups:all,full:true,reasons:['shared-or-unknown:'+p]};
  }
  if(!substantive)return {groups:all,full:true,reasons:['metadata-only']};
@@ -74,4 +81,4 @@ function evaluate(data,sha,{selfId}={}){
  });
  return {rows,ready:rows.every(r=>r.state==='success'),upstreamReady:rows[0].state==='self_pending'&&rows.slice(1).every(r=>r.state==='success'),failed:rows.some(r=>r.state==='failed')};
 }
-module.exports={WORKFLOWS,REPO,SHA,select,evaluate};
+module.exports={WORKFLOWS,REPO,SHA,select,evaluate,ISOLATED_TEST_OWNERS};

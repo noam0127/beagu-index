@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
 try{
  const page=await browser.newPage({viewport:{width:320,height:740}});
  await page.setContent('<!doctype html><meta charset="utf-8"><main><section id="basic">학교 기본정보</section><section id="facility" hidden></section><section id="graph">역대 배구지수</section></main>');

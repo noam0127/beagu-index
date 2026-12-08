@@ -126,8 +126,19 @@
         lastValidatedToken='';
         try{if(getToken()===token)localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
         observedToken='';
-        setState('0','Lv.0','현재 Lv.0 · 인증 만료 · 레벨 안내 보기');
-        window.dispatchEvent(new Event('beagu:participation-logged-out'));
+        const reason=response.status===403?'열람 권한 없음':'인증 만료 또는 해제';
+        const action=indicator.getAttribute('role')==='button'?'참여코드 입력':'레벨 안내 보기';
+        const aria='현재 Lv.0 · '+reason+' · '+action;
+        setState('0','Lv.0',aria);
+        const remaining=getToken();
+        if(remaining&&remaining!==token)return;
+        window.dispatchEvent(remaining?new Event('beagu:participation-logged-out'):
+          new CustomEvent('beagu:participation-logged-out',{detail:{status:response.status}}));
+        // The shared sign-in dialog may relabel the badge while handling the level change.
+        if(!getToken()&&indicator.dataset.level==='0'){
+          indicator.setAttribute('aria-label',aria);
+          indicator.title=aria;
+        }
         return;
       }
       if(!response.ok)throw Error('AUTH_CHECK_UNAVAILABLE');

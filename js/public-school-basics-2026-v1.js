@@ -43,7 +43,7 @@
    return String(a.school_name).localeCompare(String(b.school_name),'ko')||String(a.school_id).localeCompare(String(b.school_id));
   });
  }
- function render(host,profile,failed=false){
+ function render(host,profile,failed=false,loading=false){
   if(!host)return;
   const title=document.createElement('h3');title.className='official-school-basics-2026';title.textContent='2026 학교 기본정보';
   const facts=document.createElement('div');facts.className='glory-facts';
@@ -52,9 +52,11 @@
    const name=document.createElement('span');name.className='glory-fact-label';name.textContent=label;
    const val=document.createElement('strong');val.className='glory-fact-value';
    const n=profile?.source_year===2026?profile[key]:null,valid=typeof n==='number'&&Number.isFinite(n)&&n>=0&&(unit!=='%'||n<=100);
-   val.textContent=valid?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:failed?'조회 실패':'자료 없음';
+   val.textContent=valid?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:failed?'조회 실패':loading?'확인 중':'자료 없음';
    item.append(name,val);facts.append(item);
   }
+  // The public search renderer replaces its fact grid on every refresh. Only recreate locked rows, never read protected values.
+  if(host.classList.contains('public-official-basics')&&host.closest('.school-card')?.dataset.accessLevel==='0')window.BeaguSchoolSearchCard?.prependSchoolContext(facts,{},0);
   const historical=host.id==='reportPublicBasics2026'?host.querySelector('.beagu-historical-mean'):null;
   if(historical)facts.append(historical);
   host.replaceChildren(title,facts);

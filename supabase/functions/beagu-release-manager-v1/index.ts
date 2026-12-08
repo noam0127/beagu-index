@@ -152,7 +152,7 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
     }catch{reason="github_unavailable";}
    }
   }
-  return respond({direct_release_v1:true,control_tower_v2:true,dispatch_configured:!!dispatchToken,recent_jobs:recent.data||[],direct_candidate_ready:ready,direct_candidate_reason:reason,state:s,job:current,head_sha:null,suggested_draft:null,staging_history:stageHistory,
+  return respond({direct_release_v1:true,quick_apply_v1:true,control_tower_v2:true,dispatch_configured:!!dispatchToken,recent_jobs:recent.data||[],direct_candidate_ready:ready,direct_candidate_reason:reason,state:s,job:current,head_sha:null,suggested_draft:null,staging_history:stageHistory,
     production_history:prodHistory,staging_url:null,production_url:"https://baeguindex.com/"},200,origin);
  }
  if(action==="wake_approved_job"){
@@ -177,7 +177,20 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
   return respond({draft_sha:sha,version:candidate.version,summary:candidate.summary,changed_count:candidate.files.length,changed_files:candidate.files.slice(0,25)},200,origin);
  }
  let job:null|{action:string;target:string;to_sha:string|null;from_sha:string|null;version:string;summary:string;created_by:string}=null;
- if(action==="prod_direct_apply"){
+ if(action==="prod_quick_apply"){
+  const sha=String(input.candidate_sha||"");
+  // A single explicit owner approval; still use the same locked register/enqueue transitions.
+  if(input.confirmed_direct!==true||input.expected_production_sha!==s.production_sha||input.expected_draft_sha!==s.draft_sha)
+   return error("direct_confirmation_required",409,origin);
+  const candidate=await directCandidate(s.production_sha,sha);
+  if("error" in candidate)return error(candidate.error!,candidate.status!,origin);
+  if(candidate.version!==input.version||candidate.summary!==input.summary)return error("direct_version_mismatch",409,origin);
+  const registered=await transition("register",{base:s.production_sha,expected_draft:s.draft_sha,sha,version:candidate.version,summary:candidate.summary});
+  if(registered.error)return error(registered.error,409,origin);
+  if(registered.draft_sha!==sha)return error("direct_draft_conflict",409,origin);
+  await db.from("beagu_admin_audit_events").insert({actor_user_id:userId,event_type:"site_release_register_direct",outcome:"success",details:{sha,version:candidate.version,base:s.production_sha}});
+  job={action:"prod_apply",target:"production",from_sha:s.production_sha,to_sha:sha,version:candidate.version,summary:candidate.summary,created_by:userId};
+ }else if(action==="prod_direct_apply"){
   const sha=String(input.candidate_sha||"");
   if(input.confirmed_direct!==true||!s.draft_sha||sha!==s.draft_sha||input.expected_production_sha!==s.production_sha)
    return error("direct_confirmation_required",409,origin);
@@ -203,7 +216,7 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
  const queued=await transition("enqueue",job);
  if(queued.error)return error(queued.error,409,origin);
  await db.from("beagu_admin_audit_events").insert({
-  actor_user_id:userId,event_type:"site_release_"+action,outcome:"success",
+  actor_user_id:userId,event_type:"site_release_"+(action==="prod_quick_apply"?"prod_direct_apply":action),outcome:"success",
   details:{job_id:queued.id,target:job.target,from_sha:job.from_sha,to_sha:job.to_sha,version:job.version}
  });
  const dispatch=await wakeDispatcher(queued.id,job.to_sha||'').catch(()=>"dispatch_unavailable");

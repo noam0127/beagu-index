@@ -30,12 +30,13 @@ assert.match(compare,/cached\.items\[2026\]=\{\}/);
 assert.match(compare,/cached\.summaries\[2026\]=\[\]/);
 assert.match(compare,/if\(epoch!==state\.authEpoch\|\|token!==state\.sessionToken\)return/);
 // A failed signed recheck must clear protected 2026 state on both full and latest-only reads.
-assert.match(report,/\}catch\(error\)\{\s*if\(serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*clearHonorMembership\(\);/);
+assert.match(report,/\}catch\(error\)\{\s*if\(read!==latestReportRead\|\|serial!==state\.reportSerial\|\|String\(state\.school\?\.school_id\)!==id\|\|state\.tier!==requested\|\|state\.authToken!==requestToken\|\|remembered\(\)!==requestToken\)return;\s*state\.latestLoading=false;\s*clearHonorMembership\(\);/);
 assert.match(report,/state\.tier=0;clearTierItems\(\);tierUI\(\);render\(\)/);
 assert.match(report,/else\{\s*state\.facilityResults=\[\];\s*state\.yearLookupError=true;[\s\S]*?state\.years\['2026'\]\.items=\{\}/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\};\s*state\.years\['2026'\]\.percentile=null;state\.years\['2026'\]\.commonPercentile=null;\s*state\.years\['2026'\]\.approved=false;\s*state\.approvedSummary\['2026'\]=\[\];\s*render\(\)/);
 assert.match(read('search-lv1.html'),/js\/level-search\.js\?v=[A-Za-z0-9-]+/);
-assert.match(read('statistics.html'),releaseContract.compare(JSON.parse(read('release-candidate.json')).version,'v1.29.08.00')>=0?/js\/statistics-compare\.js\?v=1290800-r2"/:releaseContract.compare(JSON.parse(read('release-candidate.json')).version,'v1.23.09')>=0?/js\/statistics-compare\.js\?v=12309-session"/:releaseContract.hasFeature('representativePrivacy',JSON.parse(read('release-candidate.json')).version)?/js\/statistics-compare\.js\?v=representative-v2(?:-[A-Za-z0-9]+)*"/:/js\/statistics-compare\.js\?v=11205-privacy-deferred/);
+// Verify the exact local script attachment; cache keys are not privacy policy.
+releaseContract.normalizeScriptCacheKey(read('statistics.html'),'js/statistics-compare.js','verified-cache-key');
 for(const publicSource of [search,compare,report,view])
   assert.doesNotMatch(publicSource,/응답 1건 학교|1건이라도 공개/);
 assert.match(api,/'Cache-Control':'no-store'/);
@@ -115,10 +116,11 @@ if(manual){
  assert.match(editedSql,/beagu_2026_civic_publication_hold h where h.school_id=r.school_id and h.active/);
  assert.match(editedSql,/d.decision='REVOKE'/);
  if(releaseContract.hasFeature('registeredSchoolMbti',JSON.parse(read('release-candidate.json')).version)){
-  // Explicit exception: only the current registered type may be shown to Lv1.
-  // Detailed 2026 answers still use the unchanged Lv2 gate above and below.
+  // v1.31.04: school MBTI and axis details require a verified Lv.2 session.
   assert.match(cultureApi,/if\(sessionError\|\|!session\|\|Number\(session.access_level\)<1\|\|/);
   assert.match(cultureApi,/const digest=await sha256\(raw\)/);
+  assert.match(cultureApi,/if\(Number\(session\.access_level\)!==2\)return send\(origin,\{error:'LEVEL_REQUIRED'\},403\)/);
+  assert.ok(cultureApi.indexOf("if(Number(session.access_level)!==2)return send")<cultureApi.indexOf('const result=await getEditedMbti'));
   assert.match(cultureApi,/getEditedMbti\(\{tokenHash:digest,schoolIds:body\.schoolIds,rpc:/);
   assert.match(cultureApi,/if\(!result\)return send\(origin,\{error:'DATA_UNAVAILABLE'\},503\)/);
   assert.doesNotMatch(cultureApi,/beagu_release_metrics_v2|beagu_2026_level_released_school_ids/);
@@ -127,17 +129,26 @@ if(manual){
   const valid={status:'published',schoolId,year:2026,edition,type:'ISFP',asOf:'2026-12-04',axes:[{key:'Q14',value:-1},{key:'Q15',value:-1},{key:'Q16',value:1},{key:'Q17',value:1}],raw:'PROTECTED',questions:[single]};
   const call=async(data,error=null)=>getEditedMbti({tokenHash:hash,schoolIds:[schoolId],rpc:async(name,args)=>{assert.equal(name,'beagu_2026_edited_mbti_read_r6e');assert.deepEqual(args,{p_token_sha256:hash,p_ids:[schoolId]});return {data,error};}});
   const ready=(level,value=valid)=>({status:'ready',level,edition,values:{[schoolId]:value}});
-  for(const level of [1,2]){
-   const result=await call(ready(level));
-   assert.equal(result.values[schoolId].type,'ISFP');
-   assert.equal(Object.hasOwn(result.values[schoolId],'axes'),level===2);
-   assert.doesNotMatch(JSON.stringify(result),/PROTECTED|questions|raw/);
+  const result=await call(ready(2));
+  assert.equal(result.values[schoolId].type,'ISFP');
+  assert.equal(Object.hasOwn(result.values[schoolId],'axes'),true);
+  assert.doesNotMatch(JSON.stringify(result),/PROTECTED|questions|raw/);
+  for(const data of [null,ready(0),ready(1),ready(3)])assert.equal(await call(data),null);
+  const {createRequire}=await import('node:module');
+  const require=createRequire(import.meta.url);
+  const chip=require('../js/mbti-chip.js'),transport=require('../js/mbti-registered-transport-v12307.js');
+  for(const level of [0,1]){
+   assert.deepEqual(chip.state(level,valid),{kind:'locked',label:'Lv.2',type:null});
+   assert.equal(transport.parse(ready(level),[schoolId]).level,0);
+   assert.deepEqual(Object.keys(transport.parse(ready(level),[schoolId]).values),[]);
   }
-  for(const data of [null,ready(0),ready(3)])assert.equal(await call(data),null);
+  assert.equal(chip.state(2,valid).type,'ISFP');
+  assert.equal(transport.parse(ready(2),[schoolId]).values[schoolId].type,'ISFP');
+  assert.equal(chip.state(2,null).kind,'pending');
   assert.equal(await call(ready(2),{code:'offline'}),null);
   assert.deepEqual(await call({status:'not_registered'}),{status:'not_registered'});
   for(const value of [{status:'not_published'},{...valid,edition:'2026:1:1'},{...valid,schoolId:'DEF5678'},{...valid,type:'INVALID'}]){
-   assert.deepEqual((await call(ready(1,value))).values[schoolId],{status:'not_published'});
+   assert.deepEqual((await call(ready(2,value))).values[schoolId],{status:'not_published'});
   }
   assert.deepEqual((await call(ready(2,{...valid,axes:[]}))).values[schoolId],{status:'not_published'});
   assert.equal(await getEditedMbti({tokenHash:'invalid',schoolIds:[schoolId],rpc:async()=>{throw Error('must not call');}}),null);
@@ -145,11 +156,22 @@ if(manual){
   assert.match(cultureApi,/if\(Number\(session.access_level\)!==2\)return send/);
   assert.match(cultureApi,/releasedIds.filter\(\(id:string\)=>!hiddenIds.includes\(id\)\)/);
  }
- const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const [legacy,metrics,catalog,curated2025]',begin);
+ // Verified 2023 9·4 participation is a Lv.2 school fact, not a public survey response.
+ assert.ok(api.includes("['district_housing_price_mean','september_participation_rate'].includes(fact_key)?2:"));
+ assert.ok(api.includes("if(k==='september_participation_rate'&&(level!==2||y!==2025||Number(fact.source_year)!==2023||unit!=='%'||fact.fact_value==null||n>100))continue;"));
+ assert.ok(report.includes("if(['district_housing_price_mean','september_participation_rate'].includes(metric.factKey)&&requested!==2)continue;"));
+ assert.ok(api.includes("if(includeSeptember&&tier!==2)return send({error:'ACCESS_DENIED'},403,origin)"));
+ assert.ok(api.includes(".eq('survey_year',2025).eq('source_year',2023).eq('unit','%').eq('review_status','APPROVED').limit(40)"));
+ assert.ok(api.includes("if(housingIds.length||includeSeptember)"));
+ assert.ok(search.includes("const includeSeptember=viewerTier===2&&(includeHousing||"));
+ assert.ok(search.includes("dataset.beaguSeptemberState!=='resolved'"));
+ assert.ok(search.includes("if(!batchCurrent())return;"));
+ assert.ok(search.includes("if(viewerTier!==2||card.dataset.accessLevel!=='2')return;"));
+ const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const readHistory=async()=>{',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);
  const bounded=releaseContract.hasFeature('boundedSchoolReads',JSON.parse(read('release-candidate.json')).version);
- // The 2026 read moved after the historical queries and final session check.
+ // Full reads authorize after historical work; latest skips historical work.
  // Execute both real authorization blocks, preserving denial and fallback assertions.
  const lateBegin=api.indexOf('  const latestSession=await check(req);',end);
  const lateEnd=api.indexOf('  const finalRow=',lateBegin);
@@ -222,3 +244,6 @@ for(const scenario of [{active:true,schools:{ABC1234:{percentile:82.34}},error:n
 console.log('PASS final edited edition uses verified downward scope only, no legacy fallback after hold or read failure');
 
 }
+
+// Exercise the actual scoped handler in the existing privacy validation suite.
+await import('./2026-school-read-scope.mjs');

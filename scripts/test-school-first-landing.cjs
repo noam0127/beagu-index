@@ -10,7 +10,7 @@ const artifactDir=useWebKit?'artifacts/landing-webkit':'artifacts/landing';
 const origin='http://127.0.0.1:8128';
 const originText='초등학교에서는 근무 중 직장 스포츠 활동으로 배구를 즐기고, 지역별 대회도 열리는 독특한 문화가 있습니다. 이러한 초등학교 교직문화의 특징을 상징하는 이름으로 배구지수를 선택했습니다.';
 (async()=>{
- const browser=await (useWebKit?webkit.launch({headless:true}):chromium.launch({headless:true,args:['--no-sandbox']}));
+ const browser=await (useWebKit?webkit.launch({headless:true}):chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']}));
  await fs.mkdir(artifactDir,{recursive:true});
  console.log('Landing matrix',useWebKit?'webkit':'chromium',selected.home.length+selected.static.length*7+selected.guides.length*9,'planned cases');
  try{

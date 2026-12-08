@@ -122,6 +122,7 @@ function mountHall(payload){
 const historicalYears=[2023,2024,2025];
 const participationYears=[...historicalYears,2026];
 let historicalIndex=null,historicalSource=null,public2026=null,publicHistoryPending=null,publicHistorySettled=false;
+let historicalData=null,historicalPending=null,manual2026Data=null,manual2026Pending=null,publicHistoryComplete=null,publicHistoryLast=null;
 const validIds=ids=>(Array.isArray(ids)||ids instanceof Set)&&[...ids].every(core.idOK);
 function installHistorical(index){
  if(index&&index===historicalSource&&historicalIndex)return true;
@@ -143,7 +144,7 @@ function validateManualParticipation2026(p){
  if(!p||typeof p!=="object"||Array.isArray(p)||Object.keys(p).sort().join(",")!=="revision,schoolIds,scope,status,year"||p.scope!=="public_valid_school_participation_v1"||p.year!==2026||p.status!=="complete"||typeof p.revision!=="string"||!/^[a-f0-9]{32}$/.test(p.revision)||!Array.isArray(p.schoolIds)||p.schoolIds.length<1||p.schoolIds.length>7000||p.schoolIds.some(id=>!core.idOK(id))||new Set(p.schoolIds).size!==p.schoolIds.length)return null;
  return {certificate:{scope:p.scope,year:2026,status:p.status,revision:p.revision},ids:[...p.schoolIds]};
 }
-async function readManualParticipation2026(){
+async function fetchManualParticipation2026(){
  if(typeof SUPABASE_URL!=="string"||typeof SUPABASE_PUBLISHABLE_KEY!=="string")return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
  try{
@@ -156,21 +157,46 @@ async function readManualParticipation2026(){
   return Array.isArray(rows)&&rows.length===1?validateManualParticipation2026(rows[0]?.participation2026):null;
  }catch{return null;}finally{clearTimeout(timer);}
 }
-function readPublicHistory(){
- // One shared historical fetch and one bounded anonymous public aggregate read per document.
- if(!publicHistoryPending)publicHistoryPending=Promise.all([
-  fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}),
-  readManualParticipation2026()
- ]).then(([data,manual])=>{
-  // Keep the original history consumers separate from the new badge-only projection.
-  const history=Object.fromEntries(historicalYears.map(y=>[y,data?.schoolIdsByYear?.[y]]));
-  const combined={schoolIdsByYear:{...history,...(manual?{2026:manual.ids}:{})},publicParticipation2026:manual?.certificate??null};
-  if(!installPublicHistory(combined))throw Error("INVALID_PUBLIC_HISTORY");
-  return {...data,schoolIdsByYear:history};
- }).finally(()=>{publicHistorySettled=true;});
+function readManualParticipation2026(){
+ if(manual2026Data)return Promise.resolve(manual2026Data);
+ if(!manual2026Pending){
+  const task=fetchManualParticipation2026().then(data=>{if(data)manual2026Data=data;return data;}).finally(()=>{if(manual2026Pending===task)manual2026Pending=null;});
+  manual2026Pending=task;
+ }
+ return manual2026Pending;
+}
+function readHistoricalData(){
+ if(historicalData)return Promise.resolve(historicalData);
+ if(!historicalPending){
+  const task=fetch("data/public-2023-2025-school-records-v2.json?v=20261120-historyfull2",{cache:"default"}).then(r=>{if(!r.ok)throw Error("HISTORY_UNAVAILABLE");return r.json();}).then(data=>{
+   const history=Object.fromEntries(historicalYears.map(y=>[y,data?.schoolIdsByYear?.[y]]));
+   if(!historicalYears.every(y=>validIds(history[y])))throw Error("INVALID_PUBLIC_HISTORY");
+   return historicalData={...data,schoolIdsByYear:history};
+  }).finally(()=>{if(historicalPending===task)historicalPending=null;});
+  historicalPending=task;
+ }
+ return historicalPending;
+}
+function readPublicHistory(retry=true){
+ // Explicit reads retry only failed public sources; successful sources stay cached.
+ if(publicHistoryComplete)return publicHistoryComplete;
+ if(!retry&&publicHistoryLast)return publicHistoryLast;
+ if(!publicHistoryPending){
+  // Keep the shared attempt pending until both sources settle, even if history fails first.
+  const task=Promise.allSettled([readHistoricalData(),readManualParticipation2026()]).then(([history,result])=>{
+   if(history.status!=="fulfilled")throw history.reason;
+   const data=history.value,manual=result.status==="fulfilled"?result.value:null;
+   const combined={schoolIdsByYear:{...data.schoolIdsByYear,...(manual?{2026:manual.ids}:{})},publicParticipation2026:manual?.certificate??null};
+   if(!installPublicHistory(combined))throw Error("INVALID_PUBLIC_HISTORY");
+   if(manual)publicHistoryComplete=task;
+   // Keep the original history consumers separate from the badge-only projection.
+   return data;
+  }).finally(()=>{publicHistorySettled=true;if(publicHistoryPending===task)publicHistoryPending=null;});
+  publicHistoryLast=publicHistoryPending=task;
+ }
  return publicHistoryPending;
 }
-function loadHistorical(){return readPublicHistory().then(()=>true,()=>false);}
+function loadHistorical(retry=true){return readPublicHistory(retry).then(()=>true,()=>false);}
 function publicParticipation(id){
  if(!core.idOK(id)||!historicalIndex)return null;
  const years=participationYears.filter(y=>y===2026?public2026?.has(id):historicalIndex[y].has(id));
@@ -178,9 +204,11 @@ function publicParticipation(id){
  return {years,count,complete,full,label:count?count+"개년 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)"):""};
 }
 const participationPaint=new WeakMap();
-function showPublicParticipation(host,id){
+function showPublicParticipation(host,id,observe=true){
  if(!host)return 0;
  host.dataset.publicParticipationSchool=core.idOK(id)?id:"";
+ // Hydration and automatic carousels may join a read, but cannot restart a failed one.
+ if(observe&&core.idOK(id)&&(!publicHistorySettled||publicHistoryPending))void loadHistorical(false).then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id,false);});
  const p=publicParticipation(id),stamp=JSON.stringify([id,p?.years||[],p?.complete??null]);
  const prior=participationPaint.get(host);
  if(prior?.stamp===stamp&&publicHistorySettled&&(!prior.count||host.querySelector(":scope > [data-beagu-participation]")))return prior.count;
@@ -196,7 +224,6 @@ function showPublicParticipation(host,id){
  // Public badge is deliberately never marked as protected or sourced from a session.
  host.hidden=!a;
  participationPaint.set(host,{stamp,count:a?1:0});
- if(!publicHistorySettled&&core.idOK(id))void loadHistorical().then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id);});
  return a?1:0;
 }
 function historicalRecord(id,level){
@@ -237,6 +264,21 @@ function listTrophies(item,id,level,currentLevel){
   if(!wireTrophies(host,id,snapshot,level))host.remove();
  }).catch(()=>host.remove());
 }
+// Home TOP10 trophies derive only from the existing anonymous official game snapshot.
+function publicListTrophies(item,id){
+ if(!item||!core.idOK(id)||!root.BeaguGameRankUI?.loader)return;
+ const api=root.BeaguGameMedals;
+ if(!api?.select||!api?.linkAward)return;
+ const host=el("span","beagu-honor-list-slot beagu-game-medals");host.hidden=true;item.append(host);
+ void root.BeaguGameRankUI.loader.load().then(snapshot=>{
+  if(!item.isConnected||host.parentNode!==item||!core.gameIndex(snapshot)){host.remove();return;}
+  for(const award of api.select(snapshot,id)){
+   const link=api.linkAward(id,award,core.href(id,award.key));
+   if(link)host.append(link);
+  }
+  if(host.childNodes.length)host.hidden=false;else host.remove();
+ }).catch(()=>host.remove());
+}
 let compactDisplayed=false,hallManaged=false;
 function hallTrophy(link,award,isPublic=false){
  const item=el("div","honor-award-item");if(!isPublic)item.dataset.beaguHonorProtected="1";
@@ -265,7 +307,7 @@ function mountPublicHallTrophies(awards,note,id,ticket){
   note.textContent=g.childNodes.length?"":"획득한 게임 트로피 없음";note.hidden=!!g.childNodes.length;
  }).catch(()=>{if(current()){note.hidden=false;note.textContent="공개 게임 순위 자료 확인 불가";}});
 }
-function setHallStatus(state){
+function setHallStatus(state,refresh=true){
  const host=doc.getElementById("honor-live");if(!host)return;
  hallManaged=true;compactDisplayed=false;const ticket=++accessEpoch;host.replaceChildren();
  const id=new URLSearchParams(root.location.search).get("school_id");
@@ -277,7 +319,7 @@ function setHallStatus(state){
  hallShareActions(school);const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;school.append(link);host.append(school);
  showPublicParticipation(badge,id);
  mountPublicHallTrophies(awards,note,id,ticket);
- void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id);});
+ if(refresh)void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id,false);});
 }
 function bootHall(){
  if(hallManaged||!doc.getElementById("honor-live"))return;
@@ -285,7 +327,7 @@ function bootHall(){
  if(!core.idOK(id))return;
  void loadHistorical().then(ok=>{
   if(epoch!==accessEpoch||compactDisplayed||hallManaged)return;
-  if(!ok){setHallStatus("unavailable");return;}
+  if(!ok){setHallStatus("unavailable",false);return;}
   const record=historicalRecord(id,0);
   mountHall({policy:historicalPolicy(0),schools:record?[{...record,name:"선택 학교"}]:[]});
  });
@@ -368,10 +410,10 @@ function mountCompact(data){
   if(!row.awards.length){const note=el("p","honor-status honor-selected-status");awards.after(note);mountPublicHallTrophies(awards,note,row.schoolId,ticket);}
   selectedGameRecords(section,row,ticket);
  }else if(core.idOK(new URLSearchParams(root.location.search).get("school_id"))){
-  setHallStatus("unavailable");return true;
+  setHallStatus("unavailable",false);return true;
  }
  return true;
 }
-root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
+root.BeaguHonorUI=Object.freeze({medal,mountParticipation,card,detail,wireTrophies,mountHall,installHistorical,installPublicHistory,readPublicHistory,publicParticipation,loadHistorical,historicalCard,historicalDetail,historicalList,listTrophies,publicListTrophies,authorizedCards,authorizedDetail,clearSensitive,mountCompact,bootHall,setHallStatus,previewMedal:count=>medal({count},null,true)});
 bootHall();
 })(window,document);

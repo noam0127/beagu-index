@@ -44,7 +44,8 @@ assert.ok(!host.children[1].children.some(n=>n.attrs['aria-label']?.includes('20
 F.render(host,historical,newest,0);assert.equal(host.hidden,true);assert.equal(host.children.length,0);
 const search=read('js/level-search.js'),report=read('school-report.html'),css=read('styles/school-facilities-v11126.css'),html=read('search-lv1.html');
 assert.ok(search.includes('host.replaceChildren(facilities,yearlyPercentileHistory(school,viewerTier))'));
-assert.ok(report.indexOf('id="reportFacilities"')<report.indexOf('id="reportBasicCard"'));
+assert.ok(report.indexOf('id="reportBasicCard"')<report.indexOf('id="reportPublicBasics2026"'),'summary precedes the separately dated official facts');
+assert.ok(report.indexOf('id="reportPublicBasics2026"')<report.indexOf('id="reportFacilities"'),'official facts precede facility details');
 assert.ok(report.includes('state.facilityModes=[];state.facilityResults=[];'));
 assert.ok(html.indexOf('js/school-facilities-v11126.js')<html.indexOf('js/level-search.js'));
 assert.match(css,/grayscale\(1\)/);assert.match(css,/@media\(max-width:420px\)/);
