@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.06.02",
-  "name": "살피는 코트",
-  "summary": "살피는 코트 · 관리자 운영관제 6대 지표와 방문 수집 이상·속도·작업 실패율, 방문 변화, 상세관리 간소화",
-  "branch": "feat/admin-operations-pulse-20261208",
+  "version": "v1.34.09",
+  "name": "한눈에 담는 코트",
+  "summary": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
+  "branch": "feature/school-basic-facts-overview-20261208",
   "baseline": {
-    "version": "v1.34.06.01",
-    "sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f"
+    "version": "v1.34.06.02",
+    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
   },
-  "scope_type": "admin-operations-pulse",
+  "scope_type": "school-detail-basics-reference",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

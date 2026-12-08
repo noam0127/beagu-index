@@ -4620,6 +4620,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 208,
+      "version": "v1.34.09",
+      "name": "한눈에 담는 코트",
+      "scope": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
+      "scope_type": "school-detail-basics-reference",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/school-basic-facts-overview-20261208",
+      "baseline_sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0",
+      "dependencies": [
+        "v1.34.06.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
