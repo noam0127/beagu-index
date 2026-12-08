@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.03.01",
-  "name": "간추려 읽는 코트",
-  "summary": "간추려 읽는 코트 · 지역 특징의 비교 근거와 자료 안내를 기본 접기 · 펼쳐보기와 전체 내용 복사 유지",
-  "branch": "feature/regional-notes-toggle-20261208",
+  "version": "v1.34.05",
+  "name": "한눈에 담는 코트",
+  "summary": "한눈에 담는 코트 · 학교 기본정보에 Lv.2 공시가격·승진 지정·2023년 9·4 참여율 연결 · 중복 연도 그래프 정리 · 잠금·미확인·0값 구분",
+  "branch": "feature/school-basic-facts-overview-20261208",
   "baseline": {
-    "version": "v1.34.03",
-    "sha": "4edc9ab268dc2def3a428ad9815bde4726f1c6c5"
+    "version": "v1.34.03.01",
+    "sha": "271ffcef06f8d272f1fd494e9c2fbbc54df926f7"
   },
-  "scope_type": "regional-notes-disclosure",
+  "scope_type": "school-detail-basics-reference",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
