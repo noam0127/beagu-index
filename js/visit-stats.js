@@ -128,34 +128,58 @@
   const current={body:{action:'visit',visitor,event,page,...dimensions,entry_page:rawPage},day:day()};
   let queue=[current], anonymous=false, running=null, prepared=false;
   function persist(){if(anonymous)try{sessionStorage.setItem(keyOut,JSON.stringify(queue));}catch(_){}}
+  // Auth initialization can outlive the transport deadline. Retain one SDK
+  // read until it settles, but release this collector after eight seconds.
+  // A timeout is an unknown session, never permission to record anonymously.
+  let sessionRead=null;
+  function readSession(){
+    if(sessionRead)return sessionRead.result;
+    const state={result:null};
+    sessionRead=state;
+    const operation=Promise.resolve().then(()=>supabaseClient.auth.getSession());
+    const release=()=>{if(sessionRead===state)sessionRead=null;};
+    operation.then(release,release);
+    let timer;
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('TELEMETRY_AUTH_TIMEOUT')),8000);});
+    state.result=Promise.race([operation,deadline]).then(result=>{
+      if(result?.error || !result?.data || !Object.prototype.hasOwnProperty.call(result.data,'session'))return null;
+      const session=result.data.session;
+      return session===null || typeof session==='object'?result.data:null;
+    }).catch(()=>null).finally(()=>clearTimeout(timer));
+    return state.result;
+  }
   async function prepare(){
-    if(guidePage)return;
+    if(guidePage)return true;
+    const data=await readSession();
+    if(!data)return false;
+    anonymous=!data.session;
+    if(!anonymous){try{sessionStorage.removeItem(keyOut);}catch(_){}return true;}
     try{
-      const {data,error}=await supabaseClient.auth.getSession();
-      if(error)return;
-      anonymous=!data.session;
-      if(!anonymous){sessionStorage.removeItem(keyOut);return;}
       const old=JSON.parse(sessionStorage.getItem(keyOut)||'[]');
       if(Array.isArray(old)){
         const valid=old.filter(x=>x?.day===day()&&x.body?.visitor===visitor&&x.body.action==='visit'&&uuid.test(x.body.event||'')&&['index','search','result','survey','challenge'].includes(x.body.page));
         queue=[...new Map([...valid,current].map(x=>[x.body.event,x])).values()].slice(-20);
       }
-      persist();
     }catch(_){}
+    persist();
+    return true;
   }
   async function drain(){
-    if(!prepared)return null;
     if(running)return running;
     running=(async()=>{
+      if(!prepared){
+        if(!await prepare())return null;
+        prepared=true;
+      }
       queue=queue.filter(x=>x.day===day());persist();
       for(const item of [...queue]){
         for(let attempt=0;attempt<(guidePage?1:3);attempt++){
           try{
             if(item.day!==day())return null;
             if(anonymous){
-              const {data,error}=await supabaseClient.auth.getSession();
-              if(error)return null;
-              if(data.session){queue=[];persist();anonymous=false;return null;}
+              const data=await readSession();
+              if(!data)return null;
+              if(data.session){queue=[];try{sessionStorage.removeItem(keyOut);}catch(_){}anonymous=false;return null;}
             }
             const {data,error}=await invokeTelemetry(item.body);
             if(error){
@@ -178,9 +202,10 @@
     })().finally(()=>{running=null;});
     return running;
   }
-  window.beaguVisitReady=(async()=>{await prepare();prepared=true;return drain();})();
+  window.beaguVisitReady=drain();
   if(!guidePage){
-    window.addEventListener('online',()=>{if(anonymous)void drain();});
-    window.setInterval(()=>{if(anonymous&&queue.length&&document.visibilityState==='visible')void drain();},60000);
+    const retryPending=()=>{if(queue.length&&(!prepared||anonymous))void drain();};
+    window.addEventListener('online',retryPending);
+    window.setInterval(()=>{if(document.visibilityState==='visible')retryPending();},60000);
   }
 })();

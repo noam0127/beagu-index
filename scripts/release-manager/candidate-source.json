@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.05",
-  "name": "다시 잇는 학교",
-  "summary": "다시 잇는 학교 · 재외한국학교 조회 누락 복구 · 최신 조회 실패와 과거 자료 분리 · 조사 기록 표시 및 실제 기록 연도 우선 선택",
-  "branch": "fix/overseas-records-20261208",
+  "version": "v1.34.08",
+  "name": "함께 읽는 코트",
+  "summary": "함께 읽는 코트 · 교직문화 리포트 인간용 2열 게시판과 자체발행 30편·국내외 연구 9편 · 게시·조회·하트순 정렬·공유·인디라운지 및 별도 익명 집계",
+  "branch": "feat/culture-reports-human-magazine-20261208",
   "baseline": {
-    "version": "v1.34.04",
-    "sha": "0a4e81414f493885ea5114328d4f617b3ba58072"
+    "version": "v1.34.06.02",
+    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
   },
-  "scope_type": "overseas-school-history-recovery",
+  "scope_type": "culture-magazine-human",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

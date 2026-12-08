@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>관리자 · 배구지수</title>
-  <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261124-waterway1">
+  <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261124-waterway1-ops20261208">
 <link rel="stylesheet" href="styles/beagu-home-notice-admin-v1.css?v=160b">
 <link rel="stylesheet" href="styles/beagu-culture-board-admin-v1.css?v=11406">
 <style>
@@ -94,7 +94,7 @@
 
     <section id="adminDashboard" hidden>
       <div class="dashboard-head">
-        <div><p class="eyebrow">OPERATIONS · PRIVATE</p><h2>운영 통계</h2>
+        <div><p class="eyebrow">OPERATIONS · PRIVATE</p><h2>운영 관제</h2>
           <p class="help">서버에서 관리자 권한과 2단계 인증을 확인한 뒤 통계를 불러옵니다.</p></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <a class="secondary" href="#adminMemberManagement" data-admin-open="adminMemberManagement" style="display:inline-flex;align-items:center">회원관리</a>
@@ -114,11 +114,25 @@
       </nav>
       <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
         <button type="button" data-period="today">오늘</button>
-        <button type="button" data-period="7d" aria-pressed="true">7일</button>
-        <button type="button" data-period="30d">30일</button>
+        <button type="button" data-period="7d" aria-pressed="false">7일</button>
+        <button type="button" data-period="30d" aria-pressed="true">30일</button>
         <button type="button" data-period="all">전체</button>
       </nav>
       <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
+      <section class="admin-pulse" aria-labelledby="adminPulseHeading">
+        <div class="section-title"><h3 id="adminPulseHeading">한눈에 보는 운영</h3><small>기존 집계 재사용 · 개인별 추적 없음</small></div>
+        <div class="admin-pulse-grid">
+          <article data-tone="unknown"><h4>방문 수집 상태</h4><strong id="adminPulseHealth">확인 중</strong><small id="adminPulseHealthNote">방문 수집 점검 기록을 확인합니다.</small></article>
+          <article><h4>현재 접속 브라우저</h4><strong id="adminPulseOnline">확인 중</strong><small id="adminPulseOnlineNote">최근 5분 활동 기준</small></article>
+          <article><h4>방문 변화</h4><strong id="adminPulseGrowth">확인 중</strong><small id="adminPulseGrowthNote">최근 완료 7일 · 앞선 7일 비교</small></article>
+          <article><h4>학교 상세 진입</h4><strong id="adminPulseDetail">확인 중</strong><small id="adminPulseDetailNote">선택 기간의 진입 이벤트</small></article>
+          <article><h4>느린 페이지 P90</h4><strong id="adminPulseSpeed">확인 중</strong><small id="adminPulseSpeedNote">성공한 페이지 로딩 표본 기준</small></article>
+          <article><h4>주요 작업 실패율</h4><strong id="adminPulseFailures">확인 중</strong><small id="adminPulseFailuresNote">검색·선택·비교 실패 표본 기준</small></article>
+        </div>
+        <div class="admin-pulse-insights"><h4>우선 확인할 일</h4><ul id="adminPulseFindings" aria-live="polite"><li>운영 지표를 확인하고 있습니다.</li></ul></div>
+        <p class="subtle">방문 수집의 정상 점검은 사이트 전체 가동 상태와 다릅니다. HTTP 5xx·인증 실패 전체 발생률은 현재 계측된 표본만으로 계산하지 않습니다. ‘확인 불가’는 0건이나 정상 판정이 아닙니다.</p>
+      </section>
+      <details class="admin-ops-disclosure" id="adminAnalyticsDetails"><summary>방문·이용·오류 자세히 보기 <small>방문자·유입 분석·학교 조회·레벨·보안</small></summary>
       <section class="dash-section" aria-labelledby="adminSiteHeading">
         <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
         <div class="metrics" id="adminSiteMetrics">
@@ -259,17 +273,13 @@
 
         </div>
         <div class="chart-card" id="adminTelemetryHealthPanel">
-          <div class="chart-title"><h4>방문·접속 통계 수집 보호 상태</h4><small>최근 24시간 · 추가 개인정보 저장 없음</small></div>
+          <div class="chart-title"><h4>방문 기록 수집 현황</h4><small>최근 24시간 · 실제 저장 기록 기준</small></div>
           <div class="metrics">
-            <article><h4>서버 검사 요청</h4><strong data-telemetry="guard_attempts">—</strong></article>
-            <article><h4>정상 통과</h4><strong data-telemetry="guard_allowed">—</strong></article>
-            <article><h4>요청량 초과 차단</h4><strong data-telemetry="guard_source_limited">—</strong></article>
-            <article><h4>신규 ID 급증 차단</h4><strong data-telemetry="guard_id_rotation_limited">—</strong></article>
             <article><h4>실제 저장된 방문</h4><strong data-telemetry="saved_visits_24h">—</strong></article>
           </div>
-          <p class="subtle" id="adminTelemetryAsOf">서버 보호 통계를 불러오는 중입니다.</p>
-          <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">완료된 시간대의 자동 점검 결과를 확인하는 중입니다.</p>
-          <p class="subtle">검사 요청에는 브라우저·자동화 테스트가 포함될 수 있습니다. 집계는 이번 계측 추가 시점부터 시작합니다. 수집 오류율(HTTP 5xx)과 정상 이용자 오탐률은 이 표에서 계산하지 않으며 Supabase Edge Function 로그와 별도로 확인해야 합니다. 서버 검사를 통과한 요청도 이전 이벤트 중복 방지 때문에 방문 기록 수와 다를 수 있습니다.</p>
+          <p class="subtle" id="adminTelemetryAsOf">최근 방문 저장 시각을 확인하는 중입니다.</p>
+          <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">실제 저장된 방문 기록을 확인하는 중입니다.</p>
+          <p class="subtle">수집 방식 변경으로 중단된 이전 요청량 검사·차단 집계는 표시하지 않습니다. 저장 기록은 순방문자 수와 다르며, 기록이 없다는 사실만으로 수집 중단을 판단할 수 없습니다. 수집 요청 실패는 서버 로그에서 별도로 확인합니다.</p>
         </div>
         <details class="ranking-card admin-review-disclosure"><summary>최근 관리자 감사 기록</summary><div id="adminAudit" class="audit-list"><p class="empty">기록을 불러오는 중입니다.</p></div></details>
         <details class="ranking-card password-card admin-review-disclosure">
@@ -285,6 +295,8 @@
           <p id="adminPasswordFeedback" class="help" role="status"></p>
         </details>
       </section>
+      </details>
+      <details class="admin-ops-disclosure" id="adminManagementDetails"><summary>관리·콘텐츠 도구 자세히 보기 <small>2026 자료 · 성능 상세 · 공지 · 리포트 · 게임</small></summary>
       <section class="dash-section" id="adminReview2026Section" aria-labelledby="adminReview2026Heading">
         <details class="admin-review-disclosure" id="admin2026Box">
           <summary id="adminReview2026Heading">2026 자동 공개 현황 · 자료신고</summary>
@@ -398,6 +410,7 @@
         <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
       </details>
 </section>
+      </details>
       <section class="dash-section" id="adminMemberManagement" hidden inert aria-hidden="true"></section>
 
 
@@ -430,7 +443,8 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=12902-tidy1"></script>
+  <script defer src="js/beagu-admin-pulse-v1.js?v=20261208-ops2"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=visitref20261208-ops2"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12902-tidy1"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>

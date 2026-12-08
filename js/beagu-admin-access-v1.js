@@ -11,7 +11,7 @@
   const sections = ["adminLogin","adminMfa","adminDashboard"];
   let activeFactorId = "";
   let pending = false;
-  let period='7d',scale='day',dashboard=null,requestSeq=0,liveSeq=0,liveTimer=null;
+  let period='30d',scale='day',dashboard=null,requestSeq=0,liveSeq=0,liveTimer=null;
 
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
@@ -293,46 +293,29 @@
       "건 · 적은 표본의 P99는 참고용";
   }
   function renderTelemetryHealth(data){
-    const fields=["guard_attempts","guard_allowed","guard_source_limited","guard_id_rotation_limited","saved_visits_24h"];
-    for(const field of fields){
-      const el=document.querySelector('[data-telemetry="'+field+'"]');
-      if(el)el.textContent=data&&data[field]!=null?num(data[field]):"확인 불가";
-    }
+    // The retired quota guard no longer records decisions. Its zero counters
+    // and hourly "insufficient" result cannot describe current visit ingestion.
+    const value=data?.saved_visits_24h;
+    const count=typeof value==="number"?value:
+      typeof value==="string"&&/^\d+$/.test(value)?Number(value):NaN;
+    const hasCount=Number.isSafeInteger(count)&&count>=0;
+    const el=document.querySelector('[data-telemetry="saved_visits_24h"]');
+    if(el)el.textContent=hasCount?num(count):"확인 불가";
     const status=$("adminTelemetryAsOf");
     const monitor=$("adminTelemetryHourlyStatus");
-    if(!data){
-      status.textContent="보호 통계를 가져올 수 없습니다. 다음 갱신에서 재시도합니다.";
-      monitor.textContent="자동 점검 상태 확인 불가 · 실시간 접속과는 별도로 확인이 필요합니다.";
+    if(!data||!hasCount){
+      status.textContent="방문 저장 집계를 가져올 수 없습니다. 다음 갱신에서 재시도합니다.";
+      monitor.textContent="수집 상태 확인 불가 · 조회 실패는 방문 저장 중단을 뜻하지 않습니다.";
       return;
     }
-    const attempts=Number(data.guard_attempts);
-    const last=data.latest_saved_visit?
-      new Date(data.latest_saved_visit).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):
-      "지난 24시간 방문 저장 기록 없음";
-    const sample=Number.isSafeInteger(attempts)&&attempts>=30?"":" · 아직 적은 계측 표본";
-    status.textContent="최근 저장 방문: "+last+" · 24시간 검사 합계"+sample;
-    const m=data.hourly_monitor;
-    if(!m||!m.checked_at){
-      monitor.textContent="자동 점검 예정 · 완료된 시간대의 첫 평가를 기다립니다.";
-      return;
-    }
-    const elapsed=Date.now()-Date.parse(m.checked_at);
-    const when=new Date(m.window_start).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false});
-    if(!Number.isFinite(elapsed)||elapsed>150*60000){
-      monitor.textContent="자동 점검 지연 · 마지막 검사 "+when+" 시작 시간대";
-      return;
-    }
-    const types=Array.isArray(m.alert_codes)?m.alert_codes:[];
-    if(m.status==="warning"){
-      const reasons=[];
-      if(types.includes("rejections"))reasons.push("요청 제한 비율 증가");
-      if(types.includes("visit_gap_suspected"))reasons.push("통과한 방문 대비 저장 기록 누락 의심");
-      monitor.textContent="확인 필요 · "+(reasons.join(" · ")||"통계 이상")+" · "+when+" 시작 시간대 (확정된 장애나 오탐은 아님)";
-    }else if(m.status==="normal"){
-      monitor.textContent="표본 기준 내 이상 신호 없음 · "+when+" 시작 시간대 · HTTP 5xx는 별도 점검";
-    }else{
-      monitor.textContent="표본 부족 · "+when+" 시작 시간대 · 장애 없음으로 확정하지 않음";
-    }
+    const savedAt=Date.parse(data.latest_saved_visit||"");
+    const last=Number.isFinite(savedAt)?
+      new Date(savedAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):
+      count===0?"지난 24시간 방문 저장 기록 없음":"저장 시각 확인 불가";
+    status.textContent="최근 저장 방문: "+last;
+    monitor.textContent=count===0?
+      "최근 24시간 저장 기록 없음 · 방문이 없었던 경우와 수집 실패를 이 집계만으로 구분할 수 없습니다.":
+      "최근 24시간 실제 저장 "+num(count)+"건 · 전체 수집 성공률이나 현재 접속자 수를 뜻하지 않습니다.";
   }
   async function refreshLiveTraffic(){
     if(document.hidden||$("adminDashboard").hidden)return;
@@ -351,6 +334,7 @@
     showLiveTraffic(payload.traffic);
     renderPerformance(payload.performance);
     renderTelemetryHealth(payload.telemetry_health);
+    window.BeaguAdminPulse?.renderLive(payload.traffic,payload.performance,payload.telemetry_health);
   }
   function refreshLiveSafely(){
     const request=refreshLiveTraffic(),seq=liveSeq,requestedPeriod=period;
@@ -361,6 +345,7 @@
       drawVisit127("adminHourlyChart",null,"회","");
       $("adminPerfAsOf").textContent="속도 통계를 갱신하지 못했습니다. 다음 갱신에서 재시도합니다.";
       renderTelemetryHealth(null);
+      window.BeaguAdminPulse?.renderLive(null,null,null);
     });
   }
   function renderReferralFunnel(data){
@@ -476,11 +461,12 @@
     renderChart("adminSearchChart",data.search_trend,"searches");
     renderChart("adminGameChart",data.game_trend,"plays");
     renderRanks();renderGames();renderScores();renderAudit();renderReferralFunnel(data.referral_funnel);
+    window.BeaguAdminPulse?.renderDashboard(data,period);
     $("adminDataAsOf").textContent="집계 시각: "+new Date(data.as_of).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false})+" · 개인정보 비표시";
   }
   async function loadMetrics(){
     const seq=++requestSeq;
-    liveSeq++;dashboard=null;
+    liveSeq++;dashboard=null;window.BeaguAdminPulse?.clear();
     for(const id of ["adminVisitChart","adminHourlyChart","adminSearchChart","adminGameChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
     fill("search",null);fill("view",null);$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
     renderMeasurement(null);
@@ -665,7 +651,7 @@
     try {
       await auth.signOut();
       activeFactorId = "";
-      dashboard=null;requestSeq++;renderMeasurement(null);
+      dashboard=null;requestSeq++;renderMeasurement(null);window.BeaguAdminPulse?.clear();
       $("adminReferralFunnelRows").replaceChildren();
       $("adminReferralFunnelStatus").textContent="인증 후 표시됩니다.";
       $("adminReferralCodeSearch").value="";
