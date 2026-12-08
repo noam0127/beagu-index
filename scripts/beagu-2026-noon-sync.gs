@@ -896,7 +896,7 @@ function beagu26SendQuestionSnapshot(payload,secret,force=false) {
 // Preserve private review sheets while skipping redundant million-cell writes.
 // A missing/mismatched sheet or a partial write always forces a full reconciliation.
 // At least once every 24 hours, rewrite even unchanged data to repair manual edits.
-function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows){
+function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,force=false){
   const columns=['학교ID','문항','하위문항번호','선택응답수','검증불가수','보기별빈도_JSON','시각합계_분','학교매칭','공개상태'];
   const reviewHeaders=['원본행번호','학교ID','문항','하위문항번호','검수유형','집계상태'];
   const props=PropertiesService.getScriptProperties();
@@ -915,7 +915,7 @@ function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows){
     return headers.every((name,i)=>actual[i]===name);
   };
   let ack=null;try{ack=JSON.parse(props.getProperty(key)||'null');}catch(_){}
-  if(ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&
+  if(!force&&ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&
     ack.at<=now&&now-ack.at<24*3600000&&
     ready(existing,columns,totalQuestions)&&ready(existingReview,reviewHeaders,reviewRows.length)){
     Logger.log('BEAGU26_PRIVATE_REVIEW_UNCHANGED');
@@ -934,6 +934,8 @@ function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows){
   const review=existingReview||master.insertSheet(reviewName);
   review.getRange(1,1,1,reviewHeaders.length).setValues([reviewHeaders]);
   replaceBody(review,reviewRows,reviewHeaders.length);
+  // GAS can buffer writes. Do not acknowledge until pending changes are applied.
+  SpreadsheetApp.flush();
   props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
   Logger.log('BEAGU26_PRIVATE_REVIEW_REFRESHED');
   return true;
@@ -947,7 +949,8 @@ function refreshBeagu2026QuestionResults(snapshot) {
     const {reviewRows, ...payload}=beagu26BuildResults(values,schools,BEAGU26_QUESTION_CATALOG);
     payload.snapshot_at=startedAt;
     const master=SpreadsheetApp.openById(BEAGU26.destinationId);
-    beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows);
+    // A direct manual question refresh retains its full-repair behavior.
+    beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,!snapshot);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
     // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
