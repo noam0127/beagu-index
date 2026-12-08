@@ -23,7 +23,11 @@ assert.equal(built.manifest.counts.national,1);
 assert.equal(built.manifest.unmatched,0);
 assert.equal(built.manifest.total,built.reports.length);
 // The two historical analysis regions belong to one legally integrated education office.
-const crosscheck=read('data/institution-office-name-crosscheck-20261208.json');
+const crosscheck=read('tests/fixtures/institution-office-name-crosscheck-20261208.json');
+assert.equal(crosscheck.schema,'beagu.office-name-crosscheck.v1');
+assert.equal(crosscheck.count,176);
+assert.equal(crosscheck.rows.length,crosscheck.count);
+assert.equal(new Set(crosscheck.rows.map(r=>r.region+'|'+r.directoryName)).size,crosscheck.count);
 const expectedOffices=new Set(crosscheck.rows.map(r=>r.region+'|'+r.directoryName));
 const officeReports=built.reports.filter(r=>r.level==='office');
 assert.equal(officeReports.length,expectedOffices.size);
