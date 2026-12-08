@@ -400,6 +400,8 @@ const server=http.createServer((req,res)=>{
    await page.locator('#beaguParticipationOverlay [data-beagu-close]').click();
    const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok(layout.scroll<=layout.width+2&&layout.heights.every(h=>h>=44),'detail navigation geometry');
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
+   strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
+   strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2']);
    strictAssert.ok(await page.evaluate(()=>document.getElementById('reportBasicCard').getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top),'public summary precedes official facts');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
@@ -453,6 +455,7 @@ const server=http.createServer((req,res)=>{
    // No application state injection or permission bypass, no production network.
    for(const tier of [1,2]){
     const fixture=await browser.newContext({viewport:{width,height:900}});
+    let referenceRequests=0,holdReference=false,releaseReference=null;
     try{
      await fixture.addInitScript(({origin})=>{if(location.origin===origin)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
      await fixture.route('**/*',async route=>{
@@ -467,7 +470,10 @@ const server=http.createServer((req,res)=>{
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
         else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
-        else if(b.action==='percentiles')data={values:{},common2026:{}};
+        else if(b.action==='percentiles'){
+         if(b.includeSeptemberParticipation2023===true){referenceRequests++;if(holdReference)await new Promise(resolve=>{releaseReference=resolve;});}
+         data={values:{},common2026:{},...(tier===2?{housingPricesStatus:'OK',housingPrices:{'7003900':123000000},remoteSchoolDesignations2026:{'7003900':'도서'},septemberParticipationStatus:'OK',septemberParticipationRate2023:{'7003900':0}}:{})};
+        }
         else if(b.action==='survey_comparisons')data={year:b.year,region:b.region,items:{}};
        }
        return route.fulfill({status:200,headers,body:JSON.stringify(data)});
@@ -487,6 +493,17 @@ const server=http.createServer((req,res)=>{
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
+     strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');
+     strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),false,'redundant trend illustration is not displayed');
+     strictAssert.equal(await p.locator('#schoolSurveySnapshot .school-survey-snapshot__track').count(),0,'selected year should not repeat the overview bar');
+     strictAssert.equal(await p.locator('#reportReferenceFacts').isVisible(),true,'additional basic facts stay in one fixed section');
+     if(tier===2){
+       await p.locator('#reportReferenceFacts .report-reference-value').filter({hasText:'도서지역'}).waitFor({state:'visible'});
+       strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('0%'),'verified 0% September participation remains visible');
+     }else{
+       strictAssert.equal(await p.locator('#reportReferenceFacts .report-reference-value').count(),3);
+       strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('🔒 Lv.2'),'Lv1 never receives the signed reference facts');
+     }
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
@@ -533,8 +550,22 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
+     if(tier===1)strictAssert.equal(referenceRequests,0,'Lv1 must never request protected reference values');
+     if(tier===2){
+       await p.locator('#reportDetailJumps a[href="#reportSchoolBasics"]').click();
+       await p.locator('#tier0').click();
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'downgrade clears protected values');
+       holdReference=true;
+       const requested=p.waitForRequest(request=>request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.includeSeptemberParticipation2023===true);
+       await p.locator('#tier2').click();await requested;
+       // Release a response after the viewer has switched back to Lv0.
+       await p.locator('#tier0').click();
+       holdReference=false;if(releaseReference)releaseReference();
+       await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].every(el=>el.textContent==='🔒 Lv.2'));
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'late signed response cannot restore downgraded facts');
+     }
      console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
-    }finally{await fixture.close()}
+    }finally{if(releaseReference)releaseReference();await fixture.close()}
    }
    console.log('PASS detail navigation, AI entry and verified public-school access '+width+'px');
    }catch(e){record(e);console.error(e?.stack||String(e))}
