@@ -12,6 +12,7 @@
   const badge=document.getElementById('challengeAccessBadge');
   const toggle=document.getElementById('challengeAccessToggle');
   let activeToken='';
+  let recoveryToken='';
   let requestSerial=0;
 
   const session=()=>{
@@ -34,7 +35,7 @@
     const display=level;
     const preview=document.getElementById('challengePublicPreview');
     if(preview)preview.hidden=level!==0;
-    if(preview)panel.classList.toggle('clean-public-active',level===0);
+    if(preview)panel.classList.toggle('clean-public-active',level===0&&!recoveryToken);
     const heading=document.querySelector?.('#main-content>h1');
     if(heading&&preview)heading.textContent=level===0?'챌린지':'2026 배구지수 챌린지';
     panel.dataset.accountLevel=String(Number(level)===2&&Number(accountLevel)===3?3:Number(level)||0);
@@ -54,8 +55,10 @@
     toggle.setAttribute('aria-pressed',String(reveal));
     toggle.setAttribute('aria-label',reveal?'참여코드 숨기기':'참여코드 표시');
   });
-  function lock(text=''){
+  function lock(text='',retryable=false){
     activeToken='';
+    recoveryToken=retryable?session():'';
+    delete panel.dataset.beaguAuthRecovery;
     protectedArea.hidden=true;
     panel.hidden=false;
     form.hidden=false;
@@ -65,11 +68,23 @@
     authState(0);
     button.disabled=false;
     message(text);
+    if(recoveryToken){
+      panel.dataset.beaguAuthRecovery='true';
+      const token=recoveryToken,serial=requestSerial;
+      const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
+      retry.addEventListener('click',()=>{
+        if(serial!==requestSerial||recoveryToken!==token||session()!==token)return;
+        retry.disabled=true;void verifyStored();
+      },{once:true});
+      feedback.append(' ',retry);
+    }
     window.dispatchEvent(new Event('beagu:challenge-access-revoked'));
   }
   function unlock(token,level=1,accountLevel=level,provisional=false){
     if(!token)return;
     activeToken=token;
+    recoveryToken='';
+    delete panel.dataset.beaguAuthRecovery;
     panel.hidden=false;
     form.hidden=true;
     protectedArea.hidden=false;
@@ -124,10 +139,7 @@
         clearSaved();
         lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');
       }else{
-        lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.');
-        const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
-        retry.addEventListener('click',()=>{retry.disabled=true;void verifyStored();},{once:true});
-        feedback.append(' ',retry);
+        lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.',true);
       }
     }
   }
@@ -192,8 +204,16 @@
     lock('');
   });
   window.addEventListener('beagu:level-state-updated',event=>{
-    if(!activeToken)return;
-    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.');return;}
+    if(!activeToken){
+      const tier=event.detail?.level;
+      if(recoveryToken&&session()===recoveryToken&&(tier===1||tier===2)){
+        ++requestSerial;unlock(recoveryToken,tier,event.detail?.accountLevel,event.detail?.provisional===true);
+      }else if(recoveryToken&&!session()){
+        ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');
+      }
+      return;
+    }
+    if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',true);return;}
     if(event.detail?.status==='0' && !session()){
       ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');return;
     }

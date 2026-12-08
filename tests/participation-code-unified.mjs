@@ -99,7 +99,7 @@ async function exercise(level){
  const nodes=new Map(),storage=new Map(),events=[],calls=[];
  const selectors=['#beaguParticipationTitle','#beaguParticipationDescription',
  '#beaguParticipationForm','#beaguParticipationCode',
- '#beaguParticipationSubmit','#beaguParticipationMessage','#beaguParticipationDetail',
+ '#beaguParticipationSubmit','#beaguParticipationMessage','#beaguParticipationRetry','#beaguParticipationDetail',
  '#beaguParticipationCodeLabel',
  '#beaguParticipationTier','#beaguParticipationToggle',
  '[data-beagu-close]','#beaguParticipationLogout','[role="dialog"]',
@@ -178,4 +178,140 @@ async function exercise(level){
  assert.deepEqual(calls,level===1?['login','verify','login','verify','logout','login','verify','logout','logout']:['login','verify','logout']);
 }
 await exercise(1);await exercise(2);
-console.log('PASS: Lv0/Lv1/Lv2 shared code UI, server-only earned authorization and page coverage');
+
+// Exercise the actual shared dialog with delayed requests; no live credentials or API writes.
+function recoveryHarness({initialLevel='0',initialToken='',respond,welcome=false}={}){
+ const nodes=new Map(),storage=new Map(),events=[],calls=[],key='beagu-level-session-v1';
+ if(initialToken)storage.set(key,initialToken);
+ const selectors=['#beaguParticipationTitle','#beaguParticipationDescription','#beaguParticipationForm',
+ '#beaguParticipationCode','#beaguParticipationSubmit','#beaguParticipationMessage','#beaguParticipationRetry',
+ '#beaguParticipationDetail','#beaguParticipationCodeLabel','#beaguParticipationTier','#beaguParticipationToggle',
+ '[data-beagu-close]','#beaguParticipationLogout','[role="dialog"]','#beaguParticipationChallengeLink',
+ '#beaguParticipationGetLv1','#beaguParticipationGetLv2'];
+ for(const id of selectors)nodes.set(id,fakeElement());
+ const badge=fakeElement('a');badge.dataset.level=initialLevel;
+ const modal=fakeElement('div');modal.querySelector=id=>nodes.get(id)||null;
+ const body=fakeElement('body'),welcomeDialog=fakeElement('dialog'),welcomeNodes=new Map();
+ welcomeDialog.querySelector=id=>{if(!welcomeNodes.has(id))welcomeNodes.set(id,fakeElement());return welcomeNodes.get(id)};
+ welcomeDialog.showModal=()=>{welcomeDialog.open=true};welcomeDialog.remove=()=>{};
+ welcomeDialog.close=()=>welcomeDialog.dispatch('close',{});
+ const document={body,createElement:tag=>tag==='div'?modal:tag==='dialog'?welcomeDialog:fakeElement(tag),
+  getElementById:id=>id==='beaguLevelState'?badge:null,querySelectorAll:()=>[],addEventListener(){}};
+ const storageAPI={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ const window={self:null,top:null,handlers:{},location:{assign:()=>assert.fail('Unexpected redirect')},
+  matchMedia:()=>({matches:true}),addEventListener(k,f){(this.handlers[k]??=[]).push(f)},
+  dispatchEvent(e){events.push(e);for(const f of this.handlers[e.type]||[])f(e)}};
+ window.self=window;window.top=window;
+ const response=(status,data)=>({ok:status>=200&&status<300,status,json:async()=>data});
+ const context={document,window,localStorage:storageAPI,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+  AbortController,setTimeout,clearTimeout,CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail}},
+  Event:class{constructor(type){this.type=type}},fetch:async(_url,opts)=>{
+   const body=JSON.parse(opts.body),token=opts.headers['X-Beagu-Session']||'';
+   calls.push({action:body.action,token});return respond({action:body.action,token,body,response});
+  }};
+ if(welcome)context.HTMLDialogElement=class{showModal(){}};
+ new Script(ui).runInContext(createContext(context));
+ return {nodes,storage,events,calls,badge,modal,welcomeDialog,window,key,
+  submit(){nodes.get('#beaguParticipationCode').value='SYNTHETICCODE123';return nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}})}};
+}
+const oldSession='a'.repeat(64),newSession='b'.repeat(64);
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+{
+ let finishLogout;
+ const delayed=new Promise(resolve=>{finishLogout=resolve});
+ const h=recoveryHarness({initialLevel:'1',initialToken:oldSession,respond:({action,response})=>
+  action==='login'?response(200,{token:newSession}):action==='verify'?response(200,{level:2,provisional:false}):delayed});
+ const submitted=h.submit();await settle();
+ try{
+  assert.equal(h.storage.get(h.key),newSession);
+  assert.equal(h.events.filter(e=>e.type==='beagu:participation-authenticated').length,1,
+   'A verified upgrade updates protected pages before old-session logout settles');
+ }finally{finishLogout({ok:true,status:200,json:async()=>({ok:true})});await submitted;}
+}
+for(const status of [401,403]){
+ const h=recoveryHarness({initialLevel:'checking',initialToken:oldSession,respond:({action,token,response})=>
+  action==='verify'&&token===oldSession?response(status,{error:'AUTH_REQUIRED'}):
+  action==='login'?response(200,{token:newSession}):action==='verify'?response(200,{level:1}):response(200,{ok:true})});
+ h.window.addEventListener('beagu:level-state-change',()=>{
+  if(!h.storage.get(h.key)){
+   h.window.dispatchEvent({type:'beagu:level-state-updated',detail:{level:0,status:'0'}});
+   h.window.dispatchEvent({type:'beagu:participation-logged-out'});
+  }
+ });
+ await h.submit();
+ assert.equal(h.storage.get(h.key),newSession,'A stale saved session does not discard the first valid code submission');
+ assert.equal(h.calls.filter(x=>x.action==='login').length,1);
+}
+{
+ let rejectOld;
+ const pending=new Promise(resolve=>{rejectOld=resolve});
+ const h=recoveryHarness({initialLevel:'checking',initialToken:oldSession,respond:({action,token,response})=>
+  action==='verify'&&token===oldSession?pending:action==='login'?response(200,{token:newSession}):
+  action==='verify'?response(200,{level:1}):response(200,{ok:true})});
+ const submitted=h.submit();await settle();
+ // The coalesced badge consumer can process the same rejection first.
+ h.storage.delete(h.key);
+ h.window.dispatchEvent({type:'beagu:level-state-updated',detail:{level:0,status:'0'}});
+ h.window.dispatchEvent({type:'beagu:participation-logged-out',detail:{status:401}});
+ rejectOld({ok:false,status:401,json:async()=>({error:'AUTH_REQUIRED'})});await submitted;
+ assert.equal(h.storage.get(h.key),newSession,'Shared badge expiry does not force a second code submission');
+}
+for(const change of ['logout','replacement']){
+ let finishVerify;
+ const pending=new Promise(resolve=>{finishVerify=resolve});
+ const h=recoveryHarness({initialLevel:'checking',initialToken:oldSession,respond:()=>pending});
+ const submitted=h.submit();await settle();
+ if(change==='logout'){
+  h.storage.delete(h.key);
+  h.window.dispatchEvent({type:'beagu:level-state-updated',detail:{level:0,status:'0'}});
+  h.window.dispatchEvent({type:'beagu:participation-logged-out'});
+ }else h.storage.set(h.key,newSession);
+ finishVerify({ok:false,status:401,json:async()=>({error:'AUTH_REQUIRED'})});await submitted;
+ assert.equal(h.storage.get(h.key),change==='logout'?undefined:newSession);
+ assert.equal(h.calls.some(x=>x.action==='login'),false,'Late verification cannot undo '+change);
+}
+{
+ const h=recoveryHarness({initialLevel:'checking',initialToken:oldSession,respond:({response})=>response(503,{error:'AUTH_CHECK_UNAVAILABLE'})});
+ await h.submit();
+ assert.equal(h.storage.get(h.key),oldSession);
+ assert.equal(h.calls.some(x=>x.action==='login'),false,'Temporary failure does not discard or bypass an existing session');
+}
+{
+ const h=recoveryHarness({initialLevel:'1',initialToken:oldSession,respond:({action,response})=>
+  action==='login'?response(200,{token:newSession}):action==='verify'?response(401,{error:'AUTH_REQUIRED'}):response(200,{ok:true})});
+ await h.submit();
+ assert.equal(h.storage.get(h.key),oldSession,'A rejected candidate never replaces existing Lv.1');
+ assert.equal(h.events.some(e=>e.type==='beagu:participation-authenticated'),false);
+ assert.equal(h.calls.some(x=>x.action==='logout'&&x.token===newSession),true,'Unaccepted issued session is cleaned up');
+}
+{
+ let failing=true;
+ const h=recoveryHarness({initialLevel:'2',initialToken:oldSession,respond:({response})=>
+  failing?response(503,{error:'AUTH_CHECK_UNAVAILABLE'}):response(200,{level:2,provisional:false})});
+ await h.badge.dispatch('click',{preventDefault(){}});await settle();
+ assert.equal(h.storage.get(h.key),oldSession,'Temporary verification failure keeps the saved session');
+ assert.equal(h.nodes.get('#beaguParticipationRetry').hidden,false,'Shared auth has a visible explicit retry');
+ assert.equal(h.nodes.get('#beaguParticipationForm').hidden,true,'Unverified level is not presented as a code upgrade');
+ assert.doesNotMatch(h.nodes.get('#beaguParticipationDescription').textContent,/인증이 완료/);
+ failing=false;await h.nodes.get('#beaguParticipationRetry').dispatch('click',{});
+ assert.equal(h.nodes.get('#beaguParticipationRetry').hidden,true);
+ assert.match(h.nodes.get('#beaguParticipationDescription').textContent,/Lv\.2 인증이 완료/);
+}
+{
+ const h=recoveryHarness({initialLevel:'2',initialToken:oldSession,respond:({response})=>response(200,{})});
+ await h.badge.dispatch('click',{preventDefault(){}});await settle();
+ assert.equal(h.storage.get(h.key),oldSession);
+ assert.equal(h.nodes.get('#beaguParticipationRetry').hidden,false,'Malformed verification cannot produce Lv.NaN');
+ assert.doesNotMatch(h.badge.textContent,/NaN/);
+}
+{
+ const h=recoveryHarness({welcome:true,respond:({action,response})=>
+  action==='login'?response(200,{token:newSession}):action==='verify'?response(200,{level:2,provisional:false}):response(200,{firstLevelUp:true})});
+ const submitted=h.submit();await settle();
+ try{
+  assert.equal(h.welcomeDialog.open,true,'Server-issued first-level welcome still appears');
+  assert.equal(h.events.filter(e=>e.type==='beagu:participation-authenticated').length,1,
+   'Welcome dismissal is not an authentication prerequisite');
+ }finally{await h.welcomeDialog.close();await submitted;}
+}
+console.log('PASS: shared code authentication, first-submit expiry recovery, immediate page sync, visible retry and optional welcome');

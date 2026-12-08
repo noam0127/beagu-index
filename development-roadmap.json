@@ -4436,6 +4436,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 200,
+      "version": "v1.34.02",
+      "name": "인증을 잇는 코트",
+      "scope": "인증을 잇는 코트 · 일시적 인증 실패 후 검색·챌린지·비교 화면 재확인과 복구 · 만료된 저장 인증의 첫 코드 입력 처리 · 서버 인증 성공 즉시 화면 동기화 · 로그아웃·인증 교체·권한 거절 보호 유지",
+      "scope_type": "auth-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "fix/level-code-auth-20261208",
+      "baseline_sha": "f64f894c3c5e57a7fa142f28d1b00734edc6b095",
+      "dependencies": [
+        "v1.34.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

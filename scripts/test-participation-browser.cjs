@@ -29,6 +29,7 @@ async function fixture(page,tracker){
    return fulfill(route,401,{error:'INVALID_CODE'});
   }
   if(body.action==='verify'){
+   if(tracker.verifyFailure)return fulfill(route,tracker.verifyFailure,{error:'AUTH_CHECK_UNAVAILABLE'});
    if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
@@ -129,6 +130,31 @@ async function resultSave(page,compact){
 async function hiddenCards(page){
  for(const card of await page.locator('#lv1QuickAuth,#loginPanel,#compareLv1AuthPanel,#challengeAccessPanel,#lv2UpgradeCard,#compareLv2Upgrade,#playLv2Upgrade').all())assert.equal(await card.isVisible(),false,'Retired body code card must be hidden');
 }
+async function transientRecovery(page,tracker,level){
+ for(const [route,selector] of [['search-lv1.html','#loginPanel'],['statistics.html','#compareLv1AuthPanel'],['challenge.html','#challengeAccessPanel']]){
+  tracker.verifyFailure=503;
+  await view(page,route);
+  const card=page.locator(selector);
+  await card.waitFor({state:'visible'});
+  await card.getByRole('button',{name:'인증 다시 확인',exact:true}).waitFor({state:'visible'});
+  assert.equal(await card.getAttribute('data-beagu-auth-recovery'),'true');
+  assert.equal(await card.locator('form').isVisible(),false,'Recovery exposes the retry, not retired sign-in forms');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),tracker.token,'Temporary failure preserves the existing synthetic session');
+  tracker.verifyFailure=0;
+  await card.getByRole('button',{name:'인증 다시 확인',exact:true}).click();
+  await headerState(page,level);
+  await card.waitFor({state:'hidden'});
+ }
+ tracker.verifyFailure=503;
+ await page.locator('#beaguLevelState').click();
+ const retry=page.locator('#beaguParticipationRetry');
+ await retry.waitFor({state:'visible'});
+ assert.equal(await page.locator('#beaguParticipationForm').isVisible(),false);
+ tracker.verifyFailure=0;await retry.click();
+ await headerState(page,level);await retry.waitFor({state:'hidden'});
+ await page.locator('[data-beagu-close]').click();
+ await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
+}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  await fs.mkdir('artifacts/participation-auth',{recursive:true});
@@ -180,6 +206,7 @@ async function hiddenCards(page){
    for(const route of ['search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,1);await hiddenCards(page);
    }
+   await transientRecovery(page,tracker,1);
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill(LV1);
    await page.locator('#beaguParticipationSubmit').click();
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('기존 Lv.1 인증은 유지'));

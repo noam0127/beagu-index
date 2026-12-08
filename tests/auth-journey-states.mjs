@@ -71,4 +71,86 @@ for(const [rank,provisional,label] of [
 assert.match(read('js/challenge-access-v1.js'),/beagu:participation-authenticated/);
 assert.match(read('js/statistics-compare.js'),/beagu:participation-authenticated/);
 assert.match(read('js/level-search.js'),/beagu:participation-authenticated/);
-console.log('PASS: unified auth modal, status cards, signed gates, server verify and responsive states.');
+
+// Exercise the production lock/restore handlers, including a successful shared
+// server check after a temporary error. The old UI stranded this page hidden.
+const searchSource=read('js/level-search.js');
+const searchFunctions=searchSource.slice(searchSource.indexOf('  function loggedOut('),searchSource.indexOf('  function restoreHonorSearch('));
+const searchListener=searchSource.slice(searchSource.indexOf("  window.addEventListener('beagu:level-state-updated'"),searchSource.indexOf("  $('lv2UpgradeForm').addEventListener"));
+const restoreStart=searchSource.indexOf('  async function restoreSession()');
+const restoreFunction=searchSource.slice(restoreStart,searchSource.indexOf('  void restoreSession();',restoreStart));
+assert.ok(searchFunctions&&searchListener&&restoreFunction);
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+function recoveryElement(){
+ let text='';
+ return {hidden:false,value:'',dataset:{},children:[],listeners:{},disabled:false,
+  get textContent(){return text},set textContent(value){text=value;this.children=[]},
+  replaceChildren(...values){this.children=values},append(...values){this.children.push(...values)},
+  addEventListener(name,fn){this.listeners[name]=fn}};
+}
+async function exerciseSearchRecovery(){
+ const nodes=new Map(),handlers={},key='beagu-level-session-v1';
+ const $=id=>{if(!nodes.has(id))nodes.set(id,recoveryElement());return nodes.get(id)};
+ const firstToken='a'.repeat(64),otherToken='b'.repeat(64);
+ let stored=firstToken,reply=async()=>({level:2}),calls=0,redirects=0,searches=0;
+ const context={$,key,session:firstToken,authRecoveryToken:'',authGeneration:0,viewerTier:2,
+  arcadeTargetOpened:false,visiblePageSchools:[],geographyComparisons:new Map(),
+  homeEmbed:false,homeSearchQuery:'',arcadeTargetValid:false,level:1,
+  document:{createElement:()=>recoveryElement()},
+  localStorage:{getItem:()=>stored,removeItem:()=>{stored=''}},
+  invalidateSearch(){},showUpgrade(){},restoreHonorSearch:()=>false,
+  search:()=>{searches++},api:async()=>{calls++;return reply()},
+  window:{addEventListener:(name,fn)=>{handlers[name]=fn},dispatchEvent(){},location:{replace(){redirects++}}},
+  Event:class{constructor(type){this.type=type}},URL,location:{href:'https://example.invalid/search-lv1.html'}};
+ runInNewContext(searchFunctions+restoreFunction+searchListener,context);
+ const state=(status,level)=>handlers['beagu:level-state-updated']({detail:{status,level}});
+ const retry=()=>$('loginMessage').children.find(x=>x&&typeof x==='object');
+
+ reply=async()=>{throw Object.assign(Error('unavailable'),{status:503})};
+ await context.restoreSession();
+ assert.equal(stored,firstToken,'Transient failure preserves the stored credential');
+ assert.equal($('searchPanel').hidden,true,'Protected content is locked during a failed check');
+ assert.equal($('loginPanel').dataset.beaguAuthRecovery,'true','The recovery card is exempt from the retired-card hide rule');
+ assert.equal(retry().textContent,'인증 다시 확인');
+ $('searchInput').value='학교';
+ state('2',2);
+ assert.equal($('searchPanel').hidden,false,'A fresh same-token server result restores the locked search');
+ assert.equal(context.session,firstToken);
+ assert.equal($('loginPanel').dataset.beaguAuthRecovery,undefined);
+ assert.equal(searches,1,'The retained query is restored once');
+ state('2',2);assert.equal(searches,1,'Ordinary badge events do not repeat the restored query');
+
+ state('error',null);
+ const clickRetry=retry();
+ reply=async()=>({level:1});
+ clickRetry.listeners.click();await flush();await flush();
+ assert.equal($('searchPanel').hidden,false,'The visible retry performs a fresh server verification');
+ assert.equal(context.viewerTier,1,'Recovery uses the current server tier');
+ assert.equal(calls,2);
+ assert.equal(searches,2,'Explicit retry also resumes the retained query once');
+ state('error',null);
+ const obsoleteRetry=retry(),callsBefore=calls;
+ stored=otherToken;
+ obsoleteRetry.listeners.click();
+ state('2',2);
+ assert.equal(calls,callsBefore,'An old recovery button cannot start work for another identity');
+ assert.equal($('searchPanel').hidden,true,'A different token cannot reuse the failed identity state');
+
+ stored=firstToken;context.session=firstToken;
+ reply=async()=>{throw Object.assign(Error('expired'),{unauthorized:true})};
+ await context.restoreSession();
+ assert.equal(stored,'','A real authorization failure removes the expired credential');
+ assert.equal(context.authRecoveryToken,'');
+ assert.equal($('searchPanel').hidden,true);
+ assert.equal(redirects,1);
+
+ stored=firstToken;context.session=firstToken;
+ let resolveLate;
+ reply=()=>new Promise(resolve=>{resolveLate=resolve});
+ const late=context.restoreSession();
+ context.loggedOut();
+ resolveLate({level:2});await late;
+ assert.equal(stored,'');assert.equal($('searchPanel').hidden,true,'Late successful verification cannot undo logout');
+}
+await exerciseSearchRecovery();
+console.log('PASS: shared auth UI, temporary search recovery, visible retry, current tier, expiry and stale identity guards.');
