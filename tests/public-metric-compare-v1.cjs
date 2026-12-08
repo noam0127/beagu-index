@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const create=require('../js/public-metric-drilldown-v1.js');
+const {initial,child,rowsFor,valid}=require('../js/public-metric-compare-v1.js');
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const i=create(read('data/public-compare-school-directory-v1.json'),read('data/public-school-basics-2026-v1.json'),read('data/public-lv0-percentiles-v1.2.json'));
+const id='7832070',school=i.school(id),scope=initial(school),data=rowsFor(i,'student_count',2026,scope,'desc');
+assert.equal(scope.level,'school');assert.equal(data.total,37);assert.equal(data.valid,37);assert.ok(Math.abs(data.mean-204.16216216216216)<1e-9);assert.equal(data.rows.find(r=>r.key===id).mean,901);
+assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1);
+assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
+assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
+assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
+for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-dev2/);
+console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');

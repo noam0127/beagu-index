@@ -1404,7 +1404,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
-<script src="js/public-school-basics-2026-v1.js?v=13401-readable"></script>
+<link rel="stylesheet" href="styles/public-metric-compare-v1.css?v=596-dev2">
+<script src="js/public-metric-drilldown-v1.js?v=596-dev2"></script>
+<script src="js/public-metric-compare-v1.js?v=596-dev2"></script>
+<script src="js/public-school-basics-2026-v1.js?v=596-dev2"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2276,7 +2279,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     const factsHost=$('reportPublicBasics2026');factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null,false,true);
-    if(!state.demo){const id=String(school.school_id);void window.BeaguPublicSchoolBasics2026.load([id]).then(data=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,data[id]);}).catch(()=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,null,true);});}
+    if(!state.demo){const id=String(school.school_id);void window.BeaguPublicSchoolBasics2026.load([id]).then(data=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,data[id],false,false,id);}).catch(()=>{if(!state.demo&&String(state.school?.school_id)===id)window.BeaguPublicSchoolBasics2026.render(factsHost,null,true);});}
     const experience=document.getElementById('reportExperienceLink');
     if(experience){const id=String(school.school_id);experience.hidden=!!state.demo||!/^[A-Z0-9]{7}$/.test(id);experience.href=experience.hidden?'teacher-volleyball.html':'teacher-volleyball.html?school_id='+encodeURIComponent(id);}
     state.facilityModes=[];state.facilityResults=[];state.facilitySelections=[];
