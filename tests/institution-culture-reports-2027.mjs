@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {buildReports,html} from '../scripts/build-institution-reports.mjs';
+const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
+const data=paths.map(read);
+const directory=data[0],history=data[1];
+const known=new Set(Object.values(history.schoolIdsByYear).flat());
+const added=directory.rows.find(r=>!known.has(r[0]))[0];
+const cert={year:2026,scope:'public_valid_school_participation_v1',status:'complete',revision:'a'.repeat(32),schoolIds:[added]};
+const built=buildReports(...data,cert,'2026-12-08');
+assert.equal(built.manifest.targetYear,2027);
+assert.equal(built.manifest.counts.school,known.size+1);
+assert.equal(built.manifest.counts.province,17);
+assert.equal(built.manifest.counts.ministry,1);
+assert.equal(built.manifest.counts.national,1);
+assert.equal(built.manifest.unmatched,0);
+assert.equal(built.manifest.total,built.reports.length);
+const urls=new Set(built.reports.map(r=>r.canonical));
+assert.equal(urls.size,built.reports.length);
+for(const r of built.reports){
+ assert.equal(r.targetYear,2027);
+ assert.match(r.title,/^2027학년도 /);
+ assert.match(r.key,/^[a-zA-Z0-9/-]+$/);
+ assert.ok(r.sections.some(s=>s.heading==='2027학년도 실행 일정과 환류'&&s.body.length===5&&s.body.at(-1).includes('2028년')));
+ assert.ok(r.sections.some(s=>s.heading.includes('배구지수')&&s.body.join(' ').includes('자발적')));
+ assert.ok(r.links.every(l=>urls.has(l.url)));
+ assert.ok(r.sources.length>=4);
+ const rendered=html(r);
+ assert.ok(rendered.includes(r.canonical));
+ assert.ok(rendered.includes('2027학년도'));
+ assert.ok(rendered.includes('비공식 개선 제안'));
+ assert.ok(!rendered.includes('service_role'));
+}
+assert.throws(()=>buildReports(...data,{...cert,schoolIds:['ZZZZZZZ']},'2026-12-08'),/UNMATCHED_RECORDS/);
+assert.throws(()=>buildReports(...data,{...cert,status:'pending'},'2026-12-08'),/CERTIFICATE_INVALID/);
+assert.throws(()=>buildReports(...data,{...cert,schoolIds:[added,added]},'2026-12-08'),/CERTIFICATE_INVALID/);
+console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
