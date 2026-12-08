@@ -1643,6 +1643,7 @@
     const selectedOffice = mode === 'region' ? $('officeSelect').value : '';
     const office=selectedOffice==='__retry_offices__'?'':selectedOffice;
     const request = ++serial;
+    void window.BeaguInstitutionReports?.region($('beaguRegionImprovementReport'),region,selectedOffice==='__retry_offices__'?'__unavailable__':office);
     window.BeaguRegionExplore?.sync();
     if ((mode === 'school' && !q) || (mode === 'region' && !region)) {
       visiblePageSchools=[];

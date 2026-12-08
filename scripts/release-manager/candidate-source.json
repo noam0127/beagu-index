@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.07",
-  "name": "연구를 전하는 코트",
-  "summary": "연구를 전하는 코트 · 2026년 이견 안전감·실제 휴식·만족과 계속근무의향 분석 3편을 AI용 공개 게시글로 추가 · 기존 49편·보호 자료·인간용 UI 유지",
-  "branch": "feat/ai-culture-research-posts-20261208",
+  "version": "v1.34.10",
+  "name": "내일을 여는 코트",
+  "summary": "내일을 여는 코트 · 2027학년도 전국 6,564편 교직문화 개선 보고서 후보 · 학교·교육지원청·지역별 공개 연결 · 직접 기록과 유사집단 참고 구분 · 운영 발행 및 관할 검증 별도",
+  "branch": "feat/institution-culture-reports-20261208",
   "baseline": {
-    "version": "v1.34.06.02",
-    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
+    "version": "v1.34.07",
+    "sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10"
   },
-  "scope_type": "ai-research-editorial-publication",
+  "scope_type": "institution-culture-reports",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
