@@ -1,0 +1,17 @@
+/* Lightweight school discovery + home feed. */
+#reportSimilarSchools,#beaguTodaySchoolFeed{box-sizing:border-box;min-width:0;background:var(--landing-surface,#fff);border:1px solid #dce5ee;border-radius:14px;padding:16px;margin:12px 0;text-align:left;color:#172b42}
+#reportSimilarSchools[hidden],#beaguTodaySchoolFeed[hidden],#mainContent[data-report-panel="history"] #reportSimilarSchools,#mainContent[data-report-panel="ai"] #reportSimilarSchools{display:none!important}
+#reportSimilarSchools h3,#beaguTodaySchoolFeed h2{font-size:18px;line-height:1.4;margin:0 0 6px;font-weight:800}
+.discovery-intro,.discovery-description,.discovery-status{font-size:13px;line-height:1.55;color:#526477;margin:6px 0 10px;overflow-wrap:anywhere}
+.discovery-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+#reportSimilarSchools .discovery-tabs button{min-height:44px;min-width:0;padding:6px 4px;border:1px solid #d7e2ed;border-radius:9px;background:#f7faff;color:#25466a;font:inherit;font-weight:700;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#reportSimilarSchools .discovery-tabs button[aria-pressed="true"]{border-color:#3155c7;background:#3155c7;color:white}
+.discovery-list{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:0}
+.discovery-list li{margin:0;border-top:1px solid #e5edf4;min-width:0}
+.discovery-link{display:flex;gap:9px;align-items:center;min-height:54px;padding:8px 1px;text-decoration:none;color:inherit!important;min-width:0}
+.discovery-identity{display:grid;gap:3px;flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.discovery-identity strong{font-size:14px;line-height:1.35}.discovery-identity small{font-size:12px;color:#596c80;line-height:1.35}
+.discovery-value{flex:0 1 42%;text-align:right;font-size:12px;font-weight:750;color:#214ea3;overflow-wrap:anywhere}
+.discovery-arrow{color:#64748b;font-size:19px}.discovery-link:focus-visible,#reportSimilarSchools button:focus-visible{outline:2px solid #3155c7;outline-offset:2px}
+@media(max-width:375px){#reportSimilarSchools,#beaguTodaySchoolFeed{padding:12px}.discovery-value{font-size:11px}}
+

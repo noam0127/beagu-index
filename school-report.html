@@ -406,6 +406,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </div>
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="기본 배구지수"></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
+    <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
       <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
@@ -1404,6 +1405,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/public-school-basics-2026-v1.js?v=13401-readable"></script>
+<link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261208">
+<script src="js/school-discovery-v1.js?v=20261208"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2356,6 +2359,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     $('schoolOffice').title=office;
     $('schoolType').textContent=s.establishment||'설립구분 정보 없음';
     tierUI();
+    window.BeaguSchoolDiscovery?.update(()=>({id:String(state.school?.school_id||''),demo:state.demo,year:state.selected,index:state.percentileIndex,level:state.authToken&&state.authToken===remembered()?Math.min(state.tier,state.authLevel||0):0,token:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial}));
     const anonymous=state.tier===0;
     window.BeaguSchoolFacilities?.render($('reportFacilities'),state.facilityModes,state.facilityResults,state.tier,state.facilitySelections);
     const overview=$('yearGrid').closest('.year-overview'),latest=$('latestYearMessage').closest('.latest-year-status'),body=$('reportHeading').closest('.report-body');

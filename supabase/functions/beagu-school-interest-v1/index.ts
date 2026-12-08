@@ -16,11 +16,29 @@ const responseHeaders = (origin: string) => ({
 const send = (payload: unknown, status: number, origin: string) =>
   new Response(JSON.stringify(payload), {status, headers: {...responseHeaders(origin), 'Content-Type':'application/json; charset=utf-8'}});
 
+// Existing endpoint: independently cached aggregate-only daily discovery.
+let todayCache:{day:string,at:number,value:unknown}|null=null;
+let todayPending:Promise<unknown>|null=null;
+async function todayFeed(){
+ const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ if(todayCache?.day===day&&Date.now()-todayCache.at<2700000)return todayCache.value;
+ if(todayPending)return todayPending;
+ todayPending=(async()=>{
+  const {data,error}=await admin.rpc('beagu_discovery_today_v1');
+  if(error||data?.status!=='ready'||data.asOf!==day||!['today','previous7'].includes(data.window)||!Array.isArray(data.rows))throw Error('TODAY_UNAVAILABLE');
+  const rows=data.rows.filter((r:any)=>r&&typeof r.school_id==='string'&&/^[A-Z0-9]{7}$/.test(r.school_id)&&typeof r.school_name==='string'&&r.school_name.length<=120).slice(0,5).map((r:any)=>({school_id:r.school_id,school_name:r.school_name,region:typeof r.region==='string'?r.region.slice(0,60):''}));
+  const value={status:'ready',asOf:day,window:data.window,rows};todayCache={day,at:Date.now(),value};return value;
+ })();
+ try{return await todayPending;}finally{todayPending=null;}
+}
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get('Origin') || '';
   if (req.method === 'OPTIONS') return new Response(null,{status:204,headers:responseHeaders(origin)});
   if (req.method !== 'POST') return send({error:'METHOD_NOT_ALLOWED'},405,origin);
   if (origin && !origins.has(origin)) return send({error:'ORIGIN_NOT_ALLOWED'},403,origin);
+  if(new URL(req.url).searchParams.get('feed')==='today'){
+    try{return send(await todayFeed(),200,origin);}catch{return send({error:'TODAY_UNAVAILABLE'},503,origin);}
+  }
   const token = (req.headers.get('X-Beagu-Session') || '').trim();
   if (token && !/^[a-f0-9]{64}$/.test(token)) return send({error:'LEVEL1_REQUIRED'},401,origin);
   try {
