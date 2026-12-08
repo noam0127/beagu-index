@@ -98,6 +98,81 @@ export function aggregateSchoolActionPlans(xs,planIndex){
  return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,actionGroups:[...byTask].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id,schools])=>({id,title:taskLabels[id],schools}))};
 }
 
+
+// Every report section has explicit paragraph-level provenance. Unknown sections fail closed.
+// Data snapshot identifiers are retained separately from human-readable citation links.
+export function attachNumericProvenance(report,inputs){
+ const {directory,history,basics,research,regional,historical,cert,percentiles}=inputs;
+ const item=(label,url,dataset,version,method,limit)=>({label,url,dataset,version:String(version),method,limit});
+ const catalog={
+  D:item("배구지수 공개 학교 명부","https://baeguindex.com/search.html","data/public-compare-school-directory-v1.json",directory.generated_at,"고유 학교코드로 학교명·지역·관할 표기·설립유형 연결; 현재 명부 분모","외부 법정 관할과 최신 개폐교 검증은 별도 필요."),
+  B:item("학교알리미 2026 학교 공시자료","https://www.schoolinfo.go.kr/","data/public-school-basics-2026-v1.json",basics.version+" / 공시연도 "+basics.source_year,"학교코드별 학생 수 및 공시 초등 정교사1·2급·준교사 수; 60명 이하·600명 이상 등은 자체 분석 구간","원본 공시의 개별 갱신일은 이 스냅샷에 없음; 결측은 0이 아님."),
+  H:item("배구지수 2023~2025 공개 조사기록","https://baeguindex.com/research.html","data/public-2023-2025-school-records-v2.json",history.dataVersion,"연도별 확인된 학교코드의 고유 집합; 기록 보유율=기록 보유 학교 수/현재 명부 학교 수×100","교원 응답률·당시 전체 참여율·개별 문항 공개와 다름."),
+  C:item("배구지수 2026 공개 참여 인증","https://baeguindex.com/survey.html","public_valid_school_participation_v1",cert.revision,"공개 인증 schoolIds 고유 집합; 2026년 공개 기록의 학교코드 확인","인증 목록은 교직문화 점수나 응답 건수가 아님. 이 인증 객체에는 자체 갱신시각 없음; 발행 전 revision·철회 확인 필요."),
+  P:item("배구지수 2023~2025 공개 승인 백분위","https://baeguindex.com/research.html","data/public-lv0-percentiles-v1.2.json",percentiles.data_version+" / "+percentiles.updated,"공개 승인된 연도별 기존 학교 백분위의 중앙값; 대상 학교 제외. 학교는 같은 시도·설립유형·학생/교원 수 구간 및 연도별 10개교 이상. 지원청은 유사 구조의 다른 5곳 이상 및 학교 10개교 이상.","백분위 재산출 또는 대상 학교 추정값이 아님; 2023·2024 기존 검증값, 2025 8영역 종합평균 1,458개교 경험적 순위. 연도별 집단이 달라 직접 변화 해석 금지."),
+  R:item("배구지수 지역별 공개 교직문화 연구","https://baeguindex.com/survey.html","data/regional-culture-stories-v1.json",regional.asOf,"각 지역 연구 항목의 공개 evidence 및 조사연도; 학교별 응답 비율을 학교마다 같은 비중으로 평균","비교 학교·질문·집계대상이 연도별로 다름. 해당 학교 실측이 아님. 일부 과거 연도 분모는 원자료 요약에 미제공."),
+  RB:item("배구지수 지역별 공시·과거 승인자료 분석","https://baeguindex.com/survey.html","data/regional-culture-stories-v1.json / profileStories",regional.profileAsOf,"학교알리미 공시 기반 학교 규모·교원 구성 및 별도 과거 승인 집계는 각 항목의 evidence 기준","9·4 관련 평균은 전체 교원 참여율이 아님. 원본 공개 요약의 범위와 한계를 유지."),
+  X:item("배구지수 2025 문항·학교만족도 교차분석","https://baeguindex.com/research.html","data/history-participation-v12802.json / research",historical.asOf+" / 조사 "+historical.research.year,"비교 집단별 만족도 4~5점 건수/해당 문항과 만족도에 응답한 유효 건수×100. 원자료 범위 "+historical.research.sourceRows+"행; 문항별 분모는 본문에 표시.","학교 내 군집·동일인 반복·혼란변수 미보정. 연관성이지 인과나 개별 학교 실측이 아님."),
+  T:item("배구지수 공개 횡단·학교쌍 연구","https://baeguindex.com/survey.html#tc-history-archive","data/research-stories-v1.json",research.asOf,"항목별 분석 ID·기간·표본·산식·한계는 해당 연구 본문에 표시","잠정 연구는 독립 재현·학교코드 연결 등 원래 한계를 보존."),
+  N:item("배구지수 과거 제출행 집계","https://baeguindex.com/research.html","data/history-participation-v12802.json / baseline",historical.asOf,"타임스탬프 있는 제출 행 재집계",historical.submissionScope),
+  A:item("배구지수 학교 개선 실행대장","https://baeguindex.com/culture-reports.html","scripts/build-institution-reports.mjs / beagu.school-action-register.v1","2027 연구개발안","공개 구조·기록에 따라 학교별 제안 과제를 분류; 고유 학교코드별 중복 없는 상향 합산","지원 요청 실측이나 실제 위험 발생 건수가 아니라 확인·개선 제안 수. 기초선 미측정."),
+  E:item("배구지수 2027 개선 제안","https://baeguindex.com/methodology.html","보고서 편집·실행계획","2027학년도 계획안","30/90/365일, 과제 수, 월별 일정 등은 제안된 목표·운영 기준; 실측치가 아님","검증된 효과 크기나 확정 예산으로 해석하지 않음."),
+  G:item("전남광주통합특별시교육청 조직 및 조례","https://www.law.go.kr/ordinInfoP.do?ordinSeq=2176285","공식 행정기구 설치 조례 및 조직도","2026-10-01 시행 조례","과거 17개 비교지역과 법정 교육청의 범위 구분","현재 개별 학교 관할은 별도 확인."),
+  K:item("경기도교육청 양주·하남교육지원청 개청 계획","https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10102&nttSn=2379492&searchAt1=&searchValue1=","경기도교육청 발표","2026-10-29","2027년 개청 계획을 인용","실제 개청·관할 변경 완료를 의미하지 않음.")
+ };
+ for(const [i,x] of improvementSources.entries())catalog["M"+(i+1)]=item(x.label,x.url,"외부 연구·조직개선 방법론","해당 원문 발행정보 참조","개선 확인 질문·실행대장·평가 구조 참고","대상 학교의 실측값 또는 외부 효과크기 전용 아님.");
+ const empirical=["D","B","H","C"];
+ const refs=(ids,kind,method)=>({sourceRefs:[...new Set(ids)],kind,method});
+ const coverage=()=>refs(empirical,"observed-aggregate","현재 명부 학교 수, 고유 조사기록, 공시 확인 학교 수의 분모를 구분. 각 연도·전체 집합 별도 계산.");
+ const peer=()=>refs([...empirical,"P"],"reference-comparison","대상 제외 유사 집단. 자체 측정이 아니며 중앙값과 표본은 연도별로 표시.");
+ const region=(p)=>refs(p.includes("학교 규모·교원 구성은")?["RB","B","D"]:["R"],"regional-reference","해당 지역 공개 연구 요약의 항목별 근거·표본과 연도. 다른 학교의 실측을 이 학교에 귀속하지 않음.");
+ const evidence=(p)=>p.includes("방법:")?refs(["T"],"research-reference","해당 분석 ID·기간·표본·산식에 따른 원문 요약."):refs(["X"],"research-reference","2025년 해당 문항 비교의 유효 건수 중 만족도 4~5점 비율.");
+ const propose=(ids=["E"])=>refs(ids,"proposal","실행 목표·확인 기준·권고이며 실측 결과가 아님.");
+ const fixed={
+  "2027학년도 개선 목표":()=>propose(),
+  "2027학년도 실행 일정과 환류":()=>propose(),
+  "2027년 배구지수와 함께 지속적으로 기록하기":()=>propose(),
+  "핵심 지원과제 — 하위 학교 실행계획 종합":()=>refs(["A","D","B","H","C"],"derived-proposal-count","학교코드별 제안 과제 수의 합산; 실제 문제/요청 건수 아님."),
+  "학교의 기록과 진단 범위":()=>refs(empirical,"observed-context","고유 학교코드에 공시·공개 조사기록을 연결. 교원 수 범위와 기록의 의미를 구분."),
+  "유사 학교 공개자료 비교":peer,
+  "유사 교육지원청 공개자료 비교":peer,
+  "2027년 참여와 개선 근거 확보":()=>propose(["H","C","E"]),
+  "학교 여건에 맞춘 개선 점검":()=>propose(["B","E"]),
+  "지역 연구에서 가져온 확인 질문":region,
+  "지역 교직문화 근거":region,
+  "지역의 공개 연구 특징":region,
+  "전국 연구를 바탕으로 확인할 사항":evidence,
+  "지원 정책의 연구 근거":evidence,
+  "교육청 정책의 근거":evidence,
+  "제도 개선의 전국 근거":evidence,
+  "전국 교직문화 연구 결과":evidence,
+  "핵심 확인 과제 — 2027년 우선 실행":()=>propose(["A","B","H","C","X"]),
+  "학교별 실행·측정 대장":()=>propose(["A","E","M3","M4"]),
+  "개선안 설계의 외부 연구 근거":()=>propose(["M1","M2","M3","M4"]),
+  "관할 학교의 조사기록과 규모":coverage,
+  "지역의 학교와 조사기록":coverage,
+  "정책 대상과 조사 범위":coverage,
+  "전국 조사 기록":()=>refs([...empirical,"N"],"observed-aggregate","국내 명부 기준 기록 보유율과 재외·전체 고유 학교 수를 구분. 과거 제출행 수는 별도 기준."),
+  "교육지원청 개입 우선순위":()=>refs([...empirical,"E"],"observed-context-and-proposal","기록 미확인 학교·규모 구간 집계에 근거한 확인 권고; 실제 지원 요청 아님."),
+  "교육지원청 단위 지원 격차":()=>refs(["D","A"],"directory-and-proposal","명부상 관할 교육지원청 수 및 연결된 학교의 제안 과제; 실제 법정 관할은 별도 확인."),
+  "17개 비교 지역별 차이와 지원 방향":coverage,
+  "국책 시범사업 제안":()=>propose(),
+  "국가적 실행 방향":()=>propose(),
+  "2027년 행정체계와 분석 범위":()=>refs(["G","D"],"official-context","공식 조례 및 분석용 지역 구분."),
+  "2027년 관할 변경 대응":()=>refs(["K"],"announced-plan","발표된 계획; 미래 시행 여부 미확정.")
+ };
+ const used=new Set();
+ for(const s of report.sections){
+  const rule=fixed[s.heading]||(/^(?:30일|90일|1년) · /.test(s.heading)?()=>propose(["A","E"]):null);
+  if(!rule)throw Error("MISSING_NUMERIC_PROVENANCE_RULE "+s.heading);
+  s.provenance=s.body.map(p=>{const a=rule(p);for(const id of a.sourceRefs){if(!catalog[id])throw Error("UNKNOWN_SOURCE "+id);used.add(id)}return a});
+ }
+ const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.tasks":["A","E","B","H","C","X"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C"]})};
+ for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
+ report.numericProvenance={schema:"beagu.numeric-provenance.v1",fieldSources,catalog:Object.fromEntries([...used].sort().map(id=>[id,catalog[id]])),policy:"본문의 문단별 출처 ID와 아래 원자료·버전·산식·한계를 함께 읽어야 합니다. 제안 일정/목표와 실측 수치를 구분합니다."};
+ return report;
+}
+
 export function buildReports(directory,history,basics,research,regional,historical,cert,asOf,percentiles){
  const years=[2023,2024,2025,2026],regions=["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"],regionNames={"서울":"서울특별시교육청","부산":"부산광역시교육청","대구":"대구광역시교육청","인천":"인천광역시교육청","광주":"전남광주통합특별시교육청 광주권","대전":"대전광역시교육청","울산":"울산광역시교육청","세종":"세종특별자치시교육청","경기":"경기도교육청","강원":"강원특별자치도교육청","충북":"충청북도교육청","충남":"충청남도교육청","전북":"전북특별자치도교육청","전남":"전남광주통합특별시교육청 전남권","경북":"경상북도교육청","경남":"경상남도교육청","제주":"제주특별자치도교육청"};
  const must=(b,e)=>{if(!b)throw Error(e)},ids=a=>Array.isArray(a)&&a.every(x=>typeof x==="string"&&/^[A-Z0-9]{7}$/.test(x))&&new Set(a).size===a.length;
@@ -124,10 +199,10 @@ export function buildReports(directory,history,basics,research,regional,historic
  const count=(xs,p)=>xs.filter(p).length,pc=(a,b)=>b?(100*a/b).toFixed(1)+"%":"분모 없음",fmt=x=>Number(x).toLocaleString("ko-KR");
  const coverage=xs=>{const n=count(xs,s=>s.years.length>0),annual=years.map(y=>{let v=count(xs,s=>s.years.includes(y));return y+"년 "+fmt(v)+"개교 ("+pc(v,xs.length)+")"});return {n,total:xs.length,annual,repeat:count(xs,s=>s.years.length>=2),recent:count(xs,s=>s.years.includes(2026)),small:count(xs,s=>s.students!==null&&s.students<=60),large:count(xs,s=>s.students!==null&&s.students>=600),knownSize:count(xs,s=>s.students!==null)}};
  const covText=c=>`현재 명부 ${fmt(c.total)}개교 중 한 해 이상 확인된 조사기록 ${fmt(c.n)}개교(${pc(c.n,c.total)}), 두 해 이상 ${fmt(c.repeat)}개교. 연도별 기록 확인: ${c.annual.join(" · ")}. 현재 명부 기준 기록 보유 비율로 당시 전체 학교 참여율이나 교원 응답률과 다릅니다. 학교알리미 학생 수 확인 ${fmt(c.knownSize)}개교 중 60명 이하 ${fmt(c.small)}개교, 600명 이상 ${fmt(c.large)}개교(분석용 구간).`;
- const evidence=historical.research.topics.flatMap(t=>t.comparisons.map(c=>({title:t.title+" — "+c.title,text:c.groups.map(g=>`${g.label}: 만족도 4~5점 ${fmt(g.high)}/${fmt(g.n)}건(${pc(g.high,g.n)})`).join(" / ")+". "+t.interpretation+" "+historical.research.method+" 인과·개별 학교 결과가 아닙니다."})));
+ const evidence=historical.research.topics.flatMap(t=>t.comparisons.map(c=>({title:t.title+" — "+c.title,text:`${historical.research.year}년 조사 · `+c.groups.map(g=>`${g.label}: 만족도 4~5점 ${fmt(g.high)}/${fmt(g.n)}건(${pc(g.high,g.n)})`).join(" / ")+". "+t.interpretation+" "+historical.research.method+" 인과·개별 학교 결과가 아닙니다."})));
  must(evidence.length>=6,"EVIDENCE_INCOMPLETE");
  const regEvidence=r=>{let x=regionalMap.get(r);return x?[...(x.profileStories??[]),...(x.stories??[])].map(s=>({title:s.title,text:s.text+" 근거: "+s.evidence+" "+(s.kind==="school_profile"?regional.profileNote:regional.note)})):[]};
- const researchEvidence=[...research.crossSection.years.flatMap(y=>y.cards.map(c=>({title:`${y.year}년 · ${c.title}`,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 출처: ${c.evidence.source}.`}))),...research.longitudinal.cards.map(c=>({title:c.title,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 출처: ${c.evidence.source}.`}))];
+ const researchEvidence=[...research.crossSection.years.flatMap(y=>y.cards.map(c=>({title:`${y.year}년 · ${c.title}`,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 분석 ID: ${c.evidence.analysisId} · 조사기간: ${c.evidence.period}. 출처: ${c.evidence.source}.`}))),...research.longitudinal.cards.map(c=>({title:c.title,text:`${c.summary} ${c.stat.label}: ${c.stat.value}${c.stat.unit}. ${c.evidence.sample}. 방법: ${c.evidence.method} 한계: ${c.evidence.limitations.join(" ")} 분석 ID: ${c.evidence.analysisId} · 조사기간: ${c.evidence.period}. 출처: ${c.evidence.source}.`}))];
  const officeRegistrySource={label:"학교안전공제중앙회 통학버스 관할관청 등록현황 (기관명 대조용, 개별 학교 법정 관할은 별도 확인)",url:"https://www.schoolsafe24.or.kr/front/scbus/scbusFcltRegSttstListAjax.do"};
  const mergerSource={label:"전남광주통합특별시교육청 조직도 및 24개 교육지원청",url:"https://gen.go.kr/sub/page.php?page_code=introduce_06_02"};
  const mergerLaw={label:"전남광주통합특별시교육청 행정기구 설치 조례 (2026년 10월 1일 시행)",url:"https://www.law.go.kr/ordinInfoP.do?ordinSeq=2176285"};
@@ -191,13 +266,16 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
+ for(const r of reports)attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
 export function html(report){
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
- return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(report.title)} | 배구지수</title><meta name="description" content="${esc(report.title+" — "+report.asOf+" 기준 확인된 기록, 개선 계획 및 연구의 해석 한계")}"><link rel="canonical" href="${esc(report.canonical)}"><meta name="robots" content="index,follow"><link rel="alternate" type="application/json" href="${esc(report.canonical.replace(/\.html$/,".json"))}"><style>body{margin:0 auto;padding:1.25rem;max-width:52rem;font:17px/1.75 system-ui,sans-serif;color:#203249;background:#fff}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.35}h2{font-size:1.25rem}section{border-top:1px solid #dce3ed;margin:1.3rem 0;padding-top:.5rem}a{color:#164d9b}p,li{overflow-wrap:anywhere}small{color:#52647b}@media(prefers-color-scheme:dark){body{background:#142132;color:#e8f0f9}a{color:#b3d5ff}}</style></head><body><header><a href="/culture-reports.html">배구지수 교직문화리포트</a> · <a href="/agents/institution-reports/index.html">맞춤 보고서 목록</a></header><main><h1>${esc(report.title)}</h1><p><small>배구지수 자체 발행 · ${esc(report.asOf)} · 비공식 개선 제안</small></p>${para(report.disclosure)}${report.sections.map(s=>`<section><h2>${esc(s.heading)}</h2>${s.body.map(para).join("")}</section>`).join("")}<section><h2>연결된 기관·학교 보고서</h2>${links(report.links)}</section><section><h2>자료 출처 및 정정</h2>${links(report.sources)}<p>근거의 변경이나 정정이 필요한 경우 <a href="/faq.html">배구지수 문의 안내</a>를 확인하세요. 공개 기록 기준: ${esc(report.sourceRevision.history)} · 2026 참여판 ${esc(report.sourceRevision.participation2026)}.</p></section></main></body></html>\n`;
+ const citations=(p)=>p?'<small class="report-source-note">근거: '+p.sourceRefs.map(id=>'<a href="#source-'+esc(id)+'">['+esc(id)+']</a>').join(' ')+' · '+esc(p.method)+'</small>':'';
+ const details=Object.entries(report.numericProvenance?.catalog??{}).map(([id,x])=>'<li id="source-'+esc(id)+'"><strong>['+esc(id)+'] '+esc(x.label)+'</strong> · <a href="'+esc(x.url)+'">출처 페이지</a><br>자료: '+esc(x.dataset)+' · 기준/판: '+esc(x.version)+'<br>산출: '+esc(x.method)+'<br>한계: '+esc(x.limit)+'</li>').join('');
+ return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(report.title)} | 배구지수</title><meta name="description" content="${esc(report.title+" — "+report.asOf+" 기준 확인된 기록, 개선 계획 및 연구의 해석 한계")}"><link rel="canonical" href="${esc(report.canonical)}"><meta name="robots" content="index,follow"><link rel="alternate" type="application/json" href="${esc(report.canonical.replace(/\.html$/,".json"))}"><style>body{margin:0 auto;padding:1.25rem;max-width:52rem;font:17px/1.75 system-ui,sans-serif;color:#203249;background:#fff}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.35}h2{font-size:1.25rem}section{border-top:1px solid #dce3ed;margin:1.3rem 0;padding-top:.5rem}a{color:#164d9b}p,li{overflow-wrap:anywhere}small{color:#52647b}.report-source-note{display:block;margin:-.4rem 0 .9rem;font-size:.82rem;line-height:1.55}.report-source-note a{white-space:nowrap}@media(prefers-color-scheme:dark){body{background:#142132;color:#e8f0f9}a{color:#b3d5ff}}</style></head><body><header><a href="/culture-reports.html">배구지수 교직문화리포트</a> · <a href="/agents/institution-reports/index.html">맞춤 보고서 목록</a></header><main><h1>${esc(report.title)}</h1><p><small>배구지수 자체 발행 · ${esc(report.asOf)} · 비공식 개선 제안</small></p>${para(report.disclosure)}${report.sections.map(s=>`<section><h2>${esc(s.heading)}</h2>${s.body.map((p,i)=>para(p)+citations(s.provenance?.[i])).join("")}</section>`).join("")}<section><h2>연결된 기관·학교 보고서</h2>${links(report.links)}</section><section><h2>수치별 출처·기준·산출 방법</h2>${para(report.numericProvenance?.policy??"")}<ol>${details}</ol></section><section><h2>자료 출처 및 정정</h2>${links(report.sources)}<p>근거의 변경이나 정정이 필요한 경우 <a href="/faq.html">배구지수 문의 안내</a>를 확인하세요. 공개 기록 기준: ${esc(report.sourceRevision.history)} · 2026 참여판 ${esc(report.sourceRevision.participation2026)}.</p></section></main></body></html>\n`;
 }
 
 export function samePublicCertificate(a,b){
