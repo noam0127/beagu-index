@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.07",
-  "name": "연구를 전하는 코트",
-  "summary": "연구를 전하는 코트 · 2026년 이견 안전감·실제 휴식·만족과 계속근무의향 분석 3편을 AI용 공개 게시글로 추가 · 기존 49편·보호 자료·인간용 UI 유지",
-  "branch": "feat/ai-culture-research-posts-20261208",
+  "version": "v1.34.08",
+  "name": "찾아 읽는 코트",
+  "summary": "찾아 읽는 코트 · 참여·통계를 한눈에·지역·연구·기록 네 영역으로 정리 · 참여/연구 원자료·집계·인증 보존 · 출처·분모 안내 및 모바일 키보드 탐색",
+  "branch": "feat/participation-trust-hub-20261208",
   "baseline": {
-    "version": "v1.34.06.02",
-    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
+    "version": "v1.34.07",
+    "sha": "2887278936bdcdb8ecaf8053a271386b6c92eb10"
   },
-  "scope_type": "ai-research-editorial-publication",
+  "scope_type": "participation-research-navigation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
