@@ -81,6 +81,22 @@ async function test(){
    h.click();await tick();assert.equal(redirects.length,1,'successful handoff cannot be repeated');
  }
 
+ // Both published URL styles follow the server-controlled home destination.
+ // The browser accepts only the fixed internal home destination, not arbitrary URLs.
+ for(const [path,search,hash] of [
+   ['/r/','','#iQbnIaqI'],
+   ['/survey.html','?ref='+'a'.repeat(64),'']
+ ]){
+   const closed=harness({path,search,hash,request:()=>response(true,{destination:'home',url:'https://example.invalid/'})});
+   await tick();
+   assert.deepEqual(closed.redirects,['https://baeguindex.com/']);
+   assert.equal(closed.calls.length,1);
+   assert.equal(closed.beacons.length,0,'no handoff for redirected visit');
+ }
+ assert.ok(checkin.includes("db.from('beagu_link_policy_revisions_v1')"));
+ assert.ok(checkin.indexOf("if(await referralDestination()==='home')") < checkin.indexOf("const exp=Math.floor(Date.now()"),"policy precedes proof");
+ assert.match(checkin,/cfg\.mode==='home'\|\|cfg\.mode==='survey-closed'/);
+ assert.match(checkin,/referralFormAliases\.has\(cfg\.surveyUrl\)/);
  // A refused check-in exposes one deliberate retry, keeps the same visitor
  // even with unavailable storage, and cannot duplicate the in-flight request.
  const retried=deferred();let submitted=0;
