@@ -4505,6 +4505,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 203,
+      "version": "v1.34.03.02",
+      "name": "바로 읽는 지역",
+      "scope": "바로 읽는 지역 · 학교 규모·성비·2급 정교사·9·4의 해석 주의 문구를 근거와 자료 안내 토글로 이동 · 특징·숫자·전체 복사 유지",
+      "scope_type": "regional-methodology-disclosure",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/region-methodology-toggle-20261208",
+      "baseline_sha": "271ffcef06f8d272f1fd494e9c2fbbc54df926f7",
+      "dependencies": [
+        "v1.34.03.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
