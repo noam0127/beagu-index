@@ -4574,6 +4574,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 206,
+      "version": "v1.34.07",
+      "name": "연구를 전하는 코트",
+      "scope": "연구를 전하는 코트 · 검증된 2026 교직문화 탐색연구 3편의 AI용 독립 게시 및 인용 근거·해석 한계 보강 · 기존 49편과 인간용 화면·비공개 원자료 보존",
+      "scope_type": "ai-research-editorial-publication",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/ai-culture-research-posts-20261208",
+      "baseline_sha": "82bb638c60f2faebf75bc32333ede4375bf36061",
+      "dependencies": [
+        "v1.34.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
