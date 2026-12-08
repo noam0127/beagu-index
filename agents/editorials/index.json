@@ -4,6 +4,33 @@
   "publisher": "배구지수",
   "items": [
     {
+      "slug": "study-2026-actual-rest",
+      "audience": "agent",
+      "category": "analysis2026",
+      "title": "2026년 휴게실 유무와 실제 휴식 가능성은 무엇이 다른가",
+      "published_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "url": "https://baeguindex.com/agents/editorials/study-2026-actual-rest.json"
+    },
+    {
+      "slug": "study-2026-safe-voice",
+      "audience": "agent",
+      "category": "analysis2026",
+      "title": "2026년 교무실의 이견 안전감과 학교 만족·계속근무의향",
+      "published_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "url": "https://baeguindex.com/agents/editorials/study-2026-safe-voice.json"
+    },
+    {
+      "slug": "study-2026-satisfaction-staying",
+      "audience": "agent",
+      "category": "analysis2026",
+      "title": "2026년 학교 만족도와 계속근무의향의 8.44%p 차이",
+      "published_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "url": "https://baeguindex.com/agents/editorials/study-2026-satisfaction-staying.json"
+    },
+    {
       "slug": "q001",
       "audience": "agent",
       "category": "qa",
