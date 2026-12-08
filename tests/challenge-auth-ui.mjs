@@ -31,30 +31,35 @@ assert.match(code,/Number\.isInteger\(level\)&&level>=1/,'Lv0 stays locked');
 
 const required=['challengeAccessPanel','challengeAccessForm','challengeAccessCode',
  'challengeAccessSubmit','challengeAccessFeedback','challengeProtected',
- 'challengeLogout','challengeAccessBadge','challengeAccessToggle'];
+ 'challengeLogout','challengeAccessBadge','challengeAccessToggle','challengePublicPreview'];
 const elems=Object.fromEntries(required.map(id=>[id,{
   hidden:id==='challengeProtected'||id==='challengeAccessForm',
   value:'',type:id==='challengeAccessCode'?'password':'',disabled:false,textContent:'',
-  attrs:{},dataset:{},listeners:{},classes:new Set(),
+  attrs:{},dataset:{},listeners:{},classes:new Set(),children:[],
   classList:{toggle(name,on){if(on)this.owner.classes.add(name);else this.owner.classes.delete(name);}},
   addEventListener(event,handler){this.listeners[event]=handler;},
-  setAttribute(name,value){this.attrs[name]=value;}
+  setAttribute(name,value){this.attrs[name]=value;},getAttribute(name){return this.attrs[name]},
+  append(...values){this.children.push(...values)}
 }]));
 for(const el of Object.values(elems))el.classList.owner=el;
 let level=0;
 let token='';const storage=new Map();
 const eventNames=[];
 const calls=[];
-const win={addEventListener(){},dispatchEvent(event){eventNames.push(event.type);}};
+const handlers={};
+const win={addEventListener(name,fn){handlers[name]=fn},dispatchEvent(event){eventNames.push(event.type);}};
+let verifyStatus=200,verifyDeferred=null;
 const fakeFetch=async(_url,options)=>{
   const payload=JSON.parse(options.body);
   calls.push(payload.action);
+  if(payload.action==='verify'&&verifyDeferred)return verifyDeferred;
+  if(payload.action==='verify'&&verifyStatus!==200)return {ok:false,status:verifyStatus,json:async()=>({error:'UNAVAILABLE'})};
   return {ok:true,status:200,json:async()=>payload.action==='login'
     ? {level,token:'b'.repeat(64)}:{level}};
 };
 runInNewContext(code,{
   SUPABASE_URL:'https://sample.supabase.co',window:win,
-  document:{getElementById:id=>elems[id]},
+  document:{getElementById:id=>elems[id],createElement:()=>({listeners:{},addEventListener(name,fn){this.listeners[name]=fn}})},
   Event:class{constructor(type){this.type=type;}},
   localStorage:{
     getItem(key){assert.equal(key,'beagu-level-session-v1');return token||null;},
@@ -106,4 +111,51 @@ assert.equal(elems.challengeLogout.hidden,true);
 assert.ok(eventNames.includes('beagu:challenge-access-revoked'));
 assert.deepEqual(calls.filter(a=>a==='login'),['login','login']);
 assert.ok(calls.includes('logout'));
-console.log('PASS: challenge shares search/compare Lv1 auth UI; Lv0 gate, toggle, Lv1 unlock and logout all work');
+
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+const fire=(name,detail)=>handlers[name]({detail});
+const retry=()=>elems.challengeAccessFeedback.children.filter(x=>x&&typeof x==='object').at(-1);
+token='c'.repeat(64);level=2;
+fire('beagu:participation-authenticated',{token,level:2,provisional:false});
+fire('beagu:level-state-updated',{status:'error',level:null});
+assert.equal(token,'c'.repeat(64),'A transient badge error retains the credential');
+assert.equal(elems.challengeProtected.hidden,true);
+assert.equal(elems.challengeAccessPanel.dataset.beaguAuthRecovery,'true','The retry card remains visible under shared auth CSS');
+assert.equal(elems.challengeAccessPanel.classes.has('clean-public-active'),false,'Public-preview CSS must not hide the recovery card');
+assert.equal(retry().textContent,'인증 다시 확인');
+fire('beagu:level-state-updated',{status:'2',level:2,provisional:false});
+assert.equal(elems.challengeProtected.hidden,false,'Same-token server recovery unlocks the challenge again');
+assert.equal(elems.challengeAccessPanel.dataset.beaguAuthRecovery,undefined);
+
+verifyStatus=503;
+handlers.pageshow({persisted:true});await flush();await flush();
+assert.equal(elems.challengeProtected.hidden,true);
+assert.equal(elems.challengeAccessPanel.dataset.beaguAuthRecovery,'true');
+verifyStatus=200;level=1;
+retry().listeners.click();await flush();await flush();
+assert.equal(elems.challengeProtected.hidden,false,'Explicit retry restores a valid session');
+assert.equal(elems.challengeAccessPanel.attrs['data-challenge-verified-level'],'1');
+
+fire('beagu:level-state-updated',{status:'error',level:null});
+const staleRetry=retry(),before=calls.length;
+token='d'.repeat(64);
+staleRetry.listeners.click();
+fire('beagu:level-state-updated',{status:'2',level:2});
+assert.equal(calls.length,before,'An obsolete retry must not verify a replacement token');
+assert.equal(elems.challengeProtected.hidden,true,'Recovery is scoped to the failed token');
+token='c'.repeat(64);
+verifyStatus=401;
+handlers.pageshow({persisted:true});await flush();await flush();
+assert.equal(token,'');
+assert.equal(elems.challengeProtected.hidden,true);
+assert.equal(elems.challengeAccessPanel.dataset.beaguAuthRecovery,undefined);
+
+token='e'.repeat(64);
+let resolveLate;
+verifyDeferred=new Promise(resolve=>{resolveLate=resolve});
+handlers.pageshow({persisted:true});
+fire('beagu:participation-logged-out');token='';
+resolveLate({ok:true,status:200,json:async()=>({level:2})});
+await flush();await flush();
+assert.equal(elems.challengeProtected.hidden,true,'A late successful response cannot undo logout');
+console.log('PASS: challenge authentication, temporary recovery, visible retry, current tier, expiry and stale identity guards');

@@ -46,6 +46,8 @@
   function notice(message) { elements.feedback.textContent=message; }
   const SESSION_KEY='beagu-level-session-v1';
   const AUTH_URL=()=>SUPABASE_URL+'/functions/v1/beagu-level-api';
+  const storedAuthToken=()=>{try{return localStorage.getItem(SESSION_KEY)||''}catch(_){return '';}};
+  let authRestore=null;
   function authMessage(message) { elements.authMessage.textContent=message; }
   function updateAuthUI() {
     const authenticated=state.authLevel>=1 && !!state.sessionToken;
@@ -72,9 +74,14 @@
     elements.lv2Code.value='';
     elements.lv2Message.textContent='';
     if(removeStored){try{localStorage.removeItem(SESSION_KEY)}catch(_){}}
-    window.dispatchEvent(new Event('beagu:level-state-change'));
+    if(removeStored)window.dispatchEvent(new Event('beagu:level-state-change'));
     updateAuthUI();
     authMessage(message);
+    if(!removeStored&&storedAuthToken()){
+      elements.authCard.dataset.beaguAuthRecovery='true';
+      const retry=button('인증 다시 확인','',()=>{retry.disabled=true;void verifyStoredSession();});
+      elements.authMessage.append(retry);
+    }else delete elements.authCard.dataset.beaguAuthRecovery;
     renderTable();
   }
   async function authRequest(action,payload={},token='') {
@@ -98,6 +105,7 @@
   }
   function activateAuth(token,level,provisional=false) {
     state.authEpoch++;
+    delete elements.authCard.dataset.beaguAuthRecovery;
     state.public2026.clear();state.public2026Checked.clear();state.public2026Loading.clear();state.public2026Error.clear();
     state.sessionToken=token;
     state.authLevel=level;
@@ -117,30 +125,40 @@
       void loadPublic2026(state.selected.map(x=>x.id),true);
     },0);
   }
-  async function verifyStoredSession() {
-    let token='';
-    try{token=localStorage.getItem(SESSION_KEY)||''}catch(_){}
-    if(!token){updateAuthUI();return}
+  function verifyStoredSession() {
+    const token=storedAuthToken();
+    if(!token){
+      if(state.sessionToken||elements.authCard.dataset.beaguAuthRecovery==='true')clearAuth('참여코드를 다시 입력해 주세요.',false);
+      else updateAuthUI();
+      return;
+    }
+    if(authRestore?.token===token&&authRestore.epoch===state.authEpoch)return authRestore.promise;
     const epoch=++state.authEpoch;
     elements.authBadge.textContent='인증 확인 중';
-    try{
-      const result=await authRequest('verify',{},token);
-      if(epoch!==state.authEpoch)return;
-      const level=Number(result?.level);
-      if(!Number.isInteger(level)||level<1) {
-        clearAuth('기존 인증이 유효하지 않습니다. 참여코드를 다시 입력해 주세요.');
-        return;
+    const attempt={token,epoch,promise:null};
+    authRestore=attempt;
+    attempt.promise=(async()=>{
+      try{
+        const result=await authRequest('verify',{},token);
+        if(epoch!==state.authEpoch||storedAuthToken()!==token)return;
+        const level=Number(result?.level);
+        if(!Number.isInteger(level)||level<1||level>2) {
+          clearAuth('기존 인증이 유효하지 않습니다. 참여코드를 다시 입력해 주세요.');
+          return;
+        }
+        activateAuth(token,level,result.provisional===true);
+      }catch(error){
+        if(epoch!==state.authEpoch||storedAuthToken()!==token)return;
+        if(error.status===401||error.status===403){
+          clearAuth('인증 유효기간이 끝났거나 해제되었습니다. 참여코드를 다시 입력해 주세요.');
+        }else{
+          clearAuth('기존 인증을 확인하지 못했습니다. 연결을 확인한 뒤 다시 확인해 주세요.',false);
+        }
+      }finally{
+        if(authRestore===attempt)authRestore=null;
       }
-      activateAuth(token,level,result.provisional===true);
-    }catch(error){
-      if(epoch!==state.authEpoch)return;
-      if(error.status===401||error.status===403){
-        clearAuth('인증 유효기간이 끝났습니다. 참여코드를 다시 입력해 주세요.');
-      }else{
-        updateAuthUI();
-        authMessage('기존 인증을 확인하지 못했습니다. 연결을 확인하거나 참여코드를 다시 입력해 주세요.');
-      }
-    }
+    })();
+    return attempt.promise;
   }
   function selectedPair(id, year) {
     return state.selected.some(x=>x.id===String(id) && x.year===Number(year));
@@ -937,12 +955,14 @@
   });
   window.addEventListener('beagu:participation-authenticated',event=>{
     const next=event.detail;
-    if(next&&Number(next.level)>=1&&typeof next.token==='string')
+    if(next&&[1,2].includes(Number(next.level))&&typeof next.token==='string'&&next.token===storedAuthToken())
       activateAuth(next.token,Number(next.level),next.provisional===true);
   });
   window.addEventListener('beagu:level-state-updated',event=>{
     if(event.detail?.status==='error'&&state.sessionToken)clearAuth('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);
     else if(state.sessionToken&&Number.isInteger(event.detail?.level)&&event.detail.level<state.authLevel)clearAuth('인증 권한이 변경되었습니다. 다시 확인해 주세요.',false);
+    else if(elements.authCard.dataset.beaguAuthRecovery==='true'&&[1,2].includes(event.detail?.level)&&!state.sessionToken)
+      void verifyStoredSession();
   });
   window.addEventListener('beagu:participation-logged-out',()=>{
     clearAuth('참여코드 인증이 해제되었습니다.');

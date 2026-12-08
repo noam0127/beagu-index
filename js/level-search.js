@@ -16,6 +16,7 @@
   const arcadeTargetValid = typeof arcadeTargetId==='string'&&/^[A-Z0-9]{7}$/.test(arcadeTargetId);
   let arcadeTargetOpened = false;
   let session = localStorage.getItem(key) || '';
+  let authRecoveryToken = '';
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
@@ -195,6 +196,7 @@
   }
 
   function loggedOut(message = '',removeStored=true) {
+    const recoveryToken=removeStored?'':localStorage.getItem(key)||'';
     ++authGeneration;
     invalidateSearch();
     session = '';
@@ -208,10 +210,18 @@
     $('searchPanel').hidden = true;
     viewerTier=1;
     $('loginMessage').textContent = message;
-    if(!removeStored){
+    authRecoveryToken=recoveryToken;
+    delete $('loginPanel').dataset.beaguAuthRecovery;
+    if(!removeStored&&recoveryToken){
       // Keep the stored token but fail closed on protected content. A retry is a fresh server check.
+      $('loginPanel').dataset.beaguAuthRecovery='true';
+      const recoveryGeneration=authGeneration;
       const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
-      retry.addEventListener('click',()=>{retry.disabled=true;session=localStorage.getItem(key)||'';window.dispatchEvent(new Event('beagu:level-state-change'));void restoreSession();},{once:true});
+      retry.addEventListener('click',()=>{
+        if(recoveryGeneration!==authGeneration||authRecoveryToken!==recoveryToken||localStorage.getItem(key)!==recoveryToken)return;
+        retry.disabled=true;session=recoveryToken;
+        window.dispatchEvent(new Event('beagu:level-state-change'));void restoreSession();
+      },{once:true});
       $('loginMessage').append(' ',retry);
       if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);}
       return;
@@ -220,7 +230,9 @@
     if(homeEmbed){parent.postMessage({type:'beagu-home-search-unavailable'},location.origin);return;}
     const target=new URL('search.html',location.href);if(homeSearchQuery)target.searchParams.set('q',homeSearchQuery);window.location.replace(target.href);
   }
-  function loggedIn(notify=true) {
+  function loggedIn(notify=true,restoreQuery=false) {
+    authRecoveryToken='';
+    delete $('loginPanel').dataset.beaguAuthRecovery;
     if(notify)window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = true;
     $('searchPanel').hidden = false;
@@ -228,6 +240,7 @@
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
     else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
+    else if(restoreQuery&&($('searchInput').value.trim()||$('regionSelect').value))void search(true,false,false);
   }
   function restoreHonorSearch(){
     const helper=window.BeaguHonorReturn,back=helper?.consume('protected');
@@ -420,7 +433,14 @@
     const verified=event.detail?.level;
     const saved=localStorage.getItem(key)||'';
     if(session && event.detail?.status==='error'){loggedOut('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);return;}
-    if(session && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
+    if((session||authRecoveryToken) && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
+    // A successful server check can restore the same temporarily locked session.
+    // Never revive an old identity after logout or a token replacement.
+    if(!session&&authRecoveryToken&&saved===authRecoveryToken&&(verified===1||verified===2)&&verified>=level){
+      ++authGeneration;invalidateSearch();session=saved;viewerTier=verified;
+      loggedIn(false,true);
+      return;
+    }
     if(session && saved===session && !$('searchPanel').hidden && (verified===1||verified===2) && verified!==viewerTier){
       ++authGeneration;invalidateSearch();viewerTier=verified;showUpgrade();
       if(!$('searchPanel').hidden)void search(true,false,false);
@@ -1725,7 +1745,7 @@
     try {
       const state = await api('verify');
       if(generation!==authGeneration||session!==verifyingToken)return;
-      if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn(false);}
+      if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn(false,!!authRecoveryToken);}
       else loggedOut('현재 코드가 이 등급에 미달합니다.');
     } catch (error) { if(generation===authGeneration&&session===verifyingToken)loggedOut(error.unauthorized?'인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',error.unauthorized===true); }
   }
