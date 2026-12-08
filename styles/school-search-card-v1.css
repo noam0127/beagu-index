@@ -50,7 +50,7 @@
 .school-card.school-glory-card .glory-year-value{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 /* R3: informational placeholders are not school designations or rates. */
-.school-card.school-glory-card .glory-facts>.glory-price-locked{grid-column:1/-1;min-width:0}
+.school-card.school-glory-card .glory-facts>.glory-price-locked{grid-column:1/-1;order:5;min-width:0}
 .school-card.school-glory-card .glory-facts>.glory-context{display:grid!important;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:inherit;margin:0;min-width:0}
 .school-card.school-glory-card .glory-context-row{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-width:0;overflow-wrap:anywhere;text-align:start}
 .school-card.school-glory-card .glory-context-label{font-size:12px;font-weight:700}
@@ -60,3 +60,15 @@
 .school-card.school-glory-card .glory-context[hidden],.school-card.school-glory-card .glory-context-row[hidden]{display:none!important}
 .school-card.school-glory-card .glory-facts>.glory-context{order:999}
 .school-card.school-glory-card .glory-context-note{font-size:11px;line-height:1.55;opacity:.85}
+
+/* Same reading order and type scale on home and regional school cards. */
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .school-name > .school-name-link{font-size:17px!important;line-height:1.45!important;word-break:keep-all;overflow-wrap:anywhere}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .school-meta{font-size:12px!important;line-height:1.55!important}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-fact-label{font-size:12px!important;line-height:1.5;opacity:1}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-fact-value{font-size:18px!important;line-height:1.45;letter-spacing:normal;font-variant-numeric:tabular-nums}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-fact-year{font-size:11px;line-height:1.45;opacity:1}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-year-row{font-size:12px;line-height:1.5}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-year-row .glory-year-value{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-year-row:not(:has(.glory-track)){grid-template-columns:34px minmax(0,1fr)}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-context-value{font-size:14px!important}
+body.beagu-ui-page :is(#homeSchoolCards,#results) > .school-card.school-glory-card .glory-context-tag{font-size:12px}

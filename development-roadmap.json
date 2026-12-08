@@ -4413,6 +4413,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 199,
+      "version": "v1.34.01",
+      "name": "학교를 읽는 코트",
+      "scope": "학교를 읽는 코트 · 학교카드 글자와 항목 순서 통일 · 상세 평균·연도별 지수 시각화 복원 및 2026 기본정보 분리 · 조회 중·자료 없음 구분",
+      "scope_type": "school-card-readability",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feature/school-card-ux-20261208",
+      "baseline_sha": "43d5b570c302fa56eb2030ee78c65ac3b7276b7d",
+      "dependencies": [
+        "v1.34.00"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

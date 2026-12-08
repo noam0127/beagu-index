@@ -1,4 +1,24 @@
 /* Detail presentation only. No data or access gates are changed. */
+/* School summary and official facts retain separate years and a stable reading order. */
+body.beagu-page-report .search-surface{padding:14px 16px!important;margin-bottom:16px!important}
+body.beagu-page-report .search-surface .search-help:empty{display:none}
+body.beagu-page-report .search-surface .search-heading{margin-bottom:8px}
+body.beagu-page-report #reportBasicCard>.percentile-panel{margin:0;padding:0;border:0;background:transparent}
+body.beagu-page-report #reportBasicCard .percentile-heading{margin:0 0 8px;font-size:14px;line-height:1.5;color:#475569;font-weight:700}
+body.beagu-page-report #reportBasicCard .glory-score-row{display:flex;align-items:center;gap:16px;min-width:0}
+body.beagu-page-report #reportBasicCard .glory-score{font-size:28px;line-height:1.25;font-weight:800;color:#166534;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.beagu-page-report #reportBasicCard .glory-track{height:9px;flex:1;min-width:0;overflow:hidden;border-radius:999px;background:#e2e8f0}
+body.beagu-page-report #reportBasicCard .glory-fill{display:block;height:100%;max-width:100%;border-radius:inherit;background:#49aa86}
+body.beagu-page-report #reportBasicCard .report-percentile-note{margin:6px 0 14px;font-size:12px;line-height:1.5;color:#475569}
+body.beagu-page-report #reportBasicCard .glory-four-year{display:grid;gap:10px;border-top:1px solid #e2e8f0;padding-top:12px}
+body.beagu-page-report #reportBasicCard .glory-year-row{display:grid;grid-template-columns:40px minmax(24px,1fr) minmax(54px,auto);align-items:center;gap:12px;min-width:0;font-size:13px;line-height:1.5}
+body.beagu-page-report #reportBasicCard .glory-year-row:not(:has(.glory-track)){grid-template-columns:40px minmax(0,1fr)}
+body.beagu-page-report #reportBasicCard .glory-year-label{font-variant-numeric:tabular-nums;color:#475569}
+body.beagu-page-report #reportBasicCard .glory-year-value{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.beagu-page-report #reportBasicCard .glory-year-row .glory-track{height:7px}
+body.beagu-page-report #reportBasicCard .glory-track-missing{background:transparent;border-bottom:1px dashed #cbd5e1;border-radius:0}
+body.beagu-page-report #reportBasicCard .glory-year-row[data-year="2026"] .glory-fill{background:#9333ea}
+body.beagu-page-report #reportPublicBasics2026 .glory-fact-label{font-size:14px;line-height:1.5;color:#475569;opacity:1}
 body.beagu-page-report #mainContent{min-width:0}
 body.beagu-page-report #mainContent .school-hero,body.beagu-page-report #mainContent .year-overview,body.beagu-page-report #mainContent .report-body{padding:clamp(12px,2vw,20px);margin-bottom:12px;min-width:0}
 .beagu-detail-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px;min-width:0}
