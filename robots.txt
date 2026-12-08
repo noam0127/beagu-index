@@ -25,7 +25,6 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
-Allow: /survey.html$
 Allow: /agents/
 
 User-agent: Claude-SearchBot
@@ -44,7 +43,6 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
-Allow: /survey.html$
 Allow: /agents/
 
 User-agent: *
@@ -63,10 +61,10 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
-Allow: /survey.html$
 Allow: /agents/
 Allow: /levels.html$
 Allow: /challenge.html$
+Allow: /survey.html$
 Allow: /games.html$
 Allow: /styles/
 Allow: /assets/
