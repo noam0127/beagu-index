@@ -66,8 +66,10 @@ export async function prepare({root,expectedSha,asOf,stageFiles=stage}){
   must(sourceAudit.status==='candidate-not-published'&&sourceAudit.sourceRevision===audit.sourceRevision&&sourceAudit.reportCount===audit.reportCount&&sourceAudit.asOf===asOf,'STAGED_SOURCE_AUDIT_MISMATCH');
   must(git(root,'rev-parse','HEAD')===expectedSha&&!git(root,'status','--porcelain','--untracked-files=all'),'WORKTREE_CHANGED_DURING_BUILD');
   for(const p of paths)must(await fs.readFile(path.join(root,p),'utf8')===input[p],'DISCOVERY_SOURCE_CHANGED '+p);
+  // Reserve the destination exclusively, then copy its children. Node fs.cp with
+  // errorOnExist rejects copying the source directory onto the reserved directory itself.
   await fs.mkdir(target);created=true;
-  await fs.cp(out,target,{recursive:true,force:false,errorOnExist:true});
+  for(const name of await fs.readdir(out))await fs.cp(path.join(out,name),path.join(target,name),{recursive:true,force:false,errorOnExist:true});
   for(const p of paths){changed.push(p);await fs.writeFile(path.join(root,p),patched[p],'utf8')}
   return {status:'prepared-for-review-not-committed-not-published',expectedSha,branch,reportCount:audit.reportCount,sourceUpdatedAt:audit.sourceUpdatedAt,participation2026:audit.participation2026,discoveryFiles:paths,reportTree:rel};
  }catch(e){
