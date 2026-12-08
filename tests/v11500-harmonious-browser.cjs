@@ -137,7 +137,12 @@ const server=http.createServer((req,res)=>{
        strictAssert.equal(await map.locator('.tc-map-shape[aria-pressed="true"]').getAttribute('data-region'),region.region,'selection synchronized');
        strictAssert.deepEqual(await map.locator('.tc-story-group').evaluateAll(es=>es.map(e=>e.dataset.storyGroup)),[...(region.profileStories.length?['profile']:[]),'culture'],region.region+' school profile before culture');
        strictAssert.deepEqual(await map.locator('.tc-story-title').allTextContents(),visibleStories.map(s=>s.title),region.region+' actual titles');
-       strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),visibleStories.map(s=>s.text),region.region+' actual explanation');
+       const profileMethodologyNotes={"profile_small_schools_le60":"학교 규모를 살피기 위한 분석용 구간이에요.","profile_large_schools_ge600":"학교 규모를 살피기 위한 분석용 구간이에요.","profile_male_teacher_ratio":"분모는 공시된 초등 정교사1급·2급·준교사 인원 합계이며, 지역 교원을 모두 합친 성비와는 달라요.","profile_second_grade_teacher_ratio":"분모는 공시된 초등 정교사1급·2급·준교사 인원 합계예요. 자격 구분을 나타내며 신규·저연차 교사의 비율과 같지는 않아요.","profile_0904_participation_mean":"0%·100% 및 일부 소규모 학교가 제외된 승인자료로, 지역 전체 교원의 참여율을 뜻하지 않아요."};
+       const displaySummary=s=>{const note=profileMethodologyNotes[s.id];return note&&s.text.endsWith(' '+note)?s.text.slice(0,-note.length-1):s.text;};
+       const movedNotes=visibleStories.map(s=>{const note=profileMethodologyNotes[s.id];return note&&s.text.endsWith(' '+note)?note:null;}).filter(Boolean);
+       strictAssert.deepEqual(await map.locator('.tc-story-text').allTextContents(),visibleStories.map(displaySummary),region.region+' comparison without repeated methodology in visible summary');
+       strictAssert.deepEqual(await map.locator('.tc-story-methodology').allTextContents(),movedNotes,region.region+' full caveats preserved in disclosure');
+       strictAssert.equal(await map.locator('.tc-story-methodology:visible').count(),0,region.region+' methodology hidden by default');
        strictAssert.deepEqual(await map.locator('.tc-story-evidence').allTextContents(),visibleStories.map(s=>s.evidence),region.region+' exact comparison evidence');
        strictAssert.equal(await map.locator('.tc-story-sources').count(),region.profileStories.length?2:1,'one evidence disclosure per group');
        strictAssert.equal(await map.locator('.tc-story-sources[open]').count(),0,'regional evidence starts collapsed');
@@ -150,6 +155,7 @@ const server=http.createServer((req,res)=>{
         strictAssert.equal(await disclosure.locator('.tc-story-evidence').first().isVisible(),false,'comparison evidence hidden initially');
         await summary.focus();await page.keyboard.press('Enter');
         strictAssert.equal(await disclosure.locator('.tc-story-evidence').first().isVisible(),true,'keyboard opens comparison evidence');
+        strictAssert.equal(await disclosure.locator('.tc-story-methodology').first().isVisible(),true,'methodological school-size note is available only when opened');
         strictAssert.ok(await disclosure.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'expanded evidence fits viewport');
         await page.keyboard.press('Space');strictAssert.equal(await disclosure.getAttribute('open'),null,'keyboard closes evidence');
        }

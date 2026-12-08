@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.06.02",
-  "name": "살피는 코트",
-  "summary": "살피는 코트 · 관리자 운영관제 6대 지표와 방문 수집 이상·속도·작업 실패율, 방문 변화, 상세관리 간소화",
-  "branch": "feat/admin-operations-pulse-20261208",
+  "version": "v1.34.06.04",
+  "name": "바로 읽는 지역",
+  "summary": "바로 읽는 지역 · 학교 규모·성비·2급 정교사·9·4의 해석 주의 문구를 근거와 자료 안내 토글로 이동 · 특징·숫자·전체 복사 유지",
+  "branch": "feature/region-methodology-toggle-20261208",
   "baseline": {
-    "version": "v1.34.06.01",
-    "sha": "81f775634f12017cd34e0f1a8cbbe9b6ea08be4f"
+    "version": "v1.34.06.02",
+    "sha": "76d4044a330ef7c63dbbc6dea38224bf000f32d0"
   },
-  "scope_type": "admin-operations-pulse",
+  "scope_type": "regional-methodology-disclosure",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
