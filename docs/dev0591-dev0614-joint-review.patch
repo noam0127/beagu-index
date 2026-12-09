@@ -1,0 +1,111 @@
+diff --git a/admin.html b/admin.html
+--- a/admin.html
++++ b/admin.html
+@@ -406,6 +406,11 @@
+           <h3 id="adminReferralFunnelHeading">전용 조사 링크 · 단계별 현황</h3>
+           <small>진입 · 체크인 · 설문 이동 · 제출 처리 · 유효 추천 및 참고 비율</small>
+         </div>
++        <div class="chart-card" aria-labelledby="adminReferralCohortHeading">
++          <h4 id="adminReferralCohortHeading">같은 발급 집단의 조사 완료율</h4>
++          <p><strong id="adminReferralCohortSummary" aria-live="polite">발급 집단 계측 확인 중</strong></p>
++          <p class="subtle" id="adminReferralCohortNote">24시간 이내 공식 설문 제출 · 추천 인정과 별도 · 개인별 정보 비표시</p>
++        </div>
+         <details class="ranking-card admin-review-disclosure"><summary>전용코드별 상세 목록 펼치기</summary>
+           <div class="ranking-controls">
+             <label for="adminReferralCodeSearch">전용코드 찾기</label>
+@@ -489,7 +494,7 @@
+   <script defer src="js/beagu-link-routing-admin-v1.js?v=unifiedlink20261209audit"></script>
+   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
+   <script defer src="js/beagu-admin-pulse-v1.js?v=20261209-referral-rates"></script>
+-  <script defer src="js/beagu-admin-access-v1.js?v=20261209-referral-rates"></script>
++  <script defer src="js/beagu-admin-access-v1.js?v=20261210-link-cohort-review1"></script>
+   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
+   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12902-tidy1"></script>
+   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
+diff --git a/supabase/functions/beagu-referral-checkin-v1/index.ts b/supabase/functions/beagu-referral-checkin-v1/index.ts
+--- a/supabase/functions/beagu-referral-checkin-v1/index.ts
++++ b/supabase/functions/beagu-referral-checkin-v1/index.ts
+@@ -39,11 +39,28 @@
+   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(value))));
+ }
+ const proofPattern=/^BR1\.([a-f0-9]{64})\.([a-f0-9-]{36})\.(\d{10})\.([a-f0-9]{64})$/;
+-async function track(ref: string, respondent: string, stage: 'open'|'proof'|'handoff') {
++function referralCohortDay(expiration:number){
++  return new Date((expiration-86400+9*3600)*1000).toISOString().slice(0,10);
++}
++async function track(ref: string, respondent: string, stage: 'open'|'proof'|'handoff', expiration?:number) {
+   try {
+     const [tokenHash,browserHash]=await Promise.all([
+       shaHex(ref),mac('BEAGU_REFERRAL_FUNNEL_BROWSER_V1|'+respondent.toLowerCase())
+     ]);
++    // One transactional call records the original stage and optional cohort.
++    // During rollout or failure, fall back to the original idempotent RPC.
++    if(stage!=='open'&&expiration!==undefined&&Number.isSafeInteger(expiration)){
++      try{
++        const day=referralCohortDay(expiration);
++        const cohort=await mac('BEAGU_REFERRAL_COHORT_V1|'+tokenHash+'|'+day+'|'+respondent.toLowerCase());
++        const {data,error}=await db.rpc('beagu_referral_cohort_record_v1',{
++          p_referral_hash:tokenHash,p_browser_hash:browserHash,p_cohort_hash:cohort,
++          p_stage:stage,p_expires_epoch:expiration,p_submitted_at:null
++        }).abortSignal(AbortSignal.timeout(1500));
++        if(!error&&data===true)return;
++        if(error)console.warn('referral_cohort_unavailable',error.code||'unknown');
++      }catch(_){console.warn('referral_cohort_unavailable','unexpected');}
++    }
+     const {error}=await db.rpc('beagu_referral_funnel_record_v1',{
+       p_referral_hash:tokenHash,p_browser_hash:browserHash,p_stage:stage
+     });
+@@ -90,7 +107,7 @@
+     const payload='BR1.'+ref+'.'+respondent+'.'+exp;
+     if(await mac('BEAGU_REFERRAL_CHECKIN_V1|'+payload)!==sig)
+       return json(origin,403,{error:'INVALID_PROOF'});
+-    await track(ref,respondent,'handoff');
++    await track(ref,respondent,'handoff',expiration);
+     return json(origin,200,{ok:true});
+   }
+   if(body.action!=='checkin'||typeof body.ref!=='string' ||
+@@ -117,7 +134,7 @@
+     await track(ref,respondent,'open');
+     const payload='BR1.'+ref+'.'+respondent+'.'+exp;
+     const proof=payload+'.'+await mac('BEAGU_REFERRAL_CHECKIN_V1|'+payload);
+-    await track(ref,respondent,'proof');
++    await track(ref,respondent,'proof',exp);
+     return json(origin,200,{proof,expires_at:new Date(exp*1000).toISOString()});
+   } catch (e) {
+     if(e instanceof Error&&e.message==='LINK_POLICY_UNAVAILABLE')return json(origin,503,{error:'LINK_POLICY_UNAVAILABLE'});
+diff --git a/supabase/functions/beagu-referral-ingest-v1/index.ts b/supabase/functions/beagu-referral-ingest-v1/index.ts
+--- a/supabase/functions/beagu-referral-ingest-v1/index.ts
++++ b/supabase/functions/beagu-referral-ingest-v1/index.ts
+@@ -34,6 +34,22 @@
+   for(let i=0;i<32;i++)mismatch|=left[i]^right[i];
+   return mismatch===0;
+ }
++function referralCohortDay(expiration:number){
++  return new Date((expiration-86400+9*3600)*1000).toISOString().slice(0,10);
++}
++// Count a verified official submission independently of reward eligibility.
++async function recordCohortSubmission(refHash:string,respondent:string,expiration:number,submittedAt:number){
++  try{
++    const day=referralCohortDay(expiration);
++    const cohort=await hmac('BEAGU_REFERRAL_COHORT_V1|'+refHash+'|'+day+'|'+respondent.toLowerCase());
++    const {data,error}=await db.rpc('beagu_referral_cohort_record_v1',{
++      p_referral_hash:refHash,p_browser_hash:null,p_cohort_hash:cohort,
++      p_stage:'submitted',p_expires_epoch:expiration,p_submitted_at:new Date(submittedAt).toISOString()
++    }).abortSignal(AbortSignal.timeout(1500));
++    if(error)console.warn('referral_cohort_submission_unavailable',error.code||'unknown');
++    else if(data!==true)console.info('referral_cohort_submission_unmatched');
++  }catch(_){console.warn('referral_cohort_submission_unavailable','unexpected');}
++}
+ Deno.serve(async req=>{
+   if(req.method!=='POST')return response(405,{error:'METHOD_NOT_ALLOWED'});
+   // Credentials can be checked with a read-only preflight even while live credit
+@@ -127,6 +143,9 @@
+     }
+     if(!data||typeof data.credited!=='boolean'||typeof data.decision!=='string'||!data.decision)
+       return response(503,{error:'CREDIT_UNAVAILABLE'});
++    // A terminal, validated credit result precedes best-effort completion metrics.
++    // Completion is independent of reward eligibility (including closed-at-submission).
++    await recordCohortSubmission(refHash,respondent,exp,submittedAt);
+     // A pending-quality referral stays at Lv1 until reviewed. No raw answers are stored.
+     // Results are never a publish approval, and do not automatically grant
+     // a write-capable Auth user account.
