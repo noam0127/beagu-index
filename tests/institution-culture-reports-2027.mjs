@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -293,5 +293,16 @@ assert.ok(chungbukFiscal.fiscalProposal.programs.every(p=>p.officialProgramCode=
 assert.ok(['5억 원','2억 원','6억 원','39억 원','개별 사업 조정액 미확인'].every(v=>html(chungbukFiscal).includes(v)));
 assert.ok(fiscalSchools.filter(r=>r.region==='충북').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
 assert.ok(fiscalParents.filter(r=>r.level!=='province').every(r=>!r.fiscalProposal));
+
+
+for(const region of ['경북','제주']){
+ const r=fiscalParents.find(x=>x.level==='province'&&x.region===region);
+ assert.equal(r.fiscalProposal.decisionDate,'2026-12-09');
+ assert.ok(r.fiscalProposal.programs.every(p=>p.amountKind==='bundled-proposal'&&p.officialProgramCode===null));
+ assert.ok(html(r).includes('최종 결과 미확인'));
+ for(const p of r.fiscalProposal.programs)assert.ok(html(r).includes(p.name));
+ assert.ok(fiscalSchools.filter(x=>x.region===region).every(x=>x.improvementPlan.fiscalContext.schoolAllocation===null&&!JSON.stringify(x.improvementPlan.fiscalContext).includes('amountEok')));
+}
+assert.ok(html(fiscalParents.find(x=>x.level==='province'&&x.region==='제주')).includes('학교지원센터·행정업무 경감 개별 사업비 미제공'));
 
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
