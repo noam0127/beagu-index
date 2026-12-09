@@ -44,6 +44,8 @@ function createPublicOfficeIndex(snapshot, metrics) {
   const scopes=new Map();
   for(const q of snapshot.seat_scopes??[]){
     if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
+    // An education-office head must never be attached to every school in a province.
+    if(bySeat.get(q.seat_id)[0].role==="education_office_head"&&(!nonempty(q.office)||q.office==="교육부"||!nonempty(q.province)||q.nationwide===true||q.directory_provinces!==undefined))fail("INVALID_OFFICE_SCOPE");
     if(q.nationwide===true){
       if(q.province!==null||q.office!==null||!["president","education_minister","national_education_member","assembly_education_member"].includes(bySeat.get(q.seat_id)[0].role))fail("INVALID_OFFICE_SCOPE");
     }else if(q.directory_provinces!==undefined){

@@ -336,3 +336,28 @@ const covered=new Set(pilot.seat_scopes.filter(s=>pilot.terms.some(t=>t.seat_id=
 assert.equal(covered.size,17);
 assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Daegu successive terms; all 17 directory province codes with partial term coverage; no inferred boundaries');
+
+const officeGroups=[{"seat":"cc-office","office":"강원특별자치도춘천교육지원청","terms":[["cc-office-28","김학배","2022-09-01","2024-03-01"],["cc-office-29","허남호","2024-03-01","2025-09-01"],["cc-office-30","장진호","2025-09-01","2026-09-01"],["cc-office-31","이경옥","2026-09-01",null]]},{"seat":"wj-office","office":"강원특별자치도원주교육지원청","terms":[["wj-office-26","김춘형","2021-09-01","2023-03-01"],["wj-office-27","주영일","2023-03-01","2025-03-01"],["wj-office-28","김성진","2025-03-01","2026-09-01"],["wj-office-29","황재연","2026-09-01",null]]},{"seat":"sy-office","office":"강원특별자치도속초양양교육지원청","terms":[["sy-office-29","이규형","2022-09-01","2024-09-01"],["sy-office-30","한명진","2024-09-01","2026-03-01"],["sy-office-31","이경애","2026-03-01",null]]},{"seat":"sc-office","office":"강원특별자치도삼척교육지원청","terms":[["sc-office-26","박호규","2021-03-01","2023-03-01"],["sc-office-27","신순금","2023-03-01","2025-03-01"],["sc-office-28","홍명표","2025-03-01","2026-03-01"],["sc-office-29","조일형","2026-03-01","2026-09-01"],["sc-office-30","최기원","2026-09-01",null]]},{"seat":"dh-office","office":"강원특별자치도동해교육지원청","terms":[["dh-office-21","윤소영","2026-09-01",null]]}];
+for(const g of officeGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]==='강원'&&r[3]===g.office);
+ assert.ok(rows.length>0);
+ for(const y of [2023,2024,2025,2026]){
+  const expected=g.terms.filter(t=>t[2]<(y+1)+'-01-01'&&(t[3]===null||t[3]>y+'-01-01'));
+  assert.deepEqual(p.history(g.seat,y).map(t=>[t.id,t.name,t.start,t.end_exclusive]),expected);
+  for(const row of rows){
+   const records=p.historyForSchool(row[0],y).filter(x=>x.term.role==='education_office_head');
+   assert.deepEqual(records.map(x=>x.term.id),expected.map(t=>t[0]));
+   assert.ok(records.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+ }
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(bsId,2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(overseas[0],2026).some(x=>x.term.seat_id===g.seat));
+}
+assert.throws(()=>create({...pilot,seat_scopes:pilot.seat_scopes.map(q=>q.seat_id==='cc-office'?{...q,office:null}:q)},metrics),/INVALID_OFFICE_SCOPE/);
+assert.throws(()=>create({...pilot,seat_scopes:pilot.seat_scopes.map(q=>q.seat_id==='cc-office'?{...q,office:'교육부'}:q)},metrics),/INVALID_OFFICE_SCOPE/);
+assert.equal(p.partyList(base).mean,null);
+assert.equal(pilot.affiliations.length,0);
+assert.equal(pilot.boundaries.length,0);
+console.log('PASS #596 five additional education offices, school office isolation, partial Donghae history and no province-wide fallback');
