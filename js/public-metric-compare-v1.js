@@ -37,7 +37,7 @@
  function index(){
   if(!pending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev3',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
+   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev4',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
   }
   return pending;
  }
@@ -60,7 +60,7 @@
    const b=button(label,()=>draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
   }
   body.append(tabs);
-  if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 시범 지역만 비교할 수 있습니다.','metric-note'));
+  if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));
   if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'district',province:scope.province}:{level:'office',province:scope.province})));
@@ -90,7 +90,7 @@
   if(!data.rows.length)body.append(node('p','검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
-  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 시·군만 비교하며 일반구는 소속 시에 포함합니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
+  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 시·군·자치구만 비교하며 일반구는 소속 시에 포함합니다. 2026년 12월 주소 기준이며 과거 관할 또는 선거구와 동일하지 않습니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
   dialog.replaceChildren(h,body);
   if(focus==='year')y.focus();if(focus==='search')q.focus();if(focus==='sort')s.focus();if(focus==='more')dialog.querySelector('.metric-more')?.focus();
  }
