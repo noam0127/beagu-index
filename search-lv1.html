@@ -371,7 +371,7 @@ body.beagu-page-lv1 .school-card .school-participation{
 
 <ol class="beagu-interest-list" data-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-interest-status role="status">급상승 학교를 확인하는 중입니다.</p></section>
 <section class="beagu-interest beagu-interest--standalone" id="beaguRegionInterest" hidden aria-labelledby="beaguRegionInterestTitle">
-<div class="beagu-interest-head"><h2 id="beaguRegionInterestTitle">실시간 급상승 지역</h2><span class="beagu-interest-badge">45분마다 갱신</span></div><p class="beagu-survey-meta">지역 선택 활동에 따른 관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.</p>
+<div class="beagu-interest-head"><h2 id="beaguRegionInterestTitle">실시간 급상승 지역</h2><span class="beagu-interest-badge">45분마다 갱신</span></div><p class="beagu-survey-meta">매일 자정 초기화 · 오늘 지역 선택 활동에 따른 관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.</p>
 
 <ol class="beagu-interest-list" data-region-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-region-interest-status role="status">급상승 지역을 확인하는 중입니다.</p></section>
 <details class="light-touch-opinion"><summary aria-label="커뮤니티" title="커뮤니티">?</summary><div class="light-touch-opinion-panel"><strong>커뮤니티</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer">카리브해매너티 커뮤니티 열기</a></div></details>
@@ -436,9 +436,9 @@ body.beagu-page-lv1 .school-card .school-participation{
 
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
-<script defer src="js/beagu-ranking-snapshot-v12302.js?v=12302-45m"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=12311-r5"></script>
-<script defer src="js/beagu-region-interest-v1.js?v=12309-session"></script>
+<script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
+<script defer src="js/beagu-school-interest-v1.js?v=20261209-kst-daily"></script>
+<script defer src="js/beagu-region-interest-v1.js?v=20261209-kst-daily"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
 <script>(()=>{if(document.documentElement.dataset.homeSearchEmbed!=='1')return;const main=document.querySelector('main');const base=document.createElement('base');base.target='_top';document.head.append(base);let last=0;const send=()=>{const h=Math.ceil(main.getBoundingClientRect().bottom+8);if(h!==last&&h>0){last=h;parent.postMessage({type:'beagu-home-search-size',height:h},location.origin);}};new ResizeObserver(send).observe(main);new MutationObserver(send).observe(main,{childList:true,subtree:true,attributes:true});window.addEventListener('load',send);send();})();</script>
 </body>
