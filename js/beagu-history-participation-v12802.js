@@ -122,6 +122,7 @@ function renderCurrentParticipation(p){
  const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
  overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
  const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div','tc-map-detail'),paths=new Map();
+ detail.id='tc-region-stories';
  let selectedRegion='',storiesData=null,storiesState='loading';
  select.setAttribute('aria-label','살펴볼 지역');const all=make('option','','전국 살펴보기');all.value='';select.append(all);
  for(const r of p.regions){const option=make('option','',r.region);option.value=r.region;select.append(option);}
@@ -188,7 +189,10 @@ function renderCurrentParticipation(p){
  const labels={'경기':[220,155],'강원':[308,105],'충북':[285,181],'충남':[189,230],'전북':[222,315],'전남':[215,390],'경북':[360,223],'경남':[307,345],'제주':[165,545]};
  for(const [name,[x,y]] of Object.entries(labels)){const label=svg('text',{x,y,'text-anchor':'middle',class:'tc-map-label','aria-hidden':'true'});label.textContent=name;map.append(label);}
  const legend=make('div','tc-map-legend');legend.append(make('span','','0%'));colors.forEach((color,i)=>{const swatch=make('span','tc-map-swatch');swatch.style.backgroundColor=color;swatch.title=i===5?'25% 이상':(i*5)+'~'+((i+1)*5)+'% 미만';legend.append(swatch);});legend.append(make('span','','25% 이상'));
- stage.append(map,legend);side.append(detail,overview);layout.append(stage,side);host.append(layout);choose(new URLSearchParams(window.location.search).get('region')||'');
+ stage.append(map,legend);side.append(detail,overview);layout.append(stage,side);host.append(layout);
+ const requestedRegion=new URLSearchParams(window.location.search).get('region')||'';
+ choose(requestedRegion);
+ if(requestedRegion&&selectedRegion===requestedRegion&&window.location.hash==='#tc-region-stories')detail.scrollIntoView?.({block:'start'});
  void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
  status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
