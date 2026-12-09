@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -277,4 +277,11 @@ assert.ok(['59억 원','8억 원','47억 원'].every(v=>fiscalHtml.includes(v)))
 assert.ok(fiscalHtml.includes('href="#source-F1"')&&fiscalHtml.includes('href="#source-F2"'));
 assert.equal(fiscalParents.find(r=>r.level==='province'&&r.region==='부산').fiscalProposal.programs[1].amountKind,'increase-not-total');
 assert.equal(fiscalParents.find(r=>r.level==='province'&&r.region==='경남').fiscalProposal.programs[1].amountKind,'bundled-proposal');
+const gangwonFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='강원');
+assert.deepEqual(gangwonFiscal.fiscalProposal.programs.map(p=>p.amountEok),[2,0.18,2.6,2.2]);
+assert.ok(['0.18억 원','2.6억 원','2.2억 원','1,800만원','2억6천만원','2억2천만원'].every(v=>html(gangwonFiscal).includes(v)));
+assert.equal(gangwonFiscal.fiscalProposal.stage,'submitted-proposal');
+assert.equal(gangwonFiscal.fiscalProposal.decisionDate,'2026-12-11');
+assert.equal(gangwonFiscal.fiscalProposal.programs[0].amountKind,'bundled-proposal');
+assert.ok(fiscalSchools.filter(r=>r.region==='강원').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
