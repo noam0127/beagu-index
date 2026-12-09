@@ -4,7 +4,10 @@
   "checked_through": "2026-12-09",
   "notes": [
     "강원도청 공식 역대 도지사 재임 기록 시범. 시점별 법정 관할 및 소속 정당은 별도 검증 전 미연결.",
-    "당선 당시 정당은 재임 중 소속 확인과 다르므로 정당별 집계에 사용하지 않음."
+    "당선 당시 정당은 재임 중 소속 확인과 다르므로 정당별 집계에 사용하지 않음.",
+    "seat_scopes는 2026 공개 교육행정 명부 기준 기관 이력 조회 연결용이며 역대 학교 관할 또는 선거구를 보증하지 않는다.",
+    "강삼영 2026-07-01 취임 일정 https://gwyged.gwe.go.kr/scheduleH/list.do 및 공식 교육감실 확인. 현직 확인 근거의 명시 날짜를 checked_at으로 보존.",
+    "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음."
   ],
   "terms": [
     {
@@ -32,8 +35,90 @@
       "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
       "checked_at": "2026-12-09",
       "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gw-superintendent-4",
+      "seat_id": "gw-superintendent",
+      "role": "superintendent",
+      "name": "신경호",
+      "office_label": "강원 교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gwe.go.kr/main/content.do?key=m2307211212597",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gw-superintendent-5",
+      "seat_id": "gw-superintendent",
+      "role": "superintendent",
+      "name": "강삼영",
+      "office_label": "강원특별자치도교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gwe.go.kr/intendent/index.do",
+      "checked_at": "2026-11-24",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gn-office-26",
+      "seat_id": "gn-office",
+      "role": "education_office_head",
+      "name": "정태범",
+      "office_label": "강릉교육지원청 교육장",
+      "start": "2022-09-01",
+      "end_exclusive": "2024-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://gwgned.gwe.go.kr/sub/info.do?m=0802&s=gwgned",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gn-office-27",
+      "seat_id": "gn-office",
+      "role": "education_office_head",
+      "name": "김기현",
+      "office_label": "강릉교육지원청 교육장",
+      "start": "2024-09-01",
+      "end_exclusive": "2026-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://gwgned.gwe.go.kr/sub/info.do?m=0802&s=gwgned",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gn-office-28",
+      "seat_id": "gn-office",
+      "role": "education_office_head",
+      "name": "강장혁",
+      "office_label": "강릉교육지원청 교육장",
+      "start": "2026-09-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58253&key=m2611029338660",
+      "checked_at": "2026-11-27",
+      "occupancy": "INCUMBENT"
     }
   ],
   "affiliations": [],
-  "boundaries": []
+  "boundaries": [],
+  "seat_scopes": [
+    {
+      "seat_id": "gw-governor",
+      "province": "강원",
+      "office": null
+    },
+    {
+      "seat_id": "gw-superintendent",
+      "province": "강원",
+      "office": null
+    },
+    {
+      "seat_id": "gn-office",
+      "province": "강원",
+      "office": "강원특별자치도강릉교육지원청"
+    }
+  ]
 }
