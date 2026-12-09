@@ -155,3 +155,30 @@ assert.throws(()=>create({...pilot,observations:[{...dayObs,evidence_basis:'UNKN
 assert.throws(()=>create({...pilot,observations:[{...dayObs,observed_on:'2022-12-31'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Busan terms and dated acting observations, no past jurisdiction inference or party leakage');
+
+// Actual government histories for three further regions. Current school directory context only.
+const addedRegionalTerms=[{"province":"경기","seat":"gg-superintendent","old":"임태희","current":"안민석","source":"https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?cntntsId=1131&mi=10306"},{"province":"제주","seat":"jj-superintendent","old":"김광수","current":"고의숙","source":"https://www.jje.go.kr/jjse/index.jje?menuCd=DOM_000000106004006000"},{"province":"경남","seat":"gn-province-superintendent","old":"박종훈","current":"권순기","source":"https://www.gne.go.kr/recordscenter/eduhistory/mayor.jsp"}];
+for(const x of addedRegionalTerms){
+ const dirRows=schoolDirectory.rows.filter(r=>r[2]===x.province&&r[3]&&r[3]!=='교육부');
+ assert.ok(dirRows.length>0);
+ const allTerms=p.history(x.seat,2026);
+ assert.deepEqual(allTerms.map(t=>t.name),[x.old,x.current]);
+ assert.equal(allTerms[0].start,'2022-07-01');
+ assert.equal(allTerms[0].end_exclusive,'2026-07-01');
+ assert.equal(allTerms[1].start,'2026-07-01');
+ assert.equal(allTerms[1].end_exclusive,null);
+ assert.ok(allTerms.every(t=>t.source===x.source&&t.checked_at==='2026-12-09'));
+ for(const row of dirRows){
+  for(const y of [2023,2024,2025,2026]){
+   const found=p.historyForSchool(row[0],y).filter(a=>a.term.role==='superintendent');
+   assert.deepEqual(found.map(a=>a.term.name),y===2026?[x.old,x.current]:[x.old]);
+   assert.ok(found.every(a=>a.scope_basis==='CURRENT_DIRECTORY_ONLY'&&a.affiliations.length===0));
+  }
+ }
+ assert.equal(p.observationsForSchool(dirRows[0][0],2026).filter(o=>o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL')[0].name,x.current);
+ assert.ok(!p.historyForSchool('7832070',2026).some(a=>a.term.seat_id===x.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(a=>a.term.seat_id===x.seat));
+ assert.ok(!p.historyForSchool(overseas[0],2026).some(a=>a.term.seat_id===x.seat));
+}
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Gyeonggi, Jeju and Gyeongnam official terms, all mapped domestic directory schools and year isolation');
