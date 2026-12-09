@@ -18,7 +18,7 @@ for(const metric of domains){
 }
 for(const patch of [{year:2024},{metric:'Q31'},{required_level:2,audience:2},{min_valid_schools:9}])assert.throws(()=>candidate({...plan,...patch}),/UNSUPPORTED_DOMAIN_PLAN/);
 for(const patch of [{evidence:{...evidence,prior_release_audit:false}},{schools:schools.map(s=>s.id===id(12)?{...s,state:'WITHHELD'}:s)},{schools:schools.map(s=>s.id===id(12)?{...s,small_school_clear:false}:s)},{schools:schools.map(s=>s.id===id(1)?{...s,individually_releasable:false}:s)}])assert.throws(()=>candidate({...plan,...patch}),/PROTECTED_DOMAIN_PLAN_BLOCKED/);
-for(const bad of [null,'',0,'0','100.1점','-1점','9.99점','NaN점','1점 ', '1e1점'])assert.throws(()=>candidate(plan,[[id(1),bad],...values.slice(1)]),/DOMAIN_VALUE_MISMATCH/);
+for(const bad of [null,'',0,'0','100.1점','-1점','9.99점','NaN점','1점 ', '1e1점','00점','01.1점'])assert.throws(()=>candidate(plan,[[id(1),bad],...values.slice(1)]),/DOMAIN_VALUE_MISMATCH/);
 for(const bad of [values.slice(1),[...values.slice(1),values[1]],[...values.slice(1),[id(12),'0점']]])assert.throws(()=>candidate(plan,bad),/DOMAIN_VALUE_MISMATCH/);
 assert.throws(()=>candidate(plan,values,{manifest:{...copy(plan),edition:'other'},values}),/DOMAIN_REVIEW_MISMATCH/);
 assert.throws(()=>candidate(plan,values,{manifest:{...copy(plan),schools:schools.map(s=>s.id===id(1)?{...s,office:'Y'}:s)},values}),/DOMAIN_REVIEW_MISMATCH/);

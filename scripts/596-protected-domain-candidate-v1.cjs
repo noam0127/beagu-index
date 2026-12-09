@@ -4,7 +4,7 @@
 // visibility review and current session; no protected production records in this module.
 const {auditProtectedComparison}=require('./596-protected-comparison-preflight-v1.cjs');
 const domains=Object.freeze(['학생·학부모 문화','교직원 문화','조직운영','업무부하','교직관행','체험학습 관행','복무관행','학교환경'].map(s=>'domain:'+s));
-const scoreFormat=/^(100(?:\.0)?|[0-9]{1,2}(?:\.[0-9])?)점$/;
+const scoreFormat=/^(100(?:\.0)?|(?:0|[1-9][0-9]?)(?:\.[0-9])?)점$/;
 const exactKeys=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const canonical=m=>JSON.stringify([m.year,m.edition,m.metric,m.audience,m.required_level,m.min_valid_schools,Object.keys(m.evidence).sort().map(k=>[k,m.evidence[k]]),m.schools.map(s=>[s.id,s.province,s.office,s.state,s.individually_releasable,s.small_school_clear]).sort((a,b)=>a[0].localeCompare(b[0]))]);
 function buildProtectedDomainCandidate({manifest,values,review}){
