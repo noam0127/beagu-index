@@ -384,6 +384,24 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
  body.beagu-page-report #yearGrid .year-card[aria-selected=true]{padding:9px}
 }
 </style>
+<style>
+/* School-specific anonymous comments. */
+.school-comments-panel[hidden]{display:none!important}
+.school-comments-panel h3{font-size:19px;margin:0 0 6px;letter-spacing:-.035em}
+.school-comment-head,.school-comment-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.school-comment-sub{font-size:12px;color:var(--muted);margin:7px 0}
+.school-comment-notice{font-size:12px;color:#52627e;background:#f4f7fc;border-radius:10px;padding:10px 12px;line-height:1.65;margin:10px 0}
+.school-comment-form textarea{display:block;width:100%;font:inherit;font-size:16px;resize:vertical;border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--ink);background:#fff;margin-bottom:8px;min-height:88px}
+.school-comment-form .primary-btn{width:auto;font-size:13px;padding:10px 14px}
+.school-comment-form button:disabled,.school-comment-actions button:disabled{opacity:.6;cursor:default}
+.school-comment-item{padding:14px 0;border-top:1px solid var(--border);min-width:0}
+.school-comment-item strong{font-size:13px;color:var(--ink)}
+.school-comment-body{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 10px}
+.school-comment-actions{justify-content:flex-start}
+.school-comment-actions button[aria-pressed=true]{color:#b42355;border-color:#f2b8ca}
+.school-comments-panel .outline-btn{min-height:36px}
+@media(max-width:430px){.school-comments-panel{padding:17px 14px}.school-comment-actions .outline-btn{min-height:40px}}
+</style>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -456,6 +474,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <details class="beagu-inline-disclosure"><summary>자료 해석 기준</summary><p>같은 연도의 학교 수치를 비교합니다. 수치형은 평균, 2026년 단일선택은 대표 보기, 이전 연도 선택형은 최빈값입니다. 미확인 값은 0이 아닙니다.</p><p>자발적 참여 결과는 학교 전체 교사의 의견을 대표하지 않을 수 있습니다. 연도별 문항과 산식이 달라 직접 비교에 주의가 필요합니다.</p></details>
     </section>
     </section><!-- /reportHistory -->
+    <section id="schoolCommentsPanel" class="year-overview school-comments-panel" aria-label="우리 학교 이야기" hidden></section>
     <div id="reportDataFlag" class="school-report-footer"></div>
   </div>
   <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><p>학교명을 검색해 실제 학교 자료를 확인하세요.</p></section>
@@ -1412,6 +1431,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/mbti-edited-adapter.js?v=13104-r3"></script>
 <script src="js/mbti-detail-footer.js?v=13104-r3"></script>
 <script src="js/beagu-school-survey-qr-v13508.js?v=13508-r2"></script>
+<script src="js/beagu-school-comments-v1.js?v=20261209-r1"></script>
 <script>
 /* 학교별 조사기록 UI v1.0. 공개 자료만 사용합니다.
  * Lv.1/Lv.2의 실제 접근 권한은 기존 Supabase 서버 검증 로직에서 처리해야 합니다.
@@ -1454,6 +1474,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function client(){return typeof supabaseClient !== 'undefined'?supabaseClient:window.supabaseClient;}
 
   const TIER_SESSION_KEY='beagu-level-session-v1';
+  const schoolComments=window.BeaguSchoolComments?.create($('schoolCommentsPanel'),()=>({
+    schoolId:state.selectingReportSchool?'':String(state.school?.school_id||''),demo:state.demo,
+    level:Math.min(state.tier,state.authLevel||0),session:state.authToken
+  }),SUPABASE_URL+'/functions/v1/beagu-postit-api-v1');
   const geographyComparisonCache={}; // Only server-reviewed, non-identifying regional and national aggregate choices
   const historicalComparisonState=new Map();
   function clearHistoricalComparisonState(){
@@ -2197,7 +2221,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       state.demo=false;
       const id=u.searchParams.get('school_id');
       if(id){await selectSchoolById(id,false);await restoreReportTier();}
-      else{$('mainContent').hidden=true;$('welcome').hidden=false;state.school=null}
+      else{schoolComments?.clear();$('mainContent').hidden=true;$('welcome').hidden=false;state.school=null}
     });
   }
   async function searchSchools(q){
@@ -2248,6 +2272,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   async function selectSchoolById(id,preserveURL=true){
     const selection=++schoolSelection;
     const selecting=state.selectingReportSchool={denial:0};
+    schoolComments?.clear();
     ++state.reportSerial;
     if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     if(state.reportAuthProblem){state.reportAuthProblem=null;$('reportAuthFeedback').hidden=true;}
@@ -2265,11 +2290,12 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       if(selecting.denial&&!remembered())lockReportAfterAuthFailure(selecting.denial);
     }catch(e){if(selection!==schoolSelection)return;console.warn(e);$('searchHelp').textContent='학교 정보를 조회하지 못했습니다.'}
     } finally {
-      if(state.selectingReportSchool===selecting)state.selectingReportSchool=null;
+      if(state.selectingReportSchool===selecting){state.selectingReportSchool=null;schoolComments?.sync();}
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
   function showSchool(school,years){
+    schoolComments?.clear();
     ++schoolSelection;
     clearHonorMembership();
     if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
@@ -2425,7 +2451,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReportReferenceFacts();else if(state.school)renderReportReferenceFacts();});
   window.addEventListener('storage',e=>{if(e.key===TIER_SESSION_KEY||e.key===null){clearReportReferenceFacts();if(state.school)renderReportReferenceFacts();}});
 
-  function render(){if(!state.school)return;
+  function render(){schoolComments?.sync();if(!state.school)return;
     selectDefaultReportYear();
     renderSchoolRecordShare();
     refreshRegisteredMbti();
