@@ -16,28 +16,11 @@ const response=(status:number,data:unknown)=>new Response(JSON.stringify(data),{
   status,headers:{'Content-Type':'application/json; charset=utf-8',
   'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 });
-// The policy ledger was introduced after the 2026 survey began. Earlier
-// authenticated submissions must remain recoverable. A read failure is not
-// interpreted as an open campaign. Only an explicit survey-closed revision
-// blocks credit at the trusted Form submission timestamp; home mode redirects
-// web traffic but does not itself close the external Form.
-async function surveyClosedAt(submittedAt:number):Promise<boolean> {
-  const {data,error}=await db.from('beagu_link_policy_revisions_v1')
-    .select('revision,config').lte('changed_at',new Date(submittedAt).toISOString())
-    .order('revision',{ascending:false}).limit(1).maybeSingle();
-  if(error)throw Error('LINK_POLICY_UNAVAILABLE');
-  if(!data){
-    const first=await db.from('beagu_link_policy_revisions_v1').select('revision,changed_at')
-      .order('revision',{ascending:true}).limit(1).maybeSingle();
-    if(first.error||!first.data||first.data.revision!==1||
-       !Number.isFinite(Date.parse(first.data.changed_at))||submittedAt>=Date.parse(first.data.changed_at))
-      throw Error('LINK_POLICY_UNAVAILABLE');
-    return false;
-  }
-  if(data.config?.schema!==1||!['survey-open','survey-closed','home','individual'].includes(data.config.mode))
-    throw Error('LINK_POLICY_UNAVAILABLE');
-  return data.config.mode==='survey-closed';
-}
+// DEV-0591: the guarded RPC checks trusted submission time and the policy
+// ledger inside the same transaction as the existing quality/credit gate.
+// Dependency: central installation of the approved SQL candidate and writer
+// clock fix. Missing RPC or contention is a retryable failure, never a fallback
+// to the unguarded credit gate. Do not deploy this Edge before that dependency.
 async function sha(s:string){return new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));}
 async function hmac(s:string) {
   const key=await crypto.subtle.importKey('raw',enc.encode(hmacKey),
@@ -122,11 +105,6 @@ Deno.serve(async req=>{
     const signed=await hmac('BEAGU_REFERRAL_CHECKIN_V1|'+unsigned);
     if(!await matches(signature,signed))
       return response(422,{error:'INVALID_PROOF'});
-    // A terminal, successful no-credit outcome lets the trusted recovery
-    // script advance its checkpoint without dropping earlier valid submissions.
-    // No response is deleted and no existing credit is revoked.
-    if(await surveyClosedAt(submittedAt))
-      return response(200,{ok:true,credited:false,decision:'survey_closed_at_submission'});
     // HMAC hashes are domain-separated and private. Never persist raw
     // response IDs, raw referral URLs, or respondent identifiers.
     const [eventHash,respondentHash]=await Promise.all([
@@ -134,23 +112,26 @@ Deno.serve(async req=>{
       hmac('BEAGU_REFERRAL_RESPONDENT_V1|'+respondent.toLowerCase()),
     ]);
     const refHash=hex(await sha(ref));
-    const {data,error}=await db.rpc('beagu_referral_credit_quality_gate',{
+    const {data,error}=await db.rpc('beagu_referral_credit_guarded_v1',{
       p_event_hash:eventHash,p_referral_hash:refHash,
       p_respondent_hash:respondentHash,p_respondent_uuid:respondent.toLowerCase(),
       p_quality_attested:attested,p_quality_signals:signals,
+      p_submitted_at:new Date(submittedAt).toISOString(),
     });
     if(error){
+      // Never acknowledge a failed policy transaction as a successful submission.
+      // The trusted recovery worker must retain its checkpoint for retry.
       console.error('referral credit unavailable',error.code||'UNKNOWN');
-      return response(503,{error:'CREDIT_UNAVAILABLE'});
+      const policyRetry=['55P03','40001','55000','42883','PGRST202'].includes(error.code||'');
+      return response(503,{error:policyRetry?'LINK_POLICY_UNAVAILABLE':'CREDIT_UNAVAILABLE'});
     }
+    if(!data||typeof data.credited!=='boolean'||typeof data.decision!=='string'||!data.decision)
+      return response(503,{error:'CREDIT_UNAVAILABLE'});
     // A pending-quality referral stays at Lv1 until reviewed. No raw answers are stored.
     // Results are never a publish approval, and do not automatically grant
     // a write-capable Auth user account.
-    return response(200,{ok:true,credited:data?.credited===true,
-      decision:typeof data?.decision==='string'?data.decision:'unknown'});
+    return response(200,{ok:true,credited:data.credited,decision:data.decision});
   }catch(e){
-    if(e instanceof Error&&e.message==='LINK_POLICY_UNAVAILABLE')
-      return response(503,{error:'LINK_POLICY_UNAVAILABLE'});
     console.error('referral ingest failure',e instanceof Error?e.name:'Unknown');
     return response(500,{error:'INTERNAL_ERROR'});
   }
