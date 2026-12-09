@@ -605,3 +605,22 @@ for(const level of ['school','office','province','ministry','national']){
  const levelSample=built.reports.find(r=>r.level==="school");
  for(const patch of [{currentView:"lv1"},{publicationScope:"authenticated-lv2"},{restrictedPayload:{fixture:"synthetic"}},{serverAuthorizationImplemented:true},{extraSyntheticField:true},{levels:[]}])assert.throws(()=>html({...levelSample,accessPlan:{...levelSample.accessPlan,...patch}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
  assert.throws(()=>html({...levelSample,sections:levelSample.sections.filter(s=>s.heading!=="열람 범위와 참여의 가치")}),/REPORT_PUBLIC_ACCESS_TEXT_MISMATCH/);
+
+
+ // Existing-reader handoff: no token, forced tier, private payload, or new authorization.
+ for(const r of built.reports){
+  const p=r.accessPlan.navigation,h=html(r);
+  assert.equal(p.kind,r.level==="school"?"existing-school-reader":"public-school-search");
+  assert.equal(p.url,r.level==="school"?"https://baeguindex.com/school-report.html?school_id="+r.schoolCode:"https://baeguindex.com/search.html");
+  assert.equal(p.authorization,"destination-server-policy");
+  assert.equal(p.guaranteesAvailability,false);
+  assert.ok(h.split('id="report-existing-reader"').length===2&&h.includes('href="'+p.url+'">'+p.label+'</a>'));
+  assert.ok(h.includes("이 링크는 인증을 대신하지 않습니다.")&&h.includes('data-export-scope="public-lv0"'));
+  assert.ok(!/[?&](?:token|level|tier|session|auth)=/i.test(p.url));
+ }
+ const handoffSample=built.reports.find(r=>r.level==="school");
+ for(const url of ["https://example.invalid/","https://baeguindex.com/school-report.html?school_id=0000000","https://baeguindex.com/school-report.html?school_id="+handoffSample.schoolCode+"&level=2"]){
+  assert.throws(()=>html({...handoffSample,accessPlan:{...handoffSample.accessPlan,navigation:{...handoffSample.accessPlan.navigation,url}}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
+ }
+ assert.throws(()=>html({...handoffSample,schoolCode:"0000000"}),/REPORT_ACCESS_TARGET_MISMATCH/);
+ assert.throws(()=>html({...handoffSample,schoolCode:"../x",key:"school/../x"}),/REPORT_ACCESS_INVALID_TARGET/);
