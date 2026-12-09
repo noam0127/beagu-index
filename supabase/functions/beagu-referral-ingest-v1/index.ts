@@ -16,6 +16,11 @@ const response=(status:number,data:unknown)=>new Response(JSON.stringify(data),{
   status,headers:{'Content-Type':'application/json; charset=utf-8',
   'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 });
+// DEV-0591: the guarded RPC checks trusted submission time and the policy
+// ledger inside the same transaction as the existing quality/credit gate.
+// Dependency: central installation of the approved SQL candidate and writer
+// clock fix. Missing RPC or contention is a retryable failure, never a fallback
+// to the unguarded credit gate. Do not deploy this Edge before that dependency.
 async function sha(s:string){return new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));}
 async function hmac(s:string) {
   const key=await crypto.subtle.importKey('raw',enc.encode(hmacKey),
@@ -107,20 +112,25 @@ Deno.serve(async req=>{
       hmac('BEAGU_REFERRAL_RESPONDENT_V1|'+respondent.toLowerCase()),
     ]);
     const refHash=hex(await sha(ref));
-    const {data,error}=await db.rpc('beagu_referral_credit_quality_gate',{
+    const {data,error}=await db.rpc('beagu_referral_credit_guarded_v1',{
       p_event_hash:eventHash,p_referral_hash:refHash,
       p_respondent_hash:respondentHash,p_respondent_uuid:respondent.toLowerCase(),
       p_quality_attested:attested,p_quality_signals:signals,
+      p_submitted_at:new Date(submittedAt).toISOString(),
     });
     if(error){
+      // Never acknowledge a failed policy transaction as a successful submission.
+      // The trusted recovery worker must retain its checkpoint for retry.
       console.error('referral credit unavailable',error.code||'UNKNOWN');
-      return response(503,{error:'CREDIT_UNAVAILABLE'});
+      const policyRetry=['55P03','40001','55000','42883','PGRST202'].includes(error.code||'');
+      return response(503,{error:policyRetry?'LINK_POLICY_UNAVAILABLE':'CREDIT_UNAVAILABLE'});
     }
+    if(!data||typeof data.credited!=='boolean'||typeof data.decision!=='string'||!data.decision)
+      return response(503,{error:'CREDIT_UNAVAILABLE'});
     // A pending-quality referral stays at Lv1 until reviewed. No raw answers are stored.
     // Results are never a publish approval, and do not automatically grant
     // a write-capable Auth user account.
-    return response(200,{ok:true,credited:data?.credited===true,
-      decision:typeof data?.decision==='string'?data.decision:'unknown'});
+    return response(200,{ok:true,credited:data.credited,decision:data.decision});
   }catch(e){
     console.error('referral ingest failure',e instanceof Error?e.name:'Unknown');
     return response(500,{error:'INTERNAL_ERROR'});
