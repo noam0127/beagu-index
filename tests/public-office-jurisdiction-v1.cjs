@@ -400,3 +400,35 @@ for(const scope of pilot.seat_scopes.filter(s=>s.province==='강원'&&s.office&&
  assert.ok(ts[ts.length-1].checked_at>='2026-09-01');
 }
 console.log('PASS #596 all 17 office histories continuous from 2023 through individually confirmed dates');
+
+// #596 stage 21: Busan official institutional histories; no historical boundary inference.
+const busanOfficeGroups=[{"seat":"bs-seobu-office","office":"부산광역시서부교육지원청","terms":[["bs-seobu-office-25","정석","2022-03-01","2023-03-01"],["bs-seobu-office-26","이재한","2023-03-01","2025-09-01"],["bs-seobu-office-27","이말숙","2025-09-01","2026-09-01"],["bs-seobu-office-28","임소혜","2026-09-01",null]],"checked":"2026-11-30"},{"seat":"bs-nambu-office","office":"부산광역시남부교육지원청","terms":[["bs-nambu-office-24","박귀자","2022-09-01","2024-09-01"],["bs-nambu-office-25","천은숙","2024-09-01","2025-09-01"],["bs-nambu-office-26","변상돈","2025-09-01",null]],"checked":"2026-11-18"},{"seat":"bs-bukbu-office","office":"부산광역시북부교육지원청","terms":[["bs-bukbu-office-14","안선옥","2022-09-01","2023-09-01"],["bs-bukbu-office-15","김범규","2023-09-01","2025-09-01"],["bs-bukbu-office-16","최경이","2025-09-01","2026-09-01"],["bs-bukbu-office-17","김혜선","2026-09-01",null]],"checked":"2026-11-24"},{"seat":"bs-dongnae-office","office":"부산광역시동래교육지원청","terms":[["bs-dongnae-office-19","이수금","2022-09-01","2024-09-01"],["bs-dongnae-office-20","하승희","2024-09-01","2025-09-01"],["bs-dongnae-office-21","류광해","2025-09-01",null]],"checked":"2026-12-07"},{"seat":"bs-haeundae-office","office":"부산광역시해운대교육지원청","terms":[["bs-haeundae-office-16","김종희","2022-09-01","2023-09-01"],["bs-haeundae-office-17","원미경","2023-09-01","2024-09-01"],["bs-haeundae-office-18","박지훈","2024-09-01","2025-09-01"],["bs-haeundae-office-19","김순량","2025-09-01",null]],"checked":"2026-11-27"}];
+for(const g of busanOfficeGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]==='부산'&&r[3]===g.office);
+ assert.ok(rows.length>0);
+ const ts=pilot.terms.filter(t=>t.seat_id===g.seat).sort((a,b)=>a.start.localeCompare(b.start));
+ assert.ok(ts[0].start<='2023-01-01');
+ for(let n=1;n<ts.length;n++)assert.equal(ts[n-1].end_exclusive,ts[n].start);
+ assert.equal(ts.at(-1).end_exclusive,null);
+ assert.equal(ts.at(-1).checked_at,g.checked);
+ assert.ok(ts.at(-1).confirmation_source.startsWith('https://www.pen.go.kr/'));
+ for(const y of [2023,2024,2025,2026]){
+  const expected=g.terms.filter(t=>t[2]<(y+1)+'-01-01'&&(t[3]===null||t[3]>y+'-01-01'));
+  assert.deepEqual(p.history(g.seat,y).map(t=>[t.id,t.name,t.start,t.end_exclusive]),expected);
+  for(const row of rows){
+   const records=p.historyForSchool(row[0],y).filter(x=>x.term.role==='education_office_head');
+   assert.deepEqual(records.map(x=>x.term.id),expected.map(t=>t[0]));
+   assert.ok(records.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+ }
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(overseas[0],2026).some(x=>x.term.seat_id===g.seat));
+}
+const busanOfficeKeys=new Set(pilot.seat_scopes.filter(s=>s.province==='부산'&&pilot.terms.some(t=>t.seat_id===s.seat_id&&t.role==='education_office_head')).map(s=>s.office));
+const directoryBusanOfficeKeys=new Set(schoolDirectory.rows.filter(r=>r[2]==='부산'&&r[3]&&r[3]!=='교육부').map(r=>r[3]));
+assert.equal(busanOfficeKeys.size,5);
+assert.deepEqual([...busanOfficeKeys].sort(),[...directoryBusanOfficeKeys].sort());
+assert.equal(p.partyList(base).mean,null);
+assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);
+console.log('PASS #596 all five Busan education office histories and scope isolation; no inferred affiliations/boundaries');
