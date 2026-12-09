@@ -361,3 +361,33 @@ assert.equal(p.partyList(base).mean,null);
 assert.equal(pilot.affiliations.length,0);
 assert.equal(pilot.boundaries.length,0);
 console.log('PASS #596 five additional education offices, school office isolation, partial Donghae history and no province-wide fallback');
+
+const remainingGangwonOfficeGroups=[{"seat":"tb-office","office":"강원특별자치도태백교육지원청","terms":[["tb-office-19","심재성","2022-09-01","2024-03-01"],["tb-office-20","권성자","2024-03-01","2026-03-01"],["tb-office-21","엄규진","2026-03-01",null]]},{"seat":"hc-office","office":"강원특별자치도홍천교육지원청","terms":[["hc-office-30","허남진","2026-09-01",null]]},{"seat":"hs-office","office":"강원특별자치도횡성교육지원청","terms":[["hs-office-25","김경녀","2022-09-01","2024-03-01"],["hs-office-26","심영택","2024-03-01","2026-03-01"],["hs-office-27","양선희","2026-03-01",null]]},{"seat":"yw-office","office":"강원특별자치도영월교육지원청","terms":[["yw-office-28","정민승","2022-03-01","2023-09-01"],["yw-office-29","김영언","2023-09-01","2025-09-01"],["yw-office-30","신동훈","2025-09-01",null]]},{"seat":"pc-office","office":"강원특별자치도평창교육지원청","terms":[["pc-office-27","정장호","2022-09-01","2024-09-01"],["pc-office-28","김금숙","2024-09-01","2026-09-01"],["pc-office-29","함봉식","2026-09-01",null]]},{"seat":"js-office","office":"강원특별자치도정선교육지원청","terms":[["js-office-27","김근익","2022-03-01","2023-03-01"],["js-office-28","신동란","2023-03-01","2025-03-01"],["js-office-29","이하준","2025-03-01",null]]},{"seat":"cw-office","office":"강원특별자치도철원교육지원청","terms":[["cw-office-27","정문걸","2022-09-01","2024-09-01"],["cw-office-28","김상혁","2024-09-01","2026-03-01"],["cw-office-29","최일호","2026-03-01",null]]},{"seat":"hwc-office","office":"강원특별자치도화천교육지원청","terms":[["hwc-office-30","김성호","2021-03-01","2023-03-01"],["hwc-office-31","김종녀","2023-03-01","2025-03-01"],["hwc-office-32","문영숙","2025-03-01","2026-03-01"],["hwc-office-33","박성관","2026-03-01",null]]},{"seat":"yg-office","office":"강원특별자치도양구교육지원청","terms":[["yg-office-28","이재학","2022-03-01","2023-09-01"],["yg-office-29","임남호","2023-09-01","2025-09-01"],["yg-office-30","김애자","2025-09-01",null]]},{"seat":"ij-office","office":"강원특별자치도인제교육지원청","terms":[["ij-office-28","이경","2022-09-01","2024-03-01"],["ij-office-29","이수인","2024-03-01","2025-03-01"],["ij-office-30","최수호","2025-03-01","2026-09-01"],["ij-office-31","이삼숙","2026-09-01",null]]},{"seat":"gs-office","office":"강원특별자치도고성교육지원청","terms":[["gs-office-25","허욱","2022-09-01","2024-09-01"],["gs-office-26","홍성봉","2024-09-01","2026-09-01"],["gs-office-27","연평흠","2026-09-01",null]]}];
+for(const g of remainingGangwonOfficeGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]==='강원'&&r[3]===g.office);
+ assert.ok(rows.length>0);
+ for(const y of [2023,2024,2025,2026]){
+  const expected=g.terms.filter(t=>t[2]<(y+1)+'-01-01'&&(t[3]===null||t[3]>y+'-01-01'));
+  assert.deepEqual(p.history(g.seat,y).map(t=>[t.id,t.name,t.start,t.end_exclusive]),expected);
+  for(const row of rows){
+   const records=p.historyForSchool(row[0],y).filter(x=>x.term.role==='education_office_head');
+   assert.deepEqual(records.map(x=>x.term.id),expected.map(t=>t[0]));
+   assert.ok(records.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+ }
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(bsId,2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(overseas[0],2026).some(x=>x.term.seat_id===g.seat));
+}
+const gangwonOfficeKeys=new Set(pilot.seat_scopes.filter(s=>s.province==='강원'&&pilot.terms.some(t=>t.seat_id===s.seat_id&&t.role==='education_office_head')).map(s=>s.office));
+const directoryGangwonOfficeKeys=new Set(schoolDirectory.rows.filter(r=>r[2]==='강원'&&r[3]&&r[3]!=='교육부').map(r=>r[3]));
+assert.equal(gangwonOfficeKeys.size,17);
+assert.deepEqual([...gangwonOfficeKeys].sort(),[...directoryGangwonOfficeKeys].sort());
+assert.equal(p.history('hc-office',2023).length,0);
+assert.equal(p.history('hc-office',2024).length,0);
+assert.equal(p.history('hc-office',2025).length,0);
+assert.equal(p.partyList(base).mean,null);
+assert.equal(pilot.affiliations.length,0);
+assert.equal(pilot.boundaries.length,0);
+console.log('PASS #596 all 17 Gangwon education offices represented, no inferred historical periods or party boundaries');

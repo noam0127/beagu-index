@@ -10,5 +10,5 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-dev19/);
+for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-dev20/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
