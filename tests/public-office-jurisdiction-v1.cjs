@@ -115,7 +115,7 @@ const schoolDirectory=read('data/public-compare-school-directory-v1.json');
 for(const o of roster)for(const province of o.directory_provinces){
  const row=schoolDirectory.rows.find(r=>r[2]===province&&r[3]&&r[3]!=='교육부');
  assert.ok(row);
- const observed=p.observationsForSchool(row[0],2026).filter(x=>x.role==='superintendent');
+ const observed=p.observationsForSchool(row[0],2026).filter(x=>x.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL');
  assert.deepEqual(observed.map(x=>x.name),[o.name]);
  assert.equal(p.observationsForSchool(row[0],2025).filter(x=>x.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').length,0);
 }
@@ -229,3 +229,35 @@ assert.equal(pilot.affiliations.length,0);
 assert.equal(pilot.boundaries.length,0);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Incheon Chungbuk Gyeongbuk same-person successive term identity and all mapped school years, no inferred legal jurisdiction');
+
+const transitionGroups=[
+ {province:'울산',seat:'us-superintendent',old:'천창수',current:'조용식',start:'2023-04-06',end:'2026-07-01',evidence:{2023:['2023-03-29','2023-04-03'],2024:[],2025:[],2026:[]}},
+ {province:'전북',seat:'jb-superintendent',old:'서거석',current:'천호성',start:'2022-07-01',end:'2025-06-27',evidence:{2023:[],2024:[],2025:['2025-08-21'],2026:['2026-06-05']}}
+];
+for(const g of transitionGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]===g.province&&r[3]&&r[3]!=='교육부');
+ assert.ok(rows.length>0);
+ for(const y of [2023,2024,2025,2026]){
+  const expected=y===2026?(g.province==='울산'?[g.old,g.current]:[g.current]):[g.old];
+  assert.deepEqual(p.history(g.seat,y).map(t=>t.name),expected);
+  for(const row of rows){
+   const local=p.historyForSchool(row[0],y).filter(x=>x.term.role==='superintendent');
+   assert.deepEqual(local.map(x=>x.term.name),expected);
+   assert.ok(local.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+   const observations=p.observationsForSchool(row[0],y).filter(o=>o.role==='superintendent'&&o.evidence_basis==='OFFICIAL_DATED_RECORD');
+   assert.deepEqual(observations.map(o=>o.observed_on),g.evidence[y]);
+   assert.ok(observations.every(o=>o.occupancy==='ACTING'));
+  }
+ }
+ const former=p.history(g.seat,2023)[0];
+ assert.equal(former.start,g.start);assert.equal(former.end_exclusive,g.end);
+ assert.equal(p.history(g.seat,2026).at(-1).start,'2026-07-01');
+ assert.equal(p.history(g.seat,2026).at(-1).end_exclusive,null);
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.observationsForSchool('7832070',2026).some(o=>o.directory_provinces?.includes(g.province)));
+}
+assert.equal(pilot.affiliations.length,0);
+assert.equal(pilot.boundaries.length,0);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Ulsan/Jeonbuk verified terms and dated acting observations, gaps preserved and roster isolated');

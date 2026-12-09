@@ -14,7 +14,8 @@
     "부산교육청 공식 역대교육감/연혁/현직 프로필로 제18~20대 정식 재임 3구간 확인. 2024-12-13~2025-04-02의 대행 전체 구간은 미확인; 최윤홍의 2024-12-23 및 2025-02-26 공식 날짜별 권한대행만 기록. 현재 공개 학교 명부 지역 연결은 과거 법정 학교 관할을 뜻하지 않음.",
     "2026-12-09 경기·제주·경남 교육청 공식 역대교육감 기록으로 2022~2026 정식 재임 6구간 추가. 경남 박종훈의 제16~18대 연속 기록 중 제18대 시작일은 교육청 연혁으로 별도 대조. 현직 확인은 기존 협의회 조회와 일치. 법정 학교 관할 및 선거구, 소속 정당 확인과 별개.",
     "세종교육청 연혁의 제5대 강미애 2026-07-01 취임을 공식 현직 명단과 교차 확인. 제4대 최교진의 2022-07-01 취임은 확인했으나 정확한 이임일 미확인으로 전체 구간 미등록; 2025-01-24 공식 영상 게시일, 천범산 권한대행 2025-09-18 공식 행사 보도, 구연희 권한대행 2025-12-31 공식 영상 게시일만 별도 기록. 부교육감 취임·이임일을 권한대행 기간으로 추정하지 않음. 현재 공개 명부 지역 맥락이며 역사적 법정 학교 관할 아님.",
-    "인천·충북·경북 교육청 공식 역대교육감·연혁 및 2022/2026 취임 자료와 현재 협의회 명단 대조. 동일 인물 연임도 2026-07-01 경계에서 별도 정식 임기로 등록(2022-07-01~2026-06-30 및 2026-07-01~확인일). 종료일 미확인인 현임의 미래 임기 보장 아님. 군위군 2023-07-01 대구 편입 등 법정 관할 변경은 미매핑이며 현재 명부의 지역 맥락만 표시한다. 당적·과거 법정 관할·선거구는 추정하지 않는다."
+    "인천·충북·경북 교육청 공식 역대교육감·연혁 및 2022/2026 취임 자료와 현재 협의회 명단 대조. 동일 인물 연임도 2026-07-01 경계에서 별도 정식 임기로 등록(2022-07-01~2026-06-30 및 2026-07-01~확인일). 종료일 미확인인 현임의 미래 임기 보장 아님. 군위군 2023-07-01 대구 편입 등 법정 관할 변경은 미매핑이며 현재 명부의 지역 맥락만 표시한다. 당적·과거 법정 관할·선거구는 추정하지 않는다.",
+    "울산 교육청 공식 2023-04-06 취임·2026-06-30 퇴임·2026-07-01 취임 기록, 전북 공식 역대 교육감 및 연혁에서 2022-07-01~2025-06-26 서거석 및 2026-07-01 천호성 취임 확인. 권한대행은 울산 최성부 2023-03-29·04-03, 전북 유정기 2025-08-21·2026-06-05 공식 날짜별 확인만 추가. 전체 대행 시작·종료 구간은 확정하지 않음. 시점별 법정 학교 관할이나 당적은 추정하지 않음."
   ],
   "terms": [
     {
@@ -358,6 +359,61 @@
       "checked_at": "2026-12-09",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php"
+    },
+    {
+      "id": "us-superintendent-10",
+      "seat_id": "us-superintendent",
+      "name": "천창수",
+      "office_label": "울산광역시교육감",
+      "start": "2023-04-06",
+      "end_exclusive": "2026-07-01",
+      "source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=65896&q_bbsSn=1005",
+      "confirmation_source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260630175433787&q_bbsSn=1005",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "us-superintendent-11",
+      "seat_id": "us-superintendent",
+      "name": "조용식",
+      "office_label": "울산광역시교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260701183618298&q_bbsSn=1005",
+      "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "jb-superintendent-19",
+      "seat_id": "jb-superintendent",
+      "name": "서거석",
+      "office_label": "전북특별자치도교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2025-06-27",
+      "source": "https://www.jbe.go.kr/index.jbe?menuCd=DOM_000000107004006000",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "jb-superintendent-20",
+      "seat_id": "jb-superintendent",
+      "name": "천호성",
+      "office_label": "전북특별자치도교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://www.jbe.go.kr/index.jbe?menuCd=DOM_000000107004000000",
+      "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
     }
   ],
   "affiliations": [],
@@ -422,6 +478,16 @@
     {
       "seat_id": "gb-superintendent",
       "province": "경북",
+      "office": null
+    },
+    {
+      "seat_id": "us-superintendent",
+      "province": "울산",
+      "office": null
+    },
+    {
+      "seat_id": "jb-superintendent",
+      "province": "전북",
       "office": null
     }
   ],
@@ -1080,6 +1146,66 @@
       "status": "OFFICIAL_DAY_VERIFIED",
       "directory_provinces": [
         "세종"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "us-dated-2023-03-29",
+      "role": "superintendent",
+      "name": "최성부",
+      "office_label": "울산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2023-03-29",
+      "source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=65765&q_bbsSn=1005",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "울산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "us-dated-2023-04-03",
+      "role": "superintendent",
+      "name": "최성부",
+      "office_label": "울산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2023-04-03",
+      "source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=65821&q_bbsSn=1005",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "울산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "jb-dated-2025-08-21",
+      "role": "superintendent",
+      "name": "유정기",
+      "office_label": "전북특별자치도교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2025-08-21",
+      "source": "https://news.jbe.go.kr/board/view.jbe?boardId=BBS_0000222&dataSid=847908&menuCd=DOM_000001201001000000&paging=ok&searchOperation=AND&startPage=107",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "전북"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "jb-dated-2026-06-05",
+      "role": "superintendent",
+      "name": "유정기",
+      "office_label": "전북특별자치도교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2026-06-05",
+      "source": "https://www.jbe.go.kr/news/board/view.jbe?boardId=BBS_0000222&dataSid=1139584&menuCd=DOM_000001201001000000&paging=ok&searchOperation=AND&startPage=41",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "전북"
       ],
       "evidence_basis": "OFFICIAL_DATED_RECORD"
     }
