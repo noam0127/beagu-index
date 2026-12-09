@@ -689,7 +689,11 @@ for(const level of ['school','office','province','ministry','national']){
   const valid=Number.isSafeInteger(n)&&n>0;
   const kind=!valid?"unknown":n<=10?"small":"general";
   privacyCounts[kind]++;
-  assert.equal(p.status,{unknown:"withheld-staff-count-unknown",small:"withheld-small-school",general:"withheld-server-verification-required"}[kind]);
+  assert.equal(p.status,"withheld-server-verification-required");
+  assert.equal(p.staffScreeningBand,{unknown:"unknown",small:"small-staff",general:"general"}[kind]);
+  assert.equal(p.schoolwideExclusionByStaffCount,false);
+  assert.equal(p.schoolwideExclusionBySingleResponse,false);
+  assert.equal(p.existingPublicEligibility,"valid-response-at-least-one-subject-to-existing-policy");
   assert.equal(p.individualDiagnosisAllowed,false);
   assert.equal(p.restrictedPdfAllowed,false);
   assert.equal(p.respondentDenominator,null);
@@ -703,13 +707,13 @@ for(const level of ['school','office','province','ministry','national']){
   assert.ok(i>=0&&s.provenance[i].sourceRefs.includes("B")&&s.provenance[i].sourceRefs.includes("E"));
   assert.ok(r.pdfExport.scope==="public-lv0"&&!r.accessPlan.levels[1].pdf&&!r.accessPlan.levels[2].pdf);
  }
- for(const [n,expected] of [[null,"withheld-staff-count-unknown"],[undefined,"withheld-staff-count-unknown"],[0,"withheld-staff-count-unknown"],[-1,"withheld-staff-count-unknown"],[10.5,"withheld-staff-count-unknown"],["11","withheld-staff-count-unknown"],[1,"withheld-small-school"],[10,"withheld-small-school"],[11,"withheld-server-verification-required"]]){
-  const x=schoolDiagnosisProtection(n);assert.equal(x.status,expected);assert.equal(x.individualDiagnosisAllowed,false);
+ for(const [n,expected] of [[null,"unknown"],[undefined,"unknown"],[0,"unknown"],[-1,"unknown"],[10.5,"unknown"],["11","unknown"],[1,"small-staff"],[10,"small-staff"],[11,"general"]]){
+  const x=schoolDiagnosisProtection(n);assert.equal(x.status,"withheld-server-verification-required");assert.equal(x.staffScreeningBand,expected);assert.equal(x.individualDiagnosisAllowed,false);assert.equal(x.schoolwideExclusionByStaffCount,false);assert.equal(x.schoolwideExclusionBySingleResponse,false);
  }
- const protectionSample=built.reports.find(r=>r.level==="school"&&r.accessPlan.schoolProtection.status==="withheld-small-school");
+ const protectionSample=built.reports.find(r=>r.level==="school"&&r.accessPlan.schoolProtection.staffScreeningBand==="small-staff");
  assert.ok(protectionSample);
  assert.ok(html(protectionSample).includes(protectionSample.accessPlan.schoolProtection.explanation));
- for(const patch of [{individualDiagnosisAllowed:true},{restrictedPdfAllowed:true},{respondentDenominator:1},{status:"allowed"},{currentStaffVerified:true},{screeningThreshold:1}]){
+ for(const patch of [{individualDiagnosisAllowed:true},{restrictedPdfAllowed:true},{respondentDenominator:1},{status:"allowed"},{currentStaffVerified:true},{screeningThreshold:1},{schoolwideExclusionByStaffCount:true},{schoolwideExclusionBySingleResponse:true},{staffScreeningBand:"general"},{existingPublicEligibility:"excluded"}]){
   assert.throws(()=>html({...protectionSample,accessPlan:{...protectionSample.accessPlan,schoolProtection:{...protectionSample.accessPlan.schoolProtection,...patch}}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
  }
  assert.equal(privacyCounts.small+privacyCounts.unknown+privacyCounts.general,built.manifest.counts.school);
@@ -722,7 +726,7 @@ for(const level of ['school','office','province','ministry','national']){
  for(const r of pcSchools){
   const p=r.improvementPlan.protectedSupport;
   assert.equal(p.schoolCode,r.schoolCode);
-  assert.equal(p.route,r.region==="재외한국학교"?"overseas-local":r.accessPlan.schoolProtection.status==="withheld-small-school"?"small-staff":r.accessPlan.schoolProtection.status==="withheld-staff-count-unknown"?"verify-staff":"general");
+  assert.equal(p.route,r.region==="재외한국학교"?"overseas-local":r.accessPlan.schoolProtection.staffScreeningBand==="small-staff"?"small-staff":r.accessPlan.schoolProtection.staffScreeningBand==="unknown"?"verify-staff":"general");
   pcCounts[{"small-staff":"smallStaff","verify-staff":"verifyStaff",general:"general","overseas-local":"overseas"}[p.route]]++;
   assert.equal(p.actualNeed,null);assert.equal(p.actualService,null);assert.equal(p.individualSurveyIncluded,false);
   assert.ok(p.steps.every(s=>s.observed===null)&&p.metrics.every(m=>m.value===null&&m.observedNumerator===null&&m.observedDenominator===null));

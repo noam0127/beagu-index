@@ -1327,7 +1327,7 @@ export function attachNumericProvenance(report,inputs){
   T:item("배구지수 공개 횡단·학교쌍 연구","https://baeguindex.com/survey.html#tc-history-archive","data/research-stories-v1.json",research.asOf,"항목별 분석 ID·기간·표본·산식·한계는 해당 연구 본문에 표시","잠정 연구는 독립 재현·학교코드 연결 등 원래 한계를 보존."),
   N:item("배구지수 과거 제출행 집계","https://baeguindex.com/research.html","data/history-participation-v12802.json / baseline",historical.asOf,"타임스탬프 있는 제출 행 재집계",historical.submissionScope),
   A:item("배구지수 학교 개선 실행대장","https://baeguindex.com/culture-reports.html","scripts/build-institution-reports.mjs / beagu.school-action-register.v1","2027 연구개발안","공개 구조·기록에 따라 학교별 제안 과제를 분류; 고유 학교코드별 중복 없는 상향 합산","지원 요청 실측이나 실제 위험 발생 건수가 아니라 확인·개선 제안 수. 기초선 미측정."),
-  E:item("배구지수 2027 개선 제안","https://baeguindex.com/methodology.html","보고서 편집·실행계획","2027학년도 계획안","30/90/365일, 과제 수, 월별 일정 등은 제안된 목표·운영 기준; 실측치가 아님","검증된 효과 크기나 확정 예산으로 해석하지 않음."),
+  E:item("배구지수 2027 개선 제안","https://baeguindex.com/methodology.html","보고서 편집·실행계획","2027학년도 계획안","30/90/365일, 과제 수, 월별 일정 등은 제안된 목표·운영 기준; 실측치가 아님. 유효 응답 1건 이상은 기존 레벨·허용 항목 내 공개 대상(2026-12-10 공개 정책 정정); 교원 수 또는 단일 응답만으로 신규 학교 전체 제외 금지","검증된 효과 크기나 확정 예산으로 해석하지 않음."),
   G:item("전남광주통합특별시교육청 조직 및 조례","https://www.law.go.kr/ordinInfoP.do?ordinSeq=2176285","공식 행정기구 설치 조례 및 조직도","2026-10-01 시행 조례","과거 17개 비교지역과 법정 교육청의 범위 구분","현재 개별 학교 관할은 별도 확인."),
   K:item("경기도교육청 양주·하남교육지원청 개청 계획","https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10102&nttSn=2379492&searchAt1=&searchValue1=","경기도교육청 발표","2026-10-29","2027년 개청 계획을 인용","실제 개청·관할 변경 완료를 의미하지 않음.")
  };
@@ -1416,21 +1416,22 @@ export function attachNumericProvenance(report,inputs){
 // Public staffing is a screening signal only, never an authorization or a respondent denominator.
  export function schoolDiagnosisProtection(certifiedTeachers){
   const valid=Number.isSafeInteger(certifiedTeachers)&&certifiedTeachers>0;
-  const status=!valid?"withheld-staff-count-unknown":certifiedTeachers<=10?"withheld-small-school":"withheld-server-verification-required";
-  const explanation=status==="withheld-small-school"?"공시 교원 10명 이하 자체 보호 구간으로 학교별 조사 결과의 진단·심층 표시 및 PDF를 보류합니다.":status==="withheld-staff-count-unknown"?"공시 교원 수가 없거나 유효하지 않아 학교별 조사 결과의 진단·심층 표시 및 PDF를 보류합니다.":"공시 교원 수가 보호 구간을 넘더라도 응답 분모·소수셀·재식별 위험·최신 철회 및 서버 권한을 별도 확인하기 전 학교별 진단·심층 표시 및 PDF를 보류합니다.";
-  return {schema:"beagu.school-diagnosis-protection.v1",staffCountSource:"B",ruleSource:"E",screeningThreshold:10,staffCountStatus:valid?"public-certified-count":"unknown",status,individualDiagnosisAllowed:false,restrictedPdfAllowed:false,respondentDenominator:null,currentStaffVerified:false,serverAuthorizationVerified:false,withdrawalVerified:false,explanation};
+  const staffScreeningBand=!valid?"unknown":certifiedTeachers<=10?"small-staff":"general";
+  const status="withheld-server-verification-required";
+  const explanation=(staffScreeningBand==="small-staff"?"공시 교원 10명 이하: 재식별 위험과 공동지원 조건을 추가 점검합니다. ":staffScreeningBand==="unknown"?"공시 교원 수 미확인: 인력 현황과 재식별 위험을 추가 점검합니다. ":"공시 교원 일반 구간: 실제 응답 범위와 재식별 위험을 별도 점검합니다. ")+"현재 새 진단·심층 보고서 및 제한 PDF는 모든 학교에서 서버 권한·문항별 공개 승인·응답 분모·재식별·최신 철회 검증 및 구현 전 보류합니다. 유효 응답 1건 이상은 기존 레벨·허용 항목의 공개 대상이며, 교원 수 또는 단일 응답만으로 기존 학교 전체를 비공개 처리하지 않습니다.";
+  return {schema:"beagu.school-diagnosis-protection.v1",staffCountSource:"B",ruleSource:"E",screeningThreshold:10,staffScreeningBand,schoolwideExclusionByStaffCount:false,schoolwideExclusionBySingleResponse:false,existingPublicEligibility:"valid-response-at-least-one-subject-to-existing-policy",staffCountStatus:valid?"public-certified-count":"unknown",status,individualDiagnosisAllowed:false,restrictedPdfAllowed:false,respondentDenominator:null,currentStaffVerified:false,serverAuthorizationVerified:false,withdrawalVerified:false,explanation};
  }
 
  // No school survey data is accepted here; context determines a proposed support route only.
  export function buildProtectedSupportPlan(schoolCode,region,staff,peerKind){
   if(!/^[A-Z0-9]{7}$/.test(schoolCode)||!["group-comparison","insufficient","unavailable"].includes(peerKind))throw Error("PROTECTED_SUPPORT_CONTEXT_INVALID");
-  const status=schoolDiagnosisProtection(staff).status;
-  const route=region==="재외한국학교"?"overseas-local":status==="withheld-small-school"?"small-staff":status==="withheld-staff-count-unknown"?"verify-staff":"general";
+  const band=schoolDiagnosisProtection(staff).staffScreeningBand;
+  const route=region==="재외한국학교"?"overseas-local":band==="small-staff"?"small-staff":band==="unknown"?"verify-staff":"general";
   const peerNote=peerKind==="group-comparison"?"기존 동일 조건 유사집단 공개 비교만 참고합니다. 대상 학교의 점수로 환산하거나 개인의 응답을 추정하지 않습니다.":"충분한 동일 조건 비교집단이 없어 수치 비교를 보류합니다. 지역·전국 소규모 집계도 별도로 승인되고 보호 기준을 충족할 때만 연결하며 임의로 범위를 넓히지 않습니다.";
   const routeText={
-   "small-staff":"공시 교원 10명 이하 보호 구간: 익명이라도 직무·학년·응답 조합으로 개인을 알아볼 위험이 있으므로 학교별 조사 진단을 보류합니다. 학교장과 교직원은 개별 응답을 모으기보다 업무 절차·대체 가능 인력·공동 지원의 실행 조건을 협의합니다.",
-   "verify-staff":"공시 교원 수 미확인: 최신 학교 공시와 실제 인력 확인이 선행됩니다. 확인 전 개별 조사 진단을 보류하며 대체인력·공동 지원의 절차만 검토합니다.",
-   "general":"공시 교원 수가 보호 구간을 넘더라도 충분표본·재식별 위험·권한·철회를 검증하기 전 개별 조사 진단을 보류합니다. 학교 내부 지원 절차를 확인합니다.",
+   "small-staff":"공시 교원 10명 이하 점검 구간: 익명이라도 직무·학년·응답 조합으로 개인을 알아볼 위험을 점검합니다. 새 진단 보고서는 공통 검증 전 보류하며 기존 공개 자격과 구분합니다. 학교장과 교직원은 개별 응답을 모으기보다 업무 절차·대체 가능 인력·공동 지원의 실행 조건을 협의합니다.",
+   "verify-staff":"공시 교원 수 미확인: 최신 학교 공시와 실제 인력 확인이 선행됩니다. 새 진단 보고서는 공통 검증 전 보류하며 교원 수 미확인 자체를 기존 공개 제외 사유로 삼지 않습니다. 대체인력·공동 지원의 절차를 검토합니다.",
+   "general":"공시 교원 수와 무관하게 새 진단 보고서는 문항별 공개 승인·재식별 위험·권한·철회를 검증하기 전 보류합니다. 학교 내부 지원 절차를 확인합니다.",
    "overseas-local":"재외한국학교: 현지 제도와 운영주체를 먼저 확인하며 국내 교육지원청 지원체계를 가정하지 않습니다. 학교별 진단은 보호 기준과 현지 규정의 별도 확인 전 보류합니다."
   }[route];
   const receiver=route==="overseas-local"?"현지 운영주체와 적법한 지원기관":"관할 명부상 지원기관";
@@ -1463,7 +1464,7 @@ export function attachNumericProvenance(report,inputs){
    school?"Lv2 심층 개선형 — 허용된 학교별 진단·연도별 비교·개선 우선순위·맞춤 활용을 제공하는 계획입니다. 측정동등성·분모·현재 권한 검증 전 변화나 개선 효과를 단정하지 않습니다. 현재 미구현·보류 상태입니다.":"Lv2 기관 심층형 — 안전한 구조화 집계·지원 격차·정책 환류 및 검증된 변화 비교를 제공하는 계획입니다. 개별 학교나 교직원의 보호 정보를 노출하지 않습니다. 현재 미구현·보류 상태입니다.",
    "참여의 효용 — 기록이 보강되면 공개 승인·충분표본·측정 타당성 등 조건을 충족하는 범위에서 더 구체적인 확인 질문과 개선안을 만들 수 있습니다. 조사 참여는 점수 상승, 열람 승급, 충분표본 또는 효과를 보장하지 않습니다. 수치가 없으면 미측정·보류로 남기며 불참에 불이익을 주지 않습니다.",
    school?"기존 학교별 조사기록 화면에서 현재 서버가 허용한 자료만 별도로 확인할 수 있습니다. 이동은 인증·열람 권한 부여나 자료 존재의 보장이 아니며, 미확인 자료는 보류합니다.":"소속 학교 찾기에서 개별 학교의 기존 조사기록을 별도로 확인할 수 있습니다. 상위기관 보고서의 보호 자료 합산이나 권한 부여는 하지 않습니다.",
-   ...(school?[protection.explanation+" 공시 교원 수는 실제 응답자 수나 현재 근무 인원이 아니며, 이 기준은 자체 보호 원칙이지 법정 기준이 아닙니다. 충분한 표본과 재식별 방지 조건이 검증된 비교집단만 참고하며 미확인 수치는 추정하지 않습니다."]:["학교별 보호 진단 수치는 상위기관 보고서의 입력으로 사용하지 않습니다. 공개 승인 및 재식별 방지 기준을 별도로 충족한 집계만 참고합니다."]),
+   ...(school?[protection.explanation+" 공시 교원 수는 실제 응답자 수나 현재 근무 인원이 아니며, 이 구간은 자체 지원·위험 점검 기준이지 법정 기준이나 새 일괄 비공개 기준이 아닙니다. 충분한 표본과 재식별 방지 조건이 검증된 비교집단만 참고하며 미확인 수치는 추정하지 않습니다."]:["학교별 보호 진단 수치는 상위기관 보고서의 입력으로 사용하지 않습니다. 공개 승인 및 재식별 방지 기준을 별도로 충족한 집계만 참고합니다."]),
    "현재 PDF는 공개용 보고서만 저장합니다. 인증 진단형·심층형 PDF는 서버 권한 및 개인정보·철회 보호 검증과 기능 구현 전 제공하지 않습니다."
   ];
   return {schema:"beagu.report-access-plan.v1",institutionScope:level,publicationScope:"public-lv0",currentView:"lv0",status:"public-view-only",restrictedDataIncluded:false,serverAuthorizationImplemented:false,restrictedPayload:null,navigation,schoolProtection:protection,levels:[
