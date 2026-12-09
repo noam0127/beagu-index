@@ -543,3 +543,23 @@ for(const r of seoulFiscalSchools){
  assert.ok(r.sections.find(s=>s.heading==='공식 지원재원 확인 범위').provenance.some(p=>p.sourceRefs.includes('F28')));
  assert.ok(html(r).includes('id="report-pdf-save"'));
 }
+
+
+// OECD participation value evaluation contract; public plan, never an effect claim.
+for(const r of built.reports){
+ const p=r.deliberativePlan.participationEvaluation;
+ assert.equal(p.level,r.level);
+ assert.equal(p.status,'proposal-unmeasured');
+ assert.equal(p.observedEffect,null);
+ assert.deepEqual(p.phases.map(x=>x.id),['design','experience','impact']);
+ assert.ok(p.phases.every(x=>x.observation===null&&x.evidence&&x.check));
+ const s=r.sections.find(x=>x.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');
+ assert.ok(p.entries.every(e=>s.body.includes(e.text)&&s.provenance[s.body.indexOf(e.text)].sourceRefs.includes('DD4')));
+ assert.ok(r.numericProvenance.catalog.DD4.url.includes('10ccbfcb-en'));
+ assert.equal(r.pdfExport.scope,'public-lv0');
+ if(r.level!=='school')assert.equal(r.bottomUpActionSummary.deliberationCoverage.participationEvaluationPlanSchools,r.bottomUpActionSummary.schools);
+}
+for(const level of ['school','office','province','ministry','national']){
+ const h=html(built.reports.find(r=>r.level===level));
+ assert.ok(h.includes('참여 효용 평가 제안')&&h.includes('href="#source-DD4"')&&h.includes('보고서 PDF 저장'));
+}
