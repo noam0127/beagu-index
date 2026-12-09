@@ -317,3 +317,22 @@ assert.throws(()=>create({...pilot,seat_scopes:pilot.seat_scopes.map(q=>q.seat_i
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.seat_id==='jg-integrated-superintendent'?{...t,start:'2025-07-01'}:t)},metrics),/INVALID_OFFICE_SCOPE/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Gwangju/Jeonnam merger single seat; directory scope only');
+
+const daeguSchools=schoolDirectory.rows.filter(r=>r[2]==='대구'&&r[3]&&r[3]!=='교육부');
+assert.ok(daeguSchools.length>0);
+assert.deepEqual(p.history('dg-superintendent',2026).map(t=>[t.id,t.start,t.end_exclusive,t.status]),[
+ ['dg-superintendent-11','2022-07-01','2026-07-01','REPORTED_OFFICIAL_EVENT_VERIFIED'],
+ ['dg-superintendent-12','2026-07-01',null,'REPORTED_OFFICIAL_EVENT_VERIFIED']]);
+for(const row of daeguSchools){
+ for(const y of [2023,2024,2025,2026]){
+  const records=p.historyForSchool(row[0],y).filter(x=>x.term.role==='superintendent');
+  assert.deepEqual(records.map(x=>x.term.id),y===2026?['dg-superintendent-11','dg-superintendent-12']:['dg-superintendent-11']);
+  assert.ok(records.every(x=>x.term.name==='강은희'&&x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+ }
+ assert.deepEqual(p.observationsForSchool(row[0],2026).filter(o=>o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').map(o=>o.name),['강은희']);
+}
+assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id==='dg-superintendent'));
+const covered=new Set(pilot.seat_scopes.filter(s=>pilot.terms.some(t=>t.seat_id===s.seat_id&&t.role==='superintendent')).flatMap(s=>s.directory_provinces||[s.province]));
+assert.equal(covered.size,17);
+assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Daegu successive terms; all 17 directory province codes with partial term coverage; no inferred boundaries');
