@@ -17,7 +17,9 @@ function create(host,context,endpoint){
  const same=(a,b)=>Boolean(a&&b&&a.school===b.school&&a.token===b.token&&a.device===b.device);
  function clear(){
   generation++;request?.abort();request=null;clearInterval(refreshTimer);refreshTimer=null;
-  active=null;opened=false;busy=false;retry=null;host.replaceChildren();host.hidden=true;
+  active=null;opened=false;busy=false;retry=null;
+  if(input)input.value='';list?.replaceChildren();if(count)count.textContent='';if(status)status.textContent='';
+  list=count=status=input=submit=chars=null;host.replaceChildren();host.hidden=true;
  }
  function sync(){
   const c=eligible();
@@ -114,7 +116,8 @@ function create(host,context,endpoint){
   }catch(e){if(serial===generation){list.replaceChildren();count.textContent='';status.textContent=msg(e.message);}}
   finally{if(serial===generation){setBusy(false);if(completed)void refresh();}}
  }
- for(const event of ['beagu:level-state-change','beagu:level-state-updated','beagu:participation-logged-out','beagu:referral-status-changed','pagehide'])window.addEventListener(event,clear);
+ for(const event of ['beagu:level-state-change','beagu:participation-logged-out','beagu:referral-status-changed','pagehide'])window.addEventListener(event,clear);
+ window.addEventListener('beagu:level-state-updated',e=>{if(e.detail?.status==='error'||!same(active,eligible()))clear();});
  window.addEventListener('pageshow',sync);
  window.addEventListener('storage',e=>{if(e.key===null||[deviceKey,sessionKey].includes(e.key))clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else sync();});
