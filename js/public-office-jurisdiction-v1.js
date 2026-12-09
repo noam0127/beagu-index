@@ -36,6 +36,25 @@ function createPublicOfficeIndex(snapshot, metrics) {
     if(boundaries.has(key))fail("DUPLICATE_ELECTORAL_BOUNDARY");
     boundaries.set(key,Object.freeze({...b,school_ids:Object.freeze([...b.school_ids])}));
   }
+  // Current directory association only: past school boundaries are deliberately not inferred.
+  const scopes=new Map();
+  for(const q of snapshot.seat_scopes??[]){
+    if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id)||!nonempty(q.province)||(q.office!==null&&!nonempty(q.office)))fail("INVALID_OFFICE_SCOPE");
+    scopes.set(q.seat_id,Object.freeze({...q}));
+  }
+  function historyForSchool(id,year){
+    const school=metrics.school(id);
+    if(!school)return [];
+    const result=[];
+    for(const [seat,q] of scopes){
+      if(q.province!==school.province||q.office!==null&&q.office!==school.office)continue;
+      for(const t of history(seat,year)){
+        const a=(aff.get(t.id)||[]).filter(a=>a.start<(year+1)+"-01-01"&&(a.end_exclusive===null||a.end_exclusive>year+"-01-01"));
+        result.push({term:t,affiliations:a,scope_basis:"CURRENT_DIRECTORY_ONLY"});
+      }
+    }
+    return result;
+  }
   function history(seat,year){
     if(!Number.isInteger(year)||year<2023||year>Number(through.slice(0,4)))fail("UNSUPPORTED_OFFICE_YEAR");
     const start=year+"-01-01",end=(year+1)+"-01-01";
@@ -67,7 +86,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
     const memberships=[...regions.values()].reduce((n,g)=>n+g.ids.size,0),seatMemberships=[...regions.values()].reduce((n,g)=>n+g.seat_memberships,0);
     return {metric,year,kind:"party",unit:metrics.metrics[metric],party_id,role,as_of,scope:snapshot.scope,method:"EQUAL_SCHOOL_WEIGHT",...aggregate(union),rows:rows.sort((a,b)=>a.label.localeCompare(b.label,"ko")||a.key.localeCompare(b.key)),overlap_school_memberships:seatMemberships-union.size,cross_region_overlap:memberships-union.size,seat_school_memberships:seatMemberships,verified_party_seats,unknown_affiliation,missing_boundary,vacant_seats,acting_seats,known_role_seats:active.length,coverage_complete:false};
   }
-  return Object.freeze({roles,history,partyList});
+  return Object.freeze({roles,history,historyForSchool,partyList,checked_through:through});
 }
 if(typeof module==="object"&&module.exports)module.exports=createPublicOfficeIndex;
 else if(typeof window!=="undefined")window.BeaguCreatePublicOfficeIndex=createPublicOfficeIndex;
