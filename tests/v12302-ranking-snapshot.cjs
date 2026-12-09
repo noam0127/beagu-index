@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{rankMeta,sanitize,createReader}=require('../js/beagu-ranking-snapshot-v12302.js');
+const assert=require('node:assert/strict'),{rankMeta,sanitize,createReader,dayKey}=require('../js/beagu-ranking-snapshot-v12302.js');
 async function run(){
  const row={school_id:'1000000',school_name:'fixture',region:'경기',visitors:900,growth:899,is_new:false,rank_shift:2};
  const region={region:'경기',office:'테스트교육지원청',selections:900,growth:899,is_new:true,rank_shift:3};
@@ -20,6 +20,18 @@ async function run(){
  assert.equal((await denied('bad')).schools[0].rank_shift,undefined);
  const absent=createReader(async()=>({ok:false,status:404}));assert.equal(await absent(''),null);
  const fail=createReader(async()=>({ok:false,status:503}));await assert.rejects(fail(''));
+ // Midnight in Korea is 15:00 UTC on the previous date.
+ const midnight=Date.parse('2026-12-09T15:00:00Z');
+ assert.notEqual(dayKey(midnight-1),dayKey(midnight));
+ assert.equal(dayKey(midnight),dayKey(midnight+86399999));
+ let dayClock=midnight-1,dayCalls=0;
+ const daily=createReader(async()=>{dayCalls++;return {ok:true,status:200,json:async()=>raw}},()=>dayClock);
+ await daily('');dayClock=midnight;await daily('');assert.equal(dayCalls,2,'previous day cache must not survive midnight');
+ let resolveOld;dayClock=midnight-1;
+ const racing=createReader(()=>new Promise(resolve=>{resolveOld=resolve;}),()=>dayClock);
+ const old=racing('');dayClock=midnight;
+ resolveOld({ok:true,status:200,json:async()=>raw});await assert.rejects(old,/RANKING_DAY_CHANGED/);
+ console.log('PASS: KST midnight cache invalidation and stale in-flight rejection');
  console.log('PASS: no count payload, public NEW, verified shift, invalid token fail closed, shared request, cache, legacy fallback');
 }
 module.exports=run;if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
