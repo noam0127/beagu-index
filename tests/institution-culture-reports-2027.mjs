@@ -355,4 +355,29 @@ for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),b
  assert.ok(r.projectRationale.entries.filter(e=>e.id==='school-voice-evidence'||e.id.startsWith('validate-')).every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
 }
 
+// DELIBERATION_CONTRACT
+for(const r of built.reports){
+ const d=r.deliberativePlan,z=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');
+ assert.equal(d.status,'proposal-unmeasured');
+ assert.equal(d.measuredCulture,null);assert.equal(d.effectEstimate,null);
+ assert.equal(d.references.length,10);
+ assert.deepEqual(z.body,d.entries.map(e=>e.text));
+ assert.ok(z.provenance.every((p,i)=>p.kind===d.entries[i].kind&&JSON.stringify(p.sourceRefs)===JSON.stringify(d.entries[i].sourceRefs)));
+ assert.ok(d.entries.every(e=>e.sourceRefs.every(id=>r.numericProvenance.catalog[id])));
+ assert.ok(d.metrics.length===6&&d.metrics.every(m=>m.status==='unmeasured'&&m.observedNumerator===null&&m.observedDenominator===null&&m.observedValue===null&&m.numerator&&m.denominator&&m.guard));
+ assert.ok(d.references.filter(e=>e.year===2025).every(e=>e.groups.every(g=>g.value===Math.round(1000*g.numerator/g.denominator)/10)&&e.method&&e.limit&&e.sourceVersion));
+ assert.ok(d.references.filter(e=>e.year===2026).every(e=>e.sample&&e.method&&e.limit&&e.source&&e.sourceVersion));
+ assert.ok(d.sourceRefs.includes('DD1')&&d.sourceRefs.includes('DD2')&&d.sourceRefs.includes('X')&&d.sourceRefs.includes('T'));
+ if(r.level==='school'){assert.equal(d.schoolCode,r.schoolCode);assert.deepEqual(d,r.improvementPlan.deliberativePlan);}
+ else{const c=r.bottomUpActionSummary.deliberationCoverage;assert.equal(c.linkedSchools,r.bottomUpActionSummary.schools);assert.equal(c.measuredSchools,null);assert.equal(c.verifiedNeeds,null);assert.equal(c.verifiedEffects,null);}
+}
+const delNat=built.reports.find(r=>r.level==='national').deliberativePlan;
+assert.deepEqual(delNat.references.find(x=>x.id==='2025-Q19').groups.map(g=>[g.numerator,g.denominator]),[[745,871],[796,1614]]);
+assert.deepEqual(delNat.references.find(x=>x.id==='2025-Q21').groups.map(g=>[g.numerator,g.denominator]),[[761,1031],[411,1031]]);
+assert.ok(delNat.references.find(x=>x.id==='2026-H001·H012 관련 분석').text.includes('0.265점')&&delNat.references.find(x=>x.id==='2026-H001·H012 관련 분석').text.includes('0.349점'));
+for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
+ const h=html(r);
+ assert.ok(r.deliberativePlan.entries.every(e=>h.includes(e.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'))&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
+}
+
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
