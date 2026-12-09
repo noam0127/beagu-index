@@ -31,3 +31,19 @@ sql+="if (select count(*) from pg_class where oid in ('public.beagu_admin_accoun
 // Actual migration definitions/ACLs; body checking disabled, so no aggregate dependency execution.
 execFileSync('psql',['-X','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','5432','-U','postgres','-d','postgres'],{input:sql,stdio:['pipe','inherit','inherit'],env:{PATH:process.env.PATH,PGPASSWORD:process.env.PGPASSWORD}});
 console.log('PASS actual migration ACL/RLS in disposable PostgreSQL');
+
+/* Reuse this existing disposable-PostgreSQL CI job for the school-comment
+ * migration regression. No production endpoint, new CI job or dependency.
+ * Explicit loopback and a separately named empty database; the fixture
+ * itself checks its database name and rolls back every synthetic row.
+ */
+const commentDb='beagu_school_comments_fixture';
+const fixtureEnv={PATH:process.env.PATH,PGPASSWORD:process.env.PGPASSWORD};
+const localPsql=(db,args)=>execFileSync('psql',['-X','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','5432','-U','postgres','-d',db,...args],{stdio:'inherit',env:fixtureEnv});
+localPsql('postgres',['-c','CREATE DATABASE '+commentDb]);
+try {
+ localPsql(commentDb,['-f','tests/school-comments-postgres-fixture.sql']);
+} finally {
+ localPsql('postgres',['-c','DROP DATABASE '+commentDb]);
+}
+console.log('PASS school-comment migration in disposable PostgreSQL');
