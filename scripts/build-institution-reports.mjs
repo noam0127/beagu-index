@@ -221,25 +221,38 @@ const fiscalSources={
  F2:{label:"경기도의회 제395회 정례회 본회의 일정",url:"https://www.ggc.go.kr/site/main/schedule/natural/view/A011/395",dataset:"본회의 의사일정",version:"2026-12-09 확인",method:"2026-12-11 예산안 심의 예정 확인; 조사 표본·분자·분모 해당 없음.",limit:"예정 일정은 의결 결과가 아님. 최종 예산서 별도 확인 필요."},
  F3:{label:"지방교육재정알리미 교육비특별회계 지출",url:"https://www.eduinfo.go.kr/portal/theme/dailyOutlayCharacterPage.do",dataset:"일일수입지출현황 / 교육비특별회계 지출",version:"2026-12-09 조회",method:"공시된 예산액 대비 집행 현황 및 사업별 지출 확인 경로; 조사 표본·분자·분모 해당 없음.",limit:"직속기관 교부액도 포함될 수 있어 실제 학교 서비스 제공 또는 최종 수혜를 입증하지 않음."}
 };
+Object.assign(fiscalSources,{
+ F4:{label:"부산광역시교육청 2027년도 예산안 보도자료",url:"https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30397&nttSn=1183679",dataset:"부산교육비특별회계 제출안 / 안심교육 및 학교운영비 증액",version:"2026-11-11 발표 / 2027회계연도 / 2026-12-09 원문 확인",method:"공식 발표 항목 억원 단위 직접 전사. 교원 교육활동보호는 편성액; 학교운영비는 증액분. 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.",limit:"2026-12-10 의결 예정 발표. 의결·집행·초등 배정분·자격 미확인. 학교운영비 증액 전액을 교직문화 재원으로 간주하지 않음."},
+ F5:{label:"경상남도교육청 2027년도 예산안 보도자료",url:"https://www.gne.go.kr/pr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261111140112436&q_bbsSn=1350",dataset:"경남교육비특별회계 제출안 / 주요 사업 다섯째·여섯째",version:"2026-11-11 발표 / 2027회계연도 / 2026-12-09 원문 확인",method:"공식 발표 억원 단위 직접 전사. 작은학교 살리기는 공동학교·농어촌유학 등을 포함한 복합 항목. 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.",limit:"2026-12-15 의결 예정 발표. 의결·집행·초등 배정분·자격 미확인. 복합 항목 전체를 행정·교원 지원 재원으로 해석하지 않음."}
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
  {id:"GG-2027-P2-PROTECTION",sourceSection:"정책 2",name:"교권보호",amountEok:59,questionRefs:["Q14"],officialProgramCode:null},
  {id:"GG-2027-P2-WORK",sourceSection:"정책 2",name:"학교업무 개선·현장 지원",amountEok:8,questionRefs:["Q11","Q15"],officialProgramCode:null},
  {id:"GG-2027-P3-RECOVERY",sourceSection:"정책 3",name:"피해교원 치유·마음건강 지원",amountEok:47,questionRefs:["Q14"],officialProgramCode:null}
+ ],decisionDate:"2026-12-11",decisionNote:"경기도의회 본회의 일정"},
+ {region:"부산",authority:"부산광역시교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-11",checkedAt:"2026-12-09",sourceRef:"F4",statusRef:"F4",decisionDate:"2026-12-10",decisionNote:"교육청 발표의 부산시의회 본회의 예정일",programs:[
+ {id:"BS-2027-PROTECTION",sourceSection:"안심교육",name:"교원 교육활동보호",amountEok:22,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"피해교원 상담·법률 지원 및 힐링센터 추진 등을 포함"},
+ {id:"BS-2027-OPERATING-DELTA",sourceSection:"학교운영비 재구조화",name:"학교운영비 증액분",amountEok:148,amountKind:"increase-not-total",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"학교운영비 증액분이며 업무경감 전용 예산이나 총액 아님; 재정 자율성 확인 경로"}
+ ]},
+ {region:"경남",authority:"경상남도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-11",checkedAt:"2026-12-09",sourceRef:"F5",statusRef:"F5",decisionDate:"2026-12-15",decisionNote:"교육청 발표의 경남도의회 본회의 예정일",programs:[
+ {id:"GN-2027-PROTECTION",sourceSection:"여섯째 분야",name:"교권보호 118 원스톱 서비스",amountEok:24,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"실제 신청 자격·지원 범위 별도 확인"},
+ {id:"GN-2027-SMALL-SCHOOL",sourceSection:"다섯째 분야",name:"작은학교 살리기",amountEok:21,amountKind:"bundled-proposal",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"공동학교·농어촌유학 등 복합 예산이며 행정지원 전용 아님; 공동지원 가능성 확인 경로"}
  ]}];
+const fiscalRefsFor=regions=>[...new Set(fiscalRegistry.filter(x=>regions.includes(x.region)).flatMap(x=>[x.sourceRef,x.statusRef]))];
 export function buildSchoolFiscalContext(s){
  const registry=fiscalRegistry.find(r=>r.region===s.region);
  const scope=s.region==="재외한국학교"?"overseas-local-confirmation":registry?"regional-proposal-reference":"regional-program-not-yet-linked";
  return {schema:"beagu.school-fiscal-context.v1",schoolCode:s.id,region:s.region,scope,
-  regionalReference:registry?{region:registry.region,authority:registry.authority,fiscalYear:registry.fiscalYear,stage:registry.stage,publishedAt:registry.publishedAt,programIds:registry.programs.map(p=>p.id),sourceRefs:["F1","F2"]}:null,
+  regionalReference:registry?{region:registry.region,authority:registry.authority,fiscalYear:registry.fiscalYear,stage:registry.stage,publishedAt:registry.publishedAt,programIds:registry.programs.map(p=>p.id),programNames:registry.programs.map(p=>p.name),sourceRefs:[...new Set([registry.sourceRef,registry.statusRef])]}:null,
   schoolAllocation:null,schoolExpenditure:null,eligibilityStatus:"not-verified",fundingGap:null,
-  sourceRefs:registry?["F0","F1","F2","F3","E"]:["F0","F3","E"],
+  sourceRefs:registry?[...new Set(["F0",registry.sourceRef,registry.statusRef,"F3","E"])]:["F0","F3","E"],
   check:s.region==="재외한국학교"?"현지 운영주체의 지원재원과 적용 조건을 별도로 확인하며 국내 교육비특별회계를 배정 재원으로 가정하지 않음.":"담당 지원기관에서 사업별 실제 대상 학교·신청 조건·지원 가능 시간 및 학교에 배정된 금액을 확인. 예산안이나 교육청 총액을 학교 수로 나누어 학교 몫으로 추정하지 않음."};
 }
 export function schoolFiscalParagraphs(p){
  const r=p.regionalReference;
- return [r?"소속 지역의 "+r.fiscalYear+"회계연도 본예산 제출안("+r.publishedAt+" 발표)에서 교권보호·학교업무 지원·피해교원 지원 항목의 존재를 확인했습니다. 세부 사업 코드, 최종 의결액, 대상 학교와 지원 자격은 미확인입니다. 교육청 전체 대상이며 이 학교의 배정액·실제 지원을 의미하지 않습니다.":p.scope==="overseas-local-confirmation"?"재외학교는 국내 교육비특별회계 적용을 가정하지 않으며 현지 지원재원 확인을 보류합니다.":"해당 지역의 교직문화 관련 세부 예산 원문 연결이 아직 완료되지 않았습니다. 미확인은 재원 없음이 아닙니다.",
+ return [r?"소속 지역의 "+r.fiscalYear+"회계연도 본예산 제출안("+r.publishedAt+" 발표)에서 "+r.programNames.join(" · ")+" 항목의 존재를 확인했습니다. 관련 지원 여부를 확인하기 위한 참고 경로이며 전용 재원이나 이용 자격을 보장하지 않습니다. 세부 사업 코드, 최종 의결액, 대상 학교와 지원 자격은 미확인입니다. 교육청 전체 대상이며 이 학교의 배정액·실제 지원을 의미하지 않습니다.":p.scope==="overseas-local-confirmation"?"재외학교는 국내 교육비특별회계 적용을 가정하지 않으며 현지 지원재원 확인을 보류합니다.":"해당 지역의 교직문화 관련 세부 예산 원문 연결이 아직 완료되지 않았습니다. 미확인은 재원 없음이 아닙니다.",
   "확인 제안: "+p.check+" 실제 배정액·집행액·미충족 재원은 미제공으로 남깁니다. 지방교육재정알리미의 예산·결산 및 지출 공시를 구분하여 확인합니다."];
 }
 
@@ -347,8 +360,8 @@ export function attachNumericProvenance(report,inputs){
   "하위 학교 우선지원 판단과 보호 환류":p=>p.startsWith("대응계획 연결")?refs(["A","D","E"],"derived-proposal-count","학교코드별 대응계획의 확인 범위; 위험학교 수 아님."):propose(["E","M3","M9"]),
   "2027년 지원시간·자원 산정 계획":()=>propose(["B","E","M8"]),
   "하위 학교 지원시간·예산 산정 및 환류":p=>p.startsWith("학교별 자원 산정 계획 연결")?refs(["A","D","B","E"],"derived-proposal-count","고유 하위 학교별 자원 산정 계획의 연결 범위. 실측 지원·예산값 아님."):propose(["A","E","M8"]),
-  "공식 지원재원 확인 범위":p=>p.startsWith("소속 지역의")?refs(["F1","F2"],"official-proposal-reference","지역 제출안 존재 및 확인 일자; 학교별 배분·집행 아님."):p.startsWith("확인 제안")?propose(["F0","F3","E"]):refs(["F0","E"],"withheld","해당 지역/재외 지원사업의 구체 원문 및 적용 범위 미확인."),
-  "공식 재원 근거와 지원 수요 연결":p=>p.startsWith("공식 제출안 참고")?refs(["F1"],"official-budget-proposal","발표값 직접 전사(억원); 제출안이며 실제 지출·학교 배정·확정액 아님."):p.startsWith("의결 확인")?refs(["F2"],"announced-plan","예정 일정이며 의결 결과 아님."):p.startsWith("현재 하위 학교")?refs(["D","A","F0","F1"],"observed-coverage","학교별 공식 자료 연결 여부를 고유 코드별 합산; 실제 지원 대상 아님."):propose(["F0","F3","A","E"]),
+  "공식 지원재원 확인 범위":p=>p.startsWith("소속 지역의")?refs(report.improvementPlan.fiscalContext.regionalReference.sourceRefs,"official-proposal-reference","지역 제출안 존재 및 확인 일자; 학교별 배분·집행 아님."):p.startsWith("확인 제안")?propose(["F0","F3","E"]):refs(["F0","E"],"withheld","해당 지역/재외 지원사업의 구체 원문 및 적용 범위 미확인."),
+  "공식 재원 근거와 지원 수요 연결":p=>p.startsWith("공식 제출안 참고")?refs([report.fiscalProposal.sourceRef],"official-budget-proposal","발표값 직접 전사(억원); 편성액·증액분·복합 항목 구분. 실제 지출·학교 배정·확정액 아님."):p.startsWith("의결 확인")?refs([report.fiscalProposal.statusRef],"announced-plan","예정 일정이며 의결 결과 아님."):p.startsWith("현재 하위 학교")?refs(["D","A","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],"observed-coverage","학교별 공식 자료 연결 여부를 고유 코드별 합산; 실제 지원 대상 아님."):propose(["F0","F3","A","E"]),
   "학교의 기록과 진단 범위":()=>refs(empirical,"observed-context","고유 학교코드에 공시·공개 조사기록을 연결. 교원 수 범위와 기록의 의미를 구분."),
   "유사 학교 공개자료 비교":peer,
   "유사 교육지원청 공개자료 비교":peer,
@@ -384,7 +397,7 @@ export function attachNumericProvenance(report,inputs){
   if(!rule)throw Error("MISSING_NUMERIC_PROVENANCE_RULE "+s.heading);
   s.provenance=s.body.map(p=>{const a=rule(p);for(const id of a.sourceRefs){if(!catalog[id])throw Error("UNKNOWN_SOURCE "+id);used.add(id)}return a});
  }
- const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.structureEvidence":["B","P","E"],"improvementPlan.readinessEvidence":["D","B","P","E"],"improvementPlan.supportResourcePlan":["B","E","M8"],"improvementPlan.fiscalContext":report.region==="경기"?["F0","F1","F2","F3","E"]:["F0","F3","E"],"improvementPlan.priorityProtocol":report.region==="재외한국학교"?["E","M3"]:["E","M3","M9"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","P","X","E","M8","M3","M9","F0","F1"],...(report.fiscalProposal?{fiscalProposal:["F1","F2"]}:{})})};
+ const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.structureEvidence":["B","P","E"],"improvementPlan.readinessEvidence":["D","B","P","E"],"improvementPlan.supportResourcePlan":["B","E","M8"],"improvementPlan.fiscalContext":report.improvementPlan.fiscalContext.sourceRefs,"improvementPlan.priorityProtocol":report.region==="재외한국학교"?["E","M3"]:["E","M3","M9"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","P","X","E","M8","M3","M9","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],...(report.fiscalProposal?{fiscalProposal:[...new Set([report.fiscalProposal.sourceRef,report.fiscalProposal.statusRef])]}:{})})};
  for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
  report.numericProvenance={schema:"beagu.numeric-provenance.v1",fieldSources,catalog:Object.fromEntries([...used].sort().map(id=>[id,catalog[id]])),policy:"본문의 문단별 출처 ID와 아래 원자료·버전·산식·한계를 함께 읽어야 합니다. 제안 일정/목표와 실측 수치를 구분합니다."};
  return report;
@@ -450,8 +463,8 @@ export function buildReports(directory,history,basics,research,regional,historic
    "지원 제안: 하위 학교의 검증된 업무·보호 수요를 공식 사업 대상, 신청 조건, 확정 예산 및 집행 기록과 대조합니다. 공동 재원은 공급기관별 한 번만 기록하며, 교육청 예산을 학교 수로 배분하거나 상위기관에서 지역 예산안을 중복 합산하지 않습니다."];
   if(regionBudget){
    r.fiscalProposal={schema:"beagu.regional-fiscal-proposal.v1",...regionBudget,scope:"교육청 전체 학교급 대상 발표값; 학교별 배정 아님",total:null,totalStatus:"항목별 세부 범위·중복 여부 미확인으로 합산 보류",approvedAmount:null,actualExpenditure:null};
-   for(const p of regionBudget.programs)fiscalBody.push("공식 제출안 참고: "+p.name+" "+fmt(p.amountEok)+"억 원 (2027회계연도, 2026-11-02 발표, "+p.sourceSection+", 연결 ID "+p.id+", 확인 질문 "+p.questionRefs.join("·")+"). 발표 원문 직접 전사; 공식 세부사업 코드·초등 배정분·의결액·실제 집행·비교집단·분모 미제공 또는 해당 없음. 사업 간 합계 산출 보류.");
-   fiscalBody.push("의결 확인: 경기도의회 제395회 정례회 본회의 일정상 2026-12-11 예산안 심의 예정(2026-12-09 확인). 본예산 제출안은 최종 의결 결과가 아닙니다.");
+   for(const p of regionBudget.programs)fiscalBody.push("공식 제출안 참고: "+p.name+" "+fmt(p.amountEok)+"억 원 ("+(p.amountKind==="increase-not-total"?"증액분, 총액 아님":p.amountKind==="bundled-proposal"?"복합 항목 제출 편성액":"제출 편성액")+", 2027회계연도, "+regionBudget.publishedAt+" 발표, "+p.sourceSection+", 연결 ID "+p.id+", 확인 질문 "+p.questionRefs.join("·")+"). 발표 원문 직접 전사; 공식 세부사업 코드·초등 배정분·의결액·실제 집행·비교집단·분모 미제공 또는 해당 없음. 사업 간 합계 산출 보류."+(p.scopeNote?" "+p.scopeNote+".":""));
+   fiscalBody.push("의결 확인: "+regionBudget.decisionNote+" 기준 "+regionBudget.decisionDate+" 예정("+regionBudget.checkedAt+" 확인). 본예산 제출안은 최종 의결 결과가 아닙니다.");
   }
   r.sections.splice(1,0,section("공식 재원 근거와 지원 수요 연결",fiscalBody));
   const priorityRole={office:"교육지원청: 실제 긴급 보호 요청은 기존 공식 보호 경로로 연결하고 확인된 지원 공백은 담당자·가용자원·처리시한을 협의합니다.",province:"교육청: 지원청별 확인된 공백과 접근성·대체 가능 인력을 검토하여 지원·인사·예산 배분을 조정합니다.",ministry:"교육부: 현행 법령·지침의 지원 사각지대 및 검증된 현장 실행 장애를 점검하고 독립 시범사업에서 개선효과를 평가합니다.",national:"국가: 공개 가능한 집계에서 지역 간 지원 접근성·지속적인 개선 효과를 비교하고 제도·재정 환류에 활용합니다."}[r.level];
