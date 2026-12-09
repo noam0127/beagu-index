@@ -261,3 +261,35 @@ assert.equal(pilot.affiliations.length,0);
 assert.equal(pilot.boundaries.length,0);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Ulsan/Jeonbuk verified terms and dated acting observations, gaps preserved and roster isolated');
+
+const seoulDaejeonChungnam=[
+ {province:'서울',seat:'sl-superintendent',expected:{2023:['조희연'],2024:['조희연','설세훈','정근식'],2025:['정근식'],2026:['정근식','정근식']}},
+ {province:'대전',seat:'dj-superintendent',expected:{2023:['설동호'],2024:['설동호'],2025:['설동호'],2026:['설동호','오석진']}},
+ {province:'충남',seat:'cn-superintendent',expected:{2023:['김지철'],2024:['김지철'],2025:['김지철'],2026:['김지철','이병도']}}
+];
+for(const g of seoulDaejeonChungnam){
+ const rows=schoolDirectory.rows.filter(r=>r[2]===g.province&&r[3]&&r[3]!=='교육부');
+ assert.ok(rows.length>0);
+ for(const y of [2023,2024,2025,2026]){
+  assert.deepEqual(p.history(g.seat,y).map(t=>t.name),g.expected[y]);
+  for(const row of rows){
+   const found=p.historyForSchool(row[0],y).filter(x=>x.term.role==='superintendent');
+   assert.deepEqual(found.map(x=>x.term.name),g.expected[y]);
+   assert.ok(found.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+ }
+ assert.equal(p.history(g.seat,2026).at(-1).start,'2026-07-01');
+ assert.equal(p.history(g.seat,2026).at(-1).end_exclusive,null);
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id===g.seat));
+ assert.ok(!p.historyForSchool(overseas[0],2026).some(x=>x.term.seat_id===g.seat));
+}
+const sl2024=p.history('sl-superintendent',2024);
+assert.deepEqual(sl2024.map(t=>[t.start,t.end_exclusive,t.occupancy]),[['2022-07-01','2024-08-29','INCUMBENT'],['2024-08-29','2024-10-17','ACTING'],['2024-10-17','2026-07-01','INCUMBENT']]);
+assert.ok(sl2024[0].transition_note.includes('당일 중'));
+assert.equal(sl2024[1].status,'REPORTED_OFFICIAL_EVENT_VERIFIED');
+const reported=pilot.terms.find(t=>t.id==='cn-superintendent-19');
+assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t===reported?{...t,confirmation_source:undefined}:t)},metrics),/INVALID_OFFICE_TERM/);
+assert.throws(()=>create({...fixture,terms:[{...fixture.terms[0],status:'REPORTED_OFFICIAL_EVENT_VERIFIED',confirmation_source:src}]},metrics),/INVALID_OFFICE_TERM/);
+assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Seoul/Daejeon/Chungnam verified tenure and reported event provenance, partial-day transition and no inferred party');

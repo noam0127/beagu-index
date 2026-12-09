@@ -63,9 +63,9 @@
  function officeIndex(i){
   if(!officePending){
    const load=root.BeaguCreatePublicOfficeIndex?Promise.resolve():new Promise((resolve,reject)=>{
-    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev15';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
+    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev16';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
    });
-   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev15',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
+   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev16',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
   }
   return officePending;
  }
@@ -89,8 +89,9 @@
      const li=node('li'),end=t.end_exclusive?new Date(Date.parse(t.end_exclusive)-86400000).toISOString().slice(0,10):'종료 미확인';
      li.append(node('strong',(scope_basis==='NATIONAL_INSTITUTION'?'국가 · ':'')+t.office_label+' · '+(t.name??'공석')+(t.occupancy==='ACTING'?' (대행)':'')),node('p',t.start+' ~ '+end+' · 확인 기준 '+t.checked_at,'metric-note'));
      if(t.authority_suspended_on&&t.termination_event_on)li.append(node('p','법적 재임기간 · '+t.authority_suspended_on+' 권한행사 정지 · '+t.termination_event_on+' 파면(당일 중 종료). 권한대행은 별도 공식 확인 기록.','metric-note'));
-     const source=node('a','공식 출처');source.href=t.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);
-     if(t.confirmation_source&&/^https:\/\/[^\s]+$/.test(t.confirmation_source)){const confirmed=node('a','최근 재직 확인 출처');confirmed.href=t.confirmation_source;confirmed.target='_blank';confirmed.rel='noopener noreferrer';li.append(confirmed);}
+     if(t.transition_note)li.append(node('p',t.transition_note,'metric-note'));
+     const source=node('a',t.status==='REPORTED_OFFICIAL_EVENT_VERIFIED'?'취임·재임 확인 보도':'공식 출처');source.href=t.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);
+     if(t.confirmation_source&&/^https:\/\/[^\s]+$/.test(t.confirmation_source)){const confirmed=node('a','추가 확인 출처');confirmed.href=t.confirmation_source;confirmed.target='_blank';confirmed.rel='noopener noreferrer';li.append(confirmed);}
      for(const a of affiliations){
       const b=button(a.party_label,()=>showPartyChoices(chooser,office,a,role=>draw(i,id,metric,year,{kind:'party',level:'region',party:a,role,officeModel:office,returnScope:scope}),b));
       const affiliationSource=node('a','소속 공식 출처');affiliationSource.href=a.source;affiliationSource.target='_blank';affiliationSource.rel='noopener noreferrer';

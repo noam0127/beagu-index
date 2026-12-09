@@ -15,7 +15,8 @@
     "2026-12-09 경기·제주·경남 교육청 공식 역대교육감 기록으로 2022~2026 정식 재임 6구간 추가. 경남 박종훈의 제16~18대 연속 기록 중 제18대 시작일은 교육청 연혁으로 별도 대조. 현직 확인은 기존 협의회 조회와 일치. 법정 학교 관할 및 선거구, 소속 정당 확인과 별개.",
     "세종교육청 연혁의 제5대 강미애 2026-07-01 취임을 공식 현직 명단과 교차 확인. 제4대 최교진의 2022-07-01 취임은 확인했으나 정확한 이임일 미확인으로 전체 구간 미등록; 2025-01-24 공식 영상 게시일, 천범산 권한대행 2025-09-18 공식 행사 보도, 구연희 권한대행 2025-12-31 공식 영상 게시일만 별도 기록. 부교육감 취임·이임일을 권한대행 기간으로 추정하지 않음. 현재 공개 명부 지역 맥락이며 역사적 법정 학교 관할 아님.",
     "인천·충북·경북 교육청 공식 역대교육감·연혁 및 2022/2026 취임 자료와 현재 협의회 명단 대조. 동일 인물 연임도 2026-07-01 경계에서 별도 정식 임기로 등록(2022-07-01~2026-06-30 및 2026-07-01~확인일). 종료일 미확인인 현임의 미래 임기 보장 아님. 군위군 2023-07-01 대구 편입 등 법정 관할 변경은 미매핑이며 현재 명부의 지역 맥락만 표시한다. 당적·과거 법정 관할·선거구는 추정하지 않는다.",
-    "울산 교육청 공식 2023-04-06 취임·2026-06-30 퇴임·2026-07-01 취임 기록, 전북 공식 역대 교육감 및 연혁에서 2022-07-01~2025-06-26 서거석 및 2026-07-01 천호성 취임 확인. 권한대행은 울산 최성부 2023-03-29·04-03, 전북 유정기 2025-08-21·2026-06-05 공식 날짜별 확인만 추가. 전체 대행 시작·종료 구간은 확정하지 않음. 시점별 법정 학교 관할이나 당적은 추정하지 않음."
+    "울산 교육청 공식 2023-04-06 취임·2026-06-30 퇴임·2026-07-01 취임 기록, 전북 공식 역대 교육감 및 연혁에서 2022-07-01~2025-06-26 서거석 및 2026-07-01 천호성 취임 확인. 권한대행은 울산 최성부 2023-03-29·04-03, 전북 유정기 2025-08-21·2026-06-05 공식 날짜별 확인만 추가. 전체 대행 시작·종료 구간은 확정하지 않음. 시점별 법정 학교 관할이나 당적은 추정하지 않음.",
+    "서울·대전·충남의 2023~2026 관련 재임구간 8건 추가(정식 7, 권한대행 1). 서울교육청 연혁 및 대법원 2024-08-29 공식 기록과 당시 보도를 대조. 서울 조희연의 종료일 당일 중 변경은 날짜 단위 모델에서 2024-08-29 권한대행 시작으로 구분하고 실제 당일 일부 재직을 transition_note에 명시. 2026년 정근식 재임 시작일과 설세훈 대행, 대전·충남 시작일은 취임·퇴임 보도 근거로 구분(REPORTED_OFFICIAL_EVENT_VERIFIED), 직접 공식 역대 명부 확인과 혼동하지 않음. 전임 퇴임식 날짜와 임기 종료일 구별. 해당 근거 유형은 교육감에만 허용하며 정당 집계·당적·법정 학교 관할 근거로 사용하지 않음."
   ],
   "terms": [
     {
@@ -414,6 +415,119 @@
       "occupancy": "INCUMBENT",
       "status": "OFFICIAL_VERIFIED",
       "checked_at": "2026-12-09"
+    },
+    {
+      "id": "sl-superintendent-22",
+      "seat_id": "sl-superintendent",
+      "name": "조희연",
+      "start": "2022-07-01",
+      "end_exclusive": "2024-08-29",
+      "source": "https://jungwon.sen.go.kr/fus/page/history.do",
+      "confirmation_source": "https://www.scourt.go.kr/portal/news/NewsViewAction.work?gubun=6&searchOption=&searchWord=&seqnum=2686",
+      "transition_note": "2024-08-29 당일 중 교육감직 종료. 날짜 단위 집계는 같은 날짜 권한대행 구간과 중복되지 않도록 처리.",
+      "occupancy": "INCUMBENT",
+      "office_label": "서울특별시교육감",
+      "role": "superintendent",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "sl-superintendent-acting-2024",
+      "seat_id": "sl-superintendent",
+      "name": "설세훈",
+      "start": "2024-08-29",
+      "end_exclusive": "2024-10-17",
+      "source": "https://www.yna.co.kr/view/AKR20240829113500530",
+      "confirmation_source": "https://jungwon.sen.go.kr/fus/page/history.do",
+      "occupancy": "ACTING",
+      "office_label": "서울특별시교육감",
+      "role": "superintendent",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "sl-superintendent-23",
+      "seat_id": "sl-superintendent",
+      "name": "정근식",
+      "start": "2024-10-17",
+      "end_exclusive": "2026-07-01",
+      "source": "https://jungwon.sen.go.kr/fus/page/history.do",
+      "confirmation_source": "https://www.yna.co.kr/view/AKR20240829113500530",
+      "occupancy": "INCUMBENT",
+      "office_label": "서울특별시교육감",
+      "role": "superintendent",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "sl-superintendent-24",
+      "seat_id": "sl-superintendent",
+      "name": "정근식",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://www.yna.co.kr/amp/view/AKR20260630159751530",
+      "confirmation_source": "https://snu.ac.kr/snunow/press?bbsidx=175454&md=v",
+      "office_label": "서울특별시교육감",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "dj-superintendent-11",
+      "seat_id": "dj-superintendent",
+      "name": "설동호",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "source": "https://www.yna.co.kr/view/AKR20220701078800063",
+      "confirmation_source": "https://www.yna.co.kr/view/AKR20260629105100063",
+      "office_label": "대전광역시교육감",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "dj-superintendent-12",
+      "seat_id": "dj-superintendent",
+      "name": "오석진",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://www.yna.co.kr/view/AKR20260701178400063",
+      "confirmation_source": "https://www.dje.go.kr/main.do",
+      "office_label": "대전광역시교육감",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "cn-superintendent-18",
+      "seat_id": "cn-superintendent",
+      "name": "김지철",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "source": "https://www.yna.co.kr/view/AKR20220704135800063",
+      "confirmation_source": "https://www.yna.co.kr/amp/view/AKR20260629131700063",
+      "office_label": "충청남도교육감",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "cn-superintendent-19",
+      "seat_id": "cn-superintendent",
+      "name": "이병도",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://www.yna.co.kr/view/AKR20260701158300063",
+      "confirmation_source": "https://news.cne.go.kr/news/main.do?s=news",
+      "office_label": "충청남도교육감",
+      "role": "superintendent",
+      "occupancy": "INCUMBENT",
+      "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
+      "checked_at": "2026-12-09"
     }
   ],
   "affiliations": [],
@@ -488,6 +602,21 @@
     {
       "seat_id": "jb-superintendent",
       "province": "전북",
+      "office": null
+    },
+    {
+      "seat_id": "sl-superintendent",
+      "province": "서울",
+      "office": null
+    },
+    {
+      "seat_id": "dj-superintendent",
+      "province": "대전",
+      "office": null
+    },
+    {
+      "seat_id": "cn-superintendent",
+      "province": "충남",
       "office": null
     }
   ],
