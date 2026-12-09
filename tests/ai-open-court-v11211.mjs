@@ -47,8 +47,8 @@ async function exercise(fails,question='features'){
  await handler();
  assert.equal(output.hidden,false);
  assert.ok(output.value.includes(policy1));assert.ok(output.value.includes(policy2));if(question==='features')assert.match(output.value,/학교의 특징/);assert.match(output.value,/대상 학교: 테스트초등학교/);assert.match(output.value,/school_id=1234567/);
- assert.match(output.value,/대표성의 한계/);
- if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.20.14')>=0){assert.ok(output.value.endsWith("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요."));assert.equal(output.value.split("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.").length,2);}
+ assert.match(output.value,/대표성의 한계/);assert.ok(output.value.includes('[상담 완료 후 · 배구지수에서 이어가기]'));assert.match(output.value,/선생님께 추천하는 다음 이야기/);
+ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.20.14')>=0){assert.ok(output.value.includes("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요."));assert.equal(output.value.split("분석 결과를 글로만 설명하지 말고, 그래프·차트·표·도형·다이어그램·인포그래픽 등 적절한 시각화 자료로도 나타내 주세요. 주요 수치와 비교 결과, 연도별 변화 및 특징을 한눈에 이해할 수 있도록 구성하고, 확인되지 않은 수치는 임의로 생성하지 마세요.").length,2);}
  if(fails){assert.equal(selected,true);assert.match(status.textContent,/직접 복사/);}else{assert.equal(copied,output.value);assert.match(status.textContent,/복사되었습니다/);}
 }
 for(const question of ['features','fit','compare','history']){await exercise(false,question);await exercise(true,question);}
@@ -74,7 +74,7 @@ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.29.
  state.authLevel=1;api.updateCompareAi();await api.copyCompareAi();assert.equal(copied,'');
  state.authLevel=2;state.authEpoch++;api.updateCompareAi();assert.equal($('compareAiHandoff').hidden,false);assert.match($('compareAiCopyHint').textContent,/2개 학교/);
  api.updateCompareAi(true);assert.match($('compareAiCopyHint').textContent,/가람초등학교 2026년: 세부 조사자료 확인/);assert.match($('compareAiCopyHint').textContent,/나래초등학교 2026년: 조사자료 미확인/);
- await api.copyCompareAi();assert.match(copied,/값 A/);assert.match(copied,/교직문화 궁합 점수·순위를 보류/);const payload=JSON.parse(copied.split('===== 비교 데이터 (값 배열은 비교 대상 순서와 일치) =====\n')[1]);assert.equal(payload.비교대상[0].조사자료_확인상태,'세부 조사자료 확인');assert.equal(payload.비교대상[1].조사자료_확인상태,'조사자료 미확인');assert.equal(payload.비교항목.find(x=>x.항목==='학생 수').자료종류,'공식 학교정보');assert.doesNotMatch(copied,/SECRET|Q31 · 비공개|Q50 · 비공개|Q51 · 비공개/);assert.match($('compareAiStatus').textContent,/복사했습니다/);
+ await api.copyCompareAi();assert.match(copied,/값 A/);assert.ok(copied.includes('[상담 완료 후 · 배구지수에서 이어가기]'));assert.match(copied,/교직문화 궁합 점수·순위를 보류/);const payload=JSON.parse(copied.split('===== 비교 데이터 (값 배열은 비교 대상 순서와 일치) =====\n')[1]);assert.equal(payload.비교대상[0].조사자료_확인상태,'세부 조사자료 확인');assert.equal(payload.비교대상[1].조사자료_확인상태,'조사자료 미확인');assert.equal(payload.비교항목.find(x=>x.항목==='학생 수').자료종류,'공식 학교정보');assert.doesNotMatch(copied,/SECRET|Q31 · 비공개|Q50 · 비공개|Q51 · 비공개/);assert.match($('compareAiStatus').textContent,/복사했습니다/);
  api.updateCompareAi();assert.match($('compareAiStatus').textContent,/복사했습니다/);
  fail=true;await api.copyCompareAi();assert.equal($('compareAiFallback').hidden,false);assert.equal($('compareAiFallback').selected,true);
  stored='other';api.updateCompareAi();assert.equal($('compareAiFallback').value,'');assert.equal($('compareAiHandoff').hidden,true);
@@ -82,3 +82,19 @@ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.29.
  state.selected=[{id:'1111111',year:2026},{id:'1111111',year:2025}];api.updateCompareAi();assert.match($('compareAiCopyHint').textContent,/1개 학교\(2개 학교·연도 조합\)/);
  console.log('PASS personalized comparison: level gate, stored-token revocation, selection count, clipboard success/fallback, private questions, loading/error and stable status');
 }
+
+// Keep identical fixed follow-up rules across the three prompt producers.
+const returnBlocks=['school-report.html','js/statistics-compare.js','js/beagu-ai-questions-v1.js'].map(path=>{
+ const source=read(path),marker='[상담 완료 후 · 배구지수에서 이어가기]';
+ assert.equal(source.split(marker).length,2,path);
+ const match=source.slice(source.indexOf(marker)-1).match(/^"(?:[^"\\]|\\.)*"/);
+ assert.ok(match,path);return JSON.parse(match[0]);
+});
+assert.equal(new Set(returnBlocks).size,1);
+const returnBlock=returnBlocks[0];
+for(const phrase of ['첫 메뉴 안내','중간 응답에는 추천을 붙이지 마세요','Markdown 링크','실제 인간용 공개','개인정보','인증코드','기존 인증 및 공개 정책','게임 트로피·포인트와 교직문화 조사 점수는 별개','자발적'])assert.ok(returnBlock.includes(phrase),phrase);
+for(const path of ['school-report.html','search.html','statistics.html','survey.html','culture-reports.html','work-environment.html','school-mbti.html','games.html','teacher-volleyball.html','challenge.html','ai-guide.html','teacher-transfer.html','democratic-culture.html','research.html']){assert.ok(returnBlock.includes('https://baeguindex.com/'+path));assert.ok(read(path).length>0,path);}
+assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-region-stories'));
+assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-history'));
+assert.match(read('statistics.html'),/statistics-compare\.js\?v=auth20261208recovery-ai-return1/);
+console.log('PASS personalized return-link instructions: shared rule, existing route files, opt-out, privacy and cache key');
