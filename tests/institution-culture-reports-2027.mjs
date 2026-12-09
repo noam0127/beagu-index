@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -204,4 +204,42 @@ for(const level of ['school','office','province','ministry','national']){
  assert.ok(rendered.includes('id="source-M8"')&&rendered.includes('href="#source-M8"'));
 }
 // RESOURCE_PLAN_CONTRACT_END
+
+// PRIORITY_PROTOCOL_CONTRACT_START
+for(const r of built.reports){
+ if(r.level==='school'){
+  const p=r.improvementPlan.priorityProtocol;
+  assert.equal(p.schoolCode,r.schoolCode);
+  assert.equal(p.status,'unassessed');
+  assert.equal(p.observedSchoolRisk,null);
+  assert.equal(p.metricBaseline,null);
+  assert.ok(Object.values(p.inputs).every(v=>v===null));
+  assert.equal(new Set(p.stages.map(s=>s.id)).size,5);
+  assert.ok(p.sourceRefs.every(id=>r.numericProvenance.catalog[id]));
+  assert.equal(p.sourceRefs.includes('M9'),r.region!=='재외한국학교');
+  const sect=r.sections.find(s=>s.heading==='긴급성·중요도에 따른 조건부 대응');
+  assert.ok(sect&&sect.provenance.every(p=>p.kind==='proposal'&&p.sourceRefs.includes('M3')));
+ }else{
+  const p=r.bottomUpActionSummary.priorityPlanning;
+  assert.equal(p.protocolSchools,r.bottomUpActionSummary.schools);
+  assert.equal(p.unassessedSchools,p.protocolSchools);
+  assert.equal(p.actualUrgentSchools,null);
+  assert.equal(p.actualSupportGapSchools,null);
+  const sect=r.sections.find(s=>s.heading==='하위 학교 우선지원 판단과 보호 환류');
+  assert.ok(sect&&sect.provenance[0].kind==='derived-proposal-count');
+ }
+}
+for(const [urgentSafetyConcern,verifiedSupportGap,verifiedRecurringBarrier,expected] of [
+ [true,null,null,'immediate-protection-route'],[null,true,true,'unassessed'],
+ [false,true,null,'priority-support-review'],[false,null,true,'unassessed'],
+ [false,false,true,'planned-improvement'],[false,false,null,'unassessed'],
+ [false,false,false,'routine-monitoring'],[null,null,null,'unassessed']
+])assert.equal(classifySupportPriority({urgentSafetyConcern,verifiedSupportGap,verifiedRecurringBarrier}),expected);
+assert.throws(()=>classifySupportPriority({urgentSafetyConcern:0,verifiedSupportGap:false,verifiedRecurringBarrier:false}),/PRIORITY_INPUT_INVALID/);
+for(const level of ['school','office','province','ministry','national']){
+ const r=built.reports.find(r=>r.level===level&&r.region!=='재외한국학교');
+ const rendered=html(r);
+ assert.ok(rendered.includes('id="source-M9"')&&rendered.includes('href="#source-M9"'));
+}
+// PRIORITY_PROTOCOL_CONTRACT_END
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
