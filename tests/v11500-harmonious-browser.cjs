@@ -382,6 +382,25 @@ const server=http.createServer((req,res)=>{
     await page.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
     await page.locator('#mainContent').waitFor({state:'visible'});
     strictAssert.equal(await page.locator('#schoolName').innerText(),'검증초등학교');
+    strictAssert.equal(await page.locator('#schoolAddress').isVisible(),true,'public school address is visible');
+    strictAssert.equal(await page.locator('#schoolAddress').innerText(),'부산');
+    const cardAddressCases=await page.evaluate(()=>{
+     const api=window.BeaguSchoolSearchCard,results=[];
+     for(const level of [0,1,2])for(const sortBy of ['school_name','address','address_asc','address_desc'])for(const address of ['검증로 123','']){
+      const school={school_id:'7003900',school_name:'검증초등학교',support_office:'동래교육지원청',address};
+      const percentile=document.createElement('div');percentile.className='percentile-panel';
+      const {card}=api.createCard(school,{level,sortBy,percentile});
+      const meta=card.querySelector('.school-meta').textContent,primary=card.querySelector('.school-sort-primary-value')?.textContent??null;
+      results.push({level,sortBy,address,meta,primary});
+     }
+     return results;
+    });
+    for(const c of cardAddressCases){
+     const addressSort=c.sortBy.startsWith('address');
+     strictAssert.ok(c.meta.includes('동래교육지원청'),'education office is preserved');
+     strictAssert.equal(c.meta.includes('검증로 123'),!addressSort&&!!c.address,'header address appears only outside address sort');
+     strictAssert.equal(c.primary,addressSort?(c.address||'자료 없음'):null,'address sort primary or missing marker is preserved');
+    }
      if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.34.11.01')>=0){
       const trophy=page.locator('#reportExperienceLink');await trophy.waitFor({state:'visible'});
       strictAssert.equal(await trophy.textContent(),'트로피받기');
@@ -498,6 +517,8 @@ const server=http.createServer((req,res)=>{
      await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').waitFor({state:'visible',timeout:15000});
      await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({state:'attached',timeout:15000});
      await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'attached'});
+     strictAssert.equal(await p.locator('#schoolAddress').isVisible(),true,'authenticated school address is visible');
+     strictAssert.equal(await p.locator('#schoolAddress').innerText(),'부산');
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      strictAssert.deepEqual(await p.locator('#reportDetailJumps a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools']);

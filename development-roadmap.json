@@ -4850,6 +4850,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 218,
+      "version": "v1.34.14.04",
+      "name": "주소를 한 번만 읽는 코트",
+      "scope": "주소를 한 번만 읽는 코트 · 주소 정렬 학교카드의 중복 주소 제거 · 학교상세 주소 복원 · 기존 교육지원청·정렬·권한·비교 기능 유지",
+      "scope_type": "school-address-presentation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0601-v1341404",
+      "baseline_sha": "89f0414f48129e9a196a93d22876e19e58393940",
+      "dependencies": [
+        "v1.34.14.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

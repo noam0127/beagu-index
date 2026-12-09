@@ -26,11 +26,11 @@
   });
   return flag;
  }
- function addHeader(card,school){
+ function addHeader(card,school,showAddress=true){
   const name=school.school_name||'학교명 없음';
   const meta=el('div','school-meta');
   meta.append(document.createTextNode(String(school.support_office||'교육지원청 정보 없음')));
-  if(school.address){
+  if(showAddress&&school.address){
    meta.append(document.createElement('br'),document.createTextNode(String(school.address)));
   }
   const nameHeading=el('div','school-name');
@@ -252,7 +252,8 @@
   const card=el('article','school-card school-glory-card');
   card.dataset.schoolId=String(school.school_id);
   card.dataset.accessLevel=String(level);
-  addHeader(card,school);
+  const sortKey=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
+  addHeader(card,school,sortKey!=='address');
   addSortPrimary(card,school,sortBy,level);
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile);
