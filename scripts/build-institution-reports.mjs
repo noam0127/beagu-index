@@ -154,6 +154,17 @@ export function calculateSupportHours(input){
  if(!Number.isFinite(requiredHours))throw Error("SUPPORT_INPUT_INVALID");
  return {status:"calculated",requiredHours,gapHours:Math.max(0,requiredHours-existingSupportHours)};
 }
+
+export function calculateSupportBudget(input){
+ if(!input||!["weeklyGapHours","weeks","hourlyRate","otherCosts"].every(k=>Object.hasOwn(input,k)))throw Error("SUPPORT_BUDGET_INPUT_INVALID");
+ const {weeklyGapHours,weeks,hourlyRate,otherCosts}=input;
+ if(![weeklyGapHours,weeks,hourlyRate,otherCosts].every(x=>x===null||(typeof x==="number"&&Number.isFinite(x)&&x>=0)))throw Error("SUPPORT_BUDGET_INPUT_INVALID");
+ if([weeklyGapHours,weeks,hourlyRate,otherCosts].some(x=>x===null))return {status:"unmeasured",budget:null};
+ const budget=weeklyGapHours*weeks*hourlyRate+otherCosts;
+ if(!Number.isFinite(budget))throw Error("SUPPORT_BUDGET_INPUT_INVALID");
+ return {status:"calculated",budget};
+}
+
 export function buildSupportResourcePlan(s,readiness){
  if(!readiness||readiness.schoolCode!==s.id)throw Error("SUPPORT_READINESS_MISMATCH");
  const band=readiness.staffing.band;
@@ -165,7 +176,7 @@ export function buildSupportResourcePlan(s,readiness){
  }[band];
  if(!definitions)throw Error("SUPPORT_BAND_INVALID");
  const resources=definitions.resources.map(name=>({name,eventsPerWeek:null,minutesPerEvent:null,existingSupportHours:null,...calculateSupportHours({eventsPerWeek:null,minutesPerEvent:null,existingSupportHours:null}),sourceRefs:["E","M8"]}));
- return {schema:"beagu.school-support-resource-plan.v1",schoolCode:s.id,band,status:"proposed-unmeasured",owner:definitions.owner,route:definitions.route,resources,method:"주당 필요 지원시간 = 주당 처리 횟수 × 건당 평균 지원 소요시간(분) ÷ 60; 미충족 지원시간 = max(0, 필요시간 - 해당 학교에 실제 확보된 지원시간). 학교가 확인한 같은 업무·기간의 값만 사용.",budgetMethod:"검증된 미충족 지원시간 × 공식 적용 인건비 단가 + 확인된 이동·공동운영 비용. 단가·실행 주수·수요가 미확인되면 금액은 산출하지 않음.",baselineStatus:"실측 기초선·단가·지원확보 시간 미제공",estimatedHours:null,estimatedBudget:null,constraint:definitions.constraint,days30:"업무 종류별 실제 처리 빈도·소요시간·확보된 대체지원 시간을 비식별 집계.",days90:"지원기관과 공동 지원 범위·담당·일정·중복 배정 방지를 합의하고 시범 실시.",days365:"실제 지원시간·이동시간·잔여 업무 및 미해결 요청을 점검하고 다음 학년도 자원 계획으로 환류.",kpi:"검증된 지원 이행시간 / 합의된 지원 예정시간(분모 0·결측 시 보류); 지원 전후 실제 행정 소요시간.",sourceRefs:["B","E","M8"]};
+ return {schema:"beagu.school-support-resource-plan.v1",schoolCode:s.id,band,status:"proposed-unmeasured",owner:definitions.owner,route:definitions.route,resources,method:"주당 필요 지원시간 = 주당 처리 횟수 × 건당 평균 지원 소요시간(분) ÷ 60; 미충족 지원시간 = max(0, 필요시간 - 해당 학교에 실제 확보된 지원시간). 학교가 확인한 같은 업무·기간의 값만 사용.",budgetMethod:"검증된 주당 미충족 지원시간 × 해당 사업 실행 주수 × 공식 적용 시간당 인건비 단가 + 해당 사업 기간에 확인된 이동·공동운영 비용. 단가·실행 주수·수요가 미확인되면 금액은 산출하지 않음.",baselineStatus:"실측 기초선·단가·지원확보 시간 미제공",estimatedHours:null,estimatedBudget:null,budgetInputs:{weeklyGapHours:null,weeks:null,hourlyRate:null,otherCosts:null},budgetCalculation:calculateSupportBudget({weeklyGapHours:null,weeks:null,hourlyRate:null,otherCosts:null}),constraint:definitions.constraint,days30:"업무 종류별 실제 처리 빈도·소요시간·확보된 대체지원 시간을 비식별 집계.",days90:"지원기관과 공동 지원 범위·담당·일정·중복 배정 방지를 합의하고 시범 실시.",days365:"실제 지원시간·이동시간·잔여 업무 및 미해결 요청을 점검하고 다음 학년도 자원 계획으로 환류.",kpi:"검증된 지원 이행시간 / 합의된 지원 예정시간(분모 0·결측 시 보류); 지원 전후 실제 행정 소요시간.",sourceRefs:["B","E","M8"]};
 }
 
 export function buildSchoolActionPlan(s){
