@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.14.03",
-  "name": "정확히 살피는 코트",
-  "summary": "정확히 살피는 코트 · 관리자 방문 저장 기록과 오늘·7일 방문 현황 개선 · 추천링크 체크인·제출 처리 참고 비율 · 기존 인증과 수집·승급 유지",
-  "branch": "release/central-0611-v1341403",
+  "version": "v1.34.14.04",
+  "name": "주소를 한 번만 읽는 코트",
+  "summary": "주소를 한 번만 읽는 코트 · 주소 정렬 학교카드의 중복 주소 제거 · 학교상세 주소 복원 · 기존 교육지원청·정렬·권한·비교 기능 유지",
+  "branch": "release/central-0601-v1341404",
   "baseline": {
-    "version": "v1.34.14.02",
-    "sha": "be7ea53a2c555c98b694b70beecf1184177a7b02"
+    "version": "v1.34.14.03",
+    "sha": "89f0414f48129e9a196a93d22876e19e58393940"
   },
-  "scope_type": "admin-visit-referral-read-only",
+  "scope_type": "school-address-presentation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
