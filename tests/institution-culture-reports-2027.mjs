@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]},'전북':{refs:['F20','F21'],amounts:[39,22,60]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]},'전북':{refs:['F20','F21'],amounts:[39,22,60]},'울산':{refs:['F22','F24','F23'],amounts:[17,41]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -435,6 +435,23 @@ for(const r of built.reports){
 for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
  const h=html(r);
  assert.ok(r.deliberativePlan.followup.entries.every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
+}
+
+
+const ulsanFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='울산');
+assert.deepEqual(ulsanFiscal.fiscalProposal.programs.map(p=>p.amountEok),[17,41]);
+assert.equal(ulsanFiscal.fiscalProposal.stage,'submitted-proposal');
+assert.equal(ulsanFiscal.fiscalProposal.decisionDate,'2026-12-11');
+assert.equal(ulsanFiscal.fiscalProposal.approvedAmount,null);
+assert.ok(ulsanFiscal.fiscalProposal.programs.every(p=>p.officialProgramCode===null));
+assert.ok(ulsanFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.filter(p=>p.kind==='official-budget-proposal').every(p=>p.sourceRefs.includes('F22')));
+assert.ok(html(ulsanFiscal).includes('17억 원')&&html(ulsanFiscal).includes('41억 원'));
+for(const r of fiscalSchools.filter(r=>r.region==='울산')){
+ const f=r.improvementPlan.fiscalContext;
+ assert.equal(f.schoolAllocation,null);assert.equal(f.schoolExpenditure,null);assert.equal(f.eligibilityStatus,'not-verified');
+ assert.ok(!JSON.stringify(f).includes('amountEok'));
+ assert.deepEqual(f.regionalReference.sourceRefs,['F22','F24','F23']);
+ assert.ok(f.regionalReference.programNames.includes('학교지원센터 운영'));
 }
 
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');

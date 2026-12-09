@@ -725,6 +725,32 @@ Object.assign(fiscalSources,{
     "limit": "예정 일정으로 최종 의결·수정 금액 확인 아님. 제목의 금액 오기와 본문을 구별하고 이 자료의 총액은 보고서 수치로 전재하지 않음."
   }
 });
+Object.assign(fiscalSources,{
+  "F22": {
+    "label": "울산광역시교육청 2027년도 예산안 발표",
+    "url": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261110173235066&q_bbsSn=1005",
+    "dataset": "2027 울산교육비특별회계 본예산 제출안 정책별 편성액",
+    "version": "2026-11-10 공식 발표 / 2026-12-09 공식 사이트 검색 색인 본문 확인",
+    "method": "공식 발표의 교육활동 보호 및 학교지원센터 항목 편성액(억원) 전사. 공식 세부 사업코드, 분자·분모, 표본 및 비교집단 미제공 또는 해당 없음.",
+    "limit": "제출안으로 최종 의결액 및 초등학교 배정·지원 자격·집행·실제 효과 미확인. 직접 페이지 열람 제한, 공식 검색 색인 본문 활용."
+  },
+  "F23": {
+    "label": "울산광역시교육감 2027년 본예산안 기자회견 전문",
+    "url": "https://use.go.kr/soe/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261110130836498&q_bbsSn=2448",
+    "dataset": "2027 본예산안 정책방향 및 학교지원·대체수업 지원 확대 계획",
+    "version": "2026-11-10 기자회견 / 2026-12-09 공식 사이트 검색 색인 본문 확인",
+    "method": "학교지원센터 편성액과 보결수업·교육활동 침해 교원 특별휴가 대체수업 시간강사 지원 확대 계획 확인. 개별 대체수업 사업액·대상·분모 미제공.",
+    "limit": "정책 발표이며 실제 지원 확대, 교원의 부담 경감, 학교별 예산 또는 인과효과를 입증하지 않음."
+  },
+  "F24": {
+    "label": "울산광역시의회 예산결산특별위원회 의안정보",
+    "url": "https://www.council.ulsan.kr/comm/sub/list.do?bbsId=bill&commCode=E011",
+    "dataset": "2027 교육비특별회계 예산안 의안번호 120",
+    "version": "2026-11-05 의안 제출 / 2026-12-09 조회(검색 색인 기준)",
+    "method": "의안 목록의 제출일과 본회의 처리결과 미기재 확인. 12월 11일 예정일은 F22 교육청 발표에 근거. 표본·분자·분모 해당 없음.",
+    "limit": "본회의 최종 의결 및 조정액 미확인; 목록 갱신 지연 가능."
+  }
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -1014,6 +1040,47 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "교직원 숙의 전용액이 아닌 복합 항목. 학교가 자발적으로 제안한 협의 의제와 사업 대상의 일치 여부를 확인하는 참고 경로이며 지원 또는 민주성 개선 효과를 보장하지 않음"
+    }
+  ]
+},
+{
+  "region": "울산",
+  "authority": "울산광역시교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-10",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F22",
+  "statusRef": "F24",
+  "reviewRef": "F23",
+  "reviewNote": "2026-11-10 기자회견에서 보결수업 및 교육활동 침해 교원 특별휴가 대체수업 시간강사 지원 확대 계획 확인. 개별 재원 및 실제 시행 미확인.",
+  "decisionDate": "2026-12-11",
+  "decisionNote": "11월 10일 교육청 공식 발표의 확정 예정일(의안정보 본회의 처리결과 미기재)",
+  "programs": [
+    {
+      "id": "US-2027-PROTECTION",
+      "sourceSection": "더 따뜻한 관계",
+      "name": "교육활동 보호",
+      "amountEok": 17,
+      "amountKind": "proposed-appropriation",
+      "questionRefs": [
+        "Q14"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "특별휴가 대체수업 시간강사 지원 확대 계획과 함께 지원 조건·대상·실제 대체시간을 확인. 해당 세부 사업액 또는 개별 학교 배정 미확인."
+    },
+    {
+      "id": "US-2027-SUPPORT",
+      "sourceSection": "더 가까운 행정",
+      "name": "학교지원센터 운영",
+      "amountEok": 41,
+      "amountKind": "proposed-appropriation",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "학교의 공동 업무·보결 및 행정지원 가능 여부를 확인할 참고 경로. 실제 학교별 지원시간, 이용 자격 및 업무경감 효과 미확인."
     }
   ]
 }];
