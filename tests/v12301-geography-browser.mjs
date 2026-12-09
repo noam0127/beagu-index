@@ -116,6 +116,9 @@ console.log('PASS Chromium/WebKit 390/1280 display and owner review submission')
 // Reuse the existing browser toolchain for the new candidate; no installation.
 if (fs.existsSync('tests/v12801-mbti-browser.mjs')) await import('./v12801-mbti-browser.mjs');
 
+// DEV-0612: actual Chromium/WebKit DOM, fixture API only.
+if (fs.existsSync('tests/school-discovery-browser.mjs')) await import('./school-discovery-browser.mjs');
+
 // Public-only comparison regression, using existing CI and committed fixtures.
 await import('./public-metric-drilldown-v1.cjs');
 await import('./public-metric-compare-v1.cjs');

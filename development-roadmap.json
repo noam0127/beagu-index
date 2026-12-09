@@ -4919,6 +4919,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 221,
+      "version": "v1.34.16",
+      "name": "닮은 학교를 찾아주는 코트",
+      "scope": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계 · 기존 자정 초기화·권한·공개 철회 보호 유지",
+      "scope_type": "school-discovery-protected-feed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-school-discovery-v13416",
+      "baseline_sha": "d52f7c05536ecefb51397e2c44dcb066f3e28735",
+      "dependencies": [
+        "v1.34.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

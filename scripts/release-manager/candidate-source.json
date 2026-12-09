@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.15",
-  "name": "다시 만나는 코트",
-  "summary": "다시 만나는 코트 · AI 상담 완료 후 관심사에 맞는 배구지수 기능 링크 추천 · 세 가지 상담 프롬프트 공통 안내 · 기존 권한·비공개 자료 보호 및 자발적 참여 유지",
-  "branch": "release/central-ai-return-v13415",
+  "version": "v1.34.16",
+  "name": "닮은 학교를 찾아주는 코트",
+  "summary": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계 · 기존 자정 초기화·권한·공개 철회 보호 유지",
+  "branch": "release/central-school-discovery-v13416",
   "baseline": {
-    "version": "v1.34.14.05",
-    "sha": "30f68c570811cf16f8160b6d1fd9226532cb3766"
+    "version": "v1.34.15",
+    "sha": "d52f7c05536ecefb51397e2c44dcb066f3e28735"
   },
-  "scope_type": "ai-return-links",
+  "scope_type": "school-discovery-protected-feed",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

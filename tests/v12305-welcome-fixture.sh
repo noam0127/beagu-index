@@ -51,3 +51,8 @@ if [[ -f tests/v12801-mbti-review-fixture.sql ]]; then
       tests/v12801-mbti-review-assertions.sql |
     docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres -d postgres
 fi
+
+# DEV-0612: same disposable PostgreSQL container, distinct synthetic database.
+discovery_db=discovery_fixture_v1
+docker exec "$container" createdb -h /var/run/postgresql -U postgres "$discovery_db"
+cat tests/school-discovery-fixture.sql docs/school-discovery-v1-candidate.sql tests/school-discovery-assertions.sql | docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres -d "$discovery_db"
