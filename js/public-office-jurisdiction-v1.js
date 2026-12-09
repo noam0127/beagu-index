@@ -19,6 +19,9 @@ function createPublicOfficeIndex(snapshot, metrics) {
   const through=snapshot.checked_through,terms=new Map(),bySeat=new Map(),aff=new Map(),boundaries=new Map();
   for(const t of snapshot.terms){
     if(!nonempty(t.id)||terms.has(t.id)||!nonempty(t.seat_id)||!allRoles.has(t.role)||!["INCUMBENT","ACTING","VACANT"].includes(t.occupancy)||(t.occupancy==="VACANT"?t.name!==null:!nonempty(t.name))||!nonempty(t.office_label)||!range(t)||t.start>through||!source(t.source)||!date(t.checked_at)||t.checked_at>through||t.checked_at<t.start||t.status!=="OFFICIAL_VERIFIED")fail("INVALID_OFFICE_TERM");
+    if(t.authority_suspended_on!==undefined||t.termination_event_on!==undefined){
+      if(t.role!=="president"||t.occupancy!=="INCUMBENT"||!date(t.authority_suspended_on)||!date(t.termination_event_on)||t.authority_suspended_on<t.start||t.authority_suspended_on>t.termination_event_on||t.termination_event_on>t.checked_at||t.end_exclusive!==new Date(Date.parse(t.termination_event_on)+86400000).toISOString().slice(0,10))fail("INVALID_AUTHORITY_TRANSITION");
+    }
     const peers=bySeat.get(t.seat_id)||[];
     if(peers.some(p=>p.role!==t.role||overlap(p,t)))fail("OVERLAPPING_OFFICE_TERMS");
     const copy=Object.freeze({...t});terms.set(t.id,copy);bySeat.set(t.seat_id,[...peers,copy]);

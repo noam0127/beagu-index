@@ -54,9 +54,9 @@ console.log('PASS #596 office dates, affiliation and boundary evidence, party re
 
 const ui=require('../js/public-metric-compare-v1.js');
 const names=y=>p.historyForSchool('7832070',y).map(x=>x.term.name);
-assert.deepEqual(names(2023),['김진태','신경호','정태범']);
-assert.deepEqual(names(2024),['김진태','신경호','정태범','김기현']);
-assert.deepEqual(names(2025),['김진태','신경호','김기현','이재명']);
+assert.deepEqual(names(2023),['김진태','신경호','정태범','윤석열']);
+assert.deepEqual(names(2024),['김진태','신경호','정태범','김기현','윤석열']);
+assert.deepEqual(names(2025),['김진태','신경호','김기현','윤석열','이재명']);
 assert.deepEqual(names(2026),['김진태','우상호','신경호','강삼영','김기현','강장혁','이재명']);
 assert.equal(p.historyForSchool('7832070',2026).find(x=>x.term.name==='강장혁').term.checked_at,'2026-11-27');
 assert.ok(p.historyForSchool('7832070',2026).every(x=>x.scope_basis===(x.term.role==='president'?'NATIONAL_INSTITUTION':'CURRENT_DIRECTORY_ONLY')));
@@ -77,13 +77,13 @@ assert.throws(()=>ui.partyRowsFor(scope,'private_answers',2026),/UNSUPPORTED/);
 assert.deepEqual(Object.keys(m.roles),['national_member','province_head','district_head','province_member','district_member']);
 console.log('PASS #596 pilot school institution history and shared party comparison adapter');
 
-assert.equal(p.history('kr-president',2024).length,0);
-assert.equal(p.history('kr-president',2025)[0].start,'2025-06-04');
+assert.equal(p.history('kr-president',2024)[0].name,'윤석열');
+assert.equal(p.history('kr-president',2025)[1].start,'2025-06-04');
 assert.equal(p.history('kr-president',2026)[0].checked_at,'2026-12-08');
-assert.deepEqual(p.observationsForSchool('7832070',2025).map(o=>o.name),['최교진']);
-assert.deepEqual(p.observationsForSchool('7832070',2026).map(o=>o.occupancy),['INCUMBENT','ACTING','ACTING']);
-assert.deepEqual(p.observationsForSchool(outsideSchool,2026).map(o=>o.observed_on),['2026-11-16','2026-11-26','2026-12-07']);
-assert.deepEqual(p.observationsForSchool('7832070',2024),[]);
+assert.deepEqual(p.observationsForSchool('7832070',2025).filter(o=>o.role==='education_minister'&&o.name==='최교진').map(o=>o.name),['최교진']);
+assert.deepEqual(p.observationsForSchool('7832070',2026).filter(o=>o.role==='education_minister').map(o=>o.occupancy),['INCUMBENT','ACTING','ACTING']);
+assert.deepEqual(p.observationsForSchool(outsideSchool,2026).filter(o=>o.role==='education_minister').map(o=>o.observed_on),['2026-11-16','2026-11-26','2026-12-07']);
+assert.equal(p.observationsForSchool('7832070',2024).filter(o=>o.role==='president'&&o.occupancy==='ACTING').length,2);
 assert.deepEqual(p.observationsForSchool('ZZZZZZZ',2026),[]);
 assert.throws(()=>p.observationsForSchool('7832070',2027),/UNSUPPORTED/);
 assert.throws(()=>create({...pilot,observations:[...pilot.observations,{...pilot.observations[0],id:'duplicate'}]},metrics),/DUPLICATE_OFFICE_OBSERVATION/);
@@ -91,3 +91,19 @@ assert.throws(()=>create({...pilot,observations:[{...pilot.observations[0],obser
 assert.throws(()=>create({...pilot,seat_scopes:[{seat_id:'gw-governor',nationwide:true,province:null,office:null}]},metrics),/INVALID_OFFICE_SCOPE/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 nationwide terms and exact-day official observations without party inference');
+
+const former=p.history('kr-president',2025)[0];
+assert.equal(former.authority_suspended_on,'2024-12-14');
+assert.equal(former.termination_event_on,'2025-04-04');
+assert.equal(former.end_exclusive,'2025-04-05');
+assert.deepEqual(p.history('kr-president',2025).map(t=>t.name),['윤석열','이재명']);
+assert.deepEqual(p.observationsForSchool('7832070',2025).filter(o=>o.role==='president').map(o=>o.name),['한덕수','한덕수','이주호','이주호']);
+assert.equal(p.observationsForSchool('7832070',2023).filter(o=>o.role==='national_education_member').length,3);
+assert.equal(p.observationsForSchool('7832070',2024).filter(o=>o.role==='national_education_member').length,3);
+assert.equal(p.observationsForSchool('7832070',2025).filter(o=>o.role==='assembly_education_member').length,6);
+assert.equal(p.observationsForSchool('7832070',2026).filter(o=>o.role==='national_education_member').length,2);
+assert.equal(p.observationsForSchool(outsideSchool,2025).length,p.observationsForSchool('7832070',2025).length);
+assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,termination_event_on:'2025-04-03'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
+assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,authority_suspended_on:'2025-04-06'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 historical national office, partial day and authority suspension, committee day evidence');

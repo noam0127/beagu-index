@@ -8,7 +8,8 @@
     "seat_scopes는 2026 공개 교육행정 명부 기준 기관 이력 조회 연결용이며 역대 학교 관할 또는 선거구를 보증하지 않는다.",
     "강삼영 2026-07-01 취임 일정 https://gwyged.gwe.go.kr/scheduleH/list.do 및 공식 교육감실 확인. 현직 확인 근거의 명시 날짜를 checked_at으로 보존.",
     "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음.",
-    "국가 기관 재임과 공식 확인일 단건을 분리한다. 단건 확인은 전체 임기 또는 현재 소속을 뜻하지 않는다. 대통령 취임일 및 최근 재직 확인: https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8. 장관 직무대행 전환일 및 이전 재임 종료일 미확인."
+    "국가 기관 재임과 공식 확인일 단건을 분리한다. 단건 확인은 전체 임기 또는 현재 소속을 뜻하지 않는다. 대통령 취임일 및 최근 재직 확인: https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8. 장관 직무대행 전환일 및 이전 재임 종료일 미확인.",
+    "대통령 법적 재임과 권한행사 정지를 구분: 헌재 2025헌라2에 따른 2024-12-14 권한행사 정지 및 2025-04-04 파면. 일 단위의 end_exclusive 2025-04-05는 파면 당일의 일부 재임 포함이며 하루 전체의 권한행사를 뜻하지 않는다. 권한대행·교육부·국교위·국회 교육위 공식 날짜별 명칭 확인은 임기 전체, 공식 당적 및 회의 실제 출석을 뜻하지 않는다."
   ],
   "terms": [
     {
@@ -115,6 +116,21 @@
       "checked_at": "2026-12-08",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://www.president.go.kr/briefings/mgdTvBz8"
+    },
+    {
+      "id": "kr-president-20",
+      "seat_id": "kr-president",
+      "role": "president",
+      "name": "윤석열",
+      "office_label": "대한민국 대통령",
+      "start": "2022-05-10",
+      "end_exclusive": "2025-04-05",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.ccourt.go.kr/site/kor/ex/bbs/View.do?bcIdx=4262238&cbIdx=1195",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "authority_suspended_on": "2024-12-14",
+      "termination_event_on": "2025-04-04"
     }
   ],
   "affiliations": [],
@@ -184,6 +200,303 @@
       "occupancy": "ACTING",
       "observed_on": "2026-12-07",
       "source": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156792598",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20241214",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-14",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148937485",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20241227",
+      "role": "president",
+      "name": "최상목",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-27",
+      "source": "https://m.korea.kr/news/policyNewsView.do?newsId=148937994",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250324",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-03-24",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148940895",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250501",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-01",
+      "source": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156687342",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250502",
+      "role": "president",
+      "name": "이주호",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-02",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148942747",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250528",
+      "role": "president",
+      "name": "이주호",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-28",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943779",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2023-09-26",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2023-09-26",
+      "source": "https://www.moe.go.kr/mnstrBoardView.do?boardID=430&boardSeq=96620&lev=0",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2024-09-11",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2024-09-11",
+      "source": "https://www.moe.go.kr/mnstrBoardView.do?boardID=430&boardSeq=101025&lev=0",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2025-01-13",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-01-13",
+      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=72729&boardSeq=102293&lev=0&m=020404&opType=N&page=1&s=moe&searchType=null&statusYN=W",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2025-05-28",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-05-28",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943779",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2023-01-17-0",
+      "role": "national_education_member",
+      "name": "이배용",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2023-01-17",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20240603130927540&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2023-01-17-1",
+      "role": "national_education_member",
+      "name": "김태준",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2023-01-17",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20240603130927540&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2023-01-17-2",
+      "role": "national_education_member",
+      "name": "정대화",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2023-01-17",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20240603130927540&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2024-12-27-0",
+      "role": "national_education_member",
+      "name": "이배용",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2024-12-27",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20241226195408178&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2024-12-27-1",
+      "role": "national_education_member",
+      "name": "김태준",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2024-12-27",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20241226195408178&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2024-12-27-2",
+      "role": "national_education_member",
+      "name": "정대화",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2024-12-27",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20241226195408178&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2025-09-19-0",
+      "role": "national_education_member",
+      "name": "차정인",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-09-19",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20250918174832735&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2025-09-19-1",
+      "role": "national_education_member",
+      "name": "김태준",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-09-19",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20250918174832735&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2025-09-19-2",
+      "role": "national_education_member",
+      "name": "정대화",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-09-19",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20250918174832735&q_bbsSn=1001",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2026-08-05-0",
+      "role": "national_education_member",
+      "name": "차정인",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-08-05",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260805160051409&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2026-08-20-lee",
+      "role": "national_education_member",
+      "name": "이광호",
+      "office_label": "국가교육위원회 상임위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-08-20",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260821082107887&q_bbsSn=1005",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-0",
+      "role": "assembly_education_member",
+      "name": "김영호",
+      "office_label": "국회 교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-1",
+      "role": "assembly_education_member",
+      "name": "고민정",
+      "office_label": "국회 교육위원회 간사",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-2",
+      "role": "assembly_education_member",
+      "name": "박성준",
+      "office_label": "국회 교육위원회 위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-3",
+      "role": "assembly_education_member",
+      "name": "김대식",
+      "office_label": "국회 교육위원회 위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-4",
+      "role": "assembly_education_member",
+      "name": "정성국",
+      "office_label": "국회 교육위원회 위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "assembly-edu-20251223-5",
+      "role": "assembly_education_member",
+      "name": "강경숙",
+      "office_label": "국회 교육위원회 위원",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
       "checked_at": "2026-12-09",
       "status": "OFFICIAL_DAY_VERIFIED"
     }
