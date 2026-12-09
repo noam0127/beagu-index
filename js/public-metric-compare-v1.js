@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  const labels=Object.freeze({student_count:'학생 수',teacher_total:'정교사 수',male_teacher_ratio:'남교사 비율',second_grade_teacher_ratio:'2급 정교사 비율'});
+ const sejong='세종특별자치시',noBasic='기초자치단체 없음 · 전체 학교';
  const years=[2023,2024,2025,2026],idOK=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
  const allowed=metric=>Object.prototype.hasOwnProperty.call(labels,metric);
  const valid=(metric,n)=>allowed(metric)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&(metric.endsWith('_ratio')?n<=100:Number.isSafeInteger(n));
@@ -9,7 +10,7 @@
  function child(scope,key){
   if(typeof key!=='string'||!key.trim())return null;
   if(scope.kind==='admin'){
-   if(scope.level==='province')return {kind:'admin',level:'district',province:key};
+   if(scope.level==='province')return key===sejong?{kind:'admin',level:'school',province:key,district:noBasic}:{kind:'admin',level:'district',province:key};
    if(scope.level==='district')return {kind:'admin',level:'school',province:scope.province,district:key};
    return null;
   }
@@ -37,7 +38,7 @@
  function index(){
   if(!pending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev4',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
+   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev5',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
   }
   return pending;
  }
@@ -63,7 +64,7 @@
   if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));
-  if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'district',province:scope.province}:{level:'office',province:scope.province})));
+  if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,isAdmin?child({kind:'admin',level:'province'},scope.province):{level:'office',province:scope.province})));
   if(scope.office||scope.district)nav.append(node('strong',scope.office||scope.district));
   const home=initial(school,kind);
   if(home.level==='school'&&(scope.level!=='school'||scope.province!==home.province||(isAdmin?scope.district!==home.district:scope.office!==home.office)))nav.append(button('우리 학교 관할',()=>draw(i,id,metric,year,home)));
@@ -90,7 +91,7 @@
   if(!data.rows.length)body.append(node('p','검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
-  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 시·군·자치구만 비교하며 일반구는 소속 시에 포함합니다. 2026년 12월 주소 기준이며 과거 관할 또는 선거구와 동일하지 않습니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
+  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 지역만 비교합니다. 일반구는 소속 시에 포함하며, 제주시·서귀포시는 기초자치단체가 아닌 행정시입니다. 세종은 기초자치단체 없이 전체 학교로 연결됩니다. 2026년 12월 주소 기준이며 과거 관할 또는 선거구와 동일하지 않습니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
   dialog.replaceChildren(h,body);
   if(focus==='year')y.focus();if(focus==='search')q.focus();if(focus==='sort')s.focus();if(focus==='more')dialog.querySelector('.metric-more')?.focus();
  }
