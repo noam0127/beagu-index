@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "scope": "PILOT_PARTIAL",
+  "checked_through": "2026-12-09",
+  "notes": [
+    "강원도청 공식 역대 도지사 재임 기록 시범. 시점별 법정 관할 및 소속 정당은 별도 검증 전 미연결.",
+    "당선 당시 정당은 재임 중 소속 확인과 다르므로 정당별 집계에 사용하지 않음."
+  ],
+  "terms": [
+    {
+      "id": "gw-governor-39",
+      "seat_id": "gw-governor",
+      "role": "province_head",
+      "name": "김진태",
+      "office_label": "강원 도지사",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "gw-governor-40",
+      "seat_id": "gw-governor",
+      "role": "province_head",
+      "name": "우상호",
+      "office_label": "강원특별자치도지사",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
+      "checked_at": "2026-12-09"
+    }
+  ],
+  "affiliations": [],
+  "boundaries": []
+}
