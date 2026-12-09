@@ -583,3 +583,25 @@ for(const level of ['school','office','province','ministry','national']){
   const r=built.reports.find(x=>x.level===level),h=html(r);
   assert.ok(h.includes('연도 간 비교 보호')&&h.includes('href="#source-V4"')&&h.includes('보고서 PDF 저장'));
  }
+
+
+ // PUBLIC_ACCESS_LEVEL_PLAN — no restricted report data or PDF implemented by this public builder.
+ for(const r of built.reports){
+  const p=r.accessPlan,h=html(r),s=r.sections.find(x=>x.heading==="열람 범위와 참여의 가치");
+  assert.equal(p.institutionScope,r.level);
+  assert.equal(p.publicationScope,"public-lv0");
+  assert.equal(p.currentView,"lv0");
+  assert.equal(p.serverAuthorizationImplemented,false);
+  assert.equal(p.restrictedDataIncluded,false);
+  assert.equal(p.restrictedPayload,null);
+  assert.equal(p.levels.map(x=>x.status).join(","),"available-in-candidate,withheld-not-implemented,withheld-not-implemented");
+  assert.equal(p.levels.map(x=>x.pdf).join(","),"true,false,false");
+  assert.equal(p.entries.join("\n"),s.body.join("\n"));
+  assert.ok(s.provenance.every(x=>x.sourceRefs.includes("E")));
+  assert.ok(p.entries.every(x=>h.includes(x)));
+  assert.equal(r.numericProvenance.fieldSources.accessPlan.join(","),"E");
+  assert.ok(h.includes('data-export-scope="public-lv0"')&&h.includes('참여는 점수 상승, 열람 승급'));
+ }
+ const levelSample=built.reports.find(r=>r.level==="school");
+ for(const patch of [{currentView:"lv1"},{publicationScope:"authenticated-lv2"},{restrictedPayload:{fixture:"synthetic"}},{serverAuthorizationImplemented:true},{extraSyntheticField:true},{levels:[]}])assert.throws(()=>html({...levelSample,accessPlan:{...levelSample.accessPlan,...patch}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
+ assert.throws(()=>html({...levelSample,sections:levelSample.sections.filter(s=>s.heading!=="열람 범위와 참여의 가치")}),/REPORT_PUBLIC_ACCESS_TEXT_MISMATCH/);

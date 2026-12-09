@@ -1298,6 +1298,7 @@ export function attachNumericProvenance(report,inputs){
   "2027학년도 개선 목표":()=>propose(),
   "2027학년도 실행 일정과 환류":()=>propose(),
   "2027년 배구지수와 함께 지속적으로 기록하기":()=>propose(),
+  "열람 범위와 참여의 가치":()=>propose(["E"]),
   "핵심 지원과제 — 하위 학교 실행계획 종합":()=>refs(["A","D","B","H","C","X"],"derived-proposal-count","학교코드별 제안 과제 수의 합산; 실제 문제/요청 건수 아님."),
   "자체 공개기록과 인력지원 확인":p=>p.startsWith("기존 공개 승인")?refs(["D","P"],"observed-availability","기존 Lv0 공개 승인 상태 및 유효한 값의 존재 연도만 확인; 개별 수치 전재 금지."):propose(["B","E"]),
   "하위 학교 기록과 대체인력 확인 범위":p=>p.startsWith("현재 명부")?refs(["D","P"],"observed-coverage","고유 학교코드별 승인값 존재 연도 및 한 해 이상 확인된 학교의 합산."):refs(["D","B","E"],"derived-proposal-count","공시 교원 수에 따른 자체 확인 구간 분류; 실제 지원 수요 아님."),
@@ -1347,10 +1348,39 @@ export function attachNumericProvenance(report,inputs){
  const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.structureEvidence":["B","P","E"],"improvementPlan.readinessEvidence":["D","B","P","E"],"improvementPlan.supportResourcePlan":["B","E","M8"],"improvementPlan.fiscalContext":report.improvementPlan.fiscalContext.sourceRefs,"improvementPlan.priorityProtocol":report.region==="재외한국학교"?["E","M3"]:["E","M3","M9"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","P","X","E","M8","M3","M9","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],...(report.fiscalProposal?{fiscalProposal:[...new Set([report.fiscalProposal.sourceRef,report.fiscalProposal.statusRef,...(report.fiscalProposal.reviewRef?[report.fiscalProposal.reviewRef]:[])])]}:{})})};
  if(report.projectRationale){fieldSources.projectRationale=report.projectRationale.sourceRefs; if(report.level!=="school")fieldSources["bottomUpActionSummary.rationaleCoverage"]=["D","A","E"];}
  if(report.deliberativePlan){fieldSources.deliberativePlan=report.deliberativePlan.sourceRefs;if(report.level==="school")fieldSources["improvementPlan.deliberativePlan"]=report.deliberativePlan.sourceRefs;else fieldSources["bottomUpActionSummary.deliberationCoverage"]=["D","A","E"];}
+ if(report.accessPlan)fieldSources.accessPlan=report.accessPlan.sourceRefs;
  for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
  report.numericProvenance={schema:"beagu.numeric-provenance.v1",fieldSources,catalog:Object.fromEntries([...used].sort().map(id=>[id,catalog[id]])),policy:"본문의 문단별 출처 ID와 아래 원자료·버전·산식·한계를 함께 읽어야 합니다. 제안 일정/목표와 실측 수치를 구분합니다."};
  return report;
 }
+
+
+ // Public view contract. This is not an authorization service. Never accept a client level
+ // as authorization; no gated payload, endpoint, token or private PDF is stored here.
+ export function buildReportAccessPlan(level){
+  const school=level==="school";
+  if(!["school","office","province","ministry","national"].includes(level))throw Error("REPORT_ACCESS_UNKNOWN_INSTITUTION");
+  const entries=[
+   "보고서의 목적은 실제 교직문화 개선, 배구지수에 대한 이해 확대, 자발적 조사 참여의 효용 전달입니다. 발행자는 참여 확대에 이해관계가 있으므로 홍보 성과와 실제 개선 효과는 독립적으로 구분하여 평가합니다.",
+   "Lv0 공개용 — 현재 열람하는 완결된 개선 보고서입니다. 학교 공시·공개 연구·검증된 비교집단과 실행 제안을 제공하며, 보호 자료나 미승인 학교별 문항값은 포함하지 않습니다. 참여하지 않아도 공개 개선안을 이용할 수 있습니다.",
+   school?"Lv1 학교 진단형 — 학교별 문항의 승인된 충분표본·현재 권한·철회 여부가 확인된 범위에서만 자체 조사 진단을 제공하는 계획입니다. 현재 이 보고서에서는 미구현·보류 상태입니다.":"Lv1 기관 진단형 — 관할 범위에서 승인된 안전한 집계의 진단을 제공하는 계획입니다. 하위 학교의 인증 제한 수치를 모아 공개하지 않습니다. 현재 미구현·보류 상태입니다.",
+   school?"Lv2 심층 개선형 — 허용된 학교별 진단·연도별 비교·개선 우선순위·맞춤 활용을 제공하는 계획입니다. 측정동등성·분모·현재 권한 검증 전 변화나 개선 효과를 단정하지 않습니다. 현재 미구현·보류 상태입니다.":"Lv2 기관 심층형 — 안전한 구조화 집계·지원 격차·정책 환류 및 검증된 변화 비교를 제공하는 계획입니다. 개별 학교나 교직원의 보호 정보를 노출하지 않습니다. 현재 미구현·보류 상태입니다.",
+   "참여의 효용 — 기록이 보강되면 공개 승인·충분표본·측정 타당성 등 조건을 충족하는 범위에서 더 구체적인 확인 질문과 개선안을 만들 수 있습니다. 조사 참여는 점수 상승, 열람 승급, 충분표본 또는 효과를 보장하지 않습니다. 수치가 없으면 미측정·보류로 남기며 불참에 불이익을 주지 않습니다.",
+   "현재 PDF는 공개용 보고서만 저장합니다. 인증 진단형·심층형 PDF는 서버 권한 및 개인정보·철회 보호 검증과 기능 구현 전 제공하지 않습니다."
+  ];
+  return {schema:"beagu.report-access-plan.v1",institutionScope:level,publicationScope:"public-lv0",currentView:"lv0",status:"public-view-only",restrictedDataIncluded:false,serverAuthorizationImplemented:false,restrictedPayload:null,levels:[
+   {id:"lv0",status:"available-in-candidate",pdf:true},
+   {id:"lv1",status:"withheld-not-implemented",pdf:false},
+   {id:"lv2",status:"withheld-not-implemented",pdf:false}
+  ],sourceRefs:["E"],entries};
+ }
+ export function assertPublicReportAccess(report){
+  const expected=buildReportAccessPlan(report.level);
+  // Exact public contract: reject additional properties as well as modified status/scope.
+  if(JSON.stringify(report.accessPlan)!==JSON.stringify(expected))throw Error("REPORT_PUBLIC_ACCESS_CONTRACT_INVALID");
+  const s=report.sections.filter(s=>s.heading==="열람 범위와 참여의 가치");
+  if(s.length!==1||JSON.stringify(s[0].body)!==JSON.stringify(expected.entries))throw Error("REPORT_PUBLIC_ACCESS_TEXT_MISMATCH");
+ }
 
 const publicReportPdfExport=Object.freeze({schema:"beagu.report-pdf-export.v1",scope:"public-lv0",mode:"browser-print-save",staticPdfUrl:null,includesSources:true,restrictedExport:"not-implemented"});
 
@@ -1482,11 +1512,12 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
- for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});}
+ for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});}
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
 export function html(report){
+ assertPublicReportAccess(report);
  if(report.pdfExport?.scope!==publicReportPdfExport.scope||report.pdfExport?.mode!==publicReportPdfExport.mode||report.pdfExport?.staticPdfUrl!==null)throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
