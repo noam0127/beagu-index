@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -37,6 +37,7 @@ assert.equal(merged.length,2);
 assert.ok(merged.every(r=>r.name.includes('전남광주통합특별시교육청')&&r.sections.some(s=>s.heading==='2027년 행정체계와 분석 범위')&&r.sources.some(s=>s.url.includes('ordinSeq=2176285'))));
 assert.ok(built.reports.find(r=>r.level==='province'&&r.region==='경기').sections.some(s=>s.heading==='2027년 관할 변경 대응'));
 assert.ok(built.reports.filter(r=>['national','ministry'].includes(r.level)).every(r=>r.sections.some(s=>s.heading==='2027년 행정체계와 분석 범위')&&r.sections.some(s=>s.heading==='2027년 관할 변경 대응')));
+const basicsByCode=new Map(data[2].rows.map(row=>[row[0],row]));
 const urls=new Set(built.reports.map(r=>r.canonical));
 assert.equal(urls.size,built.reports.length);
 for(const r of built.reports){
@@ -49,6 +50,22 @@ for(const r of built.reports){
  assert.ok(r.sources.length>=4);
  // Only public research comparisons, never school-specific protected question results.
  if(r.level==='school'){
+  const p=r.improvementPlan.structureEvidence,raw=basicsByCode.get(r.schoolCode);
+  assert.equal(p.schoolCode,r.schoolCode);
+  assert.equal(p.ownSurveyScoreStatus,'withheld-pending-verification');
+  assert.ok(r.sections.some(z=>z.heading==='학교 공시 기반 구조 진단과 공개 범위'&&z.body.length===5));
+  if(p.ratio){
+   assert.equal(p.ratio.numerator,raw[1]);
+   assert.equal(p.ratio.denominator,raw[2]);
+   assert.equal(p.ratio.value,Math.round(10*raw[1]/raw[2])/10);
+  }
+  if(p.composition){
+   assert.ok(raw[2]>=20&&raw[4]>=5&&raw[2]-raw[4]>=5);
+   assert.equal(p.composition.numerator,raw[4]);
+   assert.equal(p.composition.denominator,raw[2]);
+   assert.equal(p.composition.value,Math.round(1000*raw[4]/raw[2])/10);
+  }else assert.ok(['missing','suppressed'].includes(p.compositionStatus));
+  assert.ok(r.numericProvenance.fieldSources['improvementPlan.structureEvidence'].includes('B'));
   const qs=r.improvementPlan.tasks.flatMap(t=>t.questionChecks);
   assert.equal(qs.length,7);
   assert.equal(new Set(qs.map(q=>q.id)).size,7);
@@ -58,7 +75,10 @@ for(const r of built.reports){
   assert.equal(z.body.length,14);
   assert.ok(z.provenance.every((p,i)=>p.sourceRefs.includes(i%2?'M6':'X')&&p.kind===(i%2?'proposal':'research-reference')));
  }else{
-  const a=r.bottomUpActionSummary;
+  const a=r.bottomUpActionSummary,c=a.structureCoverage;
+  assert.equal(c.ratioAvailable+c.ratioUnavailable,a.schools);
+  assert.equal(c.compositionAvailable+c.compositionSuppressed+c.compositionMissing,a.schools);
+  assert.ok(r.sections.some(z=>z.heading==='학교 공시 근거의 확보 범위'));
   assert.equal(a.questionCoverage.length,7);
   assert.ok(a.questionCoverage.every(q=>q.plannedSchools===a.schools&&q.unmeasuredSchools===a.schools));
   assert.ok(a.actionGroups.every(g=>g.questionRefs.length>0&&g.questionRefs.every(q=>q.supportRoute&&q.year===2025)));
@@ -97,6 +117,19 @@ assert.ok(sample.numericProvenance.catalog.B.version.includes('schoolinfo-2026-c
 assert.ok(sample.sections.find(s=>s.heading==='2027학년도 실행 일정과 환류').provenance.every(p=>p.kind==='proposal'));
 const [d,h,b,re,reg,hist]=data;
 assert.throws(()=>attachNumericProvenance({level:'school',sections:[{heading:'새 미검증 수치',body:['95%']} ]},{directory:d,history:h,basics:b,research:re,regional:reg,historical:hist,cert,percentiles}),/MISSING_NUMERIC_PROVENANCE_RULE/);
+const structure=sample.improvementPlan.structureEvidence;
+assert.equal(structure.ratio.value,13.9);
+assert.equal(structure.composition.value,14.7);
+for(const [teachers,secondGrade,status] of [[10,5,'suppressed'],[20,4,'suppressed'],[20,16,'suppressed'],[20,5,'available'],[20,21,'missing'],[0,0,'missing'],[null,null,'missing']]){
+ const p=buildSchoolStructureEvidence({id:'test',students:100,teachers,secondGrade});
+ assert.equal(p.compositionStatus,status);
+ assert.equal(Boolean(p.composition),status==='available');
+ if(!teachers)assert.equal(p.ratio,null);
+}
+const nationalStructure=built.reports.find(r=>r.level==='national').bottomUpActionSummary.structureCoverage;
+const schoolStructures=built.reports.filter(r=>r.level==='school').map(r=>r.improvementPlan.structureEvidence);
+assert.equal(nationalStructure.ratioAvailable,schoolStructures.filter(p=>p.ratio).length);
+for(const status of ['available','suppressed','missing'])assert.equal(nationalStructure['composition'+status[0].toUpperCase()+status.slice(1)],schoolStructures.filter(p=>p.compositionStatus===status).length);
 const q11=sample.improvementPlan.tasks.flatMap(t=>t.questionChecks).find(q=>q.id==='Q11');
 assert.equal(q11.reference.groups[0].numerator,943);
 assert.equal(q11.reference.groups[0].n,1186);
