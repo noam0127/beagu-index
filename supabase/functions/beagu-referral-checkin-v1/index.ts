@@ -12,6 +12,22 @@ const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVI
   {auth:{persistSession:false,autoRefreshToken:false}});
 const shortPattern=/^[A-Za-z0-9_-]{8}$/;
 const shaPattern = /^[0-9a-f]{64}$/;
+// Reuse the existing MFA-managed revision ledger; no new table or public writer.
+// The proof entry belongs to this specific verified Form, not an arbitrary future Form.
+const referralFormAliases = new Set([
+  'https://forms.gle/TPyCakK6Sj2zchRy7',
+  'https://docs.google.com/forms/d/e/1FAIpQLSf3fY3b4amMyIpBLpU4tK69Bf3ZNVQ2r7eH2vBUUn0gxz7lYQ/viewform',
+]);
+async function referralDestination(): Promise<'survey'|'home'> {
+  const {data,error}=await db.from('beagu_link_policy_revisions_v1')
+    .select('config').order('revision',{ascending:false}).limit(1).maybeSingle();
+  const cfg=data?.config;
+  if(error||!cfg||cfg.schema!==1||!['survey-open','home','survey-closed','individual'].includes(cfg.mode)||
+     !cfg.routes||!['home','survey','game'].includes(cfg.routes.survey))
+    throw Error('LINK_POLICY_UNAVAILABLE');
+  if(cfg.mode==='home'||cfg.mode==='survey-closed'||(cfg.mode==='individual'&&cfg.routes.survey!=='survey'))return 'home';
+  return referralFormAliases.has(cfg.surveyUrl)?'survey':'home';
+}
 async function mac(message: string) {
   const key = await crypto.subtle.importKey(
     'raw', enc.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']
@@ -82,6 +98,9 @@ Deno.serve(async req => {
      typeof body.respondent!=='string'||!uuid.test(body.respondent))
     return json(origin,400,{error:'INVALID_REQUEST'});
   try {
+    // Before resolving either URL form, consult the same live routing policy.
+    // Never mint a new proof or write funnel stages for a redirected visit.
+    if(await referralDestination()==='home')return json(origin,200,{destination:'home'});
     // A proof binds a *browser visitor id*, not a verified individual.
     // It is only an anti-replay hint; it does not establish teacher identity.
     const exp=Math.floor(Date.now()/1000)+24*60*60;
@@ -101,6 +120,7 @@ Deno.serve(async req => {
     await track(ref,respondent,'proof');
     return json(origin,200,{proof,expires_at:new Date(exp*1000).toISOString()});
   } catch (e) {
+    if(e instanceof Error&&e.message==='LINK_POLICY_UNAVAILABLE')return json(origin,503,{error:'LINK_POLICY_UNAVAILABLE'});
     console.error('referral check-in failed',e instanceof Error?e.name:'Error');
     return json(origin,500,{error:'INTERNAL_ERROR'});
   }
