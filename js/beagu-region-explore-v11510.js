@@ -111,18 +111,26 @@ function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
   if(!region||!panel)return;
   let banner=$('beaguEducationMotto');
-  const record=Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,region.value)?OFFICE_MOTTOS[region.value]:null;
-  if(!record){if(banner){banner.hidden=true;banner.textContent='';delete banner.dataset.region}return;}
+  const key=region.value;
+  const record=!panel.hidden&&Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key)?OFFICE_MOTTOS[key]:null;
+  if(!record){if(banner){banner.hidden=true;banner.replaceChildren();banner.removeAttribute('href');delete banner.dataset.region;}return;}
   if(!banner){
-    banner=make('div','beagu-education-motto');
+    banner=make('a','beagu-education-motto');
     banner.id='beaguEducationMotto';
     banner.setAttribute('aria-live','polite');
     panel.append(banner);
   }
-  if(banner.dataset.region!==region.value){
-    // Retain provenance in the records, but display only the phrase.
-    banner.textContent=record[1];
-    banner.dataset.region=region.value;
+  if(banner.dataset.region!==key){
+    const feature=make('span','beagu-region-feature',key+'의 교직문화 이야기');
+    const motto=make('span','beagu-region-motto',record[1]);
+    banner.replaceChildren(feature,motto);
+    banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
+    banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기';
+    banner.dataset.region=key;
+    const pending=window.BeaguRegionalStories?.headline(key);
+    if(pending)void pending.then(text=>{
+      if(text&&banner.dataset.region===key&&region.value===key&&!panel.hidden&&!banner.hidden)feature.textContent=text;
+    }).catch(()=>{});
   }
   banner.hidden=false;
 }

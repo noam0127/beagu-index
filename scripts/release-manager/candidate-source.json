@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.13.02",
-  "name": "함께 읽는 코트",
-  "summary": "함께 읽는 코트 · 교직문화 리포트 인간용 2열 게시판과 자체발행 30편·국내외 연구 9편 · 게시·조회·하트순 정렬·공유·인디라운지 및 별도 익명 집계",
-  "branch": "release/central-0604-v1341302",
+  "version": "v1.34.14.01",
+  "name": "지역을 이해하는 코트",
+  "summary": "지역을 이해하는 코트 · 근거에 연결된 시도별 대표 한 줄 특징과 교육청 슬로건 병기 · 참여통계 해당 지역 특징으로 바로 연결",
+  "branch": "release/central-0607-v1341401",
   "baseline": {
-    "version": "v1.34.13",
-    "sha": "1e82020abcdceda2c402ce013ee20fd94b8c1678"
+    "version": "v1.34.13.02",
+    "sha": "12d8211bfd0cf8da670e6c67f26acb71e20587b7"
   },
-  "scope_type": "culture-magazine-human",
+  "scope_type": "regional-stories-search-preview",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

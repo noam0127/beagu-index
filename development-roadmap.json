@@ -4781,6 +4781,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 215,
+      "version": "v1.34.14.01",
+      "name": "지역을 이해하는 코트",
+      "scope": "지역을 이해하는 코트 · 근거에 연결된 시도별 대표 한 줄 특징과 교육청 슬로건 병기 · 참여통계 해당 지역 특징으로 바로 연결",
+      "scope_type": "regional-stories-search-preview",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0607-v1341401",
+      "baseline_sha": "12d8211bfd0cf8da670e6c67f26acb71e20587b7",
+      "dependencies": [
+        "v1.34.13.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
