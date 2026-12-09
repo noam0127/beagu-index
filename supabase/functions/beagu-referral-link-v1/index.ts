@@ -43,6 +43,22 @@ const json = (origin: string, status: number, data: unknown) =>
       'Referrer-Policy': 'no-referrer',
     },
   });
+// Reuse the existing MFA-managed revision ledger; no new table or public writer.
+// The proof entry belongs to this specific verified Form, not an arbitrary future Form.
+const referralFormAliases = new Set([
+  'https://forms.gle/TPyCakK6Sj2zchRy7',
+  'https://docs.google.com/forms/d/e/1FAIpQLSf3fY3b4amMyIpBLpU4tK69Bf3ZNVQ2r7eH2vBUUn0gxz7lYQ/viewform',
+]);
+async function referralPolicy(): Promise<{revision:number;surveyUrl:string;open:boolean}> {
+  const {data,error}=await db.from('beagu_link_policy_revisions_v1')
+    .select('revision,config').order('revision',{ascending:false}).limit(1).maybeSingle();
+  const cfg=data?.config;
+  if(error||!Number.isSafeInteger(data?.revision)||data.revision<1||!cfg||cfg.schema!==1||!['survey-open','home','survey-closed','individual'].includes(cfg.mode)||
+     !cfg.routes||!['home','survey','game'].includes(cfg.routes.survey))
+    throw Error('LINK_POLICY_UNAVAILABLE');
+  const open=(cfg.mode==='survey-open'||(cfg.mode==='individual'&&cfg.routes.survey==='survey'))&&referralFormAliases.has(cfg.surveyUrl);
+  return {revision:data.revision,surveyUrl:typeof cfg.surveyUrl==='string'?cfg.surveyUrl:'',open};
+}
 async function referralToken(visitor: string, code: string) {
   // Deterministic, opaque, site-specific token: no identity code in the URL.
   // Never reuse a database service role key for token signing.
@@ -98,6 +114,13 @@ Deno.serve(async (req) => {
     if (session.identity_visitor_id && session.identity_visitor_id !== visitor)
       return json(origin, 403, { error: 'VISITOR_MISMATCH' });
 
+    // Read-only retrieval remains available if invitation sharing is closed.
+    // If policy is unavailable, do not create new referral profiles or codes.
+    let policy: Awaited<ReturnType<typeof referralPolicy>> | null = null;
+    try { policy = await referralPolicy(); }
+    catch (_) { /* fail closed for new issuance, not for earned records */ }
+    const referralsOpen = policy?.open === true;
+
     // Personal Lv2 sessions are already authenticated to the participant.
     // Retrieve the existing link read-only; do not bind the new device or enroll again.
     if (session.identity_visitor_id) {
@@ -118,7 +141,7 @@ Deno.serve(async (req) => {
       return json(origin, 200, {
         shortLink: 'https://baeguindex.com/r/#' + existing.shortCode,
         link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
-        level: 2, validReferrals: credit.count, provisional: true,
+        level: 2, validReferrals: credit.count, provisional: true, referralsOpen,
       });
     }
 
@@ -126,57 +149,57 @@ Deno.serve(async (req) => {
     // Bound claims reject attempts from another device that knows the UUID alone.
     if (typeof body.deviceSecret !== 'string' || !/^[0-9a-f]{64}$/.test(body.deviceSecret))
       return json(origin, 400, { error: 'INVALID_REQUEST' });
-    const { data: bound, error: bindingError } = await db.rpc(
-      'beagu_issue_challenge_identity_bound', {
-        p_visitor: visitor,
-        p_device_hash: await digest(body.deviceSecret),
-        p_existing_code: identityCode,
-      },
-    );
-    if (bindingError || bound?.identity_code !== identityCode) {
-      // Read-only recovery: a known challenge code and existing referral hash
-      // may retrieve an already-issued link on a different browser, but can
-      // NEVER create a new claim or take over a different device's ownership.
-      if (bindingError?.code === '28000') {
-        const proofToken = await referralToken(visitor, identityCode);
-        const { data: existing, error: proofError } = await db.rpc(
-          'beagu_referral_existing_link_v1', {
-            p_visitor: visitor,
-            p_identity_code: identityCode,
-            p_referral_hash: await digest(proofToken),
-          },
-        );
-        if (!proofError && existing &&
-            typeof existing.shortCode === 'string' &&
-            /^[A-Za-z0-9_-]{8}$/.test(existing.shortCode)) {
-          // Recovery is read-only: an unbound session must not appear promoted.
-          const credit = verifiedReferralCredit(existing);
-          const earned = credit.earned && Number(session.access_level) === 2 &&
-            session.identity_visitor_id === visitor;
-          return json(origin, 200, {
-            shortLink: 'https://baeguindex.com/r/#' + existing.shortCode,
-            link: 'https://baeguindex.com/survey.html?ref=' + proofToken,
-            level: earned ? 2 : 1,
-            validReferrals: credit.count,
-            provisional: earned,
-          });
-        }
-      }
-      return json(origin, 403, { error: 'OWNERSHIP_VERIFICATION_FAILED' });
-    }
-
     const token = await referralToken(visitor, identityCode);
-    const { data: enrollment, error: enrollError } = await db.rpc(
-      'beagu_referral_enroll', {
-        p_visitor: visitor, p_identity_code: identityCode,
-        p_referral_hash: await digest(token),
-      },
-    );
-    if (enrollError) {
-      // public_enabled intentionally remains false during integration.
-      if (enrollError.code === '42501')
-        return json(origin, 503, { error: 'REFERRAL_NOT_READY' });
-      return json(origin, 503, { error: 'REFERRAL_UNAVAILABLE' });
+    const args = {p_visitor: visitor, p_identity_code: identityCode, p_referral_hash: await digest(token)};
+    const deviceHash = await digest(body.deviceSecret);
+    // Existing-link recovery never creates a referral profile or short code.
+    const readExisting = async () => await db.rpc('beagu_referral_existing_link_v1', args);
+    const validExisting = (row: any) => typeof row?.shortCode === 'string' && /^[A-Za-z0-9_-]{8}$/.test(row.shortCode);
+    const recovered = (row: any) => json(origin, 200, {
+      shortLink: 'https://baeguindex.com/r/#' + row.shortCode,
+      link: 'https://baeguindex.com/survey.html?ref=' + token,
+      level: 1, validReferrals: verifiedReferralCredit(row).count,
+      provisional: false, referralsOpen,
+    });
+    let enrollment;
+    if (policy?.open) {
+      // This is the only new-referral write path. Its SQL takes the policy
+      // lock and rechecks the revision and trusted alias before any writes.
+      const {data: issued,error: issueError}=await db.rpc('beagu_referral_issue_guarded_v1',{
+        ...args,p_device_hash:deviceHash,p_expected_revision:policy.revision,
+        p_expected_survey_url:policy.surveyUrl,
+      });
+      if (issueError) {
+        if (issueError.code==='28000') {
+          const {data: existing,error: proofError}=await readExisting();
+          if (!proofError&&validExisting(existing)) return recovered(existing);
+          return json(origin,403,{error:'OWNERSHIP_VERIFICATION_FAILED'});
+        }
+        if (issueError.code==='42501') return json(origin,503,{error:'REFERRAL_NOT_READY'});
+        return json(origin,503,{error:'REFERRAL_UNAVAILABLE'});
+      }
+      // A changed policy (including a newly closed route) must be re-read on
+      // a new request. No direct enrollment or short-code fallback.
+      if (issued?.decision==='policy_changed'||issued?.decision==='inactive')
+        return json(origin,503,{error:'LINK_POLICY_UNAVAILABLE'});
+      if (issued?.decision!=='issued'||issued?.revision!==policy.revision||!validExisting(issued))
+        return json(origin,503,{error:'REFERRAL_UNAVAILABLE'});
+      enrollment=issued;
+    } else {
+      // Check that the link already exists BEFORE the old binding verifier.
+      // The verifier may establish a legacy device claim for this existing
+      // link; it cannot enroll or allocate a referral code in this branch.
+      const {data: existing,error: proofError}=await readExisting();
+      if (proofError) return json(origin,503,{error:'REFERRAL_UNAVAILABLE'});
+      if (!validExisting(existing))
+        return json(origin,policy?409:503,{error:policy?'REFERRAL_CAMPAIGN_INACTIVE':'LINK_POLICY_UNAVAILABLE'});
+      const {data: bound,error: bindingError}=await db.rpc('beagu_issue_challenge_identity_bound',{
+        p_visitor:visitor,p_device_hash:deviceHash,p_existing_code:identityCode,
+      });
+      if (bindingError?.code==='28000') return recovered(existing);
+      if (bindingError||bound?.identity_code!==identityCode)
+        return json(origin,403,{error:'OWNERSHIP_VERIFICATION_FAILED'});
+      enrollment=existing;
     }
     const credit = verifiedReferralCredit(enrollment);
     if (credit.earned && (Number(session.access_level) < 2 || !session.identity_visitor_id)) {
@@ -197,17 +220,15 @@ Deno.serve(async (req) => {
           updated.identity_visitor_id !== visitor)
         return json(origin, 503, { error: 'SESSION_UPGRADE_UNAVAILABLE' });
     }
-    const { data: shortCode, error: shortError } = await db.rpc('beagu_referral_short_issue', {
-      p_hash: await digest(token),
-    });
-    if (shortError || typeof shortCode !== 'string' || !/^[A-Za-z0-9_-]{8}$/.test(shortCode))
+    const shortCode = enrollment?.shortCode;
+    if (typeof shortCode !== 'string' || !/^[A-Za-z0-9_-]{8}$/.test(shortCode))
       return json(origin, 503, { error: 'REFERRAL_UNAVAILABLE' });
     return json(origin, 200, {
       shortLink: 'https://baeguindex.com/r/#' + shortCode,
       link: 'https://baeguindex.com/survey.html?ref=' + token,
       level: credit.earned ? 2 : 1,
       validReferrals: credit.count,
-      provisional: credit.earned,
+      provisional: credit.earned, referralsOpen,
     });
   } catch (err) {
     console.error('referral link unexpected error', err instanceof Error ? err.name : 'Unknown');
