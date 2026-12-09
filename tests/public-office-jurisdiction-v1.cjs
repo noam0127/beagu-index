@@ -204,3 +204,28 @@ assert.ok(!p.observationsForSchool('7832070',2025).some(x=>x.id.startsWith('sj-d
 assert.ok(!p.observationsForSchool(bsId,2025).some(x=>x.id.startsWith('sj-dated-')));
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Sejong verified current term and separate dated evidence, all eligible schools, no invented historical continuity');
+
+const renewalGroups=[{"province":"인천","seat":"ic-superintendent","name":"도성훈"},{"province":"충북","seat":"cb-superintendent","name":"윤건영"},{"province":"경북","seat":"gb-superintendent","name":"임종식"}];
+for(const {province,seat,name} of renewalGroups){
+ const schools=schoolDirectory.rows.filter(r=>r[2]===province&&r[3]&&r[3]!=='교육부');
+ assert.ok(schools.length>0);
+ for(const year of [2023,2024,2025])assert.deepEqual(p.history(seat,year).map(t=>[t.name,t.start,t.end_exclusive]),[[name,'2022-07-01','2026-07-01']]);
+ const renewal=p.history(seat,2026);
+ assert.deepEqual(renewal.map(t=>[t.name,t.start,t.end_exclusive]),[[name,'2022-07-01','2026-07-01'],[name,'2026-07-01',null]]);
+ assert.ok(renewal[0].id!==renewal[1].id);
+ for(const row of schools){
+  for(const year of [2023,2024,2025,2026]){
+   const local=p.historyForSchool(row[0],year).filter(x=>x.term.role==='superintendent');
+   assert.deepEqual(local.map(x=>[x.term.seat_id,x.term.name,x.term.start]),year===2026?[[seat,name,'2022-07-01'],[seat,name,'2026-07-01']]:[[seat,name,'2022-07-01']]);
+   assert.ok(local.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+  assert.deepEqual(p.observationsForSchool(row[0],2026).filter(o=>o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').map(o=>o.name),[name]);
+  assert.equal(p.observationsForSchool(row[0],2025).filter(o=>o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').length,0);
+ }
+ assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id===seat));
+ assert.ok(!p.historyForSchool(bsId,2026).some(x=>x.term.seat_id===seat));
+}
+assert.equal(pilot.affiliations.length,0);
+assert.equal(pilot.boundaries.length,0);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Incheon Chungbuk Gyeongbuk same-person successive term identity and all mapped school years, no inferred legal jurisdiction');

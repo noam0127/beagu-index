@@ -13,7 +13,8 @@
     "2026-12-09 대한민국교육감협의회 현직 회원현황 16명 확인(전남광주 통합 1명). 조회일 현재 명단에 기재된 직책이며 취임일·재임 종료일·과거 관할을 뜻하지 않는다. 2026 공개 학교 명부의 시도 코드에만 지역 맥락으로 연결; 교육부 직할·재외학교 제외. 전남·광주 기존 명부 코드는 동일 통합 교육감 기록에 연결하되 별도 법적 관할 검증 아님.",
     "부산교육청 공식 역대교육감/연혁/현직 프로필로 제18~20대 정식 재임 3구간 확인. 2024-12-13~2025-04-02의 대행 전체 구간은 미확인; 최윤홍의 2024-12-23 및 2025-02-26 공식 날짜별 권한대행만 기록. 현재 공개 학교 명부 지역 연결은 과거 법정 학교 관할을 뜻하지 않음.",
     "2026-12-09 경기·제주·경남 교육청 공식 역대교육감 기록으로 2022~2026 정식 재임 6구간 추가. 경남 박종훈의 제16~18대 연속 기록 중 제18대 시작일은 교육청 연혁으로 별도 대조. 현직 확인은 기존 협의회 조회와 일치. 법정 학교 관할 및 선거구, 소속 정당 확인과 별개.",
-    "세종교육청 연혁의 제5대 강미애 2026-07-01 취임을 공식 현직 명단과 교차 확인. 제4대 최교진의 2022-07-01 취임은 확인했으나 정확한 이임일 미확인으로 전체 구간 미등록; 2025-01-24 공식 영상 게시일, 천범산 권한대행 2025-09-18 공식 행사 보도, 구연희 권한대행 2025-12-31 공식 영상 게시일만 별도 기록. 부교육감 취임·이임일을 권한대행 기간으로 추정하지 않음. 현재 공개 명부 지역 맥락이며 역사적 법정 학교 관할 아님."
+    "세종교육청 연혁의 제5대 강미애 2026-07-01 취임을 공식 현직 명단과 교차 확인. 제4대 최교진의 2022-07-01 취임은 확인했으나 정확한 이임일 미확인으로 전체 구간 미등록; 2025-01-24 공식 영상 게시일, 천범산 권한대행 2025-09-18 공식 행사 보도, 구연희 권한대행 2025-12-31 공식 영상 게시일만 별도 기록. 부교육감 취임·이임일을 권한대행 기간으로 추정하지 않음. 현재 공개 명부 지역 맥락이며 역사적 법정 학교 관할 아님.",
+    "인천·충북·경북 교육청 공식 역대교육감·연혁 및 2022/2026 취임 자료와 현재 협의회 명단 대조. 동일 인물 연임도 2026-07-01 경계에서 별도 정식 임기로 등록(2022-07-01~2026-06-30 및 2026-07-01~확인일). 종료일 미확인인 현임의 미래 임기 보장 아님. 군위군 2023-07-01 대구 편입 등 법정 관할 변경은 미매핑이며 현재 명부의 지역 맥락만 표시한다. 당적·과거 법정 관할·선거구는 추정하지 않는다."
   ],
   "terms": [
     {
@@ -273,6 +274,90 @@
       "checked_at": "2026-12-09",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php"
+    },
+    {
+      "id": "ic-superintendent-11",
+      "seat_id": "ic-superintendent",
+      "role": "superintendent",
+      "name": "도성훈",
+      "office_label": "인천광역시교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.ice.go.kr/arc/cm/cntnts/cntntsView.do?cntntsId=165&mi=10658",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11620&nttSn=3376744"
+    },
+    {
+      "id": "ic-superintendent-12",
+      "seat_id": "ic-superintendent",
+      "role": "superintendent",
+      "name": "도성훈",
+      "office_label": "인천광역시교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11620&nttSn=3376744",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php"
+    },
+    {
+      "id": "cb-superintendent-18",
+      "seat_id": "cb-superintendent",
+      "role": "superintendent",
+      "name": "윤건영",
+      "office_label": "충청북도교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.cbe.go.kr/intend/na/ntt/selectNttInfo.do?mi=10081&nttSn=590569",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.cbe.go.kr/news/na/ntt/selectNttInfo.do?mi=10301&nttSn=1575061"
+    },
+    {
+      "id": "cb-superintendent-19",
+      "seat_id": "cb-superintendent",
+      "role": "superintendent",
+      "name": "윤건영",
+      "office_label": "충청북도교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.cbe.go.kr/news/na/ntt/selectNttInfo.do?mi=10301&nttSn=1575061",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php"
+    },
+    {
+      "id": "gb-superintendent-18",
+      "seat_id": "gb-superintendent",
+      "role": "superintendent",
+      "name": "임종식",
+      "office_label": "경상북도교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gbe.kr/main/cm/cntnts/cntntsView.do?cntntsId=2218&mi=4130",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.gbe.kr/main/cm/cntnts/cntntsView.do?cntntsId=2218&mi=4130"
+    },
+    {
+      "id": "gb-superintendent-19",
+      "seat_id": "gb-superintendent",
+      "role": "superintendent",
+      "name": "임종식",
+      "office_label": "경상북도교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gbe.kr/main/cm/cntnts/cntntsView.do?cntntsId=2218&mi=4130",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.kgea.kr/page/gov/sub1_3.php"
     }
   ],
   "affiliations": [],
@@ -322,6 +407,21 @@
     {
       "seat_id": "sj-superintendent",
       "province": "세종",
+      "office": null
+    },
+    {
+      "seat_id": "ic-superintendent",
+      "province": "인천",
+      "office": null
+    },
+    {
+      "seat_id": "cb-superintendent",
+      "province": "충북",
+      "office": null
+    },
+    {
+      "seat_id": "gb-superintendent",
+      "province": "경북",
       "office": null
     }
   ],
