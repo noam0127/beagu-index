@@ -5,16 +5,21 @@
  const years=[2023,2024,2025,2026],idOK=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
  const allowed=metric=>Object.prototype.hasOwnProperty.call(labels,metric);
  const valid=(metric,n)=>allowed(metric)&&typeof n==='number'&&Number.isFinite(n)&&n>=0&&(metric.endsWith('_ratio')?n<=100:Number.isSafeInteger(n));
- const initial=s=>s?.province&&s?.office?{level:'school',province:s.province,office:s.office}:s?.province?{level:'office',province:s.province}:{level:'province'};
+ const initial=(s,kind='edu')=>kind==='admin'?(s?.adminProvince&&s?.district?{kind:'admin',level:'school',province:s.adminProvince,district:s.district}:s?.adminProvince?{kind:'admin',level:'district',province:s.adminProvince}:{kind:'admin',level:'province'}):s?.province&&s?.office?{level:'school',province:s.province,office:s.office}:s?.province?{level:'office',province:s.province}:{level:'province'};
  function child(scope,key){
   if(typeof key!=='string'||!key.trim())return null;
+  if(scope.kind==='admin'){
+   if(scope.level==='province')return {kind:'admin',level:'district',province:key};
+   if(scope.level==='district')return {kind:'admin',level:'school',province:scope.province,district:key};
+   return null;
+  }
   if(scope.level==='province')return {level:'office',province:key};
   if(scope.level==='office')return {level:'school',province:scope.province,office:key};
   return null;
  }
  function rowsFor(index,metric,year,scope,sort='name',query=''){
   if(!allowed(metric)||!years.includes(year))throw Error('UNSUPPORTED_METRIC');
-  if(year!==2026)return null; // No inference of past school populations or geography.
+  if(year!==2026||scope.kind==='admin'&&!index.adminAvailable)return null; // No inference of past school populations or geography.
   const data=index.list({metric,year,...scope});
   const term=String(query).trim().toLocaleLowerCase('ko-KR');
   const rows=data.rows.filter(r=>r.label.toLocaleLowerCase('ko-KR').includes(term));
@@ -32,7 +37,7 @@
  function index(){
   if(!pending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;throw e;});
+   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev3',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
   }
   return pending;
  }
@@ -50,16 +55,24 @@
   body.append(node('p',school?.name||'선택 학교의 공개 명부 미확인','metric-note'));
   const y=choice(years.map(n=>[n,n+'년']),year);
   y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));body.append(labelled('자료 연도',y));
-  const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label','교육행정 비교 범위');
-  nav.append(button('전국',()=>draw(i,id,metric,year,{level:'province'})));
-  if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,{level:'office',province:scope.province})));
-  if(scope.office)nav.append(node('strong',scope.office));
-  if(school?.province&&school?.office&&!(scope.level==='school'&&scope.province===school.province&&scope.office===school.office))nav.append(button('우리 학교 관할',()=>draw(i,id,metric,year,initial(school))));
+  const isAdmin=scope.kind==='admin',kind=isAdmin?'admin':'edu',tabs=node('div',undefined,'metric-controls');
+  for(const [key,label] of [['edu','교육행정'],['admin','행정구역']]){
+   const b=button(label,()=>draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
+  }
+  body.append(tabs);
+  if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 시범 지역만 비교할 수 있습니다.','metric-note'));
+  const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
+  nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));
+  if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'district',province:scope.province}:{level:'office',province:scope.province})));
+  if(scope.office||scope.district)nav.append(node('strong',scope.office||scope.district));
+  const home=initial(school,kind);
+  if(home.level==='school'&&(scope.level!=='school'||scope.province!==home.province||(isAdmin?scope.district!==home.district:scope.office!==home.office)))nav.append(button('우리 학교 관할',()=>draw(i,id,metric,year,home)));
   body.append(nav);
   const data=rowsFor(i,metric,year,scope,sort,query);
-  if(!data){body.append(node('p','해당 연도의 검증된 지표·관할 자료가 아직 연결되지 않았습니다. 현재값으로 대체하지 않습니다.','metric-note'));dialog.replaceChildren(h,body);if(focus==='year')y.focus();return;}
+  if(!data){body.append(node('p',isAdmin&&year===2026?'주소 기반 비교 자료를 아직 불러올 수 없습니다. 교육행정 비교는 계속 이용할 수 있습니다.':'해당 연도의 검증된 지표·관할 자료가 아직 연결되지 않았습니다. 현재값으로 대체하지 않습니다.','metric-note'));dialog.replaceChildren(h,body);if(focus==='year')y.focus();return;}
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
-  body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / 명부 '+data.total,'metric-summary'));
+  if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
+  body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
   const controls=node('div',undefined,'metric-controls'),q=node('input');q.type='search';q.value=query;q.placeholder=scope.level==='school'?'학교명':'기관명';
   const s=choice([['name','이름순'],['asc','낮은 값순'],['desc','높은 값순']],sort);
   const search=()=>draw(i,id,metric,year,scope,sort,q.value,25,'search');
@@ -77,7 +90,7 @@
   if(!data.rows.length)body.append(node('p','검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
-  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. 전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
+  body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 시·군만 비교하며 일반구는 소속 시에 포함합니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
   dialog.replaceChildren(h,body);
   if(focus==='year')y.focus();if(focus==='search')q.focus();if(focus==='sort')s.focus();if(focus==='more')dialog.querySelector('.metric-more')?.focus();
  }

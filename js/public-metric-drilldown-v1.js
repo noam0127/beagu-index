@@ -1,5 +1,5 @@
 /* #596: public-only school mean / administrative drilldown data layer. No network, tokens or protected data. Historical geography remains explicitly unverified. */
-function createPublicMetricIndex(directory,basics,history) {
+function createPublicMetricIndex(directory,basics,history,admin) {
   "use strict";
   const validId=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
   const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
@@ -9,12 +9,27 @@ function createPublicMetricIndex(directory,basics,history) {
   if(directory?.schema_version!==2||directory.source!=="public.schools"||!Array.isArray(directory.rows)||directory.count!==directory.rows.length)throw Error("INVALID_PUBLIC_DIRECTORY");
   if(basics?.version!=="schoolinfo-2026-certified-v1"||basics.source_year!==2026||!Array.isArray(basics.rows)||JSON.stringify(basics.columns)!==JSON.stringify(["school_id","student_count","certified_teacher_total","certified_male_count","second_grade_count"]))throw Error("INVALID_PUBLIC_BASICS");
   if(history?.publication_status!=="LV0_EXISTING_PUBLIC_SCOPE"||JSON.stringify(history.years)!=="[2023,2024,2025]"||!Array.isArray(history.rows))throw Error("INVALID_PUBLIC_HISTORY");
-  const schools=new Map(),facts=new Map(),past=new Map();
+  if(admin===undefined)admin=null;
+  const schools=new Map(),facts=new Map(),past=new Map(),address=new Map();
+  // A partial address snapshot is independent of education-office names. Never infer a district from an office.
+  if(admin!==null){
+    if(admin?.schema_version!==1||admin.source!=="public.schools.address"||admin.source_year!==2026||!["PILOT_PARTIAL","NATIONAL_VERIFIED"].includes(admin.scope)||typeof admin.retrieved_at!=="string"||!Array.isArray(admin.groups))throw Error("INVALID_ADMIN_SNAPSHOT");
+    for(const g of admin.groups){
+      if(!Array.isArray(g)||g.length!==3||typeof g[0]!=="string"||!g[0].trim()||typeof g[1]!=="string"||!g[1].trim()||!Array.isArray(g[2]))throw Error("INVALID_ADMIN_GROUP");
+      for(const id of g[2]){
+        if(!validId(id)||address.has(id))throw Error("INVALID_ADMIN_ID");
+        address.set(id,{province:g[0],district:g[1]});
+      }
+    }
+  }
+  // Audit 2026-11-18: Changwon's Masan/Jinhae survey centers are not independent legal offices.
+  const legalOffice=o=>["창원교육지원청(마산센터)","창원교육지원청(진해센터)"].includes(o)?"창원교육지원청":o;
   for(const row of directory.rows){
     if(!Array.isArray(row)||row.length!==5)throw Error("INVALID_DIRECTORY_ROW");
     const [id,name,province,office]=row;
     if(!validId(id)||schools.has(id)||typeof name!=="string"||!name.trim())throw Error("INVALID_DIRECTORY_ROW");
-    schools.set(id,Object.freeze({id,name,province:typeof province==="string"&&province.trim()?province.trim():null,office:typeof office==="string"&&office.trim()?office.trim():null}));
+    const sourceOffice=typeof office==="string"&&office.trim()?office.trim():null,a=address.get(id);
+    schools.set(id,Object.freeze({id,name,province:typeof province==="string"&&province.trim()?province.trim():null,office:legalOffice(sourceOffice),sourceOffice,adminProvince:a?.province??null,district:a?.district??null}));
   }
   for(const row of basics.rows){
     if(!Array.isArray(row)||row.length!==5)throw Error("INVALID_BASICS_ROW");
@@ -35,13 +50,19 @@ function createPublicMetricIndex(directory,basics,history) {
     if(metric==="beagu_percentile")return year<=2025?past.get(id)?.[year-2023]??null:null;
     return year===2026?facts.get(id)?.[metric]??null:null;
   }
-  function list({metric,year,province=null,office=null,level="province"}={}){
+  const mappedCount=Array.from(schools.values()).filter(s=>s.adminProvince&&s.district).length;
+  function list({metric,year,province=null,office=null,district=null,level="province",kind="edu"}={}){
     check(metric,year);
-    if(!["province","office","school"].includes(level)||office!==null&&province===null||level==="office"&&province===null||level==="province"&&(province!==null||office!==null)||level==="school"&&(province===null||office===null))throw Error("INVALID_SCOPE");
+    const isAdmin=kind==="admin",lowerLevel=isAdmin?"district":"office",lower=isAdmin?district:office;
+    if(!["edu","admin"].includes(kind)||isAdmin&&office!==null||!isAdmin&&district!==null||
+       !["province",lowerLevel,"school"].includes(level)||lower!==null&&province===null||level===lowerLevel&&(province===null||lower!==null)||level==="province"&&(province!==null||lower!==null)||level==="school"&&(province===null||lower===null))throw Error("INVALID_SCOPE");
+    if(isAdmin&&(admin===null||year!==2026))throw Error("ADMIN_SNAPSHOT_UNAVAILABLE");
     const groups=new Map();let total=0,valid=0,sum=0;
     for(const s of schools.values()){
-      if(province!==null&&s.province!==province||office!==null&&s.office!==office)continue;
-      const label=level==="province"?s.province:level==="office"?s.office:s.name;
+      const p=isAdmin?s.adminProvince:s.province,l=isAdmin?s.district:s.office;
+      if(isAdmin&&(!p||!l))continue;
+      if(province!==null&&p!==province||lower!==null&&l!==lower)continue;
+      const label=level==="province"?p:level===lowerLevel?l:s.name;
       const key=level==="school"?s.id:label;
       if(!groups.has(key))groups.set(key,{key,label:label??"관할 미확인",total:0,valid:0,sum:0});
       const g=groups.get(key),v=value(s.id,metric,year);
@@ -49,9 +70,9 @@ function createPublicMetricIndex(directory,basics,history) {
       if(v!==null){valid++;sum+=v;g.valid++;g.sum+=v;}
     }
     const rows=Array.from(groups.values(),g=>({key:g.key,label:g.label,total:g.total,valid:g.valid,mean:g.valid?g.sum/g.valid:null})).sort((a,b)=>a.label.localeCompare(b.label,"ko")||String(a.key).localeCompare(String(b.key)));
-    return {metric,year,unit:metrics[metric],total,valid,mean:valid?sum/valid:null,rows,method:"EQUAL_SCHOOL_WEIGHT",geography_basis:"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directory.generated_at??null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY"};
+    return {metric,year,kind,unit:metrics[metric],total,valid,mean:valid?sum/valid:null,rows,method:"EQUAL_SCHOOL_WEIGHT",geography_basis:isAdmin?"PUBLIC_ADDRESS_SNAPSHOT":"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directory.generated_at??null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY",address_at:isAdmin?admin.retrieved_at:null,address_scope:isAdmin?admin.scope:null,address_mapped:isAdmin?mappedCount:null,address_excluded:isAdmin?schools.size-mappedCount:null};
   }
-  return Object.freeze({value,list,school:id=>schools.get(id)??null,metrics});
+  return Object.freeze({value,list,school:id=>schools.get(id)??null,metrics,adminAvailable:admin!==null&&mappedCount>0});
 }
 if(typeof module==='object'&&module.exports)module.exports=createPublicMetricIndex;
 else if(typeof window!=='undefined')window.BeaguCreatePublicMetricIndex=createPublicMetricIndex;
