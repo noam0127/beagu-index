@@ -182,3 +182,25 @@ for(const x of addedRegionalTerms){
 }
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Gyeonggi, Jeju and Gyeongnam official terms, all mapped domestic directory schools and year isolation');
+
+const sjSchools=schoolDirectory.rows.filter(r=>r[2]==='세종'&&r[3]&&r[3]!=='교육부');
+assert.ok(sjSchools.length>0);
+assert.deepEqual(p.history('sj-superintendent',2023),[]);
+assert.deepEqual(p.history('sj-superintendent',2025),[]);
+assert.deepEqual(p.history('sj-superintendent',2026).map(t=>[t.name,t.start,t.end_exclusive]),[['강미애','2026-07-01',null]]);
+for(const row of sjSchools){
+ for(const y of [2023,2024,2025])assert.equal(p.historyForSchool(row[0],y).filter(x=>x.term.seat_id==='sj-superintendent').length,0);
+ const local=p.historyForSchool(row[0],2026).filter(x=>x.term.role==='superintendent');
+ assert.deepEqual(local.map(x=>x.term.name),['강미애']);
+ assert.ok(local.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+ const evidence=p.observationsForSchool(row[0],2025).filter(x=>x.role==='superintendent');
+ assert.deepEqual(evidence.map(x=>[x.name,x.occupancy,x.observed_on]),[['최교진','INCUMBENT','2025-01-24'],['천범산','ACTING','2025-09-18'],['구연희','ACTING','2025-12-31']]);
+ assert.equal(p.observationsForSchool(row[0],2023).filter(x=>x.role==='superintendent').length,0);
+ assert.equal(p.observationsForSchool(row[0],2024).filter(x=>x.role==='superintendent').length,0);
+ assert.deepEqual(p.observationsForSchool(row[0],2026).filter(x=>x.role==='superintendent').map(x=>x.name),['강미애']);
+}
+assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id==='sj-superintendent'));
+assert.ok(!p.observationsForSchool('7832070',2025).some(x=>x.id.startsWith('sj-dated-')));
+assert.ok(!p.observationsForSchool(bsId,2025).some(x=>x.id.startsWith('sj-dated-')));
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Sejong verified current term and separate dated evidence, all eligible schools, no invented historical continuity');
