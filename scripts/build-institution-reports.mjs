@@ -457,9 +457,27 @@ export function buildParticipationValueEvaluation(level){
  return {schema:"beagu.participation-value-evaluation.v1",level,status:"proposal-unmeasured",owner:r.owner,phases,observedEffect:null,entries,sourceRefs:["E","DD4"]};
 }
 
+// Measurement handbook: proposed local data collection, no observations or protected records.
+const deliberationMeasurementRules={
+ agenda:{kind:"process-record",window:"학기별 접수 기간과 종료일을 사전 확정",eligible:"해당 기간 접수된 고유 유효 제안; 동일 제안의 재전송은 한 건",exclude:"테스트·중복·무효 제출; 익명 제안은 익명이라는 이유로 제외하지 않음",evidence:"비식별 접수대장과 접수 확인 통지 기록 대조"},
+ dissent:{kind:"voluntary-survey",window:"학기별 동일 문항·응답 범주·조사 기간을 사전 확정",eligible:"동일 문항의 자발적 유효 응답",exclude:"무응답·해당 없음·확인된 중복; 응답하지 않았다고 안전하다고 보지 않음",evidence:"독립 익명 조사 및 비식별 절차 점검; 문항·척도 변경 시 직접 비교 보류"},
+ choice:{kind:"voluntary-survey",window:"학기별 재량 활동의 범위와 조사 기간을 사전 확정",eligible:"재량 활동 참여·불참 경험에 해당하는 동일 문항의 유효 응답",exclude:"해당 활동 미운영·해당 없음·무응답·확인된 중복; 법정 의무와 분리",evidence:"독립 익명 조사 및 활동 규정 점검; 실제 선택 경험과 문서 규정 구분"},
+ reasons:{kind:"process-record",window:"합의한 처리기한이 해당 학기에 도래한 제안 기준",eligible:"해당 기간 처리기한 도래 고유 유효 제안; 미응답·미해결 건도 분모 포함",exclude:"테스트·중복·무효 제안; 자발적 철회는 별도 상태 기록",evidence:"결정 이유·재검토 경로·통지 증거 대조; 보류 통지와 최종 답변 구분"},
+ execution:{kind:"process-record",window:"합의한 이행기한이 해당 학기에 도래한 과제 기준",eligible:"해당 기간 이행기한 도래 고유 합의 과제; 미이행 과제 포함",exclude:"중복·미합의 제안; 변경·철회 과제는 사유를 별도로 확인",evidence:"담당자 확인과 비식별 이행 증빙 대조; 계획 수립이나 답변만으로 완료 처리 금지"},
+ support:{kind:"process-record",window:"합의한 답변기한이 해당 학기에 도래한 상향 요청 기준",eligible:"실제 전달되고 답변기한이 도래한 고유 유효 지원 요청; 무응답 포함",exclude:"테스트·중복·가상 지원 수요; 기한 미도래 요청은 진행 중으로 별도 관리",evidence:"상위기관 접수·답변·하위기관 통지 대조; 답변과 수혜·이행을 구분"}
+};
+export function buildDeliberationMeasurementProtocol(id,level){
+ const rule=deliberationMeasurementRules[id];
+ if(!rule||![ "school","office","province","ministry","national"].includes(level))throw Error("DELIBERATION_MEASUREMENT_INVALID");
+ return {...rule,scope:level==="school"?"local-school-proposal":"own-institution-or-verified-aggregate-proposal",periodStart:null,periodEnd:null,sourceRevision:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",privacy:"내부 비식별 기록; 익명 조사 원응답·개인 식별자·소수셀·미승인 집계 공개 금지",aggregation:"학교코드 중복 제거 및 동일 정의·기간의 승인된 안전 집계만 검토; 학교별 비율 단순 평균이나 결측의 0 치환 금지",sourceRefs:["E","DD3","DD4"]};
+}
+export function assertDeliberationMeasurementProtocol(metric,level){
+ if(!metric||JSON.stringify(metric.measurement)!==JSON.stringify(buildDeliberationMeasurementProtocol(metric.id,level)))throw Error("DELIBERATION_MEASUREMENT_PROTOCOL_INVALID");
+}
+
 export function buildDeliberativePlan(level,region,schoolCode,references){
  const role=deliberationRoles[level];if(!role||!references?.length)throw Error("DELIBERATION_PLAN_INVALID");
- const metrics=deliberationMetricDefs.map(x=>({...x,status:"unmeasured",observedNumerator:null,observedDenominator:null,observedValue:null,unit:"%",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류"}));
+ const metrics=deliberationMetricDefs.map(x=>({...x,status:"unmeasured",observedNumerator:null,observedDenominator:null,observedValue:null,unit:"%",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",measurement:buildDeliberationMeasurementProtocol(x.id,level)}));
  const boundary=region==="재외한국학교"?"재외학교의 운영 권한 및 현지 법령은 별도 검토합니다.":"법정 권한·책임과 학생·보호자 등 관련 구성원의 권리를 존중하며 교직원 숙의를 모든 사안의 법정 의결권으로 해석하지 않습니다.";
  const steps=[
  {id:"goal",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"2027년 궁극적 개선 목표는 일방적 지시와 순응 중심의 문화에서 교직원이 안전하게 의견을 제시하고 근거를 함께 검토하며 결정과 개선에 실질적으로 참여하는 상향식 숙의민주적 공동체로 전환하는 것입니다. 이 목표는 현재 학교 문화가 전제적이라는 판정이 아닙니다."},
@@ -468,6 +486,7 @@ export function buildDeliberativePlan(level,region,schoolCode,references){
  {id:"days90",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"90일 제안: 상반된 의견과 근거를 비교하고 대안별 업무량·자원·학생 권리·법적 제약을 검토합니다. 결정 권한자가 이유와 재검토 경로를 안내하며 하위기관이 해결하지 못한 실제 요청은 상위기관에 연결합니다."},
  {id:"days365",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"365일 제안: 이행 결과와 미이행 이유를 점검하고 독립된 익명 조사와 실제 지원 기록으로 개선 여부를 평가한 뒤 다음 의제를 구성원에게 돌려줍니다. 학교만족도와 현재 학교 계속근무의향은 별개 결과변수이며 강제 참여·서열화·개인 평가를 하지 않습니다."},
  ...metrics.map(m=>({id:"metric-"+m.id,kind:"proposal",sourceRefs:["E","DD2"],text:"측정 제안 "+m.label+": "+m.numerator+" / "+m.denominator+" ×100(%). "+m.guard+". 기초선·분자·분모·실측값 미제공; 분모 없음 또는 공개 보호 미충족 시 보류."})),
+ ...metrics.map(m=>({id:"measurement-"+m.id,kind:"proposal",sourceRefs:m.measurement.sourceRefs,text:"측정 실무 "+m.label+": "+m.measurement.window+". 포함: "+m.measurement.eligible+". 제외·별도 관리: "+m.measurement.exclude+". 검증: "+m.measurement.evidence+". "+m.measurement.aggregation+". 실제 기간·자료판·분자·분모·값 미제공."})),
  {id:"research-limits",kind:"proposal",sourceRefs:["E","X","T"],text:"아래 배구지수 공개 통계는 공동체의 확인 의제를 정하는 참고 근거입니다. 비공개 양적 연구·주관식 원문·소수 응답·미승인 신규 가설은 공개 보고서에 전재하지 않습니다. 공개 승인 및 충분한 근거가 확보된 집계만 갱신하며 결과가 가설과 불일치하더라도 보존합니다. 어느 연구도 해당 학교의 실측이나 숙의의 인과효과를 입증하지 않습니다."}
  ];
  const followup=buildDeliberationFollowup(level,region,references),participationEvaluation=buildParticipationValueEvaluation(level),entries=[...steps,...followup.entries,...participationEvaluation.entries,...references];
@@ -1220,7 +1239,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   if(seen.has(s.id))throw Error("DUPLICATE_CHILD_SCHOOL");seen.add(s.id);
   const plan=planIndex.get(s.id);
   if(!plan||plan.schoolCode!==s.id)throw Error("MISSING_CHILD_ACTION_PLAN");
-  const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");deliberationCoverage.linkedSchools++;
+  const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");for(const m of deliberation.metrics)assertDeliberationMeasurementProtocol(m,"school");deliberationCoverage.linkedSchools++;
   const f=deliberation.followup;if(!f||f.status!=="proposed-internal-process"||f.actualCaseCount!==null||f.actualClosureCount!==null||f.actualImplementationCount!==null||f.measures.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_FOLLOWUP_CHILD_INVALID");deliberationCoverage.followupPlanSchools++;
   const pe=deliberation.participationEvaluation;if(!pe||pe.level!=="school"||pe.status!=="proposal-unmeasured"||pe.observedEffect!==null||pe.phases.length!==3||pe.phases.some(p=>p.observation!==null))throw Error("PARTICIPATION_EVALUATION_CHILD_INVALID");deliberationCoverage.participationEvaluationPlanSchools++;
   const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
@@ -1522,6 +1541,7 @@ export function buildReports(directory,history,basics,research,regional,historic
 }
 export function html(report){
  assertPublicReportAccess(report);
+ for(const m of report.deliberativePlan.metrics)assertDeliberationMeasurementProtocol(m,report.level);
  if(report.pdfExport?.scope!==publicReportPdfExport.scope||report.pdfExport?.mode!==publicReportPdfExport.mode||report.pdfExport?.staticPdfUrl!==null)throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;

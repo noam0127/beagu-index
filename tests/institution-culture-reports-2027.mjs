@@ -624,3 +624,29 @@ for(const level of ['school','office','province','ministry','national']){
  }
  assert.throws(()=>html({...handoffSample,schoolCode:"0000000"}),/REPORT_ACCESS_TARGET_MISMATCH/);
  assert.throws(()=>html({...handoffSample,schoolCode:"../x",key:"school/../x"}),/REPORT_ACCESS_INVALID_TARGET/);
+
+
+ // Measurement protocol is a proposal, and its source notes are carried into public HTML.
+ for(const r of built.reports){
+  const metrics=r.deliberativePlan.metrics;
+  assert.equal(metrics.length,6);
+  const s=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');
+  for(const m of metrics){
+   const p=m.measurement;
+   assert.ok(p.window&&p.eligible&&p.exclude&&p.evidence&&p.privacy&&p.aggregation);
+   assert.equal(p.scope,r.level==='school'?'local-school-proposal':'own-institution-or-verified-aggregate-proposal');
+   assert.ok(['periodStart','periodEnd','sourceRevision','observedNumerator','observedDenominator','observedValue'].every(k=>p[k]===null));
+   assert.equal(p.status,'unmeasured');
+   const entry=r.deliberativePlan.entries.find(e=>e.id==='measurement-'+m.id),idx=s.body.indexOf(entry.text);
+   assert.ok(idx>=0&&['E','DD3','DD4'].every(id=>s.provenance[idx].sourceRefs.includes(id)&&r.numericProvenance.catalog[id]));
+  }
+ }
+ const measureExample=built.reports.find(r=>r.level==='school');
+ const measuredClone=JSON.parse(JSON.stringify(measureExample));
+ measuredClone.deliberativePlan.metrics[0].measurement.observedValue=100;
+ assert.throws(()=>html(measuredClone),/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/);
+ const badScope=JSON.parse(JSON.stringify(measureExample));
+ badScope.deliberativePlan.metrics[0].measurement.scope='public-observations';
+ assert.throws(()=>html(badScope),/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/);
+ const exampleHtml=html(measureExample);
+ assert.ok(exampleHtml.includes('측정 실무 제안 접수 확인율')&&exampleHtml.includes('href="#source-DD4"')&&exampleHtml.includes('보고서 PDF 저장'));
