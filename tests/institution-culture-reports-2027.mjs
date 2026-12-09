@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]},'전북':{refs:['F20','F21'],amounts:[39,22,60]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -322,6 +322,22 @@ assert.ok(['190억 원','170억 원','학교지원본부 개별 사업비 미제
 assert.ok(sejongFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.filter(p=>p.kind==='official-budget-proposal').every(p=>p.sourceRefs.includes('F15')));
 assert.ok(sejongFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.some(p=>p.sourceRefs.includes('F16')));
 assert.ok(fiscalSchools.filter(r=>r.region==='세종').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
+
+const jeonbukFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='전북');
+assert.deepEqual(jeonbukFiscal.fiscalProposal.programs.map(p=>p.amountEok),[39,22,60]);
+assert.equal(jeonbukFiscal.fiscalProposal.decisionDate,'2026-12-14');
+assert.equal(jeonbukFiscal.fiscalProposal.stage,'submitted-proposal');
+assert.ok(jeonbukFiscal.fiscalProposal.programs.every(p=>p.officialProgramCode===null));
+assert.equal(jeonbukFiscal.fiscalProposal.programs[2].amountKind,'bundled-proposal');
+assert.deepEqual(jeonbukFiscal.fiscalProposal.programs[2].questionRefs,['Q19','Q21']);
+assert.ok(['39억 원','22억 원','60억 원','교직원 숙의 전용액이 아닌 복합 항목','실제 의결 미확인'].every(v=>html(jeonbukFiscal).includes(v)));
+assert.ok(jeonbukFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.filter(p=>p.kind==='official-budget-proposal').every(p=>p.sourceRefs.includes('F20')));
+for(const r of fiscalSchools.filter(r=>r.region==='전북')){
+ const f=r.improvementPlan.fiscalContext;
+ assert.equal(f.eligibilityStatus,'not-verified');
+ assert.equal(f.schoolAllocation,null);
+ assert.ok(!JSON.stringify(f).includes('amountEok'));
+}
 
 // PROJECT_RATIONALE_CONTRACT
 for(const r of built.reports){

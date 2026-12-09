@@ -707,6 +707,24 @@ Object.assign(fiscalSources,{
     "limit": "언론의 일정 보도이며 실제 본회의 의결 결과가 아님."
   }
 });
+Object.assign(fiscalSources,{
+  "F20": {
+    "label": "전북특별자치도교육청 2027년 교육 운영 방향 및 본예산 편성 기자회견",
+    "url": "https://www.jbe.go.kr/news/board/view.jbe?boardId=BBS_0000222&dataSid=1213147&menuCd=DOM_000001201001000000",
+    "dataset": "2027년도 전북 교육비특별회계 제출안의 정책사업별 편성액 설명",
+    "version": "2026-11-16 공식 보도자료 / 2027회계연도 / 2026-12-09 공식 페이지 검색 색인 본문 확인",
+    "method": "공식 보도자료 본문의 정책사업 편성액(억원)을 전사. 공식 세부사업 코드·초등 배정·표본·분자·분모·비교집단 미제공 또는 해당 없음.",
+    "limit": "제출안 정책 항목이며 초등 교직문화 전용 재원 아님. 지역 교육자치 및 공동체 활동은 복합 사업. 개별 학교 배정·지원 자격·최종 의결·실제 집행 미확인. 직접 페이지 재열람 제한으로 공식 사이트 검색 색인 본문을 사용."
+  },
+  "F21": {
+    "label": "전북특별자치도교육청 2027년도 본예산안 제출 발표",
+    "url": "https://www.jbe.go.kr/news/board/view.jbe?boardId=BBS_0000222&dataSid=1211185&menuCd=DOM_000001201001000000",
+    "dataset": "2027년도 전북 교육비특별회계 예산안 제출 및 심의 예정 일정",
+    "version": "2026-11-11 공식 보도자료 / 2026-12-09 공식 페이지 검색 색인 확인",
+    "method": "보도자료의 제출일과 12월 14일 최종 확정 예정 일정 확인. 표본·분자·분모 해당 없음.",
+    "limit": "예정 일정으로 최종 의결·수정 금액 확인 아님. 제목의 금액 오기와 본문을 구별하고 이 자료의 총액은 보고서 수치로 전재하지 않음."
+  }
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -946,6 +964,56 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "교육행정 운영을 포함한 복합 항목. 공동 행정·업무경감 세부액과 실제 학교별 지원시간은 미제공"
+    }
+  ]
+},
+{
+  "region": "전북",
+  "authority": "전북특별자치도교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-16",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F20",
+  "statusRef": "F21",
+  "decisionDate": "2026-12-14",
+  "decisionNote": "11월 11일 교육청 제출안 보도자료의 최종 확정 예정일(실제 의결 미확인)",
+  "programs": [
+    {
+      "id": "JB-2027-RIGHTS",
+      "sourceSection": "교사가 존중받고 수업에 집중할 수 있는 학교",
+      "name": "교육인권 보호망 구축",
+      "amountEok": 39,
+      "questionRefs": [
+        "Q14"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교원 보호 세부 대상·학생 분리 공간·법률지원 및 학교별 배정 미확인"
+    },
+    {
+      "id": "JB-2027-WORK",
+      "sourceSection": "교사가 존중받고 수업에 집중할 수 있는 학교",
+      "name": "학교 업무 경감",
+      "amountEok": 22,
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "학교별 실제 행정지원 시간·대체인력·업무배분 개선 여부 미확인"
+    },
+    {
+      "id": "JB-2027-COMMUNITY",
+      "sourceSection": "전북형 상생교육",
+      "name": "교육공동체 활동과 지역 교육자치 활성화",
+      "amountEok": 60,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q19",
+        "Q21"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교직원 숙의 전용액이 아닌 복합 항목. 학교가 자발적으로 제안한 협의 의제와 사업 대상의 일치 여부를 확인하는 참고 경로이며 지원 또는 민주성 개선 효과를 보장하지 않음"
     }
   ]
 }];
