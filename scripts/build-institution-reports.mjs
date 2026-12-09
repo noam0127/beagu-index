@@ -233,6 +233,40 @@ Object.assign(fiscalSources,{
  F8:{label:"충청북도교육청 2027년도 예산안 보도자료",url:"https://www.cbe.go.kr/news/na/ntt/selectNttInfo.do?mi=10301&nttSn=1582150",dataset:"충북교육비특별회계 본예산 제출안 / 안심교육·상생책임교육",version:"2026-11-11 발표 / 2027회계연도 / 2026-12-09 원문 확인",method:"공식 발표 개별 항목의 억원 단위 직접 전사. 공식 세부사업 코드·초등 배정분 미제공; 조사 표본·분자·분모·비교집단 해당 없음.",limit:"제출안이며 교육위원회 수정 심사 이후 최종 의결액·집행액·학교별 자격 미확인. 농어촌학교교육활성화는 복합 목적 사업이며 교직문화 전용 예산 아님. 교육활동보호센터 상위 합계와 세부 항목 중복 합산 금지."},
  F9:{label:"충청북도의회 교육위원회 2027년도 예산안 심사 보도자료",url:"https://www.council.chungbuk.kr/kr/pressBBSview.do?uid=130195",dataset:"제439회 정례회 교육위원회 심사 결과 및 후속 의사일정",version:"2026-12-03 발표 / 2026-12-09 확인",method:"교육위원회 심사 완료 및 본회의 의결 예정일을 원문으로 확인. 조사 표본·분자·분모·비교집단 해당 없음.",limit:"교육위원회 조정 결과는 본회의 확정 예산이 아니며 아래 개별 사업의 심사 후 금액은 미제공. 예결특위 이후 결과는 별도 검증 필요."}
 });
+Object.assign(fiscalSources,{
+  "F10": {
+    "label": "경상북도교육청 2027년도 예산안 보도자료",
+    "url": "https://www.gbe.kr/news/na/ntt/selectNttInfo.do?mi=17643&nttSn=1663708&searchCate=761",
+    "dataset": "경북교육비특별회계 제출안 / 미래교육 역량 강화 및 교육격차 해소",
+    "version": "2026-11-11 발표 / 2027회계연도 / 2026-12-09 원문 확인",
+    "method": "발표 항목 억원 단위 직접 전사; 공식 세부사업 코드·분모·표본·비교집단 미제공 또는 해당 없음.",
+    "limit": "복합 정책 항목으로 교직문화·업무경감 전용 금액 아님. 의결액·집행액·학교급별 배정분·지원 자격 미확인."
+  },
+  "F11": {
+    "label": "경상북도의회 제367회 제2차 본회의 임시회의록",
+    "url": "https://council.gb.go.kr/record/main?uid=15413",
+    "dataset": "2027년도 교육비특별회계 예산안 제안설명 및 의결 일정",
+    "version": "2026-11-23 회의 / 2026-12-09 확인",
+    "method": "의장의 본회의 의결 예정일 발언 확인; 조사 표본·분자·분모 해당 없음.",
+    "limit": "12월 9일 예정일은 실제 의결 결과 아님. 개별 사업 최종액 미확인."
+  },
+  "F12": {
+    "label": "제주특별자치도교육청 2027년도 본예산안 보도자료",
+    "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000216&dataSid=1485754&menuCd=DOM_000000201001000000",
+    "dataset": "제주교육비특별회계 제출안 / 주요 교육시책별 세출예산 둘째·다섯째",
+    "version": "2026-11-09 발표 / 2027회계연도 / 2026-12-09 원문 확인",
+    "method": "공식 발표의 시책 분야 전체 금액을 억원 단위로 직접 전사; 해당 세부사업 코드·금액·표본·분자·분모·비교집단 미제공 또는 해당 없음.",
+    "limit": "넓은 시책 분야 총액이며 교육활동 보호 또는 학교지원센터의 개별 사업비가 아님. 실제 교직문화 관련 몫·의결액·집행·학교 배정액 미확인."
+  },
+  "F13": {
+    "label": "뉴시스 제주도의회 제456회 정례회 예산심사 일정 보도",
+    "url": "https://www.newsis.com/view/NISX20261110_0003862410",
+    "dataset": "정례회 일정 보도",
+    "version": "2026-11-10 보도 / 2026-12-09 확인",
+    "method": "12월 9일 본회의 표결 예정일 확인; 조사 표본·분자·분모 해당 없음.",
+    "limit": "언론 일정 보도이며 본회의 의결 결과가 아님. 실제 최종액 별도 검증."
+  }
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -259,7 +293,86 @@ const fiscalRegistry=[{
  {id:"CB-2027-INSURANCE",sourceSection:"안심교육",name:"교원보호공제사업",amountEok:2,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"공제 보장 범위와 실제 지급·신청 자격 미확인"},
  {id:"CB-2027-PROTECTION",sourceSection:"안심교육",name:"교권보호위원회 운영 및 교육활동보호",amountEok:6,amountKind:"bundled-proposal",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"복합 편성 항목; 실제 학교별 보호체계 작동의 증거 아님"},
  {id:"CB-2027-RURAL",sourceSection:"상생·책임교육",name:"농어촌학교교육활성화",amountEok:39,amountKind:"bundled-proposal",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"인구감소지역교육지원 등을 포함하는 사업; 공동 지원 가능성의 확인 경로이며 업무경감 전용 예산 아님"}
- ]}];
+ ]},
+{
+  "region": "경북",
+  "authority": "경상북도교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-11",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F10",
+  "statusRef": "F11",
+  "decisionDate": "2026-12-09",
+  "decisionNote": "11월 23일 경상북도의회 본회의 임시회의록의 의결 예정일(최종 결과 미확인)",
+  "programs": [
+    {
+      "id": "GB-2027-RURAL",
+      "sourceSection": "교육격차 해소와 촘촘한 교육복지 실현",
+      "name": "농산어촌 및 소규모학교 지원",
+      "amountEok": 296,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "지역 교육여건 개선 복합 예산이며 행정지원 전용 아님. 실제 공동 업무·대체인력 지원 가능성 별도 확인"
+    },
+    {
+      "id": "GB-2027-PROFESSIONAL",
+      "sourceSection": "인공지능·디지털 기반 미래교육 역량 강화",
+      "name": "미래교육 역량 강화 및 교원 전문성 신장",
+      "amountEok": 64,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q19",
+        "Q21"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "복합 역량 강화 예산이며 교직원 의견 반영·이견 존중·연수 자율성 또는 업무시간 절감의 실측 아님"
+    }
+  ]
+},
+{
+  "region": "제주",
+  "authority": "제주특별자치도교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-09",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F12",
+  "statusRef": "F13",
+  "decisionDate": "2026-12-09",
+  "decisionNote": "11월 10일 뉴시스의 제주도의회 표결 일정 보도(최종 결과 미확인)",
+  "programs": [
+    {
+      "id": "JJ-2027-INCLUSIVE",
+      "sourceSection": "둘째 주요 교육시책",
+      "name": "모두를 품는 포용교육 분야 전체(교육활동 보호 포함)",
+      "amountEok": 2126,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q14"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교육복지·특수통합교육·학생 안전 등을 포함한 시책 총액. 교육활동 보호 개별 사업비 미제공"
+    },
+    {
+      "id": "JJ-2027-ADMIN",
+      "sourceSection": "다섯째 주요 교육시책",
+      "name": "현장을 지원하는 청렴행정 분야 전체(학교지원센터 포함)",
+      "amountEok": 732,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "시설·계약·청렴 행정 등을 포함한 시책 총액. 학교지원센터·행정업무 경감 개별 사업비 미제공"
+    }
+  ]
+}];
 const fiscalRefsFor=regions=>[...new Set(fiscalRegistry.filter(x=>regions.includes(x.region)).flatMap(x=>[x.sourceRef,x.statusRef]))];
 export function buildSchoolFiscalContext(s){
  const registry=fiscalRegistry.find(r=>r.region===s.region);
