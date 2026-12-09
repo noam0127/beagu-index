@@ -342,3 +342,33 @@ body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pai
 
 /* Preserve the existing 44px interactive target without moving the right-aligned metrics. */
 body.beagu-ui-page .school-card.school-glory-card .school-name>.school-count-pair>.school-like-button{min-width:44px!important;justify-content:center}
+
+/* School trophy CTA: compact, mint-green arcade key; no changes to game or other buttons. */
+.school-card.school-glory-card .glory-points a.court-school-experience,
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden]){
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+ flex:0 0 auto;white-space:nowrap!important;word-break:keep-all;
+ background:linear-gradient(180deg,#e6f8ed 0%,#bce7ce 100%)!important;
+ color:#14583b!important;border:1px solid #71ac89!important;border-bottom:3px solid #3e8c64!important;
+ border-radius:9px;font-weight:800;line-height:1.2;text-decoration:none!important;cursor:pointer;
+ box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,88,59,.12);
+ transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+ -webkit-tap-highlight-color:rgba(62,140,100,.15);
+}
+@media(hover:hover) and (pointer:fine){
+ :is(.school-card.school-glory-card .glory-points a.court-school-experience,body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])):hover{filter:brightness(1.035);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(20,88,59,.18)}
+}
+:is(.school-card.school-glory-card .glory-points a.court-school-experience,body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])):active{transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(20,88,59,.18);filter:brightness(.98)}
+:is(.school-card.school-glory-card .glory-points a.court-school-experience,body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])):focus-visible{outline:2px solid #2864a9;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ :is(.school-card.school-glory-card .glory-points a.court-school-experience,body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])){transition:none}
+ :is(.school-card.school-glory-card .glory-points a.court-school-experience,body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])):active{transform:none}
+}
+
+/* Decorative trophy +: empty generated content, no extra text or line height. */
+.school-card.school-glory-card .glory-points a.court-school-experience::before,
+body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])::before{
+ content:"";display:block;flex:0 0 17px;width:17px;height:12px;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2021%2015%22%3E%3Cpath%20d%3D%22M4%202H12V6C12%209%2010%2010%208%2010S4%209%204%206Z%22%20fill%3D%22%23e9b84a%22%20stroke%3D%22%23987023%22%20stroke-width%3D%220.85%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%203H1.5V5C1.5%207%203%208%205%208M12%203H14.5V5C14.5%207%2013%208%2011%208%22%20fill%3D%22none%22%20stroke%3D%22%23987023%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M8%2010V13M5%2013H11%22%20fill%3D%22none%22%20stroke%3D%22%23987023%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M18%205V11M15%208H21%22%20fill%3D%22none%22%20stroke%3D%22%23286c49%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+ pointer-events:none;
+}

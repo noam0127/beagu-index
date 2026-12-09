@@ -77,6 +77,14 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ // Exact reviewed home trophy CTA stylesheet cache revision; retain all prior byte comparisons.
+ if(!game&&compare(v,'v1.34.11.01')>=0&&h.includes('styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"'))h=reverseExact(h,[['styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"','styles/beagu-game-medals-v12304.css?v=12312-r7"']]);
+ // Reviewed school CTA patch: reverse only the two exact home asset cache keys.
+ // Retain the historical exact-byte comparison and duplicate rejection.
+ if(!game&&compare(v,'v1.34.11.01')>=0&&h.includes('js/school-search-card-v1.js?v=13104-r3-trophy-cta2"'))h=reverseExact(h,[
+  ['js/school-search-card-v1.js?v=13104-r3-trophy-cta2"','js/school-search-card-v1.js?v=13104-r3"'],
+  ['js/beagu-game-medal-placement-v12304.js?v=12312-r6-trophy-cta2"','js/beagu-game-medal-placement-v12304.js?v=12312-r6"']
+ ]);
  if(game&&h.includes('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"'))h=reverseExact(h,[['js/beagu-honor-ui-v12311.js?v=hp20261207recovery"','js/beagu-honor-ui-v12311.js?v=12312-r9"']]);
  // Only reverse the reviewed exact R1 school-card cache token on the home surface.
  if(!game&&compare(v,'v1.31.03')>=0){for(const key of ['13103-card-r1','13103-card-r4','1320401-context','13104-r3']){const from='js/school-search-card-v1.js?v='+key+'"';if(h.includes(from))h=reverseExact(h,[[from,'js/school-search-card-v1.js?v=1280401"']]);}}
