@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -38,6 +38,8 @@ assert.ok(merged.every(r=>r.name.includes('전남광주통합특별시교육청'
 assert.ok(built.reports.find(r=>r.level==='province'&&r.region==='경기').sections.some(s=>s.heading==='2027년 관할 변경 대응'));
 assert.ok(built.reports.filter(r=>['national','ministry'].includes(r.level)).every(r=>r.sections.some(s=>s.heading==='2027년 행정체계와 분석 범위')&&r.sections.some(s=>s.heading==='2027년 관할 변경 대응')));
 const basicsByCode=new Map(data[2].rows.map(row=>[row[0],row]));
+const allowed=new Set(['VERIFIED_LEGACY_RESTORATION','EXISTING_PUBLIC_VALUE_PRESERVED','VETTED_2025_EMPIRICAL_PERCENTILE']);
+const publicYearsByCode=new Map(percentiles.rows.map(p=>[p.school_id,[2023,2024,2025].filter((y,i)=>allowed.has(p.statuses[i])&&typeof p.percentiles[i]==='number'&&Number.isFinite(p.percentiles[i])&&p.percentiles[i]>=0&&p.percentiles[i]<=100)]));
 const urls=new Set(built.reports.map(r=>r.canonical));
 assert.equal(urls.size,built.reports.length);
 for(const r of built.reports){
@@ -52,6 +54,14 @@ for(const r of built.reports){
  if(r.level==='school'){
   const p=r.improvementPlan.structureEvidence,raw=basicsByCode.get(r.schoolCode);
   assert.equal(p.schoolCode,r.schoolCode);
+  const ready=r.improvementPlan.readinessEvidence;
+  assert.equal(ready.schoolCode,r.schoolCode);
+  assert.deepEqual(ready.legacy.approvedYears,publicYearsByCode.get(r.schoolCode)??[]);
+  assert.equal(ready.legacy.individualScoresIncluded,false);
+  assert.ok(!Object.hasOwn(ready.legacy,'scores'));
+  assert.equal(ready.staffing.baseline,null);
+  assert.equal(ready.staffing.band,r.region==='재외한국학교'?'overseas-context':!raw?'unavailable':raw[2]<=10?'small-staff-check':'general-check');
+  assert.ok(r.sections.some(z=>z.heading==='자체 공개기록과 인력지원 확인'&&z.provenance[0].sourceRefs.includes('P')&&z.provenance[1].sourceRefs.includes('B')));
   assert.equal(p.ownSurveyScoreStatus,'withheld-pending-verification');
   assert.ok(r.sections.some(z=>z.heading==='학교 공시 기반 구조 진단과 공개 범위'&&z.body.length===5));
   if(p.ratio){
@@ -77,6 +87,11 @@ for(const r of built.reports){
  }else{
   const a=r.bottomUpActionSummary,c=a.structureCoverage;
   assert.equal(c.ratioAvailable+c.ratioUnavailable,a.schools);
+  const ready=a.readinessCoverage;
+  assert.equal(ready.legacyKnown+ready.legacyUnconfirmed,a.schools);
+  assert.equal(ready.smallStaffCheck+ready.generalCheck+ready.staffingUnavailable+ready.overseasContext,a.schools);
+  assert.ok(ready.approvedYears.every(y=>y.schools<=ready.legacyKnown));
+  assert.ok(r.sections.some(z=>z.heading==='하위 학교 기록과 대체인력 확인 범위'&&z.provenance[0].sourceRefs.includes('P')&&z.provenance[1].sourceRefs.includes('B')));
   assert.equal(c.compositionAvailable+c.compositionSuppressed+c.compositionMissing,a.schools);
   assert.ok(r.sections.some(z=>z.heading==='학교 공시 근거의 확보 범위'));
   assert.equal(a.questionCoverage.length,7);
@@ -130,6 +145,13 @@ const nationalStructure=built.reports.find(r=>r.level==='national').bottomUpActi
 const schoolStructures=built.reports.filter(r=>r.level==='school').map(r=>r.improvementPlan.structureEvidence);
 assert.equal(nationalStructure.ratioAvailable,schoolStructures.filter(p=>p.ratio).length);
 for(const status of ['available','suppressed','missing'])assert.equal(nationalStructure['composition'+status[0].toUpperCase()+status.slice(1)],schoolStructures.filter(p=>p.compositionStatus===status).length);
+const nationalReady=built.reports.find(r=>r.level==='national').bottomUpActionSummary.readinessCoverage;
+const childReadiness=built.reports.filter(r=>r.level==='school').map(r=>r.improvementPlan.readinessEvidence);
+assert.equal(nationalReady.legacyKnown,childReadiness.filter(p=>p.legacy.approvedYears.length).length);
+for(const y of nationalReady.approvedYears)assert.equal(y.schools,childReadiness.filter(p=>p.legacy.approvedYears.includes(y.year)).length);
+assert.deepEqual(sample.improvementPlan.readinessEvidence.legacy.approvedYears,[2023,2024]);
+assert.throws(()=>buildSchoolReadinessEvidence({id:'test'},[2026]),/READINESS_YEARS_INVALID/);
+assert.throws(()=>buildSchoolReadinessEvidence({id:'test'},[2024,2024]),/READINESS_YEARS_INVALID/);
 const q11=sample.improvementPlan.tasks.flatMap(t=>t.questionChecks).find(q=>q.id==='Q11');
 assert.equal(q11.reference.groups[0].numerator,943);
 assert.equal(q11.reference.groups[0].n,1186);
