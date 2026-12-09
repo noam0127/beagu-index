@@ -23,11 +23,28 @@ async function shaHex(value: string) {
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(value))));
 }
 const proofPattern=/^BR1\.([a-f0-9]{64})\.([a-f0-9-]{36})\.(\d{10})\.([a-f0-9]{64})$/;
-async function track(ref: string, respondent: string, stage: 'open'|'proof'|'handoff') {
+function referralCohortDay(expiration:number){
+  return new Date((expiration-86400+9*3600)*1000).toISOString().slice(0,10);
+}
+async function track(ref: string, respondent: string, stage: 'open'|'proof'|'handoff', expiration?:number) {
   try {
     const [tokenHash,browserHash]=await Promise.all([
       shaHex(ref),mac('BEAGU_REFERRAL_FUNNEL_BROWSER_V1|'+respondent.toLowerCase())
     ]);
+    // One transactional call records the original stage and optional cohort.
+    // During rollout or failure, fall back to the original idempotent RPC.
+    if(stage!=='open'&&expiration!==undefined&&Number.isSafeInteger(expiration)){
+      try{
+        const day=referralCohortDay(expiration);
+        const cohort=await mac('BEAGU_REFERRAL_COHORT_V1|'+tokenHash+'|'+day+'|'+respondent.toLowerCase());
+        const {data,error}=await db.rpc('beagu_referral_cohort_record_v1',{
+          p_referral_hash:tokenHash,p_browser_hash:browserHash,p_cohort_hash:cohort,
+          p_stage:stage,p_expires_epoch:expiration,p_submitted_at:null
+        }).abortSignal(AbortSignal.timeout(1500));
+        if(!error&&data===true)return;
+        if(error)console.warn('referral_cohort_unavailable',error.code||'unknown');
+      }catch(_){console.warn('referral_cohort_unavailable','unexpected');}
+    }
     const {error}=await db.rpc('beagu_referral_funnel_record_v1',{
       p_referral_hash:tokenHash,p_browser_hash:browserHash,p_stage:stage
     });
@@ -74,7 +91,7 @@ Deno.serve(async req => {
     const payload='BR1.'+ref+'.'+respondent+'.'+exp;
     if(await mac('BEAGU_REFERRAL_CHECKIN_V1|'+payload)!==sig)
       return json(origin,403,{error:'INVALID_PROOF'});
-    await track(ref,respondent,'handoff');
+    await track(ref,respondent,'handoff',expiration);
     return json(origin,200,{ok:true});
   }
   if(body.action!=='checkin'||typeof body.ref!=='string' ||
@@ -98,7 +115,7 @@ Deno.serve(async req => {
     await track(ref,respondent,'open');
     const payload='BR1.'+ref+'.'+respondent+'.'+exp;
     const proof=payload+'.'+await mac('BEAGU_REFERRAL_CHECKIN_V1|'+payload);
-    await track(ref,respondent,'proof');
+    await track(ref,respondent,'proof',exp);
     return json(origin,200,{proof,expires_at:new Date(exp*1000).toISOString()});
   } catch (e) {
     console.error('referral check-in failed',e instanceof Error?e.name:'Error');

@@ -348,6 +348,22 @@
       window.BeaguAdminPulse?.renderLive(null,null,null);
     });
   }
+  function renderReferralCohort(data){
+    const summary=$("adminReferralCohortSummary"),note=$("adminReferralCohortNote");
+    if(!summary||!note)return;
+    const count=value=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=0?value:null;
+    const n=count(data?.issued),s=count(data?.submitted),h=count(data?.handoffs);
+    const cn=count(data?.closed_issued),cs=count(data?.closed_submitted),legacy=count(data?.legacy_proof);
+    const pct=(a,b)=>b>0?(100*a/b).toFixed(1)+"%":"비교 불가";
+    if([n,s,h,cn,cs,legacy].some(v=>v===null)||s>n||h>n||cn>n||cs>cn||cs>s){
+      summary.textContent="발급 집단 계측 확인 불가";
+      note.textContent="서버 연동 또는 집계 상태를 확인해야 합니다. 미확인을 0%로 계산하지 않습니다.";
+      return;
+    }
+    summary.textContent=n>0?"발급 기준 제출율 "+pct(s,n)+" · "+num(s)+"/"+num(n)+"건":"연결 계측 기록 없음";
+    const periodNote=data.period==="today"?"오늘":data.period==="7d"?"최근 7개 날짜":"최근 30개 날짜";
+    note.textContent=periodNote+"(한국시간) · 이동 시도 "+num(h)+"건 · 24시간 제출 가능 창이 끝난 집단 "+num(cs)+"/"+num(cn)+"건 ("+pct(cs,cn)+") · 기존 인증 기록 "+num(legacy)+"건, 연결 발급 "+num(n)+"건. "+(data.first_retained_day?"보존된 최초 발급일 "+data.first_retained_day+" · ":"")+"폼 전송 지연·누락 및 중복 브라우저 가능성으로 잠정치입니다. 설문 도착 성공률이나 사람 수는 아닙니다.";
+  }
   function renderReferralFunnel(data){
     const root=$("adminReferralFunnelRows");
     root.replaceChildren();
@@ -460,13 +476,13 @@
     renderVisitTrend127(data);
     renderChart("adminSearchChart",data.search_trend,"searches");
     renderChart("adminGameChart",data.game_trend,"plays");
-    renderRanks();renderGames();renderScores();renderAudit();renderReferralFunnel(data.referral_funnel);
+    renderRanks();renderGames();renderScores();renderAudit();renderReferralFunnel(data.referral_funnel);renderReferralCohort(data.referral_cohort);
     window.BeaguAdminPulse?.renderDashboard(data,period);
     $("adminDataAsOf").textContent="집계 시각: "+new Date(data.as_of).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false})+" · 개인정보 비표시";
   }
   async function loadMetrics(){
     const seq=++requestSeq;
-    liveSeq++;dashboard=null;window.BeaguAdminPulse?.clear();
+    liveSeq++;dashboard=null;window.BeaguAdminPulse?.clear();renderReferralCohort(null);
     for(const id of ["adminVisitChart","adminHourlyChart","adminSearchChart","adminGameChart"]){delete $(id).dataset.selected;$(id).replaceChildren(make("p","empty","집계 확인 중"));}
     fill("search",null);fill("view",null);$("adminGameCards").replaceChildren(make("p","empty","게임 집계 확인 중"));
     renderMeasurement(null);
@@ -651,7 +667,7 @@
     try {
       await auth.signOut();
       activeFactorId = "";
-      dashboard=null;requestSeq++;renderMeasurement(null);window.BeaguAdminPulse?.clear();
+      dashboard=null;requestSeq++;renderMeasurement(null);window.BeaguAdminPulse?.clear();renderReferralCohort(null);
       $("adminReferralFunnelRows").replaceChildren();
       $("adminReferralFunnelStatus").textContent="인증 후 표시됩니다.";
       $("adminReferralCodeSearch").value="";

@@ -29,6 +29,22 @@ async function matches(a:string,b:string) {
   for(let i=0;i<32;i++)mismatch|=left[i]^right[i];
   return mismatch===0;
 }
+function referralCohortDay(expiration:number){
+  return new Date((expiration-86400+9*3600)*1000).toISOString().slice(0,10);
+}
+// Count a verified official submission independently of reward eligibility.
+async function recordCohortSubmission(refHash:string,respondent:string,expiration:number,submittedAt:number){
+  try{
+    const day=referralCohortDay(expiration);
+    const cohort=await hmac('BEAGU_REFERRAL_COHORT_V1|'+refHash+'|'+day+'|'+respondent.toLowerCase());
+    const {data,error}=await db.rpc('beagu_referral_cohort_record_v1',{
+      p_referral_hash:refHash,p_browser_hash:null,p_cohort_hash:cohort,
+      p_stage:'submitted',p_expires_epoch:expiration,p_submitted_at:new Date(submittedAt).toISOString()
+    }).abortSignal(AbortSignal.timeout(1500));
+    if(error)console.warn('referral_cohort_submission_unavailable',error.code||'unknown');
+    else if(data!==true)console.info('referral_cohort_submission_unmatched');
+  }catch(_){console.warn('referral_cohort_submission_unavailable','unexpected');}
+}
 Deno.serve(async req=>{
   if(req.method!=='POST')return response(405,{error:'METHOD_NOT_ALLOWED'});
   // Credentials can be checked with a read-only preflight even while live credit
@@ -107,11 +123,11 @@ Deno.serve(async req=>{
       hmac('BEAGU_REFERRAL_RESPONDENT_V1|'+respondent.toLowerCase()),
     ]);
     const refHash=hex(await sha(ref));
-    const {data,error}=await db.rpc('beagu_referral_credit_quality_gate',{
+    const [{data,error}]=await Promise.all([db.rpc('beagu_referral_credit_quality_gate',{
       p_event_hash:eventHash,p_referral_hash:refHash,
       p_respondent_hash:respondentHash,p_respondent_uuid:respondent.toLowerCase(),
       p_quality_attested:attested,p_quality_signals:signals,
-    });
+    }),recordCohortSubmission(refHash,respondent,exp,submittedAt)]);
     if(error){
       console.error('referral credit unavailable',error.code||'UNKNOWN');
       return response(503,{error:'CREDIT_UNAVAILABLE'});

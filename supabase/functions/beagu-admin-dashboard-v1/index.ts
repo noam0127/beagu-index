@@ -78,9 +78,11 @@ Deno.serve(async(req:Request)=>{
    return send({error:"metrics_unavailable"},503,origin);}
   // Private, aggregated referral funnel; the MFA+allowlist gate above is mandatory.
   // If funnel telemetry is unavailable, other administrator statistics still render.
-  const {data:referralFunnel,error:referralError}=await admin.rpc(
-    "beagu_admin_referral_funnel_v1",{p_period:period}
-  );
+  const [{data:referralFunnel,error:referralError},{data:referralCohort,error:cohortError}]=await Promise.all([
+    admin.rpc("beagu_admin_referral_funnel_v1",{p_period:period}),
+    admin.rpc("beagu_admin_referral_cohort_v1",{p_period:period}).abortSignal(AbortSignal.timeout(1500))
+  ]);
+  if(cohortError)console.error("admin_referral_cohort_unavailable",cohortError.code||"unknown");
   if(referralError)console.error("admin_referral_funnel_unavailable",referralError.code||"unknown");
   const {data:measurement,error:measurementError}=await admin.rpc('beagu_admin_measurement_v1',{p_period:period});
   // Optional aggregate; failure never hides existing metrics.
@@ -94,7 +96,7 @@ Deno.serve(async(req:Request)=>{
   });
   if(auditError){console.error("admin_dashboard_audit_error",auditError.code);
    return send({error:"audit_unavailable"},503,origin);}
-  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel,measurement:measurementError?null:measurement}},200,origin);
+  return send({analytics:{...data,retained_game_scores:recentScores||[],referral_funnel:referralError?null:referralFunnel,referral_cohort:cohortError?null:referralCohort,measurement:measurementError?null:measurement}},200,origin);
  }catch(e){
   console.error("admin_dashboard_unavailable",e instanceof Error?e.name:"unknown");
   return send({error:"service_unavailable"},503,origin);
