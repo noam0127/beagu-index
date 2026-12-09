@@ -50,3 +50,10 @@ assert.equal(d.protected_comparison_preflight.stage33.domain_count,8);
 assert.equal(d.protected_comparison_preflight.stage34.metric_count,13);
 assert.equal(d.protected_comparison_preflight.stage34.comparison_enabled,false);
 require('./596-vi-score-candidate-v1.cjs');
+
+// Stage35: source-year-specific official facts, synthetic rehearsal only.
+const officialStage=d.existing_aggregate_audit.stage35;
+assert.equal(officialStage.numeric_display_tuples,18);assert.equal(officialStage.comparison_enabled,false);
+const officialDefs=require('../scripts/596-official-fact-candidate-v1.cjs').definitions;
+assert.deepEqual(officialDefs,d.records.filter(x=>x.id.startsWith('official:')&&x.kind==='numeric').map(x=>({year:x.year,source_year:x.source_year,metric:x.id,unit:x.unit,level:x.level,scale:x.unit==='%'?2:0})));
+require('./596-official-fact-candidate-v1.cjs');

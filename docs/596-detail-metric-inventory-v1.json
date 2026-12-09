@@ -5330,7 +5330,25 @@
       "두 기존 view 모두 현재 schools.sido_standard 조인. 과거 실제 관할 및 모집단 검증 아님.",
       "기존 view는 national/regional 평균만 반환; 유효학교수/전체학교수/기준일/지원청 범위와 차분 보호 근거 부재. 최소 학교수만으로 역산 차단을 보증하지 않음.",
       "공식 수치 중 승인 학교-설문연도-공시연도-지표키 중복 없음. 기존 화면과 권한을 변경하지 않고 신규 비교 확장 보류."
-    ]
+    ],
+    "stage35": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_OFFICIAL_FACT_REHEARSAL_ONLY",
+      "approved_fact_rows": 38239,
+      "approved_fact_tuple_count": 20,
+      "numeric_display_tuples": 18,
+      "category_display_tuples_excluded": 2,
+      "missing_values": 0,
+      "negative_or_percent_out_of_range": 0,
+      "missing_source_refs": 0,
+      "comparison_enabled": false,
+      "notes": [
+        "Approved metadata grouped by survey year, source year, key and unit; no individual values read or written. Observed scale 0 for non-percent, <=2 for percent. Existing view rounds school mean to 2 decimals and minimum 5 distinct schools.",
+        "Candidate distinguishes UI survey year from source-year roster; 2025 detail includes 2023/2024/2025 source years. Source-year geography convention, minimum 5 and fixture numeric format are not release approvals. Actual roster, original source date, permission and current small-school policy, prior-publication differencing, server and browser verification remain blocked.",
+        "No category O/X conversion. Lv2 participation and housing metrics remain Lv2. Internal synthetic output never publish."
+      ]
+    }
   },
   "historical_roster_candidate_audit": {
     "observed_on": "2026-12-10",
