@@ -752,7 +752,9 @@ Object.assign(fiscalSources,{
   },
 "F25": {"label":"대전광역시의회 본회의 교육감 예산안 제안설명(임시 회의록)","url":"https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8634","dataset":"제300회 제2차 본회의, 2027년도 교육비특별회계 예산안 제안설명 중 미래 교육환경 및 공교육 책임","version":"2026-11-18 제안설명 / 2027회계연도 / 2026-12-09 공개 임시 회의록 확인","method":"발표된 복합 항목의 억원 단위 편성액 직접 기록. 조사 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.","limit":"임시 회의록이며 확정 회의록 및 세부사업별 조정액 미확인. 교직문화·업무경감 전용 예산이 아니고 초등학교 배정·지원 자격·집행·효과 미확인."},
 "F26": {"label":"대전광역시의회 제300회 정례회 의사일정","url":"https://council.daejeon.go.kr/svc/cns/SchSesnView.do?bbsSn=1183&pageNo=1","dataset":"예산결산특별위원회 및 본회의 예산안 심사·의결 일정","version":"2026-12-09 조회 / 2027회계연도","method":"본회의 의결 예정일 확인; 조사 표본·분자·분모 해당 없음.","limit":"일정이며 실제 의결 결과 미확인."},
-"F27": {"label":"대전광역시의회 교육위원회 예산안 조정·의결(임시 회의록)","url":"https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620","dataset":"제300회 제6차 교육위원회 2027년도 교육비특별회계 예산안 조정 및 의결","version":"2026-11-27 회의 / 2026-12-09 공개 임시 회의록 확인","method":"세출 조정 및 수정가결 여부, 현장 의견 수렴·검증·투명한 기준 요청의 문맥 확인; 수치 전사 없음.","limit":"상임위 심사 단계이며 최종 의결·개별 연결 항목의 조정액 미확인. 의회 요청은 실제 학교별 문제나 지원 효과가 아님."}
+"F27": {"label":"대전광역시의회 교육위원회 예산안 조정·의결(임시 회의록)","url":"https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620","dataset":"제300회 제6차 교육위원회 2027년도 교육비특별회계 예산안 조정 및 의결","version":"2026-11-27 회의 / 2026-12-09 공개 임시 회의록 확인","method":"세출 조정 및 수정가결 여부, 현장 의견 수렴·검증·투명한 기준 요청의 문맥 확인; 수치 전사 없음.","limit":"상임위 심사 단계이며 최종 의결·개별 연결 항목의 조정액 미확인. 의회 요청은 실제 학교별 문제나 지원 효과가 아님."},
+"F28": {"label":"라이브서울 제340회 서울특별시의회 정례회 본회의 교육감 예산안 설명","url":"https://tv.seoul.go.kr/v/1a575ef5cec54590a4f70f592e5c6792","dataset":"2026-11-02 본회의 공개 음성·문자 지원 / 2027년도 교육비특별회계 교육활동 보호","version":"2026-11-02 설명 / 2027회계연도 / 2026-12-09 공개 문자자료 확인","method":"교육활동 보호 편성액 68억원을 공개 문자자료에서 확인하고 11월 4일 한겨레 보도와 대조. 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.","limit":"자동 문자자료 및 보도에 의한 교차 확인; 확정 회의록·세부사업별 금액·실제 지원자격·학교 배정·의결액·집행·효과 미확인. 영상·문자 원문 재배포 없음."},
+"F29": {"label":"서울특별시의회 2026년도 연간일정","url":"https://admin.smc.seoul.kr/publish/view.do?menuId=001003001002027","dataset":"제340회 정례회 일정; 의안 12-00350 제출안 상태 별도 대조","version":"2026-12-09 조회 / 2027회계연도","method":"정례회 종료 예정일 확인. 표본·분자·분모 해당 없음. 의안 12-00350은 2026-10-30 제출·회부, 최종 처리결과 미기재.","limit":"회기 종료 예정일이며 해당 의안의 확정 의결일·결과는 미확인. 의안정보: https://www.smc.seoul.kr/info/billRead.do?billNo=00350&billNum=1&billTypeCd=1&generationNum=012&menuId=006002001&pageIndex=1&pageSize=30&propTypeCd=02&schCsel=&url=%2FbillNewList.do"}
 });
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
@@ -1125,6 +1127,32 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "디지털 인프라 전체 복합 항목으로 행정업무 경감 전용액 아님. 도입·유지에 따른 추가 업무와 지원 필요를 교직원 숙의로 확인하며 업무 절감 효과는 미확인"
+    }
+  ]
+},
+{
+  "region": "서울",
+  "authority": "서울특별시교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-02",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F28",
+  "statusRef": "F29",
+  "decisionDate": "2026-12-23",
+  "decisionNote": "시의회 정례회 종료 예정일(해당 의안의 의결일 미확인)",
+  "programs": [
+    {
+      "id": "SE-2027-PROTECTION",
+      "sourceSection": "교육활동 보호",
+      "name": "교육활동 보호",
+      "amountEok": 68,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q14"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교육활동 보호 관련 복합 편성안이며 개별 학교의 배정액·지원 자격·보호체계 효과는 미확인. 학교는 실제 교육활동 보호 요청의 접수와 결과 안내, 대체 지원 가능성을 담당기관에 확인"
     }
   ]
 }];

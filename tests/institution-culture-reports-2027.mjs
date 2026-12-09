@@ -522,3 +522,24 @@ assert.equal(djRegion.fiscalProposal.approvedAmount,null);
 assert.equal(djRegion.fiscalProposal.total,null);
 const djH=html(djRegion);
 for(const v of ['109억 원','169억 원','교직문화 개선 전용액이 아닌 복합 항목','행정업무 경감 전용액 아님','수정가결','최종 의결','href="#source-F25"','href="#source-F26"','href="#source-F27"','data-export-scope="public-lv0"'])assert.ok(djH.includes(v),v);
+
+
+const seoulFiscalReport=built.reports.find(r=>r.level==='province'&&r.region==='서울');
+assert.ok(seoulFiscalReport);
+assert.equal(seoulFiscalReport.fiscalProposal.programs[0].amountEok,68);
+assert.equal(seoulFiscalReport.fiscalProposal.stage,'submitted-proposal');
+assert.equal(seoulFiscalReport.fiscalProposal.approvedAmount,null);
+assert.equal(seoulFiscalReport.fiscalProposal.total,null);
+assert.ok(html(seoulFiscalReport).includes('68억 원')&&html(seoulFiscalReport).includes('href="#source-F28"')&&html(seoulFiscalReport).includes('해당 의안의 의결일 미확인'));
+const seoulFiscalSchools=built.reports.filter(r=>r.level==='school'&&r.region==='서울');
+assert.ok(seoulFiscalSchools.length>0);
+for(const r of seoulFiscalSchools){
+ const f=r.improvementPlan.fiscalContext;
+ assert.equal(f.scope,'regional-proposal-reference');
+ assert.equal(f.schoolAllocation,null);
+ assert.equal(f.schoolExpenditure,null);
+ assert.equal(f.eligibilityStatus,'not-verified');
+ assert.ok(!JSON.stringify(f).includes('amountEok'));
+ assert.ok(r.sections.find(s=>s.heading==='공식 지원재원 확인 범위').provenance.some(p=>p.sourceRefs.includes('F28')));
+ assert.ok(html(r).includes('id="report-pdf-save"'));
+}
