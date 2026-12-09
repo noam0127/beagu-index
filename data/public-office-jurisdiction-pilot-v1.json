@@ -20,7 +20,8 @@
     "광주·전남 구 교육청은 2026-06-30까지, 통합특별시교육청은 2026-07-01부터 동일 단일 seat_id로 등록. 광주교육청 역대 기록·전남교육청 역대 기록 및 통합교육청 공식 보도자료 목록과 현직 인사말 대조. 통합 출범일 보도 https://www.yna.co.kr/view/AKR20260630182800054 . 기존 광주·전남 명부 두 코드와 연결하되 현재 명부 맥락일 뿐 역사적 학교 법정 관할 또는 선거구 매핑을 뜻하지 않는다. 당적 미추정.",
     "대구 기록관 제11대 2022-07-01 시작, 2026-07-01 제12대 취임 보도(교육청 제공 취임 당일 사진 포함) 및 대구교육청 2026-12-04 제12대 공식 발표 교차 대조. 제11대 종료는 다음 임기 시작 전날, 제12대 종료일 미확인. 직접 공식 명부에 2026 임기 시작일이 아직 갱신되지 않아 두 구간은 REPORTED_OFFICIAL_EVENT_VERIFIED로 구분. 17개 기존 시도 코드에 재임 이력이 일부 존재하나 모든 일자와 역사적 학교 법정 관할을 검증한 것은 아님. 군위군 과거 편입은 미매핑.",
     "춘천·원주·속초양양·삼척 공식 기관 연혁/역대교육장 기록에서 재임구간 추가. 속초양양 역대 소개의 한명진 종료 표기 2026-03-01과 신임 이경애 2026-03-01자 취임이 같은 날짜로 겹치므로 일 단위 end_exclusive는 공식 신임 시작일로 구분했으며 전임의 당일 재직 여부는 미확인. 동해는 2026-09-01 윤소영 취임만 확인, 전임 구간 미등록. 현임 last checked는 별도 날짜 명시된 공식 자료 기준, 이후 재임 추정 금지. 기존 현재 명부의 시도+지원청 명칭 일치만 연결, 과거 법정 학교 관할은 검증되지 않음.",
-    "강원 나머지 11개 지원청 기관 연혁/역대 교육장 및 공식 발령자료로 추가. 기관 연혁의 다음 취임일은 일 단위 전임 종료 경계로 사용(별도 퇴임 시각/일시적 대행 미확인). 홍천은 현임 허남진의 정확 취임일만 확보; 2023~2026-08 전임자 일부 명칭·월 단위 확인했으나 정확 재임구간 미등록. 동해 전임도 기존 미확인. 2026년 11월 강원도의회 감사 임시회의록(최종 교정 전, 법적 효력 없음)은 기관의 공식 발령·연혁과 교차 확인한 날짜별 재직 근거로만 활용. 고성 회의록 선서 명단의 언평흠 표기는 기관 연혁 및 2026-11-26 교육청 보도 연평흠과 불일치하여 명단을 근거로 삼지 않음. 강원 17개 지원청 모두 재임 이력 일부 확보, 전체 기간 완전 검증은 아님. 현재 공개 명부의 시도/지원청에 한정한 기관 맥락, 과거 법정 관할 미확인."
+    "강원 나머지 11개 지원청 기관 연혁/역대 교육장 및 공식 발령자료로 추가. 기관 연혁의 다음 취임일은 일 단위 전임 종료 경계로 사용(별도 퇴임 시각/일시적 대행 미확인). 홍천은 현임 허남진의 정확 취임일만 확보; 2023~2026-08 전임자 일부 명칭·월 단위 확인했으나 정확 재임구간 미등록. 동해 전임도 기존 미확인. 2026년 11월 강원도의회 감사 임시회의록(최종 교정 전, 법적 효력 없음)은 기관의 공식 발령·연혁과 교차 확인한 날짜별 재직 근거로만 활용. 고성 회의록 선서 명단의 언평흠 표기는 기관 연혁 및 2026-11-26 교육청 보도 연평흠과 불일치하여 명단을 근거로 삼지 않음. 강원 17개 지원청 모두 재임 이력 일부 확보, 전체 기간 완전 검증은 아님. 현재 공개 명부의 시도/지원청에 한정한 기관 맥락, 과거 법정 관할 미확인.",
+    "20차 후속: 홍천·동해 공식 역대 교육장 원문 확보로 6개 전임 재임구간 보완. 이전 notes의 두 지원청 전임 미확인 기술은 이번 기록으로 대체. 강원 17개 기관 2023-01-01부터 각 현임 확인일까지의 일 단위 공개 기관 이력 연속성 검사 통과(과거 학교 관할/현임 확인일 이후 및 별도 대행 검증 아님). 고성은 기관 연혁 및 11월26일 공식 보도에 따른 연평흠 표기. 임시 회의록은 보조 날짜 확인으로만 사용. 출처 URL 원문과 일치하도록 수정."
   ],
   "terms": [
     {
@@ -878,7 +879,7 @@
       "start": "2026-09-01",
       "end_exclusive": null,
       "status": "OFFICIAL_VERIFIED",
-      "source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55203&key=m2411225294640",
+      "source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55203&key=bTI0MTEyMjUyOTQ2NDA%3D&refSn=31",
       "checked_at": "2026-11-06",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://council.gangwon.kr/viewer/minutes.do?uid=19961"
@@ -921,7 +922,7 @@
       "source": "https://gwhsed.gwe.go.kr/sub/info.do?m=0902&s=gwhsed",
       "checked_at": "2026-10-22",
       "occupancy": "INCUMBENT",
-      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=57120&key=m2411225294640"
+      "confirmation_source": "https://gwe.go.kr/promotion/bbs/view.do?bbsSn=57120&key=bTI0MTEyMjUyOTQ2NDA%3D&refSn=31&referer="
     },
     {
       "id": "yw-office-28",
@@ -1001,7 +1002,7 @@
       "source": "https://gwpce.gwe.go.kr/sub/info.do?m=0102&s=gwpce",
       "checked_at": "2026-11-17",
       "occupancy": "INCUMBENT",
-      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=57959&key=m2411225294640"
+      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=57959&key=m2611029338660"
     },
     {
       "id": "js-office-27",
@@ -1174,7 +1175,7 @@
       "source": "https://gwyged.gwe.go.kr/sub/info.do?m=0208&s=kwyged",
       "checked_at": "2026-11-20",
       "occupancy": "INCUMBENT",
-      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58069&key=m2411225294640"
+      "confirmation_source": "https://gwe.go.kr/promotion/bbs/view.do?bbsSn=58069&key=m2611029338660"
     },
     {
       "id": "ij-office-28",
@@ -1267,7 +1268,86 @@
       "source": "https://scm.gwe.go.kr/sub/info.do?m=0702&s=kwksed",
       "checked_at": "2026-11-26",
       "occupancy": "INCUMBENT",
-      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58198&key=m2411225294640"
+      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58198&key=m2611029338660"
+    },
+    {
+      "id": "hc-office-27",
+      "seat_id": "hc-office",
+      "role": "education_office_head",
+      "name": "김종순",
+      "office_label": "홍천교육지원청 교육장",
+      "start": "2022-03-01",
+      "end_exclusive": "2023-03-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://gwhce.gwe.go.kr/sub/info.do?m=100302&s=gwhce",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "hc-office-28",
+      "seat_id": "hc-office",
+      "role": "education_office_head",
+      "name": "민철홍",
+      "office_label": "홍천교육지원청 교육장",
+      "start": "2023-03-01",
+      "end_exclusive": "2025-03-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://gwhce.gwe.go.kr/sub/info.do?m=100302&s=gwhce",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "hc-office-29",
+      "seat_id": "hc-office",
+      "role": "education_office_head",
+      "name": "문선옥",
+      "office_label": "홍천교육지원청 교육장",
+      "start": "2025-03-01",
+      "end_exclusive": "2026-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://gwhce.gwe.go.kr/sub/info.do?m=100302&s=gwhce",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://gwe.go.kr/promotion/bbs/view.do?bbsSn=54982&key=m2411225294640"
+    },
+    {
+      "id": "dh-office-18",
+      "seat_id": "dh-office",
+      "role": "education_office_head",
+      "name": "박문규",
+      "office_label": "동해교육지원청 교육장",
+      "start": "2022-03-01",
+      "end_exclusive": "2023-03-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://kwthe.gwe.go.kr/sub/info.do?m=0702&s=kwthe",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "dh-office-19",
+      "seat_id": "dh-office",
+      "role": "education_office_head",
+      "name": "박광서",
+      "office_label": "동해교육지원청 교육장",
+      "start": "2023-03-01",
+      "end_exclusive": "2024-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://kwthe.gwe.go.kr/sub/info.do?m=0702&s=kwthe",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "dh-office-20",
+      "seat_id": "dh-office",
+      "role": "education_office_head",
+      "name": "서순원",
+      "office_label": "동해교육지원청 교육장",
+      "start": "2024-09-01",
+      "end_exclusive": "2026-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://kwthe.gwe.go.kr/sub/info.do?m=0702&s=kwthe",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
     }
   ],
   "affiliations": [],
