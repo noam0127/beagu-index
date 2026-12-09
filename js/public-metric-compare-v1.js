@@ -63,9 +63,9 @@
  function officeIndex(i){
   if(!officePending){
    const load=root.BeaguCreatePublicOfficeIndex?Promise.resolve():new Promise((resolve,reject)=>{
-    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev7';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
+    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev8';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
    });
-   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev7',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
+   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev8',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
   }
   return officePending;
  }
@@ -82,13 +82,14 @@
    trigger.setAttribute('aria-expanded','true');panel.replaceChildren(node('p','공식 공개 이력 확인 중','metric-note'));
    try{
     const office=await officeIndex(i);if(!panel.isConnected||trigger.getAttribute('aria-expanded')!=='true')return;
-    panel.replaceChildren(node('p','기관 재임 이력 시범 · 현재 공개 명부상 관할 기관 기준. 과거 학교 관할을 뜻하지 않으며 지표와 인물의 관계를 인과적으로 해석할 수 없습니다.','metric-note'));
-    const records=office.historyForSchool(id,year),list=node('ul',undefined,'metric-office-list'),chooser=node('div');
-    if(!records.length)panel.append(node('p','해당 기관의 공식 이력이 아직 연결되지 않았습니다.','metric-note'));
-    for(const {term:t,affiliations} of records){
+    panel.replaceChildren(node('p','기관 재임 이력 시범 · 국가 기관 및 현재 공개 명부상 지역 기관 기준. 과거 학교 관할을 뜻하지 않으며 지표와 인물의 관계를 인과적으로 해석할 수 없습니다.','metric-note'));
+    const records=office.historyForSchool(id,year),observations=office.observationsForSchool(id,year),list=node('ul',undefined,'metric-office-list'),chooser=node('div');
+    if(!records.length&&!observations.length)panel.append(node('p','해당 기관의 공식 이력이 아직 연결되지 않았습니다.','metric-note'));
+    for(const {term:t,affiliations,scope_basis} of records){
      const li=node('li'),end=t.end_exclusive?new Date(Date.parse(t.end_exclusive)-86400000).toISOString().slice(0,10):'종료 미확인';
-     li.append(node('strong',t.office_label+' · '+(t.name??'공석')+(t.occupancy==='ACTING'?' (대행)':'')),node('p',t.start+' ~ '+end+' · 확인 기준 '+t.checked_at,'metric-note'));
+     li.append(node('strong',(scope_basis==='NATIONAL_INSTITUTION'?'국가 · ':'')+t.office_label+' · '+(t.name??'공석')+(t.occupancy==='ACTING'?' (대행)':'')),node('p',t.start+' ~ '+end+' · 확인 기준 '+t.checked_at,'metric-note'));
      const source=node('a','공식 출처');source.href=t.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);
+     if(t.confirmation_source&&/^https:\/\/[^\s]+$/.test(t.confirmation_source)){const confirmed=node('a','최근 재직 확인 출처');confirmed.href=t.confirmation_source;confirmed.target='_blank';confirmed.rel='noopener noreferrer';li.append(confirmed);}
      for(const a of affiliations){
       const b=button(a.party_label,()=>showPartyChoices(chooser,office,a,role=>draw(i,id,metric,year,{kind:'party',level:'region',party:a,role,officeModel:office,returnScope:scope}),b));
       const affiliationSource=node('a','소속 공식 출처');affiliationSource.href=a.source;affiliationSource.target='_blank';affiliationSource.rel='noopener noreferrer';
@@ -96,6 +97,10 @@
      }
      if(Object.hasOwn(office.roles,t.role)&&!affiliations.length)li.append(node('p','소속 정당 미확인','metric-note'));
      list.append(li);
+    }
+    for(const o of observations){
+     const li=node('li');li.append(node('strong','국가 · '+o.office_label+' · '+o.name+(o.occupancy==='ACTING'?' (직무대행)':'')),node('p',o.observed_on+' 공식 확인 · 전체 재임기간 미확인','metric-note'));
+     const source=node('a','공식 출처');source.href=o.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);list.append(li);
     }
     panel.append(list,chooser);
    }catch{if(panel.isConnected&&trigger.getAttribute('aria-expanded')==='true'){trigger.setAttribute('aria-expanded','false');panel.replaceChildren(node('p','공식 이력을 불러오지 못했습니다. 다시 선택해 주세요.','metric-note'));}}

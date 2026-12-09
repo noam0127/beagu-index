@@ -39,18 +39,34 @@ function createPublicOfficeIndex(snapshot, metrics) {
   // Current directory association only: past school boundaries are deliberately not inferred.
   const scopes=new Map();
   for(const q of snapshot.seat_scopes??[]){
-    if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id)||!nonempty(q.province)||(q.office!==null&&!nonempty(q.office)))fail("INVALID_OFFICE_SCOPE");
+    if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
+    if(q.nationwide===true){
+      if(q.province!==null||q.office!==null||!["president","education_minister","national_education_member","assembly_education_member"].includes(bySeat.get(q.seat_id)[0].role))fail("INVALID_OFFICE_SCOPE");
+    }else if(!nonempty(q.province)||(q.office!==null&&!nonempty(q.office)))fail("INVALID_OFFICE_SCOPE");
     scopes.set(q.seat_id,Object.freeze({...q}));
+  }
+  // Exact-day official observations never imply a start/end date or party membership.
+  const observations=[],observationIds=new Set(),observationKeys=new Set();
+  for(const o of snapshot.observations??[]){
+    if(!nonempty(o.id)||observationIds.has(o.id)||!["president","education_minister","national_education_member","assembly_education_member"].includes(o.role)||!nonempty(o.name)||!nonempty(o.office_label)||!["INCUMBENT","ACTING"].includes(o.occupancy)||!date(o.observed_on)||o.observed_on>through||!date(o.checked_at)||o.checked_at<o.observed_on||o.checked_at>through||!source(o.source)||o.status!=="OFFICIAL_DAY_VERIFIED")fail("INVALID_OFFICE_OBSERVATION");
+    const key=JSON.stringify([o.role,o.name,o.occupancy,o.observed_on]);
+    if(observationKeys.has(key))fail("DUPLICATE_OFFICE_OBSERVATION");
+    observationIds.add(o.id);observationKeys.add(key);observations.push(Object.freeze({...o}));
+  }
+  function observationsForSchool(id,year){
+    if(!Number.isInteger(year)||year<2023||year>Number(through.slice(0,4)))fail("UNSUPPORTED_OFFICE_YEAR");
+    if(!metrics.school(id))return [];
+    return observations.filter(o=>o.observed_on.slice(0,4)===String(year)).sort((a,b)=>a.observed_on.localeCompare(b.observed_on)||a.id.localeCompare(b.id));
   }
   function historyForSchool(id,year){
     const school=metrics.school(id);
     if(!school)return [];
     const result=[];
     for(const [seat,q] of scopes){
-      if(q.province!==school.province||q.office!==null&&q.office!==school.office)continue;
+      if(q.nationwide!==true&&(q.province!==school.province||q.office!==null&&q.office!==school.office))continue;
       for(const t of history(seat,year)){
         const a=(aff.get(t.id)||[]).filter(a=>a.start<(year+1)+"-01-01"&&(a.end_exclusive===null||a.end_exclusive>year+"-01-01"));
-        result.push({term:t,affiliations:a,scope_basis:"CURRENT_DIRECTORY_ONLY"});
+        result.push({term:t,affiliations:a,scope_basis:q.nationwide===true?"NATIONAL_INSTITUTION":"CURRENT_DIRECTORY_ONLY"});
       }
     }
     return result;
@@ -86,7 +102,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
     const memberships=[...regions.values()].reduce((n,g)=>n+g.ids.size,0),seatMemberships=[...regions.values()].reduce((n,g)=>n+g.seat_memberships,0);
     return {metric,year,kind:"party",unit:metrics.metrics[metric],party_id,role,as_of,scope:snapshot.scope,method:"EQUAL_SCHOOL_WEIGHT",...aggregate(union),rows:rows.sort((a,b)=>a.label.localeCompare(b.label,"ko")||a.key.localeCompare(b.key)),overlap_school_memberships:seatMemberships-union.size,cross_region_overlap:memberships-union.size,seat_school_memberships:seatMemberships,verified_party_seats,unknown_affiliation,missing_boundary,vacant_seats,acting_seats,known_role_seats:active.length,coverage_complete:false};
   }
-  return Object.freeze({roles,history,historyForSchool,partyList,checked_through:through});
+  return Object.freeze({roles,history,historyForSchool,observationsForSchool,partyList,checked_through:through});
 }
 if(typeof module==="object"&&module.exports)module.exports=createPublicOfficeIndex;
 else if(typeof window!=="undefined")window.BeaguCreatePublicOfficeIndex=createPublicOfficeIndex;

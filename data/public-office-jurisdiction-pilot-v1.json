@@ -7,7 +7,8 @@
     "당선 당시 정당은 재임 중 소속 확인과 다르므로 정당별 집계에 사용하지 않음.",
     "seat_scopes는 2026 공개 교육행정 명부 기준 기관 이력 조회 연결용이며 역대 학교 관할 또는 선거구를 보증하지 않는다.",
     "강삼영 2026-07-01 취임 일정 https://gwyged.gwe.go.kr/scheduleH/list.do 및 공식 교육감실 확인. 현직 확인 근거의 명시 날짜를 checked_at으로 보존.",
-    "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음."
+    "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음.",
+    "국가 기관 재임과 공식 확인일 단건을 분리한다. 단건 확인은 전체 임기 또는 현재 소속을 뜻하지 않는다. 대통령 취임일 및 최근 재직 확인: https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8. 장관 직무대행 전환일 및 이전 재임 종료일 미확인."
   ],
   "terms": [
     {
@@ -100,6 +101,20 @@
       "source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58253&key=m2611029338660",
       "checked_at": "2026-11-27",
       "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "kr-president-21",
+      "seat_id": "kr-president",
+      "role": "president",
+      "name": "이재명",
+      "office_label": "대한민국 대통령",
+      "start": "2025-06-04",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943945",
+      "checked_at": "2026-12-08",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.president.go.kr/briefings/mgdTvBz8"
     }
   ],
   "affiliations": [],
@@ -119,6 +134,58 @@
       "seat_id": "gn-office",
       "province": "강원",
       "office": "강원특별자치도강릉교육지원청"
+    },
+    {
+      "seat_id": "kr-president",
+      "nationwide": true,
+      "province": null,
+      "office": null
+    }
+  ],
+  "observations": [
+    {
+      "id": "moe-20250912",
+      "role": "education_minister",
+      "name": "최교진",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-09-12",
+      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=408&boardSeq=104085&lev=0&opType=N&page=1&s=moe",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261116",
+      "role": "education_minister",
+      "name": "최교진",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-11-16",
+      "source": "https://moe.go.kr/mnstrInfo.do",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261126",
+      "role": "education_minister",
+      "name": "최은옥",
+      "office_label": "교육부 장관",
+      "occupancy": "ACTING",
+      "observed_on": "2026-11-26",
+      "source": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791031",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261207",
+      "role": "education_minister",
+      "name": "최은옥",
+      "office_label": "교육부 장관",
+      "occupancy": "ACTING",
+      "observed_on": "2026-12-07",
+      "source": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156792598",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
     }
   ]
 }
