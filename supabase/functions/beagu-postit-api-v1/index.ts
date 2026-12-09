@@ -195,13 +195,60 @@ async function target(type:string,id:string){
  if(!["post","comment"].includes(type)||!UUID.test(id))return null;
  const table=type==="post"?"beagu_postit_posts":"beagu_postit_comments";
  const fields=type==="comment"?"id,author_uid,status,post_id":"id,author_uid,status";
- const {data}=await db.from(table).select(fields).eq("id",id).maybeSingle();
+ let query=db.from(table).select(fields).eq("id",id);
+ if(type==="post")query=query.eq("school_comment_scope",false);
+ const {data}=await query.maybeSingle();
  if(!data||data.status!=="published")return null;
  if(type==="comment"){
-  const {data:p}=await db.from("beagu_postit_posts").select("status").eq("id",data.post_id).maybeSingle();
+  const {data:p}=await db.from("beagu_postit_posts").select("status").eq("id",data.post_id).eq("school_comment_scope",false).maybeSingle();
   if(p?.status!=="published")return null;
  }
  return data;
+}
+// School-only route: no account login, no transferable shared-code identity.
+const schoolActions=new Set(["list","create","set_like","report","remove"]);
+async function schoolComments(req:Request,body:Record<string,unknown>){
+ const action=typeof body.operation==="string"?body.operation:"";
+ const school=typeof body.school_id==="string"?body.school_id:"";
+ const token=req.headers.get("x-beagu-level-session")||"";
+ const device=typeof body.deviceSecret==="string"?body.deviceSecret:"";
+ if(!/^[a-f0-9]{64}$/.test(token)||!/^[a-f0-9]{64}$/.test(device))
+  return fail(req,"LEVEL2_DEVICE_REQUIRED",403);
+ if(!schoolActions.has(action)||!SCHOOL_ID.test(school))return fail(req,"INVALID_REQUEST");
+ const requestId=typeof body.request_id==="string"?body.request_id:"";
+ const targetId=typeof body.target_id==="string"?body.target_id:"";
+ const content=action==="create"?textCheck(body.text,200):"";
+ if(action==="create"&&(!UUID.test(requestId)||!content))return fail(req,"INVALID_COMMENT");
+ if(["set_like","report","remove"].includes(action)&&!UUID.test(targetId))return fail(req,"INVALID_TARGET");
+ if(action==="set_like"&&typeof body.liked!=="boolean")return fail(req,"INVALID_LIKE_STATE");
+ // SQL checks both hashes, current earned identity, expiration and revocation
+ // inside the same transaction as every read and mutation.
+ const [sessionHash,deviceHash]=await Promise.all([sha256(token),sha256(device)]);
+ const {data,error}=await db.rpc("beagu_school_comments_v1",{
+  p_session_hash:sessionHash,p_device_hash:deviceHash,p_action:action,p_school_id:school,
+  p_request_id:action==="create"?requestId:null,
+  p_target_id:["set_like","report","remove"].includes(action)?targetId:null,
+  p_text:action==="create"?content:null,p_liked:action==="set_like"?body.liked:null
+ });
+ if(error||!data||typeof data!=="object")return fail(req,"TEMPORARY_ERROR",503);
+ if(data.error){
+  const code=String(data.error);
+  const status=code==="LEVEL2_DEVICE_REQUIRED"||code==="NOT_OWNER"?403:
+   code==="TARGET_UNAVAILABLE"?404:code==="POST_RATE_LIMIT"?429:code==="REQUEST_CONFLICT"?409:400;
+  return fail(req,code,status);
+ }
+ // Explicit response allowlist; never serialize a database row or proof.
+ if(action==="list"){
+  if(data.school_id!==school||!Number.isSafeInteger(data.count)||data.count<0||
+    !Array.isArray(data.comments)||data.comments.length>30)return fail(req,"TEMPORARY_ERROR",503);
+  return respond(req,{school_id:school,count:data.count,comments:data.comments.map((row:any)=>({
+   id:row.id,body:row.body,created_at:row.created_at,mine:row.mine===true,
+   likes:row.likes,liked:row.liked===true
+  }))});
+ }
+ if(action==="create")return respond(req,{id:data.id,replayed:data.replayed===true},data.replayed?200:201);
+ if(action==="remove")return respond(req,{removed:data.removed===true});
+ return respond(req,{likes:data.likes,reported:data.reported===true,hidden:data.hidden===true});
 }
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(req)});
@@ -219,6 +266,10 @@ Deno.serve(async(req:Request)=>{
       ?"BODY_TOO_LARGE":"INVALID_BODY",error instanceof Error&&error.message==="BODY_TOO_LARGE"?413:400)}
   }
   const action=req.method==="GET"?(url.searchParams.get("action")||"posts"):String(body?.action||"");
+  if(action==="school_comments"){
+   if(req.method!=="POST"||!body)return fail(req,"METHOD_NOT_ALLOWED",405);
+   try{return await schoolComments(req,body)}catch{return fail(req,"TEMPORARY_ERROR",503)}
+  }
   if(req.method==="GET"){
    if(action==="settings"){
     const settings=await minimumLevel();
@@ -256,7 +307,7 @@ Deno.serve(async(req:Request)=>{
     if(rawTerm&&term.length<2)return respond(req,{posts:[]});
     let matchedComments=new Set<string>();
     let query=db.from("beagu_postit_posts").select("id,school_id,subject_type,game_slug,comparison_selection,body,author_uid,created_at")
-     .eq("status","published").order("created_at",{ascending:false}).limit(sort==="popular"?100:30);
+     .eq("school_comment_scope",false).eq("status","published").order("created_at",{ascending:false}).limit(sort==="popular"?100:30);
     if(schoolId)query=query.eq("school_id",schoolId);
     if(gameSlug)query=query.eq("game_slug",gameSlug);
     if(term){
@@ -365,6 +416,7 @@ Deno.serve(async(req:Request)=>{
    const postId=String(body?.post_id||"");
    const content=textCheck(body?.text,150);
    if(!UUID.test(postId)||!content)return fail(req,"INVALID_COMMENT");
+   if(!await target("post",postId))return fail(req,"POST_UNAVAILABLE",404);
    const suppliedId=typeof body?.request_id==="string"?body.request_id:"";
    if(suppliedId&&!UUID.test(suppliedId))return fail(req,"INVALID_REQUEST_ID");
    const {data:created,error}=await db.rpc("beagu_postit_create_comment_v2",{

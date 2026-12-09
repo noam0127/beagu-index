@@ -12,8 +12,19 @@ assert.deepEqual(archive.filter(p=>/^(?:data\/class-diary|supabase\/migrations\/
 assert.deepEqual(execFileSync('git',['ls-files'],{encoding:'utf8'}).split('\n').filter(p=>/^js\/class-diary|^data\/class-diary|^supabase\/functions\/class-diary-|^supabase\/migrations\/[^/]*class_diar|^tests\/class-diary/i.test(p)),[],'retired diary runtime source outside archive');
 const publicFiles=archive.filter(p=>/^(?:[^/]+\.html|js\/[^/]+\.(?:js|html)|go\/[^/]+\/index\.html)$/.test(p)&&!retired.includes(p));
 const violations=[];
+const schoolCommentSources=require('./helpers/release-contract.cjs').schoolCommentServerSources();
 for(const p of publicFiles){
- const s=read(p);
+ let s=read(p);
+ if(p==='school-report.html'&&schoolCommentSources.size){
+  // Only the single reviewed controller injection may reuse the old endpoint.
+  // The retired pages, account/OAuth entrypoints and other public references
+  // still go through the unchanged forbidden-pattern and archive checks.
+  const endpoint="SUPABASE_URL+'/functions/v1/beagu-postit-api-v1'";
+  assert.equal(s.split(endpoint).length,2,'one school-comment endpoint only');
+  assert.ok(s.includes("const schoolComments=window.BeaguSchoolComments?.create($('schoolCommentsPanel'),()=>({"));
+  assert.ok(s.includes("}),"+endpoint+");"));
+  s=s.replace(endpoint,'SCHOOL_COMMENT_TRANSPORT');
+ }
  const patterns=[/teacher-diary|playground-diary|data-game=["']diary["']|학급일지/i,/(?:src|href)\s*=\s*["'][^"']*(?:js\/(?:postit|class-diary|challenge-level3-v1|challenge-member-auth-v1|beagu-admin-members-v1)|styles\/(?:postit|class-diary|challenge-member-auth-v1)|postit\.html|teacher-class-diary[^"']*\.html|challenge\.html#level3)[^"']*["']/i,/\bsignInWithOAuth\s*\(|\bsignUp\s*\(/,/\/functions\/v1\/(?:beagu-postit-api-v1|beagu-admin-members-v1|class-diary-[\w-]+)/i,/\bid=["'](?:comparePostit|reportPostitLink|level3-account|level3Form|beaguAccountEntry|postitSmsPhone|challengeMemberSmsPhone)["']/i];
  for(const pattern of patterns){const m=s.match(pattern);if(m)violations.push({path:p,match:m[0].slice(0,180)});}
 }

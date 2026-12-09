@@ -205,4 +205,30 @@ function registeredMbtiServerSource(p,v){
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
 function boundedSchoolReadServerSource(p,v){return hasFeature('boundedSchoolReads',v)&&['supabase/functions/_shared/read-admission-v12602.mjs','supabase/functions/_shared/read-reference-inflight-v12602.mjs','supabase/functions/_shared/office-directory-inflight-v12602.mjs','supabase/functions/_shared/search-housing-batch-v12602.mjs'].includes(p);}
-module.exports={normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+
+/* DEV-0609: school-scoped comments reuse the previously retired backend only
+ * through the reviewed, device-bound operation. Pin the reviewed server and
+ * transport blobs; do not reopen the retired routes or exempt arbitrary DB files.
+ * An absent feature continues to have no exceptions. A partial or changed
+ * feature must fail closed and be reviewed again.
+ */
+function schoolCommentServerSources(root=path.resolve(__dirname,'../..')){
+ const migration='supabase/migrations/20261209153000_beagu_school_comments.sql';
+ const transport='js/beagu-school-comments-v1.js';
+ const server='supabase/functions/beagu-postit-api-v1/index.ts';
+ if(!fs.existsSync(path.join(root,migration))&&!fs.existsSync(path.join(root,transport)))return new Set();
+ const {createHash}=require('node:crypto');
+ const reviewed=new Map([
+  [migration,'980e3a648e8cad9ceecfdf5f9fe8c923cafa89dd'],
+  [server,'73ec04cf7dcf91519d084910c26aa9da54bc5d31'],
+  [transport,'0f002d320d4bae0db118f26a3cb41c86f8f27d5e']
+ ]);
+ for(const [file,expected] of reviewed){
+  const bytes=fs.readFileSync(path.join(root,file));
+  const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  assert.equal(actual,expected,file+' requires exact reviewed school-comment security source');
+ }
+ return new Set([migration,server]);
+}
+
+module.exports={schoolCommentServerSources,normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

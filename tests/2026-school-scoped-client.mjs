@@ -158,10 +158,12 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
 {
   const part=yearSelectionSource+'\n'+html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'));
   const held=deferred(),nodes=new Map(),state={reportSerial:0,demo:false,publicParticipationByYear:{}};
+  const commentClears=[];let commentSyncs=0;
   const node=()=>({dataset:{},replaceChildren(){},append(){},querySelector:()=>({remove(){},textContent:''})});
   const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
     $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null},
     window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load:async()=>({})}},
+    schoolComments:{clear(){commentClears.push(state.school?.school_id||'');},sync(){commentSyncs++;}},
     clearHonorMembership(){},tierUI(){},render(){},publicYearDB(){},num:x=>x==null?null:Number(x),
     buildYears:()=>Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{}}])),
     client:()=>({from:()=>({select(){return this;},eq(){return this;},maybeSingle:()=>held.promise})})});
@@ -170,6 +172,8 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   ctx.showSchool({school_id:'7761039',school_name:'new'},ctx.buildYears());
   held.resolve({data:{school_id:id,school_name:'old'},error:null});await oldLookup;
   assert.equal(state.school.school_id,'7761039','direct search selection invalidates an older URL lookup');
+  assert.ok(commentClears.length>=2,'school selection must invalidate protected comment context before async results');
+  assert.ok(!commentClears.includes('7761039'),'superseded lookup must not clear the newly selected school');
   ctx.location.search='?school_id='+id+'&year=2024';
   ctx.showSchool({school_id:id,school_name:'explicit year'},ctx.buildYears());
   assert.equal(state.selected,2024);assert.equal(state.selectedExplicit,true,'a valid year URL remains explicit across school initialization');
