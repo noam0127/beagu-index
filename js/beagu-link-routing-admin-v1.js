@@ -3,12 +3,14 @@
 const el=id=>document.getElementById(id),section=el("adminLinkRoutingSection");if(!section)return;
 const P=window.BeaguLinkPolicy,form=el("linkPolicyForm"),status=el("linkPolicyStatus"),mode=el("linkPolicyMode"),survey=el("linkPolicySurvey"),history=el("linkPolicyHistory"),save=el("linkPolicySave"),reload=el("linkPolicyReload"),restore=el("linkPolicyRestore"),revText=el("linkPolicyRevision");
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-link-routing-v1";
-let mounted=false,busy=false,revision=null,serial=0,versions=[],confirmedConfig=null;
+let mounted=false,busy=false,revision=null,serial=0,versions=[],confirmedConfig=null,policyCheckedAt=null;
 const editable=["survey","game-end","archive","legacy"];
 const control=k=>el("linkPolicyRoute-"+k);
 const message=t=>{status.textContent=t;};
 const value=()=>({schema:1,mode:mode.value,surveyUrl:survey.value.trim(),routes:{home:"home",game:"game",...Object.fromEntries(editable.map(k=>[k,control(k).value]))}});
 function renderInventory(){
+ const checked=el("linkControlPolicyCheckedAt");
+ if(checked)checked.textContent="서버 정책 확인 시각: "+(policyCheckedAt===null?"미확인":new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(policyCheckedAt)+" KST · "+(revision===null?"이전 확인 기록 (현재 상태 미확인)":busy?"갱신 중 · 직전 확인 기록":"저장 정책 확인 · 외부 접수 및 접근은 별도"));
  const rows=el("linkControlInventoryRows"),notice=el("linkControlInventoryStatus"),pending=el("linkControlPending");
  if(!rows||!notice||!pending)return;
  rows.replaceChildren();pending.textContent="";
@@ -37,7 +39,7 @@ function renderInventory(){
 }
 function render(){renderInventory();const active=mounted&&!busy&&revision!==null;save.disabled=!active||!P.validConfig(value());restore.disabled=!active||!versions.some(v=>String(v.revision)===history.value&&v.revision<revision);reload.disabled=!mounted||busy;mode.disabled=survey.disabled=!active;history.disabled=!active;for(const k of editable)control(k).disabled=!active;}
 function accept(d){if(!Number.isSafeInteger(d?.revision)||d.revision<1||!P.validConfig(d.config)||!Array.isArray(d.history))throw Error("response");
-revision=d.revision;confirmedConfig=d.config;mode.value=d.config.mode;survey.value=d.config.surveyUrl;for(const k of editable)control(k).value=d.config.routes[k];
+revision=d.revision;confirmedConfig=d.config;policyCheckedAt=new Date();mode.value=d.config.mode;survey.value=d.config.surveyUrl;for(const k of editable)control(k).value=d.config.routes[k];
 versions=d.history.filter(v=>Number.isSafeInteger(v.revision)&&v.revision>0&&v.revision<=revision&&typeof v.changedAt==="string");history.replaceChildren();for(const v of versions){const o=document.createElement("option");o.value=String(v.revision);o.textContent="v"+v.revision+" · "+v.changedAt;history.append(o);}revText.textContent="현재 설정 버전: "+revision;}
 async function request(action,extra,n){const {data,error}=await supabaseClient.auth.getSession();if(!mounted||n!==serial)return null;if(error||!data?.session?.access_token)throw Error("session");
 const res=await fetch(endpoint,{method:"POST",cache:"no-store",credentials:"omit",headers:{"Content-Type":"application/json",apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+data.session.access_token},body:JSON.stringify({action,...extra}),signal:AbortSignal.timeout(12000)});const d=await res.json();if(!mounted||n!==serial)return null;if(res.status===409)throw Error("conflict");if(!res.ok)throw Error("server");return d;}
@@ -46,6 +48,6 @@ form.addEventListener("input",render);history.addEventListener("change",render);
 reload.addEventListener("click",()=>void run("admin_read"));
 form.addEventListener("submit",e=>{e.preventDefault();if(!save.disabled&&window.confirm("외부 유입 목적지를 변경할까요?"))void run("admin_save",{expectedRevision:revision,config:value()});});
 restore.addEventListener("click",()=>{if(!restore.disabled&&window.confirm("선택한 설정을 새 버전으로 복원할까요?"))void run("admin_restore",{expectedRevision:revision,restoreRevision:Number(history.value)});});
-function reset(){mounted=false;busy=false;++serial;revision=null;confirmedConfig=null;versions=[];section.hidden=true;el("adminLinkRoutingNav").hidden=true;form.reset();history.replaceChildren();revText.textContent="";message("관리자 인증 후 표시됩니다.");render();}
+function reset(){mounted=false;busy=false;++serial;revision=null;confirmedConfig=null;policyCheckedAt=null;versions=[];section.hidden=true;el("adminLinkRoutingNav").hidden=true;form.reset();history.replaceChildren();revText.textContent="";message("관리자 인증 후 표시됩니다.");render();}
 window.BeaguLinkRoutingAdmin={mount(role){if(!["owner","admin"].includes(role)){reset();return;}mounted=true;section.hidden=false;el("adminLinkRoutingNav").hidden=false;void run("admin_read");},reset};reset();
 })();
