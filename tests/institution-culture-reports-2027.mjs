@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -422,3 +422,14 @@ for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),b
 }
 
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
+
+// INCHEON_FISCAL_CONTRACT
+const incheonFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='인천');
+assert.deepEqual(incheonFiscal.fiscalProposal.programs.map(p=>p.amountEok),[62,6454,597]);
+assert.ok(incheonFiscal.fiscalProposal.programs.every(p=>p.amountKind==='bundled-proposal'&&p.officialProgramCode===null));
+assert.equal(incheonFiscal.fiscalProposal.stage,'submitted-proposal');
+assert.equal(incheonFiscal.fiscalProposal.decisionDate,'2026-12-15');
+assert.equal(incheonFiscal.fiscalProposal.approvedAmount,null);
+assert.ok(incheonFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.some(p=>p.sourceRefs.includes('F18')));
+assert.ok(['62억 원','6,454억 원','597억 원','상임위 심사 확인'].every(v=>html(incheonFiscal).includes(v)));
+assert.ok(fiscalSchools.filter(r=>r.region==='인천').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
