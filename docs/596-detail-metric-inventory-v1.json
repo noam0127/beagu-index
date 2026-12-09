@@ -5331,5 +5331,40 @@
       "기존 view는 national/regional 평균만 반환; 유효학교수/전체학교수/기준일/지원청 범위와 차분 보호 근거 부재. 최소 학교수만으로 역산 차단을 보증하지 않음.",
       "공식 수치 중 승인 학교-설문연도-공시연도-지표키 중복 없음. 기존 화면과 권한을 변경하지 않고 신규 비교 확장 보류."
     ]
+  },
+  "historical_roster_candidate_audit": {
+    "observed_on": "2026-12-10",
+    "candidate_title": "학교기본정보(초)_전체.xlsx",
+    "candidate_metadata_modified_on": "2024-11-08",
+    "date_status": "FILE_MODIFICATION_DATE_ONLY_NOT_OFFICIAL_AS_OF",
+    "source_status": "OWNER_ARCHIVE_CANDIDATE_CSV_INSPECTED_NOT_AUTHENTICATED",
+    "counts": {
+      "rows": 6742,
+      "elementary": 6742,
+      "other": 0,
+      "closed": 383,
+      "paused": 42,
+      "branch": 383,
+      "missingScope": 4,
+      "unknownStatus": 0,
+      "distinctDisclosureCodes": 6742
+    },
+    "current_profile_disclosure_code_join": {
+      "candidate_codes": 6742,
+      "unique_current_profile_match": 6234,
+      "ambiguous_current_profile_match": 0,
+      "no_current_profile_match": 508
+    },
+    "secondary_candidate": {
+      "title": "2025배구지수0801 학교기본정보",
+      "status": "DERIVED_SHEET_HEADER_INSPECTED_NOT_INDEPENDENT_POPULATION",
+      "note": "학교정보 tab uses region, office and school name; no unique code in inspected header. No name-based identity inference."
+    },
+    "comparison_enabled": false,
+    "notes": [
+      "Archived spreadsheet CSV text (not original file bytes) parsed. Historical population, source date and completeness not authenticated.",
+      "Current 2026 disclosure-code join is identity-candidate coverage only; not historical jurisdiction evidence. Closed, paused and branch flags not used to infer historical eligibility.",
+      "No raw school records, contact data, protected results or private document links stored in repository."
+    ]
   }
 }

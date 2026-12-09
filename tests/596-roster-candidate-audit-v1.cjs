@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {csvRows,inspectCandidate}=require('../scripts/596-roster-candidate-audit-v1.cjs');
+const header='시도교육청,교육지원청,"정보공시 \n 학교코드",학교명,학교급코드,분교여부,폐교여부,휴교여부';
+const data=header+'\r\nA,X,S000000001,"학교,1",02,N,N,N\r\nA,,S000000002,"학교""2",02,Y,Y,N\nA,X,S000000003,학교3,02,N,N,Y\nA,X,S000000004,학교4,03,N,N,N';
+const a=inspectCandidate(data);
+assert.deepEqual(a.counts,{rows:4,elementary:3,other:1,closed:1,paused:1,branch:1,missingScope:1,unknownStatus:0,distinctDisclosureCodes:4});
+assert.equal(a.comparison_enabled,false);assert.equal(a.status,'CANDIDATE_ONLY');
+assert.deepEqual(a.codes,['S000000001','S000000002','S000000003']);
+assert.deepEqual(csvRows('"a,b","x""y",z\r\n"line\n2",,q'),[['a,b','x"y','z'],['line\n2','','q']]);
+for(const input of [header+'\nA,X,S000000001,학교,02,N,N',data+'\nA,X,S000000001,중복,02,N,N,N',header+'\nA,X,123,학교,02,N,N,N',header.replace('학교급코드','학교급')+'\nA,X,S000000001,학교,02,N,N,N'])assert.throws(()=>inspectCandidate(input));
+for(const input of ['"unclosed','"a"x','a"b'])assert.throws(()=>csvRows(input),/INVALID_CSV_QUOTE/);
+assert.equal(inspectCandidate(header+'\nA,X,S000000001,학교,02,?,N,N').counts.unknownStatus,1);
+console.log('PASS #596 candidate CSV structural audit; no inferred historical approval');
