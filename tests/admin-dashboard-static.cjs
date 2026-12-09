@@ -65,7 +65,23 @@ const perf=pulse.performanceSummary({rows:[{page:"school-report",operation:"navi
 assert.equal(perf.screen.page,"school-report");
 assert.equal(perf.samples,40);assert.equal(perf.failureRate,5);
 assert.equal(pulse.collectorStatus(null).kind,"unknown");
-assert.equal(pulse.collectorStatus({hourly_monitor:{checked_at:"2026-12-08T00:00:00Z",status:"normal"}},Date.parse("2026-12-08T03:00:00Z")).kind,"warning");
+// The retired quota-guard verdict cannot prove current collector health.
+assert.equal(pulse.collectorStatus({hourly_monitor:{checked_at:"2026-12-08T00:00:00Z",status:"normal"}}).kind,"unknown");
+assert.equal(pulse.collectorStatus({saved_visits_24h:0}).kind,"empty");
+const stored=pulse.collectorStatus({saved_visits_24h:957,latest_saved_visit:"2026-12-09T07:55:00Z",hourly_monitor:{status:"insufficient"}});
+assert.equal(stored.kind,"recorded");
+assert.match(stored.note,/전체 수집 성공률 미확인/);
+for(const id of ["adminPulseReferralSuccess","adminPulseSurveyCompletion"])
+ assert(html.includes('id="'+id+'"'),"Missing referral summary "+id);
+assert.equal(pulse.referralRatio(80,100),"80.0%");
+assert.equal(pulse.referralRatio(0,100),"0.0%");
+for(const [n,d] of [[2,1],[0,0],[null,10],[-1,10],[1.5,10]])
+ assert.equal(pulse.referralRatio(n,d),"비교 불가");
+assert.equal(pulse.referralMetrics({rows:[]}),null);
+assert.equal(pulse.referralMetrics({rows:[{opened:10}]}),null);
+const sums=pulse.referralMetrics({rows:[{opened:10,proof_issued:8,handoffs:7,form_events:4,credited:3},{opened:20,proof_issued:18,handoffs:15,form_events:6,credited:5}]});
+assert.equal(sums.opened,30);assert.equal(sums.form_events,10);
+assert.equal(pulse.referralRatio(sums.form_events,sums.opened),"33.3%");
 
 const manifest=JSON.parse(file("release-candidate.json"));
 const releaseInfo=JSON.parse(file("release-info.json"));

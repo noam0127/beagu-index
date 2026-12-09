@@ -354,7 +354,7 @@
     const status=$("adminReferralFunnelStatus");
     if(!data||!Array.isArray(data.rows)){
       const tr=make("tr"),td=make("td","empty","추천 링크 통계 조회 실패 · 다시 확인해 주세요.");
-      td.colSpan=7;tr.append(td);root.append(tr);
+      td.colSpan=10;tr.append(td);root.append(tr);
       status.textContent="추천 링크 통계 서버를 확인하지 못했습니다.";
       return;
     }
@@ -364,21 +364,24 @@
     if(!rows.length){
       const tr=make("tr"),td=make("td","empty",
         term?"해당하는 전용코드가 없습니다.":"전용 링크 발급 기록이 없습니다.");
-      td.colSpan=7;tr.append(td);root.append(tr);
+      td.colSpan=10;tr.append(td);root.append(tr);
     }
     for(const x of rows){
       const tr=make("tr");
       for(const value of [
         x.code, num(x.opened),num(x.proof_issued),num(x.handoffs),
-        num(x.credited),num(x.form_events),num(x.lifetime_valid)
+        num(x.form_events),num(x.credited),num(x.lifetime_valid),
+        window.BeaguAdminPulse?.referralRatio(x.proof_issued,x.opened)??"확인 불가",
+        window.BeaguAdminPulse?.referralRatio(x.form_events,x.handoffs)??"확인 불가",
+        window.BeaguAdminPulse?.referralRatio(x.form_events,x.opened)??"확인 불가"
       ])tr.append(make("td","",value));
       root.append(tr);
     }
     const when=data.as_of?new Date(data.as_of).toLocaleString("ko-KR",
       {timeZone:"Asia/Seoul",hour12:false}):"시각 확인 불가";
     const note=data.period==="all"?" · 접속 기록은 최근 30일만":"";
-    status.textContent="집계 "+when+" · "+num(rows.length)+"개 코드 표시"+note+
-      " · 과거 링크 접속 이력은 소급하지 않습니다.";
+    status.textContent="집계 "+when+" · "+num(rows.length)+"개 코드 표시(최대 200개 조회)"+note+
+      " · 기간별 이벤트 수의 단순 비율이며 동일인 완료율이 아닙니다. 과거 접속 이력은 소급하지 않습니다.";
   }
   function renderMeasurement(data,total){
     const state=measurement127(data,total),ready=state.ready;

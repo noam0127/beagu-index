@@ -4827,6 +4827,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 217,
+      "version": "v1.34.14.03",
+      "name": "정확히 살피는 코트",
+      "scope": "정확히 살피는 코트 · 관리자 방문 저장 기록과 오늘·7일 방문 현황 개선 · 추천링크 체크인·제출 처리 참고 비율 · 기존 인증과 수집·승급 유지",
+      "scope_type": "admin-visit-referral-read-only",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0611-v1341403",
+      "baseline_sha": "be7ea53a2c555c98b694b70beecf1184177a7b02",
+      "dependencies": [
+        "v1.34.14.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -30,6 +30,28 @@ assert.ok(admin.indexOf("beagu_admin_active_mfa_session") < admin.indexOf("beagu
 assert.match(dashboard,/id="adminReferralFunnelRows"/);
 assert.match(adminJs,/renderReferralFunnel\(data\.referral_funnel\)/);
 
+
+// Read-only pulse must use actual saved visits, not the retired hourly guard.
+const pulseSource=read('js/beagu-admin-pulse-v1.js');
+const pulseContext={window:{},document:{addEventListener(){},getElementById(){return null;}}};
+vm.runInNewContext(pulseSource,pulseContext);
+const pulse=pulseContext.window.BeaguAdminPulse;
+assert.equal(pulse.collectorStatus({saved_visits_24h:957,latest_saved_visit:'2026-12-09T07:55:00Z',hourly_monitor:{status:'insufficient'}}).label,'저장 기록 있음');
+assert.equal(pulse.collectorStatus({saved_visits_24h:0}).label,'저장 기록 없음');
+assert.equal(pulse.collectorStatus(null).label,'확인 불가');
+assert.equal(pulse.referralRatio(80,100),'80.0%');
+assert.equal(pulse.referralRatio(0,100),'0.0%');
+assert.equal(pulse.referralRatio(2,1),'비교 불가');
+assert.equal(pulse.referralRatio(0,0),'비교 불가');
+assert.equal(pulse.referralRatio(null,10),'비교 불가');
+assert.equal(pulse.referralMetrics({rows:[]}),null);
+assert.equal(pulse.referralMetrics({rows:[{opened:10}]}),null);
+const sum=pulse.referralMetrics({rows:[{opened:10,proof_issued:8,handoffs:7,form_events:4,credited:3},{opened:20,proof_issued:18,handoffs:15,form_events:6,credited:5}]});
+assert.equal(sum.opened,30);assert.equal(sum.form_events,10);assert.equal(sum.codes,2);
+assert.equal(pulse.referralRatio(sum.form_events,sum.opened),'33.3%');
+assert.match(dashboard,/id="adminPulseSurveyCompletion"/);
+assert.match(dashboard,/id="adminPulseReferralSuccess"/);
+
 async function test(){
  const proof='BR1.'+'a'.repeat(64)+'.ab8afb27-c498-42c1-8df6-064b6b8102a4.1795248000.'+'b'.repeat(64);
  const tick=()=>new Promise(resolve=>setImmediate(resolve));

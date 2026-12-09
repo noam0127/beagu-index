@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.14.02",
-  "name": "비교를 잇는 코트",
-  "summary": "비교를 잇는 코트 · 2026 공개 기본정보 4종 학교·교육지원청·교육청·전국 비교 · 기존 권한과 지역 슬로건 유지 · 주소 기반 행정구역은 별도 후속",
-  "branch": "release/central-0596-public-v1341402",
+  "version": "v1.34.14.03",
+  "name": "정확히 살피는 코트",
+  "summary": "정확히 살피는 코트 · 관리자 방문 저장 기록과 오늘·7일 방문 현황 개선 · 추천링크 체크인·제출 처리 참고 비율 · 기존 인증과 수집·승급 유지",
+  "branch": "release/central-0611-v1341403",
   "baseline": {
-    "version": "v1.34.14.01",
-    "sha": "ee189812d9184b8186dbdb4c9271483ea96c9f9e"
+    "version": "v1.34.14.02",
+    "sha": "be7ea53a2c555c98b694b70beecf1184177a7b02"
   },
-  "scope_type": "public-school-metric-comparison",
+  "scope_type": "admin-visit-referral-read-only",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

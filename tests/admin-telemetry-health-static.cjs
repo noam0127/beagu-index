@@ -20,8 +20,8 @@ assert.match(edge,/admin\.rpc\("beagu_admin_telemetry_health_v2"\)/);
 assert.match(edge,/telemetry_health:telemetryResult\.error\?null:telemetryResult\.data/);
 assert.match(html,/id="adminTelemetryHealthPanel"/);
 assert.match(html,/id="adminTelemetryAsOf"/);
-assert.match(html,/js\/beagu-admin-access-v1\.js\?v=(?:160|11402|11406|1160-dev8|12806-light2|12902-tidy1|visitref20261208(?:-ops2)?)"/);
-if(html.includes('1160-dev8')){assert.match(js,/BeaguLinkInflowAdmin\?\.mount\(proof\.role\)/);assert.match(js,/BeaguLinkInflowAdmin\?\.reset\(\)/);}
+assert.match(html,/js\/beagu-admin-access-v1\.js\?v=(?:160|11402|11406|1160-dev8|12806-light2|12902-tidy1|visitref20261208(?:-ops2)?|20261209-referral-rates)"/);
+if(html.includes('1160-dev8')||html.includes('20261209-referral-rates')){assert.match(js,/BeaguLinkInflowAdmin\?\.mount\(proof\.role\)/);assert.match(js,/BeaguLinkInflowAdmin\?\.reset\(\)/);}
 assert.match(js,/function renderTelemetryHealth\(data\)/);
 assert.match(js,/renderTelemetryHealth\(payload\.telemetry_health\)/);
 assert.match(js,/renderTelemetryHealth\(null\)/);
@@ -68,7 +68,7 @@ assert.match(monitorSql,/hourly_monitor/);
 assert.doesNotMatch(monitorSql,/\b(ip_address|user_agent|email|password)\b/i);
 console.log('PASS: private historical telemetry contracts and actual saved-visit admin status');
 
-if(html.includes('12902-tidy1')||html.includes('visitref20261208')){
+if(html.includes('12902-tidy1')||html.includes('visitref20261208')||html.includes('20261209-referral-rates')){
  const edited=fs.readFileSync('js/beagu-2026-edited-admin-v1.js','utf8');new vm.Script(edited);
  for(const id of ['adminReport129Cards','adminReport129Status','adminUtmCopy129','adminUtmStatus129'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(js,/eventGroups129\(rows,metric,second,scale\)/);
