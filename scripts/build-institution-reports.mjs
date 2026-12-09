@@ -267,6 +267,16 @@ Object.assign(fiscalSources,{
     "limit": "언론 일정 보도이며 본회의 의결 결과가 아님. 실제 최종액 별도 검증."
   }
 });
+Object.assign(fiscalSources,{
+  "F14": {
+    "label": "대구광역시교육청 2027년도 예산안 보도자료",
+    "url": "https://www.dge.go.kr/pr/na/ntt/selectNttInfo.do?mi=9870&nttSn=2220617",
+    "dataset": "대구교육비특별회계 본예산 제출안 / 주요 세출 및 핵심 전략 둘째",
+    "version": "2026-10-29 발표 / 2026-10-26 제출 / 2027회계연도 / 2026-12-09 원문 확인",
+    "method": "학교기본운영비 및 핵심 전략 둘째의 발표값을 억원 단위로 직접 전사. 공식 세부사업 코드·분자·분모·표본·비교집단 미제공 또는 해당 없음.",
+    "limit": "학교기본운영비는 급식비 등 기존 목적사업비의 전환을 포함하며 실제 학교운영기본경비는 전년 수준 동결. 핵심 전략 총액은 교육권보호센터 개별 사업비가 아님. 최종 의결액·집행액·학교별 배정 및 지원 자격 미확인."
+  }
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -370,6 +380,45 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "시설·계약·청렴 행정 등을 포함한 시책 총액. 학교지원센터·행정업무 경감 개별 사업비 미제공"
+    }
+  ]
+},
+{
+  "region": "대구",
+  "authority": "대구광역시교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-10-29",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F14",
+  "statusRef": "F14",
+  "decisionDate": "2026-12-14",
+  "decisionNote": "교육청 공식 발표의 대구시의회 본회의 의결 예정일",
+  "programs": [
+    {
+      "id": "DG-2027-OPERATING",
+      "sourceSection": "주요 세출예산",
+      "name": "학교기본운영비",
+      "amountEok": 4898,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "급식비 등 기존 목적사업비의 회계상 전환 포함; 실제 학교운영기본경비는 전년 수준 동결. 자율 사용 가능 재원 증가나 업무경감 효과를 의미하지 않음"
+    },
+    {
+      "id": "DG-2027-KB-PROTECTION",
+      "sourceSection": "핵심 전략 둘째",
+      "name": "한국형 바칼로레아 실현 정책 분야 전체(교육권보호센터 운영 강화 포함)",
+      "amountEok": 786,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q14"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교육과정·기초학력 등을 포함한 정책 분야 총액이며 교육권보호센터 개별 사업비 미제공; 실제 지원 범위 및 신청 자격 별도 확인"
     }
   ]
 }];

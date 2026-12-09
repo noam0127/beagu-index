@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -304,5 +304,13 @@ for(const region of ['경북','제주']){
  assert.ok(fiscalSchools.filter(x=>x.region===region).every(x=>x.improvementPlan.fiscalContext.schoolAllocation===null&&!JSON.stringify(x.improvementPlan.fiscalContext).includes('amountEok')));
 }
 assert.ok(html(fiscalParents.find(x=>x.level==='province'&&x.region==='제주')).includes('학교지원센터·행정업무 경감 개별 사업비 미제공'));
+
+const daeguFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='대구');
+assert.deepEqual(daeguFiscal.fiscalProposal.programs.map(p=>p.amountEok),[4898,786]);
+assert.ok(daeguFiscal.fiscalProposal.programs.every(p=>p.amountKind==='bundled-proposal'&&p.officialProgramCode===null));
+assert.equal(daeguFiscal.fiscalProposal.decisionDate,'2026-12-14');
+assert.ok(['4,898억 원','786억 원','실제 학교운영기본경비는 전년 수준 동결','교육권보호센터 개별 사업비 미제공'].every(v=>html(daeguFiscal).includes(v)));
+assert.ok(daeguFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.filter(p=>p.kind==='official-budget-proposal').every(p=>p.sourceRefs.includes('F14')));
+assert.ok(fiscalSchools.filter(r=>r.region==='대구').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
 
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
