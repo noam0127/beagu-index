@@ -31,7 +31,8 @@ const MILESTONES=Object.freeze({
   "publicDiscovery": "v1.14.01",
   "minimalHomeAndPrivateEditorialUi": "v1.15.13",
   "homeNoticeRestored": "v1.29.01.01",
-  "trustAndPrivateVisitCache": "v1.15.14"
+  "trustAndPrivateVisitCache": "v1.15.14",
+  "schoolDiscoveryFeed": "v1.34.13.03"
 });
 function parts(v){assert.equal(typeof v,'string');assert.match(v,/^v\d+\.\d+\.\d+(?:\.\d+)?$/,'invalid release version');const a=v.slice(1).split('.').map(Number);assert.ok(a.every(Number.isSafeInteger),'invalid version component');while(a.length<4)a.push(0);return a;}
 function compare(a,b){const x=parts(a),y=parts(b);for(let i=0;i<4;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1;}return 0;}
@@ -205,4 +206,13 @@ function registeredMbtiServerSource(p,v){
 function surveyDetailServerSource(p,v){return hasFeature("surveyParticipationDetail",v)&&p==="supabase/functions/beagu-2026-public-count-ingest/index.ts";}
 function participationHonorServerSource(p,v){return hasFeature('schoolParticipationHonor',v)&&['supabase/functions/_shared/honor-approved-membership-v12311.mjs','supabase/functions/_shared/honor-rpc-reader-v12311.mjs','supabase/functions/_shared/read-shield-v1.mjs'].includes(p);}
 function boundedSchoolReadServerSource(p,v){return hasFeature('boundedSchoolReads',v)&&['supabase/functions/_shared/read-admission-v12602.mjs','supabase/functions/_shared/read-reference-inflight-v12602.mjs','supabase/functions/_shared/office-directory-inflight-v12602.mjs','supabase/functions/_shared/search-housing-batch-v12602.mjs'].includes(p);}
-module.exports={normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+// DEV-0612: only the exact reviewed home insertion and two existing Edge entrypoints.
+// All other historical home bytes and server-path constraints stay in force.
+const DISCOVERY_HOME=[
+  "<section id=\"beaguTodaySchoolFeed\" aria-labelledby=\"todaySchoolTitle\"><h2 id=\"todaySchoolTitle\">오늘의 학교</h2><p class=\"discovery-description\">선생님들이 함께 살펴본 학교를 만나보세요.</p><ul class=\"discovery-list\" aria-label=\"오늘의 추천 학교\"></ul><p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p></section>\n",
+  "<link rel=\"stylesheet\" href=\"styles/school-discovery-v1.css?v=20261208\">\n",
+  "<script defer src=\"js/today-school-feed-v1.js?v=20261209-rollover\"></script>\n"
+];
+function stripDiscoveryHome(h,v){return hasFeature('schoolDiscoveryFeed',v)?DISCOVERY_HOME.reduce(stripExact,h):h;}
+function schoolDiscoveryServerSource(p,v){return hasFeature('schoolDiscoveryFeed',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-school-interest-v1/index.ts'].includes(p);}
+module.exports={stripDiscoveryHome,schoolDiscoveryServerSource,normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
