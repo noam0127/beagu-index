@@ -10,7 +10,8 @@
     "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음.",
     "국가 기관 재임과 공식 확인일 단건을 분리한다. 단건 확인은 전체 임기 또는 현재 소속을 뜻하지 않는다. 대통령 취임일 및 최근 재직 확인: https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8. 장관 직무대행 전환일 및 이전 재임 종료일 미확인.",
     "대통령 법적 재임과 권한행사 정지를 구분: 헌재 2025헌라2에 따른 2024-12-14 권한행사 정지 및 2025-04-04 파면. 일 단위의 end_exclusive 2025-04-05는 파면 당일의 일부 재임 포함이며 하루 전체의 권한행사를 뜻하지 않는다. 권한대행·교육부·국교위·국회 교육위 공식 날짜별 명칭 확인은 임기 전체, 공식 당적 및 회의 실제 출석을 뜻하지 않는다.",
-    "2026-12-09 대한민국교육감협의회 현직 회원현황 16명 확인(전남광주 통합 1명). 조회일 현재 명단에 기재된 직책이며 취임일·재임 종료일·과거 관할을 뜻하지 않는다. 2026 공개 학교 명부의 시도 코드에만 지역 맥락으로 연결; 교육부 직할·재외학교 제외. 전남·광주 기존 명부 코드는 동일 통합 교육감 기록에 연결하되 별도 법적 관할 검증 아님."
+    "2026-12-09 대한민국교육감협의회 현직 회원현황 16명 확인(전남광주 통합 1명). 조회일 현재 명단에 기재된 직책이며 취임일·재임 종료일·과거 관할을 뜻하지 않는다. 2026 공개 학교 명부의 시도 코드에만 지역 맥락으로 연결; 교육부 직할·재외학교 제외. 전남·광주 기존 명부 코드는 동일 통합 교육감 기록에 연결하되 별도 법적 관할 검증 아님.",
+    "부산교육청 공식 역대교육감/연혁/현직 프로필로 제18~20대 정식 재임 3구간 확인. 2024-12-13~2025-04-02의 대행 전체 구간은 미확인; 최윤홍의 2024-12-23 및 2025-02-26 공식 날짜별 권한대행만 기록. 현재 공개 학교 명부 지역 연결은 과거 법정 학교 관할을 뜻하지 않음."
   ],
   "terms": [
     {
@@ -132,6 +133,48 @@
       "occupancy": "INCUMBENT",
       "authority_suspended_on": "2024-12-14",
       "termination_event_on": "2025-04-04"
+    },
+    {
+      "id": "bs-superintendent-18",
+      "seat_id": "bs-superintendent",
+      "role": "superintendent",
+      "name": "하윤수",
+      "office_label": "부산광역시교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2024-12-13",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?cntntsId=326&mi=30690",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?cntntsId=310&mi=30689"
+    },
+    {
+      "id": "bs-superintendent-19",
+      "seat_id": "bs-superintendent",
+      "role": "superintendent",
+      "name": "김석준",
+      "office_label": "부산광역시교육감",
+      "start": "2025-04-03",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?cntntsId=310&mi=30689",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.pen.go.kr/superintendent/cm/cntnts/cntntsView.do?cntntsId=559&mi=31438"
+    },
+    {
+      "id": "bs-superintendent-20",
+      "seat_id": "bs-superintendent",
+      "role": "superintendent",
+      "name": "김석준",
+      "office_label": "부산광역시교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?cntntsId=310&mi=30689",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.pen.go.kr/superintendent/cm/cntnts/cntntsView.do?cntntsId=559&mi=31438"
     }
   ],
   "affiliations": [],
@@ -156,6 +199,11 @@
       "seat_id": "kr-president",
       "nationwide": true,
       "province": null,
+      "office": null
+    },
+    {
+      "seat_id": "bs-superintendent",
+      "province": "부산",
       "office": null
     }
   ],
@@ -741,6 +789,36 @@
         "제주"
       ],
       "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "bs-acting-2024-12-23",
+      "role": "superintendent",
+      "name": "최윤홍",
+      "office_label": "부산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-23",
+      "source": "https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30397&nttSn=1124542",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "부산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "bs-acting-2025-02-26",
+      "role": "superintendent",
+      "name": "최윤홍",
+      "office_label": "부산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2025-02-26",
+      "source": "https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30361&nttSn=1133621",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "부산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
     }
   ]
 }

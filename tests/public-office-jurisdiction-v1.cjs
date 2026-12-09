@@ -65,7 +65,7 @@ assert.deepEqual(p.historyForSchool('ZZZZZZZ',2026),[]);
 const outside=metrics.list({metric:'student_count',year:2026}).rows.find(x=>x.key!=='강원'&&x.key!==null);
 const outsideOffice=metrics.list({metric:'student_count',year:2026,level:'office',province:outside.key}).rows.find(x=>x.key!==null);
 const outsideSchool=metrics.list({metric:'student_count',year:2026,level:'school',province:outside.key,office:outsideOffice.key}).rows[0].key;
-assert.deepEqual(p.historyForSchool(outsideSchool,2026).map(x=>x.term.name),['이재명']);
+assert.deepEqual(p.historyForSchool(outsideSchool,2026).filter(x=>x.term.role==='president').map(x=>x.term.name),['이재명']);
 assert.throws(()=>create({...pilot,seat_scopes:[...pilot.seat_scopes,{seat_id:'unknown',province:'강원',office:null}]},metrics),/INVALID_OFFICE_SCOPE/);
 const scope={kind:'party',party:{party_id:'fixture-A'},role:'province_member',officeModel:m};
 assert.deepEqual(ui.partyRowsFor(scope,'student_count',2026).rows.map(x=>x.key),['r1','r2']);
@@ -102,13 +102,13 @@ assert.equal(p.observationsForSchool('7832070',2023).filter(o=>o.role==='nationa
 assert.equal(p.observationsForSchool('7832070',2024).filter(o=>o.role==='national_education_member').length,3);
 assert.equal(p.observationsForSchool('7832070',2025).filter(o=>o.role==='assembly_education_member').length,6);
 assert.equal(p.observationsForSchool('7832070',2026).filter(o=>o.role==='national_education_member').length,2);
-assert.equal(p.observationsForSchool(outsideSchool,2025).length,p.observationsForSchool('7832070',2025).length);
+assert.equal(p.observationsForSchool(outsideSchool,2025).filter(o=>o.role!=='superintendent').length,p.observationsForSchool('7832070',2025).filter(o=>o.role!=='superintendent').length);
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,termination_event_on:'2025-04-03'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,authority_suspended_on:'2025-04-06'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 historical national office, partial day and authority suspension, committee day evidence');
 
-const roster=pilot.observations.filter(o=>o.role==='superintendent');
+const roster=pilot.observations.filter(o=>o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL');
 assert.equal(roster.length,16);
 assert.equal(new Set(roster.flatMap(o=>o.directory_provinces)).size,17);
 const schoolDirectory=read('data/public-compare-school-directory-v1.json');
@@ -117,7 +117,7 @@ for(const o of roster)for(const province of o.directory_provinces){
  assert.ok(row);
  const observed=p.observationsForSchool(row[0],2026).filter(x=>x.role==='superintendent');
  assert.deepEqual(observed.map(x=>x.name),[o.name]);
- assert.equal(p.observationsForSchool(row[0],2025).filter(x=>x.role==='superintendent').length,0);
+ assert.equal(p.observationsForSchool(row[0],2025).filter(x=>x.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').length,0);
 }
 assert.deepEqual(p.observationsForSchool('7832070',2026).filter(o=>o.role==='superintendent').map(o=>o.name),['강삼영']);
 const ministry=schoolDirectory.rows.find(r=>r[3]==='교육부');
@@ -130,3 +130,28 @@ assert.throws(()=>create({...pilot,observations:[...pilot.observations,{...roste
 assert.throws(()=>create({...pilot,observations:[{...pilot.observations[0],directory_provinces:['서울']}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 16 current superintendent roster observations, 17 legacy directory codes, no historical/legal jurisdiction or party inference');
+
+const bsRow=schoolDirectory.rows.find(r=>r[2]==='부산'&&r[3]&&r[3]!=='교육부');
+const bsId=bsRow[0],bsTerms=y=>p.historyForSchool(bsId,y).filter(x=>x.term.role==='superintendent');
+assert.deepEqual(bsTerms(2023).map(x=>x.term.name),['하윤수']);
+assert.deepEqual(bsTerms(2024).map(x=>x.term.end_exclusive),['2024-12-13']);
+assert.deepEqual(bsTerms(2025).map(x=>x.term.start),['2025-04-03']);
+assert.deepEqual(bsTerms(2026).map(x=>x.term.start),['2025-04-03','2026-07-01']);
+assert.equal(bsTerms(2026)[0].term.end_exclusive,'2026-07-01');
+assert.ok(bsTerms(2025).every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+const bsObs=y=>p.observationsForSchool(bsId,y).filter(x=>x.role==='superintendent');
+assert.equal(bsObs(2023).length,0);
+assert.deepEqual(bsObs(2024).map(o=>[o.name,o.occupancy,o.observed_on]),[['최윤홍','ACTING','2024-12-23']]);
+assert.deepEqual(bsObs(2025).map(o=>[o.name,o.occupancy,o.observed_on]),[['최윤홍','ACTING','2025-02-26']]);
+assert.deepEqual(bsObs(2026).map(o=>o.name),['김석준']);
+assert.ok(!p.historyForSchool('7832070',2025).some(x=>x.term.seat_id==='bs-superintendent'));
+assert.ok(!p.observationsForSchool('7832070',2025).some(o=>o.id.startsWith('bs-acting-')));
+assert.ok(!p.historyForSchool(ministry[0],2025).some(x=>x.term.role==='superintendent'));
+assert.ok(!p.historyForSchool(overseas[0],2025).some(x=>x.term.role==='superintendent'));
+const dayObs=pilot.observations.find(o=>o.id==='bs-acting-2025-02-26');
+assert.throws(()=>create({...pilot,observations:[{...dayObs,evidence_basis:'OFFICIAL_ROSTER_RETRIEVAL'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[{...dayObs,directory_provinces:['전남','광주']}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[{...dayObs,evidence_basis:'UNKNOWN'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[{...dayObs,observed_on:'2022-12-31'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Busan terms and dated acting observations, no past jurisdiction inference or party leakage');

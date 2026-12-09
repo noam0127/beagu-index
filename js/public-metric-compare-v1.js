@@ -63,9 +63,9 @@
  function officeIndex(i){
   if(!officePending){
    const load=root.BeaguCreatePublicOfficeIndex?Promise.resolve():new Promise((resolve,reject)=>{
-    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev10';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
+    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev11';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
    });
-   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev10',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
+   officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev11',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
   }
   return officePending;
  }
@@ -100,7 +100,7 @@
      list.append(li);
     }
     for(const o of observations){
-     const li=node('li');li.append(node('strong',(o.role==='superintendent'?'지역 · ':'국가 · ')+o.office_label+' · '+o.name+(o.occupancy==='ACTING'?(o.role==='president'?' (권한대행)':' (직무대행)'):'')),node('p',o.observed_on+(o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL'?' 공식 명단 조회 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':' 공식 확인 · 전체 재임기간 미확인'),'metric-note'));
+     const li=node('li');li.append(node('strong',(o.role==='superintendent'?'지역 · ':'국가 · ')+o.office_label+' · '+o.name+(o.occupancy==='ACTING'?(['president','superintendent'].includes(o.role)?' (권한대행)':' (직무대행)'):'')),node('p',o.observed_on+(o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL'?' 공식 명단 조회 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':o.evidence_basis==='OFFICIAL_DATED_RECORD'?' 공식 날짜별 확인 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':' 공식 확인 · 전체 재임기간 미확인'),'metric-note'));
      const source=node('a','공식 출처');source.href=o.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);list.append(li);
     }
     panel.append(list,chooser);
