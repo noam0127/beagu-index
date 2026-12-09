@@ -51,3 +51,28 @@ assert.equal(same.total,3);assert.equal(same.rows.length,1);assert.equal(same.ov
 const vacancies={...fixture,terms:[...fixture.terms,{...term('t6','s6'),name:null,occupancy:'VACANT'},{...term('t7','s7'),occupancy:'ACTING'}]};
 const v=create(vacancies,metrics).partyList(q);assert.equal(v.vacant_seats,1);assert.equal(v.acting_seats,1);assert.equal(v.total,3);assert.throws(()=>create({...vacancies,affiliations:[...fixture.affiliations,affiliation('t6')]},metrics),/INVALID_PARTY_AFFILIATION/);assert.throws(()=>create({...vacancies,affiliations:[...fixture.affiliations,affiliation('t7')]},metrics),/INVALID_PARTY_AFFILIATION/);
 console.log('PASS #596 office dates, affiliation and boundary evidence, party region and school union, public metric guard');
+
+const ui=require('../js/public-metric-compare-v1.js');
+const names=y=>p.historyForSchool('7832070',y).map(x=>x.term.name);
+assert.deepEqual(names(2023),['김진태','신경호','정태범']);
+assert.deepEqual(names(2024),['김진태','신경호','정태범','김기현']);
+assert.deepEqual(names(2025),['김진태','신경호','김기현']);
+assert.deepEqual(names(2026),['김진태','우상호','신경호','강삼영','김기현','강장혁']);
+assert.equal(p.historyForSchool('7832070',2026).find(x=>x.term.name==='강장혁').term.checked_at,'2026-11-27');
+assert.ok(p.historyForSchool('7832070',2026).every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'));
+assert.ok(p.historyForSchool('7832070',2026).every(x=>x.affiliations.length===0));
+assert.deepEqual(p.historyForSchool('ZZZZZZZ',2026),[]);
+const outside=metrics.list({metric:'student_count',year:2026}).rows.find(x=>x.key!=='강원'&&x.key!==null);
+const outsideOffice=metrics.list({metric:'student_count',year:2026,level:'office',province:outside.key}).rows.find(x=>x.key!==null);
+const outsideSchool=metrics.list({metric:'student_count',year:2026,level:'school',province:outside.key,office:outsideOffice.key}).rows[0].key;
+assert.deepEqual(p.historyForSchool(outsideSchool,2026),[]);
+assert.throws(()=>create({...pilot,seat_scopes:[...pilot.seat_scopes,{seat_id:'unknown',province:'강원',office:null}]},metrics),/INVALID_OFFICE_SCOPE/);
+const scope={kind:'party',party:{party_id:'fixture-A'},role:'province_member',officeModel:m};
+assert.deepEqual(ui.partyRowsFor(scope,'student_count',2026).rows.map(x=>x.key),['r1','r2']);
+assert.deepEqual(ui.partyRowsFor(scope,'student_count',2026,'r1').rows.map(x=>x.key),['r1']);
+assert.equal(ui.partyRowsFor({...scope,region_id:'r1'},'student_count',2026).rows.find(x=>x.key==='7832070').mean,901);
+assert.equal(ui.partyRowsFor(scope,'student_count',2025),null);
+assert.throws(()=>ui.partyRowsFor(scope,'beagu_percentile',2026),/UNSUPPORTED/);
+assert.throws(()=>ui.partyRowsFor(scope,'private_answers',2026),/UNSUPPORTED/);
+assert.deepEqual(Object.keys(m.roles),['national_member','province_head','district_head','province_member','district_member']);
+console.log('PASS #596 pilot school institution history and shared party comparison adapter');
