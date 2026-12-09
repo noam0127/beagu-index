@@ -480,6 +480,7 @@ assert.ok(fiscalSchools.filter(r=>r.region==='인천').every(r=>r.improvementPla
   assert.ok(h.includes('@page{size:A4')&&h.includes('@media print')&&h.includes('header,.report-pdf-actions{display:none!important}'));
   assert.ok(h.indexOf('보고서 PDF 저장')>h.indexOf('자료 출처 및 정정')&&h.includes('class="report-print-only"'));
   assert.ok(h.includes('저장본의 정정·철회는 최신 웹에서 확인')&&h.includes('class="report-source-url"'));
+  assert.ok(h.includes('배구지수 교직문화 연구 및 자발적 참여 안내')&&h.includes('href="https://baeguindex.com/survey.html"')&&h.includes('li[id^="source-"]{margin-bottom:5pt;break-inside:avoid;'));
  }
  const printSample=built.reports.find(r=>r.level==='school');
  assert.throws(()=>html({...printSample,pdfExport:{...printSample.pdfExport,scope:'authenticated-lv1'}}),/REPORT_PUBLIC_PDF_SCOPE_REQUIRED/);
@@ -487,11 +488,13 @@ assert.ok(fiscalSchools.filter(r=>r.region==='인천').every(r=>r.improvementPla
  assert.throws(()=>html({...printSample,pdfExport:{...printSample.pdfExport,staticPdfUrl:'/private.pdf'}}),/REPORT_PUBLIC_PDF_SCOPE_REQUIRED/);
  assert.throws(()=>html({...printSample,pdfExport:null}),/REPORT_PUBLIC_PDF_SCOPE_REQUIRED/);
  const printScript=html(printSample).match(/<script>([\s\S]*?)<\/script>/)[1];
- let printCalls=0,printHandler=null;
- const stubButton={dataset:{exportScope:'public-lv0'},addEventListener:(event,handler)=>{assert.equal(event,'click');printHandler=handler}};
- Function('document','window',printScript)({getElementById:()=>stubButton},{print:()=>{printCalls++}});
- assert.equal(printCalls,0);assert.ok(typeof printHandler==='function');printHandler();assert.equal(printCalls,1);
- printHandler=null;stubButton.dataset.exportScope='authenticated-lv2';
- Function('document','window',printScript)({getElementById:()=>stubButton},{print:()=>{printCalls++}});
- assert.equal(printHandler,null);assert.equal(printCalls,1);
+ let printCalls=0,printHandler=null,bindingCount=0,clock=1000;
+ const stubButton={dataset:{exportScope:'public-lv0'},addEventListener:(event,handler)=>{assert.equal(event,'click');bindingCount++;printHandler=handler}};
+ const execute=()=>Function('document','window','Date',printScript)({getElementById:()=>stubButton},{print:()=>{printCalls++}},{now:()=>clock});
+ execute();execute();assert.equal(bindingCount,1);
+ assert.equal(printCalls,0);assert.ok(typeof printHandler==='function');
+ printHandler();printHandler();assert.equal(printCalls,1);
+ clock+=1000;printHandler();assert.equal(printCalls,2);
+ printHandler=null;stubButton.dataset={exportScope:'authenticated-lv2'};
+ execute();assert.equal(printHandler,null);assert.equal(printCalls,2);
  assert.ok(!/\b(fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(printScript));
