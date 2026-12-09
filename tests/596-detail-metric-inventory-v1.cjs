@@ -25,3 +25,7 @@ console.log('PASS #596 dynamic numeric definitions and edited allowlist inventor
 
 // Stage28: validate historical population preflight through the existing inventory suite.
 require('./596-historical-roster-preflight-v1.cjs');
+
+// Stage30: offline candidate CSV and protected comparison manifest audits; never opens a new route.
+require('./596-roster-candidate-audit-v1.cjs');
+require('./596-protected-comparison-preflight-v1.cjs');

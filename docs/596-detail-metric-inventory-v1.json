@@ -5366,5 +5366,32 @@
       "Current 2026 disclosure-code join is identity-candidate coverage only; not historical jurisdiction evidence. Closed, paused and branch flags not used to infer historical eligibility.",
       "No raw school records, contact data, protected results or private document links stored in repository."
     ]
+  },
+  "protected_comparison_preflight": {
+    "observed_on": "2026-12-10",
+    "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+    "status": "OFFLINE_MANIFEST_REVIEW_ONLY",
+    "existing_view_direct_grants": {
+      "beagu_official_numeric_comparisons": {
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_column_select": false,
+        "authenticated_column_select": false
+      },
+      "beagu_2025_domain_comparisons_v1": {
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_column_select": false,
+        "authenticated_column_select": false
+      }
+    },
+    "domain_metric_count": 8,
+    "comparison_enabled": false,
+    "notes": [
+      "Existing view direct SELECT privilege audit only; Edge/RPC, session, revocation and cache exposure not established.",
+      "Conservative candidate policy: exact aggregate cannot contain school values not individually releasable to the same audience under the same fixed edition; insufficient valid count, unknown jurisdiction or missing prerequisites blocks review. This is not an approved minimum threshold or a proof of privacy under all existing releases.",
+      "School records are synthetic test fixtures only; preflight never emits school values, sums, means or IDs; no protected source values read or stored. Internal scope summaries must not become a public payload. No UI or server authorization change.",
+      "Official 2024-11 catalog https://www.data.go.kr/data/15014351/fileData.do and 2023 catalog https://www.data.go.kr/data/15106331/fileData.do are download entry points, not proof of archived file identity; official source bytes and year-specific independent population remain missing."
+    ]
   }
 }
