@@ -20,3 +20,8 @@ assert.equal(fixture.list({metric:'student_count',year:2026}).mean,5);
 assert.equal(fixture.value('0000001','beagu_percentile',2024),null);
 assert.equal(fixture.value('0000001','beagu_percentile',2023),0);
 console.log('PASS public metric drilldown');
+
+// #596 stage26: historical value lookup is preserved; historical/2026 protected comparisons fail closed at the data layer.
+for(const year of [2023,2024,2025])for(const metric of ['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio','beagu_percentile'])assert.throws(()=>index.list({metric,year}),/UNVERIFIED_METRIC_SCOPE/);
+assert.throws(()=>index.list({metric:'beagu_percentile',year:2026}),/UNVERIFIED_METRIC_SCOPE/);
+assert.equal(index.value(id,'beagu_percentile',2025),6.25);

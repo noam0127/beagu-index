@@ -53,6 +53,9 @@ function createPublicMetricIndex(directory,basics,history,admin) {
   const mappedCount=Array.from(schools.values()).filter(s=>s.adminProvince&&s.district).length;
   function list({metric,year,province=null,office=null,district=null,level="province",kind="edu"}={}){
     check(metric,year);
+    // Historical school values may exist, but no verified historical population/boundary is connected.
+    // Keep the data-layer guard as well as the UI guard; never silently group old results by today's directory.
+    if(year!==2026||metric==='beagu_percentile')throw Error('UNVERIFIED_METRIC_SCOPE');
     const isAdmin=kind==="admin",lowerLevel=isAdmin?"district":"office",lower=isAdmin?district:office;
     if(!["edu","admin"].includes(kind)||isAdmin&&office!==null||!isAdmin&&district!==null||
        !["province",lowerLevel,"school"].includes(level)||lower!==null&&province===null||level===lowerLevel&&(province===null||lower!==null)||level==="province"&&(province!==null||lower!==null)||level==="school"&&(province===null||lower===null))throw Error("INVALID_SCOPE");
