@@ -8,6 +8,7 @@ import {createOfficeDirectoryInflight} from '../_shared/office-directory-infligh
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
+import {officialCompareNumber} from '../_shared/official-compare-number-v1.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
 import {projectRemoteSchoolDesignations2026} from '../_shared/remote-school-designations-2026.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
@@ -520,8 +521,8 @@ Deno.serve(async(req:Request)=>{
   const domainIndex=new Map<string,{national?:string;regional?:string}>();
   for(const row of domainReferences.data||[]){
     const label=String(row.domain_label||''),scope=String(row.scope||'');
-    const region=String(row.region||''),value=Number(row.average_value);
-    if(!label||!Number.isFinite(value)||value<0||value>100||
+    const region=String(row.region||''),value=officialCompareNumber(row.average_value,100);
+    if(!label||value===null||
        !(scope==='national'||(scope==='regional'&&schoolSido&&region===schoolSido)))continue;
     const item=domainIndex.get(label)||{};
     const score=value.toLocaleString('ko-KR',{maximumFractionDigits:2})+'점';
@@ -543,8 +544,8 @@ Deno.serve(async(req:Request)=>{
   for(const m of nationalRegionalCategories.data||[])
     put(Number(m.survey_year),Number(m.reference_year),String(m.fact_key),String(m.scope),String(m.region),m.mode_value);
   const presentNumber=(v:unknown,unit:string)=>{
-    const n=Number(v);
-    return v!==null&&v!==undefined&&Number.isFinite(n)
+    const n=officialCompareNumber(v);
+    return n!==null
       ?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:null;
   };
   const presentCategory=(key:string,v:unknown)=>{
@@ -584,9 +585,10 @@ Deno.serve(async(req:Request)=>{
     });
   };
   for(const fact of officialNumbers.data||[]){
-    const n=Number(fact.fact_value),y=Number(fact.survey_year);
+    const y=Number(fact.survey_year);
     const cap=String(fact.fact_key)==='district_housing_price_mean'?10000000000:10000000;
-    if(!Number.isFinite(n)||n<0||n>cap)continue;
+    const n=officialCompareNumber(fact.fact_value,cap);
+    if(n===null)continue;
     const unit=typeof fact.unit==='string'&&fact.unit.length<=5?fact.unit:'';
     const k=String(fact.fact_key);
     if(k==='september_participation_rate'&&(level!==2||y!==2025||Number(fact.source_year)!==2023||unit!=='%'||fact.fact_value==null||n>100))continue;

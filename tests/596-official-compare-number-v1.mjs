@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {officialCompareNumber as n} from '../supabase/functions/_shared/official-compare-number-v1.mjs';
+for(const x of [null,undefined,'',' ','\t',false,true,[],{},NaN,Infinity,-Infinity,-1,'-1','NaN','Infinity','1e3','0x10','1,000','01','2명','0%'])assert.equal(n(x),null);
+for(const [x,expected] of [[0,0],['0',0],['0.00',0],[1.25,1.25],['12.50',12.5],[100,100],['10000000000',10000000000]])assert.equal(n(x),expected);
+assert.equal(n(100,100),100);assert.equal(n(100.01,100),null);assert.equal(n('100.01',100),null);
+const api=fs.readFileSync('supabase/functions/beagu-level-api/index.ts','utf8');
+assert.match(api,/value=officialCompareNumber\(row\.average_value,100\)/);
+assert.match(api,/if\(!label\|\|value===null\|\|/);
+assert.match(api,/const n=officialCompareNumber\(v\);\s*return n!==null/);
+assert.match(api,/const n=officialCompareNumber\(fact\.fact_value,cap\);\s*if\(n===null\)continue/);
+assert.doesNotMatch(api,/Number\(fact\.fact_value\)/);
+console.log('PASS #596 official numeric source, domain mean and official comparison null/zero distinction');

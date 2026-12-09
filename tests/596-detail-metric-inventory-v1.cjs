@@ -13,3 +13,12 @@ assert.equal(d.records.filter(x=>x.id==='beagu_percentile').length,4);
 assert.equal(d.records.filter(x=>x.id.startsWith('domain:')).length,8);
 assert.ok(!d.records.some(x=>Object.hasOwn(x,'value')||Object.hasOwn(x,'school_id')||Object.hasOwn(x,'respondent_count')));
 console.log('PASS #596 inventory coverage / protected and categorical status / no values');
+
+// Stage27: separately inventory score definitions and source routes without enabling numeric access.
+for(let i=1;i<=13;i++){const q='Q'+String(i).padStart(2,'0');const r=d.records.find(x=>x.year===2026&&x.id==='vi_score:'+q);assert.equal(r.status,'BLOCKED_AUTH_SERVER');assert.equal(r.level,1);assert.equal(r.minimum,0);assert.equal(r.maximum,100);assert.equal(d.records.find(x=>x.year===2026&&x.id===q).status,'REVIEW_MODE_ONLY');}
+for(const year of [2023,2024])for(const label of ['교육지원청','시도','학교명'])assert.equal(d.records.find(x=>x.year===year&&x.id==='legacy_identity:'+label).status,'NOT_AGGREGATABLE');
+const allow=html.match(/const allow=\{\s*2024:\{([\s\S]*?)\},\s*2025:\{([\s\S]*?)\}\s*\};/);assert.ok(allow);
+for(let i=1;i<=2;i++)for(const m of allow[i].matchAll(/([A-Z]{1,2}):'([^']+)'/g)){const r=d.records.find(x=>x.year===2023+i&&x.id==='edited:'+m[1]);assert.equal(r.label,m[2]);assert.equal(r.level,2);assert.ok(['NOT_AGGREGATABLE','BLOCKED_AUTH_SERVER'].includes(r.status));}
+assert.equal(d.dynamic_audit.verified_vi_numeric_definitions,13);assert.equal(d.dynamic_audit.approved_privacy_reviewed_release_metric_rows,0);assert.equal(d.dynamic_audit.edited_ui_allowlist_items,d.records.filter(x=>x.id.startsWith('edited:')).length);
+assert.equal(d.records.find(x=>x.year===2025&&x.id==='edited:AC').label,'학교 만족도');
+console.log('PASS #596 dynamic numeric definitions and edited allowlist inventory');

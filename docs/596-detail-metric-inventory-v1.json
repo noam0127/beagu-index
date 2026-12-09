@@ -4,14 +4,16 @@
   "source_blobs": {
     "school-report.html": "f0cbe8ff791f19c841b1296808aa17b3d7a09103",
     "js/2026-questionnaire-options-v1.2.js": "50b490d8cb8ee758ae09825210dd2a23075804ea",
-    "supabase/functions/beagu-level-api/index.ts": "e6903222240f84dbb5a002251cbd8c83963019ba"
+    "supabase/functions/beagu-level-api/index.ts": "e6903222240f84dbb5a002251cbd8c83963019ba",
+    "js/school-facilities-v11126.js": "bcf4b7afc3c905e5ac614b023def30b027f15bee"
   },
-  "coverage": "PARTIAL_STATIC_UI_AND_APPROVED_FACT_KEY_AUDIT",
+  "coverage": "PARTIAL_STATIC_UI_AND_APPROVED_FACT_KEY_AND_DYNAMIC_DEFINITION_AUDIT",
   "notes": [
     "실제 운영 HTML의 문항 목록 및 2026 행렬 하위행, 서버 공식 수치 및 2025 승인 영역 키를 확인. 학교별 승인 응답값·응답 수·비율은 저장하지 않음.",
     "연도는 상세페이지 설문연도이며 source_year는 별개. 상단 참고카드는 2026 UI 점검 행으로만 기록. 미확인 동적 legacy/metric catalog, 시설 파생 표시, 기타 탭/통계는 후속 인벤토리 필요.",
     "현재 승인 백분위는 기존 표시 그대로 보존하되, 과거 연도 관할 및 소규모 보호 검증 전 신규 비교 목록을 열지 않음. 문항 대표 보기·선택 위치를 점수/비율로 간주하지 않음.",
-    "새 보호지표는 서명 서버의 권한·철회·캐시·소수학교/차분 역산 검증 전 전부 차단. 정적 파일에 보호 수치 금지."
+    "새 보호지표는 서명 서버의 권한·철회·캐시·소수학교/차분 역산 검증 전 전부 차단. 정적 파일에 보호 수치 금지.",
+    "27차: 검증된 VI 13개 0~100점 카탈로그 정의는 실제 승인 수치가 아님(검토통과 release_metrics 행 0). 2023/24 legacy 승인 요약의 실제 메타데이터는 식별 문자열 6종이며 수치화 금지. 별도 Lv2 편집본 화면 허용 키와 시설 O/X 투영을 추가 점검; 편집본의 실제 응답·원천·단위는 미검증. 2026 Q49 만족도·근무 지속 의향의 학교별 표시는 대표 선택지이므로 수치/비율로 환산하지 않음."
   ],
   "records": [
     {
@@ -4461,6 +4463,814 @@
       "unit": "%",
       "source_year": 2023,
       "display_context": "persistent reference card, not 2026 survey"
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q01",
+      "label": "친목·체육·회식 불참이 받아들여지는가 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q02",
+      "label": "연가·조퇴 시 관리자 대면보고 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q03",
+      "label": "병가 사용을 위한 추가 허락·사용 자제 요구 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q04",
+      "label": "다른 의견을 말할 때 불이익·압박 우려 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q05",
+      "label": "수업·평가·학급 운영에서 기존 관행을 따르라는 요구 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q06",
+      "label": "업무·보직 배정 기준 공유 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q07",
+      "label": "업무·보직 배정 기준의 일관성 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q08",
+      "label": "신규·전입·저연차 교사에게 특정 업무 우선 배정 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q09",
+      "label": "업무·학교운영 결정에 대한 조정·재검토 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q10",
+      "label": "심각한 학부모 민원 시 학교 공동 대응 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q11",
+      "label": "교사 혼자 어려운 학생지도 문제 시 학교 공동 대응 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q12",
+      "label": "방학 중 근무조·당번 운영 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q13",
+      "label": "성별·나이별 비공식 업무 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:교육지원청",
+      "label": "교육지원청",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:시도",
+      "label": "시도",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:학교명",
+      "label": "학교명",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:교육지원청",
+      "label": "교육지원청",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:시도",
+      "label": "시도",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:학교명",
+      "label": "학교명",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "edited:N",
+      "label": "교원 수(2024)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "edited:AI",
+      "label": "학생 수(2024)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:G",
+      "label": "교사대지(㎡)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:H",
+      "label": "운동장 면적(㎡)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:I",
+      "label": "일반교실 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:J",
+      "label": "체육집회공간 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:K",
+      "label": "학생식당 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:L",
+      "label": "교원지원공간 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:M",
+      "label": "교원지원공간 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:N",
+      "label": "급식 장소",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "범주형 표시, 수치 평균 부적합",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:O",
+      "label": "우유급식",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "범주형 표시, 수치 평균 부적합",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:P",
+      "label": "학생 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:R",
+      "label": "교감 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:S",
+      "label": "수석교사 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:T",
+      "label": "교원 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:U",
+      "label": "2급 정교사 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:V",
+      "label": "남교사 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AC",
+      "label": "학교 만족도",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AE",
+      "label": "학생·학부모 문화",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AI",
+      "label": "교직원 문화",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AM",
+      "label": "조직운영",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AQ",
+      "label": "업무부하",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AU",
+      "label": "교직관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AY",
+      "label": "현장체험학습 관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:BC",
+      "label": "복무관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:BG",
+      "label": "학교환경",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
     }
-  ]
+  ],
+  "dynamic_audit": {
+    "observed_on": "2026-12-09",
+    "verified_vi_numeric_definitions": 13,
+    "approved_privacy_reviewed_release_metric_rows": 0,
+    "legacy_identity_labels": 6,
+    "edited_ui_allowlist_items": 26,
+    "facility_union_icon_definitions": 45,
+    "facility_status": "O/X category, multi-year union; not an annual numeric observation",
+    "source": "production source and read-only schema/metadata queries; no school-level protected values"
+  }
 }
