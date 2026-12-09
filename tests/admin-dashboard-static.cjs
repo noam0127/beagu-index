@@ -73,4 +73,8 @@ assert.equal(manifest.version,releaseInfo.version,"Candidate manifest and releas
 // The current candidate summary changes with each release; preserve the shipped operations-pulse note in history.
 assert.equal(manifest.summary,releaseInfo.changes[0],"Current candidate summary must match the first release note");
 assert.ok(releaseInfo.changes.some(note=>typeof note==="string"&&/살피는 코트 · 관리자 운영관제 6대 지표/.test(note)),"Preserve the shipped operations-pulse release note");
+const roadmap=JSON.parse(file("development-roadmap.json"));
+const adminRelease=roadmap.versions.find(x=>x.version==="v1.34.06.02");
+assert.equal(adminRelease?.name,"살피는 코트","administrative monitoring release must remain in version history");
+assert.match(adminRelease.scope,/운영관제/);
 console.log("PASS: admin dashboard syntax, MFA gating, user metrics, private aggregation, and unlisted public navigation");
