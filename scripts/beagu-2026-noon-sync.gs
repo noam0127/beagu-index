@@ -144,7 +144,7 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
         const result=refreshBeagu2026QuestionResults(snapshot);
         if(Number.isSafeInteger(result?.basicReviewRows))report.basic_review_rows=result.basicReviewRows;
         // A successful private ingest does not prove public publication.
-        if(result?.publicationStatus&&!["PUBLISHED","UNCHANGED","ACKNOWLEDGED_UNCHANGED"].includes(result.publicationStatus)){
+        if(result?.publicationStatus&&!["PUBLISHED","UNCHANGED","ACKNOWLEDGED_UNCHANGED","WAITING_MILESTONE"].includes(result.publicationStatus)){
           throw Error(result.publicationStatus==="AUTO_DISABLED"?"OPEN_COURT 설정 필요":
             /^HTTP_\d{3}$/.test(result.publicationStatus)?"OPEN_COURT HTTP "+result.publicationStatus.slice(5):
             "OPEN_COURT partial sync "+result.publicationStatus);
@@ -919,15 +919,15 @@ function refreshBeagu2026QuestionResults(snapshot) {
     replaceBody(review,reviewRows,reviewHeaders.length);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
-    // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
-    // A legacy approval/storage failure must not suppress this new route.
+    // Private collection/storage is hourly, regardless of the publication milestone.
+    // Do not attempt a new edition before the private snapshot is saved or acknowledged unchanged.
+    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     let publicationStatus=null;
     if(snapshot){
       try{publicationStatus=beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}
       catch(_){publicationStatus='SOURCE_FAILED';Logger.log('OPEN_COURT_SOURCE_FAILED');}
       Logger.log('OPEN_COURT_PUBLICATION '+publicationStatus);
     }
-    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
     return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size,publicationStatus};
   } finally {if(lock)lock.releaseLock();}
@@ -962,31 +962,55 @@ function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
  const vi=beagu26VI13ForSnapshot(snapshot);
  return {kind:'OPEN_COURT_HOURLY_V2',questionSnapshot:questionPayload,vi13:{generatedAt:startedAt,rows:vi.schools},mbtiComplete:[...ids.values()],qaCounts:[...qa.values()].map(g=>({school_id:g.school_id,typeConflict:g.conflict.size,unknown:g.unknown,duplicateSuspect:g.duplicate.size,mandatoryMissing:g.missing.size}))};
 }
+// Owner-verified publication checkpoint, separate from the private ingest ACK.
+// Never infer/reset the baseline from the current response count or a legacy hash-only ACK.
+function beagu26OpenCourtMilestoneDecision(payload,rawState){
+ const countOK=n=>Number.isSafeInteger(n)&&n>=0&&n<=50000;
+ const editionOK=x=>typeof x==='string'&&/^2026:[1-9]\d*:[1-9]\d*$/.test(x);
+ const t=payload?.totals;
+ if(!t||!['source_rows','official_rows','prelaunch_rows','undated_rows','unmatched_rows'].every(k=>countOK(t[k]))||
+   t.source_rows!==t.official_rows+t.prelaunch_rows+t.undated_rows||t.unmatched_rows>t.official_rows||
+   !Array.isArray(payload.schools)||payload.schools.some(s=>!countOK(s.school_response_rows)||s.school_response_rows<1)||
+   payload.schools.reduce((n,s)=>n+s.school_response_rows,0)!==t.official_rows-t.unmatched_rows)return {status:'MILESTONE_SOURCE_UNCONFIRMED'};
+ let state=null;try{state=JSON.parse(rawState||'null');}catch(_){}
+ if(!state||state.version!==1||!countOK(state.confirmedOfficialRows)||
+   !(state.confirmedEdition===null&&state.confirmedOfficialRows===0||editionOK(state.confirmedEdition))||
+   !Object.hasOwn(state,'pending')||
+   (state.pending!==null&&(!countOK(state.pending?.officialRows)||
+     Math.floor(state.pending.officialRows/1000)<=Math.floor(state.confirmedOfficialRows/1000)||
+     !Number.isSafeInteger(state.pending.at)||state.pending.at<=0)))return {status:'MILESTONE_STATE_UNCONFIRMED'};
+ if(state.pending!==null)return {status:'MILESTONE_OUTCOME_UNCONFIRMED'};
+ if(t.official_rows<state.confirmedOfficialRows)return {status:'MILESTONE_COUNT_REGRESSION'};
+ if(Math.floor(t.official_rows/1000)<=Math.floor(state.confirmedOfficialRows/1000))return {status:'WAITING_MILESTONE'};
+ return {status:'DUE',officialRows:t.official_rows,state};
+}
 function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
  const props=PropertiesService.getScriptProperties();
  if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return 'AUTO_DISABLED';
+ const key='BEAGU_OPEN_COURT_MILESTONE_V1';
+ const decision=beagu26OpenCourtMilestoneDecision(payload,props.getProperty(key));
+ if(decision.status!=='DUE')return decision.status;
  const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
- 
+ if(last>0&&now>=last&&now-last<3600000)return 'ATTEMPT_DEFERRED';
+ // Avoid expensive envelope construction on ordinary hourly saves.
  const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
  const {snapshot_at,...qContent}=envelope.questionSnapshot;
  const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
   JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
   Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
- let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
- if(ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&now>=ack.at&&now-ack.at<24*3600000)return 'ACKNOWLEDGED_UNCHANGED';
- if(last>0&&now>=last&&now-last<3600000)return 'ATTEMPT_DEFERRED';
- // Existing ingest authentication and batch lock; no new trigger or new sheet.
- // Do not log raw answer rows, aggregates, or token.
+ // Record a durable pending attempt BEFORE the network call. If the response
+ // is lost, do not blindly republish the same milestone. Owner must reconcile
+ // actual edition registration/selection before clearing or confirming pending.
+ const pending={...decision.state,pending:{officialRows:decision.officialRows,at:now}};
  props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
- props.deleteProperty('BEAGU_OPEN_COURT_ACK');
+ props.setProperty(key,JSON.stringify(pending));
  const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
   method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
  });
  if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return 'HTTP_'+response.getResponseCode();}
  const result=JSON.parse(response.getContentText());
- let status=result?.ok===true&&['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY','PUBLISHED_SCHOOL_SOURCE_MISSING'].includes(result.status)?result.status:'UNCONFIRMED';
- // The installed publisher returns the registered edition and its exact school count.
- // A bare PUBLISHED string is not sufficient evidence. UNCHANGED is not a new edition.
+ const noPublish=['UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY','PUBLISHED_SCHOOL_SOURCE_MISSING'];
+ let status=result?.ok===true&&['PUBLISHED',...noPublish].includes(result.status)?result.status:'UNCONFIRMED';
  if(status==='PUBLISHED'){
   const count=envelope.questionSnapshot.schools.length;
   if(!Number.isSafeInteger(result.schools)||count<1||result.schools!==count||
@@ -994,6 +1018,13 @@ function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
    Number(result.edition.split(':')[2])!==count)status='UNCONFIRMED';
  }
  Logger.log('OPEN_COURT_STATUS '+status);
- if(status==='PUBLISHED')props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
+ if(status==='PUBLISHED'){
+  // Confirm the actual submitted count, not just the threshold; never advance on errors.
+  props.setProperty(key,JSON.stringify({version:1,confirmedOfficialRows:decision.officialRows,confirmedEdition:result.edition,pending:null}));
+  props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
+ }else if(noPublish.includes(status)){
+  // Explicit no-publication outcomes are safe to retry on the next hourly run.
+  props.setProperty(key,JSON.stringify(decision.state));
+ }
  return status;
 }
