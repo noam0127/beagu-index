@@ -38,7 +38,7 @@
  function index(){
   if(!pending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all([...files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();})),root.fetch('data/public-school-address-groups-v1.json?v=596-dev5',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();}).catch(()=>null)]).then(([d,b,h,a])=>{try{return root.BeaguCreatePublicMetricIndex(d,b,h,a);}catch(e){if(String(e.message).startsWith('INVALID_ADMIN_'))return root.BeaguCreatePublicMetricIndex(d,b,h);throw e;}}).catch(e=>{pending=null;throw e;});
+   pending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;throw e;});
   }
   return pending;
  }
@@ -57,10 +57,10 @@
   const y=choice(years.map(n=>[n,n+'년']),year);
   y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));body.append(labelled('자료 연도',y));
   const isAdmin=scope.kind==='admin',kind=isAdmin?'admin':'edu',tabs=node('div',undefined,'metric-controls');
-  for(const [key,label] of [['edu','교육행정'],['admin','행정구역']]){
+  for(const [key,label] of [['edu','교육행정']]){
    const b=button(label,()=>draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
   }
-  body.append(tabs);
+  body.append(tabs,node('p','1차 공개 범위: 교육행정 기준 비교. 주소 기반 행정구역은 자료 검증 후 별도로 제공됩니다.','metric-note'));
   if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));

@@ -10,5 +10,11 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-dev5/);
+for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-public2/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
+
+assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
+const client=fs.readFileSync('js/public-metric-compare-v1.js','utf8');
+assert.doesNotMatch(client,/public-school-address-groups-v1\.json/);
+assert.doesNotMatch(client,/\['admin','행정구역'\]/);
+assert.match(client,/주소 기반 행정구역은 자료 검증 후 별도로 제공/);

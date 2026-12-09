@@ -4809,7 +4809,7 @@
       "order": 216,
       "version": "v1.34.14.02",
       "name": "비교를 잇는 코트",
-      "scope": "비교를 잇는 코트 · 2026 공개 기본정보 4종 학교·교육지원청·교육청·전국 비교 · 주소 기준 행정구역 별도 시범 비교 · 기존 권한과 지역 슬로건 유지",
+      "scope": "비교를 잇는 코트 · 2026 공개 기본정보 4종 학교·교육지원청·교육청·전국 비교 · 기존 권한과 지역 슬로건 유지 · 주소 기반 행정구역은 별도 후속",
       "scope_type": "public-school-metric-comparison",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "release/central-0596-public-v1341402",

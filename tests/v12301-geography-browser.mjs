@@ -119,4 +119,3 @@ if (fs.existsSync('tests/v12801-mbti-browser.mjs')) await import('./v12801-mbti-
 // Public-only comparison regression, using existing CI and committed fixtures.
 await import('./public-metric-drilldown-v1.cjs');
 await import('./public-metric-compare-v1.cjs');
-await import('./public-metric-admin-v1.cjs');
