@@ -713,3 +713,38 @@ for(const level of ['school','office','province','ministry','national']){
   assert.throws(()=>html({...protectionSample,accessPlan:{...protectionSample.accessPlan,schoolProtection:{...protectionSample.accessPlan.schoolProtection,...patch}}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
  }
  assert.equal(privacyCounts.small+privacyCounts.unknown+privacyCounts.general,built.manifest.counts.school);
+
+
+ // Targeted contract: protected support is a proposal, never individual survey data.
+ const pcSchools=built.reports.filter(r=>r.level==="school");
+ const pcParents=built.reports.filter(r=>r.level!=="school");
+ const pcCounts={smallStaff:0,verifyStaff:0,general:0,overseas:0,actualNeed:null,actualService:null};
+ for(const r of pcSchools){
+  const p=r.improvementPlan.protectedSupport;
+  assert.equal(p.schoolCode,r.schoolCode);
+  assert.equal(p.route,r.region==="재외한국학교"?"overseas-local":r.accessPlan.schoolProtection.status==="withheld-small-school"?"small-staff":r.accessPlan.schoolProtection.status==="withheld-staff-count-unknown"?"verify-staff":"general");
+  pcCounts[{"small-staff":"smallStaff","verify-staff":"verifyStaff",general:"general","overseas-local":"overseas"}[p.route]]++;
+  assert.equal(p.actualNeed,null);assert.equal(p.actualService,null);assert.equal(p.individualSurveyIncluded,false);
+  assert.ok(p.steps.every(s=>s.observed===null)&&p.metrics.every(m=>m.value===null&&m.observedNumerator===null&&m.observedDenominator===null));
+  const s=r.sections.find(x=>x.heading==="보호 기준에 맞춘 공동지원 실행안");
+  assert.deepEqual(s.body,p.entries);
+  assert.ok(s.provenance.every(x=>x.kind==="proposal"&&["B","E","P","M8"].every(id=>x.sourceRefs.includes(id))));
+  assert.ok(r.numericProvenance.catalog.M8.version.includes("2018"));
+  assert.ok(p.entries[0].includes(p.peerKind==="group-comparison"?"동일 조건":"수치 비교를 보류"));
+  assert.ok(r.pdfExport.scope==="public-lv0"&&!r.accessPlan.levels[1].pdf&&!r.accessPlan.levels[2].pdf);
+ }
+ for(const r of pcParents){
+  const p=r.bottomUpActionSummary.protectedSupportCoverage;
+  assert.equal(p.smallStaff+p.verifyStaff+p.general+p.overseas,r.bottomUpActionSummary.schools);
+  assert.equal(p.actualNeed,null);assert.equal(p.actualService,null);
+  assert.ok(r.sections.find(x=>x.heading==="하위 학교의 보호형 공동지원 계획").provenance[0].sourceRefs.includes("B"));
+ }
+ assert.deepEqual(pcParents.find(r=>r.level==="national").bottomUpActionSummary.protectedSupportCoverage,pcCounts);
+ const pcSample=pcSchools.find(r=>r.improvementPlan.protectedSupport.route==="small-staff");
+ assert.ok(html(pcSample).includes("보호 기준에 맞춘 공동지원 실행안")&&html(pcSample).includes("source-M8"));
+ for(const patch of [{actualNeed:1},{individualSurveyIncluded:true},{peerKind:"unavailable"},{route:"general"}]){
+  if(Object.entries(patch).every(([k,v])=>pcSample.improvementPlan.protectedSupport[k]===v))continue;
+  assert.throws(()=>html({...pcSample,improvementPlan:{...pcSample.improvementPlan,protectedSupport:{...pcSample.improvementPlan.protectedSupport,...patch}}}),/PROTECTED_SUPPORT_PLAN_INVALID/);
+ }
+ const pcSection=pcSample.sections.find(s=>s.heading==="보호 기준에 맞춘 공동지원 실행안");
+ assert.throws(()=>html({...pcSample,sections:pcSample.sections.map(s=>s===pcSection?{...s,body:[...s.body,"미승인 수치"]}:s)}),/PROTECTED_SUPPORT_TEXT_MISMATCH/);
