@@ -111,27 +111,35 @@ function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
   if(!region||!panel)return;
   let banner=$('beaguEducationMotto');
-  const record=Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,region.value)?OFFICE_MOTTOS[region.value]:null;
-  if(!record){if(banner){banner.hidden=true;banner.textContent='';delete banner.dataset.region}return;}
+  const key=region.value;
+  const record=!panel.hidden&&Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key)?OFFICE_MOTTOS[key]:null;
+  if(!record){if(banner){banner.hidden=true;banner.replaceChildren();banner.removeAttribute('href');delete banner.dataset.region;}return;}
   if(!banner){
-    banner=make('div','beagu-education-motto');
+    banner=make('a','beagu-education-motto');
     banner.id='beaguEducationMotto';
     banner.setAttribute('aria-live','polite');
     panel.append(banner);
   }
-  if(banner.dataset.region!==region.value){
-    // Retain provenance in the records, but display only the phrase.
-    banner.textContent=record[1];
-    banner.dataset.region=region.value;
+  if(banner.dataset.region!==key){
+    const feature=make('span','beagu-region-feature',key+'의 교직문화 이야기');
+    const motto=make('span','beagu-region-motto',record[1]);
+    banner.replaceChildren(feature,motto);
+    banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
+    banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기';
+    banner.dataset.region=key;
+    const pending=window.BeaguRegionalStories?.headline(key);
+    if(pending)void pending.then(text=>{
+      if(text&&banner.dataset.region===key&&region.value===key&&!panel.hidden&&!banner.hidden)feature.textContent=text;
+    }).catch(()=>{});
   }
   banner.hidden=false;
 }
-function sync(){syncMotto();window.BeaguRegionalStories?.sync();const r=$('regionSelect'),o=$('officeSelect'),host=$('beaguRegionSelection');if(!r||!o||!host)return;host.textContent=r.value?r.selectedOptions[0].textContent+' · '+(o.value?o.selectedOptions[0].textContent:(r.value==='재외한국학교'?'전체 국가':'전체 교육지원청')):'시·도를 선택해 주세요.'}
+function sync(){syncMotto();const r=$('regionSelect'),o=$('officeSelect'),host=$('beaguRegionSelection');if(!r||!o||!host)return;host.textContent=r.value?r.selectedOptions[0].textContent+' · '+(o.value?o.selectedOptions[0].textContent:(r.value==='재외한국학교'?'전체 국가':'전체 교육지원청')):'시·도를 선택해 주세요.'}
 function state(host,kind,message,action,handler){const wrap=make('div','empty beagu-explore-state');wrap.dataset.beaguExploreState=kind;const title=make('strong','beagu-explore-state-title',kind==='error'?'조회 오류':'검색 결과 없음');const description=make('p','beagu-explore-state-message',message);description.setAttribute('role','status');wrap.append(title,description);if(action){const b=make('button','beagu-explore-action',action);b.type='button';b.addEventListener('click',handler,{once:true});wrap.append(b)}host.replaceChildren(wrap)}
 function loading(host){const wrap=make('div','beagu-explore-loading');wrap.dataset.beaguExploreState='loading';wrap.append(make('p','beagu-explore-state-title','학교를 검색하고 있습니다…'));const group=make('div','beagu-explore-skeleton-group');group.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const card=make('div','beagu-explore-skeleton');card.append(make('span'),make('span'));group.append(card)}wrap.append(group);host.replaceChildren(wrap)}
 function empty(host,mode,expand){const canExpand=mode==='region'&&Boolean($('officeSelect')?.value);state(host,'empty','검색 결과가 없습니다.',canExpand?($('regionSelect').value==='재외한국학교'?'전체 국가 검색':'전체 교육지원청 검색'):'',expand)}
 function error(host,retry){state(host,'error','학교 검색 중 오류가 발생했습니다.','다시 시도',retry)}
 $('beaguSortUpgrade')?.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const badge=$('beaguLevelState'),overlay=$('beaguParticipationOverlay');if(badge&&overlay){event.preventDefault();badge.click()}});
-$('regionSelect')?.addEventListener('change',()=>{syncMotto();window.BeaguRegionalStories?.sync();});
+$('regionSelect')?.addEventListener('change',syncMotto);
 window.BeaguRegionExplore=Object.freeze({sync,loading,empty,error});
 })();

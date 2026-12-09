@@ -31,76 +31,102 @@ function loadRegionalStories(){
  return regionalStoriesRequest;
 }
 
-const $=id=>document.getElementById(id);
-function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
-let activeRegion='',generation=0;
-function sync(){
- const select=$('regionSelect'),panel=$('regionPanel');
- if(!select||!panel)return;
- let card=$('beaguRegionalStoriesPreview');
- const region=!panel.hidden&&regionNames.includes(select.value)?select.value:'';
- if(!region){
-  if(activeRegion){activeRegion='';generation++;}
-  if(card){card.hidden=true;card.replaceChildren();}
-  return;
- }
- if(!card){
-  card=node('section','beagu-regional-stories-preview');
-  card.id='beaguRegionalStoriesPreview';
-  card.setAttribute('aria-live','polite');
-  card.setAttribute('aria-label','시도별 교직문화 특징');
-  panel.append(card);
- }
- card.hidden=false;
- if(activeRegion===region)return;
- activeRegion=region;
- const request=++generation;
- const heading=node('h3','beagu-regional-preview-title','기록에서 발견한 '+region+'의 모습');
- const scope=node('p','beagu-regional-preview-scope',region+' 전체의 특징이며, 선택한 교육지원청만의 통계는 아니에요.');
- const body=node('div','beagu-regional-preview-body');
- const link=node('a','beagu-regional-preview-link','참여통계에서 '+region+' 더 살펴보기 →');
- link.href='survey.html?region='+encodeURIComponent(region)+'#tc-region-map-title';
- body.append(node('p','beagu-regional-preview-scope','지역의 기록을 살펴보고 있어요.'));
- card.replaceChildren(heading,scope,body,link);
- const stillCurrent=()=>request===generation&&activeRegion===region&&select.value===region&&!panel.hidden;
- void loadRegionalStories().then(data=>{
-  if(!stillCurrent())return;
-  const r=data.regions.find(x=>x.region===region);
-  if(!r)return;
-  const groups=[
-   {label:'학교와 선생님들의 모습',items:r.profileStories.slice(0,2),note:data.profileNote,asOf:data.profileAsOf},
-   {label:'교직문화에서 살펴본 특징',items:r.stories.slice(0,2),note:data.note,asOf:data.asOf}
-  ];
-  body.replaceChildren();
-  const details=node('details','beagu-regional-preview-details');
-  details.append(node('summary','','근거와 자료 안내'));
-  for(const group of groups){
-   if(!group.items.length)continue;
-   const section=node('section','beagu-regional-preview-group');
-   section.append(node('h4','',group.label));
-   const list=node('ul','beagu-regional-preview-list');
-   const source=node('section','beagu-regional-preview-source');
-   source.append(node('h4','',group.label));
-   for(const story of group.items){
-    const item=node('li','');
-    if(story.kind!=='school_profile')item.append(node('span','beagu-regional-preview-kind',storyLabels[story.kind]));
-    item.append(node('span','',story.title));list.append(item);
-    source.append(node('strong','',story.title),node('p','',story.text),node('p','',story.evidence));
-   }
-   const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(group.asOf));
-   source.append(node('p','beagu-regional-preview-scope',(group.note?group.note+' ':'')+'집계일 '+date));
-   details.append(source);section.append(list);body.append(section);
-  }
-  if(!groups.some(g=>g.items.length)){
-   body.append(node('p','beagu-regional-preview-scope','비교할 수 있는 기록이 더 모이면 전해 드릴게요.'));
-   return;
-  }
-  if(r.note)details.append(node('p','beagu-regional-preview-scope',r.note));
-  body.append(details);
- }).catch(()=>{
-  if(!stillCurrent())return;
-  body.replaceChildren(node('p','beagu-regional-preview-scope','지역 특징을 잠시 불러오지 못했어요. 참여통계에서 다시 살펴볼 수 있어요.'));
- });
+// Editorial captions anchored to a reviewed story id and its direction.
+const HEADLINES=Object.freeze({
+  "서울": [
+    "monthly_documents_under_one",
+    "월평균 공문 1건 미만이라는 응답이 많아요",
+    "공문 부담이 비교적 가벼운 서울"
+  ],
+  "부산": [
+    "vacation_duty",
+    "방학 중 근무·근무조 배정이 덜 두드러져요",
+    "방학 중 근무 부담이 적은 부산"
+  ],
+  "대구": [
+    "vacation_duty",
+    "방학 중 근무·근무조 배정이 두드러져요",
+    "방학 중 근무가 두드러지는 대구"
+  ],
+  "인천": [
+    "complaint_response_team",
+    "학부모 민원 대응팀이 있다는 응답이 많아요",
+    "학부모 민원 대응팀이 두드러지는 인천"
+  ],
+  "광주": [
+    "teaching_relief_work_team",
+    "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
+    "업무전담팀이 두드러지는 광주"
+  ],
+  "대전": [
+    "school_satisfaction",
+    "현재 학교 근무에 만족한다는 응답이 많아요",
+    "학교 근무 만족도가 높은 대전"
+  ],
+  "울산": [
+    "weekly_lessons_twenty_two_plus",
+    "주당 수업 22시간 이상이라는 응답이 적어요",
+    "주당 22시간 이상 수업 비중이 낮은 울산"
+  ],
+  "세종": [
+    "desire_to_continue",
+    "개인 사정을 제외하면 계속 근무하고 싶다는 응답이 많아요",
+    "계속 근무하고 싶은 학교, 세종"
+  ],
+  "경기": [
+    "weekly_plan_regular",
+    "주간학습안내를 정기적으로 작성한다는 응답이 많아요",
+    "주간학습안내가 일상화된 경기"
+  ],
+  "강원": [
+    "junior_staff_workload",
+    "신규·전입·저연차에게 맡기는 업무 부담이 덜 두드러져요",
+    "신규·전입·저연차 업무 부담이 적은 강원"
+  ],
+  "충북": [
+    "teaching_relief_work_team",
+    "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
+    "업무전담팀을 갖춘 학교가 많은 충북"
+  ],
+  "충남": [
+    "complaint_response_team",
+    "학부모 민원 대응팀이 있다는 응답이 많아요",
+    "민원 대응팀이 자리 잡은 충남"
+  ],
+  "전북": [
+    "dissent_pressure",
+    "다른 의견을 말할 때 압박을 걱정하는 응답이 적어요",
+    "다른 의견을 말하기 편한 전북"
+  ],
+  "전남": [
+    "complaint_response_team",
+    "학부모 민원 대응팀이 있다는 응답이 많아요",
+    "민원에 함께 대응할 팀이 많은 전남"
+  ],
+  "경북": [
+    "weekly_lessons_twenty_two_plus",
+    "주당 수업 22시간 이상이라는 응답이 적어요",
+    "여러 해 주당 22시간 이상 수업 비중이 낮은 경북"
+  ],
+  "경남": [
+    "preterm_required_days_four_plus",
+    "새학년 준비 출근을 4일 이상 지정했다는 응답이 적어요",
+    "새학년 준비 출근 4일 이상이 드문 경남"
+  ],
+  "제주": [
+    "teaching_relief_work_team",
+    "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
+    "업무전담팀이 두드러졌던 제주"
+  ]
+});
+async function headline(region){
+ if(!regionNames.includes(region))return '';
+ const choice=HEADLINES[region],fallback=region+'의 교직문화 이야기';
+ try{
+  const data=await loadRegionalStories();
+  const story=data.regions.find(r=>r.region===region)?.stories.find(s=>s.id===choice[0]);
+  return story?.title===choice[1]?choice[2]:fallback;
+ }catch(_){return fallback;}
 }
-window.BeaguRegionalStories=Object.freeze({regionNames,storyLabels,loadRegionalStories,sync});
+window.BeaguRegionalStories=Object.freeze({regionNames,storyLabels,loadRegionalStories,headline});
 })();

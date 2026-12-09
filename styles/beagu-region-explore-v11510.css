@@ -41,24 +41,11 @@ body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt a{color:#2458d
 }
 
 
-/* Public regional stories preview: compact, no effect on result sorting or requests. */
-.beagu-region-explore>.beagu-regional-stories-preview{grid-column:1/-1;min-width:0;box-sizing:border-box;margin:0;padding:12px;border:1px solid var(--court-line,#dce5f0);border-radius:10px;background:var(--court-subtle,#f6f8fc);color:var(--court-text,#243a56);font-size:13px;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all}
-.beagu-regional-stories-preview .beagu-regional-preview-title{margin:0 0 3px;font-size:15px;line-height:1.45;font-weight:700;color:inherit}
-.beagu-regional-stories-preview .beagu-regional-preview-scope{margin:3px 0;color:var(--court-muted,#52657a);font-size:12px;line-height:1.55}
-.beagu-regional-preview-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0}
-.beagu-regional-preview-group{min-width:0}
-.beagu-regional-preview-group h4,.beagu-regional-preview-source h4{font-size:12px;margin:0 0 3px;color:var(--court-muted,#52657a);font-weight:700}
-.beagu-regional-preview-list{margin:0;padding-inline-start:18px;display:grid;gap:4px}
-.beagu-regional-preview-kind{display:block;color:var(--court-muted,#52657a);font-size:11px}
-.beagu-regional-preview-details{grid-column:1/-1;min-width:0;font-size:12px}
-.beagu-regional-preview-details summary{cursor:pointer;color:var(--court-muted,#52657a);padding:4px 0;min-height:28px;box-sizing:border-box}
-.beagu-regional-preview-source{border-top:1px solid var(--court-line,#dce5f0);padding-top:8px;margin-top:8px}
-.beagu-regional-preview-source p{margin:3px 0 8px}
-.beagu-regional-preview-link{display:block;text-align:right;color:var(--court-accent,var(--beagu-brand,#2458d3));font-weight:700;font-size:13px;padding:8px 0;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:480px){.beagu-regional-preview-body{grid-template-columns:minmax(0,1fr);gap:8px}.beagu-region-explore>.beagu-regional-stories-preview{padding:10px}}
-@media(forced-colors:active){.beagu-region-explore>.beagu-regional-stories-preview{background:Canvas;color:CanvasText;border-color:CanvasText}}
-
-/* Compact regional motto: shared court palette, no separate decorative card. */
-.beagu-region-explore>.beagu-education-motto{grid-column:1/-1;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:4px 8px;border:0;border-radius:6px;background:var(--court-subtle,transparent);color:var(--court-accent,var(--beagu-brand,#2458d3));font-family:inherit;font-size:14px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+/* Compact regional headline and official motto: one link, feature first. */
+.beagu-region-explore>.beagu-education-motto{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:0;width:100%;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:6px;background:var(--court-subtle,transparent);color:var(--court-accent,var(--beagu-brand,#2458d3));font-family:inherit;font-size:14px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none}
+.beagu-education-motto>.beagu-region-feature{display:block;font-weight:700;color:inherit}
+.beagu-education-motto>.beagu-region-feature::after{content:' ›';font-size:1.1em}
+.beagu-education-motto>.beagu-region-motto{display:block;font-size:12px;font-weight:500;color:var(--court-muted,#52657a)}
+.beagu-education-motto:hover>.beagu-region-feature{text-decoration:underline;text-underline-offset:2px}
 .beagu-education-motto[hidden]{display:none!important}
-@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:CanvasText}}
+@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:LinkText}.beagu-education-motto>.beagu-region-motto{color:CanvasText}}
