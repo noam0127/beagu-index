@@ -70,6 +70,11 @@ const improvementSources=[
 
 // Research justification of BAEGUINDEX itself, not diagnoses or proof of efficacy.
 const projectRationaleSources={
+"PS7":{"label":"Bas & Tabancali (2020), Correlations between Teachers’ Personality, Psychological Safety Perception and Teacher Voice","url":"https://eric.ed.gov/?id=EJ1242431","dataset":"Eurasian Journal of Educational Research 85, 185–204, DOI 10.14689/ejer.2020.85.9","version":"2020 발행 / 조사연도 초록 미제공 / 2026-12-09 ERIC 초록 대조","method":"공립 초등학교 교사 475명 상관연구; 발언·심리적 안전감·성격 척도. 연구 표본 분모 475명; 결과별 분자·유효 분모·효과계수는 확인한 초록에 미제공.","limit":"긍정적 연관의 강도는 낮았음. 한국 초등학교 또는 배구지수의 인과효과·대표성·측정 타당도 증거 아님."},
+"PS8":{"label":"Zhou, Li & Feng (2026), Psychological safety and teacher voice behavior: Power distance orientation in Chinese schools","url":"https://doi.org/10.1016/j.actpsy.2026.106922","dataset":"Acta Psychologica 267, 106922","version":"2026년 7월 발행 / 조사연도 초록 미제공 / 2026-12-09 초록·논의 확인","method":"중국 난징·우한·시안·항저우 K-12 전임교사 대면 설문 402명, PLS-SEM 조절매개모형. 연구 분모 402명; 개별 비교별 분자·분모 미전재.","limit":"심리적 안전감과 개선제안·문제제기 발언의 연관성 및 권력거리 지향에 따른 차이. 자기보고 관찰자료로 인과·국내 학교 실측·배구지수 효과를 단정하지 않음."},
+"V1":{"label":"OECD, TALIS 2018 Technical Report, ch. 11: Validation of scales and construction of scale scores","url":"https://www.oecd.org/content/dam/oecd/en/about/programmes/edu/talis/talis2018supportmaterials/TALIS_2018_Technical_Report.pdf#page=206","dataset":"OECD TALIS 2018 기술보고서 11장, 인쇄면 205·215","version":"2018 조사 / 2019 장 표기, PDF 표제 2020 / 2026-12-09 해당 면 원문 확인","method":"다집단 측정동등성 검증의 방법론 참고; 여기서 조사 수치·표본·효과계수는 전재하지 않음. 분석별 분모는 원문 참조.","limit":"국제 교원조사 방법론을 참고할 뿐 배구지수에 동일 척도·기준·타당성이 존재함을 입증하지 않음."},
+"V2":{"label":"AAPOR, Standard Definitions","url":"https://aapor.org/standards-and-ethics/standard-definitions/","dataset":"AAPOR 조사 결과율 및 총조사오차 정의","version":"웹 원문 / 해당 페이지 정확 개정일 미제공 / 2026-12-09 확인","method":"조사 대상 포함범위·측정·비응답오차와 결과율 정의. 방법론 지침으로 단일 표본·분자·분모 해당 없음.","limit":"응답률만으로 비응답편향을 평가할 수 없으며 자발적 비확률 참여에는 확률표본의 응답률·표본오차를 그대로 적용하지 않음."},
+"V3":{"label":"AAPOR, Disclosure Standards","url":"https://aapor.org/standards-and-ethics/disclosure-standards/","dataset":"AAPOR 연구 공개·재현 기준","version":"웹 원문 / 해당 페이지 정확 개정일 미제공 / 2026-12-09 확인","method":"조사 설계·표본·문항·지표 산식·비응답·제약·자료 접근 공개 기준; 단일 표본·분자·분모 해당 없음.","limit":"국내 법적 의무 아님. 독립 재현에 필요한 정보 공개와 개인정보·권한 보호는 함께 검토하며 비공개 원응답을 공개하지 않음."},
   "PS1": {
     "label": "Edmondson, A. (1999), Psychological Safety and Learning Behavior in Work Teams",
     "url": "https://doi.org/10.2307/2666999",
@@ -120,9 +125,9 @@ const projectRationaleSources={
   },
   "LR1": {
     "label": "초·중등교육법 제36·37조",
-    "url": "https://www.law.go.kr/법령/초ㆍ중등교육법/제31조",
+    "url": "https://www.law.go.kr/법령/초ㆍ중등교육법/(21580,20260428)",
     "dataset": "학교민원 처리계획 및 접수·처리",
-    "version": "법률 제21659호 / 2026-11-20 시행본 / 2026-12-09 확인",
+    "version": "법률 제21580호 (2026-04-28 개정, 제36·37조 2026-10-29 시행) / 2026-12-09 해당 개정 원문 대조; 최신 통합본은 적용 전 재확인",
     "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
     "limit": "학교 및 관할청 대응기구, 교육부·교육감 계획 수립, 조직·인력 확보 노력 의무와 학교장의 지원 요청권을 구분. 민간 지수 운영의 법정 권한이나 개별 학교 위법 판단 근거 아님."
   },
@@ -219,6 +224,101 @@ const projectRationaleEntries=[
     "text": "검증의 한계와 발행 책임: 이론적 필요성과 배구지수 자체의 측정 타당성·대표성·개선 효과는 별개입니다. 배구지수는 민간 자체 발행 주체이며 사업 이해관계를 공개하고, 독립 검증·자발적 익명 참여·자료 보호·정정 절차를 전제로 개선을 제안합니다. 효과 및 개별 학교 실측은 추가 검증 전 보류합니다."
   }
 ];
+const projectSchoolVoiceEvidence={"id":"school-voice-evidence","kind":"research-reference","sourceRefs":["PS7","PS8"],"text":"학교 조직의 발언 연구: 2020년 공립 초등교사 연구에서는 심리적 안전감과 교사의 발언 사이의 약한 양의 관계가, 2026년 중국 K-12 교사 연구에서는 개선 제안과 문제제기에 대한 양의 연관 및 권력거리 지향의 조건 차이가 보고되었습니다. 배구지수는 불이익 우려와 의견이 실제 반영될 것이라는 기대를 구별하여 살필 필요가 있습니다. 해외 연구의 관계를 해당 학교나 국내 전체의 실측·인과효과로 전용하지 않습니다."};
+const projectValidationGates=[
+  {
+    "id": "content",
+    "sourceRefs": [
+      "E",
+      "V1",
+      "V3"
+    ],
+    "claim": "문항이 교직문화를 충분히 포착한다",
+    "check": "문항-개념 매핑, 교원과 외부 전문가의 독립 검토, 인지면담, 문항별 해석 차이 확인",
+    "decision": "개념과 무관하거나 뜻이 모호한 문항은 개정하고 버전을 분리; 결과 미확인 시 내용 타당도 판정 보류",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  },
+  {
+    "id": "construct",
+    "sourceRefs": [
+      "E",
+      "V1"
+    ],
+    "claim": "지수가 의도한 교직문화 구성을 측정한다",
+    "check": "공통 문항과 서열척도 모형의 구조 확인, 별도 검증표본 요인분석, 신뢰도 및 군집 고려, 만족도·지속근무 의향은 별도 준거로 확인",
+    "decision": "사전 등록한 모형 적합·신뢰도·준거 검증 기준 및 독립 재현이 충족되기 전 타당성 주장 보류",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  },
+  {
+    "id": "invariance",
+    "sourceRefs": [
+      "E",
+      "V1"
+    ],
+    "claim": "연도·지역별 점수 차이는 실제 문화 차이를 나타낸다",
+    "check": "연도·지역·학교 규모별 공통 문항/척도/측정모형 대조, 형태·요인부하량·절편 또는 문턱 동등성 및 표본 충분성 검증",
+    "decision": "형태만 동등하면 구조 수준 설명, 부하량 동등하면 모형 가정하에 연관 비교 검토, 절편 또는 문턱 동등성까지 확보한 범위에서만 평균 비교 검토; 검증 전 연도 간 향상·하락 확정 금지",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  },
+  {
+    "id": "representation",
+    "sourceRefs": [
+      "E",
+      "D",
+      "V2",
+      "V3"
+    ],
+    "claim": "응답은 전국 교원과 학교를 대표한다",
+    "check": "학교 명부의 기록 보유 범위, 모집과 참여 경로, 적격 모집단과 유효 단위, 규모·설립유형·지역별 참여 구조와 미참여 구조 차이 확인",
+    "decision": "학교 기록 보유율은 교원 응답률이 아님. 모집단·응답 단위·분모 미확인 시 응답률 보류; 자발적 표본에서 무조건 전국 일반화·확률표본 오차범위 금지",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  },
+  {
+    "id": "impact",
+    "sourceRefs": [
+      "E",
+      "PS7",
+      "PS8",
+      "V3"
+    ],
+    "claim": "배구지수 참여가 교직문화를 개선한다",
+    "check": "독립 연구기관의 사전 등록된 비교 설계, 참여 전 기초선·비교집단·동일 정의의 후속 측정, 탈락·교란·군집 및 부작용 분석",
+    "decision": "단순 참여 증가나 전후 변화는 인과효과 아님; 신뢰구간·대체 설명·비징벌적 사용·이해관계 포함 결과 공개 후 판단",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  },
+  {
+    "id": "protection",
+    "sourceRefs": [
+      "E",
+      "LR3",
+      "LR4",
+      "LR5",
+      "V3"
+    ],
+    "claim": "공개는 공익적이며 안전하다",
+    "check": "공개 철회 및 적법한 처리 근거, 다른 자료와 결합 시 재식별 위험, 사실성 및 정정 요청 처리, 부정적 결과의 낙인·서열화·보복 위험 독립 검토",
+    "decision": "권한·철회·식별 위험·근거 불충분 시 공개 보류; 조사 참여 기회와 실제 결과 공개를 분리",
+    "status": "not-verified",
+    "result": null,
+    "sample": null,
+    "analysisId": null
+  }
+];
 const projectDomesticLegal={"id":"public-duty","kind":"legal-reference","sourceRefs":["LR1","LR2"],"text":"공공정책과의 관련성: 현행 초·중등교육법 제36·37조의 민원 처리 지원계획·대응기구와 교원지위법 제20조의 요건 충족 시 피해교원 보호는 현장 지원의 법적 근거입니다. 배구지수는 법정 조사·감사·판정기관이 아니며, 개별 학교의 위법 여부나 특정 사업의 수혜 자격을 설문으로 확정하지 않습니다."};
 const projectOverseasLegal={"id":"public-duty","kind":"proposal","sourceRefs":["E"],"text":"재외학교의 법적 적용 범위는 현지 법령과 운영주체에 따라 별도로 확인합니다. 배구지수의 연구 목적은 법적 권한이나 개별 학교의 적법성을 보장하지 않습니다."};
 const projectRationaleRoles={
@@ -231,8 +331,8 @@ const projectRationaleRoles={
 export function buildProjectRationale(level,region){
  const overseas=region==="재외한국학교";
  const role=projectRationaleRoles[level];if(!role)throw Error("RATIONALE_LEVEL_INVALID");
- const entries=[...projectRationaleEntries,overseas?projectOverseasLegal:projectDomesticLegal,{id:"application",kind:"proposal",sourceRefs:["E","PS2","PS4","PS6"],text:role}];
- return {schema:"beagu.project-rationale.v1",scope:"theoretical-and-conditional-public-interest-rationale",level,lawScope:overseas?"local-law-unverified":"domestic-reference-not-legal-opinion",validationStatus:"independent-validation-required",effectEstimate:null,schoolLegalFinding:null,entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
+ const entries=[...projectRationaleEntries,projectSchoolVoiceEvidence,...projectValidationGates.map(g=>({id:'validate-'+g.id,kind:'proposal',sourceRefs:g.sourceRefs,text:'독립 검증 보류 — '+g.claim+': '+g.check+'. 판단 기준: '+g.decision+'. 현재 검증 결과 미연결.'})),overseas?projectOverseasLegal:projectDomesticLegal,{id:"application",kind:"proposal",sourceRefs:["E","PS2","PS4","PS6"],text:role}];
+ return {schema:"beagu.project-rationale.v1",scope:"theoretical-and-conditional-public-interest-rationale",level,lawScope:overseas?"local-law-unverified":"domestic-reference-not-legal-opinion",validationStatus:"independent-validation-required",effectEstimate:null,schoolLegalFinding:null,validationGates:projectValidationGates.map(g=>({...g})),entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
 }
 
 const taskLabels={protection:"교육활동 보호 절차",smallWork:"소규모 공동·순회 행정",compactWork:"중소규모 겸임·대체업무",midWork:"중규모 업무분장·학년협의",largeWork:"대규모 공문·민원 분산",unknownWork:"기초 인력·업무현황 확인",overseasWork:"재외학교 운영·지원체계",voiceFresh:"교직원 의견 반영·정례 기록",voiceGap:"최근 기록 보강·의견 반영",voiceMissing:"최초 확인 가능한 기록·의견 반영"};

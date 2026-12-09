@@ -338,4 +338,21 @@ for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),b
  const h=html(r),z=r.projectRationale;assert.ok(z.entries.every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
 }
 
+// PROJECT_VALIDATION_GATES_CONTRACT
+for(const r of built.reports){
+ const z=r.projectRationale,g=z.validationGates,sec=r.sections.find(s=>s.heading==='배구지수의 연구 정당성과 공개 책임');
+ assert.deepEqual(g.map(x=>x.id),['content','construct','invariance','representation','impact','protection']);
+ assert.ok(g.every(x=>x.status==='not-verified'&&x.result===null&&x.sample===null&&x.analysisId===null&&x.check&&x.decision));
+ assert.ok(g.every(x=>x.sourceRefs.every(id=>r.numericProvenance.catalog[id])&&z.entries.some(e=>e.id==='validate-'+x.id&&e.kind==='proposal'&&JSON.stringify(e.sourceRefs)===JSON.stringify(x.sourceRefs)&&e.text.includes(x.decision))));
+ assert.ok(['PS7','PS8','V1','V2','V3'].every(id=>z.sourceRefs.includes(id)&&r.numericProvenance.catalog[id].version&&r.numericProvenance.catalog[id].method&&r.numericProvenance.catalog[id].limit));
+ assert.ok(sec.provenance.every((p,i)=>JSON.stringify(p.sourceRefs)===JSON.stringify(z.entries[i].sourceRefs)));
+ assert.ok(z.entries.find(e=>e.id==='school-voice-evidence').text.includes('약한 양의 관계'));
+ if(r.level==='school')assert.deepEqual(z,r.improvementPlan.projectRationale);
+ if(r.region==='재외한국학교')assert.ok(!z.sourceRefs.includes('LR1')&&!z.sourceRefs.includes('LR2'));
+}
+for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
+ const h=html(r);
+ assert.ok(r.projectRationale.entries.filter(e=>e.id==='school-voice-evidence'||e.id.startsWith('validate-')).every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
+}
+
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
