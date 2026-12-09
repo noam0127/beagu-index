@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
       shortLink: 'https://baeguindex.com/r/#' + row.shortCode,
       link: 'https://baeguindex.com/survey.html?ref=' + token,
       level: 1, validReferrals: verifiedReferralCredit(row).count,
-      provisional: false, referralsOpen: false,
+      provisional: false, referralsOpen,
     });
     let enrollment;
     if (policy?.open) {
