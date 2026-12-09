@@ -4761,15 +4761,38 @@
     },
     {
       "order": 214,
-      "version": "v1.34.13.01",
+      "version": "v1.34.13.02",
+      "name": "함께 읽는 코트",
+      "scope": "함께 읽는 코트 · 교직문화 리포트 인간용 2열 게시판과 자체발행 30편·국내외 연구 9편 · 게시·조회·하트순 정렬·공유·인디라운지 및 별도 익명 집계",
+      "scope_type": "culture-magazine-human",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0604-v1341302",
+      "baseline_sha": "1e82020abcdceda2c402ce013ee20fd94b8c1678",
+      "dependencies": [
+        "v1.34.13"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 215,
+      "version": "v1.34.13.03",
       "name": "닮은 학교를 찾아주는 코트",
       "scope": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계",
       "scope_type": "school-discovery-protected-feed",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feat/school-discovery-20261208",
-      "baseline_sha": "1e82020abcdceda2c402ce013ee20fd94b8c1678",
+      "baseline_sha": "12d8211bfd0cf8da670e6c67f26acb71e20587b7",
       "dependencies": [
-        "v1.34.13"
+        "v1.34.13.02"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",

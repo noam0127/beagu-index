@@ -32,7 +32,7 @@ const MILESTONES=Object.freeze({
   "minimalHomeAndPrivateEditorialUi": "v1.15.13",
   "homeNoticeRestored": "v1.29.01.01",
   "trustAndPrivateVisitCache": "v1.15.14",
-  "schoolDiscoveryFeed": "v1.34.13.01"
+  "schoolDiscoveryFeed": "v1.34.13.03"
 });
 function parts(v){assert.equal(typeof v,'string');assert.match(v,/^v\d+\.\d+\.\d+(?:\.\d+)?$/,'invalid release version');const a=v.slice(1).split('.').map(Number);assert.ok(a.every(Number.isSafeInteger),'invalid version component');while(a.length<4)a.push(0);return a;}
 function compare(a,b){const x=parts(a),y=parts(b);for(let i=0;i<4;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1;}return 0;}

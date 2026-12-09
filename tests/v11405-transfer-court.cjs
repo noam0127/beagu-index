@@ -29,7 +29,14 @@ const diff=execFileSync('git',['diff','--name-only',retired?'c333611c21f65b61978
 const linkFiles=releaseContract.compare(version,'v1.16.0')>=0?new Set(['data/link-routing-v1.json','data/link-inflow-source-years-v1.json']):new Set();
 const regionalStoryFiles=releaseContract.compare(version,'v1.34.00')>=0?require('./helpers/regional-stories-contract.cjs')(read):new Set();
 const researchStoryFiles=releaseContract.compare(version,'v1.34.04')>=0?require('./helpers/research-stories-contract.cjs')(read):new Set();
-assert.doesNotMatch(diff.split('\n').filter(p=>!(releaseContract.compare(version,'v1.28.02')>=0&&p==='data/history-participation-v12802.json')&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!(retired&&p==='data/class-diary-art-manifest-v1.json')).join('\n'),/^(data\/|vercel\.json)/m);
+// DEV-0604: only the human-visible magazine catalog is exempted; all other data files remain blocked.
+const magazinePath='data/culture-magazine-v1.json',magazine=JSON.parse(read(magazinePath));
+assert.equal(magazine.visibility,'human-public-only');
+assert.equal(Object.keys(magazine.teasers).length,30);
+assert.equal(magazine.studies.length,9);
+assert.ok(magazine.studies.every(s=>/^https:\/\//.test(s.source_url)));
+
+assert.doesNotMatch(diff.split('\n').filter(p=>!(releaseContract.compare(version,'v1.28.02')>=0&&p==='data/history-participation-v12802.json')&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&p!==magazinePath&&!linkFiles.has(p)&&!(retired&&p==='data/class-diary-art-manifest-v1.json')).join('\n'),/^(data\/|vercel\.json)/m);
 const priorRobots=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:robots.txt'],{encoding:'utf8'});assert.equal(read('robots.txt'),version!=='v1.14.05'?priorRobots.replaceAll('Allow: /faq.html$\n','Allow: /faq.html$\nAllow: /culture-reports.html$\nAllow: /agents/\n'):priorRobots);
 const backend=diff.split('\n').filter(p=>p.startsWith('supabase/'));const openCourtFiles=releaseContract.compare(version,'v1.28.05')>=0?new Set(["supabase/2026-open-court-v12805-r3.sql","supabase/functions/_shared/edited-geography-2026-v1.mjs","supabase/functions/_shared/edited-snapshot-projection-v1.mjs","supabase/functions/_shared/edited-snapshot-v1.mjs","supabase/functions/_shared/mbti-edited-private-aggregate-r6f.mjs","supabase/functions/_shared/open-court-admin-status-v12805.mjs","supabase/functions/_shared/open-court-hourly-v12805.mjs","supabase/functions/_shared/open-court-ingest-v12805.mjs","supabase/functions/_shared/open-court-matrix-v12805.mjs","supabase/functions/_shared/vi13-sheet-sync.mjs","supabase/functions/beagu-2026-results-ingest/index.ts","supabase/functions/beagu-2026-review-admin/index.ts"]):new Set();if(releaseContract.hasFeature('registeredEditionLv1',version))openCourtFiles.add('supabase/2026-registered-lv1-v12902.sql');if(releaseContract.compare(version,'v1.31.00.00')>=0){for(const p of ["supabase/functions/_shared/remote-school-designations-2026.mjs","supabase/migrations/20261206230600_remote_school_designations_2026.sql"])openCourtFiles.add(p);execFileSync('node',['tests/remote-school-designations-2026.mjs'],{stdio:'inherit'});}if(releaseContract.compare(version,'v1.32.05')>=0)openCourtFiles.add('supabase/functions/beagu-release-manager-v1/index.ts');
 // DEV-0565: allow only the two reviewed telemetry SQL files, preserving their gateway-only ACL.
@@ -43,7 +50,30 @@ if(releaseContract.compare(version,'v1.33.06')>=0){
   openCourtFiles.add(path);
  }
 }
-assert.ok(backend.every(p=>openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+
+const cultureBackendHashes=new Map([
+  ['supabase/sql/culture_article_engagement_v1_install.sql','502fae400d2faa24ee0698571cd32268dd0d401d'],
+  ['supabase/functions/beagu-culture-engagement-v1/index.ts','2187ce0d67e25a8403962707300ff86daca523ac']
+]);
+// DEV-0604: byte-pinned feature-specific server sources, not a broad allowlist bypass.
+// Any backend change requires a new explicit source review; other server files stay blocked.
+for(const [source,expectedBlob] of cultureBackendHashes){
+  const actual=execFileSync('git',['hash-object',source],{encoding:'utf8'}).trim();
+  assert.equal(actual,expectedBlob,source+' must retain the reviewed RLS/service-role implementation');
+}
+const cultureSql=read('supabase/sql/culture_article_engagement_v1_install.sql');
+assert.ok(cultureSql.includes("p_key ~ '^r0(0[1-9]|[12][0-9]|30)$'"),'only reviewed human report numbers are accepted');
+assert.ok(cultureSql.includes('or p_key in ('),'only reviewed external studies are accepted');
+assert.equal(cultureSql.split('$function$;').length-1,1,'single complete SQL function definition');
+const cultureEdge=read('supabase/functions/beagu-culture-engagement-v1/index.ts');
+for(const clause of ['enable row level security','revoke all on public.beagu_culture_article_counts_v1 from public, anon, authenticated','revoke all on public.beagu_culture_article_claims_v1 from public, anon, authenticated',"grant execute on function public.beagu_culture_article_engage_v1(text,text,text) to service_role"]){
+  assert.ok(cultureSql.includes(clause),'culture engagement SQL security control missing: '+clause);
+}
+assert.ok(cultureSql.includes('create or replace function public.beagu_culture_article_engage_v1'));
+assert.ok(cultureEdge.includes("SUPABASE_SERVICE_ROLE_KEY"));
+assert.ok(cultureEdge.includes("crypto.subtle.digest('SHA-256'"));
+assert.ok(cultureEdge.includes("allowedKey(data.key)"));
+assert.ok(backend.every(p=>cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
