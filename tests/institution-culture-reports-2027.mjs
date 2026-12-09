@@ -650,3 +650,31 @@ for(const level of ['school','office','province','ministry','national']){
  assert.throws(()=>html(badScope),/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/);
  const exampleHtml=html(measureExample);
  assert.ok(exampleHtml.includes('측정 실무 제안 접수 확인율')&&exampleHtml.includes('href="#source-DD4"')&&exampleHtml.includes('보고서 PDF 저장'));
+
+
+ // Public question reference and proposal values must remain distinct at build, rollup and render.
+ const questionGuardSchools=built.reports.filter(r=>r.level==="school");
+ for(const r of questionGuardSchools){
+  const s=r.sections.find(s=>s.heading==="문항별 연구 근거와 학교 확인 계획");
+  assert.equal(s.body.length,14);
+  assert.ok(s.provenance.every((p,i)=>p.sourceRefs.includes(i%2===0?"X":"E")));
+  for(const q of r.improvementPlan.tasks.flatMap(t=>t.questionChecks)){
+   assert.ok(q.schoolMeasurement.numerator===null&&q.schoolMeasurement.denominator===null&&q.schoolMeasurement.value===null);
+   assert.ok(q.reference.groups.every(g=>g.percent===Math.round(1000*g.numerator/g.n)/10));
+  }
+ }
+ const qGuard=questionGuardSchools[0];
+ for(const patch of [
+  r=>{r.improvementPlan.tasks[0].questionChecks[0].schoolMeasurement.value=95},
+  r=>{r.improvementPlan.tasks[0].questionChecks[0].schoolMeasurement.restrictedPayload={}},
+  r=>{r.improvementPlan.tasks[0].questionChecks[0].reference.groups[0].percent=999},
+  r=>{r.improvementPlan.tasks[0].questionChecks[0].reference.sourceRef="E"},
+  r=>{r.improvementPlan.schoolQuestionEvidence="connected"},
+  r=>{r.improvementPlan.tasks[0].questionChecks=[]},
+  r=>{r.sections.find(s=>s.heading==="문항별 연구 근거와 학교 확인 계획").body[0]+=" 실제 학교 결과"},
+  r=>{r.sections.find(s=>s.heading==="문항별 연구 근거와 학교 확인 계획").provenance[0].sourceRefs=[]},
+  r=>{delete r.numericProvenance.catalog.X}
+ ]){
+  const clone=JSON.parse(JSON.stringify(qGuard));patch(clone);
+  assert.throws(()=>html(clone),/SCHOOL_QUESTION_/);
+ }
