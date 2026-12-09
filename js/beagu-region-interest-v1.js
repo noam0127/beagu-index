@@ -24,11 +24,19 @@ const short=(r,o)=>{
  return name||o;
 };
 let loadedAt=0,request=0,lastToken='',pending=null,rows=[],limit=10;
+const rankingDay=()=>Math.floor((Date.now()+32400000)/86400000);
+let activeDay=rankingDay();
+function resetDay(){
+ const next=rankingDay();if(next===activeDay)return false;
+ activeDay=next;++request;pending=null;rows=[];loadedAt=0;return true;
+}
 const verifiedToken=()=>{try{const level=document.getElementById('beaguLevelState')?.dataset.level;return level==='1'||level==='2'?localStorage.getItem('beagu-level-session-v1')||'':'';}catch(_){return '';}};
 const visible=()=>!panel.hidden&&!document.hidden;
 const el=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 function render(animate=false){
+ const changed=resetDay();
  list.replaceChildren();
+ if(changed||!rows.length){status.hidden=false;status.textContent='오늘 집계된 지역 선택 기록이 아직 없습니다.';}
  rows.forEach((r,i)=>{const item=el('li','beagu-interest-item');if(animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){item.classList.add('beagu-rank-arrival');item.style.setProperty('--beagu-rank-delay',String(i*60)+'ms');}
  const body=el('button','beagu-interest-link');body.type='button';const label=r.region+' '+short(r.region,r.office);body.setAttribute('aria-label',label+' 학교 조회');
  body.append(el('span','beagu-interest-rank',String(i+1)),el('strong','beagu-interest-school',label));
@@ -36,12 +44,14 @@ function render(animate=false){
  body.addEventListener('click',event=>{if(!Array.from(region.options).some(o=>o.value===r.region)){status.hidden=false;status.textContent='해당 시도를 조회할 수 없습니다.';return;}region.value=r.region;region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,onSelected:event.isTrusted?()=>recordSelection(r.region,r.office):undefined}}));});item.append(body);list.append(item);});
 }
 async function load(force=false){
+ if(resetDay())render();
  const token=verifiedToken();
  if(!visible()||(!force&&token===lastToken&&Date.now()-loadedAt<2700000)||pending?.token===token)return;
  const entry={token};pending=entry;const seq=++request;
  try{
   const snapshot=window.BeaguRankingSnapshot?await window.BeaguRankingSnapshot.read(token):null;
   const result=snapshot?{data:snapshot.regions,limit:10}:await readRegionRanking(client);
+  if(resetDay()){render();if(visible())void load(true);return;}
   if(seq!==request||!visible()||token!==verifiedToken())return;
   if(!Array.isArray(result.data))throw Error('unavailable');
   limit=result.limit;
@@ -49,8 +59,8 @@ async function load(force=false){
   const title=root.querySelector('#beaguRegionInterestTitle');
   if(title){let label=title.querySelector('.beagu-region-ranking-limit');if(!label){label=el('span','beagu-region-ranking-limit');title.append(label);}label.textContent=' TOP'+limit;}
   lastToken=token;loadedAt=Date.now();render(true);
-  status.hidden=rows.length>0;status.textContent=rows.length?'':'아직 집계된 지역 선택 기록이 없습니다.';
- }catch(_){if(seq===request){rows=[];list.replaceChildren();status.hidden=false;status.textContent='급상승 지역을 불러오지 못했습니다.';}}
+  status.hidden=rows.length>0;status.textContent=rows.length?'':'오늘 집계된 지역 선택 기록이 아직 없습니다.';
+ }catch(_){if(resetDay()){render();if(visible())void load(true);return;}if(seq===request){rows=[];list.replaceChildren();status.hidden=false;status.textContent='급상승 지역을 불러오지 못했습니다.';}}
  finally{if(pending===entry)pending=null;}
 }
 function mode(){root.hidden=panel.hidden;if(schoolRank)schoolRank.hidden=!panel.hidden;if(visible())void load();}
@@ -63,6 +73,9 @@ function recordSelection(selectedRegion,selectedOffice){
 office.addEventListener('change',e=>{if(e.isTrusted)recordSelection(region.value,office.value);});
 new MutationObserver(mode).observe(panel,{attributes:true,attributeFilter:['hidden']});
 setInterval(()=>{if(visible())void load(true);},2700000);
+window.BeaguRankingSnapshot?.scheduleDayReset(()=>{if(resetDay())render();if(visible())void load(true);});
+window.addEventListener('focus',()=>{if(visible())void load();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&visible())void load(true);});
 document.addEventListener('visibilitychange',()=>{if(visible())void load()});
 function authChanged(){if(verifiedToken()===lastToken)return;render(false);if(visible())void load(true);}
 window.addEventListener('beagu:level-state-updated',authChanged);window.addEventListener('beagu:level-state-change',authChanged);

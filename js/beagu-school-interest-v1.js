@@ -31,7 +31,16 @@
   const destination=school=>'school-report.html?school_id='+encodeURIComponent(school.school_id);
   let hasPresentedRanking=false;
   let pendingLoad=null;
+  const rankingDay=()=>Math.floor((Date.now()+32400000)/86400000);
+  let activeDay=rankingDay();
+  function resetDay(){
+    const next=rankingDay();if(next===activeDay)return false;
+    activeDay=next;++requestId;pendingLoad?.controller.abort();pendingLoad=null;
+    schools=[];activeIndex=0;expanded=false;lastLoadedAt=0;hasPresentedRanking=false;
+    return true;
+  }
   function render(animate=false){
+    resetDay();
     list.replaceChildren();
     const visible=carousel?(schools.length?[schools[activeIndex%schools.length]]:[]):
       (topTen||expanded?schools:schools.slice(0,5));
@@ -62,7 +71,7 @@
       else window.BeaguHonorUI?.listTrophies(item,String(school.school_id),verifiedLevel(),verifiedLevel);
     }
     message.hidden=schools.length>0;
-    if(!schools.length)message.textContent='최근 72시간 급상승 학교가 없습니다.';
+    if(!schools.length)message.textContent='오늘 집계된 학교가 아직 없습니다.';
     if(more){
       more.hidden=schools.length<=5;
       more.textContent=expanded?'접기':'TOP 10 전체보기';
@@ -75,6 +84,7 @@
     return fetch(endpoint,{method:'POST',cache:'no-store',headers,body:'{}',signal});
   }
   async function load({force=false,quiet=false,animate=true}={}){
+    if(resetDay())render();
     const token=getToken();
     if(!force&&token===lastToken&&Date.now()-lastLoadedAt<2700000)return;
     const level=verifiedLevel();
@@ -95,6 +105,7 @@
       let result;
       if(snapshot)result={rising:snapshot.schools};
       else{const response=await request('',controller.signal);if(!response.ok)throw Error('RANKING_UNAVAILABLE');result=await response.json();}
+      if(resetDay()){render();if(shouldRefresh())void load({force:true});return;}
       if(seq!==requestId||getToken()!==token)return;
       const seen=new Set();
       schools=(Array.isArray(result.rising)?result.rising:[]).filter(row=>{if(!valid(row)||seen.has(String(row.school_id)))return false;seen.add(String(row.school_id));return true;}).slice(0,10).map(row=>({school_id:String(row.school_id),school_name:row.school_name,region:typeof row.region==='string'?row.region.slice(0,60):'',is_new:snapshot!==null&&row.is_new===true,...(snapshot&&token&&Number.isInteger(row.rank_shift)?{rank_shift:row.rank_shift}:{})}));
@@ -104,6 +115,7 @@
       render(present&&(animate||!hasPresentedRanking));
       if(present)hasPresentedRanking=true;
     }catch(_){
+      if(resetDay()){render();if(shouldRefresh())void load({force:true});return;}
       if(seq!==requestId)return;
       if(schools.length&&quiet){
         schools=schools.map(({school_id,school_name,region})=>({school_id,school_name,region}));
@@ -123,6 +135,7 @@
   }
   const shouldRefresh=()=>!document.hidden&&!root.hidden;
   setInterval(()=>{if(shouldRefresh())void load({force:true,quiet:true})},2700000);
+  window.BeaguRankingSnapshot?.scheduleDayReset(()=>{if(resetDay())render();if(shouldRefresh())void load({force:true});});
   if(carousel){
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
     if(!reduced)setInterval(()=>{

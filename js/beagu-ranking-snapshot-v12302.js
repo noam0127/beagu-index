@@ -14,13 +14,22 @@
   const regions=payload.regions.filter(r=>r&&typeof r.region==='string'&&r.region.length>0&&r.region.length<=24&&typeof r.office==='string'&&r.office.length>0&&r.office.length<=120).slice(0,10).map(r=>({region:r.region,office:r.office,...meta(r)}));
   return {schools,regions};
  }
+ // Korean civil dates, independent of browser locale and UTC day boundaries.
+ const DAY_MS=86400000,KST_MS=32400000;
+ const dayKey=ms=>Math.floor((ms+KST_MS)/DAY_MS);
+ function scheduleDayReset(onReset){
+  let timer;
+  const arm=()=>{const now=Date.now();timer=setTimeout(()=>{try{onReset();}finally{arm();}},Math.max(1,(dayKey(now)+1)*DAY_MS-KST_MS-now));};
+  arm();return ()=>clearTimeout(timer);
+ }
  function createReader(request,clock=Date.now){
   let cached=null,pending=null;
   return async function read(token=''){
-   if(cached?.token===token&&clock()-cached.at<2699000)return cached.value;
-   if(pending?.token===token)return pending.promise;
+   const day=dayKey(clock());
+   if(cached?.token===token&&cached.day===day&&clock()-cached.at<2699000)return cached.value;
+   if(pending?.token===token&&pending.day===day)return pending.promise;
    cached=null;
-   const entry={token,promise:null};
+   const entry={token,day,promise:null};
    pending=entry;
    entry.promise=(async()=>{
     try{
@@ -31,14 +40,15 @@
       if(!res.ok)throw Error('RANKING_UNAVAILABLE');
       value=sanitize(await res.json(),verified);
      }
-     if(pending===entry)cached={token,at:clock(),value};
+     if(dayKey(clock())!==day)throw Error('RANKING_DAY_CHANGED');
+     if(pending===entry)cached={token,day,at:clock(),value};
      return value;
     }finally{if(pending===entry)pending=null;}
    })();
    return entry.promise;
   };
  }
- const api={rankMeta,sanitize,createReader};
+ const api={rankMeta,sanitize,createReader,dayKey,scheduleDayReset};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  const read=createReader(async token=>{
   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),9000);
@@ -46,5 +56,5 @@
    return await fetch('https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-ranking-snapshot-v2',{method:'POST',cache:'no-store',headers,body:'{}',signal:controller.signal});
   }finally{clearTimeout(timeout);}
  });
- root.BeaguRankingSnapshot={read,rankMeta};
+ root.BeaguRankingSnapshot={read,rankMeta,dayKey,scheduleDayReset};
 })(typeof window!=='undefined'?window:globalThis);
