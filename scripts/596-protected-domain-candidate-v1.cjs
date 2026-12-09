@@ -7,9 +7,9 @@ const domains=Object.freeze(['학생·학부모 문화','교직원 문화','조�
 const scoreFormat=/^(100(?:\.0)?|(?:0|[1-9][0-9]?)(?:\.[0-9])?)점$/;
 const exactKeys=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const canonical=m=>JSON.stringify([m.year,m.edition,m.metric,m.audience,m.required_level,m.min_valid_schools,Object.keys(m.evidence).sort().map(k=>[k,m.evidence[k]]),m.schools.map(s=>[s.id,s.province,s.office,s.state,s.individually_releasable,s.small_school_clear]).sort((a,b)=>a[0].localeCompare(b[0]))]);
-function buildProtectedDomainCandidate({manifest,values,review}){
+function buildScoreRehearsal({manifest,values,review},family){
  const audit=auditProtectedComparison(manifest);
- if(manifest.year!==2025||!domains.includes(manifest.metric)||manifest.required_level!==1||manifest.min_valid_schools<10)throw Error('UNSUPPORTED_DOMAIN_PLAN');
+ if(family==='domain'?manifest.year!==2025||!domains.includes(manifest.metric)||manifest.required_level!==1||manifest.min_valid_schools<10:family!=='vi2026'||manifest.year!==2026||!/^vi_score:Q(0[1-9]|1[0-3])$/.test(manifest.metric)||manifest.required_level!==1||manifest.min_valid_schools<10)throw Error('UNSUPPORTED_DOMAIN_PLAN');
  // Refuse the entire plan if a contributor is hidden, its small-school clearance
  // is not established (including missing rows), or any global evidence is absent.
  if(audit.reason_codes.some(x=>x!=='INSUFFICIENT_VALID_SCHOOLS')||manifest.schools.some(s=>!s.small_school_clear))throw Error('PROTECTED_DOMAIN_PLAN_BLOCKED');
@@ -53,4 +53,7 @@ function buildProtectedDomainCandidate({manifest,values,review}){
  }
  return Object.freeze({list});
 }
-module.exports={buildProtectedDomainCandidate,domains};
+function buildProtectedDomainCandidate(input){return buildScoreRehearsal(input,'domain');}
+// Internal numerical core; this is not a release interface.
+function buildProtectedViScoreRehearsal(input){return buildScoreRehearsal(input,'vi2026');}
+module.exports={buildProtectedDomainCandidate,buildProtectedViScoreRehearsal,domains};

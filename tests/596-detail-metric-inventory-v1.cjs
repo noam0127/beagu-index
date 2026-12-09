@@ -45,3 +45,8 @@ assert.equal(pilotAudit.comparison_enabled,false);
 require('./596-protected-domain-candidate-v1.cjs');
 assert.equal(d.protected_comparison_preflight.stage33.comparison_enabled,false);
 assert.equal(d.protected_comparison_preflight.stage33.domain_count,8);
+
+// Stage34: VI numeric catalog rehearsal only, never promotes inventory statuses.
+assert.equal(d.protected_comparison_preflight.stage34.metric_count,13);
+assert.equal(d.protected_comparison_preflight.stage34.comparison_enabled,false);
+require('./596-vi-score-candidate-v1.cjs');

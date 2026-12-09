@@ -5407,6 +5407,21 @@
         "Reuses protected manifest audit. Exact reviewed manifest and approved score tenths must match; refuses withheld/unverified or uncleared small-school rows, including missing. Suppressed aggregate omits mean and counts. Threshold 10 reused, not a new privacy approval.",
         "Synthetic calculations only; no actual protected scores accessed, no route, authorization, cache or static publication change. Historical roster, actual independent visibility review, session authentication/revocation, existing-release differencing and mobile validation remain required."
       ]
+    },
+    "stage34": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_VI_SCORE_REHEARSAL_ONLY",
+      "metric_count": 13,
+      "year": 2026,
+      "eligible_approved_four_review_flags_rows": 0,
+      "comparison_enabled": false,
+      "definition_source": "beagu_metric_catalog: verified Q01–Q13; 2026 수정5 VI13 v1.2; Forms 원문 대조 2026-10-30",
+      "notes": [
+        "정방향6·역방향5·범주형 환산2; 판단 곤란/잘 모르겠다 null, Q12/Q13 실제 환산표 고정. 대표 선택지를 실제 학교 점수로 환산하지 않음.",
+        "기존 2025 영역 합성 계산 코어 재사용. VI13 별도 연도·정의·자료판·기준일·학교 유효응답 평균 의미를 정확 검토본과 대조. 합성용 정규 점수 형식·최소10은 리허설 조건일 뿐 실제 승인 데이터 형식/임계값으로 확정하지 않음.",
+        "운영 원장 읽기 전용 카탈로그와 승인+4개 검토 플래그 행 개수만 확인. 실제 보호값 미조회. 승인된 행 없음; UI/서버/정적 공개 연결 금지. 기존 권한/운영 기능 불변."
+      ]
     }
   },
   "historical_percentile_candidate": {
