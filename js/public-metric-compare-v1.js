@@ -27,7 +27,15 @@
   if(['asc','desc'].includes(sort))rows.sort((a,b)=>a.mean===null?(b.mean===null?0:1):b.mean===null?-1:sort==='asc'?a.mean-b.mean:b.mean-a.mean);
   return {...data,rows};
  }
- if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid};return;}
+ function partyRowsFor(scope,metric,year,query=''){
+  if(!allowed(metric)||!years.includes(year)||scope.kind!=='party')throw Error('UNSUPPORTED_METRIC');
+  const as_of=scope.officeModel.checked_through;
+  if(year!==Number(as_of.slice(0,4)))return null;
+  const data=scope.officeModel.partyList({party_id:scope.party.party_id,role:scope.role,as_of,metric,year,region_id:scope.region_id??null});
+  const term=String(query).trim().toLocaleLowerCase('ko-KR');
+  return {...data,rows:data.rows.filter(r=>r.label.toLocaleLowerCase('ko-KR').includes(term))};
+ }
+ if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,partyRowsFor};return;}
  if(!root?.document)return;
  const doc=root.document;
  let pending,officePending,dialog,seq=0,opener;
@@ -83,7 +91,8 @@
      const source=node('a','공식 출처');source.href=t.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);
      for(const a of affiliations){
       const b=button(a.party_label,()=>showPartyChoices(chooser,office,a,role=>draw(i,id,metric,year,{kind:'party',level:'region',party:a,role,officeModel:office,returnScope:scope}),b));
-      li.append(b,node('p','공식 소속 확인: '+a.checked_at,'metric-note'));
+      const affiliationSource=node('a','소속 공식 출처');affiliationSource.href=a.source;affiliationSource.target='_blank';affiliationSource.rel='noopener noreferrer';
+      li.append(b,node('p',a.start+' ~ '+(a.end_exclusive?new Date(Date.parse(a.end_exclusive)-86400000).toISOString().slice(0,10):'종료 미확인')+' · 공식 소속 확인: '+a.checked_at,'metric-note'),affiliationSource);
      }
      if(Object.hasOwn(office.roles,t.role)&&!affiliations.length)li.append(node('p','소속 정당 미확인','metric-note'));
      list.append(li);
@@ -119,18 +128,12 @@
   }
   let data;
   if(isParty){
-   const as_of=scope.officeModel.checked_through;
-   if(year===Number(as_of.slice(0,4))){
-    try{
-     data=scope.officeModel.partyList({party_id:scope.party.party_id,role:scope.role,as_of,metric,year,region_id:scope.region_id??null});
-     const term=String(query).trim().toLocaleLowerCase('ko-KR');data={...data,rows:data.rows.filter(r=>r.label.toLocaleLowerCase('ko-KR').includes(term))};
-    }catch{data=null;}
-   }
+   try{data=partyRowsFor(scope,metric,year,query);}catch{data=null;}
   }else data=rowsFor(i,metric,year,scope,sort,query);
   if(!data){body.append(node('p',isAdmin&&year===2026?'주소 기반 비교 자료를 아직 불러올 수 없습니다. 교육행정 비교는 계속 이용할 수 있습니다.':'해당 연도의 검증된 지표·관할 자료가 아직 연결되지 않았습니다. 현재값으로 대체하지 않습니다.','metric-note'));if(!isParty)body.append(officePanel(i,id,metric,year,scope));dialog.replaceChildren(h,body);if(focus==='year')y.focus();return;}
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
   if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
-  body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
+  body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isParty?'검증 관할 학교 ':isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
   if(isParty)body.append(node('p','관할 확인 시범 · 전국 전체 자료가 아닙니다. 정당·선거구 확인 기준 '+data.as_of+' · 확인 정당 직위 '+data.verified_party_seats+'석 · 소속 미확인 '+data.unknown_affiliation+'석 · 관할 미확인 '+data.missing_boundary+'석 · 중복 학교 포함 '+data.overlap_school_memberships+'회 제거. 인물·정당의 평가, 순위 또는 인과관계가 아닙니다.','metric-note'));
   const controls=node('div',undefined,'metric-controls'),q=node('input');q.type='search';q.value=query;q.placeholder=scope.level==='school'?'학교명':'기관명';
   const s=choice([['name','이름순'],['asc','낮은 값순'],['desc','높은 값순']],sort);
@@ -146,7 +149,7 @@
    if(row.key===id)name.setAttribute('aria-current','true');
    li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'),'metric-value'));list.append(li);
   }
-  if(!data.rows.length)body.append(node('p','검색 결과 없음','metric-note'));
+  if(!data.rows.length)body.append(node('p',isParty&&!query?'검증된 관할 자료 없음':'검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
   if(isParty)body.append(node('p','자료: 2026 학교알리미 공개 기본정보 · 공식 확인된 정당 소속 및 관할 학교만 포함. 동일 학교는 전체 평균에서 한 번만 반영. 결측 제외, 0 포함.','metric-note'));else body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 지역만 비교합니다. 일반구는 소속 시에 포함하며, 제주시·서귀포시는 기초자치단체가 아닌 행정시입니다. 세종은 기초자치단체 없이 전체 학교로 연결됩니다. 2026년 12월 주소 기준이며 과거 관할 또는 선거구와 동일하지 않습니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
