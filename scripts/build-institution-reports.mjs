@@ -277,6 +277,24 @@ Object.assign(fiscalSources,{
     "limit": "학교기본운영비는 급식비 등 기존 목적사업비의 전환을 포함하며 실제 학교운영기본경비는 전년 수준 동결. 핵심 전략 총액은 교육권보호센터 개별 사업비가 아님. 최종 의결액·집행액·학교별 배정 및 지원 자격 미확인."
   }
 });
+Object.assign(fiscalSources,{
+  "F15": {
+    "label": "세종특별자치시의회 제110회 제1차 본회의 임시회의록",
+    "url": "https://council.sejong.go.kr/cms/mntsViewer.do?mntsId=6887",
+    "dataset": "2027년도 세종교육비특별회계 예산안 교육감 시정연설 / 안건 6 / 정책 방향 첫째·다섯째",
+    "version": "2026-11-11 회의 / 2027회계연도 / 2026-12-09 원문 확인",
+    "method": "교육감 시정연설의 정책 분야별 제출 편성액을 억원 단위로 직접 전사. 공식 세부사업 코드·초등 배정분·분자·분모·표본·비교집단 미제공 또는 해당 없음.",
+    "limit": "학력·수업 혁신 및 교권 확립·지속가능 교육 정책 분야 총액이며 학교지원본부나 교원 회복 등 개별 사업비 아님. 예결특위 수정 이후 세부 사업비·최종 의결액·집행·학교별 배정 및 지원 자격 미확인."
+  },
+  "F16": {
+    "label": "세종특별자치시의회 예결특위 교육청 본예산안 수정가결 보도자료",
+    "url": "https://council.sejong.go.kr/mnu/noc/reportDataView.do?bbsSn=16741&pageNo=1&schkey=&schwrd=",
+    "dataset": "제110회 정례회 예산결산특별위원회 교육비특별회계 본예산 심사 결과",
+    "version": "2026-12-07 발표 / 2026-12-03~04 회의 / 2026-12-09 원문 확인",
+    "method": "예결특위 수정가결 및 본회의 예정일 확인. 조사 표본·분자·분모 해당 없음.",
+    "limit": "예결특위 수정가결은 본회의 확정과 다름. 위 정책 분야 및 세부 사업의 수정 후 금액은 원문에서 미제공."
+  }
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -419,6 +437,49 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "교육과정·기초학력 등을 포함한 정책 분야 총액이며 교육권보호센터 개별 사업비 미제공; 실제 지원 범위 및 신청 자격 별도 확인"
+    }
+  ]
+},
+{
+  "region": "세종",
+  "authority": "세종특별자치시교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-11",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F15",
+  "statusRef": "F16",
+  "decisionDate": "2026-12-15",
+  "decisionNote": "12월 7일 세종시의회 공식 보도자료의 예결특위 수정가결 이후 본회의 일정(개별 사업 조정액 미확인)",
+  "programs": [
+    {
+      "id": "SJ-2027-LEARNING-SUPPORT",
+      "sourceSection": "교육감 시정연설 정책 방향 첫째",
+      "name": "탄탄한 학력과 수업 혁신 분야 전체(학교지원본부 수업·행정 지원 포함)",
+      "amountEok": 190,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교육과정·기초학력 지원·연수 등을 포함한 정책 분야 총액. 학교지원본부 개별 사업비 미제공; 실제 지원 가능 업무와 시간, 교원 업무시간 변화 별도 확인"
+    },
+    {
+      "id": "SJ-2027-PROTECTION-CULTURE",
+      "sourceSection": "교육감 시정연설 정책 방향 다섯째",
+      "name": "교권 확립과 지속 가능한 교육 분야 전체",
+      "amountEok": 170,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q14",
+        "Q11",
+        "Q15",
+        "Q19",
+        "Q21"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교원 회복·행정업무 경감·학교 자치·생태전환 등을 포함한 정책 분야 총액. 교육활동 보호·행정업무 경감 개별 사업비 미제공; 신청 자격과 지원 효과 및 자발적 의견 반영 별도 확인"
     }
   ]
 }];
