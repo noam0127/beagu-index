@@ -78,6 +78,8 @@ function reverseClearCourtAssets(h,context,v){
  const game=context==='game';
  // Exact reviewed home trophy CTA stylesheet cache revision; retain all prior byte comparisons.
  if(!game&&compare(v,'v1.34.11.01')>=0&&h.includes('styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"'))h=reverseExact(h,[['styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"','styles/beagu-game-medals-v12304.css?v=12312-r7"']]);
+ // Reviewed #601 home address-card cache key; restore the exact previous token before the trophy contract.
+ if(!game&&compare(v,'v1.34.14.04')>=0&&h.includes('js/school-search-card-v1.js?v=20261209-address-599"'))h=reverseExact(h,[['js/school-search-card-v1.js?v=20261209-address-599"','js/school-search-card-v1.js?v=13104-r3-trophy-cta2"']]);
  // Reviewed school CTA patch: reverse only the two exact home asset cache keys.
  // Retain the historical exact-byte comparison and duplicate rejection.
  if(!game&&compare(v,'v1.34.11.01')>=0&&h.includes('js/school-search-card-v1.js?v=13104-r3-trophy-cta2"'))h=reverseExact(h,[
