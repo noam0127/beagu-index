@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -284,4 +284,14 @@ assert.equal(gangwonFiscal.fiscalProposal.stage,'submitted-proposal');
 assert.equal(gangwonFiscal.fiscalProposal.decisionDate,'2026-12-11');
 assert.equal(gangwonFiscal.fiscalProposal.programs[0].amountKind,'bundled-proposal');
 assert.ok(fiscalSchools.filter(r=>r.region==='강원').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
+
+const chungbukFiscal=fiscalParents.find(r=>r.level==='province'&&r.region==='충북');
+assert.equal(chungbukFiscal.fiscalProposal.stage,'submitted-proposal');
+assert.equal(chungbukFiscal.fiscalProposal.decisionDate,'2026-12-15');
+assert.equal(chungbukFiscal.fiscalProposal.programs[3].amountKind,'bundled-proposal');
+assert.ok(chungbukFiscal.fiscalProposal.programs.every(p=>p.officialProgramCode===null));
+assert.ok(['5억 원','2억 원','6억 원','39억 원','개별 사업 조정액 미확인'].every(v=>html(chungbukFiscal).includes(v)));
+assert.ok(fiscalSchools.filter(r=>r.region==='충북').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
+assert.ok(fiscalParents.filter(r=>r.level!=='province').every(r=>!r.fiscalProposal));
+
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
