@@ -24,7 +24,8 @@
     "20차 후속: 홍천·동해 공식 역대 교육장 원문 확보로 6개 전임 재임구간 보완. 이전 notes의 두 지원청 전임 미확인 기술은 이번 기록으로 대체. 강원 17개 기관 2023-01-01부터 각 현임 확인일까지의 일 단위 공개 기관 이력 연속성 검사 통과(과거 학교 관할/현임 확인일 이후 및 별도 대행 검증 아님). 고성은 기관 연혁 및 11월26일 공식 보도에 따른 연평흠 표기. 임시 회의록은 보조 날짜 확인으로만 사용. 출처 URL 원문과 일치하도록 수정.",
     "21차 부산 5개 교육지원청 18개 재임구간: 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 날짜가 명시된 부산교육청 보도자료에 근거(2026-11-18~12-07). 별도 대행 및 그 이후 재임 여부, 과거 학교의 법정 관할 및 정당·선거구 미확인. 서부 제25대 정석 표기는 부산시의회 2022 행정사무감사 회의록과 대조.",
     "22차 제주 2개 교육지원청 8개 재임구간: 제주시 역대 교육장 공식 재임기간의 종료일 다음 날을 end_exclusive로 변환. 서귀포시는 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 제주시 2026-12-01, 서귀포시 2026-12-09 공식 날짜별 보도. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구는 미확인. 제주 교육부 소속 학교는 지원청 교육장 이력 제외.",
-    "23차 울산 강북·강남 6개 기관 재임구간: 공식 연혁의 다음 취임일을 일 단위 전임 종료 경계로 사용. 현임 확인은 2026-12-08 공식 공동 보도에 명시된 강북 12/07 및 강남 12/08 행사일 기준. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구 미확인. 현재 명부의 시도·지원청 일치에 따른 기관 맥락만 연결."
+    "23차 울산 강북·강남 6개 기관 재임구간: 공식 연혁의 다음 취임일을 일 단위 전임 종료 경계로 사용. 현임 확인은 2026-12-08 공식 공동 보도에 명시된 강북 12/07 및 강남 12/08 행사일 기준. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구 미확인. 현재 명부의 시도·지원청 일치에 따른 기관 맥락만 연결.",
+    "24차 대전 동부·서부 교육장: 2026-01-29 및 11-27 대전시의회 공식 회의록에 기록된 해당 날짜 직책만 등록. 정확한 취임·종료일은 공식 발령 원문 미확보로 미등록. 현재 공개 명부의 시도와 지원청 동시 일치에만 연결하며 과거 법정 관할·정당·선거구를 추정하지 않음."
   ],
   "terms": [
     {
@@ -2733,6 +2734,70 @@
       "directory_provinces": [
         "전북"
       ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2026-01-29",
+      "role": "education_office_head",
+      "name": "양수조",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-01-29",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8359",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2026-11-27",
+      "role": "education_office_head",
+      "name": "조진형",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-11-27",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2026-01-29",
+      "role": "education_office_head",
+      "name": "윤정병",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-01-29",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8359",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2026-11-27",
+      "role": "education_office_head",
+      "name": "조성만",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-11-27",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
       "evidence_basis": "OFFICIAL_DATED_RECORD"
     }
   ]

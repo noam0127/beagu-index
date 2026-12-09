@@ -102,7 +102,7 @@ assert.equal(p.observationsForSchool('7832070',2023).filter(o=>o.role==='nationa
 assert.equal(p.observationsForSchool('7832070',2024).filter(o=>o.role==='national_education_member').length,3);
 assert.equal(p.observationsForSchool('7832070',2025).filter(o=>o.role==='assembly_education_member').length,6);
 assert.equal(p.observationsForSchool('7832070',2026).filter(o=>o.role==='national_education_member').length,2);
-assert.equal(p.observationsForSchool(outsideSchool,2025).filter(o=>o.role!=='superintendent').length,p.observationsForSchool('7832070',2025).filter(o=>o.role!=='superintendent').length);
+assert.equal(p.observationsForSchool(outsideSchool,2025).filter(o=>!['superintendent','education_office_head'].includes(o.role)).length,p.observationsForSchool('7832070',2025).filter(o=>!['superintendent','education_office_head'].includes(o.role)).length);
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,termination_event_on:'2025-04-03'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,authority_suspended_on:'2025-04-06'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
 assert.equal(p.partyList(base).mean,null);
@@ -495,3 +495,24 @@ assert.deepEqual([...ulsanOfficeKeys].sort(),[...directoryUlsanOfficeKeys].sort(
 assert.equal(p.partyList(base).mean,null);
 assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);
 console.log('PASS #596 both Ulsan education office histories and scope isolation');
+
+// #596 stage 24: dated office-head evidence, not a term or past legal school boundary.
+const djGroups=[["east","대전광역시동부교육지원청","양수조","조진형"],["west","대전광역시서부교육지원청","윤정병","조성만"]];
+for(const [key,office,early,late] of djGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]==='대전'&&r[3]===office);
+ assert.ok(rows.length>0);
+ for(const row of rows){
+  for(const y of [2023,2024,2025])assert.equal(p.observationsForSchool(row[0],y).filter(x=>x.role==='education_office_head').length,0);
+  const obs=p.observationsForSchool(row[0],2026).filter(x=>x.role==='education_office_head');
+  assert.deepEqual(obs.map(o=>[o.observed_on,o.name]),[['2026-01-29',early],['2026-11-27',late]]);
+  assert.ok(obs.every(o=>o.directory_office===office&&o.evidence_basis==='OFFICIAL_DATED_RECORD'));
+  assert.equal(p.historyForSchool(row[0],2026).filter(x=>x.term.role==='education_office_head').length,0);
+ }
+}
+for(const row of schoolDirectory.rows.filter(r=>r[2]!=='대전'))assert.equal(p.observationsForSchool(row[0],2026).filter(x=>x.role==='education_office_head').length,0);
+const djObs=pilot.observations.find(o=>o.id==='dj-east-dated-2026-01-29');
+for(const change of [{directory_office:null},{directory_office:'교육부'},{directory_provinces:['대전','세종']},{evidence_basis:'OFFICIAL_ROSTER_RETRIEVAL'}])assert.throws(()=>create({...pilot,observations:[{...djObs,...change}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[djObs,{...djObs,id:'duplicate-dj',name:'다른 이름'}]},metrics),/OVERLAPPING_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[{...pilot.observations[0],directory_office:'대전광역시동부교육지원청'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 two Daejeon office-head dated records, scope isolation and no inferred term');
