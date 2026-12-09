@@ -3,9 +3,22 @@
 alter table public.beagu_postit_posts
   add column if not exists school_comment_scope boolean not null default false;
 
+-- Fail closed even if a cached/rolled-back legacy Edge release still queries
+-- status='published'. Scope and visibility are changed together in one tx.
+-- The existing status constraint name was checked against the operating schema.
+alter table public.beagu_postit_posts
+  drop constraint if exists beagu_postit_posts_status_check;
+alter table public.beagu_postit_posts
+  add constraint beagu_postit_posts_status_check check (
+    (not school_comment_scope and status in ('published','hidden','removed'))
+    or (school_comment_scope and subject_type='school'
+        and status in ('school_published','school_hidden','school_removed'))
+  );
+
+
 create index if not exists beagu_school_comment_scope_idx
   on public.beagu_postit_posts(school_id, created_at desc, id)
-  where school_comment_scope and status='published';
+  where school_comment_scope and status='school_published';
 
 -- All operations perform the same server-side proof and scope checks.
 -- Neither shared access codes, a client-supplied visitor ID nor the old account
@@ -58,7 +71,7 @@ begin
       select p.id,p.body,p.created_at,p.author_uid
       from public.beagu_postit_posts p
       where p.school_comment_scope and p.subject_type='school'
-        and p.school_id=p_school_id and p.status='published'
+        and p.school_id=p_school_id and p.status='school_published'
         and not exists(select 1 from public.beagu_postit_reactions r
           where r.target_type='post' and r.target_id=p.id
             and r.kind='report' and r.author_uid=v_actor)
@@ -96,7 +109,7 @@ begin
     else
       -- In the same transaction as the existing atomic insert; legacy board
       -- readers can never observe an unmarked new school comment.
-      update public.beagu_postit_posts set school_comment_scope=true
+      update public.beagu_postit_posts set school_comment_scope=true,status='school_published'
         where id=v_id and author_uid=v_actor and school_id=p_school_id;
       if not found then raise exception 'school comment insert scope failure'; end if;
     end if;
@@ -107,15 +120,15 @@ begin
     -- school, an old board post or a reply must not be accessible.
     select * into v_target from public.beagu_postit_posts p
       where p.id=p_target_id and p.school_comment_scope and p.subject_type='school'
-        and p.school_id=p_school_id and p.status in ('published','hidden')
+        and p.school_id=p_school_id and p.status in ('school_published','school_hidden')
       for update;
     if not found then return jsonb_build_object('error','TARGET_UNAVAILABLE'); end if;
     if p_action='remove' then
       if v_target.author_uid<>v_actor then return jsonb_build_object('error','NOT_OWNER'); end if;
-      update public.beagu_postit_posts set status='removed' where id=p_target_id;
+      update public.beagu_postit_posts set status='school_removed' where id=p_target_id;
       return jsonb_build_object('removed',true);
     end if;
-    if v_target.status<>'published' then return jsonb_build_object('error','TARGET_UNAVAILABLE'); end if;
+    if v_target.status<>'school_published' then return jsonb_build_object('error','TARGET_UNAVAILABLE'); end if;
     if p_action='report' then
       if v_target.author_uid=v_actor then return jsonb_build_object('error','CANNOT_REPORT_OWN'); end if;
       insert into public.beagu_postit_reactions(author_uid,target_type,target_id,kind)
@@ -139,7 +152,7 @@ begin
     -- One report hides the item from that reporter immediately. Three distinct
     -- reports hide globally pending manual review, irrespective of likes.
     if v_reports>=3 then
-      update public.beagu_postit_posts set status='hidden' where id=p_target_id;
+      update public.beagu_postit_posts set status='school_hidden' where id=p_target_id;
     end if;
     return jsonb_build_object('likes',v_likes,'reported',p_action='report','hidden',v_reports>=3);
   end if;
