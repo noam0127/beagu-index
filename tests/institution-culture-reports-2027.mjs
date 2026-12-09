@@ -323,4 +323,19 @@ assert.ok(sejongFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지
 assert.ok(sejongFiscal.sections.find(s=>s.heading==='공식 재원 근거와 지원 수요 연결').provenance.some(p=>p.sourceRefs.includes('F16')));
 assert.ok(fiscalSchools.filter(r=>r.region==='세종').every(r=>r.improvementPlan.fiscalContext.schoolAllocation===null&&r.improvementPlan.fiscalContext.eligibilityStatus==='not-verified'&&!JSON.stringify(r.improvementPlan.fiscalContext).includes('amountEok')));
 
+// PROJECT_RATIONALE_CONTRACT
+for(const r of built.reports){
+ const z=r.projectRationale;assert.equal(z.validationStatus,'independent-validation-required');assert.equal(z.effectEstimate,null);assert.equal(z.schoolLegalFinding,null);
+ assert.ok(z.entries.every(e=>e.sourceRefs.length&&e.sourceRefs.every(id=>r.numericProvenance.catalog[id])));
+ const sec=r.sections.find(s=>s.heading==='배구지수의 연구 정당성과 공개 책임');
+ assert.deepEqual(sec.body,z.entries.map(e=>e.text));
+ assert.ok(sec.provenance.every((p,i)=>JSON.stringify(p.sourceRefs)===JSON.stringify(z.entries[i].sourceRefs)&&p.kind===z.entries[i].kind));
+ assert.ok(z.sourceRefs.includes('PS1')&&z.sourceRefs.includes('PS6')&&z.sourceRefs.includes('LR4'));
+ if(r.level==='school'){assert.deepEqual(z,r.improvementPlan.projectRationale);assert.equal(z.lawScope,r.region==='재외한국학교'?'local-law-unverified':'domestic-reference-not-legal-opinion');if(r.region==='재외한국학교')assert.ok(!z.sourceRefs.includes('LR1')&&!z.sourceRefs.includes('LR2'));}
+ else{const c=r.bottomUpActionSummary.rationaleCoverage;assert.equal(c.linkedSchools,r.bottomUpActionSummary.schools);assert.equal(c.domesticReferences+c.overseasReviewPending,c.linkedSchools);assert.equal(c.verifiedEffects,null);assert.equal(c.legalViolationCount,null);}
+}
+for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
+ const h=html(r),z=r.projectRationale;assert.ok(z.entries.every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
+}
+
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');

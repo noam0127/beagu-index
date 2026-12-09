@@ -67,6 +67,174 @@ const improvementSources=[
  {label:"OECD (2018), Responsive School Systems, chapter 3 — 학교 간 자발적 자원 공유 및 지역별 지원",url:"https://www.oecd.org/en/publications/responsive-school-systems_9789264306707-en/full-report/component-8.html"},
  {label:"교육부 학교생활기록부 종합지원포털, 초·중등교육법 제20조의2·제35조 (2026.10.29 시행본)",url:"https://star.moe.go.kr/web/contents/m20101.do?id=132534&schM=view"}
 ];
+
+// Research justification of BAEGUINDEX itself, not diagnoses or proof of efficacy.
+const projectRationaleSources={
+  "PS1": {
+    "label": "Edmondson, A. (1999), Psychological Safety and Learning Behavior in Work Teams",
+    "url": "https://doi.org/10.2307/2666999",
+    "dataset": "Administrative Science Quarterly 44(2), 팀 심리적 안전감과 학습행동",
+    "version": "1999 / 2026-12-09 초록 확인",
+    "method": "한 제조기업 51개 작업팀의 다방법 현장연구. 연구 분모=51팀; 개인 응답수 및 효과의 분자·비교집단 세부정보는 확인한 초록에 미제공.",
+    "limit": "일반 조직 연구이며 한국 초등학교 또는 배구지수의 개입효과 검증 아님."
+  },
+  "PS2": {
+    "label": "Morrison, E. W. (2023), Employee Voice and Silence: Taking Stock a Decade Later",
+    "url": "https://doi.org/10.1146/annurev-orgpsych-120920-054654",
+    "dataset": "Annual Review of Organizational Psychology and Organizational Behavior 10, 79–107",
+    "version": "2023 / 2026-12-09 초록 확인",
+    "method": "직원 발언과 침묵의 선행요인 및 개인·조직 결과에 관한 문헌 종합; 정확 포함연구 수·분자·분모는 확인한 초록에 미제공.",
+    "limit": "침묵의 이유는 다양하며 미참여를 두려움 또는 나쁜 문화로 분류하지 않음. 배구지수 익명 설문이 발언을 늘린다는 직접 실증 아님."
+  },
+  "PS3": {
+    "label": "Colquitt et al. (2001), Justice at the Millennium",
+    "url": "https://doi.org/10.1037/0021-9010.86.3.425",
+    "dataset": "Journal of Applied Psychology 86(3), 조직공정성 메타분석",
+    "version": "2001 / 2026-12-09 초록 확인",
+    "method": "조직공정성 연구 183편 메타분석; 연구 분모=183편, 통합 개인수 및 효과크기별 세부 분모는 확인한 초록에 미제공.",
+    "limit": "분배·절차·대인·정보 공정성의 연관성을 배구지수 점수의 타당성 또는 학교 간 서열의 근거로 사용하지 않음."
+  },
+  "PS4": {
+    "label": "Deci & Ryan (2000), The What and Why of Goal Pursuits",
+    "url": "https://doi.org/10.1207/S15327965PLI1104_01",
+    "dataset": "Psychological Inquiry 11(4), 자기결정성이론",
+    "version": "2000 / 2026-12-09 초록 확인",
+    "method": "자율성·유능감·관계성에 관한 이론 및 선행연구 논의; 단일 조사 표본·분자·분모 해당 없음.",
+    "limit": "자발적 참여 설계의 이론적 근거일 뿐 참여 인센티브·공개 방식의 효과 검증 아님."
+  },
+  "PS5": {
+    "label": "Bakker & Demerouti (2017), Job Demands-Resources Theory: Taking Stock and Looking Forward",
+    "url": "https://doi.org/10.1037/ocp0000056",
+    "dataset": "Journal of Occupational Health Psychology 22(3), 직무요구-자원 이론 검토",
+    "version": "2017 / 2026-12-09 초록 확인",
+    "method": "이론 발전과 경험연구에 관한 종설; 고정된 단일 연구표본·분자·분모 해당 없음.",
+    "limit": "업무부담 및 지원 여건의 조직적 이해를 돕는 이론. 개별 교사의 소진·정신건강 진단 또는 배구지수의 효과크기 아님."
+  },
+  "PS6": {
+    "label": "OECD (2025), TALIS 2024: Teacher Leadership and Autonomy",
+    "url": "https://www.oecd.org/en/publications/2025/10/results-from-talis-2024_28fbde1d/full-report/teacher-leadership-and-autonomy_24a4b36d.html",
+    "dataset": "TALIS 2024 교사 리더십과 자율성 장",
+    "version": "2024 조사 / 2025 발행 / 2026-12-09 확인",
+    "method": "국제 교사 자기보고 조사에서 학교 의사결정 참여 기회 등을 조사; 여기서는 측정영역만 참고하며 해당 비교별 분자·분모를 전재하지 않음.",
+    "limit": "국가·학교급·표본 설계가 배구지수와 다르며 배구지수의 대표성 또는 문항 동등성을 자동 보장하지 않음."
+  },
+  "LR1": {
+    "label": "초·중등교육법 제36·37조",
+    "url": "https://www.law.go.kr/법령/초ㆍ중등교육법/제31조",
+    "dataset": "학교민원 처리계획 및 접수·처리",
+    "version": "법률 제21659호 / 2026-11-20 시행본 / 2026-12-09 확인",
+    "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
+    "limit": "학교 및 관할청 대응기구, 교육부·교육감 계획 수립, 조직·인력 확보 노력 의무와 학교장의 지원 요청권을 구분. 민간 지수 운영의 법정 권한이나 개별 학교 위법 판단 근거 아님."
+  },
+  "LR2": {
+    "label": "교원지위법 제20조",
+    "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029092011",
+    "dataset": "피해교원 보호조치",
+    "version": "법률 제21717호 / 2026-12-03 시행본 / 2026-12-09 확인",
+    "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
+    "limit": "교육활동 침해 사실 인지 등 법정 요건이 있는 경우의 보호 의무. 설문 인식만으로 해당 사건 발생 및 법 위반 판단 금지."
+  },
+  "LR3": {
+    "label": "개인정보 보호법 제28조의2",
+    "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029334887",
+    "dataset": "가명정보 처리 및 제공",
+    "version": "법률 제21445호 / 2026-09-11 시행본 / 2026-12-09 확인",
+    "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
+    "limit": "연구 목적 가명처리와 공개 제공의 적법성은 별개. 가명정보를 완전 익명으로 간주하거나 연구 목적만으로 제한 없는 공개를 정당화하지 않음."
+  },
+  "LR4": {
+    "label": "개인정보 보호법 제58조의2",
+    "url": "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1034292489",
+    "dataset": "개인을 알아볼 수 없는 정보의 적용 제외",
+    "version": "법률 제21445호 / 2026-09-11 시행본 / 2026-12-09 확인",
+    "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
+    "limit": "다른 정보와 결합할 때의 재식별 가능성도 검토해야 함. 학교명 집계 또는 표본수 기준 충족만으로 익명성·적법성 확정 금지."
+  },
+  "LR5": {
+    "label": "형법 제307·310조",
+    "url": "https://www.law.go.kr/LSW/lsLinkProc.do?chrClsCd=010202&joLnkStr=%EC%A0%9C307%EC%A1%B0+%EB%82%B4%EC%A7%80+%EC%A0%9C312%EC%A1%B0&joNo=030700000%5E030800000%5E030900000%5E031000000%5E031100000%5E031200000&lsId=001692&lsNm=%ED%98%95%EB%B2%95&mode=2",
+    "dataset": "명예훼손 및 위법성 조각",
+    "version": "법률 제22007호 / 2026-10-02 시행본 / 2026-12-09 확인",
+    "method": "공식 조문 대조; 조사 표본·분자·분모·비교집단 해당 없음.",
+    "limit": "공익 목적 표명만으로 면책되는 것은 아님. 사실성·표현·개인 특정 가능성·공개 필요성의 사안별 검토 필요."
+  }
+};
+const projectRationaleEntries=[
+  {
+    "id": "voice",
+    "kind": "research-reference",
+    "sourceRefs": [
+      "PS1",
+      "PS2"
+    ],
+    "text": "심리적 안전감과 조직침묵: 구성원이 불이익을 우려하거나 발언의 효과를 기대하지 못하면 문제를 말하지 않을 수 있습니다. 안전한 발언 기회를 제공하는 것이 배구지수의 연구 목적입니다. 무응답은 문제 없음도, 침묵의 원인도 증명하지 않습니다."
+  },
+  {
+    "id": "justice",
+    "kind": "research-reference",
+    "sourceRefs": [
+      "PS3"
+    ],
+    "text": "조직공정성: 업무 배분뿐 아니라 의사결정 절차, 존중, 설명의 충분성을 구분해 살펴야 합니다. 배구지수는 학교의 좋은 점과 개선점을 함께 확인하는 공정한 환류 도구를 지향합니다."
+  },
+  {
+    "id": "autonomy",
+    "kind": "research-reference",
+    "sourceRefs": [
+      "PS4",
+      "PS6"
+    ],
+    "text": "자기결정성과 교사 자율성: 자율성·유능감·관계성을 지원하는 조직환경은 중요한 연구 주제입니다. 참여와 공개는 자발성을 보장하고 교직원의 의사결정 참여 기회를 살피되 특정 응답을 유도하거나 강요하지 않습니다."
+  },
+  {
+    "id": "resources",
+    "kind": "research-reference",
+    "sourceRefs": [
+      "PS5"
+    ],
+    "text": "직무요구-자원 이론: 과도한 업무·갈등뿐 아니라 지원 인력·자율성·동료 협력을 함께 살펴야 합니다. 개인의 인내나 적응을 요구하기보다 조직 차원의 지원을 모색하는 이론적 근거이며 정신건강 진단은 아닙니다."
+  },
+  {
+    "id": "privacy",
+    "kind": "legal-reference",
+    "sourceRefs": [
+      "LR3",
+      "LR4",
+      "LR5"
+    ],
+    "text": "공개 정당성의 조건: 연구의 공익성은 무제한 공개를 허용하지 않습니다. 가명정보와 실질적으로 개인을 알아볼 수 없는 정보는 구별하며, 재식별 위험·사실성·명예 보호·정정과 철회 반영을 확인합니다. 공익 목적만으로 면책을 보장하지 않습니다."
+  },
+  {
+    "id": "limits",
+    "kind": "proposal",
+    "sourceRefs": [
+      "E",
+      "PS1",
+      "PS2",
+      "PS3",
+      "PS4",
+      "PS5",
+      "PS6"
+    ],
+    "text": "검증의 한계와 발행 책임: 이론적 필요성과 배구지수 자체의 측정 타당성·대표성·개선 효과는 별개입니다. 배구지수는 민간 자체 발행 주체이며 사업 이해관계를 공개하고, 독립 검증·자발적 익명 참여·자료 보호·정정 절차를 전제로 개선을 제안합니다. 효과 및 개별 학교 실측은 추가 검증 전 보류합니다."
+  }
+];
+const projectDomesticLegal={"id":"public-duty","kind":"legal-reference","sourceRefs":["LR1","LR2"],"text":"공공정책과의 관련성: 현행 초·중등교육법 제36·37조의 민원 처리 지원계획·대응기구와 교원지위법 제20조의 요건 충족 시 피해교원 보호는 현장 지원의 법적 근거입니다. 배구지수는 법정 조사·감사·판정기관이 아니며, 개별 학교의 위법 여부나 특정 사업의 수혜 자격을 설문으로 확정하지 않습니다."};
+const projectOverseasLegal={"id":"public-duty","kind":"proposal","sourceRefs":["E"],"text":"재외학교의 법적 적용 범위는 현지 법령과 운영주체에 따라 별도로 확인합니다. 배구지수의 연구 목적은 법적 권한이나 개별 학교의 적법성을 보장하지 않습니다."};
+const projectRationaleRoles={
+  "school": "학교에서는 참여 여부와 응답에 따른 불이익 금지, 안전한 의견수렴 및 처리 결과 안내를 제안합니다. 익명 의견 제출 기회와 실제 환류 여부를 별도 측정하며 학교별 결과는 충분한 공개 근거 없이는 보류합니다.",
+  "office": "교육지원청에서는 학교별 확인 과제를 지원 경로로 연결하고, 미해결 요청의 처리 과정과 결과를 점검할 것을 제안합니다. 발언이 많은 학교를 불리하게 평가하거나 낮은 참여를 문제학교로 분류하지 않습니다.",
+  "province": "교육청에서는 학교별 자원·절차·지원 격차를 확인하고 독립된 익명 연구와 비징벌적 환류를 지원할 것을 제안합니다. 지수를 인사 평가나 서열화의 단독 근거로 사용하지 않습니다.",
+  "ministry": "교육부에는 공개 경쟁과 독립 연구를 통한 국책 시범사업을 제안합니다. 내용·구성·준거 타당도, 연도·지역별 측정동등성, 비응답 편향, 개입 전후 변화 및 개인정보 보호를 사전 등록한 기준으로 별도 검증하며 특정 사업자 채택을 전제하지 않습니다.",
+  "national": "국가 차원에서는 교직문화 개선을 민주적 발언·교사의 존엄·공정한 지원의 공공과제로 검토하되, 배구지수의 전국 대표성 및 정책 효과는 독립적인 비교 평가와 재현 연구로 확인할 것을 제안합니다."
+};
+export function buildProjectRationale(level,region){
+ const overseas=region==="재외한국학교";
+ const role=projectRationaleRoles[level];if(!role)throw Error("RATIONALE_LEVEL_INVALID");
+ const entries=[...projectRationaleEntries,overseas?projectOverseasLegal:projectDomesticLegal,{id:"application",kind:"proposal",sourceRefs:["E","PS2","PS4","PS6"],text:role}];
+ return {schema:"beagu.project-rationale.v1",scope:"theoretical-and-conditional-public-interest-rationale",level,lawScope:overseas?"local-law-unverified":"domestic-reference-not-legal-opinion",validationStatus:"independent-validation-required",effectEstimate:null,schoolLegalFinding:null,entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
+}
+
 const taskLabels={protection:"교육활동 보호 절차",smallWork:"소규모 공동·순회 행정",compactWork:"중소규모 겸임·대체업무",midWork:"중규모 업무분장·학년협의",largeWork:"대규모 공문·민원 분산",unknownWork:"기초 인력·업무현황 확인",overseasWork:"재외학교 운영·지원체계",voiceFresh:"교직원 의견 반영·정례 기록",voiceGap:"최근 기록 보강·의견 반영",voiceMissing:"최초 확인 가능한 기록·의견 반영"};
 
 // Versioned question-to-action crosswalk uses only already-public national research summaries.
@@ -521,11 +689,13 @@ export function buildSchoolActionPlan(s){
  return {schema:"beagu.school-action-register.v1",schoolCode:s.id,scope:"public-context-and-proposed-checks",evidenceState,recordStatus,schoolQuestionEvidence:"not-connected",schoolFacts:{students:s.students,certifiedTeachers:s.teachers,recordYears:s.years},tasks};
 }
 export function aggregateSchoolActionPlans(xs,planIndex){
- const seen=new Set(),byTask=new Map(),byQuestion=new Map();let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
+ const seen=new Set(),byTask=new Map(),byQuestion=new Map();const rationaleCoverage={linkedSchools:0,domesticReferences:0,overseasReviewPending:0,verifiedEffects:null,legalViolationCount:null};let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
  for(const s of xs){
   if(seen.has(s.id))throw Error("DUPLICATE_CHILD_SCHOOL");seen.add(s.id);
   const plan=planIndex.get(s.id);
   if(!plan||plan.schoolCode!==s.id)throw Error("MISSING_CHILD_ACTION_PLAN");
+  const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
+  rationaleCoverage.linkedSchools++;rationaleCoverage[s.region==="재외한국학교"?"overseasReviewPending":"domesticReferences"]++;
   if(plan.recordStatus==="record-unconfirmed")recordUnconfirmed++;
   if(plan.recordStatus!=="recent-record-confirmed")recentUnconfirmed++;
   if(plan.schoolQuestionEvidence==="not-connected")questionEvidenceUnavailable++;
@@ -554,7 +724,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
    }
   }
  }
- return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,structureCoverage,readinessCoverage,fiscalCoverage,priorityPlanning:{protocolSchools:seen.size,unassessedSchools:seen.size,assessedSchools:0,actualUrgentSchools:null,actualSupportGapSchools:null,scope:"학교별 조건부 대응계획의 연결 범위; 실제 긴급 사건 및 지원 공백 집계 아님"},resourcePlanning:{plannedSchools:seen.size,measuredSchools:0,estimatedHours:null,estimatedBudget:null,status:"unmeasured",scope:"하위 학교의 자원 산정 계획만 집계; 실측 지원시간·확정 예산·필요 인력 합계 아님"},questionCoverage:[...byQuestion.values()].sort((a,b)=>a.id.localeCompare(b.id)),actionGroups:[...byTask].sort((a,b)=>b[1].schools-a[1].schools||a[0].localeCompare(b[0])).map(([id,g])=>({id,title:taskLabels[id],...g}))};
+ return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,structureCoverage,readinessCoverage,fiscalCoverage,rationaleCoverage,priorityPlanning:{protocolSchools:seen.size,unassessedSchools:seen.size,assessedSchools:0,actualUrgentSchools:null,actualSupportGapSchools:null,scope:"학교별 조건부 대응계획의 연결 범위; 실제 긴급 사건 및 지원 공백 집계 아님"},resourcePlanning:{plannedSchools:seen.size,measuredSchools:0,estimatedHours:null,estimatedBudget:null,status:"unmeasured",scope:"하위 학교의 자원 산정 계획만 집계; 실측 지원시간·확정 예산·필요 인력 합계 아님"},questionCoverage:[...byQuestion.values()].sort((a,b)=>a.id.localeCompare(b.id)),actionGroups:[...byTask].sort((a,b)=>b[1].schools-a[1].schools||a[0].localeCompare(b[0])).map(([id,g])=>({id,title:taskLabels[id],...g}))};
 }
 
 
@@ -579,7 +749,7 @@ export function attachNumericProvenance(report,inputs){
   G:item("전남광주통합특별시교육청 조직 및 조례","https://www.law.go.kr/ordinInfoP.do?ordinSeq=2176285","공식 행정기구 설치 조례 및 조직도","2026-10-01 시행 조례","과거 17개 비교지역과 법정 교육청의 범위 구분","현재 개별 학교 관할은 별도 확인."),
   K:item("경기도교육청 양주·하남교육지원청 개청 계획","https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10102&nttSn=2379492&searchAt1=&searchValue1=","경기도교육청 발표","2026-10-29","2027년 개청 계획을 인용","실제 개청·관할 변경 완료를 의미하지 않음.")
  };
- for(const [id,x] of Object.entries(fiscalSources))catalog[id]=item(x.label,x.url,x.dataset,x.version,x.method,x.limit);
+ for(const [id,x] of Object.entries({...fiscalSources,...projectRationaleSources}))catalog[id]=item(x.label,x.url,x.dataset,x.version,x.method,x.limit);
  for(const [i,x] of improvementSources.entries())catalog["M"+(i+1)]=item(x.label,x.url,"외부 연구·조직개선 방법론","해당 원문 발행정보 참조","개선 확인 질문·실행대장·평가 구조 참고","대상 학교의 실측값 또는 외부 효과크기 전용 아님.");
  catalog.M3=item(improvementSources[2].label,improvementSources[2].url,"HSE Management Standards, Step 4","발행일 미제공 / 2026-12-09 원문 확인","방법론 지침: 우선순위, 담당, 자원, 현실적 시한과 평가·환류. 조사 표본·효과크기 해당 없음.","영국 직무 스트레스 관리 지침이며 국내 학교의 실측 또는 법정 기준 아님.");
  catalog.M9=item(improvementSources[8].label,improvementSources[8].url,"초·중등교육법 제20조의2 및 제35조","법률 제21580호 / 2026-10-29 시행본 / 2026-12-09 확인","법령 원문: 긴급 안전 상황의 방어·보호, 보고 및 교육감 지원, 학교민원 대응의 근거. 조사 표본·분자·분모 해당 없음.","구체적 조치의 적법성은 해당 사안과 최신 법령·하위 지침 확인 필요. 보고서가 사건 발생·위법 여부를 판단하지 않으며 재외학교에 국내 절차를 일률 적용하지 않음.");
@@ -591,6 +761,8 @@ export function attachNumericProvenance(report,inputs){
  const evidence=(p)=>p.includes("방법:")?refs(["T"],"research-reference","해당 분석 ID·기간·표본·산식에 따른 원문 요약."):refs(["X"],"research-reference","2025년 해당 문항 비교의 유효 건수 중 만족도 4~5점 비율.");
  const propose=(ids=["E"])=>refs(ids,"proposal","실행 목표·확인 기준·권고이며 실측 결과가 아님.");
  const fixed={
+  "배구지수의 연구 정당성과 공개 책임":p=>{const q=report.projectRationale?.entries.find(e=>e.text===p);if(!q||!q.sourceRefs.length)throw Error("RATIONALE_PROVENANCE_MISSING");return refs(q.sourceRefs,q.kind,"연구·법령의 적용 범위와 한계는 출처 메타데이터에 명시; 개별 학교 실측 및 배구지수 효과 검증 아님.");},
+  "하위 학교 연구 근거 연결 범위":()=>refs(["D","A","E"],"derived-proposal-count","고유 학교코드별 연구·법률 검토 계획 연결 수; 실제 법률 위반 또는 효과를 측정하지 않음."),
   "2027학년도 개선 목표":()=>propose(),
   "2027학년도 실행 일정과 환류":()=>propose(),
   "2027년 배구지수와 함께 지속적으로 기록하기":()=>propose(),
@@ -641,6 +813,7 @@ export function attachNumericProvenance(report,inputs){
   s.provenance=s.body.map(p=>{const a=rule(p);for(const id of a.sourceRefs){if(!catalog[id])throw Error("UNKNOWN_SOURCE "+id);used.add(id)}return a});
  }
  const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.structureEvidence":["B","P","E"],"improvementPlan.readinessEvidence":["D","B","P","E"],"improvementPlan.supportResourcePlan":["B","E","M8"],"improvementPlan.fiscalContext":report.improvementPlan.fiscalContext.sourceRefs,"improvementPlan.priorityProtocol":report.region==="재외한국학교"?["E","M3"]:["E","M3","M9"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","P","X","E","M8","M3","M9","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],...(report.fiscalProposal?{fiscalProposal:[...new Set([report.fiscalProposal.sourceRef,report.fiscalProposal.statusRef])]}:{})})};
+ if(report.projectRationale){fieldSources.projectRationale=report.projectRationale.sourceRefs; if(report.level!=="school")fieldSources["bottomUpActionSummary.rationaleCoverage"]=["D","A","E"];}
  for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
  report.numericProvenance={schema:"beagu.numeric-provenance.v1",fieldSources,catalog:Object.fromEntries([...used].sort().map(id=>[id,catalog[id]])),policy:"본문의 문단별 출처 ID와 아래 원자료·버전·산식·한계를 함께 읽어야 합니다. 제안 일정/목표와 실측 수치를 구분합니다."};
  return report;
@@ -700,6 +873,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  };
  const attachBottomUp=(r,xs)=>{
   const a=aggregateSchoolActionPlans(xs,schoolActionIndex);r.bottomUpActionSummary=a;r.sources.push(...improvementSources);
+  r.sections.push(section("하위 학교 연구 근거 연결 범위","학교 "+fmt(a.schools)+"개교 중 연구 정당성 확인 틀 연결 "+fmt(a.rationaleCoverage.linkedSchools)+"개교, 국내 법령 참고 "+fmt(a.rationaleCoverage.domesticReferences)+"개교, 재외 법률 적용 별도 검토 "+fmt(a.rationaleCoverage.overseasReviewPending)+"개교. 이는 확인 계획의 범위이지 법 위반 또는 효과의 실측이 아닙니다."));
   const c=a.structureCoverage,ready=a.readinessCoverage,res=a.resourcePlanning,priority=a.priorityPlanning,fiscal=a.fiscalCoverage;
   const regionBudget=r.level==="province"?fiscalRegistry.find(x=>x.region===r.region&&fiscal.regionalKeys.includes(x.region)):null;
   const fiscalBody=["현재 하위 학교 "+fmt(a.schools)+"개교 중 지역 본예산 제출안 참고 경로 연결 "+fmt(fiscal.referenceSchools)+"개교, 지역 세부 원문 미연결 "+fmt(fiscal.unlinkedSchools)+"개교, 재외 별도 확인 "+fmt(fiscal.overseasSchools)+"개교. 학교별 배정액 검증 "+fmt(fiscal.schoolAllocationVerified)+"개교(자료 연결 범위, 실제 배정 없음이 아님).",
@@ -734,6 +908,7 @@ export function buildReports(directory,history,basics,research,regional,historic
   const readiness=buildSchoolReadinessEvidence(s,benchmark.approvedYears(s));plan.readinessEvidence=readiness;
   const resources=buildSupportResourcePlan(s,readiness);plan.supportResourcePlan=resources;
   const fiscal=buildSchoolFiscalContext(s);plan.fiscalContext=fiscal;
+  plan.projectRationale=buildProjectRationale("school",s.region);schoolReport.projectRationale=plan.projectRationale;
   schoolReport.sections.push(section("공식 지원재원 확인 범위",schoolFiscalParagraphs(fiscal)));
   const priority=buildSchoolPriorityProtocol(s,plan);plan.priorityProtocol=priority;
   schoolReport.sections.splice(0,0,section("긴급성·중요도에 따른 조건부 대응",["현재 판단 보류: "+priority.basis+(s.region==="재외한국학교"?" 현지 법령을 따릅니다.":""),...priority.stages.map(p=>p.condition+" → "+p.response+" 담당: "+p.owner+"."),"평가 제안: "+priority.metric+". 기초선 미제공; 분모 0 또는 소수 집단이면 공개 보류. "+priority.privacy+(s.region==="재외한국학교"?" 현지 기준 확인.":"")]));
@@ -769,7 +944,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
- for(const r of reports)attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});
+ for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});}
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
