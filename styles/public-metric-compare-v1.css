@@ -1,0 +1,19 @@
+/* #596 compact, isolated comparison dialog */
+.beagu-metric-link{font:inherit;color:inherit;background:transparent;border:0;padding:4px 0;cursor:pointer;text-align:left;min-height:32px;white-space:normal}
+.beagu-metric-link::after{content:' ›';font-weight:400;opacity:.65}
+.beagu-metric-link:focus-visible,.beagu-metric-dialog :is(button,a,input,select):focus-visible{outline:2px solid #246b98;outline-offset:2px}
+.beagu-metric-dialog{box-sizing:border-box;width:min(96vw,680px);max-height:88vh;max-height:88dvh;border:1px solid #d5dce4;border-radius:18px;padding:16px;color:#172d42;background:#fff;overflow:auto;overscroll-behavior:contain;font:inherit}
+.beagu-metric-dialog::backdrop{background:rgba(15,23,42,.48)}
+.beagu-metric-dialog :is(.metric-header,.metric-controls){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.beagu-metric-dialog .metric-header{justify-content:space-between}
+.beagu-metric-dialog h2{font-size:19px;line-height:1.4;margin:0;flex:1}
+.beagu-metric-dialog .metric-note{font-size:12px;line-height:1.6;color:#536678;overflow-wrap:anywhere}
+.beagu-metric-dialog .metric-summary{font-weight:600;font-size:14px}
+.beagu-metric-dialog :is(button,select,input){font:inherit;color:inherit;border:1px solid #d5dce4;border-radius:8px;background:#fff;padding:8px;min-height:44px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.beagu-metric-dialog button{background:#f6f8fa;cursor:pointer}
+.beagu-metric-dialog .metric-list{list-style:none;margin:12px 0;padding:0}
+.beagu-metric-dialog .metric-list li{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid #e6ebef;padding:5px 0;overflow-wrap:anywhere}
+.beagu-metric-dialog .metric-list .metric-selected{background:#edf4f8}
+.beagu-metric-dialog .metric-list a{color:#234c68;display:inline-flex;align-items:center;min-height:44px;padding:3px 6px;text-decoration:underline}
+.beagu-metric-dialog .metric-value{font-size:13px;flex-shrink:0;text-align:right}
+@media(max-width:420px){.beagu-metric-dialog{padding:12px}.beagu-metric-dialog .metric-list li{gap:5px}.beagu-metric-dialog .metric-value{font-size:12px}.beagu-metric-dialog h2{font-size:17px}}

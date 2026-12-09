@@ -4804,6 +4804,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 216,
+      "version": "v1.34.14.02",
+      "name": "비교를 잇는 코트",
+      "scope": "비교를 잇는 코트 · 2026 공개 기본정보 4종 학교·교육지원청·교육청·전국 비교 · 주소 기준 행정구역 별도 시범 비교 · 기존 권한과 지역 슬로건 유지",
+      "scope_type": "public-school-metric-comparison",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0596-public-v1341402",
+      "baseline_sha": "ee189812d9184b8186dbdb4c9271483ea96c9f9e",
+      "dependencies": [
+        "v1.34.14.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.14.01",
-  "name": "지역을 이해하는 코트",
-  "summary": "지역을 이해하는 코트 · 근거에 연결된 시도별 대표 한 줄 특징과 교육청 슬로건 병기 · 참여통계 해당 지역 특징으로 바로 연결",
-  "branch": "release/central-0607-v1341401",
+  "version": "v1.34.14.02",
+  "name": "비교를 잇는 코트",
+  "summary": "비교를 잇는 코트 · 2026 공개 기본정보 4종 학교·교육지원청·교육청·전국 비교 · 주소 기준 행정구역 별도 시범 비교 · 기존 권한과 지역 슬로건 유지",
+  "branch": "release/central-0596-public-v1341402",
   "baseline": {
-    "version": "v1.34.13.02",
-    "sha": "12d8211bfd0cf8da670e6c67f26acb71e20587b7"
+    "version": "v1.34.14.01",
+    "sha": "ee189812d9184b8186dbdb4c9271483ea96c9f9e"
   },
-  "scope_type": "regional-stories-search-preview",
+  "scope_type": "public-school-metric-comparison",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
