@@ -17,7 +17,8 @@
       "end_exclusive": "2026-07-01",
       "status": "OFFICIAL_VERIFIED",
       "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
-      "checked_at": "2026-12-09"
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
     },
     {
       "id": "gw-governor-40",
@@ -29,7 +30,8 @@
       "end_exclusive": null,
       "status": "OFFICIAL_VERIFIED",
       "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
-      "checked_at": "2026-12-09"
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
     }
   ],
   "affiliations": [],
