@@ -563,3 +563,23 @@ for(const level of ['school','office','province','ministry','national']){
  const h=html(built.reports.find(r=>r.level===level));
  assert.ok(h.includes('참여 효용 평가 제안')&&h.includes('href="#source-DD4"')&&h.includes('보고서 PDF 저장'));
 }
+
+
+ // LONGITUDINAL_COMPARISON_PUBLIC_BOUNDARY
+ for(const r of built.reports){
+  const z=r.projectRationale,l=z.longitudinalComparison,s=r.sections.find(x=>x.heading==='배구지수의 연구 정당성과 공개 책임');
+  assert.equal(l.status,'withheld-pending-public-validation');
+  assert.equal(l.observedChange,null);assert.equal(l.analysisId,null);
+  assert.equal(l.approvedComparisons.length,0);
+  assert.equal(l.percentileDifferencePermitted,false);assert.equal(l.repeatRespondentChangePermitted,false);
+  assert.equal(l.outcomes.join(','),'school-satisfaction,intention-to-stay-current-school');
+  assert.ok(l.sourceRefs.every(id=>r.numericProvenance.catalog[id]?.method&&r.numericProvenance.catalog[id]?.limit));
+  assert.ok(z.entries.filter(e=>e.id.startsWith('time-comparison-')).length===3);
+  assert.ok(z.entries.filter(e=>e.id.startsWith('time-comparison-')).every(e=>s.body.includes(e.text)&&s.provenance[s.body.indexOf(e.text)].sourceRefs.includes('V4')));
+  assert.ok(r.numericProvenance.catalog.V4.version.includes('2016'));
+  if(r.level==='school')assert.equal(r.improvementPlan.projectRationale.longitudinalComparison,l);
+ }
+ for(const level of ['school','office','province','ministry','national']){
+  const r=built.reports.find(x=>x.level===level),h=html(r);
+  assert.ok(h.includes('연도 간 비교 보호')&&h.includes('href="#source-V4"')&&h.includes('보고서 PDF 저장'));
+ }

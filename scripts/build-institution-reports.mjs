@@ -70,6 +70,7 @@ const improvementSources=[
 
 // Research justification of BAEGUINDEX itself, not diagnoses or proof of efficacy.
 const projectRationaleSources={
+"V4":{"label":"Putnick & Bornstein (2016), Measurement invariance conventions and reporting","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5145197/","dataset":"Developmental Review 41, 71–90; DOI 10.1016/j.dr.2016.06.004","version":"2016 발행 / 문헌 검색 범위 2013년 5월~2014년 4월 / 2026-12-10 원문 확인","method":"심리학 문헌 126편의 동등성 검정 269건을 검토한 방법론 연구. 형태·부하량·절편·잔차 및 부분 동등성 검증 관행을 비교. 여기서는 검증 설계만 참고; 개별 검정 비율의 분자·분모 및 효과계수 미전재.","limit":"검토 대상은 배구지수 교원 자료가 아님. 순서형 문항, 반복 횡단면, 표본 구성 및 학교 군집은 별도 모형과 근거 필요. 동등성 확보만으로 대표성이나 인과효과를 입증하지 않음."},
 "PS7":{"label":"Bas & Tabancali (2020), Correlations between Teachers’ Personality, Psychological Safety Perception and Teacher Voice","url":"https://eric.ed.gov/?id=EJ1242431","dataset":"Eurasian Journal of Educational Research 85, 185–204, DOI 10.14689/ejer.2020.85.9","version":"2020 발행 / 조사연도 초록 미제공 / 2026-12-09 ERIC 초록 대조","method":"공립 초등학교 교사 475명 상관연구; 발언·심리적 안전감·성격 척도. 연구 표본 분모 475명; 결과별 분자·유효 분모·효과계수는 확인한 초록에 미제공.","limit":"긍정적 연관의 강도는 낮았음. 한국 초등학교 또는 배구지수의 인과효과·대표성·측정 타당도 증거 아님."},
 "PS8":{"label":"Zhou, Li & Feng (2026), Psychological safety and teacher voice behavior: Power distance orientation in Chinese schools","url":"https://doi.org/10.1016/j.actpsy.2026.106922","dataset":"Acta Psychologica 267, 106922","version":"2026년 7월 발행 / 조사연도 초록 미제공 / 2026-12-09 초록·논의 확인","method":"중국 난징·우한·시안·항저우 K-12 전임교사 대면 설문 402명, PLS-SEM 조절매개모형. 연구 분모 402명; 개별 비교별 분자·분모 미전재.","limit":"심리적 안전감과 개선제안·문제제기 발언의 연관성 및 권력거리 지향에 따른 차이. 자기보고 관찰자료로 인과·국내 학교 실측·배구지수 효과를 단정하지 않음."},
 "V1":{"label":"OECD, TALIS 2018 Technical Report, ch. 11: Validation of scales and construction of scale scores","url":"https://www.oecd.org/content/dam/oecd/en/about/programmes/edu/talis/talis2018supportmaterials/TALIS_2018_Technical_Report.pdf#page=206","dataset":"OECD TALIS 2018 기술보고서 11장, 인쇄면 205·215","version":"2018 조사 / 2019 장 표기, PDF 표제 2020 / 2026-12-09 해당 면 원문 확인","method":"다집단 측정동등성 검증의 방법론 참고; 여기서 조사 수치·표본·효과계수는 전재하지 않음. 분석별 분모는 원문 참조.","limit":"국제 교원조사 방법론을 참고할 뿐 배구지수에 동일 척도·기준·타당성이 존재함을 입증하지 않음."},
@@ -259,7 +260,8 @@ const projectValidationGates=[
     "id": "invariance",
     "sourceRefs": [
       "E",
-      "V1"
+      "V1",
+      "V4"
     ],
     "claim": "연도·지역별 점수 차이는 실제 문화 차이를 나타낸다",
     "check": "연도·지역·학교 규모별 공통 문항/척도/측정모형 대조, 형태·요인부하량·절편 또는 문턱 동등성 및 표본 충분성 검증",
@@ -319,6 +321,7 @@ const projectValidationGates=[
     "analysisId": null
   }
 ];
+const longitudinalComparisonEntries=[{"id":"time-comparison-scope","kind":"proposal","sourceRefs":["E","V1","V4","P"],"text":"연도 간 비교 보호: 같은 문항 이름이나 같은 점수 범위만으로 비교 가능성을 인정하지 않습니다. 연도별 문항 원문·응답 보기·대상·조사 방식·결측 정의·산식·공개 승인 및 분석판을 먼저 대조합니다. 각 연도의 백분위는 해당 연도 비교집단 내 상대 위치이며 서로 빼서 실제 교직문화 향상이나 하락을 산출하지 않습니다."},{"id":"time-comparison-scale","kind":"proposal","sourceRefs":["E","V1","V4"],"text":"다문항 척도는 형태·부하량·절편 또는 문턱 동등성을 단계별로 검증하고 부분 동등성은 고정 기준문항·완화한 제약·독립 재현을 함께 확인합니다. 잔차 동등성과 관측 합산점수의 비교 조건은 잠재평균 비교와 구별합니다. 단일 문항에 다문항 요인분석을 적용한 것으로 간주하지 않으며 문항·보기·분모의 실질적 대응을 따로 확인합니다."},{"id":"time-comparison-selection","kind":"proposal","sourceRefs":["E","V2","V3","V4"],"text":"동등성은 응답 집단의 대표성을 보장하지 않습니다. 동일 학교코드 연결, 학교 규모·지역·설립유형 구성, 연도별 유효 표본과 결측, 학교 내 군집 및 자발적 참여 편향을 별도로 점검합니다. 반복 횡단면은 동일 교직원의 변화가 아니며 만족도와 계속근무의향을 다른 지표로 유지합니다. 승인된 분석 ID·분모·방법·한계가 없으면 변화 판정을 보류합니다."}];
 const projectDomesticLegal={"id":"public-duty","kind":"legal-reference","sourceRefs":["LR1","LR2"],"text":"공공정책과의 관련성: 현행 초·중등교육법 제36·37조의 민원 처리 지원계획·대응기구와 교원지위법 제20조의 요건 충족 시 피해교원 보호는 현장 지원의 법적 근거입니다. 배구지수는 법정 조사·감사·판정기관이 아니며, 개별 학교의 위법 여부나 특정 사업의 수혜 자격을 설문으로 확정하지 않습니다."};
 const projectOverseasLegal={"id":"public-duty","kind":"proposal","sourceRefs":["E"],"text":"재외학교의 법적 적용 범위는 현지 법령과 운영주체에 따라 별도로 확인합니다. 배구지수의 연구 목적은 법적 권한이나 개별 학교의 적법성을 보장하지 않습니다."};
 const projectRationaleRoles={
@@ -331,8 +334,8 @@ const projectRationaleRoles={
 export function buildProjectRationale(level,region){
  const overseas=region==="재외한국학교";
  const role=projectRationaleRoles[level];if(!role)throw Error("RATIONALE_LEVEL_INVALID");
- const entries=[...projectRationaleEntries,projectSchoolVoiceEvidence,...projectValidationGates.map(g=>({id:'validate-'+g.id,kind:'proposal',sourceRefs:g.sourceRefs,text:'독립 검증 보류 — '+g.claim+': '+g.check+'. 판단 기준: '+g.decision+'. 현재 검증 결과 미연결.'})),overseas?projectOverseasLegal:projectDomesticLegal,{id:"application",kind:"proposal",sourceRefs:["E","PS2","PS4","PS6"],text:role}];
- return {schema:"beagu.project-rationale.v1",scope:"theoretical-and-conditional-public-interest-rationale",level,lawScope:overseas?"local-law-unverified":"domestic-reference-not-legal-opinion",validationStatus:"independent-validation-required",effectEstimate:null,schoolLegalFinding:null,validationGates:projectValidationGates.map(g=>({...g})),entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
+ const entries=[...projectRationaleEntries,projectSchoolVoiceEvidence,...longitudinalComparisonEntries,...projectValidationGates.map(g=>({id:'validate-'+g.id,kind:'proposal',sourceRefs:g.sourceRefs,text:'독립 검증 보류 — '+g.claim+': '+g.check+'. 판단 기준: '+g.decision+'. 현재 검증 결과 미연결.'})),overseas?projectOverseasLegal:projectDomesticLegal,{id:"application",kind:"proposal",sourceRefs:["E","PS2","PS4","PS6"],text:role}];
+ return {schema:"beagu.project-rationale.v1",scope:"theoretical-and-conditional-public-interest-rationale",level,lawScope:overseas?"local-law-unverified":"domestic-reference-not-legal-opinion",validationStatus:"independent-validation-required",effectEstimate:null,schoolLegalFinding:null,longitudinalComparison:{schema:"beagu.longitudinal-comparison.v1",status:"withheld-pending-public-validation",sourceRefs:["E","V1","V2","V3","V4","P"],observedChange:null,analysisId:null,approvedComparisons:[],outcomes:["school-satisfaction","intention-to-stay-current-school"],percentileDifferencePermitted:false,repeatRespondentChangePermitted:false,requiredEvidence:["item-wording-and-response-options","eligible-population-and-valid-denominator","measurement-model-and-anchor-items","sample-composition-and-clustering","public-approval-and-withdrawal-check","analysis-id-version-method-limitations"]},validationGates:projectValidationGates.map(g=>({...g})),entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
 }
 
 
@@ -1221,6 +1224,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   const f=deliberation.followup;if(!f||f.status!=="proposed-internal-process"||f.actualCaseCount!==null||f.actualClosureCount!==null||f.actualImplementationCount!==null||f.measures.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_FOLLOWUP_CHILD_INVALID");deliberationCoverage.followupPlanSchools++;
   const pe=deliberation.participationEvaluation;if(!pe||pe.level!=="school"||pe.status!=="proposal-unmeasured"||pe.observedEffect!==null||pe.phases.length!==3||pe.phases.some(p=>p.observation!==null))throw Error("PARTICIPATION_EVALUATION_CHILD_INVALID");deliberationCoverage.participationEvaluationPlanSchools++;
   const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
+  const lc=rationale.longitudinalComparison;if(!lc||lc.status!=="withheld-pending-public-validation"||lc.observedChange!==null||lc.analysisId!==null||lc.approvedComparisons.length!==0||lc.percentileDifferencePermitted!==false||lc.repeatRespondentChangePermitted!==false)throw Error("LONGITUDINAL_CHILD_INVALID");
   rationaleCoverage.linkedSchools++;rationaleCoverage[s.region==="재외한국학교"?"overseasReviewPending":"domesticReferences"]++;
   if(plan.recordStatus==="record-unconfirmed")recordUnconfirmed++;
   if(plan.recordStatus!=="recent-record-confirmed")recentUnconfirmed++;
