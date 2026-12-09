@@ -229,6 +229,10 @@ Object.assign(fiscalSources,{
  F6:{label:"강원특별자치도교육청 2027년도 예산안 보도자료",url:"https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=57684&key=m2611029338660",dataset:"강원교육비특별회계 예산안 / 교원 교육활동·학교문화 지원 문단",version:"2026-11-09 발표 / 2027회계연도 / 2026-12-09 원문 확인",method:"원문 억원·만원을 억원으로 환산(1억원=10,000만원). 1,800만원=0.18억원, 2억6천만원=2.6억원, 2억2천만원=2.2억원. 공식 세부사업 코드·분모·표본·비교집단 미제공 또는 해당 없음.",limit:"11월 11일 제출 예정 발표의 편성안. 콜센터·피해교원 지원은 복합 항목이며 전문적 학습공동체는 자발적 참여·의견반영 보장 여부의 실측이 아님. 학교 배정액·최종 의결액·집행액 미확인."},
  F7:{label:"강원도의회 예결특위 심사 일정 보도",url:"https://www.yna.co.kr/view/AKR20261204128300062",dataset:"연합뉴스 2026-12-06 강원도의회 예산 심사 기사",version:"2026-12-06 보도 / 2026-12-09 확인",method:"12월 7~9일 교육청 예산 심사 및 12월 11일 본회의 의결 예정이라는 보도 확인. 분모·표본 해당 없음.",limit:"언론 보도에 의한 일정 참고이며 공식 의결 결과가 아님."}
 });
+Object.assign(fiscalSources,{
+ F8:{label:"충청북도교육청 2027년도 예산안 보도자료",url:"https://www.cbe.go.kr/news/na/ntt/selectNttInfo.do?mi=10301&nttSn=1582150",dataset:"충북교육비특별회계 본예산 제출안 / 안심교육·상생책임교육",version:"2026-11-11 발표 / 2027회계연도 / 2026-12-09 원문 확인",method:"공식 발표 개별 항목의 억원 단위 직접 전사. 공식 세부사업 코드·초등 배정분 미제공; 조사 표본·분자·분모·비교집단 해당 없음.",limit:"제출안이며 교육위원회 수정 심사 이후 최종 의결액·집행액·학교별 자격 미확인. 농어촌학교교육활성화는 복합 목적 사업이며 교직문화 전용 예산 아님. 교육활동보호센터 상위 합계와 세부 항목 중복 합산 금지."},
+ F9:{label:"충청북도의회 교육위원회 2027년도 예산안 심사 보도자료",url:"https://www.council.chungbuk.kr/kr/pressBBSview.do?uid=130195",dataset:"제439회 정례회 교육위원회 심사 결과 및 후속 의사일정",version:"2026-12-03 발표 / 2026-12-09 확인",method:"교육위원회 심사 완료 및 본회의 의결 예정일을 원문으로 확인. 조사 표본·분자·분모·비교집단 해당 없음.",limit:"교육위원회 조정 결과는 본회의 확정 예산이 아니며 아래 개별 사업의 심사 후 금액은 미제공. 예결특위 이후 결과는 별도 검증 필요."}
+});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -249,6 +253,12 @@ const fiscalRegistry=[{
  {id:"GW-2027-WORK",sourceSection:"교원 교육활동·학교문화 지원 문단",name:"학교 행정업무 경감",amountEok:0.18,amountKind:"proposed-appropriation",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"원문 1,800만원을 0.18억원으로 환산; 학교별 지원시간이나 배정액 아님"},
  {id:"GW-2027-PLC",sourceSection:"교원 교육활동·학교문화 지원 문단",name:"학교 안팎 전문적 학습공동체 운영",amountEok:2.6,amountKind:"proposed-appropriation",questionRefs:["Q19","Q21"],officialProgramCode:null,scopeNote:"원문 2억6천만원을 2.6억원으로 환산; 교직원 의견반영·이견존중이나 참여 자율성의 실측은 아님"},
  {id:"GW-2027-AI-ADMIN",sourceSection:"교원 교육활동·학교문화 지원 문단",name:"AI 행정도우미 운영",amountEok:2.2,amountKind:"proposed-appropriation",questionRefs:["Q15"],officialProgramCode:null,scopeNote:"원문 2억2천만원을 2.2억원으로 환산; 실제 업무시간 절감·개인정보 보호 및 검토 부담을 별도 확인"}
+ ]},
+ {region:"충북",authority:"충청북도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-11",checkedAt:"2026-12-09",sourceRef:"F8",statusRef:"F9",decisionDate:"2026-12-15",decisionNote:"충북도의회 12월 3일 교육위원회 심사 완료 보도자료(개별 사업 조정액 미확인)",programs:[
+ {id:"CB-2027-VICTIM",sourceSection:"안심교육",name:"교육활동 침해 피해교원 지원",amountEok:5,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"교육활동보호센터 운영 상위 항목의 일부; 실제 학생 분리 공간·대체 인력 지원 여부와 신청 자격은 별도 확인"},
+ {id:"CB-2027-INSURANCE",sourceSection:"안심교육",name:"교원보호공제사업",amountEok:2,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"공제 보장 범위와 실제 지급·신청 자격 미확인"},
+ {id:"CB-2027-PROTECTION",sourceSection:"안심교육",name:"교권보호위원회 운영 및 교육활동보호",amountEok:6,amountKind:"bundled-proposal",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"복합 편성 항목; 실제 학교별 보호체계 작동의 증거 아님"},
+ {id:"CB-2027-RURAL",sourceSection:"상생·책임교육",name:"농어촌학교교육활성화",amountEok:39,amountKind:"bundled-proposal",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"인구감소지역교육지원 등을 포함하는 사업; 공동 지원 가능성의 확인 경로이며 업무경감 전용 예산 아님"}
  ]}];
 const fiscalRefsFor=regions=>[...new Set(fiscalRegistry.filter(x=>regions.includes(x.region)).flatMap(x=>[x.sourceRef,x.statusRef]))];
 export function buildSchoolFiscalContext(s){
