@@ -328,3 +328,16 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   }
 }
 console.log('PASS: scoped school clients preserve latest/history, reject stale responses, share only unfinished public reads, and initialize independently');
+
+// DEV-0612: verify new recommendation access rules and delayed responses in existing CI.
+{
+ const {default:testDiscovery}=await import('./school-discovery-v1.cjs');
+ const {readFileSync}=await import('node:fs');
+ console.log('PASS school discovery:',await testDiscovery(readFileSync(new URL('../js/school-discovery-v1.js',import.meta.url),'utf8')),'assertions');
+}
+
+{
+ const {default:testFeed}=await import('./today-school-feed-v1.cjs');
+ const {readFileSync}=await import('node:fs');
+ console.log('PASS today-school-feed:',await testFeed(readFileSync(new URL('../js/today-school-feed-v1.js',import.meta.url),'utf8')),'assertions');
+}

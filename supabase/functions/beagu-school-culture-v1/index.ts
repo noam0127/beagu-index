@@ -46,13 +46,39 @@ Deno.serve(async(req:Request)=>{
   const input=await req.text();if(input.length>1024)return send(origin,{error:'TOO_LARGE'},413);
   let body:any;try{body=JSON.parse(input)}catch{return send(origin,{error:'INVALID_JSON'},400)}
   const aggregate=body?.action==='aggregate'&&Object.keys(body).length===1;
-  if(!aggregate&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
+  const similar=body?.action==='similar'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
+  const similarCurrent=body?.action==='similar-current'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
+  if(!aggregate&&!similar&&!similarCurrent&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
      body.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||
      new Set(body.schoolIds).size!==body.schoolIds.length))
    return send(origin,{error:'INVALID_SCOPE'},400);
   const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+digest;
   releaseActor=actorOccupancy.acquire(actor);
   if(!releaseActor)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
+  if(similarCurrent){
+   if(!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
+   const {data,error}=await admin.rpc('beagu_discovery_current_v1',{p_token_sha256:digest,p_school_id:body.schoolId});
+   if(error)return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   const numeric=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+   if(data?.status!=='ready'||data.level!==2||data.schoolId!==body.schoolId||data.year!==2026||!numeric(data.target)||!Array.isArray(data.matches)||data.matches.length>5)return send(origin,{status:'source_unavailable'});
+   const seen=new Set([body.schoolId]);
+   const matches=data.matches.filter((v:any)=>{if(!v||typeof v.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(v.schoolId)||seen.has(v.schoolId)||!numeric(v.value))return false;seen.add(v.schoolId);return true;}).map((v:any)=>({schoolId:v.schoolId,value:v.value}));
+   return send(origin,{status:'ready',level:2,year:2026,schoolId:body.schoolId,target:data.target,matches});
+  }
+  if(similar){
+   if(!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
+   const {data,error}=await admin.rpc('beagu_discovery_mbti_candidates_v1',{p_token_sha256:digest,p_school_id:body.schoolId});
+   if(error)return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   if(data?.status!=='ready'||!Array.isArray(data.ids)||data.ids.length>19||!/^2026:[1-9]\d*:[1-9]\d*$/.test(data.edition))return send(origin,{status:'source_unavailable'});
+   const ids=[body.schoolId,...data.ids];
+   if(new Set(ids).size!==ids.length||!ids.every(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id)))return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   const result=await getEditedMbti({tokenHash:digest,schoolIds:ids,rpc:(name:string,args:Record<string,unknown>)=>admin.rpc(name,args)});
+   if(result?.status!=='ready'||result.level!==2||result.edition!==data.edition)return send(origin,{status:'source_unavailable'});
+   const anchor=result.values?.[body.schoolId];
+   if(anchor?.status!=='published')return send(origin,{status:'source_unavailable'});
+   const matches=ids.slice(1).filter(id=>result.values?.[id]?.status==='published'&&result.values[id].type===anchor.type).slice(0,5).map(id=>({schoolId:id,type:anchor.type}));
+   return send(origin,{status:'ready',level:2,schoolId:body.schoolId,edition:result.edition,type:anchor.type,matches});
+  }
   if(aggregate){
    if(Number(session.access_level)!==2||!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
    const {data,error}=await admin.rpc('beagu_2026_edited_mbti_read_r6e',{p_token_sha256:digest,p_ids:[]});
