@@ -1,0 +1,70 @@
+/* #596: dated public office/party jurisdiction data. Never infer a party from election results,
+ * infer a district from school names, or accept an unverified date. Public basics only.
+ * end_exclusive uses YYYY-MM-DD; checked_through is inclusive. */
+function createPublicOfficeIndex(snapshot, metrics) {
+  "use strict";
+  const roles=Object.freeze({national_member:"국회의원",province_head:"광역단체장",district_head:"기초단체장",province_member:"광역의원",district_member:"기초의원"});
+  const allRoles=new Set([...Object.keys(roles),"president","education_minister","national_education_member","assembly_education_member","superintendent","education_office_head"]);
+  const keys=new Set(["student_count","teacher_total","male_teacher_ratio","second_grade_teacher_ratio"]);
+  const nonempty=s=>typeof s==="string"&&s.trim()===s&&s.length>0;
+  const date=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+  const source=s=>typeof s==="string"&&/^https:\/\/[^\s]+$/.test(s);
+  const schoolId=s=>typeof s==="string"&&/^[A-Z0-9]{7}$/.test(s);
+  const inside=(d,r)=>r.start<=d&&(r.end_exclusive===null||d<r.end_exclusive);
+  const range=r=>date(r.start)&&(r.end_exclusive===null||date(r.end_exclusive)&&r.start<r.end_exclusive);
+  const overlap=(a,b)=>(a.end_exclusive===null||b.start<a.end_exclusive)&&(b.end_exclusive===null||a.start<b.end_exclusive);
+  const endWithin=(a,b)=>b.end_exclusive===null||a.end_exclusive!==null&&a.end_exclusive<=b.end_exclusive;
+  const fail=code=>{throw Error(code);};
+  if(snapshot?.schema_version!==1||!date(snapshot.checked_through)||snapshot.scope!=="PILOT_PARTIAL"||!Array.isArray(snapshot.terms)||!Array.isArray(snapshot.affiliations)||!Array.isArray(snapshot.boundaries))fail("INVALID_OFFICE_SNAPSHOT");
+  const through=snapshot.checked_through,terms=new Map(),bySeat=new Map(),aff=new Map(),boundaries=new Map();
+  for(const t of snapshot.terms){
+    if(!nonempty(t.id)||terms.has(t.id)||!nonempty(t.seat_id)||!allRoles.has(t.role)||!nonempty(t.name)||!nonempty(t.office_label)||!range(t)||t.start>through||!source(t.source)||!date(t.checked_at)||t.checked_at>through||t.checked_at<t.start||t.status!=="OFFICIAL_VERIFIED")fail("INVALID_OFFICE_TERM");
+    const peers=bySeat.get(t.seat_id)||[];
+    if(peers.some(p=>p.role!==t.role||overlap(p,t)))fail("OVERLAPPING_OFFICE_TERMS");
+    const copy=Object.freeze({...t});terms.set(t.id,copy);bySeat.set(t.seat_id,[...peers,copy]);
+  }
+  for(const a of snapshot.affiliations){
+    const t=terms.get(a.term_id);
+    if(!t||!Object.hasOwn(roles,t.role)||!nonempty(a.party_id)||!nonempty(a.party_label)||!range(a)||a.start<t.start||!endWithin(a,t)||!date(a.checked_at)||a.checked_at>through||a.checked_at<a.start||!source(a.source)||a.status!=="OFFICIAL_MEMBERSHIP_VERIFIED")fail("INVALID_PARTY_AFFILIATION");
+    const peers=aff.get(a.term_id)||[];
+    if(peers.some(p=>overlap(p,a)))fail("OVERLAPPING_PARTY_AFFILIATION");
+    aff.set(a.term_id,[...peers,Object.freeze({...a})]);
+  }
+  for(const b of snapshot.boundaries){
+    if(!nonempty(b.seat_id)||!bySeat.has(b.seat_id)||!Object.hasOwn(roles,bySeat.get(b.seat_id)[0].role)||!date(b.as_of)||b.as_of>through||!nonempty(b.region_id)||!nonempty(b.region_label)||!source(b.source)||!date(b.checked_at)||b.checked_at<b.as_of||b.checked_at>through||b.status!=="OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED"||!Array.isArray(b.school_ids)||!b.school_ids.length||b.school_ids.some(id=>!schoolId(id)||!metrics.school(id))||new Set(b.school_ids).size!==b.school_ids.length)fail("INVALID_ELECTORAL_BOUNDARY");
+    const key=JSON.stringify([b.seat_id,b.as_of]);
+    if(boundaries.has(key))fail("DUPLICATE_ELECTORAL_BOUNDARY");
+    boundaries.set(key,Object.freeze({...b,school_ids:Object.freeze([...b.school_ids])}));
+  }
+  function history(seat,year){
+    if(!Number.isInteger(year)||year<2023||year>Number(through.slice(0,4)))fail("UNSUPPORTED_OFFICE_YEAR");
+    const start=year+"-01-01",end=(year+1)+"-01-01";
+    return (bySeat.get(seat)||[]).filter(t=>t.start<end&&(t.end_exclusive===null||t.end_exclusive>start)).sort((a,b)=>a.start.localeCompare(b.start));
+  }
+  function partyList({party_id,role,as_of,metric,year,region_id=null}){
+    if(!nonempty(party_id)||!Object.hasOwn(roles,role)||!date(as_of)||as_of>through||year!==2026||as_of.slice(0,4)!==String(year)||!keys.has(metric))fail("UNSUPPORTED_PARTY_COMPARISON");
+    const active=[...terms.values()].filter(t=>t.role===role&&inside(as_of,t)&&t.checked_at>=as_of);
+    const regions=new Map(),union=new Set(),allRegions=new Map();let unknown_affiliation=0,missing_boundary=0,verified_party_seats=0;
+    for(const t of active){
+      const a=(aff.get(t.id)||[]).find(a=>inside(as_of,a)&&a.checked_at>=as_of);
+      if(!a){unknown_affiliation++;continue;}
+      if(a.party_id!==party_id)continue;
+      verified_party_seats++;
+      const b=boundaries.get(JSON.stringify([t.seat_id,as_of]));
+      if(!b){missing_boundary++;continue;}
+      if(!allRegions.has(b.region_id))allRegions.set(b.region_id,{label:b.region_label,ids:new Set()});
+      const g=allRegions.get(b.region_id);
+      if(g.label!==b.region_label)fail("CONFLICTING_REGION_LABEL");
+      for(const id of b.school_ids)g.ids.add(id);
+    }
+    if(region_id!==null&&!allRegions.has(region_id))fail("UNVERIFIED_REGION");
+    for(const [id,g] of allRegions){if(region_id!==null&&id!==region_id)continue;regions.set(id,g);for(const s of g.ids)union.add(s);}
+    function aggregate(ids){let sum=0,valid=0;for(const id of ids){const v=metrics.value(id,metric,year);if(typeof v==="number"&&Number.isFinite(v)){sum+=v;valid++;}}return {total:ids.size,valid,mean:valid?sum/valid:null};}
+    const rows=region_id===null?[...regions].map(([key,g])=>({key,label:g.label,...aggregate(g.ids)})):[...union].map(key=>({key,label:metrics.school(key).name,...aggregate(new Set([key]))}));
+    const memberships=[...regions.values()].reduce((n,g)=>n+g.ids.size,0);
+    return {metric,year,kind:"party",unit:metrics.metrics[metric],party_id,role,as_of,scope:snapshot.scope,method:"EQUAL_SCHOOL_WEIGHT",...aggregate(union),rows:rows.sort((a,b)=>a.label.localeCompare(b.label,"ko")||a.key.localeCompare(b.key)),overlap_school_memberships:memberships-union.size,verified_party_seats,unknown_affiliation,missing_boundary,known_role_seats:active.length,coverage_complete:false};
+  }
+  return Object.freeze({roles,history,partyList});
+}
+if(typeof module==="object"&&module.exports)module.exports=createPublicOfficeIndex;
+else if(typeof window!=="undefined")window.BeaguCreatePublicOfficeIndex=createPublicOfficeIndex;
