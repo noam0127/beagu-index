@@ -33,7 +33,7 @@ select('재외한국학교');assert.equal(b.hidden,true);assert.equal(b.textCont
 select('북구');assert.equal(b.hidden,true);
 select('서울');assert.equal(b.hidden,false);select('');assert.equal(b.hidden,true);
 assert.equal(nodes.regionPanel.children.length,1);
-for(const path of ['search.html','search-lv1.html']){const html=fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');assert.ok(html.includes('beagu-region-explore-v11510.js?v=region-motto-compact-20261209'));assert.ok(html.includes('beagu-region-explore-v11510.css?v=region-motto-compact-20261209'));}
+for(const path of ['search.html','search-lv1.html']){const html=fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');assert.ok(html.includes('beagu-region-explore-v11510.js?v=regional-preview-20261209'));assert.ok(html.includes('beagu-region-explore-v11510.css?v=regional-preview-20261209'));}
 const css=fs.readFileSync(new URL('../styles/beagu-region-explore-v11510.css',import.meta.url),'utf8');
 const mottoStyle=css.split('/* Compact regional motto:')[1];assert.ok(mottoStyle.includes('var(--court-subtle'));assert.ok(mottoStyle.includes('var(--court-accent'));assert.ok(mottoStyle.includes('padding:4px 8px'));assert.ok(mottoStyle.includes('font-size:14px'));assert.ok(!/text-shadow|box-shadow|linear-gradient|animation:/.test(mottoStyle));
 console.log('region motto: 17 keys, merged office, district invariance, hide/reset, unique banner, both search pages passed');
