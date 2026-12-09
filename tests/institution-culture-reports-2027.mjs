@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority,auditDeliberationFeedback} from '../scripts/build-institution-reports.mjs';
+import {schoolDiagnosisProtection,buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority,auditDeliberationFeedback} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -599,7 +599,7 @@ for(const level of ['school','office','province','ministry','national']){
   assert.equal(p.entries.join("\n"),s.body.join("\n"));
   assert.ok(s.provenance.every(x=>x.sourceRefs.includes("E")));
   assert.ok(p.entries.every(x=>h.includes(x)));
-  assert.equal(r.numericProvenance.fieldSources.accessPlan.join(","),"E");
+  assert.equal(r.numericProvenance.fieldSources.accessPlan.join(","),r.level==="school"?"B,E":"E");
   assert.ok(h.includes('data-export-scope="public-lv0"')&&h.includes('참여는 점수 상승, 열람 승급'));
  }
  const levelSample=built.reports.find(r=>r.level==="school");
@@ -678,3 +678,38 @@ for(const level of ['school','office','province','ministry','national']){
   const clone=JSON.parse(JSON.stringify(qGuard));patch(clone);
   assert.throws(()=>html(clone),/SCHOOL_QUESTION_/);
  }
+
+
+ // Small-school/unknown-staff fail-closed public diagnosis screening; no authorization is implemented.
+ const privacyCounts={small:0,unknown:0,general:0,parents:0};
+ for(const r of built.reports){
+  const p=r.accessPlan.schoolProtection;
+  if(r.level!=="school"){assert.equal(p,null);privacyCounts.parents++;continue;}
+  const n=r.improvementPlan.schoolFacts.certifiedTeachers;
+  const valid=Number.isSafeInteger(n)&&n>0;
+  const kind=!valid?"unknown":n<=10?"small":"general";
+  privacyCounts[kind]++;
+  assert.equal(p.status,{unknown:"withheld-staff-count-unknown",small:"withheld-small-school",general:"withheld-server-verification-required"}[kind]);
+  assert.equal(p.individualDiagnosisAllowed,false);
+  assert.equal(p.restrictedPdfAllowed,false);
+  assert.equal(p.respondentDenominator,null);
+  assert.equal(p.currentStaffVerified,false);
+  assert.equal(p.withdrawalVerified,false);
+  assert.equal(p.serverAuthorizationVerified,false);
+  assert.equal(p.screeningThreshold,10);
+  assert.ok(r.numericProvenance.catalog.B&&r.numericProvenance.catalog.E);
+  const s=r.sections.find(x=>x.heading==="열람 범위와 참여의 가치");
+  const i=s.body.findIndex(v=>v.includes(p.explanation));
+  assert.ok(i>=0&&s.provenance[i].sourceRefs.includes("B")&&s.provenance[i].sourceRefs.includes("E"));
+  assert.ok(r.pdfExport.scope==="public-lv0"&&!r.accessPlan.levels[1].pdf&&!r.accessPlan.levels[2].pdf);
+ }
+ for(const [n,expected] of [[null,"withheld-staff-count-unknown"],[undefined,"withheld-staff-count-unknown"],[0,"withheld-staff-count-unknown"],[-1,"withheld-staff-count-unknown"],[10.5,"withheld-staff-count-unknown"],["11","withheld-staff-count-unknown"],[1,"withheld-small-school"],[10,"withheld-small-school"],[11,"withheld-server-verification-required"]]){
+  const x=schoolDiagnosisProtection(n);assert.equal(x.status,expected);assert.equal(x.individualDiagnosisAllowed,false);
+ }
+ const protectionSample=built.reports.find(r=>r.level==="school"&&r.accessPlan.schoolProtection.status==="withheld-small-school");
+ assert.ok(protectionSample);
+ assert.ok(html(protectionSample).includes(protectionSample.accessPlan.schoolProtection.explanation));
+ for(const patch of [{individualDiagnosisAllowed:true},{restrictedPdfAllowed:true},{respondentDenominator:1},{status:"allowed"},{currentStaffVerified:true},{screeningThreshold:1}]){
+  assert.throws(()=>html({...protectionSample,accessPlan:{...protectionSample.accessPlan,schoolProtection:{...protectionSample.accessPlan.schoolProtection,...patch}}}),/REPORT_PUBLIC_ACCESS_CONTRACT_INVALID/);
+ }
+ assert.equal(privacyCounts.small+privacyCounts.unknown+privacyCounts.general,built.manifest.counts.school);
