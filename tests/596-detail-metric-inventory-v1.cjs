@@ -32,3 +32,11 @@ require('./596-protected-comparison-preflight-v1.cjs');
 
 // Stage31: offline historical percentile calculation rehearsal, never enables a public route.
 require('./596-historical-percentile-candidate-v1.cjs');
+
+// Stage32: verify existing public pilot coverage without recording numeric values.
+const pilotAudit=d.historical_percentile_candidate.stage32;
+const hist=JSON.parse(fs.readFileSync('data/public-lv0-percentiles-v1.2.json','utf8')),dir=JSON.parse(fs.readFileSync('data/public-compare-school-directory-v1.json','utf8')),presence=JSON.parse(fs.readFileSync('data/public-2023-2025-school-records-v2.json','utf8'));
+const pilot=dir.rows.find(r=>r[0]===pilotAudit.pilot_school_id),historic=hist.rows.find(r=>r.school_id===pilot[0]);
+assert.equal(pilot[1],'유천초등학교');assert.equal(pilot[2],'강원');assert.equal(pilotAudit.same_name_school_count,dir.rows.filter(r=>r[1]===pilot[1]).length);assert.equal(pilotAudit.same_name_school_count,3);
+for(const [i,y] of hist.years.entries()){assert.deepEqual(pilotAudit.years[i],{year:y,public_numeric_present:typeof historic.percentiles[i]==='number',public_status:historic.statuses[i],participation_present:presence.schoolIdsByYear[String(y)].includes(pilot[0]),historical_jurisdiction_verified:false});assert.equal(pilotAudit.years[i].public_numeric_present,true);}
+assert.equal(pilotAudit.comparison_enabled,false);

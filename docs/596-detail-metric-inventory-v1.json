@@ -5410,6 +5410,46 @@
       "Historical roster preflight reused; complete scope and all existing public values matched to historical roster required. Same edition exact reviewed ID set required. Declared review is not authentication.",
       "Domestic eligible population; overseas excluded explicitly, no assigned province/office. Unpublished value is not zero; preserve genuine zero; total and valid count distinct. Same-year national/province/office/school lists. School labels not yet verified, IDs only in internal rehearsal.",
       "Synthetic fixtures only for candidate calculation, no public UI or API changes; actual historical roster/visibility/source authentication and live safety/CI remain blocked. Existing historical percentile definitions kept per year."
-    ]
+    ],
+    "stage32": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "source_blobs": {
+        "history": "18d6d0021ce6d3d4fc8f885170daaf2c1d34b784",
+        "directory": "81d8085124e53f90802e3b9ec9079f07869cc34c",
+        "participation": "8747e2343b83b89ab01b7e08a4680dc0d3e21e07"
+      },
+      "pilot_school_id": "7832070",
+      "same_name_school_count": 3,
+      "years": [
+        {
+          "year": 2023,
+          "public_numeric_present": true,
+          "public_status": "VERIFIED_LEGACY_RESTORATION",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        },
+        {
+          "year": 2024,
+          "public_numeric_present": true,
+          "public_status": "VERIFIED_LEGACY_RESTORATION",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        },
+        {
+          "year": 2025,
+          "public_numeric_present": true,
+          "public_status": "EXISTING_PUBLIC_VALUE_PRESERVED",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        }
+      ],
+      "status": "EXACT_REVIEW_BINDING_INTERNAL_ONLY",
+      "comparison_enabled": false,
+      "notes": [
+        "현재 운영 공개 blob과 동일한 후보 원본 기준 유천초 고유코드·동명 학교 분리·3개년 기존 공개값 존재 확인. 실제 백분위 수치 재기록 없음. 연도별 법정 관할 및 독립 모집단 미확인.",
+        "기존 ID 목록 검증을 정확 공개값·정규화 명부행·자료판 메타데이터 대조로 강화. 독립 리뷰의 진위와 원본 바이트 인증은 별도 필요. 공개 UI 미연결."
+      ]
+    }
   }
 }
