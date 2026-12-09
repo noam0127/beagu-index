@@ -29,3 +29,6 @@ require('./596-historical-roster-preflight-v1.cjs');
 // Stage30: offline candidate CSV and protected comparison manifest audits; never opens a new route.
 require('./596-roster-candidate-audit-v1.cjs');
 require('./596-protected-comparison-preflight-v1.cjs');
+
+// Stage31: offline historical percentile calculation rehearsal, never enables a public route.
+require('./596-historical-percentile-candidate-v1.cjs');

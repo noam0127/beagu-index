@@ -6,17 +6,18 @@ const id=v=>typeof v==='string'&&/^[A-Z0-9]{7}$/.test(v);
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const label=v=>typeof v==='string'&&v.trim()===v&&v.length>0;
 const yearOK=y=>[2023,2024,2025].includes(y);
-function publicIds(history,year){
+function publicValues(history,year){
  if(!yearOK(year)||history?.publication_status!=='LV0_EXISTING_PUBLIC_SCOPE'||JSON.stringify(history.years)!=='[2023,2024,2025]'||!Array.isArray(history.rows))throw Error('INVALID_PUBLIC_HISTORY');
- const all=new Set(),valid=new Set();
+ const all=new Set(),valid=new Map();
  for(const row of history.rows){
   if(!id(row?.school_id)||all.has(row.school_id)||!Array.isArray(row.percentiles)||row.percentiles.length!==3||!Array.isArray(row.statuses)||row.statuses.length!==3)throw Error('INVALID_HISTORY_ROW');
   all.add(row.school_id);
   const i=year-2023,v=row.percentiles[i];
-  if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100&&verifiedStatuses.has(row.statuses[i]))valid.add(row.school_id);
+  if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100&&verifiedStatuses.has(row.statuses[i]))valid.set(row.school_id,v);
  }
  return valid;
 }
+function publicIds(history,year){return new Set(publicValues(history,year).keys());}
 function auditCoverage({history,directory,presence,year}){
  const valid=publicIds(history,year);
  if(directory?.source!=='public.schools'||directory.schema_version!==2||!Array.isArray(directory.rows)||directory.count!==directory.rows.length)throw Error('INVALID_CURRENT_DIRECTORY');
@@ -42,4 +43,4 @@ function preflightRoster(snapshot,history,year){
  }
  return Object.freeze({year,source_as_of:snapshot.as_of,roster_total:schools.size,public_values:valid.size,public_values_outside_roster:[...valid].filter(x=>!schools.has(x)).length,domestic_unknown_scope:missing,overseas,comparison_enabled:false,scope_status:'STRUCTURE_ONLY_REQUIRES_SOURCE_AUTHENTICATION_AND_PRIVACY_REVIEW'});
 }
-module.exports={auditCoverage,preflightRoster};
+module.exports={auditCoverage,preflightRoster,publicValues};

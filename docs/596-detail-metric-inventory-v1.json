@@ -5393,5 +5393,23 @@
       "School records are synthetic test fixtures only; preflight never emits school values, sums, means or IDs; no protected source values read or stored. Internal scope summaries must not become a public payload. No UI or server authorization change.",
       "Official 2024-11 catalog https://www.data.go.kr/data/15014351/fileData.do and 2023 catalog https://www.data.go.kr/data/15106331/fileData.do are download entry points, not proof of archived file identity; official source bytes and year-specific independent population remain missing."
     ]
+  },
+  "historical_percentile_candidate": {
+    "observed_on": "2026-12-10",
+    "status": "OFFLINE_CALCULATION_REHEARSAL_ONLY",
+    "years": [
+      2023,
+      2024,
+      2025
+    ],
+    "metric": "beagu_percentile",
+    "comparison_enabled": false,
+    "source_catalog": "https://www.gwe.go.kr/open/bbs/list.do?key=m2305310761373",
+    "source_catalog_note": "2023~2025 강원교육통계연보 공식 게시 목록 확인. 원본 파일 및 유천초 당시 학교별 행·고유코드 미확인.",
+    "notes": [
+      "Historical roster preflight reused; complete scope and all existing public values matched to historical roster required. Same edition exact reviewed ID set required. Declared review is not authentication.",
+      "Domestic eligible population; overseas excluded explicitly, no assigned province/office. Unpublished value is not zero; preserve genuine zero; total and valid count distinct. Same-year national/province/office/school lists. School labels not yet verified, IDs only in internal rehearsal.",
+      "Synthetic fixtures only for candidate calculation, no public UI or API changes; actual historical roster/visibility/source authentication and live safety/CI remain blocked. Existing historical percentile definitions kept per year."
+    ]
   }
 }

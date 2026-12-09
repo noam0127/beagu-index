@@ -1,0 +1,46 @@
+'use strict';
+// Internal calculation rehearsal only. Not a web/API payload or approval mechanism.
+// Caller must authenticate roster bytes and visibility evidence outside this module.
+// Accepts only previously public historical percentiles, not protected numeric values.
+const {preflightRoster,publicValues}=require('./596-historical-roster-preflight-v1.cjs');
+const nonempty=s=>typeof s==='string'&&s.trim()===s&&s.length>0;
+const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+function buildHistoricalPercentileCandidate({roster,history,year,visibility}){
+ const audit=preflightRoster(roster,history,year);
+ if(audit.public_values_outside_roster||audit.domestic_unknown_scope)throw Error('HISTORICAL_SCOPE_INCOMPLETE');
+ const values=publicValues(history,year);
+ if(!nonempty(history.data_version)||!nonempty(history.updated)||!/^\d{4}-\d{2}-\d{2}$/.test(history.updated)||!Number.isFinite(Date.parse(history.updated))||new Date(history.updated).toISOString().slice(0,10)!==history.updated||!nonempty(history.percentile_methods?.[String(year)]))throw Error('HISTORICAL_METRIC_METADATA_MISSING');
+ // Exact reviewed set of already-public values, tied to the same year and two source versions.
+ // Refuse the whole rehearsal on any unreviewed visible value. A declaration is not proof.
+ if(!exactKeys(visibility,['year','history_version','roster_sha256','reviewed_ids'])||
+ visibility.year!==year||visibility.history_version!==history.data_version||visibility.roster_sha256!==roster.source_sha256||
+ !Array.isArray(visibility.reviewed_ids)||visibility.reviewed_ids.length!==values.size||
+ new Set(visibility.reviewed_ids).size!==values.size||visibility.reviewed_ids.some(x=>!values.has(x)))throw Error('PUBLIC_VISIBILITY_REVIEW_INCOMPLETE');
+ const make=()=>({total:0,valid:0,sum:0});
+ const add=(g,v)=>{g.total++;if(v!==null){g.valid++;g.sum+=v;}};
+ const finish=g=>({total:g.total,valid:g.valid,without_public_value:g.total-g.valid,mean:g.valid?g.sum/g.valid:null});
+ const national=make(),provinces=new Map();let overseas=0;
+ for(const [id,province,office,kind] of roster.rows){
+  // Overseas schools have no Korean education-office jurisdiction; exclude explicitly from
+  // this domestic drilldown rather than assign an invented province/office.
+  if(kind==='OVERSEAS'){overseas++;continue;}
+  let p=provinces.get(province);if(!p){p={stats:make(),offices:new Map()};provinces.set(province,p);}
+  let o=p.offices.get(office);if(!o){o={stats:make(),schools:[]};p.offices.set(office,o);}
+  const v=values.get(id)??null;
+  add(national,v);add(p.stats,v);add(o.stats,v);
+  o.schools.push({key:id,label:null,total:1,valid:v===null?0:1,without_public_value:v===null?1:0,mean:v});
+ }
+ if(!national.total)throw Error('NO_DOMESTIC_POPULATION');
+ const sort=(a,b)=>String(a.key).localeCompare(String(b.key),'ko');
+ // Same list shape as the existing public drilldown (plus explicit missing/source metadata).
+ function list({level='province',province=null,office=null}={}){
+  let stats,rows;
+  if(level==='province'&&province===null&&office===null){stats=national;rows=[...provinces].map(([key,p])=>({key,label:key,...finish(p.stats)}));}
+  else if(level==='office'&&typeof province==='string'&&office===null&&provinces.has(province)){const p=provinces.get(province);stats=p.stats;rows=[...p.offices].map(([key,o])=>({key,label:key,...finish(o.stats)}));}
+  else if(level==='school'&&typeof province==='string'&&typeof office==='string'&&provinces.get(province)?.offices.has(office)){const o=provinces.get(province).offices.get(office);stats=o.stats;rows=o.schools.map(s=>({...s}));}
+  else throw Error('INVALID_HISTORICAL_COMPARISON_SCOPE');
+  return {metric:'beagu_percentile',year,kind:'edu',unit:'백분위',method:'EQUAL_SCHOOL_WEIGHT',percentile_definition:history.percentile_methods[String(year)],source_history_version:history.data_version,source_history_updated:history.updated,roster_as_of:roster.as_of,roster_source_url:roster.source_url,geography_basis:'HISTORICAL_ROSTER_CANDIDATE_NOT_AUTHENTICATED',population_basis:'DOMESTIC_ELIGIBLE_SCHOOLS',excluded_overseas_schools:overseas,comparison_enabled:false,status:'INTERNAL_REHEARSAL_ONLY',...finish(stats),rows:rows.sort(sort)};
+ }
+ return Object.freeze({list});
+}
+module.exports={buildHistoricalPercentileCandidate};
