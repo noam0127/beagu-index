@@ -180,7 +180,47 @@
       </section>
 
       <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
-        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
+        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>현재 연결 · 조사 종료 · 외부 링크 통제 현황</small></div>
+        <div class="chart-card" aria-labelledby="linkControlInventoryHeading">
+          <h4 id="linkControlInventoryHeading">한눈에 보는 링크 통제 현황</h4>
+          <p id="linkControlInventoryStatus" role="status" aria-live="polite">관리자 인증 후 저장된 설정을 확인합니다.</p>
+          <p id="linkControlPolicyCheckedAt" class="help" aria-live="polite">서버 정책 확인 시각: 미확인</p>
+          <p class="help">확인 시각은 브라우저에서 유효한 서버 응답을 받은 시각(KST)이며 서버의 변경 이력 시각과 다릅니다.</p>
+          <div style="overflow-x:auto"><table><caption>저장된 정책에 따른 웹 링크 연결 목적지</caption><thead><tr><th scope="col">유형</th><th scope="col">현재 연결</th><th scope="col">통제 방법</th></tr></thead><tbody id="linkControlInventoryRows"></tbody></table></div>
+          <p id="linkControlPending" class="help" aria-live="polite"></p>
+          <p class="help">추천 링크 발급·공유 중단과 이전에 검증된 실적 및 인증 보존은 별개입니다. 종료 시각 이후 추천 제출은 인정하지 않되, 종료 전에 제출된 정상 응답의 지연 복구는 보존합니다. <a href="#adminReferralFunnel" data-admin-open="adminReferralFunnel">개인 추천링크별 집계 보기</a></p>
+          <details class="admin-review-disclosure" id="legacyAccessReview"><summary>과거 권한 요청 링크 · 복구 현황</summary>
+            <p class="help">2026.12.09 확인한 작업 기록입니다. 현재 공유 상태를 자동 조회한 결과가 아닙니다.</p>
+            <div style="overflow-x:auto"><table><thead><tr><th scope="col">관리 구분</th><th scope="col">원본 보존·안내문</th><th scope="col">외부 접근</th><th scope="col">남은 조치</th></tr></thead><tbody>
+            <tr><td>REQ-001 · 과거 문서</td><td>비공개 백업 · 최신 안내문 확인</td><td>마지막 확인: 제한</td><td>안내 전용 문서 확인 · 읽기 전용 공유 · 비로그인 열람 검증</td></tr>
+            <tr><td>REQ-002 · 과거 스프레드시트</td><td>비공개 백업 · 숨김 탭 3개의 값·수식 표현 92,033개 일치 · 안내문 확인</td><td>마지막 확인: 제한</td><td>의존성·복원·공개 이력 위험 확인 후 안내 전용화. 현재 원자료 공개 금지.</td></tr>
+            </tbody></table></div>
+            <p class="help">두 자료의 안내문에는 공식 웹과 /go/survey/를 삽입했습니다. 숨김 탭이나 백업 파일은 공유하지 않습니다. 원본 식별자와 개인 권한 요청 기록은 소유자 전용 원장에만 보관합니다.</p>
+          </details>
+          <details class="admin-review-disclosure"><summary>외부 배포 링크 조사 · 직접 통제되지 않는 경로</summary>
+            <p class="help">등록부 확인일 2026.12.08. 383개 자료·홍보 기록과 74개 외부 원본 기록은 범위가 겹칩니다. 실제 공개된 URL 수나 통제 완료 수가 아닙니다.</p>
+            <p class="help"><strong>2026.12.09 조사 기록 · 실시간 상태 아님</strong> — 등록부 74개 전수 권한 확인 및 위험 파일 숨김 격자 대조 완료. 아래 수치는 이 날짜의 확인 기록이며 현재 공유 권한·접수 상태나 안전한 공개 완료를 보증하지 않습니다.</p>
+            <div style="overflow-x:auto"><table><caption>외부 원본 권한 및 보존 확인 기록 (2026.12.09)</caption><thead><tr><th scope="col">검증 항목</th><th scope="col">마지막 확인 결과</th><th scope="col">판정 · 남은 조치</th></tr></thead><tbody>
+            <tr><td>등록부 원본 권한 메타데이터</td><td>74/74개 · 링크 뷰어 56 · 소유자 전용 17 · 지정 공유 1</td><td>전수 조사 기록 완료 · 현재 권한 재확인 필요</td></tr>
+            <tr><td>숨김 데이터 보유 링크 뷰어 파일</td><td>34개 · 숨김 탭 82개</td><td>숨김은 접근 제한 아님 · 안전 판정 보류</td></tr>
+            <tr><td>위험 파일의 별도 비공개 백업</td><td>34/34개 숨김 격자의 입력값·계산값 대조 완료</td><td>이력·연동·완전 복원 미검증 · 삭제 및 공개 확대 금지</td></tr>
+            <tr><td>대용량 숨김 격자</td><td>104,000/104,000셀 대조 기록</td><td>공란 포함 · 실제 데이터 셀 수와 구분</td></tr>
+            <tr><td>외부 비로그인 열람</td><td>0/74개 검증 완료</td><td>실제 비로그인 검증 필요 · 권한 메타데이터만으로 성공 판정 금지</td></tr>
+            <tr><td>Google Forms 직접 접수·종료 안내</td><td>실제 상태 미확인</td><td>웹 정책과 별도 · 이메일 신청 보호 · 접수 변경 금지</td></tr>
+            <tr><td>외부 게시글·영상·단축주소</td><td>직접 통제 및 접근 미확인</td><td>플랫폼 소유권·목적지 확인 필요</td></tr>
+            </tbody></table></div>
+            <p class="help">원본 식별자·비공개 URL·개별 변경 이력·백업 위치는 소유자 전용 원장에 보존합니다. 이 화면의 운영 정책 이력은 웹 연결 설정 이력이며 외부 파일의 권한 변경 이력과 다릅니다.</p>
+            <div style="overflow-x:auto"><table><thead><tr><th scope="col">대상</th><th scope="col">조사 범위</th><th scope="col">필요한 조치</th></tr></thead><tbody>
+            <tr><td>구글폼즈 응답·편집 주소</td><td>설문 관련 기록 16개 · 별도 등록 4개 · 중복 제거한 편집 ID 7개 소유권 확인 · 단축주소 10개 매칭 필요</td><td>같은 양식의 단축·응답·편집 주소 대조. 실제 접수 상태와 종료 안내를 소유자 권한으로 확인. 이메일 신청 양식은 별도 유지.</td></tr>
+            <tr><td>기존 구글 자료</td><td>공개 Sheets 56개, 제한 Sheets/Docs 13개 (2026.12.02 등록부 기준)</td><td>기존 안내 링크를 점검하고 원본·권한·백업 보존. 제한 자료는 공개하지 않음.</td></tr>
+            <tr><td>과거 외부 단축링크</td><td>단축링크 유형 10개, 설문 단축 주소 별도 포함</td><td>목적지 및 관리 권한 확인. 외부 주소 자체를 임의 변경할 수 없음.</td></tr>
+            <tr><td>홍보 게시글·영상·채널</td><td>게시글 34개, 영상 31개, 채널 6개, 오픈채팅 3개</td><td>인디스쿨·카페·영상 설명·채팅 공지의 연결 주소 확인. 외부 플랫폼 편집 권한이 필요함.</td></tr>
+            <tr><td>외부 게임</td><td>게임 기록 3개(Teacher Run 0.9·1.0 및 단축 주소)</td><td>원작 플랫폼 종료·설명 링크 확인. 기존 게임·전적 보존.</td></tr>
+            <tr><td>비공개·관리 자료</td><td>원본·가공본·관리 문서·폴더 등</td><td>등록만 관리. 비공개 링크·응답·개인 추천코드 원문을 공개하지 않음.</td></tr>
+            </tbody></table></div>
+            <p class="help">외부 양식의 실제 접수 상태, 종료 문구, 외부 게시글 수정 상태는 아직 이 화면에서 실시간 확인되지 않습니다. 웹 정책 저장은 구글폼즈 응답 접수 종료와 동일하지 않습니다.</p>
+          </details>
+        </div>
         <div class="chart-card">
           <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
           <p id="linkPolicyRevision"></p>
@@ -193,7 +233,7 @@
             <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
             <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
             <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
+            <p class="help">개인 추천링크(/r/#… · /survey.html?ref=…)도 조사 연결 정책을 따릅니다. 설문 종료는 웹 목적지 제어이며 Google Forms 접수 종료는 별도로 확인해야 합니다. 기존 획득 레벨과 정상 제출 기록은 변경하지 않습니다.</p>
             <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
           </form>
           <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
@@ -441,7 +481,7 @@
   <script defer src="js/beagu-home-notice-admin-v1.js?v=160b"></script>
   <script defer src="js/beagu-culture-board-admin-v1.js?v=11406"></script>
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
-  <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
+  <script defer src="js/beagu-link-routing-admin-v1.js?v=unifiedlink20261209audit"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
   <script defer src="js/beagu-admin-pulse-v1.js?v=20261208-ops2"></script>
   <script defer src="js/beagu-admin-access-v1.js?v=visitref20261208-ops2"></script>
