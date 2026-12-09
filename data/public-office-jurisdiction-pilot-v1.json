@@ -25,7 +25,8 @@
     "21차 부산 5개 교육지원청 18개 재임구간: 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 날짜가 명시된 부산교육청 보도자료에 근거(2026-11-18~12-07). 별도 대행 및 그 이후 재임 여부, 과거 학교의 법정 관할 및 정당·선거구 미확인. 서부 제25대 정석 표기는 부산시의회 2022 행정사무감사 회의록과 대조.",
     "22차 제주 2개 교육지원청 8개 재임구간: 제주시 역대 교육장 공식 재임기간의 종료일 다음 날을 end_exclusive로 변환. 서귀포시는 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 제주시 2026-12-01, 서귀포시 2026-12-09 공식 날짜별 보도. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구는 미확인. 제주 교육부 소속 학교는 지원청 교육장 이력 제외.",
     "23차 울산 강북·강남 6개 기관 재임구간: 공식 연혁의 다음 취임일을 일 단위 전임 종료 경계로 사용. 현임 확인은 2026-12-08 공식 공동 보도에 명시된 강북 12/07 및 강남 12/08 행사일 기준. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구 미확인. 현재 명부의 시도·지원청 일치에 따른 기관 맥락만 연결.",
-    "24차 대전 동부·서부 교육장: 2026-01-29 및 11-27 대전시의회 공식 회의록에 기록된 해당 날짜 직책만 등록. 정확한 취임·종료일은 공식 발령 원문 미확보로 미등록. 현재 공개 명부의 시도와 지원청 동시 일치에만 연결하며 과거 법정 관할·정당·선거구를 추정하지 않음."
+    "24차 대전 동부·서부 교육장: 2026-01-29 및 11-27 대전시의회 공식 회의록에 기록된 해당 날짜 직책만 등록. 정확한 취임·종료일은 공식 발령 원문 미확보로 미등록. 현재 공개 명부의 시도와 지원청 동시 일치에만 연결하며 과거 법정 관할·정당·선거구를 추정하지 않음.",
+    "25차 대전 동부·서부 교육장 보완: 2026-03-19 대전시의회 제295회 제1차 교육위원회에서 3월1일자 발령 부임자로 조진형·조성만을 명시해 두 재임구간의 시작일을 확인. 2026-11-27까지 공식 재직 확인. 2025-07-15 제288회 제1차 교육위원회 양수조·윤정병 직책 확인은 날짜별 기록 2건으로 추가. 전임 전체 재임기간·2023~2024·별도 대행 및 확인일 이후·역대 법정 학교 관할·당적 미확인. 종전 날짜별 기록을 삭제하지 않음."
   ],
   "terms": [
     {
@@ -1777,6 +1778,34 @@
       "checked_at": "2026-12-08",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261208195253009&q_bbsSn=1005"
+    },
+    {
+      "id": "dj-east-office-20260301",
+      "seat_id": "dj-east-office",
+      "role": "education_office_head",
+      "name": "조진형",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "start": "2026-03-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8400",
+      "checked_at": "2026-11-27",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620"
+    },
+    {
+      "id": "dj-west-office-20260301",
+      "seat_id": "dj-west-office",
+      "role": "education_office_head",
+      "name": "조성만",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "start": "2026-03-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8400",
+      "checked_at": "2026-11-27",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620"
     }
   ],
   "affiliations": [],
@@ -2016,6 +2045,16 @@
       "seat_id": "us-gangnam-office",
       "province": "울산",
       "office": "울산광역시강남교육지원청"
+    },
+    {
+      "seat_id": "dj-east-office",
+      "province": "대전",
+      "office": "대전광역시동부교육지원청"
+    },
+    {
+      "seat_id": "dj-west-office",
+      "province": "대전",
+      "office": "대전광역시서부교육지원청"
     }
   ],
   "observations": [
@@ -2792,6 +2831,38 @@
       "occupancy": "INCUMBENT",
       "observed_on": "2026-11-27",
       "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2025-07-15",
+      "role": "education_office_head",
+      "name": "양수조",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-07-15",
+      "source": "https://council.daejeon.go.kr/cms/mntsMbrSimpleViewer.do?mntsId=8141",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2025-07-15",
+      "role": "education_office_head",
+      "name": "윤정병",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-07-15",
+      "source": "https://council.daejeon.go.kr/cms/mntsMbrSimpleViewer.do?mntsId=8141",
       "checked_at": "2026-12-09",
       "status": "OFFICIAL_DAY_VERIFIED",
       "directory_provinces": [

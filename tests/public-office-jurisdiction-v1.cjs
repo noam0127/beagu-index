@@ -502,11 +502,17 @@ for(const [key,office,early,late] of djGroups){
  const rows=schoolDirectory.rows.filter(r=>r[2]==='대전'&&r[3]===office);
  assert.ok(rows.length>0);
  for(const row of rows){
-  for(const y of [2023,2024,2025])assert.equal(p.observationsForSchool(row[0],y).filter(x=>x.role==='education_office_head').length,0);
+  for(const y of [2023,2024])assert.equal(p.observationsForSchool(row[0],y).filter(x=>x.role==='education_office_head').length,0);
+  const prior=p.observationsForSchool(row[0],2025).filter(x=>x.role==='education_office_head');
+  assert.deepEqual(prior.map(o=>[o.observed_on,o.name]),[['2025-07-15',early]]);
+  assert.ok(prior.every(o=>o.directory_office===office&&o.evidence_basis==='OFFICIAL_DATED_RECORD'));
   const obs=p.observationsForSchool(row[0],2026).filter(x=>x.role==='education_office_head');
   assert.deepEqual(obs.map(o=>[o.observed_on,o.name]),[['2026-01-29',early],['2026-11-27',late]]);
   assert.ok(obs.every(o=>o.directory_office===office&&o.evidence_basis==='OFFICIAL_DATED_RECORD'));
-  assert.equal(p.historyForSchool(row[0],2026).filter(x=>x.term.role==='education_office_head').length,0);
+  for(const y of [2023,2024,2025])assert.equal(p.historyForSchool(row[0],y).filter(x=>x.term.role==='education_office_head').length,0);
+  const terms=p.historyForSchool(row[0],2026).filter(x=>x.term.role==='education_office_head');
+  assert.deepEqual(terms.map(x=>[x.term.seat_id,x.term.name,x.term.start,x.term.end_exclusive,x.term.checked_at]),[[`dj-${key}-office`,late,'2026-03-01',null,'2026-11-27']]);
+  assert.ok(terms.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
  }
 }
 for(const row of schoolDirectory.rows.filter(r=>r[2]!=='대전'))assert.equal(p.observationsForSchool(row[0],2026).filter(x=>x.role==='education_office_head').length,0);
@@ -515,4 +521,16 @@ for(const change of [{directory_office:null},{directory_office:'교육부'},{dir
 assert.throws(()=>create({...pilot,observations:[djObs,{...djObs,id:'duplicate-dj',name:'다른 이름'}]},metrics),/OVERLAPPING_REGIONAL_OBSERVATION/);
 assert.throws(()=>create({...pilot,observations:[{...pilot.observations[0],directory_office:'대전광역시동부교육지원청'}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
 assert.equal(p.partyList(base).mean,null);
-console.log('PASS #596 two Daejeon office-head dated records, scope isolation and no inferred term');
+console.log('PASS #596 two Daejeon office heads: preserved dated evidence, verified 2026 appointment, earlier unverified terms excluded');
+
+// #596 stage 25: preserve exact-day records and isolate newly verified institutional terms.
+for(const [key,office,early,late] of djGroups){
+ const seat=`dj-${key}-office`;
+ const term=p.history(seat,2026)[0];
+ assert.equal(term.source,'https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8400');
+ assert.equal(term.confirmation_source,'https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620');
+ assert.equal(term.status,'OFFICIAL_VERIFIED');
+ for(const row of schoolDirectory.rows.filter(r=>r[2]!=='대전'||r[3]!==office))assert.ok(!p.historyForSchool(row[0],2026).some(x=>x.term.seat_id===seat));
+}
+assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 official Daejeon appointment source, separate 2025 observations, nationwide school-scope isolation');
