@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority,auditDeliberationFeedback} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -378,6 +378,47 @@ assert.ok(delNat.references.find(x=>x.id==='2026-H001·H012 관련 분석').text
 for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
  const h=html(r);
  assert.ok(r.deliberativePlan.entries.every(e=>h.includes(e.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'))&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
+}
+
+// DELIBERATION_FOLLOWUP_CONTRACT
+const fbase={urgent:false,received:true,scopeExplained:true,alternativesReviewed:true,dissentProtected:true,reasonGiven:true,reviewRouteGiven:true,resultNotified:true,nextReviewAgreed:true,implementationVerified:false,recipientAcknowledged:false,recipientFinalResponse:false,outcome:'accepted'};
+const cases=[
+ [{},'implementation-pending'],
+ [{implementationVerified:true},'implementation-confirmed'],
+ [{outcome:'modified',implementationVerified:true},'implementation-confirmed'],
+ [{outcome:'declined',implementationVerified:true},'reasoned-nonadoption-not-success'],
+ [{outcome:'deferred',implementationVerified:true},'deferred-open'],
+ [{outcome:'deferred',nextReviewAgreed:false},'review-date-missing'],
+ [{outcome:'referred'},'referral-unconfirmed'],
+ [{outcome:'referred',recipientAcknowledged:true},'referred-open'],
+ [{outcome:'referred',recipientAcknowledged:true,recipientFinalResponse:true,implementationVerified:true},'referral-response-confirmed-not-implementation'],
+ [{outcome:'withdrawn'},'withdrawn-not-success'],
+ [{outcome:'pending'},'open-review'],
+ [{dissentProtected:false},'deliberation-incomplete'],
+ [{reasonGiven:false},'feedback-incomplete'],
+ [{reviewRouteGiven:false},'feedback-incomplete'],
+ [{resultNotified:false},'feedback-incomplete'],
+ [{received:false},'receipt-unconfirmed'],
+ [{urgent:true,received:false},'urgent-protection-first']
+];
+assert.equal(auditDeliberationFeedback(null),'unmeasured');
+for(const [patch,status] of cases)assert.equal(auditDeliberationFeedback({...fbase,...patch}),status);
+assert.throws(()=>auditDeliberationFeedback({...fbase,identifier:'not-allowed'}),/DELIBERATION_FEEDBACK_INVALID/);
+assert.throws(()=>auditDeliberationFeedback({...fbase,received:null}),/DELIBERATION_FEEDBACK_INVALID/);
+for(const r of built.reports){
+ const d=r.deliberativePlan,f=d.followup,z=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');
+ assert.equal(f.status,'proposed-internal-process');
+ assert.equal(f.actualCaseCount,null);assert.equal(f.actualClosureCount,null);assert.equal(f.actualImplementationCount,null);
+ assert.ok(f.measures.length===3&&f.measures.every(m=>m.period===null&&m.observedNumerator===null&&m.observedDenominator===null&&m.observedValue===null&&m.status==='unmeasured'));
+ assert.ok(f.referenceIds.every(id=>d.references.some(x=>x.id===id)));
+ assert.ok(f.entries.every(e=>z.body.includes(e.text)&&e.sourceRefs.every(id=>r.numericProvenance.catalog[id])));
+ assert.ok(r.numericProvenance.catalog.DD3.version&&r.numericProvenance.catalog.DD3.limit);
+ if(r.level==='school')assert.deepEqual(f,r.improvementPlan.deliberativePlan.followup);
+ else{const c=r.bottomUpActionSummary.deliberationCoverage;assert.equal(c.followupPlanSchools,r.bottomUpActionSummary.schools);assert.equal(c.actualCaseCount,null);assert.equal(c.actualImplementationCount,null);}
+}
+for(const r of [built.reports.find(x=>x.level==='school'&&x.region==='서울'),built.reports.find(x=>x.level==='school'&&x.region==='재외한국학교'),...['office','province','ministry','national'].map(l=>built.reports.find(x=>x.level===l))]){
+ const h=html(r);
+ assert.ok(r.deliberativePlan.followup.entries.every(e=>h.includes(e.text)&&e.sourceRefs.every(id=>h.includes('href="#source-'+id+'"'))));
 }
 
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');

@@ -340,6 +340,7 @@ const deliberationSources={
  DD1:{label:"OECD (2020), Innovative Citizen Participation and New Democratic Institutions — Good practice principles",url:"https://www.oecd.org/en/publications/innovative-citizen-participation-and-new-democratic-institutions_339306da-en/full-report/component-9.html",dataset:"공적 의사결정을 위한 숙의 과정의 좋은 실천 원칙",version:"2020 발행 / 2026-12-09 원문 확인",method:"국제 비교 사례 연구를 바탕으로 제시한 목적·책임성·포용·근거·숙의·독립성·개인정보·평가 원칙. 여기서는 절차 설계만 참고하며 효과 수치·분자·분모는 전재하지 않음.",limit:"시민 숙의 과정에 관한 지침으로 국내 교무회의의 법적 권한·대표성 또는 배구지수 효과에 대한 직접 실증 아님."},
  DD2:{label:"OECD (2022), Guidelines for Citizen Participation Processes",url:"https://www.oecd.org/en/publications/2022/09/oecd-guidelines-for-citizen-participation-processes_63b34541.html",dataset:"시민 참여 과정의 설계·실행·평가 및 의견 환류 지침",version:"2022-09-24 발행 / 2026-12-09 원문 확인",method:"방법론 지침: 실질적 참여 가능 범위, 의견의 존중·미반영 이유 설명·결과 통지·평가·참여문화 정착. 단일 조사 표본·분자·분모 해당 없음.",limit:"학교 상황에 맞춘 적용 제안이며 교직원 법정 의결권이나 모든 제안의 채택 의무를 창설하지 않음."}
 };
+deliberationSources.DD3={"label":"OECD (2022), Checklist for designing and planning a citizen participation process","url":"https://www.oecd.org/en/publications/oecd-guidelines-for-citizen-participation-processes_f765caf6-en/full-report/component-9.html","dataset":"OECD Guidelines for Citizen Participation Processes, 실무 체크리스트 8~10단계","version":"2022-09-24 발행 / 2026-12-09 원문 확인","method":"응답 담당·형식·통지 시점·평가 책임·평가 방법·제도화 여부를 사전에 정하는 절차 지침. 단일 조사 표본·분자·분모·효과 크기 해당 없음.","limit":"학교 적용용 확인 모형은 배구지수 자체 제안이며 법정 처리시한·법정 의결권·실제 학교 문화 또는 개입 효과를 증명하지 않음."};
 const deliberationQuestions={"Q19":"의견의 실제 반영","Q21":"이견과 동료 반응","Q11":"업무분장의 공정성","Q13":"친목회 참여 자율성","Q25":"스포츠 참여 자율성","Q15":"숙의에 필요한 업무시간","Q14":"교육활동 보호와 지원의 작동"};
 const deliberationStudies={"H001·H012 관련 분석":"이견 안전감과 두 결과변수","H006":"실제 휴식과 지원 자원","H131·H138":"만족도와 지속근무의향의 구별"};
 // Only the existing public aggregate inputs are eligible. No unpublished hypotheses, private responses or quotations.
@@ -383,6 +384,58 @@ const deliberationRoles={
  ministry:"학교에서 해결할 수 없는 공통 제도 문제를 법령·정책·재정 의제로 연결하고 교직원과 관련 이해관계자의 숙의 및 독립적 정책 시범평가를 제안합니다. 학교가 결정할 수 있는 사안은 자율성을 존중합니다.",
  national:"학교 현장의 경험과 검증된 상향 요청에서 국가 교육정책 의제를 발굴하고, 교육부·교육청의 응답과 이행을 점검하는 장기적 공적 환류를 제안합니다. 전국 대표성과 정책 인과효과는 별도 검증합니다."
 };
+
+// A proposal for future internal evaluation, not an installed case service.
+// Boolean-only synthetic checks; never transmit personal narratives, identifiers or complaint details.
+export function auditDeliberationFeedback(record){
+ const fields=["urgent","received","scopeExplained","alternativesReviewed","dissentProtected","reasonGiven","reviewRouteGiven","resultNotified","nextReviewAgreed","implementationVerified","recipientAcknowledged","recipientFinalResponse"];
+ const allowed=new Set(["outcome",...fields]);
+ if(record===null)return "unmeasured";
+ if(!record||typeof record!=="object"||Array.isArray(record)||Object.keys(record).some(k=>!allowed.has(k))||fields.some(k=>typeof record[k]!=="boolean")||!["pending","accepted","modified","declined","deferred","referred","withdrawn"].includes(record.outcome))throw Error("DELIBERATION_FEEDBACK_INVALID");
+ if(record.urgent)return "urgent-protection-first";
+ if(!record.received)return "receipt-unconfirmed";
+ if(record.outcome==="withdrawn")return "withdrawn-not-success";
+ if(record.outcome==="pending")return "open-review";
+ if(!record.scopeExplained||!record.alternativesReviewed||!record.dissentProtected)return "deliberation-incomplete";
+ if(!record.reasonGiven||!record.reviewRouteGiven||!record.resultNotified)return "feedback-incomplete";
+ if(record.outcome==="deferred")return record.nextReviewAgreed?"deferred-open":"review-date-missing";
+ if(record.outcome==="referred"){
+  if(!record.recipientAcknowledged)return "referral-unconfirmed";
+  return record.recipientFinalResponse?"referral-response-confirmed-not-implementation":"referred-open";
+ }
+ if(record.outcome==="declined")return "reasoned-nonadoption-not-success";
+ return record.implementationVerified?"implementation-confirmed":"implementation-pending";
+}
+const followupResponsibility={
+ school:"교직원 협의체·권한 있는 학교 운영주체 / 학교 자체 해결이 어렵다면 관할 지원기관",
+ office:"교육지원청 담당부서·학교지원 담당 / 학교별 요청을 확인하고 상위 교육청과 협의",
+ province:"교육청 소관 부서·예산 및 인사 담당 / 학교·지원청에 결과와 제약을 회신",
+ ministry:"교육부 소관 정책·법령·재정 담당 / 현장 대표와 관련 이해관계자 의견 검토",
+ national:"정책 소관 기관·독립 평가 주체 / 하위기관에 개선 결과와 남은 문제 환류"
+};
+export function buildDeliberationFollowup(level,region,references){
+ const owner=followupResponsibility[level];
+ if(!owner)throw Error("DELIBERATION_FOLLOWUP_LEVEL_INVALID");
+ const checkRefs=["2025-Q19","2025-Q21","2025-Q11","2025-Q13","2025-Q25","2026-H001·H012 관련 분석"];
+ if(!checkRefs.every(id=>references.some(e=>e.id===id)))throw Error("DELIBERATION_FOLLOWUP_EVIDENCE_MISSING");
+ const e=(id,text,sourceRefs=["E","DD2","DD3"])=>({id:"followup-"+id,kind:"proposal",sourceRefs,text});
+ const entries=[
+ e("receipt","숙의 실행대장 제안 — 접수: "+owner+". 구성원이 의제를 안전하게 제안할 수 있도록 익명 또는 비공개 접수와 결과 확인 경로를 마련합니다. 내부 고유 과제 식별자로 중복을 확인하되 공개 보고서에는 제안 원문·식별자·민감 사건 정보를 수록하지 않습니다."),
+ e("scope","숙의 실행대장 제안 — 범위와 근거: 결정 가능한 범위, 법정 권한과 학생·관련 구성원의 권리, 필요한 정보와 자원, 서로 다른 대안을 먼저 확인합니다. 합의되지 않은 이견과 자발적 활동의 불참을 보호하며 긴급 보호조치를 지연하지 않습니다. "+(region==="재외한국학교"?"현지 운영주체·적용 법률은 별도 확인합니다.":"권한 있는 담당기관과 실제 적용 규정을 확인합니다.")),
+ e("decision","숙의 실행대장 제안 — 결정 및 이유: 채택·수정·미채택·보류·상급기관 이관·자발적 철회로 구분합니다. 결정 이유, 통지 여부, 재검토 경로를 기록하되 모든 의견의 채택을 강제하지 않습니다. 보류는 완료가 아니며 다음 검토 시점을 합의합니다. 철회도 개선 성공으로 집계하지 않습니다."),
+ e("transfer","숙의 실행대장 제안 — 지원 이관: 실제 요청의 관할·접수 확인·담당·답변 기한을 확인합니다. 단순 전달은 처리 완료가 아닙니다. 상위기관의 답변과 그 이유를 학교에 회신하고, 자원 부족이나 미해결 사유를 재검토합니다. 접수 완료·최종 답변·실제 이행을 각각 구별합니다."),
+ e("closure","숙의 실행대장 제안 — 이행과 재개: 채택 또는 수정된 과제는 실제 이행의 확인 근거가 있을 때만 이행 확인으로 기록합니다. 이유 있는 미채택은 응답 절차를 충족할 수 있으나 개선 성공이 아닙니다. 답변만 받은 이관 과제도 실제 이행으로 간주하지 않습니다. 미해결·미이행 사유는 다음 숙의 의제로 돌려줍니다."),
+ e("selection","반증 질문 — 소리 내기 쉬운 의견만 수집하고 있지 않은가? 의견 제출 여부와 교직문화 경험이 관련되는지 독립 검토하고, 긍정·부정·상반된 경험 및 미응답의 여러 가능성을 고려합니다. 주관식 작성자의 경험을 전체 구성원으로 일반화하지 않습니다. 기존 공개 연구의 협의 의견 반영·이견 안전감·업무분장 공정성·참여 자율성은 확인 의제를 정하는 근거이며, 미승인 질적·양적 집계는 전재하지 않습니다.",["E","X","T","PS2","V2","DD3"]),
+ e("audit","추가 점검 제안: 처리기한이 도래한 고유 유효 제안 대비 최종 이유·재검토 경로 통지 건의 비율, 기한이 지났지만 해결되지 않은 고유 제안의 비율, 이관한 고유 요청 대비 상위기관의 최종 답변을 확인한 비율을 서로 구분합니다. 최종 통지는 실제 이행의 대체 지표가 아닙니다. 측정 기간·분자·분모·실측값은 미제공이며 분모 없음 또는 공개 보호 미충족 시 보류합니다.")
+ ];
+ const measures=[
+ {id:"final-response",numerator:"최종 결정의 이유·재검토 경로가 통지된 고유 유효 제안 수(보류 제외)",denominator:"처리기한이 도래한 고유 유효 제안 수"},
+ {id:"overdue-open",numerator:"기한이 지났지만 미해결인 고유 유효 제안 수",denominator:"처리기한이 도래한 고유 유효 제안 수"},
+ {id:"referral-response",numerator:"상위기관의 최종 답변을 확인하고 하위기관에 회신한 고유 요청 수",denominator:"답변기한이 도래한 고유 이관 요청 수"}
+ ].map(m=>({...m,period:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",sourceRefs:["E","DD3"]}));
+ return {schema:"beagu.deliberation-followup.v1",status:"proposed-internal-process",actualCaseCount:null,actualClosureCount:null,actualImplementationCount:null,owner,referenceIds:checkRefs,measures,entries,publication:"제안 틀만 공개; 개별 사건·원문·식별자·미승인 집계 금지",sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
+}
+
 export function buildDeliberativePlan(level,region,schoolCode,references){
  const role=deliberationRoles[level];if(!role||!references?.length)throw Error("DELIBERATION_PLAN_INVALID");
  const metrics=deliberationMetricDefs.map(x=>({...x,status:"unmeasured",observedNumerator:null,observedDenominator:null,observedValue:null,unit:"%",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류"}));
@@ -396,7 +449,8 @@ export function buildDeliberativePlan(level,region,schoolCode,references){
  ...metrics.map(m=>({id:"metric-"+m.id,kind:"proposal",sourceRefs:["E","DD2"],text:"측정 제안 "+m.label+": "+m.numerator+" / "+m.denominator+" ×100(%). "+m.guard+". 기초선·분자·분모·실측값 미제공; 분모 없음 또는 공개 보호 미충족 시 보류."})),
  {id:"research-limits",kind:"proposal",sourceRefs:["E","X","T"],text:"아래 배구지수 공개 통계는 공동체의 확인 의제를 정하는 참고 근거입니다. 비공개 양적 연구·주관식 원문·소수 응답·미승인 신규 가설은 공개 보고서에 전재하지 않습니다. 공개 승인 및 충분한 근거가 확보된 집계만 갱신하며 결과가 가설과 불일치하더라도 보존합니다. 어느 연구도 해당 학교의 실측이나 숙의의 인과효과를 입증하지 않습니다."}
  ];
- return {schema:"beagu.deliberative-improvement.v1",level,schoolCode:schoolCode??null,status:"proposal-unmeasured",measuredCulture:null,effectEstimate:null,metrics,references,entries:[...steps,...references],sourceRefs:[...new Set([...steps,...references].flatMap(x=>x.sourceRefs))]};
+ const followup=buildDeliberationFollowup(level,region,references),entries=[...steps,...followup.entries,...references];
+ return {schema:"beagu.deliberative-improvement.v1",level,schoolCode:schoolCode??null,status:"proposal-unmeasured",measuredCulture:null,effectEstimate:null,metrics,references,followup,entries,sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
 }
 
 const taskLabels={protection:"교육활동 보호 절차",smallWork:"소규모 공동·순회 행정",compactWork:"중소규모 겸임·대체업무",midWork:"중규모 업무분장·학년협의",largeWork:"대규모 공문·민원 분산",unknownWork:"기초 인력·업무현황 확인",overseasWork:"재외학교 운영·지원체계",voiceFresh:"교직원 의견 반영·정례 기록",voiceGap:"최근 기록 보강·의견 반영",voiceMissing:"최초 확인 가능한 기록·의견 반영"};
@@ -853,12 +907,13 @@ export function buildSchoolActionPlan(s){
  return {schema:"beagu.school-action-register.v1",schoolCode:s.id,scope:"public-context-and-proposed-checks",evidenceState,recordStatus,schoolQuestionEvidence:"not-connected",schoolFacts:{students:s.students,certifiedTeachers:s.teachers,recordYears:s.years},tasks};
 }
 export function aggregateSchoolActionPlans(xs,planIndex){
- const seen=new Set(),byTask=new Map(),byQuestion=new Map();const deliberationCoverage={linkedSchools:0,measuredSchools:null,verifiedNeeds:null,verifiedEffects:null};const rationaleCoverage={linkedSchools:0,domesticReferences:0,overseasReviewPending:0,verifiedEffects:null,legalViolationCount:null};let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
+ const seen=new Set(),byTask=new Map(),byQuestion=new Map();const deliberationCoverage={linkedSchools:0,followupPlanSchools:0,measuredSchools:null,verifiedNeeds:null,verifiedEffects:null,actualCaseCount:null,actualImplementationCount:null};const rationaleCoverage={linkedSchools:0,domesticReferences:0,overseasReviewPending:0,verifiedEffects:null,legalViolationCount:null};let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
  for(const s of xs){
   if(seen.has(s.id))throw Error("DUPLICATE_CHILD_SCHOOL");seen.add(s.id);
   const plan=planIndex.get(s.id);
   if(!plan||plan.schoolCode!==s.id)throw Error("MISSING_CHILD_ACTION_PLAN");
   const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");deliberationCoverage.linkedSchools++;
+  const f=deliberation.followup;if(!f||f.status!=="proposed-internal-process"||f.actualCaseCount!==null||f.actualClosureCount!==null||f.actualImplementationCount!==null||f.measures.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_FOLLOWUP_CHILD_INVALID");deliberationCoverage.followupPlanSchools++;
   const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
   rationaleCoverage.linkedSchools++;rationaleCoverage[s.region==="재외한국학교"?"overseasReviewPending":"domesticReferences"]++;
   if(plan.recordStatus==="record-unconfirmed")recordUnconfirmed++;
@@ -1041,7 +1096,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  };
  const attachBottomUp=(r,xs)=>{
   const a=aggregateSchoolActionPlans(xs,schoolActionIndex);r.bottomUpActionSummary=a;r.sources.push(...improvementSources);
-  r.sections.push(section("하위 학교 숙의 실행계획 연결 범위","하위 고유 학교 "+fmt(a.schools)+"개교 중 숙의민주적 확인 계획 연결 "+fmt(a.deliberationCoverage.linkedSchools)+"개교. 실제 민주성 측정·지원 필요·개선 효과는 미확인입니다. 공동 연구 참고 표본은 학교마다 반복해 합산하지 않습니다."));
+  r.sections.push(section("하위 학교 숙의 실행계획 연결 범위","하위 고유 학교 "+fmt(a.schools)+"개교 중 숙의민주적 확인 계획 연결 "+fmt(a.deliberationCoverage.linkedSchools)+"개교, 숙의 접수·답변·이행 확인 틀 연결 "+fmt(a.deliberationCoverage.followupPlanSchools)+"개교. 실제 민주성 측정·지원 필요·사건 처리·개선 효과는 미확인입니다. 공동 연구 참고 표본은 학교마다 반복해 합산하지 않습니다."));
   r.sections.push(section("하위 학교 연구 근거 연결 범위","학교 "+fmt(a.schools)+"개교 중 연구 정당성 확인 틀 연결 "+fmt(a.rationaleCoverage.linkedSchools)+"개교, 국내 법령 참고 "+fmt(a.rationaleCoverage.domesticReferences)+"개교, 재외 법률 적용 별도 검토 "+fmt(a.rationaleCoverage.overseasReviewPending)+"개교. 이는 확인 계획의 범위이지 법 위반 또는 효과의 실측이 아닙니다."));
   const c=a.structureCoverage,ready=a.readinessCoverage,res=a.resourcePlanning,priority=a.priorityPlanning,fiscal=a.fiscalCoverage;
   const regionBudget=r.level==="province"?fiscalRegistry.find(x=>x.region===r.region&&fiscal.regionalKeys.includes(x.region)):null;
