@@ -5,8 +5,8 @@
   "summary": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계",
   "branch": "feat/school-discovery-20261208",
   "baseline": {
-    "version": "v1.34.11.01",
-    "sha": "cb3b1115c26afee8debe8cedefd80d7e08411c08"
+    "version": "v1.34.11.02",
+    "sha": "dad26b1f6afda162317061fefb1bb447b9623743"
   },
   "scope_type": "school-discovery-protected-feed",
   "tests": [

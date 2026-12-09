@@ -4715,15 +4715,38 @@
     },
     {
       "order": 212,
+      "version": "v1.34.11.02",
+      "name": "가지런한 하이라이트",
+      "scope": "가지런한 하이라이트 · 배구 경기 결과 공유 패널의 모바일·PC 정렬과 터치 영역 개선 · 참여·통계 지도 제목을 우리의 이야기로 변경 · 기존 경기·기록·공개 범위 유지",
+      "scope_type": "volleyball-highlight-voices-polish",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-0589-v1341102",
+      "baseline_sha": "cb3b1115c26afee8debe8cedefd80d7e08411c08",
+      "dependencies": [
+        "v1.34.11.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 213,
       "version": "v1.34.12",
       "name": "닮은 학교를 찾아주는 코트",
       "scope": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계",
       "scope_type": "school-discovery-protected-feed",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feat/school-discovery-20261208",
-      "baseline_sha": "cb3b1115c26afee8debe8cedefd80d7e08411c08",
+      "baseline_sha": "dad26b1f6afda162317061fefb1bb447b9623743",
       "dependencies": [
-        "v1.34.11.01"
+        "v1.34.11.02"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",
