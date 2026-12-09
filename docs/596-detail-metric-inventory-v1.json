@@ -5392,7 +5392,22 @@
       "Conservative candidate policy: exact aggregate cannot contain school values not individually releasable to the same audience under the same fixed edition; insufficient valid count, unknown jurisdiction or missing prerequisites blocks review. This is not an approved minimum threshold or a proof of privacy under all existing releases.",
       "School records are synthetic test fixtures only; preflight never emits school values, sums, means or IDs; no protected source values read or stored. Internal scope summaries must not become a public payload. No UI or server authorization change.",
       "Official 2024-11 catalog https://www.data.go.kr/data/15014351/fileData.do and 2023 catalog https://www.data.go.kr/data/15106331/fileData.do are download entry points, not proof of archived file identity; official source bytes and year-specific independent population remain missing."
-    ]
+    ],
+    "stage33": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_CALCULATION_ONLY",
+      "domain_count": 8,
+      "year": 2025,
+      "required_level": 1,
+      "existing_minimum_valid_schools": 10,
+      "comparison_enabled": false,
+      "source_definition": "Existing approved sanitized domain view, eight-label whitelist, score string 0–100 points with at most one decimal; current view groups national and regional only.",
+      "notes": [
+        "Reuses protected manifest audit. Exact reviewed manifest and approved score tenths must match; refuses withheld/unverified or uncleared small-school rows, including missing. Suppressed aggregate omits mean and counts. Threshold 10 reused, not a new privacy approval.",
+        "Synthetic calculations only; no actual protected scores accessed, no route, authorization, cache or static publication change. Historical roster, actual independent visibility review, session authentication/revocation, existing-release differencing and mobile validation remain required."
+      ]
+    }
   },
   "historical_percentile_candidate": {
     "observed_on": "2026-12-10",
@@ -5450,6 +5465,12 @@
         "현재 운영 공개 blob과 동일한 후보 원본 기준 유천초 고유코드·동명 학교 분리·3개년 기존 공개값 존재 확인. 실제 백분위 수치 재기록 없음. 연도별 법정 관할 및 독립 모집단 미확인.",
         "기존 ID 목록 검증을 정확 공개값·정규화 명부행·자료판 메타데이터 대조로 강화. 독립 리뷰의 진위와 원본 바이트 인증은 별도 필요. 공개 UI 미연결."
       ]
+    },
+    "stage33_source_discovery": {
+      "catalog": "https://www.data.go.kr/data/15134838/fileData.do",
+      "status": "CATALOG_ONLY",
+      "title": "한국교육학술정보원_학교알리미_학교정보_20240531",
+      "note": "External download entry point (schoolinfo), not authenticated archived bytes or school-level roster."
     }
   }
 }

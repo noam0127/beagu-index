@@ -40,3 +40,8 @@ const pilot=dir.rows.find(r=>r[0]===pilotAudit.pilot_school_id),historic=hist.ro
 assert.equal(pilot[1],'유천초등학교');assert.equal(pilot[2],'강원');assert.equal(pilotAudit.same_name_school_count,dir.rows.filter(r=>r[1]===pilot[1]).length);assert.equal(pilotAudit.same_name_school_count,3);
 for(const [i,y] of hist.years.entries()){assert.deepEqual(pilotAudit.years[i],{year:y,public_numeric_present:typeof historic.percentiles[i]==='number',public_status:historic.statuses[i],participation_present:presence.schoolIdsByYear[String(y)].includes(pilot[0]),historical_jurisdiction_verified:false});assert.equal(pilotAudit.years[i].public_numeric_present,true);}
 assert.equal(pilotAudit.comparison_enabled,false);
+
+// Stage33: protected eight-domain synthetic rehearsal, never a public route.
+require('./596-protected-domain-candidate-v1.cjs');
+assert.equal(d.protected_comparison_preflight.stage33.comparison_enabled,false);
+assert.equal(d.protected_comparison_preflight.stage33.domain_count,8);
