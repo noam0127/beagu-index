@@ -293,3 +293,27 @@ assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t===reported?{...t,c
 assert.throws(()=>create({...fixture,terms:[{...fixture.terms[0],status:'REPORTED_OFFICIAL_EVENT_VERIFIED',confirmation_source:src}]},metrics),/INVALID_OFFICE_TERM/);
 assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 Seoul/Daejeon/Chungnam verified tenure and reported event provenance, partial-day transition and no inferred party');
+
+const integratedGroups=[{province:'광주',seat:'gj-superintendent',old:'이정선'},{province:'전남',seat:'jn-superintendent',old:'김대중'}];
+for(const g of integratedGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]===g.province&&r[3]&&r[3]!=='교육부');
+ assert.ok(rows.length>0);
+ for(const row of rows)for(const y of [2023,2024,2025,2026]){
+  const found=p.historyForSchool(row[0],y).filter(x=>x.term.role==='superintendent');
+  assert.deepEqual(found.map(x=>x.term.name),y===2026?[g.old,'김대중']:[g.old]);
+  assert.ok(found.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  assert.deepEqual(found.map(x=>x.term.seat_id),y===2026?[g.seat,'jg-integrated-superintendent']:[g.seat]);
+  assert.equal(p.observationsForSchool(row[0],y).filter(x=>x.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL').length,y===2026?1:0);
+ }
+ assert.equal(p.history(g.seat,2026)[0].end_exclusive,'2026-07-01');
+}
+assert.deepEqual(p.history('jg-integrated-superintendent',2025),[]);
+assert.equal(p.history('jg-integrated-superintendent',2026).length,1);
+assert.equal(p.history('jg-integrated-superintendent',2026)[0].start,'2026-07-01');
+assert.ok(!p.historyForSchool('7832070',2026).some(x=>x.term.seat_id==='jg-integrated-superintendent'));
+assert.ok(!p.historyForSchool(ministry[0],2026).some(x=>x.term.seat_id==='jg-integrated-superintendent'));
+assert.ok(!p.historyForSchool(overseas[0],2026).some(x=>x.term.seat_id==='jg-integrated-superintendent'));
+assert.throws(()=>create({...pilot,seat_scopes:pilot.seat_scopes.map(q=>q.seat_id==='jg-integrated-superintendent'?{...q,directory_provinces:['광주','서울']}:q)},metrics),/INVALID_OFFICE_SCOPE/);
+assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.seat_id==='jg-integrated-superintendent'?{...t,start:'2025-07-01'}:t)},metrics),/INVALID_OFFICE_SCOPE/);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 Gwangju/Jeonnam merger single seat; directory scope only');

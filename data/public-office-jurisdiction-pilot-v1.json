@@ -16,7 +16,8 @@
     "세종교육청 연혁의 제5대 강미애 2026-07-01 취임을 공식 현직 명단과 교차 확인. 제4대 최교진의 2022-07-01 취임은 확인했으나 정확한 이임일 미확인으로 전체 구간 미등록; 2025-01-24 공식 영상 게시일, 천범산 권한대행 2025-09-18 공식 행사 보도, 구연희 권한대행 2025-12-31 공식 영상 게시일만 별도 기록. 부교육감 취임·이임일을 권한대행 기간으로 추정하지 않음. 현재 공개 명부 지역 맥락이며 역사적 법정 학교 관할 아님.",
     "인천·충북·경북 교육청 공식 역대교육감·연혁 및 2022/2026 취임 자료와 현재 협의회 명단 대조. 동일 인물 연임도 2026-07-01 경계에서 별도 정식 임기로 등록(2022-07-01~2026-06-30 및 2026-07-01~확인일). 종료일 미확인인 현임의 미래 임기 보장 아님. 군위군 2023-07-01 대구 편입 등 법정 관할 변경은 미매핑이며 현재 명부의 지역 맥락만 표시한다. 당적·과거 법정 관할·선거구는 추정하지 않는다.",
     "울산 교육청 공식 2023-04-06 취임·2026-06-30 퇴임·2026-07-01 취임 기록, 전북 공식 역대 교육감 및 연혁에서 2022-07-01~2025-06-26 서거석 및 2026-07-01 천호성 취임 확인. 권한대행은 울산 최성부 2023-03-29·04-03, 전북 유정기 2025-08-21·2026-06-05 공식 날짜별 확인만 추가. 전체 대행 시작·종료 구간은 확정하지 않음. 시점별 법정 학교 관할이나 당적은 추정하지 않음.",
-    "서울·대전·충남의 2023~2026 관련 재임구간 8건 추가(정식 7, 권한대행 1). 서울교육청 연혁 및 대법원 2024-08-29 공식 기록과 당시 보도를 대조. 서울 조희연의 종료일 당일 중 변경은 날짜 단위 모델에서 2024-08-29 권한대행 시작으로 구분하고 실제 당일 일부 재직을 transition_note에 명시. 2026년 정근식 재임 시작일과 설세훈 대행, 대전·충남 시작일은 취임·퇴임 보도 근거로 구분(REPORTED_OFFICIAL_EVENT_VERIFIED), 직접 공식 역대 명부 확인과 혼동하지 않음. 전임 퇴임식 날짜와 임기 종료일 구별. 해당 근거 유형은 교육감에만 허용하며 정당 집계·당적·법정 학교 관할 근거로 사용하지 않음."
+    "서울·대전·충남의 2023~2026 관련 재임구간 8건 추가(정식 7, 권한대행 1). 서울교육청 연혁 및 대법원 2024-08-29 공식 기록과 당시 보도를 대조. 서울 조희연의 종료일 당일 중 변경은 날짜 단위 모델에서 2024-08-29 권한대행 시작으로 구분하고 실제 당일 일부 재직을 transition_note에 명시. 2026년 정근식 재임 시작일과 설세훈 대행, 대전·충남 시작일은 취임·퇴임 보도 근거로 구분(REPORTED_OFFICIAL_EVENT_VERIFIED), 직접 공식 역대 명부 확인과 혼동하지 않음. 전임 퇴임식 날짜와 임기 종료일 구별. 해당 근거 유형은 교육감에만 허용하며 정당 집계·당적·법정 학교 관할 근거로 사용하지 않음.",
+    "광주·전남 구 교육청은 2026-06-30까지, 통합특별시교육청은 2026-07-01부터 동일 단일 seat_id로 등록. 광주교육청 역대 기록·전남교육청 역대 기록 및 통합교육청 공식 보도자료 목록과 현직 인사말 대조. 통합 출범일 보도 https://www.yna.co.kr/view/AKR20260630182800054 . 기존 광주·전남 명부 두 코드와 연결하되 현재 명부 맥락일 뿐 역사적 학교 법정 관할 또는 선거구 매핑을 뜻하지 않는다. 당적 미추정."
   ],
   "terms": [
     {
@@ -528,6 +529,48 @@
       "occupancy": "INCUMBENT",
       "status": "REPORTED_OFFICIAL_EVENT_VERIFIED",
       "checked_at": "2026-12-09"
+    },
+    {
+      "id": "gj-superintendent-10",
+      "seat_id": "gj-superintendent",
+      "role": "superintendent",
+      "name": "이정선",
+      "office_label": "광주광역시교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "source": "https://gen.jge.go.kr/sub/page.php?page_code=introduce_14_02",
+      "confirmation_source": "https://gjedunote.gen.go.kr/app/general_info/press.do",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "jn-superintendent-19",
+      "seat_id": "jn-superintendent",
+      "role": "superintendent",
+      "name": "김대중",
+      "office_label": "전라남도교육감",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "source": "https://www.jne.go.kr/main/ad/il/inldr/mainInldrView.do?mi=233",
+      "confirmation_source": "https://gjedunote.gen.go.kr/app/general_info/press.do",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
+    },
+    {
+      "id": "jg-integrated-superintendent-1",
+      "seat_id": "jg-integrated-superintendent",
+      "role": "superintendent",
+      "name": "김대중",
+      "office_label": "전남광주통합특별시교육감",
+      "start": "2026-07-01",
+      "end_exclusive": null,
+      "source": "https://gjedunote.gen.go.kr/app/general_info/press.do",
+      "confirmation_source": "https://jinhak.jge.go.kr/?sid=6",
+      "occupancy": "INCUMBENT",
+      "status": "OFFICIAL_VERIFIED",
+      "checked_at": "2026-12-09"
     }
   ],
   "affiliations": [],
@@ -618,6 +661,25 @@
       "seat_id": "cn-superintendent",
       "province": "충남",
       "office": null
+    },
+    {
+      "seat_id": "gj-superintendent",
+      "province": "광주",
+      "office": null
+    },
+    {
+      "seat_id": "jn-superintendent",
+      "province": "전남",
+      "office": null
+    },
+    {
+      "seat_id": "jg-integrated-superintendent",
+      "province": null,
+      "office": null,
+      "directory_provinces": [
+        "광주",
+        "전남"
+      ]
     }
   ],
   "observations": [

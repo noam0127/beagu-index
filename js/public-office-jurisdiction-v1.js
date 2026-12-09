@@ -46,8 +46,10 @@ function createPublicOfficeIndex(snapshot, metrics) {
     if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
     if(q.nationwide===true){
       if(q.province!==null||q.office!==null||!["president","education_minister","national_education_member","assembly_education_member"].includes(bySeat.get(q.seat_id)[0].role))fail("INVALID_OFFICE_SCOPE");
+    }else if(q.directory_provinces!==undefined){
+      if(q.province!==null||q.office!==null||bySeat.get(q.seat_id)[0].role!=="superintendent"||!Array.isArray(q.directory_provinces)||q.directory_provinces.length!==2||!q.directory_provinces.includes("광주")||!q.directory_provinces.includes("전남")||bySeat.get(q.seat_id).some(t=>t.start<"2026-07-01"))fail("INVALID_OFFICE_SCOPE");
     }else if(!nonempty(q.province)||(q.office!==null&&!nonempty(q.office)))fail("INVALID_OFFICE_SCOPE");
-    scopes.set(q.seat_id,Object.freeze({...q}));
+    scopes.set(q.seat_id,Object.freeze({...q,...(q.directory_provinces?{directory_provinces:Object.freeze([...q.directory_provinces])}:{})}));
   }
   // Exact-day official observations never imply a start/end date or party membership.
   const observations=[],observationIds=new Set(),observationKeys=new Set();
@@ -79,7 +81,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
     if(!school)return [];
     const result=[];
     for(const [seat,q] of scopes){
-      if(q.nationwide!==true&&(q.province!==school.province||q.office!==null&&q.office!==school.office))continue;
+      if(q.nationwide!==true&&((q.directory_provinces?!q.directory_provinces.includes(school.province):q.province!==school.province)||q.office!==null&&q.office!==school.office))continue;
       for(const t of history(seat,year)){
         if(["superintendent","education_office_head"].includes(t.role)&&(!school.office||school.office==="교육부"))continue;
         const a=(aff.get(t.id)||[]).filter(a=>a.start<(year+1)+"-01-01"&&(a.end_exclusive===null||a.end_exclusive>year+"-01-01"));
