@@ -465,3 +465,33 @@ assert.deepEqual([...jejuOfficeKeys].sort(),[...directoryJejuOfficeKeys].sort())
 assert.equal(p.partyList(base).mean,null);
 assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);
 console.log('PASS #596 both Jeju education office histories; exact current-directory isolation, no inferred party or boundary');
+
+ // #596 stage 23: official Ulsan institutional periods; current directory only.
+const ulsanOfficeGroups=[{"seat":"us-gangbuk-office","office":"울산광역시강북교육지원청","checked":"2026-12-07","terms":[["us-gangbuk-office-16","장원기","2021-03-01","2023-09-01"],["us-gangbuk-office-17","황재윤","2023-09-01","2025-09-01"],["us-gangbuk-office-18","한성기","2025-09-01",null]]},{"seat":"us-gangnam-office","office":"울산광역시강남교육지원청","checked":"2026-12-08","terms":[["us-gangnam-office-16","정재균","2021-03-01","2023-09-01"],["us-gangnam-office-17","전인식","2023-09-01","2025-03-01"],["us-gangnam-office-18","임채덕","2025-03-01",null]]}];
+for(const g of ulsanOfficeGroups){
+ const rows=schoolDirectory.rows.filter(r=>r[2]==='울산'&&r[3]===g.office);
+ assert.ok(rows.length>0);
+ const ts=pilot.terms.filter(t=>t.seat_id===g.seat).sort((a,b)=>a.start.localeCompare(b.start));
+ assert.ok(ts[0].start<='2023-01-01');
+ for(let n=1;n<ts.length;n++)assert.equal(ts[n-1].end_exclusive,ts[n].start);
+ assert.equal(ts.at(-1).end_exclusive,null);
+ assert.equal(ts.at(-1).checked_at,g.checked);
+ assert.match(ts.at(-1).confirmation_source,/^https:\/\/use\.go\.kr\//);
+ for(const y of [2023,2024,2025,2026]){
+  const expected=g.terms.filter(t=>t[2]<(y+1)+'-01-01'&&(t[3]===null||t[3]>y+'-01-01'));
+  assert.deepEqual(p.history(g.seat,y).map(t=>[t.id,t.name,t.start,t.end_exclusive]),expected);
+  for(const row of rows){
+   const records=p.historyForSchool(row[0],y).filter(x=>x.term.role==='education_office_head');
+   assert.deepEqual(records.map(x=>x.term.id),expected.map(t=>t[0]));
+   assert.ok(records.every(x=>x.scope_basis==='CURRENT_DIRECTORY_ONLY'&&x.affiliations.length===0));
+  }
+ }
+ for(const id of ['7832070',bsId,overseas[0],...schoolDirectory.rows.filter(r=>r[2]==='제주').slice(0,1).map(r=>r[0])])assert.ok(!p.historyForSchool(id,2026).some(x=>x.term.seat_id===g.seat));
+}
+const ulsanOfficeKeys=new Set(pilot.seat_scopes.filter(s=>s.province==='울산'&&pilot.terms.some(t=>t.seat_id===s.seat_id&&t.role==='education_office_head')).map(s=>s.office));
+const directoryUlsanOfficeKeys=new Set(schoolDirectory.rows.filter(r=>r[2]==='울산'&&r[3]&&r[3]!=='교육부').map(r=>r[3]));
+assert.equal(ulsanOfficeKeys.size,2);
+assert.deepEqual([...ulsanOfficeKeys].sort(),[...directoryUlsanOfficeKeys].sort());
+assert.equal(p.partyList(base).mean,null);
+assert.equal(pilot.affiliations.length,0);assert.equal(pilot.boundaries.length,0);
+console.log('PASS #596 both Ulsan education office histories and scope isolation');

@@ -23,7 +23,8 @@
     "강원 나머지 11개 지원청 기관 연혁/역대 교육장 및 공식 발령자료로 추가. 기관 연혁의 다음 취임일은 일 단위 전임 종료 경계로 사용(별도 퇴임 시각/일시적 대행 미확인). 홍천은 현임 허남진의 정확 취임일만 확보; 2023~2026-08 전임자 일부 명칭·월 단위 확인했으나 정확 재임구간 미등록. 동해 전임도 기존 미확인. 2026년 11월 강원도의회 감사 임시회의록(최종 교정 전, 법적 효력 없음)은 기관의 공식 발령·연혁과 교차 확인한 날짜별 재직 근거로만 활용. 고성 회의록 선서 명단의 언평흠 표기는 기관 연혁 및 2026-11-26 교육청 보도 연평흠과 불일치하여 명단을 근거로 삼지 않음. 강원 17개 지원청 모두 재임 이력 일부 확보, 전체 기간 완전 검증은 아님. 현재 공개 명부의 시도/지원청에 한정한 기관 맥락, 과거 법정 관할 미확인.",
     "20차 후속: 홍천·동해 공식 역대 교육장 원문 확보로 6개 전임 재임구간 보완. 이전 notes의 두 지원청 전임 미확인 기술은 이번 기록으로 대체. 강원 17개 기관 2023-01-01부터 각 현임 확인일까지의 일 단위 공개 기관 이력 연속성 검사 통과(과거 학교 관할/현임 확인일 이후 및 별도 대행 검증 아님). 고성은 기관 연혁 및 11월26일 공식 보도에 따른 연평흠 표기. 임시 회의록은 보조 날짜 확인으로만 사용. 출처 URL 원문과 일치하도록 수정.",
     "21차 부산 5개 교육지원청 18개 재임구간: 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 날짜가 명시된 부산교육청 보도자료에 근거(2026-11-18~12-07). 별도 대행 및 그 이후 재임 여부, 과거 학교의 법정 관할 및 정당·선거구 미확인. 서부 제25대 정석 표기는 부산시의회 2022 행정사무감사 회의록과 대조.",
-    "22차 제주 2개 교육지원청 8개 재임구간: 제주시 역대 교육장 공식 재임기간의 종료일 다음 날을 end_exclusive로 변환. 서귀포시는 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 제주시 2026-12-01, 서귀포시 2026-12-09 공식 날짜별 보도. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구는 미확인. 제주 교육부 소속 학교는 지원청 교육장 이력 제외."
+    "22차 제주 2개 교육지원청 8개 재임구간: 제주시 역대 교육장 공식 재임기간의 종료일 다음 날을 end_exclusive로 변환. 서귀포시는 공식 연혁의 다음 취임일을 전임 종료의 일 단위 경계로 사용. 현임 확인일은 제주시 2026-12-01, 서귀포시 2026-12-09 공식 날짜별 보도. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구는 미확인. 제주 교육부 소속 학교는 지원청 교육장 이력 제외.",
+    "23차 울산 강북·강남 6개 기관 재임구간: 공식 연혁의 다음 취임일을 일 단위 전임 종료 경계로 사용. 현임 확인은 2026-12-08 공식 공동 보도에 명시된 강북 12/07 및 강남 12/08 행사일 기준. 별도 대행, 확인일 이후 재임, 과거 학교 법정 관할 및 정당·선거구 미확인. 현재 명부의 시도·지원청 일치에 따른 기관 맥락만 연결."
   ],
   "terms": [
     {
@@ -1695,6 +1696,86 @@
       "checked_at": "2026-12-09",
       "occupancy": "INCUMBENT",
       "confirmation_source": "https://jje.go.kr/board/view.jje?boardId=BBS_0000216&dataSid=1489189&menuCd=DOM_000000201004000000&paging=ok&startPage=1"
+    },
+    {
+      "id": "us-gangbuk-office-16",
+      "seat_id": "us-gangbuk-office",
+      "role": "education_office_head",
+      "name": "장원기",
+      "office_label": "울산광역시강북교육지원청 교육장",
+      "start": "2021-03-01",
+      "end_exclusive": "2023-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgbe/usgbeinfo/usgbeinfo_2.jsp",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "us-gangbuk-office-17",
+      "seat_id": "us-gangbuk-office",
+      "role": "education_office_head",
+      "name": "황재윤",
+      "office_label": "울산광역시강북교육지원청 교육장",
+      "start": "2023-09-01",
+      "end_exclusive": "2025-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgbe/usgbeinfo/usgbeinfo_2.jsp",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "us-gangbuk-office-18",
+      "seat_id": "us-gangbuk-office",
+      "role": "education_office_head",
+      "name": "한성기",
+      "office_label": "울산광역시강북교육지원청 교육장",
+      "start": "2025-09-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgbe/usgbeinfo/usgbeinfo_2.jsp",
+      "checked_at": "2026-12-07",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261208195253009&q_bbsSn=1005"
+    },
+    {
+      "id": "us-gangnam-office-16",
+      "seat_id": "us-gangnam-office",
+      "role": "education_office_head",
+      "name": "정재균",
+      "office_label": "울산광역시강남교육지원청 교육장",
+      "start": "2021-03-01",
+      "end_exclusive": "2023-09-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgne/intro/history.jsp",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "us-gangnam-office-17",
+      "seat_id": "us-gangnam-office",
+      "role": "education_office_head",
+      "name": "전인식",
+      "office_label": "울산광역시강남교육지원청 교육장",
+      "start": "2023-09-01",
+      "end_exclusive": "2025-03-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgne/intro/history.jsp",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "us-gangnam-office-18",
+      "seat_id": "us-gangnam-office",
+      "role": "education_office_head",
+      "name": "임채덕",
+      "office_label": "울산광역시강남교육지원청 교육장",
+      "start": "2025-03-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://use.go.kr/usgne/intro/history.jsp",
+      "checked_at": "2026-12-08",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261208195253009&q_bbsSn=1005"
     }
   ],
   "affiliations": [],
@@ -1924,6 +2005,16 @@
       "seat_id": "jj-seogwipo-office",
       "province": "제주",
       "office": "서귀포시교육지원청"
+    },
+    {
+      "seat_id": "us-gangbuk-office",
+      "province": "울산",
+      "office": "울산광역시강북교육지원청"
+    },
+    {
+      "seat_id": "us-gangnam-office",
+      "province": "울산",
+      "office": "울산광역시강남교육지원청"
     }
   ],
   "observations": [
