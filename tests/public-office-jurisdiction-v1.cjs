@@ -21,7 +21,7 @@ assert.throws(()=>p.partyList({...base,year:2025}),/UNSUPPORTED/);
 const schoolRows=metrics.list({metric:'student_count',year:2026,level:'school',province:metrics.school('7832070').province,office:metrics.school('7832070').office}).rows;
 const ids=['7832070',...schoolRows.filter(s=>s.key!=='7832070'&&s.mean!==null).slice(0,2).map(s=>s.key)];
 const [a,b,c]=ids,src='https://example.invalid/fixture';
-const term=(id,seat_id)=>({id,seat_id,role:'province_member',name:'시험 의원 '+id,office_label:'시험 의회',start:'2026-07-01',end_exclusive:null,source:src,checked_at:as_of,status:'OFFICIAL_VERIFIED'});
+const term=(id,seat_id)=>({id,seat_id,role:'province_member',name:'시험 의원 '+id,occupancy:'INCUMBENT',office_label:'시험 의회',start:'2026-07-01',end_exclusive:null,source:src,checked_at:as_of,status:'OFFICIAL_VERIFIED'});
 const affiliation=(term_id,party_id='fixture-A')=>({term_id,party_id,party_label:'시험 정당',start:'2026-07-01',end_exclusive:null,source:src,checked_at:as_of,status:'OFFICIAL_MEMBERSHIP_VERIFIED'});
 const boundary=(seat_id,region_id,school_ids)=>({seat_id,region_id,region_label:region_id,as_of,school_ids,source:src,checked_at:as_of,status:'OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED'});
 const fixture={schema_version:1,scope:'PILOT_PARTIAL',checked_through:as_of,terms:[term('t1','s1'),term('t2','s2'),term('t3','s3'),term('t4','s4'),term('t5','s5')],affiliations:[affiliation('t1'),affiliation('t2'),affiliation('t3'),affiliation('t4','fixture-B')],boundaries:[boundary('s1','r1',[a,b]),boundary('s2','r2',[b,c]),boundary('s4','r3',[c])]};
@@ -47,5 +47,7 @@ assert.throws(()=>create({...fixture,boundaries:[boundary('s1','r1',[a,a])]},met
 assert.throws(()=>create({...fixture,boundaries:[boundary('s1','r1',['ZZZZZZZ'])]},metrics),/INVALID_ELECTORAL_BOUNDARY/);
 assert.throws(()=>create({...fixture,boundaries:[{...boundary('s1','r1',[a]),status:'ADDRESS_ONLY'}]},metrics),/INVALID_ELECTORAL_BOUNDARY/);
 const same=create({...fixture,boundaries:[boundary('s1','r1',[a,b]),boundary('s2','r1',[b,c])]},metrics).partyList(q);
-assert.equal(same.total,3);assert.equal(same.rows.length,1);assert.equal(same.overlap_school_memberships,0);
+assert.equal(same.total,3);assert.equal(same.rows.length,1);assert.equal(same.overlap_school_memberships,1);assert.equal(same.cross_region_overlap,0);assert.equal(result.cross_region_overlap,1);
+const vacancies={...fixture,terms:[...fixture.terms,{...term('t6','s6'),name:null,occupancy:'VACANT'},{...term('t7','s7'),occupancy:'ACTING'}]};
+const v=create(vacancies,metrics).partyList(q);assert.equal(v.vacant_seats,1);assert.equal(v.acting_seats,1);assert.equal(v.total,3);assert.throws(()=>create({...vacancies,affiliations:[...fixture.affiliations,affiliation('t6')]},metrics),/INVALID_PARTY_AFFILIATION/);assert.throws(()=>create({...vacancies,affiliations:[...fixture.affiliations,affiliation('t7')]},metrics),/INVALID_PARTY_AFFILIATION/);
 console.log('PASS #596 office dates, affiliation and boundary evidence, party region and school union, public metric guard');
