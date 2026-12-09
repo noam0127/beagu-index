@@ -50,16 +50,23 @@ function createPublicOfficeIndex(snapshot, metrics) {
   }
   // Exact-day official observations never imply a start/end date or party membership.
   const observations=[],observationIds=new Set(),observationKeys=new Set();
+  const regionalCodes=new Set(["서울","전남","광주","부산","대구","인천","대전","울산","세종","경기","강원","충북","충남","전북","경북","경남","제주"]);
   for(const o of snapshot.observations??[]){
-    if(!nonempty(o.id)||observationIds.has(o.id)||!["president","education_minister","national_education_member","assembly_education_member"].includes(o.role)||!nonempty(o.name)||!nonempty(o.office_label)||!["INCUMBENT","ACTING"].includes(o.occupancy)||!date(o.observed_on)||o.observed_on>through||!date(o.checked_at)||o.checked_at<o.observed_on||o.checked_at>through||!source(o.source)||o.status!=="OFFICIAL_DAY_VERIFIED")fail("INVALID_OFFICE_OBSERVATION");
+    if(!nonempty(o.id)||observationIds.has(o.id)||!["president","education_minister","national_education_member","assembly_education_member","superintendent"].includes(o.role)||!nonempty(o.name)||!nonempty(o.office_label)||!["INCUMBENT","ACTING"].includes(o.occupancy)||!date(o.observed_on)||o.observed_on>through||!date(o.checked_at)||o.checked_at<o.observed_on||o.checked_at>through||!source(o.source)||o.status!=="OFFICIAL_DAY_VERIFIED")fail("INVALID_OFFICE_OBSERVATION");
+    const local=o.role==="superintendent";
+    if(local){
+      const p=o.directory_provinces;
+      if(o.evidence_basis!=="OFFICIAL_ROSTER_RETRIEVAL"||o.observed_on!==o.checked_at||o.observed_on.slice(0,4)!=="2026"||!Array.isArray(p)||!p.length||p.some(x=>!regionalCodes.has(x))||new Set(p).size!==p.length||p.length>2||p.length===2&&!(p.includes("전남")&&p.includes("광주")))fail("INVALID_REGIONAL_OBSERVATION");
+      if(observations.some(x=>x.role===o.role&&x.observed_on===o.observed_on&&x.directory_provinces.some(c=>p.includes(c))))fail("OVERLAPPING_REGIONAL_OBSERVATION");
+    }else if(o.directory_provinces!==undefined||o.evidence_basis!==undefined)fail("INVALID_REGIONAL_OBSERVATION");
     const key=JSON.stringify([o.role,o.name,o.occupancy,o.observed_on]);
     if(observationKeys.has(key))fail("DUPLICATE_OFFICE_OBSERVATION");
-    observationIds.add(o.id);observationKeys.add(key);observations.push(Object.freeze({...o}));
+    observationIds.add(o.id);observationKeys.add(key);observations.push(Object.freeze({...o,...(local?{directory_provinces:Object.freeze([...o.directory_provinces])}:{})}));
   }
   function observationsForSchool(id,year){
     if(!Number.isInteger(year)||year<2023||year>Number(through.slice(0,4)))fail("UNSUPPORTED_OFFICE_YEAR");
-    if(!metrics.school(id))return [];
-    return observations.filter(o=>o.observed_on.slice(0,4)===String(year)).sort((a,b)=>a.observed_on.localeCompare(b.observed_on)||a.id.localeCompare(b.id));
+    const school=metrics.school(id);if(!school)return [];
+    return observations.filter(o=>o.observed_on.slice(0,4)===String(year)&&(o.role!=="superintendent"||year===2026&&school.office!==null&&school.office!=="교육부"&&o.directory_provinces.includes(school.province))).sort((a,b)=>a.observed_on.localeCompare(b.observed_on)||a.id.localeCompare(b.id));
   }
   function historyForSchool(id,year){
     const school=metrics.school(id);

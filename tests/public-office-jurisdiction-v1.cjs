@@ -107,3 +107,26 @@ assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president
 assert.throws(()=>create({...pilot,terms:pilot.terms.map(t=>t.id==='kr-president-20'?{...t,authority_suspended_on:'2025-04-06'}:t)},metrics),/INVALID_AUTHORITY_TRANSITION/);
 assert.equal(p.partyList(base).mean,null);
 console.log('PASS #596 historical national office, partial day and authority suspension, committee day evidence');
+
+const roster=pilot.observations.filter(o=>o.role==='superintendent');
+assert.equal(roster.length,16);
+assert.equal(new Set(roster.flatMap(o=>o.directory_provinces)).size,17);
+const schoolDirectory=read('data/public-compare-school-directory-v1.json');
+for(const o of roster)for(const province of o.directory_provinces){
+ const row=schoolDirectory.rows.find(r=>r[2]===province&&r[3]&&r[3]!=='교육부');
+ assert.ok(row);
+ const observed=p.observationsForSchool(row[0],2026).filter(x=>x.role==='superintendent');
+ assert.deepEqual(observed.map(x=>x.name),[o.name]);
+ assert.equal(p.observationsForSchool(row[0],2025).filter(x=>x.role==='superintendent').length,0);
+}
+assert.deepEqual(p.observationsForSchool('7832070',2026).filter(o=>o.role==='superintendent').map(o=>o.name),['강삼영']);
+const ministry=schoolDirectory.rows.find(r=>r[3]==='교육부');
+assert.equal(p.observationsForSchool(ministry[0],2026).filter(o=>o.role==='superintendent').length,0);
+const overseas=schoolDirectory.rows.find(r=>r[2]==='재외한국학교');
+assert.equal(p.observationsForSchool(overseas[0],2026).filter(o=>o.role==='superintendent').length,0);
+assert.throws(()=>create({...pilot,observations:[...pilot.observations,{...roster[0],id:'bad-scope',directory_provinces:['재외한국학교']}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[...pilot.observations,{...roster[0],id:'bad-scope',directory_provinces:['서울','경기']}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[...pilot.observations,{...roster[0],id:'bad-scope',name:'중복',directory_provinces:['서울']}]},metrics),/OVERLAPPING_REGIONAL_OBSERVATION/);
+assert.throws(()=>create({...pilot,observations:[{...pilot.observations[0],directory_provinces:['서울']}]},metrics),/INVALID_REGIONAL_OBSERVATION/);
+assert.equal(p.partyList(base).mean,null);
+console.log('PASS #596 16 current superintendent roster observations, 17 legacy directory codes, no historical/legal jurisdiction or party inference');

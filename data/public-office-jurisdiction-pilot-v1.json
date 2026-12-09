@@ -9,7 +9,8 @@
     "강삼영 2026-07-01 취임 일정 https://gwyged.gwe.go.kr/scheduleH/list.do 및 공식 교육감실 확인. 현직 확인 근거의 명시 날짜를 checked_at으로 보존.",
     "강장혁 2026-09-01 취임 공식 보도 https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; 2026-11-27 공식 재직 확인. 이후 재임 미확인 구간을 확정하지 않음.",
     "국가 기관 재임과 공식 확인일 단건을 분리한다. 단건 확인은 전체 임기 또는 현재 소속을 뜻하지 않는다. 대통령 취임일 및 최근 재직 확인: https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8. 장관 직무대행 전환일 및 이전 재임 종료일 미확인.",
-    "대통령 법적 재임과 권한행사 정지를 구분: 헌재 2025헌라2에 따른 2024-12-14 권한행사 정지 및 2025-04-04 파면. 일 단위의 end_exclusive 2025-04-05는 파면 당일의 일부 재임 포함이며 하루 전체의 권한행사를 뜻하지 않는다. 권한대행·교육부·국교위·국회 교육위 공식 날짜별 명칭 확인은 임기 전체, 공식 당적 및 회의 실제 출석을 뜻하지 않는다."
+    "대통령 법적 재임과 권한행사 정지를 구분: 헌재 2025헌라2에 따른 2024-12-14 권한행사 정지 및 2025-04-04 파면. 일 단위의 end_exclusive 2025-04-05는 파면 당일의 일부 재임 포함이며 하루 전체의 권한행사를 뜻하지 않는다. 권한대행·교육부·국교위·국회 교육위 공식 날짜별 명칭 확인은 임기 전체, 공식 당적 및 회의 실제 출석을 뜻하지 않는다.",
+    "2026-12-09 대한민국교육감협의회 현직 회원현황 16명 확인(전남광주 통합 1명). 조회일 현재 명단에 기재된 직책이며 취임일·재임 종료일·과거 관할을 뜻하지 않는다. 2026 공개 학교 명부의 시도 코드에만 지역 맥락으로 연결; 교육부 직할·재외학교 제외. 전남·광주 기존 명부 코드는 동일 통합 교육감 기록에 연결하되 별도 법적 관할 검증 아님."
   ],
   "terms": [
     {
@@ -499,6 +500,247 @@
       "source": "https://www.ne.go.kr/new/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251223141830498&q_bbsSn=1004",
       "checked_at": "2026-12-09",
       "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kgea-20261209-서울",
+      "role": "superintendent",
+      "name": "정근식",
+      "office_label": "서울 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "서울"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-전남광주",
+      "role": "superintendent",
+      "name": "김대중",
+      "office_label": "전남광주 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "전남",
+        "광주"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-부산",
+      "role": "superintendent",
+      "name": "김석준",
+      "office_label": "부산 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "부산"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-대구",
+      "role": "superintendent",
+      "name": "강은희",
+      "office_label": "대구 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대구"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-인천",
+      "role": "superintendent",
+      "name": "도성훈",
+      "office_label": "인천 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "인천"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-대전",
+      "role": "superintendent",
+      "name": "오석진",
+      "office_label": "대전 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-울산",
+      "role": "superintendent",
+      "name": "조용식",
+      "office_label": "울산 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "울산"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-세종",
+      "role": "superintendent",
+      "name": "강미애",
+      "office_label": "세종 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "세종"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-경기",
+      "role": "superintendent",
+      "name": "안민석",
+      "office_label": "경기 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "경기"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-강원",
+      "role": "superintendent",
+      "name": "강삼영",
+      "office_label": "강원 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "강원"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-충북",
+      "role": "superintendent",
+      "name": "윤건영",
+      "office_label": "충북 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "충북"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-충남",
+      "role": "superintendent",
+      "name": "이병도",
+      "office_label": "충남 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "충남"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-전북",
+      "role": "superintendent",
+      "name": "천호성",
+      "office_label": "전북 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "전북"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-경북",
+      "role": "superintendent",
+      "name": "임종식",
+      "office_label": "경북 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "경북"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-경남",
+      "role": "superintendent",
+      "name": "권순기",
+      "office_label": "경남 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "경남"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
+    },
+    {
+      "id": "kgea-20261209-제주",
+      "role": "superintendent",
+      "name": "고의숙",
+      "office_label": "제주 교육감",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-12-09",
+      "source": "https://www.kgea.kr/page/gov/sub1_3.php",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "제주"
+      ],
+      "evidence_basis": "OFFICIAL_ROSTER_RETRIEVAL"
     }
   ]
 }
