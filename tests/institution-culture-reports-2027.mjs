@@ -242,4 +242,34 @@ for(const level of ['school','office','province','ministry','national']){
  assert.ok(rendered.includes('id="source-M9"')&&rendered.includes('href="#source-M9"'));
 }
 // PRIORITY_PROTOCOL_CONTRACT_END
+
+// FISCAL_CONTEXT_CONTRACT
+const fiscalSchools=built.reports.filter(r=>r.level==='school');
+const fiscalParents=built.reports.filter(r=>r.level!=='school');
+const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
+for(const r of fiscalSchools){
+ const f=r.improvementPlan.fiscalContext;
+ assert.equal(f.schoolCode,r.schoolCode);
+ assert.equal(f.schoolAllocation,null);
+ assert.equal(f.schoolExpenditure,null);
+ assert.equal(f.fundingGap,null);
+ assert.equal(Boolean(f.regionalReference),r.region==='경기');
+ assert.ok(!f.regionalReference||f.regionalReference.programIds.length===3&&!Object.hasOwn(f.regionalReference,'amountEok'));
+ const z=r.sections.find(s=>s.heading==='공식 지원재원 확인 범위');
+ assert.ok(z&&z.provenance.every(p=>p.sourceRefs.every(id=>r.numericProvenance.catalog[id])));
+}
+for(const r of fiscalParents){
+ const f=r.bottomUpActionSummary.fiscalCoverage;
+ assert.equal(f.referenceSchools+f.unlinkedSchools+f.overseasSchools,r.bottomUpActionSummary.schools);
+ assert.equal(f.schoolAllocationVerified,0);
+ assert.equal(Boolean(r.fiscalProposal),r===fiscalGyeonggi);
+}
+assert.deepEqual(fiscalGyeonggi.fiscalProposal.programs.map(p=>p.amountEok),[59,8,47]);
+assert.equal(fiscalGyeonggi.fiscalProposal.total,null);
+assert.equal(fiscalGyeonggi.fiscalProposal.approvedAmount,null);
+assert.equal(fiscalGyeonggi.fiscalProposal.actualExpenditure,null);
+assert.equal(fiscalParents.find(r=>r.level==='national').bottomUpActionSummary.fiscalCoverage.referenceSchools,fiscalSchools.filter(r=>r.region==='경기').length);
+const fiscalHtml=html(fiscalGyeonggi);
+assert.ok(['59억 원','8억 원','47억 원'].every(v=>fiscalHtml.includes(v)));
+assert.ok(fiscalHtml.includes('href="#source-F1"')&&fiscalHtml.includes('href="#source-F2"'));
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
