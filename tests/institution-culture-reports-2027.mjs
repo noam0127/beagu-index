@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence} from '../scripts/build-institution-reports.mjs';
+import {buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -159,4 +159,49 @@ assert.equal(q11.reference.groups[0].percent,79.5);
 const bad=structuredClone(hist);
 bad.research.topics[0].comparisons[0].groups[0].n=0;
 assert.throws(()=>buildQuestionActionCrosswalk(bad),/QUESTION_CROSSWALK_INVALID/);
+
+// RESOURCE_PLAN_CONTRACT_START
+for(const r of built.reports){
+ if(r.level==='school'){
+  const p=r.improvementPlan.supportResourcePlan;
+  assert.equal(p.schoolCode,r.schoolCode);
+  assert.equal(p.band,r.improvementPlan.readinessEvidence.staffing.band);
+  assert.equal(p.status,'proposed-unmeasured');
+  assert.equal(p.estimatedHours,null);
+  assert.equal(p.estimatedBudget,null);
+  assert.equal(p.budgetCalculation.budget,null);
+  assert.ok(Object.values(p.budgetInputs).every(v=>v===null));
+  assert.ok(p.resources.every(v=>v.status==='unmeasured'&&v.requiredHours===null&&v.gapHours===null&&v.eventsPerWeek===null&&v.minutesPerEvent===null&&v.existingSupportHours===null));
+  const sect=r.sections.find(s=>s.heading==='2027년 지원시간·자원 산정 계획');
+  assert.ok(sect&&sect.provenance.every(p=>p.kind==='proposal'&&p.sourceRefs.includes('M8')));
+  assert.ok(r.numericProvenance.fieldSources['improvementPlan.supportResourcePlan'].includes('M8'));
+ }else{
+  const p=r.bottomUpActionSummary.resourcePlanning;
+  assert.equal(p.plannedSchools,r.bottomUpActionSummary.schools);
+  assert.equal(p.measuredSchools,0);
+  assert.equal(p.estimatedHours,null);
+  assert.equal(p.estimatedBudget,null);
+  const sect=r.sections.find(s=>s.heading==='하위 학교 지원시간·예산 산정 및 환류');
+  assert.ok(sect&&sect.provenance[0].kind==='derived-proposal-count'&&sect.provenance.slice(1).every(p=>p.kind==='proposal'&&p.sourceRefs.includes('M8')));
+ }
+}
+for(const [input,expected] of [
+ [{eventsPerWeek:12,minutesPerEvent:30,existingSupportHours:2},4],
+ [{eventsPerWeek:0,minutesPerEvent:30,existingSupportHours:2},0],
+ [{eventsPerWeek:null,minutesPerEvent:30,existingSupportHours:2},null],
+ [{eventsPerWeek:4,minutesPerEvent:15,existingSupportHours:5},0]
+])assert.equal(calculateSupportHours(input).gapHours,expected);
+assert.throws(()=>calculateSupportHours({eventsPerWeek:-1,minutesPerEvent:5,existingSupportHours:0}),/SUPPORT_INPUT_INVALID/);
+for(const [input,expected] of [
+ [{weeklyGapHours:4,weeks:20,hourlyRate:30000,otherCosts:100000},2500000],
+ [{weeklyGapHours:null,weeks:20,hourlyRate:30000,otherCosts:100000},null],
+ [{weeklyGapHours:4,weeks:20,hourlyRate:null,otherCosts:0},null],
+ [{weeklyGapHours:0,weeks:20,hourlyRate:30000,otherCosts:0},0]
+])assert.equal(calculateSupportBudget(input).budget,expected);
+for(const key of ['weeklyGapHours','weeks','hourlyRate','otherCosts'])assert.throws(()=>calculateSupportBudget({...{weeklyGapHours:4,weeks:20,hourlyRate:30000,otherCosts:100000},[key]:-1}),/SUPPORT_BUDGET_INPUT_INVALID/);
+for(const level of ['school','office','province','ministry','national']){
+ const rendered=html(built.reports.find(r=>r.level===level));
+ assert.ok(rendered.includes('id="source-M8"')&&rendered.includes('href="#source-M8"'));
+}
+// RESOURCE_PLAN_CONTRACT_END
 console.log('PASS institution reports 2027: synthetic certificate, coverage, links, calendar and fail-closed cases');
