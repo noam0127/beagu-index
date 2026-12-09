@@ -157,7 +157,7 @@ end$t$;
 reset role;
 select 'PASS: actual candidate RPC / permissions / unchanged / changed / withdrawal / invalid rollback / lock 55P03 / retry' as result;
 SQL
-# Reuse this same isolated PostgreSQL job for the actual 1,013-school shape.
+# Reuse this same isolated PostgreSQL job for the actual 1,028-school shape.
 # Node emits only synthetic input into psql; survey data and hosted DB are absent.
 node --input-type=module <<'JS' | sql -q
 import assert from 'node:assert/strict';
@@ -171,8 +171,8 @@ assert.equal(questions.length,109);
 assert.equal(questions.reduce((n,q)=>n+q.counts.length,0),585);
 const original={source_spreadsheet_id:sourceId,official_start_day:'2026-11-01',schema_version:1,
  snapshot_at:new Date().toISOString(),
- totals:{source_rows:1013,official_rows:1013,prelaunch_rows:0,unmatched_rows:0,undated_rows:0},
- schools:Array.from({length:1013},(_,i)=>({school_id:'B'+String(i+1).padStart(6,'0'),
+ totals:{source_rows:1028,official_rows:1028,prelaunch_rows:0,unmatched_rows:0,undated_rows:0},
+ schools:Array.from({length:1028},(_,i)=>({school_id:'B'+String(i+1).padStart(6,'0'),
   school_response_rows:1,school_match_status:'EXACT_REGION_OFFICE_NAME',questions}))};
 const before=JSON.stringify(original),seen=new WeakSet();
 function freeze(value){if(value&&typeof value==='object'&&!seen.has(value)){
@@ -190,10 +190,11 @@ assert.throws(()=>validateSnapshot(packed),/INVALID_SNAPSHOT/);
 console.error('PASS: canonical validation / lossless full-size transport / original immutable / external packed input rejected');
 const wire=JSON.stringify({p_snapshot:packed});
 process.stdout.write([
- "insert into public.schools select 'B'||lpad(n::text,6,'0') from generate_series(1,1013) n;",
+ "insert into public.schools select 'B'||lpad(n::text,6,'0') from generate_series(1,1028) n;",
  "create table public.fixture_full_wire(payload json);",
  "insert into public.fixture_full_wire values ($fixture_wire$"+wire+"$fixture_wire$::json);",
  "grant select on public.fixture_full_wire to service_role;",
+ "set work_mem='2184kB';",
  "set statement_timeout='8s';",
  "set role service_role;",
  "do $t$",
@@ -202,14 +203,29 @@ process.stdout.write([
  " if current_setting('statement_timeout')<>'8s' then raise exception 'fixture timeout not applied';end if;",
  " select public.beagu_2026_replace_results_snapshot(body.p_snapshot) into result",
  " from public.fixture_full_wire as wire cross join lateral json_to_record(wire.payload) as body(p_snapshot jsonb);",
- " if result<>1013 or (select count(*) from public.beagu_2026_results_snapshot)<>1013 then",
+ " if result<>1028 or (select count(*) from public.beagu_2026_results_snapshot)<>1028 then",
  "  raise exception 'full-size snapshot incomplete';end if;",
  " if exists(select 1 from public.beagu_2026_results_snapshot where jsonb_array_length(questions)<>109",
  "  or approval_status<>'WITHHELD') then raise exception 'full-size snapshot shape/approval changed';end if;",
  " elapsed_ms:=extract(epoch from clock_timestamp()-started)*1000;",
- " raise notice 'PASS: full-size service-role RPC / 1013 schools / 109 questions / 8s cap / % ms',round(elapsed_ms,2);",
+ " raise notice 'PASS: full-size service-role RPC / 1028 schools / 109 questions / 8s cap / % ms',round(elapsed_ms,2);",
  "end$t$;",
  "reset role;",
+ "update public.beagu_2026_results_snapshot set approval_status='APPROVED',approved_by='fixture',approved_payload_sha256=payload_sha256,approved_at=now(),approval_evidence='{\"fixture\":true}' where school_id in ('B000001','B000006');",
+ "create table public.fixture_full_before as select * from public.beagu_2026_results_snapshot;",
+ "grant select on public.fixture_full_before to service_role;",
+ "update public.fixture_full_wire set payload=jsonb_build_object('p_snapshot',jsonb_set(jsonb_set(jsonb_set(payload::jsonb->'p_snapshot','{snapshot_at}',to_jsonb(clock_timestamp())),'{totals}',jsonb_build_object('source_rows',1034,'official_rows',1034,'prelaunch_rows',0,'unmatched_rows',0,'undated_rows',0)),'{schools}',(select jsonb_agg(case when ord<=5 then jsonb_set(s,'{school_response_rows}',to_jsonb(case when ord=1 then 3 else 2 end)) else s end order by ord) from jsonb_array_elements(payload::jsonb->'p_snapshot'->'schools') with ordinality x(s,ord))))::json;",
+ "set role service_role;",
+ "do $t$ declare started timestamptz:=clock_timestamp(); result integer; begin",
+ " select public.beagu_2026_replace_results_snapshot(body.p_snapshot) into result from public.fixture_full_wire wire cross join lateral json_to_record(wire.payload) as body(p_snapshot jsonb);",
+ " if result<>1028 or (select sum(school_response_rows) from public.beagu_2026_results_snapshot)<>1034 then raise exception 'delta snapshot incomplete';end if;",
+ " if (select count(*) from public.beagu_2026_results_snapshot r join public.fixture_full_before b using(school_id) where r.payload_sha256 is distinct from b.payload_sha256)<>5 then raise exception 'delta changed wrong schools';end if;",
+ " if exists(select 1 from public.beagu_2026_results_snapshot r join public.fixture_full_before b using(school_id) where r.payload_sha256=b.payload_sha256 and to_jsonb(r) is distinct from to_jsonb(b)) then raise exception 'unchanged row mutated';end if;",
+ " if not exists(select 1 from public.beagu_2026_results_snapshot where school_id='B000001' and approval_status='WITHHELD' and approved_payload_sha256 is null) or not exists(select 1 from public.beagu_2026_results_snapshot where school_id='B000006' and approval_status='APPROVED') then raise exception 'delta approval changed incorrectly';end if;",
+ " raise notice 'PASS: low-work-mem delta / 1028 schools / 6 new responses / 5 changed schools / 8s cap / % ms',round(extract(epoch from clock_timestamp()-started)*1000,2);",
+ "end$t$;",
+ "reset role;",
+ "reset work_mem;",
  "reset statement_timeout;"
 ].join('\n')+'\n');
 JS

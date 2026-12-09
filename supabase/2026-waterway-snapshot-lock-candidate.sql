@@ -50,27 +50,31 @@ begin
  if previous_time is not null and snapshot_time<previous_time then
    raise exception 'stale snapshot';
  end if;
- -- Filter before INSERT; ON CONFLICT alone may still lock unchanged rows.
- with incoming as materialized (
-   select payload->>'school_id' as school_id, (payload->>'school_response_rows')::integer as response_rows,
-     payload->>'school_match_status' as match_status, payload->'questions' as questions,
-     encode(extensions.digest(payload::text,'sha256'),'hex') as payload_hash
-   from jsonb_array_elements(p_snapshot->'schools') as wire(body)
-   cross join lateral (
-     -- Decode only one school's questions at a time. OFFSET 0 prevents the
-     -- planner from repeating the cast for every field/hash expression.
-     select case when packed_questions
-       then jsonb_set(wire.body,'{questions}',(wire.body->>'questions')::jsonb)
-       else wire.body end as payload
-     offset 0
-   ) as school
- )
+ -- Filter before INSERT without materializing every decoded question payload.
+ -- Lateral barriers keep canonical decoding and hash calculation per school.
+ -- Lookup only the old hash using the existing school key; sort changed rows.
  insert into public.beagu_2026_results_snapshot as existing
    (school_id,school_response_rows,school_match_status,questions,payload_sha256,source_snapshot_at)
- select i.school_id,i.response_rows,i.match_status,i.questions,i.payload_hash,snapshot_time
- from incoming i left join public.beagu_2026_results_snapshot r on r.school_id=i.school_id
- where r.payload_sha256 is distinct from i.payload_hash
- order by i.school_id
+ select school.payload->>'school_id',(school.payload->>'school_response_rows')::integer,
+   school.payload->>'school_match_status',school.payload->'questions',hashed.payload_hash,snapshot_time
+ from jsonb_array_elements(p_snapshot->'schools') as wire(body)
+ cross join lateral (
+   select case when packed_questions
+     then jsonb_set(wire.body,'{questions}',(wire.body->>'questions')::jsonb)
+     else wire.body end as payload
+   offset 0
+ ) as school
+ cross join lateral (
+   select encode(extensions.digest(school.payload::text,'sha256'),'hex') as payload_hash
+   offset 0
+ ) as hashed
+ left join lateral (
+   select r.payload_sha256 from public.beagu_2026_results_snapshot r
+   where r.school_id=school.payload->>'school_id'
+   offset 0
+ ) as prior on true
+ where prior.payload_sha256 is distinct from hashed.payload_hash
+ order by school.payload->>'school_id'
  on conflict(school_id) do update set
    school_response_rows=excluded.school_response_rows,
    school_match_status=excluded.school_match_status,
