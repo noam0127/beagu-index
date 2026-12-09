@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v1.34.12",
+  "version": "v1.34.13.01",
   "name": "닮은 학교를 찾아주는 코트",
   "summary": "닮은 학교를 찾아주는 코트 · 규모·역대지수·현재지수·학교문화 유형 레벨별 전국 추천 · 오늘의 학교 익명 집계",
   "branch": "feat/school-discovery-20261208",
   "baseline": {
-    "version": "v1.34.11.02",
-    "sha": "dad26b1f6afda162317061fefb1bb447b9623743"
+    "version": "v1.34.13",
+    "sha": "1e82020abcdceda2c402ce013ee20fd94b8c1678"
   },
   "scope_type": "school-discovery-protected-feed",
   "tests": [
