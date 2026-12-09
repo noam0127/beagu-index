@@ -5272,5 +5272,64 @@
     "facility_union_icon_definitions": 45,
     "facility_status": "O/X category, multi-year union; not an annual numeric observation",
     "source": "production source and read-only schema/metadata queries; no school-level protected values"
+  },
+  "historical_roster_audit": {
+    "observed_on": "2026-12-10",
+    "source_url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do",
+    "catalog_url": "https://www.data.go.kr/data/15134838/fileData.do",
+    "source_status": "OFFICIAL_DOWNLOAD_ENTRY_FOUND_NOT_ACQUIRED",
+    "coverage": [
+      {
+        "year": 2023,
+        "public_values": 2807,
+        "participating_school_ids": 2898,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      },
+      {
+        "year": 2024,
+        "public_values": 3284,
+        "participating_school_ids": 3358,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      },
+      {
+        "year": 2025,
+        "public_values": 1458,
+        "participating_school_ids": 1547,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      }
+    ],
+    "comparison_enabled": false,
+    "note": "공식 공개용데이터 학교기본정보 다운로드 진입점 확인. 해당 연도 전국 원본 파일·공시기준일·교육지원청 관할·공식 모집단은 미확보. 참가학교 및 현재 명부와의 교집합은 누락 점검용으로만 사용. 선언된 SHA 및 형식 검사만으로 출처 인증하지 않음."
+  },
+  "existing_aggregate_audit": {
+    "observed_on": "2026-12-10",
+    "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+    "official_view": "beagu_official_numeric_comparisons",
+    "domain_view": "beagu_2025_domain_comparisons_v1",
+    "official_minimum_distinct_schools": 5,
+    "domain_minimum_distinct_schools": 10,
+    "official_approved_rows": 38239,
+    "official_distinct_school_year_source_key": 38239,
+    "official_missing_source_ref": 0,
+    "official_missing_unit": 0,
+    "historical_scope_verified": false,
+    "new_drilldown_approved": false,
+    "notes": [
+      "두 기존 view 모두 현재 schools.sido_standard 조인. 과거 실제 관할 및 모집단 검증 아님.",
+      "기존 view는 national/regional 평균만 반환; 유효학교수/전체학교수/기준일/지원청 범위와 차분 보호 근거 부재. 최소 학교수만으로 역산 차단을 보증하지 않음.",
+      "공식 수치 중 승인 학교-설문연도-공시연도-지표키 중복 없음. 기존 화면과 권한을 변경하지 않고 신규 비교 확장 보류."
+    ]
   }
 }

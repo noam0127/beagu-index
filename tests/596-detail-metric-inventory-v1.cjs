@@ -22,3 +22,6 @@ for(let i=1;i<=2;i++)for(const m of allow[i].matchAll(/([A-Z]{1,2}):'([^']+)'/g)
 assert.equal(d.dynamic_audit.verified_vi_numeric_definitions,13);assert.equal(d.dynamic_audit.approved_privacy_reviewed_release_metric_rows,0);assert.equal(d.dynamic_audit.edited_ui_allowlist_items,d.records.filter(x=>x.id.startsWith('edited:')).length);
 assert.equal(d.records.find(x=>x.year===2025&&x.id==='edited:AC').label,'학교 만족도');
 console.log('PASS #596 dynamic numeric definitions and edited allowlist inventory');
+
+// Stage28: validate historical population preflight through the existing inventory suite.
+require('./596-historical-roster-preflight-v1.cjs');
