@@ -749,7 +749,10 @@ Object.assign(fiscalSources,{
     "version": "2026-11-05 의안 제출 / 2026-12-09 조회(검색 색인 기준)",
     "method": "의안 목록의 제출일과 본회의 처리결과 미기재 확인. 12월 11일 예정일은 F22 교육청 발표에 근거. 표본·분자·분모 해당 없음.",
     "limit": "본회의 최종 의결 및 조정액 미확인; 목록 갱신 지연 가능."
-  }
+  },
+"F25": {"label":"대전광역시의회 본회의 교육감 예산안 제안설명(임시 회의록)","url":"https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8634","dataset":"제300회 제2차 본회의, 2027년도 교육비특별회계 예산안 제안설명 중 미래 교육환경 및 공교육 책임","version":"2026-11-18 제안설명 / 2027회계연도 / 2026-12-09 공개 임시 회의록 확인","method":"발표된 복합 항목의 억원 단위 편성액 직접 기록. 조사 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.","limit":"임시 회의록이며 확정 회의록 및 세부사업별 조정액 미확인. 교직문화·업무경감 전용 예산이 아니고 초등학교 배정·지원 자격·집행·효과 미확인."},
+"F26": {"label":"대전광역시의회 제300회 정례회 의사일정","url":"https://council.daejeon.go.kr/svc/cns/SchSesnView.do?bbsSn=1183&pageNo=1","dataset":"예산결산특별위원회 및 본회의 예산안 심사·의결 일정","version":"2026-12-09 조회 / 2027회계연도","method":"본회의 의결 예정일 확인; 조사 표본·분자·분모 해당 없음.","limit":"일정이며 실제 의결 결과 미확인."},
+"F27": {"label":"대전광역시의회 교육위원회 예산안 조정·의결(임시 회의록)","url":"https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620","dataset":"제300회 제6차 교육위원회 2027년도 교육비특별회계 예산안 조정 및 의결","version":"2026-11-27 회의 / 2026-12-09 공개 임시 회의록 확인","method":"세출 조정 및 수정가결 여부, 현장 의견 수렴·검증·투명한 기준 요청의 문맥 확인; 수치 전사 없음.","limit":"상임위 심사 단계이며 최종 의결·개별 연결 항목의 조정액 미확인. 의회 요청은 실제 학교별 문제나 지원 효과가 아님."}
 });
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
@@ -1081,6 +1084,47 @@ const fiscalRegistry=[{
       ],
       "officialProgramCode": null,
       "scopeNote": "학교의 공동 업무·보결 및 행정지원 가능 여부를 확인할 참고 경로. 실제 학교별 지원시간, 이용 자격 및 업무경감 효과 미확인."
+    }
+  ]
+},
+{
+  "region": "대전",
+  "authority": "대전광역시교육청",
+  "fiscalYear": 2027,
+  "stage": "submitted-proposal",
+  "publishedAt": "2026-11-18",
+  "checkedAt": "2026-12-09",
+  "sourceRef": "F25",
+  "statusRef": "F26",
+  "reviewRef": "F27",
+  "reviewNote": "2026-11-27 교육위원회 수정가결(임시 회의록). 조리기기 도입 등과 관련하여 현장 의견 수렴·객관적 검증·투명한 기준을 주문함. 연결 항목별 조정액과 본회의 최종 결과 미확인.",
+  "decisionDate": "2026-12-15",
+  "decisionNote": "시의회 본회의 의결 예정일, 실제 의결 미확인",
+  "programs": [
+    {
+      "id": "DJ-2027-INSTRUCTION",
+      "sourceSection": "공교육 책임 강화",
+      "name": "기초학력 보장·교실수업 개선 등 초·중등 교육력 제고",
+      "amountEok": 109,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q11",
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "교직문화 개선 전용액이 아닌 복합 항목. 수업 지원에 필요한 협의시간과 기존 업무 조정 가능 여부를 확인하는 간접 참고 경로이며 실제 지원사업 자격 미확인"
+    },
+    {
+      "id": "DJ-2027-DIGITAL",
+      "sourceSection": "미래 교육환경 변화 대응",
+      "name": "학교 무선망·스마트단말기 등 디지털 AI 교육 기반 조성",
+      "amountEok": 169,
+      "amountKind": "bundled-proposal",
+      "questionRefs": [
+        "Q15"
+      ],
+      "officialProgramCode": null,
+      "scopeNote": "디지털 인프라 전체 복합 항목으로 행정업무 경감 전용액 아님. 도입·유지에 따른 추가 업무와 지원 필요를 교직원 숙의로 확인하며 업무 절감 효과는 미확인"
     }
   ]
 }];

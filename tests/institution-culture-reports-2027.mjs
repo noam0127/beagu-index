@@ -247,7 +247,7 @@ for(const level of ['school','office','province','ministry','national']){
 const fiscalSchools=built.reports.filter(r=>r.level==='school');
 const fiscalParents=built.reports.filter(r=>r.level!=='school');
 const fiscalGyeonggi=fiscalParents.find(r=>r.level==='province'&&r.region==='경기');
-const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]},'전북':{refs:['F20','F21'],amounts:[39,22,60]},'울산':{refs:['F22','F24','F23'],amounts:[17,41]}};
+const fiscalExpected={'경기':{refs:['F1','F2'],amounts:[59,8,47]},'부산':{refs:['F4'],amounts:[22,148]},'경남':{refs:['F5'],amounts:[24,21]},'강원':{refs:['F6','F7'],amounts:[2,0.18,2.6,2.2]},'충북':{refs:['F8','F9'],amounts:[5,2,6,39]},'경북':{refs:['F10','F11'],amounts:[296,64]},'제주':{refs:['F12','F13'],amounts:[2126,732]},'대구':{refs:['F14'],amounts:[4898,786]},'세종':{refs:['F15','F16'],amounts:[190,170]},'인천':{refs:['F17','F19','F18'],amounts:[62,6454,597]},'전북':{refs:['F20','F21'],amounts:[39,22,60]},'울산':{refs:['F22','F24','F23'],amounts:[17,41]},'대전':{refs:['F25','F26','F27'],amounts:[109,169]}};
 for(const r of fiscalSchools){
  const f=r.improvementPlan.fiscalContext;
  assert.equal(f.schoolCode,r.schoolCode);
@@ -498,3 +498,27 @@ assert.ok(fiscalSchools.filter(r=>r.region==='인천').every(r=>r.improvementPla
  printHandler=null;stubButton.dataset={exportScope:'authenticated-lv2'};
  execute();assert.equal(printHandler,null);assert.equal(printCalls,2);
  assert.ok(!/\b(fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(printScript));
+
+
+const djSchools=built.reports.filter(r=>r.level==='school'&&r.region==='대전');
+const djRegion=built.reports.find(r=>r.level==='province'&&r.region==='대전');
+const djOffices=built.reports.filter(r=>r.level==='office'&&r.region==='대전');
+assert.ok(djSchools.length>0&&djOffices.length>0);
+for(const r of djSchools){
+ const f=r.improvementPlan.fiscalContext;
+ assert.equal(f.scope,'regional-proposal-reference');
+ assert.equal(f.schoolAllocation,null);
+ assert.equal(f.schoolExpenditure,null);
+ assert.equal(f.eligibilityStatus,'not-verified');
+ assert.deepEqual(f.regionalReference.sourceRefs,['F25','F26','F27']);
+ assert.ok(!JSON.stringify(f).includes('amountEok'));
+ assert.ok(html(r).includes('href="#source-F25"')&&html(r).includes('href="#source-F27"'));
+}
+assert.equal(djRegion.bottomUpActionSummary.fiscalCoverage.referenceSchools,djSchools.length);
+assert.equal(djOffices.reduce((n,r)=>n+r.bottomUpActionSummary.fiscalCoverage.referenceSchools,0),djSchools.length);
+assert.deepEqual(djRegion.fiscalProposal.programs.map(p=>p.amountEok),[109,169]);
+assert.ok(djRegion.fiscalProposal.programs.every(p=>p.amountKind==='bundled-proposal'&&p.officialProgramCode===null));
+assert.equal(djRegion.fiscalProposal.approvedAmount,null);
+assert.equal(djRegion.fiscalProposal.total,null);
+const djH=html(djRegion);
+for(const v of ['109억 원','169억 원','교직문화 개선 전용액이 아닌 복합 항목','행정업무 경감 전용액 아님','수정가결','최종 의결','href="#source-F25"','href="#source-F26"','href="#source-F27"','data-export-scope="public-lv0"'])assert.ok(djH.includes(v),v);
