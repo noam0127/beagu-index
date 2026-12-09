@@ -61,22 +61,42 @@
     return {screen,samples,failures,
       failureRate:samples?100*failures/samples:null};
   }
-  function collectorStatus(data,now=Date.now()){
-    if(!data)return {kind:"unknown",label:"확인 불가",
-      note:"최근 24시간 수집 통계를 조회하지 못했습니다."};
-    const m=data.hourly_monitor;
-    if(!m?.checked_at)return {kind:"unknown",label:"점검 기록 없음",
-      note:"방문 수집 자동 점검 결과가 아직 없습니다."};
-    const elapsed=now-Date.parse(m.checked_at);
-    if(!Number.isFinite(elapsed)||elapsed<0||elapsed>150*60000)
-      return {kind:"warning",label:"점검 지연",
-        note:"최근 점검 결과가 150분 이상 지연되었습니다."};
-    if(m.status==="warning")return {kind:"warning",label:"수집 이상 의심",
-      note:"방문·접속 수집에 이상 신호가 있습니다. 원인 확인이 필요합니다."};
-    if(m.status==="normal")return {kind:"normal",label:"수집 점검 정상",
-      note:"방문 수집 표본 검사 기준 · 사이트 전체 정상 판정은 아닙니다."};
-    return {kind:"unknown",label:"표본 부족",
-      note:"검사 표본이 부족하여 정상 여부를 판단할 수 없습니다."};
+  // Current ingestion stores visits directly; the retired quota guard's hourly
+  // sample count must not be used as a verdict about this collector.
+  function collectorStatus(data){
+    const saved=integer(data?.saved_visits_24h);
+    if(saved==null)return {kind:"unknown",label:"확인 불가",
+      note:"방문 저장 집계를 조회하지 못했습니다."};
+    if(saved===0)return {kind:"empty",label:"저장 기록 없음",
+      note:"최근 24시간 저장 0건 · 방문 없음과 수집 실패는 구분할 수 없습니다."};
+    const at=Date.parse(data?.latest_saved_visit||"");
+    const last=Number.isFinite(at)?new Date(at).toLocaleString("ko-KR",
+      {timeZone:"Asia/Seoul",hour12:false}):"시각 확인 불가";
+    return {kind:"recorded",label:"저장 기록 있음",
+      note:"최근 저장 "+last+" · 전체 수집 성공률 미확인"};
+  }
+  // These are same-period event ratios, NOT matched people/cohorts.
+  // Missing counts, no denominator and inconsistent totals never become 0%.
+  function referralCount(value){
+    if(typeof value!=="number"&&!(typeof value==="string"&&/^\d+$/.test(value)))return null;
+    const n=Number(value);
+    return Number.isSafeInteger(n)&&n>=0?n:null;
+  }
+  function referralRatio(numerator,denominator){
+    const n=referralCount(numerator),d=referralCount(denominator);
+    return n!=null&&d!=null&&d>0&&n<=d?(100*n/d).toFixed(1)+"%":"비교 불가";
+  }
+  function referralMetrics(data){
+    if(!Array.isArray(data?.rows)||data.rows.length===0)return null;
+    const totals={opened:0,proof_issued:0,handoffs:0,form_events:0,credited:0};
+    for(const row of data.rows){
+      for(const key of Object.keys(totals)){
+        const n=referralCount(row?.[key]);
+        if(n==null||!Number.isSafeInteger(totals[key]+n))return null;
+        totals[key]+=n;
+      }
+    }
+    return {...totals,codes:data.rows.length};
   }
   const screenNames={
     index:"홈",search:"학교 검색", "search-lv1":"학교 검색 Lv.1",
@@ -90,7 +110,14 @@
     set("adminPulseDetail",detail==null?"확인 불가":format(detail)+"회",
       "선택 기간의 상세 진입 이벤트 · 고유 이용자 수 아님");
     if(!["30d","all"].includes(state.period)){
-      set("adminPulseGrowth","비교 기간 변경 필요","30일 또는 전체를 선택하면 이전 7일과 비교합니다.");
+      const values=a?.visit_trend;
+      const today=seoulDay(a?.as_of);
+      const selected=Array.isArray(values)?values.filter(row=>state.period!=="today"||
+        (today!=null&&Date.parse(String(row?.day)+"T00:00:00Z")===today)):null;
+      const counts=selected?.map(row=>integer(row?.views));
+      const total=counts?.length&&counts.every(n=>n!=null)?counts.reduce((sum,n)=>sum+n,0):null;
+      set("adminPulseGrowth",total==null?"집계 확인 불가":format(total)+"회",
+        (state.period==="today"?"오늘":"최근 7일")+" 방문 기록 · 30일·전체에서 주간 변화 비교","unknown");
     }else if(!trend||trend.percent==null){
       set("adminPulseGrowth","비교 불가",trend?
         "지난 7일 "+format(trend.recent)+"회 · 앞선 7일 "+format(trend.previous)+"회":
@@ -108,7 +135,14 @@
     const health=collectorStatus(state.telemetry);
     const saved=integer(state.telemetry?.saved_visits_24h);
     set("adminPulseHealth",health.label,
-      health.note+(saved==null?"":" · 24시간 저장 방문 "+format(saved)+"회"),health.kind);
+      health.note+(saved==null?"":" · 24시간 저장 방문 "+format(saved)+"회"),
+      health.kind==="recorded"?"normal":health.kind==="empty"?"warning":"unknown");
+    const referral=referralMetrics(a?.referral_funnel);
+    const scope=referral?"조회된 "+format(referral.codes)+"개 코드(최대 200개) · 기간별 참고 비율":"집계 확인 불가 · 기록 누락 여부 별도 확인";
+    set("adminPulseReferralSuccess",referral?referralRatio(referral.proof_issued,referral.opened):"확인 불가",
+      referral?"체크인 처리 "+format(referral.proof_issued)+" / 진입 "+format(referral.opened)+" · "+scope:scope,"unknown");
+    set("adminPulseSurveyCompletion",referral?referralRatio(referral.form_events,referral.opened):"확인 불가",
+      referral?"제출 처리 "+format(referral.form_events)+" / 진입 "+format(referral.opened)+" · 이동 "+format(referral.handoffs)+" · "+scope:scope,"unknown");
     const perf=performanceSummary(state.performance);
     const p90=integer(perf?.screen?.p90_ms);
     set("adminPulseSpeed",p90==null?"표본 없음":
@@ -122,8 +156,12 @@
         "작업 표본 "+format(perf.samples)+"건 · HTTP 5xx 전체 비율 아님",
       perf?.samples>=20&&rate>=5?"warning":"normal");
     const findings=[];
-    if(health.kind==="warning")findings.push(health.label+" — 방문 수집 로그와 최근 저장 흐름을 점검하세요.");
-    else if(health.kind==="unknown")findings.push("방문 수집 점검 결과가 불충분합니다. 정상으로 판단하지 마세요.");
+    if(health.kind==="empty")findings.push("최근 24시간 저장 방문 0건입니다. 실제 유입과 수집 로그를 함께 확인하세요.");
+    else if(health.kind==="unknown")findings.push("방문 저장 통계를 조회하지 못했습니다. 수집 중단이나 정상으로 단정하지 마세요.");
+    if(referral?.opened>=20&&referral.proof_issued<referral.opened)
+      findings.push("추천 링크 진입 대비 체크인 처리 차이가 있습니다. 체크인 오류와 계측 누락을 먼저 확인하세요.");
+    if(referral?.handoffs>=20&&referral.form_events<referral.handoffs)
+      findings.push("설문 이동 시도 대비 제출 처리 건수가 적습니다. 제출 지연·연동 누락과 설문 이탈 가능성을 함께 확인하세요.");
     if(rate!=null&&perf.samples>=20&&rate>=5)
       findings.push("검색·선택·비교 실패 표본이 5% 이상입니다. 해당 작업의 브라우저 오류를 살펴보세요.");
     if(p90!=null&&p90>=3000)
@@ -155,7 +193,7 @@
     }
   },true);
   window.BeaguAdminPulse={
-    weeklyVisits,performanceSummary,collectorStatus,
+    weeklyVisits,performanceSummary,collectorStatus,referralMetrics,referralRatio,
     renderDashboard:(data,period)=>{state.analytics=data;state.period=period;render();},
     renderLive:(traffic,performance,telemetry)=>{
       state.live=traffic;state.performance=performance;state.telemetry=telemetry;render();
