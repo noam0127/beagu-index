@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>내게 맞는 배구지수 · 개발 미리보기</title>
+<link rel="stylesheet" href="./style.css"></head><body>
+<header><a href="../../index.html" aria-label="기존 배구지수 홈">BAEGU<span>INDEX</span></a><span class="preview">3.0 개발 미리보기</span></header>
+<main id="main">
+<section id="chat" aria-labelledby="chatTitle"><h1 id="chatTitle">선생님, 무엇이 궁금하세요?</h1><p class="note">규칙형 기능 안내 시안입니다. 생성형 AI는 아직 연결되지 않았어요. 질문은 외부 AI나 서버로 전송하지 않습니다.</p>
+<div class="suggestions" aria-label="추천 질문"><button type="button" data-question="학교 검색: 유천초">학교 검색</button><button type="button" data-question="지역 검색: 부산">지역 검색</button><button type="button" data-question="학교 비교 방법">학교 비교</button><button type="button" data-question="배구지수 사용법">활용법</button></div>
+<div id="conversation" role="log" aria-label="대화" aria-live="polite"></div>
+<form id="chatForm"><label for="question" class="sr">질문</label><textarea id="question" maxlength="300" rows="2" placeholder="무엇이든 물어보세요" required></textarea><button id="send" type="submit" aria-label="질문 보내기">보내기</button></form><button type="button" class="minor" id="clearChat">새 대화</button>
+</section>
+<section id="browse" hidden aria-labelledby="browseTitle"><h1 id="browseTitle">둘러보기</h1><p class="note">관심 주제를 직접 고르면 현재 화면의 콘텐츠 순서가 바뀌어요. 선택은 새로고침하면 초기화됩니다.</p><fieldset><legend>관심 주제</legend><div id="topics"></div><button id="resetTopics" class="minor" type="button">관심사 초기화</button></fieldset><h2>선생님을 위한 추천</h2><div id="feed"></div></section>
+</main>
+<nav class="tabs" aria-label="주요 화면"><button type="button" data-tab="chat" aria-pressed="true">채팅</button><button type="button" data-tab="browse" aria-pressed="false">둘러보기</button></nav>
+<noscript>미리보기를 이용하려면 JavaScript가 필요합니다. <a href="../../index.html">기존 배구지수 이용</a></noscript>
+<script type="module" src="./app.mjs"></script></body></html>
