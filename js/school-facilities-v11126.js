@@ -29,7 +29,7 @@ const expectedRows={
  Q45:['일반 정수기(얼음 기능 없음)','얼음정수기','냉장고','전자레인지','커피머신','안마의자','운동 기구','흑백 전용 프린터(복합기 제외)','컬러프린터(복합기 제외)','복합기','와이파이(안정적으로 연결되는 공간)','와이파이(연결이 자주 끊기거나 불안정한 공간)','녹음 가능한 학교 제공 업무용 전화']
 };
 const expectedMulti={Q43:['TV','전자칠판','공기청정기','냉난방기','선풍기','에어컨바람막이'],Q44:['냉방','난방','온수']};
-function collect(modes,results,tier){
+function collect(modes,results,tier,strictAnnual=false){
  if(![1,2].includes(tier))return [];
  const out=new Map();
  const add=(id,yes,year)=>{let item=out.get(id);if(!item){item={yes:new Set(),no:new Set()};out.set(id,item);}item[yes?'yes':'no'].add(year);};
@@ -88,7 +88,7 @@ function collect(modes,results,tier){
    }
   }
  }
- return defs.filter(([id])=>out.has(id)).map(([id,icon,label])=>{
+ return defs.filter(([id])=>out.has(id)&&(!strictAnnual||!([...out.get(id).yes].some(y=>out.get(id).no.has(y))))).map(([id,icon,label])=>{
   const evidence=out.get(id),active=evidence.yes.size>0;
   return {id,icon,label,active,years:[...(active?evidence.yes:evidence.no)].sort()};
  });
@@ -200,47 +200,142 @@ function collectFacts(modes,results,tier,selections=[]){
  return [...out.values()].filter(x=>x.active!==null).sort((a,b)=>b.year-a.year||a.group-b.group||a.id.localeCompare(b.id,'ko'));
 }
 
-function render(host,modes,results,tier,selections=[]){
- const items=collect(modes,results,tier),facts=collectFacts(modes,results,tier,selections);
- host.replaceChildren();host.hidden=!items.length&&!facts.length;
+// School basics: independently project each surveyed year, not a cross-year union.
+const displayYears=Object.freeze([2026,2025,2024]);
+const facilityIcons=Object.freeze({
+ rest:'🛋️',extraRest:'🌿',grade:'🗄️📚',subject:'🗂️',toilet:'🚻',pantry:'🍵',supplies:'📦✏️',
+ shower:'🚿',nursing:'🍼',gym:'🏋️',dining:'🍽️',parent:'👪💬',student:'🪑💬',wee:'🫂',ev:'🔋🔌',lift:'🛗',
+ separate:'🚪',parking:'🅿️',pc:'🖥️',dual:'🖥️🖥️',laptop:'💻',locker:'🔐',tv:'📺',board:'🖊️',air:'🌬️',
+ hvac:'🌡️❄️',fan:'🌀',wind:'🍃',cool:'❄️',heat:'♨️',hotwater:'🚰♨️',gradeWater:'🚰📚',water:'💧',
+ ice:'🧊💧',fridge:'🧊',microwave:'🍲',coffee:'☕',massage:'💺',exercise:'🏋️‍♂️',mono:'🖨️⚫',
+ color:'🖨️🌈',copier:'📄🖨️',wifi:'📶',wifiWeak:'📶⚠️',phone:'☎️🎙️'
+});
+ // Exact question/row mappings: distinguish concepts and reuse equivalent illustrations across years.
+const factIcons25=Object.freeze({
+ Q31:['🚌🌙'],Q32:['📝✅'],Q33:['🚸🚗'],Q34:['📷👩‍🏫'],Q35:['🏫📜'],Q38:['🥛'],Q39:['🍱'],
+ Q40:['📅💬'],Q41:['🚸👪'],Q42:['🕓📝'],Q44:['🤝'],Q45:['🧒🕓'],Q46:['📅🔧'],
+ Q47:['📚👩‍🏫'],Q48:['🛡️💬'],Q49:['👥📋'],Q50:['⚽🎒'],
+ Q01:['🗣️🕓'],Q02:['🚌'],Q05:['🏖️📅'],Q08:['📄🏠'],Q11:['📋⚖️'],Q13:['🤝'],Q14:['🚪✅'],
+ Q18:['🍪💰'],Q19:['🗓️💬'],Q24:['📋⚠️'],Q25:['🏅'],
+ Q03:['🎙️💰','📚🛒','📱💰','🛒📦','🦺','🎫','💬🌐','💳','🖧','📢📊','🖥️🔧','🎓','💽🗑️','🏛️','📹'],
+ Q04:['📻🎙️','📣👥','👪🎟️','🛍️','⛺','🚌🌙','🏁','🎉','👪📖','🗳️','🎭']
+});
+const factIcons26=Object.freeze({
+ Q12:['🏖️📅'],Q13:['📋⚠️'],Q21:['📞🌙'],Q22:['🌴'],Q27:['🗓️📝','📝✅','🕓📝','📅🔧','🚸🚗'],
+ Q28:['🛡️👤'],Q29:['📱💬'],Q30:['🚪👥'],Q32:['🛡️💬','👥📋','☎️👤','🧒🕓','🚧','📅👪','🏫📜'],
+ Q33:['🛟','🧩','🌏👥'],Q34:['🚌'],
+ Q35:['📻🎙️','📣👥','🏁','🎭🎉','👪📖','🏆','🚌☀️','🚌🌙','⛺☀️','⛺🌙','🏊🚌','🏊🏫','🛍️','🧑‍🤝‍🧑','🗳️','🎨🎒','⚜️','📅💬','👪🗣️','👪🎟️','👪📋','🚸👪','⚽🎒'],
+ Q36:['🤝','🤝🎉','🎨👥','🤝🌙','📚🗣️','🧳📚','🕯️🤝'],
+ Q37:['🏐','🏓🟡','🏓','🏸','🥾','👟','⚽','⚽🦶','🏀','🎾','🎳','🧘','🏅❓'],
+ Q40:['🥛','🍱','🍪💰','🍪🧾','📷👩‍🏫'],
+ Q46:['👔🔄','👥🔄','🏫🚚','🏗️','🔨','📋🔄','🧑‍🤝‍🧑🔄'],
+ Q47:['🏫📊','🎒📊','👩‍🏫📊'],
+ Q48:['🔬🏫','💡🏫','🌐🏫','📌🏫'],
+ Q26:['📚🛒','🛒📦','💳','🎙️🤝','🎙️💰','🎫','📱💰','🏛️','📢📊','🎓','🦺','🌐🔧','🖧🔧','💽🗑️','💬🔧','🌐📝','📹','🖥️🔧','🖨️🔧']
+});
+function factIcon(f){
+ const index=Number(f.id.split(':')[2]);
+ return (f.year===2026?factIcons26:factIcons25)[f.questionId]?.[index]||f.icon;
+}
+function collectAnnual(modes,results,tier,selections=[]){
+ const facts=collectFacts(modes,results,tier,selections);
+ return displayYears.map(year=>{
+  const selected=list(modes).filter(m=>yearOf(m?.year)===year)
+   .filter(m=>year!==2024||typeof window.BeaguHistoricalClosedChoice?.(year,m.questionId,m.modeOption)==='string');
+  const facilities=collect(selected,year===2026?results:[],tier,true)
+   .filter(f=>f.years.includes(year)).map(f=>({...f,year,icon:facilityIcons[f.id]}));
+  return {year,facilities,facts:facts.filter(f=>f.year===year).map(f=>({...f,icon:factIcon(f)}))};
+ });
+}
+const viceLabel=v=>String(v||'').toLowerCase().replace(/[\s()（）·_:\-]/g,'').replace(/(?:202[3-6])년?$/,'');
+function isVicePrincipalFact(row){
+ return row?.group==='편집본 공식 학교정보'&&(row.factKey==='vice_principals'||['교감수','교감인원','교감','2인이상교감','2명이상교감'].includes(viceLabel(row.label)));
+}
+function viceValue(row){
+ const v=String(row.value??'').trim();
+ if(['2인이상교감','2명이상교감'].includes(viceLabel(row.label))){
+  if(['O','있다','해당','예','true'].includes(v))return true;
+  if(['X','없다','해당 없음','아니오','false'].includes(v))return false;
+ }
+ if(/^(?:2\s*[인명]?\s*이상)$/.test(v))return true;
+ const m=/^(\d{1,3})\s*(?:명|인)?$/.exec(v);
+ return m?Number(m[1])>=2:null;
+}
+function schoolScale(profile,summary,tier){
+ const items=[];
+ const students=profile?.source_year===2026?profile.student_count:null;
+ if(Number.isSafeInteger(students)&&students>0&&students<=100000){
+  if(students<=60)items.push({id:'small',icon:'🏡',label:'소형학교',year:2026,title:'2026 학교알리미 학생 수 60명 이하 · 배구지수 자체 기준'});
+  else if(students>=800)items.push({id:'large',icon:'🏫',label:'대형학교',year:2026,title:'2026 학교알리미 학생 수 800명 이상 · 배구지수 자체 기준'});
+ }
+ if(![1,2].includes(tier))return items;
+ const years=new Map();
+ for(const year of [2026,2025,2024,2023]){
+  for(const row of list(summary?.[String(year)])){
+   if(!isVicePrincipalFact(row))continue;
+   const value=viceValue(row);
+   if(value===null)continue;
+   const reference=Number(row.referenceYear);
+   const sourceYear=[2023,2024,2025,2026].includes(reference)?reference:year;
+   if(!years.has(sourceYear))years.set(sourceYear,new Set());
+   years.get(sourceYear).add(value);
+  }
+ }
+ const latest=[...years.keys()].sort((a,b)=>b-a)[0];
+ if(latest&&years.get(latest).size===1&&years.get(latest).has(true))
+  items.push({id:'vice',icon:'👥',label:'2인 이상 교감',year:latest,title:latest+'년 확인 자료 · 교감 2명 이상'});
+ return items;
+}
+function render(host,modes,results,tier,selections=[],options={}){
+ if(!host)return;
+ const annual=collectAnnual(modes,results,tier,selections);
+ const scale=schoolScale(options.profile,options.summary,tier);
+ const authorized=[1,2].includes(tier);
+ const visible=annual.filter(a=>a.facilities.length||a.facts.length);
+ host.replaceChildren();
+ host.hidden=!scale.length&&!visible.length&&!authorized;
  if(host.hidden)return;
  const node=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
+ const iconNode=value=>{const icon=node('span','beagu-facility-icon',value);icon.setAttribute('aria-hidden','true');return icon;};
+ const tile=(f,year)=>{const li=node('li','beagu-facility '+(f.active?'is-present':'is-absent'));
+  const status=f.active?'O':'X';li.dataset.facilityKey=f.id;
+  li.setAttribute('aria-label',f.label+' · '+status+' · '+year+'년 공개 조사');
+  li.title=year+'년 '+(f.questionId?f.questionId+' · ':'')+status+' 확인';
+  li.append(iconNode(f.icon),node('span','beagu-facility-label',f.label),node('span','beagu-facility-state',status));return li;};
+ const group=(label,items,year)=>{const section=node('section','beagu-facts-group');
+  section.append(node('h5','beagu-facts-group-title',label));
+  const grid=node('ul','beagu-facilities-grid');grid.setAttribute('aria-label',year+'년 '+label);
+  for(const f of items)grid.append(tile(f,year));section.append(grid);return section;};
+ const notice=(parent,label,retry)=>{const p=node('p','beagu-facilities-caption',label);
+  if(typeof retry==='function'){const b=node('button','outline-btn','다시 조회');b.type='button';b.addEventListener('click',()=>{b.disabled=true;retry();},{once:true});p.append(b);}parent.append(p);};
  host.className='beagu-facilities';
- host.append(node('h3','beagu-facilities-heading','한 눈에 보는 학교'));
- const grid=node('ul','beagu-facilities-grid');
- for(const f of items){
-  const li=node('li','beagu-facility '+(f.active?'is-present':'is-absent'));
-  li.setAttribute('aria-label',f.label+' · '+(f.active?'있음 확인':'없음 확인')+' · '+f.years.join(', ')+'년');
-  li.title=f.years.join(', ')+'년 '+(f.active?'있음 확인':'없음 확인');
-  const icon=node('span','beagu-facility-icon',f.icon);icon.setAttribute('aria-hidden','true');
-  li.append(icon,node('span','beagu-facility-label',f.label),node('span','beagu-facility-state',f.active?'O':'X'));grid.append(li);
- }
- if(items.length){
-  // Preserve the original facility union and first-grid contract.
-  grid.setAttribute('aria-label','시설·비품 · 역대 공개 조사');
-  host.append(grid,node('p','beagu-facilities-caption','시설·비품: 역대 공개 조사에서 확인 · O 있음 / X 없음만 확인. 현재 시설과 다를 수 있습니다.'));
- }
- for(const year of [2026,2025]){
-  const annual=facts.filter(f=>f.year===year);if(!annual.length)continue;
-  const section=node('section','beagu-facts-year');section.append(node('h4','beagu-facts-year-title',year+'년 조사 · 분야별 정보'));
-  for(const [g,label] of groupNames.entries()){
-   const matches=annual.filter(f=>f.group===g);if(!matches.length)continue;
-   const group=node('section','beagu-facts-group');
-   group.append(node('h5','beagu-facts-group-title',groupIcons[g]+' '+label));
-   const factsGrid=node('ul','beagu-facilities-grid');factsGrid.setAttribute('aria-label',year+'년 '+label);
-   for(const f of matches){
-    const li=node('li','beagu-facility '+(f.active?'is-present':'is-absent'));
-    const state=f.active?'O':'X';
-    li.setAttribute('aria-label',f.label+' · '+state+' · '+year+'년 공개 조사');
-    li.title=year+'년 '+f.questionId+' · '+state+' 응답';
-    const icon=node('span','beagu-facility-icon',f.icon);icon.setAttribute('aria-hidden','true');
-    li.append(icon,node('span','beagu-facility-label',f.label),node('span','beagu-facility-state',state));factsGrid.append(li);
-   }
-   group.append(factsGrid);section.append(group);
-  }
+ if(scale.length){
+  const section=node('section','beagu-scale-section');section.append(node('h3','beagu-facilities-heading','학교 규모'));
+  const grid=node('ul','beagu-facilities-grid beagu-scale-grid');
+  for(const f of scale){const li=node('li','beagu-facility beagu-scale-tile');li.dataset.facilityKey=f.id;li.title=f.title;
+   li.append(iconNode(f.icon),node('span','beagu-facility-label',f.label));li.setAttribute('aria-label',f.label+' · '+f.year+'년 확인');grid.append(li);}
+  section.append(grid,node('p','beagu-facilities-caption','소형 60명 이하 · 대형 800명 이상 (2026 학생 수, 배구지수 자체 기준) · 교감은 확인된 자료 연도 기준'));
   host.append(section);
  }
- if(facts.length)host.append(node('p','beagu-facilities-caption','O: 해당함 · X: 해당하지 않음. 공개된 조사 응답 기준이며 학교의 공식 확인이나 평가가 아닙니다. 모름·미선택·서로 충돌하는 응답은 표시하지 않습니다. 2027년 예정 변경은 2026년 응답 시점의 계획입니다.'));
+ if(!authorized)return;
+ for(const a of annual){
+  const {year,facilities,facts}=a;
+  const pending=year===2026?tier===2&&options.latestLoading:options.historyStatus==='loading'||options.historyStatus==='idle';
+  const error=year===2026?tier===2&&options.latestError:['error','partial'].includes(options.historyStatus);
+  if(!facilities.length&&!facts.length&&!pending&&!error)continue;
+  const section=node('section','beagu-facts-year');section.dataset.facilityYear=String(year);
+  section.append(node('h4','beagu-facts-year-title',year+'년 조사'));
+  if(facilities.length)section.append(group('시설·비품',facilities,year));
+  for(const [g,label] of groupNames.entries()){
+   const matches=facts.filter(f=>f.group===g);if(matches.length)section.append(group(label,matches,year));
+  }
+  if(pending&&!facilities.length&&!facts.length)notice(section,'자료 확인 중…');
+  if(error)notice(section,'일부 자료 조회 실패 · 확인된 정보만 표시합니다.',year===2026?options.retryLatest:options.retryHistory);
+  host.append(section);
+ }
+ if(!visible.length&&!options.latestLoading&&!['loading','idle','error','partial'].includes(options.historyStatus)&&!options.latestError)
+  notice(host,'확인된 시설·근무환경 자료가 없습니다.');
+ if(visible.length)host.append(node('p','beagu-facilities-caption','O: 해당함 · X: 해당하지 않음. 해당 연도의 공개된 조사 응답 기준이며 현재 상태와 다를 수 있습니다. 미확인·미선택은 표시하지 않습니다. 2027년 예정 변경은 2026년 응답 당시의 계획입니다.'));
 }
 // Keep the exact annual questions and comparison values reachable, but avoid
 // repeating facility-only cards in the main view. Explicit searches open them.
@@ -268,5 +363,5 @@ function fold(host,year,{search=false}={}){
   });
  }
 }
-window.BeaguSchoolFacilities={collect,collectFacts,render,fold};
+window.BeaguSchoolFacilities={collect,collectFacts,collectAnnual,schoolScale,isVicePrincipalFact,render,fold};
 })();
