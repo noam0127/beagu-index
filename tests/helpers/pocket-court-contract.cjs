@@ -28,13 +28,13 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','survey.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1,'original navigation remains available: '+href);
  assert.equal(await drawer.isVisible(),false);
  const geometry=await toggle.boundingBox();assert.ok(geometry&&geometry.x>=0&&geometry.x<32&&geometry.width>=44&&geometry.height>=44,'left menu touch target');
- const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth};});
+ const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,focus:document.activeElement?.id||document.activeElement?.tagName,translated:[...document.body.children].filter(e=>getComputedStyle(e).translate!=='none'&&getComputedStyle(e).translate!=='0px').map(e=>({tag:e.tagName,id:e.id,translate:getComputedStyle(e).translate,right:e.getBoundingClientRect().right}))};});
  await toggle.scrollIntoViewIfNeeded();
  const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const position=async(label,expected)=>{
   await settle();
   const actual=await surface();
-  assert.ok(Math.abs(actual.y-expected.y)<=1,label+' scroll expected='+expected.y+' actual='+actual.y+' width='+width+' url='+page.url());
+  assert.ok(Math.abs(actual.y-expected.y)<=1,label+' scroll expected='+expected.y+' actual='+actual.y+' width='+width+' url='+page.url()+' geometry='+JSON.stringify({expected,actual}));
  };
  // School report has a deliberately blocking loading surface during startup.
  // Wait for the same real pointer actionability a user needs; never hide an
@@ -71,7 +71,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await drawer.waitFor({state:'hidden'});
  await page.waitForFunction(x=>Math.abs((document.querySelector('main')?.getBoundingClientRect().x??0)-x)<=2,second.x);
  await position('pointer dismissal',second);
- assert.ok((await surface()).width<=width+2,'closed drawer does not introduce horizontal overflow');
+ const closed=await surface();assert.ok(closed.width<=width+2,'closed drawer does not introduce horizontal overflow '+JSON.stringify({before,second,closed,viewport:width,url:page.url()}));
  if(resize){
   await pressToggle();
   const oldViewport=page.viewportSize();await page.setViewportSize({width:1280,height:oldViewport.height});
