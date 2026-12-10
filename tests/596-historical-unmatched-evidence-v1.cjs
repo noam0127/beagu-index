@@ -64,3 +64,28 @@ badBound(x=>x.lookup_rows[4].school_id=id(99),/UNMATCHED_CURRENT_PROFILE_MISMATC
 badBound(x=>x.lookup_rows[3].school_id=id(6),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
 badBound(x=>x.lookup_rows[3].current_profile_code=code(9),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
 console.log('PASS #596 exact unmatched population, historical row and current profile consistency; no release');
+
+const {indexCurrentCandidateDirectory:indexDirectory,auditDirectoryBoundHistoricalUnmatched:directoryBound}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+const directory={schema_version:2,source:'public.schools',count:5,rows:[[id(2),'동명이교','현재시도','X','공립'],[id(3),'동명이교','현재시도','Y','공립'],[id(4),'남은학교','현재시도','X','공립'],[id(5),'다른코드','현재시도','X','공립'],[id(8),'분교','다른시도','X','공립']]};
+const verified=directoryBound(f,cw,directory);
+assert.equal(verified.summary.current_directory_count,5);
+assert.equal(verified.summary.directory_candidate_bound,true);
+for(const k of ['region_mapping_verified','current_status_verified','source_authenticated','historical_scope_verified','comparison_enabled','production_ready'])assert.equal(verified.summary[k],false);
+assert.deepEqual(indexDirectory(directory).lookup('동명이교','현재시도'),[id(2),id(3)]);
+assert.deepEqual(indexDirectory(directory).lookup('분교','현재시도'),[]);
+const omitted=clone(f);omitted.lookup_rows.splice(2,1);
+assert.equal(bound(omitted,cw).lookup(code(2)).candidates.length,1);
+assert.throws(()=>directoryBound(omitted,cw,directory),/UNMATCHED_DIRECTORY_CANDIDATE_MISMATCH/);
+const fabricated=clone(f);fabricated.lookup_rows[3].school_id=id(99);
+assert.throws(()=>directoryBound(fabricated,cw,directory),/UNMATCHED_DIRECTORY_CANDIDATE_MISMATCH/);
+const fakeNone=clone(f);fakeNone.lookup_rows[3]=none(3);
+assert.throws(()=>directoryBound(fakeNone,cw,directory),/UNMATCHED_DIRECTORY_CANDIDATE_MISMATCH/);
+const fakeRegion=clone(directory);fakeRegion.rows[0][2]='다른시도';
+assert.throws(()=>directoryBound(f,cw,fakeRegion),/UNMATCHED_DIRECTORY_CANDIDATE_MISMATCH/);
+const dup=clone(directory);dup.rows[1][0]=id(2);
+assert.throws(()=>indexDirectory(dup),/INVALID_CANDIDATE_DIRECTORY_ROW/);
+assert.throws(()=>indexDirectory({...directory,count:4}),/INVALID_CANDIDATE_DIRECTORY/);
+const mutable=clone(directory),snapshot=indexDirectory(mutable);mutable.rows[0][1]='변경';
+assert.deepEqual(snapshot.lookup('동명이교','현재시도'),[id(2),id(3)]);
+assert.throws(()=>snapshot.lookup('동명이교','현재시도').push(id(9)),TypeError);
+console.log('PASS #596 independent current directory candidate completeness; no identity or closure approval');

@@ -31,10 +31,10 @@ const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require(
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=[links[0],...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
-const mobileLabels=[...(mergedDiscovery?['학교·지역찾기']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...(mergedDiscovery?['검색']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[3],labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
-const staticLabels=file=>mergedDiscovery&&file==='index.html'?['학교·지역찾기',...labels.slice(1)]:labels;
+const staticLabels=file=>mergedDiscovery&&file==='index.html'?['검색',...labels.slice(1)]:labels;
 const humanLinks=[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]];
 const humanLabels=compact=>['검색','비교',compact?'게임':'플레이','챌린지','커뮤니티카리브해매너티 · YouTube','지역검색','교직문화 리포트','Q&A','안내','AI 활용'];
 const expectedMenu=minimal=>[...humanLinks,...(minimal?['survey.html','methodology.html','release-policy.html']:[])];

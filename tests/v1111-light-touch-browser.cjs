@@ -11,7 +11,7 @@ const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',req
 const mergedDiscovery=require('node:fs').readFileSync('index.html','utf8').includes('id="beaguUnifiedDiscovery"');
 const mobileVisible=['index.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['학교·지역찾기']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
+const menuNames=[...(mergedDiscovery?['검색']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
  const mobile=mobileIntegrated&&width<=768;
  if(mobile||unifiedMenu){

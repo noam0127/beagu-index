@@ -382,3 +382,174 @@
     position:static;
   }
 }
+
+
+/* DEV-0644 — approved PC preview fidelity, layered on top of DEV-0640.
+   Never insert example numbers, identities, or unlocked data into real pages.
+   Narrow and touch-based layouts are intentionally unchanged. */
+@media (min-width:1100px) {
+  /* The challenge page already has an accessible h1; restore it as the PC hero. */
+  body.beagu-page-challenge main#main-content > h1.beagu-comfort-page-heading {
+    box-sizing:border-box;
+    display:block;
+    position:relative;
+    clip-path:none;
+    width:100%;
+    height:auto;
+    min-height:140px;
+    margin:0 0 20px;
+    padding:31px 110px 67px 31px;
+    overflow:visible;
+    white-space:normal;
+    border:1px solid #dbe7f7;
+    border-radius:20px;
+    background:linear-gradient(115deg,#edf2ff,#e7f7fe);
+    color:#18385f;
+    box-shadow:0 7px 24px rgba(24,60,108,.035);
+    font-size:clamp(24px,2.5vw,31px);
+    font-weight:850;
+    line-height:1.3;
+    letter-spacing:-.045em;
+    text-align:left;
+  }
+  body.beagu-page-challenge main#main-content > h1.beagu-comfort-page-heading::before {
+    content:"선생님의 목소리가 다른 선생님의 목소리로 이어집니다.";
+    display:block;
+    position:absolute;
+    left:31px;
+    bottom:24px;
+    max-width:calc(100% - 130px);
+    font-size:14px;
+    font-weight:500;
+    line-height:1.55;
+    letter-spacing:normal;
+    color:#61738d;
+    overflow-wrap:anywhere;
+    word-break:keep-all;
+  }
+  body.beagu-page-challenge main#main-content > h1.beagu-comfort-page-heading::after {
+    content:"🏆";
+    display:grid;
+    place-items:center;
+    position:absolute;
+    right:28px;
+    top:calc(50% - 35px);
+    width:70px;
+    height:70px;
+    border-radius:18px;
+    background:rgba(255,255,255,.56);
+    font-size:35px;
+    line-height:1;
+  }
+
+  /* School report: a readable wide header without a survey button. */
+  body.beagu-page-report main.layout > .page-heading {
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    min-height:138px;
+    margin-bottom:18px;
+    padding:26px 31px;
+    border:1px solid #dbe7f7;
+    border-radius:20px;
+    background:linear-gradient(115deg,#edf2ff,#e7f7fe);
+  }
+  body.beagu-page-report main.layout > .page-heading > div {
+    min-width:0;
+  }
+  body.beagu-page-report main.layout > .page-heading h1 {
+    margin:0;
+    font-size:clamp(25px,2.5vw,31px);
+    line-height:1.28;
+    color:#18385f;
+  }
+  body.beagu-page-report main.layout > .page-heading > div::after {
+    content:"배구지수의 4개년 기록과 공식 학교정보를 한 화면에서 살펴보세요.";
+    display:block;
+    margin-top:9px;
+    max-width:65ch;
+    color:#61738d;
+    font-size:14px;
+    font-weight:500;
+    line-height:1.6;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+
+  /* Keep AI copy action prominent without suppressing data/permission notes. */
+  body.beagu-page-compare main.shell #compareAiPanel.compare-personal-ai {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(145px,188px);
+    align-items:center;
+    gap:5px 15px;
+    padding:19px 20px;
+    border-color:#ded8f5;
+    background:linear-gradient(110deg,#f5f1ff,#eff5ff);
+  }
+  body.beagu-page-compare main.shell #compareAiPanel.compare-personal-ai > * {
+    min-width:0;
+    grid-column:1 / -1;
+  }
+  body.beagu-page-compare main.shell #compareAiPanel.compare-personal-ai > h3 {
+    grid-column:1;
+    grid-row:1;
+    margin:0;
+  }
+  body.beagu-page-compare main.shell #compareAiPanel.compare-personal-ai > p:first-of-type {
+    grid-column:1;
+    grid-row:2;
+    margin:0;
+  }
+  body.beagu-page-compare main.shell #compareAiPanel.compare-personal-ai > #compareAiCopy {
+    grid-column:2;
+    grid-row:1 / span 2;
+    width:100%;
+    min-height:46px;
+    margin:0;
+    align-self:center;
+  }
+  body.beagu-page-compare main.shell #compareAiPanel #compareAiCopyHint {
+    margin-top:6px;
+    text-align:left;
+    font-size:12px;
+    line-height:1.6;
+  }
+}
+
+/* Two question cards are comfortable only when the right-side report pane
+   remains wide enough for the school/region/national comparison values. */
+@media (min-width:1320px) {
+  body.beagu-page-report #reportSurvey #sections .category-group > .question-list {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:12px;
+    min-width:0;
+    padding:0;
+    overflow:visible;
+    border:0;
+    background:transparent;
+  }
+  body.beagu-page-report #reportSurvey #sections .question-list > .question-row,
+  body.beagu-page-report #reportSurvey #sections .question-list > .question-row:last-child {
+    box-sizing:border-box;
+    min-width:0;
+    margin:0;
+    padding:12px 12px 14px;
+    border:1px solid #e1e8f4;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 4px 14px rgba(30,53,91,.035);
+  }
+  body.beagu-page-report #reportSurvey #sections .question-list .question-visual {
+    min-width:0;
+    margin:0 0 10px;
+    padding:13px;
+    box-shadow:none;
+  }
+  body.beagu-page-report #reportSurvey #sections .question-list .question-visual-values {
+    gap:6px;
+  }
+}

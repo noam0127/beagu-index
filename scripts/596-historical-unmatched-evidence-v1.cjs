@@ -57,4 +57,27 @@ function auditBoundHistoricalUnmatched(input,crosswalk){
  }
  return Object.freeze({summary:Object.freeze({...candidate.summary,crosswalk_bound:true}),lookup:candidate.lookup});
 }
-module.exports={auditHistoricalUnmatched,auditBoundHistoricalUnmatched};
+// Cross-check lookup completeness against a separate current directory.
+// Exact labels are not historical identity or status proof.
+function indexCurrentCandidateDirectory(directory){
+ if(directory?.schema_version!==2||directory.source!=='public.schools'||!Array.isArray(directory.rows)||directory.count!==directory.rows.length||!Number.isSafeInteger(directory.count)||directory.count<1)throw Error('INVALID_CANDIDATE_DIRECTORY');
+ const byName=new Map(),ids=new Set();
+ for(const row of directory.rows){
+  if(!Array.isArray(row)||row.length!==5||!id(row[0])||ids.has(row[0])||!label(row[1])||(row[2]!==null&&!label(row[2]))||(row[3]!==null&&!label(row[3])))throw Error('INVALID_CANDIDATE_DIRECTORY_ROW');
+  ids.add(row[0]);if(row[2]===null)continue;
+  const k=JSON.stringify([row[2],row[1]]);
+  if(!byName.has(k))byName.set(k,[]);byName.get(k).push(row[0]);
+ }
+ return Object.freeze({count:ids.size,lookup(name,region){return Object.freeze([...(byName.get(JSON.stringify([region,name]))||[])].sort());}});
+}
+function auditDirectoryBoundHistoricalUnmatched(input,crosswalk,directory){
+ const base=auditBoundHistoricalUnmatched(input,crosswalk);
+ const idx=indexCurrentCandidateDirectory(directory);
+ for(const h of input.historical_rows){
+  const expected=idx.lookup(h.name,h.current_region_candidate);
+  const observed=base.lookup(h.code).candidates.map(c=>c.school_id).sort();
+  if(expected.length!==observed.length||expected.some((v,i)=>v!==observed[i]))throw Error('UNMATCHED_DIRECTORY_CANDIDATE_MISMATCH');
+ }
+ return Object.freeze({summary:Object.freeze({...base.summary,directory_candidate_bound:true,current_directory_count:idx.count,region_mapping_verified:false,current_status_verified:false}),lookup:base.lookup});
+}
+module.exports={auditHistoricalUnmatched,auditBoundHistoricalUnmatched,indexCurrentCandidateDirectory,auditDirectoryBoundHistoricalUnmatched};
