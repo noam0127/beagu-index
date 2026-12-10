@@ -63,7 +63,14 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await grid.locator('.region-feed-motto').count(),4,'each province has a sourced official motto');
     assert.ok(await grid.locator('.region-feed-card').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopColor==='rgb(210, 100, 105)')),'province cards have red borders');
     const gangwon=grid.locator('.region-feed-card').filter({hasText:'강원 전체'});
-    await gangwon.locator('.region-feed-strength-text').waitFor({state:'visible'});
+    // content-visibility:auto can defer an off-screen card's layout. Require
+    // the actual rendered text after scrolling, not a transient empty innerText.
+    await gangwon.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>{
+     const card=[...document.querySelectorAll('[data-region-feed-grid] > [data-region-scope=province]')].find(c=>c.querySelector('.region-feed-card-title')?.textContent==='강원 전체');
+     const feature=card?.querySelector('.region-feed-strength'),value=feature?.querySelector('.region-feed-strength-text');
+     return !!value&&!feature.hidden&&value.getClientRects().length>0&&value.innerText==='어려운 학생지도에 함께 대응하는 강원';
+    });
     assert.equal(await gangwon.locator('.region-feed-strength-text').innerText(),'어려운 학생지도에 함께 대응하는 강원');
     assert.equal(await gangwon.locator('.region-feed-motto-text').innerText(),'모두가 빛나는 강원교육');
     assert.match(await gangwon.locator('.region-feed-motto-source').getAttribute('href'),/^https:\/\//);
