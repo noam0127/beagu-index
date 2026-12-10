@@ -52,8 +52,8 @@ if(mergedDiscovery){
 }else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
-check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
-check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes('analysisRows(data.profiles,r,level)'),'click recommendation and real analysis');
+check(ui.includes("section('소속 학교',0)")&&ui.includes("sim.setAttribute('aria-label','닮은 지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
+check(ui.includes("const peers=similar(data.profiles,r,level)")&&ui.includes('analysisRows(data.profiles,r,level)'),'direct recommendations and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
 const analysis=M.analysisRows(q.profiles,anchor,2);
 check(analysis.length===5&&analysis.every(x=>x.comparisons.length===2),'office compares province and national, five metrics');
@@ -78,7 +78,7 @@ check(ui.includes("queryForm?.addEventListener('submit'")&&css.includes('.region
 check(css.includes('#regionPanel #beaguEducationMotto{display:none!important}'),'lower duplicate motto suppressed');
 check(ui.includes(mergedDiscovery?"if(!host||!h||(!home&&(!panel||!region||!office))||doc.documentElement.dataset.homeSearchEmbed==='1')return;":"if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
-check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
+check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar cards recheck current session');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
 check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(0,1fr))')&&css.includes('@media(max-width:768px)'),'responsive layout');
 for(const p of ['search.html','search-lv1.html']){
@@ -109,7 +109,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-dev0694-merged1'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-compact-v13442'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -144,3 +144,10 @@ console.log('PASS in-place region tabs and scroll contracts: '+n+' total asserti
 
 check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');
 console.log('PASS synchronous detail invalidation: '+n+' total assertions');
+
+check(!/similarOpen|region-detail-similar-button|과 비슷한 곳/.test(ui),'no duplicate similar toggle');
+const directSimilar=ui.slice(ui.indexOf("if(detailTab==='similar')"),ui.indexOf("const analysis=section('지역분석',2)"));
+check(directSimilar.includes('wrap.append(card(p.region))')&&!directSimilar.includes('p.reason')&&!directSimilar.includes("section('닮은 지역'"),'similar tab directly renders cards without repeated explanations');
+for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
+check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
+console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');

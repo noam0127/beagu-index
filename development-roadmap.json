@@ -5425,6 +5425,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 243,
+      "version": "v1.34.42",
+      "name": "간결해지는 지역",
+      "scope": "간결해지는 지역 · 지역검색 상단 설문 CTA·소개·돋보기 삭제 · 닮은 지역 선택 즉시 추천 카드 표시 · 기존 통합 피드·4색 카드·검색·열람 권한·자료 보호 유지",
+      "scope_type": "compact-region-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-compact-v13442-d759769",
+      "baseline_sha": "d759769fd7f562a4dd3f56caacee8156f07bb185",
+      "dependencies": [
+        "v1.34.41"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

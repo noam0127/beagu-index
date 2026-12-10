@@ -63,9 +63,8 @@ html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-
 .region-detail-section-title{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .region-detail-section h2{font-size:1.04rem;margin:0}.region-detail-level{font-size:.75rem;color:#52657a;font-weight:700}.region-detail-note{margin:0;color:#52657a;font-size:.83rem;line-height:1.55}
 .region-detail-upgrade{color:#2458d3;font-size:.85rem;min-height:32px}
-.region-detail-similar-button{min-height:44px;border:1px solid #a6b8cf;border-radius:9px;background:#f1f5f9;color:#24354b;font:inherit;font-weight:700;cursor:pointer;padding:8px;word-break:keep-all}
 .region-detail-similar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
-.region-detail-peer{display:grid;align-content:start;gap:4px;min-width:0}.region-detail-peer>small{font-size:.75rem;color:#52657a}.region-detail-peer .region-feed-card{display:grid!important;gap:7px;margin:0!important;min-width:0;cursor:pointer}
+.region-detail-peer{display:grid;align-content:start;gap:4px;min-width:0}.region-detail-peer .region-feed-card{display:grid!important;gap:7px;margin:0!important;min-width:0;cursor:pointer}
 .region-detail-school-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.region-detail-school-list>div{display:grid;gap:4px;border:1px solid #dbe4ee;border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
 .region-detail-school-list small{font-size:.72rem;color:#52657a}.region-detail-school{font-weight:700;min-height:32px;color:inherit}.region-detail-page{display:flex;align-items:center;justify-content:center;gap:10px}.region-detail-page button{min-height:44px;padding:6px 14px}
 @media(min-width:769px){html[data-region-feed-view="browse"] body.beagu-ui-page #main-content,html[data-region-feed-view="detail"] body.beagu-ui-page #main-content,html[data-region-feed-view="aggregate"] body.beagu-ui-page #main-content{box-sizing:border-box;width:100%;max-width:1240px!important;padding-inline:24px}.region-feed-search{max-width:640px}.region-feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.region-detail-header .region-feed-card{max-width:760px}.region-detail-header .glory-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -145,6 +144,13 @@ html:is([data-region-feed-view="detail"],[data-region-feed-view="aggregate"],[da
 
 /* In-place tab changes leave the basic card and its horizontal rail mounted. */
 .region-detail-header .region-detail-section[hidden]{display:none!important}
+
+/* Region search: remove the duplicate survey callout and introductory hero from the visual flow. */
+html body:is(.beagu-page-search,.beagu-page-lv1) #main-content>[data-region-removed-survey]{display:none!important}
+html body:is(.beagu-page-search,.beagu-page-lv1) #main-content>[data-region-compact-heading]{display:block!important;position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;pointer-events:none!important;box-shadow:none!important;background:none!important}
+html body:is(.beagu-page-search,.beagu-page-lv1) #main-content>[data-region-compact-heading]::after{content:none!important}
+.region-detail-similar-content{display:grid;gap:8px;min-width:0}
+.region-detail-tail:has(>.region-detail-similar-content){margin-top:10px}
 
 /* DEV-0694: three distinct scopes, same style in feed and regional detail. */
 .region-feed-card[data-region-scope=office]{border:1px solid #43a477!important}
