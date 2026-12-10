@@ -1,5 +1,6 @@
 /* Real Chromium, exact candidate assets, intercepted network only. No deployed test website. */
 const assert=require('node:assert/strict');
+const {checkPocketMenu}=require('./helpers/pocket-court-contract.cjs');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright');
@@ -50,7 +51,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
      assert.equal(await page.locator('article[data-game="diary"]').count(),0);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
-     if(await page.locator('#beagu-primary-nav').count()){
+     if(await checkPocketMenu(page,width,{active:'play',resize:width===390&&tier===0})){/* new mobile navigation exercised by the shared contract */}
+     else if(await page.locator('#beagu-primary-nav').count()){
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
        const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
        const mobile=mobileIntegrated&&width<=768;
