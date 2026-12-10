@@ -152,6 +152,7 @@
     group.className='beagu-rotary-options';group.setAttribute('role','group');group.setAttribute('aria-label','안내 레벨 선택');
     const raw=document.getElementById('beaguLevelState')?.dataset.level;
     let selected=articles.some(a=>a.dataset.tier===raw)?raw:articles[0].dataset.tier;
+    let manuallySelected=false;
     const update=()=>{
       for(const b of group.children)b.setAttribute('aria-pressed',String(b.dataset.rotaryValue===selected));
       for(const a of articles)a.classList.toggle('beagu-rotary-current-card',a.dataset.tier===selected);
@@ -160,10 +161,15 @@
     for(const article of articles){
       const b=button('Lv.'+article.dataset.tier,'레벨 '+article.dataset.tier+' 안내');
       b.dataset.rotaryValue=article.dataset.tier;
-      b.addEventListener('click',()=>{selected=b.dataset.rotaryValue;update();b.focus({preventScroll:true});});
+      b.addEventListener('click',()=>{manuallySelected=true;selected=b.dataset.rotaryValue;update();b.focus({preventScroll:true});});
       group.append(b);
     }
     cards.before(group);update();cards.dataset.rotaryReady='true';
+    window.addEventListener('beagu:level-state-updated',()=>{
+      if(manuallySelected)return;
+      const level=document.getElementById('beaguLevelState')?.dataset.level;
+      if(articles.some(a=>a.dataset.tier===level)&&selected!==level){selected=level;update();}
+    });
   }
   function start(){
     const year=document.getElementById('yearGrid');if(year?.children.length)attachButtons(year);

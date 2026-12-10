@@ -50,9 +50,15 @@ body.beagu-page-report #yearGrid.beagu-rotary-track .year-card:not([data-rotary-
 .compare-selection .beagu-rotary-shell{margin-top:3px;grid-template-columns:30px minmax(0,1fr) 30px;gap:2px}
 .compare-selection .beagu-rotary-arrow{width:30px}
 .compare-selection .beagu-rotary-options>button{font-size:12px;padding-inline:2px}
+/* Comparison cards are only 185–220px wide. Keep the active year legible. */
+.compare-selection .beagu-rotary-shell>.beagu-rotary-track{grid-template-columns:minmax(0,1fr)!important}
+.compare-selection .beagu-rotary-track>button[data-rotary-pos="center"]{grid-column:1}
+.compare-selection .beagu-rotary-track>button:not([data-rotary-pos="center"]){display:none!important}
 @media(max-width:600px) and (hover:none) and (pointer:coarse){
-  .beagu-rotary-shell,.compare-selection .beagu-rotary-shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .beagu-rotary-shell{grid-template-columns:minmax(0,1fr);gap:0}
   .beagu-rotary-arrow{display:none}
+  .compare-selection .beagu-rotary-shell{grid-template-columns:30px minmax(0,1fr) 30px;gap:2px}
+  .compare-selection .beagu-rotary-arrow{display:grid}
 }
 @media(prefers-reduced-motion:reduce){
   .beagu-rotary-track,.beagu-rotary-track>button[data-rotary-pos]{transform:none!important;animation:none!important;transition:none!important}
