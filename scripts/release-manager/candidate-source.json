@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.25",
-  "name": "흐르는 상세",
-  "summary": "흐르는 상세 · 기본정보·연도별 기록·AI 상담·닮은 학교 4개 콘텐츠 탭 · 독립 참여·인증 영역 · 서버 검증된 열람 레벨 자동 동기화 · 가로 스크롤 선택",
-  "branch": "release/central-detail-flow-v13425",
+  "version": "v1.34.26",
+  "name": "나에게 다가오는 지역",
+  "summary": "나에게 다가오는 지역 · 교육지원청·교육청·전국 지역카드 및 개인화 피드 · 지역특징 177개 · 기존 지역학교 검색과 닮은 지역 · 2026 승인 지역집계 미연동 검증 전용",
+  "branch": "release/central-region-feed-v13426",
   "baseline": {
-    "version": "v1.34.24",
-    "sha": "346e2747fe590c4add2d53333bf5b7cc14ca418e"
+    "version": "v1.34.25",
+    "sha": "73966444374d88d4be65e1d91d6221351dafe170"
   },
-  "scope_type": "school-detail-content-rails",
+  "scope_type": "regional-personal-feed",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
