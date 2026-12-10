@@ -164,3 +164,49 @@ async function exerciseReportSync(report,assert){
  return 'PASS report access synchronization: highest verified level, coalescing, downgrade, provisional, stale and expired';
 }
 console.log(await exerciseReportSync(flowReport,assert));
+
+// Report chart uses the original authorized year renderer; execute it with
+// synthetic states, without loading any school data or authenticating.
+function yearPlotChecks(report,assert){
+ const start=report.indexOf('  function renderYearGrid(){');
+ const end=report.indexOf('  // A published percentile',start);
+ assert.ok(start>=0&&end>start);
+ const source=report.slice(start,end);
+ function draw(values,tier,extra={}){
+  const host={children:[],replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
+  const document={createElement(tag){return {tag,children:[],dataset:{},style:{},attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},append(el){this.children.push(el)},addEventListener(){}}}};
+  const state={school:{school_id:'7003900'},tier,demo:false,selected:2026,publicParticipationByYear:{},participationYears:[],...extra};
+  const num=v=>(v===null||v===undefined||v===''||typeof v==='boolean')?null:(Number.isFinite(Number(v))?Number(v):null);
+  const yearData=y=>({percentile:values[y],approved:extra.approved2026===true});
+  new Function('$','document','state','num','yearData','escapeHTML','window',source+';renderYearGrid();')(()=>host,document,state,num,yearData,String,{BeaguRotary:{attachButtons(){}}});
+  return host.children;
+ }
+ const bar=card=>card.children[0].children.find(x=>x.className==='report-year-fill');
+ const values=draw({2023:0,2024:28.9,2025:null,2026:100},1);
+ assert.deepEqual(values.map(x=>x.dataset.yearPlotState),['zero','value','unavailable','value']);
+ assert.equal(bar(values[0]).style.height,'0%');
+ assert.equal(bar(values[1]).style.height,'28.9%');
+ assert.equal(bar(values[2]),undefined);
+ assert.equal(bar(values[3]).style.height,'100%');
+ assert.equal(values[1].attrs['aria-label'],'2024년 · 백분위 28.9%');
+ assert.equal(values[3].attrs['aria-selected'],'true');
+ const unavailable=draw({2023:-1,2024:101,2025:true,2026:93},0);
+ assert.ok(unavailable.every(x=>!bar(x)));
+ assert.ok(unavailable[3].innerHTML.includes('Lv.1 잠금')&&!unavailable[3].innerHTML.includes('93'));
+ const loading=draw({2026:null},1,{latestLoading:true});
+ assert.equal(bar(loading[3]),undefined);assert.match(loading[3].innerHTML,/확인 중/);
+ const failed=draw({2026:null},1,{yearLookupError:true});
+ assert.equal(bar(failed[3]),undefined);assert.match(failed[3].innerHTML,/조회 확인 필요/);
+ const approved=draw({2026:null},2,{approved2026:true});
+ assert.equal(bar(approved[3]),undefined);assert.match(approved[3].innerHTML,/문항별 자료 있음/);
+ assert.equal(approved[3].children[0].attrs['aria-hidden'],'true');
+ return 'PASS report year plot: exact 0/28.9/100, invalid/missing, locked, loading, error, approved without percentile';
+}
+const reportPlotHtml=fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
+const reportPlotCss=fs.readFileSync(new URL('../styles/beagu-report-year-plot-v1.css',import.meta.url),'utf8');
+assert.match(reportPlotHtml,/beagu-report-year-plot-v1\.css\?v=/);
+assert.match(reportPlotHtml,/연도별 문항·산식·비교집단이 달라/);
+assert.match(reportPlotCss,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+assert.match(reportPlotCss,/grid-column:auto!important;grid-row:auto!important/);
+assert.match(reportPlotCss,/transform:none!important;opacity:1!important/);
+console.log(yearPlotChecks(reportPlotHtml,assert));
