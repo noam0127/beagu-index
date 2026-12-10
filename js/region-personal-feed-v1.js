@@ -67,7 +67,33 @@ function similar(profiles,anchor,lv,limit=4){
  }
  return out.sort((a,b)=>a.distance-b.distance||a.region.id.localeCompare(b.region.id,'ko')).slice(0,limit);
 }
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL};
+// Level-2 analysis only reuses the already gated, same-edition regional profiles.
+// It does not fetch school scores or infer missing/suppressed aggregate values.
+function analysisRows(profiles,anchor,lv){
+ if(lv!==2||!(profiles instanceof Map)||!anchor||!profiles.has(anchor.id))return [];
+ const own=profiles.get(anchor.id),national=profiles.get(NATIONAL);
+ const province=own.kind==='office'?profiles.get(C.regionKey(own.region)):null;
+ const refs=[province,national].filter(r=>r&&r.id!==own.id);
+ const defs=[
+ ['student_count','학교당 평균 학생 수','명',100000,false],
+ ['teacher_total','학교당 평균 교원 수','명',10000,false],
+ ['male_teacher_ratio','평균 남교사 비율','%',100,false],
+ ['second_grade_teacher_ratio','평균 2급 정교사 비율','%',100,false],
+ ['history','역대 평균 배구지수 백분위','%',100,true]
+ ];
+ function value(r,key,max,history){
+  const f=history?{value:r.mean,n:r.meanN}:r.facts?.[key];
+  return f&&finite(f.value,max)&&Number.isInteger(f.n)&&f.n>=(history?5:1)&&Number.isInteger(r.count)&&f.n<=r.count?{value:f.value,n:f.n}:null;
+ }
+ return defs.map(([key,label,unit,max,history])=>{
+  const selected=value(own,key,max,history);
+  return {key,label,unit,selected,comparisons:refs.map(r=>{
+   const reference=value(r,key,max,history);
+   return {id:r.id,name:r.name,reference,difference:selected&&reference?Math.round((selected.value-reference.value)*10)/10:null};
+  })};
+ });
+}
+const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -203,7 +229,25 @@ function renderTail(r){
    else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(node('small','',p.reason),card(p.region));list.append(wrap);}sim.append(list,node('p','region-detail-note','학교 규모 및 허용된 역대 지표에 기반한 탐색용 추천입니다.'));}
   }
  }
- const analysis=section('지역분석',2);if(level<2)lock(analysis,'Lv.2부터 지역분석을 열람할 수 있어요.');else analysis.append(node('p','region-detail-note','개발 중'));
+ const analysis=section('지역분석',2);
+ if(level!==2||!activeToken||activeToken!==session())lock(analysis,'Lv.2부터 지역분석을 열람할 수 있어요.');
+ else{
+  const rows=analysisRows(data.profiles,r,level),grid=node('div','region-analysis-grid');
+  for(const item of rows){
+   const box=node('article','region-analysis-metric'),own=item.selected;
+   box.append(node('h3','',item.label),node('strong','region-analysis-value',own?fmt(own.value,item.unit==='명'?100000:100)+item.unit:'자료 없음'));
+   if(own)box.append(node('small','region-detail-note','유효 '+own.n+'개교'));
+   for(const comparison of item.comparisons){
+    const ref=comparison.reference,delta=comparison.difference;
+    const line=node('div','region-analysis-reference');
+    line.append(node('span','',comparison.name),node('span','',ref?fmt(ref.value,item.unit==='명'?100000:100)+item.unit+' · '+ref.n+'개교':'자료 없음'));
+    if(delta!==null)line.append(node('small','region-analysis-delta','차이 '+(delta>0?'+':'')+delta.toLocaleString('ko-KR',{maximumFractionDigits:1})+(item.unit==='%'?'%p':'명')));
+    box.append(line);
+   }
+   grid.append(box);
+  }
+  analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2025 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid,node('p','region-detail-note','2026 배구지수와 문항별 지역 비교는 승인된 집계 자료 연동 후 제공됩니다.'));
+ }
  tail.replaceChildren(sim,analysis);
 }
 function renderDetail(r){

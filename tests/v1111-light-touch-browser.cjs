@@ -222,7 +222,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   if(regionFeed){
    assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'regional notices and rising list removed');
    assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
-   await page.goto(origin+'/statistics.html');
+   // Exercise a real nonregional page with the same signed fixture session. A
+   // foreground, verified page must publish both notices, not an error state.
+   await page.goto(origin+'/games.html',{waitUntil:'load'});
+   await page.bringToFront();
+   await page.waitForFunction(n=>document.querySelector('#beaguLevelState')?.dataset.level===String(n),tier);
+   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   }
   await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);

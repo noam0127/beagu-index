@@ -88,3 +88,12 @@ html[data-region-feed-view="loading"] #regionPanel,html[data-region-feed-view="l
    Keep legacy search, public quick averages, and the school iframe's original layout. */
 html:is([data-region-feed-view="browse"],[data-region-feed-view="aggregate"],[data-region-feed-view="loading"]) body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace{display:none!important}
 html[data-region-feed-view="detail"] body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #regionPanel > .field-group{display:none!important}
+
+/* Region analysis: comparison of existing permitted aggregate metrics only. */
+.region-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.region-analysis-metric{display:grid;gap:7px;align-content:start;min-width:0;padding:14px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+.region-analysis-metric h3{font-size:.88rem;margin:0;color:#465b73}
+.region-analysis-value{font-size:1.3rem;font-variant-numeric:tabular-nums;color:#244c82}
+.region-analysis-reference{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px;border-top:1px solid #e3e9f0;font-size:.78rem;min-width:0}
+.region-analysis-delta{grid-column:1/-1;color:#52657a;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.region-analysis-grid{grid-template-columns:minmax(0,1fr)}}

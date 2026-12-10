@@ -40,7 +40,18 @@ check(!/leaderIndex|public-region-leaders|교육감|교육장/.test(ui),'no pers
 check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes("['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
-check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes("else analysis.append(node('p','region-detail-note','개발 중'))"),'click recommendation and report placeholder');
+check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes('analysisRows(data.profiles,r,level)'),'click recommendation and real analysis');
+check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
+const analysis=M.analysisRows(q.profiles,anchor,2);
+check(analysis.length===5&&analysis.every(x=>x.comparisons.length===2),'office compares province and national, five metrics');
+check(analysis.find(x=>x.key==='history').selected.n===6,'verified history denominator');
+check(analysis.find(x=>x.key==='male_teacher_ratio').selected.value===0,'analysis preserves real zero');
+check(analysis.find(x=>x.key==='male_teacher_ratio').comparisons.every(x=>x.difference===0),'zero differences are valid');
+check(M.analysisRows(q.profiles,q.profiles.get(M.NATIONAL),2).every(x=>x.comparisons.length===0),'national never compares itself');
+check(M.analysisRows(q.profiles,q.profiles.get(C.regionKey('부산')),2).every(x=>x.comparisons.length===1),'province compares national only');
+const tiny=new Map(q.profiles),suppressed={...anchor,mean:null,meanN:null};tiny.set(anchor.id,suppressed);
+check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').selected===null,'missing historic score remains missing');
+check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').comparisons.every(x=>x.difference===null),'no subtraction from withheld value');
 check(ui.includes("score('2026 평균 배구지수 백분위',null,null,null"),'current source not invented');
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
@@ -78,7 +89,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region26a'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region26b'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');

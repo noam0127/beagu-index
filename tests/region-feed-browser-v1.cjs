@@ -63,14 +63,23 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
    assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
-   assert.equal(await page.locator('.region-detail-tail').getByText('개발 중',{exact:true}).count(),tier===2?1:0);
+   const analysis=page.locator('.region-analysis-grid');
+   assert.equal(await analysis.count(),tier===2?1:0);
+   if(tier===2){
+    assert.equal(await analysis.locator('.region-analysis-metric').count(),5);
+    assert.equal(await analysis.locator('.region-analysis-reference').count(),10);
+    assert.match(await analysis.innerText(),/전국 평균/);
+    assert.match(await analysis.innerText(),/강원 전체/);
+    assert.match(await analysis.innerText(),/40%/);
+    assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+   }
    if(tier){
     const toggle=page.locator('.region-detail-similar-button');await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
     assert.equal(await page.locator('.region-detail-similar-grid .region-feed-card').count(),4);
     await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));});
     await page.locator('.region-detail-tail').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
-    assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
+    assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.equal(await page.locator('.region-analysis-grid').count(),0,'analysis removed after logout');assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
    }
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await feed.locator('[data-region-query]').inputValue(),'강릉');
    if(tier){
