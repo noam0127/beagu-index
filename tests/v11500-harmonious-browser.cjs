@@ -484,11 +484,14 @@ const server=http.createServer((req,res)=>{
      facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),
      united=facts.parentElement,address=document.getElementById('schoolAddress');
     const h=hero.getBoundingClientRect(),a=basic.getBoundingClientRect(),u=united.getBoundingClientRect();
+    const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
     const shared=united.classList.contains('beagu-report-facts-card')&&reference.parentElement===united;
     const addressAtBottom=address.parentElement===hero&&hero.lastElementChild===address;
+    // The mobile presentational wrapper deliberately uses display:contents, so measure its real child boxes.
+    const mobileOrder=getComputedStyle(united).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
     return shared&&addressAtBottom&&(innerWidth>=1100
-     ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.top>=Math.max(h.bottom,a.bottom)-2
-     :a.bottom<=u.top+1);
+     ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.width>0&&u.top>=Math.max(h.bottom,a.bottom)-2
+     :mobileOrder);
    }),'desktop identity and historical average equal columns, unified protected facts, address last');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
@@ -597,9 +600,11 @@ const server=http.createServer((req,res)=>{
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
       beforeFacts:(()=>{const hero=document.getElementById('reportSchoolBasics'),facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),group=facts.parentElement,a=el.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=group.getBoundingClientRect();
+       const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
+       const mobileOrder=getComputedStyle(group).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
        return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&(innerWidth>=1100
-        ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.top>=Math.max(a.bottom,h.bottom)-2
-        :a.bottom<=b.top+1);})(),
+        ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
+        :mobileOrder);})(),
       separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
       rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
