@@ -248,7 +248,7 @@ function card(r,interactive=true){
 function setFilters(){
  filters.replaceChildren();
  for(const [k,label] of [['office','교육지원청'],['province','교육청'],['national','전국']]){
-  const b=btn('region-scope-chip','',()=>{scope=k;query.value='';restore=null;setFilters();resetCards();});b.setAttribute('aria-pressed',String(k===scope));b.append(node('span','',label));filters.append(b);
+  const b=btn('region-scope-chip','',()=>{scope=k;query.value='';restore=null;setFilters();resetCards();});b.dataset.scope=k;b.setAttribute('aria-pressed',String(k===scope));b.append(node('span','',label));filters.append(b);
  }
 }
 function append(count=PAGE){
