@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import assertRegionFeedPage from './helpers/region-feed-contract.cjs';
 import { resolveSiteAccess } from '../ai/site-access-v1.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('school-report.html');
@@ -12,6 +13,7 @@ assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
 const panel=html.match(/<details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>[\s\S]*?<\/details>/)?.[0];assert.ok(panel);assert.match(panel,/id="copyCurrentSchool"/);if(guided){assert.match(panel,/맞춤형 AI 상담사/);assert.match(panel,/나만의 학교 상담사 만들기/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,0);assert.equal((panel.match(/class="beagu-ai-step"/g)||[]).length,2);}else{assert.match(panel,/선택한 학교에 맞춘 개인화 프롬프트/);assert.equal((panel.match(/data-ai-question="/g)||[]).length,4);}assert.doesNotMatch(html,/id="schoolCopyPanel"|id="schoolCopyScope"/);
 for(const page of ['index.html','search.html','search-lv1.html','statistics.html','games.html','challenge.html','school-report.html']){
  const s=read(page);
+ if(assertRegionFeedPage(s,page))continue;
  const minimal=JSON.parse(read('release-info.json')).version&&s.includes('beagu-minimal-home');
  if(minimal){assert.equal(page,'index.html');if(s.includes('id="beagu-home-notice-hotfix"')){assert.match(s,/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>\s*<\/main>/);assert.match(s,/id="beaguHomeNoticeBody"[^>]* hidden/);}else assert.doesNotMatch(s,/<section\b[^>]*data-notice-state/);assert.doesNotMatch(s,/data-stat="(?:today|month|total)"/);assert.match(s,/href="release-policy.html"/);continue;}
  const notice=/<section\b[^>]*data-notice-state[^>]*>[\s\S]*?<\/section>/.exec(s);
