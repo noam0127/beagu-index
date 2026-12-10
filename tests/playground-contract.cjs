@@ -37,6 +37,6 @@ if(require("./helpers/release-contract.cjs").compare(JSON.parse(read("release-in
  assert.match(note.childNodes[1].attrs['aria-label'],/트로피 받으러 가기/);
  note.replaceChildren();show(note,'../hack');assert.equal(note.childNodes.length,0,'unsafe school ID never produces a game link');
  assert.match(read('js/arcade-school-picker-v1.js'),/new URLSearchParams\(window.location\?\.search\|\|""\)\.get\("school_id"\)/,'game already preselects school ID');
- assert.match(read('honor-hall.html'),/beagu-honor-ui-v12311\.js\?v=20261210-next-medal-cta/,'new honor JS cache key');
+ assert.match(read('honor-hall.html'),/beagu-honor-ui-v12311\.js\?v=20261210-sprout/,'new honor JS cache key');
  assert.match(read('styles/beagu-honor-v12311.css'),/honor-empty-trophy-cta:hover/,'visible hover behavior');
 }

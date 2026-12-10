@@ -415,7 +415,12 @@ for(const goal of [
  assert.equal(f.ui.publicParticipation('A000001').count,goal.count);
  assert.equal(f.ui.publicParticipation('A000001').complete,true);
  assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'no extra network calls for CTA');
- const badge=f.live.querySelector('[data-beagu-participation]');assert.equal(Boolean(badge),goal.count>0);
+ const badge=f.live.querySelector('[data-beagu-participation]');assert.ok(badge);
+ assert.equal(badge.classList.contains('honor-sprout'),goal.count===0);
+ if(goal.count===0){
+  assert.equal(badge.textContent,'🌱');
+  assert.equal(f.live.querySelector('.honor-sprout-game-cta').href,'teacher-volleyball.html?school_id=A000001');
+ }else assert.equal(f.live.querySelector('.honor-sprout-game-cta'),null);
  f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
  assert.equal(f.live.querySelectorAll('.honor-next-medal-cta').length,1,'BFCache rebuild has one CTA');
 }
@@ -439,9 +444,33 @@ for(const historicalCount of [0,1,2,3]){
  await honorTick();assert.equal(f.ui.publicParticipation('A000001').complete,false);
  assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'unknown 2026 status must not be treated as absent');
 }
+// Verified zero-year schools get only the plain sprout; invalid or incomplete records never do.
+{
+ const history=honorResponse({schoolIdsByYear:{2023:[],2024:[],2025:[]}});
+ const f=publicHonorFixture({responses:{history,manual:honorResponse([{participation2026:{...publicManualFixture,schoolIds:['B000002']}}])}});
+ const a=f.card('A000001'),b=f.card('B000002'),unknown=f.card('Z999999');f.body.append(a,b,unknown);
+ for(const node of [a,b,unknown])f.ui.historicalCard(node);
+ await honorTick();
+ const marker=a.querySelector('[data-beagu-participation]');
+ assert.equal(marker.textContent,'🌱');assert.ok(marker.classList.contains('honor-sprout'));
+ assert.match(marker.href,/school_id=A000001/);
+ assert.equal(b.querySelector('[data-beagu-participation]').classList.contains('honor-sprout'),false);
+ assert.equal(unknown.querySelector('[data-beagu-participation]'),null);
+ assert.equal(f.count('directory'),1,'all zero-year cards share a single directory read');
+ f.ui.installPublicHistory({schoolIdsByYear:{2023:[],2024:[],2025:[],2026:['A000001','B000002']},publicParticipation2026:{scope:publicManualFixture.scope,year:2026,status:'complete',revision:'b'.repeat(32)}});
+ f.ui.historicalCard(a);
+ assert.ok(a.querySelector('[data-beagu-participation]').classList.contains('honor-certificate'));
+ assert.equal(a.querySelector('.honor-sprout'),null,'first public participation replaces sprout');
+}
+{
+ const f=publicHonorFixture({responses:{history:honorResponse({schoolIdsByYear:{2023:[],2024:[],2025:[]}}),manual:new Error('unknown 2026')}});
+ const card=f.card();f.body.append(card);f.ui.historicalCard(card);await honorTick();
+ assert.equal(card.querySelector('.honor-sprout'),null);
+ assert.equal(f.count('directory'),0);
+}
 for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
  const source=read(page);
- const key=page==='honor-hall.html'?'20261210-next-medal-cta':'hp20261207recovery';
+ const key='20261210-sprout';
  assert.equal(source.split('js/beagu-honor-ui-v12311.js?v='+key+'"').length,2,page+' has exactly one recovered UI asset');
  releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js',key);
 }

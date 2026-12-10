@@ -214,3 +214,15 @@ body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0
 .beagu-page-honor .honor-next-medal-cta:active{transform:translateY(0)}
 .beagu-page-honor .honor-next-medal-cta:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.beagu-page-honor .honor-next-medal-cta{transition:none}}
+
+/* #683 — plain seedling marker; no ribbon or cabinet award frame. */
+.beagu-honor-medal.honor-sprout{color:#287b46;min-width:24px;min-height:29px;justify-content:center;cursor:pointer}
+.honor-sprout-icon{font-size:22px;line-height:1;display:inline-block}
+a.honor-sprout:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.beagu-page-honor .honor-school-panel .honor-selected-awards .beagu-honor-medal.honor-sprout{display:flex;justify-content:center;align-items:center;flex:0 0 auto;min-width:68px;min-height:68px;padding:6px;border:0;background:none;box-shadow:none;border-radius:10px}
+.beagu-page-honor .honor-selected-awards .honor-sprout-icon{font-size:48px}
+.beagu-page-honor .honor-sprout-game-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:9px 15px;border:1px solid #578c64;border-radius:10px;color:#275e38;background:#eef8ef;text-decoration:none;font:800 13px/1.4 system-ui,sans-serif}
+.beagu-page-honor .honor-sprout-game-cta:hover{background:#dff2e3}
+.beagu-page-honor .honor-sprout-game-cta:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.beagu-page-honor .honor-school-panel:has(.honor-sprout-game-cta) .honor-empty-trophy-cta{display:none}
+@media(prefers-reduced-motion:reduce){a.honor-sprout:hover{transform:none}}
