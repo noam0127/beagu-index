@@ -253,14 +253,21 @@ const server=http.createServer((req,res)=>{
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    const wideSearch=width>=769&&['search.html','search-lv1.html'].includes(file);
+   // The unified school card surfaces intentionally use the available viewport,
+   // instead of an absolute maximum width. Keep the original caps elsewhere.
+   const fluidSchoolCards=width>=641&&['index.html','search.html','search-lv1.html'].includes(file)&&await page.locator('link[href*="beagu-school-card-unified-v1.css"]').count()===1;
+   if(fluidSchoolCards){
+    const geometry=await page.evaluate(()=>{const main=document.querySelector('body > main');const b=main.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width,viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};});
+    assert.ok(Number.isFinite(geometry.width)&&geometry.width>0&&geometry.width>=geometry.viewport-80&&geometry.left>=-1&&geometry.right<=geometry.viewport+2&&geometry.scroll<=geometry.viewport+2,file+' full available school workspace without overflow '+JSON.stringify(geometry));
+   }
    if(desktopLayout){
     const caps={'search.html':1320,'search-lv1.html':1320,'statistics.html':1390,'challenge.html':1290,'school-report.html':1360,'survey.html':1240};
-    strictAssert.ok(comfort.actualMainWidth>0&&comfort.actualMainWidth<=caps[file]+2&&comfort.actualMainWidth<=width+2,file+' approved desktop main width '+comfort.actualMainWidth);
+    strictAssert.ok(comfort.actualMainWidth>0&&comfort.actualMainWidth<=(fluidSchoolCards?width:caps[file])+2&&comfort.actualMainWidth<=width+2,file+' approved desktop main width '+comfort.actualMainWidth);
     strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' approved desktop layout has no viewport overflow');
     const layoutSelector={'search.html':'.beagu-region-desktop-workspace','search-lv1.html':'.beagu-region-desktop-workspace','statistics.html':'main.shell','challenge.html':'#challengePublicPreview','school-report.html':'#reportHistory','survey.html':'#tc-dashboard'}[file];
     const layout=await page.locator(layoutSelector).evaluate(el=>({display:getComputedStyle(el).display,hidden:!!el.closest('[hidden]')}));
     if(!layout.hidden)strictAssert.equal(layout.display,'grid',file+' desktop grid is active');
-   }else assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
+   }else if(!fluidSchoolCards)assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
    if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
    if(comfort.title!==null){const desktopSurvey=desktopLayout&&file==='survey.html';assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=(desktopSurvey?37:32),file+' title size '+comfort.title);assert.ok(comfort.line+0.05>=comfort.title*(desktopSurvey?1.28:1.3),file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
