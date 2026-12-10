@@ -182,11 +182,13 @@ body.beagu-page-report .beagu-report-facts-card {
   }
 }
 
-/* At narrower widths the wrapper has no box. Existing mobile cards and
-   authenticated data continue rendering at their original sizes. */
+/* At narrower widths use the same single facts card without changing authorization. */
 @media (max-width:1099px) {
-  body.beagu-page-report .beagu-report-facts-card {
-    display:contents;
+  body.beagu-page-report #mainContent .beagu-report-facts-card {
+    display:block;box-sizing:border-box;min-width:0;width:100%;
+    margin:8px 0 12px;padding:16px;
+    border:1px solid var(--court-line,#dbe5f1);border-radius:14px;
+    background:var(--court-card,#fff);box-shadow:0 5px 20px rgba(21,51,96,.05);
   }
   body.beagu-page-report #mainContent #reportSchoolBasics #schoolAddress {
     display:block;
@@ -197,4 +199,15 @@ body.beagu-page-report .beagu-report-facts-card {
     line-height:1.6;
     overflow-wrap:anywhere;
   }
+}
+
+/* Keep the two independently rendered / independently gated data hosts inside
+   one visual card. A hidden host stays hidden. No values are copied between them. */
+html body.beagu-page-report #mainContent #reportSchoolFacts:not(:has(> :not([hidden]))){display:none!important}
+html body.beagu-page-report #mainContent #reportSchoolFacts > :is(#reportPublicBasics2026,#reportReferenceFacts):not([hidden]){
+ box-sizing:border-box;min-width:0;width:100%;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+html body.beagu-page-report #mainContent #reportSchoolFacts > #reportPublicBasics2026:not([hidden]) + #reportReferenceFacts:not([hidden]){
+ margin-top:16px!important;padding-top:16px!important;border-top:1px solid var(--court-line,#e2e9f3)!important;
 }

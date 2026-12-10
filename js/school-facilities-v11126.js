@@ -206,7 +206,7 @@ function render(host,modes,results,tier,selections=[]){
  if(host.hidden)return;
  const node=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n;};
  host.className='beagu-facilities';
- host.append(node('h3','beagu-facilities-heading','한 눈에 보는 학교'));
+ host.append(node('h3','beagu-facilities-heading','한눈에 보는 학교'));
  const grid=node('ul','beagu-facilities-grid');
  for(const f of items){
   const li=node('li','beagu-facility '+(f.active?'is-present':'is-absent'));
