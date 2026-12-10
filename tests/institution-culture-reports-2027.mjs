@@ -819,3 +819,28 @@ for(const r of built.reports.filter(r=>r.level!=="school")){
  const serialized=JSON.parse(JSON.stringify(r));
  assert.equal(html(serialized),html(r));
 }
+
+
+ // Pending evidence is a follow-up route, not an approved official budget.
+ const pendingRegions=new Set(["충남","광주","전남"]);
+ const pendingSchools=fiscalSchools.filter(r=>pendingRegions.has(r.region));
+ for(const r of fiscalSchools){
+  const f=r.improvementPlan.fiscalContext;
+  assert.equal(Boolean(f.pendingReference),pendingRegions.has(r.region));
+  if(!f.pendingReference)continue;
+  assert.equal(f.scope,"regional-program-not-yet-linked");
+  assert.equal(f.regionalReference,null);
+  assert.equal(f.pendingReference.approvedAmount,null);
+  assert.equal(f.pendingReference.actualExpenditure,null);
+  const z=r.sections.find(s=>s.heading==="공식 세부 재원 원문 확보 전 확인 경로");
+  assert.ok(z&&z.provenance[0].kind==="reported-review-status");
+  const h=html(r);
+  for(const id of f.pendingReference.sourceRefs)assert.ok(h.includes('href="#source-'+id+'"'));
+ }
+ for(const r of fiscalParents){
+  const f=r.bottomUpActionSummary.fiscalCoverage;
+  assert.ok(f.pendingReferenceSchools<=f.unlinkedSchools);
+  if(f.pendingReferenceSchools)assert.ok(r.sections.some(s=>s.heading==="공식 세부 재원 원문 확보 전 확인 경로"&&s.provenance[0].kind==="derived-proposal-count"));
+ }
+ assert.equal(fiscalParents.find(r=>r.level==="national").bottomUpActionSummary.fiscalCoverage.pendingReferenceSchools,pendingSchools.length);
+ for(const region of pendingRegions)assert.equal(fiscalParents.find(r=>r.level==="province"&&r.region===region).bottomUpActionSummary.fiscalCoverage.pendingReferenceSchools,pendingSchools.filter(r=>r.region===region).length);
