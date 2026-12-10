@@ -37,7 +37,7 @@ console.log('PASS region exploration model: '+n+' checks');
 const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const ui=read('js/region-personal-feed-v1.js'),css=read('styles/region-personal-feed-v1.css');
 check(!/leaderIndex|public-region-leaders|교육감|교육장/.test(ui),'no personal names');
-check(!ui.includes('배구지수가 발견한 지역의 특징')&&!ui.includes('BeaguRegionalStories?.headline'),'feature deferred');
+check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes("['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes("else analysis.append(node('p','region-detail-note','개발 중'))"),'click recommendation and report placeholder');
@@ -50,3 +50,29 @@ for(const p of ['search.html','search-lv1.html']){
  check(s.includes('예: 강릉, 부산 동래, 강원 전체, 전국'),'search examples');
 }
 console.log('PASS model + structure: '+n+' checks');
+
+const Strength=require('../js/region-strengths-177-v1.js');
+const counts={};for(const entry of Strength.all())counts[entry.region]=(counts[entry.region]||0)+1;
+const expected={강원:17,경기:25,경남:18,경북:22,광주:2,대구:5,대전:2,부산:5,서울:11,세종:1,울산:2,인천:5,전남:22,전북:14,제주:2,충남:14,충북:10};
+check(Strength.count===177&&Object.keys(counts).length===17,'all 177 office/unit stories from 17 provinces');
+check(JSON.stringify(counts)===JSON.stringify(expected),'each province office count is exact');
+check(new Set(Strength.all().map(x=>x.region+'|'+x.office)).size===177,'no cross-province collisions');
+check(new Set(Strength.all().map(x=>x.topic)).size>=10,'story topics are diverse');
+check(Strength.lookup('강원','강원특별자치도강릉교육지원청')?.office==='강릉','official office prefix matching');
+check(Strength.lookup('광주','전남광주통합특별시광주동부교육지원청')?.office==='동부','merged Gwangju alias');
+check(Strength.lookup('전남','전남광주통합특별시동부교육지원청')===null,'same-name office never leaks across province');
+check(Strength.lookup('경남','창원교육지원청(마산센터)')?.office==='창원','Changwon subcenter normalized');
+check(Strength.lookup('경남','창원교육지원청(진해센터)')?.office==='창원','Changwon Jinhae subcenter normalized');
+check(Strength.lookup('세종','')?.office==='세종','single Sejong province case');
+check(Strength.lookup('서울','동부')?.region==='서울'&&Strength.lookup('대전','동부')?.region==='대전','same named offices remain distinct');
+check(Strength.lookup('재외한국학교','동부')===null&&Strength.lookup('경기','없는지역')===null,'no invented fallback text');
+check(Strength.all().every(v=>v.years==='2023~2025'&&v.text&&v.text.endsWith('곳.')||v.years==='2023~2025'&&v.text.endsWith('지역.')),'complete one-sentence snippets');
+check(!Strength.all().some(v=>/공시가격|교권침해|학부모 민원|Q31|Q50|Q51|사생활|개인정보/.test(v.text)),'no disallowed topics or raw private responses');
+check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snapshot'),'no withheld 2026 payload path');
+for(const file of ['search.html','search-lv1.html']){
+ const page=read(file);
+ check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
+ check(page.includes('styles/region-personal-feed-v1.css?v=0648-strengths1'),'cache-busted UI stylesheet');
+}
+check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
+console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
