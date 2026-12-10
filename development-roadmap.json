@@ -4965,6 +4965,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 223,
+      "version": "v1.34.18",
+      "name": "지역을 발견하는 코트",
+      "scope": "지역을 발견하는 코트 · 지역 요약·학생 및 교원 규모 분포·동일 위계 유사 지역 추천·직접 비교 · 기존 학교 검색·지역 특징·슬로건 및 권한 유지",
+      "scope_type": "region-discovery-public",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-discovery-0626-v13418",
+      "baseline_sha": "55ee65724a30a6ebb242d846372f36b70494c40d",
+      "dependencies": [
+        "v1.34.17"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
