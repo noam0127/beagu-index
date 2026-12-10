@@ -60,7 +60,7 @@ function renderRegion(p,d){
   sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),rate===null?r.publishedSchools:rate,rate===null?max:100);});
   note(c,'함께 기록한 학교 '+number(y.publishedSchools)+' · 비율은 전체 학교 수를 확인할 수 있을 때 표시해요. 학교 수만 있는 막대는 지역 간 상대적인 크기입니다.');
  }
- select.addEventListener('change',draw);draw();
+ select.addEventListener('change',draw);draw();window.BeaguRotary?.attachSelect(select);
 }
 function renderRepeat(p,d){
  heading(p,'함께 걸어온 학교들','한 해를 넘어 이어진 학교의 기록입니다.');
