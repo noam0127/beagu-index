@@ -6,6 +6,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {verifyPublicRow} from "./stage-institution-reports.mjs";
 
 export function auditHistoricalApprovalTransition(previous,current) {
  const years=[2023,2024,2025];
@@ -46,9 +47,44 @@ export async function loadHistoricalPublicSnapshot(root){
  const read=async p=>JSON.parse(await fs.readFile(path.join(root,"data",p),"utf8"));
  return {history:await read("public-2023-2025-school-records-v2.json"),percentiles:await read("public-lv0-percentiles-v1.2.json")};
 }
+
+/** Compare only verified public 2026 certificates, not school-level survey responses. */
+export function classifyPublicParticipationTransition(previous,current){
+ const bad=()=>{throw Error("PUBLIC_2026_TRANSITION_INPUT_INVALID")};
+ const check=x=>{
+  if(!x||typeof x.updatedAt!=="string"||!Number.isFinite(Date.parse(x.updatedAt)))bad();
+  const c=x.certificate;
+  if(c?.year!==2026||c.scope!=="public_valid_school_participation_v1"||c.status!=="complete"||typeof c.revision!=="string"||!/^[a-f0-9]{32}$/.test(c.revision)||!Array.isArray(c.schoolIds)||!c.schoolIds.length||!c.schoolIds.every(id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id))||new Set(c.schoolIds).size!==c.schoolIds.length)bad();
+  return new Set(c.schoolIds);
+ };
+ const a=check(previous),b=check(current);
+ if(Date.parse(current.updatedAt)<Date.parse(previous.updatedAt))throw Error("PUBLIC_2026_TRANSITION_TIME_REVERSED");
+ const membershipAdded=[...b].some(id=>!a.has(id)),membershipRemoved=[...a].some(id=>!b.has(id));
+ const revisionChanged=previous.certificate.revision!==current.certificate.revision;
+ if((membershipAdded||membershipRemoved)&&!revisionChanged)throw Error("PUBLIC_2026_TRANSITION_REVISION_INCONSISTENT");
+ const status=membershipRemoved?"withdrawal-or-membership-correction-review":membershipAdded?"additions-review":revisionChanged?"revision-only-review":"no-transition-detected";
+ return {schema:"beagu.public-participation-transition-audit.v1",year:2026,status,membershipAdded,membershipRemoved,revisionChanged,requiresCrossReleaseReview:status!=="no-transition-detected",scope:"public school-record certificate membership only; no identifiers, scores or cell counts",limitation:"Membership changes do not establish their cause. A certificate cannot establish current permission for individual survey fields, field-level withdrawals, anonymity, or safety of historical PDF copies. Review independently; no change to existing eligibility or release permission."};
+}
+
+// A previous capture is checked at its recorded observation time; the current capture
+// must also pass the existing production-public certificate freshness and MD5 checks now.
+// Observation metadata supplied by the caller is not a signed capture or release authorization.
+export function auditPublicParticipationTransition(previousCapture,currentRows,now=Date.now()){
+ const observed=Date.parse(previousCapture?.observedAt);
+ if(!Number.isFinite(observed)||!Number.isFinite(now)||observed>now)throw Error("PUBLIC_2026_PREVIOUS_CAPTURE_TIME_INVALID");
+ const previous=verifyPublicRow(previousCapture.rows,observed);
+ const current=verifyPublicRow(currentRows,now);
+ return classifyPublicParticipationTransition(previous,current);
+}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);
- if(args.length!==2||args[0]===args[1])throw Error("Usage: node scripts/audit-institution-approval-transitions.mjs <previous public source root> <current public source root>");
- const previous=await loadHistoricalPublicSnapshot(args[0]),current=await loadHistoricalPublicSnapshot(args[1]);
- console.log(JSON.stringify(auditHistoricalApprovalTransition(previous,current),null,2));
+ if(args[0]==="--participation-2026"){
+  if(args.length!==3)throw Error("Usage: node scripts/audit-institution-approval-transitions.mjs --participation-2026 <previous public capture JSON> <current public rows JSON>");
+  const previous=JSON.parse(await fs.readFile(args[1],"utf8")),current=JSON.parse(await fs.readFile(args[2],"utf8"));
+  console.log(JSON.stringify(auditPublicParticipationTransition(previous,current),null,2));
+ }else{
+  if(args.length!==2||args[0]===args[1])throw Error("Usage: node scripts/audit-institution-approval-transitions.mjs <previous public source root> <current public source root>");
+  const previous=await loadHistoricalPublicSnapshot(args[0]),current=await loadHistoricalPublicSnapshot(args[1]);
+  console.log(JSON.stringify(auditHistoricalApprovalTransition(previous,current),null,2));
+ }
 }
