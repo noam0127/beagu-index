@@ -120,7 +120,7 @@ function mountSchoolWorldCup(root,transport){
         const b=btn("이 유형 선택",()=>choose(c.id,shown,shownAccess),"wc2-pick");
         b.setAttribute("aria-label",c.name+" 유형 선택");item.append(b);grid.append(item);
       });
-      section.append(grid,node("p","wc2-note","학교의 우열이 아니라 나에게 잘 맞는 근무환경을 선택합니다."));
+      section.append(grid);
     }else if(phase==="complete"&&view?.status==="complete"){
       const v=view;title.textContent="내가 꿈꾸는 학교 유형";
       const result=node("div","wc2-result");
