@@ -141,10 +141,28 @@
   capture.addEventListener('click', () => {
     if (!accessGranted || !imageUrl || currentSession()!==activeSession || (requiresPersonal()&&(!boundIdentity||!referralVerified))) return;
     try {
-      // Match Hall of Honor: preview, PNG save, native file sharing, lounge.
-      // The image was already generated from the safe certificate-only root.
-      if(window.BeaguChallengeShot?.open({url:imageUrl,blob:imageBlob,trigger:capture})){
-        status.textContent='';return;
+      // Single click: initiate clipboard PNG write and file download together,
+      // without an in-page preview. Clipboard failure never blocks the download.
+      const actions=window.BeaguChallengeShot?.saveAndCopy({url:imageUrl,blob:imageBlob});
+      if(actions){
+        const revision=certificateRevision,session=activeSession;
+        const current=()=>accessGranted&&currentSession()===session&&certificateRevision===revision;
+        if(current())status.textContent=actions.downloadRequested
+          ?'PNG 다운로드를 요청했습니다. 이미지 클립보드 복사 결과를 확인 중입니다.'
+          :'PNG 다운로드를 요청하지 못했습니다. 이미지 클립보드 복사 결과를 확인 중입니다.';
+        void actions.clipboard.then(copied=>{
+          if(!current())return; // Do not report success after a level/session change.
+          if(actions.downloadRequested){
+            status.textContent=copied
+              ?'PNG 다운로드를 요청했고 인증샷 이미지를 클립보드에 복사했습니다.'
+              :'PNG 다운로드를 요청했습니다. 이미지 복사는 브라우저 지원 또는 권한 설정을 확인해 주세요.';
+          }else{
+            status.textContent=copied
+              ?'인증샷 이미지를 클립보드에 복사했습니다. PNG 다운로드는 실패했습니다.'
+              :'PNG 다운로드 및 이미지 복사에 실패했습니다. 다시 시도해 주세요.';
+          }
+        });
+        return;
       }
       const link = document.createElement('a');
       link.href = imageUrl;
@@ -153,7 +171,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      status.textContent = '이미지 저장을 요청했습니다. 브라우저의 다운로드 목록에서 확인해 주세요.';
+      status.textContent = 'PNG 다운로드를 요청했습니다. 이 브라우저에서는 이미지 클립보드 복사를 이용할 수 없습니다.';
     } catch (_) {
       status.textContent = '이미지 저장에 실패했습니다. 다시 시도해주세요.';
     }
