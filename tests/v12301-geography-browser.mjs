@@ -109,6 +109,110 @@ for(const engine of [chromium,webkit]){
   console.log('PASS distinct search states, unchanged expand/retry actions and mobile contrast in '+engine.name());
  }
 
+
+ // #596: reuse existing Chromium/WebKit for real dialog DOM and 390px, no live API.
+ const comparison=await b.newPage({viewport:{width:390,height:844}});
+ try{
+  await comparison.route('**/*',r=>r.abort());
+  await comparison.setContent('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><span id="metric-fixture">901명</span>');
+  await comparison.addStyleTag({content:read('styles/public-metric-compare-v1.css')});
+  const baseFiles=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json','data/public-lv0-percentiles-v1.2.json'];
+  const addressFile='data/public-school-address-groups-v1.json',officeFile='data/public-office-jurisdiction-pilot-v1.json';
+  const publicFiles=[...baseFiles,addressFile,officeFile];
+  await comparison.evaluate(payload=>{window.metricRequests=[];window.failAddress=true;window.unexpectedRequests=[];window.fetch=async input=>{const path=String(input).split('?')[0];window.metricRequests.push(path);if(!Object.hasOwn(payload,path)){window.unexpectedRequests.push(path);throw Error('UNEXPECTED_FETCH');}if(path==='data/public-school-address-groups-v1.json'&&window.failAddress)return new Response('',{status:503});return Response.json(payload[path]);};},Object.fromEntries(publicFiles.map(p=>[p,JSON.parse(read(p))])));
+  await comparison.addScriptTag({content:read('js/public-metric-drilldown-v1.js')});
+  await comparison.addScriptTag({content:read('js/public-office-jurisdiction-v1.js')});
+  await comparison.addScriptTag({content:read('js/public-metric-compare-v1.js')});
+  assert.equal(await comparison.evaluate(()=>{const h=document.createElement('span');h.textContent='1';return BeaguPublicMetricCompare.linkValue(h,'7832070','private_answers',2026,1);}),false);
+  assert.deepEqual(await comparison.evaluate(()=>window.metricRequests),[]);
+  assert.equal(await comparison.evaluate(()=>BeaguPublicMetricCompare.linkValue(document.getElementById('metric-fixture'),'7832070','student_count',2026,901)),true);
+  await comparison.getByRole('button',{name:'학생 수 901명 · 지역 및 학교별 비교'}).click();
+  await comparison.getByText('선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)',{exact:true}).waitFor();
+  const dialog=comparison.locator('dialog[open]');
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명.*37.*37/);
+  assert.match(await dialog.innerText(),/자료 없음 0교.*공시 기준일 미확인/);
+  assert.equal(await dialog.locator('[aria-label="선택 학교"] [aria-current="true"]').count(),1);
+  assert.equal(await dialog.getByRole('button',{name:'행정구역',exact:true}).count(),1);
+  assert.deepEqual((await comparison.evaluate(()=>window.metricRequests)).sort(),baseFiles.slice().sort());
+  assert.equal(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,'390px dialog has no horizontal overflow');
+  await dialog.getByRole('button',{name:'더 보기 (25 / 37)'}).click();
+  assert.equal(await dialog.locator('[aria-current="true"]').count(),1);
+  assert.equal(await dialog.locator('[aria-label="선택 학교"]').count(),0);
+  await dialog.getByLabel('자료 연도').selectOption('2025');
+  assert.match(await dialog.innerText(),/현재값으로 대체하지 않습니다/);
+  assert.equal(await dialog.locator('.metric-list').count(),0);
+  await dialog.getByLabel('자료 연도').selectOption('2026');
+  await dialog.getByRole('button',{name:'전국',exact:true}).click();
+  assert.match(await dialog.innerText(),/결측 [0-9]+교/);
+  await dialog.getByRole('button',{name:'강원',exact:true}).click();
+  await dialog.getByRole('button',{name:'강원특별자치도강릉교육지원청',exact:true}).click();
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  // Address requests are deferred, failure is recoverable, and cached data stays in its own hierarchy.
+  await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
+  await dialog.getByText(/주소 자료를 불러오거나 검증하지 못했습니다/).waitFor();
+  await dialog.getByRole('button',{name:'교육행정으로 돌아가기',exact:true}).click();
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  await comparison.evaluate(()=>{window.failAddress=false;});
+  await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
+  await dialog.getByText(/주소 기반 시범 자료 · 전국 집계 아님/).waitFor();
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  assert.match(await dialog.innerText(),/6330교 연결, 39교/);
+  await dialog.getByRole('button',{name:'전국 행정구역',exact:true}).click();
+  await dialog.getByRole('button',{name:'강원특별자치도',exact:true}).click();
+  assert.equal(await dialog.getByRole('button',{name:'속초시',exact:true}).count(),1);
+  assert.equal(await dialog.getByRole('button',{name:'양양군',exact:true}).count(),1);
+  await dialog.getByRole('button',{name:'강릉시',exact:true}).click();
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  await dialog.getByRole('button',{name:'교육행정',exact:true}).click();
+  await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
+  assert.equal((await comparison.evaluate(()=>window.metricRequests)).filter(p=>p===addressFile).length,2);
+  await dialog.getByLabel('자료 연도').selectOption('2025');
+  assert.match(await dialog.innerText(),/현재값으로 대체하지 않습니다/);
+  assert.equal(await dialog.locator('.metric-list').count(),0);
+  await dialog.getByLabel('자료 연도').selectOption('2026');
+  for(const width of [390,1280]){
+   await comparison.setViewportSize({width,height:844});
+   assert.ok(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'address dialog fits '+width+'px');
+  }
+  await dialog.getByRole('button',{name:'닫기',exact:true}).click();
+  await comparison.locator('dialog[open]').waitFor({state:'hidden'});
+  await comparison.waitForFunction(()=>document.activeElement===document.querySelector('#metric-fixture button'));
+
+  // Real DOM for the independent people panel; static menu order uses the actual committed markup.
+  const nav=html.match(/<nav[^>]*id="reportDetailJumps"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav,'existing report detail rail');
+  await comparison.evaluate(nav=>{const fixture=document.createElement('div');fixture.id='people-fixture';fixture.innerHTML=nav;const host=document.createElement('section');host.id='people-test';host.className='beagu-education-people';fixture.append(host);document.body.append(fixture);},nav);
+  assert.deepEqual(await comparison.locator('#reportDetailJumps a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#reportSchoolBasics','#reportHistory','#schoolAiTools','#reportSimilarSchools','#reportEducationPeople']);
+  const people=comparison.locator('#people-test');
+  await comparison.evaluate(()=>BeaguPublicMetricCompare.syncPeople(document.getElementById('people-test'),'7832070',false));
+  assert.equal((await comparison.evaluate(()=>window.metricRequests)).filter(p=>p===officeFile).length,0);
+  await comparison.evaluate(()=>BeaguPublicMetricCompare.syncPeople(document.getElementById('people-test'),'7832070',true));
+  await people.getByText(/강장혁/).first().waitFor();
+  assert.match(await people.locator('[data-people-group="province"]').innerText(),/강삼영/);
+  assert.match(await people.locator('[data-people-group="local"]').innerText(),/김기현/);
+  assert.deepEqual(await people.locator('details').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-people-group'),n.open])),[['national',false],['province',true],['local',true]]);
+  await people.locator('[data-people-group="national"] summary').click();
+  await people.locator('[data-people-group="province"] summary').click();
+  await people.getByLabel('자료 연도').selectOption('2024');
+  await people.getByText(/정태범/).first().waitFor();
+  assert.match(await people.locator('[data-people-group="local"]').innerText(),/김기현/);
+  assert.doesNotMatch(await people.textContent(),/강장혁/);
+  assert.deepEqual(await people.locator('details').evaluateAll(nodes=>nodes.map(n=>n.open)),[true,false,true]);
+  assert.ok(await people.locator('a').evaluateAll(links=>links.length>0&&links.every(a=>a.href.startsWith('https://')&&a.rel.includes('noopener'))));
+  for(const width of [390,1280]){
+   await comparison.setViewportSize({width,height:844});
+   assert.ok(await people.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'people panel fits '+width+'px');
+  }
+  await comparison.evaluate(()=>{const h=document.getElementById('people-test');BeaguPublicMetricCompare.syncPeople(h,'7832070',false);BeaguPublicMetricCompare.syncPeople(h,'7832070',true);});
+  assert.match(await people.textContent(),/정태범/);
+  await comparison.evaluate(()=>BeaguPublicMetricCompare.syncPeople(document.getElementById('people-test'),'ZZZZZZZ',true));
+  await people.getByText(/공개 명부에서 학교를 확인하지 못했습니다/).waitFor();
+  await comparison.evaluate(()=>BeaguPublicMetricCompare.syncPeople(document.getElementById('people-test'),'',false));
+  assert.equal(await people.textContent(),'');
+  assert.deepEqual((await comparison.evaluate(()=>window.metricRequests)).sort(),[...publicFiles,addressFile].sort());
+  assert.deepEqual(await comparison.evaluate(()=>window.unexpectedRequests),[]);
+  console.log('PASS #596 real dialog and independent people DOM, 390/1280, address retry/cache, past-year fail-closed, no protected requests '+engine.name());
+ }finally{await comparison.close();}
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
