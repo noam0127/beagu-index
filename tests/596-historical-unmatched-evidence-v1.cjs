@@ -143,3 +143,37 @@ assert.equal(all.summary.shared_unique_candidate_ids,1);
 assert.equal(all.summary.production_ready,false);
 assert.throws(()=>{cv.summary.coverage_partition.no_candidate=0;},TypeError);
 console.log('PASS #596 status review coverage partition; no incomplete universe, no historical or publication approval');
+
+// 2026-12-11: four actual documentary-review cases, not the 87-school universe.
+// Preserved 2024 work copy A:I, modified 2024-10-08T14:08:52.913Z,
+// rows 721, 796, 1140, 1424. Live read-only SQL on 2026-12-11 returned
+// no profile for these four disclosure codes or candidate school IDs.
+// Public school register pages checked separately; no identity certification.
+// Never treat the current directory region as the historical education jurisdiction.
+{
+ const {indexCurrentCandidateDirectory}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+ const directory=require('../data/public-compare-school-directory-v1.json');
+ const cases=[
+  {row:721,code:'S020001238',id:'7201046',name:'괘법초등학교',region:'부산',historicalOffice:'부산광역시북부교육지원청',statusEvidence:'CLOSED',effectiveOn:'2026-03-01',source:'https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2098419'},
+  {row:796,code:'S020001474',id:'7171071',name:'신선초등학교',region:'부산',historicalOffice:'부산광역시서부교육지원청',statusEvidence:'CLOSED',effectiveOn:null,source:'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=ad01868c-0fb9-4db7-8ac0-1b55018b3675'},
+  {row:1140,code:'S030002096',id:'7281111',name:'대구세현초등학교',region:'대구',historicalOffice:'대구광역시달성교육지원청',statusEvidence:'PROFILE_PRESENT',effectiveOn:null,source:'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=adb54587-d68c-40a6-84ab-5e1df47336c2'},
+  {row:1424,code:'S000003503',id:'7006149',name:'광주교육대학교광주부설초등학교',region:'광주',historicalOffice:'교육부',statusEvidence:'PROFILE_PRESENT',effectiveOn:null,source:'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=101e6b2c-5a7c-46b6-b605-ccd03cbecf8c'}
+ ];
+ const idx=indexCurrentCandidateDirectory(directory);
+ assert.equal(new Set(cases.map(c=>c.code)).size,cases.length);
+ assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
+ for(const c of cases){
+  assert.deepEqual(idx.lookup(c.name,c.region),[c.id]);
+  const row=directory.rows.find(r=>r[0]===c.id);
+  assert.equal(row[1],c.name);
+  assert.equal(row[3],c.historicalOffice);
+  assert.equal(/^https:\/\/[a-z0-9.-]+\.go\.kr\//.test(c.source),true);
+  assert.equal(c.statusEvidence==='PROFILE_PRESENT'?c.effectiveOn===null:true,true);
+ }
+ assert.equal(cases.filter(c=>c.statusEvidence==='CLOSED').length,2);
+ assert.equal(cases.filter(c=>c.statusEvidence==='PROFILE_PRESENT').length,2);
+ assert.equal(cases.filter(c=>c.effectiveOn!==null).length,1);
+ assert.equal(cases.find(c=>c.id==='7006149').historicalOffice,'교육부');
+ assert.equal(directory.rows.find(r=>r[0]==='7006149')[4],'국립');
+ console.log('PASS #596 four actual documentary candidate cases; partial evidence only, no historical identity or release approval');
+}
