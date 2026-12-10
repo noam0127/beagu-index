@@ -72,10 +72,18 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){
-       const before=await cards.count();const next=feed.locator('[data-feed-more]');
-       await next.scrollIntoViewIfNeeded();
-       if(await cards.count()===before)await next.click();
-       await page.waitForFunction(n=>document.querySelectorAll('#beaguPersonalFeed [data-feed-card="school"]').length>n,before);
+       const before=await cards.count();
+       // The observer may append while scrolling; clicking a moving "more" button
+       // races the append in WebKit. Test the actual sentinel scroll, not that race.
+       await page.waitForFunction(n=>{
+        const host=document.getElementById('beaguPersonalFeed');
+        const count=host.querySelectorAll('[data-feed-card="school"]').length;
+        if(count>n)return true;
+        host.querySelector('[data-feed-sentinel]').scrollIntoView({block:'center'});
+        return false;
+       },before,{polling:250,timeout:20000});
+       const after=await cards.count();
+       assert(after>before&&(after-before)%12===0,'append complete 12-card batches');
        const expanded=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.schoolId));
        assert.equal(new Set(expanded).size,expanded.length,'no duplicate after scroll');
        await page.evaluate(()=>window.scrollTo(0,0));

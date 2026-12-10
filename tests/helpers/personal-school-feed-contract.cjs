@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 // Exact reviewed DEV-0622 presentation changes, reversed solely for legacy preservation checks.
 const DELTAS=Object.freeze([
+  ["<p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p><p class=\"beagu-survey-meta\">오늘의 학교는 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p></section>","<p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p></section>"],
   [
     "<link rel=\"stylesheet\" href=\"styles/personal-discovery-v1.css?v=20261210-feed3\">\n<link rel=\"stylesheet\" href=\"styles/beagu-intuitive-court-v11509.css?v=11509\">\n",
     "<link rel=\"stylesheet\" href=\"styles/beagu-school-interest-v1.css?v=13100-theme-r1\">\n<link rel=\"stylesheet\" href=\"styles/beagu-intuitive-court-v11509.css?v=11509\">\n"
