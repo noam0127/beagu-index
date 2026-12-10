@@ -70,8 +70,19 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
        assert.deepEqual(await toolbar.locator('button').allTextContents(),['전체','학교','지역']);
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexDirection),'row');
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
-       const tabRects=await toolbar.locator('button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,height:r.height};}));
-       assert.ok(tabRects.every((x,i)=>x.height>=43.5&&(!i||Math.abs(x.top-tabRects[0].top)<=1&&x.left>tabRects[i-1].left)),'horizontal accessible filter tabs');
+       const rotary=await toolbar.getAttribute('data-detail-rail')==='feed';
+       if(rotary)await toolbar.locator('[data-detail-position="center"]').waitFor({state:'visible'});
+       const tabRects=await toolbar.locator('button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,height:r.height,mode:e.dataset.discoveryMode,position:e.dataset.detailPosition,pressed:e.getAttribute('aria-pressed')};}));
+       // Rotary menus preserve the DOM order while intentionally changing visual order.
+       const visual=rotary?[...tabRects].sort((a,b)=>a.left-b.left):tabRects;
+       assert.ok(visual.every((x,i)=>x.height>=43.5&&x.left>=-1&&x.right<=width+1&&(!i||Math.abs(x.top-visual[0].top)<=1&&x.left>=visual[i-1].right-1)),'horizontal accessible nonoverlapping filter tabs');
+       if(rotary){
+        assert.deepEqual(visual.map(t=>t.mode),['region','all','school'],'circular visual order at initial selection');
+        assert.deepEqual(visual.map(t=>t.position),['previous','center','next']);
+        assert.deepEqual(visual.map(t=>t.pressed),['false','true','false']);
+        const bounds=await toolbar.boundingBox();
+        assert.ok(Math.abs((visual[1].left+visual[1].right)/2-(bounds.x+bounds.width/2))<=4,'selected filter is centered');
+       }
        assert.equal(await page.locator('#beaguUnifiedHeading').innerText(),'다른 학교 살펴보기');
        assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),true);
        assert.equal(await page.locator('.unified-discovery-note').isVisible(),false);
@@ -115,6 +126,31 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
        const expanded=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.schoolId));
        assert.equal(new Set(expanded).size,expanded.length,'no duplicate after scroll');
        await page.evaluate(()=>window.scrollTo(0,0));
+       if(unified){
+        const toolbar=page.locator('#beaguUnifiedToolbar');
+        if(await toolbar.getAttribute('data-detail-rail')==='feed'){
+         const verifyMode=async(mode,order)=>{
+          await page.waitForFunction(m=>document.documentElement.dataset.unifiedMode===m,mode);
+          const tabs=await toolbar.locator('button').evaluateAll(es=>es.map(e=>({mode:e.dataset.discoveryMode,position:e.dataset.detailPosition,pressed:e.getAttribute('aria-pressed'),left:e.getBoundingClientRect().left})).sort((a,b)=>a.left-b.left));
+          assert.deepEqual(tabs.map(t=>t.mode),order);
+          assert.deepEqual(tabs.map(t=>t.position),['previous','center','next']);
+          assert.deepEqual(tabs.map(t=>t.pressed),['false','true','false']);
+         };
+         await toolbar.locator('[data-discovery-mode="school"]').click();
+         await verifyMode('school',['all','school','region']);
+         const filters=page.locator('#beaguUnifiedSubfilters [data-feed-filters]');
+         await filters.getByRole('button',{name:'추천',exact:true}).waitFor({state:'visible',timeout:15000});
+         assert.equal((await filters.locator('button').allTextContents()).includes('이름'),false,'home name tag removed');
+         assert.equal(await filters.getByRole('button',{name:'추천',exact:true}).getAttribute('aria-pressed'),'true');
+         await toolbar.locator('[data-discovery-mode="school"]').press('ArrowRight');
+         await verifyMode('region',['school','region','all']);
+         await toolbar.evaluate(el=>{
+          const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:79,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));
+          send('pointerdown',150);send('pointermove',65);send('pointerup',65);
+         });
+         await verifyMode('all',['region','all','school']);
+        }
+       }
       }
      }else assert.deepEqual(await hero.locator('.beagu-home-quicklinks a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['search.html','statistics.html','culture-reports.html','faq.html']);assert.equal(await page.locator('.beagu-q50-bars li').count(),0);assert.equal(await page.locator('.beagu-survey-purpose').count(),0);}else{assert(metrics[1].size>=15);assert(metrics[2].size>=15);assert(metrics[3].size>=20);assert(metrics[3].height>=48);assert.equal(await page.locator('.beagu-q50-bars li').count(),11);}
     // v1.14.04: validate the new explanation links and enlarged purpose heading

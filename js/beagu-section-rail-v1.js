@@ -168,7 +168,10 @@
     }
 
     function refresh() {
-      if (!visible(root)) {
+      // Basic school facts need no floating guide; keep the guide for other
+      // long school panels and participation statistics at every viewport.
+      if (!visible(root) || (page === 'school-report.html' &&
+          (root.dataset.reportPanel || 'basics') === 'basics')) {
         topics = [];
         list.replaceChildren();
         rail.hidden = true;
