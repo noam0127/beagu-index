@@ -7,6 +7,7 @@ function assertRegionFeedPage(html,page){
  const hasMarkup=html.includes('id="beaguRegionPersonalFeed"');
  const hasScript=/src="js\/region-personal-feed-v1\.js\?v=[^"]+"/.test(html);
  if(!hasMarkup&&!hasScript)return false;
+ if(page==='index.html'&&html.includes('id="beaguUnifiedDiscovery"')){require('./unified-discovery-contract.cjs').checkHome(html);return false;}
  assert.ok(allowed,page+' region feed is restricted to regional search');
  assert.ok(hasMarkup&&hasScript,page+' replacement markup and script');
  assert.equal((html.match(/id="beaguRegionPersonalFeed"/g)||[]).length,1,page+' single region feed');
@@ -14,7 +15,7 @@ function assertRegionFeedPage(html,page){
  assert.match(html,/src="js\/personal-discovery-v1\.js\?v=[^"]+"/);
  for(const id of ['regionPanel','regionSelect','officeSelect','results','pager','beaguRegionQuery'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,page+' '+id);
  for(const attr of ['data-region-feed-grid','data-region-feed-filters','data-region-feed-more','data-region-feed-sentinel','data-region-query','data-region-search-form','data-region-suggestions','data-region-legacy'])assert.ok(html.includes(attr),page+' '+attr);
- assert.match(html,/예: 강릉, 부산 동래, 강원 전체, 전국/);
+ assert.match(html,/예: 강릉, 부산 동래, 강원 전체, 대한민국/);
  assert.match(html,/<div class="region-search-wordmark" aria-hidden="true">BAEGU<span>INDEX<\/span><\/div>/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1,page+' single semantic page heading');
  assert.match(html,/<h1 id="searchTitle" aria-label="지역검색">/);
