@@ -89,6 +89,7 @@ const improvementSources=[
 
 // Research justification of BAEGUINDEX itself, not diagnoses or proof of efficacy.
 const projectRationaleSources={
+"PS10":{"label":"OECD (2025), Results from TALIS 2024, The demands of teaching","url":"https://www.oecd.org/en/publications/2025/10/results-from-talis-2024_28fbde1d/full-report/the-demands-of-teaching_0e941e2f.html","dataset":"OECD TALIS 2018 and TALIS 2024 Databases, Figure 3.5 and Tables 3.17 and 3.8; lower secondary teacher survey","version":"2018·2024 조사 / 2025 발행 / 2026-12-10 원문 대조","method":"중학교 교원 자기보고 주간 행정업무 시간과 행정업무 스트레스 인식의 국가별 반복 횡단면 비교. 개별 표 유효 분자·분모 및 효과계수는 이번 확인 범위에서 미확보·미전재. 서로 다른 지표를 별도로 평가하는 방법론 참고.","limit":"행정업무 시간과 스트레스 변화는 반드시 일치하지 않음. 숙의 자체를 직접 측정한 연구가 아니며 한국 초등학교의 실측·배구지수의 인과효과·법적 의무 근거 아님."},
 "PS9":{"label":"OECD (2025), Results from TALIS 2024, Teacher leadership and autonomy","url":"https://www.oecd.org/en/publications/results-from-talis-2024_90df6235-en/full-report/teacher-leadership-and-autonomy_24a4b36d.html","dataset":"TALIS 2024 Database, Chapter 5, Tables 5.45, 5.49, 5.50, 5.52 and Figure 5.9; lower secondary teacher survey","version":"2024 조사 / 2025 발행 / 2026-12-10 OECD 원문 대조","method":"층화 2단계 확률표집 및 조사 가중치 기반 국제 교원·학교장 조사. 전체 TALIS 조사 규모 약 28만 교원·55개 교육체제(전체 조사 범위이며 아래 회귀의 유효 분모 아님; https://www.oecd.org/en/about/programmes/talis.html). 제5장 중학교 교원 자기보고 자료, 학교 의사결정 참여 기회 및 학교관리활동 소요시간과 직무만족도의 선형회귀 관계를 교원·학교 특성 조정 전후 비교. 표별 유효 분자·분모 및 계수는 본문에서 전재하지 않으며 이번 확인 범위에서 미확보. 분석 방법: https://www.oecd.org/en/publications/2025/10/results-from-talis-2024_28fbde1d/full-report/technical-notes-on-analyses-in-this-volume_286d707e.html","limit":"관찰연구의 관련성, 일부 체제의 비응답 편향 위험 및 국가·학교급 차이. 관리활동 시간은 일관된 만족도 관계가 없었으며 참여 기회와 업무시간을 같은 지표로 취급하지 않음. 국내 초등학교 실측, 계속근무의향, 배구지수의 효과 또는 법적 권한을 입증하지 않음."},
 "V4":{"label":"Putnick & Bornstein (2016), Measurement invariance conventions and reporting","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5145197/","dataset":"Developmental Review 41, 71–90; DOI 10.1016/j.dr.2016.06.004","version":"2016 발행 / 문헌 검색 범위 2013년 5월~2014년 4월 / 2026-12-10 원문 확인","method":"심리학 문헌 126편의 동등성 검정 269건을 검토한 방법론 연구. 형태·부하량·절편·잔차 및 부분 동등성 검증 관행을 비교. 여기서는 검증 설계만 참고; 개별 검정 비율의 분자·분모 및 효과계수 미전재.","limit":"검토 대상은 배구지수 교원 자료가 아님. 순서형 문항, 반복 횡단면, 표본 구성 및 학교 군집은 별도 모형과 근거 필요. 동등성 확보만으로 대표성이나 인과효과를 입증하지 않음."},
 "PS7":{"label":"Bas & Tabancali (2020), Correlations between Teachers’ Personality, Psychological Safety Perception and Teacher Voice","url":"https://eric.ed.gov/?id=EJ1242431","dataset":"Eurasian Journal of Educational Research 85, 185–204, DOI 10.14689/ejer.2020.85.9","version":"2020 발행 / 조사연도 초록 미제공 / 2026-12-09 ERIC 초록 대조","method":"공립 초등학교 교사 475명 상관연구; 발언·심리적 안전감·성격 척도. 연구 표본 분모 475명; 결과별 분자·유효 분모·효과계수는 확인한 초록에 미제공.","limit":"긍정적 연관의 강도는 낮았음. 한국 초등학교 또는 배구지수의 인과효과·대표성·측정 타당도 증거 아님."},
@@ -465,6 +466,42 @@ export function buildDeliberationFollowup(level,region,references){
 
 // Evaluation design is shared, but responsibilities and evidence are scope-specific.
 // All observations remain null. An absent evidence record is not a negative outcome.
+export function buildDeliberationBurdenCheck(level){
+ const owners={school:"학교 교직원 협의체와 독립 검토 담당",office:"교육지원청 지원 담당",province:"교육청 정책·인력·예산 담당",ministry:"교육부와 독립 평가기관",national:"독립 평가기관과 교육행정·교직원 대표"};
+ if(!Object.hasOwn(owners,level))throw Error("DELIBERATION_BURDEN_SCOPE_INVALID");
+ const sourceRefs=["E","DD4","PS9","PS10"];
+ const common={periodStart:null,periodEnd:null,sourceRevision:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",sourceRefs};
+ const measures=[
+ {id:"gross-time",label:"숙의 관련 업무시간",numerator:"사전 정의한 숙의 관련 준비·협의·기록·후속조치에 실제 사용한 비중복 인분 합계",denominator:"해당 기간의 완전한 자발적 기록을 제공한 교직원-주 수",unit:"분/교직원-주",formula:"분자/분모",guard:"동시에 수행한 업무는 중복 합산하지 않고, 휴직·기록 누락·미참여를 시간 없음으로 치환하지 않음"},
+ {id:"displaced-time",label:"기존 업무 대체시간",numerator:"숙의 도입과 함께 실제 폐지·간소화된 기존 업무에서 비교 가능한 기록으로 확인한 절감 인분 합계",denominator:"동일 기간·동일 정의로 숙의시간과 절감시간 모두 검증된 교직원-주 수",unit:"분/교직원-주",formula:"분자/분모",guard:"예상 절감·계획만으로 계산 금지; 숙의시간 전체 표본과 분모가 다르면 직접 차감하지 않음"},
+ {id:"influence",label:"실질적인 결정 영향 기회 인식",numerator:"결정 전 의견 제시와 근거 검토·결정에 영향을 줄 실질적 기회가 있었다는 사전 정의 긍정 범주의 유효 응답 수",denominator:"같은 문항·척도·기간의 자발적 유효 응답 수",unit:"%",formula:"분자/분모×100",guard:"회의 횟수·채택률·전원 동의로 대체하지 않으며 실제 법적 권한이나 객관적 영향력 실측으로 해석하지 않음"},
+ {id:"perceived-burden",label:"숙의로 인한 부담 증가 인식",numerator:"숙의 절차로 업무 부담이 늘었다는 사전 정의 긍정 범주의 유효 응답 수",denominator:"같은 부담 문항·척도·기간의 자발적 유효 응답 수",unit:"%",formula:"분자/분모×100",guard:"시간과 주관적 부담을 구분하고 영향 기회 문항의 응답자와 동일하다고 가정하지 않음"}
+ ].map(m=>({...m,...common}));
+ const followup={baseline:"사전 합의한 동일 길이·유사 학사 일정의 도입 전후 기간을 비교; 학교별 실제 자료가 없으면 보류",netTime:"검증된 동일 교직원-주 집단에서 도입 후 숙의 관련 시간과 도입 전 해당 시간의 차이를 계산하고 실제 대체시간을 차감; 집단·기간·정의가 다르면 보류. 단순 전후 변화는 인과효과 아님",decision:"부담 증가 또는 실질적 영향 기회·이견 안전감·이행의 미개선이 확인되면 협의의 의제·범위·방법·시간 배분을 재검토하고 기존 불필요한 업무를 감축. 서로 상반되는 지표도 별도 보존",aggregation:"학교별 승인된 동일 정의·기간의 안전한 비식별 분자·분모만 고유 학교코드로 중복 없이 상향 검토; 개인 기록 전송·비율 단순 평균·미측정의 0 치환 금지",observedNetTime:null,observedEffect:null};
+ const entries=[...measures.map(m=>({id:"burden-check-"+m.id,kind:"proposal",sourceRefs,text:"숙의 부담과 영향력 점검 제안 — "+m.label+": "+m.numerator+" / "+m.denominator+" ("+m.unit+", "+m.formula+"). "+m.guard+". 실제 기간·자료판·분자·분모·값 미제공; 분모 없음 또는 공개 보호 미충족 시 보류."})),{id:"burden-check-followup",kind:"proposal",sourceRefs,text:"숙의 부담과 영향력 환류 제안 — 담당: "+owners[level]+". "+followup.baseline+". "+followup.netTime+". "+followup.decision+". "+followup.aggregation+". 학교만족도와 현재학교 계속근무의향은 별도 추적; 순업무시간·효과 실측 미제공."}];
+ return {schema:"beagu.deliberation-burden-check.v1",level,owner:owners[level],status:"proposal-unmeasured",measures,followup,entries,sourceRefs};
+}
+
+export function assertDeliberationBurdenPresentation(report){
+ const expected=buildDeliberationBurdenCheck(report.level);
+ const plan=report.deliberativePlan,actual=plan?.participationEvaluation?.burdenCheck;
+ const fail=()=>{throw Error("DELIBERATION_BURDEN_PRESENTATION_INVALID")};
+ const pick=xs=>Array.isArray(xs)?xs.filter(e=>typeof e?.id==="string"&&e.id.startsWith("burden-check-")):null;
+ if(JSON.stringify(actual)!==JSON.stringify(expected)||JSON.stringify(pick(plan?.entries))!==JSON.stringify(expected.entries)||JSON.stringify(pick(plan?.participationEvaluation?.entries))!==JSON.stringify(expected.entries))fail();
+ if(report.level==="school"){
+  const child=report.improvementPlan?.deliberativePlan;
+  if(JSON.stringify(child?.participationEvaluation?.burdenCheck)!==JSON.stringify(expected)||JSON.stringify(pick(child?.entries))!==JSON.stringify(expected.entries)||JSON.stringify(pick(child?.participationEvaluation?.entries))!==JSON.stringify(expected.entries))fail();
+ }
+ const ss=report.sections?.filter(s=>s.heading==="상향식 숙의민주적 교직문화 — 연구 근거와 실행");
+ if(!Array.isArray(ss)||ss.length!==1||!Array.isArray(ss[0].body)||!Array.isArray(ss[0].provenance)||ss[0].body.length!==ss[0].provenance.length)fail();
+ for(const e of expected.entries){
+  const hits=ss[0].body.flatMap((p,i)=>p===e.text?[i]:[]);
+  if(hits.length!==1)fail();
+  const p=ss[0].provenance[hits[0]];
+  if(p?.kind!=="proposal"||JSON.stringify(p.sourceRefs)!==JSON.stringify(e.sourceRefs)||e.sourceRefs.some(id=>!report.numericProvenance?.catalog?.[id]))fail();
+ }
+}
+
 export function buildParticipationValueEvaluation(level){
  const roles={
  school:{owner:"학교 교직원 협의체와 독립 검토 담당",design:"의제·결정 범위·자료 접근·불참 보호를 사전에 공개하고, 대표성 한계와 조사 누락을 기록",experience:"자발적 익명 의견과 협의 절차 기록으로 이견의 안전·발언 기회·거절 존중을 확인",impact:"제안 처리 이유·합의 이행·지원 요청 답변을 확인하고 만족도와 현재학교 계속근무의향을 별도 평가"},
@@ -476,7 +513,9 @@ export function buildParticipationValueEvaluation(level){
  const r=roles[level];if(!r)throw Error("PARTICIPATION_EVALUATION_SCOPE_INVALID");
  const phases=[{id:"design",label:"설계의 공정성",check:r.design,evidence:"사전 계획서와 비식별 운영 기준",observation:null},{id:"experience",label:"참여 경험",check:r.experience,evidence:"자발적 익명 확인과 비식별 절차 점검",observation:null},{id:"impact",label:"실행과 환류",check:r.impact,evidence:"처리·이행 기록과 독립 평가",observation:null}];
  const entries=[{id:"participation-eval-boundary",kind:"proposal",sourceRefs:["E","DD4"],text:"참여의 효용은 응답 건수나 학교 순위가 아니라 개선에 활용할 수 있는 근거와 실제 후속 조치로 평가합니다. 배구지수 발행자는 참여 확대의 이해관계가 있으므로 자체 홍보·진단의 가치와 독립적으로 확인된 효과를 구별합니다. 참여나 열람 자체의 개선 효과는 미검증입니다."},...phases.map(p=>({id:"participation-eval-"+p.id,kind:"proposal",sourceRefs:["E","DD4"],text:"참여 효용 평가 제안 — "+p.label+": "+p.check+". 확인 자료: "+p.evidence+". 담당: "+r.owner+". 실측 미제공."})),{id:"participation-eval-guard",kind:"proposal",sourceRefs:["E","DD4"],text:"평가자는 가능한 범위에서 실행자 및 발행자와 독립되어야 하며, 부정적·무효 결과도 보존합니다. 소수 응답·개인 식별 위험 자료 및 비공개 원자료는 공개하지 않습니다. 자체 보고와 독립 검증을 구별하고, 미참여·미측정을 문제 없음이나 효과 없음으로 바꾸지 않습니다."}];
- return {schema:"beagu.participation-value-evaluation.v1",level,status:"proposal-unmeasured",owner:r.owner,phases,observedEffect:null,entries,sourceRefs:["E","DD4"]};
+ const burdenCheck=buildDeliberationBurdenCheck(level);
+ entries.push(...burdenCheck.entries);
+ return {schema:"beagu.participation-value-evaluation.v1",level,status:"proposal-unmeasured",owner:r.owner,phases,observedEffect:null,burdenCheck,entries,sourceRefs:[...new Set(entries.flatMap(e=>e.sourceRefs))]};
 }
 
 // Measurement handbook: proposed local data collection, no observations or protected records.
@@ -1330,7 +1369,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   protectedSupportCoverage[{"small-staff":"smallStaff","verify-staff":"verifyStaff",general:"general","overseas-local":"overseas"}[plan.protectedSupport.route]]++;
   const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");assertDeliberationMetrics(deliberation.metrics,"school");deliberationCoverage.linkedSchools++;
   const f=deliberation.followup;if(!f||f.status!=="proposed-internal-process"||f.actualCaseCount!==null||f.actualClosureCount!==null||f.actualImplementationCount!==null||f.measures.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_FOLLOWUP_CHILD_INVALID");deliberationCoverage.followupPlanSchools++;
-  const pe=deliberation.participationEvaluation;if(!pe||pe.level!=="school"||pe.status!=="proposal-unmeasured"||pe.observedEffect!==null||pe.phases.length!==3||pe.phases.some(p=>p.observation!==null))throw Error("PARTICIPATION_EVALUATION_CHILD_INVALID");deliberationCoverage.participationEvaluationPlanSchools++;
+  const pe=deliberation.participationEvaluation;if(!pe||pe.level!=="school"||pe.status!=="proposal-unmeasured"||pe.observedEffect!==null||pe.phases.length!==3||pe.phases.some(p=>p.observation!==null))throw Error("PARTICIPATION_EVALUATION_CHILD_INVALID");if(JSON.stringify(pe.burdenCheck)!==JSON.stringify(buildDeliberationBurdenCheck("school")))throw Error("DELIBERATION_BURDEN_CHILD_INVALID");deliberationCoverage.participationEvaluationPlanSchools++;
   const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
   const lc=rationale.longitudinalComparison;if(!lc||lc.status!=="withheld-pending-public-validation"||lc.observedChange!==null||lc.analysisId!==null||lc.approvedComparisons.length!==0||lc.percentileDifferencePermitted!==false||lc.repeatRespondentChangePermitted!==false)throw Error("LONGITUDINAL_CHILD_INVALID");
   rationaleCoverage.linkedSchools++;rationaleCoverage[s.region==="재외한국학교"?"overseasReviewPending":"domesticReferences"]++;
@@ -1687,6 +1726,7 @@ export function html(report){
  }
  assertPublicSchoolQuestionText(report);
  assertDeliberationMetricPresentation(report);
+ assertDeliberationBurdenPresentation(report);
  if(report.pdfExport?.scope!==publicReportPdfExport.scope||report.pdfExport?.mode!==publicReportPdfExport.mode||report.pdfExport?.staticPdfUrl!==null)throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
