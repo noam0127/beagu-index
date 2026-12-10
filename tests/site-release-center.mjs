@@ -147,3 +147,33 @@ test("approved job dispatch distinguishes missing credentials, GitHub outcomes a
  assert.ok(js.includes("busy||!eligible||!dispatch||now-wakeAt<60000"));
  assert.ok(js.includes("실제 실행 권한 미확인"));
 });
+
+
+test("deployed latest-attempt CI proof rejects stale success, invalid rows and incomplete evidence",async()=>{
+ const {stripTypeScriptTypes}=await import("node:module");
+ const {runInNewContext}=await import("node:vm");
+ const raw=source("supabase/functions/beagu-release-manager-v1/index.ts");
+ const start=raw.indexOf("function exactCleanProof("),end=raw.indexOf("\n}",start);
+ assert.ok(start>=0&&end>start);
+ const proof=runInNewContext(stripTypeScriptTypes(raw.slice(start,end+2),{mode:"strip"})+";exactCleanProof");
+ const sha="a".repeat(40),repo="noam0127/beagu-index";
+ const r={id:1,run_number:1,run_attempt:1,head_sha:sha,path:".github/workflows/clean-release-validation.yml",head_repository:{full_name:repo},status:"completed",conclusion:"success"};
+ const cases=[
+  [[r],true],
+  [[r,{...r,id:2,run_number:2,conclusion:"failure"}],false],
+  [[r,{...r,id:2,run_number:2,status:"in_progress",conclusion:null}],false],
+  [[r,{...r,id:2,run_attempt:2,conclusion:"failure"}],false],
+  [[r,{...r,id:2,run_number:2}],true],
+  [[r,{...r,id:2}],false],
+  [[r,r],false],
+  [[{...r,head_sha:"b".repeat(40)}],false],
+  [[{...r,head_repository:{full_name:"other/repo"}}],false],
+  [[{...r,run_attempt:0}],false],
+  [[],false],
+  [[{...r,id:0}],false]
+ ];
+ for(const [rows,expected] of cases)assert.equal(proof({total_count:rows.length,workflow_runs:rows},sha,repo),expected);
+ assert.equal(proof({total_count:2,workflow_runs:[r]},sha,repo),false);
+ assert.ok(raw.includes('const runs=await github("/actions/runs?head_sha="+sha+"&per_page=100");'));
+ assert.ok(raw.includes('if(!exactCleanProof(runs,sha,repo))return {error:"direct_ci_required",status:409};'));
+});
