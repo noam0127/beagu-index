@@ -66,19 +66,25 @@ export function researchCards(d,year){
  }))};
 }
 export const RESEARCH_SOURCE="../../data/research-stories-v1.json";
+import {withDeadline} from "./chat-lifecycle.mjs";
+async function fetchResearch(fetcher,signal){
+ const res=await fetcher(RESEARCH_SOURCE,{credentials:"omit",cache:"no-cache",redirect:"error",signal});
+ if(!res.ok)throw Error("HTTP");
+ const body=await res.text();
+ if(body.length>262144)throw Error("자료 크기 오류");
+ const data=JSON.parse(body);
+ if(!valid(data)||Date.parse(data.asOf)>Date.now()+86400000)throw Error("자료 검증 실패");
+ return data;
+}
 let inFlight=null;
-export function loadResearch(fetcher=fetch){
+export function loadResearch(fetcher=fetch,signal){
+ // A chat-scoped request is never shared with a canceled conversation.
+ if(signal)return withDeadline(signal,s=>fetchResearch(fetcher,s));
  if(!inFlight){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   inFlight=Promise.resolve().then(async()=>{
    try{
-    const res=await fetcher(RESEARCH_SOURCE,{credentials:"omit",cache:"no-cache",redirect:"error",signal:controller.signal});
-    if(!res.ok)throw Error("HTTP");
-    const body=await res.text();
-    if(body.length>262144)throw Error("자료 크기 오류");
-    const data=JSON.parse(body);
-    if(!valid(data)||Date.parse(data.asOf)>Date.now()+86400000)throw Error("자료 검증 실패");
-    return data;
+    return await fetchResearch(fetcher,controller.signal);
    }finally{clearTimeout(timer);inFlight=null}
   });
  }

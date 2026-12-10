@@ -12,12 +12,15 @@ export function createResearchBroker({authorize,readPublic,selectDouble,clock=Da
   if(now<start||used>=globalLimit||(!subjects.has(subject)&&subjects.size>=maxSubjects)||(subjects.get(subject)||0)>=subjectLimit)return false;
   used++;subjects.set(subject,(subjects.get(subject)||0)+1);return true;
  }
- return async function handle(req,serverContext){
+ return async function handle(req,serverContext,cancelSignal){
+  // Only a trusted transport adapter may provide this cancellation signal.
+  if(cancelSignal?.aborted)return fail("cancelled");
   // Trusted adapter must verify credentials; client cannot supply identity or level.
   if(!exact(req,["action","year"])||req.action!=="publicResearch"||![2023,2024,2025,2026,"change"].includes(req.year))return fail("unsupported");
   const year=req.year;if(active>=maxConcurrent)return fail("busy");active++;
   const controller=new AbortController();let timer;
   const work=Promise.resolve().then(async()=>{
+   if(controller.signal.aborted)return fail("cancelled");
    const live=async()=>{const a=await authorize(serverContext,controller.signal);return !controller.signal.aborted&&valid(a,clock())?{...a}:null};
    const initial=await live();if(!initial)return fail("unauthorized");
    if(!debit(initial.subject))return fail("rate_limited");
@@ -34,6 +37,14 @@ export function createResearchBroker({authorize,readPublic,selectDouble,clock=Da
   }).catch(()=>fail("unavailable")).finally(()=>{active--;clearTimeout(timer)});
   // Retain concurrency slot until adapter settles, even after timeout.
   const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(fail("timeout"))},deadlineMs)});
-  return Promise.race([work,timeout]);
+  let onCancel;
+  const cancelled=new Promise(resolve=>{
+   if(!cancelSignal)return;
+   onCancel=()=>{resolve(fail("cancelled"));controller.abort()};
+   cancelSignal.addEventListener("abort",onCancel,{once:true});
+   if(cancelSignal.aborted)onCancel();
+  });
+  try{return await Promise.race([work,timeout,cancelled])}
+  finally{if(onCancel)cancelSignal.removeEventListener("abort",onCancel)}
  };
 }

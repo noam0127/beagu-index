@@ -1,11 +1,13 @@
 import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed,createInterests,interestTopic} from "./core.mjs";
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
+import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
 const interests=createInterests();
-let pending=false,epoch=0,directoryPromise=null,directoryAt=0;
+const chatScope=createChatScope();
+let pending=false,directoryCache=null,directoryAt=0;
 function routeLink(key){const r=routes[key];const a=el("a",r.title);a.href=r.href;return a}
 function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);n.scrollIntoView({block:"nearest"});return n}
 function removeOffers(){conversation.querySelectorAll("[data-interest-offer]").forEach(n=>n.remove())}
@@ -40,18 +42,17 @@ function offerInterest(intent){
 }
 function showTab(tab){$("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));if(tab==="browse")renderFeed()}
 function busy(value){pending=value;send.disabled=value;document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value)}
-function directory(){
- if(directoryAt&&Date.now()-directoryAt>300000){directoryPromise=null;directoryAt=0}
- if(!directoryPromise){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),10000);
-  directoryPromise=fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"no-cache",signal:controller.signal})
-   .then(r=>{if(!r.ok)throw Error("HTTP");return r.json()})
-   .then(snapshot=>{const rows=publicDirectory(snapshot);directoryAt=Date.now();return {rows,generatedAt:snapshot.generated_at}})
-   .catch(e=>{directoryPromise=null;directoryAt=0;throw e})
-   .finally(()=>clearTimeout(timer));
- }
- return directoryPromise;
+async function directory(ticket){
+ if(directoryCache&&Date.now()-directoryAt<=300000)return directoryCache;
+ directoryCache=null;directoryAt=0;
+ const snapshot=await withDeadline(ticket.signal,async signal=>{
+  const res=await fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"no-cache",redirect:"error",signal});
+  if(!res.ok)throw Error("HTTP");
+  const data=await res.json();
+  return {rows:publicDirectory(data),generatedAt:data.generated_at};
+ });
+ if(chatScope.isCurrent(ticket)){directoryCache=snapshot;directoryAt=Date.now()}
+ return snapshot;
 }
 function appendSchool(node,row){
  const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
@@ -99,17 +100,17 @@ async function ask(raw){
  append("user",q);question.value="";offerInterest(intent);
  if(intent.kind==="researchMenu"){researchMenu(append("assistant","어떤 연구 기록을 읽을까요?"));return}
  if(intent.kind==="research"){
-  const id=epoch;busy(true);const node=append("assistant","공개 연구 자료를 확인하고 있어요.");
-  try{const data=await loadResearch();if(id===epoch)renderResearch(node,researchCards(data,intent.year))}
-  catch{if(id===epoch)node.replaceChildren(el("p","공개 연구 자료를 확인하지 못했어요. 수치를 추정하지 않을게요."),routeLink("research"))}
-  finally{if(id===epoch)busy(false)}
+  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=append("assistant","공개 연구 자료를 확인하고 있어요.");
+  try{const data=await loadResearch(fetch,ticket.signal);if(chatScope.isCurrent(ticket))renderResearch(node,researchCards(data,intent.year))}
+  catch{if(chatScope.isCurrent(ticket))node.replaceChildren(el("p","공개 연구 자료를 확인하지 못했어요. 수치를 추정하지 않을게요."),routeLink("research"))}
+  finally{if(chatScope.finish(ticket))busy(false)}
   return;
  }
  if(intent.kind==="lookup"||intent.kind==="compareSchools"){
-  const id=epoch;busy(true);const node=append("assistant","공개 학교 명부를 확인하고 있어요.");
+  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=append("assistant","공개 학교 명부를 확인하고 있어요.");
   try{
-    const snapshot=await directory();
-    if(id!==epoch)return;
+    const snapshot=await directory(ticket);
+    if(!chatScope.isCurrent(ticket))return;
     if(intent.kind==="compareSchools")appendCompare(node,intent,snapshot.rows);
     else{
       const found=lookupSchools(snapshot.rows,intent.query,intent.field);
@@ -118,8 +119,8 @@ async function ask(raw){
       node.append(el("small","학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요."));
     }
     node.append(el("small","출처: 배구지수 공개 학교 명부 · "+sourceDate(snapshot.generatedAt)+" 기준"));
-  }catch{if(id===epoch){node.replaceChildren(el("p","최신 공개 명부를 확인하지 못했어요. 연결을 확인하고 다시 질문하거나 기존 화면을 이용해 주세요."),routeLink(intent.kind==="compareSchools"?"compare":"home"))}}
-  finally{if(id===epoch)busy(false)}
+  }catch{if(chatScope.isCurrent(ticket)){node.replaceChildren(el("p","최신 공개 명부를 확인하지 못했어요. 연결을 확인하고 다시 질문하거나 기존 화면을 이용해 주세요."),routeLink(intent.kind==="compareSchools"?"compare":"home"))}}
+  finally{if(chatScope.finish(ticket))busy(false)}
  }else{
    const node=append("assistant",intent.text);
    if(intent.kind==="route")node.append(routeLink(intent.key));else node.append(routeLink("home"));
@@ -128,7 +129,13 @@ async function ask(raw){
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();void ask(question.value)});
 document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>void ask(b.dataset.question)));
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-$("clearChat").onclick=()=>{epoch++;conversation.replaceChildren();question.value="";busy(false);question.focus()};
+function clearConversation(){
+ chatScope.cancel();directoryCache=null;directoryAt=0;
+ conversation.replaceChildren();question.value="";busy(false);
+}
+$("clearChat").onclick=()=>{clearConversation();question.focus()};
+// Back-forward cache must not restore a departed conversation or consent.
+window.addEventListener("pagehide",()=>{clearConversation();interests.setConsent(false);renderFeed()});
 $("interestConsent").addEventListener("change",()=>{interests.setConsent($("interestConsent").checked);removeOffers();renderFeed()});
 $("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
 $("interestSettings").onclick=()=>{showTab("browse");$("interestConsent").focus()};
