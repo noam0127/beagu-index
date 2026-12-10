@@ -109,6 +109,60 @@ for(const engine of [chromium,webkit]){
   console.log('PASS distinct search states, unchanged expand/retry actions and mobile contrast in '+engine.name());
  }
 
+ // DEV-0626 authenticated-route regression: use the actual regionPanel markup,
+ // declared asset links, and shared module with synthetic public school data.
+ // Reuse the existing Chromium/WebKit page; no new browser or live auth request.
+ if(read('search.html').includes('0626-authfix1')){
+  const module=read('js/beagu-region-discovery-v1.js');
+  const css=read('styles/beagu-region-discovery-v1.css');
+  const officeA='광주광역시동부교육지원청',officeB='광주광역시서부교육지원청';
+  for(const file of ['search.html','search-lv1.html']){
+   const source=read(file);
+   assert.equal((source.match(/js\/beagu-region-discovery-v1\.js\?v=0626-authfix1/g)||[]).length,1,file+' shared JS');
+   assert.equal((source.match(/styles\/beagu-region-discovery-v1\.css\?v=/g)||[]).length,1,file+' shared CSS');
+   assert.match(source,/js\/public-school-basics-2026-v1\.js\?v=/);
+   const markup=source.match(/<section\b[^>]*\bid="regionPanel"[^>]*>[\s\S]*?<\/section>/)?.[0];
+   assert.ok(markup,file+' actual region panel');
+   const authenticated=file==='search-lv1.html';
+   await page.setViewportSize({width:390,height:844});
+   await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0}select{max-width:100%}</style><div id="searchPanel"'+(authenticated?' hidden':'')+'>'+markup+'</div>');
+   await page.addStyleTag({content:css});
+   await page.evaluate(({officeA,officeB})=>{
+    const province=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
+    const rows=Array.from({length:6},(_,i)=>[String(1000001+i),'합성학교','광주',i<3?officeA:officeB,'공립']);
+    window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map(r=>[r[0],{student_count:120,teacher_total:10}]))};
+    window.fetch=async url=>{if(!String(url).endsWith('data/public-compare-school-directory-v1.json'))throw Error('unexpected fixture request');return Response.json({schema_version:2,count:rows.length,rows});};
+    province.addEventListener('change',event=>{
+     const target=event.detail?.rankingOffice;
+     office.disabled=true;office.replaceChildren(new Option('교육지원청 불러오는 중',''));
+     setTimeout(()=>{office.replaceChildren(new Option('전체',''),new Option(officeA,officeA),new Option(officeB,officeB));office.disabled=false;
+      if(target){office.value=target;event.detail?.onSelected?.();}
+     },10);
+    });
+    document.getElementById('beaguRegionReset').addEventListener('click',()=>{province.value='';office.replaceChildren(new Option('시도를 먼저 선택하세요',''));office.disabled=true;});
+   },{officeA,officeB});
+   await page.addScriptTag({content:module});
+   const host=page.locator('#beaguRegionDiscovery'),heading=host.locator('h3');
+   assert.equal(await host.isVisible(),false);
+   if(authenticated)await page.locator('#searchPanel').evaluate(e=>e.hidden=false);
+   await page.selectOption('#regionSelect','광주');
+   await heading.filter({hasText:'광주 · 지역 알아보기'}).waitFor();
+   await page.selectOption('#officeSelect',officeA);
+   await heading.filter({hasText:officeA+' · 지역 알아보기'}).waitFor();
+   await host.getByRole('button',{name:'지역 분석',exact:true}).click();
+   await host.getByText('학교 규모별 분포',{exact:true}).waitFor();
+   await host.getByRole('button',{name:'닮은 지역',exact:true}).click();
+   await host.getByRole('button',{name:'지역 보기',exact:true}).click();
+   await heading.filter({hasText:officeB+' · 지역 알아보기'}).waitFor();
+   // History restores select values without a native change event.
+   await page.evaluate(({officeA,officeB})=>{const o=document.getElementById('officeSelect');o.replaceChildren(new Option('전체',''),new Option(officeA,officeA),new Option(officeB,officeB));o.value=officeA;},{officeA,officeB});
+   await heading.filter({hasText:officeA+' · 지역 알아보기'}).waitFor();
+   await page.setViewportSize({width:1280,height:844});assert.equal(await host.isVisible(),true);
+   await page.locator('#beaguRegionReset').click();await host.waitFor({state:'hidden'});
+  }
+  console.log('PASS public/authenticated region discovery, asynchronous office selection and restoration in '+engine.name());
+ }
+
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');

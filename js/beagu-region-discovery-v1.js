@@ -67,7 +67,7 @@ function mount(){
  function openRegion(r){
   if(!Array.from(province.options).some(o=>o.value===r.province))return;
   province.value=r.province;
-  province.dispatchEvent(r.office?new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office}}):new Event('change',{bubbles:true}));
+  province.dispatchEvent(r.office?new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,onSelected:()=>sync()}}):new Event('change',{bubbles:true}));
  }
  function metric(label,value,detail){
   const item=make('div','beagu-region-discovery-metric');item.append(make('span','',label),make('strong','',value));
@@ -120,9 +120,10 @@ function mount(){
   const details=make('details','');details.append(make('summary','','출처와 비교 기준'),make('p','beagu-region-discovery-note','공개 학교명부 기준 '+model.asOf+' · 2026 학교알리미 공시 기본정보. 미확인 학교는 평균·분포 분모에서 제외합니다. 추천은 자료 확인율 80% 이상 및 확인 학교 3개 이상인 지역끼리만 제공합니다. 이 조건은 설문 공개 기준과 무관합니다. 재외학교·행정구역·국립학교 소속 교육부는 동일 위계 추천 대상이 아닙니다. 학생 수 분포 50%, 평균 학생 수 30%, 명부 학교 수 20%의 탐색용 거리입니다.'));
   host.replaceChildren(title,note,grid,controls,body,details);
  }
+ function panelHidden(){return !!panel.closest('[hidden]');}
  function sync(force=false){
   const current=key(province.value,office.value);
-  if(panel.hidden||!province.value){token++;last='';host.hidden=true;return;}
+  if(panelHidden()||!province.value){token++;last='';host.hidden=true;return;}
   if(!force&&last===current&&!host.hidden)return;
   last=current;const seq=++token;host.hidden=false;mode='schools';target=null;active=null;
   host.replaceChildren(make('p','beagu-region-discovery-note','지역 기본정보 확인 중…'));
@@ -130,17 +131,22 @@ function mount(){
    host.replaceChildren(make('p','beagu-region-discovery-note','이 선택 범위의 지역 비교는 아직 지원하지 않습니다. 기존 학교 검색은 이용할 수 있어요.'));return;
   }
   load().then(m=>{
-   if(seq!==token||panel.hidden||current!==key(province.value,office.value))return;
+   if(seq!==token||panelHidden()||current!==key(province.value,office.value))return;
    model=m;active=m.profiles.get(current);
    if(active)render();else host.replaceChildren(make('p','beagu-region-discovery-note','이 지역의 비교 자료를 확인하지 못했습니다. 기존 학교 검색은 계속 이용할 수 있어요.'));
   }).catch(()=>{
-   if(seq!==token||panel.hidden||current!==key(province.value,office.value))return;
+   if(seq!==token||panelHidden()||current!==key(province.value,office.value))return;
    host.replaceChildren(make('p','beagu-region-discovery-note','지역 기본정보를 불러오지 못했습니다.'),button('다시 시도',()=>sync(true)));
   });
  }
  province.addEventListener('change',()=>sync());office.addEventListener('change',()=>sync());
  doc.getElementById('beaguRegionReset')?.addEventListener('click',()=>sync());
- new MutationObserver(()=>sync()).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ const observer=new MutationObserver(()=>sync());
+ observer.observe(panel,{attributes:true,attributeFilter:['hidden']});
+ const searchPanel=doc.getElementById('searchPanel');
+ if(searchPanel&&searchPanel.contains(panel))observer.observe(searchPanel,{attributes:true,attributeFilter:['hidden']});
+ // Authenticated office options and history restoration are populated asynchronously.
+ observer.observe(office,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected']});
  sync();
 }
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
