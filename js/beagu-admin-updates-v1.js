@@ -234,7 +234,7 @@
   for(const node of el("releaseJobProgress").querySelectorAll("[data-phase]"))node.dataset.done=String(!!stages[node.dataset.phase]);
   const dispatch=data.dispatch_configured===true;
    const dispatchResult=job?.id===lastDispatchJobId?lastDispatch:null;
-   write("releaseDispatchStatus",!dispatch?dispatchMessage("scheduled_only"):running?"승인된 작업 실행 중":published?"게시 완료 · 실제 웹 일치 확인":failed?"작업 실패 · 운영 상태 확인":dispatchMessage(dispatchResult));
+   write("releaseDispatchStatus",!dispatch?dispatchMessage("scheduled_only"):running?"승인된 작업 실행 중":published?(targetVerified?"게시 완료 · 실제 웹 일치 확인됨":"게시 완료 · 실제 웹 일치 확인 필요"):failed?"작업 실패 · 운영 상태 확인":dispatchMessage(dispatchResult));
   const eligible=waiting&&["prod_apply","prod_rollback"].includes(job.action)&&job.from_sha===s.production_sha;
   el("releaseWake").hidden=!eligible;el("releaseWake").disabled=busy||!eligible||!dispatch||now-wakeAt<60000;
    el("releaseWake").title=dispatch?"기존 승인 작업만 재실행 요청":"서버 실행 인증 설정이 필요합니다";
