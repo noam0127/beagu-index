@@ -28,6 +28,7 @@ console.log('v1.15.00 phase 1: static navigation contracts pass for '+pages.leng
 
 // v1.15.14: retain the previous access and layout contracts while adding trust checks.
 import releaseContract from './helpers/release-contract.cjs';
+import assertRegionFeedPage from './helpers/region-feed-contract.cjs';
 if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('release-info.json')).version)){
  const {execFileSync}=await import('node:child_process');
  const {readdirSync}=await import('node:fs');
@@ -48,6 +49,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    const html=p==='index.html'?afterHome:read(p),school=html.match(/<section\b[^>]*id="beaguInterest"[^>]*>[\s\S]*?<\/section>/)?.[0];
    if(personalSchoolFeed&&p!=='index.html'){
     personalFeedContract.schoolSurface(html);
+    if(assertRegionFeedPage(html,p))continue;
     assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/);
     if(dailyRank){assert.equal(html.split(snapshotScript).length,2);assert.equal(html.split('<script defer src="js/beagu-region-interest-v1.js?v=20261209-kst-daily"></script>').length,2);}
     continue;
@@ -60,13 +62,13 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
     assert.equal(html.split(snapshotScript).length,2,p+' exact daily snapshot revision');
     assert.ok(html.indexOf(snapshotScript)<html.indexOf(expectedSchool),p+' snapshot precedes renderer');
     if(p==='index.html')assert.match(school,/매일 자정 초기화 · 오늘 검색·선택 활동/);
-    if(p!=='index.html'){
+    if(p!=='index.html'&&!assertRegionFeedPage(html,p)){
      const expectedRegion='<script defer src="js/beagu-region-interest-v1.js?v=20261209-kst-daily"></script>';
      assert.equal(html.split(expectedRegion).length,2,p+' exact daily region renderer revision');
      assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/매일 자정 초기화 · 오늘 지역 선택 활동/);
     }
    }
-   if(p!=='index.html')assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
+   if(p!=='index.html'&&!assertRegionFeedPage(html,p))assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
   }
   reviewedHome=afterHome.replace(snapshotScript,'')
    .replace(dailyRank?'매일 자정 초기화 · 오늘 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.':'\u0000','최근 72시간 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.')

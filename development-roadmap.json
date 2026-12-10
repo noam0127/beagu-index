@@ -5195,6 +5195,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 233,
+      "version": "v1.34.28",
+      "name": "나에게 다가오는 지역",
+      "scope": "나에게 다가오는 지역 · 교육지원청·교육청·전국 지역카드 및 개인화 피드 · 지역특징 177개 · 기존 지역학교 검색과 닮은 지역 · 2026 승인 지역집계 미연동 검증 전용",
+      "scope_type": "regional-personal-feed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-feed-v13428",
+      "baseline_sha": "a72cb6e7b3239f5e1cdbedcf6ae46ce7e1676247",
+      "dependencies": [
+        "v1.34.27"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
