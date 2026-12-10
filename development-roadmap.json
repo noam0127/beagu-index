@@ -4988,6 +4988,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 224,
+      "version": "v1.34.18.01",
+      "name": "모두에게 열린 지역",
+      "scope": "모두에게 열린 지역 · 인증 지역찾기의 누락된 지역 탐색 연결 복구 · 교육지원청 선택·뒤로가기 동기화 · 기존 공개 규모 정보·학교 검색·레벨 권한 유지",
+      "scope_type": "region-discovery-auth-route-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-authfix-v1341801",
+      "baseline_sha": "c79a8fd61797c904d77350cdb99f7dc6f18594c0",
+      "dependencies": [
+        "v1.34.18"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
