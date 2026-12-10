@@ -5264,6 +5264,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 236,
+      "version": "v1.34.33",
+      "name": "더 가까워지는 지역",
+      "scope": "더 가까워지는 지역 · 지역 검색 자동완성 및 시도 전체 검색 · 지역 기본카드 가로 탭(소속학교·닮은 지역·지역분석) · 선택 내용만 하단 표시 · 기존 2026 지역지수 제외 및 권한 유지",
+      "scope_type": "regional-personal-feed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-search-tabs-v13433",
+      "baseline_sha": "775dc0df00f0e8aabad585c6ceecb5037a0077a4",
+      "dependencies": [
+        "v1.34.32"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

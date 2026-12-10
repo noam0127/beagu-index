@@ -97,3 +97,22 @@ html[data-region-feed-view="detail"] body:is(.beagu-page-search,.beagu-page-lv1)
 .region-analysis-reference{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px;border-top:1px solid #e3e9f0;font-size:.78rem;min-width:0}
 .region-analysis-delta{grid-column:1/-1;color:#52657a;font-variant-numeric:tabular-nums}
 @media(max-width:768px){.region-analysis-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact search-first region discovery and single-panel detail tabs. */
+.region-feed-search{position:relative;margin:0 0 8px;max-width:none}
+.region-feed-search label{font-size:.83rem;font-weight:700}
+.region-query-suggestions{display:grid;max-height:260px;overflow-y:auto;border:1px solid #b4c2d3;border-radius:10px;background:#fff;box-shadow:0 5px 16px #142a4b12;margin-top:2px}
+.region-query-option{display:block;width:100%;min-height:44px;border:0;border-bottom:1px solid #edf1f6;background:#fff;color:#24354b;font:inherit;font-size:14px;text-align:start;padding:9px 12px;cursor:pointer}
+.region-query-option:last-child{border-bottom:0}
+.region-query-option[aria-selected="true"],.region-query-option:hover{background:#edf3ff;color:#244caa}
+.region-feed-header{align-items:center;flex-wrap:nowrap;gap:8px;margin:0}
+.region-feed-header h2{margin:0}
+.region-feed-settings{flex:0 0 auto}
+.region-feed-settings[open]{flex:1 1 220px}
+.region-feed-settings .region-feed-legacy{display:block;margin:4px 0 0}
+.region-detail-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;min-width:0;max-width:100%;padding:4px 0;border-bottom:1px solid #dbe4ee;scrollbar-width:thin}
+.region-detail-tab{flex:1 0 auto;white-space:nowrap;min-height:44px;min-width:88px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:transparent;font:inherit;font-size:14px;font-weight:650;color:#52657a;cursor:pointer}
+.region-detail-tab[aria-selected="true"]{color:#2458d3;border-color:#2458d3;font-weight:800}
+html[data-region-detail-tab]:not([data-region-detail-tab="schools"]) :is(.beagu-region-desktop-workspace,#regionPanel,#resultCount,#results,#pager,.region-detail-aggregate){display:none!important}
+@media(min-width:769px){.region-feed-search{max-width:640px}}
+@media(max-width:390px){.region-feed-header h2{font-size:18px}.region-detail-tab{min-width:84px;padding-inline:9px;font-size:13px}}

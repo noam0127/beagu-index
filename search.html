@@ -137,7 +137,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0640">
 <link rel="stylesheet" href="styles/beagu-region-navigator-v1.css?v=20261210-dev0655">
 <link rel="stylesheet" href="styles/beagu-school-card-unified-v1.css?v=20261210-unified1">
-<link rel="stylesheet" href="styles/region-personal-feed-v1.css?v=20261210-region31a">
+<link rel="stylesheet" href="styles/region-personal-feed-v1.css?v=20261210-region-search-tabs1">
 </head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -215,10 +215,9 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   
 
 <section id="beaguRegionPersonalFeed" class="beagu-region-feed" aria-labelledby="beaguRegionFeedTitle" hidden>
-  <header class="region-feed-header"><div><h2 id="beaguRegionFeedTitle">나에게 다가오는 지역</h2><p data-region-feed-intro>검색하고 둘러본 곳을 바탕으로 새로운 지역을 추천해요.</p><p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다.</p></div><details class="region-feed-settings"><summary>추천 설정</summary><p>최근 30일의 이 브라우저 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><button type="button" data-region-feed-pause>개인화 중지</button><button type="button" data-region-feed-clear>추천 기록 삭제</button></details></header>
-  <div class="region-feed-search"><label for="beaguRegionQuery">지역 검색</label><input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" placeholder="지역을 검색하세요" aria-describedby="beaguRegionQueryExamples"><small id="beaguRegionQueryExamples">예: 강릉, 부산 동래, 강원 전체, 전국</small></div>
+  <div class="region-feed-search"><label for="beaguRegionQuery">지역 검색</label><input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" placeholder="지역을 검색하세요" aria-describedby="beaguRegionQueryExamples" role="combobox" aria-autocomplete="list" aria-controls="beaguRegionSuggestions" aria-expanded="false"><div id="beaguRegionSuggestions" class="region-query-suggestions" data-region-suggestions role="listbox" aria-label="지역 검색 후보" hidden></div><small id="beaguRegionQueryExamples">예: 강릉, 부산 동래, 강원 전체, 전국</small></div>
+  <header class="region-feed-header"><h2 id="beaguRegionFeedTitle">나에게 다가오는 지역</h2><details class="region-feed-settings"><summary>추천 설정</summary><p>최근 30일의 이 브라우저 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다.</p><button type="button" data-region-feed-pause>개인화 중지</button><button type="button" data-region-feed-clear>추천 기록 삭제</button><button class="region-feed-legacy" type="button" data-region-legacy>기타 지역 · 재외한국학교</button></details></header>
   <div class="region-feed-filters" role="group" aria-label="지역 단위" data-region-feed-filters></div>
-  <button class="region-feed-legacy" type="button" data-region-legacy>기존 지역별 학교 검색</button>
   <div class="region-feed-grid" data-region-feed-grid></div><p class="region-feed-status" data-region-feed-status role="status" aria-live="polite"></p><button type="button" class="region-feed-more" data-region-feed-more hidden>더 많은 지역 둘러보기</button><div data-region-feed-sentinel aria-hidden="true"></div>
 </section>
 <details class="light-touch-opinion"><summary aria-label="커뮤니티" title="커뮤니티">?</summary><div class="light-touch-opinion-panel"><strong>커뮤니티</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer">카리브해매너티 커뮤니티 열기</a></div></details>
@@ -718,7 +717,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
 <script defer src="js/region-strengths-177-v1.js?v=0648-strengths1"></script>
-<script defer src="js/region-personal-feed-v1.js?v=20261210-region31a"></script>
+<script defer src="js/region-personal-feed-v1.js?v=20261210-region-search-tabs1"></script>
 </body>
 </html>
 
