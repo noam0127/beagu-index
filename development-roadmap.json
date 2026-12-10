@@ -5471,6 +5471,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 245,
+      "version": "v1.34.44",
+      "name": "흔들리지 않는 인증",
+      "scope": "흔들리지 않는 인증 · 일시적 검증 장애와 명시적 인증 만료 분리 · 이전 요청 경합 방지 · 서버 확인 전 승급 표시 차단 · 30일 인증·권한 철회 및 개인정보 보호 유지",
+      "scope_type": "auth-stability",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-auth-stability-v13444-b682a5a",
+      "baseline_sha": "b682a5a4bb1128a49c3c22ca3296186f3ccdb9aa",
+      "dependencies": [
+        "v1.34.43"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
