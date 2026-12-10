@@ -54,7 +54,7 @@ for(const engine of [chromium,webkit]){
    assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
    assert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'light');
    assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['index.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community']);
-   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['학교·지역찾기']:['학교검색','지역검색']),'비교','게임','챌린지','참여•통계']);
+   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['검색']:['학교검색','지역검색']),'비교','게임','챌린지','참여•통계']);
    await page.locator('#beagu-nav-toggle').click();
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);

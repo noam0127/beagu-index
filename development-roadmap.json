@@ -5402,6 +5402,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 242,
+      "version": "v1.34.41",
+      "name": "한눈에 보는 피드",
+      "scope": "한눈에 보는 피드 · 검색 메뉴 통일 · 전체/학교/지역 한 줄 가로 스크롤 · 모바일 1열 및 PC 가용폭 자동 다열 · 학교·지역 카드 압축과 중복 설명 삭제 · 기존 검색·훈장·권한·자료 보호 유지",
+      "scope_type": "compact-unified-discovery-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-compact-feed-v13441-43f1843",
+      "baseline_sha": "43f1843ff8b8d80a94e615af625e7f560367d449",
+      "dependencies": [
+        "v1.34.40"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
