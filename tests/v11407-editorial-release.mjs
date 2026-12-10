@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const json=p=>JSON.parse(read(p));
-const expected=[...Array.from({length:20},(_,i)=>'q'+String(i+1).padStart(3,'0')).filter(s=>s!=='q004'),...Array.from({length:30},(_,i)=>'r'+String(i+1).padStart(3,'0'))];
+const expected=[...Array.from({length:20},(_,i)=>'q'+String(i+1).padStart(3,'0')).filter(s=>s!=='q004'),...Array.from({length:31},(_,i)=>'r'+String(i+1).padStart(3,'0'))];
 const studySourceId={'study-2026-actual-rest':'2026-real-rest','study-2026-safe-voice':'2026-safe-voice','study-2026-satisfaction-staying':'2026-satisfaction-staying'};
 const studySlugs=Object.keys(studySourceId);
 const publicResearch=json('data/research-stories-v1.json').crossSection.years.flatMap(y=>y.cards);
@@ -30,7 +30,7 @@ for(const [audience,dir] of [['human','publications/human'],['agent','agents/edi
   for(const key of ['title','body','source','limitations'])assert.ok(typeof doc[key]==='string'&&doc[key].trim(),item.slug+': '+key);
   assert.doesNotMatch(doc.title,/비밀번호에 심은 비밀|참여 인증의 역사적·철학적 의미/);
  }
- console.log('PASS',audience,'19 Q&A + 30 reports +',audience==='agent'?'3 sourced research briefs':'0 research briefs',allowed.length,'individual public files');
+ console.log('PASS',audience,'19 Q&A + 31 reports +',audience==='agent'?'3 sourced research briefs':'0 research briefs',allowed.length,'individual public files');
 }
 const plan=json('publications/editorial-level-plan.json');
 assert.equal(plan.current_access,'public');

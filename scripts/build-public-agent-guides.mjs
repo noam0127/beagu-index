@@ -24,7 +24,7 @@ function attachHumanCultureMagazineIndex(d){
  if(index.audience!=='human'||magazine.visibility!=='human-public-only'||!Array.isArray(index.items)||!Array.isArray(magazine.studies))throw Error('human culture source guard');
  const own=index.items.filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug));
  const reviewed=new Set(own.map(i=>i.slug));
- if(own.length!==30||magazine.studies.length!==9||Object.keys(magazine.teasers).some(k=>!reviewed.has(k)))throw Error('culture magazine index drift');
+ if(own.length!==31||magazine.studies.length!==9||Object.keys(magazine.teasers).some(k=>!reviewed.has(k)))throw Error('culture magazine index drift');
  d.content=d.content.replace(/자체발행 글을 불러오는 중입니다\./g,'').replace(/국내외 연구를 불러오는 중입니다\./g,'').trim();
  const ownLines=own.map(i=>'- '+i.title+' ('+i.published_at+') — '+magazine.teasers[i.slug]+'\n  https://baeguindex.com/culture-reports.html?article='+i.slug);
  const externalLines=magazine.studies.map(i=>{

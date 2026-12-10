@@ -7,8 +7,8 @@ const external=new Set([
  'ext-kci-culture-2022','ext-kci-leadership-2022','ext-kci-generation-2024',
  'ext-teacher-retention-meta','ext-intention-actual-turnover','ext-school-climate-2026'
 ]);
-// Only the 30 reviewed human reports and nine catalogued studies may receive engagement.
-const allowedKey=s=>typeof s==='string'&&(/^r0(?:0[1-9]|[12][0-9]|30)$/.test(s)||external.has(s));
+// Only the 31 reviewed human reports and nine catalogued studies may receive engagement.
+const allowedKey=s=>typeof s==='string'&&(/^r0(?:0[1-9]|[12][0-9]|3[01])$/.test(s)||external.has(s));
 const validVisitor=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
 const headers=origin=>({
  'Access-Control-Allow-Origin':origins.has(origin)?origin:'https://baeguindex.com',
