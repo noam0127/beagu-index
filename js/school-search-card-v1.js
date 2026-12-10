@@ -85,11 +85,12 @@
   return section;
  }
  function percentiles({publicValues=[],statuses=[],publicError=false,value2026=null,common2026=null,
-   status2026='unpublished',locked=false,viewerTier=null,meanOverride,recordedYears=[]}={}){
+   status2026='unpublished',locked=false,viewerTier=null,meanOverride,recordedYears=[],meanOnly=false}={}){
   const section=el('section','percentile-panel glory-percentile');
   // Participation is a public presence flag, never a substitute score or bar.
   const recorded=new Set((Array.isArray(recordedYears)?recordedYears:[]).map(String).filter(y=>/^(2023|2024|2025)$/.test(y)));
   const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
+  if(meanOnly){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&viewerTier>=1&&valid(value2026)?[2026]:[]).join(',');return meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);}
   // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
   if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
   if(viewerTier===2){
