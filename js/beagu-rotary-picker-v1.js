@@ -42,7 +42,9 @@
     });
     track.addEventListener('pointerup',e=>clear(e,false));
     track.addEventListener('pointercancel',e=>clear(e,true));
-    track.addEventListener('lostpointercapture',e=>clear(e,true));
+    // Touch starts with implicit capture on a child. Ignore its bubbled loss
+    // when capture transfers to this track; only loss of our own capture cancels.
+    track.addEventListener('lostpointercapture',e=>{if(e.target===track)clear(e,true);});
     track.addEventListener('click',e=>{
       if(e.detail!==0&&performance.now()<suppressUntil){
         e.preventDefault();e.stopImmediatePropagation();

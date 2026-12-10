@@ -12,6 +12,7 @@ assert.match(root,/select\.dispatchEvent\(new Event\('change'/);
 assert.match(root,/e\.defaultPrevented/);
 assert.match(root,/articles\.forEach|for\(const a of articles\)/);
 assert.match(css,/touch-action:pan-y/);
+assert.match(css,/\.beagu-rotary-arrow\s*\{\s*position:relative;z-index:2;/);
 assert.match(css,/prefers-reduced-motion:reduce/);
 for(const name of ['school-report.html','survey.html','levels.html','statistics.html']){
  const html=fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -58,11 +59,15 @@ function eventChecks(root,assert){
  prev.click();assert.equal(chosen,3);assert.equal(calls,2);
  group.emit('keydown',{key:'ArrowLeft',target:years[3]});assert.equal(chosen,2);
  function pointer(type,x,y){return group.emit(type,{pointerType:'touch',pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y})}
- pointer('pointerdown',150,100);pointer('pointermove',105,102);pointer('pointerup',90,103);assert.equal(chosen,3);assert.equal(calls,4);
+ pointer('pointerdown',150,100);pointer('pointermove',105,102);
+ // Real touch transfers implicit pointer capture from the child to the track.
+ group.emit('lostpointercapture',{pointerId:1,target:years[2]});
+ pointer('pointerup',90,103);assert.equal(chosen,3);assert.equal(calls,4);
  const blocked=group.emit('click',{detail:1});assert.equal(blocked.defaultPrevented,true);
  pointer('pointerdown',150,100);pointer('pointermove',145,160);pointer('pointerup',140,185);assert.equal(chosen,3);assert.equal(calls,4);
  pointer('pointerdown',150,100);pointer('pointermove',100,100);pointer('pointercancel',90,100);assert.equal(chosen,3);assert.equal(calls,4);
  pointer('pointerdown',150,100);pointer('pointermove',136,100);pointer('pointerup',130,100);assert.equal(chosen,3);
+ pointer('pointerdown',150,100);pointer('pointermove',100,100);group.emit('lostpointercapture',{pointerId:1,target:group});pointer('pointerup',90,100);assert.equal(chosen,3);assert.equal(calls,4);
  group.hidden=true;sync();assert.equal(shell.hidden,true);group.hidden=false;sync();assert.equal(shell.hidden,false);
  api.clearButtons(group);assert.equal(shell.hidden,true);sync();assert.equal(shell.hidden,false);
  const select=new Element('select');select.options=[{value:'2023',textContent:'2023년'},{value:'2024',textContent:'2024년',disabled:true},{value:'2025',textContent:'2025년'}];select.value='2025';select.dataset.rotaryKey='mock';host.append(select);
