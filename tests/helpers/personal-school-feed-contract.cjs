@@ -32,7 +32,23 @@ const DELTAS=Object.freeze([
     "<script defer src=\"js/beagu-home-notice-public-v1.js?v=2026-notice-recovery\"></script>\n</body>\n"
   ]
 ]);
-function restoreHome(h){h=h.replace('<link rel="stylesheet" href="styles/beagu-school-card-unified-v1.css?v=20261210-unified1">\n','').replace('<link rel="stylesheet" href="styles/school-glory-v1.css?v=11210-open-court">\n','').replace('js/personal-discovery-ui-v1.js?v=20261210-unified1','js/personal-discovery-ui-v1.js?v=20261210-feed6').replace('js/beagu-home-school-search-v1.js?v=20261210-unified1','js/beagu-home-school-search-v1.js?v=20261210-feed1').replace('styles/personal-discovery-v1.css?v=20261210-unified1','styles/personal-discovery-v1.css?v=20261210-feed6');h=h.replace("js/school-search-card-v1.js?v=20261210-feed6","js/school-search-card-v1.js?v=20261209-address-599");h=h.replace('<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">', "<script defer src=\"js/today-school-feed-v1.js?v=20261209-rollover\"></script>\n"+'<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">');for(const [next,old] of DELTAS){assert.equal(h.split(next).length,2,'reviewed feed delta must occur exactly once');h=h.replace(next,old);}return h;}
+// Exact follow-up UI reversal only. No regex wildcards or ignored unrelated HTML.
+const ROTARY_HOME_DELTAS=Object.freeze([
+ ['styles/personal-discovery-v1.css?v=20261210-home-rotary3','styles/personal-discovery-v1.css?v=20261210-unified1'],
+ ['data-feed-mode="school" data-feed-hide-name="true" aria-labelledby="beaguPersonalFeedTitle"','data-feed-mode="school" aria-labelledby="beaguPersonalFeedTitle"'],
+ ['aria-label="추천 필터" data-feed-filters data-detail-rail="feed"','aria-label="추천 필터" data-feed-filters'],
+ ['<script defer src="js/beagu-detail-rails-v1.js?v=20261210-home-rotary4"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261210-home-rotary3"></script>','<script defer src="js/personal-discovery-ui-v1.js?v=20261210-unified1"></script>']
+]);
+function restoreRotaryHome(h){
+ const hasAny=ROTARY_HOME_DELTAS.some(([next])=>h.includes(next));
+ if(!hasAny)return h;
+ for(const [next,previous] of ROTARY_HOME_DELTAS){
+  assert.equal(h.split(next).length,2,'reviewed home rotary delta must occur exactly once');
+  h=h.replace(next,previous);
+ }
+ return h;
+}
+function restoreHome(h){h=restoreRotaryHome(h);h=h.replace('<link rel="stylesheet" href="styles/beagu-school-card-unified-v1.css?v=20261210-unified1">\n','').replace('<link rel="stylesheet" href="styles/school-glory-v1.css?v=11210-open-court">\n','').replace('js/personal-discovery-ui-v1.js?v=20261210-unified1','js/personal-discovery-ui-v1.js?v=20261210-feed6').replace('js/beagu-home-school-search-v1.js?v=20261210-unified1','js/beagu-home-school-search-v1.js?v=20261210-feed1').replace('styles/personal-discovery-v1.css?v=20261210-unified1','styles/personal-discovery-v1.css?v=20261210-feed6');h=h.replace("js/school-search-card-v1.js?v=20261210-feed6","js/school-search-card-v1.js?v=20261209-address-599");h=h.replace('<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">', "<script defer src=\"js/today-school-feed-v1.js?v=20261209-rollover\"></script>\n"+'<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">');for(const [next,old] of DELTAS){assert.equal(h.split(next).length,2,'reviewed feed delta must occur exactly once');h=h.replace(next,old);}return h;}
 function schoolSurface(h){assert.doesNotMatch(h,/id="beaguInterest"|src="js\/beagu-school-interest-v1\.js/);}
 function homeSurface(h){schoolSurface(h);assert.doesNotMatch(h,/id="beaguHomeNoticeBody"|id="beaguTierNotice"|src="js\/beagu-home-notice-public-v1\.js|src="js\/beagu-ranking-snapshot-v12302\.js/);for(const id of ['homeSchoolSearch','beaguPersonalFeed'])assert.equal(h.split('id="'+id+'"').length,2,id);assert.doesNotMatch(h,/id="beaguTodaySchoolFeed"|today-school-feed-v1\.js/);assert.ok(h.indexOf('id="homeSchoolSearch"')<h.indexOf('id="beaguPersonalFeed"'));assert.match(h,/data-feed-mode="school"/);assert.match(h,/data-feed-sentinel/);}
 module.exports={restoreHome,schoolSurface,homeSurface};
