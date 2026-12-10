@@ -37,6 +37,7 @@ jobs:
           node --check js/school-game-points-v1.js
           node tests/clean-release-info-runtime.cjs
           node tests/playground-contract.cjs
+          if [ -f tests/v20001-feed-court.cjs ]; then node tests/v20001-feed-court.cjs; fi
           node tests/playback-contract.cjs
           node tests/arcade-caption-mobile-controls.mjs
           node tests/participation-code-unified.mjs
