@@ -217,15 +217,56 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   }
   const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
   await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});await checkMenu(menu,toggle,width,true);
-  await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
-  assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
-  assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
-  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
-  assert.equal(await page.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
-  assert.equal(await page.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
-  assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
-  assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
-  console.log('PASS minimal public home, '+(personalSchoolFeed?'personal feed and preserved search notice':'ten rising schools and relocated notice'),width,tier);
+  // Determine the expected release surface from both source pages, then wait
+  // for the actual redirected authenticated page to settle before asserting.
+  const assertRegionFeed=require('./helpers/region-feed-contract.cjs');
+  const regionFeed=assertRegionFeed(await fs.readFile('search.html','utf8'),'search.html');
+  assert.equal(assertRegionFeed(await fs.readFile('search-lv1.html','utf8'),'search-lv1.html'),regionFeed,'both regional routes use the same replacement');
+  await page.goto(origin+'/search.html');
+  if(tier)await page.waitForURL(url=>url.pathname==='/search-lv1.html',{waitUntil:'domcontentloaded'});
+  else await page.waitForURL(url=>url.pathname==='/search.html',{waitUntil:'domcontentloaded'});
+  if(regionFeed){
+   await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
+   assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
+   assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'regional notices and rising list removed');
+   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
+  }
+  // Keep the actual nonregional page and real notice renderer, while isolating
+  // this check from the previous page's navigation, fixed clock and requests.
+  const noticePage=regionFeed?await context.newPage():page;
+  const noticeReads=[];
+  try{
+   if(regionFeed){
+    await noticePage.route('**/functions/v1/beagu-notice-audience-v1',route=>{
+     const request=route.request(),headers={'access-control-allow-origin':origin,'access-control-allow-headers':'apikey,content-type,x-beagu-session,authorization','access-control-allow-methods':'POST,OPTIONS','content-type':'application/json'};
+     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+     const tok=request.headers()['x-beagu-session']||'';
+     assert.deepEqual(request.postDataJSON(),{action:'public_read'});
+     const level=tok==='a'.repeat(64)||tok==='b'.repeat(64)?tier:0;
+     if(tok&&level===0)return route.fulfill({status:401,headers,body:'{}'});
+     noticeReads.push({level,hasSession:!!tok});
+     return route.fulfill({status:200,headers,body:JSON.stringify({level,notices:[{audience:'all',body:'공통 검증 공지'},{audience:String(level),body:'레벨 검증 공지'}]})});
+    });
+    await noticePage.bringToFront();
+    await noticePage.goto(origin+'/games.html',{waitUntil:'load'});
+    await noticePage.waitForFunction(n=>document.querySelector('#beaguLevelState')?.dataset.level===String(n),tier);
+   }
+   await noticePage.waitForFunction(n=>{
+    const section=document.querySelector('.beagu-home-notice[data-notice-state]');
+    return section?.dataset.noticeState==='published'&&section.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지'&&section.querySelector('#beaguTierNotice')?.dataset.level===String(n)&&section.querySelector('#beaguTierNoticeBody')?.textContent==='레벨 검증 공지';
+   },tier);
+   assert.equal(await noticePage.locator('.light-touch-visit,[data-stat]').count(),0);
+   assert.equal(await noticePage.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
+   assert.equal(await noticePage.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
+   assert.equal(await noticePage.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
+   assert.equal(await noticePage.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
+   assert.equal(await noticePage.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
+   if(regionFeed)assert.ok(noticeReads.some(r=>r.level===tier&&r.hasSession===(tier>0)),'real notice request used the expected signed fixture session');
+  }catch(error){
+   console.error('Notice fixture diagnostic',JSON.stringify({width,tier,regionFeed,path:new URL(noticePage.url()).pathname,reads:noticeReads,dom:await noticePage.evaluate(()=>({visibility:document.visibilityState,badge:document.querySelector('#beaguLevelState')?.dataset.level,notice:document.querySelector('.beagu-home-notice')?.dataset.noticeState,error:document.querySelector('#beaguNoticeError')?.textContent,hasSession:!!localStorage.getItem('beagu-level-session-v1')})).catch(()=>null)}));
+   throw error;
+  }finally{if(regionFeed){await noticePage.close();await page.bringToFront();}}
+  console.log('PASS minimal public home, '+(personalSchoolFeed?'personal feed and preserved nonregional notice':'ten rising schools and relocated notice'),width,tier);
  }
  await page.goto(fixtureHome);
  await page.waitForFunction(()=>document.querySelectorAll('#beaguTodaySchools .beagu-home-school-name').length===2);
@@ -356,7 +397,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#results .school-card .court-school-experience').first().getAttribute('href'),'teacher-run.html?school_id='+fixture[0].school_id);
   if(directReport){await checkDirectReport(page.locator('#results .school-card a.school-name-link').first());}else{await page.locator('.glory-detail-trigger').first().click();await page.waitForFunction(()=>document.querySelector('.glory-detail-trigger[aria-expanded="true"]'));await page.waitForFunction(()=>!!document.querySelector('#results .school-detail[data-loaded="1"]'));assert.equal(detailRequested,true);
  if(tier===1){await page.waitForFunction(()=>!document.querySelector('#results .school-year-details[aria-busy="true"]'));assert.equal(comparisonRequested,true);assert.equal(await page.locator('#searchPanel').isVisible(),true);}}
- await page.goto(origin+'/search-lv1.html');await page.locator('#regionPanel').waitFor({state:'visible'});assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
+ await page.goto(origin+'/search-lv1.html');if(await page.locator('#beaguRegionPersonalFeed').count()){await page.locator('[data-region-legacy]').waitFor({state:'visible'});await page.locator('[data-region-legacy]').click();}await page.locator('#regionPanel').waitFor({state:'visible'});assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
  assert.equal(await page.locator('#regionSort option[value="housing_price_won"]').isDisabled(),tier<2);
  assert.equal(await page.locator('#regionSort option[value="game_points"]').isDisabled(),false);
  assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"]').count(),tier===2?7:0);
