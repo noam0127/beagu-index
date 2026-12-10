@@ -1,0 +1,68 @@
+/* DEV-0632 · compact topic guide, independent of survey data and page layout. */
+.beagu-section-rail,
+.beagu-section-rail *{box-sizing:border-box}
+.beagu-section-rail{
+  position:fixed;right:max(var(--beagu-guide-right,8px),env(safe-area-inset-right));top:52%;
+  transform:translateY(-50%);z-index:95;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  color:#244062;font-size:12px;line-height:1.4;
+}
+.beagu-section-rail[hidden]{display:none!important}
+.beagu-section-rail button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.beagu-section-rail button:focus-visible{outline:3px solid #4488ee;outline-offset:2px}
+.beagu-section-rail-toggle{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  width:40px;min-height:112px;padding:9px 5px;
+  border:1px solid #cad9ee;border-radius:18px;background:#fafdff;
+  color:#31558a;font-weight:800;font-size:10px;
+  box-shadow:0 6px 20px rgba(34,70,110,.16);
+}
+.beagu-section-rail-icon{font-size:19px;line-height:1}
+.beagu-section-rail-count{font-size:10px;font-variant-numeric:tabular-nums;color:#48628b}
+.beagu-section-rail-track{display:block;width:4px;height:26px;border-radius:99px;background:#dbe7f7;overflow:hidden}
+.beagu-section-rail-track-fill{display:block;width:100%;height:0;background:#4b78d1;border-radius:99px}
+.beagu-section-rail-panel{
+  display:none;position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);
+  width:min(240px,calc(100vw - 68px));max-height:min(68dvh,580px);
+  padding:14px 12px 12px;border:1px solid #dbe5f2;border-radius:16px;
+  background:#fff;box-shadow:0 10px 35px rgba(27,58,99,.2);
+  overflow:hidden;
+}
+.beagu-section-rail[data-open="true"] .beagu-section-rail-panel{display:block}
+.beagu-section-rail-heading{display:block;font-size:13px;font-weight:850;color:#244777;letter-spacing:-.02em}
+.beagu-section-rail-current{display:block;font-size:11px;color:#62758d;margin:4px 0 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.beagu-section-rail-progress{display:block;width:100%;height:3px;background:#e6edf7;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.beagu-section-rail-progress-fill{display:block;height:100%;width:0;background:#4b78d1;border-radius:99px}
+.beagu-section-rail-list{
+  display:grid;gap:2px;list-style:none;margin:0;padding:0;max-height:min(52dvh,460px);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#afc4e4 transparent;
+}
+.beagu-section-rail-list li{min-width:0}
+.beagu-section-rail-link{
+  display:block;width:100%;min-height:34px;padding:7px 10px 7px 16px;text-align:left;
+  background:transparent;border:0;border-radius:8px;color:#5b6b80;
+  font-size:11px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;
+  position:relative;
+}
+.beagu-section-rail-link::before{content:"";position:absolute;left:5px;top:15px;width:5px;height:5px;border-radius:50%;background:#b5c5dd}
+.beagu-section-rail-link:hover{background:#edf4ff;color:#2459a0}
+.beagu-section-rail-link.is-active{background:#edf4ff;color:#2454a4;font-weight:800}
+.beagu-section-rail-link.is-active::before{background:#3f72d2;box-shadow:0 0 0 3px #d6e5ff}
+.beagu-rail-target,.beagu-section-rail-target{scroll-margin-top:clamp(78px,11vh,118px)}
+.beagu-section-rail[data-wide="true"]{top:50%;width:150px}
+.beagu-section-rail[data-wide="true"] .beagu-section-rail-toggle{display:none}
+.beagu-section-rail[data-wide="true"] .beagu-section-rail-panel{
+    display:block!important;position:static;transform:none;width:100%;max-height:74dvh;
+    padding:12px 9px;box-shadow:0 4px 18px rgba(27,58,99,.09);
+    background:rgba(255,255,255,.96);
+  }
+.beagu-section-rail[data-wide="true"] .beagu-section-rail-list{max-height:58dvh}
+.beagu-section-rail[data-wide="true"] .beagu-section-rail-link{min-height:29px;padding:6px 6px 6px 14px;font-size:10.5px}
+@media (max-width:600px){
+  .beagu-section-rail{right:max(var(--beagu-guide-right,5px),env(safe-area-inset-right));top:54%}
+  .beagu-section-rail-toggle{width:34px;min-height:100px;border-radius:14px;padding:8px 3px}
+  .beagu-section-rail-panel{right:calc(100% + 5px);width:min(240px,calc(100vw - 51px))}
+}
+@media (prefers-reduced-motion:no-preference){
+  .beagu-section-rail-toggle,.beagu-section-rail-link{transition:background-color .15s ease,color .15s ease}
+}
