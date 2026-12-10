@@ -17,7 +17,7 @@ eq(audit.unreadRows,4,"failure and gap");
 eq(audit.unreadRanges,[[7,9],[10,10]],"ranges retained");
 eq(audit.nonblankComments,5,"nonempty");
 eq(audit.nonanswers,1,"nonanswer");
-eq(audit.lexicalCandidates,{rat_sightings:1,snake_sightings:1,water_leaks:2,pest_problems:0,poor_heating_cooling:1},"candidate matches include negation/positive language");
+eq(Object.fromEntries(Object.keys(audit.lexicalCandidates).slice(0,5).map(k=>[k,audit.lexicalCandidates[k]])),{rat_sightings:1,snake_sightings:1,water_leaks:2,pest_problems:0,poor_heating_cooling:1},"candidate matches include negation/positive language");
 eq(audit.status,"needs_context_review","not findings");
 eq(audit.approvedTradeoffs,null,"no catalog output");
 assert(!JSON.stringify(audit).includes("쥐가")&&!JSON.stringify(audit).includes("천장 누수"),"no raw notes returned");
@@ -35,4 +35,16 @@ for(const context of ["negated","hypothetical","unrelated"])eq(reviewedEventStat
 eq(reviewedEventStatus({...reviewed,temporalStatus:"past_resolved"}),"historical_only","past not current");
 eq(reviewedEventStatus({...reviewed,temporalStatus:"unknown"}),"time_uncertain","unknown currentness");
 eq(reviewedEventStatus({...reviewed,code:"raw private text"}),"unresolved","unsupported code");
+
+const roleSamples=[["head_role_imbalance","물부장"],["head_duty_avoidance","부장이 업무를 담임에게 떠넘김"],["management_abuse","관리자의 갑질이 심함"],["management_micromanagement","교감이 사사건건 간섭함"],["retaliation_pressure","다른 의견에 대한 불이익"],["colleague_noncooperation","빌런동료"],["colleague_bullying","동료 간 괴롭힘"],["admin_office_work_shifting","행정직이 업무를 교사에게 떠넘김"],["support_staff_work_shifting","공무직이 교사에게 업무 전가"],["student_classroom_disruption","어려운 학생 지도"],["student_separation_gap","학생 분리 공간이 부족함"],["student_safety_incidents","학생 관련 폭력 대응"],["parent_complaint_response_gap","학부모 민원에 교사가 혼자 대응"],["after_hours_contact","퇴근 후 업무 연락"],["leave_pressure","병가 사용 눈치"],["discriminatory_duties","저연차에 기피 업무"],["forced_social_participation","친목회 강요"],["head_support","부장이 책임지고 처리"],["respectful_management","교장과 소통"],["safe_dissent","반대 의견을 존중함"],["colleague_responsibility","동료가 책임감 있게 업무 수행"],["admin_office_cooperation","행정직의 협조"],["support_staff_cooperation","공무직의 협조"],["student_support_team","위기학생 지원"],["student_separation_support","학생 분리 지원"],["parent_complaint_support","학부모 민원 공동 대응"],["leave_respect","연가 사용 보장"],["work_life_boundary","퇴근 후 연락 없음"]];
+for(const [code,example] of roleSamples){
+ const r=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[[example]]}]});
+ eq(r.lexicalCandidates[code],1,"role vocabulary "+code);
+ eq(r.approvedTradeoffs,null,"lexical search is not approval "+code);
+ eq(reviewedEventStatus({...reviewed,code}),"unresolved","behavior and privacy review required "+code);
+ eq(reviewedEventStatus({...reviewed,code,behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true}),"reviewed_candidate","review candidate "+code);
+}
+eq(reviewedEventStatus({...reviewed,code:"head_role_imbalance",behaviorEvidenceVerified:true}),"unresolved","no slang-only or identifying approval");
+eq(reviewedEventStatus({...reviewed,code:"management_abuse",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,context:"negated"}),"excluded","negated allegation excluded");
+eq(reviewedEventStatus({...reviewed,code:"student_classroom_disruption",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,withdrawn:true}),"excluded","withdrawal wins");
 console.log("School World Cup research: "+n+" assertions passed (synthetic audit fixtures)");

@@ -18,6 +18,12 @@ BEGIN
   INSERT INTO beagu_private.worldcup_types_v1(version,type_id,name,culture)
     SELECT v,'t'||i,'fixture '||i,'synthetic' FROM generate_series(1,64) i;
   UPDATE beagu_private.worldcup_types_v1 SET strength_codes=ARRAY['small_classes'],concern_codes=ARRAY['rat_sightings','snake_sightings','water_leaks'],photo_key=repeat('a',64) WHERE version=v AND type_id='t1';
+  UPDATE beagu_private.worldcup_types_v1 SET strength_codes=ARRAY['head_support','admin_office_cooperation','student_support_team'],concern_codes=ARRAY['management_abuse','admin_office_work_shifting','support_staff_work_shifting'] WHERE version=v AND type_id='t2';
+  BEGIN
+    UPDATE beagu_private.worldcup_types_v1 SET concern_codes=ARRAY['빌런동료'] WHERE version=v AND type_id='t2';
+    RAISE EXCEPTION 'TEST raw slang accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
   BEGIN
     UPDATE beagu_private.worldcup_types_v1 SET concern_codes=ARRAY['rat_sightings','water_leaks','rat_sightings'] WHERE version=v AND type_id='t1';
     RAISE EXCEPTION 'TEST duplicate concern accepted';

@@ -154,7 +154,7 @@ function mountSchoolWorldCup(root,transport){
         const b=btn("이 유형 선택",()=>choose(c.id,shown,shownAccess),"wc2-pick");
         b.setAttribute("aria-label",c.name+" 유형 선택");item.append(b);grid.append(item);
       });
-      section.append(grid,node("p","wc2-note","좋은 점과 나쁜 점은 검증된 유형 단위 요약입니다. 소속 학교마다 차이가 있을 수 있습니다."));
+      section.append(grid,node("p","wc2-note","좋은 점과 나쁜 점은 검증된 유형 단위 요약입니다. 소속 학교마다 차이가 있으며 특정 교직원이나 학생에 대한 평가가 아닙니다."));
     }else if(phase==="complete"&&view?.status==="complete"){
       const v=view;title.textContent="내가 꿈꾸는 학교 유형";
       const result=node("div","wc2-result");

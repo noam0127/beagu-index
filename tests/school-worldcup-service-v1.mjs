@@ -8,7 +8,7 @@ async function runServiceTests(){
   const ids=Array.from({length:64},(_,i)=>"fixture-"+i);
   const catalog={status:"approved",version:"fixture-v1",types:ids.map((id,i)=>({id,name:"합성 유형 "+i,culture:"합성 문화",work:null,life:"합성 환경",schoolIds:["S"+String(i+1).padStart(6,"0")],rawAnswer:"NEVER_SEND"}))};
   catalog.types[0].schoolIds.push("S000101","S000102");
-  catalog.types[0].strengthCodes=["small_classes"];catalog.types[0].concernCodes=["rat_sightings","water_leaks"];catalog.types[0].photoKey="a".repeat(64);
+  catalog.types[0].strengthCodes=["small_classes","head_support"];catalog.types[0].concernCodes=["rat_sightings","water_leaks","management_abuse"];catalog.types[0].photoKey="a".repeat(64);
   const clone=x=>JSON.parse(JSON.stringify(x));
   function fixture(){
     let data={catalog:clone(catalog),games:{},events:{},trophies:{}},queue=Promise.resolve(),count=0,mode=null;
@@ -44,7 +44,7 @@ async function runServiceTests(){
   equal(Object.keys(f.data.games).length,0,"no unauthorized game");
   const initial=await s.open("a");
   equal(initial.completedMatches,0,"starts at zero");equal(initial.cards.map(c=>c.id),ids.slice(0,2),"server draw");
-  equal(initial.cards[0].concernCodes,["rat_sightings","water_leaks"],"approved tradeoffs");equal(initial.cards[1].strengthCodes,null,"unknown tradeoffs");
+  equal(initial.cards[0].concernCodes,["rat_sightings","water_leaks","management_abuse"],"approved tradeoffs");equal(initial.cards[0].strengthCodes,["small_classes","head_support"],"role strengths from catalog");equal(initial.cards[1].strengthCodes,null,"unknown tradeoffs");
   equal(initial.cards[0].photoKey,"a".repeat(64),"approved photo");equal(initial.cards[1].photoKey,null,"missing photo");
   ok(!JSON.stringify(initial).includes("schoolIds")&&!JSON.stringify(initial).includes("NEVER_SEND")&&!JSON.stringify(initial).includes("ownerKey"),"response allowlist");
   equal(await s.open("a"),initial,"resume same game");

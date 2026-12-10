@@ -22,6 +22,11 @@ async function runUITests(){
   eq(p.cards[1].photoKey,null,"no fabricated photo");
   for(const photoKey of ["https://example.invalid/photo.webp","../private","//example.invalid/a","a".repeat(63),"A".repeat(64),"a".repeat(64)+"/x",{},123])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],photoKey},cards[1]]})));
   eq(p.cards[1].concernCodes,null,"missing not a zero incident claim");
+  const roleCards=[{...cards[0],strengthCodes:["head_support","admin_office_cooperation"],concernCodes:["head_role_imbalance","management_abuse","colleague_noncooperation"]},{...cards[1],strengthCodes:["student_support_team","support_staff_cooperation"],concernCodes:["admin_office_work_shifting","support_staff_work_shifting","student_classroom_disruption"]}];
+  const roles=parseWorldCupView(playing(0,{cards:roleCards}));
+  eq(roles.cards[0].concernCodes,roleCards[0].concernCodes,"role concerns retained");
+  eq(roles.cards[1].strengthCodes,roleCards[1].strengthCodes,"role strengths retained");
+  for(const badRole of ["물부장","빌런동료","갑질관리자"])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes:[badRole]},cards[1]]})));
   for(const concernCodes of [["raw private comment"],["rat_sightings","rat_sightings"],["rat_sightings","snake_sightings","water_leaks","pest_problems"],["small_classes"],"rat_sightings",["__proto__"],[null]])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes},cards[1]]})));
   eq(parseWorldCupView({status:"unavailable",cards}).status,"unavailable","unavailable omits data");
   eq(parseWorldCupView(complete("pending")).awardedSchools,null,"unconfirmed amount discarded");
@@ -37,7 +42,7 @@ async function runUITests(){
   const all=(e,pred)=>[...(pred(e)?[e]:[]),...e.children.flatMap(c=>all(c,pred))];
   const buttons=e=>all(e,x=>x.tagName==="button");
   const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}};
-  let opens=0,picks=[],openResult=playing(),pickResult=playing(1);
+  let opens=0,picks=[],openResult=playing(),pickResult=playing(1,{cards:roleCards});
   const root=makeRoot(),ui=mountSchoolWorldCup(root,{open:()=>{opens++;return Promise.resolve(openResult)},choose:x=>{picks.push(x);return Promise.resolve(pickResult)}});
   assert(root.textContent.includes("최고의 학교, 이상형 월드컵"),"official game title");
   assert(root.textContent.includes("Lv.2 인증 후"),"locked initial");eq(buttons(root).length,0,"no initial buttons");eq(opens,0,"no unauth calls");
@@ -57,6 +62,8 @@ async function runUITests(){
   eq(picks,[{gameId:"game-1",snapshotVersion:"catalog-1",expectedMatch:0,typeId:"type-a"}],"minimal choice payload");
   await stale.click();eq(picks.length,1,"stale choice ignored");
   assert(root.textContent.includes("64강 · 2/32"),"next progress");
+  for(const label of ["부장 업무·책임의 불균형","관리자 갑질·부당한 지시","동료의 업무 비협조","행정직 업무의 교사 전가","공무직 업무의 교사 전가","수업 방해·학생지도 대응 부담","책임을 다하고 지원하는 부장교사","학생지도 공동 대응 및 지원"])assert(root.textContent.includes(label),"specific role tradeoff "+label);
+  assert(!root.textContent.includes("빌런동료")&&!root.textContent.includes("물부장"),"no personal slang labels");
   assert(root.ownerDocument.focused?.tagName==="h2","focus next question");
   ui.setAccess(0,"epoch-3");assert(!root.textContent.includes("가상 유형"),"clear on loss of access");
   eq(buttons(root).length,0,"no controls after downgrade");
