@@ -488,15 +488,50 @@ const deliberationMeasurementRules={
 export function buildDeliberationMeasurementProtocol(id,level){
  const rule=deliberationMeasurementRules[id];
  if(!rule||![ "school","office","province","ministry","national"].includes(level))throw Error("DELIBERATION_MEASUREMENT_INVALID");
- return {...rule,scope:level==="school"?"local-school-proposal":"own-institution-or-verified-aggregate-proposal",periodStart:null,periodEnd:null,sourceRevision:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",privacy:"내부 비식별 기록; 익명 조사 원응답·개인 식별자·소수셀·미승인 집계 공개 금지",aggregation:"학교코드 중복 제거 및 동일 정의·기간의 승인된 안전 집계만 검토; 학교별 비율 단순 평균이나 결측의 0 치환 금지",sourceRefs:["E","DD3","DD4"]};
+ return {...rule,cohort:rule.kind==="voluntary-survey"?"조사 종료 시점의 동일 유효 응답 범위를 분모로 고정하고 긍정 범주도 동일 분모 안에서만 계산합니다. 조사 후 유효 범주를 임의 변경하거나 미응답을 긍정·부정으로 대체하지 않습니다.":"해당 기간의 사전 정의된 유효 제안·합의·요청 집단을 분모로 고정하고 같은 집단 내 통지·이행만 분자로 인정합니다. 기한 변경·철회·재개는 사유와 기존 기한을 별도 기록하며 미해결 건을 사후 삭제하지 않습니다.",timeliness:rule.kind==="voluntary-survey"?"측정 기간과 응답 범주가 달라지면 직접 비교를 보류합니다.":"기한 내 완료와 기한 후 완료를 별도 기록합니다. 보류·이관·회신만으로 실제 이행을 인정하지 않으며, 시한 경과 뒤의 완료를 시한 내 완료로 소급하지 않습니다.",scope:level==="school"?"local-school-proposal":"own-institution-or-verified-aggregate-proposal",periodStart:null,periodEnd:null,sourceRevision:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",privacy:"내부 비식별 기록; 익명 조사 원응답·개인 식별자·소수셀·미승인 집계 공개 금지",aggregation:"학교코드 중복 제거 및 동일 정의·기간의 승인된 안전 집계만 검토; 학교별 비율 단순 평균이나 결측의 0 치환 금지",sourceRefs:["E","DD3","DD4"]};
+}
+export function buildDeliberationMetrics(level){
+ return deliberationMetricDefs.map(x=>({...x,status:"unmeasured",observedNumerator:null,observedDenominator:null,observedValue:null,unit:"%",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",measurement:buildDeliberationMeasurementProtocol(x.id,level)}));
 }
 export function assertDeliberationMeasurementProtocol(metric,level){
  if(!metric||JSON.stringify(metric.measurement)!==JSON.stringify(buildDeliberationMeasurementProtocol(metric.id,level)))throw Error("DELIBERATION_MEASUREMENT_PROTOCOL_INVALID");
 }
+export function assertDeliberationMetrics(metrics,level){
+ if(!Array.isArray(metrics)||metrics.length!==deliberationMetricDefs.length||JSON.stringify(metrics)!==JSON.stringify(buildDeliberationMetrics(level)))throw Error("DELIBERATION_MEASUREMENT_PROTOCOL_INVALID");
+}
+export function buildDeliberationMetricEntries(metrics){
+ return [
+ ...metrics.map(m=>({id:"metric-"+m.id,kind:"proposal",sourceRefs:["E","DD2"],text:"측정 제안 "+m.label+": "+m.numerator+" / "+m.denominator+" ×100(%). "+m.guard+". 기초선·분자·분모·실측값 미제공; 분모 없음 또는 공개 보호 미충족 시 보류."})),
+ ...metrics.map(m=>({id:"measurement-"+m.id,kind:"proposal",sourceRefs:m.measurement.sourceRefs,text:"측정 실무 "+m.label+": "+m.measurement.window+". 포함: "+m.measurement.eligible+". 제외·별도 관리: "+m.measurement.exclude+". 검증: "+m.measurement.evidence+". "+m.measurement.cohort+" "+m.measurement.timeliness+" "+m.measurement.aggregation+". 실제 기간·자료판·분자·분모·값 미제공."}))
+ ];
+}
+// Both public representations must describe the same complete proposal metrics.
+// Do not accept a changed numerator, omitted metric, or stale prose just because the nested protocol is valid.
+export function assertDeliberationMetricPresentation(report){
+ const plan=report.deliberativePlan;
+ assertDeliberationMetrics(plan?.metrics,report.level);
+ const expected=buildDeliberationMetricEntries(plan.metrics);
+ const pick=entries=>Array.isArray(entries)?entries.filter(e=>typeof e?.id==="string"&&/^(?:metric|measurement)-/.test(e.id)):null;
+ if(JSON.stringify(pick(plan.entries))!==JSON.stringify(expected))throw Error("DELIBERATION_MEASUREMENT_TEXT_MISMATCH");
+ if(report.level==="school"){
+  const child=report.improvementPlan?.deliberativePlan;
+  if(JSON.stringify(child?.metrics)!==JSON.stringify(plan.metrics)||JSON.stringify(pick(child?.entries))!==JSON.stringify(expected))throw Error("DELIBERATION_MEASUREMENT_TEXT_MISMATCH");
+ }
+ const sections=report.sections?.filter(s=>s.heading==="상향식 숙의민주적 교직문화 — 연구 근거와 실행");
+ if(!Array.isArray(sections)||sections.length!==1)throw Error("DELIBERATION_MEASUREMENT_TEXT_MISMATCH");
+ const section=sections[0];
+ if(!Array.isArray(section.body)||!Array.isArray(section.provenance)||section.body.length!==section.provenance.length)throw Error("DELIBERATION_MEASUREMENT_TEXT_MISMATCH");
+ for(const entry of expected){
+  const hits=section.body.flatMap((p,i)=>p===entry.text?[i]:[]);
+  if(hits.length!==1)throw Error("DELIBERATION_MEASUREMENT_TEXT_MISMATCH");
+  const provenance=section.provenance[hits[0]];
+  if(provenance?.kind!=="proposal"||JSON.stringify(provenance.sourceRefs)!==JSON.stringify(entry.sourceRefs)||entry.sourceRefs.some(id=>!report.numericProvenance?.catalog?.[id]))throw Error("DELIBERATION_MEASUREMENT_PROVENANCE_INVALID");
+ }
+}
 
 export function buildDeliberativePlan(level,region,schoolCode,references){
  const role=deliberationRoles[level];if(!role||!references?.length)throw Error("DELIBERATION_PLAN_INVALID");
- const metrics=deliberationMetricDefs.map(x=>({...x,status:"unmeasured",observedNumerator:null,observedDenominator:null,observedValue:null,unit:"%",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",measurement:buildDeliberationMeasurementProtocol(x.id,level)}));
+ const metrics=buildDeliberationMetrics(level);
  const boundary=region==="재외한국학교"?"재외학교의 운영 권한 및 현지 법령은 별도 검토합니다.":"법정 권한·책임과 학생·보호자 등 관련 구성원의 권리를 존중하며 교직원 숙의를 모든 사안의 법정 의결권으로 해석하지 않습니다.";
  const steps=[
  {id:"goal",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"2027년 궁극적 개선 목표는 일방적 지시와 순응 중심의 문화에서 교직원이 안전하게 의견을 제시하고 근거를 함께 검토하며 결정과 개선에 실질적으로 참여하는 상향식 숙의민주적 공동체로 전환하는 것입니다. 이 목표는 현재 학교 문화가 전제적이라는 판정이 아닙니다."},
@@ -504,8 +539,7 @@ export function buildDeliberativePlan(level,region,schoolCode,references){
  {id:"days30",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"30일 제안: 익명 의제 접수·발언 기회·처리 담당·결정 가능 범위·이해관계·자료 접근을 합의하고 이견과 불이익에 대한 안전한 보호 경로를 마련합니다. 기초선은 실제 측정 전 미제공입니다."},
  {id:"days90",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"90일 제안: 상반된 의견과 근거를 비교하고 대안별 업무량·자원·학생 권리·법적 제약을 검토합니다. 결정 권한자가 이유와 재검토 경로를 안내하며 하위기관이 해결하지 못한 실제 요청은 상위기관에 연결합니다."},
  {id:"days365",kind:"proposal",sourceRefs:["E","DD1","DD2"],text:"365일 제안: 이행 결과와 미이행 이유를 점검하고 독립된 익명 조사와 실제 지원 기록으로 개선 여부를 평가한 뒤 다음 의제를 구성원에게 돌려줍니다. 학교만족도와 현재 학교 계속근무의향은 별개 결과변수이며 강제 참여·서열화·개인 평가를 하지 않습니다."},
- ...metrics.map(m=>({id:"metric-"+m.id,kind:"proposal",sourceRefs:["E","DD2"],text:"측정 제안 "+m.label+": "+m.numerator+" / "+m.denominator+" ×100(%). "+m.guard+". 기초선·분자·분모·실측값 미제공; 분모 없음 또는 공개 보호 미충족 시 보류."})),
- ...metrics.map(m=>({id:"measurement-"+m.id,kind:"proposal",sourceRefs:m.measurement.sourceRefs,text:"측정 실무 "+m.label+": "+m.measurement.window+". 포함: "+m.measurement.eligible+". 제외·별도 관리: "+m.measurement.exclude+". 검증: "+m.measurement.evidence+". "+m.measurement.aggregation+". 실제 기간·자료판·분자·분모·값 미제공."})),
+ ...buildDeliberationMetricEntries(metrics),
  {id:"research-limits",kind:"proposal",sourceRefs:["E","X","T"],text:"아래 배구지수 공개 통계는 공동체의 확인 의제를 정하는 참고 근거입니다. 비공개 양적 연구·주관식 원문·소수 응답·미승인 신규 가설은 공개 보고서에 전재하지 않습니다. 공개 승인 및 충분한 근거가 확보된 집계만 갱신하며 결과가 가설과 불일치하더라도 보존합니다. 어느 연구도 해당 학교의 실측이나 숙의의 인과효과를 입증하지 않습니다."}
  ];
  const followup=buildDeliberationFollowup(level,region,references),participationEvaluation=buildParticipationValueEvaluation(level),entries=[...steps,...followup.entries,...participationEvaluation.entries,...references];
@@ -1291,7 +1325,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   assertPublicSchoolQuestions(plan);
   assertProtectedSupportPlan(plan.protectedSupport,s.id,s.region,s.teachers,plan.protectedSupport?.peerKind);
   protectedSupportCoverage[{"small-staff":"smallStaff","verify-staff":"verifyStaff",general:"general","overseas-local":"overseas"}[plan.protectedSupport.route]]++;
-  const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");for(const m of deliberation.metrics)assertDeliberationMeasurementProtocol(m,"school");deliberationCoverage.linkedSchools++;
+  const deliberation=plan.deliberativePlan;if(!deliberation||deliberation.schoolCode!==s.id||deliberation.level!=="school"||deliberation.status!=="proposal-unmeasured"||deliberation.measuredCulture!==null||deliberation.effectEstimate!==null||deliberation.metrics.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_CHILD_INVALID");assertDeliberationMetrics(deliberation.metrics,"school");deliberationCoverage.linkedSchools++;
   const f=deliberation.followup;if(!f||f.status!=="proposed-internal-process"||f.actualCaseCount!==null||f.actualClosureCount!==null||f.actualImplementationCount!==null||f.measures.some(m=>m.observedValue!==null||m.observedNumerator!==null||m.observedDenominator!==null))throw Error("DELIBERATION_FOLLOWUP_CHILD_INVALID");deliberationCoverage.followupPlanSchools++;
   const pe=deliberation.participationEvaluation;if(!pe||pe.level!=="school"||pe.status!=="proposal-unmeasured"||pe.observedEffect!==null||pe.phases.length!==3||pe.phases.some(p=>p.observation!==null))throw Error("PARTICIPATION_EVALUATION_CHILD_INVALID");deliberationCoverage.participationEvaluationPlanSchools++;
   const rationale=plan.projectRationale;if(!rationale||rationale.level!=="school"||rationale.validationStatus!=="independent-validation-required"||rationale.effectEstimate!==null||rationale.schoolLegalFinding!==null||rationale.lawScope!==(s.region==="재외한국학교"?"local-law-unverified":"domestic-reference-not-legal-opinion"))throw Error("RATIONALE_CHILD_INVALID");
@@ -1649,7 +1683,7 @@ export function html(report){
   if(sections.length!==1||JSON.stringify(sections[0].body)!==JSON.stringify(plan.entries))throw Error("PROTECTED_SUPPORT_TEXT_MISMATCH");
  }
  assertPublicSchoolQuestionText(report);
- for(const m of report.deliberativePlan.metrics)assertDeliberationMeasurementProtocol(m,report.level);
+ assertDeliberationMetricPresentation(report);
  if(report.pdfExport?.scope!==publicReportPdfExport.scope||report.pdfExport?.mode!==publicReportPdfExport.mode||report.pdfExport?.staticPdfUrl!==null)throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;

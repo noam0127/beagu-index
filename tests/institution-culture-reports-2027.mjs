@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {schoolDiagnosisProtection,buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority,auditDeliberationFeedback} from '../scripts/build-institution-reports.mjs';
+import {schoolDiagnosisProtection,buildReports,html,attachNumericProvenance,buildQuestionActionCrosswalk,buildSchoolStructureEvidence,buildSchoolReadinessEvidence,calculateSupportHours,calculateSupportBudget,classifySupportPriority,auditDeliberationFeedback,assertDeliberationMetricPresentation} from '../scripts/build-institution-reports.mjs';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const paths=['data/public-compare-school-directory-v1.json','data/public-2023-2025-school-records-v2.json','data/public-school-basics-2026-v1.json','data/research-stories-v1.json','data/regional-culture-stories-v1.json','data/history-participation-v12802.json'];
 const data=paths.map(read);
@@ -633,7 +633,7 @@ for(const level of ['school','office','province','ministry','national']){
   const s=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');
   for(const m of metrics){
    const p=m.measurement;
-   assert.ok(p.window&&p.eligible&&p.exclude&&p.evidence&&p.privacy&&p.aggregation);
+   assert.ok(p.window&&p.eligible&&p.exclude&&p.evidence&&p.privacy&&p.aggregation&&p.cohort&&p.timeliness);
    assert.equal(p.scope,r.level==='school'?'local-school-proposal':'own-institution-or-verified-aggregate-proposal');
    assert.ok(['periodStart','periodEnd','sourceRevision','observedNumerator','observedDenominator','observedValue'].every(k=>p[k]===null));
    assert.equal(p.status,'unmeasured');
@@ -648,6 +648,22 @@ for(const level of ['school','office','province','ministry','national']){
  const badScope=JSON.parse(JSON.stringify(measureExample));
  badScope.deliberativePlan.metrics[0].measurement.scope='public-observations';
  assert.throws(()=>html(badScope),/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/);
+
+ // Guard the entire set, not only each existing nested protocol, and keep HTML/JSON prose aligned.
+ const measureMutations=[
+  [r=>r.deliberativePlan.metrics.pop(),/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/],
+  [r=>r.deliberativePlan.metrics[1]=r.deliberativePlan.metrics[0],/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/],
+  [r=>r.deliberativePlan.metrics[0].numerator='변조 분자',/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/],
+  [r=>r.deliberativePlan.metrics[0].observedValue=100,/DELIBERATION_MEASUREMENT_PROTOCOL_INVALID/],
+  [r=>r.improvementPlan.deliberativePlan.metrics[0].denominator='변조 분모',/DELIBERATION_MEASUREMENT_TEXT_MISMATCH/],
+  [r=>r.deliberativePlan.entries.find(e=>e.id==='measurement-agenda').text='오래된 안내',/DELIBERATION_MEASUREMENT_TEXT_MISMATCH/],
+  [r=>{const s=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');s.body[s.body.findIndex(p=>p.startsWith('측정 실무 제안 접수 확인율'))]='오래된 안내'},/DELIBERATION_MEASUREMENT_TEXT_MISMATCH/],
+  [r=>{const s=r.sections.find(s=>s.heading==='상향식 숙의민주적 교직문화 — 연구 근거와 실행');s.provenance[s.body.findIndex(p=>p.startsWith('측정 실무 제안 접수 확인율'))].sourceRefs=['E']},/DELIBERATION_MEASUREMENT_PROVENANCE_INVALID/]
+ ];
+ for(const [mutate,err] of measureMutations){
+  const r=JSON.parse(JSON.stringify(measureExample));mutate(r);assert.throws(()=>html(r),err);
+ }
+ for(const r of built.reports)assertDeliberationMetricPresentation(r);
  const exampleHtml=html(measureExample);
  assert.ok(exampleHtml.includes('측정 실무 제안 접수 확인율')&&exampleHtml.includes('href="#source-DD4"')&&exampleHtml.includes('보고서 PDF 저장'));
 
