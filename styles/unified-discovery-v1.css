@@ -97,3 +97,105 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card:is([data-
 
 .unified-discovery-note{font-size:12px;line-height:1.5;color:#64748b;margin:0 0 12px;overflow-wrap:anywhere}
 html[data-unified-query="1"] .unified-discovery-note,html:not([data-unified-ready="1"]) .unified-discovery-note{display:none!important}
+
+/* Compact unified home feed: presentation only; leave detail, ranking and access policies intact. */
+body.beagu-minimal-home main#main-content.container {
+  box-sizing:border-box;width:calc(100% - 32px)!important;max-width:none!important;
+  padding-inline:0!important;gap:8px!important;
+}
+body.beagu-minimal-home main#main-content.container > .beagu-landing-hero {
+  min-height:0!important;height:auto!important;
+  padding:clamp(18px,3vw,36px) 0 4px!important;margin:0!important;
+}
+body.beagu-minimal-home .beagu-landing-hero #beaguLandingTitle {
+  margin:0 auto 14px!important;
+}
+body.beagu-minimal-home .beagu-home-school-search {margin:0 auto 6px!important;}
+body.beagu-minimal-home #beaguUnifiedToolbar {
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  justify-content:flex-start!important;align-items:center;gap:6px;
+  width:max-content;max-width:100%;min-width:0;overflow-x:auto;
+  margin:6px auto 8px!important;padding:2px 2px 4px;
+  scrollbar-width:thin;overscroll-behavior-inline:contain;
+}
+html:not([data-unified-ready="1"]) body.beagu-minimal-home #beaguUnifiedToolbar {display:none!important}
+body.beagu-minimal-home #beaguUnifiedToolbar button {
+  flex:0 0 auto!important;width:auto!important;min-width:76px;max-width:none!important;
+  min-height:44px!important;padding:6px 16px!important;margin:0!important;
+  white-space:nowrap;font-size:14px!important;scroll-margin-inline:4px;
+}
+body.beagu-minimal-home #beaguUnifiedToolbar button:focus-visible {outline:2px solid #1d4ed8;outline-offset:-2px;}
+html[data-unified-query="0"] body.beagu-minimal-home .unified-discovery-head,
+body.beagu-minimal-home :is(.unified-discovery-note,#beaguUnifiedSettings) {
+  display:none!important;
+}
+body.beagu-minimal-home .unified-discovery-head {margin:4px 0 8px!important;}
+body.beagu-minimal-home #beaguUnifiedSubfilters:empty {display:none;}
+body.beagu-minimal-home #beaguUnifiedSubfilters :is([data-feed-filters],[data-region-feed-filters]) {margin-bottom:6px!important;}
+body.beagu-minimal-home #beaguUnifiedCards {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))!important;
+  gap:10px!important;align-items:start!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards:empty {display:none!important;}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card {
+  padding:11px!important;border-radius:12px!important;gap:4px!important;
+  contain-intrinsic-size:auto 300px;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] > :is(.glory-points,.beagu-survey-limit,.region-feed-note,.personal-reason,.region-feed-reason),
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] > details:has(.beagu-survey-limit),
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .region-feed-motto-source,
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-facts .region-feed-fact-n {
+  display:none!important;
+}
+/* Survey record stays; methodology/source and game actions stay available on detail pages. */
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .school-name {
+  margin:0 0 3px!important;gap:4px!important;line-height:1.35!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.school-name-link,.region-feed-card-title) {
+  font-size:18px!important;line-height:1.35!important;word-break:normal!important;overflow-wrap:anywhere;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .school-meta {
+  font-size:12px!important;margin:0 0 3px!important;line-height:1.35!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-percentile {
+  margin:4px 0 5px!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-four-year {gap:3px!important;}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-year-row {gap:4px!important;}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card .glory-facts {
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 8px!important;padding:0!important;margin:0!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card .glory-fact {
+  gap:1px!important;padding:4px 6px!important;border-radius:6px!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card .glory-fact-label {
+  font-size:11px!important;line-height:1.35!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card .glory-fact-value {
+  font-size:16px!important;line-height:1.35!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.official-school-basics-2026,.public-official-basics h2,.public-official-basics h3) {
+  font-size:13px!important;line-height:1.4!important;margin:3px 0 4px!important;padding:0!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-actions {
+  padding:4px 0!important;margin:0!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-record-years {
+  padding:4px 0 0!important;font-size:11px!important;margin:0!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.region-feed-motto,.region-feed-analysis,.region-feed-score) {
+  padding:6px 8px!important;margin:2px 0!important;gap:3px!important;
+}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .region-feed-scores {gap:4px!important;}
+body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.region-feed-motto-text,.region-feed-analysis-text,.region-feed-score-label,.region-feed-rank) {
+  margin:0!important;font-size:12px!important;line-height:1.4!important;
+}
+@media (max-width:768px) {
+  body.beagu-minimal-home #beaguUnifiedCards {grid-template-columns:minmax(0,1fr)!important;gap:8px!important;}
+}
+@media (min-width:769px) {
+  body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source]:not([data-region-feed-card]) .school-name {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-header-meta {justify-content:flex-start!important;}
+}
