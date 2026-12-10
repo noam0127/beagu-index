@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 class Node {
- constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.hidden=false;}
+ constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.dataset={};this.hidden=false;}
+ addEventListener(){}
  append(...children){this.children.push(...children);}
  replaceChildren(...children){this.children=children;}
  setAttribute(k,v){this.attrs[k]=v;}
@@ -38,9 +39,18 @@ assert.deepEqual(pick(1,[mode(2023,'Q11','2')],[]),{});
 const host=new Node('section');
 F.render(host,historical,newest,2);
 assert.equal(host.hidden,false);
-assert.ok(host.children[1].children.some(n=>n.className.includes('is-absent')));
+const flatten=n=>[n,...n.children.flatMap(flatten)];
+const years=()=>host.children.filter(n=>n.dataset.facilityYear);
+const tiles=(year,key)=>flatten(years().find(n=>n.dataset.facilityYear===String(year))).filter(n=>n.dataset.facilityKey===key);
+assert.deepEqual(years().map(n=>n.dataset.facilityYear),['2026','2025','2024'],'actual annual DOM order');
+assert.ok(tiles(2026,'grade').some(n=>n.className.includes('is-absent')),'2026 explicit absent remains X');
+assert.ok(tiles(2024,'grade').some(n=>n.className.includes('is-present')),'2024 present stays in 2024');
+assert.ok(tiles(2026,'toilet').some(n=>n.className.includes('is-present')),'2026 toilet O');
+assert.ok(tiles(2025,'toilet').some(n=>n.className.includes('is-absent')),'2025 toilet X is not overwritten by 2026');
+assert.equal(tiles(2026,'supplies').length,0,'unknown 2026 choice is not X');
 F.render(host,historical,[],1);
-assert.ok(!host.children[1].children.some(n=>n.attrs['aria-label']?.includes('2026')));
+assert.deepEqual(years().map(n=>n.dataset.facilityYear),['2025','2024'],'Lv1 retains history only');
+assert.ok(!flatten(host).some(n=>n.attrs['aria-label']?.includes('2026년 공개 조사')),'Lv1 no 2026 protected icon');
 F.render(host,historical,newest,0);assert.equal(host.hidden,true);assert.equal(host.children.length,0);
 const search=read('js/level-search.js'),report=read('school-report.html'),css=read('styles/school-facilities-v11126.css'),html=read('search-lv1.html');
 assert.ok(search.includes('host.replaceChildren(facilities,yearlyPercentileHistory(school,viewerTier))'));
