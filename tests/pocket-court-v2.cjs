@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const {policy}=require('../js/unified-discovery-v1.js');
+assert.deepEqual(policy('all',''),{query:false,schoolFeed:true,region:true,schoolSearch:false});
+assert.equal(policy('all','강원').schoolSearch,false);
+assert.equal(policy('all','강원').region,true);
+assert.equal(policy('school','유천초').schoolSearch,true);
+assert.equal(policy('school','유천초').region,false);
+assert.equal(policy('region','강릉').schoolSearch,false);
+assert.equal(policy('all','유천초').schoolFeed,false);
+const js=read('js/beagu-pocket-court-v2.js'),css=read('styles/beagu-pocket-court-v2.css'),home=read('index.html');
+new vm.Script(js);
+assert.deepEqual([...js.matchAll(/\['(home|compare|stats|honor|mbti|play|challenge)','([^']+)'/g)].map(x=>x[2]),['홈','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지']);
+assert.ok(!js.includes('view=search'));
+assert.match(home,/id="homeSchoolSearch"/);
+assert.ok(!home.includes('beagu-pocket-search-entry'));
+assert.match(js,/if\(mobile.matches\).*teardown=mount\(\)/);
+assert.match(js,/dialog.remove\(\);toggle.remove\(\)/);
+assert.match(css,/^\/\*[^]*?@media\(max-width:768px\)\{/);
+assert.ok(!css.includes('min-width:769px'));
+for(const p of ['index.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html'])assert.ok(read(p).includes('js/beagu-pocket-court-v2.js?v=20261211-dev0706-r1'),p);
+for(const p of ['index.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html']){const original=require('./helpers/pocket-court-contract.cjs').stripPocketAssets(read(p));assert.ok(!original.includes('beagu-pocket-court-v2'),p);}
+console.log('PASS: mobile-only shell, original unified search and exact presentation assets');

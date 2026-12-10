@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.44",
-  "name": "흔들리지 않는 인증",
-  "summary": "흔들리지 않는 인증 · 일시적 검증 장애와 명시적 인증 만료 분리 · 이전 요청 경합 방지 · 서버 확인 전 승급 표시 차단 · 30일 인증·권한 철회 및 개인정보 보호 유지",
-  "branch": "release/central-auth-stability-v13444-b682a5a",
+  "version": "v2.00.01",
+  "name": "손안의 코트",
+  "summary": "손안의 코트 · 모바일 좌측 메뉴 7개 · 홈 통합 검색 및 1열 피드 유지 · 데스크탑·4색 카드·인증·보호자료 유지",
+  "branch": "release/central-pocket-v20001-00df730",
   "baseline": {
-    "version": "v1.34.43",
-    "sha": "b682a5a4bb1128a49c3c22ca3296186f3ccdb9aa"
+    "version": "v1.34.44",
+    "sha": "00df730d57df26b5d3eb93835a3415b28c321877"
   },
-  "scope_type": "auth-stability",
+  "scope_type": "mobile-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
