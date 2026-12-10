@@ -183,7 +183,8 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  const vals=new Map([[a,0],[b,12],[c,null]]);
  const mock={school:key=>vals.has(key)?{name:key}:null,value:key=>vals.get(key),metrics:{student_count:'명'}};
  const terms=['one','two','three','four','unknown','unmapped'].map(s=>({id:s,seat_id:s,role:'district_member',name:'fixture '+s,office_label:'fixture',start:'2026-07-01',end_exclusive:null,occupancy:'INCUMBENT',status:'OFFICIAL_VERIFIED',source:src,checked_at:through}));
- const affiliations=terms.filter(t=>t.id!=='unknown').map(t=>({term_id:t.id,party_id:['one','two','three'].includes(t.id)?'fixture-a':'fixture-b',party_label:'fixture only',start:'2026-07-01',end_exclusive:null,status:'OFFICIAL_MEMBERSHIP_VERIFIED',source:src,checked_at:through}));
+ terms.push({...terms[0],id:'stale',seat_id:'stale',checked_at:'2026-12-08'}, {...terms[0],id:'vacant',seat_id:'vacant',name:null,occupancy:'VACANT'}, {...terms[0],id:'acting',seat_id:'acting',occupancy:'ACTING'});
+ const affiliations=terms.filter(t=>t.id!=='unknown'&&t.occupancy==='INCUMBENT').map(t=>({term_id:t.id,party_id:['one','two','three'].includes(t.id)?'fixture-a':'fixture-b',party_label:'fixture only',start:'2026-07-01',end_exclusive:null,status:'OFFICIAL_MEMBERSHIP_VERIFIED',source:src,checked_at:through}));
  const bounds=[['one','r1',[a,b]],['two','r1',[a,b]],['three','r2',[a,c]],['four','r3',[b,c]]].map(([seat_id,region_id,school_ids])=>({seat_id,region_id,region_label:region_id,school_ids,as_of:through,checked_at:through,status:'OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED',source:src}));
  const model=createOffice({schema_version:1,scope:'PILOT_PARTIAL',checked_through:through,terms,affiliations,boundaries:bounds},mock);
  const request={party_id:'fixture-a',role:'district_member',as_of:through,metric:'student_count',year:2026};
@@ -192,6 +193,9 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  assert.equal(result.overlap_school_memberships,3);assert.equal(result.cross_region_overlap,1);
  assert.equal(result.cross_party_overlap_school_count,2);assert.equal(result.other_party_missing_boundary,1);
  assert.equal(result.unknown_affiliation,1);assert.equal(result.coverage_complete,false);
+ assert.equal(result.unconfirmed_term_seats,1);assert.equal(result.possible_role_seats,9);assert.equal(result.known_role_seats,8);
+ assert.equal(result.vacant_seats,1);assert.equal(result.acting_seats,1);
+ assert.equal(result.possible_role_seats,result.known_role_seats+result.unconfirmed_term_seats);
  const one=model.partyList({...request,region_id:'r1'});
  assert.equal(one.total,2);assert.equal(one.cross_party_overlap_school_count,1);
  assert.equal(one.rows.length,2);assert.equal(one.mean,6);

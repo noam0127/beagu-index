@@ -94,7 +94,7 @@
  function officeIndex(i){
   if(!officePending){
    const load=root.BeaguCreatePublicOfficeIndex?Promise.resolve():new Promise((resolve,reject)=>{
-    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev25-overlap1';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
+    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev25-overlap2';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
    });
    officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev25',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
   }
@@ -251,7 +251,7 @@
    meanNote.setAttribute('data-metric-definition','aggregate');
    body.append(formula,meanNote);
   }
-  if(isParty)body.append(node('p','관할 확인 시범 · 전국 전체 자료가 아닙니다. 정당·선거구 확인 기준 '+data.as_of+' · 확인 정당 직위 '+data.verified_party_seats+'석 · 소속 미확인 '+data.unknown_affiliation+'석 · 관할 미확인 '+data.missing_boundary+'석 · 같은 정당 관할 내 중복 학교 포함 '+data.overlap_school_memberships+'회 제거. 다른 정당의 확인된 관할과 중첩 '+data.cross_party_overlap_school_count+'교(부분 확인). 정당별 관할은 배타적이지 않으며 미확인 관할이 있어 중첩 0도 전체 중첩 없음의 뜻이 아닙니다. 인물·정당의 평가, 순위 또는 인과관계가 아닙니다.','metric-note'));
+  if(isParty)body.append(node('p','관할 확인 시범 · 전국 전체 자료가 아닙니다. 정당·선거구 확인 기준 '+data.as_of+' · 확인 정당 직위 '+data.verified_party_seats+'석 · 소속 미확인 '+data.unknown_affiliation+'석 · 해당 날짜 재임 미확인 '+data.unconfirmed_term_seats+'석 · 관할 미확인 '+data.missing_boundary+'석 · 다른 정당 관할 미확인 '+data.other_party_missing_boundary+'석 · 공석 '+data.vacant_seats+'석 · 대행 '+data.acting_seats+'석 · 같은 정당 관할 내 중복 학교 포함 '+data.overlap_school_memberships+'회 제거. 다른 정당의 확인된 관할과 중첩 '+data.cross_party_overlap_school_count+'교(부분 확인). 정당별 관할은 배타적이지 않으며 미확인 관할이 있어 중첩 0도 전체 중첩 없음의 뜻이 아닙니다. 인물·정당의 평가, 순위 또는 인과관계가 아닙니다.','metric-note'));
   const controls=node('div',undefined,'metric-controls'),q=node('input');q.type='search';q.value=query;q.placeholder=scope.level==='school'?'학교명':'기관명';
   const s=choice([['name','이름순'],['asc','낮은 값순'],['desc','높은 값순']],sort);
   const search=()=>draw(i,id,metric,year,scope,sort,q.value,25,'search');
