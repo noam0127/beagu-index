@@ -14,7 +14,7 @@ for (const [name, html] of [['school-report.html', school], ['survey.html', surv
   assert.equal((html.match(/beagu-section-rail-v1\.css/g) || []).length, 1, name + ' CSS loader');
 }
 for (const id of ['mainContent', 'reportSchoolBasics', 'reportBasicCard',
-  'reportPublicBasics2026', 'reportHistory', 'reportSurvey', 'sections']) {
+  'reportSchoolFacts', 'reportPublicBasics2026', 'reportHistory', 'reportSurvey', 'sections']) {
   assert.ok(school.includes('id="' + id + '"'), 'Missing school anchor ' + id);
 }
 for (const id of ['main-content', 'tc-title', 'tc-collective',
@@ -61,6 +61,12 @@ assert.doesNotMatch(css, /beagu-section-rail-(toggle|panel)|data-wide|data-open/
 assert.match(source,/preferredTopic = item\.el/);
 assert.match(source,/tc-research-section/,'future research subject is optional');
 assert.match(source,/reportHeading/,'current school year label');
+assert.ok(source.includes("['reportBasicCard', '배구지수']"));
+assert.ok(source.includes("['reportSchoolFacts', '2026 학교정보']"));
+assert.ok(source.includes("['reportFacilities', '한눈에 보는 학교']"));
+assert.ok(!source.includes("['reportReferenceFacts', '"),'reference facts have no separate guide entry');
+assert.ok(source.includes("for (const id of ['reportPublicBasics2026', 'reportReferenceFacts'])"),'merged card observes both independent hosts');
+assert.match(source,/if \(child\) observer\.observe\(child, \{\s*attributes: true,\s*attributeFilter: \['hidden', 'class', 'style'\]/,'refresh guide when either fact host visibility changes');
 assert.doesNotMatch(source,/activeButton\?\.scrollIntoView/,'menu opening must not move page');
 assert.ok(school.includes('beagu-wide-workspaces-v1.css'), 'current desktop layout retained');
 assert.ok(survey.includes('beagu-survey-desktop-v1.css'), 'current survey dashboard retained');

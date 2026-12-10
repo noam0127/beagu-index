@@ -499,6 +499,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
     strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'recommendations are exclusive to fourth panel');
     strictAssert.equal(await jumps.evaluate(el=>getComputedStyle(el).overflowX),'auto');
+    strictAssert.ok(await jumps.evaluate(el=>{const css=getComputedStyle(el),links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return css.display==='flex'&&css.flexWrap==='nowrap'&&links.every(a=>getComputedStyle(a).whiteSpace==='nowrap')&&Math.max(...tops)-Math.min(...tops)<2;}),'navigation stays on one row, with horizontal overflow only');
     if(expectedJumps.includes('#reportSimilarSchools')){
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
      await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
@@ -541,8 +542,8 @@ const server=http.createServer((req,res)=>{
     const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
     const shared=united.classList.contains('beagu-report-facts-card')&&reference.parentElement===united;
     const addressAtBottom=address.parentElement===hero&&hero.lastElementChild===address;
-    // The mobile presentational wrapper deliberately uses display:contents, so measure its real child boxes.
-    const mobileOrder=getComputedStyle(united).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+    // Both viewports now render one visual wrapper around the independent fact hosts.
+    const mobileOrder=getComputedStyle(united).display==='block'&&u.width>0&&u.height>0&&u.top<=f.top+1&&u.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
     return shared&&addressAtBottom&&(innerWidth>=1100
      ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.width>0&&u.top>=Math.max(h.bottom,a.bottom)-2
      :mobileOrder);
@@ -613,7 +614,11 @@ const server=http.createServer((req,res)=>{
        let data={};
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
-        else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
+        else if(b.action==='school')data={school_id:'7003900',level:tier,
+         rows:[{year:2025,access_level:1,summary:{metrics:[{factKey:'vice_principals',label:'교감 수',value:'2명',group:'편집본 공식 학교정보',referenceYear:2025}]}}],
+         schoolQuestionModes:[{year:2025,questionId:'Q37',modeOption:'있다'},{year:2024,questionId:'Q11',modeOption:'1점: 학년연구실 외 여러 휴식장소들이 있다'}],
+         schoolQuestionSelections:[],schoolQuestionResults2026:tier===2?[{questionId:'Q42',row:3,values:['공간 없음']},{questionId:'Q41',row:0,values:['개인별로 제공']},{questionId:'Q41',row:1,values:['공동으로 제공']}]:[],
+         edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
         else if(b.action==='percentiles'){
          if(b.includeSeptemberParticipation2023===true){referenceRequests++;if(holdReference)await new Promise(resolve=>{releaseReference=resolve;});}
          data={values:{},common2026:{},...(tier===2?{housingPricesStatus:'OK',housingPrices:{'7003900':123000000},remoteSchoolDesignations2026:{'7003900':'도서'},septemberParticipationStatus:'OK',septemberParticipationRate2023:{'7003900':0}}:{})};
@@ -639,13 +644,26 @@ const server=http.createServer((req,res)=>{
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
-     if(authFlow){strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
+     if(authFlow){strictAssert.ok(await authJumps.evaluate(el=>{const links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return getComputedStyle(el).display==='flex'&&getComputedStyle(el).flexWrap==='nowrap'&&Math.max(...tops)-Math.min(...tops)<2;}),'authenticated navigation stays in one row');strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
-     strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');
+     strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'배구지수');
+     const facilities=p.locator('#reportFacilities');
+     strictAssert.equal(await facilities.locator(':scope > h3.beagu-facilities-heading').innerText(),'한눈에 보는 학교');
+     await facilities.locator('[data-facility-year="2025"] [data-facility-key="toilet"]').waitFor({state:'visible',timeout:15000});
+     strictAssert.deepEqual(await facilities.locator('[data-facility-year]').evaluateAll(es=>es.map(e=>e.dataset.facilityYear)),tier===2?['2026','2025','2024']:['2025','2024']);
+     strictAssert.equal(await facilities.locator('[data-facility-key="vice"]').count(),1,'verified vice principal badge moved to basics');
+     strictAssert.equal(await facilities.locator('[data-facility-year="2025"] [data-facility-key="toilet"] .beagu-facility-state').innerText(),'O');
+     strictAssert.equal(await facilities.locator('[data-facility-year="2026"] [data-facility-key="toilet"]').count(),tier===2?1:0);
+     if(tier===2)strictAssert.equal(await facilities.locator('[data-facility-year="2026"] [data-facility-key="toilet"] .beagu-facility-state').innerText(),'X');
+     strictAssert.ok(await facilities.locator('.beagu-facility').evaluateAll(tiles=>tiles.every(tile=>{
+       const r=tile.getBoundingClientRect(),icon=tile.querySelector('.beagu-facility-icon').getBoundingClientRect(),label=tile.querySelector('.beagu-facility-label').getBoundingClientRect(),state=tile.querySelector('.beagu-facility-state')?.getBoundingClientRect();
+       return r.width>0&&icon.left>=r.left-1&&icon.right<=r.right+1&&icon.bottom<=label.top+1&&(!state||label.bottom<=state.top+1)&&tile.scrollWidth<=tile.clientWidth+2;
+     })),'facility illustrations and labels do not overlap or overflow');
      strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),false,'redundant trend illustration is not displayed');
      strictAssert.equal(await p.locator('#schoolSurveySnapshot .school-survey-snapshot__track').count(),0,'selected year should not repeat the overview bar');
      strictAssert.equal(await p.locator('#reportReferenceFacts').isVisible(),true,'additional basic facts stay in one fixed section');
+     strictAssert.equal(await p.locator('#reportSchoolFacts h3').count(),1,'only the official basics heading remains in the merged card');
      if(tier===2){
        await p.locator('#reportReferenceFacts .report-reference-value').filter({hasText:'도서지역'}).waitFor({state:'visible'});
        strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('0%'),'verified 0% September participation remains visible');
@@ -658,7 +676,7 @@ const server=http.createServer((req,res)=>{
       note:el.querySelector('.report-percentile-note')?.textContent,
       beforeFacts:(()=>{const hero=document.getElementById('reportSchoolBasics'),facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),group=facts.parentElement,a=el.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=group.getBoundingClientRect();
        const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
-       const mobileOrder=getComputedStyle(group).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+       const mobileOrder=getComputedStyle(group).display==='block'&&b.width>0&&b.height>0&&b.top<=f.top+1&&b.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
        return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&(innerWidth>=1100
         ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
         :mobileOrder);})(),
@@ -666,7 +684,7 @@ const server=http.createServer((req,res)=>{
       rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
      }));
-     strictAssert.equal(summary.heading,'평균 배구지수(2023~2025)');
+     strictAssert.equal(summary.heading,'평균 배구지수');
      strictAssert.equal(summary.note,'2023~2025년 유효 자료 평균 · 2026년 제외');
      strictAssert.ok(summary.beforeFacts&&summary.separate,'historical mean and 2026 official facts keep distinct sections');
      strictAssert.equal(summary.rows.length,tier===1?1:4);
@@ -687,6 +705,7 @@ const server=http.createServer((req,res)=>{
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
+     strictAssert.equal(await facilities.isVisible(),false,'facilities only belong to basics');
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
@@ -728,6 +747,7 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
      strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
+     strictAssert.ok(!(await p.locator('#approvedSummary').textContent()).includes('교감 수'),'vice principal duplicate removed from year view');
      strictAssert.equal(new URL(p.url()).searchParams.get('year'),'2025','chart selection uses existing URL routing');
      await chooseYearControl(p.locator('#yearGrid'),tabs.nth(3));
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
@@ -739,6 +759,7 @@ const server=http.createServer((req,res)=>{
      if(tier===2){
        await p.locator('#reportDetailJumps a[href="#reportSchoolBasics"]').click();
        await p.locator('#tier0').click();
+       strictAssert.equal(await facilities.locator('[data-facility-year], [data-facility-key="vice"]').count(),0,'downgrade removes protected icon and vice data');
        strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'downgrade clears protected values');
        strictAssert.equal(await p.locator('#yearGrid [data-year="2026"] .report-year-fill').count(),0,'downgrade clears protected 2026 year plot data from DOM');
        holdReference=true;

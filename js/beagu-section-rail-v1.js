@@ -10,12 +10,11 @@
       root: 'mainContent',
       topics: [
         ['reportSchoolBasics', '학교 개요'],
-        ['reportBasicCard', '한눈에 보기'],
-        ['reportPublicBasics2026', '2026 학교정보'],
+        ['reportBasicCard', '배구지수'],
+        ['reportSchoolFacts', '2026 학교정보'],
         ['reportSimilarSchools', '닮은 학교'],
-        ['reportReferenceFacts', '추가 학교정보'],
         ['schoolAiTools', 'AI 상담'],
-        ['reportFacilities', '학교 시설'],
+        ['reportFacilities', '한눈에 보는 학교'],
         ['reportHistory', '연도별 기록'],
         ['reportSurvey', '문항별 결과']
       ]
@@ -223,6 +222,15 @@
       });
     }
     if (page === 'school-report.html') {
+      // The merged facts card is one topic, but its independently authorized
+      // child panels may become hidden or visible without a parent mutation.
+      for (const id of ['reportPublicBasics2026', 'reportReferenceFacts']) {
+        const child = document.getElementById(id);
+        if (child) observer.observe(child, {
+          attributes: true,
+          attributeFilter: ['hidden', 'class', 'style']
+        });
+      }
       const reportHeading = document.getElementById('reportHeading');
       if (reportHeading) observer.observe(reportHeading, {childList: true, characterData: true, subtree: true});
       const groups = document.getElementById('sections');

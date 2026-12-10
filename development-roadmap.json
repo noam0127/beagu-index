@@ -5287,6 +5287,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 237,
+      "version": "v1.34.36",
+      "name": "한눈에 읽는 코트",
+      "scope": "한눈에 읽는 코트 · 학교 규모와 2026→2025→2024 연도별 시설·교직문화 복구 · 가로 1줄 상세 탭 · 배구지수 제목 · 2026 학교 기본정보 통합 · 새싹과 안내스크롤 보존",
+      "scope_type": "school-basics-annual",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-school-basics-v13436",
+      "baseline_sha": "df2ca9576909cfa6e61dcb9c7f5102e0ded3761e",
+      "dependencies": [
+        "v1.34.35"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
