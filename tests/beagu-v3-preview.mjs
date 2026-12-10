@@ -41,3 +41,28 @@ assert.ok((()=>{try{comparisonLink(["../evil","A000002"],2026);return false}catc
 assert.ok((()=>{try{comparisonLink(["A000001","A000002"],2027);return false}catch{return true}})(),"unknown year rejected");
 assert.ok((()=>sourceDate("2026-12-10T15:01:00Z").includes("11일"))(),"KST date");
 console.log("PASS 20 natural query and comparison handoff checks");
+
+import {readFileSync} from "node:fs";
+import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "../preview/beagu-v3/research.mjs";
+const original=readFileSync(new URL("../js/beagu-research-stories-v1.js",import.meta.url),"utf8");
+const researchModule=readFileSync(new URL("../preview/beagu-v3/research.mjs",import.meta.url),"utf8");
+assert.ok(researchModule.includes(original.slice(original.indexOf("const YEARS="),original.indexOf("let request="))),"public UI validation parity");
+const research=JSON.parse(readFileSync(new URL("../data/research-stories-v1.json",import.meta.url),"utf8"));
+for(const y of [2023,2024,2025,2026,"change"]){
+ const result=researchCards(research,y);
+ assert.ok(result.cards.length>0&&result.cards.every(c=>c.evidence.sample&&c.evidence.period&&c.evidence.limitations.length>0));
+}
+assert.equal(researchIntent("2026년 교직문화 연구").year,2026);
+assert.equal(researchIntent("4개년 교직문화 연구").kind,"researchMenu");
+assert.equal(researchIntent("교직문화 변화 연구").year,"change");
+for(const q of ["유천초 2026년 교직문화 연구","2027년 교직문화 연구","부산 만족도 높은 학교 추천","2026년 교직문화 연구와 학교 추천"])assert.equal(researchIntent(q),null);
+for(const mutate of [d=>d.crossSection.years[0].cards[0].rawResponse="secret",d=>delete d.crossSection.years[0].cards[0].evidence.sample,d=>d.crossSection.years[0].cards[0].stat.value="999",d=>d.asOf="2099-01-01",d=>d.scope="private"]){
+ const copy=structuredClone(research);mutate(copy);assert.throws(()=>researchCards(copy,2023));
+}
+let requested=0;
+const fake=async(url,options)=>{requested++;assert.equal(url,RESEARCH_SOURCE);assert.equal(options.credentials,"omit");assert.equal(options.redirect,"error");return {ok:true,text:async()=>JSON.stringify(research)}};
+await Promise.all([loadResearch(fake),loadResearch(fake)]);assert.equal(requested,1);
+await loadResearch(fake);assert.equal(requested,2);
+await assert.rejects(loadResearch(async()=>({ok:false})));
+await loadResearch(fake);assert.equal(requested,3);
+console.log("PASS research evidence, public schema parity and fetch boundaries");

@@ -1,5 +1,6 @@
 import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed} from "./core.mjs";
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
+import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
@@ -48,11 +49,39 @@ function appendCompare(node,intent,rows){
  }
  node.append(el("small","기존 비교 화면에서 자료 보유 여부와 현재 인증 권한을 확인합니다. 이 대화에서는 조사 수치를 읽거나 계산하지 않아요."));
 }
+function researchMenu(node){
+ node.append(el("p","연도별 조사 결과와 잠정적인 학교 단위 비교를 구분해서 살펴보세요. 4개년 동등성이 확정되었다는 뜻은 아니에요."));
+ for(const [label,q] of [[2023,"2023년 교직문화 연구"],[2024,"2024년 교직문화 연구"],[2025,"2025년 교직문화 연구"],[2026,"2026년 교직문화 연구"],["변화(잠정)","교직문화 변화 연구"]]){
+  const b=el("button",String(label)+" 보기");b.type="button";b.addEventListener("click",()=>void ask(q));node.append(b);
+ }
+}
+function renderResearch(node,result){
+ node.replaceChildren(el("p",result.scope),el("small","기록 확인일: "+result.asOf+" · 공개 연구 이야기"));
+ for(const item of result.cards){
+  const card=el("article",undefined,"research-card");
+  card.append(el("h3",item.title),el("p",item.summary),el("p",item.stat.label+" · "+item.stat.value+item.stat.unit));
+  const e=item.evidence;
+  card.append(el("small",e.kind+" · "+e.period),el("small","표본: "+e.sample),el("small","출처: "+e.source+" · "+e.analysisId));
+  const details=el("details");details.append(el("summary","방법과 해석의 한계"),el("p",e.method));
+  const ul=el("ul");for(const limit of e.limitations)ul.append(el("li",limit));details.append(ul);card.append(details);node.append(card);
+ }
+ const source=el("a","공개 연구 근거 데이터");source.href=RESEARCH_SOURCE;node.append(source);
+ const overview=el("a","기존 조사 연구 안내");overview.href="../../research.html";node.append(overview);
+ node.append(el("small","자발적 조사 자료이며 개별 학교의 결과나 교사 전체를 대표하지 않습니다. 연도별 문항·표본의 차이를 고려하세요."));
+}
 async function ask(raw){
  if(pending)return;
- const q=String(raw).trim(),intent=parseNatural(q)??classify(q);
+ const q=String(raw).trim(),intent=researchIntent(q)??parseNatural(q)??classify(q);
  if(intent.kind==="empty"||intent.kind==="long")return;
  append("user",q);question.value="";
+ if(intent.kind==="researchMenu"){researchMenu(append("assistant","어떤 연구 기록을 읽을까요?"));return}
+ if(intent.kind==="research"){
+  const id=epoch;busy(true);const node=append("assistant","공개 연구 자료를 확인하고 있어요.");
+  try{const data=await loadResearch();if(id===epoch)renderResearch(node,researchCards(data,intent.year))}
+  catch{if(id===epoch)node.replaceChildren(el("p","공개 연구 자료를 확인하지 못했어요. 수치를 추정하지 않을게요."),routeLink("research"))}
+  finally{if(id===epoch)busy(false)}
+  return;
+ }
  if(intent.kind==="lookup"||intent.kind==="compareSchools"){
   const id=epoch;busy(true);const node=append("assistant","공개 학교 명부를 확인하고 있어요.");
   try{
