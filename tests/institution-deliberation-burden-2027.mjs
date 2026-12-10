@@ -19,7 +19,11 @@ function runChecks(build,validate){
  ["pilot coerced response",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.costGuard="mandatory"],
  ["pilot item omitted",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.draftItems.pop()],
  ["pilot child changed",x=>x.improvementPlan.deliberativePlan.participationEvaluation.burdenCheck.pilot.observedValidity=true],
- ["pilot source missing",x=>delete x.numericProvenance.catalog.PS11]
+ ["pilot source missing",x=>delete x.numericProvenance.catalog.PS11],
+ ["cognitive source missing",x=>delete x.numericProvenance.catalog.PS12],
+ ["cognitive invented sample",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.cognitiveProtocol.observedSample=1],
+ ["cognitive omitted probe",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.cognitiveProtocol.probes.pop()],
+ ["cognitive invented approval",x=>x.improvementPlan.deliberativePlan.participationEvaluation.burdenCheck.pilot.cognitiveProtocol.approvedVersion="approved"]
  ])check(reject(mutate),name);
  for(const level of ["school","office","province","ministry","national"]){const p=build(level).pilot;check(p.status==="proposal-not-validated"&&p.draftItems.length===2&&p.draftItems.every(x=>x.status==="draft-not-validated")&&p.observedCompletionTime===null&&p.observedPilotBurden===null&&p.observedValidity===null&&p.sourceRefs.includes("PS11"),"pilot "+level)}
  let invalid=false;try{build("toString")}catch(e){invalid=e.message==="DELIBERATION_BURDEN_SCOPE_INVALID"}check(invalid,"invalid level");

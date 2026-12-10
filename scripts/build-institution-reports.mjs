@@ -89,6 +89,7 @@ const improvementSources=[
 
 // Research justification of BAEGUINDEX itself, not diagnoses or proof of efficacy.
 const projectRationaleSources={
+"PS12":{"label":"CDC/NCHS CCQDER (2024), Cognitive Interviewing","url":"https://www.cdc.gov/nchs/ccqder/question-evaluation/cognitive-interviewing.html","dataset":"Cognitive Interviewing — characteristics, cognitive probes and analysis","version":"2024-04-16 발행 / 2026-12-10 웹 원문 대조","method":"목적표집 기반 질적 문항 평가, 이해·회상·판단·응답 과정 탐색 및 응답자 간 해석 비교. 방법 지침이며 배구지수 연구의 표본·분자·분모·효과계수 미제공.","limit":"문항 오류 발견 목적이며 대표성 추정·인과 추정이 아님. 국내 학교 연구 또는 법적 기준이 아니며 현장 타당화와 보호 심사 필요."},
 "PS11":{"label":"UK Government Analysis Function, Data Quality Hub (2023), Questionnaire design guidance","url":"https://analysisfunction.civilservice.gov.uk/policy-store/questionnaire-design-guidance/","dataset":"Questionnaire design guidance — Respondent burden, Respondent Centred Design Framework, Discovery and Alpha phases","version":"2023-03-14 발행 / 2026-12-10 웹 원문 확인 / 현재 개정 검토 중이라는 페이지 안내 확인","method":"응답 빈도·시간·노력·민감 질문의 부담 및 인지·사용성 검사, 기존 문항 재사용과 필요하지 않은 질문 제거에 관한 공식 방법론 지침. 단일 실증 표본·분자·분모·효과계수 해당 없음.","limit":"국내 법적 의무나 학교별 실제 응답시간·타당성·개입효과의 근거 아님. 적용 문항은 배구지수의 미검증 초안이며 현장 검토·독립 타당화 필요."},
 "PS10":{"label":"OECD (2025), Results from TALIS 2024, The demands of teaching","url":"https://www.oecd.org/en/publications/2025/10/results-from-talis-2024_28fbde1d/full-report/the-demands-of-teaching_0e941e2f.html","dataset":"OECD TALIS 2018 and TALIS 2024 Databases, Figure 3.5 and Tables 3.17 and 3.8; lower secondary teacher survey","version":"2018·2024 조사 / 2025 발행 / 2026-12-10 원문 대조","method":"중학교 교원 자기보고 주간 행정업무 시간과 행정업무 스트레스 인식의 국가별 반복 횡단면 비교. 개별 표 유효 분자·분모 및 효과계수는 이번 확인 범위에서 미확보·미전재. 서로 다른 지표를 별도로 평가하는 방법론 참고.","limit":"행정업무 시간과 스트레스 변화는 반드시 일치하지 않음. 숙의 자체를 직접 측정한 연구가 아니며 한국 초등학교의 실측·배구지수의 인과효과·법적 의무 근거 아님."},
 "PS9":{"label":"OECD (2025), Results from TALIS 2024, Teacher leadership and autonomy","url":"https://www.oecd.org/en/publications/results-from-talis-2024_90df6235-en/full-report/teacher-leadership-and-autonomy_24a4b36d.html","dataset":"TALIS 2024 Database, Chapter 5, Tables 5.45, 5.49, 5.50, 5.52 and Figure 5.9; lower secondary teacher survey","version":"2024 조사 / 2025 발행 / 2026-12-10 OECD 원문 대조","method":"층화 2단계 확률표집 및 조사 가중치 기반 국제 교원·학교장 조사. 전체 TALIS 조사 규모 약 28만 교원·55개 교육체제(전체 조사 범위이며 아래 회귀의 유효 분모 아님; https://www.oecd.org/en/about/programmes/talis.html). 제5장 중학교 교원 자기보고 자료, 학교 의사결정 참여 기회 및 학교관리활동 소요시간과 직무만족도의 선형회귀 관계를 교원·학교 특성 조정 전후 비교. 표별 유효 분자·분모 및 계수는 본문에서 전재하지 않으며 이번 확인 범위에서 미확보. 분석 방법: https://www.oecd.org/en/publications/2025/10/results-from-talis-2024_28fbde1d/full-report/technical-notes-on-analyses-in-this-volume_286d707e.html","limit":"관찰연구의 관련성, 일부 체제의 비응답 편향 위험 및 국가·학교급 차이. 관리활동 시간은 일관된 만족도 관계가 없었으며 참여 기회와 업무시간을 같은 지표로 취급하지 않음. 국내 초등학교 실측, 계속근무의향, 배구지수의 효과 또는 법적 권한을 입증하지 않음."},
@@ -467,15 +468,31 @@ export function buildDeliberationFollowup(level,region,references){
 
 // Evaluation design is shared, but responsibilities and evidence are scope-specific.
 // All observations remain null. An absent evidence record is not a negative outcome.
+export function buildDeliberationCognitiveProtocol(level){
+ const roles={school:"독립 면담 담당자와 자발적 교직원",office:"학교 요청 시 독립 면담 지원 및 공통 오류 유형 확인",province:"다양한 학교 규모·지역·직무에서 문항 해석 차이 검토",ministry:"독립 평가기관 선정과 평가 결과 검토",national:"독립 기관의 재현성·대표성·비용 검토"};
+ if(!Object.hasOwn(roles,level))throw Error("DELIBERATION_COGNITIVE_SCOPE_INVALID");
+ return {schema:"beagu.deliberation-cognitive-protocol.v1",status:"proposal-not-validated",owner:roles[level],
+  sampling:"다양한 학교 규모·지역·직무와 협의 경험을 고려한 자발적 목적표집. 대표성 추정이나 학교 간 순위 산출 목적이 아님; 실제 모집 수·표본·기간 미제공",
+  probes:[
+   {id:"comprehension",question:"문항의 결정에 영향을 줄 기회와 업무 부담은 무엇을 뜻한다고 이해했습니까?",check:"발언 기회와 영향 기회를 구분하고 실제 채택 여부와 혼동하지 않는지 검토"},
+   {id:"recall",question:"어느 기간의 어떤 협의 경험을 떠올렸습니까?",check:"기간 경계·대상 사안·경험 없음의 해석 차이 검토"},
+   {id:"judgment",question:"어떤 경험을 근거로 판단했습니까?",check:"최근 사건의 과도한 영향, 보복 우려, 시간과 주관적 부담 혼동 검토"},
+   {id:"response",question:"선택한 응답 범주는 판단을 충분히 표현합니까?",check:"해당 없음·응답 거부·중립을 구분하고 답변 강요 금지"}
+  ],
+  decision:"문항별 해석 차이·회상 오류·판단·응답 범주 문제를 독립적으로 비교하고, 반증 사례를 보존하며 수정 후 재검토. 문항 또는 척도·기간이 바뀌면 판본을 구분하고 비교 가능성을 다시 확인",
+  privacy:"학교명·개인 식별정보·면담 원문·소수집단 결과를 공개 또는 상향 전송하지 않음. 안전한 비식별 오류 유형만 보호 심사 후 검토",
+  observedSample:null,observedError:null,observedValidity:null,approvedVersion:null,sourceRefs:["PS11","PS12","E"]};
+}
+
 export function buildDeliberationBurdenCheck(level){
  const owners={school:"학교 교직원 협의체와 독립 검토 담당",office:"교육지원청 지원 담당",province:"교육청 정책·인력·예산 담당",ministry:"교육부와 독립 평가기관",national:"독립 평가기관과 교육행정·교직원 대표"};
  if(!Object.hasOwn(owners,level))throw Error("DELIBERATION_BURDEN_SCOPE_INVALID");
- const sourceRefs=["E","DD4","PS9","PS10","PS11"];
+ const sourceRefs=["E","DD4","PS9","PS10","PS11","PS12"];
  const common={periodStart:null,periodEnd:null,sourceRevision:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",sourceRefs};
  const measures=[
  {id:"gross-time",label:"숙의 관련 업무시간",numerator:"사전 정의한 숙의 관련 준비·협의·기록·후속조치에 실제 사용한 비중복 인분 합계",denominator:"해당 기간의 완전한 자발적 기록을 제공한 교직원-주 수",unit:"분/교직원-주",formula:"분자/분모",guard:"동시에 수행한 업무는 중복 합산하지 않고, 휴직·기록 누락·미참여를 시간 없음으로 치환하지 않음"},
  {id:"displaced-time",label:"기존 업무 대체시간",numerator:"숙의 도입과 함께 실제 폐지·간소화된 기존 업무에서 비교 가능한 기록으로 확인한 절감 인분 합계",denominator:"동일 기간·동일 정의로 숙의시간과 절감시간 모두 검증된 교직원-주 수",unit:"분/교직원-주",formula:"분자/분모",guard:"예상 절감·계획만으로 계산 금지; 숙의시간 전체 표본과 분모가 다르면 직접 차감하지 않음"},
- {id:"influence",label:"실질적인 결정 영향 기회 인식",numerator:"결정 전 의견 제시와 근거 검토·결정에 영향을 줄 실질적 기회가 있었다는 사전 정의 긍정 범주의 유효 응답 수",denominator:"같은 문항·척도·기간의 자발적 유효 응답 수",unit:"%",formula:"분자/분모×100",guard:"회의 횟수·채택률·전원 동의로 대체하지 않으며 실제 법적 권한이나 객관적 영향력 실측으로 해석하지 않음"},
+ {id:"influence",label:"실질적인 결정 영향 기회 인식",numerator:"결정 전에 해당 결정에 영향을 줄 실질적 기회가 있었다고 인식한 사전 정의 긍정 범주의 유효 응답 수",denominator:"같은 문항·척도·기간의 자발적 유효 응답 수",unit:"%",formula:"분자/분모×100",guard:"단순 발언 기회·회의 횟수·채택률·전원 동의로 대체하지 않으며 실제 법적 권한이나 객관적 영향력 실측으로 해석하지 않음"},
  {id:"perceived-burden",label:"숙의로 인한 부담 증가 인식",numerator:"숙의 절차로 업무 부담이 늘었다는 사전 정의 긍정 범주의 유효 응답 수",denominator:"같은 부담 문항·척도·기간의 자발적 유효 응답 수",unit:"%",formula:"분자/분모×100",guard:"시간과 주관적 부담을 구분하고 영향 기회 문항의 응답자와 동일하다고 가정하지 않음"}
  ].map(m=>({...m,...common}));
  const followup={baseline:"사전 합의한 동일 길이·유사 학사 일정의 도입 전후 기간을 비교; 학교별 실제 자료가 없으면 보류",netTime:"검증된 동일 교직원-주 집단에서 도입 후 숙의 관련 시간과 도입 전 해당 시간의 차이를 계산하고 실제 대체시간을 차감; 집단·기간·정의가 다르면 보류. 단순 전후 변화는 인과효과 아님",decision:"부담 증가 또는 실질적 영향 기회·이견 안전감·이행의 미개선이 확인되면 협의의 의제·범위·방법·시간 배분을 재검토하고 기존 불필요한 업무를 감축. 서로 상반되는 지표도 별도 보존",aggregation:"학교별 승인된 동일 정의·기간의 안전한 비식별 분자·분모만 고유 학교코드로 중복 없이 상향 검토; 개인 기록 전송·비율 단순 평균·미측정의 0 치환 금지",observedNetTime:null,observedEffect:null};
@@ -493,16 +510,19 @@ export function buildDeliberationBurdenCheck(level){
   existingRecords:"기존의 적법하고 비식별화된 업무·협의 기록을 우선 사용하되 개인별 시간 추정 또는 회의시간×참석자 수를 실제 개인-주 기록으로 간주하지 않음",
   optionalTimeSample:"기존 근거가 부족하면 자발적 제한 기간의 간소한 시간기록을 시범적으로 검토; 동일 정의·기간의 비교 가능성 및 중복 기록 여부를 먼저 검증. 상시 일지나 출석·업무 감시 요구 금지",
   draftItems:[
-   {id:"influence",text:"해당 기간 숙의 과정에서 결정 전에 의견을 제시하고 결정에 영향을 줄 실질적인 기회가 있었습니까?",scale:"사전 검증된 동일 순서형 척도; 해당 없음·응답하지 않음 별도",status:"draft-not-validated"},
+   {id:"influence",text:"해당 기간 학교의 협의 과정에서 결정에 영향을 줄 실질적인 기회가 있었습니까?",scale:"사전 검증된 동일 순서형 척도; 해당 없음·응답하지 않음 별도",status:"draft-not-validated"},
    {id:"perceived-burden",text:"해당 기간 숙의 과정으로 인해 업무 부담이 늘었다고 느꼈습니까?",scale:"사전 검증된 동일 순서형 척도; 해당 없음·응답하지 않음 별도",status:"draft-not-validated"}
   ],
   testing:"실제 조사 전 자발적 인지면담·사용성 검사로 문항 이해, 회상 기간, 응답 척도와 부담을 점검하고 불필요한 문항·중복 연락을 줄임. 별도 보호 심사 및 독립 타당화 전 공개 수치 산출 금지",
   costGuard:"측정 자체의 소요시간과 불편은 숙의 운영시간과 구분; 시범 검토에서 부담·누락·중복이 확인되면 문항이나 기록 요구를 줄이고 필요성이 입증되지 않으면 중단. 응답·불참·중단에 인사상 불이익 금지",
   privacy:"응답 및 개인 시간기록은 공개·상향 전송하지 않음; 적법한 내부 보관과 폐기 기준을 사전 확인. 충분한 보호와 승인 확인 전 학교별 공개 수치는 보류",
+  cognitiveProtocol:buildDeliberationCognitiveProtocol(level),
   observedCompletionTime:null,observedPilotBurden:null,observedValidity:null,sourceRefs
  };
  entries.push({id:"burden-check-lightweight-pilot",kind:"proposal",sourceRefs,text:"저부담 측정 시범 제안 — "+pilot.role+". "+pilot.existingRecords+". "+pilot.optionalTimeSample+". "+pilot.testing+". "+pilot.costGuard+". "+pilot.privacy+". 소요시간·시범 부담·타당성 실측 미제공."},
  {id:"burden-check-draft-items",kind:"proposal",sourceRefs,text:"인지·사용성 검토용 미검증 문항 초안 — "+pilot.draftItems.map(x=>x.text+" ("+x.scale+")").join(" / ")+". 자발적 참여, 미응답과 해당 없음은 유효 응답에서 제외하고 긍정·부정으로 치환하지 않음. 기존 검증 문항과 중복되면 재사용 검토; 실제 시행·표본·분자·분모·결과 미제공."});
+ const cognitive=pilot.cognitiveProtocol;
+ entries.push({id:"burden-check-cognitive-protocol",kind:"proposal",sourceRefs,text:"독립 문항 타당화 준비 — 담당: "+cognitive.owner+". "+cognitive.sampling+". "+cognitive.probes.map(p=>p.question+" "+p.check).join(" / ")+". "+cognitive.decision+". "+cognitive.privacy+". 실제 표본·오류·타당성·승인 판본 미제공."});
  return {schema:"beagu.deliberation-burden-check.v1",level,owner:owners[level],status:"proposal-unmeasured",measures,followup,pilot,entries,sourceRefs};
 }
 
