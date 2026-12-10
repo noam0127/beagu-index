@@ -1,0 +1,39 @@
+'use strict';
+// #596 HOLD: current name/region lookup is evidence triage, never a historical identity join.
+// No absent code is classified as closed without separate dated official evidence.
+const id=x=>typeof x==='string'&&/^[A-Z0-9]{7}$/.test(x);
+const code=x=>typeof x==='string'&&/^S[0-9]{9}$/.test(x);
+const label=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=200;
+const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const keys=(x,ks)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
+const categories=['NO_NAME_REGION_CANDIDATE','MULTIPLE_NAME_REGION_CANDIDATES','ONE_CANDIDATE_NO_PROFILE','ONE_CANDIDATE_DIFFERENT_PROFILE'];
+function auditHistoricalUnmatched({historical_year,current_year,source_sha256,expected_count,historical_rows,lookup_rows}={}){
+ if(!Number.isSafeInteger(historical_year)||historical_year<2023||!Number.isSafeInteger(current_year)||current_year<=historical_year||!Array.isArray(source_sha256)||source_sha256.length!==2||!source_sha256.every(sha)||new Set(source_sha256).size!==2||!Number.isSafeInteger(expected_count)||expected_count<1||!Array.isArray(historical_rows)||historical_rows.length!==expected_count||!Array.isArray(lookup_rows))throw Error('INVALID_UNMATCHED_EVIDENCE');
+ const map=new Map(),seenCandidates=new Map(),by_category=Object.fromEntries(categories.map(k=>[k,0]));let shared_candidate_ids=0;
+ for(const h of historical_rows){
+  if(!keys(h,['code','name','historical_province','historical_office','current_region_candidate'])||!code(h.code)||map.has(h.code)||![h.name,h.historical_province,h.historical_office,h.current_region_candidate].every(label))throw Error('INVALID_HISTORICAL_UNMATCHED_ROW');
+  map.set(h.code,{historical:Object.freeze({...h}),candidates:[],nullRow:false});
+ }
+ for(const row of lookup_rows){
+  if(!keys(row,['historical_code','same_code_present','school_id','school_name','sido','status','current_profile_code'])||!map.has(row.historical_code)||row.same_code_present!==false)throw Error('INVALID_UNMATCHED_LOOKUP_ROW');
+  const g=map.get(row.historical_code),h=g.historical;
+  if(row.school_id===null){
+   if(g.nullRow||g.candidates.length||[row.school_name,row.sido,row.status,row.current_profile_code].some(v=>v!==null))throw Error('INVALID_NO_CANDIDATE_ROW');
+   g.nullRow=true;continue;
+  }
+  if(g.nullRow||!id(row.school_id)||row.school_name!==h.name||row.sido!==h.current_region_candidate||!label(row.status)||(row.current_profile_code!==null&&(!code(row.current_profile_code)||row.current_profile_code===h.code))||g.candidates.some(x=>x.school_id===row.school_id))throw Error('INVALID_NAME_REGION_CANDIDATE');
+  g.candidates.push(Object.freeze({school_id:row.school_id,current_status:row.status,current_profile_code:row.current_profile_code}));
+  if(!seenCandidates.has(row.school_id))seenCandidates.set(row.school_id,new Set());
+  seenCandidates.get(row.school_id).add(h.code);
+ }
+ for(const ids of seenCandidates.values())if(ids.size>1)shared_candidate_ids++;
+ const results=new Map();
+ for(const [c,g] of map){
+  if(!g.nullRow&&!g.candidates.length)throw Error('INCOMPLETE_LOOKUP_COVERAGE');
+  const category=!g.candidates.length?categories[0]:g.candidates.length>1?categories[1]:g.candidates[0].current_profile_code===null?categories[2]:categories[3];
+  by_category[category]++;
+  results.set(c,Object.freeze({historical:g.historical,category,candidates:Object.freeze([...g.candidates]),historical_school_preserved:true,identity_verified:false,closure_verified:false,comparison_enabled:false}));
+ }
+ return Object.freeze({summary:Object.freeze({historical_year,current_year,source_sha256:Object.freeze([...source_sha256]),historical_unmatched_count:map.size,by_category:Object.freeze(by_category),shared_candidate_ids,source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'NAME_REGION_EVIDENCE_ONLY'}),lookup:c=>results.get(c)??null});
+}
+module.exports={auditHistoricalUnmatched};

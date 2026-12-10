@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {auditHistoricalUnmatched:audit}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+const code=n=>'S'+String(n).padStart(9,'0'),id=n=>String(n).padStart(7,'0'),clone=x=>JSON.parse(JSON.stringify(x));
+const h=(n,name)=>({code:code(n),name,historical_province:'과거교육청',historical_office:'과거지원청',current_region_candidate:'현재시도'});
+const none=n=>({historical_code:code(n),same_code_present:false,school_id:null,school_name:null,sido:null,status:null,current_profile_code:null});
+const c=(n,name,sid,profile=null)=>({...none(n),school_id:id(sid),school_name:name,sido:'현재시도',status:'운영',current_profile_code:profile});
+const f={historical_year:2024,current_year:2026,source_sha256:['a'.repeat(64),'b'.repeat(64)],expected_count:5,historical_rows:[h(1,'분교'),h(2,'동명이교'),h(3,'남은학교'),h(4,'다른코드'),h(5,'남은학교')],lookup_rows:[none(1),c(2,'동명이교',2),c(2,'동명이교',3),c(3,'남은학교',4),c(4,'다른코드',5,code(9)),c(5,'남은학교',4)]};
+const a=audit(f),s=a.summary;
+assert.equal(s.historical_unmatched_count,5);
+assert.deepEqual(s.by_category,{NO_NAME_REGION_CANDIDATE:1,MULTIPLE_NAME_REGION_CANDIDATES:1,ONE_CANDIDATE_NO_PROFILE:2,ONE_CANDIDATE_DIFFERENT_PROFILE:1});
+assert.equal(s.shared_candidate_ids,1);
+for(const key of ['source_authenticated','historical_scope_verified','comparison_enabled','production_ready'])assert.equal(s[key],false);
+for(const row of f.historical_rows){
+ const x=a.lookup(row.code);assert.equal(x.historical_school_preserved,true);assert.equal(x.historical.historical_office,'과거지원청');
+ assert.equal(x.identity_verified,false);assert.equal(x.closure_verified,false);assert.equal(x.comparison_enabled,false);
+}
+assert.equal(a.lookup(code(1)).candidates.length,0);
+assert.equal(a.lookup(code(2)).candidates.length,2);
+assert.equal(a.lookup(code(4)).candidates[0].current_profile_code,code(9));assert.equal(a.lookup(code(8)),null);
+function bad(change,re){const x=clone(f);change(x);assert.throws(()=>audit(x),re);}
+bad(x=>x.expected_count=6,/INVALID_UNMATCHED_EVIDENCE/);
+bad(x=>x.source_sha256[1]=x.source_sha256[0],/INVALID_UNMATCHED_EVIDENCE/);
+bad(x=>x.historical_rows[1].code=code(1),/INVALID_HISTORICAL_UNMATCHED_ROW/);
+bad(x=>x.historical_rows[1].historical_office='',/INVALID_HISTORICAL_UNMATCHED_ROW/);
+bad(x=>x.historical_rows[1].protected_values=[],/INVALID_HISTORICAL_UNMATCHED_ROW/);
+bad(x=>x.lookup_rows[0].same_code_present=true,/INVALID_UNMATCHED_LOOKUP_ROW/);
+bad(x=>x.lookup_rows[0].same_code_present=null,/INVALID_UNMATCHED_LOOKUP_ROW/);
+bad(x=>x.lookup_rows[0].historical_code=code(8),/INVALID_UNMATCHED_LOOKUP_ROW/);
+bad(x=>x.lookup_rows[0].status='폐교',/INVALID_NO_CANDIDATE_ROW/);
+bad(x=>x.lookup_rows.push(none(1)),/INVALID_NO_CANDIDATE_ROW/);
+bad(x=>x.lookup_rows.push(c(1,'분교',9)),/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows[1].school_name='다른학교',/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows[1].sido='다른지역',/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows[1].current_profile_code=code(2),/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows[1].school_id='bad',/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows[2].school_id=id(2),/INVALID_NAME_REGION_CANDIDATE/);
+bad(x=>x.lookup_rows.pop(),/INCOMPLETE_LOOKUP_COVERAGE/);
+const changed=clone(f),frozen=audit(changed);changed.historical_rows[0].historical_office='현재지원청';changed.lookup_rows[1].status='폐교';assert.equal(frozen.lookup(code(1)).historical.historical_office,'과거지원청');assert.equal(frozen.lookup(code(2)).candidates[0].current_status,'운영');
+assert.throws(()=>{frozen.summary.by_category.NO_NAME_REGION_CANDIDATE=0;},TypeError);
+console.log('PASS #596 unmatched historical evidence coverage, name-region ambiguity, no closure/identity promotion, history preserved');
