@@ -156,6 +156,8 @@ function setView(kind){
 function stop(){io?.unobserve(sentinel);if(frame!==null){root.cancelAnimationFrame(frame);frame=null;}}
 function arm(){stop();if(!io||more.hidden||busy||!input||host.hidden||legacyMode||route())return;const n=seq;frame=root.requestAnimationFrame(()=>{frame=null;if(n===seq&&!more.hidden&&!host.hidden&&!route()&&!legacyMode)io.observe(sentinel);});}
 function clearState(){
+ // Hide the external school list synchronously when a detail session is invalidated.
+ if(route()&&visible())setView('loading');
  seq++;controller?.abort();controller=null;stop();busy=false;level=0;activeToken='';input=null;data=null;rows=[];view=[];cursor=0;seen.clear();grid.replaceChildren();filters.replaceChildren();closeSuggestions();more.hidden=true;header.replaceChildren();tail.replaceChildren();aggregate.replaceChildren();
 }
 function remember(){

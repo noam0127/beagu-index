@@ -101,7 +101,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero4'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero5'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -133,3 +133,6 @@ check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scro
 check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
 check(read('search-lv1.html').includes('js/level-search.js?v=20261210-region-detail-scroll1'),'authenticated script cache updated');
 console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');
+
+check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');
+console.log('PASS synchronous detail invalidation: '+n+' total assertions');

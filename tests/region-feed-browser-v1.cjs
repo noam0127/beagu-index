@@ -64,6 +64,12 @@ module.exports=async function regionFeedBrowser(browser){
    await chips.nth(1).click();assert.equal(await grid.locator('.region-feed-card').count(),4);assert.equal(await grid.locator('.region-feed-score').count(),4);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.ok((await grid.locator('.region-feed-card-title').allTextContents()).every(x=>x.endsWith(' 전체')));
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
+   const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
+   assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
+   assert.equal(await page.locator('.region-card-motto').count(),0);
+   await nationalTabs.nth(2).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
+   if(tier===2){assert.equal(await page.locator('.region-analysis-metric').count(),5);assert.equal(await page.locator('.region-analysis-reference').count(),0,'national analysis has no self-comparison');}
+   await nationalTabs.first().click();assert.equal(await page.locator('.region-detail-school-list').isVisible(),true);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
    await chips.first().click();const query=feed.locator('[data-region-query]');await query.fill('강');
    assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),true);
@@ -119,7 +125,10 @@ module.exports=async function regionFeedBrowser(browser){
     const toggle=page.locator('.region-detail-similar-button');
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
     assert.equal(await page.locator('.region-detail-similar-grid .region-feed-card').count(),4);
-    await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));});
+    const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.getElementById('results').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
+    assert.equal(immediateDetail.view,'loading','detail invalidation sets loading before async refresh');
+    assert.equal(immediateDetail.schoolsVisible,false,'old external school list hidden immediately');
+    assert.doesNotMatch(immediateDetail.header+immediateDetail.tail,/40%/,'old protected score removed immediately');
     await page.locator('.region-detail-tail').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
     assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.equal(await page.locator('.region-analysis-grid').count(),0,'analysis removed after logout');assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
    }
