@@ -286,6 +286,16 @@ function hallTrophy(link,award,isPublic=false){
  item.append(art,el("strong","honor-award-name",core.labels[award.key]||award.label),el("span","honor-award-condition","전국 TOP10"),el("span","honor-award-condition honor-award-rank",award.rank+"위"));
  return item;
 }
+// An empty verified public TOP10 is an invitation to play, not an error state.
+function showEmptyTrophyCTA(note,id){
+ if(!core.idOK(id))return;
+ note.replaceChildren();note.hidden=false;
+ note.append(el("span","honor-empty-trophy-message","획득한 게임 트로피 없음"));
+ const link=el("a","honor-empty-trophy-cta","🏆 트로피 받으러 가기");
+ link.href="teacher-volleyball.html?school_id="+encodeURIComponent(id);
+ link.setAttribute("aria-label","선택한 학교로 선생님배구 게임에 참여해 트로피 받으러 가기");
+ note.append(link);
+}
 // The official game TOP10 snapshot is already public; no honor_hall session or survey data is used.
 let publicHallRankLoader=null;
 function mountPublicHallTrophies(awards,note,id,ticket){
@@ -304,7 +314,8 @@ function mountPublicHallTrophies(awards,note,id,ticket){
   }
   awards.querySelectorAll(":scope > .honor-selected-trophies").forEach(n=>n.remove());
   if(g.childNodes.length)awards.append(g);
-  note.textContent=g.childNodes.length?"":"획득한 게임 트로피 없음";note.hidden=!!g.childNodes.length;
+  if(g.childNodes.length){note.replaceChildren();note.hidden=true;}
+  else showEmptyTrophyCTA(note,id);
  }).catch(()=>{if(current()){note.hidden=false;note.textContent="공개 게임 순위 자료 확인 불가";}});
 }
 function setHallStatus(state,refresh=true){
