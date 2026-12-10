@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.22",
-  "name": "가볍게 만나는 코트",
-  "summary": "가볍게 만나는 코트 · 학교찾기 오늘의 학교 삭제 · 추천 태그 한 줄 · 규모·이름·교직문화 간결 표기 · 추천 카드 2023~2025 평균만 표시 · 기존 검색과 레벨 권한 유지",
-  "branch": "release/central-school-feed-refine-v13422",
+  "version": "v1.34.23",
+  "name": "넓게 펼치는 코트",
+  "summary": "넓게 펼치는 코트 · 학교 상세 1:1·기본정보 통합 · 5학교 전체폭 비교 · 지역 탐색 필터와 공개 평균 · 참여통계 1500px·핵심연구 분리 · 챌린지 인증샷 PNG 저장·이미지 복사",
+  "branch": "release/central-desktop-refine-v13423",
   "baseline": {
-    "version": "v1.34.21",
-    "sha": "361d0e2095437ae21f9cdfcd9f5db42344eb6216"
+    "version": "v1.34.22",
+    "sha": "2283263deec6e245adaee1b0c9c903784dafe726"
   },
-  "scope_type": "school-personal-feed-ui",
+  "scope_type": "desktop-workspace-refinement",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

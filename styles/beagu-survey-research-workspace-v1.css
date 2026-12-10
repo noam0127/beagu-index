@@ -1,0 +1,295 @@
+/* DEV-0656 · 이야기를 넓게 펼치는 코트.
+   Desktop participation dashboard + independent historical research reader.
+   All aggregate data, authentication, links and disclosure states are unchanged. */
+
+.beagu-page-survey #tc-research-section[hidden] { display:none!important; }
+.beagu-page-survey #tc-history-archive .tc-ha-tabs {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.beagu-page-survey #tc-research-section {
+  scroll-margin-top:92px;
+  min-width:0;
+}
+.beagu-page-survey .tc-research-section-heading {
+  display:flex;
+  align-items:start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px 26px;
+  margin-bottom:20px;
+}
+.beagu-page-survey .tc-research-section-heading > div {
+  flex:1 1 420px;
+  min-width:0;
+}
+.beagu-page-survey #tc-research-title {
+  margin:4px 0 6px;
+  line-height:1.4;
+}
+.beagu-page-survey #tc-research-section .tc-research-lead {
+  margin:0;
+  max-width:80ch;
+  font-size:14px;
+  line-height:1.75;
+  color:#52647d;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.beagu-page-survey .tc-research-method-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:9px 14px;
+  border:1px solid #c7d8f1;
+  border-radius:10px;
+  color:#2658af;
+  background:#f3f7ff;
+  text-decoration:none;
+  font-weight:750;
+  font-size:13px;
+  white-space:normal;
+  word-break:keep-all;
+}
+.beagu-page-survey .tc-research-method-link:hover {
+  background:#e5eeff;
+  border-color:#8fb2e5;
+}
+.beagu-page-survey .tc-research-method-link:focus-visible {
+  outline:3px solid #6088d6;
+  outline-offset:3px;
+}
+.beagu-page-survey .tc-research-content {
+  min-width:0;
+  display:grid;
+  gap:17px;
+}
+.beagu-page-survey #tc-research-section .tc-rs-heading {
+  margin:0;
+  font-size:18px;
+  line-height:1.6;
+  letter-spacing:-.035em;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+
+@media (min-width:1100px) {
+  /* Actual desktop width, rather than a narrow mobile-column wrapper. */
+  body.beagu-page-survey .survey-shell {
+    box-sizing:border-box;
+    max-width:none;
+    width:min(1500px,calc(100% - 48px));
+    margin-inline:auto;
+    padding:26px 0 72px;
+  }
+  body.beagu-page-survey .survey-panel {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    padding:clamp(22px,2.3vw,36px);
+    border-radius:24px;
+  }
+  body.beagu-page-survey .tc-hero {
+    grid-template-columns:minmax(0,1fr) minmax(290px,385px);
+    column-gap:clamp(25px,5vw,72px);
+    padding:clamp(24px,3vw,42px);
+    border-radius:22px;
+  }
+  body.beagu-page-survey .tc-hero > #tc-title {
+    font-size:clamp(30px,3vw,43px);
+    line-height:1.26;
+  }
+  body.beagu-page-survey #tc-dashboard {
+    gap:18px;
+    margin-top:20px;
+  }
+  body.beagu-page-survey #tc-dashboard > :is(.tc-collective-section,.tc-promise-section) {
+    min-height:225px;
+    box-sizing:border-box;
+    padding:26px 31px;
+  }
+  body.beagu-page-survey #tc-dashboard[data-tier="2"] > :is(.tc-collective-section,.tc-promise-section) {
+    padding:26px 31px;
+  }
+  body.beagu-page-survey #tc-dashboard > .tc-regions-section,
+  body.beagu-page-survey #tc-dashboard[data-tier="2"] > .tc-regions-section {
+    padding:29px 31px 31px;
+    border-radius:20px;
+  }
+  body.beagu-page-survey #tc-region-map .tc-map-layout {
+    grid-template-columns:minmax(350px,.93fr) minmax(420px,1.07fr);
+    gap:20px;
+  }
+  body.beagu-page-survey #tc-region-map .tc-map-stage {
+    position:sticky;
+    top:82px;
+    min-width:0;
+    padding:16px;
+  }
+  body.beagu-page-survey #tc-region-map .tc-map-svg {
+    max-height:510px;
+  }
+  body.beagu-page-survey #tc-region-map .tc-map-side {
+    min-width:0;
+    gap:14px;
+  }
+  body.beagu-page-survey #tc-region-map .tc-map-side > .tc-map-card {
+    min-width:0;
+    box-sizing:border-box;
+  }
+  body.beagu-page-survey #tc-region-map .tc-story-list {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    align-items:start;
+  }
+  body.beagu-page-survey #tc-region-map .tc-story-item {
+    min-width:0;
+  }
+  body.beagu-page-survey .tc-deadline {
+    margin:18px 0 22px;
+  }
+
+  /* History is now only participation history, not research. */
+  body.beagu-page-survey .tc-section[aria-labelledby="tc-history"] {
+    padding:26px 30px 30px;
+    border-radius:19px;
+    background:#fafcff;
+  }
+  body.beagu-page-survey #tc-history-archive .tc-ha-tabs {
+    max-width:650px;
+    gap:7px;
+    border:1px solid #dae5f3;
+  }
+  body.beagu-page-survey #tc-ha-content {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+    align-items:start;
+  }
+  body.beagu-page-survey #tc-ha-content > :is(h3,p,.tc-ha-filter) {
+    grid-column:1/-1;
+    min-width:0;
+  }
+  body.beagu-page-survey #tc-ha-content > .tc-ha-card {
+    box-sizing:border-box;
+    height:100%;
+    min-width:0;
+    margin:0;
+    padding:20px;
+  }
+  body.beagu-page-survey #tc-ha-content[data-view="repeat"] {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  body.beagu-page-survey #tc-ha-content[data-view="region"] > .tc-ha-card {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 22px;
+  }
+  body.beagu-page-survey #tc-ha-content[data-view="region"] .tc-ha-card > .tc-note {
+    grid-column:1/-1;
+  }
+
+  /* Research has independent visual hierarchy and genuinely wider cards. */
+  body.beagu-page-survey #tc-research-section {
+    margin-top:26px;
+    margin-bottom:22px;
+    padding:clamp(27px,3vw,43px);
+    border:1px solid #d9e2f1;
+    border-radius:22px;
+    background:linear-gradient(180deg,#f5f8ff 0%,#fff 44%);
+    box-shadow:0 10px 32px rgba(25,50,97,.045);
+  }
+  body.beagu-page-survey #tc-research-title {
+    font-size:clamp(23px,2.2vw,31px);
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-choices {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-choice {
+    min-height:110px;
+    padding:22px 25px;
+    background:#fff;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-choice[aria-pressed="true"] {
+    background:#3458c8;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-years {
+    max-width:720px;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:start;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-card {
+    box-sizing:border-box;
+    min-width:0;
+    height:100%;
+    padding:22px;
+    border-radius:17px;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-card .tc-rs-card-title {
+    font-size:17px;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-legacy {
+    margin-top:15px;
+    padding-top:7px;
+    border-top:1px solid #dce5f1;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-legacy-body {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    align-items:start;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-legacy-body > :is(h3,p) {
+    grid-column:1/-1;
+  }
+  body.beagu-page-survey #tc-research-section .tc-rs-legacy-body > .tc-ha-card {
+    box-sizing:border-box;
+    min-width:0;
+    height:100%;
+    padding:18px;
+  }
+}
+
+@media (min-width:1520px) {
+  body.beagu-page-survey #tc-research-section .tc-rs-cards {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media (min-width:1100px) and (max-width:1230px) {
+  body.beagu-page-survey #tc-region-map .tc-map-layout {
+    grid-template-columns:minmax(300px,.9fr) minmax(360px,1.1fr);
+  }
+  body.beagu-page-survey #tc-region-map .tc-story-list {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media (max-width:1099px) {
+  body.beagu-page-survey #tc-research-section {
+    margin-top:20px;
+    padding:22px 0;
+  }
+}
+@media (max-width:480px) {
+  body.beagu-page-survey #tc-research-section {
+    padding:18px 0;
+  }
+  body.beagu-page-survey .tc-research-section-heading {
+    gap:10px;
+  }
+  body.beagu-page-survey #tc-research-title {
+    font-size:20px;
+  }
+  body.beagu-page-survey #tc-history-archive .tc-ha-tabs {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  body.beagu-page-survey #tc-history-archive .tc-ha-tabs button {
+    padding-inline:4px;
+    font-size:12px;
+  }
+}
