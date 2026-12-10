@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.22",
-  "name": "가볍게 만나는 코트",
-  "summary": "가볍게 만나는 코트 · 학교찾기 오늘의 학교 삭제 · 추천 태그 한 줄 · 규모·이름·교직문화 간결 표기 · 추천 카드 2023~2025 평균만 표시 · 기존 검색과 레벨 권한 유지",
-  "branch": "release/central-school-feed-refine-v13422",
+  "version": "v1.34.23",
+  "name": "함께 남기는 인증샷",
+  "summary": "함께 남기는 인증샷 · 챌린지 인증샷 버튼 한 번에 PNG 다운로드·이미지 클립보드 복사 · 팝업·모자이크 제거 · 참여순번·동료 훈장 정렬 · 기존 개인정보·인증 보호 유지",
+  "branch": "release/central-challenge-shot-v13423",
   "baseline": {
-    "version": "v1.34.21",
-    "sha": "361d0e2095437ae21f9cdfcd9f5db42344eb6216"
+    "version": "v1.34.22",
+    "sha": "2283263deec6e245adaee1b0c9c903784dafe726"
   },
-  "scope_type": "school-personal-feed-ui",
+  "scope_type": "challenge-certificate-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
