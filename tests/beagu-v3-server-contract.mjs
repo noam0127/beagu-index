@@ -16,6 +16,8 @@ auth={...auth,level:3};assert.equal((await make()(req,{})).code,"unauthorized");
 auth={...auth,level:2,expiresAt:now};assert.equal((await make()(req,{})).code,"unauthorized");
 auth={...auth,expiresAt:now+180000};let checks=0;
 assert.equal((await make({authorize:async()=>({...auth,revision:++checks===3?2:1})})(req,{})).code,"authorization_changed");
+checks=0;
+assert.equal((await make({authorize:async()=>({...auth,expiresAt:auth.expiresAt+(++checks===3?1:0)})})(req,{})).code,"authorization_changed");
 let selectedCalls=0;checks=0;
 assert.equal((await make({authorize:async()=>({...auth,level:++checks===2?0:2}),selectDouble:async()=>{selectedCalls++;return {ids:[]}}})(req,{})).code,"authorization_changed");assert.equal(selectedCalls,0);
 for(const output of [{ids:["invented"]},{ids:[]},{ids:["x"],text:"fabricated"},null])assert.equal((await make({selectDouble:async()=>output})(req,{})).code,"invalid_selection");
