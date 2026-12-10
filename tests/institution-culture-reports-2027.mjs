@@ -664,6 +664,24 @@ for(const level of ['school','office','province','ministry','national']){
   const r=JSON.parse(JSON.stringify(measureExample));mutate(r);assert.throws(()=>html(r),err);
  }
  for(const r of built.reports)assertDeliberationMetricPresentation(r);
+// #592: TALIS contrast is contextual evidence, never a school effect or meeting-count target.
+ for(const r of built.reports){
+  const entries=r.projectRationale.entries;
+  const sec=r.sections.find(s=>s.heading==='배구지수의 연구 정당성과 공개 책임');
+  for(const id of ['school-agency-contrasting-evidence','school-agency-burden-check']){
+   const e=entries.filter(x=>x.id===id);assert.equal(e.length,1);
+   const i=sec.body.indexOf(e[0].text);assert.ok(i>=0);
+   assert.ok(sec.provenance[i].sourceRefs.includes('PS9'));
+   assert.equal(e[0].kind,id.endsWith('evidence')?'research-reference':'proposal');
+  }
+  assert.ok(r.numericProvenance.catalog.PS9.method.includes('5.45')||r.numericProvenance.catalog.PS9.dataset.includes('5.45'));
+  assert.ok(r.numericProvenance.catalog.PS9.limit.includes('계속근무의향'));
+  const reason=r.deliberativePlan.metrics.find(m=>m.id==='reasons');
+  assert.ok(reason.numerator.includes('보류·이관 중간 통지 제외'));
+  assert.ok(reason.measurement.evidence.includes('최종 답변 분자에서 제외'));
+  assert.equal(reason.observedValue,null);
+ }
+
  const exampleHtml=html(measureExample);
  assert.ok(exampleHtml.includes('측정 실무 제안 접수 확인율')&&exampleHtml.includes('href="#source-DD4"')&&exampleHtml.includes('보고서 PDF 저장'));
 
