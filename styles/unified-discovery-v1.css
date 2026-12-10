@@ -125,11 +125,11 @@ body.beagu-minimal-home #beaguUnifiedToolbar button {
   white-space:nowrap;font-size:14px!important;scroll-margin-inline:4px;
 }
 body.beagu-minimal-home #beaguUnifiedToolbar button:focus-visible {outline:2px solid #1d4ed8;outline-offset:-2px;}
-html[data-unified-query="0"] body.beagu-minimal-home .unified-discovery-head,
 body.beagu-minimal-home :is(.unified-discovery-note,#beaguUnifiedSettings) {
   display:none!important;
 }
 body.beagu-minimal-home .unified-discovery-head {margin:4px 0 8px!important;}
+body.beagu-minimal-home .unified-discovery-head h2 {font-size:17px!important;line-height:1.4!important;font-weight:750;}
 body.beagu-minimal-home #beaguUnifiedSubfilters:empty {display:none;}
 body.beagu-minimal-home #beaguUnifiedSubfilters :is([data-feed-filters],[data-region-feed-filters]) {margin-bottom:6px!important;}
 body.beagu-minimal-home #beaguUnifiedCards {
