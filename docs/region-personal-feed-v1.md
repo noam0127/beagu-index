@@ -19,3 +19,7 @@
 
 ## CI 회귀 검증 보완
 직전 정확 SHA d6a55a4ae63a7f2a4d69a94fb1023baad79687cc 공식 3/6(권한/학교데이터/게임 성공). 실패 로그: communication-contract 공지, v11300-school-copy-layout 및 v11405-transfer-court 공통 공지/푸터, v11500-harmonious-navigation 기존 급상승 렌더러. 신규 지역 피드 전용 계약 helper로 두 지역 페이지에만 제거와 완전한 대체 구조를 검사하고 나머지 페이지 및 기존 공지 권한/관리자·학교 검색·구형 순위 검사 보존. 기존 Chromium 검사에서 실제 공지 남아 있는 statistics.html로 fixture 이동, 기존 지역 검색은 명시적 legacy 버튼 후 동일 검사, 390/1280px 및 Lv0/1/2 합성 지역 fixture 6구성 기존 region-interest-browser.cjs에 연결(새 CI/브라우저 설치 없음). 지역 변경/검증 중 이전 학교 결과 숨김·초기화, 만료/토큰 변경 검증, 추천 버튼 키보드 포커스 및 돌아오기 시 범위 복원. V8 집중 127개 + 잘못된 DOM 거부 4/4 통과(실브라우저 및 공식 CI는 아직 미실행). 2026 지역 승인 집계 미연동/특징 보류·이름 제외·기존 슬로건 유지. #622 및 #649 공통 테스트는 중앙 선택 통합 필요. HOLD/운영 발행 금지.
+
+
+## 브라우저 공지·권한 회귀 보완
+직전 0798cb208ec98fe582be3564b86b70680565eee9 정확 SHA 공식 4/6 성공(auth, school, games, AI). Clean 실제 Chromium에서 v1111-light-touch-browser.cjs:217 공지 대기 timeout; browser-ui에서 scripts/test-participation-browser.cjs:244 공지 대기 timeout. 지역검색 공지 삭제는 유지. 현재 실제 공지가 있는 홈(기존 light-touch에서 검증됨)을 재사용하고, 홈의 별도 제거 이후에는 games.html로 검증 경로를 옮긴다. 참여 인증 브라우저 fixture는 실제 공지 endpoint를 가로채 세션별 응답을 검증하며 기존의 오류 상태 허용 대신 정상 공통·Lv0 공지 표시를 요구. 원래 지역 공지/급상승 노드 부재도 검사한다. 공지 서버/운영 화면 수정 없음. 지역 UI의 학교 iframe 초기화 차단·로딩 중 뒤로가기 복구·추천 클릭 직전 인증 토큰 검증 추가. 기존 390/1280px × Lv0/1/2 합성 브라우저 fixture에서 카드 본문 클릭·인증 만료 회귀를 추가. 모의 V8 43건, JS/CJS 구문 6파일 성공. 이번 실제 Chromium 및 새 정확 SHA 공식 CI는 미완료. 2026 승인 집계, 전체 브라우저 검증, 지역 특징 개발 보류, 이름 제외, 중앙 검증 전 발행 금지.
