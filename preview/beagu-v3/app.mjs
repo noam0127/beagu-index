@@ -1,8 +1,9 @@
 import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed} from "./core.mjs";
+import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
-let selected=[],pending=false,epoch=0,directoryPromise=null;
+let selected=[],pending=false,epoch=0,directoryPromise=null,directoryAt=0;
 function routeLink(key){const r=routes[key];const a=el("a",r.title);a.href=r.href;return a}
 function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);n.scrollIntoView({block:"nearest"});return n}
 function renderFeed(){
@@ -16,23 +17,56 @@ function renderFeed(){
 function showTab(tab){$("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));if(tab==="browse")renderFeed()}
 function busy(value){pending=value;send.disabled=value;document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value)}
 function directory(){
- if(!directoryPromise)directoryPromise=fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"default"}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json()}).then(publicDirectory).catch(e=>{directoryPromise=null;throw e});
+ if(directoryAt&&Date.now()-directoryAt>300000){directoryPromise=null;directoryAt=0}
+ if(!directoryPromise){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  directoryPromise=fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"no-cache",signal:controller.signal})
+   .then(r=>{if(!r.ok)throw Error("HTTP");return r.json()})
+   .then(snapshot=>{const rows=publicDirectory(snapshot);directoryAt=Date.now();return {rows,generatedAt:snapshot.generated_at}})
+   .catch(e=>{directoryPromise=null;directoryAt=0;throw e})
+   .finally(()=>clearTimeout(timer));
+ }
  return directoryPromise;
+}
+function appendSchool(node,row){
+ const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
+}
+function appendCompare(node,intent,rows){
+ const groups=intent.names.map(name=>exactSchoolCandidates(rows,name));
+ if(groups.some(g=>g.length!==1)){
+   node.replaceChildren(el("p","학교명이 없거나 같은 이름의 학교가 여러 곳 있어요. 임의로 선택하지 않을게요."));
+   groups.forEach((g,i)=>{node.append(el("small",intent.names[i]+": "+g.length+"개 일치"));g.slice(0,12).forEach(row=>appendSchool(node,row))});
+   node.append(routeLink("compare"));return;
+ }
+ const pair=groups.map(g=>g[0]);
+ if(pair[0].id===pair[1].id){node.replaceChildren(el("p","같은 학교가 선택됐어요. 다른 학교명을 함께 입력해 주세요."));node.append(routeLink("compare"));return}
+ node.replaceChildren(el("p",pair.map(r=>r.name+" ("+r.region+" "+r.district+")").join(" · ")));
+ node.append(el("p",intent.year?intent.year+"년 비교표를 열 수 있어요.":"비교할 연도를 선택해 주세요."));
+ for(const year of intent.year?[intent.year]:[2026,2025,2024,2023]){
+   const a=el("a",year+"년 학교 비교 열기");a.href=comparisonLink(pair.map(r=>r.id),year);node.append(a)
+ }
+ node.append(el("small","기존 비교 화면에서 자료 보유 여부와 현재 인증 권한을 확인합니다. 이 대화에서는 조사 수치를 읽거나 계산하지 않아요."));
 }
 async function ask(raw){
  if(pending)return;
- const q=String(raw).trim(),intent=classify(q);
+ const q=String(raw).trim(),intent=parseNatural(q)??classify(q);
  if(intent.kind==="empty"||intent.kind==="long")return;
  append("user",q);question.value="";
- if(intent.kind==="lookup"){
+ if(intent.kind==="lookup"||intent.kind==="compareSchools"){
   const id=epoch;busy(true);const node=append("assistant","공개 학교 명부를 확인하고 있어요.");
   try{
-    const found=lookupSchools(await directory(),intent.query,intent.field);
+    const snapshot=await directory();
     if(id!==epoch)return;
-    node.replaceChildren(el("p",found.total?"공개 명부에서 "+found.total+"개 학교를 찾았어요. 최대 12개를 표시해요.":"일치하는 학교를 찾지 못했어요. 검색어를 바꿔 보세요."));
-    for(const row of found.items){const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",row.region+" · "+row.district));node.append(a)}
-    node.append(el("small","학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요."));
-  }catch{if(id===epoch){node.replaceChildren(el("p","공개 명부를 확인하지 못했어요. 기존 검색 화면을 이용해 주세요."),routeLink("home"))}}
+    if(intent.kind==="compareSchools")appendCompare(node,intent,snapshot.rows);
+    else{
+      const found=lookupSchools(snapshot.rows,intent.query,intent.field);
+      node.replaceChildren(el("p",found.total?"공개 명부에서 "+found.total+"개 학교를 찾았어요. 최대 12개를 표시해요.":"일치하는 학교를 찾지 못했어요. 검색어를 바꿔 보세요."));
+      for(const row of found.items)appendSchool(node,row);
+      node.append(el("small","학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요."));
+    }
+    node.append(el("small","출처: 배구지수 공개 학교 명부 · "+sourceDate(snapshot.generatedAt)+" 기준"));
+  }catch{if(id===epoch){node.replaceChildren(el("p","최신 공개 명부를 확인하지 못했어요. 연결을 확인하고 다시 질문하거나 기존 화면을 이용해 주세요."),routeLink(intent.kind==="compareSchools"?"compare":"home"))}}
   finally{if(id===epoch)busy(false)}
  }else{
    const node=append("assistant",intent.text);
