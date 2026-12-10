@@ -266,14 +266,21 @@ const server=http.createServer((req,res)=>{
     strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' approved desktop layout has no viewport overflow');
     const layoutSelector={'search.html':'.beagu-region-desktop-workspace','search-lv1.html':'.beagu-region-desktop-workspace','statistics.html':'main.shell','challenge.html':'#challengePublicPreview','school-report.html':'#reportHistory','survey.html':'#tc-dashboard'}[file];
     const layout=await page.locator(layoutSelector).evaluate(el=>({display:getComputedStyle(el).display,hidden:!!el.closest('[hidden]')}));
-    if(!layout.hidden)strictAssert.equal(layout.display,'grid',file+' desktop grid is active');
+    const regionalBrowse=['search.html','search-lv1.html'].includes(file)&&await page.locator('#beaguRegionPersonalFeed').count()&&await page.evaluate(()=>document.documentElement.dataset.regionFeedView==='browse');
+    if(regionalBrowse)strictAssert.equal(layout.display,'none',file+' browse hides legacy desktop workspace');
+    else if(!layout.hidden)strictAssert.equal(layout.display,'grid',file+' desktop grid is active');
    }else if(!fluidSchoolCards)assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
    if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
    if(comfort.title!==null){const desktopSurvey=desktopLayout&&file==='survey.html';assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=(desktopSurvey?37:32),file+' title size '+comfort.title);assert.ok(comfort.line+0.05>=comfort.title*(desktopSurvey?1.28:1.3),file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(!robot&&['search.html','search-lv1.html'].includes(file)&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
+    if(await page.locator('#beaguRegionPersonalFeed').count()){
+     strictAssert.equal(await page.locator('#beaguRegionInterest').count(),0,'old region ranking removed');
+     strictAssert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'single replacement feed');
+    }else{
     const view=await page.evaluate(()=>{const link=document.querySelector('.beagu-region-home-link'),list=document.querySelector('#beaguRegionInterest .beagu-interest-list');const section=list.closest('section');const old=section.hidden;section.hidden=false;const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;section.hidden=old;return {link:link?getComputedStyle(link).display:'removed',columns};});
     strictAssert.equal(view.link,'removed','redundant region home link removed');strictAssert.equal(view.columns,width<=768?2:5,'region card columns');
+    }
    }
    if(robot){
     assert.equal(await page.locator('#beagu-nav-toggle,#beaguParticipationOverlay,.beagu-release-panel').count(),0,file+' no generated UI');
@@ -723,6 +730,16 @@ const server=http.createServer((req,res)=>{
    current='search interaction '+width+'px';try{
    await page.goto(origin+'/search.html',{waitUntil:'domcontentloaded'});
    const region=page.locator('#regionTab');
+   if(await page.locator('#beaguRegionPersonalFeed').count()){
+    const feed=page.locator('#beaguRegionPersonalFeed');await feed.waitFor({state:'visible'});
+    await feed.locator('.region-scope-chip').first().waitFor({state:'visible'});
+    strictAssert.deepEqual(await feed.locator('.region-scope-chip span').allTextContents(),['교육지원청','교육청','전국']);
+    strictAssert.equal(await feed.locator('.region-scope-chip').first().getAttribute('aria-pressed'),'true');
+    strictAssert.equal(await feed.locator('.region-feed-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width<=768?1:width<1100?2:3);
+    strictAssert.ok(await feed.locator('.region-scope-chip').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)),'compact chips with accessible hit target');
+    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'region feed no horizontal overflow');
+    await feed.locator('[data-region-legacy]').click();
+   }
    assert.equal(await region.isVisible(),false);
    assert.equal(await page.locator('#regionPanel').isVisible(),true);
    assert.equal(await page.locator('#schoolPanel').isVisible(),false);
