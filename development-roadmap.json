@@ -5310,6 +5310,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 238,
+      "version": "v1.34.37",
+      "name": "클릭이 보이는 코트",
+      "scope": "클릭이 보이는 코트 · 클릭 가능한 링크·버튼·학교카드·비교 수치의 마우스 오버 강조 · 키보드 포커스 · 일반 수치와 비활성 요소 및 모바일 터치 보호",
+      "scope_type": "shared-click-affordance-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-click-affordance-v13437-495d97f",
+      "baseline_sha": "495d97f506c2b11e49b53133607618b0f4854e76",
+      "dependencies": [
+        "v1.34.36"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

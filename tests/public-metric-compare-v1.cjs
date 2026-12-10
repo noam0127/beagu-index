@@ -279,3 +279,26 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  }
  console.log('PASS: #596 exact-pinned legacy pilot contract rejects new bytes, missing partner, unrelated data paths');
 }
+
+// DEV-0596 HOLD: reuse historical candidate and independently audit the current
+// public projections. No historical roster is authenticated here; no web route,
+// protected data, or new public school-level values may be enabled by this test.
+{
+ const {auditCoverage,publicValues}=require('../scripts/596-historical-roster-preflight-v1.cjs');
+ const h=read('data/public-lv0-percentiles-v1.2.json'),d=read('data/public-compare-school-directory-v1.json'),p=read('data/public-2023-2025-school-records-v2.json');
+ const current=new Set(d.rows.map(r=>r[0]));
+ for(const year of [2023,2024,2025]){
+  const c=auditCoverage({history:h,directory:d,presence:p,year}),values=publicValues(h,year),participants=new Set(p.schoolIdsByYear[String(year)]);
+  assert.equal(c.public_values,values.size);
+  assert.equal(c.participating_school_ids,participants.size);
+  assert.equal(c.public_values_outside_current_directory,[...values.keys()].filter(k=>!current.has(k)).length);
+  assert.equal(c.public_values_outside_participation_list,[...values.keys()].filter(k=>!participants.has(k)).length);
+  assert.equal(c.participating_outside_current_directory,[...participants].filter(k=>!current.has(k)).length);
+  assert.equal(c.comparison_enabled,false);
+  assert.equal(c.scope_status,'HISTORICAL_POPULATION_UNVERIFIED');
+  assert.equal(typeof values.get('7832070'),'number');
+  assert.throws(()=>i.list({metric:'beagu_percentile',year,level:'province'}),/UNVERIFIED_METRIC_SCOPE/);
+ }
+ console.log('PASS #596 real historical public coverage audit; historical web route remains blocked');
+}
+require('./596-historical-percentile-candidate-v1.cjs');
