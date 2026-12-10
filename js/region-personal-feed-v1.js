@@ -133,7 +133,7 @@ const workspace=panel.closest('.beagu-region-desktop-workspace');
 if(workspace&&workspace.contains(pager)){workspace.before(host,header);workspace.after(aggregate,tail);}
 else{panel.before(host,header);pager.after(aggregate,tail);}
 const PAGE=12,positionKey='beagu-region-feed-position-v2:'+root.location.pathname,seen=new Set();
-let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,similarOpen=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
+let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
 function common(){
  if(!commonPromise)commonPromise=Promise.all([json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(d=>({directory:C.directoryIndex(d),asOf:day(d.generated_at)})),Promise.resolve().then(()=>root.BeaguPublicSchoolBasics2026.index())]).then(([d,basics])=>({...d,basics})).catch(e=>{commonPromise=null;throw e;});return commonPromise;
 }
@@ -164,7 +164,7 @@ function remember(){
  if(!host.hidden&&!legacyMode&&cursor>0){const p={scope,count:Math.min(cursor,250),y:Math.max(0,Math.round(root.scrollY||0))};try{root.sessionStorage.setItem(positionKey,JSON.stringify(p));}catch{}return p;}return null;
 }
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
-function resetDetailState(id){if(knownRoute!==id){knownRoute=id;similarOpen=false;schoolPage=0;selected=null;detailTab='schools';}}
+function resetDetailState(id){if(knownRoute!==id){knownRoute=id;schoolPage=0;selected=null;detailTab='schools';}}
 function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();renderSuggestions();}}
 function goBack(){routeTo(null,true);restore=getPosition();legacyMode=false;if(input)showBrowse();else queue();}
 function selectRegion(r){
@@ -262,14 +262,13 @@ function renderAggregate(r){
 function renderTail(r){
  if(detailTab==='schools'){tail.replaceChildren();return;}
  if(detailTab==='similar'){
- const sim=section('닮은 지역',1);
+ const sim=node('section','region-detail-similar-content');sim.setAttribute('aria-label','닮은 지역');
  if(level<1)lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');
+ else if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}
  else{
-  const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}similarOpen=!similarOpen;renderTail(r);tail.querySelector('.region-detail-similar-button')?.focus({preventScroll:true});});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
-  if(similarOpen){const peers=similar(data.profiles,r,level);
-   if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'전국은 하나의 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
-   else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(node('small','',p.reason),card(p.region));list.append(wrap);}sim.append(list,node('p','region-detail-note','학교 규모 및 허용된 역대 지표에 기반한 탐색용 추천입니다.'));}
-  }
+  const peers=similar(data.profiles,r,level);
+  if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'전국은 하나의 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
+  else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(card(p.region));list.append(wrap);}sim.append(list);}
  }
  tail.replaceChildren(sim);return;}
  const analysis=section('지역분석',2);
@@ -299,7 +298,7 @@ function detailRail(r,schools){
  function activate(k){
   if(k===detailTab||!input||route()!==r.id||data?.profiles.get(r.id)!==r)return;
   if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
-  detailTab=k;if(k==='similar')similarOpen=true;
+  detailTab=k;
   for(const tab of rail.querySelectorAll('[role="tab"]')){const on=tab.dataset.regionTab===k;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;}
   renderDetailContent(r,schools);
   rail.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});
