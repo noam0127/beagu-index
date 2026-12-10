@@ -98,7 +98,7 @@ function mount(parent){
  });
  function draw(){
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
-  yearButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(YEARS[i]===year)));yearNav.hidden=selected!==0;
+  yearButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(YEARS[i]===year)));yearNav.hidden=selected!==0;window.BeaguRotary?.attachButtons(yearNav);
   body.replaceChildren();
   if(!data){
    status.textContent=failed?'연구 이야기를 잠시 불러오지 못했어요. 아래의 기존 핵심 분석은 계속 읽을 수 있습니다.':'연구 이야기를 불러오고 있어요.';

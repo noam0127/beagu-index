@@ -1,0 +1,59 @@
+/* Small, shared horizontal cylinder. No new data or network requests. */
+.beagu-rotary-shell{
+  display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;
+  gap:5px;min-width:0;width:100%;padding:4px 2px;box-sizing:border-box;perspective:620px
+}
+.beagu-rotary-shell[hidden],.beagu-rotary-shell>.beagu-rotary-track[hidden],
+[data-beagu-rotary-native][hidden]{display:none!important}
+.beagu-rotary-shell>.beagu-rotary-track{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.27fr) minmax(0,1fr)!important;
+  grid-template-rows:auto!important;grid-auto-flow:row!important;align-items:stretch;gap:5px!important;
+  width:100%;min-width:0;margin:0!important;touch-action:pan-y;perspective:520px;
+  transform:translateX(var(--beagu-rotary-drag,0px));box-sizing:border-box;
+}
+.beagu-rotary-track>button[data-rotary-pos]{grid-row:1;min-width:0;max-width:100%;box-sizing:border-box;touch-action:pan-y}
+.beagu-rotary-track>button[data-rotary-pos="previous"]{
+  grid-column:1;transform:rotateY(27deg) scale(.92);opacity:.72;transform-origin:right center
+}
+.beagu-rotary-track>button[data-rotary-pos="center"]{grid-column:2;transform:rotateY(0);opacity:1;z-index:1}
+.beagu-rotary-track>button[data-rotary-pos="next"]{
+  grid-column:3;transform:rotateY(-27deg) scale(.92);opacity:.72;transform-origin:left center
+}
+.beagu-rotary-track>button[data-rotary-pos="off"]{display:none!important}
+.beagu-rotary-arrow{
+  width:40px;height:44px;min-width:0;display:grid;place-items:center;padding:0;
+  border:1px solid #d7e1ef;border-radius:12px;background:#fff;color:#335c9e;
+  font:650 26px/1 system-ui,sans-serif;cursor:pointer
+}
+.beagu-rotary-arrow:disabled{opacity:.35;cursor:default}
+.beagu-rotary-arrow:not(:disabled):hover{background:#edf4ff}
+.beagu-rotary-arrow:focus-visible,.beagu-rotary-track>button:focus-visible{
+  outline:2px solid #3458c8;outline-offset:2px
+}
+.beagu-rotary-options>button,.beagu-rotary-shell>.tc-rs-years>button{
+  min-height:44px;padding:8px 4px;border:1px solid #dae5f4;border-radius:12px;
+  background:#f5f8fc;color:#405779;font:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
+  white-space:nowrap;text-align:center
+}
+.beagu-rotary-options>button[aria-pressed="true"],.beagu-rotary-shell>.tc-rs-years>button[aria-pressed="true"]{
+  background:#eaf2ff;color:#235ab6;border-color:#a9c4f5;box-shadow:0 2px 8px rgba(35,90,182,.09)
+}
+.beagu-rotary-shell[data-rotary-kind="level"]{max-width:560px;margin:0 auto 12px}
+.beagu-level-guide-cards[data-rotary-ready="true"]{grid-template-columns:minmax(0,1fr)!important;max-width:560px;margin-inline:auto}
+.beagu-level-guide-cards[data-rotary-ready="true"]>.beagu-level-guide-card:not(.beagu-rotary-current-card){display:none!important}
+body.beagu-page-report #yearGrid.beagu-rotary-track .year-card{
+  min-width:0;min-height:76px;padding:7px!important;overflow-wrap:anywhere
+}
+body.beagu-page-report #yearGrid.beagu-rotary-track .year-card .metric-text{font-size:clamp(12px,2.8vw,17px);line-height:1.25}
+body.beagu-page-report #yearGrid.beagu-rotary-track .year-card:not([data-rotary-pos="center"]) .year-label:after{display:none}
+.tc-ha-filter .beagu-rotary-shell{flex:1;max-width:420px}
+.compare-selection .beagu-rotary-shell{margin-top:3px;grid-template-columns:30px minmax(0,1fr) 30px;gap:2px}
+.compare-selection .beagu-rotary-arrow{width:30px}
+.compare-selection .beagu-rotary-options>button{font-size:12px;padding-inline:2px}
+@media(max-width:600px) and (hover:none) and (pointer:coarse){
+  .beagu-rotary-shell,.compare-selection .beagu-rotary-shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .beagu-rotary-arrow{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .beagu-rotary-track,.beagu-rotary-track>button[data-rotary-pos]{transform:none!important;animation:none!important;transition:none!important}
+}
