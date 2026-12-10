@@ -18,18 +18,18 @@ module.exports=async function regionFeedBrowser(browser){
    await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.container{max-width:600px;margin:auto;padding:12px}.school-card{border:1px solid #ccd5e0;border-radius:12px;padding:12px}[hidden]{display:none!important}'+read('styles/beagu-wide-workspaces-v1.css')+read('styles/beagu-region-navigator-v1.css')+read('styles/region-personal-feed-v1.css')});
    await page.evaluate(({rows,tier})=>{
     localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
-    window.fixtureTier=tier;window.fixtureExpiry='2099-01-01T00:00:00Z';window.fixtureCalls=[];
+    window.fixtureTier=tier;window.fixtureExpiry='2099-01-01T00:00:00Z';window.fixtureCalls=[];window.fixtureRegionEvents=[];
     window.BeaguVerifyLevelSession=async()=>({ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:window.fixtureExpiry})});
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
     window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
     window.fetch=async url=>{window.fixtureCalls.push(String(url));if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
     const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
     region.addEventListener('change',e=>{
-     const target=e.detail?.rankingOffice||'',current=region.value;
+     const target=e.detail?.rankingOffice||'',current=region.value;window.fixtureRegionEvents.push({phase:'change',region:current,target});
      office.disabled=true;office.replaceChildren(new Option('확인 중',''));
-     setTimeout(()=>{if(region.value!==current)return;office.replaceChildren(new Option('전체',''),...[...new Set(rows.filter(r=>r[2]===current).map(r=>r[3]))].map(o=>new Option(o,o)));office.disabled=false;office.value=target;
+     setTimeout(()=>{if(region.value!==current){window.fixtureRegionEvents.push({phase:'stale',region:region.value,target});return;}office.replaceChildren(new Option('전체',''),...[...new Set(rows.filter(r=>r[2]===current).map(r=>r[3]))].map(o=>new Option(o,o)));office.disabled=false;office.value=target;
       document.getElementById('results').textContent='학교 결과 '+current+' '+target;
-      document.getElementById('resultCount').textContent='학교 목록';e.detail?.onSelected?.();},20);
+      document.getElementById('resultCount').textContent='학교 목록';window.fixtureRegionEvents.push({phase:'selected',region:region.value,target,office:office.value});e.detail?.onSelected?.();},20);
     });
    },{rows,tier});
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
@@ -57,7 +57,12 @@ module.exports=async function regionFeedBrowser(browser){
    await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
    await grid.locator('.region-feed-card .region-feed-score-label').first().click();
    await page.locator('.region-detail-header .region-feed-detail-name').waitFor({state:'visible'});
-   await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));
+   try{await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));}catch(error){
+     const diagnostic=await page.evaluate(()=>({hash:location.hash,view:document.documentElement.dataset.regionFeedView,region:document.getElementById('regionSelect').value,office:document.getElementById('officeSelect').value,officeDisabled:document.getElementById('officeSelect').disabled,results:document.getElementById('results').textContent,events:window.fixtureRegionEvents.slice(-12)}));
+     throw new Error('region detail school fixture failed width='+width+' tier='+tier+' '+JSON.stringify(diagnostic)+' pageErrors='+JSON.stringify(errors),{cause:error});
+    }
+    assert.equal(await page.locator('#regionSelect').inputValue(),'강원');
+    assert.equal(await page.locator('#officeSelect').inputValue(),officeNames[1]);
    await page.locator('.region-detail-tail .region-detail-section').last().waitFor({state:'visible'});
    assert.deepEqual(await page.locator('.region-detail-section-title h2').allTextContents(),['소속 학교','닮은 지역','지역분석']);
    assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
