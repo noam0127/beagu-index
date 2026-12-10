@@ -198,10 +198,13 @@ const server=http.createServer((req,res)=>{
       const actions=await map.locator('.tc-story-actions').evaluate(el=>{const r=el.getBoundingClientRect(),block=el.closest('.tc-story-block').getBoundingClientRect(),items=[...el.children].map(e=>e.getBoundingClientRect());return {right:r.right,blockRight:block.right,bottom:r.bottom,blockBottom:block.bottom,tappable:items.every(e=>e.height>=44),contained:items.every(e=>e.left>=r.left-1&&e.right<=r.right+1)};});
       strictAssert.ok(actions.tappable&&actions.contained&&Math.abs(actions.right-actions.blockRight)<=1&&Math.abs(actions.bottom-actions.blockBottom)<=1,'small actions remain at bottom right with touch targets');
       strictAssert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/data/regional-culture-stories-v1.json')).length),1,'one regional data request after all selections and copy actions');
-      const layout=await map.evaluate(el=>{const stage=el.querySelector('.tc-map-stage').getBoundingClientRect(),cards=el.querySelector('.tc-map-side').children,region=cards[0].getBoundingClientRect(),national=cards[1].getBoundingClientRect();return {mapBottom:stage.bottom,mapTop:stage.top,regionTop:region.top,regionBottom:region.bottom,nationalTop:national.top,overflow:el.scrollWidth>el.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};});
+      const layout=await map.evaluate(el=>{const stageEl=el.querySelector('.tc-map-stage'),stage=stageEl.getBoundingClientRect(),stageStyle=getComputedStyle(stageEl),grid=el.querySelector('.tc-map-layout').getBoundingClientRect(),side=el.querySelector('.tc-map-side').getBoundingClientRect(),cards=el.querySelector('.tc-map-side').children,region=cards[0].getBoundingClientRect(),national=cards[1].getBoundingClientRect();return {mapBottom:stage.bottom,mapTop:stage.top,mapRight:stage.right,sideLeft:side.left,gridBottom:grid.bottom,sticky:stageStyle.position==='sticky',stickyTop:parseFloat(stageStyle.top)||0,regionTop:region.top,regionBottom:region.bottom,nationalTop:national.top,overflow:el.scrollWidth>el.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};});
       strictAssert.equal(layout.overflow,false,'regional layout overflow '+storyWidth+'px');
       strictAssert.ok(layout.regionBottom<=layout.nationalTop+1,'regional card precedes national geometry');
-      strictAssert.ok(storyWidth===390?layout.mapBottom<=layout.regionTop+1:Math.abs(layout.mapTop-layout.regionTop)<=2,'map and regional card geometry '+storyWidth+'px');
+      // Keyboard/copy interactions scroll the regional story, but the desktop map intentionally sticks on screen.
+      // Preserve actual geometry protection: no overlap, no grid escape, and no viewport overflow.
+      const stickyGeometry=layout.sticky&&layout.mapRight<=layout.sideLeft+2&&layout.mapBottom<=layout.gridBottom+2&&layout.mapTop>=Math.min(layout.regionTop,layout.stickyTop)-2&&layout.mapTop<=Math.max(layout.regionTop,layout.stickyTop)+2;
+      strictAssert.ok(storyWidth===390?layout.mapBottom<=layout.regionTop+1:stickyGeometry||(!layout.sticky&&Math.abs(layout.mapTop-layout.regionTop)<=2),'map and regional card geometry '+storyWidth+'px '+JSON.stringify(layout));
       await select.selectOption('서울');strictAssert.equal(await map.locator('.tc-story-copy-manual').isVisible(),false,'region change clears manual copy content');strictAssert.equal(await map.locator('.tc-story-copy-status').textContent(),'','region change clears copy feedback');
       console.log('PASS regional stories '+storyWidth+'px: 17 regions, collapsed evidence with keyboard toggle, profiles before culture, actual text/evidence, separate dates, full copy, keyboard fallback, lounge, selection and overflow');
      }finally{await page.evaluate(()=>{if(window.__regionalClipboardDescriptor)Object.defineProperty(navigator,'clipboard',window.__regionalClipboardDescriptor);else delete navigator.clipboard;delete window.__regionalClipboardDescriptor;delete window.__regionalCopyWrites;});await page.setViewportSize({width,height:900});}
@@ -226,6 +229,7 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...labels,'조사 참여','자료 해석','공개 정책']:labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
    // v1.15.06: computed style on all public pages in both rendering modes.
+   const desktopLayout=width>=1100&&['search.html','search-lv1.html','statistics.html','challenge.html','school-report.html','survey.html'].includes(file)&&await page.locator('link[href*="beagu-wide-workspaces-v1.css"],link[href*="beagu-survey-desktop-v1.css"]').count()===1;
    const comfort=await page.evaluate(()=>{
     const body=getComputedStyle(document.body),main=document.querySelector('body > main, body > .survey-shell > main');
     const heading=main?.querySelector('h1');
@@ -236,6 +240,7 @@ const server=http.createServer((req,res)=>{
       radius:body.getPropertyValue('--beagu-comfort-card-radius').trim(),
       button:body.getPropertyValue('--beagu-comfort-button-radius').trim(),
       mainWidth:main?(getComputedStyle(main).maxWidth.endsWith('%')?parseFloat(getComputedStyle(main).maxWidth)/100*main.parentElement.clientWidth:parseFloat(getComputedStyle(main).maxWidth)):null,
+      actualMainWidth:main?.getBoundingClientRect().width??null,
       inputFonts:[...document.querySelectorAll('.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input')].filter(el=>el.getClientRects().length).map(el=>parseFloat(getComputedStyle(el).fontSize))};
    });
    assert.equal(comfort.h1Count,1,file+' one semantic H1 in main');
@@ -243,9 +248,16 @@ const server=http.createServer((req,res)=>{
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    const wideSearch=width>=769&&['search.html','search-lv1.html'].includes(file);
-   assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
+   if(desktopLayout){
+    const caps={'search.html':1320,'search-lv1.html':1320,'statistics.html':1390,'challenge.html':1290,'school-report.html':1360,'survey.html':1240};
+    strictAssert.ok(comfort.actualMainWidth>0&&comfort.actualMainWidth<=caps[file]+2&&comfort.actualMainWidth<=width+2,file+' approved desktop main width '+comfort.actualMainWidth);
+    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' approved desktop layout has no viewport overflow');
+    const layoutSelector={'search.html':'.beagu-region-desktop-workspace','search-lv1.html':'.beagu-region-desktop-workspace','statistics.html':'main.shell','challenge.html':'#challengePublicPreview','school-report.html':'#reportHistory','survey.html':'#tc-dashboard'}[file];
+    const layout=await page.locator(layoutSelector).evaluate(el=>({display:getComputedStyle(el).display,hidden:!!el.closest('[hidden]')}));
+    if(!layout.hidden)strictAssert.equal(layout.display,'grid',file+' desktop grid is active');
+   }else assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
    if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
-   if(comfort.title!==null){assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
+   if(comfort.title!==null){const desktopSurvey=desktopLayout&&file==='survey.html';assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=(desktopSurvey?37:32),file+' title size '+comfort.title);assert.ok(comfort.line+0.05>=comfort.title*(desktopSurvey?1.28:1.3),file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(!robot&&['search.html','search-lv1.html'].includes(file)&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
     const view=await page.evaluate(()=>{const link=document.querySelector('.beagu-region-home-link'),list=document.querySelector('#beaguRegionInterest .beagu-interest-list');const section=list.closest('section');const old=section.hidden;section.hidden=false;const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;section.hidden=old;return {link:link?getComputedStyle(link).display:'removed',columns};});
@@ -461,7 +473,11 @@ const server=http.createServer((req,res)=>{
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
    strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
    strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2']);
-   strictAssert.ok(await page.evaluate(()=>document.getElementById('reportBasicCard').getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top),'public summary precedes official facts');
+   strictAssert.ok(await page.evaluate(()=>{
+    const basic=document.getElementById('reportBasicCard'),facts=document.getElementById('reportPublicBasics2026'),a=basic.getBoundingClientRect(),b=facts.getBoundingClientRect();
+    const wide=innerWidth>=1100&&basic.parentElement?.classList.contains('beagu-report-desktop-overview');
+    return wide?!!(basic.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;
+   }),'public summary precedes official facts, horizontally only on approved desktop layout');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
@@ -568,7 +584,9 @@ const server=http.createServer((req,res)=>{
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
-      beforeFacts:el.getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top,
+      beforeFacts:(()=>{const facts=document.getElementById('reportPublicBasics2026'),a=el.getBoundingClientRect(),b=facts.getBoundingClientRect();
+       const wide=innerWidth>=1100&&el.parentElement?.classList.contains('beagu-report-desktop-overview');
+       return wide?!!(el.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;})(),
       separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
       rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))

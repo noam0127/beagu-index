@@ -5011,6 +5011,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 225,
+      "version": "v1.34.19",
+      "name": "넓어진 코트",
+      "scope": "넓어진 코트 · 지역찾기·학교비교·챌린지·학교 상세·참여통계 데스크탑 레이아웃 개선 · 지역 대표 특징·기존 검색·조사자료·인증 및 열람 권한 유지",
+      "scope_type": "desktop-layout-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-desktop-workspaces-v13419-r2",
+      "baseline_sha": "50a4f75ab54d19557bd8530f3f787373291421b3",
+      "dependencies": [
+        "v1.34.18.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

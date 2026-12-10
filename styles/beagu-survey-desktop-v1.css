@@ -1,0 +1,266 @@
+/* DEV-0636 넓게 읽는 기록: survey.html desktop-only layout.
+   No changes to survey data, permissions, map handlers, or the 390px mobile layout.
+   #632's independent section rail may be merged without sharing styles. */
+
+@media (min-width: 1100px) {
+  .beagu-page-survey .survey-shell {
+    box-sizing: border-box;
+    width: min(1240px, calc(100% - 64px));
+    max-width: none;
+    margin-inline: auto;
+    padding: 32px 0 64px;
+  }
+  .beagu-page-survey .survey-panel {
+    padding: 28px;
+    border-radius: 24px;
+  }
+
+  /* Give the story and the actions their own reading columns. */
+  .beagu-page-survey .tc-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+    grid-template-rows: repeat(4, auto);
+    column-gap: clamp(24px, 4vw, 56px);
+    row-gap: 8px;
+    align-items: center;
+    padding: 30px 34px;
+  }
+  .beagu-page-survey .tc-hero > .tc-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+    align-self: end;
+  }
+  .beagu-page-survey .tc-hero > #tc-title {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    font-size: clamp(28px, 2.6vw, 37px);
+    line-height: 1.28;
+  }
+  .beagu-page-survey .tc-hero > #tc-intro {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 55ch;
+    margin: 0;
+    font-size: 15px;
+  }
+  .beagu-page-survey .tc-hero > #referralNotice {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .beagu-page-survey .tc-hero > .tc-actions {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    align-self: center;
+    margin-top: 0;
+  }
+  .beagu-page-survey .tc-hero .tc-actions :is(a, button) {
+    min-height: 50px;
+  }
+
+  /* Read 2026 participation and the next milestone at a glance. */
+  .beagu-page-survey #tc-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "collective promise" "regions regions";
+    gap: 20px;
+    margin: 22px 0 0;
+    min-width: 0;
+  }
+  .beagu-page-survey #tc-dashboard[data-tier="2"] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .beagu-page-survey #tc-dashboard > .tc-section {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid #dfe7f3;
+    border-radius: 18px;
+    background: #fff;
+    padding: 24px 26px;
+  }
+  .beagu-page-survey #tc-dashboard[data-tier="2"] > .tc-section {
+    padding: 24px 26px;
+    border: 1px solid #dfe7f3;
+  }
+  .beagu-page-survey #tc-dashboard > .tc-collective-section {
+    grid-area: collective;
+  }
+  .beagu-page-survey #tc-dashboard > .tc-promise-section {
+    grid-area: promise;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(140deg, #f3f6fe, #eaf0fd);
+  }
+  .beagu-page-survey #tc-dashboard[data-tier="2"] > .tc-promise-section {
+    background: linear-gradient(140deg, #f3f6fe, #eaf0fd);
+  }
+  .beagu-page-survey #tc-dashboard > .tc-regions-section {
+    grid-area: regions;
+    padding: 28px 30px;
+  }
+  .beagu-page-survey #tc-dashboard[data-tier="2"] > .tc-regions-section {
+    padding: 28px 30px;
+  }
+  .beagu-page-survey #tc-dashboard .tc-numbers {
+    margin-top: 18px;
+  }
+  .beagu-page-survey #tc-dashboard .tc-map-intro {
+    max-width: 84ch;
+    font-size: 14px;
+  }
+
+  /* Keep the map visible as readers explore the longer regional stories. */
+  .beagu-page-survey #tc-region-map .tc-map-layout {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-stage {
+    position: sticky;
+    top: 82px;
+    align-self: start;
+    padding: 20px 15px 12px;
+    background: #f4f7fc;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-stage::after {
+    content: "지도의 지역을 누르면 오른쪽에 그 지역의 기록이 나타납니다.";
+    display: block;
+    margin-top: 10px;
+    text-align: center;
+    color: #52647d;
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-svg {
+    max-height: 440px;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-side {
+    align-content: start;
+    gap: 14px;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-side > .tc-map-card:last-child {
+    /* Retain regional-first reading and focus order on every viewport. */
+    background: #f2f6fd;
+    border-color: #d9e4f3;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-card {
+    padding: 20px 22px;
+  }
+  .beagu-page-survey #tc-region-map .tc-story-title {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .beagu-page-survey #tc-region-map .tc-story-text {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .beagu-page-survey #tc-region-map :is(.tc-story-evidence, .tc-story-note) {
+    font-size: 12px;
+  }
+
+  /* A single-line deadline, followed by a wider historical dashboard. */
+  .beagu-page-survey .tc-deadline {
+    display: grid;
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.4fr) auto;
+    gap: 14px 22px;
+    align-items: center;
+    margin: 20px 0;
+    padding: 19px 26px;
+    text-align: left;
+    border: 1px solid #dfe7f3;
+    border-radius: 16px;
+    background: #f8faff;
+  }
+  .beagu-page-survey .tc-deadline :is(.tc-kicker, h2, p) {
+    margin: 0;
+  }
+  .beagu-page-survey .tc-deadline #tc-date {
+    font-size: 18px;
+  }
+  .beagu-page-survey .tc-deadline #tc-dday {
+    justify-self: end;
+    font-size: 28px;
+  }
+  .beagu-page-survey .tc-deadline #tc-deadline-note {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+  .beagu-page-survey .tc-section[aria-labelledby="tc-history"] {
+    padding: 26px 28px;
+    border: 1px solid #dfe7f3;
+    border-radius: 18px;
+  }
+  .beagu-page-survey #tc-ha-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .beagu-page-survey #tc-ha-content > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .beagu-page-survey #tc-ha-content > .tc-ha-card {
+    grid-column: auto;
+    margin: 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .beagu-page-survey .tc-section[aria-label="조사 및 자료 보호"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .beagu-page-survey .tc-section[aria-label="조사 및 자료 보호"] > details {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid #dfe7f3;
+    border-radius: 12px;
+  }
+  .beagu-page-survey .tc-back a {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1360px) {
+  .beagu-page-survey #tc-region-map .tc-story-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .beagu-page-survey #tc-region-map .tc-story-item,
+  .beagu-page-survey #tc-region-map .tc-story-item + .tc-story-item {
+    padding: 13px;
+    border: 1px solid #e3eaf6;
+    border-radius: 12px;
+    background: #f8faff;
+  }
+}
+
+/* 661–1099px: avoid two cramped columns in the interactive regional map.
+   Phones (<=660px) keep their existing layout untouched. */
+@media (min-width: 661px) and (max-width: 1099px) {
+  .beagu-page-survey .survey-shell {
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    max-width: 900px;
+    padding: 24px 0 48px;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .beagu-page-survey #tc-region-map .tc-map-svg {
+    max-height: 390px;
+  }
+}

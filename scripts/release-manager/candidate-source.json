@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.18.02",
-  "name": "지역의 얼굴",
-  "summary": "지역의 얼굴 · 17개 시도 대표 특징 문구와 기존 교육청 슬로건 2행 구성 · 전체 상자 클릭·키보드·터치 개선 · 상세 조사 근거와 기존 권한 유지",
-  "branch": "release/central-region-strengths-v1341802",
+  "version": "v1.34.19",
+  "name": "넓어진 코트",
+  "summary": "넓어진 코트 · 지역찾기·학교비교·챌린지·학교 상세·참여통계 데스크탑 레이아웃 개선 · 지역 대표 특징·기존 검색·조사자료·인증 및 열람 권한 유지",
+  "branch": "release/central-desktop-workspaces-v13419-r2",
   "baseline": {
-    "version": "v1.34.18",
-    "sha": "c79a8fd61797c904d77350cdb99f7dc6f18594c0"
+    "version": "v1.34.18.02",
+    "sha": "50a4f75ab54d19557bd8530f3f787373291421b3"
   },
-  "scope_type": "regional-strengths-slogan-ui",
+  "scope_type": "desktop-layout-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
