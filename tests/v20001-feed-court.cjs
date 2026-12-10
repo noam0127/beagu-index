@@ -26,3 +26,6 @@ assert.match(nav,/drawer\.showModal\(\)/);assert.match(nav,/window\.self!==windo
 const css=fs.readFileSync('styles/beagu-mobile-court-v20001.css','utf8');assert.match(css,/translate3d\(var\(--beagu-mobile-drawer-width\),0,0\)/);assert.match(css,/prefers-reduced-motion:reduce/);
 for(const p of ['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html']){const h=fs.readFileSync(p,'utf8');assert.match(h,/beagu-communication-court-v11406\.js\?v=20001-mobile-court/);assert.match(h,/beagu-mobile-court-v20001\.css/);}
 console.log('v2.00.01 mobile drawer static contract passed');
+
+assert.equal(policy('all','   ',true).region,false);assert.equal(policy('region','강원',true).schoolSearch,false);assert.equal(policy('region','강원',true).region,true);
+assert.equal(policy('region','',false).region,true);assert.equal(policy('region','',false).schoolFeed,false);

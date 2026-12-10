@@ -47,13 +47,16 @@ html.dataset.unifiedReady='1';
 const initialParams=new URLSearchParams(root.location.search);
 let searchOnly=initialParams.get('view')==='search'||!!initialParams.get('q')?.trim();
 let mode='all',submitted='',lastState='';
-function rememberQuery(q){if(!searchOnly)return;try{const url=new URL(root.location.href);url.searchParams.set('view','search');if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');if(url.href!==root.location.href)root.history.replaceState(root.history.state,'',url);}catch(_){}}
+function rememberQuery(q){if(!searchOnly)return;try{const url=new URL(root.location.href);url.searchParams.set('view','search');url.searchParams.delete('focus');if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');if(url.href!==root.location.href)root.history.replaceState(root.history.state,'',url);}catch(_){}}
 
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 function paint(){
  const p=policy(mode,submitted,searchOnly),key=JSON.stringify([mode,p,searchOnly]);
  html.dataset.discoveryView=searchOnly?'search':'home';
- const menu=doc.querySelector('#beagu-mobile-court');if(menu)root.dispatchEvent(new Event('beagu:discovery-view-change'));
+ const entry=doc.querySelector('.beagu-feed-search-entry'),empty=doc.querySelector('.beagu-search-empty');
+ if(entry)entry.hidden=searchOnly;if(empty)empty.hidden=!searchOnly||p.query;
+ form.hidden=!searchOnly;
+ if(doc.querySelector('#beagu-mobile-court'))root.dispatchEvent(new Event('beagu:discovery-view-change'));
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
  heading.textContent=p.query?'검색 결과':searchOnly?'학교·지역 검색':mode==='school'?'나에게 다가오는 학교':mode==='region'?'나에게 다가오는 지역':'나에게 다가오는 학교와 지역';
  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.discoveryMode===mode));
