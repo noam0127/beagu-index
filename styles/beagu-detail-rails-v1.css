@@ -64,7 +64,9 @@ body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="b
 /* On PC keep only the compact menu, not the school header or auth strip,
    in reach while reading long content. The group remains display:contents. */
 @media(min-width:769px) and (min-height:481px){
- body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportDetailJumps.beagu-detail-jumps[data-detail-rail="navigation"]{
+ /* The legacy joined-hero rule uses three IDs and position:static!important.
+    Match the same adjacent elements, scoped to the new navigation rail. */
+ body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps.beagu-detail-jumps[data-detail-rail="navigation"]{
   position:sticky!important;top:8px!important;z-index:9;align-self:start;
  }
 }
