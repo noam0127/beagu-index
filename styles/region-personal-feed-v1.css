@@ -97,3 +97,14 @@ html[data-region-feed-view="detail"] body:is(.beagu-page-search,.beagu-page-lv1)
 .region-analysis-reference{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px;border-top:1px solid #e3e9f0;font-size:.78rem;min-width:0}
 .region-analysis-delta{grid-column:1/-1;color:#52657a;font-variant-numeric:tabular-nums}
 @media(max-width:768px){.region-analysis-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* DEV-0694: three distinct scopes, same style in feed and regional detail. */
+.region-feed-card[data-region-scope]:not([data-region-scope=national]){border:1px solid #43a477!important}
+.region-feed-card[data-region-scope=national]{border:1px solid #9364d7!important}
+.region-feed-card[data-region-scope=national]:focus-within{outline-color:#7945c2}
+.region-feed-card[data-region-scope=national] .region-feed-card-title:focus-visible{outline-color:#7945c2}
+.region-feed-motto{display:grid;gap:3px;min-width:0;padding:9px 10px;background:#f3f9f5;border:1px solid #d6e7dc;border-radius:9px;overflow-wrap:anywhere;word-break:normal}
+.region-feed-motto-label,.region-feed-motto-source{font-size:11px;color:#426b52;line-height:1.4}
+.region-feed-motto-text{font-size:13px;font-weight:700;color:#244b35;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.region-feed-motto-source{justify-self:start;min-height:24px;display:inline-flex;align-items:center;text-decoration:underline}
+.region-feed-strength[hidden]{display:none!important}
