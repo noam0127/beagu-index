@@ -395,8 +395,54 @@ for(const protectedMode of [false,true])for(const failed of ['history','manual']
  assert.deepEqual(entry.state.hydrates,[['B000002']],'only the current search receives delayed public hydration');
  const badge=entry.host.querySelector('[data-beagu-participation]');assert.ok(badge.href.includes('B000002'));assert.match(badge.attrs['aria-label'],/1개년/);
 }
+// Real public hall: a confirmed 2026 absence promotes the next distinct participation medal.
+for(const goal of [
+ {count:0,cls:'certificate',label:'📜 상장 받으러 가기'},
+ {count:1,cls:'bronze',label:'🥉 우리학교 동메달 만들기'},
+ {count:2,cls:'silver',label:'🥈 우리학교 은메달 만들기'},
+ {count:3,cls:'gold',label:'🥇 우리학교 금메달 만들기'}
+]){
+ const years={2023:goal.count>=1?['A000001']:[],2024:goal.count>=2?['A000001']:[],2025:goal.count>=3?['A000001']:[]};
+ const manual={...publicManualFixture,schoolIds:['B000002']};
+ const f=publicHonorFixture({hall:true,responses:{history:honorResponse({schoolIdsByYear:years}),manual:honorResponse([{participation2026:manual}])}});
+ await honorTick();
+ const cta=f.live.querySelector('.honor-next-medal-cta');
+ assert.ok(cta,'next medal CTA at '+goal.count+' years');
+ assert.equal(cta.textContent,goal.label);
+ assert.ok(cta.classList.contains('honor-next-medal-'+goal.cls));
+ assert.equal(cta.href,'/go/survey/');assert.equal(cta.target,'_blank');assert.equal(cta.rel,'noopener noreferrer');
+ assert.match(f.live.textContent,/2026년 공개 참여 기록이 아직 확인되지 않았습니다/);
+ assert.equal(f.ui.publicParticipation('A000001').count,goal.count);
+ assert.equal(f.ui.publicParticipation('A000001').complete,true);
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'no extra network calls for CTA');
+ const badge=f.live.querySelector('[data-beagu-participation]');assert.equal(Boolean(badge),goal.count>0);
+ f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
+ assert.equal(f.live.querySelectorAll('.honor-next-medal-cta').length,1,'BFCache rebuild has one CTA');
+}
+// 2026 participation always suppresses promotion, even if it is the school's ONLY year.
+for(const historicalCount of [0,1,2,3]){
+ const historical={2023:historicalCount>=1?['A000001']:[],2024:historicalCount>=2?['A000001']:[],2025:historicalCount>=3?['A000001']:[]};
+ const f=publicHonorFixture({hall:true,responses:{history:honorResponse({schoolIdsByYear:historical}),manual:honorResponse([{participation2026:publicManualFixture}])}});
+ await honorTick();
+ const participation=f.ui.publicParticipation('A000001');
+ assert.equal(participation.complete,true);
+ assert.equal(participation.count,historicalCount+1);
+ assert.ok(participation.years.includes(2026));
+ assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'2026 participant must never see promotion: historical '+historicalCount);
+ assert.equal(f.live.querySelectorAll('.honor-next-medal-cta').length,0);
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'no extra network reads for 2026 participant');
+ f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
+ assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'no reappearance after BFCache restore');
+}
+{
+ const f=publicHonorFixture({hall:true,responses:{manual:new Error('public participation certificate unavailable')}});
+ await honorTick();assert.equal(f.ui.publicParticipation('A000001').complete,false);
+ assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'unknown 2026 status must not be treated as absent');
+}
 for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
- const source=read(page);assert.equal(source.split('js/beagu-honor-ui-v12311.js?v=hp20261207recovery"').length,2,page+' has exactly one recovered UI asset');
- releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js','hp20261207recovery');
+ const source=read(page);
+ const key=page==='honor-hall.html'?'20261210-next-medal-cta':'hp20261207recovery';
+ assert.equal(source.split('js/beagu-honor-ui-v12311.js?v='+key+'"').length,2,page+' has exactly one recovered UI asset');
+ releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js',key);
 }
 console.log('PASS: real public honor caches, bounded explicit recovery, BFCache, home/anonymous/protected search hydration and stale-view guards');

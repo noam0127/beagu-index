@@ -18,3 +18,25 @@ assert.doesNotMatch(home,/teacher-diary|class-diary|학급일지/);
 if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.29.07.03')>=0){const card=html.match(/<article[^>]*data-game="volleyball"[\s\S]*?<\/article>/)[0],duel=read('teacher-volleyball-duel.html');const entryUnified=require("./helpers/release-contract.cjs").compare(JSON.parse(read("release-info.json")).version,"v1.29.07.08")>=0;assert.ok(card.includes('href="teacher-volleyball-duel.html">'+(entryUnified?"▶️ PLAY":"게임 시작")+'</a>'));if(entryUnified){assert.match(card,/class="playground-multiplayer"[^>]*>다른 사람과 대결<\/span>/);assert.equal((html.match(/class="playground-primary"[^>]*>▶️ PLAY<\/a>/g)||[]).length,2);assert.doesNotMatch(html,/게임 시작<\/a>/);assert.match(read("styles/beagu-playground-v1.css"),/\.playground-multiplayer\{/);}assert.doesNotMatch(card,/playground-duel|친구·랜덤 대결/);assert.equal((card.match(/<a\b/g)||[]).length,2);assert.match(duel,/href="teacher-volleyball\.html"/);assert.match(duel,/id="school-picker-modal"/);assert.doesNotMatch(duel,/id="volley-(?:joystick|dash|spike)"/);assert.match(duel,/js\/volley-touch-v1\.js/);assert.match(read('js/volleyball-pvp/r21/lobby.mjs'),/매칭되었습니다!/);assert.match(read('js/volleyball-pvp/r21/page.mjs'),/schoolModal\.append\(schoolNode\)/);}
 
 if(require("./helpers/release-contract.cjs").compare(JSON.parse(read("release-info.json")).version,"v1.29.07.08")>=0)assert.equal((html.match(/>🏆 명예의 전당<\/a>/g)||[]).length,2);
+
+// School-specific empty hall CTA is shown only after a verified, empty public trophy snapshot.
+{
+ const honor=read('js/beagu-honor-ui-v12311.js');
+ const match=honor.match(/function showEmptyTrophyCTA\(note,id\)\{[\s\S]*?\n\}/);
+ assert.ok(match,'school trophy empty-state helper is present');
+ assert.match(honor,/if\(g\.childNodes\.length\)\{note\.replaceChildren\(\);note\.hidden=true;\}\s*else showEmptyTrophyCTA\(note,id\);/,'hide CTA when the school has trophies');
+ const make=(tag,cls,text)=>({tag,cls,text,href:'',attrs:{},setAttribute(name,value){this.attrs[name]=value;}});
+ const show=Function('core','el','encodeURIComponent','return ('+match[0]+')')({idOK:id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id)},make,encodeURIComponent);
+ const note={childNodes:[],hidden:true,replaceChildren(){this.childNodes=[];},append(node){this.childNodes.push(node);}};
+ show(note,'A123456');
+ assert.equal(note.hidden,false);
+ assert.equal(note.childNodes[0].text,'획득한 게임 트로피 없음');
+ assert.equal(note.childNodes[1].text,'🏆 트로피 받으러 가기');
+ assert.equal(note.childNodes[1].tag,'a');
+ assert.equal(note.childNodes[1].href,'teacher-volleyball.html?school_id=A123456');
+ assert.match(note.childNodes[1].attrs['aria-label'],/트로피 받으러 가기/);
+ note.replaceChildren();show(note,'../hack');assert.equal(note.childNodes.length,0,'unsafe school ID never produces a game link');
+ assert.match(read('js/arcade-school-picker-v1.js'),/new URLSearchParams\(window.location\?\.search\|\|""\)\.get\("school_id"\)/,'game already preselects school ID');
+ assert.match(read('honor-hall.html'),/beagu-honor-ui-v12311\.js\?v=20261210-next-medal-cta/,'new honor JS cache key');
+ assert.match(read('styles/beagu-honor-v12311.css'),/honor-empty-trophy-cta:hover/,'visible hover behavior');
+}

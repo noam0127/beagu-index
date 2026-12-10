@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.20",
-  "name": "나에게 다가오는 코트",
-  "summary": "나에게 다가오는 코트 · 학교찾기 개인화 무한 스크롤 · 기기 내 탐색기록 및 기존 레벨별 학교카드 · 승인 문항 유사도 · 홈 공지·급상승 학교 제거",
-  "branch": "release/central-school-personal-feed-v13420",
+  "version": "v1.34.21",
+  "name": "다음 메달을 향한 코트",
+  "summary": "다음 메달을 향한 코트 · 명예의 전당 게임 트로피 받으러 가기 · 2026 미참여 학교 상장·동·은·금메달 승격 안내 · 기존 권한과 참여 명부 확인 유지",
+  "branch": "release/central-next-medal-v13421",
   "baseline": {
-    "version": "v1.34.19",
-    "sha": "bdd066e94384693560e327d76f139bf8b4a08fd2"
+    "version": "v1.34.20",
+    "sha": "e0bc0670dbcadc06256ed526469382efe1dcc2d8"
   },
-  "scope_type": "school-personal-feed-protected",
+  "scope_type": "honor-hall-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

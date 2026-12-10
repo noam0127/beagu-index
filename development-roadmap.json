@@ -5057,6 +5057,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 227,
+      "version": "v1.34.21",
+      "name": "다음 메달을 향한 코트",
+      "scope": "다음 메달을 향한 코트 · 명예의 전당 게임 트로피 받으러 가기 · 2026 미참여 학교 상장·동·은·금메달 승격 안내 · 기존 권한과 참여 명부 확인 유지",
+      "scope_type": "honor-hall-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-next-medal-v13421",
+      "baseline_sha": "e0bc0670dbcadc06256ed526469382efe1dcc2d8",
+      "dependencies": [
+        "v1.34.20"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
