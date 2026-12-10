@@ -362,50 +362,12 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
   <link rel="stylesheet" href="styles/school-search-card-v1.css?v=13401-readable">
   <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=13100-theme-r1">
-<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=13100-theme-r1">
+<link rel="stylesheet" href="styles/personal-discovery-v1.css?v=20261210-feed1">
 <link rel="stylesheet" href="styles/beagu-intuitive-court-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
 <link rel="stylesheet" href="styles/beagu-polished-court-v11513.css?v=11513">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=1280401-medal">
-<style id="beagu-home-notice-hotfix">
-/* Home-only card; preserve the server-controlled hidden flags and full notice text. */
-body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){
-  box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
-  grid-column:1/-1!important;align-items:start!important;justify-items:stretch!important;gap:10px!important;
-  width:100%!important;max-width:none!important;min-width:0;min-height:0!important;height:auto!important;
-  margin:0!important;padding:20px 22px!important;border:1px solid #cbd9eb!important;border-radius:16px!important;
-  background:#fff!important;color:#203750!important;text-align:left!important;box-shadow:none!important;overflow:visible!important;
-}
-body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > h2{
-  grid-column:1!important;grid-row:auto!important;margin:0!important;font-size:18px!important;font-weight:800!important;
-  line-height:1.45!important;letter-spacing:-.035em;white-space:normal!important;
-}
-body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError,#beaguTierNoticeBody){
-  grid-column:1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;
-  height:auto!important;max-height:none!important;margin:0!important;white-space:pre-wrap!important;
-  word-break:keep-all;overflow-wrap:anywhere!important;overflow:visible!important;text-overflow:clip!important;
-  -webkit-line-clamp:unset!important;line-clamp:none!important;font-size:14px!important;line-height:1.7!important;
-}
-body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > #beaguTierNotice:not([hidden]){
-  padding:12px 14px!important;border:1px solid #d5e3f3;border-radius:10px;
-}
-body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] #beaguTierNoticeLabel{
-  display:block;font-size:13px;font-weight:750;margin-bottom:4px;
-}
-body.beagu-page-home main#main-content > .beagu-home-notice[hidden],
-body.beagu-page-home main#main-content > .beagu-home-notice [hidden]{display:none!important}
-@media(max-width:600px){
-  body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){padding:16px 14px!important;gap:8px!important;border-radius:13px!important}
-  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > h2{font-size:17px!important}
-}
-@media(prefers-color-scheme:dark){
-  body.beagu-page-home main#main-content.container > .beagu-home-notice[data-notice-state]:not([hidden]){background:#20334c!important;color:#edf4ff!important;border-color:#526b89!important}
-  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] :is(#beaguHomeNoticeBody,#beaguNoticeError){color:#d5e2f1!important}
-  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] > #beaguTierNotice:not([hidden]){background:#293e58!important;color:#edf4ff!important;border-color:#526b89!important}
-  body.beagu-page-home main#main-content > .beagu-home-notice[data-notice-state] #beaguTierNoticeBody{color:#d5e2f1!important}
-}
-</style>
 </head>
 
 <body class="beagu-ui-page beagu-page-home beagu-minimal-home">
@@ -422,13 +384,13 @@ body.beagu-page-home main#main-content > .beagu-home-notice [hidden]{display:non
 
 
     <section class="beagu-landing-hero" aria-labelledby="beaguLandingTitle"><h1 id="beaguLandingTitle"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a></h1><form class="beagu-home-school-search" action="search.html" method="get" role="search" aria-label="학교명 검색"><label class="beagu-sr-only" for="homeSchoolSearch">학교명으로 검색</label><div class="beagu-home-search-row"><input id="homeSchoolSearch" name="q" type="search" placeholder="학교명을 입력하세요" maxlength="80" autocomplete="off" enterkeyhint="search" required><button type="submit">검색</button></div></form><section id="homeSchoolResults" aria-label="학교명 검색 결과" hidden><p id="homeSchoolResultCount" role="status" aria-live="polite"></p><div id="homeSchoolCards" class="results"></div><iframe id="homeSchoolProtected" title="인증된 학교 검색 결과 및 상세보기" referrerpolicy="no-referrer" hidden></iframe><div id="homeSchoolPager" class="pager" hidden><button type="button" id="homeSchoolPrev">이전</button><span id="homeSchoolPage"></span><button type="button" id="homeSchoolNext">다음</button></div></section></section>
-<section class="beagu-interest beagu-interest--standalone beagu-home-rising" id="beaguInterest" data-interest-top-ten="true" data-interest-home="true" aria-labelledby="beaguInterestTitle">
-<div class="beagu-interest-head"><h2 id="beaguInterestTitle">실시간 급상승 학교 TOP10</h2></div>
-<p class="beagu-interest-description">매일 자정 초기화 · 오늘 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p>
-<ol class="beagu-interest-list" data-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-interest-status role="status">급상승 학교를 확인하는 중입니다.</p></section>
 <style>#homeSchoolResults{max-width:760px;margin:12px auto;text-align:left;min-width:0}#homeSchoolCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#homeSchoolPager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}#homeSchoolProtected{width:100%;display:block;border:0;min-height:240px}#homeSchoolProtected[hidden],#homeSchoolPager[hidden],#homeSchoolResults[hidden]{display:none!important}#homeSchoolPager button{min-height:44px;padding:8px 16px;border:1px solid var(--landing-line);border-radius:8px;color:var(--landing-ink);background:var(--landing-surface)}.beagu-home-school-search{display:grid;gap:8px;max-width:520px;margin:16px auto 12px;text-align:left;color:var(--landing-ink)}.beagu-home-school-search label{font-size:14px;font-weight:700}.beagu-home-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.beagu-home-search-row input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--landing-line);border-radius:8px;background:var(--landing-surface);color:var(--landing-ink);font:inherit;font-size:16px}.beagu-home-search-row input::placeholder{color:var(--landing-muted);opacity:1}.beagu-home-search-row button{min-height:48px;padding:10px 18px;border:1px solid transparent;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700}.beagu-home-search-row :is(input,button):focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
 <section id="beaguTodaySchoolFeed" aria-labelledby="todaySchoolTitle"><h2 id="todaySchoolTitle">오늘의 학교</h2><p class="discovery-description">선생님들이 함께 살펴본 학교를 만나보세요.</p><ul class="discovery-list" aria-label="오늘의 추천 학교"></ul><p class="discovery-status" role="status">방문 기록을 확인하는 중입니다.</p></section>
-<section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section>
+<section id="beaguPersonalFeed" class="beagu-personal-feed" data-feed-mode="school" aria-labelledby="beaguPersonalFeedTitle" hidden>
+  <header class="personal-feed-header"><div><h2 id="beaguPersonalFeedTitle">나에게 다가오는 학교</h2><p data-feed-intro>검색하고 둘러본 곳을 바탕으로 새로운 곳을 추천해요.</p></div><details class="personal-feed-settings"><summary>추천 설정</summary><p>이 브라우저의 최근 30일 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><button type="button" data-feed-pause>개인화 중지</button><button type="button" data-feed-clear>추천 기록 삭제</button></details></header>
+  <div class="personal-feed-filters" role="group" aria-label="추천 필터" data-feed-filters></div>
+  <div class="personal-feed-grid" data-feed-grid></div><p class="personal-feed-status" data-feed-status role="status"></p><button type="button" class="personal-feed-more" data-feed-more hidden>더 많은 곳 둘러보기</button><div data-feed-sentinel aria-hidden="true"></div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -449,18 +411,17 @@ body.beagu-page-home main#main-content > .beagu-home-notice [hidden]{display:non
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/school-likes-v1.js?v=13100-theme-r1"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
-<script defer src="js/beagu-home-school-search-v1.js?v=13401-readable"></script>
+<script defer src="js/beagu-home-school-search-v1.js?v=20261210-feed1"></script>
 <script defer src="js/beagu-court-tidy-v1110.js?v=1110"></script>
 
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
  <script src="js/visit-stats.js?v=visitref20261208"></script>
-<script src="js/search-telemetry-v1.js?v=12300-load2"></script>
-<script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
-<script defer src="js/beagu-school-interest-v1.js?v=20261209-kst-daily"></script>
+<script src="js/personal-discovery-v1.js?v=20261210-feed1"></script>
+<script src="js/search-telemetry-v1.js?v=20261210-feed1"></script>
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261208">
 <script defer src="js/today-school-feed-v1.js?v=20261209-rollover"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
+<script defer src="js/personal-discovery-ui-v1.js?v=20261210-feed1"></script>
 </body>
 </html>
 

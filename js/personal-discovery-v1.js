@@ -76,7 +76,7 @@ root.BeaguPersonalFeedCore=core;if(root.BeaguPersonalFeedHistory)return;
 const keyPrefix='beagu-personal-feed-v1:';
 function key(){try{const v=root.localStorage.getItem('beagu-visitor-v1');return UUID.test(v||'')?keyPrefix+v:null;}catch{return null;}}
 let memory=normalizeHistory(null),lastKey=null;
-function read(){const k=key();if(k!==lastKey){memory=normalizeHistory(null);lastKey=k;}if(!k)return memory;try{const value=root.localStorage.getItem(k);memory=normalizeHistory(value?JSON.parse(value):null);return memory;}catch{return memory;}}
+function read(){const k=key();if(k!==lastKey){memory=normalizeHistory(null);lastKey=k;}if(!k)return memory;try{const value=root.localStorage.getItem(k);memory=normalizeHistory(value?JSON.parse(value):null);const cleaned=JSON.stringify(memory);if(value&&cleaned!==value)root.localStorage.setItem(k,cleaned);return memory;}catch{return memory;}}
 function write(h){const k=key();memory=normalizeHistory(h);lastKey=k;if(k){try{root.localStorage.setItem(k,JSON.stringify(memory));}catch{}}root.dispatchEvent(new Event('beagu:personal-feed-history'));return memory;}
 function record(kind,id){const h=read();if(h.paused||!key())return;const last=h[kind][0];if(last?.id===id&&Date.now()-last.at<1000)return;write(addHistory(h,kind,id));}
 root.BeaguPersonalFeedHistory=Object.freeze({read,recordSchool:id=>{if(typeof id==='string'&&ID.test(id))record('schools',id);},recordRegion:(region,office='')=>{const id=regionKey(region,office);if(id)record('regions',id);},clear:()=>write({paused:read().paused}),setPaused:paused=>write({...read(),paused:paused===true}),seed:()=>{const k=key();return String(hash(k||'anonymous'))+'|'+new Date(Date.now()+9*3600000).toISOString().slice(0,10);},ownsKey:k=>typeof k==='string'&&k===key()});
