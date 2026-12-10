@@ -63,8 +63,8 @@ body.beagu-page-report #mainContent:not([data-report-panel="similar"])>#reportSi
 body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"])>:is(#reportReferenceFacts,.beagu-report-desktop-overview){display:none!important}
 /* On PC keep only the compact menu, not the school header or auth strip,
    in reach while reading long content. The group remains display:contents. */
-@media(min-width:769px) and (hover:hover) and (pointer:fine) and (min-height:481px){
- body.beagu-page-report #mainContent .beagu-report-sticky-group>#reportDetailJumps[data-detail-rail="navigation"]{
+@media(min-width:769px) and (min-height:481px){
+ body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportDetailJumps.beagu-detail-jumps[data-detail-rail="navigation"]{
   position:sticky!important;top:8px!important;z-index:9;align-self:start;
  }
 }
