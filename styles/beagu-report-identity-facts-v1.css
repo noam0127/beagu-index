@@ -1,0 +1,190 @@
+/* DEV-0653 — school detail: identity + average 1:1, official + reference facts together.
+   The existing school/detail/tier IDs, fetches and authorization gates remain untouched.
+   Styles target the school report only; mobile keeps the established one-column layout. */
+
+body.beagu-page-report .beagu-report-facts-card {
+  display:contents;
+}
+
+@media (min-width:1100px) {
+  body.beagu-page-report #mainContent:not([hidden]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:18px;
+    row-gap:12px;
+    align-items:start;
+    min-width:0;
+  }
+
+  /* Flatten ONLY the two existing presentational wrappers at desktop widths.
+     This allows the school name and historical average to occupy equal columns
+     without cloning data or moving live DOM nodes out of their original hosts. */
+  body.beagu-page-report #mainContent > .beagu-report-sticky-group,
+  body.beagu-page-report #mainContent > .beagu-report-desktop-overview {
+    display:contents;
+  }
+  body.beagu-page-report #mainContent > :not(.beagu-report-sticky-group):not(.beagu-report-desktop-overview) {
+    grid-column:1/-1;
+    min-width:0;
+  }
+
+  body.beagu-page-report #mainContent #reportSchoolBasics {
+    grid-column:1;
+    order:0;
+    display:flex!important;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-self:stretch;
+    min-width:0;
+    min-height:245px!important;
+    margin:0!important;
+    padding:22px 24px 17px!important;
+    border-radius:18px;
+  }
+  body.beagu-page-report #mainContent #reportBasicCard {
+    grid-column:2;
+    order:0;
+    box-sizing:border-box;
+    align-self:stretch!important;
+    width:100%;
+    min-width:0;
+    min-height:245px;
+    margin:0!important;
+    padding:22px 24px;
+    border-radius:18px;
+  }
+
+  /* Address moves to the BOTTOM of the school-name card, never into the KPI bars. */
+  body.beagu-page-report #mainContent #reportSchoolBasics .hero-top {
+    flex:1 1 auto;
+    align-items:stretch!important;
+    min-height:142px;
+  }
+  body.beagu-page-report #mainContent #reportSchoolBasics .hero-top > div:first-child {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start;
+    min-width:0;
+    height:100%;
+  }
+  body.beagu-page-report #mainContent #reportSchoolBasics #schoolName {
+    font-size:clamp(24px,2.3vw,30px)!important;
+    line-height:1.25!important;
+    overflow-wrap:anywhere;
+  }
+  body.beagu-page-report #mainContent #reportSchoolBasics #schoolAddress {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    margin:auto 0 0!important;
+    padding:15px 0 2px;
+    line-height:1.6;
+    color:#65758d;
+    font-size:13px;
+    overflow-wrap:anywhere;
+    word-break:keep-all;
+  }
+  body.beagu-page-report #mainContent #reportSchoolBasics #schoolAddress::before {
+    content:"주소 · ";
+    font-weight:750;
+    color:#3e5678;
+  }
+  body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot {
+    flex:0 0 auto;
+    width:100%;
+    margin-top:13px!important;
+    padding-top:12px!important;
+  }
+
+  /* Keep the existing navigation and verified-level control beneath BOTH cards. */
+  body.beagu-page-report #mainContent #reportDetailJumps {
+    grid-column:1/-1;
+    order:1;
+    min-width:0;
+    margin:0!important;
+  }
+  body.beagu-page-report #mainContent #tierPanel {
+    grid-column:1/-1;
+    order:2;
+    margin:0!important;
+  }
+  body.beagu-page-report #mainContent #reportAuthFeedback {order:3;}
+
+  /* One unified card, headed by 2026 school basics and followed by additional facts. */
+  body.beagu-page-report #mainContent .beagu-report-facts-card {
+    display:block;
+    grid-column:1/-1;
+    order:4;
+    box-sizing:border-box;
+    min-width:0;
+    margin:2px 0 0;
+    padding:21px 24px 24px;
+    border:1px solid #dbe5f1;
+    border-radius:18px;
+    background:#fff;
+    box-shadow:0 5px 20px rgba(21,51,96,.05);
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card:not(:has(> :not([hidden]))) {
+    display:none;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card > #reportPublicBasics2026 {
+    box-sizing:border-box;
+    margin:0!important;
+    padding:0!important;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card > #reportReferenceFacts:not([hidden]) {
+    box-sizing:border-box;
+    margin:22px 0 0!important;
+    padding:21px 0 0!important;
+    border:0;
+    border-top:1px solid #e2e9f3;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card > #reportPublicBasics2026[hidden] + #reportReferenceFacts:not([hidden]) {
+    margin-top:0!important;
+    padding-top:0!important;
+    border-top:0;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card .glory-facts {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card .report-reference-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+
+  body.beagu-page-report #mainContent #reportSimilarSchools {order:5;}
+  body.beagu-page-report #mainContent #schoolAiTools {order:6;}
+  body.beagu-page-report #mainContent #reportFacilities {order:7;}
+  body.beagu-page-report #mainContent #schoolRecordInvite {order:8;}
+  body.beagu-page-report #mainContent #reportHistory {order:9;}
+  body.beagu-page-report #mainContent #reportDataFlag {order:10;}
+}
+
+@media (min-width:1100px) and (max-width:1230px) {
+  body.beagu-page-report #mainContent #reportSchoolBasics {
+    padding:18px 19px 15px!important;
+  }
+  body.beagu-page-report #mainContent #reportBasicCard {
+    padding:19px 18px;
+  }
+  body.beagu-page-report #mainContent .beagu-report-facts-card .report-reference-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+/* At narrower widths the wrapper has no box. Existing mobile cards and
+   authenticated data continue rendering at their original sizes. */
+@media (max-width:1099px) {
+  body.beagu-page-report .beagu-report-facts-card {
+    display:contents;
+  }
+}
