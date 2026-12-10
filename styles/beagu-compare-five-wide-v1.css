@@ -1,0 +1,118 @@
+/* DEV-0654 · 비교를 넓게 보는 코트
+   Desktop only: search + selections share one row; item-by-item results span
+   the entire work surface. The existing selection, privacy and table JS stay intact. */
+
+@media (min-width:1100px) {
+  body.beagu-page-compare main.shell {
+    --beagu-compare-label-width:clamp(160px,14vw,190px);
+    align-items:start;
+    gap:16px 20px;
+  }
+  body.beagu-page-compare main.shell > .compare-search-only {
+    grid-column:1;
+    position:static!important; /* do not float beside the full-width results */
+    top:auto;
+    align-self:stretch;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    margin:0;
+    min-width:0;
+  }
+  body.beagu-page-compare main.shell > .comparison-workspace {
+    display:contents; /* exposes existing picker and results as grid items */
+  }
+  body.beagu-page-compare main.shell > .comparison-workspace > .comparison-picker {
+    grid-column:2;
+    box-sizing:border-box;
+    align-self:stretch;
+    width:100%;
+    min-width:0;
+    margin:0;
+  }
+  body.beagu-page-compare main.shell > .comparison-workspace > .comparison-results:not([hidden]) {
+    grid-column:1/-1;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    margin:10px 0 24px;
+    padding:26px 26px 24px;
+    border:1px solid #dbe5f1;
+    border-radius:19px;
+    background:#fff;
+    box-shadow:0 5px 22px rgba(27,63,118,.055);
+  }
+  body.beagu-page-compare main.shell .comparison-results-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px 18px;
+    margin-bottom:16px;
+  }
+  body.beagu-page-compare main.shell .comparison-results-heading > .compare-section-jumps {
+    flex:0 1 auto;
+    margin-inline:auto 0;
+  }
+  body.beagu-page-compare main.shell .comparison-results-heading > .compare-scroll-hint {
+    flex:0 0 100%;
+    margin:0;
+  }
+  /* At desktop widths the existing five selected schools fit beside
+     the sticky metric label. No hidden data, clipping or horizontal swiping. */
+  body.beagu-page-compare main.shell .comparison-results .compare-scroll {
+    width:100%;
+    max-width:100%;
+    overflow-x:auto; /* fallback for long school titles/exceptional zoom */
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table {
+    table-layout:fixed;
+    box-sizing:border-box;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none;
+    border-spacing:0;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table thead th:first-child,
+  body.beagu-page-compare main.shell .comparison-results .compare-table tbody tr:not(.compare-group) > th:first-child {
+    box-sizing:border-box;
+    width:var(--beagu-compare-label-width)!important;
+    min-width:var(--beagu-compare-label-width)!important;
+    max-width:var(--beagu-compare-label-width)!important;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table thead th:not(:first-child),
+  body.beagu-page-compare main.shell .comparison-results .compare-table tbody td {
+    box-sizing:border-box;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding-inline:clamp(9px,1.4vw,17px);
+    overflow-wrap:anywhere;
+    word-break:keep-all;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table tr.compare-group th {
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-school-heading,
+  body.beagu-page-compare main.shell .comparison-results .compare-year-heading {
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table tbody td {
+    vertical-align:top;
+  }
+}
+
+@media (min-width:1100px) and (max-width:1220px) {
+  body.beagu-page-compare main.shell {
+    --beagu-compare-label-width:155px;
+  }
+  body.beagu-page-compare main.shell .comparison-results:not([hidden]) {
+    padding-inline:15px;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-table {
+    font-size:11px;
+  }
+}

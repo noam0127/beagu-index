@@ -71,30 +71,34 @@ const server=http.createServer((req,res)=>{
    researchRequests=0;
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
-    const archive=page.locator('#tc-history-archive');
+    const archive=page.locator('#tc-history-archive'),researchSection=page.locator('#tc-research-section');
     await archive.waitFor({state:'visible'});
+    await researchSection.waitFor({state:'visible'});
     const controls=archive.locator('.tc-ha-tabs button');
-    strictAssert.equal(await controls.count(),4,'four historical tabs');
+    strictAssert.equal(await controls.count(),3,'three historical tabs; research is independently placed');
     strictAssert.match(await archive.innerText(),/18,983/);
     const columns=await archive.locator('.tc-ha-tabs').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
-    strictAssert.equal(columns,width<=480?2:4,'responsive history tabs');
-    strictAssert.equal(researchRequests,0,'research stories remain deferred before opening research');
-    for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/],[3,/학교만족도/]]){
+    strictAssert.equal(columns,3,'three compact historical tabs');
+    strictAssert.ok(researchRequests<=1,'research request remains one-time even if research is visible above the fold');
+    for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
      if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);
       const picker=archive.locator('.tc-ha-filter .beagu-rotary-track');
       if(await picker.count()){await chooseYearControl(picker,picker.locator('[data-rotary-value="2024"]'));strictAssert.equal(await archive.locator('#tc-ha-year').inputValue(),'2024');strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);}
      }
-     if(index===3){strictAssert.match(await archive.innerText(),/2025년 설문 응답 2,626건/);strictAssert.doesNotMatch(await archive.innerText(),/원장 제출|공변량/);}
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
     }
     if([390,1280].includes(width)){
      if(fs.existsSync(path.join(root,'data/research-stories-v1.json'))){
       const research=JSON.parse(fs.readFileSync(path.join(root,'data/research-stories-v1.json'),'utf8'));
-      const reader=archive.locator('.tc-research-stories'),choices=reader.locator('.tc-rs-choices button');
+      await researchSection.scrollIntoViewIfNeeded();
+      const reader=researchSection.locator('.tc-research-stories'),choices=reader.locator('.tc-rs-choices button');
       await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
+      strictAssert.equal(await archive.locator('.tc-research-stories').count(),0,'no duplicated research reader in historical tabs');
+      strictAssert.match(await researchSection.innerText(),/2025년 설문 응답 2,626건/);
+      strictAssert.doesNotMatch(await researchSection.innerText(),/원장 제출|공변량/);
       strictAssert.deepEqual(await choices.locator('.tc-rs-choice-title').allTextContents(),['그때, 우리 학교의 모습','시간이 들려주는 변화'],'two research journeys');
       strictAssert.equal(await choices.nth(0).getAttribute('aria-pressed'),'true','historical snapshots selected initially');
       strictAssert.equal(await reader.getByRole('button',{name:'2025년 이야기',exact:true}).getAttribute('aria-pressed'),'true','2025 snapshot selected initially');
@@ -123,13 +127,13 @@ const server=http.createServer((req,res)=>{
       const comparisonEvidence=reader.locator('.tc-rs-evidence').first();await comparisonEvidence.locator('summary').click();
       strictAssert.ok((await comparisonEvidence.innerText()).includes(research.longitudinal.cards[0].evidence.sample),'school-pair sample visible');
       await noOverflow();await screenshot('research-change-390.png');
-      const legacy=archive.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
+      const legacy=researchSection.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
       strictAssert.equal(await legacy.locator('.tc-rs-legacy-body > .tc-ha-card').count(),5,'all five existing 2025 research topics preserved');
       strictAssert.match(await legacy.innerText(),/학교만족도\(Q17\) 분포/);
-      await controls.nth(0).click();await controls.nth(3).click();
+      await controls.nth(0).click();await controls.nth(2).click();
       await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
-      strictAssert.equal(await archive.locator('.tc-research-stories').count(),1,'one reader after returning to research');
-      strictAssert.equal(researchRequests,1,'one research JSON request across years, journeys and re-entry');
+      strictAssert.equal(await researchSection.locator('.tc-research-stories').count(),1,'single independent research reader survives history navigation');
+      strictAssert.equal(researchRequests,1,'one research JSON request across years, journeys and independent history tabs');
       console.log('PASS research stories '+width+'px: 12 snapshots, four paired-school stories, source/sample disclosures, keyboard, existing five topics, request reuse and overflow');
      }
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
@@ -476,10 +480,19 @@ const server=http.createServer((req,res)=>{
    strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
    strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2']);
    strictAssert.ok(await page.evaluate(()=>{
-    const basic=document.getElementById('reportBasicCard'),facts=document.getElementById('reportPublicBasics2026'),a=basic.getBoundingClientRect(),b=facts.getBoundingClientRect();
-    const wide=innerWidth>=1100&&basic.parentElement?.classList.contains('beagu-report-desktop-overview');
-    return wide?!!(basic.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;
-   }),'public summary precedes official facts, horizontally only on approved desktop layout');
+    const hero=document.getElementById('reportSchoolBasics'),basic=document.getElementById('reportBasicCard'),
+     facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),
+     united=facts.parentElement,address=document.getElementById('schoolAddress');
+    const h=hero.getBoundingClientRect(),a=basic.getBoundingClientRect(),u=united.getBoundingClientRect();
+    const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
+    const shared=united.classList.contains('beagu-report-facts-card')&&reference.parentElement===united;
+    const addressAtBottom=address.parentElement===hero&&hero.lastElementChild===address;
+    // The mobile presentational wrapper deliberately uses display:contents, so measure its real child boxes.
+    const mobileOrder=getComputedStyle(united).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+    return shared&&addressAtBottom&&(innerWidth>=1100
+     ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.width>0&&u.top>=Math.max(h.bottom,a.bottom)-2
+     :mobileOrder);
+   }),'desktop identity and historical average equal columns, unified protected facts, address last');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
@@ -586,9 +599,12 @@ const server=http.createServer((req,res)=>{
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
-      beforeFacts:(()=>{const facts=document.getElementById('reportPublicBasics2026'),a=el.getBoundingClientRect(),b=facts.getBoundingClientRect();
-       const wide=innerWidth>=1100&&el.parentElement?.classList.contains('beagu-report-desktop-overview');
-       return wide?!!(el.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;})(),
+      beforeFacts:(()=>{const hero=document.getElementById('reportSchoolBasics'),facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),group=facts.parentElement,a=el.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=group.getBoundingClientRect();
+       const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
+       const mobileOrder=getComputedStyle(group).display==='contents'&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+       return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&(innerWidth>=1100
+        ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
+        :mobileOrder);})(),
       separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
       rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
@@ -667,8 +683,13 @@ const server=http.createServer((req,res)=>{
    const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 3종 추가'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),10);
    const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,13);strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('Lv.1')&&!['september_participation_rate','promotion_designation'].includes(o.key)).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&(o.group.includes('Lv.2')||['september_participation_rate','promotion_designation'].includes(o.key))).map(o=>o.key),['september_participation_rate','promotion_designation','housing_price_won']);strictAssert.deepEqual(publicSortOptions.slice(publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio'),publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio')+3).map(o=>o.key),['male_teacher_ratio','september_participation_rate','promotion_designation']);
    const compact=await prompt.evaluate(el=>({height:el.getBoundingClientRect().height,padding:getComputedStyle(el).paddingTop,border:getComputedStyle(el).borderTopWidth,font:parseFloat(getComputedStyle(el).fontSize)}));assert.ok(compact.height<=64&&compact.padding==='0px'&&compact.border==='0px'&&compact.font>=12,'compact upgrade '+JSON.stringify(compact));
-   const layout=await page.locator('#regionPanel').evaluate(el=>({cols:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:el.clientWidth,scroll:el.scrollWidth}));assert.equal(layout.cols,width>768?2:1);assert.ok(layout.scroll<=layout.width+2);
-   await page.locator('#beaguRegionReset').click();assert.equal(await page.locator('#regionSelect').inputValue(),'');assert.equal(await page.locator('#officeSelect').isDisabled(),true);assert.equal(await page.locator('#publicSort').inputValue(),'address');assert.equal(await page.locator('#publicSortDirection').innerText(),'↑');assert.equal(await page.locator('#beaguRegionSelection').innerText(),'시·도를 선택해 주세요.');
+   const layout=await page.locator('#regionPanel').evaluate(el=>({display:getComputedStyle(el).display,cols:getComputedStyle(el).gridTemplateColumns.trim().split(' ').length,width:el.clientWidth,scroll:el.scrollWidth,selectWidths:[...el.querySelectorAll(':scope > .field-group select')].map(x=>x.getBoundingClientRect().width),sticky:getComputedStyle(el).position}));
+   if(width>=1100){assert.equal(layout.display,'flex','desktop region navigator is a single-column flex panel');assert.equal(layout.sticky,'sticky','desktop region navigator follows scroll');assert.ok(layout.selectWidths.every(w=>w>=Math.min(170,layout.width-60)),'search selects retain readable width');}
+   else assert.equal(layout.cols,width>768?2:1,'existing responsive region selectors');
+   assert.ok(layout.scroll<=layout.width+2,'regional navigator must not overflow horizontally');
+   assert.equal(await page.locator('#beaguRegionReset').isVisible(),false,'redundant reset button hidden');
+   assert.equal(await page.locator('#beaguRegionSelection').isVisible(),false,'redundant choose-a-province prompt hidden');
+   await page.locator('#regionSelect').selectOption('');assert.equal(await page.locator('#regionSelect').inputValue(),'');assert.equal(await page.locator('#officeSelect').isDisabled(),true);assert.equal(await page.locator('#publicSort').inputValue(),'address');assert.equal(await page.locator('#publicSortDirection').innerText(),'↑');
    await page.locator('#beaguSortUpgrade').click();await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});await page.keyboard.press('Escape');await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
    await page.evaluate(()=>{const h=document.createElement('div');h.id='fixtureExplore';document.body.append(h);window.BeaguRegionExplore.loading(h);});assert.equal(await page.locator('#fixtureExplore .beagu-explore-skeleton').count(),3);await page.evaluate(()=>{const h=document.getElementById('fixtureExplore');window.BeaguRegionExplore.error(h,()=>{h.textContent='retried'});});await page.locator('#fixtureExplore button').click();assert.equal(await page.locator('#fixtureExplore').innerText(),'retried');
    await Promise.all([page.waitForURL(origin+'/index.html'),page.locator('.beagu-wordmark').click()]);

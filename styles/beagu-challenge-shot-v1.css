@@ -1,0 +1,196 @@
+/* DEV-0663 · 함께 남기는 인증샷
+   Hall of Honor photo action, identical mobile/desktop preview controls.
+   Authentication, award values and PNG capture content are unchanged. */
+
+body.beagu-page-challenge #capture.beagu-challenge-shot-action {
+  appearance:none;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:100%;
+  min-height:88px;
+  margin:0;
+  padding:10px 14px;
+  border:1px solid #a8bfe3;
+  border-radius:12px;
+  background:linear-gradient(145deg,#edf4ff,#dbe9ff);
+  color:#234d83;
+  text-align:center;
+  font:inherit;
+  cursor:pointer;
+  box-shadow:0 3px 0 rgba(36,54,83,.1);
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action strong {
+  font-size:14px;
+  font-weight:800;
+  line-height:1.3;
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action small {
+  font-size:11px;
+  line-height:1.4;
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action .beagu-challenge-shot-icon {
+  font-size:23px;
+  line-height:1.15;
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action:active:not(:disabled) {
+  transform:translateY(2px);
+  box-shadow:none;
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action:focus-visible {
+  outline:3px solid #315e9d;
+  outline-offset:3px;
+}
+body.beagu-page-challenge #capture.beagu-challenge-shot-action:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+/* The original certificate has two independently generated award graphics.
+   Normalize label, count and graphic rows so their vertical centers match. */
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-certificate-columns {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  justify-items:stretch;
+  gap:0;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues :is(.clean-ordinal-column,#certificateColleagues):not([hidden]) {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-rows:20px 42px minmax(95px,auto);
+  align-items:start;
+  justify-items:center;
+  gap:4px;
+  min-width:0;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues .rank-label {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:20px;
+  margin:0;
+  line-height:20px;
+  font-size:12px;
+  text-align:center;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues :is(#participantNo,#certificateColleagueCount) {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:42px;
+  min-height:42px;
+  margin:0!important;
+  padding:0;
+  line-height:1.15!important;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues #certificateMilestone:not([hidden]) {
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  width:100%;
+  min-height:95px;
+  margin:0!important;
+  padding:0!important;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medals {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  width:100%;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medal {
+  display:grid;
+  grid-template-rows:78px auto;
+  align-items:center;
+  justify-items:center;
+  gap:4px;
+  padding:0 3px;
+  min-width:0;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues .clean-ordinal-medal svg {
+  display:block;
+  box-sizing:border-box;
+  width:68px!important;
+  height:78px!important;
+  max-width:100%;
+  max-height:78px;
+  margin:0;
+  object-fit:contain;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues #certificateColleagueGratitude:not([hidden]) {
+  display:grid;
+  grid-template-rows:78px auto;
+  justify-items:center;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  min-height:95px;
+  width:100%;
+  margin:0!important;
+  padding:0!important;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues #certificateColleagueIcon {
+  display:block;
+  box-sizing:border-box;
+  width:68px!important;
+  height:78px!important;
+  max-width:100%;
+  max-height:78px;
+  margin:0;
+  object-fit:contain;
+}
+body.beagu-page-challenge #certificate.clean-with-colleagues :is(.clean-medal-label,#certificateColleagueTitle) {
+  display:block;
+  margin:0;
+  font-size:12px;
+  line-height:1.4;
+  min-width:0;
+  text-align:center;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+
+/* Actual image/card button separation. Do not reserve two grid rows for the PNG.
+   This is desktop-only; mobile remains the natural certificate→button stack. */
+@media(min-width:1100px){
+  body.beagu-page-challenge main#main-content > #challengeProtected:not([hidden]) {
+    row-gap:9px;
+  }
+  body.beagu-page-challenge #challengeProtected > #certificate {
+    grid-column:1;
+    grid-row:1!important;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > .together-save {
+    grid-column:1;
+    grid-row:2!important;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > #challengeReferralPanel {
+    grid-column:2;
+    grid-row:1;
+  }
+  body.beagu-page-challenge #challengeProtected > .together-benefits {
+    grid-column:2;
+    grid-row:2;
+  }
+  body.beagu-page-challenge #challengeProtected > .challenge-account-details {
+    grid-column:2;
+    grid-row:3;
+  }
+}
+@media(max-width:1099px){
+  body.beagu-page-challenge #challengeProtected > .together-save {
+    margin-top:0;
+  }
+}
