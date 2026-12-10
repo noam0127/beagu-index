@@ -17,6 +17,7 @@ console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
 const client=fs.readFileSync('js/public-metric-compare-v1.js','utf8');
 assert.match(client,/public-school-address-groups-v1\.json/);
+assert.ok(client.includes('js/public-office-jurisdiction-v1.js?v=596-dev25-overlap4'));
 assert.match(client,/\['admin','행정구역'\]/);
 assert.match(client,/행정구역은 2026년 확인된 주소 시범 자료만 포함/);
 const address=read('data/public-school-address-groups-v1.json');
