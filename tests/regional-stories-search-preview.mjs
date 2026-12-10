@@ -8,23 +8,23 @@ const exploreSource=read('js/beagu-region-explore-v11510.js');
 const expected={
   "서울": [
     "monthly_documents_under_one",
-    "공문 부담이 비교적 가벼운 서울"
+    "공문 기안 부담이 비교적 가벼운 서울"
   ],
   "부산": [
     "vacation_duty",
-    "방학 중 근무 부담이 적은 부산"
+    "방학 중 근무 부담이 비교적 가벼운 부산"
   ],
   "대구": [
-    "vacation_duty",
-    "방학 중 근무가 두드러지는 대구"
+    "published_percentile_2023_2025_daegu",
+    "2023~2025 배구지수가 꾸준히 높았던 대구"
   ],
   "인천": [
     "complaint_response_team",
-    "학부모 민원 대응팀이 두드러지는 인천"
+    "학부모 민원 대응팀을 갖춘 학교가 많은 인천"
   ],
   "광주": [
-    "teaching_relief_work_team",
-    "업무전담팀이 두드러지는 광주"
+    "allocation_criteria_consistent",
+    "업무·보직 배정 기준이 일관된 광주"
   ],
   "대전": [
     "school_satisfaction",
@@ -32,7 +32,7 @@ const expected={
   ],
   "울산": [
     "weekly_lessons_twenty_two_plus",
-    "주당 22시간 이상 수업 비중이 낮은 울산"
+    "주당 22시간 미만 수업 비중이 높은 울산"
   ],
   "세종": [
     "desire_to_continue",
@@ -40,19 +40,19 @@ const expected={
   ],
   "경기": [
     "weekly_plan_regular",
-    "주간학습안내가 일상화된 경기"
+    "주간학습안내를 꾸준히 작성하는 경기"
   ],
   "강원": [
-    "junior_staff_workload",
-    "신규·전입·저연차 업무 부담이 적은 강원"
+    "student_guidance_shared_response",
+    "어려운 학생지도에 함께 대응하는 강원"
   ],
   "충북": [
     "teaching_relief_work_team",
-    "업무전담팀을 갖춘 학교가 많은 충북"
+    "업무전담팀 운영이 여러 해 두드러진 충북"
   ],
   "충남": [
-    "complaint_response_team",
-    "민원 대응팀이 자리 잡은 충남"
+    "can_take_brief_rest",
+    "필요할 때 잠시 쉴 수 있는 충남"
   ],
   "전북": [
     "dissent_pressure",
@@ -60,19 +60,19 @@ const expected={
   ],
   "전남": [
     "complaint_response_team",
-    "민원에 함께 대응할 팀이 많은 전남"
+    "학부모 민원 대응팀이 두드러지는 전남"
   ],
   "경북": [
-    "weekly_lessons_twenty_two_plus",
-    "여러 해 주당 22시간 이상 수업 비중이 낮은 경북"
+    "neulbom_director",
+    "늘봄실장이 있는 학교가 많은 경북"
   ],
   "경남": [
     "preterm_required_days_four_plus",
-    "새학년 준비 출근 4일 이상이 드문 경남"
+    "새학년 준비 출근 부담이 비교적 적은 경남"
   ],
   "제주": [
     "teaching_relief_work_team",
-    "업무전담팀이 두드러졌던 제주"
+    "2025년 업무전담팀이 두드러졌던 제주"
   ]
 };
 function setup(){
@@ -89,7 +89,7 @@ function setup(){
  vm.runInNewContext(exploreSource,context);
  const api=window.BeaguRegionExplore;
  const select=region=>{nodes.regionSelect.value=region;nodes.regionSelect.selectedOptions=[{textContent:region}];api.sync();};
- return {nodes,api,select,requests:()=>requests,finish:data=>resolve({ok:true,json:async()=>data})};
+ return {nodes,api,stories:window.BeaguRegionalStories,select,requests:()=>requests,finish:data=>resolve({ok:true,json:async()=>data})};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const x=setup();
@@ -107,6 +107,37 @@ for(const region of snapshot.regions){
  const children=banner.children;x.api.sync();assert.equal(banner.children,children);
 }
 assert.equal(x.requests(),1);
+// Reproduce the additional historical finding from the exact existing public assets.
+const augmented=await x.stories.loadRegionalStories();
+const historical=augmented.regions.find(r=>r.region==='대구').stories.find(s=>s.id===expected.대구[0]);
+assert.ok(historical);assert.deepEqual(Array.from(historical.years),[2023,2024,2025]);
+assert.equal(augmented.regions.find(r=>r.region==='대구').stories.length,snapshot.regions.find(r=>r.region==='대구').stories.length+1);
+assert.ok(!snapshot.regions.find(r=>r.region==='대구').stories.some(s=>s.id===expected.대구[0]));
+const publicPct=JSON.parse(read('data/public-lv0-percentiles-v1.2.json')),publicDir=JSON.parse(read('data/public-compare-school-directory-v1.json'));
+assert.equal(publicPct.publication_status,'LV0_EXISTING_PUBLIC_SCOPE');assert.equal(publicPct.data_version,'public-lv0-20261120-all-regions-verified-percentiles-v1.4');
+assert.equal(publicDir.schema_version,2);
+const geo=new Map(publicDir.rows.map(r=>[r[0],r[2]]));assert.equal(geo.size,publicDir.rows.length);
+assert.equal(new Set(publicPct.rows.map(r=>r.school_id)).size,publicPct.rows.length);
+const formatN=n=>n.toLocaleString('en-US');
+const evidence=[];
+for(let i=0;i<3;i++){
+ const groups=[[],[]];
+ for(const r of publicPct.rows){
+  const v=r.percentiles[i],status=r.statuses[i],region=geo.get(r.school_id);
+  const approved=status==='VERIFIED_LEGACY_RESTORATION'||status==='EXISTING_PUBLIC_VALUE_PRESERVED'||(i===2&&status==='VETTED_2025_EMPIRICAL_PERCENTILE');
+  assert.equal(approved,typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100);
+  if(Object.hasOwn(expected,region)&&approved)groups[region==='대구'?0:1].push(v);
+ }
+ const [[n,mean],[otherN,otherMean]]=groups.map(g=>[g.length,(g.reduce((a,b)=>a+b,0)/g.length).toFixed(1)]);
+ assert.ok(n>=10&&otherN>=10&&Number(mean)>Number(otherMean));
+ evidence.push((2023+i)+' 대구 '+mean+'점('+formatN(n)+'개교) · 다른 지역 '+otherMean+'점('+formatN(otherN)+'개교)');
+}
+assert.equal(historical.evidence,evidence.join(' / ')+' · 출처: 2026-11-20 공개 백분위 v1.4 및 2026-11-22 공개 학교 명부 v2');
+for(const row of snapshot.regions){
+ const after=augmented.regions.find(r=>r.region===row.region);
+ for(const story of row.stories)assert.equal(JSON.stringify(after.stories.find(s=>s.id===story.id)),JSON.stringify(story));
+ if(row.region!=='대구')assert.equal(JSON.stringify(after),JSON.stringify(row));
+}
 x.select('강원');await flush();const before=banner.children;
 x.nodes.officeSelect.value='춘천';x.api.sync();assert.equal(banner.children,before);
 x.select('재외한국학교');assert.equal(banner.hidden,true);assert.equal(banner.children.length,0);
@@ -115,6 +146,6 @@ x.nodes.regionPanel.hidden=false;x.api.sync();await flush();assert.equal(banner.
 x.select('');assert.equal(banner.hidden,true);
 const y=setup();y.select('부산');y.finish({...snapshot,scope:'wrong'});await flush();assert.equal(y.nodes.beaguEducationMotto.children[0].textContent,'부산의 교직문화 이야기');
 const z=setup();const changed=JSON.parse(JSON.stringify(snapshot));changed.regions.find(r=>r.region==='서울').stories.find(s=>s.id==='monthly_documents_under_one').title='공문이 많다는 응답이 많아요';z.select('서울');z.finish(changed);await flush();assert.equal(z.nodes.beaguEducationMotto.children[0].textContent,'서울의 교직문화 이야기');
-for(const p of ['search.html','search-lv1.html','survey.html'])assert.ok(read(p).includes('beagu-regional-stories-v2.js?v=regional-headlines-20261209'));
+for(const p of ['search.html','search-lv1.html','survey.html'])assert.ok(read(p).includes('beagu-regional-stories-v2.js?v=regional-strengths-20261210'));
 const survey=read('js/beagu-history-participation-v12802.js');assert.ok(survey.includes("new URLSearchParams(window.location.search).get('region')"));assert.ok(survey.includes("detail.id='tc-region-stories'"));assert.ok(survey.includes('choose(requestedRegion)'));assert.ok(survey.includes('window.BeaguRegionalStories'));
-console.log('regional headlines: 17 evidence-bound phrases, feature/motto order, one request, race/reset/overseas/stale-data fallback, district invariance and deep links passed');
+console.log('regional strengths: 17 evidence-bound positive captions, public historical calculation, original stories preserved, three rows, one request, race/reset/fallback and links passed');
