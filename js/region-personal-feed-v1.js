@@ -4,13 +4,14 @@
 const C=root?.BeaguPersonalFeedCore||(typeof module==='object'&&module.exports?require('./personal-discovery-v1.js'):null);
 if(!C)return;
 const NATIONAL='national',SCOPES=['office','province','national'];
+const NATIONAL_NAME='대한민국',NATIONAL_ALIASES=['전국','전국평균','대한민국','대한민국평균'];
 const provinces=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
 const finite=(v,max=100)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
 const canonicalOffice=o=>['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(o)?'창원교육지원청':o;
 const group=r=>r.id===NATIONAL?'national':r.office?'office':'province';
 const prefixes={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'전남광주통합특별시광주',대전:'대전광역시',울산:'울산광역시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',전남:'전남광주통합특별시',경북:'경상북도'};
 function shortOffice(r){let s=r.office||'';const prefix=prefixes[r.region];if(prefix&&s.startsWith(prefix))s=s.slice(prefix.length);return s.replace(/교육지원청$/,'');}
-function name(r){return r.id===NATIONAL?'전국 평균':r.office?r.region+' · '+shortOffice(r):r.region+' 전체';}
+function name(r){return r.id===NATIONAL?NATIONAL_NAME:r.office?r.region+' · '+shortOffice(r):r.region+' 전체';}
 function navigable(r){return !!r&&(r.id===NATIONAL||provinces.has(r.region)&&(!r.office||r.office.endsWith('교육지원청')));}
 function ranks(profiles,field='mean'){
  const eligible=profiles.filter(r=>group(r)!=='national'&&finite(r[field]));
@@ -26,7 +27,7 @@ function model(args){
  const profiles=new Map([...C.makeRegions(directory,basics,historyIndex,lv)].filter(([,r])=>navigable(r)));
  const nationalDirectory=new Map([...directory].map(([id,s])=>[id,{...s,region:'서울',office:''}]));
  const total=C.makeRegions(nationalDirectory,basics,historyIndex,lv).get(C.regionKey('서울'));
- if(total)profiles.set(NATIONAL,{...total,id:NATIONAL,region:'전국',office:'',name:'전국 평균'});
+ if(total)profiles.set(NATIONAL,{...total,id:NATIONAL,region:'전국',office:'',name:NATIONAL_NAME});
  const positions=lv>=1?ranks([...profiles.values()]):new Map();
  for(const r of profiles.values()){r.kind=group(r);r.name=name(r);r.historicRank=positions.get(r.id)||null;}
  const h=C.normalizeHistory(args.history,args.now),mapped={...h,regions:h.regions.map(x=>{const p=C.regionParts(x.id);return p?{...x,id:C.regionKey(p.region,canonicalOffice(p.office))}:x;})};
@@ -43,7 +44,7 @@ function model(args){
 function filtered(rows,scope='office',query=''){
  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s·・]/g,'');
  const words=String(query||'').trim().split(/\s+/).filter(Boolean).map(norm);
- return rows.filter(r=>group(r)===scope&&words.every(w=>norm([r.name,r.region,r.office,r.region+shortOffice(r),r.id===NATIONAL?'대한민국':''].join(' ')).includes(w)));
+ return rows.filter(r=>group(r)===scope&&words.every(w=>norm([r.name,r.region,r.office,r.region+shortOffice(r),r.id===NATIONAL?'전국 전국평균 대한민국 대한민국평균':''].join(' ')).includes(w)));
 }
 // The unified home searches across region levels; exact province names select
 // the province itself rather than every office in the province.
@@ -62,7 +63,7 @@ function homeMatches(rows,scope,query,mode='region'){
   if(offices.length<=5)out.push(...nation);
   return out.concat(provinceRows.slice(p));
  }
- if(['전국','전국평균','대한민국'].includes(compact))return rows.filter(r=>r.id===NATIONAL);
+ if(NATIONAL_ALIASES.includes(compact))return rows.filter(r=>r.id===NATIONAL);
  if([...provinces].some(p=>compact===p||compact===p+'전체'||compact===p+'교육청')){
   const p=[...provinces].find(p=>compact===p||compact===p+'전체'||compact===p+'교육청');
   return rows.filter(r=>r.kind==='province'&&r.region===p);
@@ -70,7 +71,7 @@ function homeMatches(rows,scope,query,mode='region'){
  return SCOPES.flatMap(k=>filtered(rows,k,q));
 }
 function queryScope(q,scope){
- const s=String(q||'').replace(/\s/g,'');if(['전국','전국평균','대한민국'].includes(s))return 'national';
+ const s=String(q||'').replace(/\s/g,'');if(NATIONAL_ALIASES.includes(s))return 'national';
  if([...provinces].some(p=>s===p+'전체'||s===p+'교육청'))return 'province';
  return s&&scope==='national'?'office':scope;
 }
@@ -247,7 +248,7 @@ function card(r,interactive=true){
 }
 function setFilters(){
  filters.replaceChildren();
- for(const [k,label] of [['office','교육지원청'],['province','교육청'],['national','전국']]){
+ for(const [k,label] of [['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]]){
   const b=btn('region-scope-chip','',()=>{scope=k;query.value='';restore=null;setFilters();resetCards();});b.dataset.scope=k;b.setAttribute('aria-pressed',String(k===scope));b.append(node('span','',label));filters.append(b);
  }
 }
@@ -277,7 +278,7 @@ function renderTail(r){
  else{
   const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}similarOpen=!similarOpen;renderTail(r);tail.querySelector('.region-detail-similar-button')?.focus({preventScroll:true});});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
   if(similarOpen){const peers=similar(data.profiles,r,level);
-   if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'전국은 하나의 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
+   if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'대한민국은 전국의 비교 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
    else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(node('small','',p.reason),card(p.region));list.append(wrap);}sim.append(list,node('p','region-detail-note','학교 규모 및 허용된 역대 지표에 기반한 탐색용 추천입니다.'));}
   }
  }
