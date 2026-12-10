@@ -15,7 +15,9 @@ function assertRegionFeedPage(html,page){
  for(const id of ['regionPanel','regionSelect','officeSelect','results','pager','beaguRegionQuery'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,page+' '+id);
  for(const attr of ['data-region-feed-grid','data-region-feed-filters','data-region-feed-more','data-region-feed-sentinel','data-region-query','data-region-search-form','data-region-suggestions','data-region-legacy'])assert.ok(html.includes(attr),page+' '+attr);
  assert.match(html,/예: 강릉, 부산 동래, 강원 전체, 전국/);
- assert.match(html,/<h1 class="region-search-wordmark"[^>]*>BAEGU<span>INDEX<\/span><\/h1>/);
+ assert.match(html,/<div class="region-search-wordmark" aria-hidden="true">BAEGU<span>INDEX<\/span><\/div>/);
+ assert.equal((html.match(/<h1\b/g)||[]).length,1,page+' single semantic page heading');
+ assert.match(html,/<h1 id="searchTitle" aria-label="지역검색">/);
  assert.match(html,/<label for="beaguRegionQuery">지역검색<\/label>/);
  assert.match(html,/<button type="submit">검색<\/button><\/div><div id="beaguRegionSuggestions"/);
  assert.match(html,/<p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다\.<\/p>/,page+' recommendation interpretation retained inside settings');
