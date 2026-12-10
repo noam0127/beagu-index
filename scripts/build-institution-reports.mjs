@@ -1425,6 +1425,38 @@ export function assertOfficialProtectionPresentation(report){
  if(ss.length!==1||JSON.stringify(ss[0].body)!==JSON.stringify(entries.map(e=>e.text))||ss[0].provenance?.length!==entries.length||entries.some((e,i)=>ss[0].provenance[i]?.kind!==e.kind||JSON.stringify(ss[0].provenance[i]?.sourceRefs)!==JSON.stringify(e.sourceRefs)))throw Error("OFFICIAL_PROTECTION_PRESENTATION_INVALID");
 }
 
+const adminWorkSources={"AW1":{"id":"AW1","label":"교육부 학교 행정업무 경감 및 효율화 방안(안) 발표","url":"https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=99002&lev=0&m=020402&opType=N&page=1&s=moe&searchType=null&statusYN=W","version":"2024-05-24 발표 / 2026-12-11 공식 HTML 확인","description":"온라인 출결관리, 디지털 업무 지원 및 일부 학교 주변 시설관리·미취학아동 관련 업무의 지원청 이관 방향","limit":"정책 발표안이며 현행 업무 이관 범위나 학교별 지원 실적을 확인한 것은 아님."},"AW2":{"id":"AW2","label":"부산교육청 교직원 업무경감 대책","url":"https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?bbsId=2286&mi=30397&nttSn=1174227","version":"2026-06-30 발표 / 2026-12-11 공식 HTML 확인","description":"의무연수 이수 확인 자동화 추진, 지침 기반 AI 챗봇 구축 및 기안 서식 제공","limit":"발표 당시 추진 내용이며 학교별 적용, 자동화 완료, 실제 절감시간 및 2027년 지속 여부 미확인."},"AW3":{"id":"AW3","label":"경기도교육청 2026 현장중심 공문생산 책임 강화 계획","url":"https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10151&nttSn=2340991","version":"2026-02-26 게시 / 2026-12-11 공식 HTML 확인","description":"공문 감축·질 개선 계획과 공문서 불편신고 및 개선 의견서 서식 안내","limit":"공지 및 첨부 목록 확인; 첨부 세부 원문, 실제 처리 또는 감축 실적과 2027년 계획 미확인."}};
+export function buildAdminWorkPlan(s){
+ const overseas=s.region==="재외한국학교",local=s.region==="부산"?"AW2":s.region==="경기"?"AW3":null;
+ const metrics=[
+ {id:"AW-Q15-NET",questionRefs:["Q15"],numerator:"비교 가능한 동일 업무·기간의 교원 실제 행정업무 시간 합계(지원 요청, 인수인계, 재작업 포함)",denominator:"해당 기간에 자발적으로 유효 기록을 제공한 교원-월 수",unit:"시간/교원-월",method:"각 기간의 평균을 별도로 계산하고, 업무 범위·학사 일정·기록자 구성 차이를 점검한 후 비교. 전후 차이를 인과 효과로 해석하지 않음."},
+ {id:"AW-Q11-TRANSFER",questionRefs:["Q11","Q15"],numerator:"합의된 검토기한 내 실제 담당 변경과 잔여 업무 인수인계 확인이 완료된 고유 업무 건수",denominator:"같은 기간에 검토기한이 도래한 합의된 이관 대상 고유 업무 건수",unit:"비율",method:"업무 단위 중복 제거. 기각·미해결·취소 이유는 별도 확인하고 단순 이관 건수를 성과 목표로 강제하지 않음."},
+ {id:"AW-SHIFT",questionRefs:["Q11","Q15"],numerator:"동일 범위 업무의 교원·행정직·교육공무직·지원기관 총 처리시간(인수인계·재작업 포함)",denominator:"같은 기간에 완료된 고유 업무 처리 건수",unit:"시간/건",method:"직종별 부담 전가와 서비스 지연 여부를 비식별 내부 협의로 함께 검토. 소수 집단별 시간 공개 금지."}
+ ].map(x=>({...x,observedNumerator:null,observedDenominator:null,observedValue:null,baseline:null,followup:null,sourceRefs:["E",...(overseas?[]:["AW1"]),...(local?[local]:[])]}));
+ return {schema:"beagu.admin-work-plan.v1",schoolCode:s.id,region:s.region,status:overseas?"local-review":local?"regional-policy-reference":"national-policy-reference",sourceRefs:["E",...(overseas?[]:["AW1"]),...(local?[local]:[])],regionalSourceId:local,actualHoursSaved:null,actualTransfers:null,actualCost:null,metrics,owner:overseas?"학교장·현지 운영주체·교직원 대표":"학교장·교직원 대표·행정 담당·관할 지원기관",days30:"업무분장 협의에서 반복 공문, 중복 보고, 증빙 취합 등 실제 업무 종류와 처리시간을 비식별 확인.",days90:"권한·책임과 담당자 동의, 서비스 연속성 및 타 직종 부담을 확인하고 폐지·간소화·공동처리·이관 시범안을 협의.",days365:"동일 업무 범위의 전후 시간, 인수인계·재작업, 타 직종 부담과 서비스 지연을 점검하고 미해결 사유를 상위기관에 전달."};
+}
+export function adminSchoolEntries(p){
+ const refs=p.sourceRefs;
+ const base=p.status==="local-review"?"재외학교는 국내 교육부 업무이관 정책을 적용한다고 가정하지 않고 현지 운영주체의 지원 범위를 먼저 확인합니다.":adminWorkSources.AW1.description+" 방향의 교육부 발표안을 참고합니다. "+adminWorkSources.AW1.version+". "+adminWorkSources.AW1.limit;
+ const local=p.regionalSourceId?adminWorkSources[p.regionalSourceId]:null;
+ return [{kind:p.status==="local-review"?"withheld":"official-policy-reference",sourceRefs:refs,text:base+(local?" 지역 참고: "+local.label+" — "+local.description+". "+local.version+". "+local.limit:p.status==="local-review"?"":" 해당 지역의 구체적 실행사업 원문은 별도 확인합니다.")},
+ {kind:"proposal",sourceRefs:refs,text:"업무분장 공정성(Q11)·행정업무 부담(Q15) 개선 제안. 담당: "+p.owner+". 30일: "+p.days30+" 90일: "+p.days90+" 365일: "+p.days365+" 실제 절감·이관·예산값 미제공."},
+ ...p.metrics.map(m=>({kind:"proposal",sourceRefs:m.sourceRefs,text:m.id+" 측정 제안: "+m.numerator+" / "+m.denominator+" ("+m.unit+"). "+m.method+" 기초선·후속 관측값 미제공. 분모 0·결측·소수 또는 식별 위험 시 공개 보류."}))];
+}
+export function adminUpperEntries(a){
+ const c=a.adminWorkCoverage,n=a.schools,keys=["regional","nationalOnly","overseas"];
+ if(!c||!Number.isSafeInteger(n)||n<0||keys.some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||keys.reduce((t,k)=>t+c[k],0)!==n||!c.regionalBySource||Object.keys(c.regionalBySource).some(k=>!["AW2","AW3"].includes(k)||!Number.isSafeInteger(c.regionalBySource[k])||c.regionalBySource[k]<=0)||Object.values(c.regionalBySource).reduce((a,b)=>a+b,0)!==c.regional||["actualHoursSaved","actualTransfers","actualCost"].some(k=>c[k]!==null))throw Error("ADMIN_WORK_COVERAGE_INVALID");
+ const refs=["D","A","E",...(c.regional+c.nationalOnly?["AW1"]:[]),...Object.keys(c.regionalBySource)],f=x=>x.toLocaleString("ko-KR");
+ return [{kind:"derived-proposal-count",sourceRefs:refs,text:"고유 하위 학교 "+f(n)+"개교: 지역 공식 정책 참고 연결 "+f(c.regional)+"개교, 국내 교육부 발표안만 연결 "+f(c.nationalOnly)+"개교, 재외 현지 별도 확인 "+f(c.overseas)+"개교. 지역별 학교코드 중복 없이 집계한 근거 연결 범위이며 실제 업무 부담·지원 수요·절감 실적은 아닙니다."},
+ {kind:"proposal",sourceRefs:refs,text:"지원청은 하위 학교가 확인한 중복 업무와 이관 장애를 검토하고, 교육청은 추가 업무 유입 및 직종 간 부담 전가를 점검하여 인력·예산을 조정합니다. 교육부·국가는 독립적 평가로 교육활동 시간 확보와 서비스 품질을 함께 확인합니다. 학교 간 실측값 없이 절감시간이나 금액을 합산하지 않습니다."}];
+}
+export function assertAdminWorkPresentation(r){
+ let entries;
+ if(r.level==="school"){const p=r.improvementPlan?.adminWorkPlan;if(JSON.stringify(p)!==JSON.stringify(buildAdminWorkPlan({id:r.schoolCode,region:r.region})))throw Error("ADMIN_WORK_CHILD_INVALID");entries=adminSchoolEntries(p);}
+ else entries=adminUpperEntries(r.bottomUpActionSummary);
+ const z=r.sections.filter(s=>s.heading==="행정업무 경감과 부담 전가 점검");
+ if(z.length!==1||JSON.stringify(z[0].body)!==JSON.stringify(entries.map(e=>e.text))||z[0].provenance?.length!==entries.length||entries.some((e,i)=>z[0].provenance[i]?.kind!==e.kind||JSON.stringify(z[0].provenance[i]?.sourceRefs)!==JSON.stringify(e.sourceRefs)))throw Error("ADMIN_WORK_PRESENTATION_INVALID");
+}
 export function buildSchoolFiscalContext(s){
  const registry=fiscalRegistry.find(r=>r.region===s.region);
  const pending=pendingFiscalRegistry[s.region];
@@ -1494,6 +1526,7 @@ export function assertDeliberationCoveragePresentation(report){
 }
 
 export function aggregateSchoolActionPlans(xs,planIndex){
+ const adminWorkCoverage={regional:0,nationalOnly:0,overseas:0,regionalBySource:{},actualHoursSaved:null,actualTransfers:null,actualCost:null};
  const officialProtectionCoverage={linkedSchools:0,unlinkedSchools:0,overseasSchools:0,sourceIds:[],schoolsBySource:{},eligibleSchools:null,actualRequests:null,actualSupport:null,actualCost:null};
  const seen=new Set(),byTask=new Map(),byQuestion=new Map();const protectedSupportCoverage={smallStaff:0,verifyStaff:0,general:0,overseas:0,actualNeed:null,actualService:null};const deliberationCoverage={linkedSchools:0,followupPlanSchools:0,participationEvaluationPlanSchools:0,pilotPlanSchools:0,cognitiveReviewPlanSchools:0,measuredSchools:null,verifiedNeeds:null,verifiedEffects:null,actualCaseCount:null,actualImplementationCount:null,pilotMeasuredSchools:null,cognitiveValidatedSchools:null,adoptedSchools:null,implementationVerifiedSchools:null};const rationaleCoverage={linkedSchools:0,domesticReferences:0,overseasReviewPending:0,verifiedEffects:null,legalViolationCount:null};let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[],pendingReferenceSchools:0,pendingRegionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
  for(const s of xs){
@@ -1501,6 +1534,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   const plan=planIndex.get(s.id);
   if(!plan||plan.schoolCode!==s.id)throw Error("MISSING_CHILD_ACTION_PLAN");
   assertPublicSchoolQuestions(plan);
+  const aw=buildAdminWorkPlan(s);if(JSON.stringify(plan.adminWorkPlan)!==JSON.stringify(aw))throw Error('ADMIN_WORK_CHILD_INVALID');adminWorkCoverage[aw.status==='local-review'?'overseas':aw.regionalSourceId?'regional':'nationalOnly']++;if(aw.regionalSourceId)adminWorkCoverage.regionalBySource[aw.regionalSourceId]=(adminWorkCoverage.regionalBySource[aw.regionalSourceId]??0)+1;
   const route=buildOfficialProtectionRoute(s);if(JSON.stringify(plan.officialProtectionRoute)!==JSON.stringify(route))throw Error("OFFICIAL_PROTECTION_CHILD_INVALID");
   officialProtectionCoverage[route.status==="official-information-linked"?"linkedSchools":route.status==="overseas-local-review"?"overseasSchools":"unlinkedSchools"]++;if(route.reference){const id=route.reference.id;if(!officialProtectionCoverage.sourceIds.includes(id))officialProtectionCoverage.sourceIds.push(id);officialProtectionCoverage.schoolsBySource[id]=(officialProtectionCoverage.schoolsBySource[id]??0)+1;}
   assertProtectedSupportPlan(plan.protectedSupport,s.id,s.region,s.teachers,plan.protectedSupport?.peerKind);
@@ -1545,7 +1579,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   }
  }
  buildDeliberationCoverageEntries({schools:seen.size,deliberationCoverage});
- return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,officialProtectionCoverage,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,structureCoverage,readinessCoverage,fiscalCoverage,rationaleCoverage,deliberationCoverage,protectedSupportCoverage,priorityPlanning:{protocolSchools:seen.size,unassessedSchools:seen.size,assessedSchools:0,actualUrgentSchools:null,actualSupportGapSchools:null,scope:"학교별 조건부 대응계획의 연결 범위; 실제 긴급 사건 및 지원 공백 집계 아님"},resourcePlanning:{plannedSchools:seen.size,measuredSchools:0,estimatedHours:null,estimatedBudget:null,status:"unmeasured",scope:"하위 학교의 자원 산정 계획만 집계; 실측 지원시간·확정 예산·필요 인력 합계 아님"},questionCoverage:[...byQuestion.values()].sort((a,b)=>a.id.localeCompare(b.id)),actionGroups:[...byTask].sort((a,b)=>b[1].schools-a[1].schools||a[0].localeCompare(b[0])).map(([id,g])=>({id,title:taskLabels[id],...g}))};
+ return {schema:"beagu.bottom-up-action-summary.v1",schools:seen.size,adminWorkCoverage,officialProtectionCoverage,scope:"학교별 제안·확인 과제 수, 실제 문제·민원·지원 요청 발생 건수가 아님",recordUnconfirmed,recentUnconfirmed,questionEvidenceUnavailable,structureCoverage,readinessCoverage,fiscalCoverage,rationaleCoverage,deliberationCoverage,protectedSupportCoverage,priorityPlanning:{protocolSchools:seen.size,unassessedSchools:seen.size,assessedSchools:0,actualUrgentSchools:null,actualSupportGapSchools:null,scope:"학교별 조건부 대응계획의 연결 범위; 실제 긴급 사건 및 지원 공백 집계 아님"},resourcePlanning:{plannedSchools:seen.size,measuredSchools:0,estimatedHours:null,estimatedBudget:null,status:"unmeasured",scope:"하위 학교의 자원 산정 계획만 집계; 실측 지원시간·확정 예산·필요 인력 합계 아님"},questionCoverage:[...byQuestion.values()].sort((a,b)=>a.id.localeCompare(b.id)),actionGroups:[...byTask].sort((a,b)=>b[1].schools-a[1].schools||a[0].localeCompare(b[0])).map(([id,g])=>({id,title:taskLabels[id],...g}))};
 }
 
 
@@ -1576,6 +1610,7 @@ export function attachNumericProvenance(report,inputs){
  catalog.M8=item(improvementSources[7].label,improvementSources[7].url,"OECD Responsive School Systems, Chapter 3 — Co-operation and resource sharing between independent schools","2018 발행 / 2026-12-10 원문 확인","국제 비교 정책 검토·국가 사례 종합; 학교 간 자발적 자원 공유, 거리·신뢰·제도적 장애 확인. 이 문단의 개별 조사 표본·분자·분모·효과 추정치 미제공; 수치 전재 없음.","한국 개별 학교의 지원 필요, 법정 권한 또는 효과 실측이 아님. 교원 수 보호 구간은 배구지수 자체 기준이며 소규모 농촌학교 정의와 동일하지 않음.");
  catalog.M9=item(improvementSources[8].label,improvementSources[8].url,"초·중등교육법 제20조의2 및 제35조","법률 제21580호 / 2026-10-29 시행본 / 2026-12-09 확인","법령 원문: 긴급 안전 상황의 방어·보호, 보고 및 교육감 지원, 학교민원 대응의 근거. 조사 표본·분자·분모 해당 없음.","구체적 조치의 적법성은 해당 사안과 최신 법령·하위 지침 확인 필요. 보고서가 사건 발생·위법 여부를 판단하지 않으며 재외학교에 국내 절차를 일률 적용하지 않음.");
  for(const row of Object.values(officialProtectionRoutes))catalog[row.id]=item(row.label,row.url,row.referenceKind==="regulatory-reference"?"국가법령정보센터 자치법규 시행본":row.referenceKind==="historical-service-reference"?"기존 교육청 안내 기록":row.referenceKind==="policy-plan-reference"?"교육청 시행계획 공지":"공식 교육청 지원사업·신청 안내",row.version,row.referenceKind==="regulatory-reference"?"해당 시행본 조문에 명시된 기능 확인; 최신 현행성 별도 확인; 조사 표본·분자·분모 해당 없음.":row.referenceKind==="historical-service-reference"?"기존 공식 안내 검색 발췌; 현재 운영·관할 미확인; 조사 표본·분자·분모 해당 없음.":row.referenceKind==="policy-plan-reference"?"공식 공지 검색 발췌; 첨부 및 직접 페이지 미확인; 조사 표본·분자·분모 해당 없음.":"공식 페이지의 지원 종류 및 신청 안내 확인; 지역명 기준 연결; 조사 표본·분자·분모 해당 없음.","학교별 수혜·예산·실측 성과 및 2027년 지속 운영 미확인. 법적 판정 또는 신청 자격 확정 아님.");
+ for(const x of Object.values(adminWorkSources))catalog[x.id]=item(x.label,x.url,"공식 정책 발표·공지",x.version,"공식 HTML 공지 내용의 정책 방향 확인; 조사 표본·분자·분모 해당 없음. Q11/Q15는 배구지수의 제안 연결이며 정책 자체의 측정 문항 아님.",x.limit);
  const empirical=["D","B","H","C"];
  const refs=(ids,kind,method)=>({sourceRefs:[...new Set(ids)],kind,method});
  const coverage=()=>refs(empirical,"observed-aggregate","현재 명부 학교 수, 고유 조사기록, 공시 확인 학교 수의 분모를 구분. 각 연도·전체 집합 별도 계산.");
@@ -1584,6 +1619,7 @@ export function attachNumericProvenance(report,inputs){
  const evidence=(p)=>p.includes("방법:")?refs(["T"],"research-reference","해당 분석 ID·기간·표본·산식에 따른 원문 요약."):refs(["X"],"research-reference","2025년 해당 문항 비교의 유효 건수 중 만족도 4~5점 비율.");
  const propose=(ids=["E"])=>refs(ids,"proposal","실행 목표·확인 기준·권고이며 실측 결과가 아님.");
  const fixed={
+  "행정업무 경감과 부담 전가 점검":p=>{const e=(report.level==='school'?adminSchoolEntries(report.improvementPlan.adminWorkPlan):adminUpperEntries(report.bottomUpActionSummary)).find(x=>x.text===p);if(!e)throw Error('ADMIN_WORK_PROVENANCE_MISSING');return refs(e.sourceRefs,e.kind,e.kind==='derived-proposal-count'?'고유 학교코드별 정책 근거 연결 유형 수; 분모 해당 보고서 하위 학교 전체; 지원 수혜 아님.':'공식 정책 참고 또는 제안 측정 산식; 학교 실측 미제공.');},
   "교육활동 보호 공식 지원 확인 경로":p=>{const e=(report.level==="school"?officialProtectionSchoolEntries(report.improvementPlan):officialProtectionUpperEntries(report.bottomUpActionSummary)).find(x=>x.text===p);if(!e)throw Error("OFFICIAL_PROTECTION_PROVENANCE_MISSING");return refs(e.sourceRefs,e.kind,e.kind==="derived-proposal-count"?"하위 고유 학교코드별 안내 연결 여부 집계; 동일 학교 중복 없음; 실제 수혜 분모 아님.":"공식 안내 확인 또는 실행·측정 제안; 학교별 실측 및 자격 확정 아님.");},
   "상향식 숙의민주적 교직문화 — 연구 근거와 실행":p=>{const x=report.deliberativePlan?.entries.find(e=>e.text===p);if(!x||!x.sourceRefs?.length)throw Error("DELIBERATION_PROVENANCE_MISSING");return refs(x.sourceRefs,x.kind,x.kind==="research-reference"?"공개 집계의 원자료판·연도·문항/분석 ID·표본·산식·한계는 해당 문단 및 구조화 근거에 표시. 학교 실측 아님.":"숙의 과정·측정 제안; 실측값이나 법정 의결권 아님.");},
   "하위 학교 숙의 실행계획 연결 범위":p=>{const e=buildDeliberationCoverageEntries(report.bottomUpActionSummary).find(x=>x.text===p);if(!e)throw Error("DELIBERATION_COVERAGE_PROVENANCE_MISSING");return refs(e.sourceRefs,e.kind,e.method);},
@@ -1646,6 +1682,7 @@ export function attachNumericProvenance(report,inputs){
  if(report.projectRationale){fieldSources.projectRationale=report.projectRationale.sourceRefs; if(report.level!=="school")fieldSources["bottomUpActionSummary.rationaleCoverage"]=["D","A","E"];}
  if(report.deliberativePlan){fieldSources.deliberativePlan=report.deliberativePlan.sourceRefs;if(report.level==="school")fieldSources["improvementPlan.deliberativePlan"]=report.deliberativePlan.sourceRefs;else fieldSources["bottomUpActionSummary.deliberationCoverage"]=["D","A","E"];}
  if(report.level==="school")fieldSources["improvementPlan.officialProtectionRoute"]=report.improvementPlan.officialProtectionRoute.sourceRefs;else fieldSources["bottomUpActionSummary.officialProtectionCoverage"]=["D","A","E",...report.bottomUpActionSummary.officialProtectionCoverage.sourceIds];
+ if(report.level==='school')fieldSources['improvementPlan.adminWorkPlan']=report.improvementPlan.adminWorkPlan.sourceRefs;else fieldSources['bottomUpActionSummary.adminWorkCoverage']=adminUpperEntries(report.bottomUpActionSummary)[0].sourceRefs;
  if(report.accessPlan)fieldSources.accessPlan=report.accessPlan.sourceRefs;
  if(report.level==="school")fieldSources["improvementPlan.protectedSupport"]=["B","E","P","M8"];else fieldSources["bottomUpActionSummary.protectedSupportCoverage"]=["D","B","A","E"];
  for(const ids of Object.values(fieldSources))for(const id of ids)used.add(id);
@@ -1781,6 +1818,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  };
  const attachBottomUp=(r,xs)=>{
   const a=aggregateSchoolActionPlans(xs,schoolActionIndex);r.bottomUpActionSummary=a;r.sources.push(...improvementSources);
+  const aw=adminUpperEntries(a);r.sections.push(section("행정업무 경감과 부담 전가 점검",aw.map(e=>e.text)));r.sources.push(...aw[0].sourceRefs.filter(id=>adminWorkSources[id]).map(id=>({label:adminWorkSources[id].label,url:adminWorkSources[id].url})));
   r.sections.push(section("교육활동 보호 공식 지원 확인 경로",officialProtectionUpperEntries(a).map(e=>e.text)));r.sources.push(...Object.values(officialProtectionRoutes).filter(x=>a.officialProtectionCoverage.sourceIds.includes(x.id)).map(({label,url})=>({label,url})));
   const pc=a.protectedSupportCoverage;
   r.sections.push(section("하위 학교의 보호형 공동지원 계획",[
@@ -1827,6 +1865,7 @@ export function buildReports(directory,history,basics,research,regional,historic
   const readiness=buildSchoolReadinessEvidence(s,benchmark.approvedYears(s));plan.readinessEvidence=readiness;
   const resources=buildSupportResourcePlan(s,readiness);plan.supportResourcePlan=resources;
   const fiscal=buildSchoolFiscalContext(s);plan.fiscalContext=fiscal;
+  plan.adminWorkPlan=buildAdminWorkPlan(s);schoolReport.sections.push(section("행정업무 경감과 부담 전가 점검",adminSchoolEntries(plan.adminWorkPlan).map(e=>e.text)));schoolReport.sources.push(...plan.adminWorkPlan.sourceRefs.filter(id=>adminWorkSources[id]).map(id=>({label:adminWorkSources[id].label,url:adminWorkSources[id].url})));
   plan.officialProtectionRoute=buildOfficialProtectionRoute(s);schoolReport.sections.push(section("교육활동 보호 공식 지원 확인 경로",officialProtectionSchoolEntries(plan).map(e=>e.text)));if(plan.officialProtectionRoute.reference){const {label,url}=plan.officialProtectionRoute.reference;schoolReport.sources.push({label,url});}
   plan.projectRationale=buildProjectRationale("school",s.region);schoolReport.projectRationale=plan.projectRationale;
   plan.deliberativePlan=buildDeliberativePlan("school",s.region,s.id,deliberationEvidence);schoolReport.deliberativePlan=plan.deliberativePlan;
@@ -1864,7 +1903,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
- for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertNumericProvenance(r);assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);assertOfficialProtectionPresentation(r);}
+ for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertNumericProvenance(r);assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);assertOfficialProtectionPresentation(r);assertAdminWorkPresentation(r);}
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
@@ -1901,6 +1940,7 @@ export function html(report){
  assertDeliberationBurdenPresentation(report);
  assertDeliberationCoveragePresentation(report);
  assertOfficialProtectionPresentation(report);
+ assertAdminWorkPresentation(report);
  if(!report.pdfExport||Object.keys(report.pdfExport).length!==Object.keys(publicReportPdfExport).length||Object.entries(publicReportPdfExport).some(([k,v])=>!Object.hasOwn(report.pdfExport,k)||report.pdfExport[k]!==v))throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
