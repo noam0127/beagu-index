@@ -81,3 +81,41 @@ function auditDirectoryBoundHistoricalUnmatched(input,crosswalk,directory){
  return Object.freeze({summary:Object.freeze({...base.summary,directory_candidate_bound:true,current_directory_count:idx.count,region_mapping_verified:false,current_status_verified:false}),lookup:base.lookup});
 }
 module.exports={auditHistoricalUnmatched,auditBoundHistoricalUnmatched,indexCurrentCandidateDirectory,auditDirectoryBoundHistoricalUnmatched};
+
+ // Documentary evidence is a separate offline review layer; the current
+ // directory's status and the historical identity are never overwritten.
+const isoDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const sourceURL=x=>typeof x==='string'&&/^https:\/\/[a-z0-9.-]+\.go\.kr(?:\/[^\s]*)?$/.test(x)&&x.length<=1500;
+function auditCandidateStatusDocuments(audit,records,asOf){
+ if(!audit?.summary?.directory_candidate_bound||audit.summary.comparison_enabled!==false||typeof audit.lookup!=='function'||!isoDay(asOf)||!Array.isArray(records))throw Error('INVALID_STATUS_DOCUMENT_CONTEXT');
+ const groups=new Map(),seen=new Set();
+ for(const row of records){
+  if(!keys(row,['historical_code','candidate_id','name','region','kind','status','effective_on','checked_on','source_url'])||
+     !code(row.historical_code)||!id(row.candidate_id)||!label(row.name)||!label(row.region)||
+     !['ORDINANCE','OFFICIAL_NOTICE','OFFICIAL_REGISTER'].includes(row.kind)||
+     !['CLOSED','SUSPENDED','OPERATING'].includes(row.status)||
+     (row.effective_on!==null&&!isoDay(row.effective_on))||!isoDay(row.checked_on)||row.checked_on>asOf||!sourceURL(row.source_url))throw Error('INVALID_STATUS_DOCUMENT');
+  const item=audit.lookup(row.historical_code);
+  if(!item||item.candidates.length!==1||item.candidates[0].school_id!==row.candidate_id||item.historical.name!==row.name||item.historical.current_region_candidate!==row.region)throw Error('STATUS_DOCUMENT_CANDIDATE_MISMATCH');
+  const k=JSON.stringify([row.historical_code,row.source_url]);
+  if(seen.has(k))throw Error('DUPLICATE_STATUS_DOCUMENT');
+  seen.add(k);
+  if(!groups.has(row.historical_code))groups.set(row.historical_code,[]);
+  groups.get(row.historical_code).push(Object.freeze({...row}));
+ }
+ const results=new Map();let dated=0,conflicts=0,undated=0;
+ for(const [c,docs] of groups){
+  const item=audit.lookup(c);
+  const statuses=new Set(docs.map(x=>x.status)),dates=new Set(docs.filter(x=>x.effective_on!==null).map(x=>x.effective_on));
+  const conflict=statuses.size>1||dates.size>1;
+  const effective=dates.size===1?[...dates][0]:null;
+  const datedOrdinance=docs.some(x=>x.kind==='ORDINANCE'&&x.effective_on===effective&&effective!==null&&effective<=asOf);
+  const review=conflict?'CONFLICT_REVIEW':datedOrdinance?'DATED_ORDINANCE_REVIEW':'UNDATED_OR_UNCONFIRMED_REVIEW';
+  if(conflict)conflicts++;else if(datedOrdinance)dated++;else undated++;
+  results.set(c,Object.freeze({review,documented_status:conflict?null:[...statuses][0],documented_effective_on:!conflict&&datedOrdinance?effective:null,
+   directory_status:item.candidates[0].current_status,documents:Object.freeze(docs),historical_school_preserved:true,
+   source_authenticated:false,identity_verified:false,closure_verified:false,comparison_enabled:false}));
+ }
+ return Object.freeze({summary:Object.freeze({as_of:asOf,reviewed_candidates:groups.size,dated_ordinance_review:dated,conflict_review:conflicts,undated_or_unconfirmed_review:undated,source_authenticated:false,identity_verified:false,closure_verified:false,comparison_enabled:false,production_ready:false}),lookup:c=>results.get(c)??null});
+}
+module.exports.auditCandidateStatusDocuments=auditCandidateStatusDocuments;
