@@ -15,6 +15,7 @@ function assertRegionFeedPage(html,page){
  for(const id of ['regionPanel','regionSelect','officeSelect','results','pager','beaguRegionQuery'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,page+' '+id);
  for(const attr of ['data-region-feed-grid','data-region-feed-filters','data-region-feed-more','data-region-feed-sentinel','data-region-query','data-region-legacy'])assert.ok(html.includes(attr),page+' '+attr);
  assert.match(html,/예: 강릉, 부산 동래, 강원 전체, 전국/);
+ assert.match(html,/<p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다\.<\/p>/,page+' visible recommendation interpretation disclaimer');
  assert.doesNotMatch(html,/id="beaguRegionInterest"|src="js\/beagu-region-interest-v1\.js|data-notice-state=|id="beaguHomeNoticeBody"|id="beaguTierNotice"|src="js\/beagu-home-notice-public-v1\.js|class="beagu-common-footer"/);
  assert.match(html,/js\/beagu-regional-stories-v2\.js/);
  return true;
