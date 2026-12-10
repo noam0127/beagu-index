@@ -148,6 +148,43 @@ for(const engine of [chromium,webkit]){
   console.log('PASS regional whole-card click, hover, arrow, keyboard focus/Enter and mobile tap in '+engine.name());
  }
 
+
+ // #596: reuse existing Chromium/WebKit for real dialog DOM and 390px, no live API.
+ const comparison=await b.newPage({viewport:{width:390,height:844}});
+ try{
+  await comparison.route('**/*',r=>r.abort());
+  await comparison.setContent('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><span id="metric-fixture">901명</span>');
+  await comparison.addStyleTag({content:read('styles/public-metric-compare-v1.css')});
+  const publicFiles=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json','data/public-lv0-percentiles-v1.2.json'];
+  await comparison.evaluate(payload=>{window.metricRequests=[];window.fetch=async input=>{const path=String(input).split('?')[0];window.metricRequests.push(path);if(!Object.hasOwn(payload,path))throw Error('UNEXPECTED_FETCH');return Response.json(payload[path]);};},Object.fromEntries(publicFiles.map(p=>[p,JSON.parse(read(p))])));
+  await comparison.addScriptTag({content:read('js/public-metric-drilldown-v1.js')});
+  await comparison.addScriptTag({content:read('js/public-metric-compare-v1.js')});
+  assert.equal(await comparison.evaluate(()=>BeaguPublicMetricCompare.linkValue(document.getElementById('metric-fixture'),'7832070','student_count',2026,901)),true);
+  await comparison.getByRole('button',{name:'학생 수 901명 · 지역 및 학교별 비교'}).click();
+  await comparison.getByText('선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)',{exact:true}).waitFor();
+  const dialog=comparison.locator('dialog[open]');
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명.*37.*37/);
+  assert.match(await dialog.innerText(),/자료 없음 0교.*공시 기준일 미확인/);
+  assert.equal(await dialog.locator('[aria-label="선택 학교"] [aria-current="true"]').count(),1);
+  assert.equal(await dialog.getByRole('button',{name:'행정구역',exact:true}).count(),0);
+  assert.equal(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,'390px dialog has no horizontal overflow');
+  await dialog.getByRole('button',{name:'더 보기 (25 / 37)'}).click();
+  assert.equal(await dialog.locator('[aria-current="true"]').count(),1);
+  assert.equal(await dialog.locator('[aria-label="선택 학교"]').count(),0);
+  await dialog.getByLabel('자료 연도').selectOption('2025');
+  assert.match(await dialog.innerText(),/현재값으로 대체하지 않습니다/);
+  assert.equal(await dialog.locator('.metric-list').count(),0);
+  await dialog.getByLabel('자료 연도').selectOption('2026');
+  await dialog.getByRole('button',{name:'전국',exact:true}).click();
+  assert.match(await dialog.innerText(),/결측 [0-9]+교/);
+  await dialog.getByRole('button',{name:'강원',exact:true}).click();
+  await dialog.getByRole('button',{name:'강원특별자치도강릉교육지원청',exact:true}).click();
+  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  await dialog.getByRole('button',{name:'닫기',exact:true}).click();
+  assert.equal(await comparison.locator('dialog[open]').count(),0);
+  assert.deepEqual((await comparison.evaluate(()=>window.metricRequests)).sort(),publicFiles.slice().sort());
+  console.log('PASS #596 390px public compare DOM, exact scope, selected school and no protected requests '+engine.name());
+ }finally{await comparison.close();}
  }finally{await b.close();}
 }
 console.log('PASS Chromium/WebKit 390/1280 display and owner review submission');
