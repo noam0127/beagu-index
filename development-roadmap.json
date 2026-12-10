@@ -5034,6 +5034,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 226,
+      "version": "v1.34.20",
+      "name": "나에게 다가오는 코트",
+      "scope": "나에게 다가오는 코트 · 학교찾기 개인화 무한 스크롤 · 기기 내 탐색기록 및 기존 레벨별 학교카드 · 승인 문항 유사도 · 홈 공지·급상승 학교 제거",
+      "scope_type": "school-personal-feed-protected",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-school-personal-feed-v13420",
+      "baseline_sha": "bdd066e94384693560e327d76f139bf8b4a08fd2",
+      "dependencies": [
+        "v1.34.19"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
