@@ -32,7 +32,8 @@ const MILESTONES=Object.freeze({
   "minimalHomeAndPrivateEditorialUi": "v1.15.13",
   "homeNoticeRestored": "v1.29.01.01",
   "trustAndPrivateVisitCache": "v1.15.14",
-  "schoolDiscoveryFeed": "v1.34.16"
+  "schoolDiscoveryFeed": "v1.34.16",
+  "personalSchoolFeed": "v1.34.18.01"
 });
 function parts(v){assert.equal(typeof v,'string');assert.match(v,/^v\d+\.\d+\.\d+(?:\.\d+)?$/,'invalid release version');const a=v.slice(1).split('.').map(Number);assert.ok(a.every(Number.isSafeInteger),'invalid version component');while(a.length<4)a.push(0);return a;}
 function compare(a,b){const x=parts(a),y=parts(b);for(let i=0;i<4;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1;}return 0;}
@@ -216,5 +217,5 @@ const DISCOVERY_HOME=[
   "<script defer src=\"js/today-school-feed-v1.js?v=20261209-rollover\"></script>\n"
 ];
 function stripDiscoveryHome(h,v){return hasFeature('schoolDiscoveryFeed',v)?DISCOVERY_HOME.reduce(stripExact,h):h;}
-function schoolDiscoveryServerSource(p,v){return hasFeature('schoolDiscoveryFeed',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-school-interest-v1/index.ts'].includes(p);}
+function schoolDiscoveryServerSource(p,v){return hasFeature('schoolDiscoveryFeed',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-school-interest-v1/index.ts'].includes(p)||hasFeature('personalSchoolFeed',v)&&p==='supabase/functions/_shared/discovery-pattern-v1.mjs';}
 module.exports={stripDiscoveryHome,schoolDiscoveryServerSource,normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

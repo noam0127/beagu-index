@@ -8,11 +8,12 @@ for(const p of ['index.html','search.html','search-lv1.html','school-report.html
 assert.ok(read('js/school-search-card-v1.js').includes('simple_report'));
 assert.ok(read('js/statistics-compare.js').includes('1,458개교'));
 const releaseVersion=JSON.parse(read('release-info.json')).version;
+const personal=releaseContract.hasFeature('personalSchoolFeed',releaseVersion);
 assert.ok(releaseContract.hasFeature('surveyDisclosure',releaseVersion),'Supported disclosure-preserving release');
 console.log('survey disclosure static contract passed');
 const snapshot=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
 assert.match(snapshot.percentile_methods['2025'],/1,458개교/);
-if(polished){assert.match(read('index.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('index.html'),/href="methodology.html"/);}else assert.ok(read('index.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
+if(polished){if(!personal)assert.match(read('index.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('index.html'),/href="methodology.html"/);}else assert.ok(read('index.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
 for(const p of ['js/statistics-compare.js','school-report.html'])assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);
 for(const p of ['js/school-search-card-v1.js','js/beagu-home-schools-v1.js']){if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)){assert.doesNotMatch(read(p),/유효 응답 건수: 공개 자료에서 확인되지 않음/,p);if(p!=='js/school-search-card-v1.js'||!releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion))assert.match(read(p),/1,458개교/,p);}else assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);}
 if(releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion)){
@@ -26,5 +27,10 @@ assert.equal(JSON.parse(read('release-candidate.json')).version,releaseVersion,'
 
 for(const p of ['games.html','js/arcade-school-picker-v1.js','js/arcade-result-share-v1.js'])assert.ok(read(p).includes("게임 속 상황과 난이도는 실제 학교의 근무환경이나 특정 교직원의 행동을 재현·평가한 결과가 아닙니다."),p);
 assert.ok(read('js/arcade-result-share-v1.js').includes('가상 게임 기록 · 실제 학교의 근무환경 및 교직원 행동 평가가 아님'));
-for(const p of ['search.html','search-lv1.html'])assert.ok(read(p).includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
+for(const p of ['search.html','search-lv1.html']){
+ const h=read(p);
+ if(personal){require('./helpers/personal-school-feed-contract.cjs').schoolSurface(h);assert.ok(h.includes('관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region disclaimer preserved');}
+ else assert.ok(h.includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
+}
+if(personal){const h=read('index.html');require('./helpers/personal-school-feed-contract.cjs').homeSurface(h);assert.doesNotMatch(h,/id="beaguTodaySchoolFeed"|today-school-feed-v1\.js/);}
 assert.doesNotMatch(read('index.html'),/aria-label="(?:상위권|하위권) 학교"/);

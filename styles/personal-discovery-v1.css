@@ -1,0 +1,37 @@
+
+/* DEV-0622: one-column phone stream, progressively wider desktop grid. */
+.beagu-personal-feed{box-sizing:border-box;width:100%;max-width:100%;min-width:0;grid-column:1/-1;text-align:start;margin:20px 0 0;padding:0;color:var(--beagu-text,#18253a)}
+.beagu-personal-feed[hidden],.beagu-personal-feed [hidden]{display:none!important}
+.personal-feed-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.personal-feed-header h2{font-size:clamp(19px,2.2vw,24px);margin:0 0 6px;font-weight:800;line-height:1.4}
+.personal-feed-header p{font-size:13px;line-height:1.6;color:#64748b;margin:0}
+.personal-feed-settings{font-size:13px;max-width:100%;min-width:0}
+.personal-feed-settings summary{cursor:pointer;display:flex;align-items:center;min-height:44px;font-weight:700;color:#334155;list-style:none}
+.personal-feed-settings[open]{max-width:340px;border:1px solid #d7e1ee;background:#fff;border-radius:10px;padding:0 10px 10px}
+.personal-feed-settings button,.personal-feed-more,.personal-feed-filters button{font:inherit;min-height:44px;border:1px solid #d7e1ee;background:#f1f5f9;color:#24354b;border-radius:9px;cursor:pointer;padding:8px 13px;font-weight:700}
+.personal-feed-settings button{margin:8px 4px 0 0}
+.personal-feed-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px;max-width:100%;min-width:0}
+.personal-feed-filters button{white-space:nowrap;flex:none;font-size:13px}
+.personal-feed-filters button[aria-pressed="true"]{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.personal-feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;min-width:0}
+.personal-feed-grid .personal-feed-card{box-sizing:border-box;width:100%;min-width:0;margin:0!important;display:flex!important;flex-direction:column;gap:7px;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 420px}
+.personal-feed-card .school-name{margin:0;min-width:0}
+.personal-feed-card .personal-reason{font-size:12px;font-weight:700;color:#315d91;margin:0}
+.personal-feed-card .percentile-panel{margin:5px 0!important}
+.personal-feed-card .glory-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.personal-feed-card .glory-fact{min-width:0;display:flex;flex-direction:column;gap:3px;background:#f6f8fc;border-radius:8px;padding:9px}
+.personal-feed-card .glory-fact-label{font-size:11px;color:#64748b}
+.personal-feed-card .glory-fact-value{font-size:15px;line-height:1.4;font-weight:750;font-variant-numeric:tabular-nums}
+.personal-feed-card .personal-note{margin:3px 0 0;font-size:11px;line-height:1.6;color:#64748b}
+.personal-feed-status{font-size:13px;color:#64748b;text-align:center;min-height:1.4em;margin:12px 0}
+.personal-feed-more{display:block;margin:0 auto 12px}
+.beagu-personal-feed :is(button,a,summary):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+[data-feed-sentinel]{height:1px;width:100%;pointer-events:none}
+html[data-home-search-embed="1"] #beaguPersonalFeed{display:none!important}
+@media(max-width:1023px){.personal-feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:640px){.personal-feed-grid{grid-template-columns:minmax(0,1fr);gap:12px}.beagu-personal-feed{margin-top:16px}.personal-feed-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.personal-feed-filters::-webkit-scrollbar{display:none}.personal-feed-header{gap:6px}.personal-feed-card .glory-fact{padding:8px}.personal-feed-grid .personal-feed-card{padding:14px;contain-intrinsic-size:auto 380px}}
+
+/* School-feed only: override global full-width button rules. */
+#beaguPersonalFeed .personal-feed-filters{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:3px 3px 7px}
+#beaguPersonalFeed .personal-feed-filters>button{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;min-height:44px;padding:8px 14px;white-space:nowrap}
+#beaguPersonalFeed .personal-feed-grid .personal-feed-card{contain-intrinsic-size:auto 280px}
