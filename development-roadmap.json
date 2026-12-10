@@ -5218,6 +5218,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 234,
+      "version": "v1.34.30",
+      "name": "곁에 있는 목차",
+      "scope": "곁에 있는 목차 · 학교 상세 및 참여통계 오른쪽 작은 글씨 안내스크롤 · 상자 없이 본문 위 고정 · 현재 주제 강조 및 클릭 이동 · 최신 상세탭 및 권한 보호 유지",
+      "scope_type": "section-guide-rail",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-section-rail-v13430-rebase-v13429",
+      "baseline_sha": "2dab42c16279d2004a87a202ccd2ce8e859b0986",
+      "dependencies": [
+        "v1.34.29"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

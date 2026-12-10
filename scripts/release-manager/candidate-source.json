@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.29",
-  "name": "그래프로 고르는 코트",
-  "summary": "그래프로 고르는 코트 · 상세페이지 데스크탑 4개년 직접 선택형 백분위 그래프 · 모바일 회전 축소 · 기존 상세탭·권한·연도 URL·자료 보호 유지",
-  "branch": "release/central-year-plot-v13429",
+  "version": "v1.34.30",
+  "name": "곁에 있는 목차",
+  "summary": "곁에 있는 목차 · 학교 상세 및 참여통계 오른쪽 작은 글씨 안내스크롤 · 상자 없이 본문 위 고정 · 현재 주제 강조 및 클릭 이동 · 최신 상세탭 및 권한 보호 유지",
+  "branch": "release/central-section-rail-v13430-rebase-v13429",
   "baseline": {
-    "version": "v1.34.27",
-    "sha": "a72cb6e7b3239f5e1cdbedcf6ae46ce7e1676247"
+    "version": "v1.34.29",
+    "sha": "2dab42c16279d2004a87a202ccd2ce8e859b0986"
   },
-  "scope_type": "school-detail-year-plot",
+  "scope_type": "section-guide-rail",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

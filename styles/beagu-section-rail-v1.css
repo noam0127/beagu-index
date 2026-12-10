@@ -1,0 +1,37 @@
+/* DEV-0632: text-only right-edge overlay; no panel, box or reserved page width. */
+.beagu-section-rail,.beagu-section-rail *{box-sizing:border-box}
+.beagu-section-rail{
+  position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;
+  transform:translateY(-50%);z-index:65;
+  width:max-content;max-width:min(126px,24vw);max-height:66vh;max-height:66dvh;
+  margin:0;padding:0;border:0;background:transparent;box-shadow:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  pointer-events:none;text-align:right;
+}
+.beagu-section-rail[hidden]{display:none!important}
+.beagu-section-rail-list{
+  display:flex;flex-direction:column;align-items:flex-end;gap:0;
+  list-style:none;margin:0;padding:0;max-width:100%;max-height:66vh;max-height:66dvh;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none;
+  background:transparent;border:0;box-shadow:none;pointer-events:none;
+}
+.beagu-section-rail-list::-webkit-scrollbar{display:none}
+.beagu-section-rail-list li{display:flex;justify-content:flex-end;max-width:100%;min-width:0;flex-shrink:0;pointer-events:none;margin:0;padding:0}
+.beagu-section-rail-link{
+  display:block;max-width:100%;min-height:24px;width:max-content;margin:0;padding:3px 2px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  font:500 11px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  color:#53627a;text-align:right;word-break:keep-all;overflow-wrap:anywhere;
+  text-shadow:0 0 2px #fff,0 0 3px #fff,1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff;
+  cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+}
+.beagu-section-rail-link.is-active{color:#17439e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.beagu-section-rail-link:focus-visible{outline:1px solid #3155c7;outline-offset:1px}
+@media(hover:hover) and (pointer:fine){
+  .beagu-section-rail-link:hover{color:#17439e;text-decoration:underline;text-underline-offset:3px}
+}
+.beagu-section-rail-target{scroll-margin-top:clamp(78px,11vh,118px)}
+@media (max-width:600px){
+  .beagu-section-rail{right:max(4px,env(safe-area-inset-right));max-width:min(86px,24vw)}
+  .beagu-section-rail-link{font-size:10px;min-height:24px;padding:3px 1px}
+}

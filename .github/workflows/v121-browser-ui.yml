@@ -50,6 +50,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: node tests/beagu-section-rail-v1.mjs
       - run: node tests/v122-browser-matrix.cjs
       - run: node tests/search-compare-unity.mjs
       - run: node tests/statistics-lv2-price-upgrade-v1.mjs
