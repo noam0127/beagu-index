@@ -4942,6 +4942,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 222,
+      "version": "v1.34.17",
+      "name": "돌려보는 코트",
+      "scope": "돌려보는 코트 · 학교 상세·참여통계·핵심 연구·학교 비교·레벨 안내의 연도/레벨 회전형 선택 · 모바일 좌우 드래그 및 데스크톱 화살표 · 기존 인증·잠금·데이터·권한 유지",
+      "scope_type": "rotary-selection-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-rotary-0624-v13417",
+      "baseline_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "dependencies": [
+        "v1.34.16"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
