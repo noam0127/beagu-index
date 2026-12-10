@@ -36,7 +36,21 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
   const actual=await surface();
   assert.ok(Math.abs(actual.y-expected.y)<=1,label+' scroll expected='+expected.y+' actual='+actual.y+' width='+width+' url='+page.url());
  };
- const pressToggle=async()=>{await toggle.scrollIntoViewIfNeeded();await settle();const prior=await surface();const b=await toggle.boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await drawer.waitFor({state:'visible'});return prior;};
+ // School report has a deliberately blocking loading surface during startup.
+ // Wait for the same real pointer actionability a user needs; never hide an
+ // auth/loading overlay, force-click or dispatch a synthetic menu event.
+ const pressToggle=async()=>{
+  await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:35000});
+  await page.waitForFunction(()=>!document.documentElement.classList.contains('beagu-report-boot'),null,{timeout:35000});
+  await toggle.click({trial:true,timeout:35000});
+  await settle();
+  const prior=await surface(),b=await toggle.boundingBox();
+  assert.ok(b,'menu has a pointer target');
+  const hit=await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return {hit:!!el?.closest('#beagu-pocket-toggle'),tag:el?.tagName,id:el?.id,classes:String(el?.className||'')};},{x:b.x+b.width/2,y:b.y+b.height/2});
+  assert.ok(hit.hit,'menu must receive real pointer input '+JSON.stringify(hit));
+  await page.mouse.click(b.x+b.width/2,b.y+b.height/2);
+  await drawer.waitFor({state:'visible'});return prior;
+ };
  const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['탐색','함께하기']);
@@ -59,7 +73,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  await position('pointer dismissal',second);
  assert.ok((await surface()).width<=width+2,'closed drawer does not introduce horizontal overflow');
  if(resize){
-  await toggle.click();await drawer.waitFor({state:'visible'});
+  await pressToggle();
   const oldViewport=page.viewportSize();await page.setViewportSize({width:1280,height:oldViewport.height});
   await drawer.waitFor({state:'detached'});assert.equal(await toggle.count(),0);await legacy.waitFor({state:'visible'});
   await legacy.click();await nav.waitFor({state:'visible'});await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});

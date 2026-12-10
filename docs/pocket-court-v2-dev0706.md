@@ -8,3 +8,5 @@
 - 최신 운영판 통합, 390px/데스크탑 교차 회귀, 권한 및 공식 CI 검증 필요. 개발 DRAFT; 운영 배포 금지.
 
 - d089c00 기준 Clean 내부6개 통과, Browser landing 320px light/dark 통과 후 390px에서 기존 2열 기대값과 새 1열 요청 충돌. 기존 desktop 산식과 레거시 분기 그대로 유지하고 정확한 mobile CSS 참조가 있는 경우에만 768px 이하 1열을 요구하도록 실제 computed grid 검증 수정. CI 결과는 새 SHA 기준으로 다시 확인한다.
+
+- 58a8c81 공식 4/6, Clean 내부6/6 성공. 전체 189개 중 모바일 school-report 6개만 메뉴 포인터 실패. 기존 상세 초기화 로딩 화면은 z-index 2147483000으로 입력을 차단한다. 검사에서 실제 표시 종료 및 포인터 actionability를 기다리도록 수정하되 강제 클릭이나 로딩/권한 UI 제거 금지. 정확 gate의 stale live SHA(0964fa5...)는 별개 중앙 재통합 조건이며 무력화하지 않는다.
