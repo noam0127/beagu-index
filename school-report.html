@@ -386,6 +386,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
+<link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0640">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -406,8 +407,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <p id="reportAuthStatus" role="status"></p>
       <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
     </div>
+    <div class="beagu-report-desktop-overview">
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="한눈에 보는 학교"></section>
     <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
+    </div><!-- /beagu-report-desktop-overview -->
     <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
     <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 추가 기본정보" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
@@ -443,10 +446,11 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       </div>
     </div>
     </section>
-    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" hidden aria-hidden="true"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
+    <section class="year-overview" id="reportHistory" tabindex="-1" aria-label="연도별 조사 기록"><div class="beagu-report-history-controls"><div class="section-top"><div><h3>연도별 기록</h3></div><button class="outline-btn" id="comparisonHelp" type="button">비교 시 유의사항 <span aria-hidden="true">ⓘ</span></button></div><div class="year-grid" id="yearGrid" role="tablist" aria-label="연도 선택"></div><div id="beaguYearGraph" hidden aria-hidden="true"></div><p id="reportYearLock" role="status" hidden>🔒 2026년 조사 결과는 Lv.1 인증 후 열람할 수 있습니다.</p>
     <section class="latest-year-status" aria-label="2026년 최신 조사 공개 상태">
       <div><strong>2026년 최신 조사</strong><p id="latestYearMessage" aria-live="polite">2026년 등록 자료를 확인 중입니다.</p></div>
     </section>
+    </div><!-- /beagu-report-history-controls -->
     <section class="report-body" id="reportSurvey" tabindex="-1" aria-labelledby="reportHeading"><div class="report-title"><div><p class="eyebrow" id="reportSubtitle">2026 REPORT</p><h3 id="reportHeading">2026년 조사 결과</h3></div><span class="data-status" id="dataStatus">자료 확인 중</span></div>
       <section class="school-survey-snapshot" id="schoolSurveySnapshot" aria-live="polite" aria-label="우리 학교 배구지수 조사 결과"></section>
       <div class="metric-row" id="metricRow"></div>
