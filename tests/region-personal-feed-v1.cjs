@@ -101,7 +101,26 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero2'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero3'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
+
+// Validate autocomplete against the complete public directory, not a handpicked sample.
+const publicDirectory=C.directoryIndex(JSON.parse(read('data/public-compare-school-directory-v1.json')));
+const full=M.model({directory:publicDirectory,level:0,seed:'full-directory-test',now});
+const provinceNames='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
+for(const province of provinceNames){
+ check(M.queryScope(province,'office')==='province','bare province '+province);
+ const cards=M.filtered(full.ordered,'province',province);
+ check(cards.length===1&&cards[0].name===province+' 전체','one exact aggregate '+province);
+ check(M.suggestions(full.ordered,province)[0]?.id===cards[0].id,'province aggregate first '+province);
+}
+check(M.suggestions(full.ordered,'강').slice(0,2).map(r=>r.name).join('|')==='강원 전체|강원 · 강릉','requested Hangul prefix order');
+check(M.filtered(full.ordered,M.queryScope('동래','office'),'동래').map(r=>r.name).join('|')==='부산 · 동래','requested Dongnae search');
+check(M.filtered(full.ordered,M.queryScope('강원 강릉','province'),'강원 강릉').map(r=>r.name).join('|')==='강원 · 강릉','scoped office search');
+check(M.filtered(full.ordered,'national','대한민국').length===1,'national alias');
+check(M.suggestions(full.ordered,'동부').filter(r=>r.kind==='office').some(r=>r.region==='서울')&&M.suggestions(full.ordered,'동부').filter(r=>r.kind==='office').some(r=>r.region==='대전'),'ambiguous office names remain separate');
+check(ui.includes("if(e.key==='Escape'){e.preventDefault();closeSuggestions();return;}"),'Escape cannot clear native search field');
+check(css.includes('.region-detail-header{scroll-margin-top:88px}'),'fixed header scroll clearance');
+console.log('PASS full public directory: '+n+' total assertions, '+publicDirectory.size+' schools, '+full.profiles.size+' region profiles');

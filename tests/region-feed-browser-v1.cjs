@@ -68,9 +68,13 @@ module.exports=async function regionFeedBrowser(browser){
    await chips.first().click();const query=feed.locator('[data-region-query]');await query.fill('강');
    assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),true);
    assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 전체/);assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 · 강릉/);
+   await query.press('ArrowDown');await query.press('Enter');assert.equal(await query.inputValue(),'강원');assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await query.fill('강원');assert.equal(await chips.nth(1).getAttribute('aria-pressed'),'true');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 전체']);
    await query.fill('부산');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['부산 전체']);
-   await query.fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);await feed.locator('[data-region-search-form] button[type="submit"]').click();
+   await query.fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
+   await query.press('Escape');assert.equal(await query.inputValue(),'강릉','Escape only dismisses suggestions');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 · 강릉']);
+   await query.fill('동래');await feed.locator('[data-region-suggestions] [role="option"]').filter({hasText:'부산 · 동래'}).click();assert.equal(await query.inputValue(),'부산 동래');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['부산 · 동래']);
+   await query.fill('강릉');await feed.locator('[data-region-search-form] button[type="submit"]').click();
    assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await grid.locator('.region-feed-card .region-feed-score-label').first().click();
    await page.locator('.region-detail-header .region-feed-detail-name').waitFor({state:'visible'});
@@ -105,6 +109,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.match(await analysis.innerText(),/40%/);
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
    }
+   await tabs.nth(2).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
    await tabs.nth(1).click();assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
    if(tier){
     const toggle=page.locator('.region-detail-similar-button');

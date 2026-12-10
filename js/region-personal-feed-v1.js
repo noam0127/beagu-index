@@ -125,6 +125,7 @@ const visible=()=>!doc.hidden&&!panel.hidden&&(!searchPanel||!searchPanel.hidden
 const session=()=>{try{const t=root.localStorage.getItem('beagu-level-session-v1');return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}};
 const json=async url=>{const r=await root.fetch(url,{cache:'default'});if(!r.ok)throw Error('REGION_FEED_DATA');return r.json();};
 const header=node('section','region-detail-header'),tail=node('section','region-detail-tail'),aggregate=node('section','region-detail-aggregate');
+ tail.id='beaguRegionDetailTabContent';aggregate.id='beaguRegionDetailSchoolList';
 header.hidden=tail.hidden=aggregate.hidden=true;
 // The current desktop search places filters/results inside a grid workspace.
 // Put full-width browsing and detail surfaces outside that grid, preserving legacy filters.
@@ -294,7 +295,7 @@ const detailTabs=[['schools','소속학교'],['similar','닮은 지역'],['analy
 function detailRail(r){
  const rail=node('div','region-detail-tabs');rail.setAttribute('role','tablist');rail.setAttribute('aria-label','지역 상세 항목');
  function activate(k){if(k===detailTab)return;detailTab=k;if(k==='similar')similarOpen=true;renderDetail(r);header.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});}
- for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.tabIndex=key===detailTab?0:-1;
+ for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.setAttribute('aria-controls',key==='schools'?(r.kind==='national'||r.office==='창원교육지원청'?aggregate.id:results.id):tail.id);b.tabIndex=key===detailTab?0:-1;
  b.addEventListener('keydown',e=>{const i=detailTabs.findIndex(x=>x[0]===key);let k;if(e.key==='ArrowRight')k=(i+1)%3;else if(e.key==='ArrowLeft')k=(i+2)%3;else if(e.key==='Home')k=0;else if(e.key==='End')k=2;else return;e.preventDefault();activate(detailTabs[k][0]);});rail.append(b);}
  return rail;
 }
@@ -342,7 +343,7 @@ query.addEventListener('focus',renderSuggestions);
 query.addEventListener('blur',closeSuggestions);
 query.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
- if(e.key==='Escape'){closeSuggestions();return;}
+ if(e.key==='Escape'){e.preventDefault();closeSuggestions();return;}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!candidates.length)renderSuggestions();if(!candidates.length)return;e.preventDefault();markCandidate(candidateIndex<0?(e.key==='ArrowDown'?0:candidates.length-1):(candidateIndex+(e.key==='ArrowDown'?1:candidates.length-1))%candidates.length);return;}
  if(e.key==='Enter'){e.preventDefault();if(candidateIndex>=0&&candidates[candidateIndex])chooseSuggestion(candidates[candidateIndex]);else{closeSuggestions();query.blur();}}
 });

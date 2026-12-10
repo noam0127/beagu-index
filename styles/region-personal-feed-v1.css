@@ -139,3 +139,6 @@ html[data-region-feed-view="legacy"] .region-search-hero{display:none!important}
 html:is([data-region-feed-view="detail"],[data-region-feed-view="aggregate"],[data-region-feed-view="loading"],[data-region-feed-view="browse"]) #regionPanel #beaguEducationMotto{display:none!important}
 @media(hover:hover) and (pointer:fine){.region-search-row button:hover{background:#1d3dac}.region-detail-header .region-card-motto:hover{border-color:#7899cf;background:#e2ebff}}
 @media(max-width:390px){.region-search-row button{padding-inline:17px}.region-search-row input{padding-inline:13px}}
+
+/* Avoid the fixed site header covering the selected region's motto on entry. */
+.region-detail-header{scroll-margin-top:88px}
