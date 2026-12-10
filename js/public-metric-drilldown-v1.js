@@ -6,6 +6,18 @@ function createPublicMetricIndex(directory,basics,history,admin) {
   const pct=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100;
   const verified=new Set(["VERIFIED_LEGACY_RESTORATION","EXISTING_PUBLIC_VALUE_PRESERVED","VETTED_2025_EMPIRICAL_PERCENTILE"]);
   const metrics=Object.freeze({student_count:"명",teacher_total:"명",male_teacher_ratio:"%",second_grade_teacher_ratio:"%",beagu_percentile:"%"});
+  // Formula metadata is allowlisted alongside the existing public metric definitions.
+  // No new source values or protected metrics are exposed.
+  const definitions=Object.freeze({
+    student_count:Object.freeze({unit:"명",school_formula:"학교별 재학생 수",school_denominator:null,school_rounding:null,source:"학교알리미 2026",source_year:2026,source_as_of:null}),
+    teacher_total:Object.freeze({unit:"명",school_formula:"학교별 초등 정교사 수",school_denominator:null,school_rounding:null,source:"학교알리미 2026",source_year:2026,source_as_of:null}),
+    male_teacher_ratio:Object.freeze({unit:"%",school_formula:"남성 초등 정교사 수 ÷ 초등 정교사 수 × 100",school_denominator:"해당 학교의 초등 정교사 수",school_rounding:"학교별 비율을 소수 둘째 자리까지 반올림한 뒤 평균",source:"학교알리미 2026",source_year:2026,source_as_of:null}),
+    second_grade_teacher_ratio:Object.freeze({unit:"%",school_formula:"2급 초등 정교사 수 ÷ 초등 정교사 수 × 100",school_denominator:"해당 학교의 초등 정교사 수",school_rounding:"학교별 비율을 소수 둘째 자리까지 반올림한 뒤 평균",source:"학교알리미 2026",source_year:2026,source_as_of:null})
+  });
+  function definition(metric,year){
+    check(metric,year);
+    return year===2026&&Object.hasOwn(definitions,metric)?definitions[metric]:null;
+  }
   if(directory?.schema_version!==2||directory.source!=="public.schools"||!Array.isArray(directory.rows)||directory.count!==directory.rows.length)throw Error("INVALID_PUBLIC_DIRECTORY");
   if(basics?.version!=="schoolinfo-2026-certified-v1"||basics.source_year!==2026||!Array.isArray(basics.rows)||JSON.stringify(basics.columns)!==JSON.stringify(["school_id","student_count","certified_teacher_total","certified_male_count","second_grade_count"]))throw Error("INVALID_PUBLIC_BASICS");
   if(history?.publication_status!=="LV0_EXISTING_PUBLIC_SCOPE"||JSON.stringify(history.years)!=="[2023,2024,2025]"||!Array.isArray(history.rows))throw Error("INVALID_PUBLIC_HISTORY");
@@ -76,9 +88,9 @@ function createPublicMetricIndex(directory,basics,history,admin) {
       if(v!==null){valid++;sum+=v;g.valid++;g.sum+=v;}
     }
     const rows=Array.from(groups.values(),g=>({key:g.key,label:g.label,total:g.total,valid:g.valid,without_value:g.total-g.valid,mean:g.valid?g.sum/g.valid:null})).sort((a,b)=>a.label.localeCompare(b.label,"ko")||String(a.key).localeCompare(String(b.key)));
-    return {metric,year,kind,unit:metrics[metric],total,valid,without_value:total-valid,mean:valid?sum/valid:null,rows,method:"EQUAL_SCHOOL_WEIGHT",geography_basis:isAdmin?"PUBLIC_ADDRESS_SNAPSHOT":"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directoryAt,metric_source_year:2026,metric_source_as_of:null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY",address_at:isAdmin?addressAt:null,address_scope:isAdmin?addressScope:null,address_mapped:isAdmin?mappedCount:null,address_excluded:isAdmin?schools.size-mappedCount:null};
+    return {metric,year,kind,unit:metrics[metric],total,valid,without_value:total-valid,mean:valid?sum/valid:null,rows,definition:definition(metric,year),method:"EQUAL_SCHOOL_WEIGHT",geography_basis:isAdmin?"PUBLIC_ADDRESS_SNAPSHOT":"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directoryAt,metric_source_year:2026,metric_source_as_of:null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY",address_at:isAdmin?addressAt:null,address_scope:isAdmin?addressScope:null,address_mapped:isAdmin?mappedCount:null,address_excluded:isAdmin?schools.size-mappedCount:null};
   }
-  return Object.freeze({value,list,school:id=>schools.get(id)??null,metrics,adminAvailable:admin!==null&&mappedCount>0});
+  return Object.freeze({value,list,definition,school:id=>schools.get(id)??null,metrics,adminAvailable:admin!==null&&mappedCount>0});
 }
 if(typeof module==='object'&&module.exports)module.exports=createPublicMetricIndex;
 else if(typeof window!=='undefined')window.BeaguCreatePublicMetricIndex=createPublicMetricIndex;

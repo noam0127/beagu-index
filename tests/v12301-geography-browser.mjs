@@ -169,6 +169,8 @@ for(const engine of [chromium,webkit]){
   await comparison.getByText('선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)',{exact:true}).waitFor();
   const dialog=comparison.locator('dialog[open]');
   assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명.*37.*37/);
+  assert.match(await dialog.locator('[data-metric-definition="school"]').innerText(),/학교별 재학생 수/);
+  assert.match(await dialog.locator('[data-metric-definition="aggregate"]').innerText(),/유효 학교 수 \(37교\)/);
   assert.match(await dialog.innerText(),/자료 없음 0교.*공시 기준일 미확인/);
   assert.equal(await dialog.locator('[aria-label="선택 학교"] [aria-current="true"]').count(),1);
   assert.equal(await dialog.getByRole('button',{name:'행정구역',exact:true}).count(),1);

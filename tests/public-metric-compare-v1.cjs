@@ -10,8 +10,8 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold1/);
-assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold1/);
+for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold2/);
+assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold2/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
 
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
@@ -34,6 +34,48 @@ assert.throws(()=>create(read('data/public-compare-school-directory-v1.json'),re
 assert.equal(rowsFor(ai,'student_count',2026,{kind:'admin',level:'school',province:'강원특별자치도',district:'속초시'}).total,12);
 assert.equal(rowsFor(ai,'student_count',2026,{kind:'admin',level:'school',province:'강원특별자치도',district:'양양군'}).total,15);
 assert.deepEqual(child({kind:'admin',level:'province'},'세종특별자치시'),{kind:'admin',level:'school',province:'세종특별자치시',district:'기초자치단체 없음 · 전체 학교'});
+
+// Independent arithmetic audit: compare the existing engine with raw public count columns.
+const directory=read('data/public-compare-school-directory-v1.json'),basics=read('data/public-school-basics-2026-v1.json');
+const addressIds=new Map(address.groups.flatMap(([p,d,ids])=>ids.map(id=>[id,[p,d]])));
+const rawById=new Map(basics.rows.map(row=>[row[0],row]));
+const metricKeys=['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio'];
+const schoolRaw=(row,key)=>{if(!row)return null;const [,n,t,m,s]=row;return key==='student_count'?n:key==='teacher_total'?t:Math.round((key==='male_teacher_ratio'?m:s)*10000/t)/100;};
+const arithmeticMean=vs=>vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+for(const key of metricKeys){
+ const def=ai.definition(key,2026);
+ assert.ok(Object.isFrozen(def));assert.equal(def.source_year,2026);assert.equal(def.source_as_of,null);
+ assert.equal(def.source,'학교알리미 2026');
+ assert.equal(def.school_denominator,key.endsWith('_ratio')?'해당 학교의 초등 정교사 수':null);
+ assert.equal(ai.definition(key,2025),null);
+ for(const kind of ['edu','admin']){
+  const home=initial(ai.school(id),kind);
+  const scopes=kind==='edu'?[{level:'province'},{level:'office',province:home.province},home]:[{kind,level:'province'},{kind,level:'district',province:home.province},home];
+  for(const scope of scopes){
+   const roster=directory.rows.filter(([sid,,p,o])=>{
+    if(kind==='admin'){const loc=addressIds.get(sid);return !!loc&&(!scope.province||loc[0]===scope.province)&&(!scope.district||loc[1]===scope.district);}
+    return (!scope.province||p===scope.province)&&(!scope.office||o===scope.office);
+   });
+   const values=roster.map(row=>schoolRaw(rawById.get(row[0]),key)).filter(v=>v!==null);
+   const result=rowsFor(ai,key,2026,scope);
+   assert.equal(result.total,roster.length);assert.equal(result.valid,values.length);
+   assert.equal(result.without_value,roster.length-values.length);
+   assert.equal(result.definition,def);assert.equal(result.unit,def.unit);
+   assert.ok(Math.abs(result.mean-arithmeticMean(values))<1e-8);
+  }
+ }
+ assert.equal(ai.value(id,key,2026),schoolRaw(rawById.get(id),key));
+}
+assert.equal(ai.definition('beagu_percentile',2025),null);
+assert.throws(()=>ai.definition('private_answers',2026));
+const directoryIds=new Set(directory.rows.map(d=>d[0]));
+const allRaw=basics.rows.filter(row=>directoryIds.has(row[0]));
+for(const [key,column] of [['male_teacher_ratio',3],['second_grade_teacher_ratio',4]]){
+ const pooled=allRaw.reduce((sum,row)=>sum+row[column],0)/allRaw.reduce((sum,row)=>sum+row[2],0)*100;
+ const schoolMean=rowsFor(ai,key,2026,{level:'province'}).mean;
+ assert.ok(Math.abs(schoolMean-pooled)>0.01,'school mean must not be pooled teacher percentage');
+}
+console.log('PASS: #596 public formula metadata and independent raw arithmetic, 4 metrics x 2 hierarchies x 3 scopes');
 
 (async()=>{
  const html=fs.readFileSync('school-report.html','utf8');
@@ -110,6 +152,9 @@ assert.deepEqual(child({kind:'admin',level:'province'},'세종특별자치시'),
  deep(value,'BUTTON')[0].listeners.click();await flush();
  const dialog=deep(doc.body,'DIALOG')[0],click=text=>{const b=deep(dialog,'BUTTON').find(n=>n.textContent===text);assert.ok(b,'button '+text);b.listeners.click();};
  assert.match(dialog.textContent,/204.16명/);assert.equal(calls.length,4);
+ assert.match(dialog.textContent,/학교별 산식: 학교별 재학생 수/);
+ assert.match(dialog.textContent,/유효 학교 수 \(37교\)/);
+ assert.match(dialog.textContent,/결측 제외, 실제 0 포함/);
  click('행정구역');await flush();assert.match(dialog.textContent,/주소 자료를 불러오거나 검증하지 못했습니다/);assert.equal(calls.length,5);
  click('교육행정으로 돌아가기');assert.match(dialog.textContent,/204.16명/);
  failAddress=false;click('행정구역');await flush();
@@ -119,5 +164,14 @@ assert.deepEqual(child({kind:'admin',level:'province'},'세종특별자치시'),
  click('강릉시');assert.match(dialog.textContent,/유천초등학교/);assert.match(dialog.textContent,/901명/);
  click('교육행정');assert.match(dialog.textContent,/교육지원청/);click('행정구역');assert.match(dialog.textContent,/강릉시/);assert.equal(calls.length,6);
  const y=deep(dialog,'SELECT')[0];y.value='2025';y.listeners.change();assert.match(dialog.textContent,/현재값으로 대체하지 않습니다/);assert.doesNotMatch(dialog.textContent,/901명/);
+ assert.doesNotMatch(dialog.textContent,/학교별 산식/);
+ const ratioValue=new N('span');ratioValue.textContent='18.64%';
+ assert.equal(api.linkValue(ratioValue,id,'male_teacher_ratio',2026,18.64),true);
+ deep(ratioValue,'BUTTON')[0].listeners.click();await flush();
+ assert.match(dialog.textContent,/남성 초등 정교사 수 ÷ 초등 정교사 수 × 100/);
+ assert.match(dialog.textContent,/학교별 분모: 해당 학교의 초등 정교사 수/);
+ assert.match(dialog.textContent,/소수 둘째 자리까지 반올림한 뒤 평균/);
+ assert.match(dialog.textContent,/전체 교원 합산 비율이나 설문 응답자 비율이 아닙니다/);
+ assert.equal(calls.length,6);
  console.log('PASS: #596 isolated address drilldown, lazy fetch, retry, 2025 fail-closed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
