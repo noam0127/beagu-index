@@ -476,6 +476,7 @@ const server=http.createServer((req,res)=>{
      }
     await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    const jumps=page.locator('#reportDetailJumps');
+   await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
    const guided=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.24.00')>=0;
    if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
     const geometry=await page.locator('.beagu-report-sticky-group').evaluate(el=>({position:getComputedStyle(el).position,display:getComputedStyle(el).display,hero:el.firstElementChild.id,nav:el.lastElementChild.id}));
@@ -503,6 +504,14 @@ const server=http.createServer((req,res)=>{
     strictAssert.ok(await jumps.evaluate(el=>{const css=getComputedStyle(el),links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return css.display==='flex'&&css.flexWrap==='nowrap'&&links.every(a=>getComputedStyle(a).whiteSpace==='nowrap')&&Math.max(...tops)-Math.min(...tops)<2;}),'navigation stays on one row, with horizontal overflow only');
     if(expectedJumps.includes('#reportSimilarSchools')){
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
+     if(width<=768){
+      await page.waitForFunction(()=>document.querySelector('#reportDetailJumps')?.dataset.detailRotary==='true');
+      strictAssert.equal(await jumps.locator('a[aria-expanded="true"]').getAttribute('data-detail-position'),'center');
+      const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
+      await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='similar');
+      await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
+      await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
+     }
      await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
      await jumps.hover();await page.mouse.wheel(0,120);
      await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
@@ -643,6 +652,7 @@ const server=http.createServer((req,res)=>{
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
+     await p.locator('.beagu-section-rail').waitFor({state:'hidden'});
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
      if(authFlow){strictAssert.ok(await authJumps.evaluate(el=>{const links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return getComputedStyle(el).display==='flex'&&getComputedStyle(el).flexWrap==='nowrap'&&Math.max(...tops)-Math.min(...tops)<2;}),'authenticated navigation stays in one row');strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}

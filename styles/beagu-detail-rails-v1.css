@@ -111,3 +111,33 @@ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportS
   width:100%!important;
  }
 }
+
+/* Mobile-only circular tab rail. The current anchor is centred between its
+   neighbors; the remaining anchor stays in the same accessible scroll track.
+   The existing panel links, hidden gates and desktop rail are unchanged. */
+@media(max-width:768px){
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"]{
+  scroll-snap-type:none;scrollbar-width:none;touch-action:pan-y;gap:4px!important;
+  justify-content:flex-start!important;user-select:none;
+ }
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"]::-webkit-scrollbar{display:none}
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a:not([hidden])[data-detail-position]{
+  flex:0 0 29%!important;min-width:82px;box-sizing:border-box;
+  transform:translateX(var(--beagu-detail-drag,0px)) scaleX(.94)!important;
+  opacity:.78;transition:opacity 150ms ease,background-color 150ms ease;
+  border-radius:10px!important;touch-action:pan-y;scroll-snap-align:none;
+ }
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a[data-detail-position="previous"]{order:0}
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a[data-detail-position="center"]:not([hidden]){
+  order:1;flex-basis:36%!important;opacity:1;
+  transform:translateX(var(--beagu-detail-drag,0px))!important;
+  border-color:#a9c4f5!important;color:#214eb4!important;background:#fff!important;
+ }
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a[data-detail-position="next"]{order:2}
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a[data-detail-position="far"]{order:3}
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"][data-detail-count="2"] > a:not([hidden]),
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"][data-detail-count="1"] > a:not([hidden]){flex:1 1 0!important}
+}
+@media(max-width:768px) and (prefers-reduced-motion:reduce){
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rotary="true"] > a:not([hidden])[data-detail-position]{transform:none!important;transition:none!important}
+}
