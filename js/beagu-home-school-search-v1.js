@@ -24,7 +24,7 @@ function levelChanged(){links();const n=tier();if(allowed()&&!section.hidden&&ke
 window.addEventListener('beagu:level-state-updated',levelChanged);window.addEventListener('beagu:participation-authenticated',levelChanged);window.addEventListener('beagu:participation-logged-out',levelChanged);window.addEventListener('beagu:level-state-change',levelChanged);
 // Only public fallback data is reused; never cache restricted results or a completed DB search.
 function directory(){
- if(!directoryPromise)directoryPromise=read('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(d=>{
+ if(!directoryPromise)directoryPromise=(window.BeaguUnifiedDiscovery?window.BeaguUnifiedDiscovery.directory().then(d=>({rows:[...d.directory.values()].map(s=>[s.id,s.name,s.region,s.office,s.establishment])})):read('data/public-compare-school-directory-v1.json?v=20261122-directory1')).then(d=>{
   if(!Array.isArray(d.rows))throw Error('DIRECTORY_UNAVAILABLE');
   return d.rows.filter(x=>Array.isArray(x)&&ID.test(x[0])&&typeof x[1]==='string').sort((a,b)=>a[1].localeCompare(b[1],'ko')||a[0].localeCompare(b[0])).map(row=>({row,needle:row[1].toLocaleLowerCase('ko')}));
  }).catch(e=>{directoryPromise=null;throw e});
@@ -92,6 +92,7 @@ async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
 input.addEventListener('input',clearSearch);
 window.addEventListener('beagu:unified-state',()=>{if(!allowed())clearSearch();});
+window.addEventListener('beagu:participation-logged-out',()=>{clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);});
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
 window.addEventListener('pagehide',clearSearch);
 window.addEventListener('pageshow',e=>{if(e.persisted&&allowed()&&input.value.trim())void search(true,false,false,false);});
