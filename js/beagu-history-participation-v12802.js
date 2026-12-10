@@ -203,7 +203,7 @@ async function start(){
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');
   const body=make('div','tc-ha-body');body.id='tc-ha-content';
   const buttons=views.map(([label],i)=>{const b=make('button','',label);b.type='button';b.setAttribute('aria-controls',body.id);b.addEventListener('click',()=>draw(i));nav.append(b);return b;});
-  function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.replaceChildren();views[i][1](body,d);}
+  function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.dataset.view=['year','region','repeat'][i];body.replaceChildren();views[i][1](body,d);}
   root.replaceChildren(nav,body,make('p','tc-note','기록 확인일 '+d.asOf+' · 해마다 질문과 계산 방식이 달라 종합지수는 해마다 직접 비교하지 않아요.'));
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
 
