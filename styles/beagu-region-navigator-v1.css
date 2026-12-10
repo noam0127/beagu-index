@@ -1,0 +1,154 @@
+/* DEV-0655 · 곁에 붙는 지역 탐색기.
+   Search UI only. No authenticated data or new requests.
+   Reuse existing reviewed 2026 SchoolAlimi public averages. */
+
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-selection {
+  display:none!important; /* Preserve existing reset/restore handlers in DOM. */
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #beaguAllSorts {
+  display:none!important;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-averages[hidden] {
+  display:none!important;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-averages {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:13px 12px;
+  border:1px solid #dce7f5;
+  border-radius:13px;
+  background:#f6f9ff;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-heading {
+  margin:0 0 10px;
+  color:#24456f;
+  font-size:13px;
+  font-weight:850;
+  line-height:1.5;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  min-width:0;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-item {
+  display:grid;
+  gap:6px;
+  padding:11px 9px;
+  min-width:0;
+  border:1px solid #e0e7f4;
+  border-radius:9px;
+  background:#fff;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-item span {
+  font-size:11px;
+  line-height:1.45;
+  color:#52647d;
+  font-weight:700;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-item strong {
+  color:#244f96;
+  font-size:clamp(15px,1.5vw,21px);
+  font-variant-numeric:tabular-nums;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-note {
+  margin:9px 1px 0;
+  color:#61748d;
+  font-size:11px;
+  line-height:1.55;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+
+@media(min-width:1100px) {
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #regionPanel.beagu-region-explore:not([hidden]) {
+    display:flex!important;
+    flex-direction:column;
+    flex-wrap:nowrap;
+    align-items:stretch;
+    gap:12px;
+    position:sticky;
+    top:79px;
+    align-self:start;
+    box-sizing:border-box;
+    width:100%;
+    max-height:calc(100vh - 92px);
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#c5d4e7 transparent;
+    padding:21px 19px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .field-group {
+    flex:0 0 auto;
+    width:100%;
+    min-width:0;
+    margin:0;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .field-group select {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    min-height:46px;
+    padding-inline:12px;
+    font-size:14px;
+    text-overflow:ellipsis;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .beagu-search-sort {
+    width:100%;
+    min-width:0;
+    margin:0;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .beagu-education-motto {
+    flex:0 0 auto;
+    width:100%;
+    min-height:52px;
+    margin:0;
+    padding:7px 9px;
+    border-radius:11px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .beagu-region-discovery {
+    flex:0 0 auto;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    padding:12px 10px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-discovery-controls {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-discovery-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-discovery-table {
+    min-width:100%;
+  }
+}
+@media(min-width:1100px) and (max-height:680px){
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #regionPanel.beagu-region-explore:not([hidden]) {
+    top:62px;
+    max-height:calc(100vh - 72px);
+  }
+}
+@media(max-width:1099px) {
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel .beagu-region-quick-averages {
+    margin-top:4px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) #regionPanel > .beagu-education-motto {
+    grid-column:1/-1;
+  }
+}
