@@ -64,6 +64,10 @@ check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.a
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
 check(ui.includes("detailTab='schools'")&&ui.includes('basic.append(detailRail(r))'),'schools default and rail inside card');
+check(ui.indexOf('a.append(motto)')<ui.indexOf("const heading=node('div','school-name')"),'detail motto precedes region name');
+check(ui.includes("!interactive&&r.kind!=='national'")&&ui.includes('createMotto?.(r.region)'),'only selected domestic region motto, no repeated feed slogan');
+check(ui.includes("queryForm.addEventListener('submit'")&&css.includes('.region-search-row button')&&css.includes('.region-search-wordmark'),'school-style search form and action');
+check(css.includes('#regionPanel #beaguEducationMotto{display:none!important}'),'lower duplicate motto suppressed');
 check(ui.includes("if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
 check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
@@ -97,7 +101,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-tabs1'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero2'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');

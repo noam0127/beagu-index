@@ -34,12 +34,18 @@ module.exports=async function regionFeedBrowser(browser){
       document.getElementById('resultCount').textContent='학교 목록';window.fixtureRegionEvents.push({phase:'selected',region:region.value,target,office:office.value});e.detail?.onSelected?.();},20);
     });
    },{rows,tier});
+   await page.evaluate(()=>{window.BeaguRegionalStories={headline:async key=>key+' 검증 특징'};});
+   await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
    assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','전국']);
    assert.equal(await chips.first().getAttribute('aria-pressed'),'true');
    assert.equal(await grid.locator('.region-feed-card').count(),6);
+   assert.equal(await feed.locator('.region-search-wordmark').innerText(),'BAEGUINDEX');
+   assert.equal(await feed.locator('label[for="beaguRegionQuery"]').innerText(),'지역검색');
+   assert.equal(await feed.locator('[data-region-search-form] button[type="submit"]').innerText(),'검색');
+   assert.equal(await grid.locator('.region-card-motto').count(),0);
    assert.equal(await grid.locator('.region-feed-score').count(),6,'one historical score per card');
    assert.ok((await grid.locator('.region-feed-score-label').allTextContents()).every(x=>x==='역대 평균 배구지수 백분위'));
    assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);
@@ -64,10 +70,16 @@ module.exports=async function regionFeedBrowser(browser){
    assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 전체/);assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 · 강릉/);
    await query.fill('강원');assert.equal(await chips.nth(1).getAttribute('aria-pressed'),'true');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 전체']);
    await query.fill('부산');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['부산 전체']);
-   await query.fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);await query.press('Escape');
+   await query.fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);await feed.locator('[data-region-search-form] button[type="submit"]').click();
+   assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await grid.locator('.region-feed-card .region-feed-score-label').first().click();
    await page.locator('.region-detail-header .region-feed-detail-name').waitFor({state:'visible'});
    assert.equal(await page.locator('.region-detail-header .region-feed-score').count(),1);
+   const motto=page.locator('.region-detail-header .region-card-motto');
+   assert.equal(await motto.count(),1);assert.equal(await motto.getAttribute('data-region'),'강원');
+   assert.equal(await motto.locator('.beagu-region-motto').innerText(),'모두가 빛나는 강원교육');
+   assert.equal(await motto.evaluate(el=>el.nextElementSibling?.classList.contains('school-name')),true);
+   assert.equal(await page.locator('#regionPanel #beaguEducationMotto').count(),0);
    assert.doesNotMatch(await page.locator('.region-detail-header').innerText(),/2026 평균 배구지수|집계 준비 중/);
    try{await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));}catch(error){
      const diagnostic=await page.evaluate(()=>({hash:location.hash,view:document.documentElement.dataset.regionFeedView,region:document.getElementById('regionSelect').value,office:document.getElementById('officeSelect').value,officeDisabled:document.getElementById('officeSelect').disabled,results:document.getElementById('results').textContent,events:window.fixtureRegionEvents.slice(-12)}));
