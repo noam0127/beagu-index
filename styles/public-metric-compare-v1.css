@@ -35,3 +35,13 @@ body.beagu-page-report #reportDetailJumps[data-panel-ui]:not([data-detail-rail])
 
 /* Five-item preview only: retain the #642 rail for mobile and widen it on PC. */
 @media(min-width:769px){body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]{width:min(100%,680px)!important}}
+
+/* #596 institutional history groups: independent native accordions, no rank/color by party. */
+.beagu-education-people .metric-people-group{border:1px solid #d5dce4;border-radius:10px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.beagu-education-people .metric-people-group>summary{box-sizing:border-box;padding:12px;min-height:44px;font-weight:750;cursor:pointer;font-size:14px;line-height:1.5}
+.beagu-education-people .metric-people-group>summary:focus-visible{outline:2px solid #246b98;outline-offset:-2px;border-radius:10px}
+.beagu-education-people .metric-people-role{padding:10px 12px;border-top:1px solid #e0e6eb;min-width:0}
+.beagu-education-people .metric-people-role h4{font-size:14px;margin:0 0 5px}
+.beagu-education-people .metric-evidence-label{font-size:12px;font-weight:700;color:#536678;margin:9px 0 3px}
+.beagu-education-people .metric-office-list li:first-child{border-top:0}
+@media(max-width:420px){.beagu-education-people{padding:10px}.beagu-education-people .metric-people-group>summary{padding:10px;font-size:13px}.beagu-education-people .metric-people-role{padding:9px 10px}}

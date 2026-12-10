@@ -82,14 +82,39 @@
   for(const [role,label] of Object.entries(office.roles))choices.append(button(label,()=>onPick(role)));
   const close=button('취소',()=>{host.replaceChildren();trigger?.focus();});choices.append(close);field.append(choices);host.append(field);choices.querySelector('button')?.focus();
  }
- // Shared official-history renderer; current directory is not a historical boundary.
- function renderOfficeHistory(panel,office,id,year,onParty){
-    panel.replaceChildren(node('p','기관 재임 이력 시범 · 국가 기관 및 현재 공개 명부상 지역 기관 기준. 과거 학교 관할을 뜻하지 않으며 지표와 인물의 관계를 인과적으로 해석할 수 없습니다.','metric-note'));
-    const records=office.historyForSchool(id,year),observations=office.observationsForSchool(id,year),list=node('ul',undefined,'metric-office-list'),chooser=node('div');
-    if(!records.length&&!observations.length)panel.append(node('p','해당 기관의 공식 이력이 아직 연결되지 않았습니다.','metric-note'));
-    for(const {term:t,affiliations,scope_basis} of records){
+ // Official roles are grouped by institutional scope, not by any political judgment.
+ const peopleGroups=Object.freeze([
+  {key:'national',label:'국가',roles:[['president','대통령'],['education_minister','교육부 장관'],['national_education_member','국가교육위원'],['assembly_education_member','국회 교육위원']]},
+  {key:'province',label:'광역',roles:[['superintendent','교육감'],['province_head','광역단체장'],['province_member','광역의원']]},
+  {key:'local',label:'지역',roles:[['education_office_head','교육장'],['district_head','기초단체장'],['national_member','지역구 국회의원'],['district_member','기초의원']]}
+ ]);
+ // Separate known tenure records from exact-day observations; never infer a missing term.
+ function renderOfficeHistory(panel,office,id,year,onParty,openGroups){
+    panel.replaceChildren(node('p','기관 재임 이력 시범 · 국가 기관 및 현재 공개 명부상 지역 기관 기준. 과거 학교 관할을 뜻하지 않으며 지표와 인물의 관계를 인과적으로 해석할 수 없습니다.','metric-note'),node('p','자료는 부분적으로 확인된 기록입니다. 기록 건수는 인원수가 아니며, 미확인은 공석을 뜻하지 않습니다.','metric-note'));
+    const records=office.historyForSchool(id,year),observations=office.observationsForSchool(id,year);
+    for(const group of peopleGroups){
+     const roleKeys=new Set(group.roles.map(r=>r[0]));
+     const termCount=records.filter(x=>roleKeys.has(x.term.role)).length,observationCount=observations.filter(x=>roleKeys.has(x.role)).length;
+     const details=node('details',undefined,'metric-people-group');
+     details.setAttribute('data-people-group',group.key);details.open=!!openGroups[group.key];
+     details.addEventListener('toggle',()=>{if(details.isConnected)openGroups[group.key]=details.open;});
+     const summary=node('summary',group.label+' · 재임구간 '+termCount+'건 · 날짜별 확인 '+observationCount+'건');
+     details.append(summary);
+     for(const [role,label] of group.roles){
+      const roleTerms=records.filter(x=>x.term.role===role),roleObservations=observations.filter(x=>x.role===role);
+      const block=node('section',undefined,'metric-people-role');
+      block.setAttribute('data-office-role',role);
+      block.append(node('h4',label));
+      if(!roleTerms.length&&!roleObservations.length){
+       block.append(node('p','해당 연도·학교에 연결된 공식 이력 미확인','metric-note'));details.append(block);continue;
+      }
+      const chooser=node('div');
+      if(roleTerms.length){
+       block.append(node('p','재임구간 기록','metric-evidence-label'));
+       const list=node('ul',undefined,'metric-office-list');
+    for(const {term:t,affiliations,scope_basis} of roleTerms){
      const li=node('li'),end=t.end_exclusive?new Date(Date.parse(t.end_exclusive)-86400000).toISOString().slice(0,10):'종료 미확인';
-     li.append(node('strong',(scope_basis==='NATIONAL_INSTITUTION'?'국가 · ':'')+t.office_label+' · '+(t.name??'공석')+(t.occupancy==='ACTING'?' (대행)':'')),node('p',t.start+' ~ '+end+' · 확인 기준 '+t.checked_at,'metric-note'));
+     li.append(node('strong',t.office_label+' · '+(t.name??'공석')+(t.occupancy==='ACTING'?' (대행)':'')),node('p',t.start+' ~ '+end+' · 확인 기준 '+t.checked_at,'metric-note'));
      if(t.authority_suspended_on&&t.termination_event_on)li.append(node('p','법적 재임기간 · '+t.authority_suspended_on+' 권한행사 정지 · '+t.termination_event_on+' 파면(당일 중 종료). 권한대행은 별도 공식 확인 기록.','metric-note'));
      if(t.transition_note)li.append(node('p',t.transition_note,'metric-note'));
      const source=node('a',t.status==='REPORTED_OFFICIAL_EVENT_VERIFIED'?'취임·재임 확인 보도':'공식 출처');source.href=t.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);
@@ -102,11 +127,21 @@
      if(Object.hasOwn(office.roles,t.role)&&!affiliations.length)li.append(node('p','소속 정당 미확인','metric-note'));
      list.append(li);
     }
-    for(const o of observations){
-     const li=node('li');li.append(node('strong',(['superintendent','education_office_head'].includes(o.role)?'지역 · ':'국가 · ')+o.office_label+' · '+o.name+(o.occupancy==='ACTING'?(['president','superintendent'].includes(o.role)?' (권한대행)':' (직무대행)'):'')),node('p',o.observed_on+(o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL'?' 공식 명단 조회 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':o.evidence_basis==='OFFICIAL_DATED_RECORD'?' 공식 날짜별 확인 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':' 공식 확인 · 전체 재임기간 미확인'),'metric-note'));
+       block.append(list);
+      }
+      if(roleObservations.length){
+       block.append(node('p','날짜별 공식 확인 · 전체 재임기간 미확인','metric-evidence-label'));
+       const list=node('ul',undefined,'metric-office-list');
+    for(const o of roleObservations){
+     const li=node('li');li.append(node('strong',o.office_label+' · '+o.name+(o.occupancy==='ACTING'?(['president','superintendent'].includes(o.role)?' (권한대행)':' (직무대행)'):'')),node('p',o.observed_on+(o.evidence_basis==='OFFICIAL_ROSTER_RETRIEVAL'?' 공식 명단 조회 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':o.evidence_basis==='OFFICIAL_DATED_RECORD'?' 공식 날짜별 확인 · 현재 공개 명부 지역 기준 · 전체 재임기간/법정 학교 관할 미확인':' 공식 확인 · 전체 재임기간 미확인'),'metric-note'));
      const source=node('a','공식 출처');source.href=o.source;source.target='_blank';source.rel='noopener noreferrer';li.append(source);list.append(li);
     }
-    panel.append(list,chooser);
+       block.append(list);
+      }
+      block.append(chooser);details.append(block);
+     }
+     panel.append(details);
+    }
  }
  const peopleStates=new WeakMap();
  function syncPeople(host,id,active){
@@ -116,7 +151,7 @@
    if(ctx)ctx.generation++;
    host.replaceChildren();peopleStates.delete(host);
    if(!idOK(id))return;
-   ctx={id,year:2026,metric:'student_count',generation:0,mounted:false,active:false};
+   ctx={id,year:2026,metric:'student_count',generation:0,mounted:false,active:false,openGroups:{national:false,province:true,local:true}};
    peopleStates.set(host,ctx);
   }
   ctx.active=!!active;
@@ -141,7 +176,7 @@
      setup();opener=trigger;++seq;
      if(!dialog.open)dialog.showModal();
      draw(i,id,ctx.metric,selected,{kind:'party',level:'region',party,role,officeModel:office,returnScope:initial(i.school(id))});
-    });
+    },ctx.openGroups);
    }catch{
     if(current())panel.replaceChildren(node('p','공식 이력을 불러오지 못했습니다.','metric-note'),button('다시 시도',refresh));
    }
