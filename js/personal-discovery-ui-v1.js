@@ -14,7 +14,7 @@ let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',ob
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
 function assets(){if(!assetPromise)assetPromise=Promise.all([json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
-function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수'):r.reason.includes('이름'));}
+function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
 function setFilters(){const list=[['all','전체'],['region','관심 지역'],['size','비슷한 규모'],['name','비슷한 이름'],...(level>=1?[['culture','비슷한 교직문화']]:[]),['explore','새로운 발견']];if(!list.some(x=>x[0]===filter))filter='all';filters.replaceChildren();for(const [key,label] of list){const b=node('button','',label);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.addEventListener('click',()=>{filter=key;setFilters();resetCards();});filters.append(b);}}
 function stopObserving(){io?.unobserve(sentinel);if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
 function armObserver(){stopObserving();if(!io||more.hidden||busy||queued>=2||!currentInput||!visible())return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&visible())io.observe(sentinel);});}
@@ -127,6 +127,7 @@ async function hydrate(cards,ctx){
   const v=validMap&&Object.hasOwn(values,x.id)&&finite(values[x.id])?values[x.id]:null;
   const panel=percentilePanel(x.row,lv,v,p.failed||!validMap?'error':v===null?'unpublished':'published');
   x.card.querySelector('.percentile-panel')?.replaceWith(panel);
+  paintHistory(x.card,x.id);
   if(lv===2)paintMbti(x,mbti?.values[x.id],mbtiError);
  }
 }
@@ -151,7 +152,7 @@ function append(){if(busy||queued>=2||!visible()||!currentInput||!batchControlle
 function resetCards(){stopBatches();batchController=new AbortController();filtered=selectedRows();cursor=0;seen.clear();grid.replaceChildren();append();}
 function checkedSession(){return typeof root.BeaguVerifyLevelSession==='function';}
 async function verified(t,signal){if(!t||!checkedSession())return 0;try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==token())return 0;const v=await r.json();return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}}
-async function protectedMatches(h,directory,t,signal){
+async function protectedMatches(h,directory,basics,historyIndex,t,signal){
  const matches=new Map();let edition=null;
  if(h.paused||!t||typeof SUPABASE_URL!=='string')return {matches,edition};
  const ids=h.schools.filter(x=>directory.has(x.id)).slice(0,2).map(x=>x.id);
@@ -169,13 +170,26 @@ async function protectedMatches(h,directory,t,signal){
   }
   for(const m of d.matches.slice(0,5)){if(m?.schoolId===id||!directory.has(m?.schoolId)||(kind==='current'?!finite(m.value):m.type!==d.type))continue;const v=matches.get(m.schoolId)||[];if(!v.includes(kind))v.push(kind);matches.set(m.schoolId,v);}
  }
+ // One bounded shortlist, seeded by already authorized matches and nationwide public ranking.
+ const anchor=ids[0];
+ if(anchor&&!signal.aborted&&t===token()){
+  const candidates=[...new Set([...matches.keys(),...core.rankSchools({directory,basics,historyIndex,history:h,level:1,seed:history.seed()}).filter(r=>r.score>0).map(r=>r.id)])].filter(id=>directory.has(id)&&!h.schools.some(x=>x.id===id)).slice(0,19);
+  if(candidates.length){
+   const p=await postBatch('beagu-level-api',{action:'similar-pattern',schoolId:anchor,candidateIds:candidates},t,signal);
+   if(p.denied||signal.aborted||t!==token())return null;
+   const d=p.data;
+   if(!p.failed&&d?.status==='ready'&&d.level===2&&d.year===2026&&d.schoolId===anchor&&d.scope==='bounded_shortlist'&&Array.isArray(d.matches)&&d.matches.length<=5){
+    for(const m of d.matches){if(!candidates.includes(m?.schoolId)||Object.keys(m).length!==1)continue;const v=matches.get(m.schoolId)||[];if(!v.includes('pattern'))v.push('pattern');matches.set(m.schoolId,v);}
+   }
+  }
+ }
  return {matches,edition};
 }
 async function refresh(){clearProtected();const seq=serial;host.hidden=!visible();if(host.hidden)return;const ctl=new AbortController();controller=ctl;busy=true;status.textContent='추천을 준비하고 있어요…';const deadline=setTimeout(()=>{if(seq===serial&&busy){ctl.abort();busy=false;status.textContent='추천 조회 시간이 길어졌어요. 다시 시도해 주세요.';more.hidden=false;more.textContent='다시 불러오기';}},20000);
  try{
   const h=history.read(),t=token();observedToken=t;const [directory,basics,historyIndex]=await assets();if(seq!==serial||ctl.signal.aborted||!visible())return;
   let lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
-  let protectedRows=lv===2?await protectedMatches(h,directory,t,ctl.signal):{matches:new Map(),edition:null};if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+  let protectedRows=lv===2?await protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):{matches:new Map(),edition:null};if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   // A denied or mixed-edition read invalidates all protected results.
   if(protectedRows===null){lv=0;protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
   else if(lv===2&&protectedRows.matches.size){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};}

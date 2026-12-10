@@ -26,6 +26,9 @@ const rank1=core.rankSchools({...input,level:1,protectedMatches:new Map([[id(8),
 check(rank1.every(r=>!r.reason.includes('2026')&&!r.reason.includes('응답 유형')),'Lv1 excludes current/MBTI');
 const rank2=core.rankSchools({...input,level:2,protectedMatches:new Map([[id(8),['current','mbti']]])});
 check(rank2.some(r=>r.id===id(8)&&r.reason.includes('응답 유형')),'Lv2 existing server matches used');
+const pattern=new Map([[id(8),['pattern']]]);
+check(core.rankSchools({...input,level:2,protectedMatches:pattern}).some(r=>r.id===id(8)&&r.reason.includes('응답 경향')),'Lv2 approved pattern reason');
+check([0,1].every(level=>core.rankSchools({...input,level,protectedMatches:pattern}).every(r=>!r.reason.includes('응답 경향'))),'lower tiers never use pattern');
 const cold=core.rankSchools({...input,history:{...h,paused:true},level:2,protectedMatches:new Map([[id(8),['mbti']]])});
 check(cold.length===10&&cold.every(r=>r.score===0),'pause generic feed');
 const regs=core.makeRegions(dir,basics,historical,1);

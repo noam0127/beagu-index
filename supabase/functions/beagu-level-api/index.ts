@@ -7,6 +7,7 @@ import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602
 import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
+import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
 import {projectRemoteSchoolDesignations2026} from '../_shared/remote-school-designations-2026.mjs';
@@ -211,7 +212,7 @@ Deno.serve(async(req:Request)=>{
    // 2026 survey results are Lv2-only. Public ranking must not expose them.
    return send({day:null,rows:[]},200,origin);
   }
-  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='honor_hall')return send({error:'UNKNOWN_ACTION'},400,origin);
+  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='honor_hall'&&body.action!=='similar-pattern')return send({error:'UNKNOWN_ACTION'},400,origin);
   if(body.action==='logout'){
    // Delete only the presented opaque token, even if its credit or expiry is no longer valid.
    const raw=(req.headers.get('X-Beagu-Session')||'').trim();
@@ -238,6 +239,17 @@ Deno.serve(async(req:Request)=>{
    const current=await check(req);
    if(!current||Number(current.access_level)!==2||current.identity_campaign!=='2026'||current.identity_visitor_id!==session.identity_visitor_id)return send({error:'ACCESS_DENIED'},403,origin);
    return send(snapshot,200,origin);
+  }
+  if(body.action==='similar-pattern'){
+   if(Number(session.access_level)!==2||!session.identity_visitor_id||session.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
+   if(!validPatternScope(body))return send({error:'INVALID_SCOPE'},400,origin);
+   const ids=[body.schoolId,...(body.candidateIds as string[])];
+   const edited=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:ids,p_level:2});
+   if(edited.error||!edited.data)return send({error:'EDITED_DATA_UNAVAILABLE'},503,origin);
+   const matches=patternMatches(body,edited.data);
+   const current=await check(req);
+   if(!current||Number(current.access_level)!==2||current.identity_visitor_id!==session.identity_visitor_id||current.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
+   return send({status:'ready',level:2,schoolId:body.schoolId,year:2026,scope:'bounded_shortlist',matches},200,origin);
   }
   // Reuse exactly the existing school percentile projection, including edited-data precedence,
   // tier approval, current hold and privacy checks. No profile data is needed for ranking.

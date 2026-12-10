@@ -42,7 +42,7 @@ function rankSchools({directory,basics=new Map(),historyIndex=new Map(),history,
    const v=parts.reduce((sum,x)=>sum+x[0],0)*factor;if(v>score){score=v;reason=parts.sort((x,y)=>y[0]-x[0])[0][1];}
   }
   if(regionSeeds.some(r=>r&&s.region===r.region&&(!r.office||s.office===r.office))&&score<2){score=2;reason='관심 지역의 학교';}
-  if(level===2&&!h.paused&&anchors.length){const p=protectedMatches.get(s.id);if(Array.isArray(p)&&p.some(x=>x==='current'||x==='mbti')){score+=4+(p.includes('current')&&p.includes('mbti')?2:0);reason=p.includes('current')&&p.includes('mbti')?'현재 지수와 응답 유형이 비슷한 학교':p.includes('mbti')?'응답 유형이 비슷한 학교':'2026 배구지수가 비슷한 학교';}}
+  if(level===2&&!h.paused&&anchors.length){const p=protectedMatches.get(s.id);if(Array.isArray(p)&&p.some(x=>x==='current'||x==='mbti'||x==='pattern')){score+=(p.includes('current')||p.includes('mbti')?4:0)+(p.includes('current')&&p.includes('mbti')?2:0)+(p.includes('pattern')?4:0);reason=p.includes('pattern')?'승인된 문항의 응답 경향이 비슷한 학교':p.includes('current')&&p.includes('mbti')?'현재 지수와 응답 유형이 비슷한 학교':p.includes('mbti')?'응답 유형이 비슷한 학교':'2026 배구지수가 비슷한 학교';}}
   rows.push({...s,students:good(n,0,100000)?n:null,score,reason});
  }return diversity(rows,seed);
 }

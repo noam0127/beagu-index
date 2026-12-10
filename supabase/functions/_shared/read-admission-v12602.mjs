@@ -34,7 +34,7 @@ export function createReadAdmission({maxActive=8,maxWaiting=32,waitMs=1200,sched
  }
  return Object.freeze({acquire,stats:()=>({active,waiting:queue.length})});
 }
-export const isLevelReadAction=action=>['public_school_basics_2026','public_school_like_search','school_like_state','school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);
+export const isLevelReadAction=action=>['public_school_basics_2026','public_school_like_search','school_like_state','school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall','similar-pattern'].includes(action);
 
 // In-flight occupancy only: no per-minute/day counters or completed-request history.
 // Verified earned visitor identity is stable across token renewal. A session fallback
@@ -59,4 +59,4 @@ export function createActorOccupancy({maxConcurrent=4}={}){
 }
 
 // Only signed protected read actions. Public reads and verify retain their existing paths.
-export const isProtectedLevelReadAction=action=>['school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall'].includes(action);
+export const isProtectedLevelReadAction=action=>['school','percentiles','offices','ranked_schools','survey_comparisons','honor_hall','similar-pattern'].includes(action);
