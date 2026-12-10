@@ -71,8 +71,10 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card:not([data-region-feed-card]
 }
 
 #beaguUnifiedCards > :is([data-unified-source=school],[data-unified-source=search]){border:1px solid #6798df!important}
-#beaguUnifiedCards > [data-unified-source=region]{border:1px solid #43a477!important}
-#beaguUnifiedCards > [data-unified-source=region]:focus-within{outline-color:#228253}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=office]{border:1px solid #43a477!important}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=province]{border:1px solid #d26469!important}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=office]:focus-within{outline-color:#228253}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=province]:focus-within,#beaguUnifiedCards > [data-region-scope=province] :is(button,a):focus-visible{outline-color:#b83c46}
 #beaguUnifiedCards > [data-unified-source=school]{content-visibility:auto;contain-intrinsic-size:auto 480px}
 #beaguUnifiedCards .personal-reason{margin:0 0 4px;font-size:12px;line-height:1.5}
 #beaguUnifiedCards :is(button,a,summary):focus-visible{outline:3px solid #2563eb;outline-offset:2px}
@@ -90,4 +92,8 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card:is([data-
 #beaguUnifiedCards > [data-unified-source=region][data-region-scope=national]{border-color:#9364d7!important}
 #beaguUnifiedCards > [data-unified-source=region][data-region-scope=national]:focus-within,#beaguUnifiedCards > [data-region-scope=national] :is(button,a):focus-visible{outline-color:#7945c2}
 #beaguUnifiedSuggestions button[data-scope=national]{color:#7945c2}
+#beaguUnifiedSuggestions button[data-scope=province]{color:#a72f3b}
 @media(min-width:360px) and (max-width:640px){#beaguUnifiedCards .region-feed-motto,#beaguUnifiedCards .region-feed-strength{padding:7px!important;gap:3px;min-width:0}#beaguUnifiedCards .region-feed-motto-text,#beaguUnifiedCards .region-feed-strength-text{font-size:12px;line-height:1.5;overflow-wrap:anywhere;word-break:normal}#beaguUnifiedCards .region-feed-motto-label,#beaguUnifiedCards .region-feed-strength-label{font-size:10px;line-height:1.4}}
+
+.unified-discovery-note{font-size:12px;line-height:1.5;color:#64748b;margin:0 0 12px;overflow-wrap:anywhere}
+html[data-unified-query="1"] .unified-discovery-note,html:not([data-unified-ready="1"]) .unified-discovery-note{display:none!important}
