@@ -784,7 +784,7 @@ const server=http.createServer((req,res)=>{
    if(await page.locator('#beaguRegionPersonalFeed').count()){
     const feed=page.locator('#beaguRegionPersonalFeed');await feed.waitFor({state:'visible'});
     await feed.locator('.region-scope-chip').first().waitFor({state:'visible'});
-    strictAssert.deepEqual(await feed.locator('.region-scope-chip span').allTextContents(),['교육지원청','교육청','전국']);
+    strictAssert.deepEqual(await feed.locator('.region-scope-chip span').allTextContents(),['교육지원청','교육청',mergedDiscovery?'대한민국':'전국']);
     strictAssert.equal(await feed.locator('.region-scope-chip').first().getAttribute('aria-pressed'),'true');
     strictAssert.equal(await feed.locator('.region-feed-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width<=768?1:width<1100?2:3);
     strictAssert.ok(await feed.locator('.region-scope-chip').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)),'compact chips with accessible hit target');
