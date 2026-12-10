@@ -3,7 +3,7 @@
  */
 (()=>{
 'use strict';
-const form=document.querySelector('.beagu-home-school-search'),input=document.getElementById('homeSchoolSearch'),section=document.getElementById('homeSchoolResults'),cards=document.getElementById('homeSchoolCards'),status=document.getElementById('homeSchoolResultCount'),pager=document.getElementById('homeSchoolPager'),prev=document.getElementById('homeSchoolPrev'),next=document.getElementById('homeSchoolNext'),pageText=document.getElementById('homeSchoolPage');
+const form=document.querySelector('.beagu-home-school-search'),input=document.getElementById('homeSchoolSearch'),section=document.getElementById('homeSchoolResults'),cards=(window.BeaguUnifiedDiscovery?.lane('search')||document.getElementById('homeSchoolCards')),status=document.getElementById('homeSchoolResultCount'),pager=document.getElementById('homeSchoolPager'),prev=document.getElementById('homeSchoolPrev'),next=document.getElementById('homeSchoolNext'),pageText=document.getElementById('homeSchoolPage');
 if(!form||!input||!section||!cards||!status||!pager||!prev||!next||!pageText)return;
 const frame=document.getElementById('homeSchoolProtected');if(!frame)return;
 const pageSizeForViewport=()=>matchMedia("(min-width: 1600px)").matches?25:matchMedia("(min-width: 1280px)").matches?16:20;
@@ -11,6 +11,8 @@ let PAGE_SIZE=pageSizeForViewport();const ID=/^[A-Z0-9]{7}$/;
 let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0;
 let directoryPromise=null;
 const searchInFlight=new Map();
+const allowed=()=>document.documentElement.dataset.unifiedSchoolSearch!=='0';
+function clearSearch(){++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;status.textContent='';keyword='';}
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
 function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
@@ -18,7 +20,7 @@ const read=async path=>{const response=await fetch(path,{cache:'default'});if(!r
 function data(retry){if(!dataPromise)dataPromise=read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x));return Promise.allSettled([dataPromise,window.BeaguHonorUI.readPublicHistory(retry).then(x=>x.schoolIdsByYear)]);}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};
 function links(){for(const {school,open} of activeCards){open.href='school-report.html?school_id='+encodeURIComponent(school.school_id);}}
-function levelChanged(){links();const n=tier();if(!section.hidden&&keyword&&n!==shownTier)void search(true,false,false,false);}
+function levelChanged(){links();const n=tier();if(allowed()&&!section.hidden&&keyword&&n!==shownTier)void search(true,false,false,false);}
 window.addEventListener('beagu:level-state-updated',levelChanged);window.addEventListener('beagu:participation-authenticated',levelChanged);window.addEventListener('beagu:participation-logged-out',levelChanged);window.addEventListener('beagu:level-state-change',levelChanged);
 // Only public fallback data is reused; never cache restricted results or a completed DB search.
 function directory(){
@@ -74,6 +76,7 @@ function updatePublicPanels(index,records,failed){
  }
 }
 async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=true){
+ if(!allowed()){clearSearch();return;}
  if(reset){PAGE_SIZE=pageSizeForViewport();page=0;keyword=input.value.trim().slice(0,80);}
  const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
  if(!keyword){section.hidden=true;return;}
@@ -87,12 +90,16 @@ async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=
  }catch{if(gen===serial){status.textContent='학교 검색에 실패했습니다. 다시 검색해 주세요.';cards.replaceChildren();}}
 }
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
-input.addEventListener('input',()=>{++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;keyword='';});
+input.addEventListener('input',clearSearch);
+window.addEventListener('beagu:unified-state',()=>{if(!allowed())clearSearch();});
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
+window.addEventListener('pagehide',clearSearch);
+window.addEventListener('pageshow',e=>{if(e.persisted&&allowed()&&input.value.trim())void search(true,false,false,false);});
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});
 const honorReturn=window.BeaguHonorReturn;
 honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page}));
 const back=honorReturn?.consume('home');
 const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
-if(back?.q){input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn.restoreScroll(back));}
-else if(initial){input.value=initial;void search(true,false,false,false);}
+if(back?.q){input.value=keyword=back.q;page=back.page;window.dispatchEvent(new Event('beagu:unified-search-restored'));void search(false).then(()=>honorReturn.restoreScroll(back));}
+else if(initial){input.value=initial;window.dispatchEvent(new Event('beagu:unified-search-restored'));void search(true,false,false,false);}
 })();
