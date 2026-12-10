@@ -248,8 +248,8 @@
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
   if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
   body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isParty?'검증 관할 학교 ':isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
-  if(!isParty)body.append(node('p','자료 없음 '+data.without_value+'교 · 값 기준연도 '+data.metric_source_year+'년 · 정확한 공시 기준일 '+(data.metric_source_as_of||'미확인'),'metric-note'));
-  const definition=i.definition(metric,year);
+  const definition=data.definition;
+  body.append(node('p','자료 없음 '+data.without_value+'교 · 출처 '+(definition?.source||'미확인')+' · 값 기준연도 '+(data.metric_source_year===null?'미확인':data.metric_source_year+'년')+' · 정확한 공시 기준일 '+(data.metric_source_as_of||'미확인'),'metric-note'));
   if(definition){
    const formula=node('p','학교별 산식: '+definition.school_formula+(definition.school_denominator?' · 학교별 분모: '+definition.school_denominator:'')+'.','metric-note');
    formula.setAttribute('data-metric-definition','school');
@@ -270,7 +270,7 @@
    const name=next?button(row.label,()=>draw(i,id,metric,year,next)):scope.level==='school'&&idOK(row.key)?node('a',row.label):node('span',row.label);
    if(name.tagName==='A')name.href='school-report.html?school_id='+encodeURIComponent(row.key)+'&year='+year;
    if(row.key===id)name.setAttribute('aria-current','true');
-   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(!isParty?' · 결측 '+row.without_value+'교':'')),'metric-value'));return li;
+   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(' · 결측 '+row.without_value+'교')),'metric-value'));return li;
   }
   if(page.pinned){
    body.append(node('p','선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)','metric-note'));
