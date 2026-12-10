@@ -1,0 +1,11 @@
+import {evidenceRegistry,assessContrast,runMarkerAudit} from "../lib/school-worldcup-marker-audit-v1.mjs";
+let n=0;const eq=(a,b,l)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("ASSERT "+l);n++};
+const x=evidenceRegistry();eq(x.length,93,"all codes");eq(new Set(x.map(x=>x.code)).size,93,"unique");eq(x.filter(x=>x.level==="direct_question_candidate").length,9,"direct");eq(x.filter(x=>x.level==="partial_question_only").length,10,"partial");eq(x.filter(x=>x.level==="additional_evidence_needed").length,74,"remaining");
+const get=k=>x.find(x=>x.code===k);eq(get("studyroom_massage_chair").indicator,"studyroom_massage_chair","exact location");
+eq(get("teacher_toner_purchase").level,"partial_question_only","printer not toner");eq(get("no_toilet_hot_water").level,"partial_question_only","not selected not absence");eq(get("senior_personal_navigation_request").level,"additional_evidence_needed","no invented evidence");eq(get("junior_unwanted_informal_speech").indicator,null,"no proxy");
+eq(Object.isFrozen(x)&&Object.isFrozen(x[0]),true,"immutable");
+const a={n:20,y:17,outN:40,outY:10},b={n:16,y:12,outN:32,outY:8};
+eq(assessContrast(a,b),"replicated_gap","same direction");eq(assessContrast(a,{...b,y:0}),"not_replicated","opposite direction");eq(assessContrast(a,{...b,y:5}),"not_replicated","weak gap");eq(assessContrast(a,{...b,n:12,y:8}),"insufficient","small group");eq(assessContrast(a,{...b,outN:20,outY:8}),"insufficient","small comparison group");
+let fail=false;try{assessContrast(a,{...b,y:99})}catch(e){fail=e.message==="INVALID_CONTRAST"}eq(fail,true,"invalid count");
+fail=false;try{runMarkerAudit({})}catch(e){fail=e.message==="UNVERIFIED_ALIGNMENT"}eq(fail,true,"alignment required");
+console.log("School World Cup marker audit: "+n+" assertions passed (synthetic fixtures)");
