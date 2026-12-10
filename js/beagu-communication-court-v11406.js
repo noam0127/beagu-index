@@ -33,7 +33,7 @@ links.forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.in
 [home,compare,play,challenge,community].filter(Boolean).reverse().forEach(function(a){nav.prepend(a);});
 inner.classList.add('beagu-human-nav');
 /* v1.29.07.02: one menu contract across desktop and mobile. Original secondary links remain crawlable. */
-var mobileRoutes=[['index.html','학교검색'],['search.html','지역검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계']];
+var mobileRoutes=[['index.html','학교·지역찾기'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계']];
 function mobileMenu(){
  inner.dataset.v120Mobile=String(compact());
  if(inner.dataset.beaguMenuUnified==='true')return;
