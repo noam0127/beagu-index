@@ -120,10 +120,11 @@ module.exports=async function regionFeedBrowser(browser){
    }
    await tabs.nth(2).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
    assert.ok(await stableDetail(),'school tab restore leaves card mounted');
-   await tabs.nth(1).click();assert.ok(await stableDetail(),'similar switch leaves card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
+   await tabs.nth(1).click();assert.ok(await stableDetail(),'similar switch leaves card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),0);
    if(tier){
-    const toggle=page.locator('.region-detail-similar-button');
-    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('.region-detail-similar-content .region-detail-section-title').count(),0);
+    assert.equal(await page.locator('.region-detail-similar-grid .region-detail-peer > small').count(),0);
+    assert.equal(await page.locator('.region-detail-similar-content > .region-detail-note').count(),0);
     assert.equal(await page.locator('.region-detail-similar-grid .region-feed-card').count(),4);
     const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.getElementById('results').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
     assert.equal(immediateDetail.view,'loading','detail invalidation sets loading before async refresh');
