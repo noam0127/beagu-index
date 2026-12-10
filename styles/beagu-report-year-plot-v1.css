@@ -1,0 +1,90 @@
+/* School-detail year tabs: one selectable chart on desktop; a restrained
+   touch cylinder on mobile. No changes to shared pickers or data/permissions. */
+body.beagu-page-report #reportHistory .report-year-plot,
+body.beagu-page-report #reportHistory .report-year-plot-note{display:none}
+body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell{
+  box-sizing:border-box;min-width:0;max-width:100%;
+}
+@media (min-width:769px) and (hover:hover) and (pointer:fine){
+  body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell:not([hidden]){
+    display:block;grid-template-columns:minmax(0,1fr);padding:0;perspective:none;
+  }
+  body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell>.beagu-rotary-arrow{display:none!important}
+  body.beagu-page-report #reportHistory #yearGrid:not([hidden]){
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-template-rows:auto!important;grid-auto-flow:row!important;gap:4px!important;
+    width:100%;min-width:0;perspective:none!important;transform:none!important;align-items:stretch;
+  }
+  /* Override the three-slot rotary layout only for these four year tabs. */
+  body.beagu-page-report #reportHistory #yearGrid>button.year-card{
+    display:grid!important;grid-column:auto!important;grid-row:auto!important;
+    grid-template-areas:"metric" "plot" "year";grid-template-rows:34px 58px 21px;
+    gap:3px;align-items:center;justify-content:stretch;text-align:center;
+    box-sizing:border-box;width:100%;min-width:0;min-height:0!important;padding:6px 2px!important;
+    border:1px solid #dce5f2;border-radius:10px;background:#fff;box-shadow:none;
+    transform:none!important;opacity:1!important;z-index:auto;
+    transition:background-color .12s,border-color .12s;cursor:pointer;
+  }
+  body.beagu-page-report #reportHistory #yearGrid>button.year-card:hover{border-color:#98b3e4;background:#f7faff}
+  body.beagu-page-report #reportHistory #yearGrid>button.year-card[aria-selected="true"]{
+    border-color:#3155c7;background:#eef4ff;box-shadow:inset 0 0 0 1px #3155c7;
+  }
+  body.beagu-page-report #reportHistory #yearGrid>button.year-card:focus-visible{
+    outline:2px solid #234ab5;outline-offset:2px;
+  }
+  body.beagu-page-report #reportHistory #yearGrid .year-label{
+    grid-area:year;justify-content:center;align-items:center;gap:3px;
+    font-size:14px;font-weight:800;line-height:1.25;letter-spacing:0;
+  }
+  body.beagu-page-report #reportHistory #yearGrid .year-arrow,
+  body.beagu-page-report #reportHistory #yearGrid .year-label::after{display:none!important}
+  body.beagu-page-report #reportHistory #yearGrid .metric-text{
+    grid-area:metric;display:flex;justify-content:center;align-items:center;
+    text-align:center;margin:0!important;font-size:clamp(11px,1.2vw,16px)!important;line-height:1.2!important;
+    font-weight:850;letter-spacing:-.025em;color:#263d60;white-space:normal;min-width:0;overflow-wrap:anywhere;
+  }
+  body.beagu-page-report #reportHistory #yearGrid .metric-text.empty-metric{
+    font-size:10px!important;font-weight:650;line-height:1.15!important;color:#56657a;
+  }
+  body.beagu-page-report #reportHistory #yearGrid [aria-selected="true"] .metric-text:not(.empty-metric){color:#234ab5}
+  body.beagu-page-report #reportHistory #yearGrid .report-year-plot{
+    grid-area:plot;display:grid;place-items:center;position:relative;box-sizing:border-box;width:100%;height:58px;
+    border-top:1px solid #e2e9f3;border-bottom:1px solid #d4deed;
+    background:linear-gradient(to top,transparent 49%,#e8eef7 49%,#e8eef7 51%,transparent 51%);
+  }
+  body.beagu-page-report #reportHistory #yearGrid .report-year-fill{
+    display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:min(36px,36%);border-radius:4px 4px 0 0;background:#7594c4;
+  }
+  body.beagu-page-report #reportHistory #yearGrid [aria-selected="true"] .report-year-fill{background:#3155c7}
+  /* A real 0% has a baseline marker, never a falsely enlarged numeric bar. */
+  body.beagu-page-report #reportHistory #yearGrid [data-year-plot-state="zero"] .report-year-plot::after{
+    content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(36px,36%);height:2px;background:#7594c4;
+  }
+  body.beagu-page-report #reportHistory #yearGrid [data-year-plot-state="zero"][aria-selected="true"] .report-year-plot::after{background:#3155c7}
+  body.beagu-page-report #reportHistory #yearGrid .report-year-empty{color:#79869a;font-size:14px;font-weight:600}
+  body.beagu-page-report #reportHistory .report-year-plot-note{
+    display:block;margin:7px 1px 0;color:#56657a;font-size:11px;line-height:1.5;
+  }
+}
+@media (max-width:768px), (hover:none), (pointer:coarse){
+  body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell{
+    overflow:hidden;perspective:none;padding:4px;
+  }
+  body.beagu-page-report #reportHistory #yearGrid.beagu-rotary-track{
+    perspective:1400px;transform:translateX(clamp(-10px,var(--beagu-rotary-drag,0px),10px));
+  }
+  body.beagu-page-report #reportHistory #yearGrid>button[data-rotary-pos="previous"]{
+    transform:rotateY(8deg) scaleX(.97);opacity:.88;
+  }
+  body.beagu-page-report #reportHistory #yearGrid>button[data-rotary-pos="next"]{
+    transform:rotateY(-8deg) scaleX(.97);opacity:.88;
+  }
+  body.beagu-page-report #reportHistory #yearGrid>button[data-rotary-pos]{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  body.beagu-page-report #reportHistory #yearGrid,
+  body.beagu-page-report #reportHistory #yearGrid>button.year-card{
+    transform:none!important;animation:none!important;transition:none!important;
+  }
+}

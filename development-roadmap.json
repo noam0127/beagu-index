@@ -5195,6 +5195,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 233,
+      "version": "v1.34.29",
+      "name": "그래프로 고르는 코트",
+      "scope": "그래프로 고르는 코트 · 상세페이지 데스크탑 4개년 직접 선택형 백분위 그래프 · 모바일 회전 축소 · 기존 상세탭·권한·연도 URL·자료 보호 유지",
+      "scope_type": "school-detail-year-plot",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-year-plot-v13429",
+      "baseline_sha": "a72cb6e7b3239f5e1cdbedcf6ae46ce7e1676247",
+      "dependencies": [
+        "v1.34.27"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
