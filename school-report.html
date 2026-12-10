@@ -387,10 +387,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=20261210-plot2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
-<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261210-flow6">
+<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261210-one-line1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261210-flow3"></script>
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0640">
-<link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-dev0653">
+<link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-unified2">
 <link rel="stylesheet" href="styles/beagu-section-rail-v1.css?v=20261210-text4">
 </head>
 <body class="beagu-ui-page beagu-page-report">
@@ -413,10 +413,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
     </div>
     <div class="beagu-report-desktop-overview">
-    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="한눈에 보는 학교"></section>
-    <div class="beagu-report-facts-card" role="group" aria-label="2026 학교 기본정보와 추가 기본정보">
+    <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="배구지수"></section>
+    <div id="reportSchoolFacts" class="beagu-report-facts-card" role="group" aria-label="2026 학교 기본정보">
       <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
-      <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 추가 기본정보" hidden></section>
+      <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
     </div>
     </div><!-- /beagu-report-desktop-overview -->
     <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
@@ -1414,7 +1414,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/2026-questionnaire-options-v1.2.js?v=20261124-q45-wording1"></script>
 <script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
 <link rel="stylesheet" href="styles/school-facilities-v11126.css?v=112011">
-<script src="js/school-facilities-v11126.js?v=closed-choice-privacy1"></script>
+<script src="js/school-facilities-v11126.js?v=20261210-facilities-label1"></script>
 <script src="js/historical-original-questions.js?v=20261117-source-headers"></script>
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2025-observed-choices.js?v=closed-choice-privacy1"></script>
@@ -2397,7 +2397,6 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   function showReportReferenceFacts(rows,level){
     const host=$('reportReferenceFacts');if(!host)return;
     host.replaceChildren();host.hidden=false;
-    const heading=document.createElement('h3');heading.textContent='추가 기본정보';heading.className='report-reference-title';
     const info=document.createElement('p');info.className='report-reference-note';
     info.textContent=level===2?'확인된 자료만 표시합니다. 미확인은 지정 없음이나 0을 뜻하지 않습니다.':'🔒 Lv.2에서 확인할 수 있는 학교 참고정보입니다.';
     const grid=document.createElement('div');grid.className='report-reference-grid';
@@ -2409,7 +2408,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       if(item.note){const note=document.createElement('small');note.className='report-reference-caption';note.textContent=item.note;row.append(note);}
       grid.append(row);
     }
-    host.append(heading,info,grid);
+    host.append(info,grid);
   }
   function renderReportReferenceFacts(){
     const schoolId=String(state.school?.school_id||'');
@@ -2518,13 +2517,14 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     $('reportBasicCard').hidden=false;
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),state.selected===2026?2025:state.selected);
     else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,recordedYears:recordedReportYears(),publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
-    const overviewHeading=document.createElement('h3');overviewHeading.className='report-overview-title';overviewHeading.textContent='한눈에 보는 학교';$('reportBasicCard').prepend(overviewHeading);
+    const overviewHeading=document.createElement('h3');overviewHeading.className='report-overview-title';overviewHeading.textContent='배구지수';$('reportBasicCard').prepend(overviewHeading);
     renderReportReferenceFacts();
     // Keep the historical mean beside its year rows, separate from 2026 official facts.
     // The shared renderer preserves the existing tier and published-value checks.
     if(!anonymous){
       const panel=$('reportBasicCard').querySelector('.percentile-panel');
       if(panel){
+        const meanHeading=panel.querySelector('.percentile-heading');if(meanHeading)meanHeading.textContent='평균 배구지수';
         const note=document.createElement('p');note.className='report-percentile-note';
         note.textContent='2023~2025년 유효 자료 평균 · 2026년 제외';
         panel.querySelector('.glory-score-row')?.after(note);
@@ -3059,6 +3059,6 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-2026-civic-v1.js?v=11119-court"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
-<script defer src="js/beagu-section-rail-v1.js?v=20261210-text4"></script>
+<script defer src="js/beagu-section-rail-v1.js?v=20261210-report-labels1"></script>
 </body>
 </html>

@@ -94,3 +94,20 @@ body.beagu-page-report #reportSimilarSchools .discovery-upgrade{
  body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]{grid-column:1/-1;order:-1}
  body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"]) #reportSchoolBasics{grid-column:1/-1}
 }
+
+/* One horizontal rail on every screen. Override the older joined-hero three-column
+   grid even after data-panel-ui is attached. Only the report navigation is affected. */
+html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rail="navigation"]{
+ display:flex!important;flex-flow:row nowrap!important;grid-template-columns:none!important;
+ width:min(100%,440px)!important;max-width:100%!important;min-width:0!important;
+ overflow-x:auto!important;overflow-y:hidden!important;gap:4px!important;
+}
+html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rail="navigation"] > a:not([hidden]){
+ flex:1 0 auto!important;white-space:nowrap!important;overflow-wrap:normal!important;
+ word-break:keep-all;min-width:84px;min-height:44px!important;
+}
+@media(max-width:768px){
+ html body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps[data-detail-rail="navigation"]{
+  width:100%!important;
+ }
+}
