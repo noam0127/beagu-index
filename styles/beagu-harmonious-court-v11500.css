@@ -688,16 +688,19 @@ html[data-beagu-theme="light"] body > .beagu-unified-header .beagu-unified-inner
 /* BEGIN beagu-click-affordance-v1: identical shared entry-point rules. */
 /* Only real interactive elements, never every number or every surface. */
 @media (hover:hover) and (pointer:fine){
- body :is(a[href],button,summary,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[hidden],[inert]):not(:where([inert] *,[aria-disabled="true"] *)):hover{cursor:pointer!important}
- body :is(a[href],button,summary,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[hidden],[inert],:focus-visible):not(:where(svg *,[inert] *,[aria-disabled="true"] *)):hover{outline:2px solid #7692c3!important;outline-offset:1px!important}
+ body :is(a[href],button,summary,select,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"]):not(:disabled,[aria-disabled="true"],[hidden],[inert]):not(:where([inert] *,[aria-disabled="true"] *)):hover{cursor:pointer!important}
+ body :is(a[href],button,summary,select,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"]):not(:disabled,[aria-disabled="true"],[hidden],[inert],:focus-visible):not(:where(svg *,[inert] *,[aria-disabled="true"] *)):hover:not(:has(:is(a[href],button,summary,select,input,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"]):hover)){outline:2px solid #7692c3!important;outline-offset:1px!important}
  body a[href]:not([aria-disabled="true"],[hidden],[inert]):not(:where([inert] *,[aria-disabled="true"] *,[class*="card"],[class*="button"],[class*="cta"],.discovery-link,.beagu-unified-brand,.beagu-wordmark)):not(:has(> :is(div,article,section,header,figure,h1,h2,h3,h4,ul,ol,dl,img,svg))):hover,
  body :is(button.beagu-metric-link,.school-name-link[href]):not(:disabled,[aria-disabled="true"],[hidden],[inert]):not(:where([inert] *,[aria-disabled="true"] *)):hover{text-decoration-line:underline!important;text-underline-offset:3px;text-decoration-thickness:1px}
  /* This class is added only where the existing school-card click handler is installed. */
  body .school-card-clickable:not([hidden],[inert],[aria-disabled="true"]):not(:where([inert] *,[aria-disabled="true"] *)):hover:not(:has(:is(a,button,input,select,textarea,label,summary,details,[role="button"],[role="link"],[contenteditable],.school-detail):hover)){cursor:pointer;outline:2px solid #7692c3!important;outline-offset:1px!important}
- body :is(button,input,select,textarea):disabled:hover,body [aria-disabled="true"]:hover{cursor:not-allowed!important}
+ /* Preserve focus and hover cues inside overflow-clipped rails. */
+ body :is(#reportDetailJumps,.discovery-tabs,.beagu-global-nav)>:is(a[href],button):not(:disabled,[aria-disabled="true"],[inert]):not(:where([inert] *,[aria-disabled="true"] *)):is(:hover,:focus-visible){outline-offset:-2px!important}
+ /* A disabled ancestor must not advertise a live link. Do not change activation. */
+ body :is(button,input,select,textarea):disabled:hover,body [aria-disabled="true"]:hover,body [aria-disabled="true"] :is(a[href],button,summary,select,input,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"]):hover{cursor:not-allowed!important}
 }
 /* Keyboard focus is not tied to a mouse or a touch screen; preserve stronger local rings. */
-body :where(a[href],button,summary,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[inert]):focus-visible{outline:2px solid #3155c7;outline-offset:2px}
+body :where(a[href],button,summary,select,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"]):not(:disabled,[aria-disabled="true"],[inert]):not(:where(svg *,[inert] *,[aria-disabled="true"] *)):focus-visible{outline:2px solid #3155c7;outline-offset:2px}
 @media (forced-colors:active){
  body :is(a[href],button,summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[inert]):is(:hover,:focus-visible){outline-color:Highlight!important}
 }
