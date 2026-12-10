@@ -179,7 +179,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   // load immediately when the panel becomes visible.
   const historyResponse=page.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().postDataJSON()?.action==='survey_comparisons'&&response.request().postDataJSON()?.year===2025);
   await page.locator('#reportDetailJumps a[href="#reportHistory"]').click();
-  await page.locator('#yearGrid [data-year="2025"]').click();
+  const targetYear=page.locator('#yearGrid [data-year="2025"]');
+  for(let attempt=0;attempt<4&&!await targetYear.isVisible();attempt++)
+   await page.locator('#yearGrid [aria-selected="true"]').press('ArrowRight');
+  await targetYear.click();
   await historyResponse;
   assert.equal(comparisonRequested,true,'choosing a historical year still loads its comparisons');
   assert.equal(await page.locator('#mainContent').isVisible(),true);
