@@ -177,3 +177,38 @@ console.log('PASS #596 status review coverage partition; no incomplete universe,
  assert.equal(directory.rows.find(r=>r[0]==='7006149')[4],'국립');
  console.log('PASS #596 four actual documentary candidate cases; partial evidence only, no historical identity or release approval');
 }
+
+
+ // 2026-12-11: four additional actual unmatched documentary candidates.
+ // 2024 preserved work copy rows 785, 1346, 3698, 1150; both historical
+ // disclosure code and candidate ID absent from 2026 profiles on read-only SQL.
+ // Official sources document status observations, not historical identity.
+ {
+ const {indexCurrentCandidateDirectory}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+ const directory=require('../data/public-compare-school-directory-v1.json');
+ const cases=[
+ {row:785,code:'S020001463',id:'7171060',name:'봉삼초등학교',region:'부산',office:'부산광역시서부교육지원청',evidence:'CLOSED_YEAR_2026',source:'https://www.data.go.kr/data/15107729/standard.do'},
+ {row:1346,code:'S040001633',id:'7321061',name:'인천삼목초등학교장봉분교장',region:'인천',office:'인천광역시남부교육지원청',evidence:'SUSPENDED',source:'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=43d8c5f9-91cd-4848-bd44-1d18414f652f'},
+ {row:3698,code:'S110000638',id:'8101022',name:'부윤초등학교',region:'충북',office:'충청북도음성교육지원청',evidence:'OPERATING_ACTIVITY',source:'https://school.cbe.go.kr/puyun-e/M010301/list?s_idx=57'},
+ {row:1150,code:'S030002192',id:'8862013',name:'대구우보초등학교',region:'대구',office:'대구광역시군위교육지원청',evidence:'SUSPENDED',source:'https://www.dge.go.kr/dggwe/cm/cntnts/cntntsView.do?cntntsId=4625&mi=9359'}
+ ];
+ const idx=indexCurrentCandidateDirectory(directory);
+ assert.equal(new Set(cases.map(c=>c.code)).size,4);
+ assert.equal(new Set(cases.map(c=>c.id)).size,4);
+ for(const c of cases){
+  assert.deepEqual(idx.lookup(c.name,c.region),[c.id]);
+  assert.deepEqual(directory.rows.find(r=>r[0]===c.id).slice(1,4),[c.name,c.region,c.office]);
+  assert.match(c.source,/^https:\/\/[a-z0-9.-]+\.go\.kr\//);
+ }
+ assert.equal(cases.filter(c=>c.evidence==='SUSPENDED').length,2);
+ assert.equal(cases.filter(c=>c.evidence==='CLOSED_YEAR_2026').length,1);
+ assert.equal(cases.filter(c=>c.evidence==='OPERATING_ACTIVITY').length,1);
+ // Historical S120000618 already has a 2026 profile, so do not add it to unmatched.
+ // The profile-less Hongseong candidate is not the historical Asan school.
+ const same=idx.lookup('신리초등학교','충남');
+ assert.deepEqual([...same].sort(),['8181034','8261079']);
+ assert.equal(directory.rows.find(r=>r[0]==='8181034')[3],'충청남도아산교육지원청');
+ assert.equal(directory.rows.find(r=>r[0]==='8261079')[3],'충청남도홍성교육지원청');
+ assert.equal(cases.some(c=>c.code==='S120000618'||c.id==='8261079'),false);
+ console.log('PASS #596 four additional documentary cases and same-name exclusion; no historical identity or release approval');
+ }
