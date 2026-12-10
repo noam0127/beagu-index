@@ -455,6 +455,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#tierSelector.beagu-rotary-track').count(),0);
     strictAssert.ok(await page.locator('#tierPanel').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.beagu-report-sticky-group'))&Node.DOCUMENT_POSITION_FOLLOWING)),'participation strip is separate and precedes school navigation');
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
+    strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'recommendations are exclusive to fourth panel');
     strictAssert.equal(await jumps.evaluate(el=>getComputedStyle(el).overflowX),'auto');
     if(expectedJumps.includes('#reportSimilarSchools')){
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
@@ -474,6 +475,7 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-upgrade').isVisible(),true);
      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'filter scroll does not open authentication');
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
+     strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
     }
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
@@ -572,7 +574,7 @@ const server=http.createServer((req,res)=>{
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
-     if(authFlow){strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);}
+     if(authFlow){strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
      strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');

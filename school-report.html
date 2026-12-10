@@ -386,7 +386,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
-<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261210-flow1">
+<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261210-flow2">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261210-flow1"></script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
@@ -1413,7 +1413,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-metric-compare-v1.js?v=596-public2"></script>
 <script src="js/public-school-basics-2026-v1.js?v=13401-readable-596-public1"></script>
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261209-tier">
-<script src="js/school-discovery-v1.js?v=20261210-flow1"></script>
+<script src="js/school-discovery-v1.js?v=20261210-flow2"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -1794,29 +1794,52 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     };
     render();
   }
-  let restoreAttempt=0;
+  let restoreAttempt=0,reportRestorePending=null;
   async function restoreReportTier(preferred=0,resume=null){
     const token=remembered(),serial=state.reportSerial,id=String(state.school?.school_id);
     if(!token||!state.school||state.demo)return;
+    const existing=reportRestorePending;
+    if(existing&&existing.token===token&&existing.serial===serial&&existing.id===id)return existing.promise;
+    const record={token,serial,id,promise:null};
+    reportRestorePending=record;
     const attempt=++restoreAttempt;
     const current=()=>attempt===restoreAttempt && serial===state.reportSerial &&
       id===String(state.school?.school_id) && token===remembered() && token===state.authToken;
     state.authToken=token;
-    let level;
-    try{
-      const check=await tierCall('verify');
-      if(!current())return;
-      level=verifiedReportTier(check);
-      if(!level){const error=Error('invalid session');error.status=401;throw error;}
-    }catch(error){
-      if(current())lockReportAfterAuthFailure(error.status,preferred,resume);
-      return;
+    record.promise=(async()=>{
+      let level;
+      try{
+        const check=await tierCall('verify');
+        if(!current())return;
+        level=verifiedReportTier(check);
+        if(!level){const error=Error('invalid session');error.status=401;throw error;}
+      }catch(error){
+        if(current())lockReportAfterAuthFailure(error.status,preferred,resume);
+        return;
+      }
+      state.authLevel=level;
+      if(resume&&[2023,2024,2025,2026].includes(resume.year)){state.selected=resume.year;state.selectedExplicit=true;}
+      // Restore the actual server-verified access level, not a lower requested tab.
+      const pending=chooseTier(level);
+      if(resume?.panel){const link=[...$('reportDetailJumps').querySelectorAll('a[href^="#"]')].find(a=>a.hash===resume.panel&&!a.hidden);if(link)selectReportPanel(link);}
+      await pending;
+    })();
+    try{await record.promise;}finally{if(reportRestorePending===record)reportRestorePending=null;}
+  }
+  function syncReportTierFromBadge(detail){
+    const token=remembered();
+    const level=Number(detail?.level)===2&&detail?.provisional===true?1:Number(detail?.level);
+    if(![1,2].includes(level)||detail?.status==='error'||!token||!state.school||state.demo||state.selectingReportSchool)return;
+    // Badge events are only a re-verification signal. Never grant from event data.
+    if(state.authToken===token&&state.authLevel===level)return;
+    const pending=reportRestorePending;
+    if(pending&&pending.token===token&&pending.serial===state.reportSerial&&pending.id===String(state.school.school_id))return;
+    const resume={year:state.selected,panel:$('reportDetailJumps').querySelector('a[aria-expanded="true"]')?.hash};
+    if(state.tier>0||state.authLevel>0||(state.authToken&&state.authToken!==token)){
+      state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+      clearTierItems();tierUI();render();
     }
-    state.authLevel=level;
-    if(resume&&[2023,2024,2025,2026].includes(resume.year)){state.selected=resume.year;state.selectedExplicit=true;}
-    const pending=chooseTier([1,2].includes(preferred)&&preferred<=level?preferred:level);
-    if(resume?.panel){const link=[...$('reportDetailJumps').querySelectorAll('a[href^="#"]')].find(a=>a.hash===resume.panel&&!a.hidden);if(link)selectReportPanel(link);}
-    await pending;
+    void restoreReportTier(0,resume);
   }
   async function chooseTier(level){
     if(!state.school||state.demo)return;
@@ -2156,7 +2179,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       }
     });
     window.addEventListener('beagu:level-state-updated',event=>{
-      if(event.detail?.status!=='error'||!state.authToken)return;
+      if(event.detail?.status!=='error'){syncReportTierFromBadge(event.detail);return;}
+      if(!state.authToken)return;
       if(!state.school||state.demo)++state.reportSerial;
       if(state.authToken===remembered()){
         lockReportAfterAuthFailure();

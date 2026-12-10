@@ -129,3 +129,35 @@ function exerciseDetailRail(source){
 }
 exerciseDetailRail(flowSource);
 console.log('PASS detail rails: wheel, touch, keyboard, locked skip, boundary release and duplicate suppression');
+
+// Restore only server-verified access, coalesce concurrent checks and reject
+// stale/expired/provisional sessions. Badge events never grant access directly.
+async function exerciseReportSync(report,assert){
+ const begin=report.indexOf('  function verifiedReportTier(auth){');
+ const end=report.indexOf('  async function chooseTier(level){',begin);
+ const raw=report.slice(begin,end);
+ const verify=raw.slice(0,raw.indexOf('  const reportAuthLoadingTasks'));
+ const restore=raw.slice(raw.indexOf('  let restoreAttempt=0,reportRestorePending=null;'));
+ let token='a'.repeat(64),requests=0,pending=[],choices=[],failures=[],clears=0;
+ const state={school:{school_id:'7003900'},demo:false,reportSerial:1,authToken:'',authLevel:0,tier:0,selected:2025};
+ const links=[{hash:'#reportHistory',hidden:false}];
+ const $=()=>({querySelectorAll:()=>links,querySelector:()=>links[0]});
+ const calls={tierCall:()=>{requests++;return new Promise(resolve=>pending.push(resolve));},chooseTier:async level=>{choices.push(level);state.tier=level;state.reportSerial++;},clearTierItems:()=>{clears++;state.reportSerial++;},tierUI:()=>{},render:()=>{},selectReportPanel:()=>{},lockReportAfterAuthFailure:status=>failures.push(status)};
+ const api=new Function('state','remembered','$','calls',`const {tierCall,chooseTier,clearTierItems,tierUI,render,selectReportPanel,lockReportAfterAuthFailure}=calls;\n`+verify+restore+';return {restoreReportTier,syncReportTierFromBadge};')(state,()=>token,$,calls);
+ const valid=(level,provisional=false)=>({level,provisional,expires_at:'2099-01-01T00:00:00Z'});
+ const wait=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
+ const p=api.restoreReportTier(1);const same=api.restoreReportTier(1);
+ assert.equal(requests,1,'coalesce verification');pending.shift()(valid(2));await Promise.all([p,same]);
+ assert.deepEqual(choices,[2],'automatic highest verified tier');assert.equal(state.tier,2);
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:false});assert.equal(requests,1,'no duplicate verification');
+ api.syncReportTierFromBadge({level:1,status:'1'});assert.equal(state.tier,0,'hide old data before rechecking');assert.equal(clears,1);assert.equal(requests,2);
+ pending.shift()(valid(1));await wait();assert.equal(state.tier,1);
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:true});assert.equal(requests,2,'provisional level remains Lv1');
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:false});assert.equal(state.tier,0);assert.equal(requests,3);
+ token='b'.repeat(64);pending.shift()(valid(2));await wait();assert.equal(state.tier,0,'stale token never grants');
+ const p2=api.restoreReportTier();pending.shift()({level:2,provisional:false,expires_at:'2000-01-01T00:00:00Z'});await p2;
+ assert.deepEqual(failures,[401]);assert.deepEqual(choices,[2,1]);
+ const p3=api.restoreReportTier();pending.shift()(valid(2,true));await p3;assert.equal(state.tier,1,'server provisional response remains Lv1');
+ return 'PASS report access synchronization: highest verified level, coalescing, downgrade, provisional, stale and expired';
+}
+console.log(await exerciseReportSync(flowReport,assert));

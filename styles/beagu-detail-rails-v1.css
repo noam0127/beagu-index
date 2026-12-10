@@ -58,6 +58,8 @@ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigat
 body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button:focus-visible{
  outline:2px solid #3155c7!important;outline-offset:-2px!important;
 }
+/* Dedicated fourth panel only. Never override the component's own hidden gate. */
+body.beagu-page-report #mainContent:not([data-report-panel="similar"])>#reportSimilarSchools,
 body.beagu-page-report #mainContent[data-report-panel="similar"]>#reportReferenceFacts{display:none!important}
 body.beagu-page-report #reportSimilarSchools .discovery-description{font-size:11px;line-height:1.45;margin:3px 0 6px;color:#526477}
 body.beagu-page-report #reportSimilarSchools .discovery-description:empty,

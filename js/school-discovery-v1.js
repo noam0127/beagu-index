@@ -39,10 +39,10 @@ async function refresh(){
  const level=verifiedLevel(c);
  host.hidden=false;buttons.forEach((b,i)=>{const v=modes[i][0];b.textContent=modes[i][1]+(!modeAllowed(v,level)?' 🔒':'');b.setAttribute('aria-pressed',String(v===mode));});
  historyChoice.hidden=mode!=='history'||!modeAllowed(mode,level);
- upgrade.hidden=true;root.BeaguDetailRails?.sync(tabs);
+ root.BeaguDetailRails?.sync(tabs);
  const selectedMode=mode,selectedYear=historyYear;
  const stamp=JSON.stringify([c.id,mode,level,mode==='history'?selectedYear:null,mode==='history'?c.index?.size:null,mode!=='size'?c.token:null,mode!=='size'?c.generation:null]);
- if(stamp===key)return;key=stamp;const seq=++serial;
+ if(stamp===key)return;key=stamp;const seq=++serial;upgrade.hidden=true;
  list.replaceChildren();description.textContent='';status.textContent='학교를 찾는 중…';
  if(!modeAllowed(mode,level)){description.textContent='🔒 Lv.'+minLevel(mode)+' 전용';upgrade.textContent=minLevel(mode)===1?'Lv.1 인증':'Lv.2 참여';upgrade.hidden=false;status.textContent='';return;}
  const current=()=>{const now=contextNow();return seq===serial&&mode===selectedMode&&historyYear===selectedYear&&now?.id===c.id&&!now.demo&&modeAllowed(selectedMode,verifiedLevel(now))&&(selectedMode==='size'||(now.token===c.token&&now.generation===c.generation));};
