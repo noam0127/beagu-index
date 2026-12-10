@@ -22,6 +22,12 @@ async function runUITests(){
   eq(p.cards[1].photoKey,null,"no fabricated photo");
   for(const photoKey of ["https://example.invalid/photo.webp","../private","//example.invalid/a","a".repeat(63),"A".repeat(64),"a".repeat(64)+"/x",{},123])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],photoKey},cards[1]]})));
   eq(p.cards[1].concernCodes,null,"missing not a zero incident claim");
+  const concreteCards=[{...cards[0],strengthCodes:["studyroom_massage_chair","ample_parking","studyroom_ice_dispenser"],concernCodes:["nonparticipant_trip_fee","teachers_day_leave_restriction","external_document_manual_review"]},{...cards[1],strengthCodes:["voluntary_volleyball","electronic_document_only"],concernCodes:["overnight_social_trip_pressure","teachers_day_pizza_pressure","double_parking_moves"]}];
+  const concrete=parseWorldCupView(playing(0,{cards:concreteCards}));
+  eq(concrete.cards[0].strengthCodes,concreteCards[0].strengthCodes,"concrete strengths retained");
+  eq(concrete.cards[0].concernCodes,concreteCards[0].concernCodes,"concrete concerns retained");
+  throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes:["친목회 2박3일 제주도"]},cards[1]]})));
+
   const roleCards=[{...cards[0],strengthCodes:["head_support","admin_office_cooperation"],concernCodes:["head_role_imbalance","management_abuse","colleague_noncooperation"]},{...cards[1],strengthCodes:["student_support_team","support_staff_cooperation"],concernCodes:["admin_office_work_shifting","support_staff_work_shifting","student_classroom_disruption"]}];
   const roles=parseWorldCupView(playing(0,{cards:roleCards}));
   eq(roles.cards[0].concernCodes,roleCards[0].concernCodes,"role concerns retained");

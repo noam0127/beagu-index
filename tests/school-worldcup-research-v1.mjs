@@ -47,4 +47,18 @@ for(const [code,example] of roleSamples){
 eq(reviewedEventStatus({...reviewed,code:"head_role_imbalance",behaviorEvidenceVerified:true}),"unresolved","no slang-only or identifying approval");
 eq(reviewedEventStatus({...reviewed,code:"management_abuse",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,context:"negated"}),"excluded","negated allegation excluded");
 eq(reviewedEventStatus({...reviewed,code:"student_classroom_disruption",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,withdrawn:true}),"excluded","withdrawal wins");
+const concreteSamples=[["studyroom_massage_chair","연구실에 안마의자 있음"],["studyroom_ice_dispenser","연구실에 얼음정수기 있음"],["studyroom_coffee_machine","연구실에 커피머신 있음"],["ample_parking","주차장이 넉넉함"],["individual_dual_monitor","개인별 듀얼 모니터 제공"],["usable_teacher_restroom","교직원 전용 화장실"],["classroom_temperature_control","교실 냉난방 직접 조절"],["toilet_hot_water","화장실 온수"],["optional_social_trip","친목회 여행 참여 자율"],["participant_only_trip_fee","친목여행 참가자만 비용 부담"],["voluntary_volleyball","배구 안 해도 됨"],["electronic_document_only","교외 공문 전자결재"],["leave_without_inperson_report","조퇴 대면보고 불필요"],["complaint_first_response_team","민원 1차 대응팀"],["admin_facility_support","행정실 CCTV 관리"],["voluntary_vacation_attendance","방학 자율 근무"],["grade_leader_handles_duties","부장 학년 업무 직접 처리"],["protected_teacher_contact","개인 전화번호 비공개"],["studyroom_storage","연구실이 창고로 쓰임"],["double_parking_moves","이중주차 때문에 차를 뺌"],["overnight_social_trip_pressure","친목회 2박 3일 제주도 여행 참여 강요"],["nonparticipant_trip_fee","친목회 여행 안 가도 회비 내야 함"],["teachers_day_leave_restriction","스승의 날 조퇴 금지"],["teachers_day_pizza_pressure","스승의 날 교무실 피자파티"],["external_document_manual_review","교외 발송 공문 출력 후 교장실에서 수기 점검"],["inperson_leave_report","조퇴시 교장에게 직접 보고"],["teacher_cctv_management","교사가 CCTV 관리"],["teacher_toner_purchase","교사가 프린터 토너 구매"],["compulsory_weekly_volleyball","매주 수요일 배구 필참"],["vacation_duty_rotation","방학 중 교사 당번 근무"],["central_cooling_restriction","중앙 냉방 제한"],["no_toilet_hot_water","화장실 온수 안 나옴"],["concentrated_school_events","운동회 학예회 수학여행 한꺼번에"],["late_parent_contact","학부모가 밤늦게 개인 전화로 연락"],["student_guidance_alone","수업 방해 상황에서 담임 혼자 대응"]];
+for(const [code,example] of concreteSamples){
+ const r=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[[example]]}]});
+ eq(r.lexicalCandidates[code],1,"concrete candidate "+code);
+ eq(r.approvedTradeoffs,null,"not a finding "+code);
+ eq(reviewedEventStatus({...reviewed,code}),"unresolved","concrete detail needs evidence "+code);
+ eq(reviewedEventStatus({...reviewed,code,behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true}),"reviewed_candidate","eligible for review "+code);
+}
+const plainTrip=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[["친목회 2박 3일 제주도 여행"]]}]});
+eq(plainTrip.lexicalCandidates.overnight_social_trip_pressure,0,"a trip alone does not prove coercion");
+const pizza=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[["스승의 날 교무실 피자파티"]]}]});
+eq(pizza.lexicalCandidates.teachers_day_leave_restriction,0,"party does not prove leave restriction");
+eq(reviewedEventStatus({...reviewed,code:"teachers_day_pizza_pressure",behaviorEvidenceVerified:false,nonIdentifyingSummaryVerified:true}),"unresolved","party does not prove attendance pressure");
+eq(reviewedEventStatus({...reviewed,code:"studyroom_massage_chair",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,context:"negated"}),"excluded","no equipment from negative mention");
 console.log("School World Cup research: "+n+" assertions passed (synthetic audit fixtures)");
