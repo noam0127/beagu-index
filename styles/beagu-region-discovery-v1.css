@@ -1,0 +1,19 @@
+/* Independent, public-data-only region exploration. Existing school results remain in place. */
+.beagu-region-discovery{grid-column:1/-1;min-width:0;border:1px solid #c6d3e3;border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--card-bg,#fff);color:inherit}
+.beagu-region-discovery[hidden]{display:none!important}
+.beagu-region-discovery h3,.beagu-region-discovery h4,.beagu-region-discovery p{margin:0;overflow-wrap:anywhere;word-break:keep-all}
+.beagu-region-discovery h3{font-size:1rem}.beagu-region-discovery h4{font-size:.9rem}
+.beagu-region-discovery-note{font-size:.78rem;line-height:1.5;color:#52657a}
+.beagu-region-discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.beagu-region-discovery-metric{border:1px solid #d9e1ed;border-radius:8px;padding:8px;display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.beagu-region-discovery-metric span,.beagu-region-discovery-metric small{font-size:.72rem;color:#52657a}
+.beagu-region-discovery-metric strong{font-size:.95rem;font-variant-numeric:tabular-nums}
+.beagu-region-discovery-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.beagu-region-discovery-button{font:inherit;font-size:.78rem;min-height:44px;border:1px solid #a6b8cf;border-radius:8px;padding:6px 8px;background:transparent;color:inherit;cursor:pointer;word-break:keep-all}
+.beagu-region-discovery-button[aria-pressed=true]{background:#e7efff;border-color:#2458d3;color:#173e97;font-weight:700}
+.beagu-region-discovery-body{display:grid;gap:8px;min-width:0}
+.beagu-region-discovery-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid #d9e1ed;padding:8px 0;min-width:0}
+.beagu-region-discovery-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.75rem;line-height:1.45}
+.beagu-region-discovery-table :is(th,td){padding:7px 4px;text-align:left;vertical-align:top;border-bottom:1px solid #d9e1ed;overflow-wrap:anywhere;word-break:keep-all}
+.beagu-region-discovery details{font-size:.78rem;line-height:1.5}
+@media(max-width:480px){.beagu-region-discovery{padding:9px}.beagu-region-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.beagu-region-discovery-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.beagu-region-discovery-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.beagu-region-discovery-row>div{grid-column:1/-1}}
