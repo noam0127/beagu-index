@@ -25,6 +25,7 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  for(const [after,before] of DELTAS){
   assert.equal(h.split(after).length,2,'reviewed unified discovery change occurs exactly once');

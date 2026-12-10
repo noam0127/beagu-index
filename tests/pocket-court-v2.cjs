@@ -20,4 +20,5 @@ assert.match(js,/dialog.remove\(\);toggle.remove\(\)/);
 assert.match(css,/^\/\*[^]*?@media\(max-width:768px\)\{/);
 assert.ok(!css.includes('min-width:769px'));
 for(const p of ['index.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html'])assert.ok(read(p).includes('js/beagu-pocket-court-v2.js?v=20261211-dev0706-r1'),p);
-console.log('PASS: mobile-only shell and original unified search policy');
+for(const p of ['index.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html']){const original=require('./helpers/pocket-court-contract.cjs').stripPocketAssets(read(p));assert.ok(!original.includes('beagu-pocket-court-v2'),p);}
+console.log('PASS: mobile-only shell, original unified search and exact presentation assets');
