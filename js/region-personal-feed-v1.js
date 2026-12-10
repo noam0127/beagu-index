@@ -339,7 +339,8 @@ query.addEventListener('focus',renderSuggestions);
 query.addEventListener('blur',closeSuggestions);
 query.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
- if(e.key==='Escape'){closeSuggestions();return;}
+ // Escape dismisses the combobox without the native search-input clear action.
+ if(e.key==='Escape'){e.preventDefault();closeSuggestions();return;}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!candidates.length)renderSuggestions();if(!candidates.length)return;e.preventDefault();markCandidate(candidateIndex<0?(e.key==='ArrowDown'?0:candidates.length-1):(candidateIndex+(e.key==='ArrowDown'?1:candidates.length-1))%candidates.length);return;}
  if(e.key==='Enter'){e.preventDefault();if(candidateIndex>=0&&candidates[candidateIndex])chooseSuggestion(candidates[candidateIndex]);else{closeSuggestions();query.blur();}}
 });
