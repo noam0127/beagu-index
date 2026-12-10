@@ -118,7 +118,7 @@ function syncMotto(){
     banner=make('a','beagu-education-motto');
     banner.id='beaguEducationMotto';
     banner.setAttribute('aria-live','polite');
-    panel.append(banner);
+    panel.insertBefore(banner,panel.querySelector('.beagu-search-sort'));
   }
   if(banner.dataset.region!==key){
     const feature=make('span','beagu-region-feature',key+'의 교직문화 이야기');
