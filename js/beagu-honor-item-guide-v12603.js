@@ -8,6 +8,7 @@ function svg(tag,attrs){const n=doc.createElementNS("http://www.w3.org/2000/svg"
 function group(title,desc,open=false){const d=el("details","honor-guide-group");d.open=open;d.append(el("summary","",title),el("p","honor-status",desc));const list=el("div","honor-catalog-list");d.append(list);host.append(d);return list;}
 function item(list,icon,name,condition,detail){const row=el("article","honor-catalog-item"),art=el("div","honor-catalog-art"),body=el("div","honor-catalog-copy");art.append(icon);body.append(el("strong","",name),el("p","",condition));if(detail)body.append(el("p","honor-status",detail));row.append(art,body);list.append(row);}
 const school=group("학교 조사 참여 훈장","2023~2026년 유효 참여 연도 수 기준. 같은 연도는 한 번만 계산합니다.",true);
+if(ui.previewSprout)item(school,ui.previewSprout(),"새싹","역대 공개 조사 참여 0개년","명예의 전당으로 연결되는 표시 · 획득 훈장이나 명예포인트가 아닙니다.");
 for(const [i,name] of ["상장","동메달","은메달","금메달"].entries()){
  const count=i+1,years=[2023,2024,2025,2026],p=core.participation({schoolId:"A000001",level:2,scope:"verified_complete_visible_years",years:years.slice(0,count)},{level:2,completedOrActiveYears:years,visibleYears:years});
  if(p)item(school,ui.previewMedal(count),name,count+"개년 참여",p.points+" P · 조사 명예포인트");
