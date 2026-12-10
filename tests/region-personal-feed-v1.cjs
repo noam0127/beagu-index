@@ -45,7 +45,8 @@ if(mergedDiscovery){
  check(ui.includes('배구지수 분석')&&ui.includes('BeaguRegionStrengths177?.lookup')&&ui.includes('BeaguRegionalStories?.headline')&&ui.includes('BeaguRegionExplore?.mottoFor'),'both reviewed story sources and approved motto registry');
  check(ui.includes("text!==r.region+'의 교직문화 이야기'")&&ui.includes('feature.remove()'),'no fabricated analysis when editorial source is missing');
 }else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
-check(ui.includes("['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
+check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
+if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes('analysisRows(data.profiles,r,level)'),'click recommendation and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
@@ -73,7 +74,7 @@ check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(
 for(const p of ['search.html','search-lv1.html']){
  const s=read(p);check(s.includes('id="beaguRegionPersonalFeed"')&&!s.includes('id="beaguRegionInterest"')&&!s.includes('id="beaguHomeNoticeBody"'),'region notice and old ranking removed');
  check(!s.includes('id="beaguInterest"')&&s.includes('id="results"')&&s.includes('js/beagu-regional-stories-v2.js'),'deployed school feed and region stories preserved');
- check(s.includes('예: 강릉, 부산 동래, 강원 전체, 전국'),'search examples');
+ check(s.includes('예: 강릉, 부산 동래, 강원 전체, '+(mergedDiscovery?'대한민국':'전국')),'search examples');
 }
 console.log('PASS model + structure: '+n+' checks');
 
