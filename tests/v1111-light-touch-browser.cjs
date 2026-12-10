@@ -344,12 +344,14 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.getByText('2026 자료 공개 기준',{exact:true}).count(),0);
  if(!tier){assert.equal(await page.locator('.beagu-interest-number').count(),0);if(!personalSchoolFeed)assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);}
  else{assert.equal(await page.locator('#searchInput').inputValue(),'검증초');await page.locator('#results .school-card').first().waitFor();assert.equal(await page.locator('#results .school-card').count(),7);
- // Desktop uses the new viewport breakpoints; mobile retains its available-width layout.
- for(const w of [360,390,768,1024,1440,1920]){
+ // Use the actual results-grid content width, not the viewport or a parent that includes filters.
+ const unifiedCards=require('node:fs').existsSync(require('node:path').join(__dirname,'../styles/beagu-school-card-unified-v1.css'));
+ for(const w of unifiedCards?[360,390,640,768,1024,1280,1440,1600,1920,2560]:[360,390,768,1024,1440,1920]){
   await page.setViewportSize({width:w,height:900});
-  const layout=await page.locator('#results').evaluate(el=>{const container=el.closest('#searchPanel')||el.closest('main');const available=container.getBoundingClientRect().width-parseFloat(getComputedStyle(container).paddingLeft)-parseFloat(getComputedStyle(container).paddingRight);return {available,columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,scroll:document.documentElement.scrollWidth,width:innerWidth}});
-  const expected=w>=1600?5:w>=1280?4:w>=1024?3:w>=769?2:layout.available>=600?2:1;
+  const layout=await page.locator('#results').evaluate(el=>{const container=el.closest('#searchPanel')||el.closest('main');const available=container.getBoundingClientRect().width-parseFloat(getComputedStyle(container).paddingLeft)-parseFloat(getComputedStyle(container).paddingRight);const css=getComputedStyle(el),gridWidth=el.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),gap=parseFloat(css.columnGap);const cards=[...el.querySelectorAll(':scope > .school-card')].map(c=>({width:c.getBoundingClientRect().width,scroll:c.scrollWidth,client:c.clientWidth}));return {available,gridWidth,gap,cards,columns:css.gridTemplateColumns.trim().split(/\s+/).length,scroll:document.documentElement.scrollWidth,width:innerWidth}});
+  const expected=unifiedCards?(w<=640?1:Math.max(1,Math.floor((layout.gridWidth+layout.gap+.1)/(240+layout.gap)))):w>=1600?5:w>=1280?4:w>=1024?3:w>=769?2:layout.available>=600?2:1;
   assert.equal(layout.columns,expected,JSON.stringify(layout));assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
+  if(unifiedCards){assert.ok(layout.cards.every(c=>c.width>0&&c.scroll<=c.client+2),'card overflow '+JSON.stringify(layout));if(w>=1920)assert.ok(layout.columns>=6,'wide desktop must show six or more columns '+JSON.stringify(layout));}
  }
  await page.setViewportSize({width,height:900});
  assert.equal(await page.locator('#results .school-card .court-school-experience').count(),7);
