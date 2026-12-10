@@ -4,7 +4,7 @@
 'use strict';
 const PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
 const normalize=s=>String(s||'').normalize('NFKC').replace(/[\s·・]/g,'').toLocaleLowerCase('ko');
-function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국',...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청'])].includes(s);}
+function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국','대한민국평균',...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청'])].includes(s);}
 function policy(mode,q){const query=!!String(q||'').trim();return {query,schoolFeed:!query&&mode!=='region',region:mode!=='school',schoolSearch:query&&mode!=='region'&&!(mode==='all'&&exactRegion(q))};}
 function lane(grid,source){
  const owned=()=>Array.from(grid.children).filter(c=>c.dataset.unifiedSource===source);
@@ -29,7 +29,7 @@ function candidatesFromDirectory(directory,q,mode='all'){
   }
   if(mode!=='region'&&normalize(s.name).includes(term)&&!schools.has(s.name))schools.set(s.name,{type:'school',label:s.name,value:s.name,needle:s.name});
  }
- if(mode!=='school')regions.set('national',{type:'region',scope:'national',label:'전국',value:'전국',needle:'전국 평균 대한민국'});
+ if(mode!=='school')regions.set('national',{type:'region',scope:'national',label:'대한민국',value:'대한민국',needle:'전국 전국 평균 대한민국 대한민국 평균'});
  const sort=(a,b)=>Number(normalize(b.label)===term)-Number(normalize(a.label)===term)||Number(normalize(b.label).startsWith(term))-Number(normalize(a.label).startsWith(term))||a.label.localeCompare(b.label,'ko');
  const r=[...regions.values()].filter(x=>normalize(x.needle).includes(term)).sort(sort),s=[...schools.values()].sort(sort);
  return [...r.slice(0,6),...s.slice(0,6)].slice(0,8);
