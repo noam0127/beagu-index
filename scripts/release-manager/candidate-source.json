@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.36",
-  "name": "한눈에 읽는 코트",
-  "summary": "한눈에 읽는 코트 · 학교 규모와 2026→2025→2024 연도별 시설·교직문화 복구 · 가로 1줄 상세 탭 · 배구지수 제목 · 2026 학교 기본정보 통합 · 새싹과 안내스크롤 보존",
-  "branch": "release/central-school-basics-v13436",
+  "version": "v1.34.37",
+  "name": "클릭이 보이는 코트",
+  "summary": "클릭이 보이는 코트 · 클릭 가능한 링크·버튼·학교카드·비교 수치의 마우스 오버 강조 · 키보드 포커스 · 일반 수치와 비활성 요소 및 모바일 터치 보호",
+  "branch": "release/central-click-affordance-v13437-495d97f",
   "baseline": {
-    "version": "v1.34.35",
-    "sha": "df2ca9576909cfa6e61dcb9c7f5102e0ded3761e"
+    "version": "v1.34.36",
+    "sha": "495d97f506c2b11e49b53133607618b0f4854e76"
   },
-  "scope_type": "school-basics-annual",
+  "scope_type": "shared-click-affordance-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

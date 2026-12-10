@@ -47,6 +47,7 @@ const server=http.createServer((req,res)=>{
  try{
  const origin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ if(fs.existsSync(path.join(root,'tests/click-affordance-v1.cjs')))await require('./click-affordance-v1.cjs')(browser,root);
  if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.13')>=0)await require('./v12013-ranking-arrival.cjs')(browser,root);
  const matrix=require('./helpers/browser-matrix-v122.cjs');
  const paths=matrix.changed(root);
