@@ -97,3 +97,51 @@ html[data-region-feed-view="detail"] body:is(.beagu-page-search,.beagu-page-lv1)
 .region-analysis-reference{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px;border-top:1px solid #e3e9f0;font-size:.78rem;min-width:0}
 .region-analysis-delta{grid-column:1/-1;color:#52657a;font-variant-numeric:tabular-nums}
 @media(max-width:768px){.region-analysis-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact search-first region discovery and single-panel detail tabs. */
+.region-feed-search{position:relative;margin:0 0 8px;max-width:none}
+.region-feed-search label{font-size:.83rem;font-weight:700}
+.region-query-suggestions{display:grid;max-height:260px;overflow-y:auto;border:1px solid #b4c2d3;border-radius:10px;background:#fff;box-shadow:0 5px 16px #142a4b12;margin-top:2px}
+.region-query-option{display:block;width:100%;min-height:44px;border:0;border-bottom:1px solid #edf1f6;background:#fff;color:#24354b;font:inherit;font-size:14px;text-align:start;padding:9px 12px;cursor:pointer}
+.region-query-option:last-child{border-bottom:0}
+.region-query-option[aria-selected="true"],.region-query-option:hover{background:#edf3ff;color:#244caa}
+.region-feed-header{align-items:center;flex-wrap:nowrap;gap:8px;margin:0}
+.region-feed-header h2{margin:0}
+.region-feed-settings{flex:0 0 auto}
+.region-feed-settings[open]{flex:1 1 220px}
+.region-feed-settings .region-feed-legacy{display:block;margin:4px 0 0}
+.region-detail-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;min-width:0;max-width:100%;padding:4px 0;border-bottom:1px solid #dbe4ee;scrollbar-width:thin}
+.region-detail-tab{flex:1 0 auto;white-space:nowrap;min-height:44px;min-width:88px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:transparent;font:inherit;font-size:14px;font-weight:650;color:#52657a;cursor:pointer}
+.region-detail-tab[aria-selected="true"]{color:#2458d3;border-color:#2458d3;font-weight:800}
+html[data-region-detail-tab]:not([data-region-detail-tab="schools"]) :is(.beagu-region-desktop-workspace,#regionPanel,#resultCount,#results,#pager,.region-detail-aggregate){display:none!important}
+@media(min-width:769px){.region-feed-search{max-width:640px}}
+@media(max-width:390px){.region-feed-header h2{font-size:18px}.region-detail-tab{min-width:84px;padding-inline:9px;font-size:13px}}
+
+/* Match the school search landing: centered wordmark, rounded search row, blue action. */
+.region-search-hero{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-width:0;width:100%;box-sizing:border-box;padding:clamp(44px,9vh,96px) 0 clamp(24px,5vh,48px);margin:0 auto clamp(16px,3vh,32px)}
+.region-search-wordmark{font:900 clamp(32px,7.5vw,60px)/1.2 Arial,Helvetica,sans-serif;letter-spacing:-.055em;color:#203a65;margin:0 0 10px;white-space:nowrap}
+.region-search-wordmark span{color:#4476db}
+.region-search-hero .region-feed-search{width:min(100%,620px);max-width:620px;margin:0 auto;gap:7px;text-align:start}
+.region-search-hero .region-feed-search label{font-size:clamp(16px,3.7vw,20px);font-weight:750;text-align:center;color:#334155;margin:0 0 6px}
+.region-search-row{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;border:1px solid #cbd5e1;border-radius:999px;padding:3px;background:#fff;min-width:0}
+.region-search-row input{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:999px 0 0 999px;min-height:48px;padding:10px 16px;font-size:16px;min-width:0;width:100%;outline:none}
+.region-search-row button{border:0;border-radius:999px!important;min-height:48px;padding:10px 20px;background:#294bd1;color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.region-search-row:focus-within{outline:2px solid #4476db;outline-offset:2px}
+.region-search-row button:focus-visible{outline:2px solid #172b4d;outline-offset:2px}
+.region-search-hero .region-feed-search small{padding-inline:8px}
+html[data-region-feed-view="legacy"] .region-search-hero{display:none!important}
+/* The selected region's slogan belongs above its name, never in the lower school filter area. */
+.region-detail-header .region-card-motto{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;width:100%;min-height:44px;box-sizing:border-box;padding:10px 9px;margin:0 0 5px;border:1px solid #dce6f6;border-radius:8px;background:#edf2fc;text-decoration:none;color:#2458d3;cursor:pointer}
+.region-detail-header .region-card-motto .beagu-region-feature{font-size:clamp(13px,3.5vw,16px);font-weight:750;line-height:1.45;word-break:keep-all}
+.region-detail-header .region-card-motto .beagu-region-feature::after{content:' ›'}
+.region-detail-header .region-card-motto .beagu-region-motto{font-size:12px;line-height:1.5;color:#52657a;word-break:keep-all}
+.region-detail-header .region-card-motto:focus-visible{outline:2px solid #2458d3;outline-offset:2px}
+html:is([data-region-feed-view="detail"],[data-region-feed-view="aggregate"],[data-region-feed-view="loading"],[data-region-feed-view="browse"]) #regionPanel #beaguEducationMotto{display:none!important}
+@media(hover:hover) and (pointer:fine){.region-search-row button:hover{background:#1d3dac}.region-detail-header .region-card-motto:hover{border-color:#7899cf;background:#e2ebff}}
+@media(max-width:390px){.region-search-row button{padding-inline:17px}.region-search-row input{padding-inline:13px}}
+
+/* Avoid the fixed site header covering the selected region's motto on entry. */
+.region-detail-header{scroll-margin-top:88px}
+
+/* In-place tab changes leave the basic card and its horizontal rail mounted. */
+.region-detail-header .region-detail-section[hidden]{display:none!important}
