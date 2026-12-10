@@ -93,9 +93,17 @@ module.exports=async function regionFeedBrowser(browser){
     const before=await page.evaluate(()=>window.fixtureVerifyCalls);
      const immediate=await page.evaluate(()=>{localStorage.setItem('beagu-level-session-v1','b'.repeat(64));window.fixtureTier=2;window.fixtureExpiry='2000-01-01T00:00:00Z';window.dispatchEvent(new Event('beagu:level-state-change'));return document.querySelector('[data-region-feed-grid]').textContent;});
      assert.doesNotMatch(immediate,/40%/,'no stale protected score immediately after session change');
-     await page.waitForFunction(n=>{const el=document.querySelector('[data-region-feed-grid]');return window.fixtureVerifyCalls>n&&!!el?.querySelector('.region-feed-card')&&el.textContent.includes('Lv.1부터');},before);
-     assert.match(await grid.innerText(),/Lv\.1부터/,'expired signed response stays locked');
-     assert.doesNotMatch(await grid.innerText(),/40%/,'expired session cannot show protected historical score');
+     // Require the rendered lock, not an intermediate textContent snapshot.
+     const locked=await page.waitForFunction(n=>{
+      const el=document.querySelector('[data-region-feed-grid]'),card=el?.querySelector('.region-feed-card'),value=card?.querySelectorAll('.region-feed-score-value')[1];
+      if(window.fixtureVerifyCalls<=n||!value||!value.getClientRects().length||document.documentElement.dataset.regionFeedView!=='browse')return false;
+      const rendered=value.innerText,all=el.textContent;
+      if(!rendered.includes('Lv.1부터')||/40%/.test(all))return false;
+      return {rendered,all};
+     },before);
+     const snapshot=await locked.jsonValue();
+     assert.match(snapshot.rendered,/Lv\.1부터/,'expired signed response stays locked');
+     assert.doesNotMatch(snapshot.all,/40%/,'expired session cannot show protected historical score');
    }
    await feed.locator('[data-region-legacy]').click();assert.equal(await page.locator('#regionPanel').isVisible(),true);
    assert.deepEqual(errors,[]);
