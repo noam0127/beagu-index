@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.24",
-  "name": "넓게 펼치는 코트",
-  "summary": "넓게 펼치는 코트 · 학교 상세 1:1·기본정보 통합 · 5학교 전체폭 비교 · 지역 탐색 필터와 공개 평균 · 참여통계 1500px·핵심연구 분리",
-  "branch": "release/central-desktop-refine-v13424",
+  "version": "v1.34.25",
+  "name": "흐르는 상세",
+  "summary": "흐르는 상세 · 기본정보·연도별 기록·AI 상담·닮은 학교 4개 콘텐츠 탭 · 독립 참여·인증 영역 · 서버 검증된 열람 레벨 자동 동기화 · 가로 스크롤 선택",
+  "branch": "release/central-detail-flow-v13425",
   "baseline": {
-    "version": "v1.34.23",
-    "sha": "7d74b05f44c6c4aed864930b2821b55f5fbafaab"
+    "version": "v1.34.24",
+    "sha": "346e2747fe590c4add2d53333bf5b7cc14ca418e"
   },
-  "scope_type": "desktop-workspace-refinement",
+  "scope_type": "school-detail-content-rails",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

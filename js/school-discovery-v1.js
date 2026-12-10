@@ -16,19 +16,22 @@ if(!host)return;
 const idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 const typeOk=t=>typeof t==='string'&&/^[EI][SN][TF][JP]$/.test(t);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const modes=[['size','비슷한 규모'],['history','역대지수'],['current','현재지수'],['mbti','비슷한 유형']];
+const modes=[['size','규모'],['history','역대지수'],['current','현재지수'],['mbti','유형']];
 let ctx=null,mode='size',school='',serial=0,key='',pendingDirectory=null,sourceContext,historyYear='mean',invalidated=false;
-const tabs=el('div','discovery-tabs'),description=el('p','discovery-description'),list=el('ul','discovery-list'),status=el('p','discovery-status');status.setAttribute('role','status');list.setAttribute('aria-label','전국 추천 학교');
+const tabs=el('div','discovery-tabs'),description=el('p','discovery-description'),list=el('ul','discovery-list'),status=el('p','discovery-status');status.setAttribute('role','status');list.setAttribute('aria-label','전국 추천 학교');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','닮은 학교 비교 기준');tabs.setAttribute('data-detail-rail','filter');
 const buttons=modes.map(([value,label])=>{const b=el('button','',label);b.type='button';b.addEventListener('click',()=>{mode=value;key='';refresh();});tabs.append(b);return b;});
 const historyChoice=el('label','discovery-year'),yearSelect=el('select','');historyChoice.append(el('span','','비교 연도'));yearSelect.setAttribute('aria-label','역대지수 비교 연도');for(const [v,label] of [['mean','2023~2025 평균'],['2023','2023년'],['2024','2024년'],['2025','2025년']]){const option=el('option','',label);option.value=v;yearSelect.append(option);}yearSelect.addEventListener('change',()=>{historyYear=yearSelect.value;key='';refresh();});historyChoice.append(yearSelect);historyChoice.hidden=true;
-host.append(el('h3','','닮은 학교 찾아보기'),el('p','discovery-intro','전국에서 이 학교와 닮은 곳을 자동으로 찾아요.'),tabs,historyChoice,description,list,status);
+const upgrade=el('button','discovery-upgrade','');upgrade.type='button';upgrade.hidden=true;
+upgrade.addEventListener('click',()=>{const needed=minLevel(mode);if(!modeAllowed(mode,verifiedLevel(contextNow()))&&[1,2].includes(needed))document.getElementById('tier'+needed)?.click();});
+host.append(el('h3','','닮은 학교 찾아보기'),tabs,historyChoice,description,list,status,upgrade);
+root.BeaguDetailRails?.mount(tabs);
 function directoryAsset(){if(!pendingDirectory)pendingDirectory=fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(directoryIndex).catch(e=>{pendingDirectory=null;throw e;});return pendingDirectory;}
 function assets(kind){return Promise.all([directoryAsset(),kind==='size'?root.BeaguPublicSchoolBasics2026.index():Promise.resolve(null)]);}
 function fmt(v){return v.toLocaleString('ko-KR',{maximumFractionDigits:2});}
 function paint(rows,kind){list.replaceChildren();for(const row of rows){const li=el('li','');const a=el('a','discovery-link');a.href='school-report.html?school_id='+encodeURIComponent(row.id);const detail=el('span','discovery-identity');detail.append(el('strong','',row.name),el('small','',[row.region,row.office].filter(Boolean).join(' · ')));const val=kind==='size'?fmt(row.value)+'명 · '+fmt(row.difference)+'명 차이':(kind==='history'||kind==='current')?fmt(row.value)+'백분위 · '+fmt(row.difference)+'p 차이'+(kind==='history'&&historyYear==='mean'?' · '+row.years.join('/'):''):row.type;a.append(detail,el('span','discovery-value',val),el('span','discovery-arrow','›'));li.append(a);list.append(li);}status.textContent=rows.length?'':'확인된 추천 학교가 없습니다.';}
 function verifiedLevel(c){try{return !invalidated&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token)&&localStorage.getItem('beagu-level-session-v1')===c.token&&!document.hidden?c.level:0;}catch{return 0;}}
 function contextNow(){return typeof sourceContext==='function'?sourceContext():ctx;}
-function suspend(){serial++;key='';buttons.forEach((b,i)=>{b.textContent=modes[i][1]+(minLevel(modes[i][0])>0?' 🔒':'');});if(mode!=='size'){list.replaceChildren();description.textContent='인증 상태를 다시 확인해 주세요.';status.textContent='';historyChoice.hidden=true;}}
+function suspend(){serial++;key='';upgrade.hidden=true;buttons.forEach((b,i)=>{b.textContent=modes[i][1]+(minLevel(modes[i][0])>0?' 🔒':'');});if(mode!=='size'){list.replaceChildren();description.textContent='인증 상태를 다시 확인해 주세요.';status.textContent='';historyChoice.hidden=true;}}
 function invalidate(){invalidated=true;suspend();}
 async function refresh(){
  const c=contextNow();ctx=c;if(!c||c.demo||!idOk(c.id)){invalidate();host.hidden=true;return;}
@@ -36,16 +39,17 @@ async function refresh(){
  const level=verifiedLevel(c);
  host.hidden=false;buttons.forEach((b,i)=>{const v=modes[i][0];b.textContent=modes[i][1]+(!modeAllowed(v,level)?' 🔒':'');b.setAttribute('aria-pressed',String(v===mode));});
  historyChoice.hidden=mode!=='history'||!modeAllowed(mode,level);
+ root.BeaguDetailRails?.sync(tabs);
  const selectedMode=mode,selectedYear=historyYear;
  const stamp=JSON.stringify([c.id,mode,level,mode==='history'?selectedYear:null,mode==='history'?c.index?.size:null,mode!=='size'?c.token:null,mode!=='size'?c.generation:null]);
- if(stamp===key)return;key=stamp;const seq=++serial;
+ if(stamp===key)return;key=stamp;const seq=++serial;upgrade.hidden=true;
  list.replaceChildren();description.textContent='';status.textContent='학교를 찾는 중…';
- if(!modeAllowed(mode,level)){description.textContent='Lv.'+minLevel(mode)+'에서 '+(mode==='history'?'역대 배구지수 (2023~2025)':mode==='current'?'현재 배구지수 (2026)':'학교문화 유형')+'가 비슷한 학교를 볼 수 있어요.';status.textContent='';return;}
+ if(!modeAllowed(mode,level)){description.textContent='🔒 Lv.'+minLevel(mode)+' 전용';upgrade.textContent=minLevel(mode)===1?'Lv.1 인증':'Lv.2 참여';upgrade.hidden=false;status.textContent='';return;}
  const current=()=>{const now=contextNow();return seq===serial&&mode===selectedMode&&historyYear===selectedYear&&now?.id===c.id&&!now.demo&&modeAllowed(selectedMode,verifiedLevel(now))&&(selectedMode==='size'||(now.token===c.token&&now.generation===c.generation));};
  try{
   const [directory,basics]=await assets(selectedMode);if(!current())return;
-  if(selectedMode==='size'){const result=recommendSize(c.id,directory.map,basics);description.textContent=result.target===null?'2026 학교알리미 학생 수 자료가 없습니다.':'2026 학생 수 '+fmt(result.target)+'명과 가까운 학교 · 전국 명부 '+directory.asOf;paint(result.rows,'size');return;}
-  if(selectedMode==='history'){const result=recommendHistorical(c.id,directory.map,c.index instanceof Map?c.index:new Map(),selectedYear);description.textContent=result.target===null?'선택한 기간의 공개 백분위가 없습니다.':(selectedYear==='mean'?'2023~2025 유효 자료 평균 ('+result.target.years.join('/')+'년) · 학교마다 평균에 포함된 연도가 다를 수 있어요.':selectedYear+'년 · 동일 연도 비교')+' · '+fmt(result.target.value)+'백분위 기준';paint(result.rows,'history');return;}
+  if(selectedMode==='size'){const result=recommendSize(c.id,directory.map,basics);description.textContent=result.target===null?'2026 학교알리미 학생 수 자료가 없습니다.':'학교알리미 2026 · '+fmt(result.target)+'명 · 명부 '+directory.asOf;paint(result.rows,'size');return;}
+  if(selectedMode==='history'){const result=recommendHistorical(c.id,directory.map,c.index instanceof Map?c.index:new Map(),selectedYear);description.textContent=result.target===null?'선택한 기간의 공개 백분위가 없습니다.':(selectedYear==='mean'?'2023~2025 평균 ('+result.target.years.join('/')+'년) · 학교별 포함 연도 다름':selectedYear+'년 · 동일 연도 비교')+' · '+fmt(result.target.value)+'백분위 기준';paint(result.rows,'history');return;}
   if(selectedMode==='current'){
    const response=await fetch(SUPABASE_URL+'/functions/v1/beagu-school-culture-v1',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':c.token},body:JSON.stringify({action:'similar-current',schoolId:c.id})});
    if(!response.ok)throw Error('CURRENT');const value=await response.json();if(!current())return;
