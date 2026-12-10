@@ -194,7 +194,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  if(minimal){
   await page.goto(origin+'/index.html');
   assert.equal(await page.locator('#beaguLandingTitle').innerText(),'BAEGUINDEX');
-  const restored=await page.locator('#beagu-home-notice-hotfix').count()>0;assert.equal(await page.locator('main > section').count(),(restored?3:2)+(schoolDiscovery?1:0));if(restored){await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier));assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');assert.equal(await page.locator('main > section:last-child.beagu-home-notice').count(),1);}
+  const restored=await page.locator('#beagu-home-notice-hotfix').count()>0;assert.equal(await page.locator('main > section').count(),personalSchoolFeed?2:(restored?3:2)+(schoolDiscovery?1:0));if(restored){await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier));assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');assert.equal(await page.locator('main > section:last-child.beagu-home-notice').count(),1);}
   assert.equal(await page.locator('#beaguTodaySchools,#beagu2026Ranking,.light-touch-visit,[data-stat]').count(),0);assert.equal(await page.locator('.beagu-home-notice').count(),restored?1:0);
   if(personalSchoolFeed){
    assert.equal(await page.locator('#beaguInterest,#beaguHomeNoticeBody').count(),0);
@@ -204,8 +204,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
    assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
   }
-  assert.equal(await page.locator('main > #beaguTodaySchoolFeed').count(),schoolDiscovery?1:0);
-  if(schoolDiscovery){
+  assert.equal(await page.locator('main > #beaguTodaySchoolFeed').count(),schoolDiscovery&&!personalSchoolFeed?1:0);
+  if(schoolDiscovery&&!personalSchoolFeed){
    const feed=page.locator('#beaguTodaySchoolFeed');
    await page.waitForFunction(()=>document.querySelectorAll('#beaguTodaySchoolFeed .discovery-list li').length===5);
    assert.equal(await feed.isVisible(),true);

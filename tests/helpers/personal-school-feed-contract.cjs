@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict');
 // Exact reviewed DEV-0622 presentation changes, reversed solely for legacy preservation checks.
 const DELTAS=Object.freeze([
-  ["<p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p><p class=\"beagu-survey-meta\">오늘의 학교는 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.</p></section>","<p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p></section>"],
+  ["<section id=\"beaguPersonalFeed\"","<section id=\"beaguTodaySchoolFeed\" aria-labelledby=\"todaySchoolTitle\"><h2 id=\"todaySchoolTitle\">오늘의 학교</h2><p class=\"discovery-description\">선생님들이 함께 살펴본 학교를 만나보세요.</p><ul class=\"discovery-list\" aria-label=\"오늘의 추천 학교\"></ul><p class=\"discovery-status\" role=\"status\">방문 기록을 확인하는 중입니다.</p></section>\n<section id=\"beaguPersonalFeed\""],
   [
-    "<link rel=\"stylesheet\" href=\"styles/personal-discovery-v1.css?v=20261210-feed3\">\n<link rel=\"stylesheet\" href=\"styles/beagu-intuitive-court-v11509.css?v=11509\">\n",
+    "<link rel=\"stylesheet\" href=\"styles/personal-discovery-v1.css?v=20261210-feed6\">\n<link rel=\"stylesheet\" href=\"styles/beagu-intuitive-court-v11509.css?v=11509\">\n",
     "<link rel=\"stylesheet\" href=\"styles/beagu-school-interest-v1.css?v=13100-theme-r1\">\n<link rel=\"stylesheet\" href=\"styles/beagu-intuitive-court-v11509.css?v=11509\">\n"
   ],
   [
@@ -24,15 +24,15 @@ const DELTAS=Object.freeze([
     "<script defer src=\"js/beagu-home-school-search-v1.js?v=13401-readable\"></script>\n<script defer src=\"js/beagu-court-tidy-v1110.js?v=1110\"></script>\n"
   ],
   [
-    "<script src=\"js/personal-discovery-v1.js?v=20261210-feed5\"></script>\n<script src=\"js/search-telemetry-v1.js?v=20261210-feed1\"></script>\n<link rel=\"stylesheet\" href=\"styles/school-discovery-v1.css?v=20261208\">\n",
+    "<script src=\"js/personal-discovery-v1.js?v=20261210-feed5\"></script>\n<script src=\"js/search-telemetry-v1.js?v=20261210-feed1\"></script>\n",
     "<script src=\"js/search-telemetry-v1.js?v=12300-load2\"></script>\n<script defer src=\"js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily\"></script>\n<script defer src=\"js/beagu-school-interest-v1.js?v=20261209-kst-daily\"></script>\n<link rel=\"stylesheet\" href=\"styles/school-discovery-v1.css?v=20261208\">\n"
   ],
   [
-    "<link rel=\"stylesheet\" href=\"styles/mbti-chip.css?v=13106\">\n<script src=\"js/mbti-catalog.js?v=12307-r81\"></script>\n<script src=\"js/mbti-chip.js?v=13104-r3\"></script>\n<script src=\"js/mbti-registered-transport-v12307.js?v=13104-r3\"></script>\n<script defer src=\"js/personal-discovery-ui-v1.js?v=20261210-feed5\"></script>\n</body>\n",
+    "<link rel=\"stylesheet\" href=\"styles/mbti-chip.css?v=13106\">\n<script src=\"js/mbti-catalog.js?v=12307-r81\"></script>\n<script src=\"js/mbti-chip.js?v=13104-r3\"></script>\n<script src=\"js/mbti-registered-transport-v12307.js?v=13104-r3\"></script>\n<script defer src=\"js/personal-discovery-ui-v1.js?v=20261210-feed6\"></script>\n</body>\n",
     "<script defer src=\"js/beagu-home-notice-public-v1.js?v=2026-notice-recovery\"></script>\n</body>\n"
   ]
 ]);
-function restoreHome(h){for(const [next,old] of DELTAS){assert.equal(h.split(next).length,2,'reviewed feed delta must occur exactly once');h=h.replace(next,old);}return h;}
+function restoreHome(h){h=h.replace("js/school-search-card-v1.js?v=20261210-feed6","js/school-search-card-v1.js?v=20261209-address-599");h=h.replace('<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">', "<script defer src=\"js/today-school-feed-v1.js?v=20261209-rollover\"></script>\n"+'<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">');for(const [next,old] of DELTAS){assert.equal(h.split(next).length,2,'reviewed feed delta must occur exactly once');h=h.replace(next,old);}return h;}
 function schoolSurface(h){assert.doesNotMatch(h,/id="beaguInterest"|src="js\/beagu-school-interest-v1\.js/);}
-function homeSurface(h){schoolSurface(h);assert.doesNotMatch(h,/id="beaguHomeNoticeBody"|id="beaguTierNotice"|src="js\/beagu-home-notice-public-v1\.js|src="js\/beagu-ranking-snapshot-v12302\.js/);for(const id of ['homeSchoolSearch','beaguTodaySchoolFeed','beaguPersonalFeed'])assert.equal(h.split('id="'+id+'"').length,2,id);assert.ok(h.indexOf('id="homeSchoolSearch"')<h.indexOf('id="beaguTodaySchoolFeed"')&&h.indexOf('id="beaguTodaySchoolFeed"')<h.indexOf('id="beaguPersonalFeed"'));assert.match(h,/data-feed-mode="school"/);assert.match(h,/data-feed-sentinel/);}
+function homeSurface(h){schoolSurface(h);assert.doesNotMatch(h,/id="beaguHomeNoticeBody"|id="beaguTierNotice"|src="js\/beagu-home-notice-public-v1\.js|src="js\/beagu-ranking-snapshot-v12302\.js/);for(const id of ['homeSchoolSearch','beaguPersonalFeed'])assert.equal(h.split('id="'+id+'"').length,2,id);assert.doesNotMatch(h,/id="beaguTodaySchoolFeed"|today-school-feed-v1\.js/);assert.ok(h.indexOf('id="homeSchoolSearch"')<h.indexOf('id="beaguPersonalFeed"'));assert.match(h,/data-feed-mode="school"/);assert.match(h,/data-feed-sentinel/);}
 module.exports={restoreHome,schoolSurface,homeSurface};

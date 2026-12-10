@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.21",
-  "name": "다음 메달을 향한 코트",
-  "summary": "다음 메달을 향한 코트 · 명예의 전당 게임 트로피 받으러 가기 · 2026 미참여 학교 상장·동·은·금메달 승격 안내 · 기존 권한과 참여 명부 확인 유지",
-  "branch": "release/central-next-medal-v13421",
+  "version": "v1.34.22",
+  "name": "가볍게 만나는 코트",
+  "summary": "가볍게 만나는 코트 · 학교찾기 오늘의 학교 삭제 · 추천 태그 한 줄 · 규모·이름·교직문화 간결 표기 · 추천 카드 2023~2025 평균만 표시 · 기존 검색과 레벨 권한 유지",
+  "branch": "release/central-school-feed-refine-v13422",
   "baseline": {
-    "version": "v1.34.20",
-    "sha": "e0bc0670dbcadc06256ed526469382efe1dcc2d8"
+    "version": "v1.34.21",
+    "sha": "361d0e2095437ae21f9cdfcd9f5db42344eb6216"
   },
-  "scope_type": "honor-hall-ui",
+  "scope_type": "school-personal-feed-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -5080,6 +5080,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 228,
+      "version": "v1.34.22",
+      "name": "가볍게 만나는 코트",
+      "scope": "가볍게 만나는 코트 · 학교찾기 오늘의 학교 삭제 · 추천 태그 한 줄 · 규모·이름·교직문화 간결 표기 · 추천 카드 2023~2025 평균만 표시 · 기존 검색과 레벨 권한 유지",
+      "scope_type": "school-personal-feed-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-school-feed-refine-v13422",
+      "baseline_sha": "361d0e2095437ae21f9cdfcd9f5db42344eb6216",
+      "dependencies": [
+        "v1.34.21"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

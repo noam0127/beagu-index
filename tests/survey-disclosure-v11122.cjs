@@ -13,7 +13,7 @@ assert.ok(releaseContract.hasFeature('surveyDisclosure',releaseVersion),'Support
 console.log('survey disclosure static contract passed');
 const snapshot=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
 assert.match(snapshot.percentile_methods['2025'],/1,458개교/);
-if(polished){assert.match(read('index.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('index.html'),/href="methodology.html"/);}else assert.ok(read('index.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
+if(polished){if(!personal)assert.match(read('index.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('index.html'),/href="methodology.html"/);}else assert.ok(read('index.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
 for(const p of ['js/statistics-compare.js','school-report.html'])assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);
 for(const p of ['js/school-search-card-v1.js','js/beagu-home-schools-v1.js']){if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)){assert.doesNotMatch(read(p),/유효 응답 건수: 공개 자료에서 확인되지 않음/,p);if(p!=='js/school-search-card-v1.js'||!releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion))assert.match(read(p),/1,458개교/,p);}else assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);}
 if(releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion)){
@@ -32,5 +32,5 @@ for(const p of ['search.html','search-lv1.html']){
  if(personal){require('./helpers/personal-school-feed-contract.cjs').schoolSurface(h);assert.ok(h.includes('관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region disclaimer preserved');}
  else assert.ok(h.includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
 }
-if(personal){const h=read('index.html');require('./helpers/personal-school-feed-contract.cjs').homeSurface(h);assert.match(h,/오늘의 학교는 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다\./);}
+if(personal){const h=read('index.html');require('./helpers/personal-school-feed-contract.cjs').homeSurface(h);assert.doesNotMatch(h,/id="beaguTodaySchoolFeed"|today-school-feed-v1\.js/);}
 assert.doesNotMatch(read('index.html'),/aria-label="(?:상위권|하위권) 학교"/);
