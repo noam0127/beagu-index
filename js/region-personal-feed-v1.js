@@ -146,7 +146,7 @@ async function verify(t,signal){
 function route(){return new URLSearchParams(root.location.hash.slice(1)).get('region-detail');}
 function routeTo(id,replace=false){const u=new URL(root.location.href);u.hash=id?'region-detail='+encodeURIComponent(id):'';root.history[replace?'replaceState':'pushState'](null,'',u);}
 function setView(kind){
- if(!visible()){delete doc.documentElement.dataset.regionFeedView;host.hidden=header.hidden=tail.hidden=aggregate.hidden=true;if(schoolRank)schoolRank.hidden=!panel.hidden;return;}
+ if(!visible()){delete doc.documentElement.dataset.regionFeedView;delete doc.documentElement.dataset.regionDetailTab;host.hidden=header.hidden=tail.hidden=aggregate.hidden=true;if(schoolRank)schoolRank.hidden=!panel.hidden;return;}
  doc.documentElement.dataset.regionFeedView=kind;host.hidden=kind!=='browse'&&kind!=='legacy';header.hidden=!['detail','aggregate','loading'].includes(kind);tail.hidden=kind!=='detail'&&kind!=='aggregate';aggregate.hidden=kind!=='aggregate';if(schoolRank)schoolRank.hidden=true;
  legacy.textContent=kind==='legacy'?'지역 카드 둘러보기':'기타 지역 · 재외한국학교';
  if(kind!=='detail'&&kind!=='aggregate')delete doc.documentElement.dataset.regionDetailTab;
@@ -161,7 +161,7 @@ function remember(){
 }
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
 function resetDetailState(id){if(knownRoute!==id){knownRoute=id;similarOpen=false;schoolPage=0;selected=null;detailTab='schools';}}
-function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();}}
+function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();renderSuggestions();}}
 function goBack(){routeTo(null,true);restore=getPosition();legacyMode=false;if(input)showBrowse();else queue();}
 function selectRegion(r){
  if(!Array.from(region.options).some(o=>o.value===r.region))return;
