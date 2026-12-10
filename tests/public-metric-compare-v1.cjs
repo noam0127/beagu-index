@@ -250,3 +250,20 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  assert.equal(office.affiliations.length,0);assert.equal(office.boundaries.length,0);
  console.log('PASS: #596 public projection schema, coverage counts, cross-province rejection, UTC date normalization, extra-field rejection');
 }
+
+/* DEV-0596 HOLD: the legacy path contract cannot admit arbitrary or changed bytes. */
+{
+ const reviewed=require('./helpers/public-compare-projection-contract.cjs');
+ const a='data/public-school-address-groups-v1.json',o='data/public-office-jurisdiction-pilot-v1.json';
+ const raw=p=>fs.readFileSync(p,'utf8'),unrelated='data/private-survey.json';
+ assert.deepEqual([...reviewed(raw,[a,o,unrelated])],[a,o]);
+ assert.equal(reviewed(raw,[a,o,unrelated]).has(unrelated),false);
+ assert.deepEqual([...reviewed(()=>{throw Error('must not read');},[unrelated])],[]);
+ assert.throws(()=>reviewed(raw,[a]),/both reviewed/);
+ assert.throws(()=>reviewed(raw,[o]),/both reviewed/);
+ for(const p of [a,o]){
+  assert.throws(()=>reviewed(q=>q===p?raw(q)+' ':raw(q),[a,o]),/exact reviewed git blob/);
+  assert.throws(()=>reviewed(q=>q===p?JSON.stringify({...JSON.parse(raw(q)),private_answers:['fixture']}):raw(q),[a,o]),/exact reviewed git blob/);
+ }
+ console.log('PASS: #596 exact-pinned legacy pilot contract rejects new bytes, missing partner, unrelated data paths');
+}
