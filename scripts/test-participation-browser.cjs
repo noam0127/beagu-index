@@ -11,7 +11,7 @@ const TOKEN1='a'.repeat(64),TOKEN2='b'.repeat(64);
 const cors={
  'access-control-allow-origin':origin,
  'access-control-allow-methods':'POST, OPTIONS',
- 'access-control-allow-headers':'content-type, x-beagu-session',
+ 'access-control-allow-headers':'content-type, x-beagu-session, apikey',
  'content-type':'application/json'
 };
 const fulfill=(route,status,data)=>route.fulfill({status,headers:cors,body:JSON.stringify(data)});
@@ -48,6 +48,15 @@ async function fixture(page,tracker){
   return fulfill(route,403,{error:'ACCESS_DENIED'});
  });
  const base=endpoint.replace('beagu-level-api','');
+ // Keep the actual audience request offline and verify its projected result.
+ await page.route(base+'beagu-notice-audience-v1',route=>{
+  const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  const tok=req.headers()['x-beagu-session']||'';
+  assert.deepEqual(req.postDataJSON(),{action:'public_read'});
+  const level=tok&&tok===tracker.token?tracker.level:0;
+  if(tok&&tok!==tracker.token)return fulfill(route,401,{error:'AUTH_REQUIRED'});
+  return fulfill(route,200,{level,notices:[{audience:'all',body:'공통 검증 공지'},{audience:String(level),body:'레벨 검증 공지'}]});
+ });
  await page.route(base+'beagu-challenge-identity',route=>{
   const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
   const personal=tracker.level===2&&req.headers()['x-beagu-session']===TOKEN2;
@@ -239,12 +248,22 @@ async function referralRecovery(page){
    assert.match(await q50.innerText(),/전체 교원의 의견을 대표하지 않습니다/);
    await view(page,'index.html');await headerState(page,0);
    const minimal=await page.locator('body.beagu-minimal-home').count()>0;
-   if(minimal){assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);await view(page,'search.html');await headerState(page,0);}
+   if(minimal){
+    assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);
+    await view(page,'search.html');await headerState(page,0);
+    if(await page.locator('#beaguRegionPersonalFeed').count()){
+     assert.equal(await page.locator('.beagu-home-notice,#beaguHomeNoticeBody,#beaguRegionInterest').count(),0,'regional notice and old ranking intentionally removed');
+     const homeSource=await fs.readFile('index.html','utf8');
+     await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'index.html':'games.html');await headerState(page,0);
+    }
+   }
    const notice=page.locator('.beagu-home-notice[data-notice-state]');
    await notice.waitFor({state:'visible'});
    assert.equal(await notice.locator('.minimal-notice-toggle').count(),0,'notice must not require expansion');
    assert.equal(await notice.locator('h2').innerText(),'공지사항');
-   await page.waitForFunction(()=>{const n=document.querySelector('.beagu-home-notice[data-notice-state]');return n&&n.dataset.noticeState!=='loading'&&Array.from(n.querySelectorAll('#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError')).some(e=>!e.hidden&&e.getClientRects().length>0);});
+   await page.waitForFunction(()=>{const n=document.querySelector('.beagu-home-notice[data-notice-state]');return n&&n.dataset.noticeState==='published'&&n.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지'&&n.querySelector('#beaguTierNoticeBody')?.textContent==='레벨 검증 공지';});
+   assert.equal(await notice.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice is visible');
+   assert.equal(await notice.locator('#beaguTierNotice').getAttribute('data-level'),'0','actual audience is Lv0');
    assert.equal(await notice.locator('#beaguTierNotice:not([hidden])[data-level]:not([data-level="0"])').count(),0,'Lv0 must not see another tier notice');
    if(minimal){await view(page,'index.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');

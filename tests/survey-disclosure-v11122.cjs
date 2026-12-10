@@ -29,7 +29,7 @@ for(const p of ['games.html','js/arcade-school-picker-v1.js','js/arcade-result-s
 assert.ok(read('js/arcade-result-share-v1.js').includes('가상 게임 기록 · 실제 학교의 근무환경 및 교직원 행동 평가가 아님'));
 for(const p of ['search.html','search-lv1.html']){
  const h=read(p);
- if(personal){require('./helpers/personal-school-feed-contract.cjs').schoolSurface(h);assert.ok(h.includes('관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region disclaimer preserved');}
+ if(personal){require('./helpers/personal-school-feed-contract.cjs').schoolSurface(h);if(require('./helpers/region-feed-contract.cjs')(h,p)){assert.ok(h.includes('지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region recommendation disclaimer preserved');}else assert.ok(h.includes('관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region disclaimer preserved');}
  else assert.ok(h.includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
 }
 if(personal){const h=read('index.html');require('./helpers/personal-school-feed-contract.cjs').homeSurface(h);assert.doesNotMatch(h,/id="beaguTodaySchoolFeed"|today-school-feed-v1\.js/);}
