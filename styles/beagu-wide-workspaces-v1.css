@@ -1,0 +1,355 @@
+/* DEV-0640: 넓어진 코트 — desktop-first opt-in for four existing pages.
+   Only >=1100px; no JS, data, authentication, or screen-reader semantics changed.
+   CSS belongs after existing design/feature styles in each page. */
+@media (min-width:1100px) {
+  body:is(.beagu-page-search,.beagu-page-lv1) main.container {
+    box-sizing:border-box;
+    width:min(1320px,calc(100% - 56px));
+    max-width:none;
+    margin-inline:auto;
+    padding-inline:0;
+    padding-block:20px 54px;
+    min-width:0;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) main.container > .beagu-search-hero {
+    margin-bottom:18px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace {
+    display:grid;
+    grid-template-columns:minmax(300px,340px) minmax(0,1fr);
+    grid-template-areas:"filters count" "filters results" "filters pages";
+    align-items:start;
+    gap:8px 22px;
+    min-width:0;
+    margin-top:14px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #regionPanel {
+    grid-area:filters;
+    min-width:0;
+    margin:0;
+    padding:22px 20px;
+    border:1px solid #dbe5f3;
+    border-radius:18px;
+    background:#fff;
+    box-shadow:0 6px 22px rgba(23,55,108,.055);
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #resultCount {
+    grid-area:count;
+    min-width:0;
+    padding:4px 0 3px;
+    margin:0;
+    font-weight:750;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #results {
+    grid-area:results;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:14px;
+    min-width:0;
+    margin:0;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #results > * {
+    min-width:0;
+    box-sizing:border-box;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #results > :is(.empty,.pending,.loading,.beagu-empty-state) {
+    grid-column:1/-1;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #pager {
+    grid-area:pages;
+    min-width:0;
+    justify-content:flex-end;
+    margin:8px 0 16px;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace #regionPanel :is(.field-group,.beagu-search-sort) {
+    min-width:0;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace #regionPanel :is(select,input) {
+    max-width:100%;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace #regionPanel .beagu-region-selection {
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  body:is(.beagu-page-search,.beagu-page-lv1) main.container :is(#beaguRegionInterest,#beaguInterest):not([hidden]) .beagu-interest-list {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:10px;
+  }
+
+  /* School comparison: search tools stay available while results occupy the wide column. */
+  body.beagu-page-compare main.shell {
+    box-sizing:border-box;
+    width:min(1390px,calc(100% - 56px));
+    max-width:none;
+    display:grid;
+    grid-template-columns:minmax(300px,345px) minmax(0,1fr);
+    column-gap:20px;
+    row-gap:16px;
+    align-items:start;
+    min-width:0;
+  }
+  body.beagu-page-compare main.shell > :is(.intro,#compareLv1AuthPanel,#compareLv2Upgrade,#snapshotLabel,.light-touch-opinion,footer) {
+    grid-column:1/-1;
+  }
+  body.beagu-page-compare main.shell > .intro {
+    margin:24px 0 0;
+  }
+  body.beagu-page-compare main.shell > .compare-search-only {
+    grid-column:1;
+    grid-row:auto;
+    min-width:0;
+    padding:22px 20px 24px;
+    position:sticky;
+    top:80px;
+    margin:0;
+  }
+  body.beagu-page-compare main.shell > .comparison-workspace {
+    grid-column:2;
+    min-width:0;
+    margin:0 0 22px;
+  }
+  body.beagu-page-compare main.shell .comparison-picker {
+    min-width:0;
+    padding:24px 24px 25px;
+  }
+  body.beagu-page-compare main.shell .comparison-picker .compare-selections {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    align-items:stretch;
+    gap:10px;
+  }
+  body.beagu-page-compare main.shell .comparison-picker .compare-selection {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:none;
+    flex:none;
+  }
+  body.beagu-page-compare main.shell .comparison-head {
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  body.beagu-page-compare main.shell .comparison-results {
+    min-width:0;
+  }
+  body.beagu-page-compare main.shell .comparison-results .compare-scroll {
+    max-width:100%;
+    overflow-x:auto;
+    scrollbar-gutter:stable;
+  }
+  body.beagu-page-compare .compare-search-field input[type="search"] {
+    min-width:0;
+  }
+
+  /* Challenge: keep the exportable certificate intact in its own column.
+     The referral link and private account details are never inside the screenshot card. */
+  body.beagu-page-challenge main#main-content {
+    box-sizing:border-box;
+    width:min(1290px,calc(100% - 56px));
+    max-width:none;
+    padding:26px 0 58px;
+    margin-inline:auto;
+  }
+  body.beagu-page-challenge main#main-content > #challengeAccessPanel {
+    width:100%;
+    max-width:none;
+    box-sizing:border-box;
+  }
+  body.beagu-page-challenge main#main-content > #challengeProtected:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,540px) minmax(0,1fr);
+    gap:16px 22px;
+    align-items:start;
+    min-width:0;
+    margin-top:18px;
+  }
+  body.beagu-page-challenge #challengeProtected > #certificate {
+    grid-column:1;
+    grid-row:1 / span 2;
+    box-sizing:border-box;
+    width:100%;
+    max-width:540px;
+    margin:0;
+    justify-self:start;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > .together-save {
+    grid-column:1;
+    grid-row:3;
+  }
+  body.beagu-page-challenge #challengeProtected > #challengeReferralPanel {
+    grid-column:2;
+    grid-row:1;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > .together-benefits {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > .challenge-account-details {
+    grid-column:2;
+    grid-row:3;
+    align-self:start;
+  }
+  body.beagu-page-challenge #challengeProtected > :is(.together-save,#challengeReferralPanel,.together-benefits,.challenge-account-details) {
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin:0;
+  }
+  body.beagu-page-challenge #challengeProtected #challengeReferralPanel {
+    padding:22px;
+    border-radius:18px;
+  }
+  body.beagu-page-challenge #challengeProtected #challengeReferralPanel .challenge-referral-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  body.beagu-page-challenge #challengeProtected #challengeReferralPanel .challenge-referral-count-card {
+    min-height:98px;
+    padding:14px 18px;
+  }
+  body.beagu-page-challenge #challengeProtected #challengeReferralPanel .challenge-referral-count-card strong {
+    font-size:36px;
+  }
+  body.beagu-page-challenge #challengeProtected .together-benefits {
+    padding:20px 23px;
+  }
+
+  /* School report: two overview cards, then a reading sidebar and full detail panel. */
+  body.beagu-page-report main.layout {
+    box-sizing:border-box;
+    width:min(1400px,calc(100% - 56px));
+    max-width:none;
+    padding:24px 0 70px;
+    margin-inline:auto;
+    min-width:0;
+  }
+  body.beagu-page-report main.layout > .page-heading {
+    margin-bottom:15px;
+  }
+  body.beagu-page-report main.layout > .search-surface {
+    padding:18px 22px;
+    margin-bottom:16px;
+  }
+  body.beagu-page-report main.layout > .search-surface .input-wrap {
+    max-width:100%;
+  }
+  body.beagu-page-report #mainContent .beagu-report-desktop-overview {
+    display:grid;
+    grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr);
+    gap:18px;
+    align-items:start;
+    min-width:0;
+    margin-bottom:14px;
+  }
+  body.beagu-page-report #mainContent .beagu-report-desktop-overview > :is(#reportBasicCard,#reportPublicBasics2026) {
+    box-sizing:border-box;
+    min-width:0;
+    width:100%;
+    margin:0;
+  }
+  body.beagu-page-report #mainContent .beagu-report-desktop-overview > #reportBasicCard {
+    align-self:start;
+  }
+  body.beagu-page-report #mainContent .beagu-report-desktop-overview > #reportPublicBasics2026 {
+    align-self:stretch;
+  }
+  body.beagu-page-report #mainContent #reportHistory {
+    display:grid;
+    grid-template-columns:minmax(270px,330px) minmax(0,1fr);
+    gap:18px;
+    align-items:start;
+    min-width:0;
+    padding:18px;
+    overflow:visible;
+    scroll-margin-top:84px;
+  }
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls {
+    grid-column:1;
+    min-width:0;
+    position:sticky;
+    top:82px;
+    box-sizing:border-box;
+    padding:18px;
+    border:1px solid #dce5f2;
+    border-radius:15px;
+    background:#f7faff;
+  }
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls .section-top {
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls #yearGrid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    min-width:0;
+  }
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls #yearGrid .year-card {
+    min-width:0;
+    min-height:84px;
+    padding:10px;
+  }
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls #beaguYearGraph:not([hidden]) {
+    max-width:100%;
+    overflow-x:auto;
+    margin-top:14px;
+  }
+  body.beagu-page-report #reportHistory > #reportSurvey {
+    grid-column:2;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:24px;
+    border-radius:16px;
+  }
+  body.beagu-page-report #reportSurvey .metric-row {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  body.beagu-page-report #reportSurvey .report-sections {
+    min-width:0;
+  }
+  body.beagu-page-report #reportSurvey .report-sections .question-card,
+  body.beagu-page-report #reportSurvey .report-sections .question-block {
+    min-width:0;
+    box-sizing:border-box;
+  }
+  body.beagu-page-report #reportSurvey #categoryNav {
+    flex-wrap:wrap;
+    overflow:visible;
+    gap:8px;
+  }
+  body.beagu-page-report #schoolAiTools .beagu-ai-shortcuts {
+    gap:12px;
+  }
+  body.beagu-page-report #mainContent > #reportDataFlag {
+    max-width:100%;
+  }
+}
+/* At very wide viewports, cards can breathe without adding empty global margins. */
+@media(min-width:1490px) {
+  body:is(.beagu-page-search,.beagu-page-lv1) .beagu-region-desktop-workspace > #results {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media (min-width:1100px) and (max-width:1240px) {
+  body.beagu-page-challenge main#main-content > #challengeProtected:not([hidden]) {
+    grid-template-columns:minmax(0,480px) minmax(0,1fr);
+  }
+  body.beagu-page-report #mainContent #reportHistory {
+    grid-template-columns:minmax(240px,280px) minmax(0,1fr);
+  }
+}
+@media (min-width:1100px) and (max-height:720px) {
+  body.beagu-page-compare main.shell > .compare-search-only,
+  body.beagu-page-report #reportHistory > .beagu-report-history-controls {
+    position:static;
+  }
+}
