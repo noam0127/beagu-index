@@ -5379,6 +5379,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 241,
+      "version": "v1.34.40",
+      "name": "미리보기처럼 읽는 코트",
+      "scope": "미리보기처럼 읽는 코트 · PC 챌린지 상단 배너 · 학교 상세 제목과 조사 버튼 가로 배치 및 1320px 이상 문항 2열 · AI 학교 비교 영역 정돈 · 기존 모바일·통합 검색·인증·자료 보호 유지",
+      "scope_type": "desktop-layout-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-desktop-preview-v13440-311106b",
+      "baseline_sha": "311106b782d7cb7e3412ab1805e55b9134613eab",
+      "dependencies": [
+        "v1.34.39"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
