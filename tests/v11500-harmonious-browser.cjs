@@ -594,11 +594,38 @@ const server=http.createServer((req,res)=>{
       strictAssert.equal(await p.locator('#tierSelector button').count(),3,'locked and authorized access buttons retained');
      }
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
+     if(await p.locator('#reportYearPlotNote').count()){
+      const chart=await p.locator('#yearGrid').evaluate(grid=>{
+       const wide=matchMedia('(min-width:769px) and (hover:hover) and (pointer:fine)').matches;
+       const parent=grid.closest('#reportHistory').getBoundingClientRect();
+       const buttons=[...grid.querySelectorAll('.year-card')].map(b=>{
+        const rect=b.getBoundingClientRect(),style=getComputedStyle(b),plot=b.querySelector('.report-year-plot'),fill=plot?.querySelector('.report-year-fill');
+        const plotHeight=plot?.clientHeight||0,fillHeight=fill?.getBoundingClientRect().height||0;
+        return {year:b.dataset.year,state:b.dataset.yearPlotState,visible:style.display!=='none',transform:style.transform,within:rect.left>=parent.left-2&&rect.right<=parent.right+2,plotVisible:plot&&getComputedStyle(plot).display!=='none',plotHeight,fillHeight,value:fill?parseFloat(fill.style.height):null};
+       });
+       return {wide,buttons,arrowVisible:[...grid.parentNode.querySelectorAll(':scope > .beagu-rotary-arrow')].some(b=>getComputedStyle(b).display!=='none'),noteVisible:getComputedStyle(document.getElementById('reportYearPlotNote')).display!=='none'};
+      });
+      const visible=chart.buttons.filter(b=>b.visible);
+      strictAssert.equal(visible.length,chart.wide?4:3,'desktop shows all four years; touch keeps three rotary slots');
+      strictAssert.equal(chart.noteVisible,chart.wide,'chart interpretation note only on desktop');
+      strictAssert.ok(visible.every(b=>b.within),'year buttons stay within report panel');
+      if(chart.wide){
+       strictAssert.equal(chart.arrowVisible,false,'desktop graph itself is the selector');
+       strictAssert.ok(visible.every(b=>b.transform==='none'&&b.plotVisible&&b.plotHeight>0),'flat desktop bars on equal axes');
+       strictAssert.equal(new Set(visible.map(b=>b.plotHeight)).size,1);
+       strictAssert.ok(visible.some(b=>b.value!==null),'actual approved percentile bars');
+       for(const b of visible){
+        if(b.state==='unavailable')strictAssert.equal(b.value,null,'missing values have no bar');
+        else strictAssert.ok(b.value>=0&&b.value<=100&&Math.abs(b.fillHeight/b.plotHeight*100-b.value)<2,'bar height reflects exact gated percentile '+b.year);
+       }
+      }else strictAssert.ok(visible.every(b=>!b.plotVisible),'touch retains compact year cards without duplicate graph');
+     }
      await chooseYearControl(p.locator('#yearGrid'),tabs.first());await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
      await chooseYearControl(p.locator('#yearGrid'),tabs.nth(2));
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
      strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
+     strictAssert.equal(new URL(p.url()).searchParams.get('year'),'2025','chart selection uses existing URL routing');
      await chooseYearControl(p.locator('#yearGrid'),tabs.nth(3));
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false,'2026 lock notice');
@@ -610,6 +637,7 @@ const server=http.createServer((req,res)=>{
        await p.locator('#reportDetailJumps a[href="#reportSchoolBasics"]').click();
        await p.locator('#tier0').click();
        strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'downgrade clears protected values');
+       strictAssert.equal(await p.locator('#yearGrid .report-year-fill').count(),0,'downgrade clears year plot data from DOM');
        holdReference=true;
        const requested=p.waitForRequest(request=>request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.includeSeptemberParticipation2023===true);
        await p.locator('#tier2').click();await requested;
