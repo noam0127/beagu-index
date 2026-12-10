@@ -37,7 +37,14 @@ console.log('PASS region exploration model: '+n+' checks');
 const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const ui=read('js/region-personal-feed-v1.js'),css=read('styles/region-personal-feed-v1.css');
 check(!/leaderIndex|public-region-leaders|교육감|교육장/.test(ui),'no personal names');
-check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
+const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
+if(mergedDiscovery){
+ check(JSON.stringify(M.cardContent('office'))===JSON.stringify({slogan:false,analysis:true}),'office only reviewed analysis');
+ check(JSON.stringify(M.cardContent('province'))===JSON.stringify({slogan:true,analysis:true}),'province reviewed slogan and analysis');
+ check(JSON.stringify(M.cardContent('national'))===JSON.stringify({slogan:false,analysis:false}),'national has no invented local story');
+ check(ui.includes('배구지수 분석')&&ui.includes('BeaguRegionStrengths177?.lookup')&&ui.includes('BeaguRegionalStories?.headline')&&ui.includes('BeaguRegionExplore?.mottoFor'),'both reviewed story sources and approved motto registry');
+ check(ui.includes("text!==r.region+'의 교직문화 이야기'")&&ui.includes('feature.remove()'),'no fabricated analysis when editorial source is missing');
+}else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes("['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes('analysisRows(data.profiles,r,level)'),'click recommendation and real analysis');
@@ -58,7 +65,7 @@ check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minma
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
-check(ui.includes("if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
+check(ui.includes(mergedDiscovery?"if(!host||!h||(!home&&(!panel||!region||!office))||doc.documentElement.dataset.homeSearchEmbed==='1')return;":"if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
 check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
@@ -91,7 +98,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region31a'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v='+(mergedDiscovery?'20261210-dev0694-r5':'20261210-region31a')),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
