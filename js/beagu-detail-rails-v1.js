@@ -1,4 +1,4 @@
-/* School detail rails: existing clicks remain the only selection path. */
+/* Detail and home recommendation rails: existing clicks remain the only selection path. */
 (function(){
  'use strict';
  const mounted=new WeakMap();
@@ -36,11 +36,11 @@
  function mount(group){
   if(!group||mounted.has(group))return;
   const kind=group.dataset.detailRail;
-  if(kind!=='navigation'&&kind!=='filter')return;
+  if(kind!=='navigation'&&kind!=='filter'&&kind!=='feed')return;
   const items=()=>[...group.children].filter(el=>!el.hidden&&!el.disabled&&el.matches('a[href],button'));
   const active=list=>Math.max(0,list.findIndex(el=>el.getAttribute(kind==='navigation'?'aria-expanded':'aria-pressed')==='true'));
   const media=kind==='navigation'&&typeof window!=='undefined'?window.matchMedia?.('(max-width:768px)'):null;
-  const rotary=()=>!!media?.matches;
+  const rotary=()=>kind==='feed'||!!media?.matches;
   let lastStep=-Infinity,amount=0,lastWheel=-Infinity,lastDirection=0,drag=null,suppressUntil=0,rotaryKey='';
   const next=(direction,circular=false)=>{
    const list=items();const i=adjacent(list,active(list),direction,item=>isAutoAllowed(kind,item),circular);
@@ -60,7 +60,10 @@
   }
   function sync(){
    const list=items(),index=active(list),item=list[index];
-   if(!item)return;
+   if(!item){
+    if(kind==='feed'){drag=null;rotaryKey='';group.style?.removeProperty('--beagu-detail-drag');delete group.dataset.detailRotary;delete group.dataset.detailCount;}
+    return;
+   }
    if(rotary()){
     const positions=rotaryPositions(list.length,index);
     const key=list.map(x=>x.hash||x.textContent).join('|')+':'+index;
@@ -83,7 +86,7 @@
    if(!Number.isFinite(delta)||!delta)return;
    const now=performance.now(),direction=Math.sign(delta);
    const fresh=now-lastWheel>gestureGap||direction!==lastDirection;
-   const target=next(direction);
+   const target=next(direction,kind==='feed');
    if(!e.cancelable)return;
    // Stop a short inertial tail at the end, then return wheel input to the page.
    // A new deliberate gesture or a reversed direction is never held by this guard.
@@ -113,7 +116,7 @@
   group.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||drag)return;
    // A deliberate new mouse/touch press is not a synthesized post-drag click.
-   suppressUntil=0;if(e.pointerType==='mouse')return;
+   suppressUntil=0;if(e.pointerType==='mouse'&&kind!=='feed')return;
    drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
   });
   group.addEventListener('pointermove',e=>{
@@ -137,6 +140,7 @@
    const dx=e.clientX-d.x,dy=e.clientY-d.y;
    if(!cancel&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.2)activate(next(dx<0?1:-1,rotary()));
   }
+  group.addEventListener('pointerleave',e=>{if(kind==='feed'&&drag&&drag.id===e.pointerId&&!drag.horizontal)drag=null;});
   group.addEventListener('pointerup',e=>finish(e,false));
   group.addEventListener('pointercancel',e=>finish(e,true));
   group.addEventListener('lostpointercapture',e=>{if(e.target===group)finish(e,true);});

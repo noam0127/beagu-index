@@ -106,16 +106,16 @@ assert.equal(flow.isAutoAllowed('filter',b),true);
 assert.equal(flow.isAutoAllowed('navigation',{...b,dataset:{locked:'false'}}),true);
 assert.equal(flow.wheelDelta({deltaMode:1,deltaX:0,deltaY:-3}),-48);
 assert.equal(flow.wheelDelta({deltaMode:0,deltaX:75,deltaY:12}),75);
-function exerciseDetailRail(source,mobile=false){
+function exerciseDetailRail(source,mobile=false,kind='navigation'){
  let time=1000,active=0,calls=[],capture=null;
- const group={dataset:{detailRail:'navigation'},children:[],clientWidth:180,scrollWidth:340,scrollLeft:0,handlers:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},
+ const group={dataset:{detailRail:kind},children:[],clientWidth:180,scrollWidth:340,scrollLeft:0,handlers:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},
   addEventListener(type,fn){(this.handlers[type]??=[]).push(fn)},
   getBoundingClientRect(){return {left:0,width:180}},
   scrollTo(o){this.scrollLeft=o.left},
   setPointerCapture(id){capture=id},hasPointerCapture(id){return capture===id},releasePointerCapture(){capture=null}
  };
  const links=[a,b,c,d].map((x,i)=>({...x,hidden:false,disabled:false,matches:()=>true,
-  getAttribute:k=>k==='aria-expanded'?String(active===i):null,
+  getAttribute:k=>k===(kind==='navigation'?'aria-expanded':'aria-pressed')?String(active===i):null,
   getBoundingClientRect:()=>({left:85*i-group.scrollLeft,width:85}),
   click(){calls.push(i);active=i},focus(){}
  }));
@@ -123,6 +123,14 @@ function exerciseDetailRail(source,mobile=false){
  const m={exports:{}};new Function('module','performance','window',source)(m,{now:()=>time},{matchMedia:()=>({matches:mobile,addEventListener(){}})});
  m.exports.mount(group);m.exports.mount(group);
  const emit=(type,opts={})=>{let prevented=false;const e={target:group,detail:1,deltaX:0,deltaY:0,deltaMode:0,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:150,clientY:100,preventDefault(){prevented=true},stopImmediatePropagation(){},...opts};for(const fn of group.handlers[type]||[])fn(e);return prevented};
+ if(kind==='feed'){
+  assert.equal(group.dataset.detailRotary,'true');assert.equal(links[0].dataset.detailPosition,'center');assert.equal(links[3].dataset.detailPosition,'previous');
+  emit('wheel',{deltaY:-120});assert.equal(active,3,'desktop feed wheel wraps backward');time+=500;emit('wheel',{deltaY:120});assert.equal(active,0,'desktop feed wheel wraps forward');
+  emit('pointerdown',{pointerType:'mouse'});emit('pointermove',{pointerType:'mouse',clientX:70});emit('pointerup',{pointerType:'mouse',clientX:65});assert.equal(active,1,'home desktop mouse drag selects');assert.equal(emit('click'),true,'drag ghost click suppressed');
+  emit('pointerdown');emit('pointermove',{clientX:220});emit('pointerup',{clientX:225});assert.equal(active,0,'touch drag selects');
+  emit('keydown',{key:'ArrowLeft',target:links[0]});assert.equal(active,3,'keyboard wraps');
+  group.children=[];m.exports.sync(group);assert.equal(group.dataset.detailRotary,undefined,'empty feed clears rotary state');group.children=links;active=0;m.exports.sync(group);assert.equal(group.dataset.detailRotary,'true');assert.equal(links[0].dataset.detailPosition,'center');return;
+ }
  if(mobile){
   assert.equal(group.dataset.detailRotary,'true');assert.equal(links[0].dataset.detailPosition,'center');assert.equal(links[3].dataset.detailPosition,'previous');
   emit('pointerdown');emit('pointermove',{clientX:220});assert.ok(group.style['--beagu-detail-drag']);emit('pointerup',{clientX:225});assert.equal(active,3,'right drag wraps basics to last');assert.equal(links[3].dataset.detailPosition,'center');assert.equal(group.style['--beagu-detail-drag'],undefined);
@@ -148,6 +156,7 @@ function exerciseDetailRail(source,mobile=false){
 }
 exerciseDetailRail(flowSource);
 exerciseDetailRail(flowSource,true);
+exerciseDetailRail(flowSource,false,'feed');
 console.log('PASS detail rails: wheel, touch, keyboard, locked skip, boundary release and duplicate suppression');
 
 // Restore only server-verified access, coalesce concurrent checks and reject

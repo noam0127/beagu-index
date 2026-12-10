@@ -15,11 +15,27 @@ let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,acti
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
 function assets(){if(!assetPromise)assetPromise=Promise.all([json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
 function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
-function setFilters(){const list=[['all','전체'],['region','관심 지역'],['size','규모'],...(host.dataset.feedHideName==='true'?[]:[['name','이름']]),...(level>=1?[['culture','교직문화']]:[]),['explore','새로운 발견']];if(!list.some(x=>x[0]===filter))filter='all';filters.replaceChildren();for(const [key,label] of list){const b=node('button','',label);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.addEventListener('click',()=>{filter=key;setFilters();resetCards();});filters.append(b);}}
+function syncFeedRail(){if(filters.dataset.detailRail==='feed'){root.BeaguDetailRails?.mount(filters);root.BeaguDetailRails?.sync(filters);}}
+function setFilters(){
+ const home=filters.dataset.detailRail==='feed';
+ const list=[['all',home?'추천':'전체'],['region','관심 지역'],['size','규모'],...(host.dataset.feedHideName==='true'?[]:[['name','이름']]),...(level>=1?[['culture','교직문화']]:[]),['explore','새로운 발견']];
+ if(!list.some(x=>x[0]===filter))filter='all';
+ // Keep the focused button on selection; rebuild only when level changes the available filters.
+ const current=[...filters.children];
+ if(current.length!==list.length||list.some(([key,label],i)=>current[i]?.dataset.feedFilter!==key||current[i]?.textContent!==label)){
+  filters.replaceChildren();
+  for(const [key,label] of list){
+   const b=node('button','',label);b.type='button';b.dataset.feedFilter=key;
+   b.addEventListener('click',()=>{if(filter===key)return;filter=key;setFilters();resetCards();});filters.append(b);
+  }
+ }
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(filter===b.dataset.feedFilter));
+ syncFeedRail();
+}
 function stopObserving(){io?.unobserve(sentinel);if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
 function armObserver(){stopObserving();if(!io||more.hidden||busy||queued>=2||!currentInput||!visible())return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&visible())io.observe(sentinel);});}
 function stopBatches(){paintSerial++;batchController?.abort();batchController=null;batchTail=Promise.resolve();queued=0;more.disabled=false;}
-function clearProtected(){serial++;controller?.abort();controller=null;stopObserving();stopBatches();activeToken='';activeEdition=null;protectedNotice='';level=0;rows=[];filtered=[];cursor=0;seen.clear();grid.replaceChildren();filters.replaceChildren();more.hidden=true;busy=false;currentInput=null;}
+function clearProtected(){serial++;controller?.abort();controller=null;stopObserving();stopBatches();activeToken='';activeEdition=null;protectedNotice='';level=0;rows=[];filtered=[];cursor=0;seen.clear();grid.replaceChildren();filters.replaceChildren();syncFeedRail();more.hidden=true;busy=false;currentInput=null;}
 // Use the same public/verified school card factory as the ordinary home search.
 function card(row){
  const canonical=root.BeaguSchoolSearchCard,profile=currentInput.basics.get(row.id);
