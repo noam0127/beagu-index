@@ -51,6 +51,7 @@ function paint(){
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
  heading.textContent=p.query?'검색 결과':'다른 학교 살펴보기';
  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.discoveryMode===mode));
+ root.BeaguDetailRails?.sync(toolbar);
  if(key!==lastState){lastState=key;root.dispatchEvent(new CustomEvent('beagu:unified-state',{detail:p}));}
  return p;
 }

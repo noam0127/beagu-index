@@ -477,6 +477,7 @@ const server=http.createServer((req,res)=>{
      }
     await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
    const jumps=page.locator('#reportDetailJumps');
+   await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
    const guided=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.24.00')>=0;
    if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
     const geometry=await page.locator('.beagu-report-sticky-group').evaluate(el=>({position:getComputedStyle(el).position,display:getComputedStyle(el).display,hero:el.firstElementChild.id,nav:el.lastElementChild.id}));
@@ -505,6 +506,17 @@ const server=http.createServer((req,res)=>{
     strictAssert.ok(await jumps.evaluate(el=>{const css=getComputedStyle(el),links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return css.display==='flex'&&css.flexWrap==='nowrap'&&links.every(a=>getComputedStyle(a).whiteSpace==='nowrap')&&Math.max(...tops)-Math.min(...tops)<2;}),'navigation stays on one row, with horizontal overflow only');
     if(expectedJumps.includes('#reportSimilarSchools')){
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
+     if(width<=768){
+      await page.waitForFunction(()=>document.querySelector('#reportDetailJumps')?.dataset.detailRotary==='true');
+      strictAssert.equal(await jumps.locator('a[aria-expanded="true"]').getAttribute('data-detail-position'),'center');
+      const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
+      await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='people');
+      strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('data-detail-position'),'center');
+      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false);
+      await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
+      await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
+     }
      await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
      await jumps.hover();await page.mouse.wheel(0,120);
      await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');

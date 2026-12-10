@@ -200,3 +200,14 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.region-f
   }
   body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] .glory-header-meta {justify-content:flex-start!important;}
 }
+
+/* Home-only rotary menus; keep type and ranking semantics. */
+body.beagu-minimal-home #beaguUnifiedToolbar[data-detail-rotary="true"],body.beagu-minimal-home #beaguUnifiedSubfilters [data-feed-filters][data-detail-rotary="true"]{width:min(100%,500px);box-sizing:border-box;gap:4px;scrollbar-width:none;touch-action:pan-y;user-select:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]::-webkit-scrollbar{display:none}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position]{flex:0 0 calc((100% - 8px)*.30)!important;min-width:0!important;padding-inline:4px!important;opacity:.78;transform:translateX(var(--beagu-detail-drag,0px));touch-action:pan-y;white-space:nowrap}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position="previous"]{order:0}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position="center"]{order:1;flex-basis:calc((100% - 8px)*.40)!important;opacity:1}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position="next"]{order:2}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position="far"]{order:3}
+body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"][data-detail-count="2"]>button,body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"][data-detail-count="1"]>button{flex:1 1 0!important}
+@media(prefers-reduced-motion:reduce){body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position]{transform:none;transition:none}}

@@ -31,10 +31,12 @@ for (const word of ['fetch(', 'localStorage', 'sessionStorage', 'supabaseClient'
 assert.match(source, /el\.closest\('\[hidden\], \[inert\], \[aria-hidden="true"\]'\)/);
 assert.match(source, /getComputedStyle\(el\)\.visibility === 'visible'/);
 assert.match(source, /if \(!visible\(item\.el\)\)/);
-assert.match(source, /if \(!visible\(root\)\)/);
+assert.match(source, /if \(!visible\(root\) \|\|/);
 assert.match(source, /document\.getElementById\('sections'\)/);
 assert.match(source, /observer\.observe\(groups, \{childList: true, subtree: true, attributes: true/);
 assert.match(source, /data-report-panel/);
+assert.ok(source.includes("(root.dataset.reportPanel || 'basics') === 'basics'"),'school basics guide suppressed at every width');
+assert.match(source,/page === 'school-report.html' &&\s*\(root.dataset.reportPanel \|\| 'basics'\) === 'basics'/,'participation statistics unaffected');
 assert.match(source, /observer\.observe\(reportHeading, \{childList: true, characterData: true, subtree: true\}\)/);
 assert.match(source, /new ResizeObserver\(scheduleRefresh\)/);
 assert.match(source, /topics = \[\];\s*list\.replaceChildren\(\);\s*rail\.hidden = true/);

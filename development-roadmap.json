@@ -5448,6 +5448,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 244,
+      "version": "v1.34.43",
+      "name": "돌아가는 메뉴",
+      "scope": "돌아가는 메뉴 · 홈 전체/학교/지역 회전형 선택 및 학교 추천 이름 태그 삭제·추천 표기 · 모바일 상세 4탭 회전 · 기본정보 우측 안내 삭제 · 기존 통합 검색·카드·권한 보존",
+      "scope_type": "detail-home-rotary",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-detail-home-rotary-v13443-0964fa5",
+      "baseline_sha": "0964fa5e7cf977d5704a2784110fe3ac1883c3ba",
+      "dependencies": [
+        "v1.34.42"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
