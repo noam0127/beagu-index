@@ -156,16 +156,22 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   assert.ok(!f.state.approvedSummary['2025'].some(x=>x.value==='999'),'superseded edited history cannot append stale values');
 }
 {
-  const part=yearSelectionSource+'\n'+html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'));
-  const held=deferred(),nodes=new Map(),state={reportSerial:0,demo:false,publicParticipationByYear:{}};
-  const node=()=>({dataset:{},replaceChildren(){},append(){},querySelector:()=>({remove(){},textContent:''})});
+  // Exercise the real selection and facilities renderer with delayed public profiles.
+  const facilityStart=html.indexOf('  function renderSchoolFacilities(){'),facilityEnd=html.indexOf('  function render(){',facilityStart);
+  assert.ok(facilityStart>=0&&facilityEnd>facilityStart);
+  const part=yearSelectionSource+'\n'+html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'))+'\n'+html.slice(facilityStart,facilityEnd);
+  const held=deferred(),nodes=new Map(),profiles=[],state={reportSerial:0,demo:false,publicParticipationByYear:{}};
+  const node=(tag='div')=>({tag,dataset:{},children:[],attrs:{},replaceChildren(...children){this.children=children;},append(...children){this.children.push(...children);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},querySelector:()=>({remove(){},textContent:''})});
   const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
-    $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null},
-    window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load:async()=>({})}},
-    clearHonorMembership(){},tierUI(){},render(){},publicYearDB(){},num:x=>x==null?null:Number(x),
+    $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null,createElement:node},
+    window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load(ids){const p=deferred();profiles.push({id:ids[0],...p});return p.promise;}}},
+    clearHonorMembership(){},tierUI(){},render(){ctx.renderSchoolFacilities();},remembered:()=>'',publicYearDB(){},num:x=>x==null?null:Number(x),
     buildYears:()=>Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{}}])),
     client:()=>({from:()=>({select(){return this;},eq(){return this;},maybeSingle:()=>held.promise})})});
+  vm.runInContext(readFileSync(new URL('../js/school-facilities-v11126.js',import.meta.url),'utf8'),ctx);
   vm.runInContext(part,ctx);
+  const flush=()=>new Promise(r=>setImmediate(r));
+  const scaleIds=()=>Array.from(nodes.get('reportFacilities').children.flatMap(section=>section.children.filter(x=>x.tag==='ul').flatMap(grid=>grid.children.map(tile=>tile.dataset.facilityKey))));
   const oldLookup=ctx.selectSchoolById(id);
   ctx.showSchool({school_id:'7761039',school_name:'new'},ctx.buildYears());
   held.resolve({data:{school_id:id,school_name:'old'},error:null});await oldLookup;
@@ -173,6 +179,18 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   ctx.location.search='?school_id='+id+'&year=2024';
   ctx.showSchool({school_id:id,school_name:'explicit year'},ctx.buildYears());
   assert.equal(state.selected,2024);assert.equal(state.selectedExplicit,true,'a valid year URL remains explicit across school initialization');
+  assert.equal(profiles.length,2);
+  profiles[1].resolve({[id]:{source_year:2026,student_count:800}});await flush();
+  assert.deepEqual(scaleIds(),['large'],'the current public profile is rendered by the actual school scale component');
+  profiles[0].resolve({'7761039':{source_year:2026,student_count:60}});await flush();
+  assert.equal(state.facilityProfile.student_count,800,'stale public profile cannot replace the newly selected school');
+  assert.deepEqual(scaleIds(),['large'],'late profile never changes the visible school badge');
+  ctx.showSchool({school_id:'7761040',school_name:'third'},ctx.buildYears());
+  assert.equal(state.facilityProfile,null,'school switch clears previous profile immediately');
+  assert.deepEqual(scaleIds(),[],'school switch clears old badge before network returns');
+  profiles[2].reject(Error('injected public profile error'));await flush();
+  assert.equal(state.facilityProfile,null);
+  assert.equal(nodes.get('reportFacilities').hidden,true,'failed public profile never fabricates small school');
 }
 // Run the actual default-year selector with record-only schools and late assets.
 {
