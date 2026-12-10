@@ -1,6 +1,7 @@
 // Staged server boundary. Not registered or enabled. No actual DB adapter.
 
 import { readTradeoffs } from "../../../lib/school-worldcup-tradeoffs-v1.mjs";
+import { readPhotoKey } from "../../../lib/school-worldcup-photo-v1.mjs";
 
 function createWorldCupRandom(cryptoImpl){
   if(typeof cryptoImpl?.getRandomValues!=="function")throw Error("SECURE_RANDOM_UNAVAILABLE");
@@ -29,7 +30,7 @@ function createWorldCupActionHandler({enabled,service,hashSession}){
     if(!x||!key(x.id)||!label(x.name,48)||!label(x.culture,160))invalid();
     const out={id:x.id,name:x.name.trim(),culture:x.culture.trim()};
     for(const k of ["work","life"]){if(x[k]==null||x[k]==="")out[k]=null;else{if(!label(x[k],160))invalid();out[k]=x[k].trim()}}
-    return {...out,...readTradeoffs(x,invalid)};
+    return {...out,...readTradeoffs(x,invalid),photoKey:readPhotoKey(x,invalid)};
   }
   function publicView(v){
     if(v?.status==="unavailable")return {status:"unavailable"};

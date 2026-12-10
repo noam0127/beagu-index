@@ -17,6 +17,22 @@ BEGIN
   END;
   INSERT INTO beagu_private.worldcup_types_v1(version,type_id,name,culture)
     SELECT v,'t'||i,'fixture '||i,'synthetic' FROM generate_series(1,64) i;
+  UPDATE beagu_private.worldcup_types_v1 SET strength_codes=ARRAY['small_classes'],concern_codes=ARRAY['rat_sightings','snake_sightings','water_leaks'],photo_key=repeat('a',64) WHERE version=v AND type_id='t1';
+  BEGIN
+    UPDATE beagu_private.worldcup_types_v1 SET concern_codes=ARRAY['rat_sightings','water_leaks','rat_sightings'] WHERE version=v AND type_id='t1';
+    RAISE EXCEPTION 'TEST duplicate concern accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE beagu_private.worldcup_types_v1 SET strength_codes=ARRAY['small_classes','small_classes'] WHERE version=v AND type_id='t1';
+    RAISE EXCEPTION 'TEST duplicate strength accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    UPDATE beagu_private.worldcup_types_v1 SET photo_key='https://example.invalid/a.webp' WHERE version=v AND type_id='t1';
+    RAISE EXCEPTION 'TEST external photo URL accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
   INSERT INTO beagu_private.worldcup_members_v1(version,type_id,school_id)
     SELECT v,'t'||i,'Z'||lpad(i::text,6,'0') FROM generate_series(1,64) i;
   INSERT INTO beagu_private.worldcup_members_v1 VALUES(v,'t1','Z000101'),(v,'t1','Z000102');
@@ -29,6 +45,12 @@ BEGIN
   BEGIN
     UPDATE beagu_private.worldcup_types_v1 SET name='edited' WHERE version=v AND type_id='t1';
     RAISE EXCEPTION 'TEST approved content edited';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM<>'WORLD_CUP_CATALOG_IMMUTABLE' THEN RAISE; END IF;
+  END;
+  BEGIN
+    UPDATE beagu_private.worldcup_types_v1 SET photo_key=repeat('b',64) WHERE version=v AND type_id='t1';
+    RAISE EXCEPTION 'TEST approved photo edited';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM<>'WORLD_CUP_CATALOG_IMMUTABLE' THEN RAISE; END IF;
   END;

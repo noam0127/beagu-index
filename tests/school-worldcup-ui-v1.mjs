@@ -6,7 +6,7 @@ async function runUITests(){
   const eq=(a,b,label)=>assert(JSON.stringify(a)===JSON.stringify(b),label);
   const throws=(fn)=>{try{fn()}catch(e){assert(e.message==="INVALID_WORLD_CUP_VIEW","malformed view rejected");return}throw Error("expected malformed view rejection")};
   const card=(id,name)=>({id,name,culture:"합성 문화",work:"합성 환경",life:null});
-  const cards=[{...card("type-a","가상 유형 A"),strengthCodes:["small_classes"],concernCodes:["rat_sightings","snake_sightings","water_leaks"]},card("type-b","가상 유형 B")];
+  const cards=[{...card("type-a","가상 유형 A"),strengthCodes:["small_classes"],concernCodes:["rat_sightings","snake_sightings","water_leaks"],photoKey:"a".repeat(64)},card("type-b","가상 유형 B")];
   const base={catalogStatus:"approved",catalogSize:64,gameId:"game-1",snapshotVersion:"catalog-1"};
   const playing=(completedMatches=0,extra={})=>({...base,status:"playing",completedMatches,cards,...extra});
   const complete=(rewardStatus="awarded",extra={})=>({...base,status:"complete",completedMatches:63,winner:cards[0],rewardStatus,awardedSchools:24,...extra});
@@ -18,6 +18,9 @@ async function runUITests(){
   assert(Object.isFrozen(p)&&Object.isFrozen(p.cards)&&Object.isFrozen(p.cards[0]),"immutable presentation");
   eq(p.cards[0].concernCodes,["rat_sightings","snake_sightings","water_leaks"],"approved codes retained");
   assert(Object.isFrozen(p.cards[0].concernCodes),"immutable tradeoffs");
+  eq(p.cards[0].photoKey,"a".repeat(64),"approved photo reference");
+  eq(p.cards[1].photoKey,null,"no fabricated photo");
+  for(const photoKey of ["https://example.invalid/photo.webp","../private","//example.invalid/a","a".repeat(63),"A".repeat(64),"a".repeat(64)+"/x",{},123])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],photoKey},cards[1]]})));
   eq(p.cards[1].concernCodes,null,"missing not a zero incident claim");
   for(const concernCodes of [["raw private comment"],["rat_sightings","rat_sightings"],["rat_sightings","snake_sightings","water_leaks","pest_problems"],["small_classes"],"rat_sightings",["__proto__"],[null]])throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes},cards[1]]})));
   eq(parseWorldCupView({status:"unavailable",cards}).status,"unavailable","unavailable omits data");
@@ -43,6 +46,11 @@ async function runUITests(){
   await buttons(root)[0].click();eq(opens,1,"open once");eq(buttons(root).length,2,"two choices");
   assert(root.textContent.includes("자료 없음"),"missing not imputed");
   assert(root.textContent.includes("64강 · 1/32"),"round rendered");
+  const photos=all(root,x=>x.tagName==="img");eq(photos.length,1,"only catalog photo requested");
+  eq(photos[0].attributes.src,"/assets/school-worldcup/"+"a".repeat(64)+".webp","same origin content-addressed asset");
+  assert(photos[0].hidden,"photo hidden until loaded");photos[0].listeners.load();assert(!photos[0].hidden,"successful photo displayed");
+  photos[0].listeners.error();assert(photos[0].hidden&&root.textContent.includes("대표 이미지를 불러오지 못했습니다."),"photo error fallback");
+  assert(root.textContent.includes("유형 대표 이미지 · 예시"),"illustration label");
   for(const label of ["좋은 점","나쁜 점","쥐 출현","뱀 출현","천장·벽체 누수","확인된 자료 없음"])assert(root.textContent.includes(label),"tradeoff label "+label);
   assert(!root.textContent.includes("학교의 우열이 아니라 나에게 잘 맞는 근무환경을 선택합니다."),"deleted caption stays removed");
   const stale=buttons(root)[1];await buttons(root)[0].click();
@@ -58,6 +66,7 @@ async function runUITests(){
   await buttons(root)[0].click();assert(root.textContent.includes("지급 확인 중"),"no false payout");assert(!root.textContent.includes("24개 학교"),"unconfirmed count hidden");
   openResult=complete();await buttons(root)[0].click();assert(root.textContent.includes("24개 학교에 트로피가 지급되었습니다"),"confirmed payout only");
   assert(root.textContent.includes("천장·벽체 누수"),"winner tradeoffs retained");
+  eq(all(root,x=>x.tagName==="img").length,1,"winner image retained");
   eq(buttons(root).length,0,"no accidental replay");assert(root.textContent.includes("개인 포인트는 지급되지 않습니다"),"no personal reward");
   ui.setAccess(2,"epoch-5");assert(!root.textContent.includes("24개"),"new session clears result");
   openResult=playing();await buttons(root)[0].click();pickResult=playing(3);await buttons(root)[0].click();assert(root.textContent.includes("진행 상태를 확인하지 못했습니다"),"invalid transition fails closed");

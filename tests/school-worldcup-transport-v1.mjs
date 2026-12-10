@@ -8,7 +8,7 @@ async function runTransportTests(){
   async function reject(fn,code){try{await fn()}catch(e){ok(e.message===code,code+": "+e.message);return}throw Error("Expected "+code)}
   const a="a".repeat(64),b="b".repeat(64);
   let session={level:2,token:a,epoch:"e1"},calls=[],denied=0;
-  const card=id=>({id,name:"합성 유형",culture:"합성 문화",work:null,life:null,strengthCodes:["teacher_autonomy"],concernCodes:["water_leaks"],schoolIds:["PRIVATE"],rawAnswer:"PRIVATE"});
+  const card=id=>({id,name:"합성 유형",culture:"합성 문화",work:null,life:null,strengthCodes:["teacher_autonomy"],concernCodes:["water_leaks"],photoKey:"a".repeat(64),schoolIds:["PRIVATE"],rawAnswer:"PRIVATE"});
   const view={status:"playing",catalogStatus:"approved",catalogSize:64,gameId:"game-1",snapshotVersion:"v1",completedMatches:0,cards:[card("a"),card("b")],ownerKey:"PRIVATE"};
   const response=(status,body)=>({status,ok:status>=200&&status<300,json:async()=>body});
   let responder=()=>response(200,view);
@@ -26,6 +26,7 @@ async function runTransportTests(){
   ok(!JSON.stringify(first).includes("PRIVATE"),"only projected data");
   eq(parseWorldCupView(first).completedMatches,0,"compatible with UI parser");
   eq(parseWorldCupView(first).cards[0].concernCodes,["water_leaks"],"tradeoffs survive transport");
+  eq(parseWorldCupView(first).cards[0].photoKey,"a".repeat(64),"photo survives transport");
   const pick={gameId:"game-1",snapshotVersion:"v1",expectedMatch:0,typeId:"a"};
   responder=()=>response(200,{...view,completedMatches:1});
   eq((await t.choose(pick)).completedMatches,1,"next response");

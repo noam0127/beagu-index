@@ -8,7 +8,7 @@ async function runServiceTests(){
   const ids=Array.from({length:64},(_,i)=>"fixture-"+i);
   const catalog={status:"approved",version:"fixture-v1",types:ids.map((id,i)=>({id,name:"합성 유형 "+i,culture:"합성 문화",work:null,life:"합성 환경",schoolIds:["S"+String(i+1).padStart(6,"0")],rawAnswer:"NEVER_SEND"}))};
   catalog.types[0].schoolIds.push("S000101","S000102");
-  catalog.types[0].strengthCodes=["small_classes"];catalog.types[0].concernCodes=["rat_sightings","water_leaks"];
+  catalog.types[0].strengthCodes=["small_classes"];catalog.types[0].concernCodes=["rat_sightings","water_leaks"];catalog.types[0].photoKey="a".repeat(64);
   const clone=x=>JSON.parse(JSON.stringify(x));
   function fixture(){
     let data={catalog:clone(catalog),games:{},events:{},trophies:{}},queue=Promise.resolve(),count=0,mode=null;
@@ -45,6 +45,7 @@ async function runServiceTests(){
   const initial=await s.open("a");
   equal(initial.completedMatches,0,"starts at zero");equal(initial.cards.map(c=>c.id),ids.slice(0,2),"server draw");
   equal(initial.cards[0].concernCodes,["rat_sightings","water_leaks"],"approved tradeoffs");equal(initial.cards[1].strengthCodes,null,"unknown tradeoffs");
+  equal(initial.cards[0].photoKey,"a".repeat(64),"approved photo");equal(initial.cards[1].photoKey,null,"missing photo");
   ok(!JSON.stringify(initial).includes("schoolIds")&&!JSON.stringify(initial).includes("NEVER_SEND")&&!JSON.stringify(initial).includes("ownerKey"),"response allowlist");
   equal(await s.open("a"),initial,"resume same game");
   const second=await s.open("b");ok(initial.gameId!==second.gameId,"separate owner game");
@@ -91,6 +92,7 @@ async function runServiceTests(){
   const fewer=clone(catalog);fewer.types.pop();bad.setCatalog(fewer);await reject(()=>bad.service.open("a"),"INVALID_APPROVED_CATALOG");
   const invalid=clone(catalog);invalid.types[0].name="";bad.setCatalog(invalid);await reject(()=>bad.service.open("a"),"INVALID_APPROVED_CATALOG");
   const badTradeoff=clone(catalog);badTradeoff.types[0].concernCodes=["raw response"];bad.setCatalog(badTradeoff);await reject(()=>bad.service.open("a"),"INVALID_APPROVED_CATALOG");
+  const badPhoto=clone(catalog);badPhoto.types[0].photoKey="https://example.invalid/img";bad.setCatalog(badPhoto);await reject(()=>bad.service.open("a"),"INVALID_APPROVED_CATALOG");
   bad.setCatalog({...catalog,status:"draft"});equal(await bad.service.open("a"),{status:"unavailable"},"draft unavailable");
   const auth=fixture();const a=await auth.service.open("a");auth.actors.a=null;await reject(()=>auth.service.choose("a",pick(a)),"LEVEL2_REQUIRED");equal(auth.data.games["actor-a"].choices.length,0,"revocation blocks progression");
   return n;

@@ -9,6 +9,7 @@
 // raw free text, or private school metrics to this renderer.
 
 import { readTradeoffs, tradeoffLabels } from "../lib/school-worldcup-tradeoffs-v1.mjs";
+import { readPhotoKey, typePhotoPath } from "../lib/school-worldcup-photo-v1.mjs";
 
 function parseWorldCupView(raw){
   const bad=()=>{throw Error("INVALID_WORLD_CUP_VIEW")};
@@ -18,7 +19,7 @@ function parseWorldCupView(raw){
     if(!x||!key(x.id)||!label(x.name,48)||!label(x.culture,160))bad();
     const out={id:x.id,name:x.name.trim(),culture:x.culture.trim()};
     for(const k of ["work","life"]){if(x[k]===null||x[k]===undefined||x[k]==="")out[k]=null;else{if(!label(x[k],160))bad();out[k]=x[k].trim()}}
-    return Object.freeze({...out,...readTradeoffs(x,bad)});
+    return Object.freeze({...out,...readTradeoffs(x,bad),photoKey:readPhotoKey(x,bad)});
   };
   if(!raw||typeof raw!=="object")bad();
   if(raw.status==="unavailable")return Object.freeze({status:"unavailable"});
@@ -81,6 +82,25 @@ function mountSchoolWorldCup(root,transport){
     }
     return list;
   }
+  function photoPanel(c){
+    const figure=node("figure","wc2-photo");
+    const placeholder=node("div","wc2-photo-placeholder","대표 이미지 준비 중");
+    const path=typePhotoPath(c.photoKey);
+    if(!path){figure.append(placeholder);return figure}
+    const img=node("img","wc2-photo-img");
+    img.setAttribute("alt","");
+    img.setAttribute("width","400");img.setAttribute("height","300");
+    img.setAttribute("loading","eager");img.setAttribute("decoding","async");
+    img.setAttribute("referrerpolicy","no-referrer");
+    const media=node("div","wc2-photo-media");
+    media.append(placeholder,img);
+    img.hidden=true;
+    img.addEventListener("load",()=>{img.hidden=false;placeholder.hidden=true});
+    img.addEventListener("error",()=>{img.hidden=true;placeholder.hidden=false;placeholder.textContent="대표 이미지를 불러오지 못했습니다."});
+    figure.append(media,node("figcaption","wc2-photo-caption","유형 대표 이미지 · 예시"));
+    img.setAttribute("src",path);
+    return figure;
+  }
   function tradeoffList(c){
     const block=node("div","wc2-tradeoffs");
     for(const [field,title,kind] of [["strengthCodes","좋은 점","good"],["concernCodes","나쁜 점","bad"]]){
@@ -130,7 +150,7 @@ function mountSchoolWorldCup(root,transport){
       const grid=node("div","wc2-match");
       shown.cards.forEach((c,i)=>{
         const item=node("article","wc2-candidate");
-        item.append(node("span","wc2-option",i===0?"선택 A":"선택 B"),node("h3","wc2-name",c.name),tradeoffList(c),traitList(c));
+        item.append(node("span","wc2-option",i===0?"선택 A":"선택 B"),node("h3","wc2-name",c.name),photoPanel(c),tradeoffList(c),traitList(c));
         const b=btn("이 유형 선택",()=>choose(c.id,shown,shownAccess),"wc2-pick");
         b.setAttribute("aria-label",c.name+" 유형 선택");item.append(b);grid.append(item);
       });
@@ -138,7 +158,7 @@ function mountSchoolWorldCup(root,transport){
     }else if(phase==="complete"&&view?.status==="complete"){
       const v=view;title.textContent="내가 꿈꾸는 학교 유형";
       const result=node("div","wc2-result");
-      result.append(node("span","wc2-option","🏆 최종 선택"),node("h3","wc2-name",v.winner.name),tradeoffList(v.winner),traitList(v.winner));
+      result.append(node("span","wc2-option","🏆 최종 선택"),node("h3","wc2-name",v.winner.name),photoPanel(v.winner),tradeoffList(v.winner),traitList(v.winner));
       if(v.rewardStatus==="awarded"){
         message.textContent=v.awardedSchools.toLocaleString("ko-KR")+"개 학교에 트로피가 지급되었습니다.";
         result.append(node("strong","wc2-reward","학교마다 🏆 +1"));
