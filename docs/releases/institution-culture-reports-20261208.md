@@ -112,3 +112,10 @@
 - 기존 승인 백분위는 학교코드·연도 공개 조사기록과 대조하며, 승인 상태와 연도 기록이 충돌하거나 승인값이 유효하지 않으면 모든 보고서 생성 중단. 미승인 값은 어떤 비교집단에도 기여하지 않음. 기존 Lv0 학교 전체 공개 정책 및 최소 집단 조건 변경 없음. 최신 철회 확인 및 교차 공개물·과거 저장본 결합 공격 검증은 별도 선행조건.
 - 직전 SHA 30b6fa06e3c7286f1c27afa356bd7262088735ef의 공개 명부 6,369개교, 지원청 176곳, 공개 승인 백분위 파일 5,836행, 연도별 승인값 2,807/3,284/1,458개(2023/2024/2025; 학교×연도이며 사람 수 아님), 공개 기록 불일치 0. 원자료: data/public-lv0-percentiles-v1.2.json, data/public-2023-2025-school-records-v2.json, data/public-compare-school-directory-v1.json, data/public-school-basics-2026-v1.json의 직전 SHA 고정판. 분모: 해당 연도 승인 상태 학교코드 고유값; 산식: 학교코드·연도 일치 확인, 승인값 전수 확인. 함수 격리 비교 12,914건 기존 출력 동일; 합성 회귀 19/19(신규 9건 포함). 전체 보고서 재생성·공식 CI·실제 서버 미실시. 신규 조사 실측값 없음.
 - 운영 기준 55ee65724a30a6ebb242d846372f36b70494c40d의 공개 연구 및 승인 백분위·과거 기록 4파일 blob 일치. 신규 내부 승인 미확인 자료는 보류. 운영 배포·승인 요청·main 변경 금지, #501 HOLD.
+
+
+## 2026-12-10 공개 보고서 PDF 후보 파일 생성 도구 (개발 전용)
+- 기존 웹 하단 공개 Lv0 PDF 저장 유지. 검증된 stage의 단일 보고서 HTML을 Chromium으로 A4 PDF 파일 및 SHA-256 감사 영수증으로 변환하는 개발 CLI를 별도 추가. 신규 출력은 stage/checkout 밖에만 허용하며 정적 공개 URL·전체 자동 발행·인증용 PDF·운영 변경 없음.
+- 기관 키·레벨·공개 계약·index/stage/7개 공개 입력 해시 형식·생성기와 HTML/JSON 원본 일치·문단별 출처 검증, PDF 제목·기준일·출처·정정/참여 안내·페이지 정보 확인, 원본 재대조·덮어쓰기 거부. Chromium 기본 샌드박스 유지, 외부 변환 서비스 사용 없음. 원격 최신 철회 및 실제 인증을 대체하지 않음.
+- 사용: `node scripts/render-institution-report-pdf.mjs --candidate <검증된 stage 디렉터리> --key school/7832055 --out <저장소와 stage 외부의 신규 PDF 절대경로>` (Chromium, pdfinfo, pdftotext 필요).
+- 검증 {"generatedObjects":6564,"validatedPdfInputSamples":5,"checks":69,"actualPdfFiles":0,"syntheticCertificate":true,"syntheticStageAudit":true}. 공개 입력으로 전체 메모리 객체를 만들되 5개 기관 유형 입력 검증과 합성 렌더 결과 검증만 수행. 실제 PDF 파일 생성·공식 CI·운영 검증은 아직 미실시. 신규 조사 수치 0건. #501 HOLD/Draft 유지.
