@@ -23,6 +23,11 @@ check(M.filtered(q.ordered,'office','부산 동래').length===1,'query example')
 check(M.filtered(q.ordered,'province','강원 전체')[0].name==='강원 전체','province name and query');
 check(M.filtered(q.ordered,'national','전국').length===1,'one national card');
 check(M.queryScope('강원 전체','office')==='province'&&M.queryScope('전국','office')==='national','exact scope search');
+check(M.queryScope('강원','office')==='province'&&M.queryScope('부산','office')==='province','bare province automatically selects aggregate');
+check(M.queryScope('강원 강','province')==='office','continued typing switches to office');
+check(M.filtered(q.ordered,'province','강원')[0].name==='강원 전체','bare province aggregate');
+check(M.suggestions(q.ordered,'강')[0].name==='강원 전체'&&M.suggestions(q.ordered,'강').some(r=>r.name==='강원 · 강릉'),'prefix autocomplete includes province and office');
+check(M.suggestions(q.ordered,'동래').some(r=>r.name==='부산 · 동래'),'office substring autocomplete');
 const anchor=q.profiles.get(C.regionKey('강원','강원특별자치도강릉교육지원청'));
 check(M.similar(q.profiles,anchor,0).length===0,'Lv0 locked');
 check(M.similar(q.profiles,anchor,1).length===3,'Lv1 gets recommendations without manual search');
@@ -58,6 +63,7 @@ check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minma
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
+check(ui.includes("detailTab='schools'")&&ui.includes('basic.append(detailRail(r))'),'schools default and rail inside card');
 check(ui.includes("if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
 check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
@@ -91,7 +97,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region31a'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-tabs1'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
