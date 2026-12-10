@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.31",
-  "name": "나에게 다가오는 지역",
-  "summary": "나에게 다가오는 지역 · 교육지원청·교육청·전국 개인화 지역 피드 및 지역 특징 177개 · 2023~2025 역대 평균·순위 · 닮은 지역·지역분석 · 2026 지역 배구지수 제외 · 기존 공개 기본정보와 권한 보호 유지",
-  "branch": "release/central-region-feed-v13431-history-only",
+  "version": "v1.34.32",
+  "name": "곁에 있는 목차",
+  "summary": "곁에 있는 목차 · 학교 상세 및 참여통계 오른쪽 작은 글씨 안내스크롤 · 상자 없이 본문 위 고정 · 현재 주제 강조 및 클릭 이동 · 최신 상세탭 및 권한 보호 유지",
+  "branch": "release/central-section-rail-v13432",
   "baseline": {
-    "version": "v1.34.29",
-    "sha": "2dab42c16279d2004a87a202ccd2ce8e859b0986"
+    "version": "v1.34.31",
+    "sha": "19ce87e22de63f540f82c94bef7e99c63c593ec1"
   },
-  "scope_type": "regional-personal-feed",
+  "scope_type": "section-guide-rail",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
