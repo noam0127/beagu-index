@@ -96,13 +96,13 @@ function historical(){
 }
 async function verify(t,signal){
  if(!t||typeof root.BeaguVerifyLevelSession!=='function')return 0;
- try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==session())return 0;const v=await r.json();return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}
+ try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==session())return 0;const v=await r.json();if(signal.aborted||t!==session()||!Number.isFinite(Date.parse(v.expires_at))||Date.parse(v.expires_at)<=Date.now())return 0;return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}
 }
 function route(){return new URLSearchParams(root.location.hash.slice(1)).get('region-detail');}
 function routeTo(id,replace=false){const u=new URL(root.location.href);u.hash=id?'region-detail='+encodeURIComponent(id):'';root.history[replace?'replaceState':'pushState'](null,'',u);}
 function setView(kind){
  if(!visible()){delete doc.documentElement.dataset.regionFeedView;host.hidden=header.hidden=tail.hidden=aggregate.hidden=true;if(schoolRank)schoolRank.hidden=!panel.hidden;return;}
- doc.documentElement.dataset.regionFeedView=kind;host.hidden=kind!=='browse'&&kind!=='legacy';header.hidden=kind!=='detail'&&kind!=='aggregate';tail.hidden=header.hidden;aggregate.hidden=kind!=='aggregate';if(schoolRank)schoolRank.hidden=true;
+ doc.documentElement.dataset.regionFeedView=kind;host.hidden=kind!=='browse'&&kind!=='legacy';header.hidden=!['detail','aggregate','loading'].includes(kind);tail.hidden=kind!=='detail'&&kind!=='aggregate';aggregate.hidden=kind!=='aggregate';if(schoolRank)schoolRank.hidden=true;
  legacy.textContent=kind==='legacy'?'지역 카드 둘러보기':'기존 지역별 학교 검색';
 }
 function stop(){io?.unobserve(sentinel);if(frame!==null){root.cancelAnimationFrame(frame);frame=null;}}
@@ -115,13 +115,13 @@ function remember(){
 }
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
 function resetDetailState(id){if(knownRoute!==id){knownRoute=id;similarOpen=false;schoolPage=0;selected=null;}}
-function showBrowse(){resetDetailState(null);setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();}}
+function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();}}
 function goBack(){routeTo(null,true);restore=getPosition();legacyMode=false;showBrowse();}
 function selectRegion(r){
  if(!Array.from(region.options).some(o=>o.value===r.region))return;
  const current=r.id+'|'+session();
  if(selected===current&&region.value===r.region&&(office.value===(r.office||'')||office.disabled))return;
- selected=current;region.value=r.region;
+ selected=current;results.replaceChildren();resultCount.textContent='소속 학교 확인 중…';pager.hidden=true;region.value=r.region;
  if(r.office){region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,onSelected:()=>root.requestAnimationFrame(()=>{if(route()===r.id)header.scrollIntoView({block:'start',behavior:'auto'});})}}));}
  else region.dispatchEvent(new Event('change',{bubbles:true}));
 }
@@ -154,7 +154,6 @@ function card(r,interactive=true){
   feature.setAttribute('aria-label','배구지수가 발견한 지역의 특징: '+strength.text);
   a.append(feature);
  }
-
  const scores=node('div','region-feed-scores');
  scores.append(score('2026 평균 배구지수 백분위',null,null,null,r.kind,'집계 준비 중'),score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
  const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
@@ -194,7 +193,7 @@ function renderTail(r){
  const sim=section('닮은 지역',1);
  if(level<1)lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');
  else{
-  const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{similarOpen=!similarOpen;renderTail(r);});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
+  const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{similarOpen=!similarOpen;renderTail(r);tail.querySelector('.region-detail-similar-button')?.focus({preventScroll:true});});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
   if(similarOpen){const peers=similar(data.profiles,r,level);
    if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'전국은 하나의 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
    else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(node('small','',p.reason),card(p.region));list.append(wrap);}sim.append(list,node('p','region-detail-note','학교 규모 및 허용된 역대 지표에 기반한 탐색용 추천입니다.'));}
@@ -220,7 +219,7 @@ function renderRoute(){
 }
 async function refresh(){
  clearState();if(!visible()){setView('browse');return;}
- const id=route();resetDetailState(id);setView(id?'detail':legacyMode?'legacy':'browse');
+ const id=route();resetDetailState(id);setView(id?'loading':legacyMode?'legacy':'browse');
  if(id)header.replaceChildren(node('p','region-detail-note','지역 정보를 확인 중입니다…'));else status.textContent='추천을 준비하고 있어요…';
  const n=seq,ctl=new AbortController();controller=ctl;busy=true;
  const fail=msg=>{busy=false;if(route())header.replaceChildren(btn('region-feed-return','‹ 지역찾기로 돌아가기',goBack),node('p','region-detail-note',msg),btn('region-feed-return','다시 불러오기',()=>void refresh()));else{status.textContent=msg;more.hidden=false;more.textContent='다시 불러오기';}};

@@ -15,4 +15,5 @@ await p.evaluate(()=>document.querySelector('#officeSelect').dispatchEvent(new E
 assert.equal(await p.evaluate(()=>calls.filter(x=>x.name.includes('record')).length),1);
 await p.evaluate(()=>document.getElementById('regionPanel').hidden=true);await p.locator('#beaguInterest').waitFor({state:'visible'});assert.equal(await p.locator('#beaguRegionInterest').isVisible(),false);
 console.log('PASS dropdown pair only, programmatic event ignored, short region labels and mode-specific ranking');
+if(fs.existsSync('tests/region-feed-browser-v1.cjs'))await require('./region-feed-browser-v1.cjs')(b);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

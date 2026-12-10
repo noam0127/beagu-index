@@ -74,6 +74,8 @@ html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-
 @media(max-width:768px){.region-feed-grid,.region-detail-similar-grid,.region-detail-school-list{grid-template-columns:minmax(0,1fr)}.region-feed-score{padding:7px}.region-feed-grid .region-feed-card{contain-intrinsic-size:auto 360px}.region-feed-filters{gap:4px}.region-feed-search input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.region-feed-grid .region-feed-card{transition:none}}
 
+/* While a new region or permission is being verified, never show stale schools. */
+html[data-region-feed-view="loading"] #regionPanel,html[data-region-feed-view="loading"] #resultCount,html[data-region-feed-view="loading"] #results,html[data-region-feed-view="loading"] #pager{display:none!important}
 /* DEV-0648: concise, non-truncated evidence-based editorial observation. */
 .region-feed-strength{display:grid;gap:4px;align-content:start;margin:3px 0 5px;padding:12px 13px;border:1px solid #dbe5f2;border-radius:10px;background:#f8fafd;min-width:0}
 .region-feed-strength-label{font-size:11px;font-weight:750;line-height:1.4;color:#47638d}
