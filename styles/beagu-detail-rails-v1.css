@@ -29,7 +29,7 @@ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigat
 body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]{
  display:flex!important;flex-flow:row nowrap!important;align-items:stretch;justify-content:flex-start;
  box-sizing:border-box;gap:4px!important;width:min(100%,440px)!important;max-width:100%;min-width:0;
- padding:3px!important;margin:0 0 9px!important;overflow-x:auto;overflow-y:hidden;
+ padding:3px!important;margin:0 0 9px!important;overflow-x:auto!important;overflow-y:hidden!important;
  scrollbar-width:thin;scrollbar-color:#c5d4e9 transparent;scroll-snap-type:x proximity;
  scroll-padding-inline:3px;touch-action:pan-y;overscroll-behavior-x:contain;
  border:0!important;border-radius:10px;box-shadow:none!important;background:#f0f4f9!important;
