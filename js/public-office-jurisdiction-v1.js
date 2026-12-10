@@ -15,10 +15,13 @@ function createPublicOfficeIndex(snapshot, metrics) {
   const overlap=(a,b)=>(a.end_exclusive===null||b.start<a.end_exclusive)&&(b.end_exclusive===null||a.start<b.end_exclusive);
   const endWithin=(a,b)=>b.end_exclusive===null||a.end_exclusive!==null&&a.end_exclusive<=b.end_exclusive;
   const fail=code=>{throw Error(code);};
-  if(snapshot?.schema_version!==1||!date(snapshot.checked_through)||snapshot.scope!=="PILOT_PARTIAL"||!Array.isArray(snapshot.terms)||!Array.isArray(snapshot.affiliations)||!Array.isArray(snapshot.boundaries))fail("INVALID_OFFICE_SNAPSHOT");
+  // Public projection accepts only named fields. Unknown fields (including private contacts,
+  // credentials, responses or arbitrary payloads) fail closed instead of being copied into memory.
+  const fields=(x,allowed)=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).every(k=>allowed.includes(k));
+  if(!fields(snapshot,["schema_version","scope","checked_through","notes","terms","affiliations","boundaries","seat_scopes","observations"])||snapshot.notes!==undefined&&(!Array.isArray(snapshot.notes)||snapshot.notes.some(n=>typeof n!=="string"))||snapshot.seat_scopes!==undefined&&!Array.isArray(snapshot.seat_scopes)||snapshot.observations!==undefined&&!Array.isArray(snapshot.observations)||snapshot.schema_version!==1||!date(snapshot.checked_through)||snapshot.scope!=="PILOT_PARTIAL"||!Array.isArray(snapshot.terms)||!Array.isArray(snapshot.affiliations)||!Array.isArray(snapshot.boundaries))fail("INVALID_OFFICE_SNAPSHOT");
   const through=snapshot.checked_through,terms=new Map(),bySeat=new Map(),aff=new Map(),boundaries=new Map();
   for(const t of snapshot.terms){
-    if(!nonempty(t.id)||terms.has(t.id)||!nonempty(t.seat_id)||!allRoles.has(t.role)||!["INCUMBENT","ACTING","VACANT"].includes(t.occupancy)||(t.occupancy==="VACANT"?t.name!==null:!nonempty(t.name))||!nonempty(t.office_label)||!range(t)||t.start>through||!source(t.source)||!date(t.checked_at)||t.checked_at>through||t.checked_at<t.start||!(t.status==="OFFICIAL_VERIFIED"||t.status==="REPORTED_OFFICIAL_EVENT_VERIFIED"&&t.role==="superintendent"&&source(t.confirmation_source)))fail("INVALID_OFFICE_TERM");
+    if(!fields(t,["id","seat_id","role","name","office_label","start","end_exclusive","status","source","checked_at","occupancy","confirmation_source","authority_suspended_on","termination_event_on","transition_note"])||!nonempty(t.id)||terms.has(t.id)||!nonempty(t.seat_id)||!allRoles.has(t.role)||!["INCUMBENT","ACTING","VACANT"].includes(t.occupancy)||(t.occupancy==="VACANT"?t.name!==null:!nonempty(t.name))||!nonempty(t.office_label)||!range(t)||t.start>through||!source(t.source)||!date(t.checked_at)||t.checked_at>through||t.checked_at<t.start||!(t.status==="OFFICIAL_VERIFIED"||t.status==="REPORTED_OFFICIAL_EVENT_VERIFIED"&&t.role==="superintendent"&&source(t.confirmation_source)))fail("INVALID_OFFICE_TERM");
     if(t.transition_note!==undefined&&(t.role!=="superintendent"||!nonempty(t.transition_note)||t.transition_note.length>250))fail("INVALID_TRANSITION_NOTE");
     if(t.authority_suspended_on!==undefined||t.termination_event_on!==undefined){
       if(t.role!=="president"||t.occupancy!=="INCUMBENT"||!date(t.authority_suspended_on)||!date(t.termination_event_on)||t.authority_suspended_on<t.start||t.authority_suspended_on>t.termination_event_on||t.termination_event_on>t.checked_at||t.end_exclusive!==new Date(Date.parse(t.termination_event_on)+86400000).toISOString().slice(0,10))fail("INVALID_AUTHORITY_TRANSITION");
@@ -28,6 +31,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
     const copy=Object.freeze({...t});terms.set(t.id,copy);bySeat.set(t.seat_id,[...peers,copy]);
   }
   for(const a of snapshot.affiliations){
+    if(!fields(a,["term_id","party_id","party_label","start","end_exclusive","status","source","checked_at"]))fail("INVALID_PARTY_AFFILIATION");
     const t=terms.get(a.term_id);
     if(!t||t.occupancy!=="INCUMBENT"||!Object.hasOwn(roles,t.role)||!nonempty(a.party_id)||!nonempty(a.party_label)||!range(a)||a.start<t.start||!endWithin(a,t)||!date(a.checked_at)||a.checked_at>through||a.checked_at<a.start||!source(a.source)||a.status!=="OFFICIAL_MEMBERSHIP_VERIFIED")fail("INVALID_PARTY_AFFILIATION");
     const peers=aff.get(a.term_id)||[];
@@ -35,7 +39,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
     aff.set(a.term_id,[...peers,Object.freeze({...a})]);
   }
   for(const b of snapshot.boundaries){
-    if(!nonempty(b.seat_id)||!bySeat.has(b.seat_id)||!Object.hasOwn(roles,bySeat.get(b.seat_id)[0].role)||!date(b.as_of)||b.as_of>through||!nonempty(b.region_id)||!nonempty(b.region_label)||!source(b.source)||!date(b.checked_at)||b.checked_at<b.as_of||b.checked_at>through||b.status!=="OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED"||!Array.isArray(b.school_ids)||!b.school_ids.length||b.school_ids.some(id=>!schoolId(id)||!metrics.school(id))||new Set(b.school_ids).size!==b.school_ids.length)fail("INVALID_ELECTORAL_BOUNDARY");
+    if(!fields(b,["seat_id","as_of","region_id","region_label","source","checked_at","status","school_ids"])||!nonempty(b.seat_id)||!bySeat.has(b.seat_id)||!Object.hasOwn(roles,bySeat.get(b.seat_id)[0].role)||!date(b.as_of)||b.as_of>through||!nonempty(b.region_id)||!nonempty(b.region_label)||!source(b.source)||!date(b.checked_at)||b.checked_at<b.as_of||b.checked_at>through||b.status!=="OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED"||!Array.isArray(b.school_ids)||!b.school_ids.length||b.school_ids.some(id=>!schoolId(id)||!metrics.school(id))||new Set(b.school_ids).size!==b.school_ids.length)fail("INVALID_ELECTORAL_BOUNDARY");
     const key=JSON.stringify([b.seat_id,b.as_of]);
     if(boundaries.has(key))fail("DUPLICATE_ELECTORAL_BOUNDARY");
     boundaries.set(key,Object.freeze({...b,school_ids:Object.freeze([...b.school_ids])}));
@@ -43,7 +47,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
   // Current directory association only: past school boundaries are deliberately not inferred.
   const scopes=new Map();
   for(const q of snapshot.seat_scopes??[]){
-    if(!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
+    if(!fields(q,["seat_id","province","office","nationwide","directory_provinces"])||!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
     // An education-office head must never be attached to every school in a province.
     if(bySeat.get(q.seat_id)[0].role==="education_office_head"&&(!nonempty(q.office)||q.office==="교육부"||!nonempty(q.province)||q.nationwide===true||q.directory_provinces!==undefined))fail("INVALID_OFFICE_SCOPE");
     if(q.nationwide===true){
@@ -57,7 +61,7 @@ function createPublicOfficeIndex(snapshot, metrics) {
   const observations=[],observationIds=new Set(),observationKeys=new Set();
   const regionalCodes=new Set(["서울","전남","광주","부산","대구","인천","대전","울산","세종","경기","강원","충북","충남","전북","경북","경남","제주"]);
   for(const o of snapshot.observations??[]){
-    if(!nonempty(o.id)||observationIds.has(o.id)||!["president","education_minister","national_education_member","assembly_education_member","superintendent","education_office_head"].includes(o.role)||!nonempty(o.name)||!nonempty(o.office_label)||!["INCUMBENT","ACTING"].includes(o.occupancy)||!date(o.observed_on)||o.observed_on>through||!date(o.checked_at)||o.checked_at<o.observed_on||o.checked_at>through||!source(o.source)||o.status!=="OFFICIAL_DAY_VERIFIED")fail("INVALID_OFFICE_OBSERVATION");
+    if(!fields(o,["id","role","name","office_label","occupancy","observed_on","source","checked_at","status","directory_provinces","evidence_basis","directory_office"])||!nonempty(o.id)||observationIds.has(o.id)||!["president","education_minister","national_education_member","assembly_education_member","superintendent","education_office_head"].includes(o.role)||!nonempty(o.name)||!nonempty(o.office_label)||!["INCUMBENT","ACTING"].includes(o.occupancy)||!date(o.observed_on)||o.observed_on>through||!date(o.checked_at)||o.checked_at<o.observed_on||o.checked_at>through||!source(o.source)||o.status!=="OFFICIAL_DAY_VERIFIED")fail("INVALID_OFFICE_OBSERVATION");
     const officeLocal=o.role==="education_office_head", local=o.role==="superintendent"||officeLocal;
     if(local){
       const p=o.directory_provinces;

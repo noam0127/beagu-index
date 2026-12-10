@@ -94,7 +94,7 @@
  function officeIndex(i){
   if(!officePending){
    const load=root.BeaguCreatePublicOfficeIndex?Promise.resolve():new Promise((resolve,reject)=>{
-    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev25-overlap2';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
+    const script=node('script');script.src='js/public-office-jurisdiction-v1.js?v=596-dev25-overlap3';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('OFFICE_ENGINE_UNAVAILABLE'));};doc.head.append(script);
    });
    officePending=load.then(()=>root.fetch('data/public-office-jurisdiction-pilot-v1.json?v=596-dev25',{cache:'default'})).then(r=>{if(!r.ok)throw Error('OFFICE_DATA_UNAVAILABLE');return r.json();}).then(s=>root.BeaguCreatePublicOfficeIndex(s,i)).catch(e=>{officePending=null;throw e;});
   }

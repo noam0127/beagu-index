@@ -10,8 +10,8 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold3/);
-assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold3/);
+for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold5/);
+assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold5/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
 
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
@@ -211,4 +211,42 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  const partial=actual.partyList({...request,party_id:'fixture-not-present'});
  assert.equal(partial.total,0);assert.equal(partial.mean,null);assert.equal(partial.coverage_complete,false);
  console.log('PASS: #596 synthetic overlapping seats, nonexclusive parties, missing affiliations and school-weighted zero/null semantics');
+}
+
+/* #596: reject malformed public projection before any new list is available.
+ * These synthetic extra fields are never part of the real data files. */
+{
+ const d=read('data/public-compare-school-directory-v1.json'),b=read('data/public-school-basics-2026-v1.json'),h=read('data/public-lv0-percentiles-v1.2.json'),a=read('data/public-school-address-groups-v1.json');
+ const check=a=>create(d,b,h,a),copy=x=>JSON.parse(JSON.stringify(x));
+ const loaded=check(a);
+ assert.equal(loaded.adminAvailable,true);
+ assert.equal(loaded.school('7832070').district,'강릉시');
+ const actual=loaded.list({metric:'student_count',year:2026,kind:'admin',level:'province'});
+ assert.equal(actual.address_mapped,6330);assert.equal(actual.address_excluded,39);
+ assert.equal(a.coverage.reduce((sum,row)=>sum+row.mapped_directory_count,0),actual.address_mapped);
+ assert.equal(a.coverage.reduce((sum,row)=>sum+row.source_count,0),6331);
+ assert.throws(()=>check({...a,private_answers:[]}),/INVALID_ADMIN_SNAPSHOT/);
+ assert.throws(()=>check({...a,scope:'NATIONAL_VERIFIED'}),/INVALID_ADMIN_SNAPSHOT/);
+ assert.throws(()=>check({...a,retrieved_at:'2026-02-30 01:00:00+00'}),/INVALID_ADMIN_SNAPSHOT/);
+ assert.throws(()=>check({...a,retrievals:[...a.retrievals,'2026-12-10T00:00:00Z']}),/INVALID_ADMIN_SNAPSHOT/);
+ assert.throws(()=>check({...a,retrievals:[]}),/INVALID_ADMIN_SNAPSHOT/);
+ assert.throws(()=>check({...a,coverage:a.coverage.slice(1)}),/INVALID_ADMIN_COVERAGE/);
+ assert.throws(()=>check({...a,coverage:[...a.coverage,a.coverage[0]]}),/INVALID_ADMIN_COVERAGE/);
+ assert.throws(()=>check({...a,coverage:a.coverage.map((row,i)=>i?row:{...row,mapped_directory_count:row.mapped_directory_count-1})}),/INVALID_ADMIN_COVERAGE/);
+ assert.throws(()=>check({...a,coverage:a.coverage.map((row,i)=>i?row:{...row,raw_address:'synthetic'})}),/INVALID_ADMIN_COVERAGE/);
+ assert.throws(()=>check({...a,groups:[...a.groups,[a.groups[0][0],a.groups[0][1],[]]]}),/INVALID_ADMIN_GROUP/);
+ const altered=copy(a),g=altered.groups.find(g=>g[2].includes('7832070')),other=altered.groups.find(g=>g[0]==='부산광역시');
+ const id2=other[2][0],i1=g[2].indexOf('7832070');g[2][i1]=id2;other[2][0]='7832070';
+ assert.throws(()=>check(altered),/INVALID_ADMIN_PROVINCE_MAPPING/);
+ const office=read('data/public-office-jurisdiction-pilot-v1.json'),createOffice=require('../js/public-office-jurisdiction-v1.js'),open=s=>createOffice(s,loaded);
+ assert.equal(open(office).checked_through,office.checked_through);
+ assert.throws(()=>open({...office,private_answers:[]}),/INVALID_OFFICE_SNAPSHOT/);
+ assert.throws(()=>open({...office,observations:{}}),/INVALID_OFFICE_SNAPSHOT/);
+ assert.throws(()=>open({...office,terms:office.terms.map((x,i)=>i?x:{...x,private_contact:'synthetic'})}),/INVALID_OFFICE_TERM/);
+ assert.throws(()=>open({...office,observations:office.observations.map((x,i)=>i?x:{...x,raw_response:'synthetic'})}),/INVALID_OFFICE_OBSERVATION/);
+ assert.throws(()=>open({...office,seat_scopes:office.seat_scopes.map((x,i)=>i?x:{...x,internal_token:'synthetic'})}),/INVALID_OFFICE_SCOPE/);
+ assert.throws(()=>open({...office,affiliations:[{private_contact:'synthetic'}]}),/INVALID_PARTY_AFFILIATION/);
+ assert.throws(()=>open({...office,boundaries:[{raw_address:'synthetic'}]}),/INVALID_ELECTORAL_BOUNDARY/);
+ assert.equal(office.affiliations.length,0);assert.equal(office.boundaries.length,0);
+ console.log('PASS: #596 public projection schema, coverage counts, cross-province rejection, UTC date normalization, extra-field rejection');
 }
