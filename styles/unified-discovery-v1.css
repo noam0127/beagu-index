@@ -24,3 +24,12 @@ html[data-unified-mode=region] #beaguUnifiedDiscovery .region-feed-header h2{dis
 @media(min-width:1100px){body.beagu-page-home #main-content{max-width:1700px!important;width:calc(100% - 48px)!important}}
 @media(min-width:360px) and (max-width:640px){#beaguUnifiedDiscovery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#beaguUnifiedDiscovery [data-region-feed-card]{padding:9px!important}#beaguUnifiedDiscovery [data-region-feed-card] .glory-facts{grid-template-columns:minmax(0,1fr)!important;gap:4px}#beaguUnifiedDiscovery [data-region-feed-card] .region-feed-card-title{font-size:14px;overflow-wrap:anywhere}}
 @media(max-width:359px){#beaguUnifiedDiscovery{grid-template-columns:minmax(0,1fr)}}
+
+/* The existing canonical school grid uses !important; override only inside
+   the unified feed, without changing the canonical card renderer. */
+#beaguUnifiedDiscovery #beaguPersonalFeed [data-feed-grid],#beaguUnifiedDiscovery #beaguRegionPersonalFeed [data-region-feed-grid]{display:contents!important}
+#beaguUnifiedDiscovery #beaguPersonalFeed [data-feed-card=school]{border:1px solid #6798df!important}
+#beaguUnifiedDiscovery #beaguRegionPersonalFeed [data-region-feed-card]{border:1px solid #43a477!important}
+html[data-unified-query="1"]:not([data-unified-mode=school]) #beaguUnifiedDiscovery #beaguRegionPersonalFeed .region-feed-header{display:flex!important;order:-5}
+html[data-unified-query="1"] #beaguUnifiedDiscovery .region-feed-header h2::after{content:" · 검색 결과"}
+@media(min-width:360px) and (max-width:640px){#beaguUnifiedDiscovery #beaguPersonalFeed [data-feed-card=school]{padding:9px!important}#beaguUnifiedDiscovery #beaguPersonalFeed [data-feed-card=school] .glory-facts{grid-template-columns:minmax(0,1fr)!important}#beaguUnifiedDiscovery #beaguPersonalFeed [data-feed-card=school] .school-name{overflow-wrap:anywhere}}
