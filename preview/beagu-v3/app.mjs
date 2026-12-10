@@ -1,19 +1,42 @@
-import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed} from "./core.mjs";
+import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed,createInterests,interestTopic} from "./core.mjs";
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
-let selected=[],pending=false,epoch=0,directoryPromise=null,directoryAt=0;
+const interests=createInterests();
+let pending=false,epoch=0,directoryPromise=null,directoryAt=0;
 function routeLink(key){const r=routes[key];const a=el("a",r.title);a.href=r.href;return a}
 function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);n.scrollIntoView({block:"nearest"});return n}
+function removeOffers(){conversation.querySelectorAll("[data-interest-offer]").forEach(n=>n.remove())}
 function renderFeed(){
+ const state=interests.snapshot();
+ $("interestConsent").checked=state.enabled;
+ $("resetTopics").disabled=!state.enabled;
+ $("interestStatus").textContent=state.enabled?(state.selected.length?"선택한 관심 주제 "+state.selected.length+"개를 먼저 표시해요.":"아직 선택한 관심 주제가 없어요."):"개인화 꺼짐 · 기본 콘텐츠 순서";
  $("topics").replaceChildren(...Object.entries(topics).map(([id,label])=>{
-   const b=el("button",label);b.type="button";b.setAttribute("aria-pressed",String(selected.includes(id)));b.onclick=()=>{selected=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];renderFeed();$("topics").querySelectorAll("button")[Object.keys(topics).indexOf(id)]?.focus()};return b
+   const b=el("button",label);b.type="button";b.disabled=!state.enabled;b.setAttribute("aria-pressed",String(state.selected.includes(id)));b.onclick=()=>{interests.toggle(id);renderFeed();$("topics").querySelectorAll("button")[Object.keys(topics).indexOf(id)]?.focus()};return b
  }));
- $("feed").replaceChildren(...pickFeed(selected).map(item=>{
+ $("feed").replaceChildren(...pickFeed(state.selected).map(item=>{
   const a=el("a",item.title,"feed-item");a.href=routes[item.id].href;a.append(el("small",item.note));return a
  }));
+}
+function offerInterest(intent){
+ const state=interests.snapshot(),id=interestTopic(intent);
+ if(!state.enabled||!id||state.selected.includes(id))return;
+ removeOffers();
+ const box=el("div",undefined,"message assistant");box.dataset.interestOffer="";
+ const button=el("button",topics[id]+" 관심 주제에 추가");button.type="button";
+ button.onclick=()=>{
+  const after=interests.add(id,state.revision);
+  if(!after.enabled||after.revision!==state.revision||!after.selected.includes(id))return;
+  box.replaceChildren(el("p",topics[id]+" 주제를 둘러보기에서 먼저 표시해요."));
+  // Keep confirmation inside the removable offer so withdrawal clears it too.
+  const go=el("button","둘러보기 열기");go.type="button";go.onclick=()=>showTab("browse");box.append(go);
+  renderFeed();
+  go.focus();
+ };
+ box.append(el("p","이 주제를 둘러보기에서 먼저 보고 싶나요?"),button);conversation.append(box);
 }
 function showTab(tab){$("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));if(tab==="browse")renderFeed()}
 function busy(value){pending=value;send.disabled=value;document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value)}
@@ -73,7 +96,7 @@ async function ask(raw){
  if(pending)return;
  const q=String(raw).trim(),intent=researchIntent(q)??parseNatural(q)??classify(q);
  if(intent.kind==="empty"||intent.kind==="long")return;
- append("user",q);question.value="";
+ append("user",q);question.value="";offerInterest(intent);
  if(intent.kind==="researchMenu"){researchMenu(append("assistant","어떤 연구 기록을 읽을까요?"));return}
  if(intent.kind==="research"){
   const id=epoch;busy(true);const node=append("assistant","공개 연구 자료를 확인하고 있어요.");
@@ -106,5 +129,7 @@ $("chatForm").addEventListener("submit",e=>{e.preventDefault();void ask(question
 document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>void ask(b.dataset.question)));
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("clearChat").onclick=()=>{epoch++;conversation.replaceChildren();question.value="";busy(false);question.focus()};
-$("resetTopics").onclick=()=>{selected=[];renderFeed();$("resetTopics").focus()};
+$("interestConsent").addEventListener("change",()=>{interests.setConsent($("interestConsent").checked);removeOffers();renderFeed()});
+$("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
+$("interestSettings").onclick=()=>{showTab("browse");$("interestConsent").focus()};
 renderFeed();

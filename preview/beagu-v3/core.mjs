@@ -105,3 +105,44 @@ export function pickFeed(selected){
  const active=new Set(Array.isArray(selected)?selected.filter(x=>Object.hasOwn(topics,x)):[]);
  return feed.map((v,i)=>({...v,priority:active.has(v.topic)?1:0,order:i})).sort((a,b)=>b.priority-a.priority||a.order-b.order);
 }
+
+// DEV-0713 stage 5: explicit, page-memory-only topic preferences.
+// Never retain raw queries, school identifiers, location, or credentials.
+export function interestTopic(intent){
+ if(!intent||typeof intent!=="object")return null;
+ if(intent.kind==="lookup")return "school";
+ if(intent.kind==="compareSchools")return "compare";
+ if(intent.kind==="research"||intent.kind==="researchMenu")return "culture";
+ if(intent.kind!=="route")return null;
+ switch(intent.key){
+  case "home":case "region":return "school";
+  case "compare":return "compare";
+  case "reports":case "research":return "culture";
+  case "games":case "challenge":return "game";
+  case "guide":case "levels":case "survey":return "guide";
+  default:return null;
+ }
+}
+export function createInterests(){
+ let enabled=false,revision=0;
+ const selected=new Set();
+ const valid=id=>typeof id==="string"&&Object.hasOwn(topics,id);
+ const snapshot=()=>({enabled,revision,selected:[...selected]});
+ return Object.freeze({
+  snapshot,
+  setConsent(value){
+   if(value!==true){enabled=false;selected.clear();revision++}
+   else if(!enabled){enabled=true;revision++}
+   return snapshot();
+  },
+  toggle(id){
+   if(enabled&&valid(id)){if(selected.has(id))selected.delete(id);else selected.add(id)}
+   return snapshot();
+  },
+  add(id,offerRevision){
+   if(enabled&&offerRevision===revision&&valid(id))selected.add(id);
+   return snapshot();
+  },
+  reset(){selected.clear();revision++;return snapshot()}
+ });
+}
