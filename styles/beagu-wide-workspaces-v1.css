@@ -223,7 +223,7 @@
   /* School report: two overview cards, then a reading sidebar and full detail panel. */
   body.beagu-page-report main.layout {
     box-sizing:border-box;
-    width:min(1400px,calc(100% - 56px));
+    width:min(1360px,calc(100% - 104px)); /* space for #632 right-edge section rail */
     max-width:none;
     padding:24px 0 70px;
     margin-inline:auto;
