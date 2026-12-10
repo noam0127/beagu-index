@@ -152,6 +152,35 @@
     padding:26px 0 58px;
     margin-inline:auto;
   }
+  /* The same wide composition also works for visitors who have not authenticated. */
+  body.beagu-page-challenge #challengePublicPreview:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+    gap:12px 20px;
+    align-items:start;
+    width:100%;
+    min-width:0;
+  }
+  body.beagu-page-challenge #challengePublicPreview > .clean-welcome {
+    grid-column:1;
+    grid-row:1 / span 2;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+  }
+  body.beagu-page-challenge #challengePublicPreview > .clean-preview-heading {
+    grid-column:2;
+    grid-row:1;
+    margin:0;
+    align-self:end;
+  }
+  body.beagu-page-challenge #challengePublicPreview > .clean-locked-preview {
+    grid-column:2;
+    grid-row:2;
+    box-sizing:border-box;
+    min-width:0;
+    width:100%;
+  }
   body.beagu-page-challenge main#main-content > #challengeAccessPanel {
     width:100%;
     max-width:none;
