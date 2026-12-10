@@ -80,22 +80,22 @@ const HEADLINES=Object.freeze({
   "서울": [
     "monthly_documents_under_one",
     "월평균 공문 1건 미만이라는 응답이 많아요",
-    "공문 기안 부담이 비교적 가벼운 서울"
+    "공문 기안 부담이 가벼운 서울"
   ],
   "부산": [
     "vacation_duty",
     "방학 중 근무·근무조 배정이 덜 두드러져요",
-    "방학 중 근무 부담이 비교적 가벼운 부산"
+    "방학 중 근무 부담이 가벼운 부산"
   ],
   "대구": [
     "historical_workload_volleyball_2023_daegu",
     "교직원 배구를 하지 않는다는 응답이 많았어요",
-    "교직원 배구 활동이 드물었던 대구 (2023년)"
+    "교직원 배구 활동이 드문 대구"
   ],
   "인천": [
     "complaint_response_team",
     "학부모 민원 대응팀이 있다는 응답이 많아요",
-    "학부모 민원 대응팀을 갖춘 학교가 많은 인천"
+    "학부모 민원 대응팀을 갖춘 인천"
   ],
   "광주": [
     "allocation_criteria_consistent",
@@ -115,12 +115,12 @@ const HEADLINES=Object.freeze({
   "세종": [
     "desire_to_continue",
     "개인 사정을 제외하면 계속 근무하고 싶다는 응답이 많아요",
-    "계속 근무하고 싶은 학교, 세종"
+    "계속 근무하고 싶은 세종"
   ],
   "경기": [
     "historical_workload_school_events_2024_gyeonggi",
     "학교행사가 없거나 연 1~2개라는 응답이 많았어요",
-    "학교행사 부담이 비교적 적었던 경기 (2024년)"
+    "학교행사 부담이 적은 경기"
   ],
   "강원": [
     "student_guidance_shared_response",
@@ -130,7 +130,7 @@ const HEADLINES=Object.freeze({
   "충북": [
     "teaching_relief_work_team",
     "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
-    "업무전담팀 운영이 여러 해 두드러진 충북"
+    "업무전담팀이 존재하는 충북"
   ],
   "충남": [
     "can_take_brief_rest",
@@ -145,22 +145,22 @@ const HEADLINES=Object.freeze({
   "전남": [
     "complaint_response_team",
     "학부모 민원 대응팀이 있다는 응답이 많아요",
-    "학부모 민원 대응팀이 두드러지는 전남"
+    "학부모 민원 대응팀이 있는 전남"
   ],
   "경북": [
     "neulbom_director",
     "늘봄실장이 있다는 응답이 많아요",
-    "늘봄실장이 있는 학교가 많은 경북"
+    "늘봄실장이 있는 경북"
   ],
   "경남": [
     "preterm_required_days_four_plus",
     "새학년 준비 출근을 4일 이상 지정했다는 응답이 적어요",
-    "새학년 준비 출근 부담이 비교적 적은 경남"
+    "새학년 준비 출근 부담이 적은 경남"
   ],
   "제주": [
     "historical_workload_documents_2024_jeju",
     "월평균 기안 공문이 2회 이하라는 응답이 많았어요",
-    "담임교사의 공문 기안 부담이 가벼웠던 제주 (2024년)"
+    "담임교사의 공문 기안 부담이 가벼운 제주"
   ]
 });
 async function headline(region){
