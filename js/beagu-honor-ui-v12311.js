@@ -204,6 +204,31 @@ function publicParticipation(id){
  return {years,count,complete,full,label:count?count+"개년 참여"+(complete?"":" (공개 기록 2023~2025 · 2026 미확인)"):""};
 }
 const participationPaint=new WeakMap();
+// Each additional verified participation year raises an award by exactly one stage.
+const nextMedalGoals=Object.freeze([
+ {key:"certificate",label:"📜 상장 받으러 가기"},
+ {key:"bronze",label:"🥉 우리학교 동메달 만들기"},
+ {key:"silver",label:"🥈 우리학교 은메달 만들기"},
+ {key:"gold",label:"🥇 우리학교 금메달 만들기"}
+]);
+function syncNextMedalCTA(host,id,participation){
+ if(!host?.classList.contains("beagu-honor-public-hall-slot"))return;
+ const awards=host.parentNode,panel=awards?.parentNode;
+ if(!awards?.classList.contains("honor-selected-awards")||!panel?.classList.contains("honor-school-panel"))return;
+ let container=panel.querySelector(":scope > .honor-next-medal");
+ const stage=core.idOK(id)&&participation?.complete===true&&!participation.years.includes(2026)
+  ?nextMedalGoals[participation.count]:null;
+ if(!stage){container?.remove();return;}
+ if(!container){container=el("div","honor-next-medal");awards.after(container);}
+ const link=el("a","honor-next-medal-cta honor-next-medal-"+stage.key,stage.label);
+ link.href="/go/survey/";link.target="_blank";link.rel="noopener noreferrer";
+ link.setAttribute("aria-label",stage.label+" · 2026년 배구지수 조사 참여 (새 탭)");
+ container.replaceChildren(
+  el("p","honor-next-medal-status","2026년 공개 참여 기록이 아직 확인되지 않았습니다."),
+  link,
+  el("small","honor-next-medal-hint","조사 참여가 공개 기록에 반영된 뒤 메달 상태가 갱신됩니다.")
+ );
+}
 function showPublicParticipation(host,id,observe=true){
  if(!host)return 0;
  host.dataset.publicParticipationSchool=core.idOK(id)?id:"";
@@ -211,7 +236,7 @@ function showPublicParticipation(host,id,observe=true){
  if(observe&&core.idOK(id)&&(!publicHistorySettled||publicHistoryPending))void loadHistorical(false).then(ok=>{if(ok&&host.isConnected&&host.dataset.publicParticipationSchool===id)showPublicParticipation(host,id,false);});
  const p=publicParticipation(id),stamp=JSON.stringify([id,p?.years||[],p?.complete??null]);
  const prior=participationPaint.get(host);
- if(prior?.stamp===stamp&&publicHistorySettled&&(!prior.count||host.querySelector(":scope > [data-beagu-participation]")))return prior.count;
+ if(prior?.stamp===stamp&&publicHistorySettled&&(!prior.count||host.querySelector(":scope > [data-beagu-participation]"))){syncNextMedalCTA(host,id,p);return prior.count;}
  host.querySelectorAll(":scope > [data-beagu-participation]").forEach(n=>n.remove());
  const a=medal(p,id);
  if(a){a.dataset.beaguParticipation="1";
@@ -223,6 +248,7 @@ function showPublicParticipation(host,id,observe=true){
  host.append(a);}
  // Public badge is deliberately never marked as protected or sourced from a session.
  host.hidden=!a;
+ syncNextMedalCTA(host,id,p);
  participationPaint.set(host,{stamp,count:a?1:0});
  return a?1:0;
 }
@@ -405,7 +431,7 @@ function mountCompact(data){
  if(data.selected){
   const row=data.selected,section=el("section","honor-panel honor-school-panel");
   schoolHallHeading(section,row.schoolId,row.name);
-  const awards=el("div","honor-selected-awards");drawAwards(row,awards);section.append(awards);
+  const awards=el("div","honor-selected-awards");section.append(awards);drawAwards(row,awards);
   const stats=el("div","honor-guide-grid honor-school-stats");
   for(const [label,value] of [["참여 연도 수",row.years.length+"개년"],["종합 명예포인트",row.score+" P"],["조사 명예포인트",row.participationPoints+" P"],["게임 명예포인트",row.gamePoints+" P"]]){
    const box=el("div","honor-stat"+(label==="종합 명예포인트"?" honor-stat-total":""));box.append(el("strong","honor-score",value),el("span","honor-status",label));stats.append(box);
