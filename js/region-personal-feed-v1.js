@@ -71,7 +71,7 @@ const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonica
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
-if(!host||!h||!panel||!region||!office)return;
+if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;
 const find=s=>host.querySelector(s),grid=find('[data-region-feed-grid]'),status=find('[data-region-feed-status]'),intro=find('[data-region-feed-intro]'),more=find('[data-region-feed-more]'),sentinel=find('[data-region-feed-sentinel]'),filters=find('[data-region-feed-filters]'),pause=find('[data-region-feed-pause]'),clear=find('[data-region-feed-clear]'),query=find('[data-region-query]'),legacy=find('[data-region-legacy]');
 if(!grid||!status||!intro||!more||!sentinel||!filters||!pause||!clear||!query||!legacy)return;
 const resultCount=doc.getElementById('resultCount'),results=doc.getElementById('results'),pager=doc.getElementById('pager'),schoolRank=doc.getElementById('beaguInterest');
@@ -116,7 +116,7 @@ function remember(){
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
 function resetDetailState(id){if(knownRoute!==id){knownRoute=id;similarOpen=false;schoolPage=0;selected=null;}}
 function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();}}
-function goBack(){routeTo(null,true);restore=getPosition();legacyMode=false;showBrowse();}
+function goBack(){routeTo(null,true);restore=getPosition();legacyMode=false;if(input)showBrowse();else queue();}
 function selectRegion(r){
  if(!Array.from(region.options).some(o=>o.value===r.region))return;
  const current=r.id+'|'+session();
@@ -184,7 +184,7 @@ function renderTail(r){
  const sim=section('닮은 지역',1);
  if(level<1)lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');
  else{
-  const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{similarOpen=!similarOpen;renderTail(r);tail.querySelector('.region-detail-similar-button')?.focus({preventScroll:true});});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
+  const toggle=btn('region-detail-similar-button',r.name+'과 비슷한 곳',()=>{if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}similarOpen=!similarOpen;renderTail(r);tail.querySelector('.region-detail-similar-button')?.focus({preventScroll:true});});toggle.setAttribute('aria-expanded',String(similarOpen));sim.append(toggle);
   if(similarOpen){const peers=similar(data.profiles,r,level);
    if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'전국은 하나의 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
    else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(node('small','',p.reason),card(p.region));list.append(wrap);}sim.append(list,node('p','region-detail-note','학교 규모 및 허용된 역대 지표에 기반한 탐색용 추천입니다.'));}

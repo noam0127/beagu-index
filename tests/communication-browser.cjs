@@ -4,7 +4,7 @@ const home=await fs.readFile('index.html','utf8'),admin=await fs.readFile('admin
 const minimal=home.includes('beagu-minimal-home');
 const regionalPage=await fs.readFile('search.html','utf8');
 const regionFeed=require('./helpers/region-feed-contract.cjs')(regionalPage,'search.html');
-const publicNoticePage=minimal?(regionFeed?await fs.readFile('statistics.html','utf8'):regionalPage):home;
+const publicNoticePage=minimal?(regionFeed?(home.includes('id="beaguHomeNoticeBody"')?home:await fs.readFile('games.html','utf8')):regionalPage):home;
 if(minimal){if(home.includes('id="beagu-home-notice-hotfix"'))assert.match(home,/<section[^>]*data-notice-state="loading"/);else assert.doesNotMatch(home,/<section[^>]*data-notice-state/);assert.doesNotMatch(home,/data-stat="(?:today|month|total)"/);assert.match(publicNoticePage,/data-notice-state="loading"/);assert.doesNotMatch(publicNoticePage,/data-stat="(?:today|month|total)"/);}
 const extract=(s,id)=>{const pos=s.indexOf(id);assert.ok(pos>=0,'fixture section must exist: '+id);const start=s.lastIndexOf('<section',pos),end=s.indexOf('</section>',pos);assert.ok(start>=0&&end>pos,'fixture section boundaries');return s.slice(start,end+10);};
 for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:900}});try{

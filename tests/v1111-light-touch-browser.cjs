@@ -212,7 +212,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.goto(origin+'/search.html');
   if(await page.locator('#beaguRegionPersonalFeed').count()){
    assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'removed regional notices and rising list');
-   await page.goto(origin+'/statistics.html');
+   // The home notice was already verified above; use that exact retained page,
+   // or the games page after the separately developed home notice removal.
+   const homeSource=await fs.readFile('index.html','utf8');
+   const noticePath=homeSource.includes('id="beaguHomeNoticeBody"')?'index.html':'games.html';
+   await page.goto(origin+'/'+noticePath);
   }
   await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);

@@ -51,9 +51,10 @@ module.exports=async function regionFeedBrowser(browser){
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
    await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
-   await grid.locator('.region-feed-card-title').click();
-   await page.locator('.region-detail-header').waitFor({state:'visible'});
+   await grid.locator('.region-feed-card .region-feed-score-label').first().click();
+   await page.locator('.region-detail-header .region-feed-detail-name').waitFor({state:'visible'});
    await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));
+   await page.locator('.region-detail-tail .region-detail-section').last().waitFor({state:'visible'});
    assert.deepEqual(await page.locator('.region-detail-section-title h2').allTextContents(),['소속 학교','닮은 지역','지역분석']);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
    assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
@@ -67,6 +68,11 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
    }
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await feed.locator('[data-region-query]').inputValue(),'강릉');
+   if(tier){
+    await page.evaluate(()=>{localStorage.setItem('beagu-level-session-v1','b'.repeat(64));window.fixtureTier=2;window.fixtureExpiry='2000-01-01T00:00:00Z';window.dispatchEvent(new Event('beagu:level-state-change'));});
+    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
+    assert.match(await grid.innerText(),/Lv\.1부터/,'expired signed response stays locked');
+   }
    await feed.locator('[data-region-legacy]').click();assert.equal(await page.locator('#regionPanel').isVisible(),true);
    assert.deepEqual(errors,[]);
    console.log('PASS region replacement UI '+sourceName+' '+width+'px Lv.'+tier);

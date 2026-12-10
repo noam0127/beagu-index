@@ -45,6 +45,9 @@ check(ui.includes("score('2026 평균 배구지수 백분위',null,null,null"),'
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
+check(ui.includes("if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
+check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
+check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
 check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(0,1fr))')&&css.includes('@media(max-width:768px)'),'responsive layout');
 for(const p of ['search.html','search-lv1.html']){
