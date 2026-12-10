@@ -966,6 +966,7 @@ Object.assign(fiscalSources,{
 "F28": {"label":"라이브서울 제340회 서울특별시의회 정례회 본회의 교육감 예산안 설명","url":"https://tv.seoul.go.kr/v/1a575ef5cec54590a4f70f592e5c6792","dataset":"2026-11-02 본회의 공개 음성·문자 지원 / 2027년도 교육비특별회계 교육활동 보호","version":"2026-11-02 설명 / 2027회계연도 / 2026-12-09 공개 문자자료 확인","method":"교육활동 보호 편성액 68억원을 공개 문자자료에서 확인하고 11월 4일 한겨레 보도와 대조. 표본·분자·분모·비교집단 해당 없음; 공식 세부사업 코드 미제공.","limit":"자동 문자자료 및 보도에 의한 교차 확인; 확정 회의록·세부사업별 금액·실제 지원자격·학교 배정·의결액·집행·효과 미확인. 영상·문자 원문 재배포 없음."},
 "F29": {"label":"서울특별시의회 2026년도 연간일정","url":"https://admin.smc.seoul.kr/publish/view.do?menuId=001003001002027","dataset":"제340회 정례회 일정; 의안 12-00350 제출안 상태 별도 대조","version":"2026-12-09 조회 / 2027회계연도","method":"정례회 종료 예정일 확인. 표본·분자·분모 해당 없음. 의안 12-00350은 2026-10-30 제출·회부, 최종 처리결과 미기재.","limit":"회기 종료 예정일이며 해당 의안의 확정 의결일·결과는 미확인. 의안정보: https://www.smc.seoul.kr/info/billRead.do?billNo=00350&billNum=1&billTypeCd=1&generationNum=012&menuId=006002001&pageIndex=1&pageSize=30&propTypeCd=02&schCsel=&url=%2FbillNewList.do"}
 });
+Object.assign(fiscalSources,{F30:{"label":"부산시의회 2027년 교육비특별회계 본회의 처리 보도(연합뉴스)","url":"https://www.yna.co.kr/amp/view/AKR20261210059151051","dataset":"2026-12-10 부산시의회 본회의 및 교육청 예산 심사 결과 보도","version":"2026-12-10 11:10 보도 / 2027회계연도 / 2026-12-10 확인","method":"본회의 통과 보도 및 일부 세부사업 조정 사실 확인. 부산시의회 공식 의사일정(https://council.busan.go.kr/council/activity)과 회의일 대조. 표본·분자·분모·비교집단 해당 없음.","limit":"언론의 본회의 처리 보도이며 교육청 최종 세부 예산서·의결 원문 직접 확인은 미완료. 총액 통과와 개별 사업액 확정은 구분. 연결 항목별 조정액·지원자격·집행·효과 미확인."}});
 const fiscalRegistry=[{
  region:"경기",authority:"경기도교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-02",checkedAt:"2026-12-09",sourceRef:"F1",statusRef:"F2",
  programs:[
@@ -973,7 +974,7 @@ const fiscalRegistry=[{
  {id:"GG-2027-P2-WORK",sourceSection:"정책 2",name:"학교업무 개선·현장 지원",amountEok:8,questionRefs:["Q11","Q15"],officialProgramCode:null},
  {id:"GG-2027-P3-RECOVERY",sourceSection:"정책 3",name:"피해교원 치유·마음건강 지원",amountEok:47,questionRefs:["Q14"],officialProgramCode:null}
  ],decisionDate:"2026-12-11",decisionNote:"경기도의회 본회의 일정"},
- {region:"부산",authority:"부산광역시교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-11",checkedAt:"2026-12-09",sourceRef:"F4",statusRef:"F4",decisionDate:"2026-12-10",decisionNote:"교육청 발표의 부산시의회 본회의 예정일",programs:[
+ {region:"부산",authority:"부산광역시교육청",fiscalYear:2027,stage:"submitted-proposal",publishedAt:"2026-11-11",checkedAt:"2026-12-10",sourceRef:"F4",statusRef:"F30",decisionDate:"2026-12-10",decisionNote:"교육청 발표의 부산시의회 본회의 예정일",decisionEvidenceStatus:"plenary-passed-reported",decisionEvidenceNote:"2026-12-10 본회의 통과 보도 확인. 총액 통과와 개별 사업 조정은 구별하며 최종 세부 예산서 및 의결 원문은 미확인",programs:[
  {id:"BS-2027-PROTECTION",sourceSection:"안심교육",name:"교원 교육활동보호",amountEok:22,amountKind:"proposed-appropriation",questionRefs:["Q14"],officialProgramCode:null,scopeNote:"피해교원 상담·법률 지원 및 힐링센터 추진 등을 포함"},
  {id:"BS-2027-OPERATING-DELTA",sourceSection:"학교운영비 재구조화",name:"학교운영비 증액분",amountEok:148,amountKind:"increase-not-total",questionRefs:["Q11","Q15"],officialProgramCode:null,scopeNote:"학교운영비 증액분이며 업무경감 전용 예산이나 총액 아님; 재정 자율성 확인 경로"}
  ]},
@@ -1366,6 +1367,11 @@ const fiscalRegistry=[{
     }
   ]
 }];
+export function fiscalDecisionParagraph(b,asOf){
+ if(b.decisionEvidenceStatus==="plenary-passed-reported")return "의결 확인: "+b.decisionEvidenceNote+"("+b.checkedAt+" 확인). 아래 연결 항목은 최초 제출안 기준이며 최종 의결액·실제 집행은 미확인입니다.";
+ const due=b.decisionDate<=asOf;
+ return "의결 확인: "+b.decisionNote+" 기준 "+b.decisionDate+(due?" 예정이었던 일정":" 예정")+"("+b.checkedAt+" 확인). "+(due?"기준일 현재 의결 원문·결과 재확인 필요. ":"")+"본예산 제출안은 최종 의결 결과가 아닙니다.";
+}
 const fiscalRefsFor=regions=>[...new Set(fiscalRegistry.filter(x=>regions.includes(x.region)).flatMap(x=>[x.sourceRef,x.statusRef,...(x.reviewRef?[x.reviewRef]:[])]))];
 export function buildSchoolFiscalContext(s){
  const registry=fiscalRegistry.find(r=>r.region===s.region);
@@ -1535,7 +1541,7 @@ export function attachNumericProvenance(report,inputs){
   "2027년 지원시간·자원 산정 계획":()=>propose(["B","E","M8"]),
   "하위 학교 지원시간·예산 산정 및 환류":p=>p.startsWith("학교별 자원 산정 계획 연결")?refs(["A","D","B","E"],"derived-proposal-count","고유 하위 학교별 자원 산정 계획의 연결 범위. 실측 지원·예산값 아님."):propose(["A","E","M8"]),
   "공식 지원재원 확인 범위":p=>p.startsWith("소속 지역의")?refs(report.improvementPlan.fiscalContext.regionalReference.sourceRefs,"official-proposal-reference","지역 제출안 존재 및 확인 일자; 학교별 배분·집행 아님."):p.startsWith("확인 제안")?propose(["F0","F3","E"]):refs(["F0","E"],"withheld","해당 지역/재외 지원사업의 구체 원문 및 적용 범위 미확인."),
-  "공식 재원 근거와 지원 수요 연결":p=>p.startsWith("공식 제출안 참고")?refs([report.fiscalProposal.sourceRef],"official-budget-proposal","발표값 직접 전사 또는 원문 단위 환산(억원); 편성액·증액분·복합 항목 구분. 실제 지출·학교 배정·확정액 아님."):p.startsWith("상임위 심사 확인")?refs([report.fiscalProposal.reviewRef],"official-review-status","상임위 수정가결이며 최종 의결·개별 항목 확정액 아님."):p.startsWith("의결 확인")?refs([report.fiscalProposal.statusRef],"announced-plan","예정 일정이며 의결 결과 아님."):p.startsWith("현재 하위 학교")?refs(["D","A","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],"observed-coverage","학교별 공식 자료 연결 여부를 고유 코드별 합산; 실제 지원 대상 아님."):propose(["F0","F3","A","E"]),
+  "공식 재원 근거와 지원 수요 연결":p=>p.startsWith("공식 제출안 참고")?refs([report.fiscalProposal.sourceRef],"official-budget-proposal","발표값 직접 전사 또는 원문 단위 환산(억원); 편성액·증액분·복합 항목 구분. 실제 지출·학교 배정·확정액 아님."):p.startsWith("상임위 심사 확인")?refs([report.fiscalProposal.reviewRef],"official-review-status","상임위 수정가결이며 최종 의결·개별 항목 확정액 아님."):p.startsWith("의결 확인")?refs([report.fiscalProposal.statusRef],report.fiscalProposal.decisionEvidenceStatus==="plenary-passed-reported"?"reported-review-status":"announced-plan",report.fiscalProposal.decisionEvidenceStatus==="plenary-passed-reported"?"본회의 통과 언론 보도; 최종 세부 의결서 및 개별 사업액 미확인.":"공개 예정 일정; 기준일이 경과해도 의결 결과로 간주하지 않음."):p.startsWith("현재 하위 학교")?refs(["D","A","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys)],"observed-coverage","학교별 공식 자료 연결 여부를 고유 코드별 합산; 실제 지원 대상 아님."):propose(["F0","F3","A","E"]),
   "학교의 기록과 진단 범위":()=>refs(empirical,"observed-context","고유 학교코드에 공시·공개 조사기록을 연결. 교원 수 범위와 기록의 의미를 구분."),
   "유사 학교 공개자료 비교":peer,
   "유사 교육지원청 공개자료 비교":peer,
@@ -1725,7 +1731,7 @@ export function buildReports(directory,history,basics,research,regional,historic
    r.fiscalProposal={schema:"beagu.regional-fiscal-proposal.v1",...regionBudget,scope:"교육청 전체 학교급 대상 발표값; 학교별 배정 아님",total:null,totalStatus:"항목별 세부 범위·중복 여부 미확인으로 합산 보류",approvedAmount:null,actualExpenditure:null};
    for(const p of regionBudget.programs)fiscalBody.push("공식 제출안 참고: "+p.name+" "+fmt(p.amountEok)+"억 원 ("+(p.amountKind==="increase-not-total"?"증액분, 총액 아님":p.amountKind==="bundled-proposal"?"복합 항목 제출 편성액":"제출 편성액")+", 2027회계연도, "+regionBudget.publishedAt+" 발표, "+p.sourceSection+", 연결 ID "+p.id+", 확인 질문 "+p.questionRefs.join("·")+"). 발표 원문 직접 전사 또는 원문 단위 환산; 공식 세부사업 코드·초등 배정분·의결액·실제 집행·비교집단·분모 미제공 또는 해당 없음. 사업 간 합계 산출 보류."+(p.scopeNote?" "+p.scopeNote+".":""));
    if(regionBudget.reviewRef)fiscalBody.push("상임위 심사 확인: "+regionBudget.reviewNote);
-   fiscalBody.push("의결 확인: "+regionBudget.decisionNote+" 기준 "+regionBudget.decisionDate+" 예정("+regionBudget.checkedAt+" 확인). 본예산 제출안은 최종 의결 결과가 아닙니다.");
+   fiscalBody.push(fiscalDecisionParagraph(regionBudget,r.asOf));
   }
   r.sections.splice(1,0,section("공식 재원 근거와 지원 수요 연결",fiscalBody));
   const priorityRole={office:"교육지원청: 실제 긴급 보호 요청은 기존 공식 보호 경로로 연결하고 확인된 지원 공백은 담당자·가용자원·처리시한을 협의합니다.",province:"교육청: 지원청별 확인된 공백과 접근성·대체 가능 인력을 검토하여 지원·인사·예산 배분을 조정합니다.",ministry:"교육부: 현행 법령·지침의 지원 사각지대 및 검증된 현장 실행 장애를 점검하고 독립 시범사업에서 개선효과를 평가합니다.",national:"국가: 공개 가능한 집계에서 지역 간 지원 접근성·지속적인 개선 효과를 비교하고 제도·재정 환류에 활용합니다."}[r.level];
