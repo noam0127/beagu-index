@@ -205,9 +205,16 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
 {
   const box={classList:{toggle(){}},innerHTML:''};
   const state={tier:1,demo:false,selected:2025,historyStatus:'partial',historyErrors:{officialNumbers:'COMPARISON_DATA_UNAVAILABLE'},approvedSummary:{2025:[{group:'편집본 공식 학교정보',label:'교원 수',value:'10명',comparisonKind:'average'}]}};
-  const ctx=vm.createContext({state,$:()=>box,Set,Map,Array,Object,escapeHTML:x=>x,isSchoolOverviewRepeat:()=>false,normalizedOverviewLabel:x=>x,schoolBenchmark:()=>'',formatOfficialFact:(_x,v)=>v});
+  const ctx=vm.createContext({state,$:()=>box,Set,Map,Array,Object,escapeHTML:x=>x,isSchoolOverviewRepeat:()=>false,normalizedOverviewLabel:x=>x,schoolBenchmark:()=>'',formatOfficialFact:(_x,v)=>v,window:{}});
+   const facilities=readFileSync(new URL('../js/school-facilities-v11126.js',import.meta.url),'utf8');
+   const viceStart=facilities.indexOf('const viceLabel='),viceEnd=facilities.indexOf('function viceValue(',viceStart);
+   assert.ok(viceStart>=0&&viceEnd>viceStart,'use actual school scale fact classifier');
+   vm.runInContext(facilities.slice(viceStart,viceEnd)+';window.BeaguSchoolFacilities={isVicePrincipalFact};',ctx);
   vm.runInContext(html.slice(html.indexOf('  function summaryUI(){'),html.indexOf('  function clearTierItems(){')),ctx);ctx.summaryUI();
   assert.ok(box.innerHTML.includes('조회 실패'));assert.ok(!box.innerHTML.includes('비교 자료 없음'),'comparison failure is never relabeled as no data');
+   state.approvedSummary[2025].push({group:'편집본 공식 학교정보',label:'교감 수(2025)',factKey:'vice_principals',value:'2명'});
+   ctx.summaryUI();assert.ok(!box.innerHTML.includes('교감 수(2025)'),'vice principal fact moved out of yearly summary');
+   assert.ok(box.innerHTML.includes('교원 수'),'unrelated official data is preserved');
 }
 
 {
