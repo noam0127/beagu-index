@@ -18,34 +18,36 @@ assert.match(shot,/link\.click\(\)/,'requests PNG download independently of clip
 assert.doesNotMatch(shot,/showModal|createElement\(['"]dialog['"]\)|navigator\.share\(/,'no in-app preview or share dialog');
 assert.doesNotMatch(shot,/\.fillRect\(|\.filter\s*=\s*['"]blur/,'no unnecessary screenshot mosaic or blur');
 assert.match(capture,/certificateRevision===revision/,'stale clipboard response cannot report success after revocation');
+assert.doesNotMatch(capture,/BeaguChallengeShot\?\.close\s*\(/,'retired preview close cannot interrupt identity reset');
+assert.match(capture,/function invalidateImage\(\)\{certificateRevision\+\+;capture\.disabled=true;if\(imageUrl\)URL\.revokeObjectURL\(imageUrl\);imageUrl=null;imageBlob=null;\}/,'revocation and session reset still disable capture, revoke URL and clear PNG');
 assert.match(shotCss,/#certificate\.clean-with-colleagues.*#certificateColleagueCount/,'award counts share the same vertical grid');
 assert.match(shotCss,/#challengeProtected > \.together-save \{[\s\S]*?grid-row:2!important/,'desktop save button immediately follows the certificate');
 
 // Deterministic no-browser contract: both native actions start in the click,
 // and a denied/unavailable clipboard never prevents PNG download.
-const order=[];
+const clipboardOrder=[];
 const fakeWindow={
  isSecureContext:true,
  ClipboardItem:class {
-  constructor(items){assert.equal(items['image/png'].type,'image/png');assert.equal(items['image/png'],png,'clipboard image uses the exact downloaded PNG blob');order.push('clipboard-item');}
+  constructor(items){assert.equal(items['image/png'].type,'image/png');assert.equal(items['image/png'],png,'clipboard image uses the exact downloaded PNG blob');clipboardOrder.push('clipboard-item');}
  },
- navigator:{clipboard:{write(items){assert.equal(items.length,1);order.push('clipboard-write');return Promise.resolve();}}}
+ navigator:{clipboard:{write(items){assert.equal(items.length,1);clipboardOrder.push('clipboard-write');return Promise.resolve();}}}
 };
 const fakeDoc={
  createElement(tag){
   assert.equal(tag,'a','no preview dialog may be created');
-  const a={style:{},click(){order.push('download-click');},remove(){order.push('remove');}};
+  const a={style:{},click(){clipboardOrder.push('download-click');},remove(){clipboardOrder.push('remove');}};
   return a;
  },
- body:{appendChild(){order.push('append');}}
+ body:{appendChild(){clipboardOrder.push('append');}}
 };
 new Script(shot).runInNewContext({window:fakeWindow,document:fakeDoc,Blob});
 const png=new Blob(['png'],{type:'image/png'});
 let action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
 assert.equal(action.downloadRequested,true,'one click also starts PNG download');
 assert.equal(await action.clipboard,true,'supported clipboard writes PNG');
-assert.ok(order.indexOf('clipboard-write')<order.indexOf('download-click'),'clipboard and download both start synchronously with user activation');
-assert.equal(order.filter(x=>x==='download-click').length,1,'only one PNG download');
+assert.ok(clipboardOrder.indexOf('clipboard-write')<clipboardOrder.indexOf('download-click'),'clipboard and download both start synchronously with user activation');
+assert.equal(clipboardOrder.filter(x=>x==='download-click').length,1,'only one PNG download');
 fakeWindow.navigator.clipboard.write=()=>Promise.reject(Error('not allowed'));
 action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
 assert.equal(action.downloadRequested,true,'clipboard permission denied but download still requested');
