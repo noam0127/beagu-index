@@ -217,9 +217,17 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   }
   const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
   await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});await checkMenu(menu,toggle,width,true);
+  // Determine the expected release surface from both source pages, then wait
+  // for the actual redirected authenticated page to settle before asserting.
+  const assertRegionFeed=require('./helpers/region-feed-contract.cjs');
+  const regionFeed=assertRegionFeed(await fs.readFile('search.html','utf8'),'search.html');
+  assert.equal(assertRegionFeed(await fs.readFile('search-lv1.html','utf8'),'search-lv1.html'),regionFeed,'both regional routes use the same replacement');
   await page.goto(origin+'/search.html');
-  const regionFeed=await page.locator('#beaguRegionPersonalFeed').count()>0;
+  if(tier)await page.waitForURL(url=>url.pathname==='/search-lv1.html',{waitUntil:'domcontentloaded'});
+  else await page.waitForURL(url=>url.pathname==='/search.html',{waitUntil:'domcontentloaded'});
   if(regionFeed){
+   await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
+   assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
    assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'regional notices and rising list removed');
    assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
   }
@@ -255,7 +263,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    assert.equal(await noticePage.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
    if(regionFeed)assert.ok(noticeReads.some(r=>r.level===tier&&r.hasSession===(tier>0)),'real notice request used the expected signed fixture session');
   }catch(error){
-   console.error('Notice fixture diagnostic',JSON.stringify({width,tier,reads:noticeReads,dom:await noticePage.evaluate(()=>({visibility:document.visibilityState,badge:document.querySelector('#beaguLevelState')?.dataset.level,notice:document.querySelector('.beagu-home-notice')?.dataset.noticeState,error:document.querySelector('#beaguNoticeError')?.textContent,hasSession:!!localStorage.getItem('beagu-level-session-v1')})).catch(()=>null)}));
+   console.error('Notice fixture diagnostic',JSON.stringify({width,tier,regionFeed,path:new URL(noticePage.url()).pathname,reads:noticeReads,dom:await noticePage.evaluate(()=>({visibility:document.visibilityState,badge:document.querySelector('#beaguLevelState')?.dataset.level,notice:document.querySelector('.beagu-home-notice')?.dataset.noticeState,error:document.querySelector('#beaguNoticeError')?.textContent,hasSession:!!localStorage.getItem('beagu-level-session-v1')})).catch(()=>null)}));
    throw error;
   }finally{if(regionFeed){await noticePage.close();await page.bringToFront();}}
   console.log('PASS minimal public home, '+(personalSchoolFeed?'personal feed and preserved nonregional notice':'ten rising schools and relocated notice'),width,tier);
