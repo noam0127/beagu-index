@@ -22,7 +22,12 @@ function restorePosition(position){if(position)window.scrollTo({left:position.x,
 function reset(){if(dialog.open)return;const position=lastPosition;lastPosition=null;delete h.dataset.pocketOpen;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','메뉴 열기');if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;restorePosition(position);if(position){const ticket=++epoch;window.requestAnimationFrame(()=>{if(ticket===epoch&&!dialog.open&&dialog.isConnected)restorePosition(position);});}}
 function open(fromToggle=false){if(!mobile.matches||dialog.open)return;++epoch;lastPosition={x:window.scrollX,y:window.scrollY};lastFocus=fromToggle?toggle:d.activeElement;try{dialog.showModal();}catch{lastFocus=null;lastPosition=null;return;}h.dataset.pocketOpen='1';toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','메뉴 닫기');(nav.querySelector('[aria-current="page"]')||nav.querySelector('a'))?.focus({preventScroll:true});restorePosition(lastPosition);}
 function close(){if(dialog.open)dialog.close();reset();}
-on(toggle,'click',()=>dialog.open?close():open(true));on(dismiss,'click',close);on(dialog,'cancel',e=>{e.preventDefault();close();});on(dialog,'close',reset);
+on(toggle,'click',()=>dialog.open?close():open(true));
+// Keep pointer dismissal from moving native focus to the full-height backdrop button.
+on(dismiss,'pointerdown',e=>{if(e.button===0)e.preventDefault();});
+on(dismiss,'wheel',e=>e.preventDefault(),{passive:false});
+on(dismiss,'touchmove',e=>e.preventDefault(),{passive:false});
+on(dismiss,'click',close);on(dialog,'cancel',e=>{e.preventDefault();close();});on(dialog,'close',reset);
 // Home is a normal native link, including when currently on the home page: it resets search and filters. Dismissal is a separate action.
 let start=null;on(d,'touchstart',e=>{const p=e.touches[0];start=mobile.matches&&e.touches.length===1&&p&&(dialog.open||p.clientX<18)&&!e.target.closest?.('input,textarea,select,[contenteditable]')?{x:p.clientX,y:p.clientY}:null;},{passive:true});
 on(d,'touchend',e=>{if(!start)return;const p=e.changedTouches[0];if(!p){start=null;return;}const dx=p.clientX-start.x,dy=p.clientY-start.y;start=null;if(Math.abs(dy)>40||Math.abs(dx)<75)return;if(dialog.open&&dx<0)close();else if(!dialog.open&&dx>0)open();},{passive:true});on(d,'touchcancel',()=>{start=null;},{passive:true});on(window,'pagehide',()=>{if(dialog.open)close();});

@@ -30,8 +30,14 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  const geometry=await toggle.boundingBox();assert.ok(geometry&&geometry.x>=0&&geometry.x<32&&geometry.width>=44&&geometry.height>=44,'left menu touch target');
  const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth};});
  await toggle.scrollIntoViewIfNeeded();
- const before=await surface();
- await toggle.click();await drawer.waitFor({state:'visible'});
+ const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const position=async(label,expected)=>{
+  await settle();
+  const actual=await surface();
+  assert.ok(Math.abs(actual.y-expected.y)<=1,label+' scroll expected='+expected.y+' actual='+actual.y+' width='+width+' url='+page.url());
+ };
+ const pressToggle=async()=>{await toggle.scrollIntoViewIfNeeded();await settle();const prior=await surface();const b=await toggle.boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await drawer.waitFor({state:'visible'});return prior;};
+ const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['탐색','함께하기']);
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),ROUTES);
@@ -40,14 +46,17 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
  assert.equal(await drawer.locator('nav a svg').count(),7);
  await page.waitForFunction(x=>document.querySelector('main')?.getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
- await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=1,before.y);
+ await position('opened',before);
  assert.ok(await page.evaluate(()=>document.querySelector('#beaguPocketDrawer').matches(':modal')));
  await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
  assert.ok(await toggle.evaluate(e=>e===document.activeElement));
- await toggle.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
- await page.waitForFunction(x=>Math.abs((document.querySelector('main')?.getBoundingClientRect().x??0)-x)<=2,before.x);
- await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=1,before.y);
+ await position('escape dismissal',before);
+ const second=await pressToggle();await position('reopened',second);
+ const b=await drawer.locator('.beagu-pocket-dismiss').boundingBox();assert.ok(b&&b.width>0);
+ await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await drawer.waitFor({state:'hidden'});
+ await page.waitForFunction(x=>Math.abs((document.querySelector('main')?.getBoundingClientRect().x??0)-x)<=2,second.x);
+ await position('pointer dismissal',second);
  assert.ok((await surface()).width<=width+2,'closed drawer does not introduce horizontal overflow');
  if(resize){
   await toggle.click();await drawer.waitFor({state:'visible'});
