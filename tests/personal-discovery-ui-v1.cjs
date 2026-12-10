@@ -2,7 +2,7 @@
 // Deterministic mock DOM and guarded request tests; not a real browser.
 async function run(coreSource,uiSource){
  let count=0;const check=(v,label)=>{if(!v)throw Error(label);count++;};
- class Element{constructor(tag='div'){this.tagName=tag;this.children=[];this.dataset={};this.hidden=false;this.textContent='';this.events={};this.attrs={};this.value='';this.options=[];this.disabled=false;}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=c;}setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,fn){(this.events[k]??=[]).push(fn);}emit(k,e={}){for(const fn of this.events[k]||[])fn({target:this,...e});}click(){this.emit('click',{isTrusted:false});}dispatchEvent(e){this.emit(e.type,e);return true;}querySelector(s){return this.lookup?.[s]||null;}closest(){return null;}scrollIntoView(){}}
+ class Element{constructor(tag='div'){this.tagName=tag;this.classList={add:()=>{}};this.children=[];this.dataset={};this.hidden=false;this.textContent='';this.events={};this.attrs={};this.value='';this.options=[];this.disabled=false;}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=c;}setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,fn){(this.events[k]??=[]).push(fn);}emit(k,e={}){for(const fn of this.events[k]||[])fn({target:this,...e});}click(){this.emit('click',{isTrusted:false});}dispatchEvent(e){this.emit(e.type,e);return true;}querySelector(s){return this.lookup?.[s]||null;}before(){}replaceWith(){}closest(){return null;}scrollIntoView(){}}
  class Controller{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}}
  async function fixture(mode='school',{initialTier=0,failDirectory=false,deny=false,deferProtected=false}={}){
   const root=new Element('window'),doc=new Element('document'),host=new Element('section');doc.documentElement={dataset:{}};doc.hidden=false;host.dataset.feedMode=mode;
@@ -17,7 +17,9 @@ async function run(coreSource,uiSource){
   const rows=Array.from({length:37},(_,i)=>[id(i),'테스트'+i+'초등학교',i<20?'부산':'강원','검증지원청'+i,'공립']);
   const dir={schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows};
   const basic=new Map(rows.map((r,i)=>[r[0],{student_count:i+20,teacher_total:5,male_teacher_ratio:40,second_grade_teacher_ratio:20}]));
-  root.BeaguPublicSchoolBasics2026={index:async()=>basic};root.BeaguPublic={buildIndex:()=>new Map(rows.map(r=>[r[0],{percentiles:[10,20,30]}]))};
+  root.BeaguPublicSchoolBasics2026={index:async()=>basic,render:()=>{}};root.BeaguPublic={buildIndex:()=>new Map(rows.map(r=>[r[0],{percentiles:[10,20,30]}])),values:r=>r?.percentiles||[null,null,null]};
+  let factoryCalls=0,publicCardValues=[];
+  root.BeaguSchoolSearchCard={percentiles:opts=>{publicCardValues.push(opts);return new Element('section');},createCard:(school,opts)=>{factoryCalls++;const card=new Element('article'),heading=new Element('div'),open=new Element('a');open.href='school-report.html?school_id='+school.school_id;heading.append(open);card.append(heading,opts.percentile);card.emit=(kind,e={})=>{if(kind==='click'&&e.isTrusted){open.emit('click',{isTrusted:false,activation:e});}};return {card,open};},activationEvent:(_open,e)=>e.activation||e,prependSchoolContext:()=>{}};
   let tier=initialTier,verifyCount=0,apiCount=0,fail=failDirectory,hold=null,regionChange=null;
   root.BeaguVerifyLevelSession=async()=>{verifyCount++;return {ok:true,json:async()=>({level:tier,provisional:false})}};
   const frames=[];let frameId=0;root.requestAnimationFrame=fn=>{frames.push([++frameId,fn]);return frameId;};root.cancelAnimationFrame=id=>{const i=frames.findIndex(f=>f[0]===id);if(i>=0)frames.splice(i,1);};
@@ -29,9 +31,9 @@ async function run(coreSource,uiSource){
   const timers=new Map();let timerId=0;
   new Function('window','document','localStorage','fetch','SUPABASE_URL','IntersectionObserver','MutationObserver','Event','CustomEvent','AbortController','queueMicrotask','setTimeout','clearTimeout',uiSource)(root,doc,root.localStorage,transport,'https://fixture.invalid',Observer,Mutation,eventClass,eventClass,Controller,fn=>Promise.resolve().then(fn),fn=>{timers.set(++timerId,fn);return timerId},id=>timers.delete(id));
   async function drain(){for(let i=0;i<100;i++)await Promise.resolve();while(frames.length){frames.shift()[1]();for(let i=0;i<15;i++)await Promise.resolve();}}
-  await drain();return {root,doc,host,el,hist,local,region,office,drain,observer:()=>observer,verifyCount:()=>verifyCount,apiCount:()=>apiCount,setTier:v=>tier=v,setFail:v=>fail=v,resolve:()=>hold?.(),regionChange:()=>regionChange};
+  await drain();return {root,doc,host,el,hist,local,region,office,drain,observer:()=>observer,verifyCount:()=>verifyCount,apiCount:()=>apiCount,factoryCalls:()=>factoryCalls,publicCardValues:()=>publicCardValues,setTier:v=>tier=v,setFail:v=>fail=v,resolve:()=>hold?.(),regionChange:()=>regionChange};
  }
- let f=await fixture();check(f.el('grid').children.length===12,'first twelve');check(f.apiCount()===0,'anonymous no protected requests');
+ let f=await fixture();check(f.el('grid').children.length===12,'first twelve');check(f.factoryCalls()===12,'canonical card factory called once per card');check(f.publicCardValues().every(x=>x.viewerTier===0&&x.publicValues[2]===30),'existing Lv0 public history display preserved');check(f.apiCount()===0,'anonymous no protected requests');
  check(f.observer().active,'initial observer armed');f.observer().fire();await f.drain();check(f.el('grid').children.length===24,'second batch');check(f.observer().observations>=2,'sentinel rearmed');f.observer().fire();await f.drain();check(f.el('grid').children.length===36&&f.el('more').hidden&&!f.observer().active,'finite feed end');check(new Set(f.el('grid').children.map(c=>c.children[0].children[0].href)).size===36,'unique school links');
  f.el('filters').children.find(b=>b.textContent==='새로운 발견').click();await f.drain();check(f.el('grid').children.length>0&&f.el('grid').children.length<=12,'filter resets pagination');
  const card=f.el('grid').children[0];card.emit('click',{isTrusted:true,button:0,target:card,defaultPrevented:false});await f.drain();check(f.hist.read().schools.length===2,'whole card records school');
@@ -40,8 +42,7 @@ async function run(coreSource,uiSource){
  f=await fixture('school',{initialTier:2,deny:true});check(f.apiCount()===2,'guarded parallel calls');check(!f.el('filters').children.some(b=>b.textContent==='비슷한 교직문화'),'403 discards all parallel matches');f.root.emit('beagu:level-state-updated',{detail:{status:'2',level:2}});await f.drain();let before=f.apiCount();f.root.emit('beagu:level-state-updated',{detail:{status:'2',level:2}});await f.drain();check(f.apiCount()===before,'same badge does not loop');
  f=await fixture('school',{initialTier:2,deferProtected:true});f.local.delete('beagu-level-session-v1');f.root.emit('storage',{key:'beagu-level-session-v1'});await f.drain();f.resolve();await f.drain();check(!f.el('filters').children.some(b=>b.textContent==='비슷한 교직문화'),'old async response cannot restore private ranking');
  f=await fixture('school',{failDirectory:true});check(f.el('more').textContent==='다시 불러오기','retry visible');f.setFail(false);f.el('more').click();await f.drain();check(f.el('grid').children.length===12&&f.el('more').textContent==='더 많은 곳 둘러보기','retry recovers correct button');
- f=await fixture('region');check(f.el('grid').children.length===12,'region feed');const targets=f.el('grid').children.map(c=>c.children[0].children[0]);const target=targets.find(n=>n.textContent.startsWith('검증지원청'));check(!!target,'office card');target.click();await f.drain();check(f.regionChange()===target.textContent&&f.hist.read().regions.length===1,'existing office selection callback records resolved region');
- check(f.apiCount()===0,'no region protected data fanout');
+ f=await fixture('region');check(f.factoryCalls()===0&&f.apiCount()===0&&f.el('grid').children.length===0,'school module does not initialize region feed');
  return count;
 }
 module.exports=run;

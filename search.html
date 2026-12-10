@@ -107,7 +107,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
 <link rel="stylesheet" href="styles/beagu-auth-unified-v1.css?v=20261119-auth1">
 <script defer src="js/beagu-level-state-v1.js?v=12309-session"></script>
-<link rel="stylesheet" href="styles/personal-discovery-v1.css?v=20261210-feed1">
+<link rel="stylesheet" href="styles/beagu-school-interest-v1.css?v=13100-theme-r1">
 <link rel="stylesheet" href="styles/beagu-search-compare-unity-v1.css?v=20261123-priority2">
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
@@ -208,18 +208,19 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </div>
   
 
-<section id="beaguPersonalFeed" class="beagu-personal-feed" data-feed-mode="region" aria-labelledby="beaguPersonalFeedTitle" hidden>
-  <header class="personal-feed-header"><div><h2 id="beaguPersonalFeedTitle">나에게 다가오는 지역</h2><p data-feed-intro>검색하고 둘러본 곳을 바탕으로 새로운 곳을 추천해요.</p></div><details class="personal-feed-settings"><summary>추천 설정</summary><p>이 브라우저의 최근 30일 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><button type="button" data-feed-pause>개인화 중지</button><button type="button" data-feed-clear>추천 기록 삭제</button></details></header>
-  <div class="personal-feed-filters" role="group" aria-label="추천 필터" data-feed-filters></div>
-  <div class="personal-feed-grid" data-feed-grid></div><p class="personal-feed-status" data-feed-status role="status"></p><button type="button" class="personal-feed-more" data-feed-more hidden>더 많은 곳 둘러보기</button><div data-feed-sentinel aria-hidden="true"></div>
-</section>
+<section class="beagu-interest beagu-interest--standalone" id="beaguRegionInterest" hidden aria-labelledby="beaguRegionInterestTitle">
+<div class="beagu-interest-head"><h2 id="beaguRegionInterestTitle">실시간 급상승 지역</h2><span class="beagu-interest-badge">45분마다 갱신</span></div><p class="beagu-survey-meta">매일 자정 초기화 · 오늘 지역 선택 활동에 따른 관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.</p>
+
+<ol class="beagu-interest-list" data-region-interest-list aria-live="polite"></ol><p class="beagu-interest-status" data-region-interest-status role="status">급상승 지역을 확인하는 중입니다.</p></section>
 <details class="light-touch-opinion"><summary aria-label="커뮤니티" title="커뮤니티">?</summary><div class="light-touch-opinion-panel"><strong>커뮤니티</strong><p>실명·참여코드·설문 원문 등 개인정보는 제외해 주세요.</p><a href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer">카리브해매너티 커뮤니티 열기</a></div></details>
 
+<footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-regional-stories-v2.js?v=regional-headlines-20261209"></script>
 <script src="js/beagu-region-explore-v11510.js?v=regional-headlines-20261209"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
@@ -575,7 +576,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if(typeof target==='string'){
       if(!Array.from(officeSelect.options).some(o=>o.value===target)){
         regionSelect.value='';populateOffices('');void loadSchools(true);
-        const notice=document.querySelector('[data-feed-status]');if(notice){notice.hidden=false;notice.textContent='해당 교육지원청을 조회할 수 없습니다.';}return;
+        const notice=document.querySelector('[data-region-interest-status]');if(notice){notice.hidden=false;notice.textContent='해당 교육지원청을 조회할 수 없습니다.';}return;
       }
       officeSelect.value=target;if(typeof event.detail?.onSelected==='function')event.detail.onSelected();
     }
@@ -701,11 +702,12 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   })();
 </script>
 <script src="js/visit-stats.js?v=visitref20261208"></script>
-<script src="js/personal-discovery-v1.js?v=20261210-feed1"></script>
+<script src="js/personal-discovery-v1.js?v=20261210-feed3"></script>
 <script src="js/search-telemetry-v1.js?v=20261210-feed1"></script>
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
-<script defer src="js/personal-discovery-ui-v1.js?v=20261210-feed2"></script>
+<script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
+<script defer src="js/beagu-region-interest-v1.js?v=20261209-kst-daily"></script>
 </body>
 </html>
 

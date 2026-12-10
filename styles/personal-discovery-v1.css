@@ -16,20 +16,12 @@
 .personal-feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;min-width:0}
 .personal-feed-grid .personal-feed-card{box-sizing:border-box;width:100%;min-width:0;margin:0!important;display:flex!important;flex-direction:column;gap:7px;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 420px}
 .personal-feed-card .school-name{margin:0;min-width:0}
-.personal-feed-card .personal-card-title{display:flex;align-items:center;min-height:44px;flex:1;font:inherit;color:inherit;text-align:start;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;min-width:0}
-.personal-feed-card .personal-card-title::after{content:'›';font-size:22px;color:#64748b;margin-left:auto;padding-left:8px}
 .personal-feed-card .personal-reason{font-size:12px;font-weight:700;color:#315d91;margin:0}
-.personal-feed-card .personal-leader{font-size:14px;color:#334155;font-weight:750;margin:0}
-.personal-feed-card .personal-source{font-size:11px;color:#64748b;line-height:1.5;margin:0}
-.personal-feed-card .personal-source a{color:inherit}
 .personal-feed-card .percentile-panel{margin:5px 0!important}
 .personal-feed-card .glory-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 .personal-feed-card .glory-fact{min-width:0;display:flex;flex-direction:column;gap:3px;background:#f6f8fc;border-radius:8px;padding:9px}
 .personal-feed-card .glory-fact-label{font-size:11px;color:#64748b}
 .personal-feed-card .glory-fact-value{font-size:15px;line-height:1.4;font-weight:750;font-variant-numeric:tabular-nums}
-.personal-feed-card .personal-fact-n{font-size:10px;color:#64748b}
-.personal-feed-card .personal-years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.personal-feed-card .personal-years > div{padding:8px;background:#f6f8fc;border-radius:7px;display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap;font-size:12px}
 .personal-feed-card .personal-note{margin:3px 0 0;font-size:11px;line-height:1.6;color:#64748b}
 .personal-feed-status{font-size:13px;color:#64748b;text-align:center;min-height:1.4em;margin:12px 0}
 .personal-feed-more{display:block;margin:0 auto 12px}
