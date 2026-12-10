@@ -35,7 +35,13 @@
   const term=String(query).trim().toLocaleLowerCase('ko-KR');
   return {...data,rows:data.rows.filter(r=>r.label.toLocaleLowerCase('ko-KR').includes(term))};
  }
- if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,partyRowsFor};return;}
+ // Keep the selected school visible even beyond the first page, without changing the selected sort or totals.
+ function comparisonPage(rows,limit,id,scope){
+  const visible=rows.slice(0,limit);
+  const selected=scope.level==='school'&&!visible.some(r=>r.key===id)?rows.find(r=>r.key===id):null;
+  return {visible,pinned:selected??null};
+ }
+ if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,partyRowsFor,comparisonPage};return;}
  if(!root?.document)return;
  const doc=root.document;
  let pending,officePending,dialog,seq=0,opener;
@@ -149,14 +155,19 @@
   q.addEventListener('change',search);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
   s.addEventListener('change',()=>draw(i,id,metric,year,scope,s.value,query,25,'sort'));
   controls.append(labelled('검색',q));if(!isParty)controls.append(labelled('정렬',s));body.append(controls);
-  const list=node('ul',undefined,'metric-list');
-  for(const row of data.rows.slice(0,limit)){
+  const list=node('ul',undefined,'metric-list'),page=comparisonPage(data.rows,limit,id,scope);
+  function renderRow(row){
    const li=node('li',undefined,row.key===id?'metric-selected':''),next=isParty?(scope.level==='region'?{...scope,level:'school',region_id:row.key,region_label:row.label}:null):child(scope,row.key);
    const name=next?button(row.label,()=>draw(i,id,metric,year,next)):scope.level==='school'&&idOK(row.key)?node('a',row.label):node('span',row.label);
    if(name.tagName==='A')name.href='school-report.html?school_id='+encodeURIComponent(row.key)+'&year='+year;
    if(row.key===id)name.setAttribute('aria-current','true');
-   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(!isParty?' · 결측 '+row.without_value+'교':'')),'metric-value'));list.append(li);
+   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(!isParty?' · 결측 '+row.without_value+'교':'')),'metric-value'));return li;
   }
+  if(page.pinned){
+   body.append(node('p','선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)','metric-note'));
+   const pinnedList=node('ul',undefined,'metric-list');pinnedList.setAttribute('aria-label','선택 학교');pinnedList.append(renderRow(page.pinned));body.append(pinnedList);
+  }
+  for(const row of page.visible)list.append(renderRow(row));
   if(!data.rows.length)body.append(node('p',isParty&&!query?'검증된 관할 자료 없음':'검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));

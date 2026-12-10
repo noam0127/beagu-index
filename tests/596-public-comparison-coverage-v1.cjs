@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const create=require('../js/public-metric-drilldown-v1.js');
-const {initial,rowsFor}=require('../js/public-metric-compare-v1.js');
+const {initial,rowsFor,comparisonPage}=require('../js/public-metric-compare-v1.js');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const d=read('data/public-compare-school-directory-v1.json'),b=read('data/public-school-basics-2026-v1.json'),h=read('data/public-lv0-percentiles-v1.2.json'),a=read('data/public-school-address-groups-v1.json');
 const index=create(d,b,h,a),id='7832070',school=index.school(id);
@@ -39,4 +39,23 @@ const z=small.list({metric:'student_count',year:2026});assert.equal(z.mean,0);as
 const src=fs.readFileSync('js/public-metric-compare-v1.js','utf8');
 assert.match(src,/자료 없음 '\+data.without_value/);
 assert.match(src,/정확한 공시 기준일/);
-console.log('PASS #596 public coverage and edition binding');
+// Real Ucheon data: the selected school can fall outside the initial 25 rows.
+for(const metric of metrics)for(const kind of ['edu','admin'])for(const sort of ['name','asc','desc']){
+ const scope=initial(school,kind),data=rowsFor(index,metric,2026,scope,sort),pos=data.rows.findIndex(r=>r.key===id);
+ assert.ok(pos>=0);
+ const first=comparisonPage(data.rows,25,id,scope);
+ assert.deepEqual(first.visible,data.rows.slice(0,25));
+ assert.equal(first.pinned?.key??null,pos>=25?id:null);
+ assert.equal(first.visible.filter(r=>r.key===id).length+(first.pinned?1:0),1);
+ const expanded=comparisonPage(data.rows,50,id,scope);
+ assert.deepEqual(expanded.visible,data.rows);
+ assert.equal(expanded.pinned,null);
+ const filtered=rowsFor(index,metric,2026,scope,sort,'유천').rows;
+ assert.equal(comparisonPage(filtered,25,id,scope).pinned,null);
+ assert.equal(comparisonPage([],25,id,scope).pinned,null);
+ assert.equal(comparisonPage(data.rows,25,id,{level:'province'}).pinned,null);
+}
+assert.equal(rowsFor(index,'student_count',2026,initial(school),'name').rows.findIndex(r=>r.key===id),28);
+assert.match(src,/선택 학교 · 현재 표시 범위 밖/);
+assert.match(src,/aria-label','선택 학교'/);
+console.log('PASS #596 public coverage, edition binding and selected-school visibility');
