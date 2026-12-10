@@ -25,6 +25,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  await toggle.waitFor({state:'visible'});
  assert.equal(await legacy.isVisible(),false);
  assert.equal(await nav.isVisible(),false);
+ for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','survey.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1,'original navigation remains available: '+href);
  assert.equal(await drawer.isVisible(),false);
  const geometry=await toggle.boundingBox();assert.ok(geometry&&geometry.x>=0&&geometry.x<32&&geometry.width>=44&&geometry.height>=44,'left menu touch target');
  const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth};});
@@ -46,6 +47,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  await toggle.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
  await page.waitForFunction(x=>Math.abs((document.querySelector('main')?.getBoundingClientRect().x??0)-x)<=2,before.x);
  assert.equal((await surface()).y,before.y);
+ assert.ok((await surface()).width<=width+2,'closed drawer does not introduce horizontal overflow');
  if(resize){
   await toggle.click();await drawer.waitFor({state:'visible'});
   const oldViewport=page.viewportSize();await page.setViewportSize({width:1280,height:oldViewport.height});
