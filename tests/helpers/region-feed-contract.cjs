@@ -19,6 +19,9 @@ function assertRegionFeedPage(html,page){
  assert.match(html,/<div class="region-search-wordmark" aria-hidden="true">BAEGU<span>INDEX<\/span><\/div>/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1,page+' single semantic page heading');
  assert.match(html,/<h1 id="searchTitle" aria-label="지역검색">/);
+ assert.match(html,/data-region-removed-survey hidden>/,page+' survey button not visible');
+ assert.match(html,/data-region-compact-heading aria-labelledby="searchTitle"/,page+' semantic title retained without visible hero');
+ assert.doesNotMatch(html,/우리 지역의 학교를 살펴보고|class="beagu-search-hero-magnifier"/,page+' removed introductory copy and illustration');
  assert.match(html,/<label for="beaguRegionQuery">지역검색<\/label>/);
  assert.match(html,/<button type="submit">검색<\/button><\/div><div id="beaguRegionSuggestions"/);
  assert.match(html,/<p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다\.<\/p>/,page+' recommendation interpretation retained inside settings');
