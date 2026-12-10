@@ -302,3 +302,4 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  console.log('PASS #596 real historical public coverage audit; historical web route remains blocked');
 }
 require('./596-historical-percentile-candidate-v1.cjs');
+require('./596-historical-code-crosswalk-v1.cjs');
