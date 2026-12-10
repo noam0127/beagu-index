@@ -11,14 +11,29 @@ assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsF
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
 for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-public2/);
-assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-preview2/);
+assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-preview3/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
 
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
 const client=fs.readFileSync('js/public-metric-compare-v1.js','utf8');
-assert.doesNotMatch(client,/public-school-address-groups-v1\.json/);
-assert.doesNotMatch(client,/\['admin','행정구역'\]/);
-assert.match(client,/주소 기반 행정구역은 자료 검증 후 별도로 제공/);
+assert.match(client,/public-school-address-groups-v1\.json/);
+assert.match(client,/\['admin','행정구역'\]/);
+assert.match(client,/행정구역은 2026년 확인된 주소 시범 자료만 포함/);
+const address=read('data/public-school-address-groups-v1.json');
+const ai=create(read('data/public-compare-school-directory-v1.json'),read('data/public-school-basics-2026-v1.json'),read('data/public-lv0-percentiles-v1.2.json'),address);
+const admin=initial(ai.school(id),'admin');
+assert.deepEqual(admin,{kind:'admin',level:'school',province:'강원특별자치도',district:'강릉시'});
+const gangneung=rowsFor(ai,'student_count',2026,admin,'desc');
+assert.equal(gangneung.total,37);assert.equal(gangneung.valid,37);assert.ok(Math.abs(gangneung.mean-204.16216216216216)<1e-9);
+assert.equal(gangneung.rows.find(r=>r.key===id).mean,901);
+const all=rowsFor(ai,'student_count',2026,{kind:'admin',level:'province'});
+assert.equal(all.address_mapped,6330);assert.equal(all.address_excluded,39);assert.equal(all.valid,6276);assert.equal(all.address_scope,'PILOT_PARTIAL');
+assert.equal(rowsFor(ai,'student_count',2025,admin),null);
+assert.throws(()=>rowsFor(ai,'private_answers',2026,admin));
+assert.throws(()=>create(read('data/public-compare-school-directory-v1.json'),read('data/public-school-basics-2026-v1.json'),read('data/public-lv0-percentiles-v1.2.json'),{...address,directory_generated_at:'mismatch'}));
+assert.equal(rowsFor(ai,'student_count',2026,{kind:'admin',level:'school',province:'강원특별자치도',district:'속초시'}).total,12);
+assert.equal(rowsFor(ai,'student_count',2026,{kind:'admin',level:'school',province:'강원특별자치도',district:'양양군'}).total,15);
+assert.deepEqual(child({kind:'admin',level:'province'},'세종특별자치시'),{kind:'admin',level:'school',province:'세종특별자치시',district:'기초자치단체 없음 · 전체 학교'});
 
 (async()=>{
  const html=fs.readFileSync('school-report.html','utf8');
@@ -36,7 +51,8 @@ assert.match(client,/주소 기반 행정구역은 자료 검증 후 별도로 �
  const source=fs.readFileSync('js/public-metric-compare-v1.js','utf8');
  assert.doesNotMatch(source,/officePanel\(/);
  const paths=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json','data/public-lv0-percentiles-v1.2.json','data/public-office-jurisdiction-pilot-v1.json'];
- const data=Object.fromEntries(paths.map(p=>[p,read(p)])),calls=[];
+ const addressPath='data/public-school-address-groups-v1.json';
+ const data=Object.fromEntries([...paths,addressPath].map(p=>[p,read(p)])),calls=[];let failAddress=true;
  class N{
   constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.listeners={};this._text='';this.isConnected=true;this.value='';}
   set textContent(v){this._text=String(v);this.children=[];}
@@ -47,10 +63,12 @@ assert.match(client,/주소 기반 행정구역은 자료 검증 후 별도로 �
   getAttribute(k){return this.attributes[k];}
   addEventListener(k,f){this.listeners[k]=f;}
   focus(){}
+  showModal(){this.open=true;}
+  close(){this.open=false;this.listeners.close?.();}
   querySelector(q){return this.children.find(n=>n.tagName.toLowerCase()===q)||null;}
  }
  const doc={createElement:t=>new N(t),head:new N('head'),body:new N('body')};
- const root={document:doc,fetch:async url=>{calls.push(url);const d=data[url.split('?')[0]];return {ok:!!d,json:async()=>d};}};
+ const root={document:doc,HTMLDialogElement:N,fetch:async url=>{calls.push(url);const p=url.split('?')[0],d=data[p];return {ok:!!d&&!(p===addressPath&&failAddress),json:async()=>d};}};
  for(const p of ['js/public-metric-drilldown-v1.js','js/public-office-jurisdiction-v1.js','js/public-metric-compare-v1.js'])new Function('window','module',fs.readFileSync(p,'utf8'))(root,undefined);
  const api=root.BeaguPublicMetricCompare,host=new N('div');
  const flush=async()=>{for(let i=0;i<60;i++)await Promise.resolve();};
@@ -87,4 +105,19 @@ assert.match(client,/주소 기반 행정구역은 자료 검증 후 별도로 �
  api.syncPeople(host,'ZZZZZZZ',true);await flush();assert.match(host.textContent,/공개 명부에서 학교를 확인하지 못했습니다/);
  api.syncPeople(host,'7832070',true);api.syncPeople(host,'',false);await flush();assert.equal(host.textContent,'');
  console.log('PASS: #596 separate public people panel, source links, year, lazy shared data, stale school response');
+ const value=new N('span');value.textContent='901명';
+ assert.equal(api.linkValue(value,id,'student_count',2026,901),true);
+ deep(value,'BUTTON')[0].listeners.click();await flush();
+ const dialog=deep(doc.body,'DIALOG')[0],click=text=>{const b=deep(dialog,'BUTTON').find(n=>n.textContent===text);assert.ok(b,'button '+text);b.listeners.click();};
+ assert.match(dialog.textContent,/204.16명/);assert.equal(calls.length,4);
+ click('행정구역');await flush();assert.match(dialog.textContent,/주소 자료를 불러오거나 검증하지 못했습니다/);assert.equal(calls.length,5);
+ click('교육행정으로 돌아가기');assert.match(dialog.textContent,/204.16명/);
+ failAddress=false;click('행정구역');await flush();
+ assert.match(dialog.textContent,/강릉시/);assert.match(dialog.textContent,/204.16명/);assert.match(dialog.textContent,/전국 집계 아님/);assert.match(dialog.textContent,/6330교 연결, 39교/);
+ assert.equal(calls.length,6);assert.equal(calls.filter(u=>u.startsWith(addressPath)).length,2);
+ click('전국 행정구역');assert.match(dialog.textContent,/강원특별자치도/);click('강원특별자치도');assert.match(dialog.textContent,/속초시/);assert.match(dialog.textContent,/양양군/);
+ click('강릉시');assert.match(dialog.textContent,/유천초등학교/);assert.match(dialog.textContent,/901명/);
+ click('교육행정');assert.match(dialog.textContent,/교육지원청/);click('행정구역');assert.match(dialog.textContent,/강릉시/);assert.equal(calls.length,6);
+ const y=deep(dialog,'SELECT')[0];y.value='2025';y.listeners.change();assert.match(dialog.textContent,/현재값으로 대체하지 않습니다/);assert.doesNotMatch(dialog.textContent,/901명/);
+ console.log('PASS: #596 isolated address drilldown, lazy fetch, retry, 2025 fail-closed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -44,17 +44,42 @@
  if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,partyRowsFor,comparisonPage};return;}
  if(!root?.document)return;
  const doc=root.document;
- let pending,officePending,dialog,seq=0,opener;
+ let pending,basePending,adminPending,officePending,dialog,seq=0,opener;
  const node=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
  const button=(text,click,cls='metric-action')=>{const b=node('button',text,cls);b.type='button';b.addEventListener('click',click);return b;};
  const choice=(values,current)=>{const s=node('select');for(const [value,label] of values){const o=node('option',label);o.value=String(value);o.selected=String(value)===String(current);s.append(o);}return s;};
  const labelled=(text,field)=>{const l=node('label',text+' ');l.append(field);return l;};
- function index(){
-  if(!pending){
+ function baseSources(){
+  if(!basePending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;throw e;});
+   basePending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).catch(e=>{basePending=null;throw e;});
   }
+  return basePending;
+ }
+ function index(){
+  if(!pending)pending=baseSources().then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;basePending=null;throw e;});
   return pending;
+ }
+ // Address groups are a separate partial, dated snapshot. Load only when selected.
+ function adminIndex(){
+  if(!adminPending)adminPending=Promise.all([baseSources(),root.fetch('data/public-school-address-groups-v1.json?v=596-address-preview1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();})]).then(([[d,b,h],a])=>{
+   const i=root.BeaguCreatePublicMetricIndex(d,b,h,a);
+   if(!i.adminAvailable)throw Error('ADDRESS_UNAVAILABLE');
+   return i;
+  }).catch(e=>{adminPending=null;throw e;});
+  return adminPending;
+ }
+ async function openAdmin(i,id,metric,year){
+  const run=++seq;
+  dialog.replaceChildren(header(labels[metric]+' · 행정구역 비교'),node('p','검증된 학교주소 자료 확인 중','metric-note'));
+  try{
+   const a=await adminIndex();
+   if(run!==seq||!dialog.open)return;
+   draw(a,id,metric,year,initial(a.school(id),'admin'));
+  }catch{
+   if(run!==seq||!dialog.open)return;
+   dialog.replaceChildren(header(labels[metric]+' · 행정구역 비교'),node('p','주소 자료를 불러오거나 검증하지 못했습니다. 교육행정 비교는 계속 이용할 수 있습니다.','metric-note'),button('다시 시도',()=>openAdmin(i,id,metric,year)),button('교육행정으로 돌아가기',()=>draw(i,id,metric,year,initial(i.school(id)))));
+  }
  }
  function header(text){
   const h=node('header',undefined,'metric-header'),title=node('h2',text);
@@ -190,10 +215,10 @@
   const y=choice(years.map(n=>[n,n+'년']),year);
   y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));body.append(labelled('자료 연도',y));
   const isParty=scope.kind==='party',isAdmin=scope.kind==='admin',kind=isParty?'party':isAdmin?'admin':'edu',tabs=node('div',undefined,'metric-controls');
-  for(const [key,label] of [['edu','교육행정']]){
-   const b=button(label,()=>draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
+  for(const [key,label] of [['edu','교육행정'],['admin','행정구역']]){
+   const b=button(label,()=>key==='admin'&&!i.adminAvailable?void openAdmin(i,id,metric,year):draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
   }
-  body.append(tabs,node('p','1차 공개 범위: 교육행정 기준 비교. 주소 기반 행정구역은 자료 검증 후 별도로 제공됩니다.','metric-note'));
+  body.append(tabs,node('p','교육행정과 주소 기반 행정구역은 별도 기준입니다. 행정구역은 2026년 확인된 주소 시범 자료만 포함합니다.','metric-note'));
   if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isParty?'정당별 관할 비교 범위':isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   if(isParty){
