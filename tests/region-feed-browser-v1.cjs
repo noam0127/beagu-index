@@ -32,7 +32,7 @@ module.exports=async function regionFeedBrowser(browser){
       document.getElementById('resultCount').textContent='학교 목록';e.detail?.onSelected?.();},20);
     });
    },{rows,tier});
-   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
+   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
    assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','전국']);
@@ -42,12 +42,14 @@ module.exports=async function regionFeedBrowser(browser){
    assert.ok(await chips.evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    assert.equal(await grid.locator('button').count(),6,'only card title action');
-   assert.doesNotMatch(await grid.innerText(),/배구지수가 발견한 지역의 특징|교육감|교육장|닮은 지역|지역분석/);
+   assert.doesNotMatch(await grid.innerText(),/교육감|교육장|닮은 지역|지역분석/);
+   assert.equal(await grid.locator('.region-feed-strength-text').count(),6,'six reviewed office stories');
+   assert.ok(await grid.locator('.region-feed-strength-text').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),'strength text wraps without clipping');
    assert.equal(await page.locator('#regionPanel').isVisible(),false);
    if(!tier){assert.equal(await page.evaluate(()=>fixtureCalls.some(x=>x.includes('public-lv0-percentiles'))),false);assert.match(await grid.innerText(),/Lv\.1부터/);}
    else assert.match(await grid.innerText(),/40%/);
    await chips.nth(1).click();assert.equal(await grid.locator('.region-feed-card').count(),4);assert.ok((await grid.locator('.region-feed-card-title').allTextContents()).every(x=>x.endsWith(' 전체')));
-   await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-rank').count(),0);
+   await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
    await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
@@ -56,6 +58,7 @@ module.exports=async function regionFeedBrowser(browser){
    await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));
    await page.locator('.region-detail-tail .region-detail-section').last().waitFor({state:'visible'});
    assert.deepEqual(await page.locator('.region-detail-section-title h2').allTextContents(),['소속 학교','닮은 지역','지역분석']);
+   assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
    assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
    assert.equal(await page.locator('.region-detail-tail').getByText('개발 중',{exact:true}).count(),tier===2?1:0);
