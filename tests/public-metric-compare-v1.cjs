@@ -305,3 +305,4 @@ require('./596-historical-percentile-candidate-v1.cjs');
 require('./596-historical-code-crosswalk-v1.cjs');
 require('./596-current-profile-evidence-v1.cjs');
 require('./596-historical-unmatched-evidence-v1.cjs');
+require('./596-workbook-roster-candidate-v1.cjs');
