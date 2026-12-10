@@ -212,3 +212,53 @@ console.log('PASS #596 status review coverage partition; no incomplete universe,
  assert.equal(cases.some(c=>c.code==='S120000618'||c.id==='8261079'),false);
  console.log('PASS #596 four additional documentary cases and same-name exclusion; no historical identity or release approval');
  }
+
+
+// 2026-12-11: remaining two actual name/region candidates. Historical
+// jurisdiction is not the present directory jurisdiction. 2024 preserved
+// work copy rows 1539 and 5115; read-only 2026 lookup found neither code
+// nor candidate ID in profiles. Ucheon exact current profile is a control.
+// The two-school fixture is NOT the full 87-code population or source authentication.
+{
+ const {auditHistoricalCodeCrosswalk}=require('../scripts/596-historical-code-crosswalk-v1.cjs');
+ const {auditDirectoryBoundHistoricalUnmatched,auditCandidateStatusCoverage,indexCurrentCandidateDirectory}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+ const directory=require('../data/public-compare-school-directory-v1.json');
+ const records=[
+  {code:'S050000503',name:'효광초등학교',historical_province:'광주광역시교육청',historical_office:'광주광역시서부교육지원청',current_region_candidate:'광주',id:'7402190',currentOffice:'전남광주통합특별시광주서부교육지원청'},
+  {code:'S140003262',name:'의신초등학교모도분교장',historical_province:'전라남도교육청',historical_office:'전라남도진도교육지원청',current_region_candidate:'전남',id:'8712038',currentOffice:'전남광주통합특별시진도교육지원청'}
+ ];
+ const historical_rows=records.map(({id,currentOffice,...h})=>h);
+ const lookup_rows=records.map(r=>({historical_code:r.code,same_code_present:false,school_id:r.id,school_name:r.name,sido:r.current_region_candidate,status:'운영',current_profile_code:null}));
+ // Synthetic fingerprints only; these are not the original workbook hashes.
+ const fingerprints=['a'.repeat(64),'b'.repeat(64)];
+ const cw=auditHistoricalCodeCrosswalk({historical:{year:2024,as_of:null,source_sha256:fingerprints[0],expected_count:2,rows:records.map(r=>[r.code,r.name,r.historical_province,r.historical_office])},current:{year:2026,expected_count:1,rows:[['7832070','S100004002','EXACT']]}});
+ const input={historical_year:2024,current_year:2026,source_sha256:fingerprints,expected_count:2,historical_rows,lookup_rows};
+ const idx=indexCurrentCandidateDirectory(directory),bound=auditDirectoryBoundHistoricalUnmatched(input,cw,directory);
+ assert.equal(bound.summary.historical_unmatched_count,2);
+ assert.equal(cw.lookupCurrentSchoolId('7832070').disclosure_code,'S100004002');
+ for(const r of records){
+  assert.deepEqual(idx.lookup(r.name,r.current_region_candidate),[r.id]);
+  assert.equal(directory.rows.find(x=>x[0]===r.id)[3],r.currentOffice);
+  assert.equal(bound.lookup(r.code).historical.historical_office,r.historical_office);
+  assert.equal(r.historical_office===r.currentOffice,false);
+  assert.equal(bound.lookup(r.code).candidates[0].current_status,'운영');
+  assert.equal(bound.lookup(r.code).identity_verified,false);
+ }
+ // Official Schoolinfo displays Modo as suspended; legal start date unknown.
+ // Hyogwang has an official administrative advance-notice listing, not
+ // a verified final effective-date instrument. Do not promote notice to status.
+ const modo={historical_code:'S140003262',candidate_id:'8712038',name:'의신초등학교모도분교장',region:'전남',kind:'OFFICIAL_REGISTER',status:'SUSPENDED',effective_on:null,checked_on:'2026-12-11',source_url:'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=88f1aced-0f93-40b7-afb4-afa09342be82'};
+ const review=auditCandidateStatusCoverage(bound,records.map(r=>r.code),[modo],'2026-12-11');
+ assert.deepEqual(review.summary.coverage_partition,{no_candidate:0,multiple_candidates:0,unique_candidate_reviewed:1,unique_candidate_unreviewed:1});
+ assert.equal(review.lookup('S050000503').review,null);
+ const m=review.lookup('S140003262').review;
+ assert.equal(m.documented_status,'SUSPENDED');
+ assert.equal(m.documented_effective_on,null);
+ assert.equal(m.directory_status,'운영');
+ for(const k of ['identity_verified','closure_verified','comparison_enabled'])assert.equal(m[k],false);
+ assert.equal(review.summary.production_ready,false);
+ const wrong=JSON.parse(JSON.stringify(input));
+ wrong.historical_rows[0].historical_office=records[0].currentOffice;
+ assert.throws(()=>auditDirectoryBoundHistoricalUnmatched(wrong,cw,directory),/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
+ console.log('PASS #596 remaining two real candidate identities for triage; historical office preserved, unconfirmed notice not promoted');
+}
