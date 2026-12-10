@@ -1821,11 +1821,31 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
- for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);}
+ for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertNumericProvenance(r);assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);}
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
+
+ // Apply the same fail-closed source contract before output and before printing.
+ export function assertNumericProvenance(report){
+  const p=report.numericProvenance,nonempty=x=>typeof x==="string"&&x.trim().length>0&&!/^(?:undefined|null)$/i.test(x.trim());
+  const fail=()=>{throw Error("REPORT_NUMERIC_PROVENANCE_INVALID")};
+  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  if(p?.schema!=="beagu.numeric-provenance.v1"||!nonempty(p.policy)||!object(p.catalog)||!object(p.fieldSources)||!Object.keys(p.catalog).length||!Object.keys(p.fieldSources).length)fail();
+  for(const [id,s] of Object.entries(p.catalog)){
+   if(!nonempty(id)||!object(s)||!["label","url","dataset","version","method","limit"].every(k=>nonempty(s[k])))fail();
+  }
+  const refs=ids=>Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(id=>nonempty(id)&&Object.hasOwn(p.catalog,id));
+  if(!Object.values(p.fieldSources).every(refs))fail();
+  if(!Array.isArray(report.sections)||!report.sections.length)fail();
+  for(const z of report.sections){
+   if(!Array.isArray(z.body)||!Array.isArray(z.provenance)||z.body.length!==z.provenance.length)fail();
+   for(const x of z.provenance)if(!object(x)||!nonempty(x.kind)||!nonempty(x.method)||!refs(x.sourceRefs))fail();
+  }
+ }
+
 export function html(report){
+ assertNumericProvenance(report);
  assertPublicReportAccess(report);
  if(report.level==="school"){
   const plan=report.improvementPlan.protectedSupport;
@@ -1837,7 +1857,7 @@ export function html(report){
  assertDeliberationMetricPresentation(report);
  assertDeliberationBurdenPresentation(report);
  assertDeliberationCoveragePresentation(report);
- if(report.pdfExport?.scope!==publicReportPdfExport.scope||report.pdfExport?.mode!==publicReportPdfExport.mode||report.pdfExport?.staticPdfUrl!==null)throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
+ if(!report.pdfExport||Object.keys(report.pdfExport).length!==Object.keys(publicReportPdfExport).length||Object.entries(publicReportPdfExport).some(([k,v])=>!Object.hasOwn(report.pdfExport,k)||report.pdfExport[k]!==v))throw Error("REPORT_PUBLIC_PDF_SCOPE_REQUIRED");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const para=s=>`<p>${esc(s)}</p>`,links=xs=>`<ul>${xs.map(x=>`<li><a href="${esc(x.url)}">${esc(x.label)}</a></li>`).join("")}</ul>`;
  const citations=(p)=>p?'<small class="report-source-note">근거: '+p.sourceRefs.map(id=>'<a href="#source-'+esc(id)+'">['+esc(id)+']</a>').join(' ')+' · '+esc(p.method)+'</small>':'';

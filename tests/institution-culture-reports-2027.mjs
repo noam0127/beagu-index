@@ -844,3 +844,20 @@ for(const r of built.reports.filter(r=>r.level!=="school")){
  }
  assert.equal(fiscalParents.find(r=>r.level==="national").bottomUpActionSummary.fiscalCoverage.pendingReferenceSchools,pendingSchools.length);
  for(const region of pendingRegions)assert.equal(fiscalParents.find(r=>r.level==="province"&&r.region===region).bottomUpActionSummary.fiscalCoverage.pendingReferenceSchools,pendingSchools.filter(r=>r.region===region).length);
+
+// General numeric source/PDF contract: valid reports roundtrip; corrupt provenance never renders.
+for(const level of ["school","office","province","ministry","national"]){
+ const sample=built.reports.find(r=>r.level===level);
+ assert.equal(html(JSON.parse(JSON.stringify(sample))),html(sample));
+ const mutations=[
+  r=>delete r.sections[0].provenance,
+  r=>r.sections[0].provenance[0].method="",
+  r=>r.sections[0].provenance[0].sourceRefs=["UNKNOWN"],
+  r=>r.sections[0].provenance[0].sourceRefs=[],
+  r=>delete r.numericProvenance.catalog[r.sections[0].provenance[0].sourceRefs[0]].version,
+  r=>r.numericProvenance.fieldSources.sourceRevision=["UNKNOWN"],
+  r=>{const a=r.sections[0].provenance[0].sourceRefs;a.push(a[0])}
+ ];
+ for(const mutate of mutations){const r=JSON.parse(JSON.stringify(sample));mutate(r);assert.throws(()=>html(r),/REPORT_NUMERIC_PROVENANCE_INVALID/);}
+ for(const mutate of [r=>r.pdfExport.extra="unexpected",r=>r.pdfExport.scope="authenticated-lv1",r=>r.pdfExport.includesSources=false]){const r=JSON.parse(JSON.stringify(sample));mutate(r);assert.throws(()=>html(r),/REPORT_PUBLIC_PDF_SCOPE_REQUIRED/);}
+}
