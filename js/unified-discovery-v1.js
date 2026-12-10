@@ -49,7 +49,7 @@ const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 function paint(){
  const p=policy(mode,submitted),key=JSON.stringify([mode,p]);
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
- heading.textContent=p.query?'검색 결과':mode==='school'?'나에게 다가오는 학교':mode==='region'?'나에게 다가오는 지역':'나에게 다가오는 학교와 지역';
+ heading.textContent=p.query?'검색 결과':'다른 학교 살펴보기';
  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.discoveryMode===mode));
  if(key!==lastState){lastState=key;root.dispatchEvent(new CustomEvent('beagu:unified-state',{detail:p}));}
  return p;

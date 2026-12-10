@@ -63,9 +63,23 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
       const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
       const gridWidth=await grid.evaluate(e=>e.clientWidth);
-      const expected=unified?(width<360?1:width<=640?2:Math.max(1,Math.floor((gridWidth+12)/247))):(width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)));
+      const expected=unified?(width<=768?1:Math.max(1,Math.floor((gridWidth+10)/230))):(width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)));
       assert.equal(columns,expected,'responsive card columns by available width');
       if(unified){
+       const toolbar=page.locator('#beaguUnifiedToolbar');
+       assert.deepEqual(await toolbar.locator('button').allTextContents(),['전체','학교','지역']);
+       assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexDirection),'row');
+       assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
+       const tabRects=await toolbar.locator('button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,height:r.height};}));
+       assert.ok(tabRects.every((x,i)=>x.height>=43.5&&(!i||Math.abs(x.top-tabRects[0].top)<=1&&x.left>tabRects[i-1].left)),'horizontal accessible filter tabs');
+       assert.equal(await page.locator('#beaguUnifiedHeading').innerText(),'다른 학교 살펴보기');
+       assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),true);
+       assert.equal(await page.locator('.unified-discovery-note').isVisible(),false);
+       assert.equal(await page.locator('#beaguUnifiedSettings').isVisible(),false);
+       assert.equal(await cards.first().locator('.glory-points').isVisible(),false);
+       assert.equal(await cards.first().locator('.beagu-survey-limit').isVisible(),false);
+       assert.equal(await grid.locator('[data-region-scope=province] .region-feed-motto-source').first().isVisible(),false);
+       assert.equal(await grid.locator('[data-region-scope=office] .region-feed-note').first().isVisible(),false);
        assert.ok(await cards.first().evaluate(e=>getComputedStyle(e).borderTopColor==='rgb(103, 152, 223)'),'school cards are blue');
        for(const [kind,color] of [['office','rgb(67, 164, 119)'],['province','rgb(210, 100, 105)'],['national','rgb(147, 100, 215)']]){
         const card=grid.locator('[data-region-scope='+kind+']').first();
@@ -139,7 +153,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     else if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
     const target=unified?'index.html':'search.html';
     const cta=schoolSearch?page.locator('#beagu-primary-nav a[href="'+target+'"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),target);
-    if(unified){assert.equal(await cta.innerText(),'학교·지역찾기');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);}
+    if(unified){assert.equal(await cta.innerText(),'검색');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);}
     // Keep the real pointer click and navigation assertion; menu was opened after the screenshot.
     await cta.scrollIntoViewIfNeeded();await cta.waitFor({state:'visible'});
     if(minimal){assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');await cta.evaluate(el=>{el.addEventListener('click',()=>console.log('landing menu link activated: '+el.getAttribute('href')),{once:true});});}
