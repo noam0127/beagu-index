@@ -28,13 +28,16 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
   const [school_id,official,mapping_rule]=row;
   ids.add(school_id);c.set(official,{school_id,mapping_rule});
  }
- const by_rule={EXACT:0,ADDRESS:0,NATIONAL:0};
+ const by_rule={EXACT:0,ADDRESS:0,NATIONAL:0},current_by_rule={EXACT:0,ADDRESS:0,NATIONAL:0};
+ for(const p of c.values())current_by_rule[p.mapping_rule]++;
  let matched=0;
  for(const official of h.keys())if(c.has(official)){matched++;by_rule[c.get(official).mapping_rule]++;}
  const summary=Object.freeze({historical_year:historical.year,historical_as_of:historical.as_of,historical_source_sha256:historical.source_sha256,current_profile_year:current.year,
  historical_count:h.size,current_profile_count:c.size,code_intersection:matched,historical_without_current_profile_code:h.size-matched,current_profile_without_historical_code:c.size-matched,
- matched_by_rule:Object.freeze({...by_rule}),source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'OFFLINE_CODE_CANDIDATES_ONLY'});
- return Object.freeze({summary,lookup(official){
+ matched_by_rule:Object.freeze({...by_rule}),current_by_rule:Object.freeze({...current_by_rule}),source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'OFFLINE_CODE_CANDIDATES_ONLY'});
+ return Object.freeze({summary,lookupCurrent(official){
+  const p=c.get(official);return p?Object.freeze({...p}):null;
+ },lookup(official){
   if(!code(official)||!h.has(official))return null;
   const old=h.get(official),now=c.get(official);
   return Object.freeze({disclosure_code:official,historical_name:old.name,historical_province:old.province,historical_office:old.office,

@@ -40,3 +40,9 @@ const mutable=clone(f),snapshot=audit(mutable);mutable.historical.rows[0][3]='ch
 assert.equal(snapshot.lookup(code(1)).historical_office,'X');assert.equal(snapshot.lookup(code(1)).school_id,id(1));assert.equal(snapshot.summary.historical_source_sha256,'a'.repeat(64));
 assert.throws(()=>{snapshot.summary.matched_by_rule.EXACT=50;},TypeError);
 console.log('PASS #596 historical disclosure-code candidate audit: count, duplicates, source-year, no name inference, historical geography and fail-closed status');
+
+assert.deepEqual(s.current_by_rule,{EXACT:2,ADDRESS:1,NATIONAL:1});
+assert.deepEqual(api.lookupCurrent(code(9)),{school_id:id(9),mapping_rule:'EXACT'});
+assert.equal(api.lookupCurrent(code(2)),null);
+assert.throws(()=>{api.lookupCurrent(code(9)).school_id=id(99);},TypeError);
+assert.throws(()=>{s.current_by_rule.EXACT=99;},TypeError);

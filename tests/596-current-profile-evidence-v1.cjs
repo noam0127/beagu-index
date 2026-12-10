@@ -35,3 +35,13 @@ bad(x=>x.rows[1].raw_response='synthetic',/INVALID_CURRENT_EVIDENCE_ROW/);
 const different=clone(f);different.rows[0].school_id=id(88);assert.throws(()=>audit(different,h),/CURRENT_HISTORICAL_CONTEXT_MISMATCH/);
 assert.throws(()=>audit(f,{summary:{current_profile_year:2025,comparison_enabled:false},lookup:()=>null}),/INVALID_HISTORICAL_AUDIT_CONTEXT/);
 console.log('PASS #596 current non-exact profile label triage and optional historical code review; no promotion');
+
+// A code absent from history must still belong to the exact current snapshot.
+for(const patch of [{school_id:id(98)},{disclosure_code:code(98)},{mapping_rule:'NATIONAL'}]){
+ const x=clone(f);Object.assign(x.rows[1],patch);assert.throws(()=>audit(x,h),/CURRENT_HISTORICAL_CONTEXT_MISMATCH/);
+}
+// Self-consistent shortened evidence is not a complete non-exact population.
+const omitted=clone(f);omitted.rows.pop();omitted.expected_count--;assert.throws(()=>audit(omitted,h),/INCOMPLETE_CURRENT_HISTORICAL_CONTEXT/);
+const omittedMatched=clone(f);omittedMatched.rows.shift();omittedMatched.expected_count--;assert.throws(()=>audit(omittedMatched,h),/INCOMPLETE_CURRENT_HISTORICAL_CONTEXT/);
+assert.equal(audit(reordered,h).summary.historical_code_matches,2);
+console.log('PASS #596 complete current non-exact binding including unmatched historical codes');

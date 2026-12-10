@@ -18,7 +18,7 @@ function classify(r){
 }
 function auditCurrentNonExactProfileEvidence(input,historicalAudit=null){
  if(!keys(input,['year','expected_count','rows'])||!Number.isSafeInteger(input.year)||input.year<2026||!Number.isSafeInteger(input.expected_count)||input.expected_count<1||!Array.isArray(input.rows)||input.rows.length!==input.expected_count)throw Error('INVALID_CURRENT_EVIDENCE_SET');
- if(historicalAudit!==null&&(!historicalAudit.summary||historicalAudit.summary.current_profile_year!==input.year||typeof historicalAudit.lookup!=='function'||historicalAudit.summary.comparison_enabled!==false))throw Error('INVALID_HISTORICAL_AUDIT_CONTEXT');
+ if(historicalAudit!==null&&(!historicalAudit.summary||historicalAudit.summary.current_profile_year!==input.year||typeof historicalAudit.lookup!=='function'||typeof historicalAudit.lookupCurrent!=='function'||!historicalAudit.summary.current_by_rule||historicalAudit.summary.comparison_enabled!==false))throw Error('INVALID_HISTORICAL_AUDIT_CONTEXT');
  const by_category=Object.fromEntries(categories.map(k=>[k,0])),by_rule={ADDRESS:0,NATIONAL:0},history_by_category=historicalAudit===null?null:Object.fromEntries(categories.map(k=>[k,0]));
  const ids=new Set(),codes=new Set(),results=new Map();
  let matched=0,absent=0,nameMatch=0,officeMatch=0,missingRegion=0;
@@ -31,6 +31,8 @@ function auditCurrentNonExactProfileEvidence(input,historicalAudit=null){
   if(r.profile_region===null)missingRegion++;
   let historical_status='NOT_RECHECKED';
   if(historicalAudit!==null){
+   const now=historicalAudit.lookupCurrent(r.disclosure_code);
+   if(!now||now.school_id!==r.school_id||now.mapping_rule!==r.mapping_rule)throw Error('CURRENT_HISTORICAL_CONTEXT_MISMATCH');
    const old=historicalAudit.lookup(r.disclosure_code);
    if(old===null){absent++;historical_status='NO_HISTORICAL_CODE_IN_SUPPLIED_AUDIT';}
    else{
@@ -40,6 +42,7 @@ function auditCurrentNonExactProfileEvidence(input,historicalAudit=null){
   }
   results.set(r.disclosure_code,Object.freeze({school_id:r.school_id,category,historical_status,comparison_enabled:false}));
  }
+ if(historicalAudit!==null&&(by_rule.ADDRESS!==historicalAudit.summary.current_by_rule.ADDRESS||by_rule.NATIONAL!==historicalAudit.summary.current_by_rule.NATIONAL||matched!==historicalAudit.summary.matched_by_rule.ADDRESS+historicalAudit.summary.matched_by_rule.NATIONAL))throw Error('INCOMPLETE_CURRENT_HISTORICAL_CONTEXT');
  return Object.freeze({summary:Object.freeze({year:input.year,count:ids.size,by_rule:Object.freeze(by_rule),by_category:Object.freeze(by_category),exact_name_count:nameMatch,exact_office_label_count:officeMatch,missing_profile_region_count:missingRegion,
  historical_code_matches:historicalAudit===null?null:matched,historical_code_absent:historicalAudit===null?null:absent,historical_matches_by_category:history_by_category===null?null:Object.freeze(history_by_category),
  source_authenticated:false,historical_scope_verified:false,legal_boundary_verified:false,comparison_enabled:false,production_ready:false,status:'CURRENT_LABEL_EVIDENCE_ONLY'}),lookup:official=>results.get(official)??null});
