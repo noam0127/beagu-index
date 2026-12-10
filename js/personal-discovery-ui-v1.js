@@ -34,7 +34,10 @@ function card(row){
  if(old){const host=node('section','public-official-basics');old.replaceWith(host);root.BeaguPublicSchoolBasics2026.render(host,profile||null,false,false,row.id);
   // For verified cards restore the existing context slots, without supplying
   // any unverified housing, promotion or participation values.
-  if(level>=1)canonical.prependSchoolContext(host.querySelector('.glory-facts'),{},level);
+  if(level>=1){const facts=host.querySelector('.glory-facts');canonical.prependSchoolContext(facts,{},level);
+   // A feed has no authorized housing/designation payload. Do not mislabel unrequested data as missing.
+   if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='상세에서 확인';}
+  }
  }
  // The existing card owns keyboard activation and whole-card clicks.
  open.addEventListener('click',e=>{const activation=canonical.activationEvent(open,e);if(!activation?.isTrusted)return;
@@ -48,7 +51,7 @@ function card(row){
 function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y] instanceof Set&&publicHistory[y].has(id));}
 function percentilePanel(row,lv,value,status){
  const entry=currentInput.historyIndex.get(row.id);
- return root.BeaguSchoolSearchCard.percentiles({publicValues:root.BeaguPublic.values(entry),statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),value2026:value,locked:lv===0,viewerTier:lv,status2026:status,meanOnly:true});
+ return root.BeaguSchoolSearchCard.percentiles({publicValues:root.BeaguPublic.values(entry),statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),value2026:value,locked:lv===0,viewerTier:lv,status2026:status});
 }
 function paintHistory(card,id){
  root.BeaguSchoolSearchCard.updateRecordedYears?.(card,yearsFor(id));

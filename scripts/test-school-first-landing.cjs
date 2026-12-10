@@ -60,7 +60,8 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       const feed=page.locator('#beaguPersonalFeed'),cards=feed.locator('[data-feed-card="school"]');
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
       const columns=await feed.locator('[data-feed-grid]').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,width<=640?1:width<=1023?2:3,'responsive school feed columns');
+      const gridWidth=await feed.locator('[data-feed-grid]').evaluate(e=>e.clientWidth);
+      assert.equal(columns,width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)),'responsive school feed columns by available width');
       const ids=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.schoolId));
       assert.equal(new Set(ids).size,ids.length,'first feed cards unique');
       assert.equal(await feed.locator('[data-feed-pause],[data-feed-clear]').count(),2);
