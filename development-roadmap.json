@@ -5494,6 +5494,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 246,
+      "version": "v2.00.01",
+      "name": "손안의 코트",
+      "scope": "손안의 코트 · 모바일 좌측 메뉴 7개 · 홈 통합 검색 및 1열 피드 유지 · 데스크탑·4색 카드·인증·보호자료 유지",
+      "scope_type": "mobile-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-pocket-v20001-00df730",
+      "baseline_sha": "00df730d57df26b5d3eb93835a3415b28c321877",
+      "dependencies": [
+        "v1.34.44"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
