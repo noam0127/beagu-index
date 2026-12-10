@@ -199,12 +199,12 @@ function syncMotto(){
     const leader=REGION_LEADERS[key];
     const motto=make('span','beagu-region-motto',record[1]);
     if(leader){
-      const identity=make('span','beagu-region-leader',leader[0]+' 교육감');
-      const rank=make('span','beagu-region-rank','2026 배구지수 전국 '+leader[1]+'위');
-      rank.title=REGION_RANK_AS_OF+' 기준 · 17개 조사 지역 · 참여 학교의 승인 백분위 평균 순위 (교육감 개인 평가 아님)';
-      motto.append(identity,rank);
+      const meta=make('span','beagu-region-meta',leader[0]+' 교육감 · 2026 전국 '+leader[1]+'위');
+      meta.title=REGION_RANK_AS_OF+' 기준 · 17개 조사 지역 · 2026 배구지수 참여 학교의 승인 백분위 평균 순위 (교육감 개인 평가 아님)';
+      banner.replaceChildren(feature,motto,meta);
+    }else{
+      banner.replaceChildren(feature,motto);
     }
-    banner.replaceChildren(feature,motto);
     banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
     banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기 · 지역 순위 '+REGION_RANK_AS_OF+' 기준, 참여 학교 백분위의 평균 순위이며 교육감 개인 평가가 아닙니다.';
     banner.dataset.region=key;
