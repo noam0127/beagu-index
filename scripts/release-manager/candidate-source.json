@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.27",
-  "name": "한 모습으로 만나는 코트",
-  "summary": "한 모습으로 만나는 코트 · 홈 추천·학교 검색·지역 소속학교 기본카드 통일 · 모바일 한 열 · 데스크탑 가용폭에 따라 자동 열 배치 · 기존 권한·정렬·링크 보존",
-  "branch": "release/central-unified-school-cards-v13427",
+  "version": "v1.34.30",
+  "name": "곁에 있는 목차",
+  "summary": "곁에 있는 목차 · 학교 상세 및 참여통계 오른쪽 주제별 안내스크롤 · 실제 여백에 따른 고정/접이식 목차 · 현재 주제 강조 · 최신 상세탭 및 권한 보호 유지",
+  "branch": "release/central-section-rail-v13430",
   "baseline": {
-    "version": "v1.34.25",
-    "sha": "73966444374d88d4be65e1d91d6221351dafe170"
+    "version": "v1.34.27",
+    "sha": "a72cb6e7b3239f5e1cdbedcf6ae46ce7e1676247"
   },
-  "scope_type": "unified-school-card-responsive-ui",
+  "scope_type": "section-guide-rail",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
