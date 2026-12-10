@@ -39,7 +39,7 @@ module.exports=async function regionFeedBrowser(browser){
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
-   assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','전국']);
+   assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청',mergedDiscovery?'대한민국':'전국']);
    assert.equal(await chips.first().getAttribute('aria-pressed'),'true');
    assert.equal(await grid.locator('.region-feed-card').count(),6);
    assert.equal(await grid.locator('.region-feed-score').count(),6,'one historical score per card');
@@ -76,7 +76,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.match(await gangwon.locator('.region-feed-motto-source').getAttribute('href'),/^https:\/\//);
    }
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
-   if(mergedDiscovery){assert.equal(await grid.locator('.region-feed-motto').count(),0);assert.equal(await grid.locator('.region-feed-card').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');}
+   if(mergedDiscovery){assert.equal(await grid.locator('.region-feed-motto').count(),0);assert.equal(await grid.locator('.region-feed-card-title').innerText(),'대한민국');assert.equal(await grid.locator('.region-feed-card').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');}
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
    await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
@@ -100,7 +100,7 @@ module.exports=async function regionFeedBrowser(browser){
    if(tier===2){
     assert.equal(await analysis.locator('.region-analysis-metric').count(),5);
     assert.equal(await analysis.locator('.region-analysis-reference').count(),10);
-    assert.match(await analysis.innerText(),/전국 평균/);
+    assert.match(await analysis.innerText(),mergedDiscovery?/대한민국/:/전국 평균/);
     assert.match(await analysis.innerText(),/강원 전체/);
     assert.match(await analysis.innerText(),/40%/);
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
