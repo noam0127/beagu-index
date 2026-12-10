@@ -42,8 +42,16 @@ console.log('PASS region exploration model: '+n+' checks');
 const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const ui=read('js/region-personal-feed-v1.js'),css=read('styles/region-personal-feed-v1.css');
 check(!/leaderIndex|public-region-leaders|교육감|교육장/.test(ui),'no personal names');
-check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
-check(ui.includes("['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
+const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
+if(mergedDiscovery){
+ check(JSON.stringify(M.cardContent('office'))===JSON.stringify({slogan:false,analysis:true}),'office only reviewed analysis');
+ check(JSON.stringify(M.cardContent('province'))===JSON.stringify({slogan:true,analysis:true}),'province reviewed slogan and analysis');
+ check(JSON.stringify(M.cardContent('national'))===JSON.stringify({slogan:false,analysis:false}),'national has no invented local story');
+ check(ui.includes('배구지수 분석')&&ui.includes('BeaguRegionStrengths177?.lookup')&&ui.includes('BeaguRegionalStories?.headline')&&ui.includes('BeaguRegionExplore?.mottoFor'),'both reviewed story sources and approved motto registry');
+ check(ui.includes("text!==r.region+'의 교직문화 이야기'")&&ui.includes('feature.remove()'),'no fabricated analysis when editorial source is missing');
+}else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
+check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
+if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes('analysisRows(data.profiles,r,level)'),'click recommendation and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
@@ -64,11 +72,11 @@ check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.a
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
 check(ui.includes("detailTab='schools'")&&ui.includes('basic.append(detailRail(r,schools))'),'schools default and rail inside card');
-check(ui.indexOf('a.append(motto)')<ui.indexOf("const heading=node('div','school-name')"),'detail motto precedes region name');
-check(ui.includes("!interactive&&r.kind!=='national'")&&ui.includes('createMotto?.(r.region)'),'only selected domestic region motto, no repeated feed slogan');
-check(ui.includes("queryForm.addEventListener('submit'")&&css.includes('.region-search-row button')&&css.includes('.region-search-wordmark'),'school-style search form and action');
+check(ui.indexOf('a.append(block)')>=0&&ui.indexOf('a.append(block)')<ui.indexOf("const heading=node('div','school-name')"),'province motto precedes region name');
+check(M.cardContent('province').slogan&&!M.cardContent('office').slogan&&!M.cardContent('national').slogan&&ui.includes('if(content.slogan)'),'only province cards have official motto');
+check(ui.includes("queryForm?.addEventListener('submit'")&&css.includes('.region-search-row button')&&css.includes('.region-search-wordmark'),'school-style search form and action');
 check(css.includes('#regionPanel #beaguEducationMotto{display:none!important}'),'lower duplicate motto suppressed');
-check(ui.includes("if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
+check(ui.includes(mergedDiscovery?"if(!host||!h||(!home&&(!panel||!region||!office))||doc.documentElement.dataset.homeSearchEmbed==='1')return;":"if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
 check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar button rechecks current session');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
@@ -76,7 +84,7 @@ check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(
 for(const p of ['search.html','search-lv1.html']){
  const s=read(p);check(s.includes('id="beaguRegionPersonalFeed"')&&!s.includes('id="beaguRegionInterest"')&&!s.includes('id="beaguHomeNoticeBody"'),'region notice and old ranking removed');
  check(!s.includes('id="beaguInterest"')&&s.includes('id="results"')&&s.includes('js/beagu-regional-stories-v2.js'),'deployed school feed and region stories preserved');
- check(s.includes('예: 강릉, 부산 동래, 강원 전체, 전국'),'search examples');
+ check(s.includes('예: 강릉, 부산 동래, 강원 전체, 대한민국'),'search examples');
 }
 console.log('PASS model + structure: '+n+' checks');
 
@@ -101,7 +109,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero5'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-dev0694-merged1'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');

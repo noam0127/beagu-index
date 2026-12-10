@@ -36,4 +36,25 @@ function auditHistoricalUnmatched({historical_year,current_year,source_sha256,ex
  }
  return Object.freeze({summary:Object.freeze({historical_year,current_year,source_sha256:Object.freeze([...source_sha256]),historical_unmatched_count:map.size,by_category:Object.freeze(by_category),shared_candidate_ids,source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'NAME_REGION_EVIDENCE_ONLY'}),lookup:c=>results.get(c)??null});
 }
-module.exports={auditHistoricalUnmatched};
+// Bind the triage to the entire independently supplied code crosswalk. This is
+// consistency evidence only, not authentication of source bytes or school status.
+function auditBoundHistoricalUnmatched(input,crosswalk){
+ const s=crosswalk?.summary;
+ if(!s||s.comparison_enabled!==false||s.source_authenticated!==false||
+    typeof crosswalk.lookup!=='function'||typeof crosswalk.lookupCurrent!=='function'||typeof crosswalk.lookupCurrentSchoolId!=='function'||
+    input?.historical_year!==s.historical_year||input?.current_year!==s.current_profile_year||
+    !Array.isArray(input.source_sha256)||!input.source_sha256.includes(s.historical_source_sha256)||
+    input.expected_count!==s.historical_without_current_profile_code)throw Error('UNMATCHED_CONTEXT_MISMATCH');
+ const candidate=auditHistoricalUnmatched(input);
+ for(const h of input.historical_rows){
+  const old=crosswalk.lookup(h.code);
+  if(!old||old.school_id!==null||crosswalk.lookupCurrent(h.code)!==null||
+     old.historical_name!==h.name||old.historical_province!==h.historical_province||old.historical_office!==h.historical_office)throw Error('UNMATCHED_HISTORICAL_ROW_MISMATCH');
+  for(const c of candidate.lookup(h.code).candidates){
+   const now=crosswalk.lookupCurrentSchoolId(c.school_id);
+   if(c.current_profile_code===null?now!==null:!now||now.disclosure_code!==c.current_profile_code||crosswalk.lookupCurrent(c.current_profile_code)?.school_id!==c.school_id)throw Error('UNMATCHED_CURRENT_PROFILE_MISMATCH');
+  }
+ }
+ return Object.freeze({summary:Object.freeze({...candidate.summary,crosswalk_bound:true}),lookup:candidate.lookup});
+}
+module.exports={auditHistoricalUnmatched,auditBoundHistoricalUnmatched};

@@ -17,7 +17,7 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
  !sha(historical.source_sha256)||!positive(historical.expected_count)||!Array.isArray(historical.rows)||historical.rows.length!==historical.expected_count)throw Error('INVALID_HISTORICAL_CODE_ROSTER');
  if(!keys(current,['year','expected_count','rows'])||!Number.isSafeInteger(current.year)||current.year<=historical.year||
  !positive(current.expected_count)||!Array.isArray(current.rows)||current.rows.length!==current.expected_count)throw Error('INVALID_CURRENT_CODE_PROFILE');
- const h=new Map(),c=new Map(),ids=new Set();
+ const h=new Map(),c=new Map(),ids=new Map();
  for(const row of historical.rows){
   if(!Array.isArray(row)||row.length!==4||!code(row[0])||h.has(row[0])||!row.slice(1).every(label))throw Error('INVALID_HISTORICAL_CODE_ROW');
   const [official,name,province,office]=row;
@@ -26,7 +26,7 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
  for(const row of current.rows){
   if(!Array.isArray(row)||row.length!==3||!id(row[0])||!code(row[1])||!rule(row[2])||ids.has(row[0])||c.has(row[1]))throw Error('INVALID_CURRENT_CODE_ROW');
   const [school_id,official,mapping_rule]=row;
-  ids.add(school_id);c.set(official,{school_id,mapping_rule});
+  ids.set(school_id,official);c.set(official,{school_id,mapping_rule});
  }
  const by_rule={EXACT:0,ADDRESS:0,NATIONAL:0},current_by_rule={EXACT:0,ADDRESS:0,NATIONAL:0};
  for(const p of c.values())current_by_rule[p.mapping_rule]++;
@@ -37,6 +37,8 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
  matched_by_rule:Object.freeze({...by_rule}),current_by_rule:Object.freeze({...current_by_rule}),source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'OFFLINE_CODE_CANDIDATES_ONLY'});
  return Object.freeze({summary,lookupCurrent(official){
   const p=c.get(official);return p?Object.freeze({...p}):null;
+ },lookupCurrentSchoolId(school_id){
+  const official=ids.get(school_id);return official?Object.freeze({disclosure_code:official,...c.get(official)}):null;
  },lookup(official){
   if(!code(official)||!h.has(official))return null;
   const old=h.get(official),now=c.get(official);

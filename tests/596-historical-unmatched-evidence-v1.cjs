@@ -39,3 +39,28 @@ bad(x=>x.lookup_rows.pop(),/INCOMPLETE_LOOKUP_COVERAGE/);
 const changed=clone(f),frozen=audit(changed);changed.historical_rows[0].historical_office='현재지원청';changed.lookup_rows[1].status='폐교';assert.equal(frozen.lookup(code(1)).historical.historical_office,'과거지원청');assert.equal(frozen.lookup(code(2)).candidates[0].current_status,'운영');
 assert.throws(()=>{frozen.summary.by_category.NO_NAME_REGION_CANDIDATE=0;},TypeError);
 console.log('PASS #596 unmatched historical evidence coverage, name-region ambiguity, no closure/identity promotion, history preserved');
+
+const {auditHistoricalCodeCrosswalk}=require('../scripts/596-historical-code-crosswalk-v1.cjs');
+const {auditBoundHistoricalUnmatched:bound}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+const crossInput={historical:{year:2024,as_of:null,source_sha256:f.source_sha256[0],expected_count:6,rows:[...f.historical_rows.map(h=>[h.code,h.name,h.historical_province,h.historical_office]),[code(6),'연결학교','과거교육청','과거지원청']]},current:{year:2026,expected_count:2,rows:[[id(6),code(6),'EXACT'],[id(5),code(9),'ADDRESS']]}};
+const cw=auditHistoricalCodeCrosswalk(crossInput),b=bound(f,cw);
+assert.equal(b.summary.crosswalk_bound,true);
+assert.equal(b.summary.comparison_enabled,false);
+assert.equal(b.summary.production_ready,false);
+assert.equal(b.lookup(code(1)).historical_school_preserved,true);
+assert.equal(cw.lookupCurrentSchoolId(id(5)).disclosure_code,code(9));
+assert.equal(cw.lookupCurrentSchoolId(id(4)),null);
+function badBound(change,re){const x=clone(f);change(x);assert.throws(()=>bound(x,cw),re);}
+badBound(x=>{x.expected_count--;x.historical_rows.pop();x.lookup_rows.pop();},/UNMATCHED_CONTEXT_MISMATCH/);
+badBound(x=>x.source_sha256=['c'.repeat(64),'d'.repeat(64)],/UNMATCHED_CONTEXT_MISMATCH/);
+badBound(x=>x.current_year=2027,/UNMATCHED_CONTEXT_MISMATCH/);
+badBound(x=>x.historical_rows[0].historical_office='현재지원청',/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
+badBound(x=>x.historical_rows[0].name='다른학교',/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
+badBound(x=>{x.historical_rows[0].code=code(6);x.lookup_rows[0].historical_code=code(6);},/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
+badBound(x=>{x.historical_rows[0].code=code(99);x.lookup_rows[0].historical_code=code(99);},/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
+badBound(x=>x.lookup_rows[4].current_profile_code=null,/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
+badBound(x=>x.lookup_rows[4].current_profile_code=code(99),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
+badBound(x=>x.lookup_rows[4].school_id=id(99),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
+badBound(x=>x.lookup_rows[3].school_id=id(6),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
+badBound(x=>x.lookup_rows[3].current_profile_code=code(9),/UNMATCHED_CURRENT_PROFILE_MISMATCH/);
+console.log('PASS #596 exact unmatched population, historical row and current profile consistency; no release');
