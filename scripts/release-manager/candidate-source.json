@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.32",
-  "name": "곁에 있는 목차",
-  "summary": "곁에 있는 목차 · 학교 상세 및 참여통계 오른쪽 작은 글씨 안내스크롤 · 상자 없이 본문 위 고정 · 현재 주제 강조 및 클릭 이동 · 최신 상세탭 및 권한 보호 유지",
-  "branch": "release/central-section-rail-v13432",
+  "version": "v1.34.34",
+  "name": "한눈에 읽는 코트",
+  "summary": "한눈에 읽는 코트 · 학교 규모와 2인 이상 교감 표시 · 2026·2025·2024 시설 및 교직문화 아이콘 연도별 복구 · 기존 자료와 열람 권한 보존",
+  "branch": "release/central-school-basics-verify-v13434",
   "baseline": {
-    "version": "v1.34.31",
-    "sha": "19ce87e22de63f540f82c94bef7e99c63c593ec1"
+    "version": "v1.34.32",
+    "sha": "775dc0df00f0e8aabad585c6ceecb5037a0077a4"
   },
-  "scope_type": "section-guide-rail",
+  "scope_type": "school-detail-facilities",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

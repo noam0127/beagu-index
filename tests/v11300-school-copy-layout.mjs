@@ -24,7 +24,9 @@ for(const page of ['index.html','search.html','search-lv1.html','statistics.html
 const verifier=html.slice(html.indexOf('  function verifiedReportTier('),html.indexOf('  async function restoreReportTier('));
 const counselor=locked?html.slice(html.indexOf('  function counselorAllowed('),html.indexOf('  function tierUI(')):'';
 const source=verifier+counselor+html.slice(html.indexOf('  // Copy only explicitly projected'),html.indexOf('  initialize().catch(e=>'));
-assert.ok(tools<html.indexOf('id="reportFacilities"')&&tools<html.indexOf('class="year-overview"'));
+const facilities=html.indexOf('id="reportFacilities"'),official=html.indexOf('id="reportPublicBasics2026"'),history=html.indexOf('class="year-overview"');
+assert.ok(official>=0&&official<facilities&&facilities<tools&&tools<history,'basic-tab facilities immediately follow official school data; AI remains before history');
+assert.equal((html.match(/id="reportFacilities"/g)||[]).length,1,'facility host unique');
 const participant=read('search-lv1.html');assert.doesNotMatch(participant,/data-beagu-ai-panel/);assert.doesNotMatch(read('search.html'),/data-beagu-ai-panel/);
 assert.match(html,guided?/학교정보와 상담 프롬프트 복사/:/학교정보 제공 · 복사/);assert.match(read('js/level-search.js'),/detail\.prepend\(schoolTools\)/);
 assert.ok(source.includes("addEventListener('click'"));
