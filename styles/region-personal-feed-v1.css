@@ -145,3 +145,22 @@ html:is([data-region-feed-view="detail"],[data-region-feed-view="aggregate"],[da
 
 /* In-place tab changes leave the basic card and its horizontal rail mounted. */
 .region-detail-header .region-detail-section[hidden]{display:none!important}
+
+/* DEV-0694: three distinct scopes, same style in feed and regional detail. */
+.region-feed-card[data-region-scope=office]{border:1px solid #43a477!important}
+.region-feed-card[data-region-scope=province]{border:1px solid #d26469!important}
+.region-feed-card[data-region-scope=office]:focus-within{outline-color:#228253}
+.region-feed-card[data-region-scope=province]:focus-within,.region-feed-card[data-region-scope=province] .region-feed-card-title:focus-visible{outline-color:#b83c46}
+.region-feed-card[data-region-scope=national]{border:1px solid #9364d7!important}
+.region-feed-card[data-region-scope=national]:focus-within{outline-color:#7945c2}
+.region-feed-card[data-region-scope=national] .region-feed-card-title:focus-visible{outline-color:#7945c2}
+.region-feed-motto{display:grid;gap:3px;min-width:0;padding:9px 10px;background:#fff7f7;border:1px solid #f0d7da;border-radius:9px;overflow-wrap:anywhere;word-break:normal}
+.region-feed-motto-label,.region-feed-motto-source{font-size:11px;color:#9b3944;line-height:1.4}
+.region-feed-motto-text{font-size:13px;font-weight:700;color:#78313a;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.region-feed-motto-source{justify-self:start;min-height:24px;display:inline-flex;align-items:center;text-decoration:underline}
+.region-feed-strength[hidden]{display:none!important}
+
+/* Four card identities are independent of score, ranking, and access level. */
+.region-scope-chip[data-scope=office][aria-pressed=true] span{background:#e9f7ee;border-color:#a5d7b8;color:#176745}
+.region-scope-chip[data-scope=province][aria-pressed=true] span{background:#fff0f1;border-color:#efb8bd;color:#a72f3b}
+.region-scope-chip[data-scope=national][aria-pressed=true] span{background:#f4edff;border-color:#d5b9fa;color:#7945c2}

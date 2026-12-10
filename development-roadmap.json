@@ -5356,6 +5356,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 240,
+      "version": "v1.34.39",
+      "name": "하나의 코트",
+      "scope": "하나의 코트 · 학교·지역 통합 검색과 추천 피드 · 학교 파랑·교육지원청 초록·교육청 빨강·대한민국 보라 · 유형별 필터·자동완성 · 기존 지역 상세 탭·슬로건·인증 철회 및 보호자료 경계 유지",
+      "scope_type": "unified-school-region-discovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-unified-discovery-v13439-8a54a58",
+      "baseline_sha": "8a54a58f39dfea2305a9e2f2bb15a76bbd3fcb8c",
+      "dependencies": [
+        "v1.34.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
