@@ -8,14 +8,21 @@ const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SE
 });
 const repo="noam0127/beagu-index";
 const mainApi="https://api.github.com/repos/"+repo;
-const dispatchToken=Deno.env.get("BEAGU_RELEASE_DISPATCH_TOKEN")||"";
+const dispatchToken=(Deno.env.get("BEAGU_RELEASE_DISPATCH_TOKEN")||"").trim();
 async function wakeDispatcher(jobId:string,candidateSha:string){
  if(!dispatchToken)return "scheduled_only";
  const permit=await transition("reserve_dispatch",{job_id:jobId,candidate_sha:candidateSha});
  if(permit.error)return permit.error==="dispatch_rate_limited"?"dispatch_rate_limited":"dispatch_unavailable";
  try{
   const response=await fetch(mainApi+"/actions/workflows/beagu-release-controller.yml/dispatches",{method:"POST",headers:{"Authorization":"Bearer "+dispatchToken,"Accept":"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"beaguindex-release-v2"},body:JSON.stringify({ref:"main"}),signal:AbortSignal.timeout(8000)});
-  return response.status===204?"dispatched":"dispatch_unavailable";
+  // Acknowledgement is not a claimed or deployed job.
+  if(response.status===204||response.status===200)return "dispatched";
+  if(response.status===401)return "dispatch_auth_invalid";
+  if(response.status===429||(response.status===403&&response.headers.get("x-ratelimit-remaining")==="0"))return "dispatch_github_rate_limited";
+  if(response.status===403)return "dispatch_permission_denied";
+  if(response.status===404)return "dispatch_workflow_unavailable";
+  if(response.status===422)return "dispatch_request_rejected";
+  return "dispatch_unavailable";
  }catch{return "dispatch_unavailable";}
 }
 async function transition(action:string,payload:Record<string,unknown>){
