@@ -97,3 +97,14 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card:is([data-
 
 .unified-discovery-note{font-size:12px;line-height:1.5;color:#64748b;margin:0 0 12px;overflow-wrap:anywhere}
 html[data-unified-query="1"] .unified-discovery-note,html:not([data-unified-ready="1"]) .unified-discovery-note{display:none!important}
+
+/* DEV-0706 */
+html[data-pocket-view=home] .beagu-home-school-search{display:none!important}
+.beagu-pocket-search-entry{display:flex;align-items:center;gap:10px;box-sizing:border-box;max-width:520px;min-height:44px;margin:12px auto;padding:8px 15px;border-radius:999px;background:#f0f2f5;border:1px solid #dce1e6;color:#626b78!important;text-decoration:none!important;font-size:15px;text-align:left}
+.beagu-pocket-search-entry::before{content:"";display:inline-block;width:15px;height:15px;border:1.7px solid currentColor;border-radius:50%;box-sizing:border-box}
+.beagu-pocket-search-entry:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+html[data-pocket-view=search] :is(#beaguUnifiedSettings,.unified-discovery-note,#beaguUnifiedSubfilters){display:none!important}
+html[data-pocket-view=search][data-unified-query="0"] #beaguUnifiedDiscovery{display:none!important}
+#beaguUnifiedToolbar{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+#beaguUnifiedToolbar button{flex:0 0 auto}
+@media(max-width:768px){#beaguUnifiedCards{grid-template-columns:minmax(0,1fr)!important}}

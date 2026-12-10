@@ -6,7 +6,7 @@ const PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 경기 
 const normalize=s=>String(s||'').normalize('NFKC').replace(/[\s·・]/g,'').toLocaleLowerCase('ko');
 const fullProvinceNames={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'광주광역시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',전남:'전라남도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
 function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국','대한민국평균',...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청',fullProvinceNames[p],fullProvinceNames[p]+'교육청'])].map(normalize).includes(s);}
-function policy(mode,q){const query=!!String(q||'').trim();return {query,schoolFeed:!query&&mode!=='region',region:mode!=='school',schoolSearch:query&&mode!=='region'&&!(mode==='all'&&exactRegion(q))};}
+function policy(mode,q,searchOnly=false){const query=!!String(q||'').trim();return {query,schoolFeed:!searchOnly&&!query&&mode!=='region',region:mode!=='school'&&(!searchOnly||query),schoolSearch:query&&mode!=='region'&&!(mode==='all'&&exactRegion(q))};}
 function lane(grid,source){
  const owned=()=>Array.from(grid.children).filter(c=>c.dataset.unifiedSource===source);
  const priority=(c)=>Number(c.dataset.unifiedPosition);
@@ -44,12 +44,16 @@ let directoryPromise=null,publicDirectory=null;
 function directory(){if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(raw=>{const d=root.BeaguPersonalFeedCore.directoryIndex(raw);publicDirectory=d;return {directory:d,asOf:raw.generated_at};}).catch(e=>{directoryPromise=null;throw e;});return directoryPromise;}
 root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory});
 html.dataset.unifiedReady='1';
+const params=new URLSearchParams(root.location.search);
+const searchOnly=params.get('view')==='search'||!!params.get('q');
+html.dataset.pocketView=searchOnly?'search':'home';
+if(!searchOnly){const entry=doc.createElement('a');entry.className='beagu-pocket-search-entry';entry.href='index.html?view=search';entry.textContent='학교·지역 검색';entry.setAttribute('aria-label','학교·지역 검색 화면 열기');form.before(entry);}else{doc.title='검색 | 배구지수';}
 let mode='all',submitted='',lastState='';
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 function paint(){
- const p=policy(mode,submitted),key=JSON.stringify([mode,p]);
+ const p=policy(mode,submitted,searchOnly),key=JSON.stringify([mode,p]);
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
- heading.textContent=p.query?'검색 결과':mode==='school'?'나에게 다가오는 학교':mode==='region'?'나에게 다가오는 지역':'나에게 다가오는 학교와 지역';
+ heading.textContent=searchOnly?(p.query?'검색 결과':'검색'):mode==='school'?'나에게 다가오는 학교':mode==='region'?'나에게 다가오는 지역':'다른 학교 살펴보기';
  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.discoveryMode===mode));
  if(key!==lastState){lastState=key;root.dispatchEvent(new CustomEvent('beagu:unified-state',{detail:p}));}
  return p;
@@ -63,12 +67,12 @@ function candidates(){
  for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;b.textContent=(row.scope==='national'?'':row.scope==='province'?'교육청 · ':row.scope==='office'?'교육지원청 · ':'학교 · ')+row.label;b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
-function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
+function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted,searchOnly);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
 for(const b of tabs)b.addEventListener('click',()=>setMode(b.dataset.discoveryMode));
-function submit(q){submitted=String(q||'').trim();queryRegion(submitted);close();return paint();}
+function submit(q){submitted=String(q||'').trim();const p=paint();queryRegion(submitted);close();return p;}
 form.addEventListener('submit',e=>{const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
 root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
-input.addEventListener('input',()=>{submitted='';queryRegion('');paint();candidates();});
+input.addEventListener('input',()=>{submitted='';paint();queryRegion('');candidates();});
 input.addEventListener('focus',candidates);
 input.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
 suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'||e.key==='ArrowUp'&&i<=0){input.focus();close();}else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
@@ -85,5 +89,5 @@ doc.addEventListener('DOMContentLoaded',()=>{
  const frame=doc.getElementById('homeSchoolProtected');if(frame)protectedSlot.append(frame);
  const count=doc.getElementById('homeSchoolResultCount');if(count)protectedSlot.prepend(count);
 });
-paint();void directory().catch(()=>{});
+paint();void directory().catch(()=>{});if(searchOnly&&!params.get('q'))doc.addEventListener('DOMContentLoaded',()=>input.focus({preventScroll:true}),{once:true});
 })(typeof window!=='undefined'?window:null);

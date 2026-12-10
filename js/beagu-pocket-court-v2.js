@@ -1,0 +1,22 @@
+/* DEV-0706: left drawer; static menu remains the fallback. No auth changes. */
+(function(){
+'use strict';
+if(window.self!==window.top||new URLSearchParams(location.search).get('home_embed')==='1')return;
+const d=document,h=d.documentElement,t=d.getElementById('beagu-nav-toggle');
+if(!t||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+const groups=[['탐색',[['home','홈','index.html','M3 11l9-8 9 8v10h-6v-7H9v7H3z'],['search','검색','index.html?view=search','M21 21l-5-5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0'],['compare','비교','statistics.html','M3 4h7v16H3zM14 4h7v16h-7z'],['stats','참여통계','survey.html','M3 21h18M6 17V9m6 8V3m6 14v-6']]],['함께하기',[['honor','명예의 전당','honor-hall.html','M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4'],['mbti','학교MBTI','school-mbti.html','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],['play','플레이','games.html','M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01'],['challenge','챌린지','challenge.html','M4 4h16v16H4zM8 12l3 3 5-6']]]];
+const page=location.pathname.split('/').pop()||'index.html',params=new URLSearchParams(location.search),active=page==='index.html'?(params.get('view')==='search'||params.get('q')?'search':'home'):['search.html','search-lv1.html','search-lv2.html','school-report.html'].includes(page)?'search':groups.flatMap(x=>x[1]).find(x=>x[2]===page)?.[0];
+const elem=(tag,cls,txt)=>{const n=d.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
+const dialog=elem('dialog');dialog.id='beaguPocketDrawer';dialog.setAttribute('aria-labelledby','beaguPocketTitle');
+const panel=elem('div','beagu-pocket-panel'),title=elem('h2','','배구지수');title.id='beaguPocketTitle';panel.append(title);
+const nav=elem('nav');nav.setAttribute('aria-label','배구지수 메뉴');
+for(const [label,items] of groups){const g=elem('section');g.append(elem('h3','',label));for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);}panel.append(nav);
+const dismiss=elem('button','beagu-pocket-dismiss');dismiss.type='button';dismiss.setAttribute('aria-label','메뉴 닫기');dialog.append(panel,dismiss);d.body.append(dialog);
+const toggle=t.cloneNode(false);toggle.textContent='메뉴';toggle.setAttribute('aria-controls',dialog.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');t.replaceWith(toggle);h.dataset.pocketShell='1';
+let lastFocus=null;function reset(){delete h.dataset.pocketOpen;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','메뉴 열기');if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;}
+function open(){if(dialog.open)return;lastFocus=d.activeElement;try{dialog.showModal();}catch{return;}h.dataset.pocketOpen='1';toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','메뉴 닫기');(nav.querySelector('[aria-current="page"]')||nav.querySelector('a'))?.focus({preventScroll:true});}
+function close(){if(dialog.open)dialog.close();reset();}
+toggle.addEventListener('click',()=>dialog.open?close():open());dismiss.addEventListener('click',close);dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.addEventListener('close',reset);
+let start=null;d.addEventListener('touchstart',e=>{const p=e.touches[0];start=e.touches.length===1&&p&&(dialog.open||p.clientX<18)&&!e.target.closest('input,textarea,select,[contenteditable]')?{x:p.clientX,y:p.clientY}:null;},{passive:true});
+d.addEventListener('touchend',e=>{if(!start)return;const p=e.changedTouches[0],dx=p.clientX-start.x,dy=p.clientY-start.y;start=null;if(Math.abs(dy)>40||Math.abs(dx)<75)return;if(dialog.open&&dx<0)close();else if(!dialog.open&&dx>0)open();},{passive:true});d.addEventListener('touchcancel',()=>{start=null;},{passive:true});window.addEventListener('pagehide',()=>{if(dialog.open)close();});
+})();
