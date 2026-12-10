@@ -190,6 +190,10 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     const page=await ctx.newPage();
     for(const [path,heading] of pages){
      await page.goto(origin+'/'+path,{waitUntil:'load'});
+     if(path==='search.html'||path==='search-lv1.html'){
+      const removed=await page.evaluate(()=>{const survey=document.querySelector('[data-region-removed-survey]'),hero=document.querySelector('[data-region-compact-heading]');const r=hero?.getBoundingClientRect();return {survey:!!survey&&getComputedStyle(survey).display==='none',heading:!!r&&r.width<=1&&r.height<=1&&getComputedStyle(hero).position==='absolute',copy:!document.querySelector('.beagu-search-hero-magnifier')};});
+      assert(removed.survey&&removed.heading&&removed.copy,JSON.stringify({path,removed}));
+     }
      const result=await page.evaluate(async heading=>{
       const h=document.querySelector(heading),nav=document.querySelector('.beagu-unified-nav.beagu-core-nav');
       const style=document.querySelector('link[href*="beagu-public-typography-v11208.css"]');

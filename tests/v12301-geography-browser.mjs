@@ -32,7 +32,8 @@ for(const engine of [chromium,webkit]){
  // any authentication, external requests, extra browsers or new CI workflows.
  const heroCss=read('styles/beagu-aligned-heroes-v1290900.css');
  if(heroCss.includes('min-height:10rem!important')){
-  const heroPages=['search.html','search-lv1.html','statistics.html','games.html'];
+  const compactPages=['search.html','search-lv1.html'];
+  const heroPages=['statistics.html','games.html'];
   const fragments=heroPages.map(file=>{
    const source=read(file);
    const match=source.match(/<section[^>]*\bdata-aligned-hero\b[^>]*>[\s\S]*?<\/section>/);
@@ -55,7 +56,7 @@ for(const engine of [chromium,webkit]){
        return {h:box.height,fit:copy.left>=box.left-1&&copy.right<=box.right+1&&copy.top>=box.top-1&&copy.bottom<=box.bottom+1&&lead.bottom<=box.bottom+1&&title.bottom<=lead.top+1&&icon.left>=copy.right-1&&icon.right<=box.right+1,leadFont:parseFloat(getComputedStyle(el.querySelector('.beagu-hero-lead')).fontSize)};
       })};
      },size);
-     assert.equal(boxes.boxes.length,4);
+     assert.equal(boxes.boxes.length,heroPages.length);
      assert.ok(boxes.scroll<=boxes.w+1,'no horizontal overflow '+width+'/'+colorScheme+'/'+size);
      for(const box of boxes.boxes){
       assert.ok(box.fit,'text and icon fit '+width+'/'+colorScheme+'/'+size+' '+JSON.stringify(box));
@@ -66,7 +67,19 @@ for(const engine of [chromium,webkit]){
     }
    }
   }
-  console.log('PASS shared hero geometry, dark/light and 200% text in '+engine.name());
+  // Search retains a semantic H1 but no visible duplicate header or survey callout.
+  for(const file of compactPages){
+   const source=read(file),hero=source.match(/<section[^>]*\bdata-region-compact-heading\b[^>]*>[\s\S]*?<\/section>/),survey=source.match(/<section[^>]*\bdata-region-removed-survey\b[^>]*>[\s\S]*?<\/section>/);
+   assert.ok(hero&&survey,file+' exact compact markup');assert.match(hero[0],/<h1 id="searchTitle" aria-label="지역검색">/);assert.doesNotMatch(hero[0],/svg|beagu-hero-lead/);
+   for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.setContent('<!doctype html><meta charset="utf-8"><body class="beagu-ui-page '+(file==='search.html'?'beagu-page-search':'beagu-page-lv1')+'"><main id="main-content">'+survey[0]+hero[0]+'<div id="after">검색</div></main></body>');
+    await page.addStyleTag({content:heroCss});await page.addStyleTag({content:read('styles/region-personal-feed-v1.css')});
+    const compact=await page.evaluate(()=>{const h=document.querySelector('[data-region-compact-heading]'),s=document.querySelector('[data-region-removed-survey]'),r=h.getBoundingClientRect();return {w:r.width,h:r.height,position:getComputedStyle(h).position,survey:getComputedStyle(s).display,overflow:document.documentElement.scrollWidth>innerWidth+1};});
+    assert.ok(compact.w<=1&&compact.h<=1&&compact.position==='absolute'&&compact.survey==='none'&&!compact.overflow,JSON.stringify({file,width,compact}));
+   }
+  }
+  console.log('PASS shared hero geometry, compact search, dark/light and 200% text in '+engine.name());
  }
 
 
