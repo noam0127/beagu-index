@@ -63,7 +63,7 @@ check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minma
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
 check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
-check(ui.includes("detailTab='schools'")&&ui.includes('basic.append(detailRail(r))'),'schools default and rail inside card');
+check(ui.includes("detailTab='schools'")&&ui.includes('basic.append(detailRail(r,schools))'),'schools default and rail inside card');
 check(ui.indexOf('a.append(motto)')<ui.indexOf("const heading=node('div','school-name')"),'detail motto precedes region name');
 check(ui.includes("!interactive&&r.kind!=='national'")&&ui.includes('createMotto?.(r.region)'),'only selected domestic region motto, no repeated feed slogan');
 check(ui.includes("queryForm.addEventListener('submit'")&&css.includes('.region-search-row button')&&css.includes('.region-search-wordmark'),'school-style search form and action');
@@ -101,7 +101,7 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero3'),'cache-busted UI stylesheet');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261210-region-search-hero4'),'cache-busted UI stylesheet');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -124,3 +124,12 @@ check(M.suggestions(full.ordered,'동부').filter(r=>r.kind==='office').some(r=>
 check(ui.includes("if(e.key==='Escape'){e.preventDefault();closeSuggestions();return;}"),'Escape cannot clear native search field');
 check(css.includes('.region-detail-header{scroll-margin-top:88px}'),'fixed header scroll clearance');
 console.log('PASS full public directory: '+n+' total assertions, '+publicDirectory.size+' schools, '+full.profiles.size+' region profiles');
+
+check(ui.includes('renderDetailContent(r,schools);')&&ui.includes('data?.profiles.get(r.id)!==r'),'tab changes require current region and update only lower content');
+const railSource=ui.slice(ui.indexOf('function detailRail('),ui.indexOf('function renderDetailContent('));
+check(!railSource.includes('renderDetail(r)')&&!railSource.includes('replaceChildren('),'tab switching does not rebuild basic card');
+check(ui.includes('regionFeedDetail:true')&&!ui.includes('onSelected:()=>root.requestAnimationFrame'),'detail office loading cannot schedule a late header scroll');
+check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scrollIntoView"),'legacy public ranking scroll retained, detail scroll suppressed');
+check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
+check(read('search-lv1.html').includes('js/level-search.js?v=20261210-region-detail-scroll1'),'authenticated script cache updated');
+console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');

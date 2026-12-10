@@ -142,3 +142,6 @@ html:is([data-region-feed-view="detail"],[data-region-feed-view="aggregate"],[da
 
 /* Avoid the fixed site header covering the selected region's motto on entry. */
 .region-detail-header{scroll-margin-top:88px}
+
+/* In-place tab changes leave the basic card and its horizontal rail mounted. */
+.region-detail-header .region-detail-section[hidden]{display:none!important}

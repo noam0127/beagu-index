@@ -170,7 +170,7 @@ function selectRegion(r){
  const current=r.id+'|'+session();
  if(selected===current&&region.value===r.region&&(office.value===(r.office||'')||office.disabled))return;
  selected=current;results.replaceChildren();resultCount.textContent='소속 학교 확인 중…';pager.hidden=true;region.value=r.region;
- if(r.office){region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,onSelected:()=>root.requestAnimationFrame(()=>{if(route()===r.id)header.scrollIntoView({block:'start',behavior:'auto'});})}}));}
+ if(r.office){region.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:{rankingOffice:r.office,regionFeedDetail:true}}));}
  else region.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function open(r){
@@ -292,26 +292,37 @@ function renderTail(r){
  tail.replaceChildren(analysis);
 }
 const detailTabs=[['schools','소속학교'],['similar','닮은 지역'],['analysis','지역분석']];
-function detailRail(r){
+function detailRail(r,schools){
  const rail=node('div','region-detail-tabs');rail.setAttribute('role','tablist');rail.setAttribute('aria-label','지역 상세 항목');
- function activate(k){if(k===detailTab)return;detailTab=k;if(k==='similar')similarOpen=true;renderDetail(r);header.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});}
+ function activate(k){
+  if(k===detailTab||!input||route()!==r.id||data?.profiles.get(r.id)!==r)return;
+  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
+  detailTab=k;if(k==='similar')similarOpen=true;
+  for(const tab of rail.querySelectorAll('[role="tab"]')){const on=tab.dataset.regionTab===k;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;}
+  renderDetailContent(r,schools);
+  rail.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});
+ }
  for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.setAttribute('aria-controls',key==='schools'?(r.kind==='national'||r.office==='창원교육지원청'?aggregate.id:results.id):tail.id);b.tabIndex=key===detailTab?0:-1;
  b.addEventListener('keydown',e=>{const i=detailTabs.findIndex(x=>x[0]===key);let k;if(e.key==='ArrowRight')k=(i+1)%3;else if(e.key==='ArrowLeft')k=(i+2)%3;else if(e.key==='Home')k=0;else if(e.key==='End')k=2;else return;e.preventDefault();activate(detailTabs[k][0]);});rail.append(b);}
  return rail;
+}
+function renderDetailContent(r,schools){
+ const aggregateMode=r.kind==='national'||r.office==='창원교육지원청';
+ doc.documentElement.dataset.regionDetailTab=detailTab;
+ schools.hidden=detailTab!=='schools';tail.hidden=detailTab==='schools';aggregate.hidden=!aggregateMode||detailTab!=='schools';
+ if(detailTab==='schools'){if(aggregateMode)renderAggregate(r);else selectRegion(r);}
+ else aggregate.replaceChildren();
+ renderTail(r);
 }
 function renderDetail(r){
  if(!input||!r||!visible())return;
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
  const aggregateMode=r.kind==='national'||r.office==='창원교육지원청';
- stop();setView(aggregateMode?'aggregate':'detail');doc.documentElement.dataset.regionDetailTab=detailTab;
- const back=btn('region-feed-return','‹ 지역찾기로 돌아가기',goBack),basic=card(r,false);
- basic.append(detailRail(r));header.replaceChildren(back,basic);
- tail.hidden=detailTab==='schools';aggregate.hidden=!aggregateMode||detailTab!=='schools';
- if(detailTab==='schools'){
-  const schools=section('소속 학교',0);schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));header.append(schools);
-  if(aggregateMode)renderAggregate(r);else selectRegion(r);
- }else aggregate.replaceChildren();
- renderTail(r);
+ stop();setView(aggregateMode?'aggregate':'detail');
+ const back=btn('region-feed-return','‹ 지역찾기로 돌아가기',goBack),basic=card(r,false),schools=section('소속 학교',0);
+ schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));
+ basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
+ renderDetailContent(r,schools);
 }
 function renderRoute(){
  if(!visible()){setView('browse');return;}

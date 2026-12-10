@@ -503,7 +503,7 @@
     button.addEventListener('click',()=>{ $('officeSelect').value='';void search(true); },{once:true});
     wrap.append(button);$('results').replaceChildren(wrap);
   }
-  async function loadRegionOffices(target=null,onSelected=null,onlyOffices=false){
+  async function loadRegionOffices(target=null,onSelected=null,onlyOffices=false,regionFeedDetail=false){
     const region=$('regionSelect').value,select=$('officeSelect');
     clearTimeout(timer);
     if(target!==null)invalidateSearch(false);
@@ -526,7 +526,7 @@
         }
         select.value=target;
         if(typeof onSelected==='function')onSelected();
-        void search(true);$('results').scrollIntoView({block:'start',behavior:'auto'});
+        void search(true);if(!regionFeedDetail)$('results').scrollIntoView({block:'start',behavior:'auto'});
       }
       window.BeaguRegionExplore?.sync();
     }catch(err){
@@ -539,7 +539,7 @@
   }
   $('regionSelect').addEventListener('change',event=>{
     const target=typeof event.detail?.rankingOffice==='string'?event.detail.rankingOffice:null;
-    void loadRegionOffices(target,event.detail?.onSelected);
+    void loadRegionOffices(target,event.detail?.onSelected,false,event.detail?.regionFeedDetail===true);
   });
   $('officeSelect').addEventListener('change',()=>{
     if($('officeSelect').value==='__retry_offices__'){

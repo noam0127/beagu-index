@@ -92,6 +92,8 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await page.locator('#regionSelect').inputValue(),'강원');
     assert.equal(await page.locator('#officeSelect').inputValue(),officeNames[1]);
    const tabs=page.locator('.region-detail-tabs [role="tab"]');
+   await page.evaluate(()=>{window.fixtureDetailCard=document.querySelector('.region-detail-header .region-feed-card');window.fixtureDetailRail=document.querySelector('.region-detail-tabs');window.fixtureDetailMotto=document.querySelector('.region-card-motto');});
+   const stableDetail=()=>page.evaluate(()=>window.fixtureDetailCard===document.querySelector('.region-detail-header .region-feed-card')&&window.fixtureDetailRail===document.querySelector('.region-detail-tabs')&&window.fixtureDetailMotto===document.querySelector('.region-card-motto'));
    assert.deepEqual(await tabs.allTextContents(),['소속학교','닮은 지역','지역분석']);
    assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
@@ -99,6 +101,7 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
    await tabs.nth(2).click();assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(2).getAttribute('aria-selected'),'true');
+   assert.ok(await stableDetail(),'analysis switch leaves card, rail and motto mounted');
    const analysis=page.locator('.region-analysis-grid');
    assert.equal(await analysis.count(),tier===2?1:0);
    if(tier===2){
@@ -110,7 +113,8 @@ module.exports=async function regionFeedBrowser(browser){
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
    }
    await tabs.nth(2).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
-   await tabs.nth(1).click();assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
+   assert.ok(await stableDetail(),'school tab restore leaves card mounted');
+   await tabs.nth(1).click();assert.ok(await stableDetail(),'similar switch leaves card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
    if(tier){
     const toggle=page.locator('.region-detail-similar-button');
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
