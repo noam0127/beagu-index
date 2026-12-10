@@ -18,6 +18,7 @@ assert.match(shot,/link\.click\(\)/,'requests PNG download independently of clip
 assert.doesNotMatch(shot,/showModal|createElement\(['"]dialog['"]\)|navigator\.share\(/,'no in-app preview or share dialog');
 assert.doesNotMatch(shot,/\.fillRect\(|\.filter\s*=\s*['"]blur/,'no unnecessary screenshot mosaic or blur');
 assert.match(capture,/certificateRevision===revision/,'stale clipboard response cannot report success after revocation');
+assert.doesNotMatch(capture,/BeaguChallengeShot\?\.close\(\)/,'no removed preview hook may break auth refresh');
 assert.match(shotCss,/#certificate\.clean-with-colleagues.*#certificateColleagueCount/,'award counts share the same vertical grid');
 assert.match(shotCss,/#challengeProtected > \.together-save \{[\s\S]*?grid-row:2!important/,'desktop save button immediately follows the certificate');
 
