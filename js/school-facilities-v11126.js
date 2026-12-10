@@ -212,12 +212,12 @@ const facilityIcons=Object.freeze({
 });
  // Exact question/row mappings: distinguish concepts and reuse equivalent illustrations across years.
 const factIcons25=Object.freeze({
- Q31:['🚌🌙'],Q32:['📝✅'],Q33:['🚸🚗'],Q34:['📷👩‍🏫'],Q35:['🏫📜'],Q38:['🥛'],Q39:['🍱'],
- Q40:['📅💬'],Q41:['🚸👪'],Q42:['🕓📝'],Q44:['🤝'],Q45:['🧒🕓'],Q46:['📅🔧'],
+ Q31:['🚌🛏️'],Q32:['📝✅'],Q33:['🚸🚗'],Q34:['📷👩‍🏫'],Q35:['🏫📜'],Q38:['🥛'],Q39:['🍱'],
+ Q40:['📅💬'],Q41:['🚸👪'],Q42:['🕓📝'],Q44:['🤝📋'],Q45:['🧒🕓'],Q46:['📅🔧'],
  Q47:['📚👩‍🏫'],Q48:['🛡️💬'],Q49:['👥📋'],Q50:['⚽🎒'],
  Q01:['🗣️🕓'],Q02:['🚌'],Q05:['🏖️📅'],Q08:['📄🏠'],Q11:['📋⚖️'],Q13:['🤝'],Q14:['🚪✅'],
  Q18:['🍪💰'],Q19:['🗓️💬'],Q24:['📋⚠️'],Q25:['🏅'],
- Q03:['🎙️💰','📚🛒','📱💰','🛒📦','🦺','🎫','💬🌐','💳','🖧','📢📊','🖥️🔧','🎓','💽🗑️','🏛️','📹'],
+ Q03:['🎙️💰','📚🛒','📱💰','🛒📦','🦺','🎫','💬🌐','💳','🖥️🌐','📢📊','🖥️🔧','🎓','💽🗑️','🏛️','📹'],
  Q04:['📻🎙️','📣👥','👪🎟️','🛍️','⛺','🚌🌙','🏁','🎉','👪📖','🗳️','🎭']
 });
 const factIcons26=Object.freeze({
@@ -231,7 +231,7 @@ const factIcons26=Object.freeze({
  Q46:['👔🔄','👥🔄','🏫🚚','🏗️','🔨','📋🔄','🧑‍🤝‍🧑🔄'],
  Q47:['🏫📊','🎒📊','👩‍🏫📊'],
  Q48:['🔬🏫','💡🏫','🌐🏫','📌🏫'],
- Q26:['📚🛒','🛒📦','💳','🎙️🤝','🎙️💰','🎫','📱💰','🏛️','📢📊','🎓','🦺','🌐🔧','🖧🔧','💽🗑️','💬🔧','🌐📝','📹','🖥️🔧','🖨️🔧']
+ Q26:['📚🛒','🛒📦','💳','🎙️🤝','🎙️💰','🎫','📱💰','🏛️','📢📊','🎓','🦺','🌐🔧','🗄️🌐','💽🗑️','💬🔧','🌐📝','📹','🖥️🔧','🖨️🔧']
 });
 function factIcon(f){
  const index=Number(f.id.split(':')[2]);
@@ -241,7 +241,11 @@ function collectAnnual(modes,results,tier,selections=[]){
  const facts=collectFacts(modes,results,tier,selections);
  return displayYears.map(year=>{
   const selected=list(modes).filter(m=>yearOf(m?.year)===year)
-   .filter(m=>year!==2024||typeof window.BeaguHistoricalClosedChoice?.(year,m.questionId,m.modeOption)==='string');
+   .flatMap(m=>{
+    if(year!==2024)return [m];
+    const fixed=window.BeaguHistoricalClosedChoice?.(year,m.questionId,m.modeOption);
+    return typeof fixed==='string'?[{...m,modeOption:fixed}]:[];
+   });
   const facilities=collect(selected,year===2026?results:[],tier,true)
    .filter(f=>f.years.includes(year)).map(f=>({...f,year,icon:facilityIcons[f.id]}));
   return {year,facilities,facts:facts.filter(f=>f.year===year).map(f=>({...f,icon:factIcon(f)}))};
