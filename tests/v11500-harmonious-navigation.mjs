@@ -120,17 +120,36 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const cultureCatalog=JSON.parse(read('data/culture-magazine-v1.json'));
  assert.equal(cultureCatalog.visibility,'human-public-only');
  assert.equal(cultureCatalog.studies.length,9);
- assert.equal(Object.keys(cultureCatalog.teasers).length,30);
- // Only the three explicitly reviewed public research briefs may extend the AI index.
- // All 49 legacy entries and existing individual documents must remain unchanged.
+ // DEV-0717: exactly one new report; preserve legacy catalog and all external studies.
+ const catalogBefore=JSON.parse(execFileSync('git',['show','b682a5a4bb1128a49c3c22ca3296186f3ccdb9aa:data/culture-magazine-v1.json'],{encoding:'utf8'}));
+ const {r031:teaser031,...oldTeasers}=cultureCatalog.teasers;
+ assert.equal(typeof teaser031,'string');assert.ok(teaser031.trim());
+ assert.deepEqual(oldTeasers,catalogBefore.teasers,'all 30 legacy teasers unchanged');
+ assert.deepEqual(cultureCatalog.studies,catalogBefore.studies,'all nine external studies unchanged');
+ assert.deepEqual(cultureCatalog.featured,catalogBefore.featured,'featured reports unchanged');
+ assert.deepEqual(Object.keys(cultureCatalog.teasers).sort(),Array.from({length:31},(_,i)=>'r'+String(i+1).padStart(3,'0')));
+ // Retain the three AI-only briefs and admit only the explicitly reviewed r031
+ // in both audiences. Legacy individual files remain byte-identical.
  const reviewedBriefs=['study-2026-actual-rest','study-2026-safe-voice','study-2026-satisfaction-staying'];
+ const newReportBlobs={'publications/human/r031.json':'8fba9156f81e0ccd91e33a78fd142250733a29d4','agents/editorials/r031.json':'a6645a5f594b047cec2a408365d9a9482d771573'};
  for(const dir of ['publications/human','agents/editorials']){
   for(const p of readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true}).filter(x=>x.isFile())){
    const file=dir+'/'+p.name;
-   if(dir==='agents/editorials'&&p.name==='index.json'){
+   if(p.name==='index.json'){
     const current=JSON.parse(read(file)),original=JSON.parse(old(file));
-    assert.deepEqual({...current,items:current.items.filter(item=>!reviewedBriefs.includes(item.slug))},original,'legacy AI editorial index and metadata preserved');
-    assert.deepEqual(current.items.filter(item=>reviewedBriefs.includes(item.slug)).map(item=>item.slug).sort(),reviewedBriefs,'only three approved AI research briefs added');
+    const additions=dir==='agents/editorials'?[...reviewedBriefs,'r031']:['r031'];
+    assert.deepEqual({...current,items:current.items.filter(item=>!additions.includes(item.slug))},original,'legacy editorial index and metadata preserved');
+    assert.deepEqual(current.items.filter(item=>additions.includes(item.slug)).map(item=>item.slug).sort(),additions.slice().sort(),'only reviewed additions');
+    const entry=current.items.find(item=>item.slug==='r031'),doc=JSON.parse(read(dir+'/r031.json'));
+    assert.equal(entry.title,doc.title);assert.equal(entry.audience,doc.audience);assert.equal(entry.category,'report');assert.equal(entry.url,doc.canonical_url);
+    assert.equal(entry.published_at,doc.published_at);assert.equal(entry.updated_at,doc.updated_at);
+    continue;
+   }
+   if(Object.hasOwn(newReportBlobs,file)){
+    assert.equal(execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim(),newReportBlobs[file],'exact reviewed r031 manuscript');
+    const doc=JSON.parse(read(file));
+    assert.equal(doc.slug,'r031');assert.equal(doc.audience,dir==='agents/editorials'?'agent':'human');
+    assert.equal(doc.visibility,'public');assert.equal(doc.category,'report');
     continue;
    }
    if(dir==='agents/editorials'&&reviewedBriefs.includes(p.name.slice(0,-5))){
@@ -185,7 +204,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    openCourtFiles.add(path);
   }
  }
- const reviewedEditorialFiles=new Set(['agents/editorials/index.json',...reviewedBriefs.map(slug=>'agents/editorials/'+slug+'.json')]);
+ const reviewedEditorialFiles=new Set(['publications/human/index.json','agents/editorials/index.json',...Object.keys(newReportBlobs),...reviewedBriefs.map(slug=>'agents/editorials/'+slug+'.json')]);
  // DEV-0604: precisely scoped, human-public culture magazine data + engagement backend.
  // Retain the broad ban on unrelated data/DB/auth and robots mutations.
  const reviewedCultureBackend=new Set([
