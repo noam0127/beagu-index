@@ -61,4 +61,16 @@ const pizza=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,row
 eq(pizza.lexicalCandidates.teachers_day_leave_restriction,0,"party does not prove leave restriction");
 eq(reviewedEventStatus({...reviewed,code:"teachers_day_pizza_pressure",behaviorEvidenceVerified:false,nonIdentifyingSummaryVerified:true}),"unresolved","party does not prove attendance pressure");
 eq(reviewedEventStatus({...reviewed,code:"studyroom_massage_chair",behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true,context:"negated"}),"excluded","no equipment from negative mention");
+for(const [code,example] of [["senior_personal_navigation_request","선배교사가 네비게이션 업데이트를 부탁함"],["senior_personal_navigation_request","선배 교사가 내비게이션 업데이트 부탁"],["junior_unwanted_informal_speech","후배교사가 반말함"]]){
+ const x=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[[example]]}]});
+ eq(x.lexicalCandidates[code],1,"new concrete candidate "+code);
+ eq(x.approvedTradeoffs,null,"no automatic conclusion");
+ const evidence={...reviewed,code,behaviorEvidenceVerified:true,nonIdentifyingSummaryVerified:true};
+ eq(reviewedEventStatus(evidence),"unresolved","unwanted boundary not verified");
+ eq(reviewedEventStatus({...evidence,unwantedBoundaryVerified:true}),"reviewed_candidate","evidence-gated candidate");
+ eq(reviewedEventStatus({...evidence,unwantedBoundaryVerified:false}),"unresolved","voluntary or mutually agreed context not a disadvantage");
+ eq(reviewedEventStatus({...evidence,unwantedBoundaryVerified:true,context:"negated"}),"excluded","negation");
+}
+const ordinary=scanQualitativeRanges({...base,first:2,last:2,ranges:[{lo:2,hi:2,rows:[["교실 컴퓨터 업데이트를 부탁함"]]}]});
+eq(ordinary.lexicalCandidates.senior_personal_navigation_request,0,"ordinary work request separate");
 console.log("School World Cup research: "+n+" assertions passed (synthetic audit fixtures)");

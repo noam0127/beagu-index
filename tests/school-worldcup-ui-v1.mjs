@@ -26,6 +26,9 @@ async function runUITests(){
   const concrete=parseWorldCupView(playing(0,{cards:concreteCards}));
   eq(concrete.cards[0].strengthCodes,concreteCards[0].strengthCodes,"concrete strengths retained");
   eq(concrete.cards[0].concernCodes,concreteCards[0].concernCodes,"concrete concerns retained");
+  const boundary=parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes:["senior_personal_navigation_request","junior_unwanted_informal_speech"]},cards[1]]}));
+  eq(boundary.cards[0].concernCodes,["senior_personal_navigation_request","junior_unwanted_informal_speech"],"specific interpersonal concerns");
+  throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes:["후배교사가 반말함"]},cards[1]]})));
   throws(()=>parseWorldCupView(playing(0,{cards:[{...cards[0],concernCodes:["친목회 2박3일 제주도"]},cards[1]]})));
 
   const roleCards=[{...cards[0],strengthCodes:["head_support","admin_office_cooperation"],concernCodes:["head_role_imbalance","management_abuse","colleague_noncooperation"]},{...cards[1],strengthCodes:["student_support_team","support_staff_cooperation"],concernCodes:["admin_office_work_shifting","support_staff_work_shifting","student_classroom_disruption"]}];
