@@ -2,18 +2,18 @@
 (()=>{'use strict';
 const root=window,doc=document,core=root.BeaguPersonalFeedCore,history=root.BeaguPersonalFeedHistory,host=doc.getElementById('beaguPersonalFeed');
 if(!core||!history||!host||host.dataset.feedMode!=='school'||doc.documentElement.dataset.homeSearchEmbed==='1')return;
-const find=s=>host.querySelector(s),grid=find('[data-feed-grid]'),status=find('[data-feed-status]'),intro=find('[data-feed-intro]'),more=find('[data-feed-more]'),sentinel=find('[data-feed-sentinel]'),filters=find('[data-feed-filters]'),pause=find('[data-feed-pause]'),clear=find('[data-feed-clear]');
+const find=s=>host.querySelector(s),grid=(root.BeaguUnifiedDiscovery?.lane('school')||find('[data-feed-grid]')),status=find('[data-feed-status]'),intro=find('[data-feed-intro]'),more=find('[data-feed-more]'),sentinel=find('[data-feed-sentinel]'),filters=find('[data-feed-filters]'),pause=find('[data-feed-pause]'),clear=find('[data-feed-clear]');
 if(!grid||!status||!intro||!more||!filters||!sentinel||!pause||!clear)return;
 const PAGE=12;
 const finite=(n,max=100)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
 const node=(tag,cls,value)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n;};
 const fmt=(n,max=100000)=>finite(n,max)?n.toLocaleString('ko-KR',{maximumFractionDigits:1}):'자료 없음';
-const visible=()=>!doc.hidden;
+const visible=()=>!doc.hidden&&doc.documentElement.dataset.unifiedSchoolFeed!=='0';
 const token=()=>{try{const t=localStorage.getItem('beagu-level-session-v1');return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}};
 let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',observedToken='',busy=false,assetPromise=null,controller=null,seen=new Set(),currentInput=null,io=null,observeFrame=null,lastBadge=null;
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
-function assets(){if(!assetPromise)assetPromise=Promise.all([json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
+function assets(){if(!assetPromise)assetPromise=Promise.all([(root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(x=>x.directory):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex)),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
 function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
 function setFilters(){const list=[['all','전체'],['region','관심 지역'],['size','규모'],['name','이름'],...(level>=1?[['culture','교직문화']]:[]),['explore','새로운 발견']];if(!list.some(x=>x[0]===filter))filter='all';filters.replaceChildren();for(const [key,label] of list){const b=node('button','',label);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.addEventListener('click',()=>{filter=key;setFilters();resetCards();});filters.append(b);}}
 function stopObserving(){io?.unobserve(sentinel);if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
@@ -207,6 +207,7 @@ pause.addEventListener('click',()=>history.setPaused(!history.read().paused));
 clear.addEventListener('click',()=>{if(root.confirm('이 브라우저의 학교·지역 추천 기록을 삭제할까요?'))history.clear();});
 if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden&&currentInput)append();},{rootMargin:'240px'});
 let scheduled=false;function queue(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;void refresh();});}
+let wasVisible=visible();root.addEventListener('beagu:unified-state',()=>{const next=visible();if(next!==wasVisible){wasVisible=next;if(!next){clearProtected();host.hidden=true;}else queue();}});
 root.addEventListener('beagu:personal-feed-history',queue);
 root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||history.ownsKey(e.key)){clearProtected();queue();}});
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{clearProtected();queue();});
