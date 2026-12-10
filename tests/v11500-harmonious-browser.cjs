@@ -766,7 +766,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await feed.locator('.region-feed-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width<=768?1:width<1100?2:3);
     strictAssert.ok(await feed.locator('.region-scope-chip').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)),'compact chips with accessible hit target');
     strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'region feed no horizontal overflow');
-    await feed.locator('[data-region-legacy]').click();
+    await feed.locator('.region-feed-settings summary').click();await feed.locator('[data-region-legacy]').click();
    }
    assert.equal(await region.isVisible(),false);
    assert.equal(await page.locator('#regionPanel').isVisible(),true);
