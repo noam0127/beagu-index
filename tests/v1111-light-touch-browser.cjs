@@ -19,6 +19,7 @@ async function checkMenu(menu,toggle,width,home=false){
   assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),expected);
  }else assert.equal(await menu.locator('a').count(),home?13:10);
  if(home)await toggle.waitFor({state:'visible'});
+ if(await require('./helpers/mobile-push-court.cjs').enabled(toggle.page())){await require('./helpers/mobile-push-court.cjs').check(toggle.page());return;}
  if(await toggle.isVisible()){
   await toggle.click();await menu.waitFor({state:'visible'});
   if(mobile||unifiedMenu){
@@ -201,7 +202,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   if(personalSchoolFeed){
    assert.equal(await page.locator('#beaguInterest,#beaguHomeNoticeBody').count(),0);
    assert.equal(await page.locator('#beaguPersonalFeed').count(),1);
-   assert.equal(await page.locator('#homeSchoolSearch').isVisible(),true);
+   const feedHome=await page.locator('.beagu-feed-search-entry').count()>0;
+   assert.equal(await page.locator('#homeSchoolSearch').isVisible(),!feedHome);
+   if(feedHome)assert.equal(await page.locator('.beagu-feed-search-entry').isVisible(),true);
    if(mergedDiscovery){
     assert.equal(await page.locator('main > #beaguUnifiedDiscovery').count(),1);
     assert.equal(await page.locator('#beaguUnifiedCards').count(),1);
@@ -209,6 +212,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-mode'),'region');
     assert.equal(await page.locator('html').getAttribute('data-unified-school-feed'),'0');
+    if(feedHome){await page.locator('.beagu-feed-search-entry').click();await page.waitForURL('**/index.html?view=search*');await page.locator('#homeSchoolSearch').waitFor({state:'visible'});assert.equal(await page.locator('html').getAttribute('data-discovery-view'),'search');assert.equal(await page.locator('#beaguUnifiedCards:visible').count(),0);assert.equal(await page.locator('#beaguPersonalFeed:visible,#beaguRegionPersonalFeed:visible').count(),0);await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();}
     await page.locator('#homeSchoolSearch').fill('대한민국');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
@@ -227,6 +231,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'unified home horizontal overflow');
     await page.locator('#homeSchoolSearch').fill('');
     await page.locator('#beaguUnifiedToolbar [data-discovery-mode=all]').click();
+    if(feedHome){assert.equal(await page.locator('#beaguUnifiedCards:visible,#beaguPersonalFeed:visible,#beaguRegionPersonalFeed:visible').count(),0,'empty search does not restore feed');await page.goBack({waitUntil:'domcontentloaded'});await page.locator('.beagu-feed-search-entry').waitFor({state:'visible'});assert.equal(await page.locator('html').getAttribute('data-discovery-view'),'home');assert.equal(await page.locator('#homeSchoolSearch').isVisible(),false);}
    }
   }else{
    await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
@@ -437,7 +442,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }
  const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert.ok(dims.scroll<=dims.width+1,JSON.stringify(dims));
  if(tier){await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationLogout').click();await page.waitForURL('**/search.html');await page.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='0');assert.equal(await page.locator('#searchPanel').count(),0);
- await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('FIXTURE01');await page.locator('#beaguParticipationSubmit').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.goto(origin+'/index.html');await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);await page.locator('#homeSchoolSearch').fill('검증초');await page.locator('#homeSchoolSearch').press('Enter');const embedded=page.frameLocator('#homeSchoolProtected');await embedded.locator('#results .school-card').first().waitFor({state:'visible'});if(await embedded.locator('.beagu-region-desktop-workspace').count()){assert.equal(await embedded.locator('.beagu-region-desktop-workspace').evaluate(e=>getComputedStyle(e).display),'contents','home embedded wrapper must not hide result cards');assert.equal(await embedded.locator('#regionPanel').isVisible(),false,'home embedded region controls remain hidden');}assert.equal(await embedded.locator('#results .school-card').count(),7);assert.equal(await embedded.locator('#results .school-card').first().getAttribute('data-access-level'),String(tier));assert.equal(new URL(page.url()).pathname,'/index.html');if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
+ await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('FIXTURE01');await page.locator('#beaguParticipationSubmit').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.goto(origin+'/index.html');await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);if(await page.locator('.beagu-feed-search-entry').isVisible()){await page.locator('.beagu-feed-search-entry').click();await page.waitForURL('**/index.html?view=search*');}await page.locator('#homeSchoolSearch').fill('검증초');await page.locator('#homeSchoolSearch').press('Enter');const embedded=page.frameLocator('#homeSchoolProtected');await embedded.locator('#results .school-card').first().waitFor({state:'visible'});if(await embedded.locator('.beagu-region-desktop-workspace').count()){assert.equal(await embedded.locator('.beagu-region-desktop-workspace').evaluate(e=>getComputedStyle(e).display),'contents','home embedded wrapper must not hide result cards');assert.equal(await embedded.locator('#regionPanel').isVisible(),false,'home embedded region controls remain hidden');}assert.equal(await embedded.locator('#results .school-card').count(),7);assert.equal(await embedded.locator('#results .school-card').first().getAttribute('data-access-level'),String(tier));assert.equal(new URL(page.url()).pathname,'/index.html');if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   selectedSchool={...selectedSchool,difficulty:'easy',eligible:true};

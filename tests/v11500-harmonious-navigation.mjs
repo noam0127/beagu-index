@@ -13,7 +13,7 @@ for(const page of pages){
  assert.equal(nav.length,1,page+' single primary nav');
  assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html']:expected,page+' static menu order');
  assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=(?:11500-phase1|11800-ui1|12011|13100-theme-r1|13115-light)(?=")/);
- assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=(?:11500-phase1|11800-ui1|13100-theme-r1|13115-light|20261210-dev0694)(?=")/);
+ assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=(?:11500-phase1|11800-ui1|13100-theme-r1|13115-light|20261210-dev0694|20001-mobile-court)(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
 }
 const js=read('js/beagu-communication-court-v11406.js');

@@ -24,7 +24,37 @@ const DELTAS=Object.freeze([
     "<script src=\"js/mbti-chip.js?v=13104-r3\"></script>\n<script src=\"js/mbti-registered-transport-v12307.js?v=13104-r3\"></script>\n<script defer src=\"js/personal-discovery-ui-v1.js?v=20261210-unified1\"></script>\n</body>\n</html>"
   ]
 ]);
+// v2.00.01: reverse only the reviewed, exact markup/cache deltas before historical comparison.
+const V20001_HOME_DELTAS=[
+  [
+    "<a class=\"beagu-feed-search-entry\" href=\"index.html?view=search&amp;focus=1\" aria-label=\"학교·지역 검색 화면 열기\" hidden><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"10.8\" cy=\"10.8\" r=\"6.8\"/><path d=\"m16 16 4 4\"/></svg><span>학교 또는 지역을 검색하세요</span></a>",
+    ""
+  ],
+  [
+    "<p class=\"beagu-search-empty\" role=\"status\" hidden>학교 이름 또는 지역 이름을 입력해 보세요.</p>",
+    ""
+  ],
+  [
+    "<link rel=\"stylesheet\" href=\"styles/beagu-mobile-court-v20001.css?v=20001\">\n",
+    ""
+  ],
+  [
+    "js/beagu-communication-court-v11406.js?v=20001-mobile-court",
+    "js/beagu-communication-court-v11406.js?v=20261210-dev0694"
+  ],
+  [
+    "styles/unified-discovery-v1.css?v=20001-feed-court",
+    "styles/unified-discovery-v1.css?v=20261210-dev0694-r5"
+  ],
+  [
+    "js/unified-discovery-v1.js?v=20001-feed-court",
+    "js/unified-discovery-v1.js?v=20261210-dev0694-merged1"
+  ]
+];
 function restoreUnifiedHome(h){
+ if(h.includes('class="beagu-feed-search-entry"')){
+  for(const [next,old] of V20001_HOME_DELTAS){assert.equal(h.split(next).length,2,'exact v2.00.01 home delta');h=h.replace(next,old);}
+ }
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  for(const [after,before] of DELTAS){
   assert.equal(h.split(after).length,2,'reviewed unified discovery change occurs exactly once');
