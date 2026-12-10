@@ -112,7 +112,15 @@ async function search(page,level){
  await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),level,{timeout:15000});
  await page.locator('#homeSchoolSearch').waitFor({state:'visible'});
  await page.locator('#homeSchoolSearch').fill('검증초등학교');await page.locator('#homeSchoolSearch').press('Enter');
- const scope=level===0?page.locator('#homeSchoolCards'):page.frameLocator('#homeSchoolProtected');
+ const unified=await page.locator('#beaguUnifiedDiscovery').count()===1;
+ const scope=level===0?page.locator(unified?'#beaguUnifiedCards':'#homeSchoolCards'):page.frameLocator('#homeSchoolProtected');
+ if(unified&&level===0){
+  await scope.locator('[data-unified-source="search"][data-school-id="1234567"]').waitFor({state:'visible',timeout:20000});
+  assert.equal(await page.locator('#homeSchoolCards .school-card').count(),0,'public search uses the shared card list');
+ }
+ if(unified&&level>0){
+  assert.equal(await page.locator('#beaguUnifiedCards > [data-unified-source="search"]').count(),0,'protected results remain isolated in the authorized frame');
+ }
  assert.equal(new URL(page.url()).pathname,'/index.html');
  await scope.locator('.school-card[data-school-id="1234567"][data-access-level="'+level+'"]').waitFor({state:'visible',timeout:20000});
   assert.equal(await scope.locator('.school-card[data-school-id="1234567"] .court-school-experience').getAttribute('href'),(level===0?'teacher-volleyball.html':'teacher-run.html')+'?school_id=1234567');
