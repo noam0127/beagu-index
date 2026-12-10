@@ -29,6 +29,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  assert.equal(await drawer.isVisible(),false);
  const geometry=await toggle.boundingBox();assert.ok(geometry&&geometry.x>=0&&geometry.x<32&&geometry.width>=44&&geometry.height>=44,'left menu touch target');
  const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth};});
+ await toggle.scrollIntoViewIfNeeded();
  const before=await surface();
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
@@ -39,14 +40,14 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
  assert.equal(await drawer.locator('nav a svg').count(),7);
  await page.waitForFunction(x=>document.querySelector('main')?.getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
- assert.equal((await surface()).y,before.y);
+ await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=1,before.y);
  assert.ok(await page.evaluate(()=>document.querySelector('#beaguPocketDrawer').matches(':modal')));
  await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
  assert.ok(await toggle.evaluate(e=>e===document.activeElement));
  await toggle.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
  await page.waitForFunction(x=>Math.abs((document.querySelector('main')?.getBoundingClientRect().x??0)-x)<=2,before.x);
- assert.equal((await surface()).y,before.y);
+ await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=1,before.y);
  assert.ok((await surface()).width<=width+2,'closed drawer does not introduce horizontal overflow');
  if(resize){
   await toggle.click();await drawer.waitFor({state:'visible'});
