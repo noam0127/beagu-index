@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {staticReportInputs,captureStaticSources,assertStaticSourcesUnchanged} from '../scripts/stage-institution-reports.mjs';
+import {staticReportInputs,captureStaticSources,assertStaticSourcesUnchanged,assertStaticSnapshotUnchanged} from '../scripts/stage-institution-reports.mjs';
 
 const temp=await fs.mkdtemp(path.join(os.tmpdir(),'beagu-static-input-test-'));
 try {
@@ -34,5 +34,15 @@ try {
  assert.throws(()=>assertStaticSourcesUnchanged(before,{...before,[staticReportInputs[0]]:'bad'}),/PUBLIC_STATIC_SOURCE_CHANGED_REBUILD_REQUIRED/);
  await assert.rejects(captureStaticSources(root,snapshot),{code:'EEXIST'});
  assertStaticSourcesUnchanged(before,await captureStaticSources(root));
- console.log('institution static inputs: snapshot and seven mutation regressions passed');
+ await assertStaticSnapshotUnchanged(before,root,snapshot);
+ for(const p of staticReportInputs){
+  const file=path.join(snapshot,p),original=await fs.readFile(file);
+  await fs.writeFile(file,'{"synthetic":"snapshot changed"}');
+  await assert.rejects(assertStaticSnapshotUnchanged(before,root,snapshot),/PUBLIC_STATIC_SOURCE_CHANGED_REBUILD_REQUIRED/);
+  await fs.unlink(file);
+  await assert.rejects(assertStaticSnapshotUnchanged(before,root,snapshot),{code:'ENOENT'});
+  await fs.writeFile(file,original);
+ }
+ await assertStaticSnapshotUnchanged(before,root,snapshot);
+ console.log('institution static inputs: original and copied snapshots, seven source mutations, seven copy mutations and seven missing copies passed');
 } finally {await fs.rm(temp,{recursive:true,force:true});}

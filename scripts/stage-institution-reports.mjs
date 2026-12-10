@@ -62,6 +62,11 @@ export async function captureStaticSources(root,copyRoot=null){
  return digests;
 }
 
+export async function assertStaticSnapshotUnchanged(expected,root,snapshotRoot){
+ assertStaticSourcesUnchanged(expected,await captureStaticSources(root));
+ assertStaticSourcesUnchanged(expected,await captureStaticSources(snapshotRoot));
+}
+
 export async function stage({root,out,asOf,fetcher=fetch,now=()=>Date.now()}){
  root=path.resolve(root);out=path.resolve(out);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error("AS_OF_REQUIRED");
@@ -87,7 +92,7 @@ export async function stage({root,out,asOf,fetcher=fetch,now=()=>Date.now()}){
   if(audit.status!=="candidate-not-published"||audit.targetYear!==2027||audit.sourceRevision!==second.certificate.revision||!Number.isSafeInteger(audit.reportCount)||audit.reportCount<=0||audit.htmlFiles!==audit.reportCount||audit.jsonFiles!==audit.reportCount||audit.sitemapUrls!==audit.reportCount+1||audit.brokenInternalLinks!==0)throw Error("CANDIDATE_AUDIT_INVALID");
   const after=await readPublicSnapshot(config,fetcher,now);
   assertUnchanged(second,after);
-  assertStaticSourcesUnchanged(staticSourceDigests,await captureStaticSources(root));
+  await assertStaticSnapshotUnchanged(staticSourceDigests,root,snapshotRoot);
   await fs.writeFile(path.join(staging,"candidate-source-audit.json"),JSON.stringify({schema:"beagu.institution-stage-audit.v1",status:"candidate-not-published",asOf,sourceRevision:after.certificate.revision,sourceUpdatedAt:after.updatedAt,sourceScope:after.certificate.scope,staticSourceDigests,participation2026:after.certificate.schoolIds.length,checkedAt:new Date(now()).toISOString(),...audit},null,2)+"\n");
   // Expose the candidate folder only after file checks and a post-render public-source recheck.
   // Do not overwrite a concurrently created destination.
