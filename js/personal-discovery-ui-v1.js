@@ -207,7 +207,7 @@ pause.addEventListener('click',()=>history.setPaused(!history.read().paused));
 clear.addEventListener('click',()=>{if(root.confirm('이 브라우저의 학교·지역 추천 기록을 삭제할까요?'))history.clear();});
 if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden&&currentInput)append();},{rootMargin:'240px'});
 let scheduled=false;function queue(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;void refresh();});}
-let wasVisible=visible();root.addEventListener('beagu:unified-state',()=>{const next=visible();if(next!==wasVisible){wasVisible=next;if(!next){clearProtected();host.hidden=true;}else queue();}});
+const enabled=()=>doc.documentElement.dataset.unifiedSchoolFeed!=='0';let wasVisible=enabled();root.addEventListener('beagu:unified-state',()=>{const next=enabled();if(next!==wasVisible){wasVisible=next;if(!next){clearProtected();host.hidden=true;}else queue();}});
 root.addEventListener('beagu:personal-feed-history',queue);
 root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||history.ownsKey(e.key)){clearProtected();queue();}});
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{clearProtected();queue();});
