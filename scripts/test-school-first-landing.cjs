@@ -72,7 +72,8 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
        const tabRects=await toolbar.locator('button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,height:r.height};}));
        assert.ok(tabRects.every((x,i)=>x.height>=43.5&&(!i||Math.abs(x.top-tabRects[0].top)<=1&&x.left>tabRects[i-1].left)),'horizontal accessible filter tabs');
-       assert.equal(await page.locator('.unified-discovery-head').isVisible(),false);
+       assert.equal(await page.locator('#beaguUnifiedHeading').innerText(),'다른 학교 살펴보기');
+       assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),true);
        assert.equal(await page.locator('.unified-discovery-note').isVisible(),false);
        assert.equal(await page.locator('#beaguUnifiedSettings').isVisible(),false);
        assert.equal(await cards.first().locator('.glory-points').isVisible(),false);
