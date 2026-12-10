@@ -469,6 +469,7 @@ const server=http.createServer((req,res)=>{
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
    const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(flowing&&await page.locator('#reportSimilarSchools').count()&&!await page.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedJumps.push('#reportSimilarSchools');
+   expectedJumps.push('#reportEducationPeople');
    strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
    const lockedHistory=jumps.locator('a[href="#reportHistory"]');
    strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
@@ -502,11 +503,19 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-list li').count(),0,'wheel cannot disclose locked recommendations');
      strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-upgrade').isVisible(),true);
      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'filter scroll does not open authentication');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),false);
+     await jumps.locator('a[href="#reportEducationPeople"]').click();
+     strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'people');
+     strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+     for(const id of ['reportSimilarSchools','reportBasicCard','schoolAiTools','reportHistory'])strictAssert.equal(await page.locator('#'+id).isVisible(),false,'fifth panel isolates '+id);
+     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'public people panel does not open authentication');
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),false,'return to basics hides people');
      if(width>768){
       const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width}));
-      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=440.5);
+      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=680.5);
       await jumps.hover();await page.waitForTimeout(220);
       const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
       await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
@@ -624,8 +633,14 @@ const server=http.createServer((req,res)=>{
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
+     expectedAuthJumps.push('#reportEducationPeople');
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
      if(authFlow){strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
+     await authJumps.locator('a[href="#reportEducationPeople"]').click();
+     strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),true);
+     strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'public people panel preserves verified level');
+     await authJumps.locator('a[href="#reportSchoolBasics"]').click();
+     strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),false);
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
      strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');
