@@ -107,6 +107,44 @@ for(const engine of [chromium,webkit]){
   await page.evaluate(()=>BeaguRegionExplore.loading(document.querySelector('#fixture')));
   assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),0);
   console.log('PASS distinct search states, unchanged expand/retry actions and mobile contrast in '+engine.name());
+  // Real browser hit testing and native link activation, reusing this engine.
+  // The complete link including slogan and padding must activate, not only the arrow.
+  const regionalFixture='<!doctype html><meta charset="utf-8"><base href="https://fixture.invalid/"><style>body{margin:0;padding:8px}#regionPanel{--court-subtle:#f1f5fb;--court-accent:#2458d3}</style><div id="regionPanel" class="beagu-region-explore"><select id="regionSelect"><option value="경기">경기</option></select><select id="officeSelect"><option value="">전체</option></select></div>';
+  const destination='https://fixture.invalid/survey.html?region='+encodeURIComponent('경기')+'#tc-region-stories';
+  const mountBanner=async(p)=>{
+   await p.setContent(regionalFixture);
+   await p.addStyleTag({content:regionCss});
+   await p.addScriptTag({content:regionSource});
+   await p.evaluate(()=>BeaguRegionExplore.sync());
+   await p.locator('#beaguEducationMotto').waitFor({state:'visible'});
+   return p.locator('#beaguEducationMotto');
+  };
+  const registerDestination=async(p)=>p.route('https://fixture.invalid/survey.html?*',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><section id="tc-region-stories">지역 특징 근거</section>'}));
+  await registerDestination(page);
+  await page.emulateMedia({colorScheme:'light'});
+  await page.setViewportSize({width:1280,height:844});
+  let banner=await mountBanner(page);
+  const initial=await banner.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,cursor:getComputedStyle(e).cursor,arrow:getComputedStyle(e.firstElementChild,'::after').content,rect:e.getBoundingClientRect().toJSON(),href:e.href}));
+  assert.equal(initial.cursor,'pointer');assert.ok(initial.arrow.includes('›'));assert.equal(initial.href,destination);assert.ok(initial.rect.height>=44);
+  await banner.hover({position:{x:3,y:3}});
+  const hovered=await banner.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,outline:getComputedStyle(e).outlineStyle,rect:e.getBoundingClientRect().toJSON(),full:getComputedStyle(e.lastElementChild).cursor,hit:document.elementFromPoint(e.getBoundingClientRect().left+3,e.getBoundingClientRect().top+3)?.closest('a')===e}));
+  assert.notEqual(hovered.bg,initial.bg);assert.equal(hovered.outline,'solid');assert.deepEqual(hovered.rect,initial.rect);assert.equal(hovered.full,'pointer');assert.ok(hovered.hit);
+  await Promise.all([page.waitForURL(destination),banner.click({position:{x:3,y:3}})]);
+  assert.equal(await page.locator('#tc-region-stories').textContent(),'지역 특징 근거');
+  await page.goto('about:blank');banner=await mountBanner(page);
+  await page.locator('#officeSelect').focus();await page.keyboard.press('Tab');
+  assert.equal(await banner.evaluate(e=>document.activeElement===e),true);
+  assert.ok(await banner.evaluate(e=>e.matches(':focus-visible')&&parseFloat(getComputedStyle(e).outlineWidth)>=3));
+  await Promise.all([page.waitForURL(destination),page.keyboard.press('Enter')]);
+  const touchContext=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try{
+   const touch=await touchContext.newPage();await touch.route('**/*',r=>r.abort());await registerDestination(touch);
+   const touchBanner=await mountBanner(touch);const rect=await touchBanner.boundingBox();
+   assert.ok(rect.height>=44);assert.ok(await touchBanner.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.elementFromPoint(e.getBoundingClientRect().left+3,e.getBoundingClientRect().bottom-3)?.closest('a')===e));
+   await Promise.all([touch.waitForURL(destination),touchBanner.tap({position:{x:3,y:rect.height-3}})]);
+   assert.equal(await touch.locator('#tc-region-stories').textContent(),'지역 특징 근거');
+  }finally{await touchContext.close();}
+  console.log('PASS regional whole-card click, hover, arrow, keyboard focus/Enter and mobile tap in '+engine.name());
  }
 
  }finally{await b.close();}

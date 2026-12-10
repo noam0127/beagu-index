@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.17",
-  "name": "돌려보는 코트",
-  "summary": "돌려보는 코트 · 학교 상세·참여통계·핵심 연구·학교 비교·레벨 안내의 연도/레벨 회전형 선택 · 모바일 좌우 드래그 및 데스크톱 화살표 · 기존 인증·잠금·데이터·권한 유지",
-  "branch": "release/central-rotary-0624-v13417",
+  "version": "v1.34.19",
+  "name": "지역의 얼굴",
+  "summary": "지역의 얼굴 · 17개 시도별 긍정적 교직문화 특징 · 대구·경기·제주 업무 관련 역사 근거 및 기존 74개 연구 보존 · 슬로건·권한 유지, 성명·순위 미표시",
+  "branch": "feat/region-positive-strengths-0623-v13419",
   "baseline": {
-    "version": "v1.34.16",
-    "sha": "e04774f5742842b742f0fa2d1e2229e18275828d"
+    "version": "v1.34.17",
+    "sha": "55ee65724a30a6ebb242d846372f36b70494c40d"
   },
-  "scope_type": "rotary-selection-ui",
+  "scope_type": "regional-positive-public-stories",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
