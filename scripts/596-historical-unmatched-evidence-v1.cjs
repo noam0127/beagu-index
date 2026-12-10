@@ -119,3 +119,33 @@ function auditCandidateStatusDocuments(audit,records,asOf){
  return Object.freeze({summary:Object.freeze({as_of:asOf,reviewed_candidates:groups.size,dated_ordinance_review:dated,conflict_review:conflicts,undated_or_unconfirmed_review:undated,source_authenticated:false,identity_verified:false,closure_verified:false,comparison_enabled:false,production_ready:false}),lookup:c=>results.get(c)??null});
 }
 module.exports.auditCandidateStatusDocuments=auditCandidateStatusDocuments;
+
+ // A partial set of documents must not be described as coverage of all
+ // unmatched schools. Require the entire bound historical code universe.
+function auditCandidateStatusCoverage(audit,historicalCodes,records,asOf){
+ const review=auditCandidateStatusDocuments(audit,records,asOf);
+ if(!Array.isArray(historicalCodes)||historicalCodes.length!==audit.summary.historical_unmatched_count||
+    new Set(historicalCodes).size!==historicalCodes.length||!historicalCodes.every(code))throw Error('INCOMPLETE_STATUS_COVERAGE_UNIVERSE');
+ const partition={no_candidate:0,multiple_candidates:0,unique_candidate_reviewed:0,unique_candidate_unreviewed:0};
+ const ids=new Map(),results=new Map();
+ for(const c of historicalCodes){
+  const item=audit.lookup(c);
+  if(!item||item.historical.code!==c)throw Error('STATUS_COVERAGE_UNKNOWN_CODE');
+  const r=review.lookup(c);
+  const category=item.candidates.length===0?'no_candidate':item.candidates.length>1?'multiple_candidates':r?'unique_candidate_reviewed':'unique_candidate_unreviewed';
+  partition[category]++;
+  if(item.candidates.length===1){
+   const sid=item.candidates[0].school_id;
+   if(!ids.has(sid))ids.set(sid,new Set());
+   ids.get(sid).add(c);
+  }
+  results.set(c,Object.freeze({category,review:r,historical_school_preserved:true,identity_verified:false,closure_verified:false,comparison_enabled:false}));
+ }
+ if(partition.unique_candidate_reviewed!==review.summary.reviewed_candidates)throw Error('STATUS_COVERAGE_REVIEW_MISMATCH');
+ const shared_unique_candidate_ids=[...ids.values()].filter(s=>s.size>1).length;
+ return Object.freeze({summary:Object.freeze({...review.summary,historical_unmatched_count:historicalCodes.length,
+  coverage_partition:Object.freeze(partition),unique_candidate_count:partition.unique_candidate_reviewed+partition.unique_candidate_unreviewed,
+  shared_unique_candidate_ids,all_unique_candidates_reviewed:partition.unique_candidate_unreviewed===0&&partition.unique_candidate_reviewed>0,
+  historical_scope_verified:false}),lookup:c=>results.get(c)??null});
+}
+module.exports.auditCandidateStatusCoverage=auditCandidateStatusCoverage;
