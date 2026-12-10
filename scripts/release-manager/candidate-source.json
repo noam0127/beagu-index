@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.23",
-  "name": "함께 남기는 인증샷",
-  "summary": "함께 남기는 인증샷 · 챌린지 인증샷 버튼 한 번에 PNG 다운로드·이미지 클립보드 복사 · 팝업·모자이크 제거 · 참여순번·동료 훈장 정렬 · 기존 개인정보·인증 보호 유지",
-  "branch": "release/central-challenge-shot-v13423",
+  "version": "v1.34.24",
+  "name": "넓게 펼치는 코트",
+  "summary": "넓게 펼치는 코트 · 학교 상세 1:1·기본정보 통합 · 5학교 전체폭 비교 · 지역 탐색 필터와 공개 평균 · 참여통계 1500px·핵심연구 분리",
+  "branch": "release/central-desktop-refine-v13424",
   "baseline": {
-    "version": "v1.34.22",
-    "sha": "2283263deec6e245adaee1b0c9c903784dafe726"
+    "version": "v1.34.23",
+    "sha": "7d74b05f44c6c4aed864930b2821b55f5fbafaab"
   },
-  "scope_type": "challenge-certificate-ui",
+  "scope_type": "desktop-workspace-refinement",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

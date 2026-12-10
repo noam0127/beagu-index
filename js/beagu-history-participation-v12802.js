@@ -72,7 +72,6 @@ function renderRepeat(p,d){
  d.years.forEach(y=>line(a,y.year+'년',number(y.firstPublishedSchools),y.firstPublishedSchools,max));
 }
 function renderResearch(p,d){
- heading(p,'선생님의 하루를 읽는 연구');
  if(window.BeaguResearchStories?.mount)window.BeaguResearchStories.mount(p);
  const legacy=make('details','tc-rs-legacy'),summary=make('summary','','2025년 핵심 분석 더 보기'),body=make('div','tc-rs-legacy-body');
  summary.append(make('span','tc-rs-legacy-description','2025년 설문 응답 '+number(d.research.sourceRows,'건')+' · 학교만족도와 교직문화'));
@@ -97,7 +96,7 @@ function renderResearch(p,d){
  });
  note(p,'자발적으로 참여한 교사의 응답을 분석한 결과로, 전체 교사의 의견을 대표하지는 않습니다. 문항별 유효 응답 수는 다르며, 자유입력과 미응답은 분석에서 제외했습니다.');
 }
-const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat],['핵심 연구',renderResearch]];
+const views=[['연도별',renderYear],['지역별',renderRegion],['연속 참여',renderRepeat]];
 // Optional, separately verified public aggregate embedded in survey.html. Historical JSON stays unchanged.
 // Never fetch the deferred live detail or use a school roster as a denominator.
 const {regionNames,storyLabels,loadRegionalStories}=window.BeaguRegionalStories;
@@ -204,10 +203,29 @@ async function start(){
   const nav=make('div','tc-ha-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label','과거 조사 통계 구분');
   const body=make('div','tc-ha-body');body.id='tc-ha-content';
   const buttons=views.map(([label],i)=>{const b=make('button','',label);b.type='button';b.setAttribute('aria-controls',body.id);b.addEventListener('click',()=>draw(i));nav.append(b);return b;});
-  function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.replaceChildren();views[i][1](body,d);}
+  function draw(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));body.dataset.view=['year','region','repeat'][i];body.replaceChildren();views[i][1](body,d);}
   root.replaceChildren(nav,body,make('p','tc-note','기록 확인일 '+d.asOf+' · 해마다 질문과 계산 방식이 달라 종합지수는 해마다 직접 비교하지 않아요.'));
   draw(0);root.hidden=false;if(fallback)fallback.hidden=true;
- }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;}
+
+  // Independent public research panel. Keep the existing verified snapshot and
+  // legacy analysis, but defer the research JSON until it nears the viewport.
+  const researchSection=document.getElementById('tc-research-section');
+  const researchBody=document.getElementById('tc-research-content');
+  if(researchSection&&researchBody){
+   let mounted=false;
+   const mountResearch=()=>{
+    if(mounted||!researchSection.isConnected)return;
+    mounted=true;researchBody.replaceChildren();renderResearch(researchBody,d);
+   };
+   researchSection.hidden=false;
+   if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+     if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();mountResearch();}
+    },{rootMargin:'300px 0px 300px 0px'});
+    observer.observe(researchSection);
+   }else mountResearch();
+  }
+ }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;const researchSection=document.getElementById('tc-research-section');if(researchSection)researchSection.hidden=true;}
 }
 try{renderCurrentParticipation(JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null'));}catch(_){renderCurrentParticipation(null);}
 void start();
