@@ -8,8 +8,10 @@ const mobileIntegrated=releaseContract.compare(require('../release-info.json').v
 const unifiedMenu=releaseContract.compare(require('../release-info.json').version,'v1.29.07.02')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
-const mobileVisible=['index.html','search.html','statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
-const mobileHidden=['culture-reports.html','faq.html','about.html','ai-guide.html'];
+const mergedDiscovery=require('node:fs').readFileSync('index.html','utf8').includes('id="beaguUnifiedDiscovery"');
+const mobileVisible=['index.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
+const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
+const menuNames=[...(mergedDiscovery?['학교·지역찾기']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
  const mobile=mobileIntegrated&&width<=768;
  if(mobile||unifiedMenu){
@@ -21,11 +23,11 @@ async function checkMenu(menu,toggle,width,home=false){
   await toggle.click();await menu.waitFor({state:'visible'});
   if(mobile||unifiedMenu){
    assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileVisible);
-   assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel]);
+   assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),menuNames);
    for(const href of [...mobileHidden,...(home?['methodology.html','release-policy.html']:[])])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);
   }
   await pageEscape(toggle,menu);
- }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),(desktopCommunity?mobileVisible:mobileVisible.slice(0,6)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube']:['학교검색','지역검색','비교','게임','챌린지',surveyMenuLabel]));}}
+ }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),(desktopCommunity?mobileVisible:mobileVisible.slice(0,-1)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?[...menuNames,'커뮤니티카리브해매너티 · YouTube']:menuNames));}}
 }
 async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.waitFor({state:'hidden'});}
 
@@ -194,12 +196,37 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  if(minimal){
   await page.goto(origin+'/index.html');
   assert.equal(await page.locator('#beaguLandingTitle').innerText(),'BAEGUINDEX');
-  const restored=await page.locator('#beagu-home-notice-hotfix').count()>0;assert.equal(await page.locator('main > section').count(),personalSchoolFeed?2:(restored?3:2)+(schoolDiscovery?1:0));if(restored){await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier));assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');assert.equal(await page.locator('main > section:last-child.beagu-home-notice').count(),1);}
+  const restored=await page.locator('#beagu-home-notice-hotfix').count()>0;assert.equal(await page.locator('main > section').count(),personalSchoolFeed?(mergedDiscovery?1:2):(restored?3:2)+(schoolDiscovery?1:0));if(restored){await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier));assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');assert.equal(await page.locator('main > section:last-child.beagu-home-notice').count(),1);}
   assert.equal(await page.locator('#beaguTodaySchools,#beagu2026Ranking,.light-touch-visit,[data-stat]').count(),0);assert.equal(await page.locator('.beagu-home-notice').count(),restored?1:0);
   if(personalSchoolFeed){
    assert.equal(await page.locator('#beaguInterest,#beaguHomeNoticeBody').count(),0);
    assert.equal(await page.locator('#beaguPersonalFeed').count(),1);
    assert.equal(await page.locator('#homeSchoolSearch').isVisible(),true);
+   if(mergedDiscovery){
+    assert.equal(await page.locator('main > #beaguUnifiedDiscovery').count(),1);
+    assert.equal(await page.locator('#beaguUnifiedCards').count(),1);
+    assert.deepEqual(await page.locator('#beaguUnifiedToolbar button').allTextContents(),['전체','학교','지역']);
+    await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();
+    assert.equal(await page.locator('html').getAttribute('data-unified-mode'),'region');
+    assert.equal(await page.locator('html').getAttribute('data-unified-school-feed'),'0');
+    await page.locator('#homeSchoolSearch').fill('전국');
+    await page.locator('.beagu-home-school-search button[type=submit]').click();
+    assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national]'));
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').count(),1);
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').evaluate(c=>getComputedStyle(c).borderTopColor),'rgb(147, 100, 215)');
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-motto').count(),0);
+    await page.locator('#homeSchoolSearch').fill('강원');
+    await page.locator('.beagu-home-school-search button[type=submit]').click();
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=province]'));
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=province]').count(),1);
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=province]').evaluate(c=>getComputedStyle(c).borderTopColor),'rgb(210, 100, 105)');
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=province] .region-feed-motto').count(),1);
+    assert.equal(await page.locator('#homeSchoolProtected').evaluate(f=>f.hasAttribute('src')),false);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'unified home horizontal overflow');
+    await page.locator('#homeSchoolSearch').fill('');
+    await page.locator('#beaguUnifiedToolbar [data-discovery-mode=all]').click();
+   }
   }else{
    await page.waitForFunction(()=>document.querySelectorAll('#beaguInterest li').length===10);
    assert.deepEqual(await page.locator('#beaguInterest .beagu-interest-rank').allTextContents(),Array.from({length:10},(_,i)=>String(i+1)));
