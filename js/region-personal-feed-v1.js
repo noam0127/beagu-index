@@ -47,9 +47,21 @@ function filtered(rows,scope='office',query=''){
 }
 // The unified home searches across region levels; exact province names select
 // the province itself rather than every office in the province.
-function homeMatches(rows,scope,query){
- const q=String(query||'').trim(),compact=q.replace(/\s/g,'');
- if(!q)return filtered(rows,scope,'');
+function homeMatches(rows,scope,query,mode='region'){
+ const q=String(query||'').normalize('NFKC').trim(),compact=q.replace(/[\s·・]/g,'');
+ if(!q){
+  if(mode!=='all')return filtered(rows,scope,'');
+  // Keep offices the majority; expose the province and national tiers in the first page.
+  const offices=filtered(rows,'office',''),provinceRows=filtered(rows,'province',''),nation=filtered(rows,'national',''),out=[];
+  let p=0;
+  for(let i=0;i<offices.length;i++){
+   out.push(offices[i]);
+   if(i%7===2&&p<provinceRows.length)out.push(provinceRows[p++]);
+   if(i===5)out.push(...nation);
+  }
+  if(offices.length<=5)out.push(...nation);
+  return out.concat(provinceRows.slice(p));
+ }
  if(['전국','전국평균','대한민국'].includes(compact))return rows.filter(r=>r.id===NATIONAL);
  if([...provinces].some(p=>compact===p||compact===p+'전체'||compact===p+'교육청')){
   const p=[...provinces].find(p=>compact===p||compact===p+'전체'||compact===p+'교육청');
@@ -105,7 +117,9 @@ function analysisRows(profiles,anchor,lv){
   })};
  });
 }
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,homeMatches};
+// Editorial content is distinguished from official slogans and from protected numeric analysis.
+function cardContent(kind){return {slogan:kind==='province',analysis:kind==='province'||kind==='office'};}
+const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,homeMatches,cardContent};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -184,20 +198,43 @@ function score(label,v,n,rank,kind,waiting){
  return item;
 }
 function card(r,interactive=true){
- const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=r.kind;
+ const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);
+ const content=cardContent(r.kind);
+ // Only a province has an official education-office slogan or vision.
+ // Reuse the existing vetted motto registry; do not duplicate or invent wording.
+ if(content.slogan){
+  const motto=root.BeaguRegionExplore?.mottoFor(r.region);
+  if(motto){
+   const block=node('div','region-feed-motto');
+   block.append(node('span','region-feed-motto-label','교육청 '+motto.kind),node('p','region-feed-motto-text',motto.text));
+   const source=node('a','region-feed-motto-source','출처');source.href=motto.source;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label',motto.office+' '+motto.kind+' 출처 (새 탭)');block.append(source);a.append(block);
+  }
+ }
  const heading=node('div','school-name');
  if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
  else heading.append(node('h2','region-feed-detail-name',r.name));
  a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
- // One regional observation from the vetted 2023–2025 editorial snapshot.
- // Never derive unpublished 2026 responses, invent missing province/national claims,
- // or expose a region with an ambiguous office label.
- const strength=(r.kind==='office'||r.region==='세종'&&r.kind==='province')&&root.BeaguRegionStrengths177?.lookup(r.region,r.kind==='office'?shortOffice(r):'세종');
- if(strength){
+ // Public, reviewed descriptive observations only. The existing Lv.2 numeric
+ // analysis in renderTail remains independently gated and unchanged.
+ if(content.analysis){
   const feature=node('div','region-feed-strength');
-  feature.append(node('span','region-feed-strength-label','배구지수가 발견한 지역의 특징'),node('p','region-feed-strength-text',strength.text));
-  feature.setAttribute('aria-label','배구지수가 발견한 지역의 특징: '+strength.text);
-  a.append(feature);
+  const statement=node('p','region-feed-strength-text','');
+  feature.append(node('span','region-feed-strength-label','배구지수 분석'),statement);
+  if(r.kind==='office'){
+   const strength=root.BeaguRegionStrengths177?.lookup(r.region,shortOffice(r));
+   if(strength?.text){statement.textContent=strength.text;a.append(feature);}
+  }else{
+   const task=root.BeaguRegionalStories?.headline(r.region);
+   if(task){
+    feature.hidden=true;a.append(feature);
+    void task.then(text=>{
+     // A stale detached card cannot affect the active feed; no fake finding on fallback.
+     if(typeof text==='string'&&text.trim()&&text!==r.region+'의 교직문화 이야기'){
+      statement.textContent=text;feature.hidden=false;
+     }else feature.remove();
+    }).catch(()=>feature.remove());
+   }
+  }
  }
  const scores=node('div','region-feed-scores');
  scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
@@ -221,7 +258,7 @@ function append(count=PAGE){
  more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':'';arm();
 }
 function resetCards(){
- view=home?homeMatches(rows,scope,query.value):filtered(rows,scope,query.value);cursor=0;seen.clear();grid.replaceChildren();const p=restore;restore=null;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
+ view=home?homeMatches(rows,scope,query.value,doc.documentElement.dataset.unifiedMode):filtered(rows,scope,query.value);cursor=0;seen.clear();grid.replaceChildren();const p=restore;restore=null;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
 }
 function section(title,minimum){
  const s=node('section','region-detail-section'),line=node('div','region-detail-section-title');line.append(node('h2','',title),node('span','region-detail-level','Lv.'+minimum));s.append(line);return s;
@@ -308,7 +345,7 @@ office?.addEventListener('change',e=>{if(e.isTrusted&&!office.disabled&&region.v
 if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden&&input)append();},{rootMargin:'240px'});
 if(panel)new MutationObserver(queue).observe(panel,{attributes:true,attributeFilter:['hidden']});if(searchPanel)new MutationObserver(queue).observe(searchPanel,{attributes:true,attributeFilter:['hidden']});
 root.addEventListener('popstate',()=>{legacyMode=false;if(!route())restore=getPosition();if(input)renderRoute();else queue();});
-if(home){const enabled=()=>doc.documentElement.dataset.unifiedRegion!=='0';let previous=enabled();root.addEventListener('beagu:unified-state',()=>{const next=enabled();if(next!==previous){previous=next;if(!next){clearState();setView('browse');}else queue();}else if(next&&input&&!query.value&&doc.documentElement.dataset.unifiedMode==='all'&&scope!=='office'){scope='office';setFilters();resetCards();}});}
+if(home){const enabled=()=>doc.documentElement.dataset.unifiedRegion!=='0';let previous=enabled();root.addEventListener('beagu:unified-state',()=>{const next=enabled();if(next!==previous){previous=next;if(!next){clearState();setView('browse');}else queue();}else if(next&&input&&!query.value){if(doc.documentElement.dataset.unifiedMode==='all')scope='office';setFilters();resetCards();}});}
 root.addEventListener('beagu:personal-feed-history',queue);
 root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||h.ownsKey(e.key)){selected=null;clearState();queue();}});
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{selected=null;clearState();queue();});
