@@ -56,6 +56,7 @@ function load(){
 function mount(){
  const panel=doc.getElementById('regionPanel'),province=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect');
  if(!panel||!province||!office||doc.getElementById('beaguRegionDiscovery'))return;
+ const metricsOnly=panel.dataset.regionDiscoveryOnlyMetrics==='true';
  const sort=panel.querySelector('.beagu-search-sort');if(!sort)return;
  const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  const host=make('section','beagu-region-discovery');host.id='beaguRegionDiscovery';host.hidden=true;
@@ -146,8 +147,8 @@ function mount(){
  function sync(force=false){
   const current=key(province.value,office.value);
   if(panel.hidden||!province.value){token++;last='';host.hidden=true;updateQuick(null);return;}
-  if(!force&&last===current&&!host.hidden)return;
-  last=current;const seq=++token;host.hidden=false;mode='schools';target=null;active=null;
+  if(!force&&last===current&&(metricsOnly||!host.hidden))return;
+  last=current;const seq=++token;host.hidden=metricsOnly;mode='schools';target=null;active=null;
   updateQuick(null,'loading');
   host.replaceChildren(make('p','beagu-region-discovery-note','지역 기본정보 확인 중…'));
   if(!provinces.has(province.value)||(office.value&&!office.value.endsWith('교육지원청'))){
@@ -158,7 +159,7 @@ function mount(){
    if(seq!==token||panel.hidden||current!==key(province.value,office.value))return;
    model=m;active=m.profiles.get(current);
    updateQuick(active);
-   if(active)render();else host.replaceChildren(make('p','beagu-region-discovery-note','이 지역의 비교 자료를 확인하지 못했습니다. 기존 학교 검색은 계속 이용할 수 있어요.'));
+   if(!metricsOnly){if(active)render();else host.replaceChildren(make('p','beagu-region-discovery-note','이 지역의 비교 자료를 확인하지 못했습니다. 기존 학교 검색은 계속 이용할 수 있어요.'));}
   }).catch(()=>{
    if(seq!==token||panel.hidden||current!==key(province.value,office.value))return;
    updateQuick(null,'error');
