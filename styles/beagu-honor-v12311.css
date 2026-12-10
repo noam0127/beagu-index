@@ -200,3 +200,17 @@ body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0
 .beagu-page-honor .honor-empty-trophy-cta:active{transform:translateY(0)}
 .beagu-page-honor .honor-empty-trophy-cta:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.beagu-page-honor .honor-empty-trophy-cta{transition:none}}
+
+/* Next participation medal: independent of game TOP10 trophies. */
+.beagu-page-honor .honor-next-medal{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-3px 0 14px;padding:12px 10px;border:1px dashed #bdcadb;border-radius:12px;background:#f8faff;text-align:center}
+.beagu-page-honor .honor-next-medal-status{margin:0;color:#53647d;font-size:12px;line-height:1.5}
+.beagu-page-honor .honor-next-medal-hint{display:block;color:#65758b;font-size:11px;line-height:1.5;word-break:keep-all}
+.beagu-page-honor .honor-next-medal-cta{--next-border:#b08953;display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:44px;padding:9px 15px;border:1px solid var(--next-border);border-bottom-width:3px;border-radius:10px;background:#fff8e9;color:#61451f;text-decoration:none;font:800 13px/1.4 system-ui,sans-serif;word-break:keep-all;cursor:pointer;box-shadow:0 2px 7px #23324718;transition:transform .15s ease,box-shadow .15s ease}
+.beagu-page-honor .honor-next-medal-certificate{--next-border:#ac8856;background:#fffaf0;color:#61451f}
+.beagu-page-honor .honor-next-medal-bronze{--next-border:#aa6b3b;background:#fff3e7;color:#7d421e}
+.beagu-page-honor .honor-next-medal-silver{--next-border:#73879f;background:#f1f5fb;color:#365375}
+.beagu-page-honor .honor-next-medal-gold{--next-border:#bd9729;background:#fff5cf;color:#77570d}
+.beagu-page-honor .honor-next-medal-cta:hover{transform:translateY(-2px);box-shadow:0 5px 12px #23324722}
+.beagu-page-honor .honor-next-medal-cta:active{transform:translateY(0)}
+.beagu-page-honor .honor-next-medal-cta:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.beagu-page-honor .honor-next-medal-cta{transition:none}}
