@@ -786,3 +786,22 @@ for(const level of ['school','office','province','ministry','national']){
  }
  const pcSection=pcSample.sections.find(s=>s.heading==="보호 기준에 맞춘 공동지원 실행안");
  assert.throws(()=>html({...pcSample,sections:pcSample.sections.map(s=>s===pcSection?{...s,body:[...s.body,"미승인 수치"]}:s)}),/PROTECTED_SUPPORT_TEXT_MISMATCH/);
+
+
+// Full-fixture regression: the new bottom-up counters are plans, not observations.
+for(const r of built.reports.filter(r=>r.level!=="school")){
+ const s=r.bottomUpActionSummary,c=s.deliberationCoverage;
+ const overseas=["ministry","national"].includes(r.level)?s.protectedSupportCoverage.overseas:0;
+ assert.equal(s.schools,r.coverage.total+overseas);
+ for(const key of ["linkedSchools","followupPlanSchools","participationEvaluationPlanSchools","pilotPlanSchools","cognitiveReviewPlanSchools"])assert.equal(c[key],s.schools);
+ for(const key of ["measuredSchools","verifiedNeeds","verifiedEffects","actualCaseCount","actualImplementationCount","pilotMeasuredSchools","cognitiveValidatedSchools","adoptedSchools","implementationVerifiedSchools"])assert.equal(c[key],null);
+ const z=r.sections.filter(x=>x.heading==="하위 학교 숙의 실행계획 연결 범위");
+ assert.equal(z.length,1);
+ assert.equal(z[0].body.length,2);
+ assert.equal(z[0].provenance[0].kind,"derived-proposal-count");
+ assert.equal(z[0].provenance[1].kind,"proposal");
+ assert.ok(z[0].provenance[1].sourceRefs.includes("PS13"));
+ assert.ok(r.numericProvenance.catalog.PS13.method&&r.numericProvenance.catalog.PS13.limit);
+ const serialized=JSON.parse(JSON.stringify(r));
+ assert.equal(html(serialized),html(r));
+}
