@@ -4970,7 +4970,7 @@
       "order": 223,
       "version": "v1.34.19",
       "name": "지역의 얼굴",
-      "scope": "지역의 얼굴 · 17개 시도별 긍정적 교직문화 특징 · 대구 공개 역사 근거 및 기존 74개 연구 보존 · 기존 슬로건·권한 유지, 성명·순위 미표시",
+      "scope": "지역의 얼굴 · 17개 시도별 긍정적 교직문화 특징 · 대구·경기·제주 업무 관련 역사 근거 및 기존 74개 연구 보존 · 슬로건·권한 유지, 성명·순위 미표시",
       "scope_type": "regional-positive-public-stories",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "feat/region-positive-strengths-0623-v13419",

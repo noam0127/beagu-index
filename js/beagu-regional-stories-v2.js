@@ -1,13 +1,14 @@
 /* Shared reviewed public regional aggregate: survey map and search preview. */
 (()=>{'use strict';
 const regionNames=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
-const storyLabels={school_profile:'학교·교원 통계에서 살펴본 특징',recurring:'여러 해 반복된 특징',new_2026:'2026년 새로 살펴본 특징',current_2026:'2026년에 보이는 모습',historical_snapshot:'2025년 기록에서 살펴본 특징'};
+const storyLabels={school_profile:'학교·교원 통계에서 살펴본 특징',recurring:'여러 해 반복된 특징',new_2026:'2026년 새로 살펴본 특징',current_2026:'2026년에 보이는 모습',historical_snapshot:'2025년 기록에서 살펴본 특징',historical_workload:'이전 연도의 업무 관련 특징'};
 const shortText=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 const storyDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)&&Number.isFinite(Date.parse(value));
-function validStory(s,profile){
+function validStory(s,profile,allowHistoricalWorkload=false){
  if(!s||!shortText(s.id,100)||!Object.hasOwn(storyLabels,s.kind)||(profile?s.kind!=='school_profile':s.kind==='school_profile')||!shortText(s.title,100)||!shortText(s.text,600)||!shortText(s.evidence,800)||!Array.isArray(s.years)||!s.years.length||s.years.length>4||new Set(s.years).size!==s.years.length||!s.years.every(y=>Number.isInteger(y)&&y>=2023&&y<=2026))return false;
  if(profile)return true;
  if(s.kind==='historical_snapshot')return s.years.length===1&&s.years[0]===2025;
+ if(s.kind==='historical_workload')return allowHistoricalWorkload&&s.years.length===1&&s.years[0]>=2023&&s.years[0]<=2025;
  return s.kind==='recurring'?s.years.length>=2:s.years.includes(2026);
 }
 function validRegionalStories(d){
@@ -20,25 +21,48 @@ function validRegionalStories(d){
   return new Set(stories.map(s=>s?.id)).size===stories.length&&r.profileStories.every(s=>validStory(s,true))&&r.stories.every(s=>validStory(s,false));
  });
 }
-// A separately derived finding from existing Lv.0 public historical files.
-// The reviewed 74 survey stories and their pinned JSON are left byte-for-byte intact.
-// See DEV-0623 and the regression test for reproducible equal-school means.
-const DAEGU_PUBLIC_HISTORY=Object.freeze({
-  "id": "published_percentile_2023_2025_daegu",
-  "kind": "recurring",
-  "title": "2023~2025년 공개 배구지수가 해마다 다른 지역보다 높았어요",
-  "text": "2023~2025년 각 연도의 공개 승인 학교 백분위를 학교마다 같은 비중으로 평균하면 대구가 다른 16개 조사 지역보다 해마다 높았어요. 공개 백분위와 학교 명부를 연결한 별도 역사 자료이며, 연도마다 참여 학교와 산식이 다를 수 있어 동일 학교의 변화나 2026년 현황을 뜻하지는 않아요.",
-  "evidence": "2023 대구 77.0점(132개교) · 다른 지역 49.2점(2,675개교) / 2024 대구 61.8점(108개교) · 다른 지역 50.0점(3,176개교) / 2025 대구 75.2점(48개교) · 다른 지역 49.1점(1,410개교) · 출처: 2026-11-20 공개 백분위 v1.4 및 2026-11-22 공개 학교 명부 v2",
-  "years": [
-    2023,
-    2024,
-    2025
-  ]
+// Reviewed aggregate-only historical workload findings. Original 74-story JSON is unchanged.
+// No protected school-level distribution or school ID is published. See DEV-0623.
+const HISTORICAL_WORKLOAD=Object.freeze({
+  "대구": {
+    "id": "historical_workload_volleyball_2023_daegu",
+    "kind": "historical_workload",
+    "title": "교직원 배구를 하지 않는다는 응답이 많았어요",
+    "text": "2023년 ‘안하는 게 당연하다·안한다’를 선택한 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 당시 교직원 배구 활동 빈도에 관한 기록이며, 현재의 스포츠 활동이나 강제성을 직접 측정한 결과는 아니에요.",
+    "evidence": "2023 대구 90.2% · 다른 지역 71.6% · 유효 학교: 대구 128개교 · 다른 지역 2,599개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계",
+    "years": [
+      2023
+    ]
+  },
+  "경기": {
+    "id": "historical_workload_school_events_2024_gyeonggi",
+    "kind": "historical_workload",
+    "title": "학교행사가 없거나 연 1~2개라는 응답이 많았어요",
+    "text": "2024년 ‘안한다·1년에 1~2개 정도 한다’를 선택한 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 당시 학교행사 횟수를 나타내며 행사 준비에 걸린 시간이나 현재의 업무 부담을 직접 측정한 것은 아니에요.",
+    "evidence": "2024 경기 37.2% · 다른 지역 17.1% · 유효 학교: 경기 853개교 · 다른 지역 1,802개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계",
+    "years": [
+      2024
+    ]
+  },
+  "제주": {
+    "id": "historical_workload_documents_2024_jeju",
+    "kind": "historical_workload",
+    "title": "월평균 기안 공문이 2회 이하라는 응답이 많았어요",
+    "text": "2024년 담임교사 월평균 기안 공문량이 ‘1회 미만·1~2회’라는 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 공문 기안량에 관한 당시 기록으로, 전체 행정업무량이나 2026년 현황을 뜻하지는 않아요.",
+    "evidence": "2024 제주 74.8% · 다른 지역 46.0% · 유효 학교: 제주 40개교 · 다른 지역 2,580개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계",
+    "years": [
+      2024
+    ]
+  }
 });
-function includePublicHistory(d){
- const daegu=d.regions.find(r=>r.region==='대구');
- if(!daegu||daegu.stories.length>=6||[...daegu.profileStories,...daegu.stories].some(s=>s.id===DAEGU_PUBLIC_HISTORY.id)||!validStory(DAEGU_PUBLIC_HISTORY,false))return d;
- return {...d,regions:d.regions.map(r=>r===daegu?{...r,stories:[...r.stories,DAEGU_PUBLIC_HISTORY],note:(r.note?r.note+' ':'')+'대구의 2023~2025년 공개 백분위 특징은 위 설문 응답 비율과 다른 별도 역사 자료예요.'}:r)};
+const HISTORICAL_WORKLOAD_NOTE="추가된 과거 업무 관련 특징은 2026-12-10 별도 재집계한 자료예요. 학교별 승인 분포의 반올림값을 재정규화했으며, 보기 대조가 불완전한 학교는 제외했어요.";
+function includeHistoricalWorkload(d){
+ return {...d,regions:d.regions.map(r=>{
+  if(!Object.hasOwn(HISTORICAL_WORKLOAD,r.region))return r;
+  const story=HISTORICAL_WORKLOAD[r.region],note=(r.note?r.note+' ':'')+HISTORICAL_WORKLOAD_NOTE;
+  if(r.stories.length>=6||[...r.profileStories,...r.stories].some(s=>s.id===story.id)||!validStory(story,false,true)||!shortText(note,300))return r;
+  return {...r,stories:[...r.stories,story],note};
+ })};
 }
 let regionalStoriesRequest;
 function loadRegionalStories(){
@@ -46,7 +70,7 @@ function loadRegionalStories(){
   const response=await fetch('data/regional-culture-stories-v1.json?v=regional-stories-v2',{cache:'no-cache',credentials:'same-origin'});
   if(!response.ok)throw Error('regional stories');
   const d=await response.json();if(!validRegionalStories(d))throw Error('invalid regional stories');
-  return includePublicHistory(d);
+  return includeHistoricalWorkload(d);
  })();
  return regionalStoriesRequest;
 }
@@ -64,9 +88,9 @@ const HEADLINES=Object.freeze({
     "방학 중 근무 부담이 비교적 가벼운 부산"
   ],
   "대구": [
-    "published_percentile_2023_2025_daegu",
-    "2023~2025년 공개 배구지수가 해마다 다른 지역보다 높았어요",
-    "2023~2025 배구지수가 꾸준히 높았던 대구"
+    "historical_workload_volleyball_2023_daegu",
+    "교직원 배구를 하지 않는다는 응답이 많았어요",
+    "교직원 배구 활동이 드물었던 대구 (2023년)"
   ],
   "인천": [
     "complaint_response_team",
@@ -94,9 +118,9 @@ const HEADLINES=Object.freeze({
     "계속 근무하고 싶은 학교, 세종"
   ],
   "경기": [
-    "weekly_plan_regular",
-    "주간학습안내를 정기적으로 작성한다는 응답이 많아요",
-    "주간학습안내를 꾸준히 작성하는 경기"
+    "historical_workload_school_events_2024_gyeonggi",
+    "학교행사가 없거나 연 1~2개라는 응답이 많았어요",
+    "학교행사 부담이 비교적 적었던 경기 (2024년)"
   ],
   "강원": [
     "student_guidance_shared_response",
@@ -134,9 +158,9 @@ const HEADLINES=Object.freeze({
     "새학년 준비 출근 부담이 비교적 적은 경남"
   ],
   "제주": [
-    "teaching_relief_work_team",
-    "수업이 적거나 없는 업무전담팀이 있다는 응답이 많아요",
-    "2025년 업무전담팀이 두드러졌던 제주"
+    "historical_workload_documents_2024_jeju",
+    "월평균 기안 공문이 2회 이하라는 응답이 많았어요",
+    "담임교사의 공문 기안 부담이 가벼웠던 제주 (2024년)"
   ]
 });
 async function headline(region){

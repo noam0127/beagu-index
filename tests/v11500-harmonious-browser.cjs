@@ -134,17 +134,16 @@ const server=http.createServer((req,res)=>{
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
      strictAssert.equal(stories.schema,2,'regional profiles share the existing static request');
      strictAssert.equal(stories.regions.length,17,'all regional story records');
-     // The raw reviewed snapshot still contains exactly 74 culture stories.
-     // The one new public historical finding is an explicit independent expected
-     // fixture, reproduced against the approved historical assets in the
-     // regional-stories-search-preview test. Keep the original UI assertions.
+     // Preserve original 74 findings; compare against independently reviewed aggregate-only records.
      strictAssert.equal(stories.regions.reduce((n,r)=>n+r.stories.length,0),74,'original regional aggregate unchanged');
-     const expectedPublicHistory={"id":"published_percentile_2023_2025_daegu","kind":"recurring","title":"2023~2025년 공개 배구지수가 해마다 다른 지역보다 높았어요","text":"2023~2025년 각 연도의 공개 승인 학교 백분위를 학교마다 같은 비중으로 평균하면 대구가 다른 16개 조사 지역보다 해마다 높았어요. 공개 백분위와 학교 명부를 연결한 별도 역사 자료이며, 연도마다 참여 학교와 산식이 다를 수 있어 동일 학교의 변화나 2026년 현황을 뜻하지는 않아요.","evidence":"2023 대구 77.0점(132개교) · 다른 지역 49.2점(2,675개교) / 2024 대구 61.8점(108개교) · 다른 지역 50.0점(3,176개교) / 2025 대구 75.2점(48개교) · 다른 지역 49.1점(1,410개교) · 출처: 2026-11-20 공개 백분위 v1.4 및 2026-11-22 공개 학교 명부 v2","years":[2023,2024,2025]};
-     const historicalRegion=stories.regions.find(r=>r.region==='대구');
-     strictAssert.ok(historicalRegion&&!historicalRegion.stories.some(s=>s.id===expectedPublicHistory.id),'one separately derived historical finding');
-     historicalRegion.stories.push(expectedPublicHistory);
-     historicalRegion.note=(historicalRegion.note?historicalRegion.note+' ':'')+'대구의 2023~2025년 공개 백분위 특징은 위 설문 응답 비율과 다른 별도 역사 자료예요.';
-     strictAssert.equal(stories.regions.reduce((n,r)=>n+r.stories.length,0),75,'expected rendered culture findings');
+     const expectedHistoricalWorkload={"대구":{"id":"historical_workload_volleyball_2023_daegu","kind":"historical_workload","title":"교직원 배구를 하지 않는다는 응답이 많았어요","text":"2023년 ‘안하는 게 당연하다·안한다’를 선택한 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 당시 교직원 배구 활동 빈도에 관한 기록이며, 현재의 스포츠 활동이나 강제성을 직접 측정한 결과는 아니에요.","evidence":"2023 대구 90.2% · 다른 지역 71.6% · 유효 학교: 대구 128개교 · 다른 지역 2,599개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계","years":[2023]},"경기":{"id":"historical_workload_school_events_2024_gyeonggi","kind":"historical_workload","title":"학교행사가 없거나 연 1~2개라는 응답이 많았어요","text":"2024년 ‘안한다·1년에 1~2개 정도 한다’를 선택한 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 당시 학교행사 횟수를 나타내며 행사 준비에 걸린 시간이나 현재의 업무 부담을 직접 측정한 것은 아니에요.","evidence":"2024 경기 37.2% · 다른 지역 17.1% · 유효 학교: 경기 853개교 · 다른 지역 1,802개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계","years":[2024]},"제주":{"id":"historical_workload_documents_2024_jeju","kind":"historical_workload","title":"월평균 기안 공문이 2회 이하라는 응답이 많았어요","text":"2024년 담임교사 월평균 기안 공문량이 ‘1회 미만·1~2회’라는 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 공문 기안량에 관한 당시 기록으로, 전체 행정업무량이나 2026년 현황을 뜻하지는 않아요.","evidence":"2024 제주 74.8% · 다른 지역 46.0% · 유효 학교: 제주 40개교 · 다른 지역 2,580개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계","years":[2024]}};
+     const historicalWorkloadNote="추가된 과거 업무 관련 특징은 2026-12-10 별도 재집계한 자료예요. 학교별 승인 분포의 반올림값을 재정규화했으며, 보기 대조가 불완전한 학교는 제외했어요.";
+     for(const [name,story] of Object.entries(expectedHistoricalWorkload)){
+      const region=stories.regions.find(r=>r.region===name);
+      strictAssert.ok(region&&region.stories.length<6&&!region.stories.some(s=>s.id===story.id),'one additional reviewed historical finding '+name);
+      region.stories.push(story);region.note=(region.note?region.note+' ':'')+historicalWorkloadNote;
+     }
+     strictAssert.equal(stories.regions.reduce((n,r)=>n+r.stories.length,0),77,'expected rendered culture findings');
      await page.setViewportSize({width:storyWidth,height:900});
      try{
       const map=page.locator('#tc-region-map'),select=map.locator('select');
