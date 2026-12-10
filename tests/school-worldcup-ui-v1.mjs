@@ -32,12 +32,14 @@ async function runUITests(){
   const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}};
   let opens=0,picks=[],openResult=playing(),pickResult=playing(1);
   const root=makeRoot(),ui=mountSchoolWorldCup(root,{open:()=>{opens++;return Promise.resolve(openResult)},choose:x=>{picks.push(x);return Promise.resolve(pickResult)}});
+  assert(root.textContent.includes("최고의 학교, 이상형 월드컵"),"official game title");
   assert(root.textContent.includes("Lv.2 인증 후"),"locked initial");eq(buttons(root).length,0,"no initial buttons");eq(opens,0,"no unauth calls");
   ui.setAccess(1,"epoch-1");eq(buttons(root).length,0,"Lv1 locked");
-  ui.setAccess(2,"epoch-2");assert(root.textContent.includes("시작하기"),"ready after access");
+  ui.setAccess(2,"epoch-2");assert(root.textContent.includes("이상형 월드컵 시작하기"),"ready after access");
   await buttons(root)[0].click();eq(opens,1,"open once");eq(buttons(root).length,2,"two choices");
   assert(root.textContent.includes("자료 없음"),"missing not imputed");
   assert(root.textContent.includes("64강 · 1/32"),"round rendered");
+  assert(!root.textContent.includes("학교의 우열이 아니라 나에게 잘 맞는 근무환경을 선택합니다."),"deleted caption stays removed");
   const stale=buttons(root)[1];await buttons(root)[0].click();
   eq(picks,[{gameId:"game-1",snapshotVersion:"catalog-1",expectedMatch:0,typeId:"type-a"}],"minimal choice payload");
   await stale.click();eq(picks.length,1,"stale choice ignored");
