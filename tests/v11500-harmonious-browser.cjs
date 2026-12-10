@@ -460,7 +460,11 @@ const server=http.createServer((req,res)=>{
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
    strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
    strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2']);
-   strictAssert.ok(await page.evaluate(()=>document.getElementById('reportBasicCard').getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top),'public summary precedes official facts');
+   strictAssert.ok(await page.evaluate(()=>{
+    const basic=document.getElementById('reportBasicCard'),facts=document.getElementById('reportPublicBasics2026'),a=basic.getBoundingClientRect(),b=facts.getBoundingClientRect();
+    const wide=innerWidth>=1100&&basic.parentElement?.classList.contains('beagu-report-desktop-overview');
+    return wide?!!(basic.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;
+   }),'public summary precedes official facts, horizontally only on approved desktop layout');
    if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
@@ -567,7 +571,9 @@ const server=http.createServer((req,res)=>{
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
       heading:el.querySelector('.percentile-heading')?.textContent,
       note:el.querySelector('.report-percentile-note')?.textContent,
-      beforeFacts:el.getBoundingClientRect().bottom<=document.getElementById('reportPublicBasics2026').getBoundingClientRect().top,
+      beforeFacts:(()=>{const facts=document.getElementById('reportPublicBasics2026'),a=el.getBoundingClientRect(),b=facts.getBoundingClientRect();
+       const wide=innerWidth>=1100&&el.parentElement?.classList.contains('beagu-report-desktop-overview');
+       return wide?!!(el.compareDocumentPosition(facts)&Node.DOCUMENT_POSITION_FOLLOWING)&&a.right<=b.left+1&&Math.abs(a.top-b.top)<=2:a.bottom<=b.top+1;})(),
       separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
       rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
