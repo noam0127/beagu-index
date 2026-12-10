@@ -45,7 +45,7 @@ body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt a{color:#2458d
 .beagu-region-explore>.beagu-education-motto{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:0;width:100%;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:6px;background:var(--court-subtle,transparent);color:var(--court-accent,var(--beagu-brand,#2458d3));font-family:inherit;font-size:14px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none}
 .beagu-education-motto>.beagu-region-feature{display:block;font-weight:700;color:inherit}
 .beagu-education-motto>.beagu-region-feature::after{content:' ›';font-size:1.1em}
-.beagu-education-motto>.beagu-region-motto{display:block;font-size:12px;font-weight:500;color:var(--court-muted,#52657a)}
+.beagu-education-motto>.beagu-region-motto,.beagu-education-motto>.beagu-region-meta{display:block;max-width:100%;font-size:12px;font-weight:500;color:var(--court-muted,#52657a)}
 .beagu-education-motto:hover>.beagu-region-feature{text-decoration:underline;text-underline-offset:2px}
 .beagu-education-motto[hidden]{display:none!important}
-@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:LinkText}.beagu-education-motto>.beagu-region-motto{color:CanvasText}}
+@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:LinkText}.beagu-education-motto>.beagu-region-motto,.beagu-education-motto>.beagu-region-meta{color:CanvasText}}

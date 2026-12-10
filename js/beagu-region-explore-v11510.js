@@ -107,6 +107,27 @@ const OFFICE_MOTTOS=Object.freeze({
     "https://www.jje.go.kr/index.jje?menuCd=DOM_000001103000000000"
   ]
 });
+// Current superintendent roster verified 2026-12-10: https://www.kgea.kr/page/gov/sub1_3.php
+// DEV-0623: names only; no regional rank or survey-derived data.
+const REGION_LEADERS=Object.freeze({
+  "서울": "정근식",
+  "부산": "김석준",
+  "대구": "강은희",
+  "인천": "도성훈",
+  "광주": "김대중",
+  "대전": "오석진",
+  "울산": "조용식",
+  "세종": "강미애",
+  "경기": "안민석",
+  "강원": "강삼영",
+  "충북": "윤건영",
+  "충남": "이병도",
+  "전북": "천호성",
+  "전남": "김대중",
+  "경북": "임종식",
+  "경남": "권순기",
+  "제주": "고의숙"
+});
 function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
   if(!region||!panel)return;
@@ -122,8 +143,14 @@ function syncMotto(){
   }
   if(banner.dataset.region!==key){
     const feature=make('span','beagu-region-feature',key+'의 교직문화 이야기');
+    const leader=REGION_LEADERS[key];
     const motto=make('span','beagu-region-motto',record[1]);
-    banner.replaceChildren(feature,motto);
+    if(leader){
+      const meta=make('span','beagu-region-meta',leader+' 교육감');
+      banner.replaceChildren(feature,motto,meta);
+    }else{
+      banner.replaceChildren(feature,motto);
+    }
     banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
     banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기';
     banner.dataset.region=key;
