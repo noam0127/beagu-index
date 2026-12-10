@@ -119,6 +119,7 @@ function createMotto(key){
  if(pending)void pending.then(text=>{if(text&&banner.dataset.region===key)feature.textContent=text;}).catch(()=>{});
  return banner;
 }
+function mottoFor(region){const r=Object.hasOwn(OFFICE_MOTTOS,region)?OFFICE_MOTTOS[region]:null;return r?Object.freeze({office:r[0],text:r[1],kind:r[2],source:r[3]}):null;}
 function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
   if(!region||!panel)return;
@@ -126,7 +127,7 @@ function syncMotto(){
   const view=document.documentElement.dataset.regionFeedView;
   if(view&&view!=='legacy'){if(banner)banner.remove();return;}
   const key=region.value;
-  const record=!panel.hidden&&Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key)?OFFICE_MOTTOS[key]:null;
+  const record=!panel.hidden&&!$('officeSelect')?.value&&Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key)?OFFICE_MOTTOS[key]:null;
   if(!record){if(banner){banner.hidden=true;banner.replaceChildren();banner.removeAttribute('href');delete banner.dataset.region;}return;}
   if(!banner){
     banner=make('a','beagu-education-motto');
@@ -143,7 +144,7 @@ function syncMotto(){
     banner.dataset.region=key;
     const pending=window.BeaguRegionalStories?.headline(key);
     if(pending)void pending.then(text=>{
-      if(text&&banner.dataset.region===key&&region.value===key&&!panel.hidden&&!banner.hidden)feature.textContent=text;
+      if(text&&banner.dataset.region===key&&region.value===key&&!$('officeSelect')?.value&&!panel.hidden&&!banner.hidden)feature.textContent=text;
     }).catch(()=>{});
   }
   banner.hidden=false;
@@ -155,5 +156,6 @@ function empty(host,mode,expand){const canExpand=mode==='region'&&Boolean($('off
 function error(host,retry){state(host,'error','학교 검색 중 오류가 발생했습니다.','다시 시도',retry)}
 $('beaguSortUpgrade')?.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const badge=$('beaguLevelState'),overlay=$('beaguParticipationOverlay');if(badge&&overlay){event.preventDefault();badge.click()}});
 $('regionSelect')?.addEventListener('change',syncMotto);
-window.BeaguRegionExplore=Object.freeze({sync,syncMotto,createMotto,loading,empty,error});
+$('officeSelect')?.addEventListener('change',syncMotto);
+window.BeaguRegionExplore=Object.freeze({sync,syncMotto,createMotto,loading,empty,error,mottoFor});
 })();
