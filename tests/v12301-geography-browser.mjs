@@ -239,6 +239,18 @@ for(const engine of [chromium,webkit]){
   assert.match(await people.locator('[data-people-group="local"]').innerText(),/김기현/);
   assert.doesNotMatch(await people.textContent(),/강장혁/);
   assert.deepEqual(await people.locator('details').evaluateAll(nodes=>nodes.map(n=>n.open)),[true,false,true]);
+  // Force native clicks and year changes into one task, before queued toggle events are dispatched.
+  await people.evaluate(host=>{
+   host.querySelector('[data-people-group="national"] summary').click();
+   host.querySelector('[data-people-group="province"] summary').click();
+   host.querySelector('[data-people-group="local"] summary').click();
+   const year=host.querySelector('select');
+   year.value='2025';year.dispatchEvent(new Event('change',{bubbles:true}));
+   year.value='2024';year.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await people.getByText(/정태범/).first().waitFor({state:'attached'});
+  assert.deepEqual(await people.locator('details').evaluateAll(nodes=>nodes.map(n=>n.open)),[false,true,false]);
+  assert.doesNotMatch(await people.textContent(),/강장혁/);
   assert.ok(await people.locator('a').evaluateAll(links=>links.length>0&&links.every(a=>a.href.startsWith('https://')&&a.rel.includes('noopener'))));
   for(const width of [390,1280]){
    await comparison.setViewportSize({width,height:844});

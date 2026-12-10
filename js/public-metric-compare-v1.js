@@ -122,7 +122,6 @@
      const termCount=records.filter(x=>roleKeys.has(x.term.role)).length,observationCount=observations.filter(x=>roleKeys.has(x.role)).length;
      const details=node('details',undefined,'metric-people-group');
      details.setAttribute('data-people-group',group.key);details.open=!!openGroups[group.key];
-     details.addEventListener('toggle',()=>{if(details.isConnected)openGroups[group.key]=details.open;});
      const summary=node('summary',group.label+' · 재임구간 '+termCount+'건 · 날짜별 확인 '+observationCount+'건');
      details.append(summary);
      for(const [role,label] of group.roles){
@@ -191,6 +190,13 @@
   async function refresh(){
    const generation=++ctx.generation,selected=ctx.year;
    const current=()=>peopleStates.get(host)===ctx&&ctx.generation===generation&&host.isConnected;
+   // Native <details> toggles its open property immediately but dispatches toggle asynchronously.
+   // Capture the live groups before removing them; a rapid year change must not lose that state.
+   // During an overlapping refresh there are no details, so retain the last captured choices.
+   for(const detail of panel.children){
+    const key=detail.getAttribute('data-people-group');
+    if(detail.tagName==='DETAILS'&&Object.hasOwn(ctx.openGroups,key))ctx.openGroups[key]=!!detail.open;
+   }
    panel.replaceChildren(node('p','공식 공개 이력 확인 중','metric-note'));
    try{
     const i=await index(),office=await officeIndex(i);
