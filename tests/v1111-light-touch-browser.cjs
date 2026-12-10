@@ -222,21 +222,42 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   if(regionFeed){
    assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'regional notices and rising list removed');
    assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
-   // Exercise a real nonregional page with the same signed fixture session. A
-   // foreground, verified page must publish both notices, not an error state.
-   await page.goto(origin+'/games.html',{waitUntil:'load'});
-   await page.bringToFront();
-   await page.waitForFunction(n=>document.querySelector('#beaguLevelState')?.dataset.level===String(n),tier);
-   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   }
-  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
-  assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
-  assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
-  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
-  assert.equal(await page.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
-  assert.equal(await page.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
-  assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
-  assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
+  // Keep the actual nonregional page and real notice renderer, while isolating
+  // this check from the previous page's navigation, fixed clock and requests.
+  const noticePage=regionFeed?await context.newPage():page;
+  const noticeReads=[];
+  try{
+   if(regionFeed){
+    await noticePage.route('**/functions/v1/beagu-notice-audience-v1',route=>{
+     const request=route.request(),headers={'access-control-allow-origin':origin,'access-control-allow-headers':'apikey,content-type,x-beagu-session,authorization','access-control-allow-methods':'POST,OPTIONS','content-type':'application/json'};
+     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+     const tok=request.headers()['x-beagu-session']||'';
+     assert.deepEqual(request.postDataJSON(),{action:'public_read'});
+     const level=tok==='a'.repeat(64)||tok==='b'.repeat(64)?tier:0;
+     if(tok&&level===0)return route.fulfill({status:401,headers,body:'{}'});
+     noticeReads.push({level,hasSession:!!tok});
+     return route.fulfill({status:200,headers,body:JSON.stringify({level,notices:[{audience:'all',body:'공통 검증 공지'},{audience:String(level),body:'레벨 검증 공지'}]})});
+    });
+    await noticePage.bringToFront();
+    await noticePage.goto(origin+'/games.html',{waitUntil:'load'});
+    await noticePage.waitForFunction(n=>document.querySelector('#beaguLevelState')?.dataset.level===String(n),tier);
+   }
+   await noticePage.waitForFunction(n=>{
+    const section=document.querySelector('.beagu-home-notice[data-notice-state]');
+    return section?.dataset.noticeState==='published'&&section.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지'&&section.querySelector('#beaguTierNotice')?.dataset.level===String(n)&&section.querySelector('#beaguTierNoticeBody')?.textContent==='레벨 검증 공지';
+   },tier);
+   assert.equal(await noticePage.locator('.light-touch-visit,[data-stat]').count(),0);
+   assert.equal(await noticePage.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
+   assert.equal(await noticePage.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice visible without click');
+   assert.equal(await noticePage.locator('#beaguTierNotice').isVisible(),true,'authorized tier notice visible without click');
+   assert.equal(await noticePage.locator('#beaguTierNotice').getAttribute('data-level'),String(tier),'only authenticated tier notice');
+   assert.equal(await noticePage.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');
+   if(regionFeed)assert.ok(noticeReads.some(r=>r.level===tier&&r.hasSession===(tier>0)),'real notice request used the expected signed fixture session');
+  }catch(error){
+   console.error('Notice fixture diagnostic',JSON.stringify({width,tier,reads:noticeReads,dom:await noticePage.evaluate(()=>({visibility:document.visibilityState,badge:document.querySelector('#beaguLevelState')?.dataset.level,notice:document.querySelector('.beagu-home-notice')?.dataset.noticeState,error:document.querySelector('#beaguNoticeError')?.textContent,hasSession:!!localStorage.getItem('beagu-level-session-v1')})).catch(()=>null)}));
+   throw error;
+  }finally{if(regionFeed){await noticePage.close();await page.bringToFront();}}
   console.log('PASS minimal public home, '+(personalSchoolFeed?'personal feed and preserved nonregional notice':'ten rising schools and relocated notice'),width,tier);
  }
  await page.goto(fixtureHome);
