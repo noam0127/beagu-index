@@ -19,3 +19,20 @@
 .beagu-facts-group-title{font-size:.82rem;font-weight:750;color:#334155;margin:0 0 8px}
 .beagu-facts-group .beagu-facilities-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,94px),1fr))}
 @media(max-width:420px){.beagu-facts-group .beagu-facilities-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* DEV-0680 — standalone basic-information panel, never override hidden access. */
+body.beagu-page-report #mainContent:not([data-report-panel="basics"])>#reportFacilities{display:none!important}
+body.beagu-page-report #mainContent[data-report-panel="basics"]>#reportFacilities:not([hidden]){display:block;grid-column:1/-1;order:5;min-width:0;max-width:100%;box-sizing:border-box}
+#reportFacilities .beagu-facts-year{border-top:1px solid #e2e8f0;margin-top:20px;padding-top:16px}
+#reportFacilities .beagu-facts-year:first-child{border-top:0;margin-top:0;padding-top:0}
+#reportFacilities .beagu-facts-year-title{font-size:1.08rem;color:#172033}
+#reportFacilities .beagu-facilities-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));gap:12px 8px;align-items:start}
+#reportFacilities .beagu-facility{box-sizing:border-box;display:grid;grid-template-rows:42px auto 18px;justify-items:center;align-items:start;min-width:0;gap:5px;padding:6px 3px}
+#reportFacilities .beagu-facility-icon{display:flex;align-items:center;justify-content:center;width:100%;height:42px;font-size:1.55rem;line-height:1;white-space:nowrap;letter-spacing:-.05em}
+#reportFacilities .beagu-facility-label{display:block;max-width:100%;word-break:keep-all;overflow-wrap:anywhere;text-align:center;font-size:.76rem;line-height:1.35}
+#reportFacilities .beagu-facility-state{line-height:18px;min-height:18px;font-size:.75rem}
+#reportFacilities .beagu-scale-grid{grid-template-columns:repeat(auto-fit,minmax(100px,144px));justify-content:start}
+#reportFacilities .beagu-scale-tile{grid-template-rows:42px auto}
+#reportFacilities .beagu-scale-tile .beagu-facility-label{font-weight:750;font-size:.82rem}
+#reportFacilities .beagu-facilities-caption .outline-btn{margin-left:8px;min-height:36px}
+@media(max-width:420px){#reportFacilities .beagu-facilities-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}#reportFacilities .beagu-facility{padding-inline:2px}#reportFacilities .beagu-facility-icon{font-size:1.42rem}}
