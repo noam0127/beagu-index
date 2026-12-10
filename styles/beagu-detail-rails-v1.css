@@ -1,0 +1,96 @@
+/* Distinguish navigation, participation and recommendation filters. */
+body.beagu-page-report #mainContent #tierPanel.court-compact-access{
+ display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;
+ width:fit-content;max-width:100%;box-sizing:border-box;gap:4px!important;
+ padding:3px 6px!important;margin:0 0 9px!important;border:1px solid #dce4ef;
+ border-radius:10px;background:#f5f8fc;box-shadow:none;
+}
+body.beagu-page-report #tierPanel .beagu-detail-access-label{font-size:11px;font-weight:700;color:#526477;white-space:nowrap;padding:0 4px}
+body.beagu-page-report #mainContent #tierPanel #tierSelector[data-detail-access="compact"]{
+ display:flex!important;flex:0 1 auto;width:auto;min-width:0;gap:2px!important;
+}
+body.beagu-page-report #mainContent #tierPanel #tierSelector[data-detail-access="compact"] .tier-button:not([hidden]){
+ display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;
+ min-width:43px;min-height:44px!important;width:auto;flex:0 0 auto;padding:2px 6px!important;
+ border:1px solid transparent;border-radius:7px;background:transparent;box-shadow:none;color:#526477;
+}
+body.beagu-page-report #mainContent #tierPanel #tierSelector[data-detail-access="compact"] .tier-button strong{font-size:11px!important;white-space:nowrap}
+body.beagu-page-report #mainContent #tierPanel #tierSelector[data-detail-access="compact"] .tier-button[data-locked="true"]{color:#53647a;background:transparent}
+body.beagu-page-report #mainContent #tierPanel #tierSelector[data-detail-access="compact"] .tier-button[aria-pressed="true"]{
+ background:#fff;color:#244caa;border-color:#bacbe7;box-shadow:0 1px 3px #233d6314;
+}
+body.beagu-page-report #tierPanel .beagu-detail-participation-cta{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ padding:0 7px;border-radius:7px;font-size:12px;font-weight:800;white-space:nowrap;
+ color:#244caa!important;text-decoration:none;
+}
+body.beagu-page-report #tierPanel .beagu-detail-participation-cta:hover{background:#e7effc}
+body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"],
+body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]{
+ display:flex!important;flex-flow:row nowrap!important;align-items:stretch;justify-content:flex-start;
+ box-sizing:border-box;gap:4px!important;width:min(100%,440px)!important;max-width:100%;min-width:0;
+ padding:3px!important;margin:0 0 9px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ scrollbar-width:thin;scrollbar-color:#c5d4e9 transparent;scroll-snap-type:x proximity;
+ scroll-padding-inline:3px;touch-action:pan-y;overscroll-behavior-x:contain;
+ border:0!important;border-radius:10px;box-shadow:none!important;background:#f0f4f9!important;
+}
+body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]>a:not([hidden]),
+body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button:not([hidden]){
+ display:inline-flex!important;flex:1 0 auto;min-width:84px;min-height:44px!important;
+ box-sizing:border-box;align-items:center;justify-content:center;gap:2px;
+ padding:4px 9px!important;margin:0!important;border:1px solid transparent!important;
+ border-radius:8px;font-size:13px!important;font-weight:750;white-space:nowrap;
+ text-align:center;scroll-snap-align:center;line-height:1.2!important;
+ background:transparent!important;color:#455a77!important;box-shadow:none!important;
+ text-decoration:none!important;transform:none!important;
+}
+body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]>a[hidden],
+body.beagu-page-report #reportSimilarSchools .discovery-upgrade[hidden]{display:none!important}
+body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]>a[aria-expanded="true"]:not([hidden]){
+ color:#214eb4!important;background:#fff!important;border-color:#c8d7ed!important;
+ box-shadow:0 1px 4px #24447715!important;
+}
+body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]{width:min(100%,400px)!important}
+body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button[aria-pressed="true"]{
+ color:#fff!important;background:#3155c7!important;border-color:#3155c7!important;
+}
+body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]>a:focus-visible,
+body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button:focus-visible{
+ outline:2px solid #3155c7!important;outline-offset:-2px!important;
+}
+/* Dedicated fourth panel only. Never override the component's own hidden gate. */
+body.beagu-page-report #mainContent:not([data-report-panel="similar"])>#reportSimilarSchools,
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"])>:is(#reportReferenceFacts,.beagu-report-desktop-overview){display:none!important}
+/* On PC keep only the compact menu, not the school header or auth strip,
+   in reach while reading long content. The group remains display:contents. */
+@media(min-width:769px) and (min-height:481px){
+ /* The legacy joined-hero rule uses three IDs and position:static!important.
+    Match the same adjacent elements, scoped to the new navigation rail. */
+ body.beagu-page-report #mainContent > .beagu-report-sticky-group > #reportSchoolBasics + #reportDetailJumps.beagu-detail-jumps[data-detail-rail="navigation"]{
+  position:sticky!important;top:8px!important;z-index:9;align-self:start;
+ }
+}
+body.beagu-page-report #reportSimilarSchools .discovery-description{font-size:11px;line-height:1.45;margin:3px 0 6px;color:#526477}
+body.beagu-page-report #reportSimilarSchools .discovery-description:empty,
+body.beagu-page-report #reportSimilarSchools .discovery-status:empty{display:none}
+body.beagu-page-report #reportSimilarSchools .discovery-upgrade{
+ min-height:44px;padding:6px 12px;border:1px solid #bdd0ef;border-radius:8px;
+ background:#eef4ff;color:#244caa;font-size:13px;font-weight:800;cursor:pointer;
+}
+@media(max-width:768px){
+ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]{width:100%!important}
+ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]>a:not([hidden]){min-width:78px;padding-inline:6px!important;font-size:12px!important}
+ body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button:not([hidden]){min-width:68px;padding-inline:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.beagu-page-report [data-detail-rail]{scroll-behavior:auto!important}
+}
+
+/* Preserve the deployed equal-width overview, but keep the access strip and
+   sticky content rail above the variable-height desktop cards. */
+@media(min-width:1100px){
+ body.beagu-page-report #mainContent #tierPanel.court-compact-access{grid-column:1/-1;order:-3}
+ body.beagu-page-report #mainContent #reportAuthFeedback.tier-code-panel{grid-column:1/-1;order:-2}
+ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigation"]{grid-column:1/-1;order:-1}
+ body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"]) #reportSchoolBasics{grid-column:1/-1}
+}

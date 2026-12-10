@@ -16,12 +16,12 @@ async function testDiscovery(source){
  new Function("window","document","localStorage","fetch","SUPABASE_URL",source)(root,doc,{getItem:()=>token},fetch,"https://fixture.invalid");
  const drain=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
  const update=async()=>{root.BeaguSchoolDiscovery.update(()=>ctx);await drain();};
- await update();const [,,tabs,choice,desc,list]=host.children,buttons=tabs.children;
+ await update();const tabs=host.children.find(x=>x.className==='discovery-tabs'),choice=host.children.find(x=>x.className==='discovery-year'),desc=host.children.find(x=>x.className==='discovery-description'),list=host.children.find(x=>x.className==='discovery-list'),upgrade=host.children.find(x=>x.className==='discovery-upgrade'),buttons=tabs.children;
  const click=async i=>{buttons[i].emit("click");await drain();};
  const reply=async body=>{const p=pending.shift();ok(typeof p==="function","pending");p({ok:true,json:()=>Promise.resolve(body)});await drain();};
  const current={status:"ready",level:2,year:2026,schoolId:a,target:60,matches:[{schoolId:b,value:61},{schoolId:b,value:62},{schoolId:a,value:60},{schoolId:c,value:NaN},{schoolId:d,value:59}]};
  const mbti={status:"ready",level:2,schoolId:a,type:"ENFJ",edition:"2026:1:12",matches:[{schoolId:b,type:"ENFJ"},{schoolId:c,type:"INTJ"}]};
- ok(list.children.length===3,"anonymous size");for(const i of [1,2,3]){await click(i);ok(list.children.length===0&&desc.textContent.includes("Lv."),"anonymous locked "+i);}ok(calls.length===0,"no lower tier requests");
+ ok(list.children.length===3,"anonymous size");for(const i of [1,2,3]){await click(i);ok(list.children.length===0&&desc.textContent.includes("Lv."),"anonymous locked "+i);}ok(calls.length===0,"no lower tier requests");ok(!upgrade.hidden&&upgrade.textContent==='Lv.2 참여','locked filter explicit upgrade action');await update();ok(!upgrade.hidden,'unchanged locked filter keeps upgrade action');
  ctx={...ctx,level:1,token,generation:2};await update();await click(1);ok(list.children.length===5&&!choice.hidden,"Lv1 history");await click(2);ok(list.children.length===0&&calls.length===0,"Lv1 current locked");
  failBasics=true;ctx={...ctx,level:2,generation:3};await update();ok(calls.length===1&&calls[0].action==="similar-current","Lv2 current independent of basics");
  await reply(current);ok(list.children.length===2,"current invalid/self/duplicate filter");await click(3);ok(calls.length===2&&calls[1].action==="similar","Lv2 MBTI");await reply(mbti);ok(list.children.length===1,"exact MBTI");

@@ -20,7 +20,9 @@ for(const name of ['school-report.html','survey.html','levels.html','statistics.
  assert.equal((html.match(/beagu-rotary-picker-v1\.css/g)||[]).length,1);
 }
 assert.match(fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8'),/BeaguRotary\?\.clearButtons/);
-assert.match(fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8'),/BeaguRotary\?\.attachButtons\(\$\('tierSelector'\),\{kind:'level'\}\)/);
+const flowReport=fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
+if(flowReport.includes('data-detail-access="compact"')){assert.match(root,/tier\.dataset\.detailAccess!=='compact'/);assert.doesNotMatch(flowReport,/BeaguRotary\?\.attachButtons\(\$\('tierSelector'\)/);}
+else assert.match(flowReport,/BeaguRotary\?\.attachButtons\(\$\('tierSelector'\),\{kind:'level'\}\)/);
 assert.match(css,/rotateY\(27deg\) scaleX\(\.92\)/);
 console.log('rotary picker structural and circular-position checks passed');
 
@@ -82,3 +84,83 @@ function eventChecks(root,assert){
 }
 
 console.log(eventChecks(root,assert));
+
+// Detail rail controller: selection policy and actual event handlers in a
+// minimal DOM model. No production requests, token state or hidden clicks.
+const flowSource=fs.readFileSync(new URL('../js/beagu-detail-rails-v1.js',import.meta.url),'utf8');
+const flowModule={exports:{}};new Function('module',flowSource)(flowModule);
+const flow=flowModule.exports;
+const a={hash:'#reportSchoolBasics',dataset:{}},b={hash:'#reportHistory',dataset:{locked:'true'}},c={hash:'#schoolAiTools',dataset:{locked:'true'}},d={hash:'#reportSimilarSchools',dataset:{}};
+assert.equal(flow.adjacent([a,b,c,d],0,1,x=>flow.isAutoAllowed('navigation',x)),2);
+assert.equal(flow.adjacent([a,b,c,d],2,-1,x=>flow.isAutoAllowed('navigation',x)),0);
+assert.equal(flow.adjacent([a,b,c,d],3,1,()=>true),-1);
+assert.equal(flow.isAutoAllowed('filter',b),true);
+assert.equal(flow.isAutoAllowed('navigation',{...b,dataset:{locked:'false'}}),true);
+assert.equal(flow.wheelDelta({deltaMode:1,deltaX:0,deltaY:-3}),-48);
+assert.equal(flow.wheelDelta({deltaMode:0,deltaX:75,deltaY:12}),75);
+function exerciseDetailRail(source){
+ let time=1000,active=0,calls=[],capture=null;
+ const group={dataset:{detailRail:'navigation'},children:[],clientWidth:180,scrollWidth:340,scrollLeft:0,handlers:{},
+  addEventListener(type,fn){(this.handlers[type]??=[]).push(fn)},
+  getBoundingClientRect(){return {left:0,width:180}},
+  scrollTo(o){this.scrollLeft=o.left},
+  setPointerCapture(id){capture=id},hasPointerCapture(id){return capture===id},releasePointerCapture(){capture=null}
+ };
+ const links=[a,b,c,d].map((x,i)=>({...x,hidden:false,disabled:false,matches:()=>true,
+  getAttribute:k=>k==='aria-expanded'?String(active===i):null,
+  getBoundingClientRect:()=>({left:85*i-group.scrollLeft,width:85}),
+  click(){calls.push(i);active=i},focus(){}
+ }));
+ group.children=links;
+ const m={exports:{}};new Function('module','performance',source)(m,{now:()=>time});
+ m.exports.mount(group);m.exports.mount(group);
+ const emit=(type,opts={})=>{let prevented=false;const e={target:group,detail:1,deltaX:0,deltaY:0,deltaMode:0,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:150,clientY:100,preventDefault(){prevented=true},stopImmediatePropagation(){},...opts};for(const fn of group.handlers[type]||[])fn(e);return prevented};
+ assert.equal(emit('wheel',{deltaY:120}),true);assert.equal(active,2);
+ assert.equal(emit('wheel',{deltaY:120}),true);assert.deepEqual(calls,[2]);
+ time+=500;emit('wheel',{deltaY:120});assert.equal(active,3);
+ assert.equal(emit('wheel',{deltaY:120}),true,'short momentum tail stops at the last tab');
+ time+=350;assert.equal(emit('wheel',{deltaY:120}),false,'new gesture returns normal page scroll at end');
+ emit('wheel',{deltaY:-120,ctrlKey:true});assert.equal(active,3);
+ time+=20;emit('wheel',{deltaY:-120});assert.equal(active,2,'reverse immediately');
+ time+=20;emit('wheel',{deltaY:120});assert.equal(active,3,'quick reverse is not blocked by cooldown');
+ time+=500;emit('pointerdown');emit('pointermove',{clientX:200});emit('lostpointercapture',{target:links[3]});emit('pointerup',{clientX:215});assert.equal(active,2);
+ assert.equal(emit('click'),true,'ghost click suppressed');
+ emit('pointerdown');emit('pointermove',{clientX:150,clientY:160});emit('pointerup',{clientY:180});assert.equal(active,2);
+ emit('keydown',{key:'ArrowLeft',target:links[2]});assert.equal(active,2,'locked tab focused but never activated automatically');
+ emit('keydown',{key:'Home',target:links[1]});assert.equal(active,0);
+ assert.deepEqual(calls,[2,3,2,3,2,0]);
+}
+exerciseDetailRail(flowSource);
+console.log('PASS detail rails: wheel, touch, keyboard, locked skip, boundary release and duplicate suppression');
+
+// Restore only server-verified access, coalesce concurrent checks and reject
+// stale/expired/provisional sessions. Badge events never grant access directly.
+async function exerciseReportSync(report,assert){
+ const begin=report.indexOf('  function verifiedReportTier(auth){');
+ const end=report.indexOf('  async function chooseTier(level){',begin);
+ const raw=report.slice(begin,end);
+ const verify=raw.slice(0,raw.indexOf('  const reportAuthLoadingTasks'));
+ const restore=raw.slice(raw.indexOf('  let restoreAttempt=0,reportRestorePending=null;'));
+ let token='a'.repeat(64),requests=0,pending=[],choices=[],failures=[],clears=0;
+ const state={school:{school_id:'7003900'},demo:false,reportSerial:1,authToken:'',authLevel:0,tier:0,selected:2025};
+ const links=[{hash:'#reportHistory',hidden:false}];
+ const $=()=>({querySelectorAll:()=>links,querySelector:()=>links[0]});
+ const calls={tierCall:()=>{requests++;return new Promise(resolve=>pending.push(resolve));},chooseTier:async level=>{choices.push(level);state.tier=level;state.reportSerial++;},clearTierItems:()=>{clears++;state.reportSerial++;},tierUI:()=>{},render:()=>{},selectReportPanel:()=>{},lockReportAfterAuthFailure:status=>failures.push(status)};
+ const api=new Function('state','remembered','$','calls',`const {tierCall,chooseTier,clearTierItems,tierUI,render,selectReportPanel,lockReportAfterAuthFailure}=calls;\n`+verify+restore+';return {restoreReportTier,syncReportTierFromBadge};')(state,()=>token,$,calls);
+ const valid=(level,provisional=false)=>({level,provisional,expires_at:'2099-01-01T00:00:00Z'});
+ const wait=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
+ const p=api.restoreReportTier(1);const same=api.restoreReportTier(1);
+ assert.equal(requests,1,'coalesce verification');pending.shift()(valid(2));await Promise.all([p,same]);
+ assert.deepEqual(choices,[2],'automatic highest verified tier');assert.equal(state.tier,2);
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:false});assert.equal(requests,1,'no duplicate verification');
+ api.syncReportTierFromBadge({level:1,status:'1'});assert.equal(state.tier,0,'hide old data before rechecking');assert.equal(clears,1);assert.equal(requests,2);
+ pending.shift()(valid(1));await wait();assert.equal(state.tier,1);
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:true});assert.equal(requests,2,'provisional level remains Lv1');
+ api.syncReportTierFromBadge({level:2,status:'2',provisional:false});assert.equal(state.tier,0);assert.equal(requests,3);
+ token='b'.repeat(64);pending.shift()(valid(2));await wait();assert.equal(state.tier,0,'stale token never grants');
+ const p2=api.restoreReportTier();pending.shift()({level:2,provisional:false,expires_at:'2000-01-01T00:00:00Z'});await p2;
+ assert.deepEqual(failures,[401]);assert.deepEqual(choices,[2,1]);
+ const p3=api.restoreReportTier();pending.shift()(valid(2,true));await p3;assert.equal(state.tier,1,'server provisional response remains Lv1');
+ return 'PASS report access synchronization: highest verified level, coalescing, downgrade, provisional, stale and expired';
+}
+console.log(await exerciseReportSync(flowReport,assert));

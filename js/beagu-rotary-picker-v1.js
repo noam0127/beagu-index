@@ -175,7 +175,7 @@
   }
   function start(){
     const year=document.getElementById('yearGrid');if(year?.children.length)attachButtons(year);
-    const tier=document.getElementById('tierSelector');if(tier?.children.length)attachButtons(tier,{kind:'level'});
+    const tier=document.getElementById('tierSelector');if(tier?.children.length&&tier.dataset.detailAccess!=='compact')attachButtons(tier,{kind:'level'});
     document.querySelectorAll('#tc-ha-year,.compare-selection-year select').forEach(attachSelect);
     document.querySelectorAll('.tc-rs-years').forEach(g=>attachButtons(g));
     mountLevels();

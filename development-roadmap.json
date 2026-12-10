@@ -5149,6 +5149,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 231,
+      "version": "v1.34.25",
+      "name": "흐르는 상세",
+      "scope": "흐르는 상세 · 기본정보·연도별 기록·AI 상담·닮은 학교 4개 콘텐츠 탭 · 독립 참여·인증 영역 · 서버 검증된 열람 레벨 자동 동기화 · 가로 스크롤 선택",
+      "scope_type": "school-detail-content-rails",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-detail-flow-v13425",
+      "baseline_sha": "346e2747fe590c4add2d53333bf5b7cc14ca418e",
+      "dependencies": [
+        "v1.34.24"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
