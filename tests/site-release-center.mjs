@@ -103,3 +103,47 @@ test("one click candidate proof rejects missing or failed latest CI, mismatched 
  assert.ok(apply.indexOf('request("register_direct"')<apply.indexOf('request("prod_direct_apply"'));
  assert.match(apply,/expected_production_sha:c\.base,confirmed_direct:true/);
 });
+
+
+test("approved job dispatch distinguishes missing credentials, GitHub outcomes and reservation denial",async()=>{
+ const {stripTypeScriptTypes}=await import("node:module");
+ const {runInNewContext}=await import("node:vm");
+ const raw=source("supabase/functions/beagu-release-manager-v1/index.ts");
+ const start=raw.indexOf("const dispatchToken="),end=raw.indexOf("async function transition(",start);
+ assert.ok(start>=0&&end>start);
+ const body=stripTypeScriptTypes(raw.slice(start,end),{mode:"strip"});
+ const make=({token="fixture-only",status=204,permit={},networkError=false,rateRemaining=null}={})=>{
+  const calls=[];
+  const fn=runInNewContext(body+";wakeDispatcher",{
+   Deno:{env:{get:key=>{assert.equal(key,"BEAGU_RELEASE_DISPATCH_TOKEN");return token}}},
+   mainApi:"https://api.github.com/repos/noam0127/beagu-index",
+   transition:async(action,payload)=>{assert.equal(action,"reserve_dispatch");assert.equal(payload.job_id,"job-fixture");assert.equal(payload.candidate_sha,"a".repeat(40));calls.push("reserve");return permit},
+   fetch:async(url,options)=>{calls.push("dispatch");assert.equal(url,"https://api.github.com/repos/noam0127/beagu-index/actions/workflows/beagu-release-controller.yml/dispatches");assert.equal(options.method,"POST");assert.equal(JSON.parse(options.body).ref,"main");if(networkError)throw Error("fixture");return {status,headers:new Headers(rateRemaining===null?{}:{"x-ratelimit-remaining":rateRemaining})}},
+   AbortSignal
+  });
+  return {calls,run:()=>fn("job-fixture","a".repeat(40))};
+ };
+ for(const [options,expected,calls] of [
+  [{token:""},"scheduled_only",[]],
+  [{token:"   "},"scheduled_only",[]],
+  [{permit:{error:"dispatch_rate_limited"}},"dispatch_rate_limited",["reserve"]],
+  [{permit:{error:"direct_confirmation_required"}},"dispatch_unavailable",["reserve"]],
+  [{status:204},"dispatched",["reserve","dispatch"]],
+  [{status:200},"dispatched",["reserve","dispatch"]],
+  [{status:401},"dispatch_auth_invalid",["reserve","dispatch"]],
+  [{status:403},"dispatch_permission_denied",["reserve","dispatch"]],
+  [{status:403,rateRemaining:"0"},"dispatch_github_rate_limited",["reserve","dispatch"]],
+  [{status:404},"dispatch_workflow_unavailable",["reserve","dispatch"]],
+  [{status:422},"dispatch_request_rejected",["reserve","dispatch"]],
+  [{status:429},"dispatch_github_rate_limited",["reserve","dispatch"]],
+  [{status:500},"dispatch_unavailable",["reserve","dispatch"]],
+  [{networkError:true},"dispatch_unavailable",["reserve","dispatch"]]
+ ]){
+  const fixture=make(options);assert.equal(await fixture.run(),expected);assert.deepEqual(fixture.calls,calls);
+ }
+ const js=source("js/beagu-admin-updates-v1.js");
+ assert.ok(js.includes("job?.id===lastDispatchJobId"));
+ assert.ok(js.includes('el("releaseWake").hidden=!eligible;'));
+ assert.ok(js.includes("busy||!eligible||!dispatch||now-wakeAt<60000"));
+ assert.ok(js.includes("실제 실행 권한 미확인"));
+});
