@@ -65,4 +65,6 @@ await Promise.all([loadResearch(fake),loadResearch(fake)]);assert.equal(requeste
 await loadResearch(fake);assert.equal(requested,2);
 await assert.rejects(loadResearch(async()=>({ok:false})));
 await loadResearch(fake);assert.equal(requested,3);
+await assert.rejects(loadResearch(()=>{throw Error("synchronous failure")}));
+await loadResearch(fake);assert.equal(requested,4);
 console.log("PASS research evidence, public schema parity and fetch boundaries");

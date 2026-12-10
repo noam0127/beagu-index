@@ -70,7 +70,7 @@ let inFlight=null;
 export function loadResearch(fetcher=fetch){
  if(!inFlight){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
-  inFlight=(async()=>{
+  inFlight=Promise.resolve().then(async()=>{
    try{
     const res=await fetcher(RESEARCH_SOURCE,{credentials:"omit",cache:"no-cache",redirect:"error",signal:controller.signal});
     if(!res.ok)throw Error("HTTP");
@@ -80,7 +80,7 @@ export function loadResearch(fetcher=fetch){
     if(!valid(data)||Date.parse(data.asOf)>Date.now()+86400000)throw Error("자료 검증 실패");
     return data;
    }finally{clearTimeout(timer);inFlight=null}
-  })();
+  });
  }
  return inFlight;
 }
