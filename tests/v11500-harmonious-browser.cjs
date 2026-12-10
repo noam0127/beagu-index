@@ -134,6 +134,17 @@ const server=http.createServer((req,res)=>{
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
      strictAssert.equal(stories.schema,2,'regional profiles share the existing static request');
      strictAssert.equal(stories.regions.length,17,'all regional story records');
+     // The raw reviewed snapshot still contains exactly 74 culture stories.
+     // The one new public historical finding is an explicit independent expected
+     // fixture, reproduced against the approved historical assets in the
+     // regional-stories-search-preview test. Keep the original UI assertions.
+     strictAssert.equal(stories.regions.reduce((n,r)=>n+r.stories.length,0),74,'original regional aggregate unchanged');
+     const expectedPublicHistory={"id":"published_percentile_2023_2025_daegu","kind":"recurring","title":"2023~2025년 공개 배구지수가 해마다 다른 지역보다 높았어요","text":"2023~2025년 각 연도의 공개 승인 학교 백분위를 학교마다 같은 비중으로 평균하면 대구가 다른 16개 조사 지역보다 해마다 높았어요. 공개 백분위와 학교 명부를 연결한 별도 역사 자료이며, 연도마다 참여 학교와 산식이 다를 수 있어 동일 학교의 변화나 2026년 현황을 뜻하지는 않아요.","evidence":"2023 대구 77.0점(132개교) · 다른 지역 49.2점(2,675개교) / 2024 대구 61.8점(108개교) · 다른 지역 50.0점(3,176개교) / 2025 대구 75.2점(48개교) · 다른 지역 49.1점(1,410개교) · 출처: 2026-11-20 공개 백분위 v1.4 및 2026-11-22 공개 학교 명부 v2","years":[2023,2024,2025]};
+     const historicalRegion=stories.regions.find(r=>r.region==='대구');
+     strictAssert.ok(historicalRegion&&!historicalRegion.stories.some(s=>s.id===expectedPublicHistory.id),'one separately derived historical finding');
+     historicalRegion.stories.push(expectedPublicHistory);
+     historicalRegion.note=(historicalRegion.note?historicalRegion.note+' ':'')+'대구의 2023~2025년 공개 백분위 특징은 위 설문 응답 비율과 다른 별도 역사 자료예요.';
+     strictAssert.equal(stories.regions.reduce((n,r)=>n+r.stories.length,0),75,'expected rendered culture findings');
      await page.setViewportSize({width:storyWidth,height:900});
      try{
       const map=page.locator('#tc-region-map'),select=map.locator('select');
