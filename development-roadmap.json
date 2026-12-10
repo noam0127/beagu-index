@@ -5172,6 +5172,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 232,
+      "version": "v1.34.27",
+      "name": "한 모습으로 만나는 코트",
+      "scope": "한 모습으로 만나는 코트 · 홈 추천·학교 검색·지역 소속학교 기본카드 통일 · 모바일 한 열 · 데스크탑 가용폭에 따라 자동 열 배치 · 기존 권한·정렬·링크 보존",
+      "scope_type": "unified-school-card-responsive-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-unified-school-cards-v13427",
+      "baseline_sha": "73966444374d88d4be65e1d91d6221351dafe170",
+      "dependencies": [
+        "v1.34.25"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
