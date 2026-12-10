@@ -476,6 +476,16 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'filter scroll does not open authentication');
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
+     if(width>768){
+      const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width}));
+      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=440.5);
+      await jumps.hover();await page.waitForTimeout(220);
+      const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
+      await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
+      await page.mouse.wheel(0,-120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
+      const after=await jumps.boundingBox();strictAssert.ok(x>=after.x&&x<=after.x+after.width&&y>=after.y&&y<=after.y+after.height,'stationary cursor stays on menu');
+      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0);
+     }
     }
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');

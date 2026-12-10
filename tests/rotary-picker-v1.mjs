@@ -118,14 +118,17 @@ function exerciseDetailRail(source){
  assert.equal(emit('wheel',{deltaY:120}),true);assert.equal(active,2);
  assert.equal(emit('wheel',{deltaY:120}),true);assert.deepEqual(calls,[2]);
  time+=500;emit('wheel',{deltaY:120});assert.equal(active,3);
- assert.equal(emit('wheel',{deltaY:120}),false,'no page-scroll trap at end');
+ assert.equal(emit('wheel',{deltaY:120}),true,'short momentum tail stops at the last tab');
+ time+=350;assert.equal(emit('wheel',{deltaY:120}),false,'new gesture returns normal page scroll at end');
  emit('wheel',{deltaY:-120,ctrlKey:true});assert.equal(active,3);
+ time+=20;emit('wheel',{deltaY:-120});assert.equal(active,2,'reverse immediately');
+ time+=20;emit('wheel',{deltaY:120});assert.equal(active,3,'quick reverse is not blocked by cooldown');
  time+=500;emit('pointerdown');emit('pointermove',{clientX:200});emit('lostpointercapture',{target:links[3]});emit('pointerup',{clientX:215});assert.equal(active,2);
  assert.equal(emit('click'),true,'ghost click suppressed');
  emit('pointerdown');emit('pointermove',{clientX:150,clientY:160});emit('pointerup',{clientY:180});assert.equal(active,2);
  emit('keydown',{key:'ArrowLeft',target:links[2]});assert.equal(active,2,'locked tab focused but never activated automatically');
  emit('keydown',{key:'Home',target:links[1]});assert.equal(active,0);
- assert.deepEqual(calls,[2,3,2,0]);
+ assert.deepEqual(calls,[2,3,2,3,2,0]);
 }
 exerciseDetailRail(flowSource);
 console.log('PASS detail rails: wheel, touch, keyboard, locked skip, boundary release and duplicate suppression');

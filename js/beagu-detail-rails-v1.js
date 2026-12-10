@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const mounted=new WeakMap();
- const threshold=32,interval=420;
+ const threshold=32,interval=300,gestureGap=180;
  function adjacent(items,index,direction,permitted){
   if(direction!==1&&direction!==-1)return -1;
   for(let i=index+direction;i>=0&&i<items.length;i+=direction)if(permitted(items[i]))return i;
@@ -22,7 +22,7 @@
   if(kind!=='navigation'&&kind!=='filter')return;
   const items=()=>[...group.children].filter(el=>!el.hidden&&!el.disabled&&el.matches('a[href],button'));
   const active=list=>Math.max(0,list.findIndex(el=>el.getAttribute(kind==='navigation'?'aria-expanded':'aria-pressed')==='true'));
-  let lastStep=-Infinity,amount=0,lastWheel=-Infinity,drag=null,suppressUntil=0;
+  let lastStep=-Infinity,amount=0,lastWheel=-Infinity,lastDirection=0,drag=null,suppressUntil=0;
   const next=(direction)=>{
    const list=items();const i=adjacent(list,active(list),direction,item=>isAutoAllowed(kind,item));
    return i<0?null:list[i];
@@ -39,21 +39,33 @@
    item.click();reveal(item);return true;
   }
   function sync(){
-   const list=items();reveal(list[active(list)]);
+   const list=items();const item=list[active(list)];
+   if(!item)return;
+   // Background renders should not recenter a fully visible active item.
+   const g=group.getBoundingClientRect(),b=item.getBoundingClientRect();
+   if(b.left<g.left||b.left+b.width>g.left+g.width)reveal(item);
   }
   mounted.set(group,{sync});
   group.addEventListener('wheel',e=>{
    if(e.ctrlKey||e.metaKey||e.altKey)return;
    const delta=wheelDelta(e);
    if(!Number.isFinite(delta)||!delta)return;
-   const target=next(Math.sign(delta));
-   if(!target){amount=0;return;} // at ends, release normal page scrolling
+   const now=performance.now(),direction=Math.sign(delta);
+   const fresh=now-lastWheel>gestureGap||direction!==lastDirection;
+   const target=next(direction);
    if(!e.cancelable)return;
+   // Stop a short inertial tail at the end, then return wheel input to the page.
+   // A new deliberate gesture or a reversed direction is never held by this guard.
+   if(!target){
+    amount=0;
+    if(!fresh&&now-lastStep<interval){e.preventDefault();lastWheel=now;return;}
+    lastWheel=now;lastDirection=direction;return;
+   }
    e.preventDefault();
-   const now=performance.now();
-   if(now-lastWheel>180||Math.sign(amount)!==Math.sign(delta))amount=0;
-   lastWheel=now;
-   if(now-lastStep<interval)return;
+   if(fresh)amount=0;
+   lastWheel=now;lastDirection=direction;
+   // A quick reversal is intentional, even within the momentum cooldown.
+   if(!fresh&&now-lastStep<interval)return;
    amount+=delta;
    if(Math.abs(amount)>=threshold){amount=0;lastStep=now;activate(target);}
   },{passive:false});

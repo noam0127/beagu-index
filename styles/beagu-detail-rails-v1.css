@@ -60,7 +60,14 @@ body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="f
 }
 /* Dedicated fourth panel only. Never override the component's own hidden gate. */
 body.beagu-page-report #mainContent:not([data-report-panel="similar"])>#reportSimilarSchools,
-body.beagu-page-report #mainContent[data-report-panel="similar"]>#reportReferenceFacts{display:none!important}
+body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"])>:is(#reportReferenceFacts,.beagu-report-desktop-overview){display:none!important}
+/* On PC keep only the compact menu, not the school header or auth strip,
+   in reach while reading long content. The group remains display:contents. */
+@media(min-width:769px) and (hover:hover) and (pointer:fine) and (min-height:481px){
+ body.beagu-page-report #mainContent .beagu-report-sticky-group>#reportDetailJumps[data-detail-rail="navigation"]{
+  position:sticky!important;top:8px!important;z-index:9;align-self:start;
+ }
+}
 body.beagu-page-report #reportSimilarSchools .discovery-description{font-size:11px;line-height:1.45;margin:3px 0 6px;color:#526477}
 body.beagu-page-report #reportSimilarSchools .discovery-description:empty,
 body.beagu-page-report #reportSimilarSchools .discovery-status:empty{display:none}
