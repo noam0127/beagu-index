@@ -33,7 +33,14 @@ const researchStoryFiles=releaseContract.compare(version,'v1.34.04')>=0?require(
 // DEV-0604: only the human-visible magazine catalog is exempted; all other data files remain blocked.
 const magazinePath='data/culture-magazine-v1.json',magazine=JSON.parse(read(magazinePath));
 assert.equal(magazine.visibility,'human-public-only');
-assert.equal(Object.keys(magazine.teasers).length,30);
+// DEV-0717: accept only the exact r001–r031 catalog, not an arbitrary extra entry.
+assert.deepEqual(Object.keys(magazine.teasers).sort(),Array.from({length:31},(_,i)=>'r'+String(i+1).padStart(3,'0')));
+const oldMagazine=JSON.parse(execFileSync('git',['show','b682a5a4bb1128a49c3c22ca3296186f3ccdb9aa:data/culture-magazine-v1.json'],{encoding:'utf8'}));
+const {r031:teaser031,...legacyTeasers}=magazine.teasers;
+assert.equal(typeof teaser031,'string');assert.ok(teaser031.trim());
+assert.deepEqual(legacyTeasers,oldMagazine.teasers);
+assert.deepEqual(magazine.studies,oldMagazine.studies);
+assert.deepEqual(magazine.featured,oldMagazine.featured);
 assert.equal(magazine.studies.length,9);
 assert.ok(magazine.studies.every(s=>/^https:\/\//.test(s.source_url)));
 

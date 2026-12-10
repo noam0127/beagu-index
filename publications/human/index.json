@@ -4,6 +4,15 @@
   "publisher": "배구지수",
   "items": [
     {
+      "slug": "r031",
+      "audience": "human",
+      "category": "report",
+      "title": "안마의자가 있는 학교가 꼭 좋은 학교일까?",
+      "published_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "url": "https://baeguindex.com/culture-reports.html?article=r031"
+    },
+    {
       "slug": "q001",
       "audience": "human",
       "category": "qa",

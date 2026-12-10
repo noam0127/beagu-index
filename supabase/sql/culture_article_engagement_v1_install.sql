@@ -39,7 +39,7 @@ declare
  is_liked boolean := false;
 begin
  if p_key is null or not (
-   p_key ~ '^r0(0[1-9]|[12][0-9]|30)$'
+   p_key ~ '^r0(0[1-9]|[12][0-9]|3[01])$'
    or p_key in (
      'ext-kedi-ai-2026','ext-oecd-talis','ext-oecd-policy-korea',
      'ext-kci-culture-2022','ext-kci-leadership-2022','ext-kci-generation-2024',

@@ -44,7 +44,9 @@ BAEGU INDEX · 교직문화 기록실
 
 배구지수는 공식 학교평가가 아닙니다. 자발적 인식조사이므로 표본, 학교급, 조사 시기와 비교 방법에 따라 해석이 달라질 수 있습니다. 자료 해석 안내 · AI 활용 안내 · 학교비교
 
-## 배구지수 직접 발행 · 공개 리포트 30편
+## 배구지수 직접 발행 · 공개 리포트 31편
+- 안마의자가 있는 학교가 꼭 좋은 학교일까? (2026-12-11) — 쉴 곳이 있는지와 실제 쉴 수 있는지, 학교가 좋은지와 계속 머물고 싶은지를 따로 살피면 학교 선택의 기준이 달라집니다.
+  https://baeguindex.com/culture-reports.html?article=r031
 - 배구지수, 3년 만에 처음부터 다시 만들었습니다 (2026-12-01) — 학교의 분위기를 알고 싶다는 작은 질문이, 선생님들의 일상을 더 정확히 듣는 조사로 자라났습니다.
   https://baeguindex.com/culture-reports.html?article=r001
 - 9·4 이후, 학교는 얼마나 달라졌는가 (2026-12-01) — 9·4 이후의 변화는 어디에서 시작됐을까요. 제도 너머 학교의 하루를 살펴봅니다.
@@ -151,6 +153,8 @@ BAEGU INDEX · 교직문화 기록실
 - AI 활용 안내: https://baeguindex.com/ai-guide.html
 
 - 학교비교: https://baeguindex.com/statistics.html
+
+- 배구지수 발행: 안마의자가 있는 학교가 꼭 좋은 학교일까?: https://baeguindex.com/culture-reports.html?article=r031
 
 - 배구지수 발행: 배구지수, 3년 만에 처음부터 다시 만들었습니다: https://baeguindex.com/culture-reports.html?article=r001
 
