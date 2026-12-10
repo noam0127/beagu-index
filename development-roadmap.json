@@ -5126,6 +5126,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 230,
+      "version": "v1.34.24",
+      "name": "넓게 펼치는 코트",
+      "scope": "넓게 펼치는 코트 · 학교 상세 1:1·기본정보 통합 · 5학교 전체폭 비교 · 지역 탐색 필터와 공개 평균 · 참여통계 1500px·핵심연구 분리",
+      "scope_type": "desktop-workspace-refinement",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-desktop-refine-v13424",
+      "baseline_sha": "7d74b05f44c6c4aed864930b2821b55f5fbafaab",
+      "dependencies": [
+        "v1.34.23"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
