@@ -24,29 +24,29 @@ assert.match(shotCss,/#challengeProtected > \.together-save \{[\s\S]*?grid-row:2
 
 // Deterministic no-browser contract: both native actions start in the click,
 // and a denied/unavailable clipboard never prevents PNG download.
-const order=[];
+const actionOrder=[];
 const fakeWindow={
  isSecureContext:true,
  ClipboardItem:class {
-  constructor(items){assert.equal(items['image/png'].type,'image/png');assert.equal(items['image/png'],png,'clipboard image uses the exact downloaded PNG blob');order.push('clipboard-item');}
+  constructor(items){assert.equal(items['image/png'].type,'image/png');assert.equal(items['image/png'],png,'clipboard image uses the exact downloaded PNG blob');actionOrder.push('clipboard-item');}
  },
- navigator:{clipboard:{write(items){assert.equal(items.length,1);order.push('clipboard-write');return Promise.resolve();}}}
+ navigator:{clipboard:{write(items){assert.equal(items.length,1);actionOrder.push('clipboard-write');return Promise.resolve();}}}
 };
 const fakeDoc={
  createElement(tag){
   assert.equal(tag,'a','no preview dialog may be created');
-  const a={style:{},click(){order.push('download-click');},remove(){order.push('remove');}};
+  const a={style:{},click(){actionOrder.push('download-click');},remove(){actionOrder.push('remove');}};
   return a;
  },
- body:{appendChild(){order.push('append');}}
+ body:{appendChild(){actionOrder.push('append');}}
 };
 new Script(shot).runInNewContext({window:fakeWindow,document:fakeDoc,Blob});
 const png=new Blob(['png'],{type:'image/png'});
 let action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
 assert.equal(action.downloadRequested,true,'one click also starts PNG download');
 assert.equal(await action.clipboard,true,'supported clipboard writes PNG');
-assert.ok(order.indexOf('clipboard-write')<order.indexOf('download-click'),'clipboard and download both start synchronously with user activation');
-assert.equal(order.filter(x=>x==='download-click').length,1,'only one PNG download');
+assert.ok(actionOrder.indexOf('clipboard-write')<actionOrder.indexOf('download-click'),'clipboard and download both start synchronously with user activation');
+assert.equal(actionOrder.filter(x=>x==='download-click').length,1,'only one PNG download');
 fakeWindow.navigator.clipboard.write=()=>Promise.reject(Error('not allowed'));
 action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
 assert.equal(action.downloadRequested,true,'clipboard permission denied but download still requested');
