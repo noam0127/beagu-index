@@ -54,15 +54,92 @@ var minimalHome=document.body.classList.contains('beagu-minimal-home');
 function compact(){return true;}
 var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-label','메뉴 열기');toggle.setAttribute('aria-controls',nav.id);
 inner.insertBefore(toggle,nav);
-function setOpen(open){toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');nav.classList.toggle('beagu-nav-collapsed',!open&&compact());}
+
+/* v2.00.01: mobile push navigation. Desktop/static routes stay unchanged. */
+var drawer=null,drawerLinks=[],drawerLevel=null,root=document.documentElement;
+var mobileGroups=[
+ ['탐색',[
+ ['index.html','홈','M3 11 12 3l9 8v10h-6v-7H9v7H3z'],
+ ['index.html?view=search','검색','M16 16l5 5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z'],
+ ['statistics.html','비교','M3 4h7v16H3zM14 4h7v16h-7z'],
+ ['survey.html','참여통계','M3 20h18M6 16v-5M12 16V4M18 16V8']
+ ]],
+ ['함께하기',[
+ ['honor-hall.html','명예의 전당','M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 5 4m9-7h4v3a4 4 0 0 1-5 4M12 15v5m-4 1h8'],
+ ['school-mbti.html','학교MBTI','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+ ['games.html','플레이','M7 7h10a5 5 0 0 1 4.8 4l1 4a3 3 0 0 1-5 2l-3-2h-5l-3 2a3 3 0 0 1-5-2l1-4A5 5 0 0 1 7 7ZM7 9v6m-3-3h6m5-1h.01m3 2h.01'],
+ ['challenge.html','챌린지','M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 9 3 3 7-7']
+ ]]
+];
+function activeRoute(){
+ var p=location.pathname.split('/').pop()||'index.html',q=new URLSearchParams(location.search);
+ if(p==='index.html')return q.get('view')==='search'||q.get('q')?'index.html?view=search':'index.html';
+ if(['search.html','search-lv1.html','search-lv2.html','school-report.html'].includes(p))return 'index.html?view=search';
+ return p;
+}
+function markCurrent(){var active=activeRoute();drawerLinks.forEach(function(a){if(a.getAttribute('href')===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function makeIcon(path){
+ var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('aria-hidden','true');
+ p.setAttribute('d',path);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.8');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);return svg;
+}
+function syncDrawerLevel(){var badge=document.getElementById('beaguLevelState');if(drawerLevel)drawerLevel.textContent=badge?.textContent?.trim()||'열람 레벨';}
+function setExpanded(open){toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');}
+function installMobileDrawer(){
+ if(window.self!==window.top||typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+ // Only enable on pages that have loaded the matching stylesheet.
+ if(!document.querySelector('link[href*="beagu-mobile-court-v20001.css"]'))return;
+ drawer=document.createElement('dialog');drawer.id='beagu-mobile-court';drawer.setAttribute('aria-label','배구지수 주요 메뉴');
+ var panel=document.createElement('div');panel.className='beagu-mobile-court-panel';
+ var title=document.createElement('h2');title.className='beagu-mobile-court-title';title.textContent='배구지수';panel.append(title);
+ var menu=document.createElement('div');menu.className='beagu-mobile-court-menu';menu.setAttribute('role','navigation');menu.setAttribute('aria-label','주요 메뉴');
+ mobileGroups.forEach(function(group){
+  var section=document.createElement('div');section.className='beagu-mobile-court-group';section.setAttribute('role','group');section.setAttribute('aria-label',group[0]);
+  var label=document.createElement('h3');label.textContent=group[0];section.append(label);
+  group[1].forEach(function(route){
+   var a=document.createElement('a');a.setAttribute('href',route[0]);a.append(makeIcon(route[2]),document.createTextNode(route[1]));section.append(a);drawerLinks.push(a);
+   a.addEventListener('click',function(e){var path=location.pathname.split('/').pop()||'index.html',target=route[0].split('?')[0];if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&path===target&&activeRoute()===route[0]){e.preventDefault();close(true);}});
+  });menu.append(section);
+ });panel.append(menu);
+ var footer=document.createElement('div');footer.className='beagu-mobile-court-footer';
+ drawerLevel=document.createElement('a');drawerLevel.href='levels.html';drawerLevel.setAttribute('aria-label','열람 레벨 안내');footer.append(drawerLevel);panel.append(footer);
+ var dismiss=document.createElement('button');dismiss.type='button';dismiss.className='beagu-mobile-court-dismiss';dismiss.setAttribute('aria-label','메뉴 닫기');dismiss.addEventListener('click',function(){close(true);});
+ drawer.append(panel,dismiss);document.body.append(drawer);markCurrent();syncDrawerLevel();
+ var badge=document.getElementById('beaguLevelState');if(badge&&typeof MutationObserver==='function')new MutationObserver(syncDrawerLevel).observe(badge,{attributes:true,childList:true,subtree:true,characterData:true});
+ window.addEventListener('beagu:level-state-updated',syncDrawerLevel);window.addEventListener('beagu:discovery-view-change',markCurrent);window.addEventListener('popstate',markCurrent);
+ drawer.addEventListener('cancel',function(e){e.preventDefault();close(true);});
+ drawer.addEventListener('close',function(){if(drawer.open)return;root.classList.remove('beagu-mobile-court-open');if(narrow.matches)setExpanded(false);});
+ var start=null;
+ panel.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')start={x:e.clientX,y:e.clientY,id:e.pointerId};});
+ panel.addEventListener('pointercancel',function(){start=null;});
+ panel.addEventListener('pointerup',function(e){if(!start||start.id!==e.pointerId)return;var dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(dx < -65&&Math.abs(dx)>Math.abs(dy)*1.5)close(true);});
+ window.addEventListener('pagehide',function(){if(drawer.open)setOpen(false);});
+}
+installMobileDrawer();
+function setOpen(open){
+ var mobile=!!drawer&&narrow.matches;
+ root.classList.toggle('beagu-mobile-court-enabled',mobile);
+ toggle.setAttribute('aria-controls',mobile?drawer.id:nav.id);
+ if(mobile){
+  nav.classList.add('beagu-nav-collapsed');
+  if(open){
+   markCurrent();syncDrawerLevel();
+   try{if(!drawer.open)drawer.showModal();root.classList.add('beagu-mobile-court-open');setExpanded(true);return;}
+   catch(_){root.classList.remove('beagu-mobile-court-open','beagu-mobile-court-enabled');toggle.setAttribute('aria-controls',nav.id);}
+  }else{
+   root.classList.remove('beagu-mobile-court-open');if(drawer.open)drawer.close();setExpanded(false);return;
+  }
+ }
+ if(drawer?.open)drawer.close();root.classList.remove('beagu-mobile-court-open');setExpanded(open);nav.classList.toggle('beagu-nav-collapsed',!open&&compact());
+}
 function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
 function close(restoreFocus){if(!compact()||!isOpen())return;setOpen(false);if(restoreFocus)toggle.focus();}
 function sync(){var active=document.activeElement,focusWasInNav=nav.contains(active),focusWasOnToggle=active===toggle;mobileMenu();var badge=inner.querySelector(':scope > .beagu-level-state-container');inner.classList.toggle('beagu-nav-compact',compact());if(minimalHome){if(badge&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);if(toggle.nextElementSibling!==nav)inner.insertBefore(toggle,nav);if(badge&&badge.nextElementSibling!==toggle)inner.insertBefore(badge,toggle);if(nav!==inner.lastElementChild)inner.appendChild(nav);if(badge&&toggle.nextElementSibling!==badge)inner.insertBefore(toggle,badge);}else if(compact()&&inner.firstElementChild!==toggle)inner.prepend(toggle);if(badge){if(!minimalHome&&compact()){if(badge!==inner.lastElementChild)inner.appendChild(badge);}else if(!minimalHome&&!compact()&&nav.nextElementSibling!==badge)nav.after(badge);if(badge.contains(active)&&document.activeElement!==active)active.focus();}if(compact()&&badge&&toggle.nextElementSibling!==badge)inner.insertBefore(toggle,badge);toggle.hidden=!compact();setOpen(!compact());if(compact()&&focusWasInNav)toggle.focus();else if(!compact()&&focusWasOnToggle)(nav.querySelector('[aria-current="page"]:not(.beagu-human-nav-extra)')||nav.querySelector('a[href]:not(.beagu-human-nav-extra)'))?.focus();}
 toggle.addEventListener('click',function(){setOpen(toggle.getAttribute('aria-expanded')!=='true');});
 header.addEventListener('keydown',function(e){if(e.key==='Escape'&&compact()&&isOpen()){e.preventDefault();close(true);}});
 // A single disclosure: outside taps and keyboard departure must not leave it open.
-document.addEventListener('click',function(e){if(!header.contains(e.target))close(nav.contains(document.activeElement));});
-header.addEventListener('focusout',function(e){if(e.relatedTarget&&!header.contains(e.relatedTarget))close(false);});
+document.addEventListener('click',function(e){if(!drawer?.open&&!header.contains(e.target))close(nav.contains(document.activeElement));});
+header.addEventListener('focusout',function(e){if(!drawer?.open&&e.relatedTarget&&!header.contains(e.relatedTarget))close(false);});
 nav.addEventListener('click',function(e){if(!e.target.closest('a[href]'))return;
 // Let the native anchor activation finish before hiding its ancestor or moving focus.
 setTimeout(function(){close(nav.contains(document.activeElement));},0);});
