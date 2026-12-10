@@ -861,3 +861,13 @@ for(const level of ["school","office","province","ministry","national"]){
  for(const mutate of mutations){const r=JSON.parse(JSON.stringify(sample));mutate(r);assert.throws(()=>html(r),/REPORT_NUMERIC_PROVENANCE_INVALID/);}
  for(const mutate of [r=>r.pdfExport.extra="unexpected",r=>r.pdfExport.scope="authenticated-lv1",r=>r.pdfExport.includesSources=false]){const r=JSON.parse(JSON.stringify(sample));mutate(r);assert.throws(()=>html(r),/REPORT_PUBLIC_PDF_SCOPE_REQUIRED/);}
 }
+
+// A physical paragraph wrapper avoids dependence on :has() for keeping the evidence with its claim in print.
+for(const level of ["school","office","province","ministry","national"]){
+ const r=built.reports.find(x=>x.level===level), h=html(r);
+ const expected=r.sections.reduce((n,s)=>n+s.body.length,0);
+ assert.equal([...h.matchAll(/<div class="report-paragraph"><p>[\s\S]*?<\/p><small class="report-source-note">[\s\S]*?<\/small><\/div>/g)].length,expected);
+ assert.ok(h.includes(".report-paragraph{display:flow-root;break-inside:avoid;page-break-inside:avoid}"));
+ assert.ok(!h.includes("p:has(+.report-source-note)"));
+ assert.equal(html(JSON.parse(JSON.stringify(r))),h);
+}
