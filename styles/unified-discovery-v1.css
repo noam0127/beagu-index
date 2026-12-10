@@ -191,6 +191,7 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source] :is(.region-f
   margin:0!important;font-size:12px!important;line-height:1.4!important;
 }
 @media (max-width:768px) {
+  body.beagu-minimal-home main#main-content.container {max-width:100%!important;}
   body.beagu-minimal-home #beaguUnifiedCards {grid-template-columns:minmax(0,1fr)!important;gap:8px!important;}
 }
 @media (min-width:769px) {
