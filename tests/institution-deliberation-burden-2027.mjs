@@ -14,8 +14,14 @@ function runChecks(build,validate){
  ["nested entry mismatch",x=>x.deliberativePlan.participationEvaluation.entries[0].text="stale"],
  ["duplicate prose",x=>{x.sections[0].body.push(x.sections[0].body[0]);x.sections[0].provenance.push(x.sections[0].provenance[0])}],
  ["wrong provenance",x=>x.sections[0].provenance[0].sourceRefs=["E"]],
- ["missing catalog",x=>delete x.numericProvenance.catalog.PS10]
+ ["missing catalog",x=>delete x.numericProvenance.catalog.PS10],
+ ["pilot invented observation",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.observedCompletionTime=0],
+ ["pilot coerced response",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.costGuard="mandatory"],
+ ["pilot item omitted",x=>x.deliberativePlan.participationEvaluation.burdenCheck.pilot.draftItems.pop()],
+ ["pilot child changed",x=>x.improvementPlan.deliberativePlan.participationEvaluation.burdenCheck.pilot.observedValidity=true],
+ ["pilot source missing",x=>delete x.numericProvenance.catalog.PS11]
  ])check(reject(mutate),name);
+ for(const level of ["school","office","province","ministry","national"]){const p=build(level).pilot;check(p.status==="proposal-not-validated"&&p.draftItems.length===2&&p.draftItems.every(x=>x.status==="draft-not-validated")&&p.observedCompletionTime===null&&p.observedPilotBurden===null&&p.observedValidity===null&&p.sourceRefs.includes("PS11"),"pilot "+level)}
  let invalid=false;try{build("toString")}catch(e){invalid=e.message==="DELIBERATION_BURDEN_SCOPE_INVALID"}check(invalid,"invalid level");
  return n;
 }
