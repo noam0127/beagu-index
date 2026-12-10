@@ -2107,7 +2107,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const section=$('reportEducationPeople'),link=$('reportDetailJumps').querySelector('a[href="#reportEducationPeople"]');
     if(!section||!link)return;
     link.hidden=!id;section.hidden=!id;
-    window.BeaguPublicMetricCompare?.syncPeople($('reportEducationPeopleBody'),id,$('mainContent').dataset.reportPanel==='people');
+    window.BeaguPublicMetricCompare?.syncPeople?.($('reportEducationPeopleBody'),id,$('mainContent').dataset.reportPanel==='people');
   }
   let historyUnlockPending=false;
   function bind(){
