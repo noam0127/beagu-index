@@ -144,23 +144,18 @@
       if(!response.ok)throw Error('AUTH_CHECK_UNAVAILABLE');
       const result=await response.json();
       if(seq!==generation||getToken()!==token)return;
-      if(Number.isInteger(result?.level)&&result.level>=1){
-        lastValidatedToken=token;
-        lastVerifiedAt=Date.now();
-        const tier=result.level>=2?2:1;
-        const provisional=tier===2&&result.provisional===true;
-        const accountLevel=tier===2&&result.accountLevel===3?3:tier;
-        const label='Lv.'+tier;
-        setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel);
-      }else{
-        lastValidatedToken='';
-        try{if(getToken()===token){localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}}catch(_){}
-        observedToken='';
-        setState('0','Lv.0','현재 Lv.0 · 레벨 안내 보기');
-        window.dispatchEvent(new Event('beagu:participation-logged-out'));
-      }
+      // A malformed success response is not proof of expiry or revocation.
+      // Preserve the stored credential, but never grant protected access from it.
+      if(![1,2].includes(result?.level))throw Error('INVALID_LEVEL');
+      lastValidatedToken=token;
+      lastVerifiedAt=Date.now();
+      const tier=result.level;
+      const provisional=tier===2&&result.provisional===true;
+      const accountLevel=tier===2&&result.accountLevel===3?3:tier;
+      const label='Lv.'+tier;
+      setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel);
     }catch(_){
-      if(seq!==generation)return;
+      if(seq!==generation||getToken()!==token)return;
       lastValidatedToken='';
       setState('error','확인 불가','인증 상태 확인 불가 · 레벨 안내 보기');
     }

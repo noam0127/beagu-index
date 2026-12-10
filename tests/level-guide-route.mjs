@@ -13,7 +13,11 @@ assert.doesNotMatch(page,/레벨2 이용안내|2025 설문 참여|홈으로 돌�
 assert.doesNotMatch(page,/정식 계정 준비중|정식 계정 생성|Lv\.2\(임시\)|Lv\.2\(진\)/);
 assert.doesNotMatch(css,/pointer-events:none|cursor:not-allowed/,'Lv2 challenge link must remain enabled');
 assert.match(css,/@media\(max-width:700px\)/);
-assert.match(shell,/result\.level>=2\?2:1/,'Never infer level from typed code');
+// Only an exact numeric Lv1/Lv2 returned by the server may update the badge.
+assert.match(shell,/const response=await window\.BeaguVerifyLevelSession\(token\);/,'Use the stored session to verify on the server');
+assert.match(shell,/const result=await response\.json\(\);\s*if\(seq!==generation\|\|getToken\(\)!==token\)return;/,'Ignore verification from an obsolete identity');
+assert.match(shell,/if\(!\[1,2\]\.includes\(result\?\.level\)\)throw Error\('INVALID_LEVEL'\);[\s\S]*?const tier=result\.level;/,'Reject malformed or unearned server levels before assigning the verified tier');
+assert.doesNotMatch(shell,/result\.level\s*>=\s*2\s*\?\s*2\s*:\s*1/,'Never coerce unverified levels to an authenticated tier');
 assert.match(shell,/beagu:level-state-updated/);
 assert.match(guide,/beagu:level-state-updated/);
 assert.doesNotMatch(guide,/정식 계정 생성/);
@@ -27,4 +31,13 @@ for(const path of pages){
  assert.match(html,/js\/beagu-participation-auth-v2\.js/,'Shared participation dialog on '+path);
  assert.match(html,/styles\/beagu-participation-auth-v2\.css/,'Shared responsive styles on '+path);
 }
-console.log('PASS: 13 pages share one Lv1/Lv2 control; earned Lv2 guide is active.');
+// Cache-bust both auth scripts together; old and new consumers must not be mixed.
+const cacheRev='auth20261211stability';
+for(const path of [...pages,'games.html','honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
+ const html=read(path);
+ const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);
+ assert.deepEqual(levelRefs,['js/beagu-level-state-v1.js?v='+cacheRev],path+' uses the current common verification script');
+ const dialogRefs=[...html.matchAll(/js\/beagu-participation-auth-v2\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);
+ assert.deepEqual(dialogRefs,path==='school-mbti.html'?[]:['js/beagu-participation-auth-v2.js?v='+cacheRev],path+' preserves the existing shared dialog route');
+}
+console.log('PASS: 12 core routes and 16 cached auth consumer pages; earned Lv2 guide is active.');
