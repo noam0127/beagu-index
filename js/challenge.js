@@ -7,7 +7,7 @@
   const identityCopyFeedback = byId('identityCopyFeedback');
   const identityEndpoint = SUPABASE_URL + '/functions/v1/beagu-challenge-identity';
   const levelSessionKey = 'beagu-level-session-v1';
-  let imageUrl = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
+  let imageUrl = null, imageBlob = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
   let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false;
   const verifiedTier=()=>Number(byId("challengeAccessPanel")?.getAttribute("data-challenge-verified-level")||0);
   const requiresPersonal=()=>verifiedTier()===2;
@@ -29,7 +29,7 @@
     }
     byId("certificate")?.classList.toggle("has-milestone",medals.some(m=>m.kind==="special"));
   }
-  function invalidateImage(){certificateRevision++;capture.disabled=true;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;}
+  function invalidateImage(){certificateRevision++;capture.disabled=true;window.BeaguChallengeShot?.close();if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;imageBlob=null;}
   function resetIdentity(){if(byId("togetherIdentityDetails"))byId("togetherIdentityDetails").open=false;participant=null;personalCode=null;boundIdentity=false;referralVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();}
   const deadline = (promise, ms, message) => {
     let timer;
@@ -111,6 +111,7 @@
       if (!blob) throw new Error('이미지를 생성하지 못했습니다. 다시 시도해주세요.');
       if (!valid()||revision!==certificateRevision||(requiresPersonal()&&(!boundIdentity||!referralVerified))) return;
       if (imageUrl) URL.revokeObjectURL(imageUrl);
+      imageBlob=blob;
       imageUrl = URL.createObjectURL(blob);
       capture.disabled = false;
       status.textContent = '';
@@ -140,6 +141,11 @@
   capture.addEventListener('click', () => {
     if (!accessGranted || !imageUrl || currentSession()!==activeSession || (requiresPersonal()&&(!boundIdentity||!referralVerified))) return;
     try {
+      // Match Hall of Honor: preview, PNG save, native file sharing, lounge.
+      // The image was already generated from the safe certificate-only root.
+      if(window.BeaguChallengeShot?.open({url:imageUrl,blob:imageBlob,trigger:capture})){
+        status.textContent='';return;
+      }
       const link = document.createElement('a');
       link.href = imageUrl;
       link.download = '2026-배구지수-챌린지.png';
