@@ -64,6 +64,14 @@
   display:grid;
   gap:17px;
 }
+.beagu-page-survey #tc-research-section .tc-rs-heading {
+  margin:0;
+  font-size:18px;
+  line-height:1.6;
+  letter-spacing:-.035em;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
 
 @media (min-width:1100px) {
   /* Actual desktop width, rather than a narrow mobile-column wrapper. */
