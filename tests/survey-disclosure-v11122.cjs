@@ -8,6 +8,7 @@ for(const p of ['index.html','search.html','search-lv1.html','school-report.html
 assert.ok(read('js/school-search-card-v1.js').includes('simple_report'));
 assert.ok(read('js/statistics-compare.js').includes('1,458개교'));
 const releaseVersion=JSON.parse(read('release-info.json')).version;
+const personal=releaseContract.hasFeature('personalSchoolFeed',releaseVersion);
 assert.ok(releaseContract.hasFeature('surveyDisclosure',releaseVersion),'Supported disclosure-preserving release');
 console.log('survey disclosure static contract passed');
 const snapshot=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
@@ -26,5 +27,10 @@ assert.equal(JSON.parse(read('release-candidate.json')).version,releaseVersion,'
 
 for(const p of ['games.html','js/arcade-school-picker-v1.js','js/arcade-result-share-v1.js'])assert.ok(read(p).includes("게임 속 상황과 난이도는 실제 학교의 근무환경이나 특정 교직원의 행동을 재현·평가한 결과가 아닙니다."),p);
 assert.ok(read('js/arcade-result-share-v1.js').includes('가상 게임 기록 · 실제 학교의 근무환경 및 교직원 행동 평가가 아님'));
-for(const p of ['search.html','search-lv1.html'])assert.ok(read(p).includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
+for(const p of ['search.html','search-lv1.html']){
+ const h=read(p);
+ if(personal){require('./helpers/personal-school-feed-contract.cjs').schoolSurface(h);assert.ok(h.includes('관심도 집계이며 지역별 교직문화의 우열을 뜻하지 않습니다.'),p+' region disclaimer preserved');}
+ else assert.ok(h.includes('관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.'),p);
+}
+if(personal){const h=read('index.html');require('./helpers/personal-school-feed-contract.cjs').homeSurface(h);assert.match(h,/오늘의 학교는 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다\./);}
 assert.doesNotMatch(read('index.html'),/aria-label="(?:상위권|하위권) 학교"/);

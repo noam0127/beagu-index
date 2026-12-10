@@ -9,6 +9,8 @@ import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createA
 import {createReferenceInflight} from '../supabase/functions/_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/office-directory-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
+import {validPatternScope,patternMatches} from '../supabase/functions/_shared/discovery-pattern-v1.mjs';
+import {catalog as questionnaire2026} from '../supabase/functions/_shared/questionnaire-2026.mjs';
 const origin='https://baeguindex.com',token='c'.repeat(64),school='7021091';
 const group=process.argv[2];
 assert.ok(['admin-access','admin-dashboard','civic','participation','board'].includes(group));
@@ -23,7 +25,7 @@ function load(slug,{db={}}={}){
  // Inject the real honor helpers for the level API; all other unexpected dependencies remain blocked.
  const source=readFileSync(path,'utf8').replace(/^import[^\n]*;\s*$/gm,'');
  const js=stripTypeScriptTypes(source,{mode:'strip'});
- runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
+ runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
  assert.equal(typeof serve,'function');
  return async req=>{const r=await serve(req);assert.deepEqual(unexpected,[]);return r};
 }
@@ -57,6 +59,69 @@ if(group==='participation'){
  await expect(level,request({action:'school',schoolId:'ABCDEFG'},headers),401);
  await expect(load('beagu-referral-link-v1',{db}),request({action:'issue',visitor:'00000000-0000-0000-0000-000000000000'},headers),401);
  await expect(load('beagu-postit-api-v1',{db}),request({},headers,'GET','?action=list'),403);
+
+ // DEV-0622: actual level API handler, fixture DB only. No real credential, network,
+ // or production school responses. The newly authorized read must remain bounded.
+ {
+  const candidate='7000001',other='7000002',body={action:'similar-pattern',schoolId:school,candidateIds:[candidate,other]};
+  const questions=Object.entries(questionnaire2026).filter(([id,q])=>q.kind==='choice'&&!['Q19','Q20','Q31','Q50','Q51'].includes(id)&&q.options.length>=2).slice(0,10).map(([questionId,q])=>({questionId,row:-1,values:[q.options[0]]}));
+  const different=questions.map(q=>({...q,values:[questionnaire2026[q.questionId].options[1]]}));
+  assert.equal(questions.length,10);
+  const good={access_level:2,expires_at:new Date(Date.now()+3600000).toISOString(),identity_visitor_id:'00000000-0000-4000-8000-000000000001',identity_campaign:'2026'};
+  let session=null,earned=true,revokedDuringRead=false,sourceFailed=false,sourceHeld=false,reads=0;
+  const fixture={
+   from(name){
+    assert.equal(name,'beagu_level_sessions');
+    const q={select(){return q},eq(col,digest){assert.equal(col,'token_sha256');assert.match(digest,/^[a-f0-9]{64}$/);return q},async maybeSingle(){return {data:session?{...session}:null,error:null}}};
+    return q;
+   },
+   async rpc(name,args){
+    if(name==='beagu_has_earned_challenge_visitor'){
+     assert.equal(args.p_visitor,good.identity_visitor_id);
+     return {data:earned,error:null};
+    }
+    assert.equal(name,'beagu_2026_edited_read_v1');
+    assert.equal(args.p_level,2);
+    assert.equal(JSON.stringify(args.p_ids),JSON.stringify([school,candidate,other]));
+    reads++;
+    if(revokedDuringRead)session=null;
+    if(sourceFailed)return {data:null,error:{code:'FIXTURE_FAILURE'}};
+    return {data:{active:true,schools:{[school]:{questions},...(!sourceHeld?{[candidate]:{questions}}:{}),[other]:{questions:different}}},error:null};
+   }
+  };
+  const h=load('beagu-level-api',{db:fixture});
+  await expect(h,request(body),401);
+  await expect(h,request(body,headers),401);
+  session={...good,access_level:1};
+  await expect(h,request(body,headers),403);
+  session={...good,identity_visitor_id:null};
+  await expect(h,request(body,headers),403);
+  session={...good,identity_campaign:'2025'};
+  await expect(h,request(body,headers),403);
+  session={...good,expires_at:'2000-01-01T00:00:00.000Z'};
+  await expect(h,request(body,headers),401);
+  session={...good};earned=false;
+  await expect(h,request(body,headers),401);earned=true;
+  await expect(h,request({...body,candidateIds:[candidate,candidate]},headers),400);
+  await expect(h,request({...body,candidateIds:[school]},headers),400);
+  await expect(h,request({...body,viewLevel:2},headers),400);
+  await expect(h,request(body,{...headers,Origin:'https://evil.invalid'}),403);
+  assert.equal(reads,0,'denied and malformed requests must not read school data');
+  const ready=await expect(h,request(body,headers),200);
+  assert.equal(ready.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await ready.json(),{status:'ready',level:2,schoolId:school,year:2026,scope:'bounded_shortlist',matches:[{schoolId:candidate}]});
+  assert.equal(reads,1);
+  sourceHeld=true;
+  const held=await expect(h,request(body,headers),200);
+  assert.deepEqual((await held.json()).matches,[]);
+  sourceHeld=false;sourceFailed=true;
+  const failed=await expect(h,request(body,headers),503);
+  assert.deepEqual(await failed.json(),{error:'EDITED_DATA_UNAVAILABLE'});
+  sourceFailed=false;revokedDuringRead=true;
+  const revoked=await expect(h,request(body,headers),403);
+  assert.deepEqual(await revoked.json(),{error:'ACCESS_DENIED'});
+  assert.equal(reads,4,'one existing approved-reader call per authorized request');
+ }
 }
 if(group==='board'){
  const calls=[];const db={from(table){calls.push(table);const chain={select(){return chain},eq(){return chain},order(){return chain},range(){return chain},then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};return chain}};

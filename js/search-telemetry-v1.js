@@ -69,16 +69,19 @@
   return null;
  }
  function searchConfirmed(id,level,page){
+  if(valid(id,'search_confirmed',level,page))window.BeaguPersonalFeedHistory?.recordSchool(String(id));
   return emit(id,'search_confirmed',level,page);
  }
  function selected(id,level,page,ev){
   // Programmatic click() from automatic search previews is not an intention.
   if(!ev||ev.isTrusted!==true)return null;
+  if(valid(id,'school_selected',level,page))window.BeaguPersonalFeedHistory?.recordSchool(String(id));
   return emit(id,'school_selected',level,page);
  }
  function selectedFromReport(id){
   // Opening a specific school's public report is a school selection, including direct links.
   // The server still requires a saved school_selected action and deduplicates per day.
+  if(valid(id,'school_selected',0,'school-report'))window.BeaguPersonalFeedHistory?.recordSchool(String(id));
   return emit(id,'school_selected',0,'school-report');
  }
  function detailViewed(id,level,page,actionId){

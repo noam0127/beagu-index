@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.19",
-  "name": "넓어진 코트",
-  "summary": "넓어진 코트 · 지역찾기·학교비교·챌린지·학교 상세·참여통계 데스크탑 레이아웃 개선 · 지역 대표 특징·기존 검색·조사자료·인증 및 열람 권한 유지",
-  "branch": "release/central-desktop-workspaces-v13419-r2",
+  "version": "v1.34.20",
+  "name": "나에게 다가오는 코트",
+  "summary": "나에게 다가오는 코트 · 학교찾기 개인화 무한 스크롤 · 기기 내 탐색기록 및 기존 레벨별 학교카드 · 승인 문항 유사도 · 홈 공지·급상승 학교 제거",
+  "branch": "release/central-school-personal-feed-v13420",
   "baseline": {
-    "version": "v1.34.18.02",
-    "sha": "50a4f75ab54d19557bd8530f3f787373291421b3"
+    "version": "v1.34.19",
+    "sha": "bdd066e94384693560e327d76f139bf8b4a08fd2"
   },
-  "scope_type": "desktop-layout-ui",
+  "scope_type": "school-personal-feed-protected",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

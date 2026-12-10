@@ -79,7 +79,7 @@ async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=
  if(!keyword){section.hidden=true;return;}
  section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}status.textContent='학교를 찾는 중…';
  try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){status.textContent+=' · 검색 결과가 없습니다.';return;}
- if(explicit&&!fallback&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id)))window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');
+ if(explicit&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id))){window.BeaguPersonalFeedHistory?.recordSchool(String(rows[0].school_id));if(!fallback)window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');}
  const publicData=data(retryPublicHistory);
  render(rows,new Map(),null,false);
  const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';

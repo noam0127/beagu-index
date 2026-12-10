@@ -3,11 +3,12 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const telemetry=fs.readFileSync('js/search-telemetry-v1.js','utf8');
 const widget=fs.readFileSync('js/school-view-counts-v1.js','utf8');
+const personal=require('./helpers/release-contract.cjs').hasFeature('personalSchoolFeed',require('../release-info.json').version);
 new vm.Script(telemetry);
 new vm.Script(widget);
 for(const path of ['search.html','search-lv1.html','school-report.html']){
   const html=fs.readFileSync(path,'utf8');
-  assert.ok(/js\/search-telemetry-v1\.js\?v=(?:11117-combined1-clean1|12300-load2)(?=")/.test(html),'Search telemetry must be cache-busted on '+path);
+  assert.ok((personal?/js\/search-telemetry-v1\.js\?v=20261210-feed1(?=")/:/js\/search-telemetry-v1\.js\?v=(?:11117-combined1-clean1|12300-load2)(?=")/).test(html),'Search telemetry must be cache-busted on '+path);
   assert.ok(html.includes('js/school-view-counts-v1.js?v=11117-combined1'),'Counter widget must be cache-busted on '+path);
 }
 assert.ok(telemetry.includes("supabaseClient.rpc('beagu_record_school_view_v2'"));
