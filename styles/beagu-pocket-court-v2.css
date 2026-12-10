@@ -1,3 +1,5 @@
+/* DEV-0706: all visual changes limited to mobile. */
+@media(max-width:768px){
 /* DEV-0706: native modal makes background inert; narrow page translates right. */
 html[data-pocket-shell="1"] body > .beagu-unified-header :is(#beagu-primary-nav,#beagu-nav-toggle){display:none!important}
 html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact{grid-template-columns:44px minmax(0,1fr) max-content!important}
@@ -20,5 +22,9 @@ html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.be
 #beaguPocketDrawer .beagu-pocket-dismiss{flex:1;min-width:0;height:100%;border:0;border-radius:28px 0 0 28px;background:transparent;cursor:pointer;box-shadow:inset 10px 0 28px #18283b10}
 @keyframes pocket-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(max-width:768px){html[data-pocket-open="1"]{overflow-x:clip;overflow-y:hidden}html[data-pocket-shell="1"] body > :is(header,main,footer,.container,.beagu-level-state-container){transition:translate .22s ease,border-radius .22s ease}html[data-pocket-open="1"] body > :is(header,main,footer,.container,.beagu-level-state-container){translate:min(82vw,320px) 0;border-top-left-radius:26px;border-bottom-left-radius:26px}}
-@media(min-width:769px){#beaguPocketDrawer{--pocket-width:310px}#beaguPocketDrawer::backdrop{background:#16283b20}}
 @media(prefers-reduced-motion:reduce){#beaguPocketDrawer .beagu-pocket-panel{animation:none}html[data-pocket-shell="1"] body > :is(header,main,footer,.container,.beagu-level-state-container){transition:none}}
+
+html body.beagu-page-home #beaguUnifiedCards{grid-template-columns:minmax(0,1fr)!important}
+html body.beagu-page-home #beaguUnifiedToolbar{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+html body.beagu-page-home #beaguUnifiedToolbar button{flex:0 0 auto}
+}
