@@ -9,3 +9,16 @@ const input={directory,basics,historyIndex,history,seed:'test',now};
 const p=M.compute({...input,level:0}),q=M.compute({...input,level:1});
 let n=0;const check=(v,m)=>{assert.ok(v,m);n++;};
 check(p.length>0,'feed exists');check(new Set(p.map(r=>r.id)).size===p.length,'no duplicates');check(!p.some(r=>r.office==='교육부'),'non-navigable excluded');check(p.every(r=>r.mean===null&&!r.reason.includes('배구지수')),'Lv0 historical unavailable');check(q.some(r=>r.mean===40),'authorized historical mean');check(p.some(r=>r.region==='재외한국학교'&&r.office==='일본'),'country supported');check(p.filter(r=>r.region==='재외한국학교').every(r=>r.facts.student_count.value===null),'missing not zero');check(p.find(r=>r.region==='부산'&&!r.office).facts.male_teacher_ratio.value===0,'valid zero');check(M.compute({...input,level:0}).map(r=>r.id).join()===p.map(r=>r.id).join(),'deterministic');check(M.filtered(p,'office').every(r=>M.group(r)==='office'),'office filter');check(M.filtered(p,'province').every(r=>M.group(r)==='province'),'province filter');check(M.filtered(p,'culture').length===0,'culture filter level0');check(M.compute({...input,history:{...history,paused:true},level:1}).every(r=>r.score===0),'pause clears preference');check(M.navigable({region:'경남',office:'창원교육지원청(마산센터)'}),'existing special search key');check(!M.navigable({region:'재외한국학교',office:'없는 국가'}),'unknown country excluded');check(!M.navigable({region:'서울',office:'교육부'}),'education ministry is not office');console.log('PASS region feed model: '+n+' checks');
+
+const fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const ui=read('js/region-personal-feed-v1.js'),css=read('styles/region-personal-feed-v1.css');
+assert.ok(!/leaderIndex|public-region-leaders|교육감|교육장|전국\s*순위|지역\s*순위/.test(ui),'excluded person names and regional ranks');
+assert.ok(!css.includes('region-feed-feed-'),'no doubled prefix');
+for(const c of ['header','settings','filters','grid','card','card-title','reason','fact-n','years','note','status','more','return'])assert.ok(css.includes('.region-feed-'+c),'style '+c);
+for(const p of ['search.html','search-lv1.html']){
+ const s=read(p);
+ assert.ok(s.includes('id="beaguRegionPersonalFeed"')&&!s.includes('id="beaguRegionInterest"')&&!s.includes('id="beaguHomeNoticeBody"'),'regional notice and old ranking removed');
+ assert.ok(s.includes('id="beaguInterest"')&&s.includes('id="results"')&&s.includes('js/beagu-regional-stories-v2.js'),'school and region stories preserved');
+}
+console.log('PASS regional feed scope and CSS contract: 19 checks');
