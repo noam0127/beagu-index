@@ -63,7 +63,10 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
       const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
       const gridWidth=await grid.evaluate(e=>e.clientWidth);
-      const expected=unified?(width<360?1:width<=640?2:Math.max(1,Math.floor((gridWidth+12)/247))):(width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)));
+      // DEV-0706: the reviewed mobile-only asset explicitly changes the home grid to one column.
+      // Keep the previous desktop formula and all legacy surface expectations unchanged.
+      const pocketLayout=await page.locator('link[href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1"]').count()===1;
+      const expected=unified?(pocketLayout&&width<=768?1:width<360?1:width<=640?2:Math.max(1,Math.floor((gridWidth+12)/247))):(width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)));
       assert.equal(columns,expected,'responsive card columns by available width');
       if(unified){
        assert.ok(await cards.first().evaluate(e=>getComputedStyle(e).borderTopColor==='rgb(103, 152, 223)'),'school cards are blue');
