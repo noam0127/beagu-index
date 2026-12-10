@@ -42,6 +42,9 @@ check(ui.includes("['office','교육지원청'],['province','교육청'],['natio
 check(ui.includes("section('소속 학교',0)")&&ui.includes("section('닮은 지역',1)")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("r.name+'과 비슷한 곳'")&&ui.includes("else analysis.append(node('p','region-detail-note','개발 중'))"),'click recommendation and report placeholder');
 check(ui.includes("score('2026 평균 배구지수 백분위',null,null,null"),'current source not invented');
+check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
+check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
+check(ui.includes('if(restore)scope=restore.scope'),'scope restored on in-page back');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
 check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(0,1fr))')&&css.includes('@media(max-width:768px)'),'responsive layout');
 for(const p of ['search.html','search-lv1.html']){

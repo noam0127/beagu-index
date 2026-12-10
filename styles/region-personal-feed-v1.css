@@ -73,3 +73,6 @@ html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-
 @media(hover:hover) and (pointer:fine){.region-feed-grid .region-feed-card:hover,.region-detail-peer .region-feed-card:hover{border-color:#7899cf}}
 @media(max-width:768px){.region-feed-grid,.region-detail-similar-grid,.region-detail-school-list{grid-template-columns:minmax(0,1fr)}.region-feed-score{padding:7px}.region-feed-grid .region-feed-card{contain-intrinsic-size:auto 360px}.region-feed-filters{gap:4px}.region-feed-search input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.region-feed-grid .region-feed-card{transition:none}}
+
+/* While a new region or permission is being verified, never show stale schools. */
+html[data-region-feed-view="loading"] #regionPanel,html[data-region-feed-view="loading"] #resultCount,html[data-region-feed-view="loading"] #results,html[data-region-feed-view="loading"] #pager{display:none!important}

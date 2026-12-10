@@ -209,7 +209,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   }
   const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
   await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});await checkMenu(menu,toggle,width,true);
-  await page.goto(origin+'/search.html');await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
+  await page.goto(origin+'/search.html');
+  if(await page.locator('#beaguRegionPersonalFeed').count()){
+   assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'removed regional notices and rising list');
+   await page.goto(origin+'/statistics.html');
+  }
+  await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
   assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
   assert.equal(await page.locator('.minimal-notice-toggle').count(),0,'no collapsed notice');
   await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');
@@ -346,7 +351,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#results .school-card .court-school-experience').first().getAttribute('href'),'teacher-run.html?school_id='+fixture[0].school_id);
   if(directReport){await checkDirectReport(page.locator('#results .school-card a.school-name-link').first());}else{await page.locator('.glory-detail-trigger').first().click();await page.waitForFunction(()=>document.querySelector('.glory-detail-trigger[aria-expanded="true"]'));await page.waitForFunction(()=>!!document.querySelector('#results .school-detail[data-loaded="1"]'));assert.equal(detailRequested,true);
  if(tier===1){await page.waitForFunction(()=>!document.querySelector('#results .school-year-details[aria-busy="true"]'));assert.equal(comparisonRequested,true);assert.equal(await page.locator('#searchPanel').isVisible(),true);}}
- await page.goto(origin+'/search-lv1.html');await page.locator('#regionPanel').waitFor({state:'visible'});assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
+ await page.goto(origin+'/search-lv1.html');if(await page.locator('#beaguRegionPersonalFeed').count()){await page.locator('[data-region-legacy]').waitFor({state:'visible'});await page.locator('[data-region-legacy]').click();}await page.locator('#regionPanel').waitFor({state:'visible'});assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.locator('#regionSelect').selectOption('부산');await page.locator('#results[data-search-mode="region"] .school-card').first().waitFor();assert.equal(await page.locator('#results .beagu-housing-preview').count(),0);
  assert.equal(await page.locator('#regionSort option[value="housing_price_won"]').isDisabled(),tier<2);
  assert.equal(await page.locator('#regionSort option[value="game_points"]').isDisabled(),false);
  assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"]').count(),tier===2?7:0);

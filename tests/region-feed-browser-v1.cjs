@@ -1,0 +1,75 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8');
+const contract=require('./helpers/region-feed-contract.cjs');
+const officeNames=['부산광역시동래교육지원청','강원특별자치도강릉교육지원청','충청북도충주교육지원청','충청북도제천교육지원청','경상북도경주교육지원청','경상북도안동교육지원청'];
+const provinces=['부산','강원','충북','충북','경북','경북'];
+const rows=Array.from({length:36},(_,i)=>[String(7001000+i),'검증학교 '+i,provinces[Math.floor(i/6)],officeNames[Math.floor(i/6)],'공립']);
+module.exports=async function regionFeedBrowser(browser){
+ for(const [width,tier] of [[390,0],[1280,0],[390,1],[1280,1],[390,2],[1280,2]]){
+  const sourceName=tier?'search-lv1.html':'search.html',html=read(sourceName);
+  assert.ok(contract(html,sourceName));
+  const markup=html.match(/<section id="beaguRegionPersonalFeed"[\s\S]*?<\/section>/)[0];
+  const page=await browser.newPage({viewport:{width,height:844}});
+  try{
+   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+   await page.route('**/*',r=>r.request().url()==='https://region-feed-fixture.invalid/'?r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body class="beagu-ui-page"><main id="main-content" class="container"><section id="beaguInterest">학교 급상승</section><section id="regionPanel"><div class="field-group"><select id="regionSelect"><option value="">선택</option>'+[...new Set(provinces)].map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="field-group"><select id="officeSelect"></select></div><div class="beagu-region-selection"></div><div class="beagu-search-sort">기존 정렬</div></section><div id="resultCount"></div><div id="results"></div><div id="pager" hidden></div>'+markup+'</main></body></html>'}):r.abort());
+   await page.goto('https://region-feed-fixture.invalid/');
+   await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.container{max-width:600px;margin:auto;padding:12px}.school-card{border:1px solid #ccd5e0;border-radius:12px;padding:12px}[hidden]{display:none!important}'+read('styles/region-personal-feed-v1.css')});
+   await page.evaluate(({rows,tier})=>{
+    localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
+    window.fixtureTier=tier;window.fixtureExpiry='2099-01-01T00:00:00Z';window.fixtureCalls=[];
+    window.BeaguVerifyLevelSession=async()=>({ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:window.fixtureExpiry})});
+    window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
+    window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
+    window.fetch=async url=>{window.fixtureCalls.push(String(url));if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
+    const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
+    region.addEventListener('change',e=>{
+     const target=e.detail?.rankingOffice||'',current=region.value;
+     office.disabled=true;office.replaceChildren(new Option('확인 중',''));
+     setTimeout(()=>{if(region.value!==current)return;office.replaceChildren(new Option('전체',''),...[...new Set(rows.filter(r=>r[2]===current).map(r=>r[3]))].map(o=>new Option(o,o)));office.disabled=false;office.value=target;
+      document.getElementById('results').textContent='학교 결과 '+current+' '+target;
+      document.getElementById('resultCount').textContent='학교 목록';e.detail?.onSelected?.();},20);
+    });
+   },{rows,tier});
+   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
+   const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
+   await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
+   assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','전국']);
+   assert.equal(await chips.first().getAttribute('aria-pressed'),'true');
+   assert.equal(await grid.locator('.region-feed-card').count(),6);
+   assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===390?1:3);
+   assert.ok(await chips.evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   assert.equal(await grid.locator('button').count(),6,'only card title action');
+   assert.doesNotMatch(await grid.innerText(),/배구지수가 발견한 지역의 특징|교육감|교육장|닮은 지역|지역분석/);
+   assert.equal(await page.locator('#regionPanel').isVisible(),false);
+   if(!tier){assert.equal(await page.evaluate(()=>fixtureCalls.some(x=>x.includes('public-lv0-percentiles'))),false);assert.match(await grid.innerText(),/Lv\.1부터/);}
+   else assert.match(await grid.innerText(),/40%/);
+   await chips.nth(1).click();assert.equal(await grid.locator('.region-feed-card').count(),4);assert.ok((await grid.locator('.region-feed-card-title').allTextContents()).every(x=>x.endsWith(' 전체')));
+   await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-rank').count(),0);
+   await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
+   await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
+   await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
+   await grid.locator('.region-feed-card-title').click();
+   await page.locator('.region-detail-header').waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));
+   assert.deepEqual(await page.locator('.region-detail-section-title h2').allTextContents(),['소속 학교','닮은 지역','지역분석']);
+   assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
+   assert.equal(await page.locator('.region-detail-similar-button').count(),tier?1:0);
+   assert.equal(await page.locator('.region-detail-tail').getByText('개발 중',{exact:true}).count(),tier===2?1:0);
+   if(tier){
+    const toggle=page.locator('.region-detail-similar-button');await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('.region-detail-similar-grid .region-feed-card').count(),4);
+    await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));});
+    await page.locator('.region-detail-tail').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
+    assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
+   }
+   await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await feed.locator('[data-region-query]').inputValue(),'강릉');
+   await feed.locator('[data-region-legacy]').click();assert.equal(await page.locator('#regionPanel').isVisible(),true);
+   assert.deepEqual(errors,[]);
+   console.log('PASS region replacement UI '+sourceName+' '+width+'px Lv.'+tier);
+  }finally{await page.close();}
+ }
+};
