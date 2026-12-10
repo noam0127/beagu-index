@@ -413,7 +413,7 @@
     text-align:left;
   }
   body.beagu-page-challenge main#main-content > h1.beagu-comfort-page-heading::before {
-    content:"선생님의 목소리가 동료의 목소리로 이어집니다.";
+    content:"선생님의 목소리가 다른 선생님의 목소리로 이어집니다.";
     display:block;
     position:absolute;
     left:31px;
@@ -442,7 +442,7 @@
     line-height:1;
   }
 
-  /* School report: a readable wide header without displacing the survey action. */
+  /* School report: a readable wide header without a survey button. */
   body.beagu-page-report main.layout > .page-heading {
     box-sizing:border-box;
     display:flex;
@@ -476,13 +476,6 @@
     line-height:1.6;
     word-break:keep-all;
     overflow-wrap:anywhere;
-  }
-  body.beagu-page-report main.layout > .page-heading > .survey-link {
-    flex:0 0 auto;
-    min-height:44px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
   }
 
   /* Keep AI copy action prominent without suppressing data/permission notes. */
