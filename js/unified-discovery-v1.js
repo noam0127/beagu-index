@@ -23,13 +23,13 @@ function candidatesFromDirectory(directory,q,mode='all'){
  const regions=new Map(),schools=new Map();
  for(const s of directory.values()){
   if(mode!=='school'&&PROVINCES.includes(s.region)){
-   regions.set(s.region,{type:'region',label:s.region,value:s.region,needle:s.region+'전체교육청'});
+   regions.set(s.region,{type:'region',scope:'province',label:s.region,value:s.region,needle:s.region+'전체교육청'});
    let o=String(s.office||'');if(['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(o))o='창원교육지원청';
-   if(o.endsWith('교육지원청')){const short=o.startsWith(prefixes[s.region])?o.slice(prefixes[s.region].length):o;const label=s.region+' '+short.replace(/교육지원청$/,'');regions.set(s.region+'|'+o,{type:'region',label,value:label,needle:label+' '+o});}
+   if(o.endsWith('교육지원청')){const short=o.startsWith(prefixes[s.region])?o.slice(prefixes[s.region].length):o;const label=s.region+' '+short.replace(/교육지원청$/,'');regions.set(s.region+'|'+o,{type:'region',scope:'office',label,value:label,needle:label+' '+o});}
   }
   if(mode!=='region'&&normalize(s.name).includes(term)&&!schools.has(s.name))schools.set(s.name,{type:'school',label:s.name,value:s.name,needle:s.name});
  }
- if(mode!=='school')regions.set('national',{type:'region',label:'전국',value:'전국',needle:'전국 평균 대한민국'});
+ if(mode!=='school')regions.set('national',{type:'region',scope:'national',label:'전국',value:'전국',needle:'전국 평균 대한민국'});
  const sort=(a,b)=>Number(normalize(b.label)===term)-Number(normalize(a.label)===term)||Number(normalize(b.label).startsWith(term))-Number(normalize(a.label).startsWith(term))||a.label.localeCompare(b.label,'ko');
  const r=[...regions.values()].filter(x=>normalize(x.needle).includes(term)).sort(sort),s=[...schools.values()].sort(sort);
  return [...r.slice(0,6),...s.slice(0,6)].slice(0,8);
@@ -59,7 +59,7 @@ function candidates(){
  close();const q=input.value.trim();if(!q||doc.activeElement!==input)return;
  if(!publicDirectory){void directory().then(()=>{if(input.value.trim()===q)candidates();}).catch(()=>{});return;}
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;b.textContent=(row.type==='region'?'지역 · ':'학교 · ')+row.label;b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;b.textContent=(row.scope==='national'?'':row.scope==='province'?'교육청 · ':row.scope==='office'?'교육지원청 · ':'학교 · ')+row.label;b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
