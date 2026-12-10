@@ -42,6 +42,7 @@ const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,
 let directoryPromise=null,publicDirectory=null;
 function directory(){if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(raw=>{const d=root.BeaguPersonalFeedCore.directoryIndex(raw);publicDirectory=d;return {directory:d,asOf:raw.generated_at};}).catch(e=>{directoryPromise=null;throw e;});return directoryPromise;}
 root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory});
+html.dataset.unifiedReady='1';
 let mode='all',submitted='',lastState='';
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 function paint(){
@@ -58,7 +59,7 @@ function candidates(){
  close();const q=input.value.trim();if(!q||doc.activeElement!==input)return;
  if(!publicDirectory){void directory().then(()=>{if(input.value.trim()===q)candidates();}).catch(()=>{});return;}
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;b.textContent=(row.type==='region'?'지역 · ':'학교 · ')+row.label;b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();});suggest.append(b);}
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;b.textContent=(row.type==='region'?'지역 · ':'학교 · ')+row.label;b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
