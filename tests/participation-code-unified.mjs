@@ -315,3 +315,27 @@ for(const change of ['logout','replacement']){
  }finally{await h.welcomeDialog.close();await submitted;}
 }
 console.log('PASS: shared code authentication, first-submit expiry recovery, immediate page sync, visible retry and optional welcome');
+
+
+{
+ let finish;
+ const pending=new Promise(resolve=>{finish=resolve});
+ const h=recoveryHarness({initialLevel:'2',initialToken:oldSession,respond:()=>pending});
+ h.window.dispatchEvent({type:'beagu:level-state-updated',detail:{level:null,status:'error'}});
+ await h.badge.dispatch('click',{preventDefault(){}});await settle();
+ assert.equal(h.nodes.get('#beaguParticipationForm').hidden,true,'Unconfirmed token cannot show an upgrade form');
+ assert.doesNotMatch(h.nodes.get('#beaguParticipationDescription').textContent,/인증이 완료/);
+ assert.equal(h.nodes.get('#beaguParticipationChallengeLink').hidden,true);
+ assert.ok(h.events.some(e=>e.type==='beagu:level-state-change'),'Opening the modal refreshes shared badge and page recovery listeners');
+ finish({ok:true,status:200,json:async()=>({level:2,provisional:false})});await settle();
+ assert.match(h.nodes.get('#beaguParticipationDescription').textContent,/Lv\.2 인증이 완료/);
+}
+for(const result of [{level:'2'},{level:3},null]){
+ const h=recoveryHarness({initialLevel:'2',initialToken:oldSession,respond:({response})=>response(200,result)});
+ await h.badge.dispatch('click',{preventDefault(){}});await settle();
+ assert.equal(h.storage.get(h.key),oldSession);
+ assert.equal(h.nodes.get('#beaguParticipationRetry').hidden,false);
+ assert.equal(h.nodes.get('#beaguParticipationForm').hidden,true);
+}
+
+console.log('PASS: unconfirmed modal, shared recheck and strict response.');

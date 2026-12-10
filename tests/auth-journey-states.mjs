@@ -154,3 +154,50 @@ async function exerciseSearchRecovery(){
 }
 await exerciseSearchRecovery();
 console.log('PASS: shared auth UI, temporary search recovery, visible retry, current tier, expiry and stale identity guards.');
+
+// Regression: exercise the real badge and concurrent-only verifier.
+
+async function exerciseBadgeFailure(run,source,assert){
+ const a='a'.repeat(64),b='b'.repeat(64);
+ let stored='',mask='mask',reply,seq=0;
+ const handlers={},events=[];
+ const badge={dataset:{},style:{},textContent:'',closest(){return null;},setAttribute(){},getAttribute(){return 'button';}};
+ const window={self:null,top:null,location:{reload(){throw Error('Unexpected reload');}},addEventListener(k,f){handlers[k]=f;},dispatchEvent(e){events.push(e);}};
+ window.self=window;window.top=window;
+ const document={getElementById:id=>id==='beaguLevelState'?badge:null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},documentElement:{style:{}},readyState:'complete'};
+ const context={window,document,localStorage:{getItem:()=>stored,removeItem(){stored='';}},sessionStorage:{removeItem(){mask='';}},
+  fetch:()=>reply(),AbortController:class{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}},
+  setTimeout(fn,ms){const id=++seq;if(ms<1000)Promise.resolve().then(fn);return id;},clearTimeout(){},
+  Event:class{constructor(type){this.type=type;}},CustomEvent:class{constructor(type,o){this.type=type;this.detail=o?.detail;}}};
+ const response=(status,body,badJson=false)=>({status,ok:status>=200&&status<300,clone(){return response(status,body,badJson);},arrayBuffer:async()=>new ArrayBuffer(0),json:async()=>{if(badJson)throw Error('JSON');return body;}});
+ run(source,context);
+ const refresh=()=>handlers['beagu:level-state-change']();
+ const state=()=>badge.dataset.level;
+ const logoutCount=()=>events.filter(e=>e.type==='beagu:participation-logged-out').length;
+ const valid=async()=>{stored=a;mask='mask';reply=async()=>response(200,{level:2,provisional:false});await refresh();assert.equal(state(),'2');};
+ for(const [status,body,badJson] of [[200,{}],[200,null],[200,{level:0}],[200,{level:3}],[200,{level:'2'}],[200,{level:1.5}],[200,{},true],[429,{}],[503,{}]]){
+  await valid();const count=logoutCount();
+  reply=async()=>response(status,body,badJson);await refresh();
+  assert.equal(stored,a,'Unexpected response must retain token '+JSON.stringify([status,body,badJson]));
+  assert.equal(mask,'mask');assert.equal(state(),'error');assert.equal(logoutCount(),count);
+  reply=async()=>response(200,{level:1});await refresh();assert.equal(state(),'1');assert.equal(stored,a);
+ }
+ for(const status of [401,403]){
+  await valid();const count=logoutCount();
+  reply=async()=>response(status,{});await refresh();
+  assert.equal(stored,'');assert.equal(mask,'');assert.equal(state(),'0');assert.equal(logoutCount(),count+1);
+ }
+ for(const replacement of ['',b]){
+  await valid();let fail;
+  const delayed=new Promise((_,reject)=>{fail=reject;});
+  reply=()=>delayed;const attempt=refresh();
+  await Promise.resolve();stored=replacement;const count=events.length;
+  fail(Error('offline'));await attempt;
+  assert.equal(stored,replacement);assert.equal(events.length,count,'Stale failure cannot publish a state for a changed identity');
+ }
+ stored=b;reply=async()=>response(200,{level:2,accountLevel:3});await refresh();
+ assert.equal(state(),'2');assert.equal(badge.dataset.accountLevel,'3');
+}
+
+await exerciseBadgeFailure(runInNewContext,level,assert);
+console.log('PASS: malformed success, throttling, 503, recovery, expiry and identity guards.');
