@@ -107,10 +107,24 @@ const OFFICE_MOTTOS=Object.freeze({
     "https://www.jje.go.kr/index.jje?menuCd=DOM_000001103000000000"
   ]
 });
+// Reuse the reviewed province headline and official education motto in the region detail card.
+function createMotto(key){
+ if(!Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key))return null;
+ const banner=make('a','beagu-education-motto region-card-motto'),feature=make('span','beagu-region-feature',key+'의 교직문화 이야기'),motto=make('span','beagu-region-motto',OFFICE_MOTTOS[key][1]);
+ banner.dataset.region=key;
+ banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
+ banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기';
+ banner.append(feature,motto);
+ const pending=window.BeaguRegionalStories?.headline(key);
+ if(pending)void pending.then(text=>{if(text&&banner.dataset.region===key)feature.textContent=text;}).catch(()=>{});
+ return banner;
+}
 function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
   if(!region||!panel)return;
   let banner=$('beaguEducationMotto');
+  const view=document.documentElement.dataset.regionFeedView;
+  if(view&&view!=='legacy'){if(banner)banner.remove();return;}
   const key=region.value;
   const record=!panel.hidden&&Object.prototype.hasOwnProperty.call(OFFICE_MOTTOS,key)?OFFICE_MOTTOS[key]:null;
   if(!record){if(banner){banner.hidden=true;banner.replaceChildren();banner.removeAttribute('href');delete banner.dataset.region;}return;}
@@ -141,5 +155,5 @@ function empty(host,mode,expand){const canExpand=mode==='region'&&Boolean($('off
 function error(host,retry){state(host,'error','학교 검색 중 오류가 발생했습니다.','다시 시도',retry)}
 $('beaguSortUpgrade')?.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const badge=$('beaguLevelState'),overlay=$('beaguParticipationOverlay');if(badge&&overlay){event.preventDefault();badge.click()}});
 $('regionSelect')?.addEventListener('change',syncMotto);
-window.BeaguRegionExplore=Object.freeze({sync,loading,empty,error});
+window.BeaguRegionExplore=Object.freeze({sync,syncMotto,createMotto,loading,empty,error});
 })();
