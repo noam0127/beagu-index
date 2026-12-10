@@ -26,6 +26,33 @@ const DELTAS=Object.freeze([
 ]);
 function restoreUnifiedHome(h){
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ const rotaryDeltas=[
+  [
+    "id=\"beaguUnifiedToolbar\" data-detail-rail=\"feed\" role=\"group\"",
+    "id=\"beaguUnifiedToolbar\" role=\"group\""
+  ],
+  [
+    "data-feed-mode=\"school\" data-feed-hide-name=\"true\" aria-labelledby=\"beaguPersonalFeedTitle\"",
+    "data-feed-mode=\"school\" aria-labelledby=\"beaguPersonalFeedTitle\""
+  ],
+  [
+    "aria-label=\"추천 필터\" data-feed-filters data-detail-rail=\"feed\"",
+    "aria-label=\"추천 필터\" data-feed-filters"
+  ],
+  [
+    "styles/unified-discovery-v1.css?v=20261211-rotary1",
+    "styles/unified-discovery-v1.css?v=20261210-compact-feed1"
+  ],
+  [
+    "<script defer src=\"js/beagu-detail-rails-v1.js?v=20261211-rotary1\"></script>\n<script defer src=\"js/unified-discovery-v1.js?v=20261211-rotary1\"></script>",
+    "<script defer src=\"js/unified-discovery-v1.js?v=20261210-compact-feed1\"></script>"
+  ],
+  [
+    "js/personal-discovery-ui-v1.js?v=20261211-rotary1",
+    "js/personal-discovery-ui-v1.js?v=20261210-dev0694-r5"
+  ]
+];
+ if(rotaryDeltas.some(([next])=>h.includes(next)))for(const [next,previous] of rotaryDeltas){assert.equal(h.split(next).length,2,'reviewed rotary home delta occurs exactly once');h=h.replace(next,()=>previous);}
  for(const [after,before] of DELTAS){
   assert.equal(h.split(after).length,2,'reviewed unified discovery change occurs exactly once');
   h=h.replace(after,before);
