@@ -127,7 +127,7 @@ function exerciseDetailRail(source,mobile=false){
   assert.equal(group.dataset.detailRotary,'true');assert.equal(links[0].dataset.detailPosition,'center');assert.equal(links[3].dataset.detailPosition,'previous');
   emit('pointerdown');emit('pointermove',{clientX:220});assert.ok(group.style['--beagu-detail-drag']);emit('pointerup',{clientX:225});assert.equal(active,3,'right drag wraps basics to last');assert.equal(links[3].dataset.detailPosition,'center');assert.equal(group.style['--beagu-detail-drag'],undefined);
   emit('pointerdown');emit('pointermove',{clientX:70});emit('pointerup',{clientX:65});assert.equal(active,0,'left drag wraps last to basics');
-  emit('pointerdown');emit('pointermove',{clientX:70});emit('pointerup',{clientX:65});assert.equal(active,2,'mobile drag skips locked history');assert.equal(emit('click'),true);
+  emit('pointerdown');emit('pointermove',{clientX:70});emit('pointerup',{clientX:65});assert.equal(active,2,'mobile drag skips locked history');assert.equal(emit('click'),true);emit('pointerdown',{pointerType:'mouse'});assert.equal(emit('click'),false,'deliberate mouse press not mistaken for ghost click');
   emit('pointerdown');emit('pointermove',{clientX:70});emit('pointercancel',{clientX:65});assert.equal(active,2,'canceled drag never activates');assert.equal(group.style['--beagu-detail-drag'],undefined);
   emit('pointerdown');emit('pointermove',{clientY:170});emit('pointerup',{clientY:180});assert.equal(active,2,'vertical scroll remains native');return;
  }

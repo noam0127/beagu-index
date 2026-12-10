@@ -31,7 +31,7 @@ for (const word of ['fetch(', 'localStorage', 'sessionStorage', 'supabaseClient'
 assert.match(source, /el\.closest\('\[hidden\], \[inert\], \[aria-hidden="true"\]'\)/);
 assert.match(source, /getComputedStyle\(el\)\.visibility === 'visible'/);
 assert.match(source, /if \(!visible\(item\.el\)\)/);
-assert.match(source, /if \(!visible\(root\)\)/);
+assert.match(source, /if \(!visible\(root\) \|\|/);
 assert.match(source, /document\.getElementById\('sections'\)/);
 assert.match(source, /observer\.observe\(groups, \{childList: true, subtree: true, attributes: true/);
 assert.match(source, /data-report-panel/);

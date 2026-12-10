@@ -111,8 +111,10 @@
    if(isAutoAllowed(kind,item)&&item!==list[active(list)])activate(item);
   });
   group.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary||e.button!==0||e.pointerType==='mouse'||drag)return;
-   suppressUntil=0;drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
+   if(!e.isPrimary||e.button!==0||drag)return;
+   // A deliberate new mouse/touch press is not a synthesized post-drag click.
+   suppressUntil=0;if(e.pointerType==='mouse')return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
   });
   group.addEventListener('pointermove',e=>{
    if(!drag||drag.id!==e.pointerId)return;
