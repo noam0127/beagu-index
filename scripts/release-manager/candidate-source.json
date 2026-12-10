@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.39",
-  "name": "하나의 코트",
-  "summary": "하나의 코트 · 학교·지역 통합 검색과 추천 피드 · 학교 파랑·교육지원청 초록·교육청 빨강·대한민국 보라 · 유형별 필터·자동완성 · 기존 지역 상세 탭·슬로건·인증 철회 및 보호자료 경계 유지",
-  "branch": "release/central-unified-discovery-v13439-8a54a58",
+  "version": "v1.34.40",
+  "name": "미리보기처럼 읽는 코트",
+  "summary": "미리보기처럼 읽는 코트 · PC 챌린지 상단 배너 · 학교 상세 상단 조사 버튼 삭제 및 1320px 이상 문항 2열 · AI 학교 비교 영역 정돈 · 버튼 삭제 외 기존 모바일·통합 검색·인증·자료 보호 유지",
+  "branch": "release/central-desktop-preview-v13440-311106b",
   "baseline": {
-    "version": "v1.34.38",
-    "sha": "8a54a58f39dfea2305a9e2f2bb15a76bbd3fcb8c"
+    "version": "v1.34.39",
+    "sha": "311106b782d7cb7e3412ab1805e55b9134613eab"
   },
-  "scope_type": "unified-school-region-discovery",
+  "scope_type": "desktop-layout-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
