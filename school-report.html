@@ -387,6 +387,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0640">
+<link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-dev0653">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -409,10 +410,12 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </div>
     <div class="beagu-report-desktop-overview">
     <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="한눈에 보는 학교"></section>
-    <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
+    <div class="beagu-report-facts-card" role="group" aria-label="2026 학교 기본정보와 추가 기본정보">
+      <section id="reportPublicBasics2026" class="approved-summary" aria-live="polite"></section>
+      <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 추가 기본정보" hidden></section>
+    </div>
     </div><!-- /beagu-report-desktop-overview -->
     <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
-    <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 추가 기본정보" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
       <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
