@@ -5264,6 +5264,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 236,
+      "version": "v1.34.34",
+      "name": "한눈에 읽는 코트",
+      "scope": "한눈에 읽는 코트 · 학교 규모와 2인 이상 교감 표시 · 2026·2025·2024 시설 및 교직문화 아이콘 연도별 복구 · 기존 자료와 열람 권한 보존",
+      "scope_type": "school-detail-facilities",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-school-basics-verify-v13434",
+      "baseline_sha": "775dc0df00f0e8aabad585c6ceecb5037a0077a4",
+      "dependencies": [
+        "v1.34.32"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

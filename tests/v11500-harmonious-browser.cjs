@@ -613,7 +613,11 @@ const server=http.createServer((req,res)=>{
        let data={};
        if(u.pathname.endsWith('/beagu-level-api')){
         if(b.action==='verify')data={level:tier,provisional:false,expires_at:'2099-01-01T00:00:00Z'};
-        else if(b.action==='school')data={school_id:'7003900',level:tier,rows:[],schoolQuestionModes:[],schoolQuestionSelections:[],schoolQuestionResults2026:[],edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
+        else if(b.action==='school')data={school_id:'7003900',level:tier,
+         rows:[{year:2025,access_level:1,summary:{metrics:[{factKey:'vice_principals',label:'교감 수',value:'2명',group:'편집본 공식 학교정보',referenceYear:2025}]}}],
+         schoolQuestionModes:[{year:2025,questionId:'Q37',modeOption:'있다'},{year:2024,questionId:'Q11',modeOption:'1점: 학년연구실 외 여러 휴식장소들이 있다'}],
+         schoolQuestionSelections:[],schoolQuestionResults2026:tier===2?[{questionId:'Q42',row:3,values:['공간 없음']},{questionId:'Q41',row:0,values:['개인별로 제공']},{questionId:'Q41',row:1,values:['공동으로 제공']}]:[],
+         edited2026:tier>=1,editedPercentile:tier>=1?42.5:null};
         else if(b.action==='percentiles'){
          if(b.includeSeptemberParticipation2023===true){referenceRequests++;if(holdReference)await new Promise(resolve=>{releaseReference=resolve;});}
          data={values:{},common2026:{},...(tier===2?{housingPricesStatus:'OK',housingPrices:{'7003900':123000000},remoteSchoolDesignations2026:{'7003900':'도서'},septemberParticipationStatus:'OK',septemberParticipationRate2023:{'7003900':0}}:{})};
@@ -643,6 +647,17 @@ const server=http.createServer((req,res)=>{
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
      strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'한눈에 보는 학교');
+     const facilities=p.locator('#reportFacilities');
+     await facilities.locator('[data-facility-year="2025"] [data-facility-key="toilet"]').waitFor({state:'visible',timeout:15000});
+     strictAssert.deepEqual(await facilities.locator('[data-facility-year]').evaluateAll(es=>es.map(e=>e.dataset.facilityYear)),tier===2?['2026','2025','2024']:['2025','2024']);
+     strictAssert.equal(await facilities.locator('[data-facility-key="vice"]').count(),1,'verified vice principal badge moved to basics');
+     strictAssert.equal(await facilities.locator('[data-facility-year="2025"] [data-facility-key="toilet"] .beagu-facility-state').innerText(),'O');
+     strictAssert.equal(await facilities.locator('[data-facility-year="2026"] [data-facility-key="toilet"]').count(),tier===2?1:0);
+     if(tier===2)strictAssert.equal(await facilities.locator('[data-facility-year="2026"] [data-facility-key="toilet"] .beagu-facility-state').innerText(),'X');
+     strictAssert.ok(await facilities.locator('.beagu-facility').evaluateAll(tiles=>tiles.every(tile=>{
+       const r=tile.getBoundingClientRect(),icon=tile.querySelector('.beagu-facility-icon').getBoundingClientRect(),label=tile.querySelector('.beagu-facility-label').getBoundingClientRect(),state=tile.querySelector('.beagu-facility-state')?.getBoundingClientRect();
+       return r.width>0&&icon.left>=r.left-1&&icon.right<=r.right+1&&icon.bottom<=label.top+1&&(!state||label.bottom<=state.top+1)&&tile.scrollWidth<=tile.clientWidth+2;
+     })),'facility illustrations and labels do not overlap or overflow');
      strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),false,'redundant trend illustration is not displayed');
      strictAssert.equal(await p.locator('#schoolSurveySnapshot .school-survey-snapshot__track').count(),0,'selected year should not repeat the overview bar');
      strictAssert.equal(await p.locator('#reportReferenceFacts').isVisible(),true,'additional basic facts stay in one fixed section');
@@ -687,6 +702,7 @@ const server=http.createServer((req,res)=>{
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
+     strictAssert.equal(await facilities.isVisible(),false,'facilities only belong to basics');
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
@@ -728,6 +744,7 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
      strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
+     strictAssert.ok(!(await p.locator('#approvedSummary').textContent()).includes('교감 수'),'vice principal duplicate removed from year view');
      strictAssert.equal(new URL(p.url()).searchParams.get('year'),'2025','chart selection uses existing URL routing');
      await chooseYearControl(p.locator('#yearGrid'),tabs.nth(3));
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
@@ -739,6 +756,7 @@ const server=http.createServer((req,res)=>{
      if(tier===2){
        await p.locator('#reportDetailJumps a[href="#reportSchoolBasics"]').click();
        await p.locator('#tier0').click();
+       strictAssert.equal(await facilities.locator('[data-facility-year], [data-facility-key="vice"]').count(),0,'downgrade removes protected icon and vice data');
        strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'downgrade clears protected values');
        strictAssert.equal(await p.locator('#yearGrid [data-year="2026"] .report-year-fill').count(),0,'downgrade clears protected 2026 year plot data from DOM');
        holdReference=true;
