@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v1.34.18",
-  "name": "지역을 발견하는 코트",
-  "summary": "지역을 발견하는 코트 · 지역 요약·학생 및 교원 규모 분포·동일 위계 유사 지역 추천·직접 비교 · 기존 학교 검색·지역 특징·슬로건 및 권한 유지",
-  "branch": "release/central-region-discovery-0626-v13418",
+  "version": "v1.34.19",
+  "name": "넓어진 코트",
+  "summary": "넓어진 코트 · 지역찾기·학교비교·챌린지·학교 상세·참여통계 데스크탑 레이아웃 개선 · 기존 검색·지역기능·조사자료·인증 및 열람 권한 유지",
+  "branch": "release/central-desktop-workspaces-v13419",
   "baseline": {
-    "version": "v1.34.17",
-    "sha": "55ee65724a30a6ebb242d846372f36b70494c40d"
+    "version": "v1.34.18",
+    "sha": "c79a8fd61797c904d77350cdb99f7dc6f18594c0"
   },
-  "scope_type": "region-discovery-public",
+  "scope_type": "desktop-layout-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
