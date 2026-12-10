@@ -82,10 +82,10 @@ function mountSchoolWorldCup(root,transport){
   function render(focus=false){
     if(destroyed)return;
     const section=node("section","beagu-worldcup-v1");
-    section.setAttribute("aria-label","학교 월드컵");
+    section.setAttribute("aria-label","최고의 학교, 이상형 월드컵");
     const top=node("div","wc2-top");
-    top.append(node("span","wc2-eyebrow","학교 월드컵 · Lv.2"),node("span","wc2-total","64강 · 63번의 선택"));
-    const title=node("h2","wc2-title","나에게 맞는 학교를 찾아서");
+    top.append(node("span","wc2-eyebrow","Lv.2 전용"),node("span","wc2-total","64강 · 63번의 선택"));
+    const title=node("h2","wc2-title","최고의 학교, 이상형 월드컵");
     title.tabIndex=-1;
     section.append(top,title);
     const message=node("p","wc2-message");
@@ -95,7 +95,7 @@ function mountSchoolWorldCup(root,transport){
       message.textContent="Lv.2 인증 후 참여할 수 있습니다.";section.append(message);
     }else if(phase==="ready"){
       message.textContent="교직문화와 환경을 비교하고 마음이 가는 학교 유형을 선택해 보세요.";
-      section.append(message,node("p","wc2-note","우승 유형에 속한 공개 적격 학교가 각각 트로피를 받습니다. 개인 포인트는 없습니다."),btn("학교 월드컵 시작하기",open));
+      section.append(message,node("p","wc2-note","우승 유형에 속한 공개 적격 학교가 각각 트로피를 받습니다. 개인 포인트는 없습니다."),btn("이상형 월드컵 시작하기",open));
     }else if(phase==="unavailable"){
       message.textContent="검증된 학교 유형이 아직 준비되지 않았습니다.";
       section.append(message,node("p","wc2-note","실제 조사자료 검증이 완료되어야 시작할 수 있습니다."),btn("준비 상태 다시 확인",open));
