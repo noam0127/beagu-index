@@ -5,6 +5,78 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('challenge.html'),capture=read('js/challenge.js'),ref=read('js/challenge-referral-v1.js'),api=read('supabase/functions/beagu-referral-link-v1/index.ts');
 assert.doesNotThrow(()=>new Script(capture));
 assert.doesNotThrow(()=>new Script(ref));
+const shot=read('js/beagu-challenge-shot-v1.js'),shotCss=read('styles/beagu-challenge-shot-v1.css');
+assert.doesNotThrow(()=>new Script(shot),'single-click download and clipboard helper is valid JavaScript');
+assert.match(html,/id="capture"[^>]*>.*인증샷.*PNG 저장 · 이미지 복사.*<\/button>/,'mobile and desktop label both actions');
+assert.match(html,/beagu-challenge-shot-v1\.js/,'the original authorized PNG is passed to the one-click helper');
+assert.match(capture,/imageBlob=blob/,'authorized PNG blob remains available to the clipboard helper');
+assert.match(capture,/BeaguChallengeShot\?\.saveAndCopy\(\{url:imageUrl,blob:imageBlob\}\)/,'no preview: the original PNG downloads and copies on click');
+assert.match(shot,/new root\.ClipboardItem\(\{'image\/png':blob\}\)/,'copies actual image/png pixels, not a text link');
+assert.match(shot,/root\.navigator\.clipboard\.write\(\[item\]\)/,'uses the native image clipboard');
+assert.match(shot,/link\.download=filename/);
+assert.match(shot,/link\.click\(\)/,'requests PNG download independently of clipboard permission');
+assert.doesNotMatch(shot,/showModal|createElement\(['"]dialog['"]\)|navigator\.share\(/,'no in-app preview or share dialog');
+assert.doesNotMatch(shot,/\.fillRect\(|\.filter\s*=\s*['"]blur/,'no unnecessary screenshot mosaic or blur');
+assert.match(capture,/certificateRevision===revision/,'stale clipboard response cannot report success after revocation');
+assert.match(shotCss,/#certificate\.clean-with-colleagues.*#certificateColleagueCount/,'award counts share the same vertical grid');
+assert.match(shotCss,/#challengeProtected > \.together-save \{[\s\S]*?grid-row:2!important/,'desktop save button immediately follows the certificate');
+
+// Deterministic no-browser contract: both native actions start in the click,
+// and a denied/unavailable clipboard never prevents PNG download.
+const order=[];
+const fakeWindow={
+ isSecureContext:true,
+ ClipboardItem:class {
+  constructor(items){assert.equal(items['image/png'].type,'image/png');assert.equal(items['image/png'],png,'clipboard image uses the exact downloaded PNG blob');order.push('clipboard-item');}
+ },
+ navigator:{clipboard:{write(items){assert.equal(items.length,1);order.push('clipboard-write');return Promise.resolve();}}}
+};
+const fakeDoc={
+ createElement(tag){
+  assert.equal(tag,'a','no preview dialog may be created');
+  const a={style:{},click(){order.push('download-click');},remove(){order.push('remove');}};
+  return a;
+ },
+ body:{appendChild(){order.push('append');}}
+};
+new Script(shot).runInNewContext({window:fakeWindow,document:fakeDoc,Blob});
+const png=new Blob(['png'],{type:'image/png'});
+let action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
+assert.equal(action.downloadRequested,true,'one click also starts PNG download');
+assert.equal(await action.clipboard,true,'supported clipboard writes PNG');
+assert.ok(order.indexOf('clipboard-write')<order.indexOf('download-click'),'clipboard and download both start synchronously with user activation');
+assert.equal(order.filter(x=>x==='download-click').length,1,'only one PNG download');
+fakeWindow.navigator.clipboard.write=()=>Promise.reject(Error('not allowed'));
+action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
+assert.equal(action.downloadRequested,true,'clipboard permission denied but download still requested');
+assert.equal(await action.clipboard,false,'denied clipboard reported without falsely claiming success');
+delete fakeWindow.ClipboardItem;
+action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
+assert.equal(action.downloadRequested,true,'clipboard unsupported but download still requested');
+assert.equal(await action.clipboard,false);
+assert.equal(fakeWindow.BeaguChallengeShot.saveAndCopy({url:'https://example.org/unsafe',blob:png}),null,'no unsafe external URL capture');
+assert.equal(fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:new Blob(['not png'],{type:'text/plain'})}),null,'non-image clipboard contents are rejected');
+assert.equal(fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:null}),null,'missing PNG blob is rejected');
+
+// Synchronous clipboard errors are a permission failure, not a download error.
+fakeWindow.ClipboardItem=class {
+ constructor(items){assert.equal(items['image/png'],png);}
+};
+fakeWindow.navigator.clipboard.write=()=>{throw Error('clipboard permission denied synchronously');};
+action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
+assert.equal(action.downloadRequested,true,'sync clipboard exception does not block PNG download');
+assert.equal(await action.clipboard,false,'sync clipboard exception is reported accurately');
+
+// If a browser blocks the download, keep the clipboard result independent.
+fakeWindow.navigator.clipboard.write=()=>Promise.resolve();
+fakeDoc.createElement=tag=>{
+ assert.equal(tag,'a');
+ return {style:{},click(){throw Error('download blocked');},remove(){}};
+};
+action=fakeWindow.BeaguChallengeShot.saveAndCopy({url:'blob:challenge-fixture',blob:png});
+assert.equal(action.downloadRequested,false,'download click failure is not reported as successful');
+assert.equal(await action.clipboard,true,'clipboard can still succeed if download was blocked');
+
 const start=html.indexOf('<section class="certificate"');
 const end=html.indexOf('<section class="together-save"',start);
 assert.ok(start>0&&end>start);
