@@ -13,6 +13,7 @@ const mobileVisible=['index.html',...(mergedDiscovery?[]:['search.html']),'stati
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
 const menuNames=[...(mergedDiscovery?['검색']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
+ if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(menu.page(),width,{active:home?'home':undefined}))return;
  const mobile=mobileIntegrated&&width<=768;
  if(mobile||unifiedMenu){
   const expected=[...mobileHidden,...(home?['methodology.html','release-policy.html']:[]),...mobileVisible];
@@ -244,7 +245,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    assert.equal(await feed.locator('[data-visitor-id],[data-visitor-count],[data-session]').count(),0);
   }
   const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
-  await toggle.waitFor({state:'visible'});await menu.waitFor({state:'hidden'});await checkMenu(menu,toggle,width,true);
+  await checkMenu(menu,toggle,width,true);
   // Determine the expected release surface from both source pages, then wait
   // for the actual redirected authenticated page to settle before asserting.
   const assertRegionFeed=require('./helpers/region-feed-contract.cjs');

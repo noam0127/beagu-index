@@ -287,6 +287,9 @@ const server=http.createServer((req,res)=>{
    if(robot){
     assert.equal(await page.locator('#beagu-nav-toggle,#beaguParticipationOverlay,.beagu-release-panel').count(),0,file+' no generated UI');
     await nav.waitFor({state:'visible'});
+   }else if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width,{resize:file==='index.html'&&width===390,active:file==='index.html'?'home':undefined})){
+    assert.equal(await page.locator('.beagu-header-code,.beagu-release-panel').count(),0,file+' no duplicate legacy controls');
+    if(minimal){assert.equal(await page.locator('main > #beaguUnifiedDiscovery > #beaguUnifiedCards').count(),1);assert.equal(await page.locator('#homeSchoolSearch').count(),1);assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);}
    }else{
     const toggle=page.locator('#beagu-nav-toggle');
     await toggle.waitFor({state:minimal||unifiedLauncher||width<=768?'visible':'hidden',timeout:10000});
@@ -348,12 +351,14 @@ const server=http.createServer((req,res)=>{
      await page.reload({waitUntil:'domcontentloaded'});
      strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
      strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'light');
+     if(!await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width,{active:'home'})){
      await page.locator('#beagu-nav-toggle').click();
      const menu=page.locator('#beagu-primary-nav');
      strictAssert.deepEqual(await menu.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),mobileVisible);
      strictAssert.equal(await menu.locator('.beagu-theme-setting,#beaguThemeMode').count(),0);
      strictAssert.ok(await menu.locator('a:visible').evaluateAll(as=>as.every(a=>getComputedStyle(a,'::before').getPropertyValue('mask-image')!=='none')));
      await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+     }else{strictAssert.equal(await page.locator('#beaguPocketDrawer .beagu-theme-setting,#beaguPocketDrawer #beaguThemeMode').count(),0);}
      await page.goto(origin+'/statistics.html',{waitUntil:'domcontentloaded'});
      strictAssert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
      await page.emulateMedia({colorScheme:'light'});
