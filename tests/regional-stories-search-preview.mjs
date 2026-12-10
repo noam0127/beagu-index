@@ -102,6 +102,7 @@ for(const region of snapshot.regions){
  assert.equal(banner.children[0].textContent,expected[region.region][1]);
  assert.equal(banner.children[0].className,'beagu-region-feature');
  assert.equal(banner.children[1].className,'beagu-region-motto');
+ assert.equal(banner.children[1].children.length,2);assert.ok(banner.children[1].children[0].textContent.endsWith(' 교육감'));assert.ok(/^2026 배구지수 전국 \d+위$/.test(banner.children[1].children[1].textContent));
  assert.equal(banner.href,'survey.html?region='+encodeURIComponent(region.region)+'#tc-region-stories');
  const children=banner.children;x.api.sync();assert.equal(banner.children,children);
 }
