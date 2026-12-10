@@ -1,7 +1,7 @@
 /* DEV-0706: native modal makes background inert; narrow page translates right. */
-html[data-pocket-shell="1"] body > .beagu-unified-header #beagu-primary-nav{display:none!important}
+html[data-pocket-shell="1"] body > .beagu-unified-header :is(#beagu-primary-nav,#beagu-nav-toggle){display:none!important}
 html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact{grid-template-columns:44px minmax(0,1fr) max-content!important}
-html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > #beagu-nav-toggle{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > #beagu-pocket-toggle{grid-column:1!important;grid-row:1!important;justify-self:start!important}
 html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-level-state-container{grid-column:3!important;grid-row:1!important}
 html[data-pocket-shell="1"] body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand{grid-column:2!important;grid-row:1!important}
 #beaguPocketDrawer{--pocket-width:min(82vw,320px);position:fixed;inset:0;width:100vw;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#161b22;overflow:hidden}
