@@ -248,6 +248,7 @@
       const yearLabel=make('label','기준연도','compare-selection-year');
       const select=make('select');
       select.setAttribute('aria-label',school.school_name+' 비교 연도 선택');
+      select.dataset.rotaryKey='compare-'+entry.id+'-'+index;
       for (const y of YEARS) {
         const option=new Option(y+'년',String(y));
         option.disabled=state.selected.some((x,i)=>i!==index && x.id===entry.id && x.year===y);
@@ -262,6 +263,7 @@
     });
     // Show only schools the user actually selected; no empty slot cards.
     elements.selections.append(fragment);
+    elements.selections.querySelectorAll('.compare-selection-year select').forEach(select=>window.BeaguRotary?.attachSelect(select));
     elements.count.textContent=state.selected.length+' / '+LIMIT+' 선택';
     elements.clear.disabled=!state.selected.length;
     elements.copy.disabled=!state.selected.length;

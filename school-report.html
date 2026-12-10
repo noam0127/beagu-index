@@ -384,6 +384,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
  body.beagu-page-report #yearGrid .year-card[aria-selected=true]{padding:9px}
 }
 </style>
+<link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
+<script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -1562,6 +1564,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       button.setAttribute('aria-label','Lv.'+level+(locked?' 잠금 · 참여코드로 레벨업':' 열람'));
       const icon=button.querySelector('.tier-lock-icon');if(icon)icon.hidden=!locked;
     }
+    window.BeaguRotary?.attachButtons($('tierSelector'),{kind:'level'});
     $('tierCodePanel').hidden=true;
     const counselor=counselorAllowed(),aiJump=$('reportDetailJumps').querySelector('a[href="#schoolAiTools"]');
     aiJump.dataset.locked=String(!counselor);aiJump.textContent=counselor?'AI 상담':'🔒 AI 상담';
@@ -2485,7 +2488,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }
     if(anonymous){
       $('reportYearLock').hidden=true;
-      $('yearGrid').replaceChildren();$('beaguYearGraph').replaceChildren();$('sections').replaceChildren();$('categoryNav').replaceChildren();$('approvedSummary').replaceChildren();$('schoolSurveySnapshot').replaceChildren();$('metricRow').replaceChildren();
+      $('yearGrid').replaceChildren();window.BeaguRotary?.clearButtons($('yearGrid'));$('beaguYearGraph').replaceChildren();$('sections').replaceChildren();$('categoryNav').replaceChildren();$('approvedSummary').replaceChildren();$('schoolSurveySnapshot').replaceChildren();$('metricRow').replaceChildren();
       return;
     }
     const current=yearData(2026);
@@ -2538,6 +2541,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       card.addEventListener('keydown',event=>{const i=years.indexOf(year);const target=event.key==='ArrowRight'?years[(i+1)%years.length]:event.key==='ArrowLeft'?years[(i+years.length-1)%years.length]:event.key==='Home'?years[0]:event.key==='End'?years.at(-1):null;if(target!==null){event.preventDefault();selectYear(target);}});
       el.append(card);
     }
+    window.BeaguRotary?.attachButtons(el);
   }
   // A published percentile is an actual school-level survey result, not the
   // answer to any one question. Display it prominently in every yearly detail.
