@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 // Select peers by published school characteristics, never by survey outcomes.
 // Only already public, approved historical percentiles are aggregated; no individual peer scores.
 export function makePeerBenchmarks(records,percentiles){
+ if(!Array.isArray(records)||records.some(s=>!s||typeof s.id!=="string"||!s.id)||new Set(records.map(s=>s.id)).size!==records.length)throw Error("PEER_DUPLICATE_OR_INVALID_SCHOOL");
  const allowed=new Set(["VERIFIED_LEGACY_RESTORATION","EXISTING_PUBLIC_VALUE_PRESERVED","VETTED_2025_EMPIRICAL_PERCENTILE"]);
  if(percentiles?.publication_status!=="LV0_EXISTING_PUBLIC_SCOPE"||percentiles?.years?.join(",")!=="2023,2024,2025"||!Array.isArray(percentiles.rows))throw Error("PEER_PUBLIC_PERCENTILES_INVALID");
  const scores=new Map();
@@ -15,7 +16,7 @@ export function makePeerBenchmarks(records,percentiles){
  }
  const band=n=>n<=60?"60명 이하":n<=200?"61~200명":n<600?"201~599명":"600명 이상";
  const teacherBand=n=>n<=5?"공시 교원 1~5명":n<=10?"공시 교원 6~10명":n<=20?"공시 교원 11~20명":n<=40?"공시 교원 21~40명":"공시 교원 41명 이상";
- const eligible=s=>s.region!=="재외한국학교"&&s.students!==null&&s.teachers!==null&&s.students>0&&s.teachers>0;
+ const eligible=s=>s.region!=="재외한국학교"&&["국립","공립","사립"].includes(s.type)&&Number.isSafeInteger(s.students)&&Number.isSafeInteger(s.teachers)&&s.students>0&&s.teachers>0;
  // All four matching dimensions are mandatory. Never silently relax region or teacher count.
  const keys=s=>[[s.region,s.type,"학생 "+band(s.students),teacherBand(s.teachers)].join("|")];
  const bins=new Map();
@@ -30,7 +31,7 @@ export function makePeerBenchmarks(records,percentiles){
  const label=k=>k.split("|").join(" · ");
  const texts=(pool,stats)=>["유사 집단 "+fmt(pool.length)+"개교 중 조사기록 보유 "+fmt(pool.filter(s=>s.years.length).length)+"개교. 이는 학교 명부 기준 기록 보유 현황이며 교원 응답률이 아닙니다.",...stats.map(a=>a.year+"년 공개 백분위 중앙값 "+a.median.toFixed(1)+" (학교 "+fmt(a.schools)+"개교). 각 학교의 기존 공개 연도별 백분위를 모아 계산한 중앙값입니다. 유사 집단 안에서 백분위를 다시 산출한 값이 아니며, 절대 문화점수나 다른 연도와 직접 비교 가능한 점수가 아닙니다.")];
  const school=s=>{
-  if(!eligible(s))return {kind:"unavailable",body:["학생 수·공시 교원 수 등 비교에 필요한 공개 지표가 부족하거나 재외학교의 제도가 달라 유사 집단 비교를 보류합니다. 확인된 자체 기록과 전국 연구의 점검 질문만 활용합니다."]};
+  if(!eligible(s))return {kind:"unavailable",body:["설립유형·학생 수·공시 교원 수 등 비교에 필요한 공개 지표가 부족하거나 재외학교의 제도가 달라 유사 집단 비교를 보류합니다. 확인된 자체 기록과 전국 연구의 점검 질문만 활용합니다."]};
   for(const k of keys(s)){
    const pool=(bins.get(k)??[]).filter(p=>p.id!==s.id);
    const stats=summarize(pool);
@@ -43,7 +44,17 @@ export function makePeerBenchmarks(records,percentiles){
   if(small===null||known.length<Math.ceil(xs.length*.7))return {kind:"unavailable",body:["학교 규모 공시자료가 충분하지 않아 유사 교육지원청 비교를 보류합니다. 관할 학교의 규모·공동업무·교권지원 수요를 먼저 확인합니다."]};
   const sizeBand=n=>n<=15?"15개교 이하":n<=35?"16~35개교":n<=70?"36~70개교":"71개교 이상";
   const smallBand=n=>n<.2?"20% 미만":n<.5?"20~50% 미만":"50% 이상";
-  let peers=[...groups.values()].filter(g=>g!==xs&&sizeBand(g.length)===sizeBand(xs.length)).filter(g=>{const k=g.filter(s=>s.students!==null);return k.length>=Math.ceil(g.length*.7)&&smallBand(k.filter(s=>s.students<=60).length/k.length)===smallBand(small)});
+  // Compare canonical institution identity, not array identity. Reject duplicate schools across office groups.
+  const officeId=s=>JSON.stringify([s.region,s.office]);
+  const target=JSON.stringify([region,name]);
+  const groupIds=new Set(),schoolIds=new Set();
+  for(const g of groups.values()){
+   if(!Array.isArray(g)||!g.length||g.some(s=>officeId(s)!==officeId(g[0]))||groupIds.has(officeId(g[0])))throw Error("PEER_OFFICE_GROUP_INVALID");
+   groupIds.add(officeId(g[0]));
+   for(const s of g){if(schoolIds.has(s.id))throw Error("PEER_OFFICE_SCHOOL_DUPLICATE");schoolIds.add(s.id);}
+  }
+  if(xs.some(s=>officeId(s)!==target))throw Error("PEER_OFFICE_TARGET_INVALID");
+  let peers=[...groups.values()].filter(g=>officeId(g[0])!==target&&sizeBand(g.length)===sizeBand(xs.length)).filter(g=>{const k=g.filter(s=>s.students!==null);return k.length>=Math.ceil(g.length*.7)&&smallBand(k.filter(s=>s.students<=60).length/k.length)===smallBand(small)});
   if(peers.length<5)return {kind:"insufficient",body:["관할 학교 수 및 소규모 학교 비중이 유사한 비교 교육지원청이 5개 미만이므로 수치 비교를 보류합니다. 행정·민원·학생분리 지원 수요를 직접 확인합니다."]};
   const pool=peers.flat(),stats=summarize(pool).flatMap(a=>{const i=[2023,2024,2025].indexOf(a.year);const offices=peers.filter(g=>g.some(s=>typeof scores.get(s.id)?.[i]==="number")).length;return offices>=5?[{...a,offices}]:[]});
   if(!stats.length)return {kind:"insufficient",body:["구조가 유사한 지원청은 확보했으나 연도별 공개 백분위에 기여한 다른 지원청 5곳 및 학교 10개교 기준을 동시에 충족하지 않아 수치 비교를 보류합니다."]};
