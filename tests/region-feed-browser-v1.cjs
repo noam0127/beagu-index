@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const contract=require('./helpers/region-feed-contract.cjs');
+const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
 const officeNames=['부산광역시동래교육지원청','강원특별자치도강릉교육지원청','충청북도충주교육지원청','충청북도제천교육지원청','경상북도경주교육지원청','경상북도안동교육지원청'];
 const provinces=['부산','강원','충북','충북','경북','경북'];
 const rows=Array.from({length:36},(_,i)=>[String(7001000+i),'검증학교 '+i,provinces[Math.floor(i/6)],officeNames[Math.floor(i/6)],'공립']);
@@ -18,13 +19,13 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.evaluate(()=>document.characterSet),'UTF-8','fixture must decode Korean options as UTF-8');
    assert.deepEqual(await page.locator('#regionSelect option').evaluateAll(es=>es.map(e=>e.value)),['',...new Set(provinces)],'fixture province options must match canonical values');
    await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.container{max-width:600px;margin:auto;padding:12px}.school-card{border:1px solid #ccd5e0;border-radius:12px;padding:12px}[hidden]{display:none!important}'+read('styles/beagu-wide-workspaces-v1.css')+read('styles/beagu-region-navigator-v1.css')+read('styles/region-personal-feed-v1.css')});
-   await page.evaluate(({rows,tier})=>{
+   await page.evaluate(({rows,tier,stories})=>{
     localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
     window.fixtureTier=tier;window.fixtureExpiry='2099-01-01T00:00:00Z';window.fixtureCalls=[];window.fixtureRegionEvents=[];window.fixtureVerifyCalls=0;
     window.BeaguVerifyLevelSession=async()=>{window.fixtureVerifyCalls++;return {ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:window.fixtureExpiry})};};
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
     window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
-    window.fetch=async url=>{window.fixtureCalls.push(String(url));if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
+    window.fetch=async url=>{window.fixtureCalls.push(String(url));if(stories&&String(url).includes('regional-culture-stories-v1.json'))return {ok:true,json:async()=>stories};if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
     const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
     region.addEventListener('change',e=>{
      const target=e.detail?.rankingOffice||'',current=region.value;window.fixtureRegionEvents.push({phase:'change',region:current,target});
@@ -33,7 +34,8 @@ module.exports=async function regionFeedBrowser(browser){
       document.getElementById('results').textContent='학교 결과 '+current+' '+target;
       document.getElementById('resultCount').textContent='학교 목록';window.fixtureRegionEvents.push({phase:'selected',region:region.value,target,office:office.value});e.detail?.onSelected?.();},20);
     });
-   },{rows,tier});
+   },{rows,tier,stories:mergedDiscovery?JSON.parse(read('data/regional-culture-stories-v1.json')):null});
+   if(mergedDiscovery){await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});}
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
@@ -49,6 +51,7 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await grid.locator('button').count(),6,'only card title action');
    assert.doesNotMatch(await grid.innerText(),/교육감|교육장|닮은 지역|지역분석/);
    assert.equal(await grid.locator('.region-feed-strength-text').count(),6,'six reviewed office stories');
+   if(mergedDiscovery){assert.equal(await grid.locator('.region-feed-motto').count(),0,'office cards never show provincial slogans');assert.ok(await grid.locator('.region-feed-card').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopColor==='rgb(67, 164, 119)')),'office cards have green borders');}
    assert.ok(await grid.locator('.region-feed-strength-text').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),'strength text wraps without clipping');
    assert.equal(await page.locator('#regionPanel').isVisible(),false);
    assert.equal(await page.locator('.beagu-region-desktop-workspace').isVisible(),false,'existing workspace hidden while browsing');
@@ -56,7 +59,17 @@ module.exports=async function regionFeedBrowser(browser){
    if(!tier){assert.equal(await page.evaluate(()=>fixtureCalls.some(x=>x.includes('public-lv0-percentiles'))),false);assert.match(await grid.innerText(),/Lv\.1부터/);}
    else assert.match(await grid.innerText(),/40%/);
    await chips.nth(1).click();assert.equal(await grid.locator('.region-feed-card').count(),4);assert.equal(await grid.locator('.region-feed-score').count(),4);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.ok((await grid.locator('.region-feed-card-title').allTextContents()).every(x=>x.endsWith(' 전체')));
+   if(mergedDiscovery){
+    assert.equal(await grid.locator('.region-feed-motto').count(),4,'each province has a sourced official motto');
+    assert.ok(await grid.locator('.region-feed-card').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopColor==='rgb(210, 100, 105)')),'province cards have red borders');
+    const gangwon=grid.locator('.region-feed-card').filter({hasText:'강원 전체'});
+    await gangwon.locator('.region-feed-strength-text').waitFor({state:'visible'});
+    assert.equal(await gangwon.locator('.region-feed-strength-text').innerText(),'어려운 학생지도에 함께 대응하는 강원');
+    assert.equal(await gangwon.locator('.region-feed-motto-text').innerText(),'모두가 빛나는 강원교육');
+    assert.match(await gangwon.locator('.region-feed-motto-source').getAttribute('href'),/^https:\/\//);
+   }
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
+   if(mergedDiscovery){assert.equal(await grid.locator('.region-feed-motto').count(),0);assert.equal(await grid.locator('.region-feed-card').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');}
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
    await chips.first().click();await feed.locator('[data-region-query]').fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
