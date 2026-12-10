@@ -37,4 +37,19 @@ check(ranked.length===4&&new Set(ranked.map(r=>r.id)).size===4,'region distinct 
 check(ranked[0].region==='부산','region personalization');
 let rejected=false;try{core.directoryIndex({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:2,rows:[[id(0),'가','부산','',''],[id(0),'나','부산','','']]});}catch{rejected=true;}check(rejected,'duplicate directory fails closed');
 check(core.rankSchools({...input,level:0}).map(r=>r.id).join()===core.rankSchools({...input,level:0}).map(r=>r.id).join(),'stable cursor order');
+
+const region0=core.makeRegions(dir,new Map([[id(0),{student_count:0,teacher_total:5,male_teacher_ratio:20,second_grade_teacher_ratio:0}],[id(1),{student_count:200,teacher_total:15,male_teacher_ratio:40,second_grade_teacher_ratio:20}]]),historical,0).get(core.regionKey('부산'));
+check(region0.facts.student_count.value===100&&region0.facts.student_count.n===2,'school equal mean and valid zero');
+check(region0.facts.teacher_total.value===10&&region0.facts.male_teacher_ratio.value===30&&region0.facts.second_grade_teacher_ratio.value===10,'four official averages');
+check(region0.mean===null&&region0.years.every(y=>y.value===null),'Lv0 protected ranking metrics withheld');
+check(regs.get(core.regionKey('부산')).years[0].value===20&&regs.get(core.regionKey('부산')).years[0].n===5,'same year valid school mean');
+check(regs.get(core.regionKey('부산','동래교육지원청')).years.every(y=>y.value===null),'insufficient historical region data withheld');
+const lrow={region:'부산',office:'동래교육지원청',name:'검증 교육장',role:'education_office_head',occupancy:'INCUMBENT',confirmedOn:'2026-12-09',source:'https://example.invalid/official'};
+const manifest=rows=>({schema:1,scope:'verified_public_official_observations_partial',rows});
+check(core.leaderIndex(manifest([lrow]),now).size===1,'dated verified observation');
+check(core.leaderIndex(manifest([lrow,{...lrow,name:'다른 이름'}]),now).size===0,'conflicting office identities withheld');
+check(core.leaderIndex(manifest([{...lrow,confirmedOn:'2026-01-01'}]),now).size===0,'stale name withheld');
+check(core.leaderIndex(manifest([{...lrow,role:'superintendent'}]),now).size===0,'office scope mismatch withheld');
+check(core.leaderIndex(manifest([{...lrow,source:'javascript:alert(1)'}]),now).size===0,'unsafe source rejected');
+
 console.log('PASS personal discovery core: '+count+' assertions');

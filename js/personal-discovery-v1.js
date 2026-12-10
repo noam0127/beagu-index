@@ -46,10 +46,23 @@ function rankSchools({directory,basics=new Map(),historyIndex=new Map(),history,
   rows.push({...s,students:good(n,0,100000)?n:null,score,reason});
  }return diversity(rows,seed);
 }
+const REGION_METRICS=Object.freeze([['student_count',100000],['teacher_total',10000],['male_teacher_ratio',100],['second_grade_teacher_ratio',100]]);
 function makeRegions(directory,basics=new Map(),historyIndex=new Map(),level=0){
  const m=new Map();
- for(const s of directory.values()){for(const office of s.office?['',s.office]:['']){const id=regionKey(s.region,office);if(!id)continue;let r=m.get(id);if(!r){r={id,region:s.region,office,name:office||s.region,count:0,studentsTotal:0,studentsN:0,pctTotal:0,pctN:0};m.set(id,r);}r.count++;const n=basics.get(s.id)?.student_count;if(good(n,0,100000)){r.studentsTotal+=n;r.studentsN++;}const p=level>=1?historicalMean(historyIndex,s.id):null;if(good(p)){r.pctTotal+=p;r.pctN++;}}}
- return new Map([...m].map(([id,r])=>[id,{id,region:r.region,office:r.office,name:r.name,count:r.count,students:r.studentsN?r.studentsTotal/r.studentsN:null,studentsN:r.studentsN,mean:r.pctN>=5?r.pctTotal/r.pctN:null}]));
+ for(const s of directory.values()){for(const office of s.office?['',s.office]:['']){const id=regionKey(s.region,office);if(!id)continue;let r=m.get(id);if(!r){r={id,region:s.region,office,name:office||s.region,count:0,facts:Object.fromEntries(REGION_METRICS.map(([k])=>[k,{sum:0,n:0}])),years:Array.from({length:3},()=>({sum:0,n:0})),pctTotal:0,pctN:0};m.set(id,r);}r.count++;
+  const profile=basics.get(s.id);for(const [k,max] of REGION_METRICS){const v=profile?.[k];if(good(v,0,max)){r.facts[k].sum+=v;r.facts[k].n++;}}
+  if(level>=1){const vals=historyIndex.get(s.id)?.percentiles;for(let i=0;i<3;i++)if(good(vals?.[i])){r.years[i].sum+=vals[i];r.years[i].n++;}
+   const p=historicalMean(historyIndex,s.id);if(good(p)){r.pctTotal+=p;r.pctN++;}}
+ }}
+ return new Map([...m].map(([id,r])=>{const facts=Object.fromEntries(REGION_METRICS.map(([k])=>[k,{value:r.facts[k].n?r.facts[k].sum/r.facts[k].n:null,n:r.facts[k].n}]));return [id,{id,region:r.region,office:r.office,name:r.name,count:r.count,facts,students:facts.student_count.value,studentsN:facts.student_count.n,mean:r.pctN>=5?r.pctTotal/r.pctN:null,meanN:r.pctN>=5?r.pctN:null,years:r.years.map(y=>({value:y.n>=5?y.sum/y.n:null,n:y.n>=5?y.n:null}))}];}));
+}
+function leaderIndex(data,now=Date.now()){
+ const out=new Map(),bad=new Set();
+ if(data?.schema!==1||data.scope!=='verified_public_official_observations_partial'||!Array.isArray(data.rows)||data.rows.length>500)return out;
+ for(const r of data.rows){const id=regionKey(r?.region,r?.office);const d=typeof r?.confirmedOn==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.confirmedOn)?Date.parse(r.confirmedOn):NaN;
+  if(!id||!text(r.name,40)||r.role!==(r.office?'education_office_head':'superintendent')||!['INCUMBENT','ACTING'].includes(r.occupancy)||!Number.isFinite(d)||d>now+86400000||now-d>90*86400000||typeof r.source!=='string'||!/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(r.source))continue;
+  if(out.has(id)){bad.add(id);continue;}out.set(id,{name:r.name,role:r.role,occupancy:r.occupancy,confirmedOn:r.confirmedOn,source:r.source});
+ }for(const id of bad)out.delete(id);return out;
 }
 function rankRegions({regions,directory,history,level=0,seed='',now=Date.now()}){
  const h=normalizeHistory(history,now),explicit=h.paused?[]:h.regions.filter(x=>regions.has(x.id)),schoolSeeds=h.paused?[]:h.schools.slice(0,SEEDS).flatMap(x=>{const s=directory.get(x.id);return s?[regionKey(s.region,s.office),regionKey(s.region)].filter(k=>regions.has(k)).map(id=>({id,at:x.at})):[];});
@@ -57,7 +70,7 @@ function rankRegions({regions,directory,history,level=0,seed='',now=Date.now()})
  const rows=[];for(const r of regions.values()){if(excluded.has(r.id))continue;let score=0,reason='전국의 지역을 둘러보세요';for(let i=0;i<anchors.length;i++){const a=regions.get(anchors[i].id),s=sizeSimilarity(a.count,r.count),t=sizeSimilarity(a.students,r.students),p=level>=1?pctSimilarity(a.mean,r.mean):null;const parts=[[a.region===r.region?2.5:0,'관심 시도의 지역'],[s!==null&&s>=.6?s*2:0,'학교 수가 비슷한 지역'],[t!==null&&t>=.6?t*3:0,'학교 규모가 비슷한 지역'],[p!==null&&p>=.65?p*3:0,'역대 배구지수가 비슷한 지역']];const v=parts.reduce((sum,x)=>sum+x[0],0)/(1+i*.22);if(v>score){score=v;reason=parts.sort((x,y)=>y[0]-x[0])[0][1];}}
  rows.push({...r,score,reason});}return diversity(rows,seed);
 }
-const core=Object.freeze({ID,UUID,regionKey,regionParts,normalizeHistory,addHistory,directoryIndex,nameSimilarity,sizeSimilarity,historicalMean,rankSchools,makeRegions,rankRegions,hash});
+const core=Object.freeze({ID,UUID,regionKey,regionParts,normalizeHistory,addHistory,directoryIndex,nameSimilarity,sizeSimilarity,historicalMean,rankSchools,makeRegions,rankRegions,leaderIndex,hash});
 if(typeof module!=='undefined'&&module.exports)module.exports=core;if(!root||!root.document)return;
 root.BeaguPersonalFeedCore=core;if(root.BeaguPersonalFeedHistory)return;
 const keyPrefix='beagu-personal-feed-v1:';
