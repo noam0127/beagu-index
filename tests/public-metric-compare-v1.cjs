@@ -10,8 +10,8 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold2/);
-assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold2/);
+for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold3/);
+assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=596-people5-live13425-hold3/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
 
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
@@ -175,3 +175,36 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  assert.equal(calls.length,6);
  console.log('PASS: #596 isolated address drilldown, lazy fetch, retry, 2025 fail-closed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+/* #596: synthetic elected-seat fixture only. Never treat these identifiers as real party data. */
+{
+ const createOffice=require('../js/public-office-jurisdiction-v1.js');
+ const through='2026-12-09',src='https://example.invalid/synthetic',a='7832070',b='7832055',c='TEST001';
+ const vals=new Map([[a,0],[b,12],[c,null]]);
+ const mock={school:key=>vals.has(key)?{name:key}:null,value:key=>vals.get(key),metrics:{student_count:'명'}};
+ const terms=['one','two','three','four','unknown','unmapped'].map(s=>({id:s,seat_id:s,role:'district_member',name:'fixture '+s,office_label:'fixture',start:'2026-07-01',end_exclusive:null,occupancy:'INCUMBENT',status:'OFFICIAL_VERIFIED',source:src,checked_at:through}));
+ const affiliations=terms.filter(t=>t.id!=='unknown').map(t=>({term_id:t.id,party_id:['one','two','three'].includes(t.id)?'fixture-a':'fixture-b',party_label:'fixture only',start:'2026-07-01',end_exclusive:null,status:'OFFICIAL_MEMBERSHIP_VERIFIED',source:src,checked_at:through}));
+ const bounds=[['one','r1',[a,b]],['two','r1',[a,b]],['three','r2',[a,c]],['four','r3',[b,c]]].map(([seat_id,region_id,school_ids])=>({seat_id,region_id,region_label:region_id,school_ids,as_of:through,checked_at:through,status:'OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED',source:src}));
+ const model=createOffice({schema_version:1,scope:'PILOT_PARTIAL',checked_through:through,terms,affiliations,boundaries:bounds},mock);
+ const request={party_id:'fixture-a',role:'district_member',as_of:through,metric:'student_count',year:2026};
+ const result=model.partyList(request);
+ assert.equal(result.total,3);assert.equal(result.valid,2);assert.equal(result.mean,6);
+ assert.equal(result.overlap_school_memberships,3);assert.equal(result.cross_region_overlap,1);
+ assert.equal(result.cross_party_overlap_school_count,2);assert.equal(result.other_party_missing_boundary,1);
+ assert.equal(result.unknown_affiliation,1);assert.equal(result.coverage_complete,false);
+ const one=model.partyList({...request,region_id:'r1'});
+ assert.equal(one.total,2);assert.equal(one.cross_party_overlap_school_count,1);
+ assert.equal(one.rows.length,2);assert.equal(one.mean,6);
+ const other=model.partyList({...request,party_id:'fixture-b'});
+ assert.equal(other.total,2);assert.equal(other.valid,1);assert.equal(other.mean,12);
+ assert.equal(other.cross_party_overlap_school_count,2);assert.equal(other.missing_boundary,1);
+ const empty=model.partyList({...request,party_id:'fixture-not-present'});
+ assert.equal(empty.mean,null);assert.equal(empty.total,0);assert.equal(empty.coverage_complete,false);
+ assert.throws(()=>model.partyList({...request,metric:'private_answers'}));
+ assert.throws(()=>model.partyList({...request,year:2025}));
+ assert.throws(()=>model.partyList({...request,as_of:'2026-12-10'}));
+ const actual=createOffice(read('data/public-office-jurisdiction-pilot-v1.json'),i);
+ const partial=actual.partyList({...request,party_id:'fixture-not-present'});
+ assert.equal(partial.total,0);assert.equal(partial.mean,null);assert.equal(partial.coverage_complete,false);
+ console.log('PASS: #596 synthetic overlapping seats, nonexclusive parties, missing affiliations and school-weighted zero/null semantics');
+}
