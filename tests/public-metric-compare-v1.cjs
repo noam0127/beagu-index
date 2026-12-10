@@ -303,3 +303,4 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
 }
 require('./596-historical-percentile-candidate-v1.cjs');
 require('./596-historical-code-crosswalk-v1.cjs');
+require('./596-current-profile-evidence-v1.cjs');
