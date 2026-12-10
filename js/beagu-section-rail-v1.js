@@ -222,6 +222,15 @@
       });
     }
     if (page === 'school-report.html') {
+      // The merged facts card is one topic, but its independently authorized
+      // child panels may become hidden or visible without a parent mutation.
+      for (const id of ['reportPublicBasics2026', 'reportReferenceFacts']) {
+        const child = document.getElementById(id);
+        if (child) observer.observe(child, {
+          attributes: true,
+          attributeFilter: ['hidden', 'class', 'style']
+        });
+      }
       const reportHeading = document.getElementById('reportHeading');
       if (reportHeading) observer.observe(reportHeading, {childList: true, characterData: true, subtree: true});
       const groups = document.getElementById('sections');
