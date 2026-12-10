@@ -22,6 +22,9 @@ function restorePosition(position){if(position)window.scrollTo({left:position.x,
 function reset(){if(dialog.open)return;const position=lastPosition;lastPosition=null;delete h.dataset.pocketOpen;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','메뉴 열기');if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;restorePosition(position);if(position){const ticket=++epoch;window.requestAnimationFrame(()=>{if(ticket===epoch&&!dialog.open&&dialog.isConnected)restorePosition(position);});}}
 function open(fromToggle=false){if(!mobile.matches||dialog.open)return;++epoch;lastPosition={x:window.scrollX,y:window.scrollY};lastFocus=fromToggle?toggle:d.activeElement;try{dialog.showModal();}catch{lastFocus=null;lastPosition=null;return;}h.dataset.pocketOpen='1';toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','메뉴 닫기');(nav.querySelector('[aria-current="page"]')||nav.querySelector('a'))?.focus({preventScroll:true});restorePosition(lastPosition);}
 function close(){if(dialog.open)dialog.close();reset();}
+// A native pointer focus can move the document before click saves its position.
+// Keyboard activation remains native; opening explicitly focuses the menu item.
+on(toggle,'pointerdown',e=>{if(e.isPrimary&&e.button===0)e.preventDefault();});
 on(toggle,'click',()=>dialog.open?close():open(true));
 // Keep pointer dismissal from moving native focus to the full-height backdrop button.
 on(dismiss,'pointerdown',e=>{if(e.button===0)e.preventDefault();});
