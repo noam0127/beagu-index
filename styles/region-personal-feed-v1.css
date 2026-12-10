@@ -76,3 +76,10 @@ html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-
 
 /* While a new region or permission is being verified, never show stale schools. */
 html[data-region-feed-view="loading"] #regionPanel,html[data-region-feed-view="loading"] #resultCount,html[data-region-feed-view="loading"] #results,html[data-region-feed-view="loading"] #pager{display:none!important}
+/* DEV-0648: concise, non-truncated evidence-based editorial observation. */
+.region-feed-strength{display:grid;gap:4px;align-content:start;margin:3px 0 5px;padding:12px 13px;border:1px solid #dbe5f2;border-radius:10px;background:#f8fafd;min-width:0}
+.region-feed-strength-label{font-size:11px;font-weight:750;line-height:1.4;color:#47638d}
+.region-feed-strength-text{font-size:13px;font-weight:600;line-height:1.6;margin:0;color:#263b59;word-break:keep-all;overflow-wrap:anywhere}
+.region-detail-header .region-feed-strength{margin:2px 0 6px}
+@media(max-width:640px){.region-feed-strength{padding:10px 11px}.region-feed-strength-text{font-size:12.5px;line-height:1.65}}
+@media(prefers-contrast:more){.region-feed-strength{border-color:#7487a5}.region-feed-strength-label,.region-feed-strength-text{color:#111f31}}

@@ -144,7 +144,16 @@ function card(r,interactive=true){
  if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
  else heading.append(node('h2','region-feed-detail-name',r.name));
  a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
- // Region feature copy is intentionally deferred by the latest user instruction.
+ // One regional observation from the vetted 2023–2025 editorial snapshot.
+ // Never derive unpublished 2026 responses, invent missing province/national claims,
+ // or expose a region with an ambiguous office label.
+ const strength=(r.kind==='office'||r.region==='세종'&&r.kind==='province')&&root.BeaguRegionStrengths177?.lookup(r.region,r.kind==='office'?shortOffice(r):'세종');
+ if(strength){
+  const feature=node('div','region-feed-strength');
+  feature.append(node('span','region-feed-strength-label','배구지수가 발견한 지역의 특징'),node('p','region-feed-strength-text',strength.text));
+  feature.setAttribute('aria-label','배구지수가 발견한 지역의 특징: '+strength.text);
+  a.append(feature);
+ }
  const scores=node('div','region-feed-scores');
  scores.append(score('2026 평균 배구지수 백분위',null,null,null,r.kind,'집계 준비 중'),score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
  const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
