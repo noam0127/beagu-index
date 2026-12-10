@@ -85,3 +85,9 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card:not([data-region-feed-card]
 html[data-unified-school-feed="0"] #beaguUnifiedCards > [data-unified-source=school],html[data-unified-school-search="0"] #beaguUnifiedCards > [data-unified-source=search],html[data-unified-region="0"] #beaguUnifiedCards > [data-unified-source=region]{display:none!important}
 body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card:is([data-unified-source=school],[data-unified-source=search]){border-color:#6798df!important}
 @media(min-width:360px) and (max-width:640px){body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source]{padding:9px!important}body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source] .glory-facts{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source] .glory-fact-value{font-size:15px!important}}
+
+/* National cards and autocomplete are purple, not ordinary green regions. */
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=national]{border-color:#9364d7!important}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=national]:focus-within,#beaguUnifiedCards > [data-region-scope=national] :is(button,a):focus-visible{outline-color:#7945c2}
+#beaguUnifiedSuggestions button[data-scope=national]{color:#7945c2}
+@media(min-width:360px) and (max-width:640px){#beaguUnifiedCards .region-feed-motto,#beaguUnifiedCards .region-feed-strength{padding:7px!important;gap:3px;min-width:0}#beaguUnifiedCards .region-feed-motto-text,#beaguUnifiedCards .region-feed-strength-text{font-size:12px;line-height:1.5;overflow-wrap:anywhere;word-break:normal}#beaguUnifiedCards .region-feed-motto-label,#beaguUnifiedCards .region-feed-strength-label{font-size:10px;line-height:1.4}}
