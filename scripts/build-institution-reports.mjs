@@ -9,10 +9,18 @@ export function makePeerBenchmarks(records,percentiles){
  if(!Array.isArray(records)||records.some(s=>!s||typeof s.id!=="string"||!s.id)||new Set(records.map(s=>s.id)).size!==records.length)throw Error("PEER_DUPLICATE_OR_INVALID_SCHOOL");
  const allowed=new Set(["VERIFIED_LEGACY_RESTORATION","EXISTING_PUBLIC_VALUE_PRESERVED","VETTED_2025_EMPIRICAL_PERCENTILE"]);
  if(percentiles?.publication_status!=="LV0_EXISTING_PUBLIC_SCOPE"||percentiles?.years?.join(",")!=="2023,2024,2025"||!Array.isArray(percentiles.rows))throw Error("PEER_PUBLIC_PERCENTILES_INVALID");
- const scores=new Map();
+ const scores=new Map(), recordById=new Map(records.map(s=>[s.id,s]));
  for(const p of percentiles.rows){
-  if(scores.has(p.school_id)||!Array.isArray(p.percentiles)||!Array.isArray(p.statuses))throw Error("PEER_PUBLIC_PERCENTILES_INVALID");
-  scores.set(p.school_id,[0,1,2].map(i=>allowed.has(p.statuses[i])&&typeof p.percentiles[i]==="number"&&Number.isFinite(p.percentiles[i])&&p.percentiles[i]>=0&&p.percentiles[i]<=100?p.percentiles[i]:null));
+  if(!p||!recordById.has(p.school_id)||scores.has(p.school_id)||!Array.isArray(p.percentiles)||p.percentiles.length!==3||!Array.isArray(p.statuses)||p.statuses.length!==3)throw Error("PEER_PUBLIC_PERCENTILES_INVALID");
+  const s=recordById.get(p.school_id);
+  scores.set(p.school_id,[0,1,2].map(i=>{
+   if(!allowed.has(p.statuses[i]))return null; // pending/nonpublic values never affect counts or medians
+   const v=p.percentiles[i],year=percentiles.years[i];
+   if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>100)throw Error("PEER_PUBLIC_PERCENTILES_INVALID");
+   // A stale approved percentile without its public annual record must not enter ANY overlapping report.
+   if(!Array.isArray(s.years)||!s.years.includes(year))throw Error("PEER_PUBLIC_YEAR_RECORD_MISMATCH");
+   return v;
+  }));
  }
  const band=n=>n<=60?"60명 이하":n<=200?"61~200명":n<600?"201~599명":"600명 이상";
  const teacherBand=n=>n<=5?"공시 교원 1~5명":n<=10?"공시 교원 6~10명":n<=20?"공시 교원 11~20명":n<=40?"공시 교원 21~40명":"공시 교원 41명 이상";
@@ -1331,7 +1339,7 @@ export function attachNumericProvenance(report,inputs){
   B:item("학교알리미 2026 학교 공시자료","https://www.schoolinfo.go.kr/","data/public-school-basics-2026-v1.json",basics.version+" / 공시연도 "+basics.source_year,"학교코드별 학생 수 및 공시 초등 정교사1·2급·준교사 수, 2급 정교사 수; 60명 이하·600명 이상 등은 자체 분석 구간","원본 공시의 개별 갱신일은 이 스냅샷에 없음; 결측은 0이 아님."),
   H:item("배구지수 2023~2025 공개 조사기록","https://baeguindex.com/research.html","data/public-2023-2025-school-records-v2.json",history.dataVersion,"연도별 확인된 학교코드의 고유 집합; 기록 보유율=기록 보유 학교 수/현재 명부 학교 수×100","교원 응답률·당시 전체 참여율·개별 문항 공개와 다름."),
   C:item("배구지수 2026 공개 참여 인증","https://baeguindex.com/survey.html","public_valid_school_participation_v1",cert.revision,"공개 인증 schoolIds 고유 집합; 2026년 공개 기록의 학교코드 확인","인증 목록은 교직문화 점수나 응답 건수가 아님. 이 인증 객체에는 자체 갱신시각 없음; 발행 전 revision·철회 확인 필요."),
-  P:item("배구지수 2023~2025 공개 승인 백분위","https://baeguindex.com/research.html","data/public-lv0-percentiles-v1.2.json",percentiles.data_version+" / "+percentiles.updated,"기존 공개 승인값 존재 연도 확인 및 공개 승인된 연도별 기존 학교 백분위의 중앙값; 개별 백분위 재표시는 하지 않음. 대상 학교 제외. 학교는 같은 시도·설립유형·학생/교원 수 구간 및 연도별 10개교 이상. 지원청은 유사 구조의 다른 5곳 이상 및 학교 10개교 이상.","백분위 재산출 또는 대상 학교 추정값이 아님; 2023·2024 기존 검증값, 2025 8영역 종합평균 1,458개교 경험적 순위. 연도별 집단이 달라 직접 변화 해석 금지."),
+  P:item("배구지수 2023~2025 공개 승인 백분위","https://baeguindex.com/research.html","data/public-lv0-percentiles-v1.2.json",percentiles.data_version+" / "+percentiles.updated,"기존 공개 승인값 존재 연도 확인 및 공개 승인된 연도별 기존 학교 백분위의 중앙값; 개별 백분위 재표시는 하지 않음. 대상 학교 제외. 학교는 같은 시도·설립유형·학생/교원 수 구간 및 연도별 10개교 이상. 지원청은 유사 구조의 다른 5곳 이상 및 학교 10개교 이상.","백분위 재산출 또는 대상 학교 추정값이 아님; 2023·2024 기존 검증값, 2025 8영역 종합평균 1,458개교 경험적 순위. 연도별 집단이 달라 직접 변화 해석 금지. 승인된 값은 동일 학교코드·연도의 공개 조사기록과 일치해야 함; 불일치 시 생성 중단. 이는 최신 철회 동기화 또는 결합 재식별 검증의 완료를 뜻하지 않음."),
   R:item("배구지수 지역별 공개 교직문화 연구","https://baeguindex.com/survey.html","data/regional-culture-stories-v1.json",regional.asOf,"각 지역 연구 항목의 공개 evidence 및 조사연도; 학교별 응답 비율을 학교마다 같은 비중으로 평균","비교 학교·질문·집계대상이 연도별로 다름. 해당 학교 실측이 아님. 일부 과거 연도 분모는 원자료 요약에 미제공."),
   RB:item("배구지수 지역별 공시·과거 승인자료 분석","https://baeguindex.com/survey.html","data/regional-culture-stories-v1.json / profileStories",regional.profileAsOf,"학교알리미 공시 기반 학교 규모·교원 구성 및 별도 과거 승인 집계는 각 항목의 evidence 기준","9·4 관련 평균은 전체 교원 참여율이 아님. 원본 공개 요약의 범위와 한계를 유지."),
   X:item("배구지수 2025 문항·학교만족도 교차분석","https://baeguindex.com/research.html","data/history-participation-v12802.json / research",historical.asOf+" / 조사 "+historical.research.year,"비교 집단별 만족도 4~5점 건수/해당 문항과 만족도에 응답한 유효 건수×100. 원자료 범위 "+historical.research.sourceRows+"행; 문항별 분모는 본문에 표시.","학교 내 군집·동일인 반복·혼란변수 미보정. 연관성이지 인과나 개별 학교 실측이 아님."),

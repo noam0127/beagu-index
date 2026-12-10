@@ -105,3 +105,10 @@
 - 중앙 #501의 08:27 최신 사용자 정책 정정을 원문 대조: 유효 응답 1건 이상은 기존 레벨 및 허용 항목 내 공개 대상. 교원 수/단일 응답만으로 신규 학교 전체 비공개 금지. 06~07시 기록 중 새 보호 구간을 기존 공개 자격으로 해석할 수 있는 문구는 이 정정으로 대체한다.
 - 모든 학교의 새 Lv1/Lv2 진단 및 제한 PDF는 동일한 서버 검증/구현 보류 상태. 공시 교원 구간은 별도 staffScreeningBand로 지원·위험 점검에만 사용. 기존 학교 링크, 기존 레벨 정책, 공개 Lv0 PDF, 비교집단 최소 기준, 비공개 필드·소수셀·재식별·철회 보호 유지. 공개 승인 1건은 개별 원응답/모든 문항의 공개 보장이 아니다. 실제 운영 권한이나 자료 변경 없음.
 - 실제 운영 기준 e04774f5742842b742f0fa2d1e2229e18275828d의 공개 연구 2파일 blob은 후보와 일치(ddaa805bfb0856c5c3d93d0a7dee79cd5f3da912, 2190a98510b17562ecf45bfb709bfe5cddff6313). Drive 검색으로 최신 승인대장 확인 불충분; 신규 연구 수치 0. 변경 범위 함수 직접 실행 153개 조건 통과(합성 경계 입력); 전체 6,564편 재생성/공식 CI/실서버 미실시. 전수 회귀 테스트 코드 수정. #501 HOLD / Draft / 운영 미배포.
+
+
+### 2026-12-10 10시대 — 공개 연도 기록과 승인 백분위 일치 게이트 (개발 전용)
+- 비교집단별 최소 학교 수만으로 결합·차분 재식별 위험이 해소되지는 않는다. Australian Bureau of Statistics, *Treating aggregate data* (2021-11-08), https://www.abs.gov.au/statistics/understanding-statistics/data-confidentiality-guide/treating-aggregate-data 및 ONS, *Policy on protecting confidentiality in tables of birth and death statistics* (웹 정확 발행일 미제공), https://www.ons.gov.uk/methodology/methodologytopicsandstatisticalconcepts/disclosurecontrol/policyonprotectingconfidentialityintablesofbirthanddeathstatistics — 2026-12-10 확인. 통계 공개 보호 지침, 단일 연구 표본·효과·분자/분모 해당 없음. 국내 법적 기준이나 실제 개인정보 유출 발견이 아님.
+- 기존 승인 백분위는 학교코드·연도 공개 조사기록과 대조하며, 승인 상태와 연도 기록이 충돌하거나 승인값이 유효하지 않으면 모든 보고서 생성 중단. 미승인 값은 어떤 비교집단에도 기여하지 않음. 기존 Lv0 학교 전체 공개 정책 및 최소 집단 조건 변경 없음. 최신 철회 확인 및 교차 공개물·과거 저장본 결합 공격 검증은 별도 선행조건.
+- 직전 SHA 30b6fa06e3c7286f1c27afa356bd7262088735ef의 공개 명부 6,369개교, 지원청 176곳, 공개 승인 백분위 파일 5,836행, 연도별 승인값 2,807/3,284/1,458개(2023/2024/2025; 학교×연도이며 사람 수 아님), 공개 기록 불일치 0. 원자료: data/public-lv0-percentiles-v1.2.json, data/public-2023-2025-school-records-v2.json, data/public-compare-school-directory-v1.json, data/public-school-basics-2026-v1.json의 직전 SHA 고정판. 분모: 해당 연도 승인 상태 학교코드 고유값; 산식: 학교코드·연도 일치 확인, 승인값 전수 확인. 함수 격리 비교 12,914건 기존 출력 동일; 합성 회귀 19/19(신규 9건 포함). 전체 보고서 재생성·공식 CI·실제 서버 미실시. 신규 조사 실측값 없음.
+- 운영 기준 55ee65724a30a6ebb242d846372f36b70494c40d의 공개 연구 및 승인 백분위·과거 기록 4파일 blob 일치. 신규 내부 승인 미확인 자료는 보류. 운영 배포·승인 요청·main 변경 금지, #501 HOLD.
