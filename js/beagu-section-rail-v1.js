@@ -37,90 +37,27 @@
   const config = pages[page];
   if (!config) return;
 
-  // Follow the live desktop workspace gutter rather than a fixed pixel breakpoint.
-  function guidePlacement(viewportWidth, rightGutter, desktopPointer) {
-    const width = Math.max(0, Number(viewportWidth) || 0);
-    const gutter = Math.max(0, Number(rightGutter) || 0);
-    const wide = width >= 1100 && !!desktopPointer && gutter >= 190;
-    const railWidth = wide ? 150 : width <= 600 ? 34 : 40;
-    const padding = wide ? 18 : 10;
-    const right = Math.max(width <= 600 ? 5 : 8, Math.round(gutter - railWidth - padding));
-    return {wide, right};
-  }
-
   function init() {
     const root = document.getElementById(config.root);
     if (!root) return;
 
-    const rail = document.createElement('aside');
+    // Transparent fixed text overlay: no toggle, popup, panel or reserved column.
+    const rail = document.createElement('nav');
     rail.className = 'beagu-section-rail';
     rail.setAttribute('aria-label', '주제별 안내스크롤');
     rail.hidden = true;
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'beagu-section-rail-toggle';
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-controls', 'beaguSectionRailMenu');
-    toggle.setAttribute('aria-label', '주제별 목차 열기');
-    const toggleIcon = document.createElement('span');
-    toggleIcon.className = 'beagu-section-rail-icon';
-    toggleIcon.setAttribute('aria-hidden', 'true');
-    toggleIcon.textContent = '☷';
-    const toggleTitle = document.createElement('span');
-    toggleTitle.textContent = '목차';
-    const count = document.createElement('span');
-    count.className = 'beagu-section-rail-count';
-    count.textContent = '1/1';
-    const track = document.createElement('span');
-    track.className = 'beagu-section-rail-track';
-    track.setAttribute('aria-hidden', 'true');
-    const trackFill = document.createElement('span');
-    trackFill.className = 'beagu-section-rail-track-fill';
-    track.append(trackFill);
-    toggle.append(toggleIcon, toggleTitle, count, track);
-
-    const panel = document.createElement('nav');
-    panel.className = 'beagu-section-rail-panel';
-    panel.id = 'beaguSectionRailMenu';
-    panel.setAttribute('aria-label', '현재 페이지 주제별 바로가기');
-    const heading = document.createElement('strong');
-    heading.className = 'beagu-section-rail-heading';
-    heading.textContent = '이 페이지의 목차';
-    const current = document.createElement('span');
-    current.className = 'beagu-section-rail-current';
-    current.textContent = '현재 주제';
-    const progress = document.createElement('span');
-    progress.className = 'beagu-section-rail-progress';
-    progress.setAttribute('aria-hidden', 'true');
-    const progressFill = document.createElement('span');
-    progressFill.className = 'beagu-section-rail-progress-fill';
-    progress.append(progressFill);
     const list = document.createElement('ol');
     list.className = 'beagu-section-rail-list';
-    panel.append(heading, current, progress, list);
-    rail.append(toggle, panel);
+    rail.append(list);
     document.body.append(rail);
 
     let topics = [];
     let raf = 0;
     let scrollRaf = 0;
-    let expanded = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const contentFrame = document.querySelector(page === 'school-report.html'
       ? 'main.layout' : '.survey-shell') || root;
     let preferredTopic = null;
-
-    function placeRail() {
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const rightGutter = viewportWidth - contentFrame.getBoundingClientRect().right;
-      const placement = guidePlacement(viewportWidth, rightGutter, desktopPointer.matches);
-      const wasWide = rail.dataset.wide === 'true';
-      rail.dataset.wide = String(placement.wide);
-      rail.style.setProperty('--beagu-guide-right', placement.right + 'px');
-      if (wasWide && !placement.wide) collapse();
-    }
 
     // Honor hidden content (including denied levels) and never list invisible sections.
     function visible(el) {
@@ -129,19 +66,11 @@
         el.getBoundingClientRect().height > 5);
     }
 
-    function collapse() {
-      expanded = false;
-      rail.dataset.open = 'false';
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', '주제별 목차 열기');
-    }
-
     function jump(item) {
       if (!visible(item.el)) {
         scheduleRefresh();
         return;
       }
-      collapse();
       preferredTopic = item.el;
       // A focused landmark is understandable for keyboard and screen-reader users.
       item.el.classList.add('beagu-section-rail-target');
@@ -208,7 +137,6 @@
       if (rail.hidden || !topics.length) return;
       const doc = document.documentElement;
       const scrollMax = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const percent = Math.max(0, Math.min(100, Math.round(100 * window.scrollY / scrollMax)));
       const boundary = Math.max(85, Math.min(190, window.innerHeight * 0.28));
       let active = 0;
       for (let i = 0; i < topics.length; i++) {
@@ -223,8 +151,6 @@
         if (chosenTop <= boundary && Math.abs(chosenTop - activeTop) <= 18) active = chosenIndex;
         else if (Math.abs(chosenTop - activeTop) > 18) preferredTopic = null;
       }
-      trackFill.style.height = percent + '%';
-      progressFill.style.width = percent + '%';
       const buttons = list.querySelectorAll('button');
       buttons.forEach((button, index) => {
         const isCurrent = index === active;
@@ -232,9 +158,14 @@
         if (isCurrent) button.setAttribute('aria-current', 'location');
         else button.removeAttribute('aria-current');
       });
-      count.textContent = (active + 1) + '/' + topics.length;
-      current.textContent = topics[active].label;
-      toggle.title = '현재: ' + topics[active].label + ' · 목차 열기';
+      // Keep the active label visible without moving the underlying page.
+      const activeButton = buttons[active];
+      if (activeButton && list.scrollHeight > list.clientHeight) {
+        const itemRect = activeButton.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+        if (itemRect.top < listRect.top) list.scrollTop -= listRect.top - itemRect.top;
+        else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
+      }
     }
 
     function refresh() {
@@ -242,17 +173,14 @@
         topics = [];
         list.replaceChildren();
         rail.hidden = true;
-        collapse();
         return;
       }
-      placeRail();
       const next = collectTopics();
       const longEnough = document.documentElement.scrollHeight > window.innerHeight * 1.55;
       if (next.length < 3 || !longEnough) {
         topics = [];
         list.replaceChildren();
         rail.hidden = true;
-        collapse();
         return;
       }
       const changed = next.length !== topics.length ||
@@ -271,27 +199,6 @@
       });
     }
 
-    toggle.addEventListener('click', () => {
-      expanded = !expanded;
-      rail.dataset.open = String(expanded);
-      toggle.setAttribute('aria-expanded', String(expanded));
-      toggle.setAttribute('aria-label', expanded ? '주제별 목차 닫기' : '주제별 목차 열기');
-      if (expanded) {
-        // Scroll only the guide list, not the underlying document.
-        const activeButton = list.querySelector('[aria-current="location"]');
-        if (activeButton) list.scrollTop = Math.max(0,
-          activeButton.offsetTop - list.offsetTop - list.clientHeight / 2);
-      }
-    });
-    document.addEventListener('pointerdown', event => {
-      if (expanded && !rail.contains(event.target)) collapse();
-    }, {passive: true});
-    rail.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && expanded) {
-        collapse();
-        toggle.focus();
-      }
-    });
     window.addEventListener('scroll', () => {
       if (scrollRaf) return;
       scrollRaf = window.requestAnimationFrame(() => {
@@ -300,7 +207,6 @@
       });
     }, {passive: true});
     window.addEventListener('resize', scheduleRefresh, {passive: true});
-    if (desktopPointer.addEventListener) desktopPointer.addEventListener('change', scheduleRefresh);
     window.addEventListener('pageshow', scheduleRefresh);
 
     // Observe only the existing containers that change on year, tier, or data load.

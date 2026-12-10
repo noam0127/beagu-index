@@ -42,40 +42,22 @@ assert.match(source, /document\.getElementById\('tc-region-map'\)/);
 assert.match(source, /requestAnimationFrame/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /aria-current/);
-assert.match(source, /aria-expanded/);
+assert.match(source, /document\.createElement\('nav'\)/);
+assert.match(source, /list\.scrollTop/);
+assert.doesNotMatch(source, /beagu-section-rail-(toggle|panel)|aria-expanded|guidePlacement|dataset\.wide|dataset\.open/);
 assert.match(source, /scrollIntoView/);
 assert.match(css, /position:fixed/);
-assert.match(css, /\.beagu-section-rail\[data-wide="true"\]/);
-assert.doesNotMatch(css, /@media \(min-width:1500px\)/);
-assert.match(css, /--beagu-guide-right/);
+assert.match(css, /position:fixed;right:max\(8px,env\(safe-area-inset-right\)\)/);
+assert.match(css, /background:transparent;box-shadow:none/);
+assert.match(css, /pointer-events:none/);
+assert.match(css, /cursor:pointer;pointer-events:auto/);
+assert.match(css, /font:500 11px/);
+assert.match(css, /font-size:10px/);
+assert.match(css, /\.beagu-section-rail-link\.is-active\{color:#17439e;font-weight:800/);
 assert.match(css, /@media \(max-width:600px\)/);
 assert.match(css, /focus-visible/);
 assert.match(css, /safe-area-inset-right/);
-// Desktop workspace widths are not the same as window.innerWidth.
-// Assert a 150px panel never overlays the current 1360px school or 1240px survey grid.
-const placementCode = source.slice(source.indexOf('  function guidePlacement('),
-  source.indexOf('\n  function init()'));
-assert.ok(placementCode.includes('function guidePlacement('));
-const place = vm.runInNewContext(placementCode + '\n;guidePlacement');
-for (const [view, gutter, mouse, expectedWide] of [
-  [390,0,false,false], [768,4,false,false],
-  [1100,52,true,false], [1280,52,true,false],
-  [1440,52,true,false], [1500,70,true,false],
-  [1536,88,true,false], [1600,180,true,false],
-  [1700,230,true,true], [1920,280,true,true],
-  [1920,280,false,false]
-]) {
-  const layout = place(view,gutter,mouse);
-  assert.equal(layout.wide,expectedWide,'gutter-dependent width '+view+'/'+gutter);
-  assert.ok(Number.isFinite(layout.right) && layout.right>=5);
-  const railWidth = layout.wide?150:view<=600?34:40;
-  if(gutter>=railWidth+(layout.wide?18:10)){
-    assert.ok(view-layout.right-railWidth >= view-gutter,
-      'rail must not overlap content at '+view+'/'+gutter);
-  }
-}
-assert.match(source,/contentFrame\.getBoundingClientRect\(\)\.right/);
-assert.match(source,/document\.querySelector\(page === 'school-report\.html'/);
+assert.doesNotMatch(css, /beagu-section-rail-(toggle|panel)|data-wide|data-open/);
 assert.match(source,/preferredTopic = item\.el/);
 assert.match(source,/tc-research-section/,'future research subject is optional');
 assert.match(source,/reportHeading/,'current school year label');
@@ -83,4 +65,4 @@ assert.doesNotMatch(source,/activeButton\?\.scrollIntoView/,'menu opening must n
 assert.ok(school.includes('beagu-wide-workspaces-v1.css'), 'current desktop layout retained');
 assert.ok(survey.includes('beagu-survey-desktop-v1.css'), 'current survey dashboard retained');
 
-console.log('DEV-0632 right-side section rail static, visibility and responsive checks passed');
+console.log('DEV-0632 transparent right-edge text guide static and visibility checks passed');
