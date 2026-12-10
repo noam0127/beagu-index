@@ -209,11 +209,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-mode'),'region');
     assert.equal(await page.locator('html').getAttribute('data-unified-school-feed'),'0');
-    await page.locator('#homeSchoolSearch').fill('전국');
+    await page.locator('#homeSchoolSearch').fill('대한민국');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national]'));
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').count(),1);
+    assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-card-title').innerText(),'대한민국');
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').evaluate(c=>getComputedStyle(c).borderTopColor),'rgb(147, 100, 215)');
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-motto').count(),0);
     await page.locator('#homeSchoolSearch').fill('강원');
