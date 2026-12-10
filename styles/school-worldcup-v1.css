@@ -1,0 +1,29 @@
+/* Scoped research-stage School World Cup UI. Not connected to production. */
+.beagu-worldcup-v1{--wc2-ink:#1d3146;--wc2-muted:#52687d;--wc2-line:#dce5ee;--wc2-blue:#245e9b;box-sizing:border-box;max-width:1040px;margin:0 auto;padding:clamp(12px,2.8vw,28px);color:var(--wc2-ink);background:#fff;border:1px solid var(--wc2-line);border-radius:18px;font-family:inherit;line-height:1.55}
+.beagu-worldcup-v1 *{box-sizing:border-box;min-width:0}
+.beagu-worldcup-v1 .wc2-top,.beagu-worldcup-v1 .wc2-round{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.beagu-worldcup-v1 .wc2-eyebrow{font-size:12px;font-weight:800;color:var(--wc2-blue)}
+.beagu-worldcup-v1 .wc2-total{font-size:12px;color:var(--wc2-muted);font-variant-numeric:tabular-nums}
+.beagu-worldcup-v1 .wc2-title{font-size:clamp(21px,3vw,31px);line-height:1.3;margin:10px 0 16px;letter-spacing:-.035em}
+.beagu-worldcup-v1 .wc2-title:focus{outline:2px solid var(--wc2-blue);outline-offset:4px}
+.beagu-worldcup-v1 .wc2-round-name{font-size:15px;color:var(--wc2-blue)}
+.beagu-worldcup-v1 .wc2-progress{display:block;width:100%;height:9px;margin:8px 0 16px;accent-color:var(--wc2-blue)}
+.beagu-worldcup-v1 .wc2-message{font-size:15px;font-weight:650;margin:12px 0 16px;overflow-wrap:anywhere}
+.beagu-worldcup-v1 .wc2-match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px);align-items:stretch}
+.beagu-worldcup-v1 .wc2-candidate,.beagu-worldcup-v1 .wc2-result{display:flex;flex-direction:column;gap:10px;border:1px solid var(--wc2-line);border-radius:14px;padding:clamp(10px,2.2vw,24px);background:#f8fafc;overflow-wrap:anywhere}
+.beagu-worldcup-v1 .wc2-result{max-width:620px;margin-inline:auto;background:#f5faf8}
+.beagu-worldcup-v1 .wc2-option{font-size:12px;color:var(--wc2-muted);font-weight:750}
+.beagu-worldcup-v1 .wc2-name{font-size:clamp(17px,2.2vw,24px);line-height:1.35;letter-spacing:-.025em;margin:0}
+.beagu-worldcup-v1 .wc2-traits{display:grid;grid-template-columns:1fr;gap:3px;margin:3px 0 10px;flex:1}
+.beagu-worldcup-v1 .wc2-trait-label{font-size:12px;font-weight:750;color:var(--wc2-muted)}
+.beagu-worldcup-v1 .wc2-trait-value{font-size:clamp(14px,1.6vw,16px);line-height:1.5;margin:0 0 11px;white-space:normal;overflow-wrap:anywhere}
+.beagu-worldcup-v1 .wc2-pick,.beagu-worldcup-v1 .wc2-action{font:inherit;font-size:14px;font-weight:750;min-height:48px;padding:10px 12px;border:1px solid var(--wc2-blue);border-radius:10px;background:var(--wc2-blue);color:#fff;cursor:pointer;transition:background .14s}
+.beagu-worldcup-v1 .wc2-pick{width:100%;margin-top:auto}
+.beagu-worldcup-v1 .wc2-action{max-width:100%}
+.beagu-worldcup-v1 button:disabled{cursor:wait;opacity:.55}
+.beagu-worldcup-v1 button:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+@media(hover:hover){.beagu-worldcup-v1 button:not(:disabled):hover{background:#174b83}.beagu-worldcup-v1 .wc2-candidate:focus-within{border-color:var(--wc2-blue)}}
+.beagu-worldcup-v1 .wc2-note{font-size:12px;color:var(--wc2-muted);margin:14px 0 0;overflow-wrap:anywhere}
+.beagu-worldcup-v1 .wc2-reward{color:#19704e;font-size:18px}
+@media(max-width:350px){.beagu-worldcup-v1 .wc2-match{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.beagu-worldcup-v1 button{transition:none}}
