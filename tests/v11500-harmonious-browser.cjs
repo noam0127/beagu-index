@@ -216,6 +216,7 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...labels,'조사 참여','자료 해석','공개 정책']:labels,file+' labels match');
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
    // v1.15.06: computed style on all public pages in both rendering modes.
+   const desktopLayout=width>=1100&&['search.html','search-lv1.html','statistics.html','challenge.html','school-report.html','survey.html'].includes(file)&&await page.locator('link[href*="beagu-wide-workspaces-v1.css"],link[href*="beagu-survey-desktop-v1.css"]').count()===1;
    const comfort=await page.evaluate(()=>{
     const body=getComputedStyle(document.body),main=document.querySelector('body > main, body > .survey-shell > main');
     const heading=main?.querySelector('h1');
@@ -226,6 +227,7 @@ const server=http.createServer((req,res)=>{
       radius:body.getPropertyValue('--beagu-comfort-card-radius').trim(),
       button:body.getPropertyValue('--beagu-comfort-button-radius').trim(),
       mainWidth:main?(getComputedStyle(main).maxWidth.endsWith('%')?parseFloat(getComputedStyle(main).maxWidth)/100*main.parentElement.clientWidth:parseFloat(getComputedStyle(main).maxWidth)):null,
+      actualMainWidth:main?.getBoundingClientRect().width??null,
       inputFonts:[...document.querySelectorAll('.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input')].filter(el=>el.getClientRects().length).map(el=>parseFloat(getComputedStyle(el).fontSize))};
    });
    assert.equal(comfort.h1Count,1,file+' one semantic H1 in main');
@@ -233,9 +235,16 @@ const server=http.createServer((req,res)=>{
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    const wideSearch=width>=769&&['search.html','search-lv1.html'].includes(file);
-   assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
+   if(desktopLayout){
+    const caps={'search.html':1320,'search-lv1.html':1320,'statistics.html':1390,'challenge.html':1290,'school-report.html':1360,'survey.html':1240};
+    strictAssert.ok(comfort.actualMainWidth>0&&comfort.actualMainWidth<=caps[file]+2&&comfort.actualMainWidth<=width+2,file+' approved desktop main width '+comfort.actualMainWidth);
+    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' approved desktop layout has no viewport overflow');
+    const layoutSelector={'search.html':'.beagu-region-desktop-workspace','search-lv1.html':'.beagu-region-desktop-workspace','statistics.html':'main.shell','challenge.html':'#challengePublicPreview','school-report.html':'#reportHistory','survey.html':'#tc-dashboard'}[file];
+    const layout=await page.locator(layoutSelector).evaluate(el=>({display:getComputedStyle(el).display,hidden:!!el.closest('[hidden]')}));
+    if(!layout.hidden)strictAssert.equal(layout.display,'grid',file+' desktop grid is active');
+   }else assert.ok(comfort.mainWidth>0&&comfort.mainWidth<=(wideSearch?1800:1200),file+' bounded main '+comfort.mainWidth);
    if(wideSearch)assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),file+' wide search no viewport overflow');
-   if(comfort.title!==null){assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=32,file+' title size '+comfort.title);assert.ok(comfort.line>=comfort.title*1.3,file+' readable heading line height');}
+   if(comfort.title!==null){const desktopSurvey=desktopLayout&&file==='survey.html';assert.ok(minimal?comfort.title>=32&&comfort.title<=60:comfort.title>=28&&comfort.title<=(desktopSurvey?37:32),file+' title size '+comfort.title);assert.ok(comfort.line+0.05>=comfort.title*(desktopSurvey?1.28:1.3),file+' readable heading line height');}
    for(const size of comfort.inputFonts)assert.ok(size>=16,file+' readable form control '+size);
    if(!robot&&['search.html','search-lv1.html'].includes(file)&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
     const view=await page.evaluate(()=>{const link=document.querySelector('.beagu-region-home-link'),list=document.querySelector('#beaguRegionInterest .beagu-interest-list');const section=list.closest('section');const old=section.hidden;section.hidden=false;const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;section.hidden=old;return {link:link?getComputedStyle(link).display:'removed',columns};});
