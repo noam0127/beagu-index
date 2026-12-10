@@ -78,6 +78,13 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ // #683: reverse only the exact reviewed cache-key edits for the existing honor UI and CSS.
+ // Retain duplicate rejection and every subsequent historical exact-byte check.
+ if(h.includes('js/beagu-honor-ui-v12311.js?v=20261210-sprout"'))h=reverseExact(h,[
+  ['js/beagu-honor-ui-v12311.js?v=20261210-sprout"','js/beagu-honor-ui-v12311.js?v=hp20261207recovery"'],
+  ['styles/beagu-honor-v12311.css?v=20261210-sprout"','styles/beagu-honor-v12311.css?v='+(game?'12311':'1280401-medal')+'"']
+ ]);
+
  // Exact reviewed home trophy CTA stylesheet cache revision; retain all prior byte comparisons.
  if(!game&&compare(v,'v1.34.11.01')>=0&&h.includes('styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"'))h=reverseExact(h,[['styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1"','styles/beagu-game-medals-v12304.css?v=12312-r7"']]);
  // Reviewed #601 home address-card cache key; restore the exact previous token before the trophy contract.
