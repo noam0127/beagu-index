@@ -384,8 +384,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
  body.beagu-page-report #yearGrid .year-card[aria-selected=true]{padding:9px}
 }
 </style>
-<link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary1">
-<script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary1"></script>
+<link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
+<script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -1564,6 +1564,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       button.setAttribute('aria-label','Lv.'+level+(locked?' 잠금 · 참여코드로 레벨업':' 열람'));
       const icon=button.querySelector('.tier-lock-icon');if(icon)icon.hidden=!locked;
     }
+    window.BeaguRotary?.attachButtons($('tierSelector'),{kind:'level'});
     $('tierCodePanel').hidden=true;
     const counselor=counselorAllowed(),aiJump=$('reportDetailJumps').querySelector('a[href="#schoolAiTools"]');
     aiJump.dataset.locked=String(!counselor);aiJump.textContent=counselor?'AI 상담':'🔒 AI 상담';

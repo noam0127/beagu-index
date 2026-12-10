@@ -1,7 +1,9 @@
 // Existing Playwright dependency, no additional workflow or server.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 const js=fs.readFileSync(new URL('../js/beagu-rotary-picker-v1.js',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('../styles/beagu-rotary-picker-v1.css',import.meta.url),'utf8');
 const browser=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
@@ -62,3 +64,50 @@ try {
   }finally{await context.close()}
  }
 }finally{await browser.close()}
+
+// Actual level-guide HTML and styles in WebKit. No external requests, no
+// real session, and no mock claim of native iPhone hardware gesture testing.
+const root=fileURLToPath(new URL('../',import.meta.url));
+const fixtureOrigin='https://rotary-fixture.invalid';
+const webkitBrowser=await webkit.launch({headless:true});
+try{
+ for(const width of [390,1280]){
+  const touch=width===390;
+  const context=await webkitBrowser.newContext({viewport:{width,height:844},hasTouch:touch,isMobile:touch});
+  try{
+   await context.route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.origin!==fixtureOrigin)return route.abort();
+    const name=u.pathname.slice(1);
+    const allowed=name==='levels.html'||/^styles\/[a-z0-9._-]+\.css$/i.test(name)||['js/beagu-level-guide-v1.js','js/beagu-rotary-picker-v1.js'].includes(name);
+    if(!allowed||!fs.existsSync(path.join(root,name)))return route.fulfill({status:204,body:''});
+    return route.fulfill({path:path.join(root,name),contentType:name.endsWith('.css')?'text/css':name.endsWith('.js')?'application/javascript':'text/html'});
+   });
+   const page=await context.newPage();
+   await page.goto(fixtureOrigin+'/levels.html',{waitUntil:'domcontentloaded'});
+   const shell=page.locator('.beagu-rotary-shell[data-rotary-kind="level"]');
+   await shell.waitFor({state:'visible'});
+   const cards=page.locator('.beagu-level-guide-card');
+   assert.equal(await cards.count(),3);
+   assert.equal(await cards.filter({hasText:'둘러보기'}).isVisible(),true);
+   await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='2';window.dispatchEvent(new Event('beagu:level-state-updated'));});
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"]').isVisible(),true);
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),false);
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"] .beagu-level-guide-action').getAttribute('href'),'challenge.html');
+   if(touch){
+    await shell.locator('[data-rotary-value="0"]').tap();
+   }else{
+    await shell.locator('.beagu-rotary-arrow').last().click();
+   }
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),true);
+   assert.equal(await page.locator('#beaguLevelState').getAttribute('data-level'),'2');
+   assert.equal(await page.locator('#levelGuideCurrent').innerText(),'현재 Lv.2');
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"] .beagu-level-guide-action').getAttribute('href'),'search.html');
+   await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='1';window.dispatchEvent(new Event('beagu:level-state-updated'));});
+   assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),true,'manual selection survives verified-state update');
+   assert.equal(await page.locator('#levelGuideCurrent').innerText(),'현재 Lv.1');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   console.log('rotary actual level-guide WebKit fixture',width);
+  }finally{await context.close()}
+ }
+}finally{await webkitBrowser.close()}

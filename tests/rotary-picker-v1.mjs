@@ -20,6 +20,8 @@ for(const name of ['school-report.html','survey.html','levels.html','statistics.
  assert.equal((html.match(/beagu-rotary-picker-v1\.css/g)||[]).length,1);
 }
 assert.match(fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8'),/BeaguRotary\?\.clearButtons/);
+assert.match(fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8'),/BeaguRotary\?\.attachButtons\(\$\('tierSelector'\),\{kind:'level'\}\)/);
+assert.match(css,/rotateY\(27deg\) scaleX\(\.92\)/);
 console.log('rotary picker structural and circular-position checks passed');
 
 // Run actual shared picker code in a minimal event/DOM model, not a browser.

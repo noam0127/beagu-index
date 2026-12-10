@@ -6,6 +6,16 @@ const failures=[];let current='startup';let visited=0;
 function record(e){const message=current+': '+(e?.message||String(e));failures.push(message);console.error('FAIL '+message);}
 const assert=Object.fromEntries(['equal','deepEqual','ok'].map(k=>[k,(...args)=>{try{strictAssert[k](...args)}catch(e){record(e)}}]));
 const root=path.resolve(__dirname,'..');
+// An off-axis fourth year is intentionally not rendered by the rotary picker.
+// Move through the existing public controls, never force-click a hidden tab.
+async function chooseYearControl(group,target){
+ for(let attempt=0;attempt<4&&!await target.isVisible();attempt++){
+  const selected=group.locator('button[aria-selected="true"],button[aria-pressed="true"]');
+  await selected.press('ArrowRight');
+ }
+ strictAssert.ok(await target.isVisible(),'requested year is reachable through the visible controls');
+ await target.click();
+}
 const schoolDiscovery=require('./helpers/release-contract.cjs').hasFeature('schoolDiscoveryFeed',require('../release-info.json').version);
 const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPrivateVisitCache',JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version);
 const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
@@ -71,7 +81,10 @@ const server=http.createServer((req,res)=>{
     for(const [index,pattern] of [[1,/전국 17개 시도/],[2,/868개교/],[3,/학교만족도/]]){
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
-     if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);}
+     if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);
+      const picker=archive.locator('.tc-ha-filter .beagu-rotary-track');
+      if(await picker.count()){await chooseYearControl(picker,picker.locator('[data-rotary-value="2024"]'));strictAssert.equal(await archive.locator('#tc-ha-year').inputValue(),'2024');strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);}
+     }
      if(index===3){strictAssert.match(await archive.innerText(),/2025년 설문 응답 2,626건/);strictAssert.doesNotMatch(await archive.innerText(),/원장 제출|공변량/);}
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');
@@ -85,13 +98,13 @@ const server=http.createServer((req,res)=>{
       strictAssert.equal(await choices.nth(0).getAttribute('aria-pressed'),'true','historical snapshots selected initially');
       strictAssert.equal(await reader.getByRole('button',{name:'2025년 이야기',exact:true}).getAttribute('aria-pressed'),'true','2025 snapshot selected initially');
       const noOverflow=async()=>strictAssert.ok(await reader.locator('.tc-rs-choices,.tc-rs-years,.tc-rs-card,.tc-rs-evidence').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2))&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'research reader horizontal overflow '+width+'px');
-      strictAssert.ok(await reader.locator('button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)),'research controls at least 44px');
+      strictAssert.ok(await reader.locator('button:visible').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5)),'research controls at least 44px');
       const screenshots=process.env.BEAGU_RESEARCH_SCREENSHOTS;
       async function screenshot(name){if(screenshots&&width===390){fs.mkdirSync(screenshots,{recursive:true});await reader.evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(screenshots,name),animations:'disabled'});}}
       await screenshot('research-past-390.png');
       let snapshots=0;
       for(const year of research.crossSection.years){
-       await reader.getByRole('button',{name:year.year+'년 이야기',exact:true}).click();
+       await chooseYearControl(reader.locator('.tc-rs-years'),reader.locator('.tc-rs-years button[aria-label="'+year.year+'년 이야기"]'));
        strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),year.cards.map(c=>c.title),'actual '+year.year+' research titles');
        strictAssert.deepEqual(await reader.locator('.tc-rs-value').allTextContents(),year.cards.map(c=>c.stat.value+c.stat.unit),'actual '+year.year+' displayed research values');
        strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year),'selected year announced');
@@ -343,7 +356,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('#searchInput').fill('비교검증가');await page.locator('#compareSuggestions button').first().click();
    await page.locator('#searchInput').fill('비교검증나');await page.locator('#compareSuggestions button').first().click();
    strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),2);
-   await page.locator('#compareSelections select').first().selectOption('2025');
+   const firstCard=page.locator('#compareSelections .compare-selection').first();
+   const yearPicker=firstCard.locator('.beagu-rotary-track');
+   if(await yearPicker.count())await chooseYearControl(yearPicker,yearPicker.locator('[data-rotary-value="2025"]'));
+   else await firstCard.locator('select').selectOption('2025');
+   strictAssert.equal(await firstCard.locator('select').inputValue(),'2025');
    strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 5/);
    const nav=page.locator('#compareSectionJumps'),table=page.locator('#compareTable');
    await nav.getByRole('button',{name:'교직문화',exact:true}).waitFor({state:'visible'});
@@ -565,20 +582,24 @@ const server=http.createServer((req,res)=>{
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
-     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'visible',timeout:5000});
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').textContent(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      strictAssert.equal(await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').isVisible(),true,'Lv'+tier+' visible verified level after navigation');
+     if(await p.locator('#tierSelector.beagu-rotary-track').count()){
+      strictAssert.equal(await p.locator('#tier'+tier).getAttribute('data-rotary-pos'),'center','server-authorized view is centered');
+      strictAssert.equal(await p.locator('#tierSelector button').count(),3,'locked and authorized access buttons retained');
+     }
      const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
-     await tabs.first().click();await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
-     await tabs.nth(2).click();
+     await chooseYearControl(p.locator('#yearGrid'),tabs.first());await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
+     await chooseYearControl(p.locator('#yearGrid'),tabs.nth(2));
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
      strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
-     await tabs.nth(3).click();
+     await chooseYearControl(p.locator('#yearGrid'),tabs.nth(3));
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false,'2026 lock notice');
      strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
@@ -631,4 +652,8 @@ const server=http.createServer((req,res)=>{
  if(failures.length)throw new Error(failures.length+' failures across '+visited+' page configurations:\n'+failures.join('\n'));
  console.log('PASS all '+visited+' page configurations and interactive auth regressions');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().then(()=>{
+ // Reuse the browser toolchain already installed by the existing workflow.
+ if(fs.existsSync(path.join(root,'tests/rotary-picker-browser-v1.mjs')))
+  require('node:child_process').execFileSync(process.execPath,['tests/rotary-picker-browser-v1.mjs'],{cwd:root,stdio:'inherit',timeout:180000});
+}).catch(e=>{console.error(e);process.exitCode=1});

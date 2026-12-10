@@ -60,6 +60,8 @@ const git=(...args)=>execFileSync('git',args,{cwd:tmp,encoding:'utf8',stdio:['ig
 const put=(p,v)=>{fs.mkdirSync(path.dirname(path.join(tmp,p)),{recursive:true});fs.writeFileSync(path.join(tmp,p),v);};
 const commit=message=>{git('add','.');git('commit','-qm',message);return git('rev-parse','HEAD');};
 const originalCandidate=process.env.CANDIDATE_SHA;
+if(fs.existsSync(path.join(__dirname,'rotary-picker-v1.mjs')))
+ execFileSync(process.execPath,[path.join(__dirname,'rotary-picker-v1.mjs')],{stdio:'inherit',timeout:30000});
 try{
  delete process.env.CANDIDATE_SHA;
  git('init','-q');git('config','user.email','fixture@example.invalid');git('config','user.name','CI fixture');git('config','commit.gpgsign','false');
