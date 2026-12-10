@@ -13,7 +13,7 @@ function createPublicMetricIndex(directory,basics,history,admin) {
   const schools=new Map(),facts=new Map(),past=new Map(),address=new Map();
   // A partial address snapshot is independent of education-office names. Never infer a district from an office.
   if(admin!==null){
-    if(admin?.schema_version!==1||admin.source!=="public.schools.address"||admin.source_year!==2026||!["PILOT_PARTIAL","NATIONAL_VERIFIED"].includes(admin.scope)||typeof admin.retrieved_at!=="string"||!Array.isArray(admin.groups))throw Error("INVALID_ADMIN_SNAPSHOT");
+    if(admin?.schema_version!==1||admin.source!=="public.schools.address"||admin.source_year!==2026||!["PILOT_PARTIAL","NATIONAL_VERIFIED"].includes(admin.scope)||typeof admin.retrieved_at!=="string"||!Number.isFinite(Date.parse(admin.retrieved_at))||typeof directory.generated_at!=="string"||admin.directory_generated_at!==directory.generated_at||!Array.isArray(admin.groups))throw Error("INVALID_ADMIN_SNAPSHOT");
     for(const g of admin.groups){
       if(!Array.isArray(g)||g.length!==3||typeof g[0]!=="string"||!g[0].trim()||typeof g[1]!=="string"||!g[1].trim()||!Array.isArray(g[2]))throw Error("INVALID_ADMIN_GROUP");
       for(const id of g[2]){
@@ -31,6 +31,9 @@ function createPublicMetricIndex(directory,basics,history,admin) {
     const sourceOffice=typeof office==="string"&&office.trim()?office.trim():null,a=address.get(id);
     schools.set(id,Object.freeze({id,name,province:typeof province==="string"&&province.trim()?province.trim():null,office:legalOffice(sourceOffice),sourceOffice,adminProvince:a?.province??null,district:a?.district??null}));
   }
+  // Address mapping is tied to the precise directory edition, not merely its year.
+  for(const id of address.keys())if(!schools.has(id))throw Error("INVALID_ADMIN_ORPHAN_ID");
+  const directoryAt=directory.generated_at??null,addressAt=admin?.retrieved_at??null,addressScope=admin?.scope??null;
   for(const row of basics.rows){
     if(!Array.isArray(row)||row.length!==5)throw Error("INVALID_BASICS_ROW");
     const [id,n,t,m,s]=row;
@@ -72,8 +75,8 @@ function createPublicMetricIndex(directory,basics,history,admin) {
       total++;g.total++;
       if(v!==null){valid++;sum+=v;g.valid++;g.sum+=v;}
     }
-    const rows=Array.from(groups.values(),g=>({key:g.key,label:g.label,total:g.total,valid:g.valid,mean:g.valid?g.sum/g.valid:null})).sort((a,b)=>a.label.localeCompare(b.label,"ko")||String(a.key).localeCompare(String(b.key)));
-    return {metric,year,kind,unit:metrics[metric],total,valid,mean:valid?sum/valid:null,rows,method:"EQUAL_SCHOOL_WEIGHT",geography_basis:isAdmin?"PUBLIC_ADDRESS_SNAPSHOT":"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directory.generated_at??null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY",address_at:isAdmin?admin.retrieved_at:null,address_scope:isAdmin?admin.scope:null,address_mapped:isAdmin?mappedCount:null,address_excluded:isAdmin?schools.size-mappedCount:null};
+    const rows=Array.from(groups.values(),g=>({key:g.key,label:g.label,total:g.total,valid:g.valid,without_value:g.total-g.valid,mean:g.valid?g.sum/g.valid:null})).sort((a,b)=>a.label.localeCompare(b.label,"ko")||String(a.key).localeCompare(String(b.key)));
+    return {metric,year,kind,unit:metrics[metric],total,valid,without_value:total-valid,mean:valid?sum/valid:null,rows,method:"EQUAL_SCHOOL_WEIGHT",geography_basis:isAdmin?"PUBLIC_ADDRESS_SNAPSHOT":"PUBLIC_DIRECTORY_SNAPSHOT",directory_at:directoryAt,metric_source_year:2026,metric_source_as_of:null,historical_geography_verified:false,teacher_basis:"CERTIFIED_TEACHERS_ONLY",address_at:isAdmin?addressAt:null,address_scope:isAdmin?addressScope:null,address_mapped:isAdmin?mappedCount:null,address_excluded:isAdmin?schools.size-mappedCount:null};
   }
   return Object.freeze({value,list,school:id=>schools.get(id)??null,metrics,adminAvailable:admin!==null&&mappedCount>0});
 }

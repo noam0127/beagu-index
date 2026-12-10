@@ -141,6 +141,7 @@
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
   if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
   body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isParty?'검증 관할 학교 ':isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
+  if(!isParty)body.append(node('p','자료 없음 '+data.without_value+'교 · 값 기준연도 '+data.metric_source_year+'년 · 정확한 공시 기준일 '+(data.metric_source_as_of||'미확인'),'metric-note'));
   if(isParty)body.append(node('p','관할 확인 시범 · 전국 전체 자료가 아닙니다. 정당·선거구 확인 기준 '+data.as_of+' · 확인 정당 직위 '+data.verified_party_seats+'석 · 소속 미확인 '+data.unknown_affiliation+'석 · 관할 미확인 '+data.missing_boundary+'석 · 중복 학교 포함 '+data.overlap_school_memberships+'회 제거. 인물·정당의 평가, 순위 또는 인과관계가 아닙니다.','metric-note'));
   const controls=node('div',undefined,'metric-controls'),q=node('input');q.type='search';q.value=query;q.placeholder=scope.level==='school'?'학교명':'기관명';
   const s=choice([['name','이름순'],['asc','낮은 값순'],['desc','높은 값순']],sort);
@@ -154,7 +155,7 @@
    const name=next?button(row.label,()=>draw(i,id,metric,year,next)):scope.level==='school'&&idOK(row.key)?node('a',row.label):node('span',row.label);
    if(name.tagName==='A')name.href='school-report.html?school_id='+encodeURIComponent(row.key)+'&year='+year;
    if(row.key===id)name.setAttribute('aria-current','true');
-   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'),'metric-value'));list.append(li);
+   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(!isParty?' · 결측 '+row.without_value+'교':'')),'metric-value'));list.append(li);
   }
   if(!data.rows.length)body.append(node('p',isParty&&!query?'검증된 관할 자료 없음':'검색 결과 없음','metric-note'));
   body.append(list);
