@@ -42,10 +42,17 @@ body.beagu-ui-page .beagu-region-explore .beagu-sort-level-prompt a{color:#2458d
 
 
 /* Compact regional headline and official motto: one link, feature first. */
-.beagu-region-explore>.beagu-education-motto{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:0;width:100%;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:6px;background:var(--court-subtle,transparent);color:var(--court-accent,var(--beagu-brand,#2458d3));font-family:inherit;font-size:14px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none}
+.beagu-region-explore>.beagu-education-motto{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:0;width:100%;min-height:44px;margin:0;padding:4px 8px;border:0;border-radius:6px;background:var(--court-subtle,transparent);color:var(--court-accent,var(--beagu-brand,#2458d3));font-family:inherit;font-size:14px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:rgba(36,88,211,.14)}
 .beagu-education-motto>.beagu-region-feature{display:block;font-weight:700;color:inherit}
 .beagu-education-motto>.beagu-region-feature::after{content:' ›';font-size:1.1em}
 .beagu-education-motto>.beagu-region-motto{display:block;font-size:12px;font-weight:500;color:var(--court-muted,#52657a)}
-.beagu-education-motto:hover>.beagu-region-feature{text-decoration:underline;text-underline-offset:2px}
+/* Highlight the complete native link, without changing its dimensions. */
+@media(hover:hover) and (pointer:fine){
+ .beagu-region-explore>.beagu-education-motto:hover{background:#e1ebfc;background:color-mix(in srgb,var(--court-subtle,#f1f5fb) 88%,var(--court-accent,#2458d3));outline:1px solid #a6c0ec;outline-offset:-1px}
+ .beagu-education-motto:hover>.beagu-region-feature{text-decoration:underline;text-underline-offset:2px}
+}
+.beagu-region-explore>.beagu-education-motto:active{background:#e1ebfc;background:color-mix(in srgb,var(--court-subtle,#f1f5fb) 82%,var(--court-accent,#2458d3))}
+.beagu-region-explore>.beagu-education-motto:focus-visible{outline:3px solid #3979cd;outline-offset:2px}
+.beagu-education-motto:focus-visible>.beagu-region-feature{text-decoration:underline;text-underline-offset:2px}
 .beagu-education-motto[hidden]{display:none!important}
-@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:LinkText}.beagu-education-motto>.beagu-region-motto{color:CanvasText}}
+@media(forced-colors:active){.beagu-region-explore>.beagu-education-motto{background:Canvas;color:LinkText}.beagu-education-motto>.beagu-region-motto{color:CanvasText}.beagu-region-explore>.beagu-education-motto:is(:hover,:focus-visible,:active){outline-color:Highlight}}
