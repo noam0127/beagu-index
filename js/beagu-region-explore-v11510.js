@@ -108,78 +108,25 @@ const OFFICE_MOTTOS=Object.freeze({
   ]
 });
 // Current superintendent roster verified 2026-12-10: https://www.kgea.kr/page/gov/sub1_3.php
-// Rank-only reviewed snapshot: 2026 approved edited school percentiles, equal school weights.
-// No average, individual school score or respondent information is included. See DEV-0623.
-const REGION_RANK_AS_OF='2026-12-10';
+// DEV-0623: names only; no regional rank or survey-derived data.
 const REGION_LEADERS=Object.freeze({
-  "서울": [
-    "정근식",
-    2
-  ],
-  "부산": [
-    "김석준",
-    7
-  ],
-  "대구": [
-    "강은희",
-    1
-  ],
-  "인천": [
-    "도성훈",
-    4
-  ],
-  "광주": [
-    "김대중",
-    17
-  ],
-  "대전": [
-    "오석진",
-    15
-  ],
-  "울산": [
-    "조용식",
-    3
-  ],
-  "세종": [
-    "강미애",
-    16
-  ],
-  "경기": [
-    "안민석",
-    9
-  ],
-  "강원": [
-    "강삼영",
-    12
-  ],
-  "충북": [
-    "윤건영",
-    6
-  ],
-  "충남": [
-    "이병도",
-    13
-  ],
-  "전북": [
-    "천호성",
-    14
-  ],
-  "전남": [
-    "김대중",
-    5
-  ],
-  "경북": [
-    "임종식",
-    8
-  ],
-  "경남": [
-    "권순기",
-    10
-  ],
-  "제주": [
-    "고의숙",
-    11
-  ]
+  "서울": "정근식",
+  "부산": "김석준",
+  "대구": "강은희",
+  "인천": "도성훈",
+  "광주": "김대중",
+  "대전": "오석진",
+  "울산": "조용식",
+  "세종": "강미애",
+  "경기": "안민석",
+  "강원": "강삼영",
+  "충북": "윤건영",
+  "충남": "이병도",
+  "전북": "천호성",
+  "전남": "김대중",
+  "경북": "임종식",
+  "경남": "권순기",
+  "제주": "고의숙"
 });
 function syncMotto(){
   const region=$('regionSelect'),panel=$('regionPanel');
@@ -199,14 +146,13 @@ function syncMotto(){
     const leader=REGION_LEADERS[key];
     const motto=make('span','beagu-region-motto',record[1]);
     if(leader){
-      const meta=make('span','beagu-region-meta',leader[0]+' 교육감 · 2026 전국 '+leader[1]+'위');
-      meta.title=REGION_RANK_AS_OF+' 기준 · 17개 조사 지역 · 2026 배구지수 참여 학교의 승인 백분위 평균 순위 (교육감 개인 평가 아님)';
+      const meta=make('span','beagu-region-meta',leader+' 교육감');
       banner.replaceChildren(feature,motto,meta);
     }else{
       banner.replaceChildren(feature,motto);
     }
     banner.href='survey.html?region='+encodeURIComponent(key)+'#tc-region-stories';
-    banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기 · 지역 순위 '+REGION_RANK_AS_OF+' 기준, 참여 학교 백분위의 평균 순위이며 교육감 개인 평가가 아닙니다.';
+    banner.title='참여통계 설문 응답 기반 · '+key+'의 교직문화 특징 살펴보기';
     banner.dataset.region=key;
     const pending=window.BeaguRegionalStories?.headline(key);
     if(pending)void pending.then(text=>{
