@@ -419,10 +419,20 @@ for(const goal of [
  f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
  assert.equal(f.live.querySelectorAll('.honor-next-medal-cta').length,1,'BFCache rebuild has one CTA');
 }
-{
- const f=publicHonorFixture({hall:true});await honorTick();
- assert.equal(f.ui.publicParticipation('A000001').count,4);
- assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'no duplicate survey CTA for 2026 participant/gold');
+// 2026 participation always suppresses promotion, even if it is the school's ONLY year.
+for(const historicalCount of [0,1,2,3]){
+ const historical={2023:historicalCount>=1?['A000001']:[],2024:historicalCount>=2?['A000001']:[],2025:historicalCount>=3?['A000001']:[]};
+ const f=publicHonorFixture({hall:true,responses:{history:honorResponse({schoolIdsByYear:historical}),manual:honorResponse([{participation2026:publicManualFixture}])}});
+ await honorTick();
+ const participation=f.ui.publicParticipation('A000001');
+ assert.equal(participation.complete,true);
+ assert.equal(participation.count,historicalCount+1);
+ assert.ok(participation.years.includes(2026));
+ assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'2026 participant must never see promotion: historical '+historicalCount);
+ assert.equal(f.live.querySelectorAll('.honor-next-medal-cta').length,0);
+ assert.equal(f.count('history'),1);assert.equal(f.count('manual'),1,'no extra network reads for 2026 participant');
+ f.emit('pagehide');f.emit('pageshow',{persisted:true});await honorTick();
+ assert.equal(f.live.querySelector('.honor-next-medal-cta'),null,'no reappearance after BFCache restore');
 }
 {
  const f=publicHonorFixture({hall:true,responses:{manual:new Error('public participation certificate unavailable')}});
