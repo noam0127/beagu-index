@@ -20,6 +20,8 @@ CREATE TABLE beagu_private.worldcup_types_v1 (
   culture text NOT NULL CHECK (char_length(btrim(culture)) BETWEEN 1 AND 160),
   work text CHECK (work IS NULL OR char_length(btrim(work)) BETWEEN 1 AND 160),
   life text CHECK (life IS NULL OR char_length(btrim(life)) BETWEEN 1 AND 160),
+  strength_codes text[] CHECK (strength_codes IS NULL OR (cardinality(strength_codes) BETWEEN 1 AND 3 AND array_ndims(strength_codes)=1 AND array_lower(strength_codes,1)=1 AND array_position(strength_codes,NULL) IS NULL AND strength_codes <@ ARRAY['teacher_autonomy','collegial_support','fair_work','low_admin','small_classes','parent_support','rights_support','comfortable_facilities','good_equipment','convenient_commute','predictable_hours','rest_space']::text[])),
+  concern_codes text[] CHECK (concern_codes IS NULL OR (cardinality(concern_codes) BETWEEN 1 AND 3 AND array_ndims(concern_codes)=1 AND array_lower(concern_codes,1)=1 AND array_position(concern_codes,NULL) IS NULL AND concern_codes <@ ARRAY['rat_sightings','snake_sightings','water_leaks','aging_facilities','pest_problems','heavy_admin','heavy_parent_complaints','large_classes','long_commute','poor_rights_support','heavy_student_guidance','unfair_work','poor_rest_space','limited_equipment','poor_heating_cooling','staff_conflict']::text[])),
   PRIMARY KEY (version,type_id)
 );
 

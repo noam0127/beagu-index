@@ -27,3 +27,12 @@
 .beagu-worldcup-v1 .wc2-reward{color:#19704e;font-size:18px}
 @media(max-width:350px){.beagu-worldcup-v1 .wc2-match{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.beagu-worldcup-v1 button{transition:none}}
+
+.beagu-worldcup-v1 .wc2-tradeoffs{display:grid;gap:8px}
+.beagu-worldcup-v1 .wc2-tradeoff-group{border:1px solid var(--wc2-line);border-radius:10px;background:#fff;padding:10px;overflow-wrap:anywhere}
+.beagu-worldcup-v1 .wc2-tradeoff-heading{margin:0 0 5px;font-size:14px;font-weight:800}
+.beagu-worldcup-v1 .wc2-tradeoff-good .wc2-tradeoff-heading{color:#19704e}
+.beagu-worldcup-v1 .wc2-tradeoff-bad .wc2-tradeoff-heading{color:#a22f32}
+.beagu-worldcup-v1 .wc2-tradeoff-list{margin:0;padding-inline-start:17px;font-size:clamp(13px,1.5vw,15px);line-height:1.5}
+.beagu-worldcup-v1 .wc2-tradeoff-list li+li{margin-top:4px}
+.beagu-worldcup-v1 .wc2-tradeoff-missing{margin:0;color:var(--wc2-muted);font-size:12px}

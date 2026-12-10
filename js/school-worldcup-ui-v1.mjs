@@ -8,6 +8,8 @@
 // Only pass approved, non-identifying type summaries; never send member school IDs,
 // raw free text, or private school metrics to this renderer.
 
+import { readTradeoffs, tradeoffLabels } from "../lib/school-worldcup-tradeoffs-v1.mjs";
+
 function parseWorldCupView(raw){
   const bad=()=>{throw Error("INVALID_WORLD_CUP_VIEW")};
   const key=x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(x);
@@ -16,7 +18,7 @@ function parseWorldCupView(raw){
     if(!x||!key(x.id)||!label(x.name,48)||!label(x.culture,160))bad();
     const out={id:x.id,name:x.name.trim(),culture:x.culture.trim()};
     for(const k of ["work","life"]){if(x[k]===null||x[k]===undefined||x[k]==="")out[k]=null;else{if(!label(x[k],160))bad();out[k]=x[k].trim()}}
-    return Object.freeze(out);
+    return Object.freeze({...out,...readTradeoffs(x,bad)});
   };
   if(!raw||typeof raw!=="object")bad();
   if(raw.status==="unavailable")return Object.freeze({status:"unavailable"});
@@ -79,6 +81,18 @@ function mountSchoolWorldCup(root,transport){
     }
     return list;
   }
+  function tradeoffList(c){
+    const block=node("div","wc2-tradeoffs");
+    for(const [field,title,kind] of [["strengthCodes","좋은 점","good"],["concernCodes","나쁜 점","bad"]]){
+      const section=node("div","wc2-tradeoff-group wc2-tradeoff-"+kind);
+      section.append(node("h4","wc2-tradeoff-heading",title));
+      const labels=tradeoffLabels(c,field);
+      if(!labels.length)section.append(node("p","wc2-tradeoff-missing","확인된 자료 없음"));
+      else{const list=node("ul","wc2-tradeoff-list");for(const label of labels)list.append(node("li","",label));section.append(list)}
+      block.append(section);
+    }
+    return block;
+  }
   function render(focus=false){
     if(destroyed)return;
     const section=node("section","beagu-worldcup-v1");
@@ -116,15 +130,15 @@ function mountSchoolWorldCup(root,transport){
       const grid=node("div","wc2-match");
       shown.cards.forEach((c,i)=>{
         const item=node("article","wc2-candidate");
-        item.append(node("span","wc2-option",i===0?"선택 A":"선택 B"),node("h3","wc2-name",c.name),traitList(c));
+        item.append(node("span","wc2-option",i===0?"선택 A":"선택 B"),node("h3","wc2-name",c.name),tradeoffList(c),traitList(c));
         const b=btn("이 유형 선택",()=>choose(c.id,shown,shownAccess),"wc2-pick");
         b.setAttribute("aria-label",c.name+" 유형 선택");item.append(b);grid.append(item);
       });
-      section.append(grid);
+      section.append(grid,node("p","wc2-note","좋은 점과 나쁜 점은 검증된 유형 단위 요약입니다. 소속 학교마다 차이가 있을 수 있습니다."));
     }else if(phase==="complete"&&view?.status==="complete"){
       const v=view;title.textContent="내가 꿈꾸는 학교 유형";
       const result=node("div","wc2-result");
-      result.append(node("span","wc2-option","🏆 최종 선택"),node("h3","wc2-name",v.winner.name),traitList(v.winner));
+      result.append(node("span","wc2-option","🏆 최종 선택"),node("h3","wc2-name",v.winner.name),tradeoffList(v.winner),traitList(v.winner));
       if(v.rewardStatus==="awarded"){
         message.textContent=v.awardedSchools.toLocaleString("ko-KR")+"개 학교에 트로피가 지급되었습니다.";
         result.append(node("strong","wc2-reward","학교마다 🏆 +1"));

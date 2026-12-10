@@ -10,7 +10,7 @@ async function runActionTests(){
   const session={access_level:2,expires_at:"2099-01-01T00:00:00Z",identity_visitor_id:"PRIVATE"};
   const body={action:"school_worldcup_open"};
   const req=(b=body,s=session,t=token)=>({body:b,verifiedSession:s,sessionToken:t});
-  const card=id=>({id,name:"합성 유형",culture:"합성 문화",work:null,life:null,schoolIds:["PRIVATE"],rawAnswer:"PRIVATE"});
+  const card=id=>({id,name:"합성 유형",culture:"합성 문화",work:null,life:null,strengthCodes:["teacher_autonomy"],concernCodes:["water_leaks"],schoolIds:["PRIVATE"],rawAnswer:"PRIVATE"});
   const v={status:"playing",catalogStatus:"approved",catalogSize:64,gameId:"game-1",snapshotVersion:"v1",completedMatches:0,cards:[card("a"),card("b")],ownerKey:"PRIVATE"};
   let enabled=false,calls=[],hashes=[],answer=v,throwCode=null;
   const service={open:async d=>{calls.push(["open",d]);if(throwCode)throw Error(throwCode);return answer},choose:async(d,p)=>{calls.push(["choose",d,p]);if(throwCode)throw Error(throwCode);return answer}};
@@ -23,6 +23,8 @@ async function runActionTests(){
   for(const expires_at of ["bad","2000-01-01T00:00:00Z"])eq((await h.handle(req(body,{...session,expires_at}))).status,401,"expired");
   eq((await h.handle(req({...body,ownerKey:"bad"}))).status,400,"no client identity");eq(calls.length,0,"no invalid transaction");eq(hashes.length,0,"no invalid hashing");
   const r=await h.handle(req());eq(r.status,200,"authorized");eq(calls[0],["open",hash],"digest only");ok(!JSON.stringify(r).includes("PRIVATE"),"projection");eq(r.body.cards.map(c=>c.id),["a","b"],"cards");
+  eq(r.body.cards[0].concernCodes,["water_leaks"],"tradeoff projection");
+  answer={...v,cards:[{...card("a"),concernCodes:["PRIVATE"]},card("b")]};eq((await h.handle(req())).status,503,"unapproved code rejected");answer=v;
   eq((await h.handle(req(body,{...session,access_level:"2"}))).status,200,"numeric string");
   const p={action:"school_worldcup_choose",gameId:"game-1",snapshotVersion:"v1",expectedMatch:0,typeId:"a"};
   answer={...v,completedMatches:1};eq((await h.handle(req(p))).status,200,"valid choice");const {action,...pick}=p;eq(calls.at(-1),["choose",hash,pick],"strict choice");
