@@ -171,6 +171,14 @@ html body:is(.beagu-page-search,.beagu-page-lv1) #main-content>[data-region-comp
 .region-scope-chip[data-scope=province][aria-pressed=true] span{background:#fff0f1;border-color:#efb8bd;color:#a72f3b}
 .region-scope-chip[data-scope=national][aria-pressed=true] span{background:#f4edff;border-color:#d5b9fa;color:#7945c2}
 
+/* DEV-0760: region counters use the same school heart/eye primitives, without school identifiers. */
+body.beagu-ui-page .region-feed-card .school-name:has(>.region-engagement){display:flex!important;flex-wrap:wrap;align-items:center!important;gap:5px 8px;justify-content:space-between!important;min-width:0}
+body.beagu-ui-page .region-feed-card .school-name>.region-feed-card-title,body.beagu-ui-page .region-feed-card .school-name>.region-feed-detail-name{flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:keep-all}
+body.beagu-ui-page .region-feed-card .school-name>.region-engagement{position:relative;display:inline-flex!important;align-self:center!important;flex:0 0 auto;justify-content:flex-end;min-width:max-content;margin-left:auto;gap:7px}
+body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-height:44px;min-width:44px}
+.region-engagement .region-like-feedback{position:absolute;right:0;top:100%;z-index:5;white-space:normal;width:max-content;max-width:min(220px,75vw);padding:7px 10px;border-radius:7px;background:#253548;color:#fff;font-size:12px;line-height:1.4;box-shadow:0 2px 9px #0002}
+.region-engagement .region-like-feedback[hidden]{display:none!important}
+
 /* Unified detail sorting */
 #beaguRegionQuickAverages[hidden]{display:none!important}
 html[data-region-feed-view="detail"] .beagu-search-sort,.region-aggregate-sort{box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;margin:8px 0 14px;box-shadow:none;min-width:0}

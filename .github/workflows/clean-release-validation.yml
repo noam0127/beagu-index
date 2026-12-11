@@ -224,6 +224,13 @@ jobs:
           psql_data < supabase/migrations/20261123190000_beagu_2026_civic_feedback.sql
           psql_data < supabase/2026-civic-publication-hold-v1.sql
           psql_data < tests/2026-civic-hold-assertions.sql
+
+          # Existing disposable PostgreSQL container, independent database and synthetic dependencies.
+          docker exec "$container" createdb -U postgres beagu_region_fixture
+          psql_region() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d beagu_region_fixture; }
+          psql_region < tests/region-engagement-postgres-fixture.sql
+          psql_region < docs/dev0760-region-engagement-install-candidate.sql
+          psql_region < tests/region-engagement-postgres-assertions.sql
   direct-pages-controller-validation__validate:
     runs-on: ubuntu-latest
     steps:

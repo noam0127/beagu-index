@@ -64,7 +64,15 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===390?1:3);
    assert.ok(await chips.evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-   assert.equal(await grid.locator('button').count(),6,'only card title action');
+   assert.equal(await grid.locator('button').count(),12,'exactly title and like actions per card');
+   assert.equal(await grid.locator('.region-feed-card-title').count(),6,'all original title actions preserved');
+   assert.equal(await grid.locator('.region-engagement button.school-like-button').count(),6,'one independent region like control per card');
+   assert.equal(await grid.locator('.region-engagement .school-view-number').count(),6,'one region view count per card');
+   assert.ok((await grid.locator('.region-engagement .school-like-count').allTextContents()).every(s=>s==='—'),'no invented counts when engagement server is unavailable');
+   const beforeLikeRoute=await page.evaluate(()=>location.hash);
+   await grid.locator('.region-engagement button.school-like-button').first().click();
+   assert.equal(await page.evaluate(()=>location.hash),beforeLikeRoute,'like does not open regional detail');
+   assert.match(await grid.locator('.region-like-feedback').first().textContent(),tier===2?/좋아요 권한/:/레벨 2/);
    assert.doesNotMatch(await grid.innerText(),/교육감|교육장|닮은 지역|지역분석/);
    assert.equal(await grid.locator('.region-feed-strength-text').count(),6,'six reviewed office stories');
    assert.ok(await grid.locator('.region-feed-strength-text').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),'strength text wraps without clipping');

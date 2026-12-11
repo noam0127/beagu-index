@@ -50,6 +50,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  if(u.hostname.endsWith('.supabase.co')){if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
  const a=route.request().postDataJSON()?.action,token=route.request().headers()['x-beagu-session'];let data={};
  if(u.pathname.endsWith('/beagu-level-api')){
+ if(['region_engagement_state','region_engagement_like','region_engagement_view'].includes(a)){
+  const b=route.request().postDataJSON(),ids=a==='region_engagement_state'?b.regionIds:[b.regionId],canLike=tier===2&&!!token;
+  assert.ok(ids.length>=1&&ids.length<=6);
+  if(a==='region_engagement_like'&&!canLike)return route.fulfill({status:403,headers:cors,body:'{"error":"LV2_INDIVIDUAL_CODE_REQUIRED"}'});
+  return route.fulfill({status:200,headers:cors,body:JSON.stringify({canLike,regions:ids.map(region_id=>({region_id,likes:a==='region_engagement_like'?1:0,views:a==='region_engagement_view'?1:0,liked:a==='region_engagement_like'}))})});
+ }
  if(a==='home_ranking_2026'){
   assert.deepEqual(route.request().postDataJSON(),{action:'home_ranking_2026'});
   assert.equal(token,undefined);
@@ -245,6 +251,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-card-title').textContent(),'대한민국');
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').evaluate(c=>getComputedStyle(c).borderTopColor),'rgb(147, 100, 215)');
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-motto').count(),0);
+    const nationalEngagement=page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-engagement');
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement .school-like-count')?.textContent==='0');
+    assert.equal(await nationalEngagement.locator('.school-view-number').textContent(),'0');
+    assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier===2));
+    if(tier===2){await nationalEngagement.locator('button').click();await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement button')?.getAttribute('aria-pressed')==='true');assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),'1');}
+    else{await nationalEngagement.locator('button').click();assert.match(await nationalEngagement.locator('.region-like-feedback').textContent(),/레벨 2/);}
     await page.locator('#homeSchoolSearch').fill('강원');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=province]'));

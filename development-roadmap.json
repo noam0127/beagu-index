@@ -5701,6 +5701,52 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 255,
+      "version": "v2.00.13",
+      "name": "마음이 모이는 지역",
+      "scope": "마음이 모이는 지역 · 교육지원청·시도교육청·대한민국 기본카드 조회수·좋아요 · 독립 지역 누적 집계 및 개인 Lv.2 1회 좋아요 · 기존 학교 집계·인증·보호자료 유지 · 신규 서버 설치 별도 승인 필요",
+      "scope_type": "region-engagement",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-region-engagement-v20013-7203c5b",
+      "baseline_sha": "7203c5b5cddfe83a5702e41fb476735c14bb0615",
+      "dependencies": [
+        "v2.00.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 256,
+      "version": "v2.00.14",
+      "name": "Lv.3 미리보기",
+      "scope": "Lv.3 미리보기 · 레벨 안내에 개발 중인 개인화 회원증·승급 예정 방식·트윗·기습설문·포인트·게임·AI 혜택 소개 · 기존 Lv.0~2 권한 및 인간·AI 공개 안내 동기화",
+      "scope_type": "lv3-guide-preview",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-lv3-guide-v20014-118d4b4",
+      "baseline_sha": "118d4b49475e0a6f56b5d462e39ebeddb3ef6c1d",
+      "dependencies": [
+        "v2.00.13"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
