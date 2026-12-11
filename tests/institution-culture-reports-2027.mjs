@@ -871,3 +871,8 @@ for(const level of ["school","office","province","ministry","national"]){
  assert.ok(!h.includes("p:has(+.report-source-note)"));
  assert.equal(html(JSON.parse(JSON.stringify(r))),h);
 }
+
+// Official snapshot linkage: distinguish domestic unmatched records and overseas review, not actual non-disclosure.
+const officialNational=built.reports.find(r=>r.level==='national').bottomUpActionSummary.structureCoverage.snapshotScope;
+assert.equal(officialNational.domesticLinked,6277);assert.equal(officialNational.domesticUnlinked,58);assert.equal(officialNational.overseasLocalReview,34);assert.equal(officialNational.actualUnreportedSchools,null);
+for(const r of built.reports){if(r.level==='school'){const a=r.improvementPlan.structureEvidence.snapshotScope;assert.equal(a.schoolCode,r.schoolCode);assert.equal(a.classCount,null);assert.equal(a.staffCount,null);assert.equal(a.originalReferenceDate,null);assert.ok(r.numericProvenance.fieldSources['improvementPlan.structureEvidence.snapshotScope'].includes('OD1'));}else{const a=r.bottomUpActionSummary.structureCoverage.snapshotScope;assert.equal(a.domesticLinked+a.domesticUnlinked+a.overseasLocalReview,r.bottomUpActionSummary.schools);assert.equal(a.actualUnreportedSchools,null);assert.ok(r.numericProvenance.fieldSources['bottomUpActionSummary.structureCoverage.snapshotScope'].includes('D'));}}
