@@ -10,6 +10,7 @@ function tests(check){
  check('repeat yields zero',planSurveyCredit({...base,hasExistingCode:true,priorCreditedQuestionIds:['Q01','Q02']}).rewardCandidates.length===0);
  check('reuse code no new code',planSurveyCredit({...base,hasExistingCode:true}).codeAction==='reuse');
  check('missing required no first code',planSurveyCredit({...base,requiredComplete:false}).state==='incomplete');
+ check('existing code does not bypass required core',planSurveyCredit({...base,requiredComplete:false,hasExistingCode:true}).rewardCandidates.length===0&&planSurveyCredit({...base,requiredComplete:false,hasExistingCode:true}).state==='incomplete');
  check('unverified rules hold',planSurveyCredit({...base,sourceRulesVerified:false}).state==='held');
  check('unsaved hold',planSurveyCredit({...base,saved:false}).state==='held');
  check('suspected response hold',planSurveyCredit({...base,qualityDecision:'review'}).state==='held');
