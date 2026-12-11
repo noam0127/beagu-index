@@ -45,7 +45,7 @@
  }
  function render(host,profile,failed=false,loading=false,schoolId=null){
   if(!host)return;
-  const compactSlot=host.closest('.school-card[data-compact-facts="1"]')?.querySelector('.glory-mbti-slot');
+  const compactSlot=host.closest?.('.school-card[data-compact-facts="1"]')?.querySelector?.('.glory-mbti-slot');
   const title=document.createElement('h3');title.className='official-school-basics-2026';title.textContent='2026 학교 기본정보';
   const facts=document.createElement('div');facts.className='glory-facts';
   for(const [label,key,unit] of fields){
