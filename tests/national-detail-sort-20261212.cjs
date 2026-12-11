@@ -23,3 +23,19 @@ assert.throws(()=>validateNationalRank({...sample,page:1},likes,0));
 assert.throws(()=>validateNationalRank({...sample,schools:[{...sample.schools[0],region:'재외한국학교'}]},likes,0));
 assert.throws(()=>validateNationalRank({...sample,schools:[{...sample.schools[0],value:-1}]},likes,0));
 assert.throws(()=>validateNationalRank({...sample,valid:2},likes,0));
+
+// The checked-in candidate is never applied to an operating database by this test.
+const fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const sql=read('docs/dev0779-national-rank-install-candidate.sql'),edge=read('supabase/functions/beagu-level-api/index.ts');
+assert.match(sql,/SECURITY INVOKER SET search_path=''/);
+assert.match(sql,/REVOKE ALL ON FUNCTION public\.beagu_national_rank_v1[^\n]+FROM PUBLIC,anon,authenticated/);
+assert.match(sql,/GRANT EXECUTE ON FUNCTION public\.beagu_national_rank_v1[^\n]+TO service_role/);
+assert.match(sql,/p_level=0 AND p_sort IN \('address','like_count'\) AND NOT p_summary/);
+assert.match(sql,/beagu_2026_civic_publication_hold/);
+assert.match(sql,/d\.decision='REVOKE'/);
+assert.match(sql,/HAVING count\(\*\)=1/);
+assert.match(sql,/LIMIT 20 OFFSET/);
+assert.match(edge,/if\(body\.scope==='national'\)return await nationalRank\(0\)/);
+assert.match(edge,/if\(body\.scope==='national'\)return await nationalRank\(Number\(session\.access_level\)\)/);
+assert.match(edge,/const current=await check\(req\);if\(!current\|\|Number\(current\.access_level\)!==tier\)/);
