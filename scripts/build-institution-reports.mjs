@@ -436,6 +436,31 @@ export function auditDeliberationFeedback(record){
  if(record.outcome==="declined")return "reasoned-nonadoption-not-success";
  return record.implementationVerified?"implementation-confirmed":"implementation-pending";
 }
+// Internal-only audit of already approved, non-identifying school-level totals.
+// No raw case records or identifiers may be passed. Never publish this audit result directly.
+export function auditSupportFeedbackCohort(rows, scope){
+ const hold=reason=>({status:"withheld",reason,counts:null,finalRate:null,onTimeRate:null});
+ const validId=x=>typeof x==="string"&&/^[A-Z0-9_-]+$/.test(x);
+ const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ if(!Array.isArray(rows)||!scope||!/^\d{4}-(0[1-9]|1[0-2])$/.test(scope.period??"")||!validDate(scope.asOf)||scope.asOf.slice(0,7)<=scope.period||scope.definition!=="due-cohort-v1"||!Array.isArray(scope.expectedSchoolCodes)||!scope.expectedSchoolCodes.length||scope.expectedSchoolCodes.some(x=>!validId(x)))return hold("unverified-scope");
+ const expected=new Set(scope.expectedSchoolCodes);
+ if(expected.size!==scope.expectedSchoolCodes.length)return hold("duplicate-expected-school");
+ const keys=["due","final","onTime","open","withdrawnAfterDue"];
+ const allowed=new Set(["schoolCode","period","asOf","definition","approval","withdrawn","publicationSafe","completeSchoolCohort","deduplicatedRequests","sourceRef","sourceVersion",...keys]);
+ const pools=new Map();
+ for(const r of rows){
+  if(!r||typeof r!=="object"||Array.isArray(r)||Object.keys(r).some(k=>!allowed.has(k))||!expected.has(r.schoolCode)||r.period!==scope.period||r.asOf!==scope.asOf||r.definition!==scope.definition||r.approval!=="public-approved"||r.withdrawn!==false||r.publicationSafe!==true||r.completeSchoolCohort!==true||r.deduplicatedRequests!==true||typeof r.sourceRef!=="string"||!r.sourceRef.trim()||typeof r.sourceVersion!=="string"||!r.sourceVersion.trim()||keys.some(k=>!Number.isSafeInteger(r[k])||r[k]<0)||r.onTime>r.final||!Number.isSafeInteger(r.final+r.open+r.withdrawnAfterDue)||r.final+r.open+r.withdrawnAfterDue!==r.due)return hold("invalid-or-unapproved-cohort");
+  const signature=JSON.stringify([r.sourceRef,r.sourceVersion,...keys.map(k=>r[k])]);
+  if(pools.has(r.schoolCode)&&pools.get(r.schoolCode).signature!==signature)return hold("conflicting-school-total");
+  if(!pools.has(r.schoolCode))pools.set(r.schoolCode,{signature,counts:keys.map(k=>r[k])});
+ }
+ if(pools.size!==expected.size)return hold("incomplete-school-coverage");
+ const counts=Object.fromEntries(keys.map(k=>[k,0]));
+ for(const p of pools.values())for(const [i,k] of keys.entries()){counts[k]+=p.counts[i];if(!Number.isSafeInteger(counts[k]))return hold("unsafe-total");}
+ if(!counts.due)return hold("zero-denominator");
+ return {status:"audit-only",reason:null,counts,finalRate:counts.final/counts.due,onTimeRate:counts.onTime/counts.due};
+}
+
 const followupResponsibility={
  school:"교직원 협의체·권한 있는 학교 운영주체 / 학교 자체 해결이 어렵다면 관할 지원기관",
  office:"교육지원청 담당부서·학교지원 담당 / 학교별 요청을 확인하고 상위 교육청과 협의",
@@ -456,14 +481,16 @@ export function buildDeliberationFollowup(level,region,references){
  e("transfer","숙의 실행대장 제안 — 지원 이관: 실제 요청의 관할·접수 확인·담당·답변 기한을 확인합니다. 단순 전달은 처리 완료가 아닙니다. 상위기관의 답변과 그 이유를 학교에 회신하고, 자원 부족이나 미해결 사유를 재검토합니다. 접수 완료·최종 답변·실제 이행을 각각 구별합니다."),
  e("closure","숙의 실행대장 제안 — 이행과 재개: 채택 또는 수정된 과제는 실제 이행의 확인 근거가 있을 때만 이행 확인으로 기록합니다. 이유 있는 미채택은 응답 절차를 충족할 수 있으나 개선 성공이 아닙니다. 답변만 받은 이관 과제도 실제 이행으로 간주하지 않습니다. 미해결·미이행 사유는 다음 숙의 의제로 돌려줍니다."),
  e("selection","반증 질문 — 소리 내기 쉬운 의견만 수집하고 있지 않은가? 의견 제출 여부와 교직문화 경험이 관련되는지 독립 검토하고, 긍정·부정·상반된 경험 및 미응답의 여러 가능성을 고려합니다. 주관식 작성자의 경험을 전체 구성원으로 일반화하지 않습니다. 기존 공개 연구의 협의 의견 반영·이견 안전감·업무분장 공정성·참여 자율성은 확인 의제를 정하는 근거이며, 미승인 질적·양적 집계는 전재하지 않습니다.",["E","X","T","PS2","V2","DD3"]),
+ e("cohort","상향 지원 요청 환류의 기한 코호트 제안 — 기존 요청대장에서 최초 합의 또는 법정 답변기한이 해당 월에 도래한 고유 유효 요청을 기준으로, 관측 마감일까지 결과·이유·재검토 경로가 학교에 전달된 최종 답변과 기한 내 답변을 분리합니다. 보류·단순 이관·접수 확인은 최종 답변이 아닙니다. 기한 전 자발적 철회는 별도 근거로 제외하고 기한 후 철회는 원래 분모에 남겨 별도 상태로 확인합니다. 기한 변경으로 지연을 지우지 않습니다. 학교 간 동일 정의·기준월·마감일의 승인된 안전 집계만 학교코드별 중복 제거하여 합산하고, 누락·충돌·철회·소수 또는 식별 위험·분모 없음은 보류합니다. 회신은 실제 지원이나 개선 효과와 다르며 법정 처리기한을 새로 정하는 제안이 아닙니다. 실제 기록·분자·분모·값 미제공."),
  e("audit","추가 점검 제안: 처리기한이 도래한 고유 유효 제안 대비 최종 이유·재검토 경로 통지 건의 비율, 기한이 지났지만 해결되지 않은 고유 제안의 비율, 이관한 고유 요청 대비 상위기관의 최종 답변을 확인한 비율을 서로 구분합니다. 최종 통지는 실제 이행의 대체 지표가 아닙니다. 측정 기간·분자·분모·실측값은 미제공이며 분모 없음 또는 공개 보호 미충족 시 보류합니다.")
  ];
  const measures=[
  {id:"final-response",numerator:"최종 결정의 이유·재검토 경로가 통지된 고유 유효 제안 수(보류 제외)",denominator:"처리기한이 도래한 고유 유효 제안 수"},
  {id:"overdue-open",numerator:"기한이 지났지만 미해결인 고유 유효 제안 수",denominator:"처리기한이 도래한 고유 유효 제안 수"},
- {id:"referral-response",numerator:"상위기관의 최종 답변을 확인하고 하위기관에 회신한 고유 요청 수",denominator:"답변기한이 도래한 고유 이관 요청 수"}
+ {id:"referral-response",numerator:"관측 마감일까지 상위기관의 최종 답변·이유·재검토 경로를 학교에 회신한 고유 요청 수",denominator:"최초 답변기한이 해당 기간에 도래한 고유 유효 이관 요청 수(기한 전 자발적 철회 제외)"},
+ {id:"referral-on-time",numerator:"최초 답변기한 내 최종 답변·이유·재검토 경로를 학교에 회신한 고유 요청 수",denominator:"동일 기한 코호트의 고유 유효 이관 요청 수"}
  ].map(m=>({...m,period:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",sourceRefs:["E","DD3"]}));
- return {schema:"beagu.deliberation-followup.v1",status:"proposed-internal-process",actualCaseCount:null,actualClosureCount:null,actualImplementationCount:null,owner,referenceIds:checkRefs,measures,entries,publication:"제안 틀만 공개; 개별 사건·원문·식별자·미승인 집계 금지",sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
+ return {schema:"beagu.deliberation-followup.v1",status:"proposed-internal-process",actualCaseCount:null,actualClosureCount:null,actualImplementationCount:null,cohortAudit:auditSupportFeedbackCohort([],null),owner,referenceIds:checkRefs,measures,entries,publication:"제안 틀만 공개; 개별 사건·원문·식별자·미승인 집계 금지",sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
 }
 
 
