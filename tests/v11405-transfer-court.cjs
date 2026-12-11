@@ -1,5 +1,7 @@
 'use strict';
 const releaseContract=require('./helpers/release-contract.cjs');
+const cmsContract=require('./helpers/culture-chat-cms-contract.cjs');
+const cmsServerFiles=cmsContract.verify();
 const {createHash}=require('node:crypto');
 
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
@@ -38,7 +40,7 @@ assert.equal(magazine.studies.length,9);
 assert.ok(magazine.studies.every(s=>/^https:\/\//.test(s.source_url)));
 
 assert.doesNotMatch(diff.split('\n').filter(p=>!(releaseContract.compare(version,'v1.28.02')>=0&&p==='data/history-participation-v12802.json')&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&p!==magazinePath&&!linkFiles.has(p)&&!(retired&&p==='data/class-diary-art-manifest-v1.json')).join('\n'),/^(data\/|vercel\.json)/m);
-const priorRobots=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:robots.txt'],{encoding:'utf8'});assert.equal(read('robots.txt'),version!=='v1.14.05'?priorRobots.replaceAll('Allow: /faq.html$\n','Allow: /faq.html$\nAllow: /culture-reports.html$\nAllow: /agents/\n'):priorRobots);
+const priorRobots=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:robots.txt'],{encoding:'utf8'});assert.equal(read('robots.txt'),cmsContract.expectedDiscovery('robots.txt',version!=='v1.14.05'?priorRobots.replaceAll('Allow: /faq.html$\n','Allow: /faq.html$\nAllow: /culture-reports.html$\nAllow: /agents/\n'):priorRobots));
 const backend=diff.split('\n').filter(p=>p.startsWith('supabase/'));const openCourtFiles=releaseContract.compare(version,'v1.28.05')>=0?new Set(["supabase/2026-open-court-v12805-r3.sql","supabase/functions/_shared/edited-geography-2026-v1.mjs","supabase/functions/_shared/edited-snapshot-projection-v1.mjs","supabase/functions/_shared/edited-snapshot-v1.mjs","supabase/functions/_shared/mbti-edited-private-aggregate-r6f.mjs","supabase/functions/_shared/open-court-admin-status-v12805.mjs","supabase/functions/_shared/open-court-hourly-v12805.mjs","supabase/functions/_shared/open-court-ingest-v12805.mjs","supabase/functions/_shared/open-court-matrix-v12805.mjs","supabase/functions/_shared/vi13-sheet-sync.mjs","supabase/functions/beagu-2026-results-ingest/index.ts","supabase/functions/beagu-2026-review-admin/index.ts"]):new Set();if(releaseContract.hasFeature('registeredEditionLv1',version))openCourtFiles.add('supabase/2026-registered-lv1-v12902.sql');if(releaseContract.compare(version,'v1.31.00.00')>=0){for(const p of ["supabase/functions/_shared/remote-school-designations-2026.mjs","supabase/migrations/20261206230600_remote_school_designations_2026.sql"])openCourtFiles.add(p);execFileSync('node',['tests/remote-school-designations-2026.mjs'],{stdio:'inherit'});}if(releaseContract.compare(version,'v1.32.05')>=0)openCourtFiles.add('supabase/functions/beagu-release-manager-v1/index.ts');
 // DEV-0565: allow only the two reviewed telemetry SQL files, preserving their gateway-only ACL.
 if(releaseContract.compare(version,'v1.33.06')>=0){
@@ -74,7 +76,7 @@ assert.ok(cultureSql.includes('create or replace function public.beagu_culture_a
 assert.ok(cultureEdge.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(cultureEdge.includes("crypto.subtle.digest('SHA-256'"));
 assert.ok(cultureEdge.includes("allowedKey(data.key)"));
-assert.ok(backend.every(p=>cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+assert.ok(backend.every(p=>cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
@@ -85,5 +87,5 @@ if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.match(interest,/beagu_discovery_today_v1/);
 }
 const priorMap=execFileSync('git',['show','a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224:sitemap.xml'],{encoding:'utf8'});
-assert.equal(read('sitemap.xml'),version!=='v1.14.05'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap);
+assert.equal(read('sitemap.xml'),cmsContract.expectedDiscovery('sitemap.xml',version!=='v1.14.05'?priorMap.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html</loc></url>\n</urlset>'):priorMap));
 console.log('PASS: transfer-first home, 21 matching footers; two original game screens preserved, unchanged access and data files, disclosure and syntax checks.');

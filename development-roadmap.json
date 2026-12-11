@@ -5609,6 +5609,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 251,
+      "version": "v2.00.08",
+      "name": "독립적으로 발행하는 코트",
+      "scope": "독립적으로 발행하는 코트 · 교직문화 리포트 CMS 독립 발행 · 사람과 AI 동일 공개 원문 · 기존 발행 및 조회·하트 보존 · 운영 서버 별도 승인 필요",
+      "scope_type": "culture-chat-cms",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-culture-cms-v20004-57e05d1",
+      "baseline_sha": "5291d339fcb30ab6e4f9a1fef1ec84422877283c",
+      "dependencies": [
+        "v2.00.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
