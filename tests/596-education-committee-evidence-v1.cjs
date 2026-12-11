@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {LEGAL,provisionalAudit,validateCommittee}=require('../scripts/596-education-committee-evidence-v1.cjs');
+let count=0;
+function eq(a,b){assert.deepEqual(a,b);count++;}
+function rejects(fn,re){assert.throws(fn,re);count++;}
+const date='2026-12-12',ids=Array.from({length:16},(_,i)=>'X'+String(i).padStart(7,'0'));
+const rows=ids.map((id,i)=>({id,name:'fixture-'+i,party:'fixture',role:i===0?'chair':i<3?'secretary':'member',seatType:i<13?'district':'proportional',committee:'교육위원회',asOf:date,current:true,source:'https://open.assembly.go.kr/roster'}));
+const input={asOf:date,committee:'교육위원회',rosterComplete:true,rosterSource:'https://open.assembly.go.kr/roster',overviewSource:'https://open.assembly.go.kr/overview',statutorySeats:16,currentCount:16,rows};
+eq(LEGAL.seats,16);
+const p=provisionalAudit(ids);eq(p.provisionalDistinctIds,16);eq(p.officialCurrentCount,null);eq(p.vacancies,null);eq(p.releaseEligible,null);eq(p.publicationAuthorized,false);
+rejects(()=>provisionalAudit([...ids,ids[0]]),/INVALID_PROVISIONAL/);
+rejects(()=>provisionalAudit([...ids,'X9999999']),/INVALID_PROVISIONAL/);
+rejects(()=>provisionalAudit(['invalid']),/INVALID_PROVISIONAL/);
+rejects(()=>provisionalAudit(ids,'2026-12-11'),/INVALID_PROVISIONAL/);
+const out=validateCommittee(input);eq(out.observedCurrentCount,16);eq(out.observedVacancies,0);eq(out.chairs,1);eq(out.secretaries,2);eq(out.structuralIds,ids);eq(out.publicationAuthorized,false);eq(out.requiresSourceAuthentication,true);
+const vacancy=validateCommittee({...input,currentCount:15,rows:rows.slice(1)});eq(vacancy.observedVacancies,1);eq(vacancy.chairs,0);
+rejects(()=>validateCommittee({...input,currentCount:15}),/COUNT_MISMATCH/);
+rejects(()=>validateCommittee({...input,statutorySeats:17}),/COUNT_MISMATCH/);
+rejects(()=>validateCommittee({...input,rosterComplete:false}),/OFFICIAL_EVIDENCE_REQUIRED/);
+rejects(()=>validateCommittee({...input,asOf:'2026-12-11'}),/OFFICIAL_EVIDENCE_REQUIRED/);
+rejects(()=>validateCommittee({...input,overviewSource:input.rosterSource}),/OFFICIAL_EVIDENCE_REQUIRED/);
+rejects(()=>validateCommittee({...input,rosterSource:'https://assembly.go.kr.evil.example/roster'}),/OFFICIAL_EVIDENCE_REQUIRED/);
+const alter=(i,patch)=>({...input,rows:rows.map((row,j)=>j===i?{...row,...patch}:row)});
+rejects(()=>validateCommittee(alter(1,{id:ids[0]})),/UNVERIFIED_ROW/);
+rejects(()=>validateCommittee(alter(1,{role:'chair'})),/MULTIPLE_CHAIRS/);
+rejects(()=>validateCommittee(alter(1,{asOf:'2026-12-11'})),/UNVERIFIED_ROW/);
+rejects(()=>validateCommittee(alter(1,{current:false})),/UNVERIFIED_ROW/);
+rejects(()=>validateCommittee(alter(1,{committee:'다른위원회'})),/UNVERIFIED_ROW/);
+rejects(()=>validateCommittee(alter(1,{party:''})),/UNVERIFIED_ROW/);
+rejects(()=>validateCommittee(alter(15,{districtId:'fictional'})),/PROPORTIONAL_HAS_DISTRICT/);
+rejects(()=>validateCommittee(alter(1,{districtId:''})),/INVALID_DISTRICT_ID/);
+eq(validateCommittee({...input,currentCount:0,rows:[]}).observedVacancies,16);
+console.log('education committee evidence assertions: '+count);
+module.exports=count;

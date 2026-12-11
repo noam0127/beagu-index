@@ -1,0 +1,52 @@
+{
+  "development": "DEV-0596",
+  "run": 99,
+  "asOf": "2026-12-12",
+  "operatingVersion": "v2.00.14",
+  "operatingSha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+  "parent": "0063f09b73a6660ac6f65eff42c510c839f3dd5e",
+  "legal": {
+    "effective": "2026-07-30",
+    "checkedThrough": "2026-12-12",
+    "seats": 16,
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20260730&lsiSeq=288747"
+  },
+  "datasets": {
+    "members": "https://www.data.go.kr/data/15126035/openapi.do",
+    "overview": "https://www.data.go.kr/data/15126037/openapi.do",
+    "assembly": "https://www.data.go.kr/data/15126133/openapi.do"
+  },
+  "sharedEvidence": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7634181599",
+  "sharedEvidenceClassification": "secondary provisional roster; do not treat IDs as official",
+  "audit": {
+    "asOf": "2026-12-12",
+    "statutorySeats": 16,
+    "provisionalDistinctIds": 16,
+    "officialCurrentCount": null,
+    "officialVerifiedPeople": null,
+    "vacancies": null,
+    "releaseEligible": null,
+    "publicationAuthorized": false
+  },
+  "attempts": [
+    {
+      "url": "https://edu.na.go.kr/",
+      "result": "direct access failed"
+    },
+    {
+      "url": "https://open.assembly.go.kr/portal/openapi/nktulghcadyhmiqxi?Type=json&pIndex=1&pSize=100&DEPT_NM=%EA%B5%90%EC%9C%A1%EC%9C%84%EC%9B%90%ED%9A%8C",
+      "result": "direct access failed; cause not established"
+    }
+  ],
+  "verification": {
+    "v8AdapterAssertions": 34,
+    "actualSharedEvidenceAudit": true,
+    "node": false,
+    "archive": false,
+    "browser390": false,
+    "officialRosterAuthenticated": false
+  },
+  "newPublicPeople": 0,
+  "newPublicMetrics": 0,
+  "notes": "Statutory seat count is not actual occupied seats. No names or codes copied into new ledger. No source authentication or release decision."
+}
