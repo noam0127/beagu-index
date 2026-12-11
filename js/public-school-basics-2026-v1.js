@@ -42,7 +42,7 @@
  }
  function markCareerBand(item,valueNode,profile,shownValue,year){
   // Re-rendering or replacing a public value must also remove its old marker.
-  item.querySelector?.('.beagu-career-note')?.remove();
+  item.querySelector?.('.beagu-career-note')?.remove?.();
   valueNode.classList?.remove?.('beagu-career-highlight');
   const band=profile?.career_band;
   if(year!==2026||profile?.source_year!==2026||typeof shownValue!=='number'||shownValue!==profile.second_grade_teacher_ratio||!['upper','lower'].includes(band))return false;

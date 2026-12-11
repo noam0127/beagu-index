@@ -415,6 +415,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <div class="glory-fact report-hero-mbti"><span class="glory-fact-label">학교 MBTI</span><span class="bi-mbti-detail-footer"></span></div>
       <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
     </div>
+    <div id="reportRecordYears" class="glory-record-years" aria-live="polite"></div>
 </section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a><a href="#reportSimilarSchools" hidden>닮은 학교</a></nav>
     </div>
@@ -2359,6 +2360,17 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     state.school=school;state.years=years;state.historyStatus='idle';state.historyErrors={};state.latestLoading=false;state.yearLookupError=false;state.historicalLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];const requestedYear=Number(new URLSearchParams(location.search).get('year'));state.selectedExplicit=[2023,2024,2025,2026].includes(requestedYear);if(state.selectedExplicit)state.selected=requestedYear;else selectDefaultReportYear();state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function clearHonorMembership(){
     document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());
+    $('reportRecordYears')?.replaceChildren();
+  }
+  function renderReportRecordedYears(){
+    const hero=$('reportSchoolBasics'),footer=$('reportRecordYears');if(!hero||!footer)return;
+    footer.hidden=!!state.demo;
+    if(state.demo){footer.replaceChildren();return;}
+    const level=state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0;
+    hero.dataset.accessLevel=String(level);
+    const record=recordedReportYears();
+    if(level>=1&&window.BeaguHonorUI?.publicParticipation(String(state.school?.school_id))?.years?.includes(2026))record.push(2026);
+    window.BeaguSchoolSearchCard?.updateRecordedYears(hero,record);
   }
   function renderHonorMembership(){
     const s=state.school;if(!s)return;
@@ -2366,7 +2378,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,null);
   }
   async function refreshHonorOnly(id){
-    if(String(state.school?.school_id)===id)renderHonorMembership();
+    if(String(state.school?.school_id)===id){renderHonorMembership();renderReportRecordedYears();}
   }
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
@@ -2555,6 +2567,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     for(const node of [overview,latest,body])node.style.display=anonymous?'none':'';
     $('reportBasicCard').hidden=false;
     {const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,locked:state.tier===0,recordedYears:recordedReportYears(),publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
+    renderReportRecordedYears();
     // The shared card renderer supplies the score heading; do not duplicate it.
     renderReportReferenceFacts();
     // Keep the historical mean beside its year rows, separate from 2026 official facts.
