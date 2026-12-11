@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>관습과 기행 · 개발 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#192c33;font:16px/1.6 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:18px 14px 48px}header{display:flex;gap:8px;align-items:center;justify-content:space-between}h1{font-size:26px;margin:0}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0 12px}section{background:white;border:1px solid #dce2e6;border-radius:16px;padding:18px;margin:14px 0}.notice{font-size:13px;color:#42565c;background:#eaf0f1;padding:10px 12px;border-radius:8px}.points{white-space:nowrap;font-weight:800;color:#155e52}button,select{font:inherit;min-height:44px;border-radius:9px;border:1px solid #b9c8cc;padding:9px 12px;background:white;color:#192c33}select{width:100%}button{cursor:pointer}button.primary{width:100%;background:#16675a;color:white;border-color:#16675a;font-weight:700}button:disabled{cursor:not-allowed;background:#edf0f1;color:#526067;border-color:#dce2e6}fieldset{border:0;padding:0;margin:12px 0}legend{font-weight:700;margin-bottom:4px}label.choice{display:flex;gap:10px;align-items:center;border:1px solid #dce2e6;border-radius:8px;margin:7px 0;min-height:44px;padding:8px}label.choice input{width:18px;height:18px;accent-color:#16675a}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.bar{height:8px;border-radius:8px;background:#e7ecee;overflow:hidden;margin:2px 0 9px}.fill{background:#16675a;height:100%;width:0}.stat{display:flex;justify-content:space-between;gap:10px}.small{font-size:13px;color:#526067}.book{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e4e8ea;padding:12px 0}.book strong{display:block}#message{min-height:24px}footer{font-size:13px;color:#526067}
+</style></head>
+<body><main>
+<header><h1>관습과 기행</h1><span class="points" id="points">시연 0P</span></header>
+<p>우리 학교만 이런가요?</p>
+<p class="notice">개발 시안 · 실제 교사 응답, 인증, 데이터 전송, 포인트 적립, 결제는 없습니다. 새로고침하면 초기화됩니다.</p>
+<section aria-labelledby="ask-title"><h2 id="ask-title">오늘의 교직문화 질문</h2>
+<label for="question" class="small">질문 선택</label><select id="question"><option value="q1">퇴근 인사를 해야 하나요?</option><option value="q2">회식에 반드시 참석해야 하나요?</option><option value="q3">업무 요청을 자유롭게 거절할 수 있나요?</option></select>
+<p id="question-text"></p>
+<form id="answer"><fieldset><legend>선생님의 학교는 어떤가요?</legend>
+<label class="choice"><input type="radio" name="choice" value="yes" required>우리 학교도 그래요</label>
+<label class="choice"><input type="radio" name="choice" value="no">우리 학교는 그렇지 않아요</label>
+<label class="choice"><input type="radio" name="choice" value="depends">상황에 따라 달라요</label>
+<label class="choice"><input type="radio" name="choice" value="unknown">잘 모르겠어요</label></fieldset><button type="submit" class="primary" id="submit">시연 답변하기 · +10P</button></form>
+<p id="message" role="status" aria-live="polite"></p></section>
+<section aria-labelledby="result-title"><h2 id="result-title">응답 결과</h2><p id="sample" class="small">시연 응답 없음</p><div id="results"></div><p class="small">정식 전국 배구지수 조사와 별도입니다. 실제 전국·지역·학교 특성 분석은 서버 연동과 충분한 표본이 필요합니다. 흔하다는 것이 정당하다는 뜻은 아닙니다.</p></section>
+<section aria-labelledby="books-title"><h2 id="books-title">나의 서재</h2><p>경험을 나누고 책으로 돌려받으세요.</p><div class="book"><div><strong>관습과 기행</strong><span class="small">교직문화 탐구 · 출간 및 제휴 미확정</span></div><button disabled>준비 중</button></div><div class="book"><div><strong>외부 서점 도서 구매권</strong><span class="small">제휴 및 교환 조건 확인 전</span></div><button id="redeem" disabled>교환 준비 중</button></div><p class="small">시연 포인트는 금전 가치가 없습니다. 배구지수는 직접 결제하지 않고 외부 공급자 연결을 검토합니다.</p></section>
+<footer>개발 과제 #751 · #747 전회원 기습질문 연계 예정 · 운영 미반영</footer></main>
+<script type="module">
+function answerDemo(state,id,choice) {
+  if(!state.questions.includes(id)||!["yes","no","depends","unknown"].includes(choice))return {ok:false,reason:"INVALID",state};
+  if(Object.prototype.hasOwnProperty.call(state.answers,id))return {ok:false,reason:"DUPLICATE",state};
+  return {ok:true,state:{...state,answers:{...state.answers,[id]:choice},points:state.points+10}};
+}
+function summarizeDemo(answers) {
+  const counts={yes:0,no:0,depends:0,unknown:0};
+  for(const choice of Object.values(answers))if(Object.hasOwn(counts,choice))counts[choice]++;
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  return {counts,total,percent:total?Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,Math.round(v*1000/total)/10])):null};
+}
+function requestDemo(points,cost,enabled) {
+  if(!enabled)return {ok:false,reason:"NOT_AVAILABLE"};
+  if(!Number.isSafeInteger(points)||!Number.isSafeInteger(cost)||cost<=0||points<cost)return {ok:false,reason:"INSUFFICIENT"};
+  return {ok:true};
+}
+const questions={q1:"우리 학교는 교장선생님에게 퇴근 인사를 해야 하는 분위기입니다. 다른 학교도 그런가요?",q2:"우리 학교에서는 교직원 회식에 반드시 참석해야 한다는 분위기가 있습니다. 다른 학교도 그런가요?",q3:"우리 학교에서는 업무 요청을 부담 없이 거절할 수 있습니다. 다른 학교도 그런가요?"};
+const labels={yes:"우리 학교도 그래요",no:"그렇지 않아요",depends:"상황에 따라 달라요",unknown:"잘 모르겠어요"};
+let state={questions:Object.keys(questions),answers:{},points:0};
+const byId=id=>document.getElementById(id);
+const form=byId("answer"), selector=byId("question");
+function render(){
+ const id=selector.value, answered=Object.hasOwn(state.answers,id);
+ byId("question-text").textContent=questions[id];
+ byId("points").textContent="시연 "+state.points.toLocaleString("ko-KR")+"P";
+ form.reset();
+ for(const input of form.elements){if(input.type==="radio"){input.disabled=answered;input.checked=answered&&input.value===state.answers[id];}}
+ byId("submit").disabled=answered;byId("submit").textContent=answered?"이미 답변했습니다":"시연 답변하기 · +10P";
+ const result=summarizeDemo(answered?{[id]:state.answers[id]}:{});
+ byId("sample").textContent=result.total?"이 브라우저의 시연 응답 1명 · 전국 통계 아님":"시연 응답 없음 · 전국 비율 산출 불가";
+ const rows=byId("results");rows.replaceChildren();
+ for(const [key,label] of Object.entries(labels)){
+  const line=document.createElement("div");line.className="stat";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=result.percent===null?"—":result.percent[key]+"%";line.append(name,val);
+  const bar=document.createElement("div");bar.className="bar";bar.setAttribute("aria-hidden","true");const fill=document.createElement("div");fill.className="fill";fill.style.width=(result.percent?.[key]??0)+"%";bar.append(fill);rows.append(line,bar);
+ }
+ byId("redeem").disabled=!requestDemo(state.points,5000,false).ok;
+}
+selector.addEventListener("change",()=>{byId("message").textContent="";render();});
+form.addEventListener("submit",event=>{event.preventDefault();const response=answerDemo(state,selector.value,new FormData(form).get("choice"));if(response.ok){state=response.state;render();byId("message").textContent="시연 포인트 10P가 적립되었습니다.";}else byId("message").textContent="중복 또는 유효하지 않은 시연 응답입니다.";});
+render();
+</script></body></html>
