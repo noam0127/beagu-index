@@ -82,6 +82,20 @@ Deno.serve(async(req:Request)=>{
    releaseRead=await readAdmission.acquire(req.signal);
    if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
   }
+  // DEV-0760: public aggregate counts; writes remain server-verified and independent of schools.
+  if(['region_engagement_state','region_engagement_like','region_engagement_view'].includes(String(body.action))){
+   const action=String(body.action),state=action==='region_engagement_state',view=action==='region_engagement_view';
+   const ids=state?body.regionIds:[body.regionId];
+   if(!Array.isArray(ids)||ids.length<1||ids.length>6||ids.some(id=>typeof id!=='string'||id.length>150||!id.length)||new Set(ids).size!==ids.length)return send({error:'INVALID_REGIONS'},400,origin);
+   const visitor=view?body.visitor:null;
+   if(view&&(typeof visitor!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i).test(visitor)))return send({error:'INVALID_VISITOR'},400,origin);
+   if(!releaseRead){releaseRead=await readAdmission.acquire(req.signal);if(!releaseRead)return send({error:'READ_BUSY'},503,origin);}
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim(),digest=/^[a-f0-9]{64}$/.test(raw)?await hash(raw):'';
+   const {data,error}=await admin.rpc('beagu_region_engagement_v1',{p_action:state?'state':view?'view':'like',p_ids:ids,p_digest:digest,p_visitor:visitor});
+   if(error)return send({error:'REGION_ENGAGEMENT_UNAVAILABLE'},503,origin);
+   if(data?.error)return send({error:data.error},data.error==='LV2_INDIVIDUAL_CODE_REQUIRED'?403:400,origin);
+   return send(data,200,origin);
+  }
   if(body.action==='school_like_state'||body.action==='school_like_add'){
    const ids=body.action==='school_like_add'?[body.schoolId]:body.schoolIds;
    if(!Array.isArray(ids)||ids.length<1||ids.length>20||ids.some(id=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||new Set(ids).size!==ids.length)return send({error:'INVALID_SCHOOLS'},400,origin);
