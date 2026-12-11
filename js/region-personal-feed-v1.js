@@ -209,7 +209,7 @@ function arm(){stop();if(!io||more.hidden||busy||!input||host.hidden||legacyMode
 function clearState(){
  // Hide the external school list synchronously when a detail session is invalidated.
  if(route()&&visible())setView('loading');
- seq++;controller?.abort();controller=null;stop();busy=false;level=0;activeToken='';input=null;data=null;rows=[];view=[];cursor=0;seen.clear();grid.replaceChildren();filters.replaceChildren();closeSuggestions();more.hidden=true;header.replaceChildren();tail.replaceChildren();aggregate.replaceChildren();
+ seq++;engagementPending.clear();engagementQueued.clear();controller?.abort();controller=null;stop();busy=false;level=0;activeToken='';input=null;data=null;rows=[];view=[];cursor=0;seen.clear();grid.replaceChildren();filters.replaceChildren();closeSuggestions();more.hidden=true;header.replaceChildren();tail.replaceChildren();aggregate.replaceChildren();
 }
 function remember(){
  if(!host.hidden&&!legacyMode&&cursor>0){const p={scope,count:Math.min(cursor,250),y:Math.max(0,Math.round(root.scrollY||0))};try{root.sessionStorage.setItem(positionKey,JSON.stringify(p));}catch{}return p;}return null;
@@ -274,12 +274,16 @@ function queueEngagement(id){
  if(!engagementId(id))return;engagementQueued.add(id);
  if(engagementScheduled)return;engagementScheduled=true;
  queueMicrotask(async()=>{
-  engagementScheduled=false;const ids=[...engagementQueued];engagementQueued.clear();
-  const generation=seq,t=session();
-  for(const batch of engagementBatches(ids.filter(id=>engagementNodes(id).length))){
-   if(generation!==seq||t!==session()||!visible())break;
-   await engagementCall('region_engagement_state',{regionIds:batch},batch);
-  }
+  try{
+   while(engagementQueued.size){
+    const ids=[...engagementQueued];engagementQueued.clear();
+    const generation=seq,t=session();
+    for(const batch of engagementBatches(ids.filter(id=>engagementNodes(id).length))){
+     if(generation!==seq||t!==session()||!visible())break;
+     await engagementCall('region_engagement_state',{regionIds:batch},batch);
+    }
+   }
+  }finally{engagementScheduled=false;}
  });
 }
 function regionEngagement(r){
