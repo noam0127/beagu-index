@@ -73,7 +73,7 @@ begin
   -- not removed by this routine. A separate approved retention job is required.
   delete from beagu_code_guard_v1.devices
     where credential_id = p_credential and state = 'candidate'
-      and last_seen < t - interval '30 days';
+      and first_seen < t - interval '30 days';
   select * into d from beagu_code_guard_v1.devices
     where credential_id = p_credential and device_id = p_device;
   known := found;
@@ -125,11 +125,10 @@ create function beagu_code_guard_v1.revoke_binding(
 declare v integer; t timestamptz;
 begin
   if p_reason is null or p_reason not in ('verified_leak','owner_rotation','admin_decision') then return false; end if;
-  t := clock_timestamp();
   update beagu_code_guard_v1.credentials
-    set state = 'revoked', version = version + 1, revoked_at = t
+    set state = 'revoked', version = version + 1, revoked_at = clock_timestamp()
     where credential_id = p_credential and version = p_version and state in ('active','manual_hold')
-    returning version into v;
+    returning version, revoked_at into v,t;
   if not found then return false; end if;
   insert into beagu_code_guard_v1.revocations(credential_id,old_version,new_version,reason,occurred_at)
     values(p_credential,p_version,v,p_reason,t);
