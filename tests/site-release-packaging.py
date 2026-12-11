@@ -49,6 +49,25 @@ with tempfile.TemporaryDirectory() as temp:
                 resolved=posixpath.normpath(path.lstrip('/') if path.startswith('/') or parts.netloc else str(page.relative_to(worker.OUTPUT).parent / path))
                 assert resolved.split('/')[0] not in blocked, 'public dependency excluded: '+str(page.relative_to(worker.OUTPUT))
                 assert not resolved.startswith('publications/human/'), 'human manuscript link: '+str(page.relative_to(worker.OUTPUT))
+                assert not resolved.startswith('scripts/596-'), 'offline #596 dependency: '+str(page.relative_to(worker.OUTPUT))
+        # DEV-0596: the historical/offline audits must remain in Git for CI,
+        # but must not be published by the same immutable archive as the UI.
+        audit_sources = sorted((root / 'scripts').glob('596-*'))
+        if audit_sources:
+            for source in audit_sources:
+                rel = source.relative_to(root)
+                assert not (worker.OUTPUT / rel).exists(), 'offline #596 audit leaked: ' + str(rel)
+            assert not list((worker.OUTPUT / 'scripts').glob('596-*')), 'offline #596 audit in Pages'
+            for name in (
+                'data/public-office-jurisdiction-pilot-v1.json',
+                'data/public-school-address-groups-v1.json',
+                'js/public-metric-compare-v1.js',
+                'js/public-metric-drilldown-v1.js',
+                'js/public-office-jurisdiction-v1.js',
+                'styles/public-metric-compare-v1.css',
+                'school-report.html', 'search.html', 'search-lv1.html',
+            ):
+                assert (worker.OUTPUT / name).is_file(), 'missing #596 public dependency: ' + name
         assert (worker.OUTPUT / 'agents/index.json').is_file(), 'AI discovery retained'
         version=json.loads((worker.OUTPUT/'release-info.json').read_text())['version']
         retired=tuple(map(int,version.lstrip('v').split('.')[:3])) >= (1,21,0)
