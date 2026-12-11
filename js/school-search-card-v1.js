@@ -29,7 +29,9 @@
  function addHeader(card,school,showAddress=true){
   const name=school.school_name||'학교명 없음';
   const meta=el('div','school-meta');
-  meta.append(document.createTextNode(String(school.support_office||'교육지원청 정보 없음')));
+  const region=String(school.sido_standard||school.sido||'').trim();
+  const office=String(school.support_office||'교육지원청 정보 없음');
+  meta.append(document.createTextNode(region&&!office.includes(region)?region+' · '+office:office));
   if(showAddress&&school.address){
    meta.append(document.createElement('br'),document.createTextNode(String(school.address)));
   }
@@ -79,7 +81,8 @@
   const value=meanOverride===undefined?historicalMean(publicValues):valid(meanOverride)?meanOverride:null,row=el('div','glory-score-row');
   section.dataset.displayYear='average';section.setAttribute('aria-label','역대 배구지수 평균');
   section.append(el('h3','percentile-heading','평균 배구지수(2023~2025)'));
-  row.append(el('strong','glory-score',value===null?(publicError?'불러오기 실패':hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%'));
+  const score=el('strong','glory-score',value===null?(publicError?'불러오기 실패':hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%');
+  score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='average';row.append(score);
   if(value!==null){const track=el('div','glory-track'),fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label','역대 배구지수 평균');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';track.append(fill);row.append(track);}
   section.append(row);
   return section;
@@ -92,7 +95,7 @@
   const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
   if(meanOnly){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&viewerTier>=1&&valid(value2026)?[2026]:[]).join(',');return meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);}
   // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
-  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);const row=el('div','glory-year-row');row.dataset.year='2026';row.append(el('span','glory-year-label','2026'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
+  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);const row=el('div','glory-year-row');row.dataset.year='2026';row.dataset.cardScoreState=!locked&&valid(value2026)?'value':'status';row.append(el('span','glory-year-label','2026 배구지수'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);section.append(group);return section;}
   if(viewerTier===2){
    const current=!locked&&valid(value2026)?value2026:null;
    const values=[current,...[2,1,0].map(i=>valid(publicValues[i])?publicValues[i]:null)];
@@ -105,8 +108,8 @@
    const group=el('div','glory-four-year');
    years.forEach((year,i)=>{
     const value=values[i],row=el('div','glory-year-row');
-    row.dataset.year=String(year);
-    row.append(el('span','glory-year-label',year));
+    row.dataset.year=String(year);row.dataset.cardScoreState=value===null?'status':'value';
+    row.append(el('span','glory-year-label',year===2026?'2026 배구지수':year));
     const track=el('div','glory-track');
     if(value!==null){
      const fill=el('span','glory-fill');
@@ -132,7 +135,8 @@
   section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
   section.append(el('h3','percentile-heading',year+' 배구지수'));
   const row=el('div','glory-score-row');
-  row.append(el('strong','glory-score',value===null?(historical?historicalLabel(year,fallback):labelFor(locked?STATES.LOCKED:status2026,true)):value.toFixed(1)+'%'));
+  const score=el('strong','glory-score',value===null?(historical?historicalLabel(year,fallback):labelFor(locked?STATES.LOCKED:status2026,true)):value.toFixed(1)+'%');
+  score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='current';row.append(score);
   if(value!==null){
    const track=el('div','glory-track'),fill=el('span','glory-fill');
    track.setAttribute('role','progressbar');track.setAttribute('aria-label','배구지수 백분위');
