@@ -20,4 +20,15 @@ wide.addEventListener?.('change',place);
 root.addEventListener('resize',place);
 root.addEventListener('load',place,{once:true});
 place();
+// A desktop search must not leave its results above the user's old scroll position.
+let wasQuery=doc.documentElement.dataset.unifiedQuery==='1';
+root.addEventListener('beagu:unified-state',()=>{
+ const query=doc.documentElement.dataset.unifiedQuery==='1',started=query&&!wasQuery;
+ wasQuery=query;
+ if(!started||!wide.matches)return;
+ root.requestAnimationFrame(()=>{
+  if(!wide.matches||doc.documentElement.dataset.unifiedQuery!=='1')return;
+  if(hero.getBoundingClientRect().top<0)root.scrollTo({top:0,behavior:'instant'});
+ });
+});
 })(window);
