@@ -1,5 +1,6 @@
 // DEV-0713: public-only deterministic prototype. No LLM, credential or private endpoint.
 import {assertDirectoryFreshness} from "./directory-handoff.mjs";
+import {directoryMatches} from "./directory-search.mjs";
 export const routes=Object.freeze({
   "home": {
     "title": "학교·지역 둘러보기",
@@ -105,10 +106,7 @@ export function publicDirectory(snapshot){
 }
 
 export function lookupSchools(rows,q,field){
- const norm=s=>String(s??"").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/\s+/g,"");
- const term=norm(q);
- if(!term||term.length>80)return {total:0,items:[]};
- const matched=rows.filter(x=>field==="region"?norm(x.region+" "+x.district).includes(term):norm(x.name).includes(term));
+ const matched=directoryMatches(rows,q,field);
  return {total:matched.length,items:matched.slice(0,12).map(x=>({id:x.id,name:x.name,region:x.region,district:x.district}))};
 }
 

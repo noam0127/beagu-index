@@ -78,7 +78,7 @@ function appendSchool(node,row){
 function appendCompare(node,intent,rows){
  const groups=intent.names.map(name=>exactSchoolCandidates(rows,name));
  if(groups.some(g=>g.length!==1)){
-   node.replaceChildren(el("p","학교명이 없거나 같은 이름의 학교가 여러 곳 있어요. 임의로 선택하지 않을게요."));
+   node.replaceChildren(el("p","학교명이 없거나 같은 이름의 학교가 여러 곳 있어요. 임의로 선택하지 않을게요. 같은 이름이면 시도를 붙여 질문해 보세요. 예: 강원 유천초와 강릉초 비교해줘"));
    groups.forEach((g,i)=>{node.append(el("small",intent.names[i]+": "+g.length+"개 일치"));g.slice(0,12).forEach(row=>appendSchool(node,row))});
    node.append(routeLink("compare"));return;
  }
@@ -134,7 +134,7 @@ async function ask(raw){
       const found=lookupSchools(snapshot.rows,intent.query,intent.field);
       node.replaceChildren(el("p",found.total?"공개 명부에서 "+found.total+"개 학교를 찾았어요. 최대 12개를 표시해요.":"일치하는 학교를 찾지 못했어요. 검색어를 바꿔 보세요."));
       for(const row of found.items)appendSchool(node,row);
-      node.append(el("small","학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요."));
+      node.append(el("small",intent.field==="region"?"시도·교육지원청 명부 기준입니다. 행정구역과 교육지원청 관할은 다를 수 있어요.":"학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요. 같은 이름은 시도를 붙여 검색해 보세요."));
     }
     node.append(el("small","출처: 배구지수 공개 학교 명부 · "+sourceDate(snapshot.generatedAt)+" 기준"));
     appendHandoff(node,intent);
