@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {buildHistoricalPercentileCandidate}=require('../scripts/596-historical-percentile-candidate-v1.cjs');
+const id=n=>String(n).padStart(7,'0');
+const row=(n,v,status='EXISTING_PUBLIC_VALUE_PRESERVED')=>({school_id:id(n),percentiles:[v,v,v],statuses:[status,status,status]});
+const rows=[row(1,0),row(2,100),row(3,20),row(4,100,'NO_PUBLISHED_VALUE'),row(6,100),row(7,40),row(8,50,'NO_PUBLISHED_VALUE')];
+const h={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],data_version:'fixture-history',updated:'2026-11-20',percentile_methods:{2023:'fixture legacy',2024:'fixture legacy 2',2025:'fixture empirical'},rows};
+const roster={schema_version:1,year:2023,as_of:'2023-04-01',source_kind:'HISTORICAL_OFFICIAL_SCHOOL_ROSTER',population_kind:'ALL_ELIGIBLE_SCHOOLS',source_url:'https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do',population_reference:'https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do',source_sha256:'a'.repeat(64),official_population:8,rows:[[id(1),'A','X','DOMESTIC'],[id(2),'A','X','DOMESTIC'],[id(3),'A','Y','DOMESTIC'],[id(4),'A','Y','DOMESTIC'],[id(5),'B','X','DOMESTIC'],[id(6),null,null,'OVERSEAS'],[id(7),'A','X','DOMESTIC'],[id(8),'B','X','DOMESTIC']]};
+const visibility={year:2023,history_version:h.data_version,history_updated:h.updated,percentile_definition:h.percentile_methods[2023],roster_sha256:roster.source_sha256,roster_as_of:roster.as_of,roster_source_url:roster.source_url,population_reference:roster.population_reference,reviewed_values:[[1,0],[2,100],[3,20],[6,100],[7,40]].map(([n,v])=>[id(n),v]),reviewed_roster_rows:roster.rows.map(r=>[...r])};
+const base={roster,history:h,year:2023,visibility};
+const api=buildHistoricalPercentileCandidate(base);
+const n=api.list(),a=api.list({level:'office',province:'A'}),x=api.list({level:'school',province:'A',office:'X'}),b=api.list({level:'office',province:'B'});
+for(const q of [n,a,x,b]){assert.equal(q.comparison_enabled,false);assert.equal(q.status,'INTERNAL_REHEARSAL_ONLY');assert.equal(q.year,2023);assert.equal(q.roster_as_of,'2023-04-01');assert.equal(q.percentile_definition,'fixture legacy');assert.equal(q.excluded_overseas_schools,1);assert.equal(q.rows.reduce((s,r)=>s+r.valid,0),q.valid);assert.equal(q.rows.reduce((s,r)=>s+r.total,0),q.total);}
+assert.equal(n.total,7);assert.equal(n.valid,4);assert.equal(n.without_public_value,3);assert.equal(n.mean,40);
+assert.equal(a.total,5);assert.equal(a.valid,4);assert.equal(a.mean,40);
+assert.equal(x.total,3);assert.equal(x.valid,3);assert.equal(x.mean,140/3);
+assert.equal(x.rows.find(r=>r.key===id(1)).mean,0);
+assert.equal(b.mean,null);assert.equal(b.valid,0);assert.equal(b.total,2);
+assert.equal(a.rows.find(r=>r.key==='Y').mean,20);
+assert.equal(api.list({level:'school',province:'A',office:'Y'}).rows.find(r=>r.key===id(4)).mean,null);
+assert.equal(n.rows.length,2);assert.ok(!n.rows.some(r=>r.key===null));
+assert.equal(api.list({level:'school',province:'B',office:'X'}).rows.length,2);
+assert.equal(n.mean,(x.mean*x.valid+20)/4);assert.notEqual(n.mean,(x.mean+20)/2);
+for(const p of [{level:'school',province:'A',office:'unknown'},{level:'school',province:'A'},{level:'office',province:'unknown'},{level:'province',province:'A'},{level:'district'}])assert.throws(()=>api.list(p),/INVALID_HISTORICAL_COMPARISON_SCOPE/);
+for(const p of [{reviewed_values:visibility.reviewed_values.slice(1)},{reviewed_values:[...visibility.reviewed_values.slice(0,4),visibility.reviewed_values[3]]},{reviewed_values:[...visibility.reviewed_values.slice(0,4),[id(8),50]]},{year:2025},{history_version:'other'},{roster_sha256:'b'.repeat(64)},{extra:true}])assert.throws(()=>buildHistoricalPercentileCandidate({...base,visibility:{...visibility,...p}}),/PUBLIC_VISIBILITY_REVIEW_INCOMPLETE/);
+assert.throws(()=>buildHistoricalPercentileCandidate({...base,roster:{...roster,official_population:7,rows:roster.rows.filter(r=>r[0]!==id(1))}}),/HISTORICAL_SCOPE_INCOMPLETE/);
+assert.throws(()=>buildHistoricalPercentileCandidate({...base,roster:{...roster,rows:roster.rows.map(r=>r[0]===id(4)?[id(4),'A',null,'DOMESTIC']:r)}}),/HISTORICAL_SCOPE_INCOMPLETE/);
+assert.throws(()=>buildHistoricalPercentileCandidate({...base,history:{...h,percentile_methods:{}}}),/HISTORICAL_METRIC_METADATA_MISSING/);
+const y25=buildHistoricalPercentileCandidate({...base,year:2025,roster:{...roster,year:2025,as_of:'2025-04-01'},visibility:{...visibility,year:2025,percentile_definition:h.percentile_methods[2025],roster_as_of:'2025-04-01'}}).list();
+assert.equal(y25.year,2025);assert.equal(y25.percentile_definition,'fixture empirical');assert.equal(y25.roster_as_of,'2025-04-01');
+x.rows[0].mean=999;assert.equal(api.list({level:'school',province:'A',office:'X'}).rows[0].mean,0);
+console.log('PASS #596 historical percentile candidate: equal school weight, real zero, unpublished, scope/year separation, no release');
+
+// Stage32: independently reviewed value and jurisdiction binding; same-version tampering denied.
+for(const patch of [{history_updated:'2026-11-21'},{percentile_definition:'other'},{roster_as_of:'2023-04-02'},{roster_source_url:'https://schoolinfo.go.kr/other'},{population_reference:'https://schoolinfo.go.kr/other'},{reviewed_values:visibility.reviewed_values.map(([k,v])=>[k,k===id(1)?1:v])}])assert.throws(()=>buildHistoricalPercentileCandidate({...base,visibility:{...visibility,...patch}}),/PUBLIC_VISIBILITY_REVIEW_INCOMPLETE/);
+for(const patch of [roster.rows.map(r=>r[0]===id(1)?[id(1),'B','X','DOMESTIC']:r),roster.rows.map(r=>r[0]===id(1)?[id(1),'A','Y','DOMESTIC']:r)])assert.throws(()=>buildHistoricalPercentileCandidate({...base,roster:{...roster,rows:patch}}),/REVIEWED_ROSTER_MISMATCH/);
+assert.throws(()=>buildHistoricalPercentileCandidate({...base,history:{...h,rows:h.rows.map(r=>r.school_id===id(1)?{...r,percentiles:[1,0,0]}:r)}}),/PUBLIC_VISIBILITY_REVIEW_INCOMPLETE/);
+assert.throws(()=>buildHistoricalPercentileCandidate({...base,visibility:{...visibility,reviewed_roster_rows:[...roster.rows.slice(0,-1),roster.rows[0]]}}),/REVIEWED_ROSTER_MISMATCH/);
+assert.equal(buildHistoricalPercentileCandidate({...base,visibility:{...visibility,reviewed_roster_rows:[...visibility.reviewed_roster_rows].reverse(),reviewed_values:[...visibility.reviewed_values].reverse()}}).list().mean,n.mean);
+const mh={...h,percentile_methods:{...h.percentile_methods}},mr={...roster};const immutable=buildHistoricalPercentileCandidate({...base,history:mh,roster:mr});mh.data_version='other';mh.percentile_methods[2023]='other';mr.as_of='2023-04-02';assert.equal(immutable.list().source_history_version,h.data_version);assert.equal(immutable.list().percentile_definition,h.percentile_methods[2023]);assert.equal(immutable.list().roster_as_of,roster.as_of);
+console.log('PASS #596 exact reviewed value and normalized roster binding; immutable metadata');

@@ -5563,6 +5563,98 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 249,
+      "version": "v2.00.05",
+      "name": "고요한 첫 화면",
+      "scope": "고요한 첫 화면 · PC 첫 화면 로고·검색 중심 · 추천 피드와 선택 탭 하단 이동 · 모바일 기존 배치 유지 · 4개 도움말을 YouTube 채널 링크로 교체",
+      "scope_type": "desktop-home-youtube",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-quiet-v20005-b1b10c5",
+      "baseline_sha": "b1b10c50bba50ac41c40a5f1f9edbad89f8c370a",
+      "dependencies": [
+        "v2.00.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 250,
+      "version": "v2.00.07",
+      "name": "한눈에 읽는 기본정보",
+      "scope": "한눈에 읽는 기본정보 · Lv.2 홈 기본카드 행정동 공시가격·승진 가산점·0904 참여율 실제 승인값 표시 · 학교 MBTI 병렬 · 고요한 첫 화면·기존 일괄 요청·인증 철회·권한 보존",
+      "scope_type": "card-search-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-card-facts-v20007-c79ee90",
+      "baseline_sha": "c79ee90e210511b681fb1f3b6f3fdc7468582246",
+      "dependencies": [
+        "v2.00.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 251,
+      "version": "v2.00.08",
+      "name": "독립적으로 발행하는 코트",
+      "scope": "독립적으로 발행하는 코트 · 교직문화 리포트 CMS 독립 발행 · 사람과 AI 동일 공개 원문 · 기존 발행 및 조회·하트 보존 · 운영 서버 별도 승인 필요",
+      "scope_type": "culture-chat-cms",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-culture-cms-v20004-57e05d1",
+      "baseline_sha": "5291d339fcb30ab6e4f9a1fef1ec84422877283c",
+      "dependencies": [
+        "v2.00.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 252,
+      "version": "v2.00.09",
+      "name": "이어지는 코트",
+      "scope": "이어지는 코트 · 공개 학교 기본4지표 비교 · 주소 및 부분 공직자 원장 검증 후보 · 미확인 역사 모집단·당적·법정 선거구 공개 금지",
+      "scope_type": "public-geography-pilot",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-geography-v20006-b1b10c5",
+      "baseline_sha": "5cd848081c843d802d8a81e1d100812eb9afe707",
+      "dependencies": [
+        "v2.00.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

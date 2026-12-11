@@ -80,5 +80,20 @@ with tempfile.TemporaryDirectory() as temp:
         for name in ("v116-link-routing-backend-draft.sql", "v116-link-routing-edge-draft.ts", "v116-link-inflow-backend-draft.sql", "v116-link-inflow-edge-draft.ts"):
             assert not list(worker.OUTPUT.rglob(name)), "private draft leaked: " + name
             assert (root / "docs" / name).is_file(), "proposal must remain preserved"
+    # DEV-0596: keep offline verification scripts in Git, not public Pages.
+    if (root / 'data/public-school-address-groups-v1.json').is_file():
+        for path in (
+            'scripts/596-current-profile-evidence-v1.cjs',
+            'scripts/596-disclosure-population-reference-v1.cjs',
+            'scripts/596-historical-code-crosswalk-v1.cjs',
+            'scripts/596-historical-percentile-candidate-v1.cjs',
+            'scripts/596-historical-roster-preflight-v1.cjs',
+            'scripts/596-historical-unmatched-evidence-v1.cjs',
+            'scripts/596-workbook-roster-candidate-v1.cjs',
+        ):
+            assert (root / path).is_file(), 'offline verification source missing: ' + path
+            assert not (worker.OUTPUT / path).exists(), 'offline verification source leaked: ' + path
+        for path in ('data/public-school-address-groups-v1.json', 'data/public-office-jurisdiction-pilot-v1.json'):
+            assert (worker.OUTPUT / path).is_file(), 'public pilot asset missing: ' + path
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
 print("PASS: immutable production snapshot, no preview")
