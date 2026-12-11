@@ -2,6 +2,7 @@ import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
+import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./directory-handoff.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
@@ -43,7 +44,9 @@ function offerInterest(intent){
 function showTab(tab){$("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));if(tab==="browse")renderFeed()}
 function busy(value){pending=value;send.disabled=value;document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value)}
 async function directory(ticket){
- if(directoryCache&&Date.now()-directoryAt<=300000)return directoryCache;
+ if(directoryCache&&Date.now()-directoryAt<=300000){
+  try{assertDirectoryFreshness(directoryCache.generatedAt);return directoryCache}catch{/* Never revive a snapshot across its freshness deadline. */}
+ }
  directoryCache=null;directoryAt=0;
  const snapshot=await withDeadline(ticket.signal,async signal=>{
   const res=await fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"no-cache",redirect:"error",signal});
@@ -53,6 +56,9 @@ async function directory(ticket){
  });
  if(chatScope.isCurrent(ticket)){directoryCache=snapshot;directoryAt=Date.now()}
  return snapshot;
+}
+function appendHandoff(node,intent){
+ const handoff=lookupHandoff(intent),a=el("a",handoff.label);a.href=handoff.href;node.append(a,el("small",handoff.note));
 }
 function appendSchool(node,row){
  const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
@@ -119,7 +125,12 @@ async function ask(raw){
       node.append(el("small","학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요."));
     }
     node.append(el("small","출처: 배구지수 공개 학교 명부 · "+sourceDate(snapshot.generatedAt)+" 기준"));
-  }catch{if(chatScope.isCurrent(ticket)){node.replaceChildren(el("p","최신 공개 명부를 확인하지 못했어요. 연결을 확인하고 다시 질문하거나 기존 화면을 이용해 주세요."),routeLink(intent.kind==="compareSchools"?"compare":"home"))}}
+    appendHandoff(node,intent);
+  }catch(error){if(chatScope.isCurrent(ticket)){
+    const stale=error instanceof DirectoryFreshnessError&&error.code==="stale";
+    node.replaceChildren(el("p",stale?"공개 명부는 "+sourceDate(error.generatedAt)+" 기준이며 7일이 지나 여기서는 결과를 표시하지 않아요.":"최신 공개 명부를 확인하지 못했어요. 학교나 수치를 추정하지 않을게요."));
+    appendHandoff(node,intent);
+  }}
   finally{if(chatScope.finish(ticket))busy(false)}
  }else{
    const node=append("assistant",intent.text);

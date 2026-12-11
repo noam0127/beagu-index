@@ -1,4 +1,5 @@
 // DEV-0713: public-only deterministic prototype. No LLM, credential or private endpoint.
+import {assertDirectoryFreshness} from "./directory-handoff.mjs";
 export const routes=Object.freeze({
   "home": {
     "title": "학교·지역 둘러보기",
@@ -68,8 +69,7 @@ export function classify(input){
 
 export function publicDirectory(snapshot){
  if(snapshot?.schema_version!==2||snapshot?.source!=="public.schools"||!Array.isArray(snapshot.rows)||snapshot.count!==snapshot.rows.length)throw new Error("공개 명부 형식 불일치");
- const date=Date.parse(snapshot.generated_at);
- if(!Number.isFinite(date)||date>Date.now()+300000||Date.now()-date>7*86400000)throw new Error("공개 명부 갱신 필요");
+ assertDirectoryFreshness(snapshot.generated_at);
  const seen=new Set();
  return snapshot.rows.map(row=>{
    if(!Array.isArray(row)||row.length!==5||!/^[A-Z0-9]{7}$/.test(row[0])||typeof row[1]!=="string"||!row[1].trim()||typeof row[2]!=="string"||seen.has(row[0]))throw new Error("공개 명부 행 오류");
