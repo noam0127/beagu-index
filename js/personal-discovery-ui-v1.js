@@ -43,7 +43,7 @@ function card(row){
  // Public 2023–25 display remains unchanged at Lv.0. Recommendation gating
  // is independent of the card's existing publication policy.
  const panel=percentilePanel(row,level,null,level===0?'locked':'loading');
- const {card,open}=canonical.createCard(school,{level,percentile:panel,sortBy:'school_name',directDetail:true});
+ const {card,open}=canonical.createCard(school,{level,percentile:panel,sortBy:'school_name',directDetail:true,compactFacts:true});
  card.dataset.feedCard='school';card.classList.add('personal-feed-card');
  const reason=node('p','personal-reason',row.reason);panel.before(reason);
  const old=card.querySelector('.glory-facts');
@@ -52,7 +52,9 @@ function card(row){
   // any unverified housing, promotion or participation values.
   if(level>=1){const facts=host.querySelector('.glory-facts');canonical.prependSchoolContext(facts,{},level);
    // A feed has no authorized housing/designation payload. Do not mislabel unrequested data as missing.
-   if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='상세에서 확인';}
+   if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='상세에서 확인';
+    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(node('strong','glory-fact-value glory-context-value','상세에서 확인'));}}}
+   const price=facts.querySelector('[data-fact-key="housing_price_won"],.glory-price-locked'),slot=facts.querySelector('.glory-mbti-slot');if(price&&slot)price.after(slot);
   }
  }
  // The existing card owns keyboard activation and whole-card clicks.
