@@ -65,14 +65,11 @@ export function researchCards(d,year){
   comparison:c.comparison?{fromLabel:c.comparison.fromLabel,toLabel:c.comparison.toLabel,from:c.comparison.from,to:c.comparison.to,unit:c.comparison.unit}:null
  }))};
 }
-export const RESEARCH_SOURCE="../../data/research-stories-v1.json";
+import {PUBLIC_ARTIFACTS,readPublicJson} from "./public-json.mjs";
+export const RESEARCH_SOURCE=PUBLIC_ARTIFACTS.research.url;
 import {withDeadline} from "./chat-lifecycle.mjs";
 async function fetchResearch(fetcher,signal){
- const res=await fetcher(RESEARCH_SOURCE,{credentials:"omit",cache:"no-cache",redirect:"error",signal});
- if(!res.ok)throw Error("HTTP");
- const body=await res.text();
- if(body.length>262144)throw Error("자료 크기 오류");
- const data=JSON.parse(body);
+ const data=await readPublicJson("research",fetcher,signal);
  if(!valid(data)||Date.parse(data.asOf)>Date.now()+86400000)throw Error("자료 검증 실패");
  return data;
 }

@@ -3,6 +3,7 @@ import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./qu
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
 import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./directory-handoff.mjs";
+import {readPublicJson} from "./public-json.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
@@ -62,9 +63,7 @@ async function directory(ticket){
  }
  directoryCache=null;directoryAt=0;
  const snapshot=await withDeadline(ticket.signal,async signal=>{
-  const res=await fetch("../../data/public-compare-school-directory-v1.json",{credentials:"omit",cache:"no-cache",redirect:"error",signal});
-  if(!res.ok)throw Error("HTTP");
-  const data=await res.json();
+  const data=await readPublicJson("directory",fetch,signal);
   return {rows:publicDirectory(data),generatedAt:data.generated_at};
  });
  if(chatScope.isCurrent(ticket)){directoryCache=snapshot;directoryAt=Date.now()}

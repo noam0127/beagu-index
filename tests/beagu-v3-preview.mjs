@@ -60,7 +60,7 @@ for(const mutate of [d=>d.crossSection.years[0].cards[0].rawResponse="secret",d=
  const copy=structuredClone(research);mutate(copy);assert.throws(()=>researchCards(copy,2023));
 }
 let requested=0;
-const fake=async(url,options)=>{requested++;assert.equal(url,RESEARCH_SOURCE);assert.equal(options.credentials,"omit");assert.equal(options.redirect,"error");return {ok:true,text:async()=>JSON.stringify(research)}};
+const fake=async(url,options)=>{requested++;assert.equal(url,RESEARCH_SOURCE);assert.equal(options.credentials,"omit");assert.equal(options.redirect,"error");return new Response(JSON.stringify(research),{headers:{"content-type":"application/json"}})};
 await Promise.all([loadResearch(fake),loadResearch(fake)]);assert.equal(requested,1);
 await loadResearch(fake);assert.equal(requested,2);
 await assert.rejects(loadResearch(async()=>({ok:false})));
