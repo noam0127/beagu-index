@@ -232,3 +232,32 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-region-feed-card] :is(.region
  body.beagu-minimal-home #beaguUnifiedSubfilters [data-feed-filters] button{font:inherit;font-size:13px!important;font-weight:700!important;min-height:44px!important;border:1px solid #d7e1ee!important;background:#f1f5f9!important;color:#24354b!important;border-radius:9px!important;padding:8px 13px!important;flex:0 0 auto!important;width:auto!important;white-space:nowrap;opacity:1!important;transform:none!important;order:0!important}
  body.beagu-minimal-home #beaguUnifiedSubfilters [data-feed-filters] button[aria-pressed="true"]{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
 }
+
+/* DEV-0721: suggestions use the real search width and overlay the feed instead of shifting it. */
+body.beagu-minimal-home .beagu-home-school-search{position:relative;min-width:0;overflow:visible}
+body.beagu-minimal-home .beagu-home-school-search:has(#beaguUnifiedSuggestions:not([hidden])){z-index:20}
+body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{
+ position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1;
+ display:flex;flex-direction:column;gap:0;box-sizing:border-box;
+ width:100%;max-width:none;min-width:0;max-height:320px;max-height:min(320px,40dvh);
+ overflow:auto;overscroll-behavior:contain;margin:0;padding:5px;
+ border:1px solid #d0dce9;border-radius:16px;background:#fff;color:#172b4d;
+ box-shadow:0 10px 28px #17355222;scrollbar-width:thin;
+}
+body.beagu-minimal-home #beaguUnifiedSuggestions button{
+ --suggest-accent:#245bbb;--suggest-tint:#eff5ff;
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+ width:100%!important;min-width:0;flex:0 0 auto;min-height:48px!important;height:auto!important;
+ margin:0!important;padding:9px 12px!important;border:0!important;border-radius:9px!important;
+ background:#fff!important;color:#172b4d!important;box-shadow:none!important;
+ font:inherit;font-size:14px!important;font-weight:650!important;text-align:start!important;
+ white-space:normal!important;line-height:1.4;cursor:pointer;
+}
+body.beagu-minimal-home #beaguUnifiedSuggestions button[data-scope=office]{--suggest-accent:#176745;--suggest-tint:#e9f7ee}
+body.beagu-minimal-home #beaguUnifiedSuggestions button[data-scope=province]{--suggest-accent:#a72f3b;--suggest-tint:#fff0f1}
+body.beagu-minimal-home #beaguUnifiedSuggestions button[data-scope=national]{--suggest-accent:#7945c2;--suggest-tint:#f4edff}
+body.beagu-minimal-home #beaguUnifiedSuggestions button + button{border-top:1px solid #eef2f7!important}
+body.beagu-minimal-home #beaguUnifiedSuggestions button .unified-suggestion-name{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;word-break:keep-all;text-align:start}
+body.beagu-minimal-home #beaguUnifiedSuggestions button .unified-suggestion-type{flex:0 0 auto;font-size:11px;font-weight:650;line-height:1.4;white-space:nowrap;background:var(--suggest-tint);color:var(--suggest-accent);padding:3px 7px;border-radius:6px}
+body.beagu-minimal-home #beaguUnifiedSuggestions button:hover,body.beagu-minimal-home #beaguUnifiedSuggestions button:focus-visible{background:#f0f5fb!important;outline:2px solid #4476db;outline-offset:-2px}
+@media(max-width:768px){body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{border-radius:13px;max-height:min(280px,40dvh)}body.beagu-minimal-home #beaguUnifiedSuggestions button{padding:9px 10px!important}}
