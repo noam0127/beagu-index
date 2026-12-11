@@ -1,0 +1,160 @@
+{
+  "development": "DEV-0596",
+  "run": 101,
+  "observedAt": "2026-12-12",
+  "productionLedger": {
+    "version": "v2.00.14",
+    "sha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+    "publicPagesSha": null
+  },
+  "parent": "683119bdbc7bb6357bc29d04d8bc2b2a85b14314",
+  "previousEvidence": "docs/596-committee-corroboration-run100.json",
+  "secondaryUrl": "https://polichart.co.kr/committees/education",
+  "secondaryAsOf": "2026-12-07",
+  "secondary": {
+    "김희정": {
+      "party": "국민의힘",
+      "district": "부산 연제구"
+    },
+    "박정훈": {
+      "party": "국민의힘",
+      "district": "서울 송파구갑"
+    },
+    "서범수": {
+      "party": "국민의힘",
+      "district": "울산 울주군"
+    },
+    "강경숙": {
+      "party": "조국혁신당",
+      "district": "비례대표"
+    },
+    "백승아": {
+      "party": "더불어민주당",
+      "district": "비례대표"
+    },
+    "이주영": {
+      "party": "개혁신당",
+      "district": "비례대표"
+    },
+    "김문수": {
+      "party": "더불어민주당",
+      "district": "전남광주통합특별시 순천시광양시곡성군구례군갑"
+    },
+    "고민정": {
+      "party": "더불어민주당",
+      "district": "서울 광진구을"
+    },
+    "이인선": {
+      "party": "국민의힘",
+      "district": "대구 수성구을"
+    }
+  },
+  "rows": [
+    {
+      "name": "김희정",
+      "id": "G1701084",
+      "party": "국민의힘",
+      "district": "부산 연제구",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1701084",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "박정훈",
+      "id": "G1899929",
+      "party": "국민의힘",
+      "district": "서울 송파구갑",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899929",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "서범수",
+      "id": "G1899777",
+      "party": "국민의힘",
+      "district": "울산 울주군",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899777",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "강경숙",
+      "id": "G1899880",
+      "party": "조국혁신당",
+      "district": "비례대표",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899880",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "백승아",
+      "id": "G1899937",
+      "party": "더불어민주당",
+      "district": "비례대표",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899937",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "이주영",
+      "id": "G1899975",
+      "party": "개혁신당",
+      "district": "비례대표",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899975",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "김문수",
+      "id": "G1899895",
+      "party": "더불어민주당",
+      "district": "전남 순천시광양시곡성군구례군갑",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899895",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "박정현",
+      "id": "G1899928",
+      "party": "더불어민주당",
+      "district": "대전 대덕구",
+      "kind": "individual",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899928",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "고민정",
+      "id": null,
+      "party": "더불어민주당",
+      "district": "서울 광진구을",
+      "kind": "party_page",
+      "url": "https://ampos.nanet.go.kr/activityPartyDetail.do?party_no=0032",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    },
+    {
+      "name": "이인선",
+      "id": null,
+      "party": "국민의힘",
+      "district": "대구 수성구을",
+      "kind": "material_page",
+      "url": "https://ampos.nanet.go.kr/materialSeminarDetail.do?control_no=PAMP10000000079619",
+      "committeeHistory22": true,
+      "sourceAsOf": null
+    }
+  ],
+  "notes": [
+    "National Assembly Library profiles give 22nd-term committee history, not date-specific membership or appointment intervals.",
+    "Park Jeong-hyeon is a real counterexample: official profile contains committee history but is not in the 16-name provisional roster. Not proof of former/current status.",
+    "Kim Mun-su district label differs across sources; do not infer boundaries or translate identifiers.",
+    "No contact fields, graduation linkage, school-level data or public runtime artifacts. Library IDs are not Open Assembly IDs. Current membership, vacancies and current party effective date remain unverified."
+  ]
+}
