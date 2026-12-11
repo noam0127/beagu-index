@@ -6,6 +6,7 @@ import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./
 import {readPublicJson} from "./public-json.mjs";
 import {installMobileViewport} from "./mobile-shell.mjs";
 import {createPreferencePanel} from "./preference-panel.mjs";
+import {createPreferenceBridge} from "./preference-bridge.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
@@ -188,13 +189,21 @@ $("interestConsent").addEventListener("change",()=>{interests.setConsent($("inte
 $("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
 $("interestSettings").onclick=()=>{showTab("browse");$(accountPanel?"accountInterestStatus":"interestConsent").focus()};
 // Explicit future trusted adapter only; normal preview remains memory-only.
-export function connectAccountPreferences({request}={}){
+export function connectAccountPreferences({request,onChange=()=>{}}={}){
  if(accountPanel)throw Error("account preference panel already connected");
  const root=$("accountPreferences");
- const candidate=createPreferencePanel({root,topics,request,onChange:()=>{removeOffers();renderFeed()}});
+ const candidate=createPreferencePanel({root,topics,request,onChange:s=>{onChange(s);removeOffers();renderFeed()}});
  interests.setConsent(false);removeOffers();accountPanel=candidate;
  $("localInterestSettings").hidden=true;$("localInterestNote").hidden=true;root.hidden=false;
  renderFeed();return candidate;
+}
+// Future trusted host must explicitly inject the approved endpoint and existing auth verifier.
+export function connectVerifiedAccountPreferences({endpoint,readToken,verify,fetcher,store}={}){
+ const auth=$("accountInterestAuthenticate");
+ const bridge=createPreferenceBridge({endpoint,readToken,verify,fetcher,store,win:window,doc:document,connectPanel:connectAccountPreferences});
+ auth.hidden=false;
+ auth.onclick=async()=>{auth.disabled=true;try{await bridge.revalidate()}finally{auth.disabled=false}};
+ return Object.freeze({dispose(){auth.hidden=true;auth.onclick=null;bridge.dispose()}});
 }
 renderFeed();
 renderNavigation();

@@ -17,9 +17,9 @@ async function json(response,limit=4096){
 }
 export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000}={}){
  if(endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
- let current=null,verification=null,disposed=false,timer=null;const active=new Set();
+ let current=null,verification=null,disposed=false,timer=null,scope=null,scopeToken="";const active=new Set();
  const token=()=>{try{const t=readToken();return typeof t==='string'&&TOKEN.test(t)?t:''}catch{return ''}};
- function revoke(){clearTimeout(timer);timer=null;current=null;const v=verification;verification=null;v?.abort();for(const c of active)c.abort();try{onLease(null)}catch{}}
+ function revoke(){if(disposed||token()!==scopeToken){scope=null;scopeToken=""}clearTimeout(timer);timer=null;current=null;const v=verification;verification=null;v?.abort();for(const c of active)c.abort();try{onLease(null)}catch{}}
  function valid(lease){return !!current&&current.lease===lease&&current.token===token()&&current.expiresAt>clock()}
  function schedule(){if(!current)return;const delay=current.expiresAt-clock();if(delay<=0){revoke();return}timer=setTimeout(schedule,Math.min(delay,2147483647))}
  async function revalidate(){
@@ -30,7 +30,9 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
    if(disposed||verification!==c||c.signal.aborted||token()!==t)return false;
    const expiry=typeof data?.expires_at==='string'?Date.parse(data.expires_at):NaN;
    if(data?.level!==2||data.provisional!==false||!Number.isFinite(expiry)||expiry<=clock())return false;
-   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease);return valid(lease);
+   // Continuity is opaque and memory-only; never follows a changed token.
+   if(!scope||scopeToken!==t){scope=Object.freeze({});scopeToken=t}
+   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease,scope);return valid(lease);
   }catch{if(verification===c)revoke();return false}
   finally{if(verification===c)verification=null}
  }

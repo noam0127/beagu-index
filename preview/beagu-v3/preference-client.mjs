@@ -9,9 +9,9 @@ export function createPreferenceClient({request,onChange=()=>{}}={}){
  const snapshot=()=>({phase,enabled:phase==='ready'&&!withdrawPending&&state?.enabled===true,selected:phase==='ready'&&!withdrawPending&&state?.enabled?[...state.selected]:[],canWithdraw:phase==='ready'&&(state?.enabled===true||withdrawPending),canRequestWithdraw:!!lease&&active?.action!=='withdraw'&&(phase==='loading'||phase==='reconcile'||(phase==='ready'&&(state?.enabled===true||withdrawPending))),withdrawPending,issue});
  const emit=()=>{try{onChange(snapshot())}catch{}};
  function cancel(){const old=active;active=null;old?.controller.abort()}
- function change(next){cancel();lease=next;state=null;revision=-1;phase=next?'idle':'detached';withdrawPending=false;issue=null;emit()}
+ function change(next,recover=false){cancel();lease=next;state=null;revision=-1;phase=next?'idle':'detached';withdrawPending=!!next&&recover===true;issue=null;emit()}
  function detach(){change(null)}
- function attach(next){if(!next||typeof next!=='object'||!Object.isFrozen(next))throw Error('immutable lease required');if(lease!==next)change(next)}
+ function attach(next,{recoverWithdrawal=false}={}){if(!next||typeof next!=='object'||!Object.isFrozen(next))throw Error('immutable lease required');if(lease!==next)change(next,recoverWithdrawal)}
  function reconcile(code){cancel();state=null;phase='reconcile';issue=code;emit()}
  async function run(action,selected){
   if(!lease||active)return false;

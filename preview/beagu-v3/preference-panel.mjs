@@ -28,5 +28,5 @@ export function createPreferencePanel({root,topics,request,onChange=()=>{}}={}){
  refresh.onclick=()=>client.refresh();enable.onclick=()=>client.enable();reset.onclick=()=>client.reset();
  withdraw.onclick=async()=>{const g=generation;if(await client.withdraw()&&g===generation&&client.snapshot().phase==="ready"&&!client.snapshot().withdrawPending&&!client.snapshot().enabled)status.textContent="동의 철회 응답 확인 · 기본 피드";};
  render(client.snapshot());
- return Object.freeze({snapshot:client.snapshot,attach(lease){generation++;client.attach(lease)},detach(){generation++;client.detach()}});
+ return Object.freeze({snapshot:client.snapshot,attach(lease,options){generation++;client.attach(lease,options)},detach(){generation++;client.detach()}});
 }
