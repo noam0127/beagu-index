@@ -1,37 +1,25 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "enabled": false,
-  "notice": "Exploratory draft; no raw responses, school identity or source document identifiers. Historical report themes require raw-level and duplicate-item review before use.",
+  "notice": "Exploratory draft; no raw responses, school identity or source document identifiers. Historical report themes require raw-level and duplicate-item review before use. All flash surveys must use exactly yes/no/unknown; skip is dismissal, not an answer. Unknown counts separately and is never coded as no. No public prevalence claims before source and sample validation.",
   "questions": [
     {
       "id": "QS001",
-      "version": 1,
+      "version": 2,
       "topic": "전자결재 장소",
-      "question": "업무상 전자결재를 위해 행정실 컴퓨터를 직접 이용해야 하나요?",
+      "question": "선생님 학교에서는 전자결재를 위해 행정실 컴퓨터를 이용해야 하는 업무가 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "대부분의 업무에서 그렇다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "일부 업무에서 그렇다"
-        },
-        {
-          "id": "a3",
-          "label": "교실이나 교무실에서도 가능하다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "user_example",
@@ -44,33 +32,21 @@
     },
     {
       "id": "QS002",
-      "version": 1,
+      "version": 2,
       "topic": "물품 결제 장소",
-      "question": "학교 물품 구매 대금을 결제할 때 교사가 행정실을 직접 방문해야 하나요?",
+      "question": "선생님 학교에서는 물품 대금을 결제할 때 행정실 컴퓨터를 이용해야 하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "대부분 직접 방문해야 한다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "일부 경우만 직접 방문한다"
-        },
-        {
-          "id": "a3",
-          "label": "방문하지 않고 처리할 수 있다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "exploratory",
@@ -83,33 +59,21 @@
     },
     {
       "id": "QS003",
-      "version": 1,
+      "version": 2,
       "topic": "복무 절차",
-      "question": "연가·병가 신청 시 전자 신청 외에 관리자에게 직접 사유를 설명하는 절차가 있나요?",
+      "question": "선생님 학교에서는 연가 신청 시 관리자에게 직접 사유를 설명해야 하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "대부분의 신청에서 있다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "일부 경우에 있다"
-        },
-        {
-          "id": "a3",
-          "label": "별도 설명 없이 정해진 절차로 신청한다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -122,33 +86,21 @@
     },
     {
       "id": "QS004",
-      "version": 1,
+      "version": 2,
       "topic": "업무분장 기준",
-      "question": "학년이나 업무를 배정하기 전에 배정 기준을 교직원에게 공개하나요?",
+      "question": "선생님 학교에서는 업무분장 전에 배정 기준을 공개하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "항상 공개한다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "일부만 공개한다"
-        },
-        {
-          "id": "a3",
-          "label": "공개하지 않는다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -161,37 +113,21 @@
     },
     {
       "id": "QS005",
-      "version": 1,
+      "version": 2,
       "topic": "근무시간 경계",
-      "question": "최근 한 달 동안 퇴근 예정 시간 10분 이내에 당일 처리가 필요한 업무를 새로 지시받은 날은 얼마나 있었나요?",
+      "question": "최근 한 달 동안 퇴근 10분 전에 당일 처리할 업무를 지시받은 적이 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "없었다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "1~2일"
-        },
-        {
-          "id": "a3",
-          "label": "3~5일"
-        },
-        {
-          "id": "a4",
-          "label": "6일 이상"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -204,37 +140,21 @@
     },
     {
       "id": "QS006",
-      "version": 1,
+      "version": 2,
       "topic": "민원 대응",
-      "question": "교직원에게 직접 연락이 온 민원 중 학교 차원의 대응이 필요한 경우 처음에 누가 대응하나요?",
+      "question": "선생님 학교에서는 학교 차원의 대응이 필요한 민원을 담당 교사가 먼저 처리하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "담임 또는 담당 교사"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "관리자 또는 전담팀"
-        },
-        {
-          "id": "a3",
-          "label": "교사와 관리자 또는 전담팀이 함께 대응"
-        },
-        {
-          "id": "a4",
-          "label": "사례에 따라 다르다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -247,33 +167,21 @@
     },
     {
       "id": "QS007",
-      "version": 1,
+      "version": 2,
       "topic": "휴게공간",
-      "question": "교사가 업무 중 휴식 시간에 실제로 이용할 수 있는 휴게공간이 있나요?",
+      "question": "선생님 학교에는 교사가 실제로 이용할 수 있는 휴게공간이 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "있고 실제 이용할 수 있다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "있지만 이용하기 어렵다"
-        },
-        {
-          "id": "a3",
-          "label": "별도 휴게공간이 없다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -286,37 +194,21 @@
     },
     {
       "id": "QS008",
-      "version": 1,
+      "version": 2,
       "topic": "행정 지원",
-      "question": "교실 비품 고장이나 시설 수리가 필요한 경우 교사는 일반적으로 어떻게 처리하나요?",
+      "question": "선생님 학교에서는 교실 비품이 고장 나면 교사가 직접 수리업체를 알아봐야 하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "정해진 담당자에게 요청한다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "교사가 업체나 수리 방법을 직접 알아본다"
-        },
-        {
-          "id": "a3",
-          "label": "교사와 담당자가 함께 처리한다"
-        },
-        {
-          "id": "a4",
-          "label": "건별로 처리 방식이 다르다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -329,33 +221,21 @@
     },
     {
       "id": "QS009",
-      "version": 1,
+      "version": 2,
       "topic": "회의 안건",
-      "question": "전체 교직원 회의의 주요 안건은 일반적으로 언제 공유되나요?",
+      "question": "선생님 학교에서는 교직원 회의 안건을 회의 전에 공유하나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "회의 전에 충분한 검토 시간을 두고 공유"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "회의 직전 또는 회의 중에 공유"
-        },
-        {
-          "id": "a3",
-          "label": "안건에 따라 다르다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -368,37 +248,21 @@
     },
     {
       "id": "QS010",
-      "version": 1,
+      "version": 2,
       "topic": "민원 대응 실효성",
-      "question": "학교 차원의 민원 대응을 요청한 가장 최근 사례에서 어떤 지원을 받았나요?",
+      "question": "학교에 민원 대응 지원을 요청했을 때 담당자가 직접 대응해 준 적이 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "담당자가 직접 대응했다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "담당자와 함께 대응했다"
-        },
-        {
-          "id": "a3",
-          "label": "조언을 받았으나 직접 대응했다"
-        },
-        {
-          "id": "a4",
-          "label": "별도 지원 없이 직접 대응했다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -411,33 +275,21 @@
     },
     {
       "id": "QS011",
-      "version": 1,
+      "version": 2,
       "topic": "수업 중 관리자 개입",
-      "question": "최근 한 달 동안 사전 협의 없이 관리자가 수업 중 교실에 들어와 수업 방식에 관해 지시한 일이 있었나요?",
+      "question": "최근 한 달 동안 사전 협의 없이 관리자가 수업 중 수업 방식에 관해 지시한 적이 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "없었다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "1회"
-        },
-        {
-          "id": "a3",
-          "label": "2회 이상"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -450,33 +302,21 @@
     },
     {
       "id": "QS012",
-      "version": 1,
+      "version": 2,
       "topic": "동료 협력",
-      "question": "학생 지도나 업무상 어려움이 생겼을 때 도움을 요청하면 일반적으로 동료들의 도움을 받을 수 있나요?",
+      "question": "선생님 학교에서는 업무상 어려움이 생겼을 때 동료에게 도움을 요청할 수 있나요?",
       "options": [
         {
-          "id": "a1",
-          "label": "대부분 받을 수 있다"
+          "id": "yes",
+          "label": "예"
         },
         {
-          "id": "a2",
-          "label": "일부 상황에서 받을 수 있다"
-        },
-        {
-          "id": "a3",
-          "label": "받기 어렵다"
-        },
-        {
-          "id": "other",
-          "label": "기타"
-        },
-        {
-          "id": "na",
-          "label": "해당 없음"
+          "id": "no",
+          "label": "아니오"
         },
         {
           "id": "unknown",
-          "label": "잘 모르겠다"
+          "label": "모름"
         }
       ],
       "source_basis": "prior_qualitative_summary",
@@ -487,5 +327,21 @@
       "target": "verified_lv3",
       "response_basis": "self_reported_current_school_practice"
     }
-  ]
+  ],
+  "answer_contract": {
+    "type": "single_tap",
+    "allowed_ids": [
+      "yes",
+      "no",
+      "unknown"
+    ],
+    "labels": [
+      "예",
+      "아니오",
+      "모름"
+    ],
+    "no_confirm_button": true,
+    "skip_is_not_response": true,
+    "unknown_is_not_no": true
+  }
 }
