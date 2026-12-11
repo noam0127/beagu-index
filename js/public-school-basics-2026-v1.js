@@ -14,9 +14,48 @@
   }
   return out;
  }
+ // Rank the exact 2026 displayed values within the current domestic province directory.
+ const provinces=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
+ function careerBands(profiles,directory){
+  const groups=new Map(),out=new Map();
+  for(const [id,p] of profiles){const region=directory.get(id)?.region,v=p?.second_grade_teacher_ratio;
+   if(!provinces.has(region)||p.source_year!==2026||typeof v!=='number'||!Number.isFinite(v)||v<0||v>100)continue;
+   if(!groups.has(region))groups.set(region,[]);groups.get(region).push([id,v]);
+  }
+  for(const rows of groups.values()){
+   if(rows.length<10)continue;rows.sort((a,b)=>a[1]-b[1]);
+   const k=Math.ceil(rows.length/10),low=rows[k-1][1],high=rows[rows.length-k][1];
+   if(low>=high)continue;
+   for(const [id,v] of rows)if(v>=high||v<=low)out.set(id,v>=high?'upper':'lower');
+  }
+  return out;
+ }
+ let directoryPending;
+ function readDirectory(){
+  if(!directoryPending)directoryPending=(window.BeaguUnifiedDiscovery?.directory?
+   window.BeaguUnifiedDiscovery.directory().then(d=>d.directory):
+   fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(d=>{
+    if(d.schema_version!==2||d.source!=='public.schools'||!Array.isArray(d.rows)||d.count!==d.rows.length)throw Error('DIRECTORY');
+    const out=new Map();for(const row of d.rows){if(!Array.isArray(row)||!/^[A-Z0-9]{7}$/.test(row[0])||out.has(row[0]))throw Error('DIRECTORY_ROW');out.set(row[0],{region:row[2]});}return out;
+   })).catch(e=>{directoryPending=null;throw e;});
+  return directoryPending;
+ }
+ function markCareerBand(item,valueNode,profile,shownValue,year){
+  // Re-rendering or replacing a public value must also remove its old marker.
+  item.querySelector?.('.beagu-career-note')?.remove();
+  valueNode.classList?.remove?.('beagu-career-highlight');
+  const band=profile?.career_band;
+  if(year!==2026||profile?.source_year!==2026||typeof shownValue!=='number'||shownValue!==profile.second_grade_teacher_ratio||!['upper','lower'].includes(band))return false;
+  valueNode.classList?.add('beagu-career-highlight');
+  const note=document.createElement('small');note.className='beagu-career-note';
+  note.textContent=band==='upper'?'경력교사 기피학교 추정':'경력교사 선호학교 추정';
+  note.title='2026년 확인된 시도 내 '+(band==='upper'?'상위':'하위')+' 10% 경계 동점 포함. 교원 자격 비율은 실제 경력이나 전보 선호를 직접 측정하지 않습니다.';
+  note.setAttribute?.('aria-label',note.textContent+' · '+note.title);
+  item.append(note);return true;
+ }
  let pending;
  function index(){
-  if(!pending)pending=fetch('data/public-school-basics-2026-v1.json?v=11118-static1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('OFFICIAL_BASICS_UNAVAILABLE');return r.json()}).then(parseIndex).catch(e=>{pending=null;throw e});
+  if(!pending)pending=fetch('data/public-school-basics-2026-v1.json?v=11118-static1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('OFFICIAL_BASICS_UNAVAILABLE');return r.json()}).then(parseIndex).then(async profiles=>{try{const bands=careerBands(profiles,await readDirectory());for(const [id,band] of bands)profiles.set(id,Object.freeze({...profiles.get(id),career_band:band}));}catch(_){/* Public basics stay available if the optional ranking directory fails. */}return profiles;}).catch(e=>{pending=null;throw e});
   return pending;
  }
  async function load(ids){
@@ -55,7 +94,7 @@
    const n=profile?.source_year===2026?profile[key]:null,valid=typeof n==='number'&&Number.isFinite(n)&&n>=0&&(unit!=='%'||n<=100);
    val.textContent=valid?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:failed?'조회 실패':loading?'확인 중':'자료 없음';
    if(valid)window.BeaguPublicMetricCompare?.linkValue(val,schoolId||host.closest('.school-card')?.dataset.schoolId,key,2026,n);
-   item.append(name,val);facts.append(item);
+   item.append(name,val);if(key==='second_grade_teacher_ratio'&&valid)markCareerBand(item,val,profile,n,2026);facts.append(item);
   }
   // The public search renderer replaces its fact grid on every refresh. Only recreate locked rows, never read protected values.
   if(host.classList.contains('public-official-basics')&&host.closest('.school-card')?.dataset.accessLevel==='0')window.BeaguSchoolSearchCard?.prependSchoolContext(facts,{},0);
@@ -64,5 +103,5 @@
   if(historical)facts.append(historical);
   host.replaceChildren(title,facts);
  }
- window.BeaguPublicSchoolBasics2026=Object.freeze({load,render,index,parseIndex,rank,metricKeys});
+ window.BeaguPublicSchoolBasics2026=Object.freeze({load,render,index,parseIndex,rank,metricKeys,careerBands,markCareerBand});
 })();

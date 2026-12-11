@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const sandbox={window:{}};vm.runInNewContext(read('js/public-school-basics-2026-v1.js'),sandbox);const core=sandbox.window.BeaguPublicSchoolBasics2026;
+const p=core.parseIndex(JSON.parse(read('data/public-school-basics-2026-v1.json'))),dir=new Map(JSON.parse(read('data/public-compare-school-directory-v1.json')).rows.map(r=>[r[0],{region:r[2]}]));
+const bands=core.careerBands(p,dir);assert.equal(p.size,6277);assert.equal([...bands.values()].filter(v=>v==='upper').length,675);assert.equal([...bands.values()].filter(v=>v==='lower').length,1669);
+const fake=new Map(),regions=new Map();for(let i=0;i<10;i++){const id='A'+String(i).padStart(6,'0');fake.set(id,{source_year:2026,second_grade_teacher_ratio:i});regions.set(id,{region:'부산'});}const b=core.careerBands(fake,regions);assert.equal(b.size,2);assert.equal(b.get('A000000'),'lower');assert.equal(b.get('A000009'),'upper');
+const M=require('../js/region-personal-feed-v1.js');const directory=new Map([['A000001',{id:'A000001',name:'가초',region:'부산',office:'가교육지원청'}],['A000002',{id:'A000002',name:'나초',region:'부산',office:'가교육지원청'}],['A000003',{id:'A000003',name:'다초',region:'서울',office:'나교육지원청'}]]);
+let model=M.model({directory,participationIds:new Set(['A000001']),level:0,history:{},now:0,seed:'test'});assert.equal(model.profiles.get('national').participatingSchools,1);assert.equal(model.profiles.get('national').participationRate,100/3);const local=[...model.profiles.values()].find(x=>x.kind==='province'&&x.region==='부산');assert.equal(local.participationRate,50);model=M.model({directory,level:0,history:{},now:0,seed:'test'});assert.equal(model.profiles.get('national').participationRate,null);
+const html=read('school-report.html'),hero=html.slice(html.indexOf('id="reportSchoolBasics"'),html.indexOf('id="reportDetailJumps"'));for(const id of ['reportBasicCard','reportSchoolFacts','reportPublicBasics2026','reportReferenceFacts']){assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);assert.ok(hero.includes('id="'+id+'"'));}assert.ok(hero.includes('report-hero-mbti'));assert.ok(!html.includes('<div class="beagu-report-desktop-overview">'));
+for(const f of ['js/public-school-basics-2026-v1.js','js/level-search.js','js/region-personal-feed-v1.js','js/mbti-detail-footer.js'])assert.doesNotThrow(()=>new vm.Script(read(f)));
+console.log('unified detail / 2026 regional deciles / participation checks passed');

@@ -1042,6 +1042,7 @@
       if(value===null||year!==2026)all2026=false;
       item.querySelector('.glory-fact-value').textContent=value===null?'자료 없음':value.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit;
       const publicKey=key==='junior_teacher_ratio'?'second_grade_teacher_ratio':key;
+      if(key==='junior_teacher_ratio')window.BeaguPublicSchoolBasics2026?.markCareerBand?.(item,item.querySelector('.glory-fact-value'),official,value,year);
       if(year===2026&&official&&value!==null&&value===official[publicKey])window.BeaguPublicMetricCompare?.linkValue(item.querySelector('.glory-fact-value'),String(school.school_id),publicKey,2026,value);
       let source=item.querySelector('.glory-fact-year');
       if(!source){source=make('span','glory-fact-year');item.append(source);}
