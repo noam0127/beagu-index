@@ -875,4 +875,13 @@ for(const level of ["school","office","province","ministry","national"]){
 // Official snapshot linkage: distinguish domestic unmatched records and overseas review, not actual non-disclosure.
 const officialNational=built.reports.find(r=>r.level==='national').bottomUpActionSummary.structureCoverage.snapshotScope;
 assert.equal(officialNational.domesticLinked,6277);assert.equal(officialNational.domesticUnlinked,58);assert.equal(officialNational.overseasLocalReview,34);assert.equal(officialNational.actualUnreportedSchools,null);
-for(const r of built.reports){if(r.level==='school'){const a=r.improvementPlan.structureEvidence.snapshotScope;assert.equal(a.schoolCode,r.schoolCode);assert.equal(a.classCount,null);assert.equal(a.staffCount,null);assert.equal(a.originalReferenceDate,null);assert.ok(r.numericProvenance.fieldSources['improvementPlan.structureEvidence.snapshotScope'].includes('OD1'));}else{const a=r.bottomUpActionSummary.structureCoverage.snapshotScope;assert.equal(a.domesticLinked+a.domesticUnlinked+a.overseasLocalReview,r.bottomUpActionSummary.schools);assert.equal(a.actualUnreportedSchools,null);assert.ok(r.numericProvenance.fieldSources['bottomUpActionSummary.structureCoverage.snapshotScope'].includes('D'));}}
+for(const r of built.reports){if(r.level==='school'){const a=r.improvementPlan.structureEvidence.snapshotScope;assert.equal(a.schoolCode,r.schoolCode);assert.equal(a.classCount,null);assert.equal(a.staffCount,null);assert.equal(a.originalReferenceDate,null);assert.equal(r.numericProvenance.fieldSources['improvementPlan.structureEvidence.snapshotScope'].includes('OD1'),r.region!=='재외한국학교');assert.equal(a.countingUnit,'directory-school-code');assert.equal(a.officialSchoolUnit,null);assert.equal(a.officialScopeVerified,false);assert.equal(r.numericProvenance.fieldSources['improvementPlan.structureEvidence.snapshotScope'].includes('OD3'),r.region!=='재외한국학교');}else{const a=r.bottomUpActionSummary.structureCoverage.snapshotScope;assert.equal(a.domesticLinked+a.domesticUnlinked+a.overseasLocalReview,r.bottomUpActionSummary.schools);assert.equal(a.actualUnreportedSchools,null);assert.equal(a.officialSchoolCount,null);assert.equal(a.countingUnit,'directory-school-code');assert.ok(r.numericProvenance.fieldSources['bottomUpActionSummary.structureCoverage.snapshotScope'].includes('OD3'));}}
+
+// Directory-code counts must never masquerade as official school counts.
+for(const level of ["school","office","province","ministry","national"]){
+ const r=built.reports.find(x=>x.level===level),copy=JSON.parse(JSON.stringify(r));
+ if(level==="school")copy.improvementPlan.structureEvidence.snapshotScope.officialSchoolUnit="main";
+ else copy.bottomUpActionSummary.structureCoverage.snapshotScope.officialSchoolCount=copy.bottomUpActionSummary.schools;
+ assert.throws(()=>html(copy),/OFFICIAL_SNAPSHOT_(SCOPE|COVERAGE)_INVALID/);
+ assert.equal(html(JSON.parse(JSON.stringify(r))),html(r));
+}

@@ -840,25 +840,28 @@ export function attachSchoolQuestionChecks(plan,crosswalk){
 
 // Public structural context, not a measurement of teacher workload or career experience.
 // Conservative privacy threshold is a report editorial proposal, not a statutory standard.
+export function snapshotScopeRefs(overseas=false){
+ return overseas?["D","B","E"]:["D","B","OD1","OD2","OD3","OD4","OD5","E"];
+}
 export function schoolSnapshotScope(s){
  const overseas=s.region==="재외한국학교";
  const available=Number.isSafeInteger(s.students)&&s.students>=0&&Number.isSafeInteger(s.teachers)&&s.teachers>0;
- return {status:overseas?"overseas-local-review":available?"domestic-snapshot-linked":"domestic-snapshot-unlinked",snapshotFieldsAvailable:available,schoolCode:s.id,sourceRefs:["D","B","OD1","OD2","E"],originalVerified:false,originalReferenceDate:null,classCount:null,allPositionTeacherCount:null,staffCount:null,limit:"현재 배구지수 공개 스냅샷의 연결 상태이며 학교알리미의 실제 미공시 또는 학교의 자료 누락 판정이 아님. 국내·재외 제도와 통계 정의를 구분."};
+ return {status:overseas?"overseas-local-review":available?"domestic-snapshot-linked":"domestic-snapshot-unlinked",snapshotFieldsAvailable:available,schoolCode:s.id,sourceRefs:snapshotScopeRefs(overseas),countingUnit:"directory-school-code",officialSchoolUnit:null,officialScopeVerified:false,originalVerified:false,originalReferenceDate:null,classCount:null,allPositionTeacherCount:null,staffCount:null,limit:"현재 배구지수 공개 스냅샷의 연결 상태이며 학교알리미의 실제 미공시 또는 학교의 자료 누락 판정이 아님. 국내·재외 제도와 통계 정의를 구분."};
 }
 export function snapshotSchoolParagraph(x){
  if(x.status==="overseas-local-review")return "공시 원자료 확인 계획: 재외한국학교는 국내 공시 스냅샷의 미연결 학교와 구분합니다. 현지 운영주체의 학생·학급·교직원 통계 정의와 공개 가능 범위를 확인하며 국내 공시 기준을 일률 적용하지 않습니다.";
- return "공시 원자료 확인 계획: "+(x.status==="domestic-snapshot-linked"?"현재 공개 스냅샷에 학생 수와 공시 자격교원 수가 연결되어 있습니다.":"현재 공개 스냅샷에 학생 수 또는 공시 자격교원 수가 연결되지 않았습니다. 실제 학교의 미공시를 의미하지 않습니다.")+" 학교알리미 공개용 학년별·학급별 학생 수, 직위별 교원 현황, 직원 현황의 원본과 기준일·학교코드·정의 확인 후 결합합니다. 학급 수, 직위별 전체 교원 수, 직원 수는 아직 이 보고서에 미연결이며 추정하지 않습니다.";
+ return "공시 원자료 확인 계획: "+(x.status==="domestic-snapshot-linked"?"현재 공개 스냅샷에 학생 수와 공시 자격교원 수가 연결되어 있습니다.":"현재 공개 스냅샷에 학생 수 또는 공시 자격교원 수가 연결되지 않았습니다. 실제 학교의 미공시를 의미하지 않습니다.")+" 학교알리미 공개용 학년별·학급별 학생 수, 직위별 교원 현황, 직원 현황의 원본과 기준일·학교코드·정의 확인 후 결합합니다. 학급 수, 직위별 전체 교원 수, 직원 수는 아직 이 보고서에 미연결이며 추정하지 않습니다. 교육기본통계의 과거 조사 지침에서는 본교와 분교장을 별도로 조사하지만 공식 학교 수에는 분교장을 포함하지 않았습니다. 최신 조사 지침 원문과 학교별 소속·운영 상태·공시 포함 범위를 확인하기 전 본교 값을 분교에 복사하거나 합산하지 않습니다. 현재 명부 코드는 공식 학교 수 산정 단위와 동일하다고 간주하지 않습니다.";
 }
-export function emptySnapshotCoverage(){return {domesticLinked:0,domesticUnlinked:0,overseasLocalReview:0,originalVerifiedSchools:0,actualUnreportedSchools:null};}
+export function emptySnapshotCoverage(){return {domesticLinked:0,domesticUnlinked:0,overseasLocalReview:0,originalVerifiedSchools:0,actualUnreportedSchools:null,countingUnit:"directory-school-code",officialSchoolCount:null};}
 export function addSnapshotCoverage(c,x){
  const k={"domestic-snapshot-linked":"domesticLinked","domestic-snapshot-unlinked":"domesticUnlinked","overseas-local-review":"overseasLocalReview"}[x?.status];
- if(!k||x.originalVerified!==false||x.originalReferenceDate!==null||x.classCount!==null||x.allPositionTeacherCount!==null||x.staffCount!==null||typeof x.snapshotFieldsAvailable!=="boolean"||(k!=="overseasLocalReview"&&x.snapshotFieldsAvailable!==(k==="domesticLinked")))throw Error("OFFICIAL_SNAPSHOT_SCOPE_INVALID");
+ if(!k||x.countingUnit!=="directory-school-code"||x.officialSchoolUnit!==null||x.officialScopeVerified!==false||JSON.stringify(x.sourceRefs)!==JSON.stringify(snapshotScopeRefs(k==="overseasLocalReview"))||x.originalVerified!==false||x.originalReferenceDate!==null||x.classCount!==null||x.allPositionTeacherCount!==null||x.staffCount!==null||typeof x.snapshotFieldsAvailable!=="boolean"||(k!=="overseasLocalReview"&&x.snapshotFieldsAvailable!==(k==="domesticLinked")))throw Error("OFFICIAL_SNAPSHOT_SCOPE_INVALID");
  c[k]++;
 }
 export function snapshotUpperParagraph(c,total){
- if(!c||!Number.isSafeInteger(total)||total<0||["domesticLinked","domesticUnlinked","overseasLocalReview"].some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||c.domesticLinked+c.domesticUnlinked+c.overseasLocalReview!==total||c.originalVerifiedSchools!==0||c.actualUnreportedSchools!==null)throw Error("OFFICIAL_SNAPSHOT_COVERAGE_INVALID");
+ if(!c||!Number.isSafeInteger(total)||total<0||["domesticLinked","domesticUnlinked","overseasLocalReview"].some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||c.domesticLinked+c.domesticUnlinked+c.overseasLocalReview!==total||c.originalVerifiedSchools!==0||c.actualUnreportedSchools!==null||c.countingUnit!=="directory-school-code"||c.officialSchoolCount!==null)throw Error("OFFICIAL_SNAPSHOT_COVERAGE_INVALID");
  const f=x=>x.toLocaleString("ko-KR");
- return "공시 스냅샷 연결 범위: 전체 "+f(total)+"개교 중 국내 연결 "+f(c.domesticLinked)+"개교, 국내 미연결 "+f(c.domesticUnlinked)+"개교, 재외 별도 확인 "+f(c.overseasLocalReview)+"개교. 국내 분모 "+f(c.domesticLinked+c.domesticUnlinked)+"개교. 고유 학교코드별 중복 없는 집계이며 미연결은 실제 미공시·지원 부족을 의미하지 않습니다. 신규 원자료 검증 여부와 실제 미공시 학교 수는 구분합니다.";
+ return "공시 스냅샷 연결 범위: 전체 "+f(total)+"개교 중 국내 연결 "+f(c.domesticLinked)+"개교, 국내 미연결 "+f(c.domesticUnlinked)+"개교, 재외 별도 확인 "+f(c.overseasLocalReview)+"개교. 국내 분모 "+f(c.domesticLinked+c.domesticUnlinked)+"개교. 고유 학교코드별 중복 없는 명부 집계이며 공식 교육기본통계 학교 수와 동일하지 않습니다. 본교·분교의 소속과 자료 포함 범위가 확인되지 않은 상태에서 인력이나 학생 수를 합산하지 않습니다. 미연결은 실제 미공시·지원 부족을 의미하지 않습니다. 신규 원자료 검증 여부와 실제 미공시 학교 수는 구분합니다.";
 }
 export function assertSnapshotPresentation(r){
  const school=r.level==="school",heading=school?"학교 공시 기반 구조 진단과 공개 범위":"학교 공시 근거의 확보 범위";
@@ -869,7 +872,7 @@ export function assertSnapshotPresentation(r){
  const expected=school?snapshotSchoolParagraph(x):snapshotUpperParagraph(x,r.bottomUpActionSummary.schools);
  const ix=z[0].body.indexOf(expected);
  if(ix<0||z[0].body.filter(v=>v.startsWith(school?"공시 원자료 확인 계획:":"공시 스냅샷 연결 범위:")).length!==1)throw Error("OFFICIAL_SNAPSHOT_TEXT_MISMATCH");
- const q=z[0].provenance?.[ix],refs=school?["D","B","OD1","OD2","E"]:["D","B"];
+ const q=z[0].provenance?.[ix],refs=school?snapshotScopeRefs(r.region==="재외한국학교"):["D","B","OD3","OD4","OD5"];
  if(q?.kind!==(school?"proposal":"observed-coverage")||JSON.stringify(q.sourceRefs)!==JSON.stringify(refs)||refs.some(id=>!r.numericProvenance?.catalog?.[id]))throw Error("OFFICIAL_SNAPSHOT_PROVENANCE_INVALID");
 }
 export function buildSchoolStructureEvidence(s){
@@ -2148,6 +2151,9 @@ export function attachNumericProvenance(report,inputs){
   B:item("학교알리미 2026 학교 공시자료","https://www.schoolinfo.go.kr/","data/public-school-basics-2026-v1.json",basics.version+" / 공시연도 "+basics.source_year,"학교코드별 학생 수 및 공시 초등 정교사1·2급·준교사 수, 2급 정교사 수; 60명 이하·600명 이상 등은 자체 분석 구간","원본 공시의 개별 갱신일은 이 스냅샷에 없음; 결측은 0이 아님."),
   OD1:item("학교알리미 공개용데이터 항목 목록","https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do","공개용데이터 목록: 학년별·학급별 학생수 / 직위별 교원 현황 / 직원 현황","2026-12-12 목록 재확인; 개별 원본 자료판·공시차수 미확보","공식 목록에서 제공 항목 존재 확인; 실제 학교별 원본·기준일·분자·분모 미확보.","목록 확인은 원자료 다운로드·학교별 측정·공개 승인 완료가 아님."),
   OD2:item("교육부 학교알리미 학교기본정보·학년별학급별 학생수","https://www.data.go.kr/data/15106331/fileData.do","교육부 공공데이터포털 데이터셋 15106331","자료명 20230531 / 수정일 2025-05-30 / 2026-12-12 메타 재확인","포털은 학교알리미 공개용데이터 경로를 안내; 학교급코드·학급 및 학생 수 관련 설명 확인. 원본 값·학교코드·기준일·유효 분모 미확보.","2026 자료 자체를 제공하는 것으로 간주하지 않음. 학교별 학급수 및 실제 인력·업무량은 미연결."),
+  OD3:item("교육부·한국교육개발원 교육기본통계조사 지침","https://www.jne.go.kr/upload/open/na/bbs_297/ntt_5112122/doc_1bdf4b07-e57f-4df0-a3e2-c64087d3f78b1711a4272b96221.pdf#page=18","2024년 상반기 유·초·중등 교육기본통계조사 지침서, 주요 조사 기준","CRM 2024-21 / 2024-04-01 기준 / 2026-12-12 공개 PDF 텍스트 확인","학교 조사 단위와 공식 학교 수 산정 범위 구분; 해당 지침상 본교·분교 별도 조사, 폐교와 분교장 학교 수 산정 제외. 분자·분모 해당 없음.","2024년 정의의 참고이며 2026년 최신 원문 및 학교별 실제 소속·값 검증 아님. PDF 화면 확인 도구 실패."),
+  OD4:item("경상남도교육청 교육기본통계조사 지침 공지","https://www.gne.go.kr/statistics/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260323135558858&q_bbsSn=1075","2026년 상반기 유초중등 교육기본통계조사 지침서(유, 초, 중)","2026-03-23 게시 / 초등학교 첨부 파일명 260327","최신 지침 확보 경로 확인; 첨부 본문과 학교별 원자료 미확보. 분자·분모 해당 없음.","공지 확인은 첨부 지침 원문 확인이 아니며 이전 정의와 동등성을 확정하지 않음."),
+  OD5:item("전북특별자치도교육청 하반기 교육통계 지침 공지","https://www.jbe.go.kr/office/board/view.jbe?boardId=BBS_0000191&categoryCode1=Q&categoryCode2=Q_01&dataSid=1179506&menuCd=DOM_000000716003000000","2026년 하반기 교육기본통계조사 지침서","2026-09-18 게시","초등학교용 하반기 지침 첨부 존재 확인; 본문과 실제 조사 기준일 미확보. 분자·분모 해당 없음.","상·하반기의 조사 항목·기준일 동등성 검토 필요. 학교별 값이나 소속 확정 근거가 아님."),
   H:item("배구지수 2023~2025 공개 조사기록","https://baeguindex.com/research.html","data/public-2023-2025-school-records-v2.json",history.dataVersion,"연도별 확인된 학교코드의 고유 집합; 기록 보유율=기록 보유 학교 수/현재 명부 학교 수×100","교원 응답률·당시 전체 참여율·개별 문항 공개와 다름."),
   C:item("배구지수 2026 공개 참여 인증","https://baeguindex.com/survey.html","public_valid_school_participation_v1",cert.revision,"공개 인증 schoolIds 고유 집합; 2026년 공개 기록의 학교코드 확인","인증 목록은 교직문화 점수나 응답 건수가 아님. 이 인증 객체에는 자체 갱신시각 없음; 발행 전 revision·철회 확인 필요."),
   P:item("배구지수 2023~2025 공개 승인 백분위","https://baeguindex.com/research.html","data/public-lv0-percentiles-v1.2.json",percentiles.data_version+" / "+percentiles.updated,"기존 공개 승인값 존재 연도 확인 및 공개 승인된 연도별 기존 학교 백분위의 중앙값; 개별 백분위 재표시는 하지 않음. 대상 학교 제외. 학교는 같은 시도·설립유형·학생/교원 수 구간 및 연도별 10개교 이상. 지원청은 유사 구조의 다른 5곳 이상 및 학교 10개교 이상.","백분위 재산출 또는 대상 학교 추정값이 아님; 2023·2024 기존 검증값, 2025 8영역 종합평균 1,458개교 경험적 순위. 연도별 집단이 달라 직접 변화 해석 금지. 승인된 값은 동일 학교코드·연도의 공개 조사기록과 일치해야 함; 불일치 시 생성 중단. 이는 최신 철회 동기화 또는 결합 재식별 검증의 완료를 뜻하지 않음."),
@@ -2193,8 +2199,8 @@ export function attachNumericProvenance(report,inputs){
   "핵심 지원과제 — 하위 학교 실행계획 종합":()=>refs(["A","D","B","H","C","X"],"derived-proposal-count","학교코드별 제안 과제 수의 합산; 실제 문제/요청 건수 아님."),
   "자체 공개기록과 인력지원 확인":p=>p.startsWith("기존 공개 승인")?refs(["D","P"],"observed-availability","기존 Lv0 공개 승인 상태 및 유효한 값의 존재 연도만 확인; 개별 수치 전재 금지."):propose(["B","E"]),
   "하위 학교 기록과 대체인력 확인 범위":p=>p.startsWith("현재 명부")?refs(["D","P"],"observed-coverage","고유 학교코드별 승인값 존재 연도 및 한 해 이상 확인된 학교의 합산."):refs(["D","B","E"],"derived-proposal-count","공시 교원 수에 따른 자체 확인 구간 분류; 실제 지원 수요 아님."),
-  "학교 공시 기반 구조 진단과 공개 범위":p=>p.startsWith("공시 원자료 확인 계획:")?refs(["D","B","OD1","OD2","E"],"proposal","공개 스냅샷과 공식 목록의 확인 범위; 학교별 원본·기준일·분자·분모 미확보."):p.startsWith("2027년 확인 제안")?propose(["B","E"]):p.includes("백분위 파일")?refs(["P","E"],"withheld","개별 응답 분모·최신 철회 검증 미확보; 수치 재표시 보류."):refs(["B","E"],"observed-context","2026 학교알리미 학생 수/공시 교원 수 또는 2급 정교사 수/공시 교원 수×100; 재표시 기준은 자체 편집 규칙."),
-  "학교 공시 근거의 확보 범위":p=>p.startsWith("공시 스냅샷 연결 범위:")?refs(["D","B"],"observed-coverage","명부와 학교알리미 공개 스냅샷을 고유 학교코드로 대조; 분모 전체 하위 학교 및 국내 하위 학교 각각 명시. 재외 별도. 실제 미공시 아님."):p.startsWith("지원 제안")?propose(["B","E"]):refs(["D","B","E"],"observed-coverage","고유 하위 학교코드별 산출·재표시 가능 여부를 합산. 분모는 해당 보고서 전체 학교 수."),
+  "학교 공시 기반 구조 진단과 공개 범위":p=>p.startsWith("공시 원자료 확인 계획:")?refs(snapshotScopeRefs(report.region==="재외한국학교"),"proposal","공개 스냅샷과 공식 목록의 확인 범위; 학교별 원본·기준일·분자·분모 미확보. 국내 지침은 재외에 일률 적용하지 않음."):p.startsWith("2027년 확인 제안")?propose(["B","E"]):p.includes("백분위 파일")?refs(["P","E"],"withheld","개별 응답 분모·최신 철회 검증 미확보; 수치 재표시 보류."):refs(["B","E"],"observed-context","2026 학교알리미 학생 수/공시 교원 수 또는 2급 정교사 수/공시 교원 수×100; 재표시 기준은 자체 편집 규칙."),
+  "학교 공시 근거의 확보 범위":p=>p.startsWith("공시 스냅샷 연결 범위:")?refs(["D","B","OD3","OD4","OD5"],"observed-coverage","명부와 학교알리미 공개 스냅샷을 고유 학교코드로 대조; 분모 전체 하위 명부 코드 및 국내 하위 명부 코드 각각 명시. 재외 별도. 공식 학교 수·실제 미공시 아님. OD3~OD5는 산정 단위 검증 참고 자료."):p.startsWith("지원 제안")?propose(["B","E"]):refs(["D","B","E"],"observed-coverage","고유 하위 학교코드별 산출·재표시 가능 여부를 합산. 분모는 해당 보고서 전체 학교 수."),
   "긴급성·중요도에 따른 조건부 대응":p=>propose(p.includes("현지")?["E","M3"]:["E","M3","M9"]),
   "하위 학교 우선지원 판단과 보호 환류":p=>p.startsWith("대응계획 연결")?refs(["A","D","E"],"derived-proposal-count","학교코드별 대응계획의 확인 범위; 위험학교 수 아님."):propose(["E","M3","M9"]),
   "공정한 지원 인력 배분과 재검토":()=>refs(["E","M8","DD11"],"proposal","배분 시뮬레이션 설계와 검증 조건; 실제 학교·인력풀 입력, 분자·분모·기간 및 수혜 미제공."),
@@ -2239,7 +2245,7 @@ export function attachNumericProvenance(report,inputs){
   s.provenance=s.body.map(p=>{const a=rule(p);for(const id of a.sourceRefs){if(!catalog[id])throw Error("UNKNOWN_SOURCE "+id);used.add(id)}return a});
  }
  const fieldSources={sourceRevision:["D","B","H","C","P","R","RB","X","T"],...(report.level==="school"?{schoolCode:["D"],recordYears:["H","C"],"improvementPlan.schoolFacts":["B","H","C"],"improvementPlan.structureEvidence":["B","P","E"],"improvementPlan.readinessEvidence":["D","B","P","E"],"improvementPlan.supportResourcePlan":["B","E","M8"],"improvementPlan.fiscalContext":report.improvementPlan.fiscalContext.sourceRefs,"improvementPlan.priorityProtocol":report.region==="재외한국학교"?["E","M3"]:["E","M3","M9"],"improvementPlan.tasks":["A","E","B","H","C","X","M6","M7"]}:{coverage:empirical,bottomUpActionSummary:["A","D","B","H","C","P","X","E","M8","M3","M9","F0",...fiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.regionalKeys),...pendingFiscalRefsFor(report.bottomUpActionSummary.fiscalCoverage.pendingRegionalKeys)],...(report.fiscalProposal?{fiscalProposal:[...new Set([report.fiscalProposal.sourceRef,report.fiscalProposal.statusRef,...(report.fiscalProposal.reviewRef?[report.fiscalProposal.reviewRef]:[])])]}:{})})};
- if(report.level==="school")fieldSources["improvementPlan.structureEvidence.snapshotScope"]=["D","B","OD1","OD2","E"];else fieldSources["bottomUpActionSummary.structureCoverage.snapshotScope"]=["D","B"];
+ if(report.level==="school")fieldSources["improvementPlan.structureEvidence.snapshotScope"]=snapshotScopeRefs(report.region==="재외한국학교");else fieldSources["bottomUpActionSummary.structureCoverage.snapshotScope"]=["D","B","OD3","OD4","OD5"];
  if(report.level==="school")fieldSources["improvementPlan.supportResourcePlan.allocationProtocol"]=["E","M8","DD11"];else fieldSources["bottomUpActionSummary.resourcePlanning"]=["D","A","E","M8","DD11"];
  if(report.projectRationale){fieldSources.projectRationale=report.projectRationale.sourceRefs; if(report.level!=="school")fieldSources["bottomUpActionSummary.rationaleCoverage"]=["D","A","E"];}
  if(report.deliberativePlan){fieldSources.deliberativePlan=report.deliberativePlan.sourceRefs;if(report.level==="school")fieldSources["improvementPlan.deliberativePlan"]=report.deliberativePlan.sourceRefs;else fieldSources["bottomUpActionSummary.deliberationCoverage"]=["D","A","E"];}
