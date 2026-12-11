@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const sandbox={window:{}};vm.runInNewContext(read('js/public-school-basics-2026-v1.js'),sandbox);const core=sandbox.window.BeaguPublicSchoolBasics2026;
+const p=core.parseIndex(JSON.parse(read('data/public-school-basics-2026-v1.json'))),dir=JSON.parse(read('data/public-compare-school-directory-v1.json'));
+const bands=core.teacherDeciles(dir,p);assert.equal(p.size,6277);assert.equal([...bands.values()].filter(v=>v.tail==='high').length,675);assert.equal([...bands.values()].filter(v=>v.tail==='low').length,1669);
+const M=require('../js/region-personal-feed-v1.js');const directory=new Map([['A000001',{id:'A000001',name:'가초',region:'부산',office:'가교육지원청'}],['A000002',{id:'A000002',name:'나초',region:'부산',office:'가교육지원청'}],['A000003',{id:'A000003',name:'다초',region:'서울',office:'나교육지원청'}]]);
+let model=M.model({directory,participationIds:new Set(['A000001']),level:0,history:{},now:0,seed:'test'});assert.equal(model.profiles.get('national').participatingSchools,1);assert.ok(Math.abs(model.profiles.get('national').participationRate-100/3)<1e-9);const local=[...model.profiles.values()].find(x=>x.kind==='province'&&x.region==='부산');assert.equal(local.participationRate,50);model=M.model({directory,level:0,history:{},now:0,seed:'test'});assert.equal(model.profiles.get('national').participationRate,null);
+// Cumulative participation is a union, not the sum of annual counts or a 2026-only filter.
+const records={'A000001':{complete:true,years:[2023,2024,2025,2026]},'A000002':{complete:true,years:[2023]},'A000003':{complete:true,years:[]}};
+let union=M.cumulativeParticipation(directory,id=>records[id]);
+assert.equal(union.size,2);assert.ok(union.has('A000001'));assert.ok(union.has('A000002'));assert.ok(!union.has('A000003'));
+let cumulative=M.model({directory,participationIds:union,level:0,history:{},now:0,seed:'test'});
+assert.equal(cumulative.profiles.get('national').participatingSchools,2);
+assert.ok(Math.abs(cumulative.profiles.get('national').participationRate-200/3)<1e-9);
+assert.equal([...cumulative.profiles.values()].find(x=>x.kind==='province'&&x.region==='부산').participationRate,100);
+assert.equal([...cumulative.profiles.values()].find(x=>x.kind==='office'&&x.region==='부산').participatingSchools,2);
+assert.equal(M.cumulativeParticipation(directory,id=>({complete:false,years:[2023]})),null);
+assert.equal(M.cumulativeParticipation(directory,id=>({complete:true,years:[2022]})),null);
+assert.equal(M.cumulativeParticipation(directory,id=>({complete:true,years:[]})).size,0);
+assert.match(read('js/region-personal-feed-v1.js'),/metric\('누적 참여율'/);
+const html=read('school-report.html'),hero=html.slice(html.indexOf('id="reportSchoolBasics"'),html.indexOf('id="reportDetailJumps"'));for(const id of ['reportBasicCard','reportSchoolFacts','reportPublicBasics2026','reportReferenceFacts']){assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);assert.ok(hero.includes('id="'+id+'"'));}assert.ok(hero.includes('report-hero-mbti'));assert.ok(hero.includes('id="reportRecordYears"'));assert.match(read('js/public-school-basics-2026-v1.js'),/decorateTeacherDecile/);assert.match(read('styles/beagu-report-identity-facts-v1.css'),/#reportRecordYears/);assert.ok(!html.includes('<div class="beagu-report-desktop-overview">'));
+for(const f of ['js/public-school-basics-2026-v1.js','js/level-search.js','js/region-personal-feed-v1.js','js/mbti-detail-footer.js'])assert.doesNotThrow(()=>new vm.Script(read(f)));
+console.log('unified detail / 2026 regional deciles / participation checks passed');

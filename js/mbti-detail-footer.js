@@ -19,7 +19,7 @@
   if(!hero?.matches?.('.school-hero'))return null;
   const feet=hero.querySelectorAll('.hero-foot');if(feet.length!==1)return null;const foot=feet[0];
   const top=hero.querySelector?.('.court-hero-right');
-  const slots=[...foot.querySelectorAll(':scope > .bi-mbti-detail-footer'),...(top?.querySelectorAll(':scope > .bi-mbti-detail-footer')||[])];
+  const slots=[...foot.querySelectorAll(':scope > .bi-mbti-detail-footer'),...(top?.querySelectorAll(':scope > .bi-mbti-detail-footer')||[]),...(hero.querySelectorAll?.('#reportSchoolFacts > .report-hero-mbti > .bi-mbti-detail-footer')||[])];
   const links=foot.querySelectorAll(':scope > a.change-school[href="#schoolInput"]');
   if(slots.length>1||links.length>1||(slots.length&&links.length))return null;
   let slot=slots[0];

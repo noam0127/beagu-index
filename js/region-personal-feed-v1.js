@@ -28,8 +28,13 @@ function model(args){
  const nationalDirectory=new Map([...directory].map(([id,s])=>[id,{...s,region:'서울',office:''}]));
  const total=C.makeRegions(nationalDirectory,basics,historyIndex,lv).get(C.regionKey('서울'));
  if(total)profiles.set(NATIONAL,{...total,id:NATIONAL,region:'전국',office:'',name:NATIONAL_NAME});
+ const membership=args.participationIds instanceof Set?args.participationIds:null;
+ const participation=new Map();
+ if(membership)for(const s of directory.values())if(membership.has(s.id)){
+  for(const id of [NATIONAL,C.regionKey(s.region,''),s.office?C.regionKey(s.region,s.office):null])if(id)participation.set(id,(participation.get(id)||0)+1);
+ }
  const positions=lv>=1?ranks([...profiles.values()]):new Map();
- for(const r of profiles.values()){r.kind=group(r);r.name=name(r);r.historicRank=positions.get(r.id)||null;}
+ for(const r of profiles.values()){r.kind=group(r);r.name=name(r);r.historicRank=positions.get(r.id)||null;r.participatingSchools=membership?(participation.get(r.id)||0):null;r.participationRate=membership&&r.count>0?r.participatingSchools/r.count*100:null;}
  const h=C.normalizeHistory(args.history,args.now),mapped={...h,regions:h.regions.map(x=>{const p=C.regionParts(x.id);return p?{...x,id:C.regionKey(p.region,canonicalOffice(p.office))}:x;})};
  const ordered=[];
  for(const kind of ['office','province']){
@@ -135,7 +140,20 @@ function analysisRows(profiles,anchor,lv){
 }
 // Editorial content remains distinct from protected numeric analysis.
 function cardContent(kind){return {slogan:kind==='province',analysis:kind==='province'||kind==='office'};}
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent};
+// One school ID is counted once if any 2023–2026 survey record exists, irrespective of score availability.
+function cumulativeParticipation(directory,readRecord){
+ if(!(directory instanceof Map)||typeof readRecord!=='function')return null;
+ const result=new Set();let checked=0;
+ for(const [id,s] of directory){
+  if(!provinces.has(s.region))continue;
+  const p=readRecord(id);
+  if(!p?.complete||!Array.isArray(p.years)||p.years.some(y=>![2023,2024,2025,2026].includes(y)))return null;
+  checked++;
+  if(p.years.length>0)result.add(id);
+ }
+ return checked?result:null;
+}
+const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,cumulativeParticipation};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -164,6 +182,14 @@ const PAGE=12,positionKey='beagu-region-feed-position-v2:'+root.location.pathnam
 let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
 function common(){
  if(!commonPromise)commonPromise=Promise.all([(home&&root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(d=>({...d,asOf:day(d.asOf)})):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(d=>({directory:C.directoryIndex(d),asOf:day(d.generated_at)}))),Promise.resolve().then(()=>root.BeaguPublicSchoolBasics2026.index())]).then(([d,basics])=>({...d,basics})).catch(e=>{commonPromise=null;throw e;});return commonPromise;
+}
+async function readParticipation(directory){
+ try{
+  const honor=root.BeaguHonorUI;
+  if(typeof honor?.readPublicHistory!=='function'||typeof honor?.publicParticipation!=='function')return null;
+  await honor.readPublicHistory();
+  return cumulativeParticipation(directory,id=>honor.publicParticipation(id));
+ }catch{return null;}
 }
 function historical(){
  if(!historyPromise)historyPromise=json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>({index:root.BeaguPublic.buildIndex(d),asOf:day(d.updated)})).catch(e=>{historyPromise=null;throw e;});return historyPromise;
@@ -260,8 +286,14 @@ function card(r,interactive=true){
   }
  }
  const scores=node('div','region-feed-scores');
- scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
- const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
+ scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));
+ const participationBox=node('section','region-feed-participation');
+ participationBox.append(metric('관할 학교 수',r.count,'개교',null),
+  metric('누적 참여율',r.participationRate,'%',null,100));
+ const participationNote=node('small','region-feed-fact-n',Number.isSafeInteger(r.participatingSchools)?r.participatingSchools.toLocaleString('ko-KR')+'개교 · 2023~2026':'누적 참여 자료 미확인');
+ participationNote.title='2023~2026년 중 한 번이라도 공개 조사기록이 확인된 관할 학교를 학교코드당 한 번만 집계합니다. 백분위 미산출 학교도 포함합니다.';
+ participationBox.append(participationNote);scores.append(participationBox);a.append(scores);
+ const facts=node('div','glory-facts');
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);for(const block of lower)a.append(block);
@@ -400,7 +432,8 @@ async function refresh(){
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
   level=lv;activeToken=lv?t:'';input={...base,historyAsOf:past.asOf};const current=h.read();
-  data=model({...base,historyIndex:past.index,history:current,level:lv,seed:h.seed()});rows=data.ordered;
+  const participationIds=await readParticipation(base.directory);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
+  data=model({...base,participationIds,historyIndex:past.index,history:current,level:lv,seed:h.seed()});rows=data.ordered;
   pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}
 }
