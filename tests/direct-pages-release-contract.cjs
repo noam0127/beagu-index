@@ -22,7 +22,7 @@ const mockFetch=async(url)=>{githubReads++;const p=String(url);
  let data;
  if(p.includes('/compare/'))data={status:stale?'diverged':'ahead',merge_base_commit:{sha:BASE},files:[{filename:'index.html'}]};
  else if(p.includes('/contents/release-candidate.json'))data={content:Buffer.from(JSON.stringify({version,summary})).toString('base64')};
- else if(p.includes('/actions/runs?'))data={workflow_runs:allowCI?[{head_sha:DRAFT,status:'completed',conclusion:'success',path:'.github/workflows/clean-release-validation.yml',head_repository:{full_name:repo}}]:[]};
+ else if(p.includes('/actions/runs?'))data={total_count:allowCI?1:0,workflow_runs:allowCI?[{id:101,run_number:1,run_attempt:1,head_sha:DRAFT,status:'completed',conclusion:'success',path:'.github/workflows/clean-release-validation.yml',head_repository:{full_name:repo}}]:[]};
  else throw Error('unexpected network '+p);
  return new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}});
 };
