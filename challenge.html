@@ -227,6 +227,30 @@
   
 
 
+  <!-- 회원증: 인증된 챌린지 화면에서 펼쳐 표시. 인증샷에는 포함하지 않음. -->
+  <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
+    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
+    <div class="challenge-vip-crown" id="challengeVipMedal" hidden aria-label="Lv.2 인증 완료 VIP 회원">
+      <div class="challenge-vip-emblem" aria-hidden="true">🏅</div>
+      <div class="challenge-vip-wordmark">
+        <span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span>
+        <strong>VIP LEVEL 2</strong>
+      </div>
+      <span class="challenge-vip-star" aria-hidden="true">✦</span>
+    </div>
+    <div class="challenge-identity-head">
+      <h2 id="challengeIdentityTitle">회원증 · Lv.2 참여코드(비활성)</h2>
+      <span class="challenge-identity-tag" id="challengeIdentityTag">승급 대기</span>
+    </div>
+    <p class="challenge-identity-feedback">참여코드는 본인 인증에 사용됩니다. 다른 사람에게 공유하지 마세요.</p>
+    <div class="challenge-identity-row">
+      <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
+      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>번호 복사</button>
+    </div>
+    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
+    <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
+  </section>
+
   <!-- #certificate 내부만 인증 이미지로 저장. 개인 정보는 밖에 둡니다. -->
   <section class="certificate" id="certificate" data-level="1" aria-label="2026 배구지수 참여 인증서">
     <div id="certificateLevelBanner" class="certificate-level-banner" role="status" aria-live="polite">Lv.1 챌린지 달성</div>
@@ -248,28 +272,6 @@
     <span class="challenge-levelup-kicker">LEVEL UP</span>
     <h2 id="challenge-levelup-title">Lv.2로 레벨업하기</h2>
     <p>전용 조사 링크를 공유해 동료의 유효한 설문 응답을 받으면 Lv.2가 활성화됩니다. 이후에도 추천 인원이 계속 누적됩니다.</p>
-  </section>
-  <!-- 아래 링크와 참여코드는 인증샷에서 제외 -->
-  <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
-    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
-    <div class="challenge-vip-crown" id="challengeVipMedal" hidden aria-label="Lv.2 인증 완료 VIP 회원">
-      <div class="challenge-vip-emblem" aria-hidden="true">🏅</div>
-      <div class="challenge-vip-wordmark">
-        <span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span>
-        <strong>VIP LEVEL 2</strong>
-      </div>
-      <span class="challenge-vip-star" aria-hidden="true">✦</span>
-    </div>
-    <div class="challenge-identity-head">
-      <h2 id="challengeIdentityTitle">Lv.2 참여코드(비활성)</h2>
-      <span class="challenge-identity-tag" id="challengeIdentityTag">승급 대기</span>
-    </div>
-    <div class="challenge-identity-row">
-      <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
-      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>번호 복사</button>
-    </div>
-    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
-    <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
   </section>
     <section class="challenge-identity" id="challengeReferralPanel"
     data-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeReferralTitle">
