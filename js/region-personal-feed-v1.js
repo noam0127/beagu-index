@@ -140,7 +140,20 @@ function analysisRows(profiles,anchor,lv){
 }
 // Editorial content remains distinct from protected numeric analysis.
 function cardContent(kind){return {slogan:kind==='province',analysis:kind==='province'||kind==='office'};}
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent};
+// One school ID is counted once if any 2023–2026 survey record exists, irrespective of score availability.
+function cumulativeParticipation(directory,readRecord){
+ if(!(directory instanceof Map)||typeof readRecord!=='function')return null;
+ const result=new Set();let checked=0;
+ for(const [id,s] of directory){
+  if(!provinces.has(s.region))continue;
+  const p=readRecord(id);
+  if(!p?.complete||!Array.isArray(p.years)||p.years.some(y=>![2023,2024,2025,2026].includes(y)))return null;
+  checked++;
+  if(p.years.length>0)result.add(id);
+ }
+ return checked?result:null;
+}
+const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,cumulativeParticipation};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -175,12 +188,7 @@ async function readParticipation(directory){
   const honor=root.BeaguHonorUI;
   if(typeof honor?.readPublicHistory!=='function'||typeof honor?.publicParticipation!=='function')return null;
   await honor.readPublicHistory();
-  const result=new Set();let checked=0;
-  for(const [id,s] of directory){if(!provinces.has(s.region))continue;const p=honor.publicParticipation(id);
-   if(!p?.complete||!Array.isArray(p.years))return null;
-   checked++;if(p.years.includes(2026))result.add(id);
-  }
-  return checked?result:null;
+  return cumulativeParticipation(directory,id=>honor.publicParticipation(id));
  }catch{return null;}
 }
 function historical(){
@@ -281,8 +289,9 @@ function card(r,interactive=true){
  scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));
  const participationBox=node('section','region-feed-participation');
  participationBox.append(metric('관할 학교 수',r.count,'개교',null),
-  metric('2026 참여율',r.participationRate,'%',null,100));
- const participationNote=node('small','region-feed-fact-n',Number.isSafeInteger(r.participatingSchools)?r.participatingSchools.toLocaleString('ko-KR')+'개교 참여 · 공개 기록 기준':'2026 공개 참여 자료 미확인');
+  metric('누적 참여율',r.participationRate,'%',null,100));
+ const participationNote=node('small','region-feed-fact-n',Number.isSafeInteger(r.participatingSchools)?r.participatingSchools.toLocaleString('ko-KR')+'개교 · 2023~2026':'누적 참여 자료 미확인');
+ participationNote.title='2023~2026년 중 한 번이라도 공개 조사기록이 확인된 관할 학교를 학교코드당 한 번만 집계합니다. 백분위 미산출 학교도 포함합니다.';
  participationBox.append(participationNote);scores.append(participationBox);a.append(scores);
  const facts=node('div','glory-facts');
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
