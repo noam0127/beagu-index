@@ -48,3 +48,17 @@ check(region0.mean===null&&region0.years.every(y=>y.value===null),'Lv0 protected
 check(regs.get(core.regionKey('부산')).years[0].value===20&&regs.get(core.regionKey('부산')).years[0].n===5,'same year valid school mean');
 check(regs.get(core.regionKey('부산','동래교육지원청')).years.every(y=>y.value===null),'insufficient historical region data withheld');
 console.log('PASS personal discovery core: '+count+' assertions');
+
+const rangeNames=['가초','나초','다초','라초','마초','바초'],rangeDir=new Map(rangeNames.map((name,i)=>[id(i),{id:id(i),name,region:i===3?'부산':'강원',office:'',establishment:'공립'}]));
+const rangeBasics=new Map([[id(0),{student_count:100,teacher_total:10,male_teacher_ratio:15,second_grade_teacher_ratio:4}],[id(1),{student_count:120,teacher_total:12,male_teacher_ratio:18,second_grade_teacher_ratio:6}],[id(2),{student_count:900,teacher_total:55,male_teacher_ratio:80,second_grade_teacher_ratio:60}],[id(3),{student_count:112,teacher_total:11,male_teacher_ratio:17,second_grade_teacher_ratio:5}],[id(4),{student_count:910,teacher_total:54,male_teacher_ratio:81,second_grade_teacher_ratio:60}]]);
+let rh=core.addHistory(null,'schools',id(0),now-200);rh=core.addHistory(rh,'schools',id(1),now-100);rh=core.addHistory(rh,'schools',id(2),now);
+const rangeInput={directory:rangeDir,basics:rangeBasics,history:rh,seed:'ranges',now,level:0};
+const rr=core.rankSchools(rangeInput);
+assert.ok(rr.find(x=>x.id===id(3)).score>rr.find(x=>x.id===id(4)).score,'repeated continuous ranges outweigh latest outlier');
+assert.ok(rr.find(x=>x.id===id(3)).score>rr.find(x=>x.id===id(5)).score,'missing values cannot win through fake zeros');
+assert.ok(core.rankSchools({...rangeInput,history:{...rh,paused:true},level:2,protectedMatches:new Map([[id(3),['current','current','mbti']]])}).every(r=>r.score===0),'paused ignores all repeated features');
+assert.deepEqual(core.rankSchools({...rangeInput,level:0,protectedMatches:new Map([[id(3),['current','current']]])}),rr,'Lv0 ignores protected votes');
+const single=core.rankSchools({...rangeInput,level:2,protectedMatches:new Map([[id(3),['current']]])});
+const repeated=core.rankSchools({...rangeInput,level:2,protectedMatches:new Map([[id(3),['current','current']]])});
+assert.ok(repeated.find(x=>x.id===id(3)).score>single.find(x=>x.id===id(3)).score,'distinct authorized anchors strengthen current match');
+console.log('PASS multi-anchor ranges: 5 assertions');

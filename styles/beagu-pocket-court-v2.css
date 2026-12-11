@@ -28,3 +28,5 @@ html body.beagu-page-home #beaguUnifiedCards{grid-template-columns:minmax(0,1fr)
 html body.beagu-page-home #beaguUnifiedToolbar{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
 html body.beagu-page-home #beaguUnifiedToolbar button{flex:0 0 auto}
 }
+
+@media(max-width:768px){#beaguPocketDrawer .beagu-pocket-panel{display:flex;flex-direction:column}#beaguPocketDrawer .beagu-pocket-settings{margin-top:auto;padding:20px 4px 0}#beaguPocketDrawer .beagu-pocket-settings button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:#e4e9f0;color:#204b83;text-align:left;font:600 15px/1.4 system-ui,sans-serif;cursor:pointer}#beaguPocketDrawer .beagu-pocket-settings-body{padding:8px 0;font-size:13px;color:#444}#beaguPocketDrawer .beagu-pocket-settings-body[hidden]{display:none}#beaguPocketDrawer .beagu-pocket-settings-body button{margin:6px 0}#beaguPocketDrawer .beagu-pocket-settings-body button[aria-checked="false"]{background:#ececec;color:#333}#beaguPocketDrawer .beagu-pocket-settings-status{margin:6px 0;min-height:1em}}
