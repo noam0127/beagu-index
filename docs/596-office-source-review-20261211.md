@@ -81,3 +81,19 @@
 | dj-east/west-dated-2026-11-27 | 2건 직접 공식 임시 회의록 출석공무원 직책 일치, 완결본 재확인 필요 | https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620 |
 
 기존 관측 15개 검토 중 13개 일치(직접8, 공식 검색 색인5), 그 중 임시회의록2; 울산2 정확 날짜 재확인 보류. 2026-03-19 공식 회의록 https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8400 의 3월1일 자 인사발령과 기존 dj-east-office-20260301 / dj-west-office-20260301 두 재임구간 성명·시작일 일치, 종료 미확정 및 11/27 임시회의록 확인일 유지. 추가 신규 기록 dj-east-dated-2026-09-08, dj-west-dated-2026-09-08는 2026-09-08 완결 회의록의 동부 조진형·서부 조성만 실제 발언과 출석 직책 명단으로 직접 확인: https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8569. 2개 날짜별 기록 추가, 기존 63개 관측·132개 재임·48 scope·당적0·경계0 유지. 추가 기록은 임기 전체 또는 시점별 학교 관할 인증 아님. 2026-12-11 검토 상한 유지, 기존 관측 및 URL 변경 없음. 새 원장 정확 blob 794c28f1ace5e3c5837c48c2296984348a89a003. 실제 공개 데이터 모듈 및 유천초/대전 동·서부 학교(7441048/7451057) 분리 검증 V8 48/48 단언. 운영 v2.00.10와 동일한 5개 공개 입력/공통 지표 모듈 blob 재사용. 공식 CI/실제 브라우저 미완료. 기존 관측 누적38/62 재대조, 신규3건 포함 총41/65, 남은24(울산2·현직 명단16의 해당 조회일 증거 및 기타6). 독립 재임 검토11/132(중앙 별도 검토 중복 제외), 추가 비교지표0/42. 최종 공개 적격 아님. 직접 운영 변경/승인/발행 없음.
+
+
+## 86차 — 대통령 권한대행 관측 6건 재대조, 공식 단건 추가, 교육감 명단의 조회일 한계
+2026-12-11 KST. 운영 state 실제 SELECT v2.00.11 / 88e19c3f07051f8cc82a16e5f56203e5d440cbda, 19:30:05 KST. 독립 부모 f8bd3eff9b6e2fa253ba0747e70eaa4ee165e013. #739 기발행 비교4종 재발행 금지.
+
+| 원장 ID | 관측 날짜 | 직접 공식 URL | 판단 |
+|---|---|---|---|
+| kr-acting-20241214 | 2024-12-14 | https://www.korea.kr/news/policyNewsView.do?newsId=148937485 | 날짜·성명·권한대행 표기 일치 |
+| kr-acting-20241227 | 2024-12-27 | https://m.korea.kr/news/policyNewsView.do?newsId=148937994 | 날짜·성명·권한대행 표기 일치 |
+| kr-acting-20250324 | 2025-03-24 | https://www.korea.kr/news/policyNewsView.do?newsId=148940895 | 날짜·성명·권한대행 표기 일치 |
+| kr-acting-20250501 | 2025-05-01 | https://m.korea.kr/briefing/pressReleaseView.do?newsId=156687342 | 날짜·성명·권한대행 표기 일치; 사임 발표, 하루 전체 재임 아님 |
+| kr-acting-20250502 | 2025-05-02 | https://www.korea.kr/news/policyNewsView.do?newsId=148942747 | 날짜·성명·권한대행 표기 일치 |
+| kr-acting-20250528 | 2025-05-28 | https://www.korea.kr/news/policyNewsView.do?newsId=148943779 | 날짜·성명·권한대행 표기 일치 |
+| kr-acting-20250404 | 2025-04-04 | https://www.korea.kr/briefing/policyBriefingView.do?call_from=rsslink&newsId=156682630 | 신규: 정부 공식 담화 본문과 날짜·직책 확인 |
+
+교육감협의회 https://www.kgea.kr/page/gov/sub1_3.php 재조회 16명 이름·지역 전수 일치. 그러나 동적 페이지이며 12/09 당시 원본 보존본을 독립 확인한 것은 아니므로 날짜별 재검토 완료 수에 포함하지 않음. 원래 확인일 변경 없음. 울산2 날짜 미확인 유지. 기존 관측6 직접 본문 일치, 신규1 포함 누적48/66(기존44/62+신규4), 남은18(조회일 독립 증거16, 울산2). 재임구간11/132 기존 독립 확인 실적 유지. 당적/법정 경계0. 기록은 임기 전체·일중 전환 시각·과거 학교 법정 관할의 인증이 아님. 원장66 관측, 재임132, scope48, 신규 정확 pin 3a7d35e0777589874cff95fdaaaaab69c7605856. 실제 공개 directory/basics/history/address를 사용해 유천초·대전 동서 4개년 기존 이력 유지 및 신규 날짜 분리, 권한/역대 차단, 주소6330/제외39, 보호 패턴 확인. V8 66 단언, 실제 Node/390px 브라우저 신규 검사 아님. 운영 main/DB/서버/Pages 변경0. 추가 지표0/42. 최종 공개 적격/발행 승인 아님.
