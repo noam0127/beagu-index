@@ -76,4 +76,32 @@ check(styles.includes('display:contents!important; position:static!important'),'
 check(styles.includes('position:sticky!important; top:env(safe-area-inset-top,0px)!important'),'mobile rail sticky');
 check(report.includes('if(!stillCurrent())return;')&&report.includes('reportReferenceEpoch++'),'existing protected response/clear guards');
 check(report.includes('beagu:participation-logged-out\',clearReportReferenceFacts)'),'reference clears on logout');
+// Phase 3: actual DOM reading order, adjacent change and permission boundaries.
+const g=find(p,'glory-four-year');
+check(g.children[0]===row(p,2026),'Lv2 current score first in DOM');
+check(g.children[1].className==='percentile-heading','Lv2 average heading second');
+check(g.children[2].className==='glory-score-row','Lv2 average value third');
+check(g.children[3].className==='glory-year-change','Lv2 change before historical rows');
+check(g.children.filter(n=>n.dataset.year).length===4,'preserve all four year-row hooks');
+check(find(p,'glory-year-change-value').textContent==='+31.4%p','relative percentile difference');
+check(S.yearChange(0,0)===0,'valid zero delta');
+check(S.yearChange(0,100)===-100,'negative delta');
+check(S.yearChange(100,0)===100,'positive delta');
+check(S.yearChange(51.01,51.04)===0,'no negative zero');
+for(const v of [null,undefined,NaN,Infinity,-1,101,'50']){
+ check(S.yearChange(v,50)===null&&S.yearChange(50,v)===null,'invalid delta input '+String(v));
+}
+check(find(S.percentiles({...base,value2026:null}),'glory-year-change-value').textContent==='비교 자료 없음','missing current not zero');
+check(find(S.percentiles({...base,publicValues:[20,40,null]}),'glory-year-change-value').textContent==='비교 자료 없음','missing previous not prior fallback');
+check(find(S.percentiles({...base,locked:true}),'glory-year-change-value').textContent==='비교 자료 없음','locked no delta');
+check(!find(S.percentiles({...base,viewerTier:1}),'glory-year-change'),'Lv1 no derived prior score');
+check(!find(lv0,'glory-year-change'),'Lv0 no derived 2026 score');
+check(!find(S.percentiles({...base,meanOnly:true}),'glory-year-change'),'mean-only unchanged');
+const g1=find(S.percentiles({...base,viewerTier:1}),'glory-four-year');
+check(g1.children[0].dataset.year==='2026'&&g1.children[1].className==='percentile-heading','Lv1 current before average');
+check(report.indexOf('class="bi-mbti-detail-footer"')>report.indexOf('id="reportReferenceFacts"'),'report MBTI after reference facts');
+check(report.split('class="bi-mbti-detail-footer"').length===2,'single existing MBTI slot');
+check(report.includes("updateRecordedYears($('reportBasicCard'),[...new Set(historicalYears)],state.tier)"),'shared record renderer same tier');
+check(read('js/school-search-card-v1.js').includes("card.append(percentile,el('div','glory-record-years'));"),'basic card records before facts');
+check(styles.includes('.glory-context-row[hidden] {display:none!important}'),'protected row hidden guard');
 console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
