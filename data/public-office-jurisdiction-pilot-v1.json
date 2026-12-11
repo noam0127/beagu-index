@@ -2076,7 +2076,7 @@
       "office_label": "교육부 장관",
       "occupancy": "INCUMBENT",
       "observed_on": "2026-11-16",
-      "source": "https://moe.go.kr/mnstrInfo.do",
+      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=408&boardSeq=107684&lev=0&opType=N&page=1&s=moe",
       "checked_at": "2026-12-09",
       "status": "OFFICIAL_DAY_VERIFIED"
     },
@@ -2197,7 +2197,7 @@
       "office_label": "교육부 장관",
       "occupancy": "INCUMBENT",
       "observed_on": "2025-01-13",
-      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=72729&boardSeq=102293&lev=0&m=020404&opType=N&page=1&s=moe&searchType=null&statusYN=W",
+      "source": "https://www.korea.kr/briefing/speechView.do?newsId=132037388",
       "checked_at": "2026-12-09",
       "status": "OFFICIAL_DAY_VERIFIED"
     },

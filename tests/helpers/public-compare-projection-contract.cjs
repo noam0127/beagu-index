@@ -7,7 +7,7 @@ const createMetrics=require('../../js/public-metric-drilldown-v1.js');
 const createOffice=require('../../js/public-office-jurisdiction-v1.js');
 const ADDRESS='data/public-school-address-groups-v1.json';
 const OFFICE='data/public-office-jurisdiction-pilot-v1.json';
-const pins=Object.freeze({[ADDRESS]:'97e3e87f0b70d29abc48e3f622cfe295ee03f0c9',[OFFICE]:'9378223e1a1c205f8b1d222c7534b2f94d838fc2'});
+const pins=Object.freeze({[ADDRESS]:'97e3e87f0b70d29abc48e3f622cfe295ee03f0c9',[OFFICE]:'bec4275cddf85b6b0652dcddfa40565bc0fc7f6a'});
 function blobHash(s){return createHash('sha1').update('blob '+Buffer.byteLength(s,'utf8')+'\0','utf8').update(s,'utf8').digest('hex');}
 function reviewPublicCompareProjections(read,changed){
  const selected=[ADDRESS,OFFICE].filter(p=>changed.includes(p));
