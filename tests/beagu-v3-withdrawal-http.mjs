@@ -36,7 +36,7 @@ check(calls===0&&reads===0,'default off before auth');
 await send(receipt(),D,401,bad('unauthorized'));
 await send({...receipt(),subject:'alice'},A,400,bad('unsupported'));
 await send(receipt('INVALID'),A,400,bad('unsupported'));
-await send(withdraw(Number.MAX_SAFE_INTEGER),A,400,bad('unsupported'));
+await send(withdraw(Number.MAX_SAFE_INTEGER),A,409,bad('conflict'));
 await send({action:'get'},A,200,state(false,0));
 await send({action:'enable',expectedRevision:0},A,200,state(true,1));
 await send({action:'setTopics',expectedRevision:1,selected:['culture']},A,200,state(true,2,['culture']));
