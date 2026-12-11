@@ -7,7 +7,7 @@ const LABELS=['홈','비교','참여통계','명예의 전당','학교MBTI','플
 // Undo ONLY the exact two reviewed presentation assets for pre-existing historical contracts.
 function stripPocketAssets(html){
  // DEV-0728: reverse exact new layout-only asset links for historical contracts.
- for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r1\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
+ for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r2\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
  // DEV-0721: reverse only the exact new presentation stylesheet for historical HTML contracts.
  const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1\">";
  if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
