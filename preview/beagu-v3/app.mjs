@@ -6,6 +6,7 @@ import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./
 import {readPublicJson} from "./public-json.mjs";
 import {installMobileViewport} from "./mobile-shell.mjs";
 import {createPreferencePanel} from "./preference-panel.mjs";
+import {createIntelligencePanel} from "./intelligence-panel.mjs";
 import {createPreferenceBridge} from "./preference-bridge.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -15,6 +16,13 @@ let accountPanel=null;
 const chatScope=createChatScope();
 let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
 installMobileViewport();
+let intelligencePanel=createIntelligencePanel({root:$("intelligencePanel")});
+// Explicit future host injection only. No endpoint or token is mounted by the preview.
+export function connectVerifiedIntelligence({request,isCurrent}={}){
+ if(typeof request!=="function"||typeof isCurrent!=="function")throw Error("verified adapter required");
+ intelligencePanel.dispose();intelligencePanel=createIntelligencePanel({root:$("intelligencePanel"),request,isCurrent});
+ return intelligencePanel;
+}
 function routeLink(key,label){
  if(!Object.hasOwn(routes,key))throw Error("unknown route");
  const r=routes[key],a=el("a",label??r.title);a.href=r.href;
@@ -172,6 +180,7 @@ $("chatForm").addEventListener("submit",e=>{e.preventDefault();void ask(question
 document.querySelectorAll("[data-question]").forEach(b=>b.addEventListener("click",()=>void ask(b.dataset.question)));
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 function clearConversation(){
+ intelligencePanel.reset();
  chatScope.cancel();directoryCache=null;directoryAt=0;
  conversation.replaceChildren();question.value="";busy(false);
 }

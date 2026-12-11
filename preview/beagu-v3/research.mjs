@@ -87,3 +87,11 @@ export function loadResearch(fetcher=fetch,signal){
  }
  return inFlight;
 }
+
+// DEV-0713: validate the projected public research wire format separately from raw artifacts.
+// Reject unexpected fields instead of exposing them to the browser renderer.
+export function validProjectedResearchGroup(g,year,now=Date.now()){
+ if(!keys(g,['year','asOf','scope','cards'])||g.year!==year||![...YEARS,'change'].includes(year)||!text(g.scope,1200)||typeof g.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(g.asOf)||!Number.isFinite(Date.parse(g.asOf))||new Date(g.asOf).toISOString().slice(0,10)!==g.asOf||Date.parse(g.asOf)>now+86400000)return false;
+ if(!Array.isArray(g.cards)||g.cards.length<1||g.cards.length>12||new Set(g.cards.map(c=>c?.id)).size!==g.cards.length)return false;
+ return g.cards.every(c=>keys(c,['id','title','summary','stat','evidence','comparison'])&&text(c.id,90)&&text(c.title,150)&&text(c.summary,900)&&validStat(c.stat)&&keys(c.evidence,['kind','period','sample','source','analysisId','method','limitations'])&&validEvidence(c.evidence)&&(c.comparison===null||(year==='change'&&validComparison(c.comparison)))&&(year!=='change'||c.evidence.kind==='학교 단위 잠정 비교'));
+}
