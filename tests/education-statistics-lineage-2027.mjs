@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import {reconcileLinkedObservation} from '../scripts/audit-education-statistics-lineage.mjs';
+function tests(c){
+ const ok={approval:"public-approved",withdrawn:false,publicationSafe:true};
+ const a={...ok,privacyReviewed:true,year:2026,round:"H1",scope:"domestic-elementary",schoolCode:"7000001",fieldId:"general-staff",officialCode:"15-바",unit:"명",sourceFamily:"education-statistics",valueStatus:"observed",value:5,definitionId:"D",referenceDate:"2026-04-01",coverageId:"C",sourceRef:"KEDI",sourceVersion:"V1",lineageId:"L"};
+ const b={...a,sourceFamily:"school-disclosure",sourceRef:"SI",sourceVersion:"V2"};
+ const r={...ok,independentReview:true,sameDefinitionVerified:true,sameSchoolScopeVerified:true,revisionsAligned:true,sourceRef:"R",version:"R1",schoolCode:a.schoolCode,fieldId:a.fieldId,lineageId:a.lineageId,definitionId:a.definitionId,coverageId:a.coverageId,referenceDate:a.referenceDate,sourceVersions:{"education-statistics":"V1","school-disclosure":"V2"}};
+ let n=0;const check=(v,m)=>{if(!v)throw Error(m);n++};const run=(x=a,y=b,z=r)=>reconcileLinkedObservation(c,x,y,z);
+ check(run().observationCount===1&&run().independentEvidenceCount===1&&run().value===5,"one observation");
+ check(run(b,a).value===5,"order independent");
+ check(run({...a,value:0},{...b,value:0}).value===0,"observed zero");
+ check(run(a,{...b,value:6}).reason==="linked-source-disagreement-check-correction","disagreement");
+ check(run(a,{...b,value:null}).value===null,"missing");
+ check(run(a,{...b,valueStatus:"excluded",value:0}).value===null,"excluded not zero");
+ check(run(a,{...b,valueStatus:"blank",value:0}).value===null,"blank not zero");
+ check(run(a,{...b,withdrawn:true}).value===null,"withdrawn");
+ check(run(a,{...b,privacyReviewed:false}).value===null,"privacy");
+ check(run(a,{...b,schoolCode:"7000002"}).value===null,"school identity");
+ check(run(a,{...b,coverageId:"OTHER"}).value===null,"scope");
+ check(run(a,{...b,lineageId:"OTHER"}).value===null,"lineage");
+ check(run(a,{...b,sourceVersion:"NEW"}).value===null,"revision");
+ check(run(a,{...b,definitionId:"OTHER"}).value===null,"definition");
+ check(run(a,{...b,sourceFamily:a.sourceFamily}).value===null,"same family");
+ check(run(a,{...b,round:"H2"}).value===null,"half-year");
+ check(run(a,{...b,scope:"overseas"}).value===null,"overseas");
+ check(run(a,b,{...r,revisionsAligned:false}).value===null,"review");
+ check(run(a,{...b,referenceDate:"2026-02-30"}).value===null,"invalid date");
+ check(run(a,{...b,value:5.5}).value===null,"invalid count");
+ check(c.fields.every(x=>x.observed===null)&&c.linkedBlankCodes.includes("2-나"),"no measurements");
+ return n;
+}
+const c=JSON.parse(fs.readFileSync('docs/research/education-statistics-disclosure-lineage-2026.json','utf8'));console.log('linked lineage: '+tests(c)+' cases passed');
