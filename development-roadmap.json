@@ -5563,6 +5563,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 249,
+      "version": "v2.00.06",
+      "name": "이어지는 코트",
+      "scope": "이어지는 코트 · 2026 공개 기본 4지표 비교 · 교육행정·부분 행정구역 드릴다운 · 부분 공직자 정보 독립 탭 · 역대·보호 지표 및 미확인 관할·당적 차단 유지",
+      "scope_type": "public-geography-pilot",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-geography-v20006-b1b10c5",
+      "baseline_sha": "b1b10c50bba50ac41c40a5f1f9edbad89f8c370a",
+      "dependencies": [
+        "v2.00.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
