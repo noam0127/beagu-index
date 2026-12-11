@@ -220,7 +220,8 @@ function score(label,v,n,rank,kind,waiting){
 }
 function card(r,interactive=true){
  const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);
- const content=cardContent(r.kind);
+ const content=cardContent(r.kind),lower=[];
+ const supplemental=block=>{if(interactive)lower.push(block);else a.append(block);};
  // Only a province has an official education-office slogan or vision.
  // Reuse the existing vetted motto registry; do not duplicate or invent wording.
  if(content.slogan){
@@ -228,7 +229,7 @@ function card(r,interactive=true){
   if(motto){
    const block=node('div','region-feed-motto');
    block.append(node('span','region-feed-motto-label','교육청 '+motto.kind),node('p','region-feed-motto-text',motto.text));
-   const source=node('a','region-feed-motto-source','출처');source.href=motto.source;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label',motto.office+' '+motto.kind+' 출처 (새 탭)');block.append(source);a.append(block);
+   const source=node('a','region-feed-motto-source','출처');source.href=motto.source;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label',motto.office+' '+motto.kind+' 출처 (새 탭)');block.append(source);supplemental(block);
   }
  }
  const heading=node('div','school-name');
@@ -243,11 +244,11 @@ function card(r,interactive=true){
   feature.append(node('span','region-feed-strength-label','배구지수 분석'),statement);
   if(r.kind==='office'){
    const strength=root.BeaguRegionStrengths177?.lookup(r.region,shortOffice(r));
-   if(strength?.text){statement.textContent=strength.text;a.append(feature);}
+   if(strength?.text){statement.textContent=strength.text;supplemental(feature);}
   }else{
    const task=root.BeaguRegionalStories?.headline(r.region);
    if(task){
-    feature.hidden=true;a.append(feature);
+    feature.hidden=true;supplemental(feature);
     void task.then(text=>{
      // A stale detached card cannot affect the active feed; no fake finding on fallback.
      if(typeof text==='string'&&text.trim()&&text!==r.region+'의 교직문화 이야기'){
@@ -262,7 +263,9 @@ function card(r,interactive=true){
  scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
  const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
- a.append(facts,node('p','region-feed-note','학교 동일 가중 · 결측 제외 · 공시 2026 · 명부 '+input.asOf+(level>=1?' · 역대 2023~2025 ('+input.historyAsOf+')':'')));
+ if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
+ a.append(facts);for(const block of lower)a.append(block);
+ a.append(node('p','region-feed-note','학교 동일 가중 · 결측 제외 · 공시 2026 · 명부 '+input.asOf+(level>=1?' · 역대 2023~2025 ('+input.historyAsOf+')':'')));
  if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','역대 순위: 유효 학교가 있는 동일 단위 지역의 공동 순위. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
  if(interactive)a.addEventListener('click',e=>{if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.target.closest('a,button,summary,select,input')||root.getSelection?.()?.toString())return;open(r);});
  return a;

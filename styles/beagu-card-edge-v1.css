@@ -1,0 +1,28 @@
+/* DEV-0721: card category accent, shared by home, search (including embedded Lv.1/2),
+   and the main school/region detail cards. No change to the content or access policy. */
+body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source]:not([data-region-feed-card]),
+body.beagu-ui-page :is(#results,#homeSchoolCards,#beaguPersonalFeed) .school-card.school-glory-card:not([data-region-feed-card]),
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero {
+  --beagu-card-edge:#6798df;
+}
+body.beagu-ui-page #beaguUnifiedCards > .school-card.region-feed-card[data-region-scope=office],
+body.beagu-ui-page .region-feed-card.school-glory-card[data-region-scope=office] {
+  --beagu-card-edge:#43a477;
+}
+body.beagu-ui-page #beaguUnifiedCards > .school-card.region-feed-card[data-region-scope=province],
+body.beagu-ui-page .region-feed-card.school-glory-card[data-region-scope=province] {
+  --beagu-card-edge:#d26469;
+}
+body.beagu-ui-page #beaguUnifiedCards > .school-card.region-feed-card[data-region-scope=national],
+body.beagu-ui-page .region-feed-card.school-glory-card[data-region-scope=national] {
+  --beagu-card-edge:#9364d7;
+}
+/* Keep the other three edges thin; preserve existing radius, focus and hover treatment.
+   Match the specificity of prior important border shorthands and load this stylesheet last. */
+body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source],
+body.beagu-ui-page :is(#results,#homeSchoolCards,#beaguPersonalFeed) .school-card.school-glory-card:not([data-region-feed-card]),
+body.beagu-ui-page :is(.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card.region-feed-card[data-region-scope],
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero {
+  box-sizing:border-box;
+  border-left:6px solid var(--beagu-card-edge,#6798df)!important;
+}

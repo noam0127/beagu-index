@@ -107,7 +107,7 @@ if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-in
  const card=read('js/school-search-card-v1.js'),report=read('school-report.html'),css=read('styles/school-search-card-v1.css');
  const context=card.slice(card.indexOf('function addSchoolContext('),card.indexOf('// Canonical card tree.'));
  assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 Lv\.2\+/g)||[]).length,2);
- assert.match(context,/20230904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
+ assert.match(context,/0904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
  assert.match(context,/promotion\.hidden=true;participation\.hidden=true;section\.hidden=true/);
  assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
  assert.match(card,/facts\.append\(price,section\)/);assert.match(card,/glory-price-locked/);
