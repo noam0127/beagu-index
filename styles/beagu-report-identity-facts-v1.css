@@ -238,7 +238,5 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
 #reportSchoolBasics #reportSchoolFacts:has(#reportPublicBasics2026[hidden]) .report-hero-mbti,#reportSchoolBasics #reportSchoolFacts:has(#reportReferenceFacts[hidden]) .report-hero-mbti{display:none!important}
 @media(min-width:1100px){html body.beagu-page-report #mainContent #reportSchoolBasics.school-hero{padding:18px 22px!important;gap:10px}}
 
-/* Detail does not import the entire search-card stylesheet. Match only its rank and record treatments. */
-#reportSchoolBasics .beagu-career-highlight{background:linear-gradient(transparent 18%,#fff176 18%,#fff176 94%,transparent 94%)!important;color:#202020!important;padding-inline:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#reportSchoolBasics .beagu-career-note{display:block;font-size:11px;line-height:1.35;color:#475569;font-weight:500;white-space:normal;overflow-wrap:anywhere}
+/* Preserve the shared upstream 2026 inline marker; only style the detail record row. */
 #reportSchoolBasics #reportRecordYears{order:5;min-width:0;margin:0;font-size:12px;color:#52657a;line-height:1.4;overflow-wrap:anywhere}#reportSchoolBasics #reportRecordYears[hidden]{display:none!important}
