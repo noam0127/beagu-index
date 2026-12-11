@@ -27,20 +27,51 @@
   if(['asc','desc'].includes(sort))rows.sort((a,b)=>a.mean===null?(b.mean===null?0:1):b.mean===null?-1:sort==='asc'?a.mean-b.mean:b.mean-a.mean);
   return {...data,rows};
  }
- if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid};return;}
+ // Keep the selected school visible even beyond the first page, without changing the selected sort or totals.
+ function comparisonPage(rows,limit,id,scope){
+  const visible=rows.slice(0,limit);
+  const selected=scope.level==='school'&&!visible.some(r=>r.key===id)?rows.find(r=>r.key===id):null;
+  return {visible,pinned:selected??null};
+ }
+ if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,comparisonPage};return;}
  if(!root?.document)return;
  const doc=root.document;
- let pending,dialog,seq=0,opener;
+ let pending,basePending,adminPending,dialog,seq=0,opener;
  const node=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
  const button=(text,click,cls='metric-action')=>{const b=node('button',text,cls);b.type='button';b.addEventListener('click',click);return b;};
  const choice=(values,current)=>{const s=node('select');for(const [value,label] of values){const o=node('option',label);o.value=String(value);o.selected=String(value)===String(current);s.append(o);}return s;};
  const labelled=(text,field)=>{const l=node('label',text+' ');l.append(field);return l;};
- function index(){
-  if(!pending){
+ function baseSources(){
+  if(!basePending){
    const files=['data/public-compare-school-directory-v1.json','data/public-school-basics-2026-v1.json?v=11118-static1','data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1'];
-   pending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;throw e;});
+   basePending=Promise.all(files.map(url=>root.fetch(url,{cache:'default'}).then(r=>{if(!r.ok)throw Error('SNAPSHOT_UNAVAILABLE');return r.json();}))).catch(e=>{basePending=null;throw e;});
   }
+  return basePending;
+ }
+ function index(){
+  if(!pending)pending=baseSources().then(([d,b,h])=>root.BeaguCreatePublicMetricIndex(d,b,h)).catch(e=>{pending=null;basePending=null;throw e;});
   return pending;
+ }
+ // Address groups are a separate partial, dated snapshot. Load only when selected.
+ function adminIndex(){
+  if(!adminPending)adminPending=Promise.all([baseSources(),root.fetch('data/public-school-address-groups-v1.json?v=596-address-preview1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('ADDRESS_UNAVAILABLE');return r.json();})]).then(([[d,b,h],a])=>{
+   const i=root.BeaguCreatePublicMetricIndex(d,b,h,a);
+   if(!i.adminAvailable)throw Error('ADDRESS_UNAVAILABLE');
+   return i;
+  }).catch(e=>{adminPending=null;throw e;});
+  return adminPending;
+ }
+ async function openAdmin(i,id,metric,year){
+  const run=++seq;
+  dialog.replaceChildren(header(labels[metric]+' · 행정구역 비교'),node('p','검증된 학교주소 자료 확인 중','metric-note'));
+  try{
+   const a=await adminIndex();
+   if(run!==seq||!dialog.open)return;
+   draw(a,id,metric,year,initial(a.school(id),'admin'));
+  }catch{
+   if(run!==seq||!dialog.open)return;
+   dialog.replaceChildren(header(labels[metric]+' · 행정구역 비교'),node('p','주소 자료를 불러오거나 검증하지 못했습니다. 교육행정 비교는 계속 이용할 수 있습니다.','metric-note'),button('다시 시도',()=>openAdmin(i,id,metric,year)),button('교육행정으로 돌아가기',()=>draw(i,id,metric,year,initial(i.school(id)))));
+  }
  }
  function header(text){
   const h=node('header',undefined,'metric-header'),title=node('h2',text);
@@ -57,10 +88,10 @@
   const y=choice(years.map(n=>[n,n+'년']),year);
   y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));body.append(labelled('자료 연도',y));
   const isAdmin=scope.kind==='admin',kind=isAdmin?'admin':'edu',tabs=node('div',undefined,'metric-controls');
-  for(const [key,label] of [['edu','교육행정']]){
-   const b=button(label,()=>draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
+  for(const [key,label] of [['edu','교육행정'],['admin','행정구역']]){
+   const b=button(label,()=>key==='admin'&&!i.adminAvailable?void openAdmin(i,id,metric,year):draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
   }
-  body.append(tabs,node('p','1차 공개 범위: 교육행정 기준 비교. 주소 기반 행정구역은 자료 검증 후 별도로 제공됩니다.','metric-note'));
+  body.append(tabs,node('p','교육행정과 주소 기반 행정구역은 별도 기준입니다. 행정구역은 2026년 확인된 주소 시범 자료만 포함합니다.','metric-note'));
   if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));
@@ -74,20 +105,34 @@
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
   if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
   body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
+  const definition=data.definition;
+  body.append(node('p','자료 없음 '+data.without_value+'교 · 출처 '+(definition?.source||'미확인')+' · 값 기준연도 '+(data.metric_source_year===null?'미확인':data.metric_source_year+'년')+' · 정확한 공시 기준일 '+(data.metric_source_as_of||'미확인'),'metric-note'));
+  if(definition){
+   const formula=node('p','학교별 산식: '+definition.school_formula+(definition.school_denominator?' · 학교별 분모: '+definition.school_denominator:'')+'.','metric-note');
+   formula.setAttribute('data-metric-definition','school');
+   const meanNote=node('p','기관 평균 = 유효 학교별 값의 합계 ÷ 유효 학교 수'+(data.valid?' ('+data.valid+'교)':' (유효 학교 없음, 평균 없음)')+'. 결측 제외, 실제 0 포함.'+(definition.school_rounding?' '+definition.school_rounding+'. 전체 교원 합산 비율이나 설문 응답자 비율이 아닙니다.':''),'metric-note');
+   meanNote.setAttribute('data-metric-definition','aggregate');
+   body.append(formula,meanNote);
+  }
   const controls=node('div',undefined,'metric-controls'),q=node('input');q.type='search';q.value=query;q.placeholder=scope.level==='school'?'학교명':'기관명';
   const s=choice([['name','이름순'],['asc','낮은 값순'],['desc','높은 값순']],sort);
   const search=()=>draw(i,id,metric,year,scope,sort,q.value,25,'search');
   q.addEventListener('change',search);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
   s.addEventListener('change',()=>draw(i,id,metric,year,scope,s.value,query,25,'sort'));
   controls.append(labelled('검색',q),labelled('정렬',s));body.append(controls);
-  const list=node('ul',undefined,'metric-list');
-  for(const row of data.rows.slice(0,limit)){
+  const list=node('ul',undefined,'metric-list'),page=comparisonPage(data.rows,limit,id,scope);
+  function renderRow(row){
    const li=node('li',undefined,row.key===id?'metric-selected':''),next=child(scope,row.key);
    const name=next?button(row.label,()=>draw(i,id,metric,year,next)):scope.level==='school'&&idOK(row.key)?node('a',row.label):node('span',row.label);
    if(name.tagName==='A')name.href='school-report.html?school_id='+encodeURIComponent(row.key)+'&year='+year;
    if(row.key===id)name.setAttribute('aria-current','true');
-   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'),'metric-value'));list.append(li);
+   li.append(name,node('span',fmt(row.mean)+(scope.level==='school'?'':' · '+row.valid+'/'+row.total+'교'+(' · 결측 '+row.without_value+'교')),'metric-value'));return li;
   }
+  if(page.pinned){
+   body.append(node('p','선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)','metric-note'));
+   const pinnedList=node('ul',undefined,'metric-list');pinnedList.setAttribute('aria-label','선택 학교');pinnedList.append(renderRow(page.pinned));body.append(pinnedList);
+  }
+  for(const row of page.visible)list.append(renderRow(row));
   if(!data.rows.length)body.append(node('p','검색 결과 없음','metric-note'));
   body.append(list);
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
