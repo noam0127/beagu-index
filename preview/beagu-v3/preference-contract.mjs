@@ -69,3 +69,5 @@ export function createPreferenceContract({checkSession,executeAuthorized,secret,
   }catch{return fail(signal?.aborted?'cancelled':'unavailable')}
  };
 }
+
+export {validCommand as validPreferenceCommand,validState as validPreferenceState};
