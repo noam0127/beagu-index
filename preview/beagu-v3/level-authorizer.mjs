@@ -2,6 +2,7 @@
 // Not an HTTP endpoint. Only a trusted server transport may open a context.
 // Do not use the browser badge, verify response, caller body or client cache as authorization.
 import {validSchoolApiRequest} from './school-evidence.mjs';
+import {validHistoryRequest} from './school-annual-evidence.mjs';
 const tokenPattern=/^[a-f0-9]{64}$/;
 const validIdentity=v=>v===null||(typeof v==="string"&&v.length>0&&v.length<=128);
 const hashToken=async token=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))),x=>x.toString(16).padStart(2,"0")).join("");
@@ -43,7 +44,7 @@ export function createLevelAuthorizer({checkSession,digestToken=hashToken,clock=
  }
  // The trusted server transport receives only the bound token and fixed request.
  async function readLevelApi(context,body,signal){
-  if(callSchoolApi===null||!validSchoolApiRequest(body)||signal?.aborted)throw Error('school API unavailable');
+  if(callSchoolApi===null||(!validSchoolApiRequest(body)&&!validHistoryRequest(body))||signal?.aborted)throw Error('school API unavailable');
   const safe=JSON.parse(JSON.stringify(body)),state=contexts.get(context);
   const before=await authorize(context,signal);
   if(!state||!before||state.anonymous||before.level<safe.viewLevel||signal?.aborted)throw Error('school API denied');

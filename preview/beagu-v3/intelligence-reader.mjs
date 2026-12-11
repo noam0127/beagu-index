@@ -9,6 +9,7 @@ import {withDeadline} from './chat-lifecycle.mjs';
 import {createReferenceIndex} from './education-reference-ledger.mjs';
 import {VERIFIED_LINKS} from './education-reference-seed.mjs';
 import {validSchoolEvidenceQuery,schoolApiRequest,projectSchoolEvidence} from './school-evidence.mjs';
+import {validAnnualQuery,readAnnualEvidence} from './school-annual-evidence.mjs';
 const ready=['guide','publicDirectory','publicResearch','researchDeep','educationReferences'];
 const known=[...ready,'publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
 const years=[2023,2024,2025,2026,'change'];
@@ -17,6 +18,7 @@ const fail=code=>({ok:false,code});
 const queryText=q=>typeof q==='string'&&q.length<=80&&q.trim().length>0&&/^[가-힣A-Za-z0-9· .()-]+$/u.test(q);
 function validQuery(q,schoolReady){
  if(!q||!known.includes(q.source))return false;
+ if(q.source==='schoolAnnual')return validAnnualQuery(q)||(!schoolReady&&exact(q,['source']));
  if(['schoolBasicStats','schoolExtended'].includes(q.source))return validSchoolEvidenceQuery(q)||(!schoolReady&&exact(q,['source']));
  if(q.source==='educationReferences')return exact(q,['source','topic'])&&['school-data','education-statistics','all'].includes(q.topic);
  if(q.source==='guide')return exact(q,['source','key'])&&typeof q.key==='string'&&Object.hasOwn(routes,q.key);
@@ -34,7 +36,7 @@ export function createPublicArtifactReader(fetcher){
 export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  if(readLevelApi!==null&&typeof readLevelApi!=='function')throw Error('invalid school reader');
- const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:readLevelApi===null?ready:[...ready,'schoolBasicStats','schoolExtended']});
+ const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:readLevelApi===null?ready:[...ready,'schoolBasicStats','schoolExtended','schoolAnnual']});
  if(readReferences!==null&&typeof readReferences!=='function')throw Error('invalid reference reader');
  // Static seed is only an isolated preview fallback. A mounted server must
  // supply a strongly consistent authoritative snapshot on every request.
@@ -69,6 +71,14 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
         const after=await gate.recheck(lease,inner);if(!after.ok)return after;
        }
        out.push({source:q.source,...(referenceSnapshot?.index??references).find(q.topic,mode)});
+      }else if(q.source==='schoolAnnual'){
+       // At most two schools, each history + 2026 profile; no shared protected cache.
+       out.push(await readAnnualEvidence(q,async body=>{
+        const before=await gate.recheck(lease,inner);if(!before.ok)throw Error('authorization changed');
+        const value=await readLevelApi(context,body,inner);
+        const after=await gate.recheck(lease,inner);if(!after.ok)throw Error('authorization changed');
+        return value;
+       }));
       }else if(q.source==='schoolBasicStats'||q.source==='schoolExtended'){
        const response=await readLevelApi(context,schoolApiRequest(q),inner);
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
