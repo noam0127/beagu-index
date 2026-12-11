@@ -28,6 +28,8 @@ function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
+ // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.
+ if(h.includes('20261211-dev0731-r1'))for(const [asset,prior] of [["styles/unified-discovery-v1.css","20261211-dev0721-suggest1"],["js/personal-discovery-ui-v1.js","20261211-dev0721-r1"]]){const key=asset+'?v=20261211-dev0731-r1';assert.equal(h.split(key).length,2);h=h.replace(key,asset+'?v='+prior);}
  // Restore only the two exact revised suggestion asset keys before the older contracts.
  if(h.includes('20261211-dev0721-suggest1'))for(const [asset,prior] of [['styles/unified-discovery-v1.css','20261211-dev0721-r1'],['js/unified-discovery-v1.js','20261211-rotary1']]){const key=asset+'?v=20261211-dev0721-suggest1';assert.equal(h.split(key).length,2);h=h.replace(key,asset+'?v='+prior);}
  const neatDeltas=[["styles/unified-discovery-v1.css","20261211-rotary1"],["js/school-search-card-v1.js","20261210-feed6"],["js/public-school-basics-2026-v1.js","13401-readable"],["js/beagu-detail-rails-v1.js","20261211-rotary1"],["js/beagu-home-school-search-v1.js","20261210-dev0694-r5"],["js/personal-discovery-ui-v1.js","20261211-rotary1"],["js/region-personal-feed-v1.js","20261210-dev0694-merged1"]];
@@ -96,6 +98,7 @@ function checkSources(){
  for(const page of ['index.html','search.html','search-lv1.html','school-report.html'])assert.equal(read(page).split('<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1">').length,2,'one edge stylesheet on '+page);
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
  assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
+ assert.match(feed,/lv===2\?\{housingSchoolIds:ids,includeSeptemberParticipation2023:true\}:\{\}/);assert.match(feed,/function paintReferenceFacts/);assert.match(css,/\.glory-mbti-slot\{order:6!important\}/);
  assert.deepEqual(r.cardContent('province'),{slogan:true,analysis:true});
  assert.deepEqual(r.cardContent('office'),{slogan:false,analysis:true});
  assert.deepEqual(r.cardContent('national'),{slogan:false,analysis:false});
