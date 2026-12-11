@@ -236,6 +236,15 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  assert.equal(distinctRoles.partyList(request).cross_party_overlap_school_count,0);
  assert.equal(distinctRoles.partyList({...request,party_id:'fixture-b',role:'province_member'}).total,2);
  console.log('PASS: #596 same-region same-date same-role map identity across seats and parties; dated/role differences allowed');
+ // A current school directory province/education office is not a dated electoral map.
+ const scoped=(role,office,boundaries=[])=>createOffice({schema_version:1,scope:'PILOT_PARTIAL',checked_through:through,terms:[{...terms[0],role}],affiliations:[affiliations[0]],boundaries,seat_scopes:[{seat_id:'one',province:'강원',office}]},mock);
+ for(const role of ['national_member','province_member','district_member','district_head']){
+   assert.throws(()=>scoped(role,null),/UNVERIFIED_ELECTORAL_SCOPE/);
+   assert.throws(()=>scoped(role,'강릉교육지원청'),/UNVERIFIED_ELECTORAL_SCOPE/);
+   // Even one verified date cannot authorize the undated directory shortcut.
+   assert.throws(()=>scoped(role,null,[bounds[0]]),/UNVERIFIED_ELECTORAL_SCOPE/);
+ }
+ assert.equal(scoped('province_head',null).checked_through,through);
  const actual=createOffice(read('data/public-office-jurisdiction-pilot-v1.json'),i);
  const partial=actual.partyList({...request,party_id:'fixture-not-present'});
  assert.equal(partial.total,0);assert.equal(partial.mean,null);assert.equal(partial.coverage_complete,false);assert.equal(partial.without_value,0);assert.equal(partial.definition.source,'학교알리미 2026');

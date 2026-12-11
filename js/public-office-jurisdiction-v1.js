@@ -55,6 +55,9 @@ function createPublicOfficeIndex(snapshot, metrics) {
   const scopes=new Map();
   for(const q of snapshot.seat_scopes??[]){
     if(!fields(q,["seat_id","province","office","nationwide","directory_provinces"])||!bySeat.has(q.seat_id)||scopes.has(q.seat_id))fail("INVALID_OFFICE_SCOPE");
+    // Current school directory geography does not establish a legal electoral constituency.
+    // These roles require a dated, independently verified boundary for any school association.
+    if(["national_member","province_member","district_member","district_head"].includes(bySeat.get(q.seat_id)[0].role))fail("UNVERIFIED_ELECTORAL_SCOPE");
     // An education-office head must never be attached to every school in a province.
     if(bySeat.get(q.seat_id)[0].role==="education_office_head"&&(!nonempty(q.office)||q.office==="교육부"||!nonempty(q.province)||q.nationwide===true||q.directory_provinces!==undefined))fail("INVALID_OFFICE_SCOPE");
     if(q.nationwide===true){
