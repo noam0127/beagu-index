@@ -62,3 +62,25 @@ const single=core.rankSchools({...rangeInput,level:2,protectedMatches:new Map([[
 const repeated=core.rankSchools({...rangeInput,level:2,protectedMatches:new Map([[id(3),['current','current']]])});
 assert.ok(repeated.find(x=>x.id===id(3)).score>single.find(x=>x.id===id(3)).score,'distinct authorized anchors strengthen current match');
 console.log('PASS multi-anchor ranges: 5 assertions');
+
+const gameDir=new Map(Array.from({length:60},(_,i)=>[id(i),{id:id(i),name:'학교'+i,region:'',office:'',establishment:'공립'}]));
+let gh=core.addHistory(null,'schools',id(0),now-200);gh=core.addHistory(gh,'schools',id(1),now-100);gh=core.addHistory(gh,'schools',id(2),now);
+const gp=new Map([[id(0),1000],[id(1),1200],[id(2),900000],[id(3),1150],[id(4),850000],[id(5),0]]);
+const gi={directory:gameDir,history:gh,level:1,seed:'games',now};
+const gameRank=core.rankSchools({...gi,gamePoints:gp}),bareRank=core.rankSchools(gi);
+const score=(rows,k)=>rows.find(x=>x.id===id(k)).score;
+assert.ok(score(gameRank,3)>score(bareRank,3),'repeated game point band gets boost');
+assert.equal(score(gameRank,4),score(bareRank,4),'latest high-point outlier is not a preference');
+assert.equal(score(gameRank,6),score(bareRank,6),'missing game total is neutral');
+assert.deepEqual(core.rankSchools({...gi,level:0,gamePoints:gp}),core.rankSchools({...gi,level:0}),'Lv0 never uses game point values');
+assert.deepEqual(core.rankSchools({...gi,history:{...gh,paused:true},gamePoints:gp}),core.rankSchools({...gi,history:{...gh,paused:true}}),'paused never uses game points');
+const zeroHistory=core.addHistory(core.addHistory(null,'schools',id(0),now-100),'schools',id(1),now);
+const zeroRank=core.rankSchools({...gi,history:zeroHistory,gamePoints:new Map([[id(0),0],[id(1),0],[id(3),0],[id(4),1000]])});
+assert.ok(score(zeroRank,3)>score(zeroRank,4),'valid zero is a distinct observed point range');
+const shortlist=core.gamePointShortlist({...gi,ranked:bareRank});
+assert.equal(shortlist.length,40,'max 40 existing RPC IDs');
+assert.equal(new Set(shortlist).size,40,'deduplicated bounded game shortlist');
+assert.deepEqual(shortlist.slice(0,3),[id(2),id(1),id(0)],'recent anchors first');
+assert.deepEqual(core.gamePointShortlist({...gi,ranked:bareRank,level:0}),[],'no Lv0 recommendation game read');
+assert.deepEqual(core.gamePointShortlist({...gi,ranked:bareRank,history:{...gh,paused:true}}),[],'no game read when paused');
+console.log('PASS game point personalization: 11 assertions');

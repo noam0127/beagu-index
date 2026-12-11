@@ -79,9 +79,39 @@ function recurringRegion(anchors,directory,s){
  for(let i=0;i<anchors.length;i++){const a=directory.get(anchors[i].id),w=1/(1+i*.16);total+=w;if(a?.region&&a.region===s.region){province+=w;if(a.office&&a.office===s.office)office+=w;}}
  return province/total>=.55?(office/total>=.55?2.5:1.5)*province/total:0;
 }
-function rankSchools({directory,basics=new Map(),historyIndex=new Map(),history,level=0,protectedMatches=new Map(),seed='',now=Date.now()}){
+// Game totals are a bounded, optional Lv1+ feature. Keep them in memory only.
+const validGamePoints=v=>Number.isSafeInteger(v)&&v>=0;
+function gamePointShortlist({directory,history,ranked,level,now=Date.now()}){
+ const h=normalizeHistory(history,now);
+ if(![1,2].includes(level)||h.paused)return [];
+ const anchors=h.schools.filter(x=>directory.has(x.id)).slice(0,SEEDS).map(x=>x.id);
+ if(!anchors.length)return [];
+ const excluded=new Set(h.schools.map(x=>x.id));
+ const candidates=(Array.isArray(ranked)?ranked:[]).filter(r=>directory.has(r?.id)&&!excluded.has(r.id)).map(r=>r.id);
+ return [...new Set([...anchors,...candidates])].slice(0,40);
+}
+function gamePointRange(anchors,totals){
+ if(!anchors.length)return null;
+ const width=Math.log(2),weighted=anchors.map((a,i)=>({v:totals.get(a.id),w:1/(1+i*.16)})),total=weighted.reduce((s,a)=>s+a.w,0);
+ const known=weighted.filter(a=>validGamePoints(a.v)).map(a=>({v:Math.log1p(a.v),w:a.w})).sort((a,b)=>a.v-b.v);
+ if(anchors.length===1)return known.length?{lo:known[0].v,hi:known[0].v,width,weight:.75}:null;
+ let best=null;
+ for(let i=0;i<known.length;i++){
+  const group=known.slice(i).filter(a=>a.v-known[i].v<=width*1.5),w=group.reduce((s,a)=>s+a.w,0);
+  if(group.length<2||w/total<.55)continue;
+  const lo=group[0].v,hi=group[group.length-1].v,quality=w/total*(1-.25*(hi-lo)/(width*1.5));
+  if(!best||quality>best.quality)best={lo,hi,width,quality,weight:2*quality};
+ }
+ return best;
+}
+function gamePointBonus(id,totals,range){
+ const v=totals.get(id);if(!range||!validGamePoints(v))return 0;
+ const log=Math.log1p(v),distance=Math.max(range.lo-log,0,log-range.hi),sim=Math.exp(-Math.pow(distance/range.width,2));
+ return sim>=.55?range.weight*sim:0;
+}
+function rankSchools({directory,basics=new Map(),historyIndex=new Map(),history,level=0,protectedMatches=new Map(),gamePoints=new Map(),seed='',now=Date.now()}){
  const h=normalizeHistory(history,now),active=h.paused?[]:h.schools.filter(x=>directory.has(x.id)),anchors=active.slice(0,SEEDS),excluded=new Set(active.map(x=>x.id)),regionSeeds=h.paused?[]:h.regions.slice(0,SEEDS).map(x=>regionParts(x.id));
- const ranges=learnRanges(anchors,basics,historyIndex,level);
+ const ranges=learnRanges(anchors,basics,historyIndex,level),pointRange=[1,2].includes(level)&&gamePoints instanceof Map?gamePointRange(anchors,gamePoints):null;
  const rows=[];for(const s of directory.values()){if(excluded.has(s.id))continue;const n=basics.get(s.id)?.student_count,mean=level>=1?historicalMean(historyIndex,s.id):null;let score=0,reason='전국의 학교를 둘러보세요';
   for(let i=0;i<anchors.length;i++){const a=directory.get(anchors[i].id),factor=1/(1+i*.22);
    const ns=nameSimilarity(a.name,s.name),ss=sizeSimilarity(basics.get(a.id)?.student_count,n),hs=level>=1?pctSimilarity(historicalMean(historyIndex,a.id),mean):null;
@@ -96,6 +126,10 @@ function rankSchools({directory,basics=new Map(),historyIndex=new Map(),history,
   }
   if(regionSeeds.some(r=>r&&s.region===r.region&&(!r.office||s.office===r.office))&&score<2){score=2;reason='관심 지역의 학교';}
   if(level===2&&!h.paused&&anchors.length){const p=protectedMatches.get(s.id);if(Array.isArray(p)&&p.some(x=>x==='current'||x==='mbti'||x==='pattern')){score+=(p.includes('current')||p.includes('mbti')?4:0)+(p.includes('current')&&p.includes('mbti')?2:0)+(p.includes('pattern')?4:0)+['current','mbti'].reduce((v,k)=>v+(p.filter(x=>x===k).length>=2?2:0),0);reason=p.includes('pattern')?'승인된 문항의 응답 경향이 비슷한 학교':p.includes('current')&&p.includes('mbti')?'현재 지수와 응답 유형이 비슷한 학교':p.includes('mbti')?'응답 유형이 비슷한 학교':'2026 배구지수가 비슷한 학교';}}
+  if(pointRange){const bonus=gamePointBonus(s.id,gamePoints,pointRange);
+   if(bonus>=.55&&(score<2.5||bonus>score*.3))reason='게임포인트가 비슷한 학교';
+   score+=bonus;
+  }
   rows.push({...s,students:good(n,0,100000)?n:null,score,reason});
  }return diversity(rows,seed);
 }
@@ -115,7 +149,7 @@ function rankRegions({regions,directory,history,level=0,seed='',now=Date.now()})
  const rows=[];for(const r of regions.values()){if(excluded.has(r.id))continue;let score=0,reason='전국의 지역을 둘러보세요';for(let i=0;i<anchors.length;i++){const a=regions.get(anchors[i].id),s=sizeSimilarity(a.count,r.count),t=sizeSimilarity(a.students,r.students),p=level>=1?pctSimilarity(a.mean,r.mean):null;const parts=[[a.region===r.region?2.5:0,'관심 시도의 지역'],[s!==null&&s>=.6?s*2:0,'학교 수가 비슷한 지역'],[t!==null&&t>=.6?t*3:0,'학교 규모가 비슷한 지역'],[p!==null&&p>=.65?p*3:0,'역대 배구지수가 비슷한 지역']];const v=parts.reduce((sum,x)=>sum+x[0],0)/(1+i*.22);if(v>score){score=v;reason=parts.sort((x,y)=>y[0]-x[0])[0][1];}}
  rows.push({...r,score,reason});}return diversity(rows,seed);
 }
-const core=Object.freeze({ID,UUID,regionKey,regionParts,normalizeHistory,addHistory,directoryIndex,nameSimilarity,sizeSimilarity,historicalMean,rankSchools,makeRegions,rankRegions,hash});
+const core=Object.freeze({ID,UUID,regionKey,regionParts,normalizeHistory,addHistory,directoryIndex,nameSimilarity,sizeSimilarity,historicalMean,rankSchools,gamePointShortlist,makeRegions,rankRegions,hash});
 if(typeof module!=='undefined'&&module.exports)module.exports=core;if(!root||!root.document)return;
 root.BeaguPersonalFeedCore=core;if(root.BeaguPersonalFeedHistory)return;
 const keyPrefix='beagu-personal-feed-v1:',preferenceKey='beagu-personal-feed-preference-v1';

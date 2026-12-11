@@ -188,15 +188,28 @@ async function protectedMatches(h,directory,basics,historyIndex,t,signal){
  }
  return {matches,edition};
 }
+// One existing public totals RPC, at most 40 IDs, no nationwide per-school calls.
+async function readRecommendationGamePoints(h,directory,basics,historyIndex,lv,t,signal){
+ if(h.paused||!h.schools.length||![1,2].includes(lv)||!t||t!==token()||signal.aborted||typeof root.BeaguSchoolGamePoints?.readTotals!=='function')return new Map();
+ const ranked=core.rankSchools({directory,basics,historyIndex,history:h,level:lv,seed:history.seed()});
+ const ids=core.gamePointShortlist({directory,history:h,ranked,level:lv});
+ if(ids.length<2)return new Map();
+ let timer;const empty=()=>new Map();
+ try{
+  const raw=await Promise.race([Promise.resolve().then(()=>root.BeaguSchoolGamePoints.readTotals(ids)),new Promise(resolve=>{timer=setTimeout(()=>resolve(empty()),1800);})]);
+  if(signal.aborted||t!==token()||history.read().paused||!(raw instanceof Map))return empty();
+  return new Map(ids.filter(id=>Number.isSafeInteger(raw.get(id))&&raw.get(id)>=0).map(id=>[id,raw.get(id)]));
+ }catch{return empty();}finally{if(timer!==undefined)clearTimeout(timer);}
+}
 async function refresh(){clearProtected();const seq=serial;host.hidden=!visible();if(host.hidden)return;const ctl=new AbortController();controller=ctl;busy=true;status.textContent='추천을 준비하고 있어요…';const deadline=setTimeout(()=>{if(seq===serial&&busy){ctl.abort();busy=false;status.textContent='추천 조회 시간이 길어졌어요. 다시 시도해 주세요.';more.hidden=false;more.textContent='다시 불러오기';}},20000);
  try{
   const h=history.read(),t=token();observedToken=t;const [directory,basics,historyIndex]=await assets();if(seq!==serial||ctl.signal.aborted||!visible())return;
   let lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
-  let protectedRows=lv===2?await protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):{matches:new Map(),edition:null};if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+  let [protectedRows,gamePoints]=await Promise.all([lv===2?protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):Promise.resolve({matches:new Map(),edition:null}),readRecommendationGamePoints(h,directory,basics,historyIndex,lv,t,ctl.signal)]);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   // A denied or mixed-edition read invalidates all protected results.
-  if(protectedRows===null){lv=0;protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
-  else if(lv===2&&protectedRows.matches.size){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};}
-  level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;currentInput={directory,basics,historyIndex};const args={directory,basics,historyIndex,history:h,level,seed:history.seed(),protectedMatches:protectedRows.matches};
+  if(protectedRows===null){lv=0;gamePoints=new Map();protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
+  else if((lv===2&&protectedRows.matches.size)||gamePoints.size){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};if(lv<1)gamePoints=new Map();}
+  level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;currentInput={directory,basics,historyIndex};const args={directory,basics,historyIndex,history:h,level,seed:history.seed(),protectedMatches:protectedRows.matches,gamePoints};
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요. 전국의 새로운 곳을 둘러보세요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();
