@@ -150,6 +150,84 @@ function markdown(root,body){
  }
  flush();
 }
+
+/* Reading aids only: never change the published article or its receipt. */
+const STAT_GLOSSARY=[
+ ['odds','누적 오즈비·오즈비',/(?:누적\s*)?오즈비/,'오즈는 어떤 결과의 확률을 그 결과가 나타나지 않을 확률로 나눈 값입니다. 오즈비는 두 오즈의 비율입니다. 누적 오즈비는 순서가 있는 응답의 누적 범주를 비교하는 모형의 지표입니다. 오즈비 2는 확률이 2배라는 뜻이 아닙니다. 비교의 방향과 단위는 연구 방법을 확인하세요.'],
+ ['pp','퍼센트포인트(%p)',/퍼센트포인트|%포인트|%p\b/,'두 비율의 차이입니다. 30%에서 40%로 변했다면 10%포인트 증가한 것입니다. 상대적인 증가율 33.3%와는 다릅니다.'],
+ ['interval','95% 구간·신뢰구간',/95\s*%\s*(?:신뢰\s*)?구간|신뢰구간/,'추정치의 불확실성을 나타내는 범위입니다. 95% 신뢰구간은 같은 표집·계산 절차를 반복하면 계산된 구간의 약 95%가 참값을 포함하도록 설계됩니다. 표집 편향이나 인과관계까지 해결하지는 않습니다.'],
+ ['multiple','다중비교·q값',/다중\s*(?:비교|검정)|q\s*값|q\s*=\s*(?:0?\.\d+|\d+)/,'여러 가설을 검정하면 우연한 발견도 늘어날 수 있습니다. q값은 다중검정에서 거짓 발견을 고려하는 지표입니다. q=.03은 이 결과가 틀릴 확률이 3%라는 뜻이 아닙니다. 구체적인 보정 방법은 연구 방법을 확인하세요.'],
+ ['p','p값',/p\s*값|p\s*=\s*(?:0?\.\d+|\d+)/,'귀무가설과 분석 전제가 맞다고 할 때 관찰된 결과만큼 또는 그보다 극단적인 결과가 나올 확률입니다. 귀무가설이 참일 확률이나 효과의 크기는 아닙니다.'],
+ ['significance','통계적 유의성',/(?:통계적(?:으로)?\s*)?유의(?:성|한|하게|하지|미한|했|합니|하다|하였)/,'정해진 통계적 기준에서 관찰된 결과가 귀무가설과 얼마나 양립하기 어려운지를 판단하는 개념입니다. 유의하다고 효과가 크거나 인과관계가 입증된 것은 아니며, 유의하지 않다고 효과가 없다고 확정할 수도 없습니다.'],
+ ['sample','표본·표본수',/표본\s*수|표본/,'전체 조사 대상 가운데 실제 분석에 포함된 응답, 사람 또는 학교 등입니다. 응답 건수와 학교 수는 다를 수 있으며, 표본이 크다고 대표성이 자동으로 보장되지 않습니다.'],
+ ['pair','학교쌍·학교 묶음',/학교\s*쌍|학교\s*묶음/,'학교쌍은 두 시기의 자료를 동일 학교로 연결한 비교 단위입니다. 학교 묶음은 식별 기준에 따라 응답을 학교별로 모은 단위입니다. 잠정 연결과 공식 학교코드 검증을 구별해야 하며 동일 교사 추적을 뜻하지 않습니다.'],
+ ['weight','동일가중',/동일\s*가중|학교마다 같은 비중/,'학교마다 응답자 수가 달라도 같은 비중으로 평균을 계산하는 방식입니다. 응답 한 건마다 같은 비중을 주는 평균과 결과가 다를 수 있습니다.'],
+ ['cross','횡단면 분석',/횡단면(?:적)?|횡단\s*(?:관련성|분석|연구)/,'특정 시점이나 조사 기간의 자료에서 변수 사이의 관계를 살펴보는 분석입니다. 시간에 따른 변화나 개입의 원인을 직접 입증하지 않습니다.'],
+ ['effect','인과관계·인과효과',/인과\s*(?:효과|관계|추론|성)/,'어떤 요인이 실제로 다른 결과를 변화시켰는지를 뜻합니다. 두 변수가 함께 달라지는 관련성만으로 인과관계를 확정할 수 없습니다.'],
+ ['confounding','교란변수·교란요인',/교란\s*(?:변수|요인)/,'관심 요인과 결과 모두에 관련되어 둘의 관계를 다르게 보이게 만들 수 있는 다른 요인입니다. 학교 규모나 지역 여건 등이 분석에서 고려될 수 있습니다.'],
+ ['regression','회귀모형·회귀계수·경로모형',/회귀\s*(?:모형|분석|계수)|경로모형/,'변수와 결과 사이의 관계를 수식이나 경로로 표현하는 분석입니다. 계수는 해당 모형의 조건과 척도에 따른 관련성의 크기와 방향을 뜻하며 그 자체로 인과효과는 아닙니다.'],
+ ['multilevel','위계선형모형',/위계\s*선형\s*모형|다층\s*모형|다수준\s*모형/,'교사가 학교에 속하듯 자료가 여러 층위에 묶여 있는 구조를 고려하는 모형입니다. 같은 학교의 응답들이 서로 독립적이지 않을 수 있다는 점을 고려합니다.'],
+ ['mediation','매개효과·직접/간접 경로',/매개\s*(?:효과|경로)|간접\s*(?:효과|경로)|직접\s*경로/,'한 요인과 결과 사이의 관련성이 중간 변수와 연결되는 경로를 매개 또는 간접 경로라고 부릅니다. 직접 경로는 그 중간 경로를 거치지 않는 모형상의 관계입니다. 관찰자료의 경로만으로 인과적 작동을 확정하지 않습니다.'],
+ ['moderation','조절효과',/조절\s*(?:효과|변수)/,'한 요인과 결과 사이 관계의 크기나 방향이 다른 조건에 따라 달라지는 현상을 분석하는 개념입니다. 실제 조절효과가 관찰됐는지는 검정 결과를 확인해야 합니다.'],
+ ['direction','정적·부적 관계',/(?<![가-힣])(?:정적|부적)(?:으로|\s*(?:관계|관련|상관))/,'정적 관계는 한 변수가 높을 때 다른 변수도 높은 경향, 부적 관계는 다른 변수가 낮은 경향을 뜻합니다. 좋고 나쁨을 평가하거나 원인을 입증하는 말은 아닙니다.'],
+ ['meta','메타분석',/메타\s*분석/,'여러 연구에서 보고한 효과나 관련성의 크기를 통계적으로 종합하는 분석입니다. 연구 대상과 방법, 품질, 연구 간 차이도 함께 확인해야 합니다.'],
+];
+function statNotePlan(value,seen){
+ const text=String(value),pieces=[];let pos=0;
+ while(pos<text.length){
+  let best=null;
+  for(const [key,label,pattern,note] of STAT_GLOSSARY){
+   if(seen.has(key))continue;
+   pattern.lastIndex=0;
+   const match=pattern.exec(text);
+   // A term already passed cannot be the next new occurrence.
+   if(!match)continue;
+   const start=match.index;
+   if(start<pos)continue;
+   if(!best||start<best.start||(start===best.start&&match[0].length>best.text.length))best={key,label,note,start,text:match[0]};
+  }
+  if(!best){pieces.push({text:text.slice(pos)});break;}
+  if(best.start>pos)pieces.push({text:text.slice(pos,best.start)});
+  const entry={number:seen.size+1,label:best.label,note:best.note};
+  seen.set(best.key,entry);pieces.push({text:best.text,entry});pos=best.start+best.text.length;
+ }
+ return pieces;
+}
+function statisticsNotes(roots,bodyText){
+ if(/^#{2,4}\s+(?:통계\s*용어\s*(?:주석|풀이|해설)|통계\s*주석)\s*$/m.test(String(bodyText||'')))return null;
+ const seen=new Map(),refs=new Map();
+ for(const root of roots.filter(Boolean)){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('a,code,pre,script,style'))nodes.push(walker.currentNode);
+  for(const node of nodes){
+   const parts=statNotePlan(node.nodeValue,seen);
+   if(!parts.some(p=>p.entry))continue;
+   const frag=document.createDocumentFragment();
+   for(const part of parts){
+    frag.append(document.createTextNode(part.text));
+    if(!part.entry)continue;
+    const n=part.entry.number,sup=el('sup'),a=link('['+n+']','#culture-stat-note-'+n);
+    a.id='culture-stat-ref-'+n;a.setAttribute('aria-label',part.entry.label+' 주석 '+n+' 보기');
+    sup.append(a);frag.append(sup);refs.set(n,a);
+   }
+   node.parentNode.replaceChild(frag,node);
+  }
+ }
+ if(!seen.size)return null;
+ const section=el('section',undefined,'culture-source culture-stat-notes'),heading=el('h2','통계용어 주석');
+ heading.id='culture-stat-note-heading';section.setAttribute('aria-labelledby',heading.id);
+ const list=el('ol');
+ for(const entry of seen.values()){
+  const li=el('li');li.id='culture-stat-note-'+entry.number;
+  const back=link('본문으로','#culture-stat-ref-'+entry.number);
+  back.setAttribute('aria-label',entry.label+' 주석에서 본문으로 돌아가기');
+  back.addEventListener('click',()=>{const details=refs.get(entry.number)?.closest('details');if(details)details.open=true;});
+  append(li,el('strong',entry.label+' — '),document.createTextNode(entry.note+' '),back);list.append(li);
+ }
+ append(section,heading,el('p','연구 수치를 이해하기 위한 일반적인 설명입니다. 해당 연구의 자료와 해석 한계도 함께 확인해 주세요.'),list);
+ return section;
+}
+
 function updateDetailMetrics(item){
  const span=$('culture-detail-views'),actions=$('culture-detail-actions');
  if(span)span.textContent='조회 '+countText(item,'views');
@@ -181,6 +259,7 @@ async function ownDetail(id){
  const source=el('details',undefined,'culture-source');
  append(source,el('summary','자료와 해석의 한계'),el('p','자료: '+doc.source),el('p','해석 안내: '+doc.limitations));
  append(a,body,source);
+ const statNotes=statisticsNotes([body,source.lastElementChild],doc.body);if(statNotes)a.append(statNotes);
  detailActions(a,item);
  await visitDetail(item);
 }
@@ -253,7 +332,9 @@ async function cmsRender(route){
   const meta=el('p','발행 '+publicDate(doc.posted_at),'culture-meta');
   const body=el('div',undefined,'culture-article-body');markdown(body,doc.body);
   const sources=el('section',undefined,'culture-source');append(sources,el('h2','자료와 해석의 한계'),el('p','자료: '+doc.source),el('p','해석 안내: '+doc.limitations));
-  append(a,meta,body,sources,link('발행 기록','culture-reports.html?archive=1','culture-back'));
+  append(a,meta,body,sources);
+  const statNotes=statisticsNotes([body,sources.lastElementChild],doc.body);if(statNotes)a.append(statNotes);
+  a.append(link('발행 기록','culture-reports.html?archive=1','culture-back'));
   cmsSetCanonical('?issue='+doc.issue);
   const item={id:cmsKey(doc.issue),issue:doc.issue,title:doc.title,kind:'cms'};
   detailActions(a,item);await cmsMetrics([doc]);updateDetailMetrics(item);
