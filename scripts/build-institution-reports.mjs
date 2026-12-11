@@ -1779,10 +1779,11 @@ export function auditPolicyLineageRegistry(versions,edges,scope){
  if(!Array.isArray(scope.countedVersionKeys)||new Set(scope.countedVersionKeys).size!==scope.countedVersionKeys.length||!scope.countedVersionKeys.every(k=>terminals.has(k)))return hold("obsolete-retired-or-duplicate-count");
  return {status:"documented-registry-only",reason:null,documentedLineages:roots.size,activeLineages:terminals.size,countedLineages:scope.countedVersionKeys.length,actualPolicySchoolPairs:null,actualImplementation:null,actualSavings:null};
 }
+adminReviewSources.AWM15={label:"OECD (2021), Applying Evaluation Criteria Thoughtfully — Understanding the time dimension",url:"https://www.oecd.org/en/publications/applying-evaluation-criteria-thoughtfully_543e84ed-en/full-report/using-the-evaluation-criteria-in-practice_fbb595c9.html",version:"2021 발행 / DOI 10.1787/543e84ed-en / 2026-12-12 공식 HTML 확인",method:"정책평가 지침의 개입 전·중·후와 개입 단계에 따른 증거 및 평가 방법 차이를 참고. 학교 조사 표본·분자·분모 해당 없음.",limit:"평가 일반 방법론을 학교별 정책 적용 시기 검증에 응용한 자체 제안. 한국 학교의 실제 적용·개선 효과·법적 의무를 입증하지 않음."};
 export function buildPolicyLineagePlan(region){
- const sourceRefs=["E","AWM9","AWM10",...(region==="경기"?["AWM7","AWM11","AWM12","AWM13","AWM14"]:[])];
+ const sourceRefs=["E","AWM9","AWM10","AWM15",...(region==="경기"?["AWM7","AWM11","AWM12","AWM13","AWM14"]:[])];
  const example=region==="경기"?" 경기도교육청의 과거 관리카드(연번 5)는 학교공문 연동제 개선과 관련 문서번호를 기록하고, 이후 연도 공문생산 계획은 별도 문서로 확인됩니다. 2025년 계획은 공문없는 주간과 출장없는 날의 폐지 방침을 명시합니다. 2026년 게시문에는 행정관리담당관-1451 및 게시물 식별자 2340991이 확인되지만 첨부 본문·공식 승계·효력은 미확인입니다. 2025년 공식 게시문의 담당관 개편 예고는 기관 명칭·조직 변화의 근거일 뿐 정책 승계나 학교별 이행의 증거가 아닙니다. 교육규제 사무현황 및 사무등록서 목록은 등록과 폐지 이력의 확인 경로이지만 내부 공문 경감 정책 전체의 등록부나 학교 적용 명부로 대체할 수 없습니다. 문서번호·게시물번호·과제 연번을 정책 고유코드로 치환하지 않습니다.":" 관할 기관의 공식 원문과 정책 식별번호를 확보하기 전 실제 정책 변경은 미확인입니다.";
- return {schema:"beagu.admin-policy-lineage.v1",status:"proposal-unmeasured",sourceRefs,actualAudit:auditPolicyLineage(null,null,null),registryAudit:auditPolicyLineageRegistry([],[],null),rule:"정책 고유코드와 발행기관, 문서번호·게시물 식별자, 결정판, 적용 범위, 발효일을 분리합니다. 개정·폐지·이관은 권한 있는 기관의 명시적 연결 문서와 시간 순서, 범위 변경을 독립 검토합니다. 제목이나 담당부서 이름 변경으로 자동 승계·폐지·이관하지 않으며 결측·철회·충돌은 보류합니다. 공식 등록부의 전체 결정판과 최초 정책 명부를 대조하고 검증된 개정·이관 연결을 따라 동일 정책 계보를 한 번만 계산합니다. 중복 연결, 분기·병합, 누락 또는 철회, 이전 결정판과 현행 결정판의 동시 집계는 보류합니다. 확인 기준일의 유효 최종판만 집계 후보로 삼되 학교별 관측은 별도 승인된 적용 명부와 기간을 대조해야 합니다. 실제 학교별 이행과 업무 부담 효과는 별개로 확인합니다. 재외는 현지 관할을 별도 확인합니다."+example};
+ return {schema:"beagu.admin-policy-lineage.v1",status:"proposal-unmeasured",sourceRefs,actualAudit:auditPolicyLineage(null,null,null),registryAudit:auditPolicyLineageRegistry([],[],null),rule:"정책 고유코드와 발행기관, 문서번호·게시물 식별자, 결정판, 적용 범위, 발효일을 분리합니다. 개정·폐지·이관은 권한 있는 기관의 명시적 연결 문서와 시간 순서, 범위 변경을 독립 검토합니다. 제목이나 담당부서 이름 변경으로 자동 승계·폐지·이관하지 않으며 결측·철회·충돌은 보류합니다. 공식 등록부의 전체 결정판과 최초 정책 명부를 대조하고 검증된 개정·이관 연결을 따라 동일 정책 계보를 한 번만 계산합니다. 중복 연결, 분기·병합, 누락 또는 철회, 이전 결정판과 현행 결정판의 동시 집계는 보류합니다. 확인 기준일의 유효 최종판만 집계 후보로 삼되 학교별 관측은 별도 승인된 적용 명부와 기간을 대조해야 합니다. 정책 시행 전 예상 효과, 시행 중 과정, 시행 후 관측을 구분하고 적용 시작·종료가 달라지는 학교는 관측기간을 분리하여 해당 시점의 증거를 확인합니다. 실제 학교별 이행과 업무 부담 효과는 별개로 확인합니다. 재외는 현지 관할을 별도 확인합니다."+example};
 }
 
 // Validate approved current decision versions and their school applicability over one observation window.
@@ -1924,7 +1925,7 @@ export function buildAdminWorkPlan(s){
  {id:"AW-DELAY",questionRefs:["Q11","Q15"],numerator:"합의 또는 법정 처리기한까지 완료하지 못한 고유 업무 수(미완료 포함)",denominator:"같은 관측기간에 처리기한이 도래한 전체 고유 업무 수",unit:"비율",method:"기한 변경·취소는 근거를 별도 보존하고 기한을 사후 변경하여 지연을 숨기지 않음. 긴급·법정 기한 우선."},
  {id:"AW-CAPACITY",questionRefs:["Q11","Q15"],numerator:"지원기관에서 해당 업무 범위에 실제 투입한 시간(인수인계·재작업 포함)",denominator:"같은 기간·범위에서 협의로 확보된 지원업무 가능 시간",unit:"시간/시간",method:"지원기관이 제공 가능한 시간과 잔여 업무를 자발적으로 확인. 초과 투입은 가능하며 임의 상한·인력 적정성 판정 금지. 학교는 지원기관의 기관코드·기준월·전체 지원업무 범위를 확인하고 기관 전체 투입시간과 가용시간을 학교별로 반복 합산하지 않음. 기관 총계는 학교별 배정량 또는 수혜량이 아님."}
  ].map(x=>({...x,measureType:["AW-Q15-NET","AW-Q15-PERCEPTION"].includes(x.id)?"outcome":x.id==="AW-Q11-TRANSFER"?"process":"balancing",observedNumerator:null,observedDenominator:null,observedValue:null,baseline:null,followup:null,sourceRefs:["E","AWM1",...(x.id==="AW-Q15-PERCEPTION"?["AWM2"]:[]),...(overseas?[]:["AW1"]),...(local?[local]:[])]}));
- return {schema:"beagu.admin-work-plan.v1",schoolCode:s.id,region:s.region,status:overseas?"local-review":local?"regional-policy-reference":"national-policy-reference",burdenReview:buildAdminBurdenReview(),timeUse:buildAdminTimeUsePlan(),taskReview:buildAdminTaskReview(s),requestFeedback:buildAdminRequestFeedback(s),policyFollowup:buildAdminPolicyFollowup(),commonPolicy:buildCommonAdminPolicyPlan(),policyLineage:buildPolicyLineagePlan(s.region),sourceRefs:["E","AWM1","AWM2","AWM3","AWM4","AWM5","AWM6","AWM7","AWM8","AWM9","AWM10",...(s.region==="경기"?["AWM11","AWM12","AWM13","AWM14"]:[]),...(overseas?[]:["AW1"]),...(local?[local]:[]),...(local==="AW4"?adminSeoulResourceRefs:[]),...(local==="AW2"?adminBusanResourceRefs:[])],regionalSourceId:local,actualHoursSaved:null,actualTransfers:null,actualCost:null,capacityAudit:auditSharedSupportCapacity([],null),metrics,decisionRule:{status:"proposed-unmeasured",measuredDecision:null,rule:"교원 업무시간이 감소해도 직종별 부담·재작업·기한 지연·지원기관 가용시간 지표 중 악화 또는 결측이 있으면 개선 성공으로 단정하지 않고 당사자 협의로 원인을 확인합니다. 법정·긴급 업무 보호와 개인정보 보호를 우선하며 일률적 수치 목표를 강제하지 않습니다."},owner:overseas?"학교장·현지 운영주체·교직원 대표":"학교장·교직원 대표·행정 담당·관할 지원기관",days30:"업무분장 협의에서 반복 공문, 중복 보고, 증빙 취합 등 실제 업무 종류와 처리시간을 비식별 확인.",days90:"권한·책임과 담당자 동의, 서비스 연속성 및 타 직종 부담을 확인하고 폐지·간소화·공동처리·이관 시범안을 협의.",days365:"동일 업무 범위의 전후 시간, 인수인계·재작업, 타 직종 부담과 서비스 지연을 점검하고 미해결 사유를 상위기관에 전달."};
+ return {schema:"beagu.admin-work-plan.v1",schoolCode:s.id,region:s.region,status:overseas?"local-review":local?"regional-policy-reference":"national-policy-reference",burdenReview:buildAdminBurdenReview(),timeUse:buildAdminTimeUsePlan(),taskReview:buildAdminTaskReview(s),requestFeedback:buildAdminRequestFeedback(s),policyFollowup:buildAdminPolicyFollowup(),commonPolicy:buildCommonAdminPolicyPlan(),policyLineage:buildPolicyLineagePlan(s.region),sourceRefs:["E","AWM1","AWM2","AWM3","AWM4","AWM5","AWM6","AWM7","AWM8","AWM9","AWM10","AWM15",...(s.region==="경기"?["AWM11","AWM12","AWM13","AWM14"]:[]),...(overseas?[]:["AW1"]),...(local?[local]:[]),...(local==="AW4"?adminSeoulResourceRefs:[]),...(local==="AW2"?adminBusanResourceRefs:[])],regionalSourceId:local,actualHoursSaved:null,actualTransfers:null,actualCost:null,capacityAudit:auditSharedSupportCapacity([],null),metrics,decisionRule:{status:"proposed-unmeasured",measuredDecision:null,rule:"교원 업무시간이 감소해도 직종별 부담·재작업·기한 지연·지원기관 가용시간 지표 중 악화 또는 결측이 있으면 개선 성공으로 단정하지 않고 당사자 협의로 원인을 확인합니다. 법정·긴급 업무 보호와 개인정보 보호를 우선하며 일률적 수치 목표를 강제하지 않습니다."},owner:overseas?"학교장·현지 운영주체·교직원 대표":"학교장·교직원 대표·행정 담당·관할 지원기관",days30:"업무분장 협의에서 반복 공문, 중복 보고, 증빙 취합 등 실제 업무 종류와 처리시간을 비식별 확인.",days90:"권한·책임과 담당자 동의, 서비스 연속성 및 타 직종 부담을 확인하고 폐지·간소화·공동처리·이관 시범안을 협의.",days365:"동일 업무 범위의 전후 시간, 인수인계·재작업, 타 직종 부담과 서비스 지연을 점검하고 미해결 사유를 상위기관에 전달."};
 }
 export function adminSchoolEntries(p){
  const refs=p.sourceRefs;
@@ -2129,7 +2130,7 @@ export function attachNumericProvenance(report,inputs){
  catalog.M9=item(improvementSources[8].label,improvementSources[8].url,"초·중등교육법 제20조의2 및 제35조","법률 제21580호 / 2026-10-29 시행본 / 2026-12-09 확인","법령 원문: 긴급 안전 상황의 방어·보호, 보고 및 교육감 지원, 학교민원 대응의 근거. 조사 표본·분자·분모 해당 없음.","구체적 조치의 적법성은 해당 사안과 최신 법령·하위 지침 확인 필요. 보고서가 사건 발생·위법 여부를 판단하지 않으며 재외학교에 국내 절차를 일률 적용하지 않음.");
  for(const row of Object.values(officialProtectionRoutes))catalog[row.id]=item(row.label,row.url,row.referenceKind==="regulatory-reference"?"국가법령정보센터 자치법규 시행본":row.referenceKind==="historical-service-reference"?"기존 교육청 안내 기록":row.referenceKind==="policy-plan-reference"?"교육청 시행계획 공지":"공식 교육청 지원사업·신청 안내",row.version,row.referenceKind==="regulatory-reference"?"해당 시행본 조문에 명시된 기능 확인; 최신 현행성 별도 확인; 조사 표본·분자·분모 해당 없음.":row.referenceKind==="historical-service-reference"?"기존 공식 안내 검색 발췌; 현재 운영·관할 미확인; 조사 표본·분자·분모 해당 없음.":row.referenceKind==="policy-plan-reference"?"공식 공지 검색 발췌; 첨부 및 직접 페이지 미확인; 조사 표본·분자·분모 해당 없음.":"공식 페이지의 지원 종류 및 신청 안내 확인; 지역명 기준 연결; 조사 표본·분자·분모 해당 없음.","학교별 수혜·예산·실측 성과 및 2027년 지속 운영 미확인. 법적 판정 또는 신청 자격 확정 아님.");
  catalog.AWM1=item(adminBalanceSource.label,adminBalanceSource.url,"IHI 질 개선 측정 방법론",adminBalanceSource.version,adminBalanceSource.method,adminBalanceSource.limit);
- for(const [id,x] of Object.entries(adminReviewSources))catalog[id]=item(x.label,x.url,id==="AWM2"?"TALIS 국제 교사 조사 연구":id==="AWM4"?"잉글랜드 학교 업무경감 평가 지침":id==="AWM14"?"경기도교육청 공식 교육규제 등록 목록":["AWM7","AWM8","AWM13"].includes(id)?"경기도교육청 공식 정책 게시문":id==="AWM9"?"OECD 사후 규제검토 정책 지침":id==="AWM10"?"OECD 행정 간소화 실무 원칙":["AWM11","AWM12"].includes(id)?"경기도교육청 공식 정책 PDF":"정부 평가 방법론",x.version,x.method,x.limit);
+ for(const [id,x] of Object.entries(adminReviewSources))catalog[id]=item(x.label,x.url,id==="AWM2"?"TALIS 국제 교사 조사 연구":id==="AWM4"?"잉글랜드 학교 업무경감 평가 지침":id==="AWM15"?"OECD 정책평가 시점 방법론":id==="AWM14"?"경기도교육청 공식 교육규제 등록 목록":["AWM7","AWM8","AWM13"].includes(id)?"경기도교육청 공식 정책 게시문":id==="AWM9"?"OECD 사후 규제검토 정책 지침":id==="AWM10"?"OECD 행정 간소화 실무 원칙":["AWM11","AWM12"].includes(id)?"경기도교육청 공식 정책 PDF":"정부 평가 방법론",x.version,x.method,x.limit);
  for(const x of Object.values(adminWorkSources))catalog[x.id]=item(x.label,x.url,["AW24","AW25"].includes(x.id)?"공식 의회 제출 업무보고 PDF":adminSeoulResourceRefs.includes(x.id)?"공식 의회 회의록":adminBusanResourceRefs.includes(x.id)?"공식 기관 현황·업무분장":"공식 정책 발표·공지",x.version,["AW24","AW25"].includes(x.id)?"기관 자체 업무보고의 예산표 및 협의체 운영 설명을 참고한 맥락 근거. AW24는 PDF 텍스트만 확인, AW25는 페이지 이미지까지 확인. 표의 금액 및 비율 전재 없이 예산 단계와 환류 경로만 제안. 조사 표본·학교별 분모·가용시간 미제공.":adminSeoulResourceRefs.includes(x.id)?"공식 회의록의 업무보고·감사 질의응답·예산안 설명을 대조한 맥락 근거. 조사 표본·원집계 분자·분모·가용시간 미제공 또는 해당 없음. 수치 전재 없이 확인 과제만 제안.":adminBusanResourceRefs.includes(x.id)?"공식 기관 공시의 전체 조직·학교급 범위와 역할 안내를 구분한 지역 사례. 지원업무별 실측 분자·분모 및 가용시간 미제공; 수치 전재·개인정보·명단 기반 인원 추정 금지.":"공식 HTML 공지 본문 또는 명시된 공식 검색 발췌에 따른 정책·업무 방향 확인; 직접 열람 미확인 여부는 자료판과 한계에 명시. 조사 표본·분자·분모 해당 없음. Q11/Q15는 배구지수의 제안 연결이며 정책 자체의 측정 문항 아님.",x.limit);
  const empirical=["D","B","H","C"];
  const refs=(ids,kind,method)=>({sourceRefs:[...new Set(ids)],kind,method});
@@ -2447,7 +2448,7 @@ export function buildReports(directory,history,basics,research,regional,historic
   if(!Object.values(p.fieldSources).every(refs))fail();
   if(!Array.isArray(report.sections)||!report.sections.length)fail();
   for(const z of report.sections){
-   if(!Array.isArray(z.body)||!Array.isArray(z.provenance)||z.body.length!==z.provenance.length)fail();
+   if(!Array.isArray(z.body)||!z.body.every(nonempty)||!nonempty(z.heading)||!Array.isArray(z.provenance)||z.body.length!==z.provenance.length)fail();
    for(const x of z.provenance)if(!object(x)||!nonempty(x.kind)||!nonempty(x.method)||!refs(x.sourceRefs))fail();
   }
  }
@@ -2481,6 +2482,43 @@ export function samePublicCertificate(a,b){
  return valid(a)&&valid(b)&&a.revision===b.revision&&JSON.stringify([...a.schoolIds].sort())===JSON.stringify([...b.schoolIds].sort());
 }
 const reportUrlForIndex=()=>"https://baeguindex.com/agents/institution-reports/index.html";
+// Independently read rendered prose, adjacent citations and catalog metadata from actual output.
+export function verifyRenderedParagraphSources(report,rendered){
+ const fail=()=>{throw Error("REPORT_RENDERED_SOURCE_MISMATCH "+report.key)};
+ if(typeof rendered!=="string"||!Array.isArray(report.sections)||!report.numericProvenance?.catalog)fail();
+ const entities={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"'};
+ const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,e=>entities[e]);
+ const sections=[...rendered.matchAll(/<section><h2>([^<]*)<\/h2>([\s\S]*?)<\/section>/g)].filter(m=>m[2].startsWith('<div class="report-paragraph">'));
+ if(sections.length!==report.sections.length)fail();
+ let paragraphs=0;
+ for(let i=0;i<sections.length;i++){
+  const [,heading,body]=sections[i],expected=report.sections[i];
+  if(decode(heading)!==expected.heading)fail();
+  const blocks=[...body.matchAll(/<div class="report-paragraph"><p>([^<]*)<\/p><small class="report-source-note">근거: ([\s\S]*?)<\/small><\/div>/g)];
+  if(blocks.length!==expected.body.length||blocks.map(x=>x[0]).join("")!==body)fail();
+  for(let j=0;j<blocks.length;j++){
+   const [,value,note]=blocks[j],p=expected.provenance[j];
+   if(decode(value)!==expected.body[j]||!p)fail();
+   const n=note.match(/^((?:<a href="#source-[^"]+">\[[^<]+\]<\/a>)(?: <a href="#source-[^"]+">\[[^<]+\]<\/a>)*) · ([^<]*)$/);
+   if(!n||decode(n[2])!==p.method)fail();
+   const refs=[...n[1].matchAll(/<a href="#source-([^"]+)">\[([^<]+)\]<\/a>/g)];
+   if(refs.length!==p.sourceRefs.length||refs.some((m,k)=>decode(m[1])!==p.sourceRefs[k]||decode(m[2])!==p.sourceRefs[k]))fail();
+   paragraphs++;
+  }
+ }
+ // A note must not be orphaned outside its paragraph or appear twice.
+ if((rendered.match(/<small class="report-source-note">/g)??[]).length!==paragraphs||(rendered.match(/<div class="report-paragraph">/g)??[]).length!==paragraphs)fail();
+ const catalog=report.numericProvenance.catalog, seen=new Set();
+ const detail=[...rendered.matchAll(/<li id="source-([^"]+)"><strong>\[([^<]+)\] ([^<]*)<\/strong> · <a class="report-source-url" href="([^"]+)">출처 페이지<\/a><br>자료: ([^<]*) · 기준\/판: ([^<]*)<br>산출: ([^<]*)<br>한계: ([^<]*)<\/li>/g)];
+ if(detail.length!==Object.keys(catalog).length||(rendered.match(/<li id="source-/g)??[]).length!==detail.length)fail();
+ for(const [,rawId,rawLabelId,label,url,dataset,version,method,limit] of detail){
+  const id=decode(rawId),s=catalog[id];
+  if(seen.has(id)||!Object.hasOwn(catalog,id)||decode(rawLabelId)!==id||[label,url,dataset,version,method,limit].some((v,i)=>decode(v)!==s[["label","url","dataset","version","method","limit"][i]]))fail();
+  seen.add(id);
+ }
+ return {paragraphs,sources:seen.size};
+}
+
 export function verifyReportFiles(built,readText){
  const urls=new Set(built.reports.map(r=>r.canonical)),keys=new Set();let htmlFiles=0,jsonFiles=0;
  if(urls.size!==built.reports.length||built.manifest.total!==built.reports.length)throw Error("REPORT_OUTPUT_COUNT_MISMATCH");
@@ -2490,7 +2528,9 @@ export function verifyReportFiles(built,readText){
   if(!report.links.every(l=>urls.has(l.url)))throw Error("REPORT_OUTPUT_LINK_MISMATCH "+report.key);
   if(readText(report.key+".json")!==JSON.stringify(report,null,2)+"\n")throw Error("REPORT_OUTPUT_JSON_MISMATCH "+report.key);
   jsonFiles++;
-  if(readText(report.key+".html")!==html(report))throw Error("REPORT_OUTPUT_HTML_MISMATCH "+report.key);
+  const rendered=readText(report.key+".html");
+  if(rendered!==html(report))throw Error("REPORT_OUTPUT_HTML_MISMATCH "+report.key);
+  verifyRenderedParagraphSources(report,rendered);
   htmlFiles++;
  }
  const index=JSON.parse(readText("index.json"));
