@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "scope": "PILOT_PARTIAL",
+  "records": [
+    {
+      "person_id": "gunsan-council-06003",
+      "name": "김영일",
+      "office": "군산시의회 의원",
+      "party": "더불어민주당",
+      "term_start": "2026-07-01",
+      "term_end_exclusive": null,
+      "incumbency": "VERIFIED_CURRENT",
+      "incumbency_checked_at": "2026-12-12",
+      "incumbency_source": "https://council.gunsan.go.kr/kr/member/active3.do",
+      "graduation_source": "https://council.gunsan.go.kr/member/06003/profile.do",
+      "school_id": "8342113",
+      "school_name": "성산초등학교",
+      "school_region": "전북 군산",
+      "historical_school_name": "군산 성산초등학교",
+      "relationship": "graduated",
+      "school_status": "active",
+      "verification": "VERIFIED",
+      "school_directory_ref": "7203c5b5cddfe83a5702e41fb476735c14bb0615"
+    }
+  ]
+}
