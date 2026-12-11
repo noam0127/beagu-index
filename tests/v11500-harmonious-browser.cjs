@@ -544,6 +544,19 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
      for(const id of ['reportSimilarSchools','reportBasicCard','schoolAiTools','reportHistory'])strictAssert.equal(await page.locator('#'+id).isVisible(),false,'fifth panel isolates '+id);
      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'public people panel does not open authentication');
+     // DEV-0596: the v2 pocket drawer must not change the selected detail panel or access.
+     if(width===390&&await page.locator('#beagu-pocket-toggle').count()){
+      const beforeURL=page.url();
+      strictAssert.equal(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width),true);
+      strictAssert.equal(page.url(),beforeURL,'drawer dismissal keeps the selected school URL');
+      strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'people');
+      strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
+      strictAssert.equal(await page.locator('#reportHistory').isVisible(),false);
+      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'drawer does not request an upgrade');
+      console.log('PASS #596 pocket drawer preserves public people panel and Lv0 lock 390px');
+     }
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),false,'return to basics hides people');
@@ -677,6 +690,17 @@ const server=http.createServer((req,res)=>{
      await authJumps.locator('a[href="#reportEducationPeople"]').click();
      strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),true);
      strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'public people panel preserves verified level');
+     if(width===390&&await p.locator('#beagu-pocket-toggle').count()){
+      const beforeURL=p.url();
+      strictAssert.equal(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(p,width),true);
+      strictAssert.equal(p.url(),beforeURL,'drawer dismissal keeps authenticated school URL');
+      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'people');
+      strictAssert.equal(await authJumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+      strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await p.locator('#reportHistory').isVisible(),false);
+      strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'drawer retains verified access level');
+      console.log('PASS #596 pocket drawer preserves authenticated people panel Lv'+tier+' 390px');
+     }
      await authJumps.locator('a[href="#reportSchoolBasics"]').click();
      strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),false);
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
