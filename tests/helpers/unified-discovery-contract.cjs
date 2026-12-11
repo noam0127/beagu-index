@@ -27,6 +27,8 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ // Nationwide detail: reverse only the two exact reviewed cache keys before older contracts.
+ if(h.includes('national-sort-20261212-r3'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const next=asset+'?v=national-sort-20261212-r3';assert.equal(h.split(next).length,2,'national detail asset occurs exactly once');h=h.replace(next,asset+'?v='+prior);}
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
  // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.
  if(h.includes('20261211-dev0731-r1'))for(const [asset,prior] of [["styles/unified-discovery-v1.css","20261211-dev0721-suggest1"],["js/personal-discovery-ui-v1.js","20261211-dev0721-r1"]]){const key=asset+'?v=20261211-dev0731-r1';assert.equal(h.split(key).length,2);h=h.replace(key,asset+'?v='+prior);}
