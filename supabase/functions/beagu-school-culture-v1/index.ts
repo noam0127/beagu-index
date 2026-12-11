@@ -48,13 +48,27 @@ Deno.serve(async(req:Request)=>{
   const aggregate=body?.action==='aggregate'&&Object.keys(body).length===1;
   const similar=body?.action==='similar'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
   const similarCurrent=body?.action==='similar-current'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
-  if(!aggregate&&!similar&&!similarCurrent&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
+  const discoverType=body?.action==='discover-type'&&Object.keys(body).length===3&&typeof body.type==='string'&&/^[EI][SN][TF][JP]$/.test(body.type)&&typeof body.seed==='string'&&/^[a-f0-9]{32}$/.test(body.seed);
+  if(!aggregate&&!similar&&!similarCurrent&&!discoverType&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
      body.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||
      new Set(body.schoolIds).size!==body.schoolIds.length))
    return send(origin,{error:'INVALID_SCOPE'},400);
   const actor=session.identity_visitor_id?'visitor:'+session.identity_visitor_id:'session:'+digest;
   releaseActor=actorOccupancy.acquire(actor);
   if(!releaseActor)return send(origin,{error:'READ_BUSY',retryAfterSeconds:2},503);
+  if(discoverType){
+   if(!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
+   const {data,error}=await admin.rpc('beagu_mbti_type_discovery_v1',{p_token_sha256:digest,p_type:body.type,p_seed:body.seed});
+   if(error)return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   if(data?.status!=='ready'||!Array.isArray(data.ids)||data.ids.length>15||!/^2026:[1-9]\d*:[1-9]\d*$/.test(data.edition))return send(origin,{status:'source_unavailable'});
+   const ids=data.ids;
+   if(new Set(ids).size!==ids.length||!ids.every((id:unknown)=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id)))return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   if(!ids.length)return send(origin,{status:'source_unavailable'});
+   const result=await getEditedMbti({tokenHash:digest,schoolIds:ids,rpc:(name:string,args:Record<string,unknown>)=>admin.rpc(name,args)});
+   if(result?.status!=='ready'||result.level!==2||result.edition!==data.edition)return send(origin,{status:'source_unavailable'});
+   const matches=ids.filter((id:string)=>result.values?.[id]?.status==='published'&&result.values[id].type===body.type);
+   return send(origin,{status:'ready',level:2,year:2026,edition:result.edition,type:body.type,schoolIds:matches});
+  }
   if(similarCurrent){
    if(!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
    const {data,error}=await admin.rpc('beagu_discovery_current_v1',{p_token_sha256:digest,p_school_id:body.schoolId});
