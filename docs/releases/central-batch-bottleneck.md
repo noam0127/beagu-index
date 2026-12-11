@@ -8,3 +8,9 @@
 5. 공식 CI 6개 및 정확 최종 gate·관리자 MFA/OIDC·발행 이력을 모두 확인한다. 후보가 동결 중이면 새 후보 생성하지 않는다. stale 동결은 운영 재확인 후 다시 통합하며 이전 결과를 다른 SHA에 승계하지 않는다. 실제 발행된 동결은 원장을 대조하고 닫는다.
 
 이 도구는 통합 계획만 생성한다. 자동 재통합, 실제 원장 수집/동기화, 잠금의 서버 강제, 위임 승인은 후속 구현이다. 사용자 데이터·인증 정보를 입력 또는 저장하지 않는다.
+
+## 2차: 운영 원장 정확 SHA 대조
+- 내부 운영자 환경에서만 `node scripts/release-manager/central-ledger-reconcile.cjs --live reviewed-manifest.json` 실행. 기존 읽기 전용 PostgreSQL 연결 및 GitHub 읽기 권한 사용. 기존 Supabase 연결 도구로도 `docs/releases/central-ledger-read.sql` 단일 SELECT를 두 번 실행하고 전후 PR 결과를 포함하여 `--snapshot input.json`으로 대조 가능. 운영 DB에 대한 CI 접속 금지, 인증값 파일/PR 저장 금지.
+- manifest: schema=1, complete=전체 중앙 대기열 검토 확인 여부, candidates=[{number,head,base,state,risk,priority,evidence}], frozen=기존 동결 또는 null. evidence는 기존 exact SHA development-report 결과이며 배포 권한이 아니다. --snapshot: {schema:1,complete,first,last,records:[{policy,first,last,evidence}],frozen}; PR 데이터는 number,head,base,draft,merged,state,headRepo,baseRepo.
+- 정확 SHA 발행 이력을 현재 운영과 과거 발행으로 구분하고 중복 후보 제외. 코드 동일만으로 원본 발행 완료로 단정하지 않는다. state/history 불일치, 활성 작업 누락, PR 기준 이동, 2분 초과 관측 구간, 불완전한 목록은 계획 금지. --live는 최대 50개 명시적으로 검토된 후보만 읽는다.
+- inventory.complete가 true일 때만 inventory 객체를 기존 계획기 입력으로 전달한다. 스냅샷은 그 관측 시점의 진단이며 배포 직전에는 기존 운영 게이트로 재확인한다. 실제 통합·동결 저장·공통 잠금·위임 승인·대장 제목 자동 수정은 미구현.

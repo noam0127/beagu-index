@@ -77,3 +77,5 @@ for(const [p,owner] of Object.entries(ISOLATED_TEST_OWNERS)){
 console.log('PASS isolated test owner inventory against six official CI definitions');
 
 require('./central-batch-plan.cjs');
+
+require('./central-ledger-reconcile.cjs');

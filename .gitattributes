@@ -42,3 +42,4 @@
 
 # Central release planning is internal tooling.
 /scripts/release-manager/central-batch-plan.cjs export-ignore
+/scripts/release-manager/central-ledger-reconcile.cjs export-ignore
