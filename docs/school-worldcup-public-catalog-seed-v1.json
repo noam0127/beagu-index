@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-12",
+  "scope": "역대 배구지수 64유형 공통 연구용 공개 원천 목록",
+  "complete": false,
+  "providerGroups": [
+    {
+      "id": "moe",
+      "names": [
+        "교육부"
+      ]
+    },
+    {
+      "id": "kedi",
+      "names": [
+        "한국교육개발원"
+      ]
+    },
+    {
+      "id": "keris",
+      "names": [
+        "한국교육학술정보원"
+      ]
+    },
+    {
+      "id": "kice",
+      "names": [
+        "한국교육과정평가원"
+      ]
+    },
+    {
+      "id": "special",
+      "names": [
+        "국립특수교육원"
+      ]
+    },
+    {
+      "id": "seoul",
+      "names": [
+        "서울특별시교육청"
+      ]
+    },
+    {
+      "id": "busan",
+      "names": [
+        "부산광역시교육청"
+      ]
+    },
+    {
+      "id": "daegu",
+      "names": [
+        "대구광역시교육청"
+      ]
+    },
+    {
+      "id": "incheon",
+      "names": [
+        "인천광역시교육청"
+      ]
+    },
+    {
+      "id": "gwangju",
+      "names": [
+        "광주광역시교육청"
+      ]
+    },
+    {
+      "id": "daejeon",
+      "names": [
+        "대전광역시교육청"
+      ]
+    },
+    {
+      "id": "ulsan",
+      "names": [
+        "울산광역시교육청"
+      ]
+    },
+    {
+      "id": "sejong",
+      "names": [
+        "세종특별자치시교육청"
+      ]
+    },
+    {
+      "id": "gyeonggi",
+      "names": [
+        "경기도교육청"
+      ]
+    },
+    {
+      "id": "gangwon",
+      "names": [
+        "강원도교육청",
+        "강원특별자치도교육청"
+      ]
+    },
+    {
+      "id": "chungbuk",
+      "names": [
+        "충청북도교육청"
+      ]
+    },
+    {
+      "id": "chungnam",
+      "names": [
+        "충청남도교육청"
+      ]
+    },
+    {
+      "id": "jeonbuk",
+      "names": [
+        "전라북도교육청",
+        "전북특별자치도교육청"
+      ]
+    },
+    {
+      "id": "jeonnam",
+      "names": [
+        "전라남도교육청"
+      ]
+    },
+    {
+      "id": "gyeongbuk",
+      "names": [
+        "경상북도교육청"
+      ]
+    },
+    {
+      "id": "gyeongnam",
+      "names": [
+        "경상남도교육청"
+      ]
+    },
+    {
+      "id": "jeju",
+      "names": [
+        "제주특별자치도교육청"
+      ]
+    }
+  ],
+  "catalogs": [
+    {
+      "id": "15062804",
+      "kind": "monthly",
+      "url": "https://www.data.go.kr/data/15062804/fileData.do",
+      "expectedRows": null
+    },
+    {
+      "id": "15121937",
+      "kind": "annual",
+      "url": "https://www.data.go.kr/data/15121937/fileData.do",
+      "expectedRows": 68943,
+      "edition": "2026-07-03"
+    },
+    {
+      "id": "15077093",
+      "kind": "live",
+      "url": "https://www.data.go.kr/data/15077093/openapi.do",
+      "expectedRows": null
+    }
+  ],
+  "entries": [
+    {
+      "id": "15121937",
+      "provider": "행정안전부",
+      "title": "공공데이터포털 목록 메타정보",
+      "role": "catalog",
+      "edition": "2026-07-03",
+      "reportedRows": 68943,
+      "note": "전체 기관 목록의 공식 분모 후보",
+      "url": "https://www.data.go.kr/data/15121937/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15062804",
+      "provider": "공공데이터활용지원센터",
+      "title": "공공데이터포털 목록개방현황",
+      "role": "catalog",
+      "edition": null,
+      "reportedRows": null,
+      "note": "월간 전체 목록, 목록 URL·이용허락범위·기관코드 포함",
+      "url": "https://www.data.go.kr/data/15062804/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15077093",
+      "provider": "공공데이터활용지원센터",
+      "title": "목록조회서비스",
+      "role": "catalog",
+      "edition": null,
+      "reportedRows": null,
+      "note": "인증키 필요, 목록/파일/API 페이지 대조",
+      "url": "https://www.data.go.kr/data/15077093/openapi.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15160434",
+      "provider": "교육부",
+      "title": "에듀데이터서비스 교육관련 데이터 제공 세부 목록",
+      "role": "catalog",
+      "edition": "2026-06-30",
+      "reportedRows": null,
+      "note": "목록 공개와 원자료 접근권 별도",
+      "url": "https://www.data.go.kr/data/15160434/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15178798",
+      "provider": "교육부",
+      "title": "소관 법령",
+      "role": "policy",
+      "edition": "2026-11-23",
+      "reportedRows": 361,
+      "note": "법령-부서 연결, 학교별 변수 아님",
+      "url": "https://www.data.go.kr/data/15178798/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15112904",
+      "provider": "교육부",
+      "title": "교육활동 침해 및 교원치유지원센터 지원 현황",
+      "role": "context",
+      "edition": "2024-02-29",
+      "reportedRows": null,
+      "note": "침해 2018~2023, 치유지원 2020~2023, 집계자료",
+      "url": "https://www.data.go.kr/data/15112904/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15053818",
+      "provider": "한국교육개발원",
+      "title": "초등학교 개황",
+      "role": "context",
+      "edition": "2026-04-01",
+      "reportedRows": null,
+      "note": "1965~2026, 설립/시도/직위 집계",
+      "url": "https://www.data.go.kr/data/15053818/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15053820",
+      "provider": "한국교육개발원",
+      "title": "간추린 교육통계",
+      "role": "context",
+      "edition": "2025-12-31",
+      "reportedRows": null,
+      "note": "교육통계 및 국제 비교, 보고서",
+      "url": "https://www.data.go.kr/data/15053820/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15154592",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 총괄 공시분류 정보",
+      "role": "dictionary",
+      "edition": "2025-09-01",
+      "reportedRows": 28,
+      "note": "분류 사전; 28행은 학교 수가 아님",
+      "url": "https://www.data.go.kr/data/15154592/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15113290",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 항목별 공시정보",
+      "role": "school_candidate",
+      "edition": "2024-11-01",
+      "reportedRows": null,
+      "note": "연도별 전체 항목, 학교코드 및 이용조건 확인 필요",
+      "url": "https://www.data.go.kr/data/15113290/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15098092",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 공시정보",
+      "role": "school_candidate",
+      "edition": null,
+      "reportedRows": null,
+      "note": "API, 이용허락 3유형 및 운영 심의 주의",
+      "url": "https://www.data.go.kr/data/15098092/openapi.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15154558",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 공시공통내역",
+      "role": "dictionary",
+      "edition": "2025-09-30",
+      "reportedRows": null,
+      "note": "실제 학교 단위 여부 원본 검증 필요",
+      "url": "https://www.data.go.kr/data/15154558/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15154561",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 수시제출자료항목정보내역",
+      "role": "dictionary",
+      "edition": "2025-09-30",
+      "reportedRows": null,
+      "note": "수시 공시 항목 검토",
+      "url": "https://www.data.go.kr/data/15154561/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15154571",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 첨부파일 다운로드 정보",
+      "role": "dictionary",
+      "edition": "2025-09-30",
+      "reportedRows": 442,
+      "note": "첨부파일 정보 자체와 문서 본문 구분",
+      "url": "https://www.data.go.kr/data/15154571/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "3036285",
+      "provider": "부산광역시교육청",
+      "title": "교육기본통계",
+      "role": "context",
+      "edition": "2025-04-01",
+      "reportedRows": null,
+      "note": "부산 교육기본통계, 집계수준 확인 후 결합",
+      "url": "https://www.data.go.kr/data/3036285/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    }
+  ],
+  "additionalCatalogs": [
+    {
+      "name": "지방교육재정알리미",
+      "url": "https://eduinfo.go.kr/portal/service/openInfPage.do",
+      "displayedFileCount": 352,
+      "countUnit": "화면의 파일 목록",
+      "complete": false
+    },
+    {
+      "name": "교육데이터 활용·지원 서비스",
+      "url": "https://data.edmgr.kr/dataView.do?id=www-data-go-kr-data-filedata-15062804",
+      "complete": false
+    },
+    {
+      "name": "학교알리미 연도별 공개자료",
+      "url": "https://schoolinfo.go.kr/ei/ss/pneiss_a05_s1.do",
+      "complete": false
+    },
+    {
+      "name": "나이스 교육정보 개방포털",
+      "url": "https://open.neis.go.kr/portal/mainPage.do",
+      "complete": false
+    },
+    {
+      "name": "교육통계서비스",
+      "url": "https://kess.kedi.re.kr",
+      "complete": false
+    }
+  ],
+  "notes": [
+    "공식 목록 상세페이지 확인만 수행. 실제 파일 다운로드/파싱/학교코드 결합/분류 반영 0건.",
+    "기관명 목록은 초기 후보이고 새 기관명·교육지원청·개편 기관은 미확인 목록에서 보완한다.",
+    "목록 전체 행과 학교 수, 파일 수, API 목록 수는 서로 다른 단위다."
+  ]
+}
