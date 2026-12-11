@@ -26,3 +26,162 @@ body.beagu-page-report #mainContent #reportSchoolBasics.school-hero {
   box-sizing:border-box;
   border-left:6px solid var(--beagu-card-edge,#6798df)!important;
 }
+
+/* DEV-0775 | Baegu Card Design System, phase 1.
+   Existing renderer, publication boundary, 6px scope accents and controls remain authoritative. */
+:root {
+  --bc-space-1:4px; --bc-space-2:8px; --bc-space-3:12px;
+  --bc-space-4:16px; --bc-space-6:24px;
+  --bc-name:22px; --bc-current:34px; --bc-average:27px;
+  --bc-value:16px; --bc-meta:14px; --bc-note:12px;
+  --bc-ink:#172b4d; --bc-muted:#475569; --bc-surface:#fff;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card,
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero {
+  background:var(--bc-surface)!important;
+  color:var(--bc-ink)!important;
+  padding:var(--bc-space-4)!important;
+  box-shadow:none!important;
+  min-width:0; max-width:100%; overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card .school-name {
+  display:flex!important; flex-wrap:wrap; align-items:center!important;
+  gap:var(--bc-space-1) var(--bc-space-2)!important;
+  margin:0 0 var(--bc-space-1)!important;
+  min-width:0;
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name > :is(.school-name-text,.region-feed-card-title,.region-feed-detail-name) {
+  flex:1 1 112px; min-width:0; max-width:100%;
+  font-size:var(--bc-name)!important; line-height:1.3!important;
+  font-weight:750!important; letter-spacing:-.025em;
+  white-space:normal!important; overflow-wrap:anywhere; word-break:keep-all;
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name > .school-count-pair {
+  flex:0 1 auto; margin-inline-start:auto; max-width:100%; min-width:0;
+}
+body.beagu-page-report #mainContent #reportSchoolBasics #schoolName {
+  font-size:var(--bc-name)!important; line-height:1.3!important;
+  font-weight:750!important; letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card .school-meta,
+body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row :is(.region,.icon-fact) {
+  font-size:var(--bc-meta)!important; line-height:1.5!important; color:var(--bc-muted)!important;
+  overflow-wrap:anywhere;
+}
+body.beagu-ui-page .school-card.school-glory-card :is(.school-name-link,.region-feed-card-title,.school-like-button) {
+  min-height:44px!important; max-width:100%;
+}
+body.beagu-page-report #mainContent #reportSchoolBasics :is(.school-like-button,#reportExperienceLink) {
+  min-height:44px!important;
+}
+body.beagu-ui-page .school-card.school-glory-card :is(.school-name-link,.region-feed-card-title,.school-like-button):focus-visible,
+body.beagu-page-report #mainContent #reportSchoolBasics :is(.school-like-button,#reportExperienceLink):focus-visible {
+  outline:2px solid #3155c7!important; outline-offset:2px;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-percentile {
+  display:flex!important; flex-direction:column; gap:var(--bc-space-1);
+  min-width:0;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-percentile .percentile-heading {
+  font-size:var(--bc-meta)!important; color:var(--bc-muted)!important;
+  line-height:1.4!important; margin:var(--bc-space-1) 0!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-score {
+  font-size:var(--bc-value)!important; white-space:normal!important; overflow-wrap:anywhere;
+  line-height:1.2!important; font-variant-numeric:tabular-nums;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-score[data-card-score-state="value"] {
+  font-size:var(--bc-average)!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-score[data-card-score-state="value"][data-card-score-kind="current"] {
+  font-size:var(--bc-current)!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-score-row {
+  flex-wrap:wrap; gap:var(--bc-space-2)!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-score-row .glory-track {
+  flex:1 1 64px; min-width:0;
+}
+/* Preserve the four-year DOM/authorization contract. Only the existing 2026 row
+   gets visual priority. Missing/locked/error text is never a large numeric score. */
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-percentile:has(.glory-year-row[data-year="2026"]) > .glory-four-year {
+  display:contents!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-percentile .glory-year-row[data-year="2026"] {
+  order:-1; display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"label" "value" "track";
+  gap:var(--bc-space-1)!important; min-width:0;
+  padding:0 0 var(--bc-space-2)!important;
+  border-bottom:1px solid #e2e8f0;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-row[data-year="2026"] .glory-year-label {
+  grid-area:label; font-size:var(--bc-meta)!important; color:var(--bc-muted)!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-row[data-year="2026"] .glory-year-value {
+  grid-area:value; font-size:var(--bc-value)!important; line-height:1.2!important;
+  text-align:start!important; white-space:normal!important; overflow-wrap:anywhere;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-row[data-year="2026"][data-card-score-state="value"] .glory-year-value {
+  font-size:var(--bc-current)!important;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-row[data-year="2026"] .glory-track {
+  grid-area:track; min-width:0;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-percentile .glory-year-row:not([data-year="2026"]) {
+  order:1; gap:var(--bc-space-2); min-width:0;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-row:not([data-year="2026"]) .glory-year-value {
+  font-size:var(--bc-meta)!important; white-space:normal!important; overflow-wrap:anywhere;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card .glory-facts,
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-facts {
+  gap:var(--bc-space-2) var(--bc-space-3)!important; min-width:0;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card .glory-fact,
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-fact {
+  background:transparent!important; box-shadow:none!important; min-width:0;
+}
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card .glory-fact-value,
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-fact-value {
+  font-size:var(--bc-value)!important; line-height:1.45!important;
+  font-variant-numeric:tabular-nums; white-space:normal!important; overflow-wrap:anywhere;
+}
+body.beagu-ui-page .school-card.school-glory-card :is(.glory-fact-label,.region-feed-score-label),
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-fact-label {
+  font-size:var(--bc-note)!important; color:var(--bc-muted)!important; line-height:1.5!important;
+}
+body.beagu-ui-page .school-card.school-glory-card :is(.glory-fact-year,.region-feed-fact-n,.region-feed-note) {
+  font-size:var(--bc-note)!important; color:var(--bc-muted)!important;
+}
+body.beagu-ui-page .school-card.school-glory-card .beagu-mbti-text {
+  font-size:var(--bc-value)!important; overflow-wrap:anywhere;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-scores {
+  display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:var(--bc-space-2)!important; align-items:start;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-score {
+  background:transparent!important; min-width:0; border:0!important; padding:0!important;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-score-value {
+  font-size:var(--bc-value)!important; line-height:1.2!important; overflow-wrap:anywhere;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-score[data-card-score-state="value"] .region-feed-score-value {
+  font-size:var(--bc-average)!important;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-coverage {
+  display:grid; align-content:start; gap:var(--bc-space-1); min-width:0;
+}
+body.beagu-ui-page .school-card.region-feed-card .region-feed-coverage .glory-fact {padding:0!important}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]) {
+  overflow-x:visible; flex-wrap:wrap!important;
+}
+@media(max-width:360px) {
+  body.beagu-page-report #mainContent #reportSchoolBasics.school-hero,
+  body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card {padding:var(--bc-space-3)!important}
+  body.beagu-page-report #mainContent #reportSchoolBasics .hero-top {grid-template-columns:minmax(0,1fr)!important}
+  body.beagu-page-report #mainContent #reportSchoolBasics .court-hero-right {grid-column:1!important;grid-row:auto!important;justify-self:end}
+}
