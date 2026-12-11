@@ -207,4 +207,57 @@ const wrong={...ix,list:args=>({...ix.list(args),metric_source_year:2025})};
 check(compare.comparisonOverview(wrong,ids[0],'student_count',2026)===null,'source-year mismatch fail closed');
 check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'shared comparison renderer linked');
 }
+// Phase 6: real action-controller policy and delegated handlers, no network.
+{
+ const m={exports:{}};new Function('module',read('js/beagu-report-action-dock-v1.js'))(m);const D=m.exports;
+ const ctx={schoolId:'A000001',demo:false,pending:false,mainVisible:true,documentHidden:false,aiAllowed:false,shareId:'A000001'};
+ check(D.model(ctx,'A000001').visible&&D.model(ctx,'A000001').aiLocked,'public dock but AI locked');
+ check(!D.model({...ctx,aiAllowed:true},'A000001').aiLocked,'existing AI authorization mirrored');
+ check(D.model(ctx,'A000001').share,'matching existing survey share id');
+ check(!D.model({...ctx,shareId:''},'A000001').share,'closed survey share disabled');
+ check(!D.model({...ctx,shareId:'A000002'},'A000001').share,'other school share blocked');
+ for(const v of [{demo:true},{pending:true},{mainVisible:false},{documentHidden:true},{schoolId:'INVALID'},{schoolId:'A000002'}])check(!D.model({...ctx,...v},'A000001').visible,'dock fail closed '+JSON.stringify(v));
+ const nodes=new Map(),events=[];
+ class E{
+  constructor(id){this.id=id;this.hidden=false;this.disabled=false;this.dataset={};this.attrs={};this.listeners={};this.children=[];this.open=false;this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};}
+  append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}
+  setAttribute(k,v){this.attrs[k]=String(v)}getAttribute(k){return this.attrs[k]??null}removeAttribute(k){delete this.attrs[k]}
+  addEventListener(k,fn){this.listeners[k]=fn}
+  querySelector(q){return this.matches?.[q]||null}
+  click(e={button:0,preventDefault(){this.prevented=true}}){events.push(this.id);this.listeners.click?.(e);return e}
+  showModal(){this.open=true}close(){this.open=false;this.listeners.close?.()}
+  focus(){}scrollIntoView(){}
+ }
+ const get=id=>{if(!nodes.has(id))nodes.set(id,new E(id));return nodes.get(id)};
+ const doc={getElementById:get,body:new E('body'),createElement:()=>new E('label')};
+ const aiLink=new E('aiLink'),basicsLink=new E('basicsLink'),metric=new E('metric'),lock=new E('lock'),flag=new E('flag');
+ get('reportDetailJumps').matches={'a[href="#schoolAiTools"]':aiLink,'a[href="#reportSchoolBasics"]':basicsLink};
+ get('reportPublicBasics2026').matches={'button.beagu-metric-link':metric};get('reportDockAI').matches={'.report-dock-lock':lock};
+ get('reportDataFlag').matches={'button.school-data-report':flag};get('reportParticipationCta').attrs.href='/go/survey/';
+ get('reportExperienceLink').attrs.href='teacher-volleyball.html?school_id=A000001';
+ let current={...ctx},created=0;
+ const dock=D.mount({doc,readContext:()=>current,selectPanel:link=>events.push('panel:'+link.id),likes:{create:id=>{created++;return new E('like:'+id)}}});
+ dock.prepareLike('A000001',false);dock.sync();
+ check(created===1&&get('reportDockLike').children.length===1,'one shared like controller button');
+ check(!get('reportActionDock').hidden,'selected school dock visible');
+ check(get('reportDockAI').dataset.locked==='true'&&!lock.hidden,'locked AI indicator');
+ check(get('reportDockCompare').click().prevented&&events.includes('metric')&&events.includes('panel:basicsLink'),'comparison delegates existing metric');
+ get('reportDockAI').click();check(events.includes('panel:aiLink'),'AI delegates existing panel');
+ get('reportDockShare').click();check(events.includes('schoolRecordShareButton'),'share delegates original copy handler');
+ get('reportDockMore').click();check(get('reportDockMoreDialog').open,'more modal opens');
+ get('reportDockMoreQr').click();check(!get('reportDockMoreDialog').open&&events.includes('schoolRecordQrButton'),'QR delegates original action');
+ get('reportDockMore').click();get('reportDockMoreFlag').click();check(events.includes('flag')&&!get('reportDockMoreDialog').open,'report flag delegates original action');
+ current={...current,pending:true};dock.sync();check(get('reportActionDock').hidden,'pending selection hides dock');
+ const before=events.filter(x=>x==='schoolRecordShareButton').length;get('reportDockShare').click();check(events.filter(x=>x==='schoolRecordShareButton').length===before,'hidden stale action blocked');
+ current={...ctx,shareId:'',aiAllowed:true};dock.sync();check(get('reportDockShare').disabled&&get('reportDockMoreQr').hidden,'share unavailable disables QR and copy');
+ check(get('reportDockAI').dataset.locked==='false'&&lock.hidden,'authorized AI indicator');
+ dock.suspend();check(get('reportActionDock').hidden,'pagehide hides dock');dock.resume();check(!get('reportActionDock').hidden,'resume only matching school');
+ dock.prepareLike('A000002',false);dock.sync();check(get('reportActionDock').hidden,'prepared and selected school mismatch');
+ check(report.includes('reportActionDock?.prepareLike(String(school.school_id),state.demo)'),'original school selection prepares shared heart');
+ check(report.includes('void window.BeaguSchoolLikes.refreshCards(actions)'),'original single header refresh path retained');
+ check(report.includes('id="reportDockQuestion" class="report-dock-action" href="faq.html"'),'real Q&A, no invented posting route');
+ check(read('styles/beagu-report-action-dock-v1.css').includes('env(safe-area-inset-bottom,0px)'),'safe area');
+ check(read('styles/beagu-report-action-dock-v1.css').includes('max-height:480px'),'short viewport static fallback');
+ check(!read('js/beagu-report-action-dock-v1.js').includes('fetch('),'dock no network');
+}
 console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
