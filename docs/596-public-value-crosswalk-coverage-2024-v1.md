@@ -13,3 +13,5 @@
 ## 91차 — 전체 공개값에서 우선검토 대상을 자동 도출
 - 이전 부분집합 API는 호출자가 expectedCount/priorityRows를 같이 누락하면 자체적으로 전체 우선 대상 누락을 검출하지 못하며, EXACT라도 당시 공시코드가 없을 수 있다. 전체 기존 공개값의 profile 행을 먼저 검증하고 역사 코드와 비교해 우선 집합을 자동 도출하는 offline auditFullPriorityProfileLabels 추가. 현재 profile EXACT가 역사 명부에 없으면 별도 미해결 그룹, 누락 profile 후보의 코드는 우선 집합 밖 EXACT 포함 전체 current profile과 충돌 금지. 신규 공개 데이터/제품/UI/권한 변경 없음. 이전 부분집합 API와 테스트 보존.
 - 합성 기존/신규 단언 총 121/121 V8 통과 (Node assert adapter, 전체 Node/브라우저 아님). 실제 111개 라벨 원천 전체 재검증은 별도 실행으로 기록. 모든 인증/비교/발행 flag false. 운영 기준 v2.00.11 88e19c3f07051f8cc82a16e5f56203e5d440cbda read-only 확인.
+
+- 실제 보존 Sheets B3:E6304(6302행, 수정일 동일) 진단에서 71개 지원청 값이 null임을 확인. 최초 SQL 래퍼 파싱 실패 및 재입력 시 INVALID_PRIORITY_HISTORICAL_ROWS 발생; 미확인 관할을 새 값으로 채우지 않고 명시적 null만 허용, 역사 지원청 결측 수 별도 집계 및 우선 학교의 결측은 unresolved 처리. 비문자/빈 문자열/학교명 결측은 계속 거부. 신규 합성 포함 133/133 V8 단언 통과. 실제 전체 재검증은 PR 댓글에 보충.

@@ -33,9 +33,10 @@ function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,his
  const values=publicValues(history,year),ref=getDisclosurePopulationReference(year);
  if(!Number.isSafeInteger(expectedCount)||expectedCount<0||expectedCount>values.size||!Array.isArray(priorityRows)||priorityRows.length!==expectedCount)throw Error('INCOMPLETE_PRIORITY_REVIEW');
  if(!Array.isArray(historicalRows)||historicalRows.length!==ref.total)throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
- const historical=new Map(),current=new Map();
+ const historical=new Map(),current=new Map();let historical_missing_office=0;
  for(const row of historicalRows){
-  if(!Array.isArray(row)||row.length!==3||!validCode(row[0])||historical.has(row[0])||row.slice(1).some(x=>typeof x!=='string'||!x.trim()))throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
+  if(!Array.isArray(row)||row.length!==3||!validCode(row[0])||historical.has(row[0])||typeof row[1]!=='string'||!row[1].trim()||row[2]!==null&&(typeof row[2]!=='string'||!row[2].trim()))throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
+  if(row[2]===null)historical_missing_office++;
   historical.set(row[0],row);
  }
  if(directory?.schema_version!==2||directory.source!=='public.schools'||!Array.isArray(directory.rows)||directory.count!==directory.rows.length)throw Error('INVALID_PRIORITY_DIRECTORY');
@@ -59,12 +60,12 @@ function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,his
  }
  for(const [id,code,rule] of priorityRows){
   const group=counts[rule==='EXACT'?'EXACT_WITHOUT_HISTORICAL_CODE':rule??'NO_CURRENT_PROFILE'],h=historical.get(code??candidates.get(id)),c=current.get(id);
-  if(!h||!c||typeof c[1]!=='string'||!c[1].trim()||typeof c[3]!=='string'||!c[3].trim()){group.unresolved++;continue;}
+  if(!h||h[2]===null||!c||typeof c[1]!=='string'||!c[1].trim()||typeof c[3]!=='string'||!c[3].trim()){group.unresolved++;continue;}
   const sameName=h[1]===c[1],sameOffice=h[2]===c[3];
   group[sameName&&sameOffice?'labels_match':!sameName&&!sameOffice?'both_differ':!sameName?'name_differs':'office_differs']++;
  }
  for(const group of Object.values(counts))Object.freeze(group);
- return Object.freeze({year,reviewed_priority_rows:ids.size,missing_profile_candidates:candidates.size,counts:Object.freeze(counts),
+ return Object.freeze({year,reviewed_priority_rows:ids.size,missing_profile_candidates:candidates.size,historical_missing_office,counts:Object.freeze(counts),
   priority_subset_only:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false});
 }
 module.exports.auditPriorityProfileLabels=auditPriorityProfileLabels;

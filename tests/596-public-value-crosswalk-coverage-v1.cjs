@@ -73,3 +73,21 @@ console.log('PASS #596 public-value crosswalk coverage: exact denominator, expli
  assert.throws(()=>{a.labels.counts.EXACT_WITHOUT_HISTORICAL_CODE.unresolved=0;},TypeError);
  console.log('PASS #596 full priority cohort derivation, absent EXACT code, and cross-cohort collision rejection');
 }
+
+{
+ const {auditFullPriorityProfileLabels:review}=require('../scripts/596-public-value-crosswalk-coverage-v1.cjs');
+ const year=2024,history={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],rows:[1,2,3].map(n=>({school_id:id(n),percentiles:[0,0,0],statuses:Array(3).fill('EXISTING_PUBLIC_VALUE_PRESERVED')}))};
+ const historicalRows=Array.from({length:get(year).total},(_,i)=>[code(i+1),'학교'+(i+1),[0,1,3].includes(i)?null:'지원청'+(i+1)]);
+ const directory={source:'public.schools',schema_version:2,count:3,rows:[1,2,3].map(n=>[id(n),'학교'+n,'지역','지원청'+n,'공립'])};
+ const input={year,history,historicalRows,directory,profileRows:[[id(1),code(1),'ADDRESS'],[id(2),code(2),'EXACT'],[id(3),code(3),'NATIONAL']]};
+ const a=review(input);
+ assert.equal(a.labels.historical_missing_office,3);
+ assert.equal(a.labels.counts.ADDRESS.unresolved,1);
+ assert.equal(a.labels.counts.ADDRESS.office_differs,0);
+ assert.equal(a.labels.counts.NATIONAL.labels_match,1);
+ assert.equal(a.coverage.public_values,3);assert.equal(a.labels.reviewed_priority_rows,2);
+ assert.equal(a.historical_scope_verified,false);assert.equal(a.production_ready,false);
+ for(const bad of ['',42,undefined])assert.throws(()=>review({...input,historicalRows:historicalRows.map((x,i)=>i?x:[x[0],x[1],bad])}),/INVALID_PRIORITY_HISTORICAL_ROWS/);
+ assert.throws(()=>review({...input,historicalRows:historicalRows.map((x,i)=>i?x:[x[0],null,x[2]])}),/INVALID_PRIORITY_HISTORICAL_ROWS/);
+ console.log('PASS #596 historical null office remains unresolved, never substituted from current directory');
+}
