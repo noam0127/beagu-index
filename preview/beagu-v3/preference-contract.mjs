@@ -1,5 +1,6 @@
 // DEV-0713: unmounted server-only preference contract. No database or AI call.
 // Store only fixed topic IDs and consent. Never store questions, school IDs or raw session tokens.
+import {validWithdrawalCommand,validatedWithdrawalReply} from './withdrawal-protocol.mjs';
 const topics=['school','culture','compare','game','guide'];
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const revision=n=>Number.isSafeInteger(n)&&n>=0;
@@ -32,8 +33,8 @@ const tokenPattern=/^[a-f0-9]{64}$/;
 const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('');
 const bytes=new TextEncoder();
 // A stable visitor is not a general account. Lv0/Lv1 remain memory-only until a stable account exists.
-export function createPreferenceContract({checkSession,executeAuthorized,secret,clock=Date.now}={}){
- if(![checkSession,executeAuthorized,clock].every(f=>typeof f==='function')||!(secret instanceof Uint8Array)||secret.length!==32)throw Error('invalid configuration');
+export function createPreferenceContract({checkSession,executeAuthorized,secret,clock=Date.now,withdrawalReceipts=false}={}){
+ if(typeof withdrawalReceipts!=='boolean'||![checkSession,executeAuthorized,clock].every(f=>typeof f==='function')||!(secret instanceof Uint8Array)||secret.length!==32)throw Error('invalid configuration');
  const key=crypto.subtle.importKey('raw',new Uint8Array(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  async function auth(token,signal){
   if(signal?.aborted||typeof token!=='string'||!tokenPattern.test(token))return null;
@@ -46,10 +47,11 @@ export function createPreferenceContract({checkSession,executeAuthorized,secret,
   return {principal,expiresAt};
  }
  return async function handle(command,token,signal){
-  if(!validCommand(command))return fail('unsupported');
+  const receipt=withdrawalReceipts&&validWithdrawalCommand(command);
+  if(!receipt&&!validCommand(command))return fail('unsupported');
   if(signal?.aborted)return fail('cancelled');
   // Clone before awaiting so a mutable caller cannot alter an authorized operation.
-  const c=command.action==='get'?{action:'get'}:command.action==='setTopics'?{action:command.action,expectedRevision:command.expectedRevision,selected:[...command.selected]}:{action:command.action,expectedRevision:command.expectedRevision};
+  const c=receipt?(command.action==='withdrawalReceipt'?{action:command.action,receiptId:command.receiptId}:{action:command.action,receiptId:command.receiptId,expectedRevision:command.expectedRevision}):command.action==='get'?{action:'get'}:command.action==='setTopics'?{action:command.action,expectedRevision:command.expectedRevision,selected:[...command.selected]}:{action:command.action,expectedRevision:command.expectedRevision};
   try{
    const before=await auth(token,signal);if(!before)return fail(signal?.aborted?'cancelled':'unauthorized');
    const sessionDigest=hex(await crypto.subtle.digest('SHA-256',bytes.encode(token)));
@@ -62,6 +64,7 @@ export function createPreferenceContract({checkSession,executeAuthorized,secret,
    if(signal?.aborted)return fail('cancelled');
    if(!after||before.principal!==after.principal||before.expiresAt!==after.expiresAt)return fail('authorization_changed');
    if(exact(result,['ok','code'])&&result.ok===false&&['conflict','consent_required','unauthorized','unavailable'].includes(result.code))return fail(result.code);
+   if(receipt)return validatedWithdrawalReply(c,result)??fail('unavailable');
    if(!exact(result,['ok','state'])||result.ok!==true||!validState(result.state))return fail('unavailable');
    const s=result.state;
    if(c.action!=='get'&&(s.revision!==c.expectedRevision+1||s.enabled!==(c.action!=='withdraw')||JSON.stringify(s.selected)!==JSON.stringify(c.action==='setTopics'?c.selected:[])))return fail('unavailable');

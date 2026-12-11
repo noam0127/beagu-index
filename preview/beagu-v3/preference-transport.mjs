@@ -1,13 +1,14 @@
 // DEV-0713: unmounted Fetch adapter for the server-only preference contract.
 // No cookies, provider, database, endpoint registration or browser persistence.
 import {validPreferenceCommand,validPreferenceState} from './preference-contract.mjs';
+import {validWithdrawalCommand,validatedWithdrawalReply} from './withdrawal-protocol.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
 const failure=code=>({ok:false,code});
 const errors=Object.freeze({unsupported:400,unauthorized:401,authorization_changed:403,consent_required:409,conflict:409,cancelled:408,unavailable:503});
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const validOrigin=o=>{try{return typeof o==='string'&&o.startsWith('https://')&&new URL(o).origin===o}catch{return false}};
-export function createPreferenceTransport({handle,origins,maxBytes=512,bodyDeadlineMs=1000,operationDeadlineMs=3000,maxConcurrent=16}={}){
- if(typeof handle!=='function'||!Array.isArray(origins)||!origins.length||!origins.every(validOrigin)||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>128||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>4096||![bodyDeadlineMs,operationDeadlineMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=5000))throw Error('invalid transport configuration');
+export function createPreferenceTransport({handle,origins,maxBytes=512,bodyDeadlineMs=1000,operationDeadlineMs=3000,maxConcurrent=16,withdrawalReceipts=false}={}){
+ if(typeof withdrawalReceipts!=='boolean'||typeof handle!=='function'||!Array.isArray(origins)||!origins.length||!origins.every(validOrigin)||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>128||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>4096||![bodyDeadlineMs,operationDeadlineMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=5000))throw Error('invalid transport configuration');
  const allowed=new Set(origins);let active=0;
  return async function transport(req){
   const origin=req.headers.get('origin');
@@ -45,7 +46,8 @@ export function createPreferenceTransport({handle,origins,maxBytes=512,bodyDeadl
   }catch{return reply(timedOut||req.signal.aborted?408:400,failure(timedOut?'timeout':req.signal.aborted?'cancelled':'unsupported'))}
   finally{clearTimeout(timer);if(onAbort)req.signal.removeEventListener('abort',onAbort);reader?.releaseLock()}
   if(req.signal.aborted)return reply(408,failure('cancelled'));
-  if(!validPreferenceCommand(data))return reply(400,failure('unsupported'));
+  const receipt=withdrawalReceipts&&validWithdrawalCommand(data);
+  if(!receipt&&!validPreferenceCommand(data))return reply(400,failure('unsupported'));
   if(active>=maxConcurrent)return reply(503,failure('busy'));
   active++;let started=false;
   // Timeout/cancellation after a mutation begins is an UNKNOWN commit outcome.
@@ -53,7 +55,8 @@ export function createPreferenceTransport({handle,origins,maxBytes=512,bodyDeadl
   try{
    const result=await withDeadline(req.signal,async signal=>{started=true;try{return await handle(data,token,signal)}finally{active--}},operationDeadlineMs);
    if(req.signal.aborted)return reply(408,failure('cancelled'));
-   if(exact(result,['ok','state'])&&result.ok===true&&validPreferenceState(result.state)){
+   if(receipt&&result?.ok===true){const checked=validatedWithdrawalReply(data,result);return checked?reply(200,checked):reply(503,failure('unavailable'))}
+   if(!receipt&&exact(result,['ok','state'])&&result.ok===true&&validPreferenceState(result.state)){
     const s=result.state;
     if(data.action!=='get'&&(s.revision!==data.expectedRevision+1||s.enabled!==(data.action!=='withdraw')||JSON.stringify(s.selected)!==JSON.stringify(data.action==='setTopics'?data.selected:[])))return reply(503,failure('unavailable'));
     return reply(200,{ok:true,state:{enabled:s.enabled,revision:s.revision,selected:[...s.selected]}});

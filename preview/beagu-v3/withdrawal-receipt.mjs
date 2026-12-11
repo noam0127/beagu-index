@@ -2,6 +2,7 @@
 // principal and atomically compare-and-write state and receipt together.
 // Receipt ID is a random 128-bit operation ID, not an account ID or credential.
 import {transitionPreference,validPreferenceState,validPreferenceCommand} from './preference-contract.mjs';
+import {validWithdrawalCommand} from './withdrawal-protocol.mjs';
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const id=x=>typeof x==='string'&&/^[0-9a-f]{32}$/.test(x);
 const rev=x=>Number.isSafeInteger(x)&&x>=0;
@@ -21,11 +22,11 @@ export function transitionWithWithdrawalReceipt(stored,command){
  if(!validRow(r))return out(fail('unavailable'));
  const last=r.lastWithdrawal;
  if(command?.action==='withdrawalReceipt'){
-  if(!exact(command,['action','receiptId'])||!id(command.receiptId))return out(fail('unsupported'));
+  if(!validWithdrawalCommand(command))return out(fail('unsupported'));
   return out(last?.id===command.receiptId?committed(last.revision):unknown());
  }
  if(command?.action==='withdrawWithReceipt'){
-  if(!exact(command,['action','receiptId','expectedRevision'])||!id(command.receiptId)||!rev(command.expectedRevision))return out(fail('unsupported'));
+  if(!validWithdrawalCommand(command))return out(fail('unsupported'));
   // Duplicate returns historical evidence, never erases subsequent consent.
   if(last?.id===command.receiptId)return out(last.revision===command.expectedRevision+1?committed(last.revision):fail('conflict'));
   const result=transitionPreference(r.state,{action:'withdraw',expectedRevision:command.expectedRevision});
