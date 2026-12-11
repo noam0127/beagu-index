@@ -1,5 +1,5 @@
 // Synthetic fixtures only; no live school records.
-import {auditSupportFeedbackCohort} from "../scripts/build-institution-reports.mjs";
+import {auditSupportFeedbackCohort,auditSupportFeedbackStability} from "../scripts/build-institution-reports.mjs";
 function checks(){
 const scope={period:"2027-03",asOf:"2027-04-10",definition:"due-cohort-v1",expectedSchoolCodes:["A","B"]};
 const a={schoolCode:"A",period:scope.period,asOf:scope.asOf,definition:scope.definition,approval:"public-approved",withdrawn:false,publicationSafe:true,completeSchoolCohort:true,deduplicatedRequests:true,sourceRef:"SYNTHETIC",sourceVersion:"fixture-v1",due:10,final:6,onTime:4,open:3,withdrawnAfterDue:1};
@@ -24,6 +24,19 @@ const z={...a,due:0,final:0,onTime:0,open:0,withdrawnAfterDue:0};
 check(run([z,{...z,schoolCode:"B"}]).reason==="zero-denominator","verified zero denominator withheld");
 check(run([a,{...z,schoolCode:"B"}]).finalRate===0.6,"verified zero contributes no requests");
 check(run([],null).counts===null,"default no observation");
+const later={...scope,asOf:"2027-04-20"};
+const laterA={...a,asOf:later.asOf,final:7,open:2}, laterB={...b,asOf:later.asOf};
+const stability=(after=[laterA,laterB],s=later,before=[a,b],o=scope)=>auditSupportFeedbackStability(before,after,o,s);
+check(stability().status==="audit-only","late reply with fixed cohort");
+check(stability([laterB,laterA,laterA]).status==="audit-only","duplicate/order invariant stability");
+check(stability([{...laterA,due:11,open:3},{...laterB,due:4,open:2}]).reason==="school-denominator-drift","offsetting school drift");
+check(stability([{...laterA,onTime:5},laterB]).reason==="timeliness-revision-review","late response not retrospectively timely");
+check(stability([{...laterA,final:5,open:4},laterB]).reason==="revision-or-reopening-review","reopen requires review");
+check(stability([{...laterA,withdrawnAfterDue:0,open:3},laterB]).reason==="revision-or-reopening-review","withdrawal revision");
+check(stability([laterA,{...laterB,schoolCode:"C"}],{...later,expectedSchoolCodes:["A","C"]}).reason==="changed-school-coverage","changed cohort school membership");
+check(stability([a,b],scope).reason==="incomparable-snapshots","same date");
+check(stability([laterA]).reason==="unverified-snapshot","missing school");
+check(stability([laterA,{...laterB,withdrawn:true}]).reason==="unverified-snapshot","revoked approval");
 return n;
 }
 console.log("support feedback cohort: "+checks()+" cases passed");
