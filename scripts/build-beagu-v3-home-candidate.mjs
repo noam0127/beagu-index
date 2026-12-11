@@ -1,4 +1,4 @@
-// Read a reviewed v2.00.01 index.html and emit candidate HTML to stdout ONLY.
+// Read a reviewed v2.00.08 index.html and emit candidate HTML to stdout ONLY.
 // Never run with output redirected to the working tree's index.html.
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';

@@ -123,3 +123,8 @@
 - 직전 exact 7cb8f5de19d4ee87feb93b9d21bfaffba8d604bb 공식5/6, Clean run48734846743 job149813645643 exact six-run release evidence/live baseline 단계 실패. DRAFT/NOT READY/USER HOLD. 다음 최신 홈 기준 재대조, 실제 브라우저 테스트 환경 및 영속 삭제 receipt 후보, 12/14 Astra 인계(자동 모델 전환 미확인).
 
 - 22차 후속: 기존 mobile-shell.py의 data URL 모듈 목록에 session/bridge 추가, 미활성 계정 인증 UI 숨김 검사 추가. 러너 재실행은 전체 소스 로컬 확보 필요; 통과 미확인.
+
+## 23차: 영속 철회 영수증 전이 후보 및 최신 홈 재검토 (2026-12-11 KST)
+- #501 최신 운영 기록 v2.00.08 5cd848081c843d802d8a81e1d100812eb9afe707, v2.00.10 #739 승인 대기(발행 미확인). 정확 Git index.html blob f81e802aa165f794bf058fd2721535188a454b87 원문에서 검색/toolbar/feed/nav/level ID, 단일 삽입 위치, 완전 역변환 등 19개 검사 통과. 홈 기준/CLI 설명 갱신. root index.html/운영 변경 없음.
+- 신규 미설치 withdrawal-receipt.mjs: 안정 principal의 저장 행에 상태와 마지막 성공 철회 receipt(128bit operation ID, revision)를 원자적으로 기록하기 위한 순수 전이. 기존 CAS 재사용, 동일 receipt 재전송은 역사적 증거만 반환하며 재동의 삭제 금지. lookup은 해당 행의 최근 receipt만 조회, 주제/토큰/principal/receipt ID 응답 금지. 실패·미도착은 성공 아님. 행당 최근 receipt 1개(과거/다른 행은 unknown), legacy 철회 시 이전 receipt 폐기. nextRow는 내부 transaction 값이며 HTTP 전송 금지. 실제 stable-principal 인증/DB CAS/HTTP/브라우저 영속 marker 연결 미완; helper 자체가 권한 강제 아님. 재접속 삭제 복구 완료 아님.
+- PASS 35 withdrawal receipt checks (V8, 실제 contract의 순수 전이/validator 추출 및 helper/test import/export 연결 변환, 인메모리 행/JSON 재시작 fixture), 홈 19/19 실제 Git 원문 V8. 직전 44cba3dc087840f49f9adf674a4aadce4c9af3d9 공식 5/6(Browser 포함), Clean run48739701379 job149829716265 exact six-run/live baseline 단계 실패(상세 로그 미조회). 저장소 clone DNS 제한, 전체 ESM/실제 390px/200~500 부하 미검증. 다음 receipt 명령 서버/HTTP·명시적 클라이언트 복구 연결, DB transaction 승인 전 검증. DRAFT/NOT READY/USER HOLD. main/운영 DB/endpoint/workflow/키/결제/배포 변경 없음. 12/14 Astra 인계, 자동 모델 전환 미확인.
