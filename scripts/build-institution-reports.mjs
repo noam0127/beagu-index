@@ -531,6 +531,42 @@ export function auditSupportAccessCohort(rows,scope){
 deliberationSources.DD7={label:"OECD (2024), Modernising Access to Social Protection — Non-take-up and the digital transformation of social programmes",url:"https://www.oecd.org/en/publications/modernising-access-to-social-protection_af31746d-en/full-report/component-5.html",dataset:"OECD 사회보장 접근성 연구보고서 제2장, 비수급 및 접근 장벽",version:"2024-05-28 발행 / 2026-12-11 공식 HTML 확인",method:"기존 연구·국가별 제도와 행정자료·설문 기반 접근성 평가 사례 종합. 정보 부족, 신청 부담, 낙인, 기대 편익에 따른 비이용을 검토. 단일 학교 표본·분자·분모 해당 없음.",limit:"사회보장 분야의 연구를 학교지원 접근성 평가 설계에 응용하는 제안. 한국 학교의 실제 지원 자격·미충족률·원인·인과효과 또는 법정 신청 의무를 입증하지 않음."};
 deliberationSources.DD8={label:"OECD (2026), Serving Citizens — Measurement, engagement & improvement",url:"https://www.oecd.org/en/publications/serving-citizens-2026_ecaa9c7e-en/full-report/measurement-engagement-improvement_8a5e3517.html",dataset:"OECD 공공행정서비스 측정 및 개선 지침",version:"2026년 발행 / 2026-12-11 공식 검색 발췌 확인; 직접 본문 열람 실패",method:"서비스 비이용자도 응답할 수 있는 조사 설계 및 접근 장벽 확인을 권고. 학교 표본·분자·분모·수치 미사용.",limit:"공식 검색 발췌 기반 방법론 참고. 원문 전체 미확인, 학교 직접 조사·효과 입증·법적 의무 아님."};
 
+// Reference names from the official service page footer, not a confirmed applicant roster.
+const uljinProgrammeRoster={region:"경북",office:"경상북도울진교육지원청",type:"공립",sourceRef:"DD9",publishedCount:13,names:["울진초등학교","울진남부초등학교","평해초등학교","월송초등학교","부구초등학교","삼근초등학교","노음초등학교","매화초등학교","기성초등학교","온정초등학교","죽변초등학교","후포초등학교","후포동부초등학교"]};
+export function auditSupportProgrammeRoster(directory,rule=uljinProgrammeRoster){
+ const hold=reason=>({status:"withheld",reason,sourceRef:rule?.sourceRef??null,officialCount:null,directoryCount:null,exactNameMatches:null,officialOnly:null,directoryOnly:null,actualEligibility:null});
+ const str=x=>typeof x==="string"&&!!x.trim();
+ if(directory?.schema_version!==2||directory.source!=="public.schools"||!Array.isArray(directory.rows)||directory.count!==directory.rows.length||!rule||![rule.region,rule.office,rule.type,rule.sourceRef].every(str)||!Array.isArray(rule.names)||!rule.names.length||!rule.names.every(str)||new Set(rule.names).size!==rule.names.length||rule.publishedCount!==rule.names.length)return hold("unverified-roster");
+ const ids=new Set();
+ for(const r of directory.rows){if(!Array.isArray(r)||r.length!==5||!r.slice(0,4).every(str)||!(str(r[4])||(r[2]==="재외한국학교"&&r[4]===null))||!/^[A-Z0-9]{7}$/.test(r[0])||ids.has(r[0]))return hold("invalid-directory");ids.add(r[0]);}
+ const candidates=directory.rows.filter(r=>r[2]===rule.region&&r[3]===rule.office&&r[4]===rule.type);
+ const localNames=new Set(candidates.map(r=>r[1]));
+ if(localNames.size!==candidates.length)return hold("ambiguous-name-in-jurisdiction");
+ const official=new Set(rule.names),exact=rule.names.filter(n=>localNames.has(n)).length,match=exact===official.size&&exact===localNames.size;
+ return {status:match?"name-match-only":"reconciliation-required",reason:match?null:"name-membership-mismatch",sourceRef:rule.sourceRef,officialCount:official.size,directoryCount:localNames.size,exactNameMatches:exact,officialOnly:official.size-exact,directoryOnly:localNames.size-exact,actualEligibility:null};
+}
+deliberationSources.DD9={label:"경상북도울진교육지원청 지역문화탐방 지원 안내",url:"https://www.gbe.kr/uj/cm/cntnts/cntntsView.do?cntntsId=6354&mi=16462",dataset:"공식 HTML 지원대상·지원내용 및 하단 관내학교명 참고 목록",version:"담당자 업데이트 2026-03-12 / 2026-12-11 웹 본문 확인",method:"관내 공립 초등학교 신청교의 특정 학년 대상 코스 개발·인력 지원; 학교가 인솔·예산 집행. 안내상 관내 공립 초등학교 13개교(분모는 안내상 학교, 수혜·신청·필요 학교 수 미제공). 하단 학교명 목록은 정확 명칭 대조에만 사용.",limit:"하단 목록은 확정 자격·신청 명부 아님. 개명·분교·폐교·기준시점 차이와 실제 해당 학년·신청·수혜·예산·차년도 시행은 별도 검증. 타 지역 적용 금지."};
+deliberationSources.DD10={label:"전북특별자치도군산교육지원청 전북에듀페이 업무 지원",url:"https://school.jbedu.kr/jbgse/MABBAACACAE/index.do",dataset:"학교업무지원센터 공식 HTML 대상·시기·업무절차",version:"게시·갱신일 미제공 / 2026-12-11 웹 본문 확인",method:"시스템 입력자료 작성 지원은 신청한 공·사립 초·중·고·특수학교 대상. 입학지원금은 별도 학생 대상 사업으로 구분. 학교·센터·학생 또는 보호자의 처리 단계 구분.",limit:"확정 학교 명부·신청 수·실제 업무지원·절감시간·예산·차년도 시행 미제공. 학생 지원금과 학교 행정지원은 다른 모집단. 학생·보호자 개인자료 미수집."};
+export function supportProgrammeReferenceIds(s){
+ if(s.region==="경북"&&s.office==="경상북도울진교육지원청")return ["DD9"];
+ if(s.region==="전북"&&s.office==="전북특별자치도군산교육지원청")return ["DD10"];
+ return [];
+}
+export function appendSupportProgrammeReferences(plan,sourceIds,rosterAudit){
+ const ids=[...new Set(sourceIds)].sort();
+ if(ids.some(id=>!["DD9","DD10"].includes(id)))throw Error("SUPPORT_PROGRAMME_SOURCE_INVALID");
+ const entries=ids.map(id=>{
+  const detail=id==="DD9"?"울진 지역문화탐방 지원은 관내 공립 초등학교 중 신청 학교의 특정 학년이 대상이며, 센터의 코스·인력 지원과 학교의 인솔·예산 책임이 구분됩니다. "+(rosterAudit?.status==="reconciliation-required"?"공식 안내 하단 학교명 목록과 개발 명부의 학교명이 일치하지 않아 전체 대상 명부 확정을 보류합니다.":"공식 안내 하단 학교명 목록의 동일성만으로 실제 신청 자격을 확정하지 않습니다.")+" 개명·분교·폐교·기준시점 및 해당 학년을 관할 기관과 재확인합니다.":"군산 에듀페이의 학교 행정자료 작성 지원은 신청한 공·사립 학교에 대한 사업이며, 학생 입학지원금 지급과 다른 대상·처리절차입니다. 지원 대상 학교 명부, 학교의 실제 지원 필요와 신청 여부, 행정지원 결과를 각각 확인하고 학생·보호자 개인자료는 수집하지 않습니다.";
+  return {id:"followup-programme-"+id,kind:"proposal",sourceRefs:id==="DD9"?["D","E",id]:["E",id],text:"관할 사업 자격 확인 제안 — "+detail+" 안내만으로 현재 신청 가능성, 학교별 실제 수혜 또는 업무절감, 차년도 사업 지속을 확정하지 않습니다. 실제 분자·분모·지원 시간·예산은 미제공."};
+ });
+ if(!entries.length)return plan;
+ if(plan.followup.entries.some(x=>x.id.startsWith("followup-programme-")))throw Error("DUPLICATE_PROGRAMME_REFERENCE");
+ plan.followup.entries.push(...entries);plan.entries.push(...entries);
+ plan.followup.sourceRefs=[...new Set(plan.followup.entries.flatMap(e=>e.sourceRefs))];
+ plan.sourceRefs=[...new Set(plan.entries.flatMap(e=>e.sourceRefs))];
+ return plan;
+}
+
 const followupResponsibility={
  school:"교직원 협의체·권한 있는 학교 운영주체 / 학교 자체 해결이 어렵다면 관할 지원기관",
  office:"교육지원청 담당부서·학교지원 담당 / 학교별 요청을 확인하고 상위 교육청과 협의",
@@ -1927,6 +1963,7 @@ export function buildReports(directory,history,basics,research,regional,historic
   const [students,teachers,,secondGrade]=basic.get(id)??[null,null,null,null];
   return {id,name,region,office:officialOffice,type,years:rr,students:Number.isInteger(students)&&students>=0?students:null,teachers:Number.isInteger(teachers)&&teachers>=0?teachers:null,secondGrade:Number.isInteger(secondGrade)&&secondGrade>=0?secondGrade:null,local};
  });
+ const uljinRosterAudit=auditSupportProgrammeRoster(directory);
  const domestic=records.filter(s=>s.region!=="재외한국학교"),participating=records.filter(s=>s.years.length>0),regionalMap=new Map(regional.regions.map(x=>[x.region,x]));
  const benchmark=makePeerBenchmarks(records,percentiles);
  const slug=x=>Array.from(x,c=>c.codePointAt(0).toString(16)).join("-"),officeKey=(r,o)=>"office/"+slug(r)+"-"+slug(o),regionKey=r=>"region/"+slug(r),schoolKey=s=>"school/"+s.id,reportUrl=k=>"https://baeguindex.com/agents/institution-reports/"+k+".html";
@@ -1960,6 +1997,8 @@ export function buildReports(directory,history,basics,research,regional,historic
  };
  const attachBottomUp=(r,xs)=>{
   const a=aggregateSchoolActionPlans(xs,schoolActionIndex);r.bottomUpActionSummary=a;r.sources.push(...improvementSources);
+  const programmeIds=[...new Set(xs.flatMap(s=>schoolActionIndex.get(s.id).deliberativePlan.followup.entries.filter(e=>e.id.startsWith("followup-programme-")).map(e=>e.id.slice("followup-programme-".length))))];
+  r.deliberativePlan=appendSupportProgrammeReferences(buildDeliberativePlan(r.level,r.region,null,deliberationEvidence),programmeIds,uljinRosterAudit);
   const aw=adminUpperEntries(a);r.sections.push(section("행정업무 경감과 부담 전가 점검",aw.map(e=>e.text)));r.sources.push(...aw[0].sourceRefs.filter(id=>adminWorkSources[id]).map(id=>({label:adminWorkSources[id].label,url:adminWorkSources[id].url})),{label:adminBalanceSource.label,url:adminBalanceSource.url});
   r.sections.push(section("교육활동 보호 공식 지원 확인 경로",officialProtectionUpperEntries(a).map(e=>e.text)));r.sources.push(...Object.values(officialProtectionRoutes).filter(x=>a.officialProtectionCoverage.sourceIds.includes(x.id)).map(({label,url})=>({label,url})));
   const pc=a.protectedSupportCoverage;
@@ -2010,7 +2049,7 @@ export function buildReports(directory,history,basics,research,regional,historic
   plan.adminWorkPlan=buildAdminWorkPlan(s);schoolReport.sections.push(section("행정업무 경감과 부담 전가 점검",adminSchoolEntries(plan.adminWorkPlan).map(e=>e.text)));schoolReport.sources.push(...plan.adminWorkPlan.sourceRefs.filter(id=>adminWorkSources[id]).map(id=>({label:adminWorkSources[id].label,url:adminWorkSources[id].url})),{label:adminBalanceSource.label,url:adminBalanceSource.url});
   plan.officialProtectionRoute=buildOfficialProtectionRoute(s);schoolReport.sections.push(section("교육활동 보호 공식 지원 확인 경로",officialProtectionSchoolEntries(plan).map(e=>e.text)));if(plan.officialProtectionRoute.reference){const {label,url}=plan.officialProtectionRoute.reference;schoolReport.sources.push({label,url});}
   plan.projectRationale=buildProjectRationale("school",s.region);schoolReport.projectRationale=plan.projectRationale;
-  plan.deliberativePlan=buildDeliberativePlan("school",s.region,s.id,deliberationEvidence);schoolReport.deliberativePlan=plan.deliberativePlan;
+  plan.deliberativePlan=appendSupportProgrammeReferences(buildDeliberativePlan("school",s.region,s.id,deliberationEvidence),supportProgrammeReferenceIds(s),uljinRosterAudit);schoolReport.deliberativePlan=plan.deliberativePlan;
   schoolReport.sections.push(section("공식 지원재원 확인 범위",schoolFiscalParagraphs(fiscal)));
   if(fiscal.pendingReference)schoolReport.sections.push(section("공식 세부 재원 원문 확보 전 확인 경로",pendingFiscalParagraph(fiscal.pendingReference,schoolReport.asOf)));
   const priority=buildSchoolPriorityProtocol(s,plan);plan.priorityProtocol=priority;
@@ -2045,7 +2084,7 @@ export function buildReports(directory,history,basics,research,regional,historic
  attachBottomUp(ministryReport,records);
  const nationalReport=report("national","national","대한민국 초등학교","전국",[section("전국 조사 기록",covText(national)+` 재외한국학교 기록 ${fmt(overseasRecorded.length)}개교 포함 전체 고유 조사 학교 ${fmt(participating.length)}개교. 2026년 공개 참여 인증 목록 ${fmt(cert.schoolIds.length)}개교. 과거 제출행 집계 ${fmt(historical.baseline.submissions)}건은 고유 교사 수가 아니며 다른 시점의 학교 집계와 합산하지 않습니다.`),section("전국 교직문화 연구 결과",[...evidence,...researchEvidence].map(e=>e.title+" — "+e.text)),section("17개 비교 지역별 차이와 지원 방향",regions.map(r=>`${r}: ${covText(coverage(domestic.filter(s=>s.region===r)))}`)),section("국가적 실행 방향","30일: 교육행정기관과 교직원 대표가 전국 공통 진단과 자율성 보장 기준을 협의합니다. 90일: 지역별 학교지원 시범안을 운영합니다. 1년: 독립 평가로 업무부담·공정성·자율성·교권보호·만족도·지속근무 의향의 변화를 분석합니다. 전국 일반화에는 대표성·문항 동등성·개인정보 보호 검증이 선행되어야 합니다.")],[link("ministry","교육부 정책 제안"),...topLinks,...overseas.map(s=>link(schoolKey(s),s.name))],{coverage:national,diagnosisStatus:"national-public-research"});
  attachBottomUp(nationalReport,records);
- for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.values(deliberationSources).map(({label,url})=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertNumericProvenance(r);assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);assertOfficialProtectionPresentation(r);assertAdminWorkPresentation(r);}
+ for(const r of reports){r.projectRationale??=buildProjectRationale(r.level,r.region);r.deliberativePlan??=buildDeliberativePlan(r.level,r.region,null,deliberationEvidence);r.sections.push(section("상향식 숙의민주적 교직문화 — 연구 근거와 실행",r.deliberativePlan.entries.map(e=>e.text)));r.sources.push(...Object.entries(deliberationSources).filter(([id])=>!["DD9","DD10"].includes(id)||r.deliberativePlan.sourceRefs.includes(id)).map(([, {label,url}])=>({label,url})));r.sections.push(section("배구지수의 연구 정당성과 공개 책임",r.projectRationale.entries.map(e=>e.text)));r.accessPlan=buildReportAccessPlan(r.level,r.level==="school"?r.schoolCode:null,r.level==="school"?r.improvementPlan.schoolFacts.certifiedTeachers:null);r.sections.push(section("열람 범위와 참여의 가치",r.accessPlan.entries));assertPublicReportAccess(r);attachNumericProvenance(r,{directory,history,basics,research,regional,historical,cert,percentiles});assertNumericProvenance(r);assertPublicSchoolQuestionText(r);assertDeliberationCoveragePresentation(r);assertOfficialProtectionPresentation(r);assertAdminWorkPresentation(r);}
  const keys=new Set(reports.map(x=>x.key));must(keys.size===reports.length,"DUPLICATE_REPORT");must(reports.filter(x=>x.level==="school").length===records.length,"SCHOOL_COVERAGE");must(reports.filter(x=>x.level==="province").length===17,"REGION_COVERAGE");
  return {reports,manifest:{schema:"beagu.institution-report-manifest.v1",targetYear:2027,asOf,sourceRevision:cert.revision,counts:Object.fromEntries(["school","office","province","ministry","national"].map(l=>[l,count(reports,r=>r.level===l)])),historicalUnique:new Set([2023,2024,2025].flatMap(y=>[...sets[y]])).size,participation2026:cert.schoolIds.length,unmatched:0,overseas:overseas.length,overseasRecorded:overseasRecorded.length,recordedSchools:participating.length,unrecordedSchools:records.length-participating.length,total:reports.length,officeScope:"명부 정규화, 공식 기관명·관할 검증 진행 중",regionScope:"17개 과거 비교 지역; 광주권·전남권은 통합특별시교육청 소속",status:"candidate-not-published"}};
 }
