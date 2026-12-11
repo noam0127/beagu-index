@@ -5724,6 +5724,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 256,
+      "version": "v2.00.14",
+      "name": "Lv.3 미리보기",
+      "scope": "Lv.3 미리보기 · 레벨 안내에 개발 중인 개인화 회원증·승급 예정 방식·트윗·기습설문·포인트·게임·AI 혜택 소개 · 기존 Lv.0~2 권한 및 인간·AI 공개 안내 동기화",
+      "scope_type": "lv3-guide-preview",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-lv3-guide-v20014-118d4b4",
+      "baseline_sha": "118d4b49475e0a6f56b5d462e39ebeddb3ef6c1d",
+      "dependencies": [
+        "v2.00.13"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
