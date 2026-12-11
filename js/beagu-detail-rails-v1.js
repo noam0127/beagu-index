@@ -39,8 +39,9 @@
   if(kind!=='navigation'&&kind!=='filter'&&kind!=='feed')return;
   const items=()=>[...group.children].filter(el=>!el.hidden&&!el.disabled&&el.matches('a[href],button'));
   const active=list=>Math.max(0,list.findIndex(el=>el.getAttribute(kind==='navigation'?'aria-expanded':'aria-pressed')==='true'));
-  const media=kind==='navigation'&&typeof window!=='undefined'?window.matchMedia?.('(max-width:768px)'):null;
-  const rotary=()=>kind==='feed'||!!media?.matches;
+  const desktopSchoolTags=kind==='feed'&&group.dataset.feedFilters!==undefined;
+  const media=(kind==='navigation'||desktopSchoolTags)&&typeof window!=='undefined'?window.matchMedia?.('(max-width:768px)'):null;
+  const rotary=()=>kind==='feed'&&!desktopSchoolTags||!!media?.matches;
   let lastStep=-Infinity,amount=0,lastWheel=-Infinity,lastDirection=0,drag=null,suppressUntil=0,rotaryKey='';
   const next=(direction,circular=false)=>{
    const list=items();const i=adjacent(list,active(list),direction,item=>isAutoAllowed(kind,item),circular);
@@ -81,7 +82,7 @@
   mounted.set(group,{sync});
   media?.addEventListener?.('change',sync);
   group.addEventListener('wheel',e=>{
-   if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(desktopSchoolTags&&!rotary()||e.ctrlKey||e.metaKey||e.altKey)return;
    const delta=wheelDelta(e);
    if(!Number.isFinite(delta)||!delta)return;
    const now=performance.now(),direction=Math.sign(delta);
@@ -114,7 +115,7 @@
    if(isAutoAllowed(kind,item)&&item!==list[active(list)])activate(item);
   });
   group.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary||e.button!==0||drag)return;
+   if(desktopSchoolTags&&!rotary()||!e.isPrimary||e.button!==0||drag)return;
    // A deliberate new mouse/touch press is not a synthesized post-drag click.
    suppressUntil=0;if(e.pointerType==='mouse'&&kind!=='feed')return;
    drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};

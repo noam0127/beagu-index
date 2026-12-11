@@ -6,6 +6,9 @@ const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','sc
 const LABELS=['홈','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지'];
 // Undo ONLY the exact two reviewed presentation assets for pre-existing historical contracts.
 function stripPocketAssets(html){
+ // DEV-0721: reverse only the exact new presentation stylesheet for historical HTML contracts.
+ const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1\">";
+ if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
  if(!html.includes('beagu-pocket-court-v2'))return html;
  assert.equal(html.split(SCRIPT).length,2,'one exact reviewed pocket JS asset');
  assert.equal(html.split(STYLE).length,2,'one exact reviewed pocket CSS asset');

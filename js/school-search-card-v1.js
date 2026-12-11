@@ -182,7 +182,7 @@
  function prependSchoolContext(facts,school,level){
   const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
   if(level===2)price.dataset.factKey='housing_price_won';
-  price.append(el('span','glory-fact-label','행정동 공동주택 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
+  price.append(el('span','glory-fact-label','행정동 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
   const section=addSchoolContext(level);
   facts.append(price,section);
  }
@@ -191,7 +191,7 @@
   const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
   promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
-  participation.append(el('span','glory-fact-label glory-context-label','20230904 참여율'));
+  participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
   if(level!==2){
    promotion.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
    participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
@@ -247,12 +247,12 @@
                  el('strong','school-sort-primary-value',value));
   card.querySelector('.school-name').after(primary);
  }
- function createCard(school,{level=0,percentile,sortBy='school_name',directDetail=false}={}){
+ function createCard(school,{level=0,percentile,sortBy='school_name',directDetail=false,compactFacts=false}={}){
   if(!Number.isInteger(level)||level<0||level>2)throw Error('INVALID_CARD_LEVEL');
   if(!school||!/^[A-Z0-9]{7}$/.test(String(school.school_id)))throw Error('INVALID_SCHOOL_ID');
   const card=el('article','school-card school-glory-card');
   card.dataset.schoolId=String(school.school_id);
-  card.dataset.accessLevel=String(level);
+  card.dataset.accessLevel=String(level);if(compactFacts)card.dataset.compactFacts='1';
   const sortKey=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
   addHeader(card,school,sortKey!=='address');
   addSortPrimary(card,school,sortBy,level);
@@ -260,11 +260,11 @@
   card.append(percentile);
   addFacts(card,school,level);
   const actions=el('div','school-actions glory-actions');
-  const mbti=el('div','glory-mbti-slot');
+  const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
-  badge.append(el('span','beagu-mbti-label','학교 MBTI(응답 유형)'));
-  const mbtiValue=el(level===2?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
-  if(level!==2){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
+  badge.append(el('span','beagu-mbti-label',compactFacts?'학교 MBTI':'학교 MBTI(응답 유형)'));
+  const mbtiValue=el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  if(level!==2&&!compactFacts){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
   badge.append(mbtiValue);
   mbti.append(badge);
   const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));

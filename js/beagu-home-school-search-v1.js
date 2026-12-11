@@ -52,7 +52,7 @@ async function findFresh(q,p,size){
 function render(list,index,records,failed){
  cards.replaceChildren();activeCards=[];
  for(const school of list){if(!ID.test(String(school.school_id)))continue;
- const row=index.get(String(school.school_id));const {card,open}=BeaguSchoolSearchCard.createCard(school,{level:0,percentile:BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],recordedYears:['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))),publicError:failed,locked:true,viewerTier:0}),sortBy:'school_name'});
+ const row=index.get(String(school.school_id));const {card,open}=BeaguSchoolSearchCard.createCard(school,{level:0,percentile:BeaguSchoolSearchCard.percentiles({publicValues:BeaguPublic.values(row),statuses:row?.statuses||[],recordedYears:['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))),publicError:failed,locked:true,viewerTier:0}),sortBy:'school_name',compactFacts:true});
  BeaguSchoolSearchCard.updateRecordedYears(card,['2023','2024','2025'].filter(y=>Array.isArray(records?.[y])&&records[y].includes(String(school.school_id))));
  window.BeaguHonorUI?.historicalCard(card,records||null);
  const old=card.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);BeaguPublicSchoolBasics2026.render(host,null,false,true);}
