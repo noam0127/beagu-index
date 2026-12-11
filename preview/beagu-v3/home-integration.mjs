@@ -1,0 +1,13 @@
+// DEV-0713: offline-only additive integration candidate; not mounted in the live home.
+// verifiedBlob must come from a trusted Git blob read or locally computed Git SHA-1.
+export const LIVE_SHA="235b517d02703ebef90eb5e5a5d066b4d0a03b9f";
+export const HOME_BLOB="1fdbb726509c3c084161298afa043f64548073e8";
+const ANCHOR="</div></section>\n<style>#homeSchoolResults";
+export const ENTRY="\n<!-- DEV-0713: optional 3.0 entry; existing 2.0 search and feed remain unchanged. -->\n<div id=\"beaguV3Entry\" style=\"max-width:520px;margin:8px auto 16px;text-align:center\"><a href=\"preview/beagu-v3/index.html\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:8px 16px;border:1px solid currentColor;border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere\">내게 맞는 배구지수</a></div>\n";
+export function buildHomeCandidate(html,verifiedBlob){
+ if(typeof html!=="string"||verifiedBlob!==HOME_BLOB)throw Error("unreviewed 2.0 baseline");
+ if(html.includes('id="beaguV3Entry"')||html.includes('href="preview/beagu-v3/index.html"'))throw Error("entry already present");
+ const markers=['id="homeSchoolSearch"','id="beaguUnifiedToolbar"','id="beaguUnifiedDiscovery"','id="beagu-primary-nav"','id="beaguLevelState"'];
+ if(markers.some(x=>html.split(x).length!==2)||html.split(ANCHOR).length!==2)throw Error("unexpected 2.0 structure");
+ return html.replace(ANCHOR,'</div></section>'+ENTRY+'<style>#homeSchoolResults');
+}
