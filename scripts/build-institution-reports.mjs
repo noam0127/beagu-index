@@ -495,6 +495,42 @@ export function auditSupportFeedbackStability(before, after, oldScope, newScope,
 
 deliberationSources.DD5={label:"전북특별자치도고창교육지원청 학교 맞춤형 업무 지원 안내",url:"https://school.jbedu.kr/gce/MABAGCHBA/index.do",dataset:"학교업무지원센터 공식 업무안내 HTML",version:"게시·갱신일 미제공 / 2026-12-11 공식 페이지 본문 확인",method:"희망 학교의 한시적 지원 신청, 접수 및 학교와 센터 협의, 센터의 지원 안내, 방문 지원 후 만족도 확인 절차. 조사 표본·분자·분모·실측값 미제공.",limit:"고창 관할 서비스 안내 사례이며 타 관할의 신청 자격, 실제 처리·회신·지원시간, 만족도, 개선 효과나 차년도 사업 지속을 입증하지 않음. 법적 의무나 기한 신설 근거 아님."};
 deliberationSources.DD6={label:"경상남도통영교육지원청 학교통합지원센터 교육활동지원",url:"https://tyedu.gne.go.kr/tyedu/cm/cntnts/cntntsView.do?cntntsId=4111&mi=7188",dataset:"학교통합지원센터 공식 교육활동지원 HTML",version:"게시·갱신일 미제공 / 2026-12-11 공식 본문 확인",method:"관내 유·초·중·고·특수학교 대상 학교 요청, 지원 내용·방법 협의, 맞춤 지원, 결과 정리와 후속 지원 모색 및 만족도 참여 절차 안내. 조사 표본·분자·분모·실측값 미제공.",limit:"통영 관할의 서비스 절차 안내이며 신청 가능 여부, 최종 회신율, 실제 지원 또는 업무경감 효과를 입증하지 않음. 타 관할·재외 적용 및 법정 의무 단정 금지."};
+// Internal-only audit: one application-required programme, fixed period and verified school universe.
+// Never pass individual respondents, cases or free text, and never publish this output directly.
+export function auditSupportAccessCohort(rows,scope){
+ const hold=reason=>({status:"withheld",reason,counts:null,eligibleNeed:null,nonApplicationRate:null,barrierNonApplicationRate:null,unmetRate:null});
+ const id=x=>typeof x==="string"&&/^[A-Z0-9_-]+$/.test(x);
+ const present=x=>typeof x==="string"&&!!x.trim();
+ const date=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ const scopeFields=new Set(["programmeId","programmeVersion","period","asOf","definition","applicationRequired","universeVerified","sourceRef","sourceVersion","expectedSchoolCodes"]);
+ if(!Array.isArray(rows)||!scope||typeof scope!=="object"||Array.isArray(scope)||Object.keys(scope).some(k=>!scopeFields.has(k))||!id(scope.programmeId)||!present(scope.programmeVersion)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(scope.period??"")||!date(scope.asOf)||scope.asOf.slice(0,7)<=scope.period||scope.definition!=="support-access-v1"||scope.applicationRequired!==true||scope.universeVerified!==true||!present(scope.sourceRef)||!present(scope.sourceVersion)||!Array.isArray(scope.expectedSchoolCodes)||!scope.expectedSchoolCodes.length||scope.expectedSchoolCodes.some(x=>!id(x)))return hold("unverified-scope");
+ const expected=new Set(scope.expectedSchoolCodes);
+ if(expected.size!==scope.expectedSchoolCodes.length)return hold("duplicate-expected-school");
+ const states=["ineligible","eligibility-unknown","eligible-need-unknown","eligible-no-need","eligible-need-fully-met","eligible-need-partly-met","eligible-need-applied-unmet","eligible-need-applied-outcome-unknown","eligible-need-nonapplication-barrier","eligible-need-nonapplication-voluntary","eligible-need-nonapplication-reason-unknown"];
+ const allowed=new Set(["schoolCode","programmeId","programmeVersion","period","asOf","definition","approval","withdrawn","publicationSafe","independentlyReviewed","sourceRef","sourceVersion","state"]);
+ const pools=new Map();
+ for(const r of rows){
+  if(!r||typeof r!=="object"||Array.isArray(r)||Object.keys(r).some(k=>!allowed.has(k))||!expected.has(r.schoolCode)||r.programmeId!==scope.programmeId||r.programmeVersion!==scope.programmeVersion||r.period!==scope.period||r.asOf!==scope.asOf||r.definition!==scope.definition||r.approval!=="public-approved"||r.withdrawn!==false||r.publicationSafe!==true||r.independentlyReviewed!==true||!present(r.sourceRef)||!present(r.sourceVersion)||!states.includes(r.state))return hold("invalid-or-unapproved-classification");
+  const signature=JSON.stringify([r.sourceRef,r.sourceVersion,r.state]);
+  if(pools.has(r.schoolCode)&&pools.get(r.schoolCode).signature!==signature)return hold("conflicting-school-classification");
+  if(!pools.has(r.schoolCode))pools.set(r.schoolCode,{signature,state:r.state});
+ }
+ if(pools.size!==expected.size)return hold("incomplete-school-coverage");
+ const counts=Object.fromEntries(states.map(s=>[s,0]));
+ for(const r of pools.values())counts[r.state]++;
+ const unknown=counts["eligibility-unknown"]+counts["eligible-need-unknown"];
+ const knownNeed=states.filter(s=>s.startsWith("eligible-need-")&&s!=="eligible-need-unknown").reduce((n,s)=>n+counts[s],0);
+ const nonApplication=counts["eligible-need-nonapplication-barrier"]+counts["eligible-need-nonapplication-voluntary"]+counts["eligible-need-nonapplication-reason-unknown"];
+ const unmet=counts["eligible-need-partly-met"]+counts["eligible-need-applied-unmet"]+nonApplication;
+ const eligibleNeed=unknown?null:knownNeed;
+ const usable=eligibleNeed!==null&&eligibleNeed>0;
+ // Unknown outcome blocks the unmet rate; unknown nonapplication reason blocks the barrier rate.
+ // A voluntary nonapplication is not a confirmed barrier; no-need and nonresponse are distinct.
+ return {status:"audit-only",reason:unknown?"eligibility-or-need-unknown":!knownNeed?"zero-denominator":null,counts,eligibleNeed,nonApplicationRate:usable?nonApplication/eligibleNeed:null,barrierNonApplicationRate:usable&&!counts["eligible-need-nonapplication-reason-unknown"]?counts["eligible-need-nonapplication-barrier"]/eligibleNeed:null,unmetRate:usable&&!counts["eligible-need-applied-outcome-unknown"]?unmet/eligibleNeed:null};
+}
+deliberationSources.DD7={label:"OECD (2024), Modernising Access to Social Protection — Non-take-up and the digital transformation of social programmes",url:"https://www.oecd.org/en/publications/modernising-access-to-social-protection_af31746d-en/full-report/component-5.html",dataset:"OECD 사회보장 접근성 연구보고서 제2장, 비수급 및 접근 장벽",version:"2024-05-28 발행 / 2026-12-11 공식 HTML 확인",method:"기존 연구·국가별 제도와 행정자료·설문 기반 접근성 평가 사례 종합. 정보 부족, 신청 부담, 낙인, 기대 편익에 따른 비이용을 검토. 단일 학교 표본·분자·분모 해당 없음.",limit:"사회보장 분야의 연구를 학교지원 접근성 평가 설계에 응용하는 제안. 한국 학교의 실제 지원 자격·미충족률·원인·인과효과 또는 법정 신청 의무를 입증하지 않음."};
+deliberationSources.DD8={label:"OECD (2026), Serving Citizens — Measurement, engagement & improvement",url:"https://www.oecd.org/en/publications/serving-citizens-2026_ecaa9c7e-en/full-report/measurement-engagement-improvement_8a5e3517.html",dataset:"OECD 공공행정서비스 측정 및 개선 지침",version:"2026년 발행 / 2026-12-11 공식 검색 발췌 확인; 직접 본문 열람 실패",method:"서비스 비이용자도 응답할 수 있는 조사 설계 및 접근 장벽 확인을 권고. 학교 표본·분자·분모·수치 미사용.",limit:"공식 검색 발췌 기반 방법론 참고. 원문 전체 미확인, 학교 직접 조사·효과 입증·법적 의무 아님."};
+
 const followupResponsibility={
  school:"교직원 협의체·권한 있는 학교 운영주체 / 학교 자체 해결이 어렵다면 관할 지원기관",
  office:"교육지원청 담당부서·학교지원 담당 / 학교별 요청을 확인하고 상위 교육청과 협의",
@@ -519,15 +555,20 @@ export function buildDeliberationFollowup(level,region,references){
  e("stability","동일 기한 코호트의 후속 점검 제안 — 최초 관측 마감 이후의 추가 회신은 같은 최초 기한·학교 범위에서 추적합니다. 상위기관 총계가 같아도 학교별 분모 변동을 확인하며, 기한 내 회신 수의 뒤늦은 수정·재개·철회 변경은 정정 근거를 확인하기 전 비교를 보류합니다. 같은 분모라도 기존 요청이 다른 요청으로 바뀌었을 수 있으므로 원래 요청 집합의 동일성을 독립 검토한 비식별 학교 단위 증빙이 없으면 추세 비교를 보류합니다. 요청 식별자나 원문을 공개하지 않습니다. 실제 기록과 원자료 확인 전 개선 추세를 주장하지 않습니다."),
  ...(region==="재외한국학교"?[]:[e("service-reference","국내 절차 참고 사례 — 고창교육지원청은 자체 해결이 어려운 교육활동 관련 업무에 대해 희망 학교의 신청, 접수와 협의, 지원 안내, 방문 지원 및 만족도 확인 절차를 안내합니다. 이는 고창 관할의 안내 사례이며 다른 학교의 신청 자격·실제 회신·이행 또는 개선 효과를 의미하지 않습니다. 관할 기관의 현재 절차를 별도 확인하고, 지원받지 못한 요청과 미응답을 만족도 결과에서 구분합니다.",["E","DD5"])]),
  ...(region==="재외한국학교"?[]:[e("service-followthrough","국내 절차 참고 사례 — 통영교육지원청의 교육활동지원 안내는 요청 사항 검토·지원 협의 후 지원 결과 정리와 후속 지원 모색을 포함합니다. 최초 요청과 후속 요청의 관계를 내부적으로 확인하고, 만족도 조사에 참여하지 않았거나 지원받지 못한 학교의 경험을 구분합니다. 통영 관할 안내 사례이지 실제 성과 또는 타 관할 지원 자격을 의미하지 않습니다.",["E","DD6"])]),
+ e("access","지원 사각지대 점검 제안 — 지원사업별 신청 요건과 대상 학교 명부를 먼저 확인한 후, 신청 학교뿐 아니라 비신청 학교에 자발적·안전한 의견 제출 기회를 제공합니다. 신청이 필요한 사업에서 지원 자격 미확인·필요 여부 미확인·필요 없음·필요하지만 비신청(확인된 장벽, 자발적 선택, 이유 미확인)·신청 후 미지원·부분 지원·충족·지원 결과 미확인을 구분합니다. 정보 접근, 신청 부담, 불이익 우려, 기대 효용은 검증 질문이며 실제 원인으로 단정하지 않습니다. 미신청·무응답을 필요 없음으로 치환하거나 자발적 신청 거절을 실패 또는 의무 불이행으로 평가하지 않습니다. "+(region==="재외한국학교"?"현지 운영주체와 신청 요건을 별도 검토합니다.":"관할 지원기관과 사업별 실제 신청 요건을 확인합니다."),["E","DD7","DD8"]),
+ e("access-aggregation","지원 사각지대 상향 검토 제안 — "+owner+". 동일 사업·자격 기준판·기간·학교 범위에서 공개 승인되고 독립 검토된 안전한 학교 단위 분류만 고유 학교코드로 중복 제거합니다. 학교 범위 누락·충돌·철회·개인 추론 위험은 보류합니다. 자격 또는 필요 여부 미확인 학교가 있으면 전체 필요 학교 분모에 대한 비율을 보류하고, 미신청 사유 미확인은 장벽 비율을, 지원 결과 미확인은 미충족률을 보류합니다. 사업 간 학교 수를 합산하지 않으며 미신청 자체를 지원기관의 책임이나 실제 개선 효과로 해석하지 않습니다. 실제 분자·분모·값·관측 기간 미제공.",["E","DD7","DD8"]),
  e("audit","추가 점검 제안: 처리기한이 도래한 고유 유효 제안 대비 최종 이유·재검토 경로 통지 건의 비율, 기한이 지났지만 해결되지 않은 고유 제안의 비율, 이관한 고유 요청 대비 상위기관의 최종 답변을 확인한 비율을 서로 구분합니다. 최종 통지는 실제 이행의 대체 지표가 아닙니다. 측정 기간·분자·분모·실측값은 미제공이며 분모 없음 또는 공개 보호 미충족 시 보류합니다.")
  ];
  const measures=[
  {id:"final-response",numerator:"최종 결정의 이유·재검토 경로가 통지된 고유 유효 제안 수(보류 제외)",denominator:"처리기한이 도래한 고유 유효 제안 수"},
  {id:"overdue-open",numerator:"기한이 지났지만 미해결인 고유 유효 제안 수",denominator:"처리기한이 도래한 고유 유효 제안 수"},
  {id:"referral-response",numerator:"관측 마감일까지 상위기관의 최종 답변·이유·재검토 경로를 학교에 회신한 고유 요청 수",denominator:"최초 답변기한이 해당 기간에 도래한 고유 유효 이관 요청 수(기한 전 자발적 철회 제외)"},
- {id:"referral-on-time",numerator:"최초 답변기한 내 최종 답변·이유·재검토 경로를 학교에 회신한 고유 요청 수",denominator:"동일 기한 코호트의 고유 유효 이관 요청 수"}
- ].map(m=>({...m,period:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",sourceRefs:["E","DD3"]}));
- return {schema:"beagu.deliberation-followup.v1",status:"proposed-internal-process",actualCaseCount:null,actualClosureCount:null,actualImplementationCount:null,cohortAudit:auditSupportFeedbackCohort([],null),owner,referenceIds:checkRefs,measures,entries,publication:"제안 틀만 공개; 개별 사건·원문·식별자·미승인 집계 금지",sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
+ {id:"referral-on-time",numerator:"최초 답변기한 내 최종 답변·이유·재검토 경로를 학교에 회신한 고유 요청 수",denominator:"동일 기한 코호트의 고유 유효 이관 요청 수"},
+ {id:"support-nonapplication",numerator:"지원 자격 및 필요가 확인되었으나 신청하지 않은 고유 학교 수",denominator:"동일 신청 필수 사업·기간의 지원 자격 및 필요 확인 고유 학교 수",sourceRefs:["E","DD7","DD8"]},
+ {id:"support-barrier-nonapplication",numerator:"확인된 접근 장벽으로 신청하지 않은 고유 학교 수",denominator:"동일 신청 필수 사업·기간의 지원 자격 및 필요 확인 고유 학교 수",sourceRefs:["E","DD7","DD8"]},
+ {id:"support-unmet-need",numerator:"지원 필요가 확인되었으나 충족되지 않았거나 일부만 충족된 고유 학교 수(자발적 미신청은 별도 분류)",denominator:"동일 신청 필수 사업·기간의 지원 자격 및 필요 확인 고유 학교 수",sourceRefs:["E","DD7","DD8"]}
+ ].map(m=>({...m,period:null,observedNumerator:null,observedDenominator:null,observedValue:null,status:"unmeasured",formula:"분자/분모×100; 분모 없음·공개 보호 미충족 시 보류",sourceRefs:m.sourceRefs??["E","DD3"]}));
+ return {schema:"beagu.deliberation-followup.v1",status:"proposed-internal-process",actualCaseCount:null,actualClosureCount:null,actualImplementationCount:null,cohortAudit:auditSupportFeedbackCohort([],null),supportAccessAudit:auditSupportAccessCohort([],null),owner,referenceIds:checkRefs,measures,entries,publication:"제안 틀만 공개; 개별 사건·원문·식별자·미승인 집계 금지",sourceRefs:[...new Set(entries.flatMap(x=>x.sourceRefs))]};
 }
 
 
