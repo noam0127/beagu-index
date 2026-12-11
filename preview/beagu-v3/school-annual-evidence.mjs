@@ -40,7 +40,9 @@ export function projectAnnualEvidence(id,history,current){
    if(!m||m.group!=='편집본 공식 학교정보'||!Object.hasOwn(specs,m.factKey))continue;
    const y=m.referenceYear,key=m.factKey;
    if(!Number.isInteger(y)||y<2023||y>row.year)continue;
-   const value=parseMetric(key,m.value);if(value===null)continue;
+   // The legacy history formatter uses Number(fact_value); null can become 0.
+   // Do not interpret an ambiguous historical zero as an observed fact.
+   const value=parseMetric(key,m.value);if(value===null||value===0)continue;
    const unique=row.year+':'+key;
    if(seen.has(unique))throw Error('ambiguous historical fact');
    seen.add(unique);

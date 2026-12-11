@@ -33,7 +33,9 @@ async function runChecks(){
  const badValue=history(id);badValue.rows[0].summary.metrics=[fact('students','1,00명',2024),fact('teachers','-1명',2024),fact('classes','1.5개',2024),fact('students_per_class','0명',2025)];
  check(projectAnnualEvidence(id,badValue,current(id)).years[1].officialFacts.length===0,'invalid numbers and future year');
  const zero=history(id);zero.rows[0].summary.metrics=[fact('students','0명',2024)];
- check(projectAnnualEvidence(id,zero,current(id)).years[1].officialFacts[0].value===0,'zero distinct from missing');
+ check(projectAnnualEvidence(id,zero,current(id)).years[1].officialFacts.length===0,'legacy null-to-zero ambiguity withheld');
+ const trueZero=current(id);trueZero.official2026[id].student_count=0;
+ check(projectAnnualEvidence(id,history(id),trueZero).years[3].officialFacts[0].value===0,'explicit verified 2026 zero retained');
  const dup=history(id);dup.rows[0].summary.metrics.push(fact('students','300명',2024));
  for(const h of [history(other),{...history(id),scope:'full'},{...history(id),historyStatus:'PARTIAL'},{...history(id),participationYears:[2026]},{...history(id),level:2},{...history(id),error:'AUTH'},dup]){
   let err=false;try{projectAnnualEvidence(id,h,current(id))}catch{err=true}check(err,'bad history denied');
