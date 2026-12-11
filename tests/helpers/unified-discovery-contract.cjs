@@ -27,6 +27,9 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
+ const neatDeltas=[["styles/unified-discovery-v1.css","20261211-rotary1"],["js/school-search-card-v1.js","20261210-feed6"],["js/public-school-basics-2026-v1.js","13401-readable"],["js/beagu-detail-rails-v1.js","20261211-rotary1"],["js/beagu-home-school-search-v1.js","20261210-dev0694-r5"],["js/personal-discovery-ui-v1.js","20261211-rotary1"],["js/region-personal-feed-v1.js","20261210-dev0694-merged1"]];
+ if(h.includes('20261211-dev0721-r1'))for(const [asset,previous] of neatDeltas){const next=asset+'?v=20261211-dev0721-r1';assert.equal(h.split(next).length,2,'reviewed neat card asset occurs exactly once');h=h.replace(next,asset+'?v='+previous);}
  const rotaryDeltas=[
   [
     "id=\"beaguUnifiedToolbar\" data-detail-rail=\"feed\" role=\"group\"",
@@ -83,6 +86,8 @@ function checkSources(){
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(css),'unified '+kind+' border');
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(region),'regional detail '+kind+' border');
  }
+ const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
+ assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
  assert.deepEqual(r.cardContent('province'),{slogan:true,analysis:true});
  assert.deepEqual(r.cardContent('office'),{slogan:false,analysis:true});
  assert.deepEqual(r.cardContent('national'),{slogan:false,analysis:false});
