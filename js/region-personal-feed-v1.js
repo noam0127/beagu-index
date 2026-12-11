@@ -213,7 +213,7 @@ function open(r){
 function metric(label,value,unit,n,max=100000){const item=node('div','glory-fact');item.append(node('span','glory-fact-label',label),node('strong','glory-fact-value',finite(value,max)?fmt(value,max)+unit:'자료 없음'));if(n!==null&&n!==undefined)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));return item;}
 function rankText(rank){return rank?rank.place+'위 / '+rank.total+'곳':'—';}
 function score(label,v,n,rank,kind,waiting){
- const item=node('section','region-feed-score');item.append(node('span','region-feed-score-label',label),node('strong','region-feed-score-value',finite(v)?fmt(v,100)+'%':waiting));
+ const item=node('section','region-feed-score');item.dataset.cardScoreState=finite(v)?'value':'status';item.append(node('span','region-feed-score-label',label),node('strong','region-feed-score-value',finite(v)?v.toFixed(1)+'%':waiting));
  if(finite(v)&&n!==null)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));
  if(kind!=='national'){item.append(node('small','region-feed-rank','전국 순위 '+rankText(rank?.national)));if(kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(rank?.local)));}
  return item;
@@ -260,8 +260,9 @@ function card(r,interactive=true){
   }
  }
  const scores=node('div','region-feed-scores');
- scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
- const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
+ scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));
+ const coverage=node('div','region-feed-coverage');coverage.append(metric('관할 학교 수',r.count,'개교',null));scores.append(coverage);a.append(scores);
+ const facts=node('div','glory-facts');
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);for(const block of lower)a.append(block);
