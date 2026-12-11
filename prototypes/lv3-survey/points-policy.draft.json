@@ -11,7 +11,7 @@
     "flash_survey_max_rewarded_per_day": 3,
     "daily_survey_cap": 90,
     "skip": 0,
-    "unknown_and_not_applicable_same_reward": true
+    "same_reward_for_yes_no_unknown": true
   },
   "items": [
     {
@@ -45,6 +45,8 @@
     "no client-issued credits",
     "no real currency conversion",
     "consent withdrawal disables personalization and new survey offers; existing balance treatment to be decided",
-    "same reward regardless of answer; optional skip does not restrict access"
+    "same reward regardless of answer; optional skip does not restrict access",
+    "accept only yes/no/unknown as answer values; dismissal is not an answer and earns no credit",
+    "store unknown separately; never interpret unknown as no"
   ]
 }
