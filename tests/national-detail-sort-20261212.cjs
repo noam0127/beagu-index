@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {aggregateSortRows,AGGREGATE_SORTS}=require('../js/region-personal-feed-v1.js');
+const schools=[{id:'A000001',name:'가초',region:'서울',office:'A'},{id:'A000002',name:'나초',region:'부산',office:'B'},{id:'A000003',name:'다초',region:'서울',office:'C'}];
+const basics=new Map([['A000001',{student_count:0,teacher_total:2}],['A000002',{student_count:30,teacher_total:5}]]);
+const history=new Map([['A000001',{percentiles:[20,30,40]}],['A000002',{percentiles:[40,null,80]}]]);
+const order=(sort,direction,level)=>aggregateSortRows(schools,basics,history,level,sort,direction).rows.map(x=>x.school.id);
+assert.deepEqual(order('student_count','desc',1),['A000002','A000001','A000003']);
+assert.deepEqual(order('student_count','asc',1),['A000001','A000002','A000003']);
+assert.deepEqual(order('student_count','desc',0),['A000003','A000002','A000001']);
+assert.deepEqual(order('history','desc',1),['A000002','A000001','A000003']);
+assert.deepEqual(order('history_2023','asc',1),['A000001','A000002','A000003']);
+assert.equal(aggregateSortRows(schools,basics,history,1,'student_count','desc').valid,2);
+assert.equal(aggregateSortRows(schools,basics,history,0,'history','desc').def[0],'school_name');
+assert.equal(AGGREGATE_SORTS.length,10);
+console.log('national detail sort fixtures passed');
