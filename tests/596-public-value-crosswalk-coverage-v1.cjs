@@ -91,3 +91,27 @@ console.log('PASS #596 public-value crosswalk coverage: exact denominator, expli
  assert.throws(()=>review({...input,historicalRows:historicalRows.map((x,i)=>i?x:[x[0],null,x[2]])}),/INVALID_PRIORITY_HISTORICAL_ROWS/);
  console.log('PASS #596 historical null office remains unresolved, never substituted from current directory');
 }
+
+{
+ const {auditFullPriorityProfileLabels:review}=require('../scripts/596-public-value-crosswalk-coverage-v1.cjs');
+ const year=2024,history={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],rows:Array.from({length:10},(_,i)=>({school_id:id(i+1),percentiles:[0,0,0],statuses:Array(3).fill(i===9?'NOT_PUBLIC':'EXISTING_PUBLIC_VALUE_PRESERVED')}))};
+ const historicalRows=Array.from({length:get(year).total},(_,i)=>[code(i+1),'학교'+(i+1),[0,2,5].includes(i)?null:'지원청'+(i+1)]);
+ const directory={source:'public.schools',schema_version:2,count:8,rows:Array.from({length:8},(_,i)=>[id(i+1),[3,4].includes(i)?'다른학교':'학교'+(i+1),'지역',[1,4].includes(i)?'다른지원청':'지원청'+(i+1),'공립'])};
+ const profileRows=[[id(1),code(1),'EXACT'],[id(2),code(2),'EXACT'],[id(3),code(3),'ADDRESS'],[id(4),code(4),'EXACT'],[id(5),code(5),'EXACT'],[id(6),null,null],[id(7),code(7),'NATIONAL'],[id(8),code(999999),'EXACT'],[id(9),code(9),'EXACT']];
+ const input={year,history,historicalRows,directory,profileRows,missingCandidates:[[id(6),code(6)]]},a=review(input);
+ assert.deepEqual(a.all_scope_totals,{labels_match:1,name_differs:1,office_differs:1,both_differ:1,historical_code_missing:1,historical_office_missing:3,current_labels_missing:1});
+ assert.equal(a.all_scope_labels.EXACT.historical_office_missing,1);
+ assert.equal(a.all_scope_labels.ADDRESS.historical_office_missing,1);
+ assert.equal(a.all_scope_labels.NO_CURRENT_PROFILE.historical_office_missing,1);
+ assert.equal(a.all_scope_labels.EXACT.office_differs,1);
+ assert.equal(a.all_scope_labels.EXACT.historical_code_missing,1);
+ assert.equal(a.all_scope_labels.EXACT.current_labels_missing,1);
+ assert.equal(a.all_scope_labels.NATIONAL.labels_match,1);
+ assert.equal(Object.values(a.all_scope_totals).reduce((x,y)=>x+y,0),a.coverage.public_values);
+ assert.deepEqual(review({...input,profileRows:[...profileRows].reverse()}),a);
+ assert.throws(()=>{a.all_scope_labels.EXACT.labels_match=10;},TypeError);
+ assert.throws(()=>{a.all_scope_totals.labels_match=10;},TypeError);
+ for(const k of ['source_authenticated','identity_verified','historical_scope_verified','comparison_enabled','production_ready'])assert.equal(a[k],false);
+ assert.equal(Object.hasOwn(a,'rows'),false);assert.equal(Object.hasOwn(a,'mean'),false);
+ console.log('PASS #596 full scope labels include EXACT missing office and differences, no imputation or publication');
+}

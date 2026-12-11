@@ -84,6 +84,27 @@ function auditFullPriorityProfileLabels({year,history,historicalRows,profileRows
  if(!Array.isArray(missingCandidates)||missingCandidates.some(row=>Array.isArray(row)&&currentCodes.has(row[1])))throw Error('CONFLICTING_MISSING_PROFILE_CANDIDATE');
  const labels=auditPriorityProfileLabels({year,history,priorityRows,expectedCount:coverage.requiring_additional_code_review,historicalRows,directory,missingCandidates});
  if(labels.reviewed_priority_rows!==coverage.requiring_additional_code_review)throw Error('PRIORITY_COHORT_MISMATCH');
- return Object.freeze({year,coverage,labels,priority_cohort_derived:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'INTERNAL_FULL_PRIORITY_REVIEW_ONLY'});
+
+ // Inspect every already-public school, including EXACT outside the priority
+ // cohort. An office label is evidence only; even equal labels are unverified.
+ const historicalByCode=new Map(historicalRows.map(row=>[row[0],row]));
+ const currentById=new Map(directory.rows.map(row=>[row[0],row]));
+ const candidateById=new Map(missingCandidates);
+ const groups=['EXACT','ADDRESS','NATIONAL','NO_CURRENT_PROFILE'];
+ const categories=['labels_match','name_differs','office_differs','both_differ','historical_code_missing','historical_office_missing','current_labels_missing'];
+ const allScope=Object.fromEntries(groups.map(group=>[group,Object.fromEntries(categories.map(k=>[k,0]))]));
+ for(const [id,code,rule] of profileRows){
+  const group=allScope[rule??'NO_CURRENT_PROFILE'];
+  const h=historicalByCode.get(code??candidateById.get(id)),c=currentById.get(id);
+  if(!h){group.historical_code_missing++;continue;}
+  if(h[2]===null){group.historical_office_missing++;continue;}
+  if(!c||typeof c[1]!=='string'||!c[1].trim()||typeof c[3]!=='string'||!c[3].trim()){group.current_labels_missing++;continue;}
+  const name=h[1]===c[1],office=h[2]===c[3];
+  group[name&&office?'labels_match':!name&&!office?'both_differ':!name?'name_differs':'office_differs']++;
+ }
+ const allScopeTotals=Object.fromEntries(categories.map(k=>[k,groups.reduce((sum,g)=>sum+allScope[g][k],0)]));
+ if(Object.values(allScopeTotals).reduce((a,b)=>a+b,0)!==coverage.public_values)throw Error('FULL_SCOPE_COHORT_MISMATCH');
+ for(const group of Object.values(allScope))Object.freeze(group);
+ return Object.freeze({year,coverage,labels,all_scope_labels:Object.freeze(allScope),all_scope_totals:Object.freeze(allScopeTotals),priority_cohort_derived:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'INTERNAL_FULL_PRIORITY_REVIEW_ONLY'});
 }
 module.exports.auditFullPriorityProfileLabels=auditFullPriorityProfileLabels;
