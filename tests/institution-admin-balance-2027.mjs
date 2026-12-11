@@ -30,3 +30,20 @@ assert.equal(audit([pool,second,{...second,providerId:"P3"}]).status,"withheld")
 assert.equal(audit([],null).value,null);
 assert.equal(audit([pool,second],{...scope,expectedProviderIds:["P1","P1","P2"]}).status,"withheld");
 assert.deepEqual(buildAdminWorkPlan({id:"A000001",region:"부산"}).capacityAudit,audit([],null));
+
+// Seoul historical resource context is not a school observation or nationwide eligibility.
+for (const region of ["서울","부산","재외한국학교"]) {
+ const plan=buildAdminWorkPlan({id:"SYNTHETIC",region});
+ const entries=adminSchoolEntries(plan);
+ for(const id of ["AW19","AW20","AW21"]) assert.equal(plan.sourceRefs.includes(id),region==="서울");
+ assert.equal(entries[0].text.includes("가용시간이나 배정액"),region==="서울");
+ assert.ok(plan.metrics.every(m=>m.observedValue===null));
+ assert.equal(plan.capacityAudit.value,null);
+}
+for(const id of ["AW4","AW2"]){
+ const summary={schools:1,adminWorkCoverage:{regional:1,nationalOnly:0,overseas:0,regionalBySource:{[id]:1},actualHoursSaved:null,actualTransfers:null,actualCost:null}};
+ const entries=adminUpperEntries(summary);
+ assert.equal(entries.length,3);
+ assert.equal(entries[1].text.includes("계절별 업무 집중"),id==="AW4");
+ for(const ref of ["AW19","AW20","AW21"]) assert.equal(entries[1].sourceRefs.includes(ref),id==="AW4");
+}
