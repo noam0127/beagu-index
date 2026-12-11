@@ -41,8 +41,8 @@
     const premiumVisual=upgraded || verifiedLoginLevel>=2;
     identityPanel.classList.toggle('is-lv2', premiumVisual);
     identityPanel.dataset.referralState = upgraded ? 'earned' : 'pending';
-    identityTitle.textContent = upgraded ? 'Lv.2 참여코드' :
-      premiumVisual ? 'Lv.2 인증 회원 · 참여코드' : 'Lv.2 참여코드(비활성)';
+    identityTitle.textContent = upgraded ? '회원증 · Lv.2' :
+      premiumVisual ? '회원증 · Lv.2 인증 회원' : '회원증 · Lv.2 참여코드(비활성)';
     identityTag.textContent = upgraded ? '✓ Lv.2 인증 완료' :
       premiumVisual ? '✓ Lv.2 로그인 완료' : '승급 대기';
     // Captured tier follows a verified Lv.2 session or credited referral;
