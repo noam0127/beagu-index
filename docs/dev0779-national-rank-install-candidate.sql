@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.beagu_national_rank_v1(
  p_sort text,p_direction text,p_page integer,p_level integer,p_designated text[],p_summary boolean
 ) RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $function$
 WITH permitted AS (
- SELECT 1 WHERE p_level IN (1,2) AND p_direction IN ('asc','desc')
+ SELECT 1 WHERE (p_level IN (1,2) OR (p_level=0 AND p_sort IN ('address','like_count') AND NOT p_summary)) AND p_direction IN ('asc','desc')
  AND p_page BETWEEN 0 AND 500 AND p_summary IS NOT NULL
  AND p_sort IN ('address','beagu_percentile_2026','view_count','like_count','game_points','housing_price_won','september_participation_rate','promotion_designation')
  AND (p_level=2 OR (p_sort NOT IN ('housing_price_won','september_participation_rate','promotion_designation') AND coalesce(cardinality(p_designated),0)=0))
@@ -18,7 +18,7 @@ WITH permitted AS (
 ), latest_rows AS MATERIALIZED (
  SELECT e.school_id,CASE WHEN jsonb_typeof(e.display_values->'percentile')='number' THEN (e.display_values->>'percentile')::numeric END AS v
  FROM public.beagu_edited_school_rows e JOIN matched m USING(school_id)
- WHERE (p_summary OR p_sort='beagu_percentile_2026')
+ WHERE p_level IN (1,2) AND (p_summary OR p_sort='beagu_percentile_2026')
  AND e.survey_year=2026 AND e.source_tab='2026 최종 편집본' AND e.release_status='APPROVED'
  AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_civic_publication_hold h WHERE h.school_id=e.school_id AND h.active)
  AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_percentile_v13_decisions d WHERE d.id=(
@@ -33,9 +33,9 @@ WITH permitted AS (
  SELECT NOT EXISTS(SELECT 1 FROM latest_rows GROUP BY school_id HAVING count(*)>1)
  AND EXISTS(SELECT 1 FROM public.beagu_edited_school_rows WHERE survey_year=2026 AND source_tab='2026 최종 편집본' AND release_status='APPROVED') AS ok
 ), rates AS (
- SELECT f.school_id,min(f.fact_value) AS rate FROM public.beagu_school_report_official_facts f JOIN matched m USING(school_id)
+ SELECT f.school_id,min(f.fact_value) FILTER(WHERE f.fact_value BETWEEN 0 AND 100) AS rate FROM public.beagu_school_report_official_facts f JOIN matched m USING(school_id)
  WHERE p_level=2 AND (p_summary OR p_sort='september_participation_rate') AND f.fact_key='september_participation_rate'
- AND f.survey_year=2025 AND f.source_year=2023 AND f.unit='%' AND f.review_status='APPROVED' AND f.fact_value BETWEEN 0 AND 100
+ AND f.survey_year=2025 AND f.source_year=2023 AND f.unit='%' AND f.review_status='APPROVED'
  GROUP BY f.school_id HAVING count(*)=1
 ), likes AS (
  SELECT l.school_id,count(*)::numeric AS likes FROM public.beagu_school_likes_v1 l JOIN matched m USING(school_id)
