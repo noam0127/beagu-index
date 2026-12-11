@@ -5,8 +5,8 @@
   "summary": "가지런한 코트 · 학교·지역 기본카드 정렬과 좌측 4색 6px 강조 · 행정동 공시가격·학교 MBTI 병렬 · PC 추천 태그와 검색 후보창 정돈 · 기존 인증·공개 정책 유지",
   "branch": "release/central-neat-v20003-235b517",
   "baseline": {
-    "version": "v2.00.01",
-    "sha": "235b517d02703ebef90eb5e5a5d066b4d0a03b9f"
+    "version": "v2.00.02",
+    "sha": "57e05d10c07cacabbdb1a7b03fddeeaa2856078d"
   },
   "scope_type": "card-search-ui",
   "tests": [
