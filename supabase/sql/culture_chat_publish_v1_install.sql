@@ -40,8 +40,8 @@ begin
    select * into receipt from public.beagu_culture_chat_receipts_v1 where issue=p_issue;
    if not found or receipt.digest<>d or receipt.review_ref<>p_review_ref
      or r.title<>p_title or r.body<>p_body or r.source<>p_source or r.limitations<>p_limitations
-     or not ((r.status='draft' and r.revision=receipt.staged_revision and receipt.published_revision is null)
-       or (r.status='published' and r.revision=receipt.published_revision))
+     or not coalesce(((r.status='draft' and r.revision=receipt.staged_revision and receipt.published_revision is null)
+       or (r.status='published' and r.revision=receipt.published_revision)),false)
    then raise exception 'report_conflict' using errcode='23505'; end if;
    return pg_catalog.jsonb_build_object('issue',p_issue,'status',r.status,'revision',r.revision,'digest',d,'reused',true);
  end if;
