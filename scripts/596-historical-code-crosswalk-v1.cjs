@@ -19,7 +19,7 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
  !positive(current.expected_count)||!Array.isArray(current.rows)||current.rows.length!==current.expected_count)throw Error('INVALID_CURRENT_CODE_PROFILE');
  const h=new Map(),c=new Map(),ids=new Map();
  for(const row of historical.rows){
-  if(!Array.isArray(row)||row.length!==4||!code(row[0])||h.has(row[0])||!row.slice(1).every(label))throw Error('INVALID_HISTORICAL_CODE_ROW');
+  if(!Array.isArray(row)||row.length!==4||!code(row[0])||h.has(row[0])||!row.slice(1,3).every(label)||(row[3]!==null&&!label(row[3])))throw Error('INVALID_HISTORICAL_CODE_ROW');
   const [official,name,province,office]=row;
   h.set(official,{name,province,office});
  }
@@ -33,7 +33,7 @@ function auditHistoricalCodeCrosswalk({historical,current}={}){
  let matched=0;
  for(const official of h.keys())if(c.has(official)){matched++;by_rule[c.get(official).mapping_rule]++;}
  const summary=Object.freeze({historical_year:historical.year,historical_as_of:historical.as_of,historical_source_sha256:historical.source_sha256,current_profile_year:current.year,
- historical_count:h.size,current_profile_count:c.size,code_intersection:matched,historical_without_current_profile_code:h.size-matched,current_profile_without_historical_code:c.size-matched,
+ historical_count:h.size,historical_office_missing_count:[...h.values()].filter(x=>x.office===null).length,current_profile_count:c.size,code_intersection:matched,historical_without_current_profile_code:h.size-matched,current_profile_without_historical_code:c.size-matched,
  matched_by_rule:Object.freeze({...by_rule}),current_by_rule:Object.freeze({...current_by_rule}),source_authenticated:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'OFFLINE_CODE_CANDIDATES_ONLY'});
  return Object.freeze({summary,lookupCurrent(official){
   const p=c.get(official);return p?Object.freeze({...p}):null;
