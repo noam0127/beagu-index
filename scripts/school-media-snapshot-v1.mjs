@@ -17,9 +17,10 @@ export function schoolMediaSnapshot({directory,sources=[],articles=[],links=[],c
   }
   const sourceMap=new Map(), articleMap=new Map(), urlOwners=new Map(), coverageMap=new Map(), schoolLinks=new Map();
   const rejected={source:0,article:0,link:0,coverage:0};
+  const seenCoverage=new Set();
   for(const s of sources){
     if(!okId(s?.source_id)||sourceMap.has(s.source_id))throw Error("INVALID_OR_DUPLICATE_SOURCE");
-    const eligible=s.status==="approved"&&s.rights?.persist===true&&s.rights?.aggregate===true&&s.rights?.displayMetadata===true&&nonempty(s.rights?.evidence)&&date(s.rights?.verified_on)&&s.rights.verified_on<=asOf&&date(s.rights?.valid_through)&&s.rights.valid_through>=asOf&&nonempty(s.outlet)&&Array.isArray(s.hosts)&&s.hosts.length>0&&s.hosts.every(host);
+    const eligible=s.status==="approved"&&s.rights?.persist===true&&s.rights?.aggregate===true&&s.rights?.displayMetadata===true&&nonempty(s.rights?.evidence)&&date(s.rights?.verified_on)&&s.rights.verified_on<=asOf&&date(s.rights?.valid_through)&&s.rights.valid_through>=asOf&&okId(s.outlet_id)&&nonempty(s.outlet)&&Array.isArray(s.hosts)&&s.hosts.length>0&&s.hosts.every(host);
     sourceMap.set(s.source_id,eligible?s:null);
     if(!eligible)rejected.source++;
   }
@@ -31,7 +32,7 @@ export function schoolMediaSnapshot({directory,sources=[],articles=[],links=[],c
     if(!eligible){articleMap.set(a.article_id,null);rejected.article++;continue;}
     if(urlOwners.has(a.canonical_url))throw Error("DUPLICATE_CANONICAL_URL");
     urlOwners.set(a.canonical_url,a.article_id);
-    articleMap.set(a.article_id,{article_id:a.article_id,source_id:a.source_id,outlet:s.outlet,canonical_url:a.canonical_url,published_on:a.published_on,title:a.title.trim(),category:a.category,story_id:okId(a.story_id)?a.story_id:null,summary:s.rights.displaySummary===true&&a.summary_review==="approved"&&nonempty(a.summary)&&a.summary.length<=400?a.summary.trim():null});
+    articleMap.set(a.article_id,{article_id:a.article_id,source_id:a.source_id,outlet_id:s.outlet_id,outlet:s.outlet,canonical_url:a.canonical_url,published_on:a.published_on,title:a.title.trim(),category:a.category,story_id:okId(a.story_id)?a.story_id:null,summary:s.rights.displaySummary===true&&a.summary_review==="approved"&&nonempty(a.summary)&&a.summary.length<=400?a.summary.trim():null});
   }
   for(const l of links){
     const school=schools.get(l?.school_code),a=articleMap.get(l?.article_id);
@@ -40,7 +41,8 @@ export function schoolMediaSnapshot({directory,sources=[],articles=[],links=[],c
     schoolLinks.get(l.school_code).set(a.article_id,a);
   }
   for(const c of coverage){
-    if(!schools.has(c?.school_code)||coverageMap.has(c.school_code))throw Error("INVALID_OR_DUPLICATE_COVERAGE");
+    if(!schools.has(c?.school_code)||seenCoverage.has(c.school_code))throw Error("INVALID_OR_DUPLICATE_COVERAGE");
+    seenCoverage.add(c.school_code);
     const eligible=["partial","checked"].includes(c.state)&&date(c.start)&&date(c.end)&&date(c.checked_on)&&c.start<=c.end&&c.end<=c.checked_on&&c.checked_on<=asOf&&Array.isArray(c.source_ids)&&c.source_ids.length>0&&c.source_ids.every(id=>!!sourceMap.get(id))&&nonempty(c.audit_evidence);
     if(eligible)coverageMap.set(c.school_code,{state:c.state,start:c.start,end:c.end,checked_on:c.checked_on,source_ids:[...new Set(c.source_ids)].sort()});
     else rejected.coverage++;
@@ -49,10 +51,10 @@ export function schoolMediaSnapshot({directory,sources=[],articles=[],links=[],c
   for(const id of [...schools.keys()].sort()){
     const found=[...(schoolLinks.get(id)?.values()||[])].sort((a,b)=>b.published_on.localeCompare(a.published_on)||a.article_id.localeCompare(b.article_id));
     const c=coverageMap.get(id);
-    const count=found.length||c?.state==="checked"?found.length:null;
+    const count=(found.length>0||c?.state==="checked")?found.length:null;
     const years=Object.create(null);
     for(const a of found){const y=a.published_on.slice(0,4);years[y]=(years[y]||0)+1;}
-    summaries[id]={coverage_state:c?.state||(found.length?"partial":"unsearched"),coverage:c||null,verified_article_count:count,distinct_story_count:count===null||found.some(a=>!a.story_id)?null:new Set(found.map(a=>a.story_id)).size,verified_outlet_count:count===null?null:new Set(found.map(a=>a.source_id)).size,year_counts:years,latest_published_date:found[0]?.published_on||null};
+    summaries[id]={coverage_state:c?.state||(found.length?"partial":"unsearched"),coverage:c||null,verified_article_count:count,distinct_story_count:count===null||found.some(a=>!a.story_id)?null:new Set(found.map(a=>a.story_id)).size,verified_outlet_count:count===null?null:new Set(found.map(a=>a.outlet_id)).size,year_counts:years,latest_published_date:found[0]?.published_on||null};
     if(found.length)details[id]=found.map(({story_id,...a})=>a);
   }
   return {schema_version:1,as_of:asOf,school_count:schools.size,summaries,details,rejected};
