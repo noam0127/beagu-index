@@ -65,3 +65,25 @@ for(const id of ["AW2","AW4","AW3"]){
 for(const patch of [{resourceBasis:"organization-headcount"},{resourceBasis:"budget-conversion"},{resourceBasis:undefined},{eligibleServiceScopeVerified:false},{eligibleServiceScopeVerified:undefined}]){
  assert.equal(audit([pool,{...second,...patch}]).status,"withheld");assert.equal(audit([pool,{...second,...patch}]).value,null);
 }
+
+
+// AW24–25: historical fiscal stages and cross-role deliberation are contextual, not actual school resources.
+for(const region of ["서울","부산","경기","재외한국학교"]){
+ const plan=buildAdminWorkPlan({id:"SYNTHETIC",region});
+ const entries=adminSchoolEntries(plan);
+ for(const ref of ["AW24","AW25"]){
+  assert.equal(plan.sourceRefs.includes(ref),region==="서울");
+  assert.equal(entries[0].sourceRefs.includes(ref),region==="서울");
+ }
+ assert.equal(entries[0].text.includes("상설협의체"),region==="서울");
+ assert.ok(plan.actualCost===null&&plan.capacityAudit.value===null&&plan.metrics.every(m=>m.observedValue===null));
+}
+for(const id of ["AW4","AW2","AW3"]){
+ const summary={schools:1,adminWorkCoverage:{regional:1,nationalOnly:0,overseas:0,regionalBySource:{[id]:1},actualHoursSaved:null,actualTransfers:null,actualCost:null}};
+ const entries=adminUpperEntries(summary);
+ for(const ref of ["AW24","AW25"]){
+  assert.equal(entries[0].sourceRefs.includes(ref),id==="AW4");
+  assert.equal(entries[1].sourceRefs.includes(ref),id==="AW4");
+ }
+ assert.equal(entries[1].text.includes("원인행위액"),id==="AW4");
+}
