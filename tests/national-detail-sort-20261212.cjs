@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {aggregateSortRows,AGGREGATE_SORTS}=require('../js/region-personal-feed-v1.js');
+const {aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,validateNationalRank}=require('../js/region-personal-feed-v1.js');
 const schools=[{id:'A000001',name:'가초',region:'서울',office:'A'},{id:'A000002',name:'나초',region:'부산',office:'B'},{id:'A000003',name:'다초',region:'서울',office:'C'}];
 const basics=new Map([['A000001',{student_count:0,teacher_total:2}],['A000002',{student_count:30,teacher_total:5}]]);
 const history=new Map([['A000001',{percentiles:[20,30,40]}],['A000002',{percentiles:[40,null,80]}]]);
@@ -13,3 +13,13 @@ assert.equal(aggregateSortRows(schools,basics,history,1,'student_count','desc').
 assert.equal(aggregateSortRows(schools,basics,history,0,'history','desc').def[0],'school_name');
 assert.equal(AGGREGATE_SORTS.length,10);
 console.log('national detail sort fixtures passed');
+
+assert.equal(NATIONAL_REMOTE_SORTS.length,8);
+assert.equal(NATIONAL_REMOTE_SORTS.filter(d=>d[2]===0).length,2);
+const sample={total:1,valid:1,page:0,schools:[{id:'A000001',name:'가초',region:'서울',office:'A',value:0}]};
+const likes=NATIONAL_REMOTE_SORTS.find(d=>d[0]==='like_count');
+assert.equal(validateNationalRank(sample,likes,0).rows[0].value,0);
+assert.throws(()=>validateNationalRank({...sample,page:1},likes,0));
+assert.throws(()=>validateNationalRank({...sample,schools:[{...sample.schools[0],region:'재외한국학교'}]},likes,0));
+assert.throws(()=>validateNationalRank({...sample,schools:[{...sample.schools[0],value:-1}]},likes,0));
+assert.throws(()=>validateNationalRank({...sample,valid:2},likes,0));
