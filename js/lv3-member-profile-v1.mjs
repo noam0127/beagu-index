@@ -13,7 +13,7 @@ export function normalizeCatalog(record,status){
  const c=record.catalog;if(!object(c)||c.version!==status.catalog_version||!exact(c.values,FIELDS.filter(x=>x!=="support_office"))||!object(c.officesByRegion))return null;
  const validList=a=>Array.isArray(a)&&a.length<=100&&a.every(label)&&new Set(a).size===a.length;
  if(!Object.values(c.values).every(validList)||!c.values.region.length||!exact(c.officesByRegion,c.values.region)||!Object.values(c.officesByRegion).every(validList))return null;
- return {version:c.version,values:Object.fromEntries(Object.entries(c.values).map(([k,v])=>[k,v.slice()])),officesByRegion:Object.fromEntries(Object.entries(c.officesByRegion).map(([k,v])=>[k,v.slice()]))};
+ return {version:c.version,consentVersion:record.consent_version,values:Object.fromEntries(Object.entries(c.values).map(([k,v])=>[k,v.slice()])),officesByRegion:Object.fromEntries(Object.entries(c.officesByRegion).map(([k,v])=>[k,v.slice()]))};
 }
 export function optionsFor(c,p,k){
  if(!FIELDS.includes(k))return [];
@@ -30,11 +30,11 @@ export function selectInterest(c,p,k,value){
  return next;
 }
 export function buildSave(status,c,p,consent,method="manual",offered=null){
- if(status.eligible!==true||!UUID.test(status.revision||"")||!VERSION.test(status.consent_version||"")||status.catalog_version!==c.version||consent!==true||!validProfile(c,p)||FIELDS.every(k=>p[k]===null))return null;
+ if(status.eligible!==true||!UUID.test(status.revision||"")||!VERSION.test(status.consent_version||"")||status.catalog_version!==c.version||status.consent_version!==c.consentVersion||consent!==true||!validProfile(c,p)||FIELDS.every(k=>p[k]===null))return null;
  if(method!=="manual"&&(method!=="confirmed_prediction"||!validProfile(c,offered)||FIELDS.some(k=>offered[k]!==p[k])))return null;
  return {action:"save",revision:status.revision,input:{schema_version:1,catalog_version:c.version,consent_version:status.consent_version,consent:true,selection_method:method,profile:Object.fromEntries(FIELDS.map(k=>[k,p[k]]))}};
 }
-export function createLv3ProfileController({request,loadCatalog,getAuthEpoch}){
+export function createLv3ProfileController({request,loadCatalog=async()=>request({action:'catalog'}),getAuthEpoch}){
  if(![request,loadCatalog,getAuthEpoch].every(f=>typeof f==="function"))throw TypeError("INVALID_ADAPTER");
  let generation=0,epoch=null,status=null,catalog=null,profile=emptyProfile(),offer=null,method="manual",consent=false,phase="hidden",message="";
  const subscribers=new Set();
@@ -45,12 +45,12 @@ export function createLv3ProfileController({request,loadCatalog,getAuthEpoch}){
  const fail=()=>{clear();phase="error";message="정보를 확인하지 못했습니다. 다시 확인해 주세요.";notify();};
  const invalidate=()=>{generation++;epoch=null;clear();phase="hidden";message="";notify();};
  function adopt(s,c){
-  if(!object(s)||s.eligible!==true||typeof s.lv3!=="boolean"||!UUID.test(s.revision||"")||!VERSION.test(s.catalog_version||"")||!VERSION.test(s.consent_version||"")||s.catalog_version!==c.version)return false;
+  if(!object(s)||s.eligible!==true||typeof s.lv3!=="boolean"||!UUID.test(s.revision||"")||!VERSION.test(s.catalog_version||"")||!VERSION.test(s.consent_version||"")||s.catalog_version!==c.version||s.consent_version!==c.consentVersion)return false;
   if(s.lv3&&(!validProfile(c,s.profile)||FIELDS.every(k=>s.profile[k]===null)))return false;
   if(!s.lv3&&s.profile!==null)return false;
   status={eligible:true,lv3:s.lv3,revision:s.revision,catalog_version:s.catalog_version,consent_version:s.consent_version};
   catalog=c;profile=s.lv3?{...s.profile}:emptyProfile();offer=null;consent=false;method="manual";phase=s.lv3?"active":"edit";
-  message=s.lv3?"저장된 관심 유형입니다.":"추천 예측이 아직 확인되지 않았습니다. 직접 선택할 수 있습니다.";
+  message=s.lv3?"저장된 관심 유형입니다. 맞춤 피드 실제 적용 여부는 아직 확인되지 않았습니다.":s.needs_review===true?"분류 또는 동의 기준이 변경되었습니다. 관심 유형을 다시 선택하고 동의해 주세요.":"추천 예측이 아직 확인되지 않았습니다. 직접 선택할 수 있습니다.";
   return true;
  }
  async function refresh(){
