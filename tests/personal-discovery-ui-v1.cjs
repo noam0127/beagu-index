@@ -4,7 +4,7 @@ async function run(coreSource,uiSource,mbtiSource){
  let count=0;const check=(v,label)=>{if(!v)throw Error(label);count++;};
  class Element{constructor(tag='div'){this.tagName=tag;this.classList={add:()=>{}};this.children=[];this.parent=null;this.dataset={};this.hidden=false;this.textContent='';this.events={};this.attrs={};this.value='';this.options=[];this.disabled=false;}append(...c){for(const n of c){n.parent=this;this.children.push(n);}}replaceChildren(...c){for(const n of this.children)n.parent=null;this.children=[];this.append(...c);}contains(n){return this===n||this.children.some(c=>c.contains(n));}querySelectorAll(s){return this.children.flatMap(c=>[...(c.selector===s?[c]:[]),...c.querySelectorAll(s)]);}setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,fn){(this.events[k]??=[]).push(fn);}emit(k,e={}){for(const fn of this.events[k]||[])fn({target:this,...e});}click(){this.emit('click',{isTrusted:false});}dispatchEvent(e){this.emit(e.type,e);return true;}querySelector(s){return this.lookup?.[s]||this.querySelectorAll(s)[0]||null;}before(n){if(this.parent){const p=this.parent;n.parent=p;p.children.splice(p.children.indexOf(this),0,n);}}replaceWith(n){if(this.parent){const p=this.parent;n.parent=p;p.children.splice(p.children.indexOf(this),1,n);this.parent=null;}}closest(){return null;}scrollIntoView(){}}
  class Controller{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;}}
- async function fixture(mode='school',{initialTier=0,failDirectory=false,deny=false,deferProtected=false,denyBatch=false,changeEdition=false,deferBatch=false,invalidValue=false,home=true}={}){
+ async function fixture(mode='school',{initialTier=0,failDirectory=false,deny=false,deferProtected=false,denyBatch=false,changeEdition=false,deferBatch=false,invalidValue=false,home=true,contextMode='ready'}={}){
   const root=new Element('window'),doc=new Element('document'),host=new Element('section');doc.documentElement={dataset:{}};doc.hidden=false;host.dataset.feedMode=mode;if(home)host.dataset.feedHideName='true';
   const keys=['grid','status','intro','more','sentinel','filters','pause','clear'];host.lookup=Object.fromEntries(keys.map(k=>['[data-feed-'+k+']',new Element(k)]));if(home&&mode==='school')host.lookup['[data-feed-filters]'].dataset.detailRail='feed';
   let railMounts=0,railSyncs=0;root.BeaguDetailRails={mount(){railMounts++;},sync(){railSyncs++;}};
@@ -20,7 +20,7 @@ async function run(coreSource,uiSource,mbtiSource){
   const basic=new Map(rows.map((r,i)=>[r[0],{student_count:i+20,teacher_total:5,male_teacher_ratio:40,second_grade_teacher_ratio:20}]));
   root.BeaguPublicSchoolBasics2026={index:async()=>basic,render:()=>{}};root.BeaguPublic={buildIndex:()=>new Map(rows.map(r=>[r[0],{percentiles:[10,20,30]}])),values:r=>r?.percentiles||[null,null,null]};
   let factoryCalls=0,publicCardValues=[],mbtiPaints=[],publicBatchSizes=[],historyPaints=0;
-  root.BeaguSchoolSearchCard={percentiles:opts=>{publicCardValues.push(opts);const p=new Element('section');p.selector='.percentile-panel';p.opts=opts;return p;},createCard:(school,opts)=>{factoryCalls++;const card=new Element('article'),heading=new Element('div'),open=new Element('a'),slot=new Element('div'),label=new Element('strong');card.dataset.schoolId=school.school_id;card.dataset.accessLevel=String(opts.level);slot.selector='.glory-mbti-slot';label.selector='.beagu-mbti-text';label.textContent='확인 중';slot.append(label);open.href='school-report.html?school_id='+school.school_id;heading.append(open);card.append(heading,opts.percentile,slot);card.emit=(kind,e={})=>{if(kind==='click'&&e.isTrusted){open.emit('click',{isTrusted:false,activation:e});}};return {card,open};},activationEvent:(_open,e)=>e.activation||e,prependSchoolContext:()=>{},updateRecordedYears:()=>{}};
+  root.BeaguSchoolSearchCard={percentiles:opts=>{publicCardValues.push(opts);const p=new Element('section');p.selector='.percentile-panel';p.opts=opts;return p;},createCard:(school,opts)=>{factoryCalls++;const card=new Element('article'),heading=new Element('div'),open=new Element('a'),slot=new Element('div'),label=new Element('strong');card.dataset.schoolId=school.school_id;card.dataset.accessLevel=String(opts.level);slot.selector='.glory-mbti-slot';label.selector='.beagu-mbti-text';label.textContent='확인 중';slot.append(label);open.href='school-report.html?school_id='+school.school_id;heading.append(open);card.append(heading,opts.percentile,slot);if(opts.level===2){card.lookup={};for(const selector of ['[data-fact-key="housing_price_won"] .glory-fact-value','.beagu-promotion-meta .glory-context-value','[data-beagu-september-participation] .glory-context-value']){const field=new Element('strong');field.textContent='확인 중';card.lookup[selector]=field;card.append(field);}}card.emit=(kind,e={})=>{if(kind==='click'&&e.isTrusted){open.emit('click',{isTrusted:false,activation:e});}};return {card,open};},formatHousingPrice:n=>n.toLocaleString('ko-KR')+'원',activationEvent:(_open,e)=>e.activation||e,prependSchoolContext:()=>{},updateRecordedYears:()=>{}};
   root.BeaguHonorUI={readPublicHistory:async()=>({schoolIdsByYear:{2023:[id(1)],2024:[],2025:[id(2)]}}),historicalCard:()=>{historyPaints++;}};
   for(const name of ['BeaguSchoolLikes','BeaguSchoolViewCounts','BeaguSchoolGamePoints'])root[name]={refreshCards:async scope=>{publicBatchSizes.push(scope.querySelectorAll('.percentile-panel').length);}};
   const parser={exports:{}};new Function('module',mbtiSource)(parser);root.BeaguRegisteredMBTI=parser.exports;
@@ -37,10 +37,18 @@ async function run(coreSource,uiSource,mbtiSource){
    if(url.startsWith('data/public-lv0'))return response({});
    const body=JSON.parse(opt.body);
    if(body.action==='percentiles'||body.action==='batch'){
-    batchCalls.push({action:body.action,ids:body.schoolIds,level:body.viewLevel});
+    batchCalls.push({action:body.action,ids:body.schoolIds,level:body.viewLevel,housingSchoolIds:body.housingSchoolIds,includeSeptemberParticipation2023:body.includeSeptemberParticipation2023});
     if(denyBatch&&body.action==='percentiles')return {ok:false,status:403};
     if(deferBatch&&body.action==='percentiles'&&!holdBatch)await new Promise(r=>{holdBatch=r});
-    if(body.action==='percentiles')return response({values:Object.fromEntries([...body.schoolIds.map((s,i)=>[s,i===0?0:invalidValue?101:60]),['9999999',99]])});
+    if(body.action==='percentiles'){
+     const data={values:Object.fromEntries([...body.schoolIds.map((s,i)=>[s,i===0?0:invalidValue?101:60]),['9999999',99]])};
+     if(body.viewLevel===2&&body.includeSeptemberParticipation2023===true&&Array.isArray(body.housingSchoolIds)){
+      const [first,second]=body.schoolIds;
+      if(contextMode==='unavailable')Object.assign(data,{housingPricesStatus:'UNAVAILABLE',housingPrices:{[first]:123000000},septemberParticipationStatus:'UNAVAILABLE',septemberParticipationRate2023:{[first]:0}});
+      else Object.assign(data,{housingPricesStatus:'OK',septemberParticipationStatus:'OK',housingPrices:contextMode==='missing'?{}:{[first]:contextMode==='invalid'?'123000000':123000000,[second]:null,'9999999':777777777},remoteSchoolDesignations2026:contextMode==='missing'?{}:{[first]:contextMode==='invalid'?'unexpected':'벽지'},septemberParticipationRate2023:contextMode==='missing'?{}:{[first]:contextMode==='invalid'?101:0,[second]:42.5,'9999999':99}});
+     }
+     return response(data);
+    }
     const edition=changeEdition?'2026:2:38':'2026:1:37';
     return response({status:'ready',level:2,edition,values:Object.fromEntries(body.schoolIds.map(s=>[s,{status:'published',schoolId:s,year:2026,edition,type:'ENFJ'}]))});
    }
@@ -71,6 +79,17 @@ async function run(coreSource,uiSource,mbtiSource){
  f=await fixture('school',{initialTier:2,changeEdition:true});check(f.mbtiPaints().length===0&&f.el('grid').children.every(c=>c.dataset.accessLevel==='0'),'changed MBTI edition discards old ranking and card results');
  f=await fixture('school',{initialTier:2,deferBatch:true});check(f.batchCalls().length===1,'delayed first protected batch');f.local.delete('beagu-level-session-v1');f.root.emit('storage',{key:'beagu-level-session-v1'});await f.drain();f.resolveBatch();await f.drain();
  check(f.el('grid').children.every(c=>c.dataset.accessLevel==='0')&&f.mbtiPaints().length===0,'late batch after logout cannot paint');
+ const facts=c=>['[data-fact-key="housing_price_won"] .glory-fact-value','.beagu-promotion-meta .glory-context-value','[data-beagu-september-participation] .glory-context-value'].map(s=>c.querySelector(s)?.textContent);
+ f=await fixture('school',{initialTier:2});
+ const req=f.batchCalls()[0];
+ check(req.housingSchoolIds.length===12&&JSON.stringify(req.housingSchoolIds)===JSON.stringify(req.ids)&&req.includeSeptemberParticipation2023===true,'Lv2 requests existing bounded context in same batch');
+ check(JSON.stringify(facts(f.el('grid').children[0]))===JSON.stringify(['123,000,000원','벽지지역','0%']),'verified actual housing designation and zero participation');
+ check(JSON.stringify(facts(f.el('grid').children[1]))===JSON.stringify(['자료 없음','자료 미확인','42.5%']),'missing designation and null price do not become zero');
+ f=await fixture('school',{initialTier:2,contextMode:'missing'});check(facts(f.el('grid').children[0]).every(v=>v==='자료 미확인'),'successful missing map entries distinguished');
+ f=await fixture('school',{initialTier:2,contextMode:'unavailable'});check(facts(f.el('grid').children[0]).every(v=>v==='조회 실패'),'failed responses do not expose supplied values');
+ f=await fixture('school',{initialTier:2,contextMode:'invalid'});check(JSON.stringify(facts(f.el('grid').children[0]))===JSON.stringify(['자료 없음','자료 미확인','자료 없음']),'invalid values rejected');
+ f=await fixture('school',{initialTier:1});check(f.batchCalls().every(b=>b.housingSchoolIds===undefined&&b.includeSeptemberParticipation2023===undefined),'Lv1 sends no Lv2 context keys');check(facts(f.el('grid').children[0]).every(v=>v===undefined),'Lv1 paints no context');
+ f=await fixture('school',{initialTier:2,deferBatch:true});f.local.delete('beagu-level-session-v1');f.root.emit('storage',{key:'beagu-level-session-v1'});await f.drain();f.resolveBatch();await f.drain();check(f.el('grid').children.every(c=>c.dataset.accessLevel==='0'&&facts(c).every(v=>v===undefined)),'late reference facts after logout not painted');
  f=await fixture('region');check(f.factoryCalls()===0&&f.apiCount()===0&&f.el('grid').children.length===0,'school module does not initialize region feed');
  return count;
 }

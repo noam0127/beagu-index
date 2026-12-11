@@ -5586,6 +5586,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 250,
+      "version": "v2.00.07",
+      "name": "한눈에 읽는 기본정보",
+      "scope": "한눈에 읽는 기본정보 · Lv.2 홈 기본카드 행정동 공시가격·승진 가산점·0904 참여율 실제 승인값 표시 · 학교 MBTI 병렬 · 고요한 첫 화면·기존 일괄 요청·인증 철회·권한 보존",
+      "scope_type": "card-search-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-card-facts-v20007-c79ee90",
+      "baseline_sha": "c79ee90e210511b681fb1f3b6f3fdc7468582246",
+      "dependencies": [
+        "v2.00.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
