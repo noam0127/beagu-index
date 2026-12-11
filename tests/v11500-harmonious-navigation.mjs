@@ -235,3 +235,15 @@ assert.match(panelSource,/historyJump\.hidden=false/);
 assert.match(panelSource,/if\(link\.hash==='#reportHistory'&&state\.tier===0\)\{\s*event\.preventDefault\(\);\s*historyUnlockPending=true;\s*void chooseTier\(1\)/);
 assert.match(panelSource,/overview\.hidden=anonymous;latest\.hidden=anonymous;body\.hidden=anonymous/);
 assert.doesNotMatch(panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf(panelSource.includes("for(const level of [0,1,2])$('tier'")?"for(const level of [0,1,2])$('tier'":"for(const level of [0,1])")),/scrollIntoView|history\.replaceState/);
+
+
+ // Lv3 preview is informational only. Existing verified tiers and their rotary picker remain unchanged.
+ {
+  const html=read('levels.html'),agent=JSON.parse(read('agents/levels.json')),markdown=read('agents/levels.md');
+  const preview=html.match(/<section class="beagu-level-guide-flow" data-guide-planned="3"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(preview,'standalone Lv3 preview');
+  assert.deepEqual([...html.matchAll(/<article class="beagu-level-guide-card" data-tier="([0-9]+)"/g)].map(m=>m[1]),['0','1','2']);
+  assert.match(preview,/LEVEL 3 · 개발 중/);assert.match(preview,/현재 열람 권한은 Lv\.0~2 그대로/);
+  assert.doesNotMatch(preview,/<(?:a|button|input|form)\b|\bdata-tier=/);
+  for(const label of ['LEVEL 3 · 개발 중','관심 프로필','기습설문','제공 시점은 확정되지 않았습니다']){assert.ok(agent.content.includes(label));assert.ok(markdown.includes(label));}
+ }
