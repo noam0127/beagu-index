@@ -5540,6 +5540,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 248,
+      "version": "v2.00.04",
+      "name": "독립적으로 발행하는 코트",
+      "scope": "독립적으로 발행하는 코트 · ChatGPT 검증 원고 독립 발행 · 메뉴 비노출 및 검색용 공개 읽기 · 신규 글 조회·공감 집계 · 기존 콘텐츠와 권한 보호 유지",
+      "scope_type": "culture-chat-cms",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-culture-cms-v20004-57e05d1",
+      "baseline_sha": "57e05d10c07cacabbdb1a7b03fddeeaa2856078d",
+      "dependencies": [
+        "v2.00.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

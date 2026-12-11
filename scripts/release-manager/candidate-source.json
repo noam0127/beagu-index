@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.02",
-  "name": "스스로 움직이는 코트",
-  "summary": "스스로 움직이는 코트 · 승인된 작업의 관리자 화면 즉시 실행 진단 · GitHub 인증·권한·요청 실패 구분 · 기존 MFA·정확 SHA·OIDC·권한 보호 유지",
-  "branch": "release/central-dispatch-v20002-235b517",
+  "version": "v2.00.04",
+  "name": "독립적으로 발행하는 코트",
+  "summary": "독립적으로 발행하는 코트 · ChatGPT 검증 원고 독립 발행 · 메뉴 비노출 및 검색용 공개 읽기 · 신규 글 조회·공감 집계 · 기존 콘텐츠와 권한 보호 유지",
+  "branch": "release/central-culture-cms-v20004-57e05d1",
   "baseline": {
-    "version": "v2.00.01",
-    "sha": "235b517d02703ebef90eb5e5a5d066b4d0a03b9f"
+    "version": "v2.00.02",
+    "sha": "57e05d10c07cacabbdb1a7b03fddeeaa2856078d"
   },
-  "scope_type": "admin-release-dispatch",
+  "scope_type": "culture-chat-cms",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
