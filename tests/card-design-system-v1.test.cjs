@@ -170,4 +170,41 @@ check(A.outcomesMarkup(out).includes('응답 수·응답 비율·평균은 제�
 check(report.includes('clearReportEnhancements();')&&report.includes("analysis?.allowed(reportAnalysisContext(),2)"),'existing report permission and clear wiring');
 check(report.includes("domainCertified:year===2025&&metric.group===window.BeaguCardReportAnalysis?.DOMAIN_GROUP"),'exact server provenance retained');
 check(report.includes('id="reportOutcomes"')&&report.includes('renderReportOutcomes();'),'outcome mounted');
+// Phase 5: real public data-layer contract with synthetic inputs.
+{
+const drillModule={exports:{}},compareModule={exports:{}};
+new Function('module',read('js/public-metric-drilldown-v1.js'))(drillModule);
+new Function('module',read('js/public-metric-compare-v1.js'))(compareModule);
+const makeIndex=drillModule.exports,compare=compareModule.exports;
+const prov='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
+const ids=prov.map((_,i)=>'A'+String(i+1).padStart(6,'0'));
+const directory={schema_version:2,source:'public.schools',generated_at:'2026-12-01T00:00:00Z',rows:prov.map((p,i)=>[ids[i],p+' 학교',p,p+'교육지원청','공립'])};
+directory.rows.push(['A000018','부산 추가','부산','부산교육지원청','공립'],['A000019','재외 학교','재외한국학교',null,'공립'],['A000020','부산 결측','부산','부산교육지원청','공립']);directory.count=directory.rows.length;
+const basics={version:'schoolinfo-2026-certified-v1',source_year:2026,columns:['school_id','student_count','certified_teacher_total','certified_male_count','second_grade_count'],rows:ids.map((id,i)=>[id,i*10,10,i%2,0])};
+basics.rows.push(['A000018',300,10,0,2],['A000019',10000,10,1,1]);
+const history={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],rows:[]};
+const ix=makeIndex(directory,basics,history);
+const c=compare.comparisonOverview(ix,ids[1],'student_count',2026);
+check(c.rows.map(r=>r.scope).join(',')==='school,office,province,national','four verified scopes in order');
+check(c.rows[0].mean===10,'selected school exact');
+check(c.rows[1].mean===155&&c.rows[1].valid===2&&c.rows[1].total===3,'office missing excluded');
+check(c.rows[2].mean===155&&c.rows[2].total===3,'province same source');
+check(c.rows[3].valid===18&&c.rows[3].total===19,'domestic only excludes overseas');
+check(Math.abs(c.rows[3].mean-(1660/18))<1e-10,'school-weighted domestic average not province-weighted');
+check(ix.list({metric:'student_count',year:2026,level:'province'}).total===20,'legacy directory scope preserved');
+check(compare.comparisonOverview(ix,ids[0],'student_count',2026).rows[0].mean===0,'true zero preserved');
+check(compare.comparisonOverview(ix,'A000020','student_count',2026).rows[0].mean===null,'school missing not zero');
+check(compare.comparisonOverview(ix,'A000019','student_count',2026)===null,'overseas not falsely nested');
+check(compare.comparisonOverview(ix,ids[0],'student_count',2025)===null,'past geography not inferred');
+check(compare.comparisonOverview(ix,ids[0],'beagu_percentile',2026)===null,'no unauthorized survey scope');
+check(compare.comparisonOverview(ix,ids[0],'housing_price_won',2026)===null,'protected metric rejected');
+check(compare.comparisonOverview(ix,'INVALID','student_count',2026)===null,'invalid school code');
+check(compare.comparisonOverview(ix,ids[0],'second_grade_teacher_ratio',2026).rows[0].mean===0,'zero ratio');
+check(compare.comparisonOverview(ix,ids[1],'student_count',2026)===c,'memoized in-memory overview');
+const truncated={...ix,list:args=>{const data=ix.list(args);return args.level==='province'?{...data,rows:data.rows.filter(r=>r.key!=='제주')}:data;}};
+check(compare.comparisonOverview(truncated,ids[0],'student_count',2026)===null,'incomplete domestic province roster fail closed');
+const wrong={...ix,list:args=>({...ix.list(args),metric_source_year:2025})};
+check(compare.comparisonOverview(wrong,ids[0],'student_count',2026)===null,'source-year mismatch fail closed');
+check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'shared comparison renderer linked');
+}
 console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
