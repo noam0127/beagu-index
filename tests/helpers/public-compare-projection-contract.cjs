@@ -7,7 +7,7 @@ const createMetrics=require('../../js/public-metric-drilldown-v1.js');
 const createOffice=require('../../js/public-office-jurisdiction-v1.js');
 const ADDRESS='data/public-school-address-groups-v1.json';
 const OFFICE='data/public-office-jurisdiction-pilot-v1.json';
-const pins=Object.freeze({[ADDRESS]:'97e3e87f0b70d29abc48e3f622cfe295ee03f0c9',[OFFICE]:'bec4275cddf85b6b0652dcddfa40565bc0fc7f6a'});
+const pins=Object.freeze({[ADDRESS]:'97e3e87f0b70d29abc48e3f622cfe295ee03f0c9',[OFFICE]:'c5f03b23d0dc6173c141d079d10def23f5a44a15'});
 function blobHash(s){return createHash('sha1').update('blob '+Buffer.byteLength(s,'utf8')+'\0','utf8').update(s,'utf8').digest('hex');}
 function reviewPublicCompareProjections(read,changed){
  const selected=[ADDRESS,OFFICE].filter(p=>changed.includes(p));
@@ -23,10 +23,12 @@ function reviewPublicCompareProjections(read,changed){
  const a=data[ADDRESS],o=data[OFFICE],directory=JSON.parse(read('data/public-compare-school-directory-v1.json')),basics=JSON.parse(read('data/public-school-basics-2026-v1.json')),history=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
  assert.equal(a.scope,'PILOT_PARTIAL');assert.equal(o.scope,'PILOT_PARTIAL');
  assert.equal(a.groups.length,230);assert.equal(a.coverage.length,16);
- assert.equal(o.terms.length,132);assert.equal(o.observations.length,62);assert.equal(o.seat_scopes.length,48);
+ assert.equal(o.terms.length,132);assert.equal(o.observations.length,63);assert.equal(o.seat_scopes.length,48);
  assert.equal(o.affiliations.length,0,'no verified party source in this pilot');
  assert.equal(o.boundaries.length,0,'no verified legal electoral mapping in this pilot');
  const index=createMetrics(directory,basics,history,a),office=createOffice(o,index);
+ assert.equal(office.observationsForSchool('7832070',2025).filter(x=>x.id==='nec-2025-12-23-chair').length,1);
+ assert.equal(office.observationsForSchool('7832070',2026).filter(x=>x.id==='nec-2025-12-23-chair').length,0);
  const nationwide=index.list({metric:'student_count',year:2026,kind:'admin',level:'province'});
  assert.equal(nationwide.address_mapped,6330);assert.equal(nationwide.address_excluded,39);
  assert.equal(index.school('7832070').district,'강릉시');
