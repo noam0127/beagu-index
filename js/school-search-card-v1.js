@@ -162,12 +162,12 @@
   if(viewerTier===2&&historical)section.append(el('p','glory-fallback-note','2026 배구지수 · '+labelFor(status2026,true)));
   return section;
  }
- function updateRecordedYears(card,years,level=Number(card.dataset.accessLevel)){
+ function updateRecordedYears(card,years,level=card.dataset.accessLevel){
   const footer=card.querySelector('.glory-record-years');
   if(!footer)return;
   if(Array.isArray(years))footer.dataset.knownYears=years.join(',');
   const merged=[...new Set(((footer.dataset.knownYears||'')+','+(card.querySelector('.percentile-panel')?.dataset.publishedYears||'')).split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)))].sort();
-  const mayShow2026=[1,2].includes(level);
+  const mayShow2026=[1,2,'1','2'].includes(level);
   const visible=merged.filter(year=>year!=='2026'||mayShow2026);
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
