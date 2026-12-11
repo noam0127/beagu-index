@@ -1,0 +1,5509 @@
+{
+  "schema": 1,
+  "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+  "source_blobs": {
+    "school-report.html": "f0cbe8ff791f19c841b1296808aa17b3d7a09103",
+    "js/2026-questionnaire-options-v1.2.js": "50b490d8cb8ee758ae09825210dd2a23075804ea",
+    "supabase/functions/beagu-level-api/index.ts": "e6903222240f84dbb5a002251cbd8c83963019ba",
+    "js/school-facilities-v11126.js": "bcf4b7afc3c905e5ac614b023def30b027f15bee"
+  },
+  "coverage": "PARTIAL_STATIC_UI_AND_APPROVED_FACT_KEY_AND_DYNAMIC_DEFINITION_AUDIT",
+  "notes": [
+    "실제 운영 HTML의 문항 목록 및 2026 행렬 하위행, 서버 공식 수치 및 2025 승인 영역 키를 확인. 학교별 승인 응답값·응답 수·비율은 저장하지 않음.",
+    "연도는 상세페이지 설문연도이며 source_year는 별개. 상단 참고카드는 2026 UI 점검 행으로만 기록. 미확인 동적 legacy/metric catalog, 시설 파생 표시, 기타 탭/통계는 후속 인벤토리 필요.",
+    "현재 승인 백분위는 기존 표시 그대로 보존하되, 과거 연도 관할 및 소규모 보호 검증 전 신규 비교 목록을 열지 않음. 문항 대표 보기·선택 위치를 점수/비율로 간주하지 않음.",
+    "새 보호지표는 서명 서버의 권한·철회·캐시·소수학교/차분 역산 검증 전 전부 차단. 정적 파일에 보호 수치 금지.",
+    "27차: 검증된 VI 13개 0~100점 카탈로그 정의는 실제 승인 수치가 아님(검토통과 release_metrics 행 0). 2023/24 legacy 승인 요약의 실제 메타데이터는 식별 문자열 6종이며 수치화 금지. 별도 Lv2 편집본 화면 허용 키와 시설 O/X 투영을 추가 점검; 편집본의 실제 응답·원천·단위는 미검증. 2026 Q49 만족도·근무 지속 의향의 학교별 표시는 대표 선택지이므로 수치/비율로 환산하지 않음."
+  ],
+  "records": [
+    {
+      "year": 2023,
+      "id": "beagu_percentile",
+      "label": "배구지수 백분위",
+      "kind": "numeric",
+      "level": 0,
+      "status": "BLOCKED_HISTORICAL_SCOPE",
+      "reason": "기존 승인 Lv0 값은 존재하나 해당 연도 관할 및 소규모 보호 검증 전 목록 미연결",
+      "scope_status": {
+        "national": "BLOCKED_HISTORICAL_SCOPE",
+        "province": "BLOCKED_HISTORICAL_SCOPE",
+        "office": "BLOCKED_HISTORICAL_SCOPE",
+        "school": "BLOCKED_HISTORICAL_SCOPE"
+      },
+      "unit": "백분위",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-lv0-percentiles-v1.2.json"
+    },
+    {
+      "year": 2023,
+      "id": "question_count",
+      "label": "조사 문항 수",
+      "kind": "metadata",
+      "level": 0,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "설문 설계 수치이며 학교별 관측값 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "approved_question_count",
+      "label": "학교별 공개 문항 수",
+      "kind": "metadata",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "문항 공개 상태로부터 보호 정보 역산 방지 검토 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "Q01",
+      "label": "교직원 배구 활동",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "친목·조직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q04",
+      "label": "친목회 운영",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "친목·조직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q06",
+      "label": "성별·나이별 비공식업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "친목·조직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q12",
+      "label": "교직원 갈등",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "친목·조직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q02",
+      "label": "방학 중 담임교사 근무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q03",
+      "label": "조퇴 시 관리자 구두보고",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q05",
+      "label": "다과·간식비 교사 부담",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q07",
+      "label": "학교행사",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q08",
+      "label": "CCTV·예산 품의 등 업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q09",
+      "label": "저연차 교사 고강도 업무분장",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q13",
+      "label": "월평균 기안 공문량",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q14",
+      "label": "주당 수업시수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q10",
+      "label": "학생·학부모로 인한 교권침해 및 병가",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·환경",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2023,
+      "id": "Q11",
+      "label": "교사의 휴식공간",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·환경",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "beagu_percentile",
+      "label": "배구지수 백분위",
+      "kind": "numeric",
+      "level": 0,
+      "status": "BLOCKED_HISTORICAL_SCOPE",
+      "reason": "기존 승인 Lv0 값은 존재하나 해당 연도 관할 및 소규모 보호 검증 전 목록 미연결",
+      "scope_status": {
+        "national": "BLOCKED_HISTORICAL_SCOPE",
+        "province": "BLOCKED_HISTORICAL_SCOPE",
+        "office": "BLOCKED_HISTORICAL_SCOPE",
+        "school": "BLOCKED_HISTORICAL_SCOPE"
+      },
+      "unit": "백분위",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-lv0-percentiles-v1.2.json"
+    },
+    {
+      "year": 2024,
+      "id": "question_count",
+      "label": "조사 문항 수",
+      "kind": "metadata",
+      "level": 0,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "설문 설계 수치이며 학교별 관측값 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "approved_question_count",
+      "label": "학교별 공개 문항 수",
+      "kind": "metadata",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "문항 공개 상태로부터 보호 정보 역산 방지 검토 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "Q01",
+      "label": "스포츠활동 강제 참여",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q02",
+      "label": "조퇴 시 구두보고",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q03",
+      "label": "교사 개인 휴대전화번호 공개",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q04",
+      "label": "친목회 참여",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q05",
+      "label": "교원 다과비 예산",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q06",
+      "label": "성별·나이별 비공식 업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·교직문화",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q07",
+      "label": "학교행사",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "조직운영·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q08",
+      "label": "교사 행정업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "조직운영·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q09",
+      "label": "저연차·전입교사 업무분장",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "조직운영·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q13",
+      "label": "월평균 공문 기안량",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "조직운영·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q14",
+      "label": "주간 수업시수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "조직운영·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q10",
+      "label": "교권침해 관련 병가·퇴직",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "보호·휴식",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q11",
+      "label": "교사 휴식 공간",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "보호·휴식",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2024,
+      "id": "Q12",
+      "label": "학생 분리 장소와 실행",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "보호·휴식",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "beagu_percentile",
+      "label": "배구지수 백분위",
+      "kind": "numeric",
+      "level": 0,
+      "status": "BLOCKED_HISTORICAL_SCOPE",
+      "reason": "기존 승인 Lv0 값은 존재하나 해당 연도 관할 및 소규모 보호 검증 전 목록 미연결",
+      "scope_status": {
+        "national": "BLOCKED_HISTORICAL_SCOPE",
+        "province": "BLOCKED_HISTORICAL_SCOPE",
+        "office": "BLOCKED_HISTORICAL_SCOPE",
+        "school": "BLOCKED_HISTORICAL_SCOPE"
+      },
+      "unit": "백분위",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-lv0-percentiles-v1.2.json"
+    },
+    {
+      "year": 2025,
+      "id": "question_count",
+      "label": "조사 문항 수",
+      "kind": "metadata",
+      "level": 0,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "설문 설계 수치이며 학교별 관측값 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "approved_question_count",
+      "label": "학교별 공개 문항 수",
+      "kind": "metadata",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "문항 공개 상태로부터 보호 정보 역산 방지 검토 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "Q01",
+      "label": "조퇴 구두보고 강제 여부",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q02",
+      "label": "교외체험학습 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q03",
+      "label": "교사 담당 행정업무(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q04",
+      "label": "학교행사(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q05",
+      "label": "방학 중 근무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q07",
+      "label": "담임교사 주당 평균 수업시수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q08",
+      "label": "연간 통지표 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q12",
+      "label": "새 학기 준비 출근일수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q15",
+      "label": "월평균 공문 기안량",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q16",
+      "label": "관리자 결재 소요시간",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q22",
+      "label": "연간 전체회의 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q23",
+      "label": "월간 부장회의 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "복무·업무",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q10",
+      "label": "행정실·공무직 업무협조",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q11",
+      "label": "비합리적 업무분장",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q13",
+      "label": "친목회 강제 여부",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q17",
+      "label": "학교 만족도",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q19",
+      "label": "학기말 협의 결과 반영",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q21",
+      "label": "회의에서의 발언 분위기",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q24",
+      "label": "성별·나이에 따른 비공식 업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q25",
+      "label": "스포츠활동 강제성",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q26",
+      "label": "교직원 갈등",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q28",
+      "label": "교직원 인사 태도",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교직문화·조직운영",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q06",
+      "label": "교권침해 관련 병가·퇴직",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q09",
+      "label": "아동학대 신고 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q14",
+      "label": "문제학생 분리",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q27",
+      "label": "학생 인사 태도",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q29",
+      "label": "교사 병가 사용 가능성",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q30",
+      "label": "다음 학년도 기피 학년",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·학생",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q18",
+      "label": "교원 다과비 예산·부담",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "시설·복지",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q20",
+      "label": "교사 휴식여건",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "시설·복지",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q31",
+      "label": "수학여행·숙박형 체험학습",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q32",
+      "label": "주간학습안내 관리자 결재",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q33",
+      "label": "교통·주차 지도",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q34",
+      "label": "졸업앨범 교사 사진",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q35",
+      "label": "IB 등 공모사업",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q36",
+      "label": "연구실 정수기",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q37",
+      "label": "교직원 화장실",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q38",
+      "label": "우유급식",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q39",
+      "label": "교실급식",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q40",
+      "label": "상담주간",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q41",
+      "label": "녹색학부모회",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q42",
+      "label": "조퇴결재 학년부장 포함",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q43",
+      "label": "학습준비물실",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q44",
+      "label": "친목회",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q45",
+      "label": "늘봄실장",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q46",
+      "label": "토요일 방과후 근무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q47",
+      "label": "저경력 교사의 학년교육과정 담당",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q48",
+      "label": "민원대응팀",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q49",
+      "label": "업무전담팀",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2025,
+      "id": "Q50",
+      "label": "학생 체육부",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "추가 현황: 있다·없다·모름",
+      "question_kind": "historical",
+      "benchmark_level": 1
+    },
+    {
+      "year": 2026,
+      "id": "beagu_percentile",
+      "label": "배구지수 백분위",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "서명 API의 공개판·권한·소규모 보호 확인 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "백분위",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "signed editedPercentile"
+    },
+    {
+      "year": 2026,
+      "id": "question_count",
+      "label": "조사 문항 수",
+      "kind": "metadata",
+      "level": 0,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "설문 설계 수치이며 학교별 관측값 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "approved_question_count",
+      "label": "학교별 공개 문항 수",
+      "kind": "metadata",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "문항 공개 상태로부터 보호 정보 역산 방지 검토 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "Q01",
+      "label": "친목·체육·회식 불참이 받아들여지는가",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q02",
+      "label": "연가·조퇴 시 관리자 대면보고",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q03",
+      "label": "병가 사용을 위한 추가 허락·사용 자제 요구",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q04",
+      "label": "다른 의견을 말할 때 불이익·압박 우려",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q05",
+      "label": "수업·평가·학급 운영에서 기존 관행을 따르라는 요구",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q06",
+      "label": "업무·보직 배정 기준 공유",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q07",
+      "label": "업무·보직 배정 기준의 일관성",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q08",
+      "label": "신규·전입·저연차 교사에게 특정 업무 우선 배정",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q09",
+      "label": "업무·학교운영 결정에 대한 조정·재검토",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q10",
+      "label": "심각한 학부모 민원 시 학교 공동 대응",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q11",
+      "label": "교사 혼자 어려운 학생지도 문제 시 학교 공동 대응",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q12",
+      "label": "방학 중 근무조·당번 운영",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q13",
+      "label": "성별·나이별 비공식 업무",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "수직성·조직의 선택권",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q14",
+      "label": "구성원 관계의 범위",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교문화 유형",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q15",
+      "label": "의사결정 방식",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교문화 유형",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q16",
+      "label": "새로운 방식 도입 태도",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교문화 유형",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q17",
+      "label": "수업·학급 운영 방식",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교문화 유형",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q18",
+      "label": "새 학년 준비 지정 출근일수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q19",
+      "label": "통상 출근시각",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "time",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q20",
+      "label": "통상 퇴근시각",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "time",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q21",
+      "label": "퇴근 후·휴일 업무연락일수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q22",
+      "label": "장기재직휴가 사용·승인 분위기(3항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q22.row0",
+      "label": "자격을 갖춘 동료교사가 장기재직휴가를 실제로 사용한 사례가 있다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q22",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q22.row1",
+      "label": "자격을 갖춘 교사는 주변의 눈치를 보지 않고 장기재직휴가를 신청할 수 있다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q22",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q22.row2",
+      "label": "관리자는 정당한 운영상 사유가 없다면 장기재직휴가 신청을 승인한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q22",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q23",
+      "label": "담임 주당 정규 수업시수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q24",
+      "label": "담임 월간 공문 수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q25",
+      "label": "연간 정기 성적표 안내 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q26",
+      "label": "교사 담당 행정업무(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27",
+      "label": "업무·복무 관행(5항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "근무·복무·행정",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27.row0",
+      "label": "주간학습안내를 정기적으로 작성한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q27",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27.row1",
+      "label": "주간학습안내에 관리자 결재를 받는다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q27",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27.row2",
+      "label": "조퇴 결재선에 학년부장이 포함된다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q27",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27.row3",
+      "label": "학교가 정한 토요일 근무가 있다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q27",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q27.row4",
+      "label": "교사가 교문 교통지도·주차지도를 맡는다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q27",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q28",
+      "label": "학부모 민원 최초 대응자",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q29",
+      "label": "하이톡 사용 방식",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q30",
+      "label": "수업 중 학생분리 대응",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q31",
+      "label": "교권침해 관련 병가·퇴직",
+      "kind": "question",
+      "level": null,
+      "status": "EXCLUDED_PRIVATE",
+      "reason": "전 등급 비공개",
+      "scope_status": {
+        "national": "EXCLUDED_PRIVATE",
+        "province": "EXCLUDED_PRIVATE",
+        "office": "EXCLUDED_PRIVATE",
+        "school": "EXCLUDED_PRIVATE"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "choice",
+      "benchmark_level": null
+    },
+    {
+      "year": 2026,
+      "id": "Q32",
+      "label": "학교 조직·운영 체계(7항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row0",
+      "label": "학부모 민원 1차 대응팀",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row1",
+      "label": "수업이 적거나 없는 교사로 구성된 업무전담팀",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row2",
+      "label": "학교 대표번호에 응대하는 담당자·체계",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row3",
+      "label": "늘봄실장",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row4",
+      "label": "외부인 출입 통제",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row5",
+      "label": "학부모 등 방문예약제",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q32.row6",
+      "label": "IB 등 공모·지정 사업을 현재 운영한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q32",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q33",
+      "label": "학생 지원 조직·프로그램(3항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "교권·교육활동 지원",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q33.row0",
+      "label": "위기학생 지원",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q33",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q33.row1",
+      "label": "특수교육 대상 학생 지원",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q33",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q33.row2",
+      "label": "다문화학생 지원",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q33",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q34",
+      "label": "담임학급 교외체험학습 횟수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교행사·친목",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q35",
+      "label": "학생·학부모 대상 행사(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교행사·친목",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q36",
+      "label": "교직원 행사·모임(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교행사·친목",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q37",
+      "label": "교직원 스포츠활동 종목(복수선택)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "학교행사·친목",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q38",
+      "label": "업무 중 잠시 휴식 가능 여부",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q39",
+      "label": "출근 시 주차 여건",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "choice",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40",
+      "label": "급식·복지·관행(5항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40.row0",
+      "label": "우유급식",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q40",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40.row1",
+      "label": "교실급식",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q40",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40.row2",
+      "label": "학교 예산으로 교직원 다과·간식을 지원한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q40",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40.row3",
+      "label": "교직원이 다과비·간식비를 의무적으로 부담한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q40",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q40.row4",
+      "label": "졸업앨범에 교사 사진을 싣는다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q40",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q41",
+      "label": "학교 제공 개인 업무물품(4항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q41.row0",
+      "label": "교사용 데스크톱 PC",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q41",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q41.row1",
+      "label": "듀얼 모니터 환경",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q41",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q41.row2",
+      "label": "교사용 노트북",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q41",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q41.row3",
+      "label": "개인 사물함",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q41",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42",
+      "label": "교직원 공간·복지시설(15항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row0",
+      "label": "교사 휴게실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row1",
+      "label": "학년 연구실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row2",
+      "label": "전담 연구실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row3",
+      "label": "교직원 화장실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row4",
+      "label": "탕비 공간",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row5",
+      "label": "학습준비물실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row6",
+      "label": "샤워 공간",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row7",
+      "label": "수유 공간",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row8",
+      "label": "체력단련실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row9",
+      "label": "교직원 식당",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row10",
+      "label": "학부모 상담실",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row11",
+      "label": "학생 상담실(Wee클래스 제외)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row12",
+      "label": "Wee클래스",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row13",
+      "label": "교직원이 이용할 수 있는 전기차 충전시설",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q42.row14",
+      "label": "엘리베이터",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q42",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q43",
+      "label": "교실 배치 기기",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q44",
+      "label": "냉난방·화장실 온수",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "multi",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45",
+      "label": "비품·통신시설 이용 공간(13항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "휴식·시설·복지",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row0",
+      "label": "일반 정수기(얼음 기능 없음)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row1",
+      "label": "얼음정수기",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row2",
+      "label": "냉장고",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row3",
+      "label": "전자레인지",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row4",
+      "label": "커피머신",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row5",
+      "label": "안마의자",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row6",
+      "label": "운동 기구",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row7",
+      "label": "흑백 전용 프린터(복합기 제외)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row8",
+      "label": "컬러프린터(복합기 제외)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row9",
+      "label": "복합기",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row10",
+      "label": "와이파이(안정적으로 연결되는 공간)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row11",
+      "label": "와이파이(연결이 자주 끊기거나 불안정한 공간)",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q45.row12",
+      "label": "녹음 가능한 학교 제공 업무용 전화",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q45",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46",
+      "label": "다음 학년도 예정 변경(7항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "다음 학년도·만족도",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row0",
+      "label": "교장 변경",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row1",
+      "label": "교감 변경",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row2",
+      "label": "학교 이전",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row3",
+      "label": "건물 공사",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row4",
+      "label": "시설 개선",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row5",
+      "label": "업무분장 체계 개편",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q46.row6",
+      "label": "조직·팀 구성 개편",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q46",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q47",
+      "label": "다음 학년도 학교규모 변화(3항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "다음 학년도·만족도",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q47.row0",
+      "label": "학급 수",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q47",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q47.row1",
+      "label": "학생 수",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q47",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q47.row2",
+      "label": "교원 수",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q47",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q48",
+      "label": "다음 학년도 지정·운영 사업(4항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "다음 학년도·만족도",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q48.row0",
+      "label": "연구학교",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q48",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q48.row1",
+      "label": "혁신학교",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q48",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q48.row2",
+      "label": "IB 운영",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q48",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q48.row3",
+      "label": "기타 사업 진행 학교",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q48",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q49",
+      "label": "학교 만족도·근무 지속 의향(2항목)",
+      "kind": "question",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "대표 보기·선택값은 응답 분포나 응답자 비율이 아님. 승인된 수치 및 산식 별도 검증 필요",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "group": "다음 학년도·만족도",
+      "question_kind": "grid",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q49.row0",
+      "label": "전반적으로 현재 학교에서 근무하는 데 만족한다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q49",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q49.row1",
+      "label": "개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다",
+      "kind": "question_row",
+      "level": 1,
+      "status": "REVIEW_MODE_ONLY",
+      "reason": "행별 승인 선택값, 비율/수치로 임의 변환 금지",
+      "scope_status": {
+        "national": "REVIEW_MODE_ONLY",
+        "province": "REVIEW_MODE_ONLY",
+        "office": "REVIEW_MODE_ONLY",
+        "school": "REVIEW_MODE_ONLY"
+      },
+      "parent": "Q49",
+      "benchmark_level": 2
+    },
+    {
+      "year": 2026,
+      "id": "Q50",
+      "label": "학교 만족도·잔류 의향 결정 요인",
+      "kind": "question",
+      "level": null,
+      "status": "EXCLUDED_PRIVATE",
+      "reason": "전 등급 비공개",
+      "scope_status": {
+        "national": "EXCLUDED_PRIVATE",
+        "province": "EXCLUDED_PRIVATE",
+        "office": "EXCLUDED_PRIVATE",
+        "school": "EXCLUDED_PRIVATE"
+      },
+      "group": "다음 학년도·만족도",
+      "question_kind": "choice",
+      "benchmark_level": null
+    },
+    {
+      "year": 2026,
+      "id": "Q51",
+      "label": "자유서술",
+      "kind": "question",
+      "level": null,
+      "status": "EXCLUDED_PRIVATE",
+      "reason": "공개 카탈로그 제외 및 전 등급 비공개",
+      "scope_status": {
+        "national": "EXCLUDED_PRIVATE",
+        "province": "EXCLUDED_PRIVATE",
+        "office": "EXCLUDED_PRIVATE",
+        "school": "EXCLUDED_PRIVATE"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "student_count",
+      "label": "학생 수",
+      "kind": "numeric",
+      "level": 0,
+      "status": "EXISTING_PUBLIC_COMPARE",
+      "reason": "기발행 #613 범위 재사용",
+      "scope_status": {
+        "national": "EXISTING_PUBLIC_COMPARE",
+        "province": "EXISTING_PUBLIC_COMPARE",
+        "office": "EXISTING_PUBLIC_COMPARE",
+        "school": "EXISTING_PUBLIC_COMPARE"
+      },
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-school-basics-2026-v1.json"
+    },
+    {
+      "year": 2026,
+      "id": "teacher_total",
+      "label": "정교사 수",
+      "kind": "numeric",
+      "level": 0,
+      "status": "EXISTING_PUBLIC_COMPARE",
+      "reason": "기발행 #613 범위 재사용",
+      "scope_status": {
+        "national": "EXISTING_PUBLIC_COMPARE",
+        "province": "EXISTING_PUBLIC_COMPARE",
+        "office": "EXISTING_PUBLIC_COMPARE",
+        "school": "EXISTING_PUBLIC_COMPARE"
+      },
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-school-basics-2026-v1.json"
+    },
+    {
+      "year": 2026,
+      "id": "male_teacher_ratio",
+      "label": "남교사 비율",
+      "kind": "numeric",
+      "level": 0,
+      "status": "EXISTING_PUBLIC_COMPARE",
+      "reason": "기발행 #613 범위 재사용",
+      "scope_status": {
+        "national": "EXISTING_PUBLIC_COMPARE",
+        "province": "EXISTING_PUBLIC_COMPARE",
+        "office": "EXISTING_PUBLIC_COMPARE",
+        "school": "EXISTING_PUBLIC_COMPARE"
+      },
+      "unit": "%",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-school-basics-2026-v1.json"
+    },
+    {
+      "year": 2026,
+      "id": "second_grade_teacher_ratio",
+      "label": "2급 정교사 비율",
+      "kind": "numeric",
+      "level": 0,
+      "status": "EXISTING_PUBLIC_COMPARE",
+      "reason": "기발행 #613 범위 재사용",
+      "scope_status": {
+        "national": "EXISTING_PUBLIC_COMPARE",
+        "province": "EXISTING_PUBLIC_COMPARE",
+        "office": "EXISTING_PUBLIC_COMPARE",
+        "school": "EXISTING_PUBLIC_COMPARE"
+      },
+      "unit": "%",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "data/public-school-basics-2026-v1.json"
+    },
+    {
+      "year": 2024,
+      "id": "official:admin_employees",
+      "label": "admin_employees",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:classes",
+      "label": "classes",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "학급",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:school_employees",
+      "label": "school_employees",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:students",
+      "label": "students",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:students_per_class",
+      "label": "students_per_class",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:teachers",
+      "label": "teachers",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:september_participation_rate",
+      "label": "september_participation_rate",
+      "kind": "numeric",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2023,
+      "unit": "%",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:cafeterias",
+      "label": "cafeterias",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "개",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:classrooms",
+      "label": "classrooms",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "실",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:gym_spaces",
+      "label": "gym_spaces",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "개",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:junior_teacher_ratio",
+      "label": "junior_teacher_ratio",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "%",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:land_area",
+      "label": "land_area",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "㎡",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:lead_teachers",
+      "label": "lead_teachers",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "실제 화면 O/X 표시. 원시 인원 수로 변환 금지",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      },
+      "source_year": 2024,
+      "unit": null,
+      "method": null,
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:male_teacher_ratio",
+      "label": "male_teacher_ratio",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "%",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:playground_area",
+      "label": "playground_area",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "㎡",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:students",
+      "label": "students",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:teacher_support_spaces",
+      "label": "teacher_support_spaces",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "개",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:teachers",
+      "label": "teachers",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2024,
+      "unit": "명",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:vice_principals",
+      "label": "vice_principals",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "실제 화면 O/X 표시. 원시 인원 수로 변환 금지",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      },
+      "source_year": 2024,
+      "unit": null,
+      "method": null,
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2025,
+      "id": "official:district_housing_price_mean",
+      "label": "district_housing_price_mean",
+      "kind": "numeric",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인 공식 수치 API 확장 및 기준연도·기관·권한 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "source_year": 2025,
+      "unit": "원",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source": "approved official facts / signed history"
+    },
+    {
+      "year": 2024,
+      "id": "official:establishment_type",
+      "label": "establishment_type",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "official:meal_place",
+      "label": "meal_place",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "official:milk_lunch",
+      "label": "milk_lunch",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "official:establishment_type",
+      "label": "establishment_type",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "official:meal_place",
+      "label": "meal_place",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "official:milk_lunch",
+      "label": "milk_lunch",
+      "kind": "category",
+      "level": 1,
+      "status": "NOT_AGGREGATABLE",
+      "reason": "서버 허용 범주형, 실제 학교별 존재 여부 미검증. 평균 대상 아님",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "domain:학생·학부모 문화",
+      "label": "학생·학부모 문화",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:교직원 문화",
+      "label": "교직원 문화",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:조직운영",
+      "label": "조직운영",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:업무부하",
+      "label": "업무부하",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:교직관행",
+      "label": "교직관행",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:체험학습 관행",
+      "label": "체험학습 관행",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:복무관행",
+      "label": "복무관행",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2025,
+      "id": "domain:학교환경",
+      "label": "학교환경",
+      "kind": "numeric",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "승인된 영역 점수만 가능, 응답 표본 및 소규모 학교 보호·역산 차단 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "점",
+      "method": "EQUAL_SCHOOL_WEIGHT",
+      "source_year": 2025,
+      "source": "approved sanitized domain aggregates"
+    },
+    {
+      "year": 2026,
+      "id": "housing_reference",
+      "label": "공동주택 평균 공시가격",
+      "kind": "numeric",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "상단 참고지표는 선택 설문연도와 별개. 실제 기준연도 확인 및 Lv2 서버 권한 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "원",
+      "source_year": null,
+      "display_context": "persistent reference card, not 2026 survey"
+    },
+    {
+      "year": 2026,
+      "id": "september_reference",
+      "label": "2023년 9·4 참여율",
+      "kind": "numeric",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "reason": "상단 참고지표는 선택 설문연도와 별개. 실제 기준연도 확인 및 Lv2 서버 권한 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      },
+      "unit": "%",
+      "source_year": 2023,
+      "display_context": "persistent reference card, not 2026 survey"
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q01",
+      "label": "친목·체육·회식 불참이 받아들여지는가 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q02",
+      "label": "연가·조퇴 시 관리자 대면보고 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q03",
+      "label": "병가 사용을 위한 추가 허락·사용 자제 요구 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q04",
+      "label": "다른 의견을 말할 때 불이익·압박 우려 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q05",
+      "label": "수업·평가·학급 운영에서 기존 관행을 따르라는 요구 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q06",
+      "label": "업무·보직 배정 기준 공유 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q07",
+      "label": "업무·보직 배정 기준의 일관성 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q08",
+      "label": "신규·전입·저연차 교사에게 특정 업무 우선 배정 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q09",
+      "label": "업무·학교운영 결정에 대한 조정·재검토 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q10",
+      "label": "심각한 학부모 민원 시 학교 공동 대응 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q11",
+      "label": "교사 혼자 어려운 학생지도 문제 시 학교 공동 대응 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q12",
+      "label": "방학 중 근무조·당번 운영 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2026,
+      "id": "vi_score:Q13",
+      "label": "성별·나이별 비공식 업무 · VI 점수",
+      "kind": "numeric_candidate",
+      "level": 1,
+      "status": "BLOCKED_AUTH_SERVER",
+      "unit": "점",
+      "minimum": 0,
+      "maximum": 100,
+      "source_year": 2026,
+      "source": "beagu_metric_catalog verified numeric definition / beagu_release_metrics_v2",
+      "reason": "검증 카탈로그 정의만 확인; 승인·개인정보·소표본·차분 검토 통과 저장 행은 조회 시점 0건. 등록 편집본 대표 보기와 별개이며 현재 상세 UI/API 숫자 공급 없음. 향후 실제 승인값 및 집계 안전 검증 필요",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:교육지원청",
+      "label": "교육지원청",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:시도",
+      "label": "시도",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2023,
+      "id": "legacy_identity:학교명",
+      "label": "학교명",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:교육지원청",
+      "label": "교육지원청",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:시도",
+      "label": "시도",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "legacy_identity:학교명",
+      "label": "학교명",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "beagu_level_data.summary.public_release_v1.metrics / legacyRows",
+      "reason": "승인된 문자열 학교 식별정보. 역사적 법정 관할의 완전한 공식 모집단 또는 수치 지표로 간주하지 않음.",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "edited:N",
+      "label": "교원 수(2024)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2024,
+      "id": "edited:AI",
+      "label": "학생 수(2024)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:G",
+      "label": "교사대지(㎡)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:H",
+      "label": "운동장 면적(㎡)",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:I",
+      "label": "일반교실 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:J",
+      "label": "체육집회공간 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:K",
+      "label": "학생식당 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:L",
+      "label": "교원지원공간 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:M",
+      "label": "교원지원공간 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:N",
+      "label": "급식 장소",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "범주형 표시, 수치 평균 부적합",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:O",
+      "label": "우유급식",
+      "kind": "category",
+      "level": 2,
+      "status": "NOT_AGGREGATABLE",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "범주형 표시, 수치 평균 부적합",
+      "scope_status": {
+        "national": "NOT_AGGREGATABLE",
+        "province": "NOT_AGGREGATABLE",
+        "office": "NOT_AGGREGATABLE",
+        "school": "NOT_AGGREGATABLE"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:P",
+      "label": "학생 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:R",
+      "label": "교감 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:S",
+      "label": "수석교사 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:T",
+      "label": "교원 수",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:U",
+      "label": "2급 정교사 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:V",
+      "label": "남교사 비율",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AC",
+      "label": "학교 만족도",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AE",
+      "label": "학생·학부모 문화",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AI",
+      "label": "교직원 문화",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AM",
+      "label": "조직운영",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AQ",
+      "label": "업무부하",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AU",
+      "label": "교직관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:AY",
+      "label": "현장체험학습 관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:BC",
+      "label": "복무관행",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    },
+    {
+      "year": 2025,
+      "id": "edited:BG",
+      "label": "학교환경",
+      "kind": "numeric_candidate",
+      "level": 2,
+      "status": "BLOCKED_AUTH_SERVER",
+      "source": "school-report.html protectedHistory edited allowlist",
+      "source_year": null,
+      "reason": "별도 Lv2 편집본 허용 키. 화면 허용 정의만 확인; 실제 승인 응답·단위·기준연도·중복 공식정보 및 산식은 독립 검증 전 집계 금지.",
+      "scope_status": {
+        "national": "BLOCKED_AUTH_SERVER",
+        "province": "BLOCKED_AUTH_SERVER",
+        "office": "BLOCKED_AUTH_SERVER",
+        "school": "BLOCKED_AUTH_SERVER"
+      }
+    }
+  ],
+  "dynamic_audit": {
+    "observed_on": "2026-12-09",
+    "verified_vi_numeric_definitions": 13,
+    "approved_privacy_reviewed_release_metric_rows": 0,
+    "legacy_identity_labels": 6,
+    "edited_ui_allowlist_items": 26,
+    "facility_union_icon_definitions": 45,
+    "facility_status": "O/X category, multi-year union; not an annual numeric observation",
+    "source": "production source and read-only schema/metadata queries; no school-level protected values"
+  },
+  "historical_roster_audit": {
+    "observed_on": "2026-12-10",
+    "source_url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do",
+    "catalog_url": "https://www.data.go.kr/data/15134838/fileData.do",
+    "source_status": "OFFICIAL_DOWNLOAD_ENTRY_FOUND_NOT_ACQUIRED",
+    "coverage": [
+      {
+        "year": 2023,
+        "public_values": 2807,
+        "participating_school_ids": 2898,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      },
+      {
+        "year": 2024,
+        "public_values": 3284,
+        "participating_school_ids": 3358,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      },
+      {
+        "year": 2025,
+        "public_values": 1458,
+        "participating_school_ids": 1547,
+        "public_values_outside_current_directory": 0,
+        "public_values_outside_participation_list": 0,
+        "participating_outside_current_directory": 0,
+        "comparison_enabled": false,
+        "scope_status": "HISTORICAL_POPULATION_UNVERIFIED"
+      }
+    ],
+    "comparison_enabled": false,
+    "note": "공식 공개용데이터 학교기본정보 다운로드 진입점 확인. 해당 연도 전국 원본 파일·공시기준일·교육지원청 관할·공식 모집단은 미확보. 참가학교 및 현재 명부와의 교집합은 누락 점검용으로만 사용. 선언된 SHA 및 형식 검사만으로 출처 인증하지 않음."
+  },
+  "existing_aggregate_audit": {
+    "observed_on": "2026-12-10",
+    "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+    "official_view": "beagu_official_numeric_comparisons",
+    "domain_view": "beagu_2025_domain_comparisons_v1",
+    "official_minimum_distinct_schools": 5,
+    "domain_minimum_distinct_schools": 10,
+    "official_approved_rows": 38239,
+    "official_distinct_school_year_source_key": 38239,
+    "official_missing_source_ref": 0,
+    "official_missing_unit": 0,
+    "historical_scope_verified": false,
+    "new_drilldown_approved": false,
+    "notes": [
+      "두 기존 view 모두 현재 schools.sido_standard 조인. 과거 실제 관할 및 모집단 검증 아님.",
+      "기존 view는 national/regional 평균만 반환; 유효학교수/전체학교수/기준일/지원청 범위와 차분 보호 근거 부재. 최소 학교수만으로 역산 차단을 보증하지 않음.",
+      "공식 수치 중 승인 학교-설문연도-공시연도-지표키 중복 없음. 기존 화면과 권한을 변경하지 않고 신규 비교 확장 보류."
+    ],
+    "stage35": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_OFFICIAL_FACT_REHEARSAL_ONLY",
+      "approved_fact_rows": 38239,
+      "approved_fact_tuple_count": 20,
+      "numeric_display_tuples": 18,
+      "category_display_tuples_excluded": 2,
+      "missing_values": 0,
+      "negative_or_percent_out_of_range": 0,
+      "missing_source_refs": 0,
+      "comparison_enabled": false,
+      "notes": [
+        "Approved metadata grouped by survey year, source year, key and unit; no individual values read or written. Observed scale 0 for non-percent, <=2 for percent. Existing view rounds school mean to 2 decimals and minimum 5 distinct schools.",
+        "Candidate distinguishes UI survey year from source-year roster; 2025 detail includes 2023/2024/2025 source years. Source-year geography convention, minimum 5 and fixture numeric format are not release approvals. Actual roster, original source date, permission and current small-school policy, prior-publication differencing, server and browser verification remain blocked.",
+        "No category O/X conversion. Lv2 participation and housing metrics remain Lv2. Internal synthetic output never publish."
+      ]
+    }
+  },
+  "historical_roster_candidate_audit": {
+    "observed_on": "2026-12-10",
+    "candidate_title": "학교기본정보(초)_전체.xlsx",
+    "candidate_metadata_modified_on": "2024-11-08",
+    "date_status": "FILE_MODIFICATION_DATE_ONLY_NOT_OFFICIAL_AS_OF",
+    "source_status": "OWNER_ARCHIVE_CANDIDATE_CSV_INSPECTED_NOT_AUTHENTICATED",
+    "counts": {
+      "rows": 6742,
+      "elementary": 6742,
+      "other": 0,
+      "closed": 383,
+      "paused": 42,
+      "branch": 383,
+      "missingScope": 4,
+      "unknownStatus": 0,
+      "distinctDisclosureCodes": 6742
+    },
+    "current_profile_disclosure_code_join": {
+      "candidate_codes": 6742,
+      "unique_current_profile_match": 6234,
+      "ambiguous_current_profile_match": 0,
+      "no_current_profile_match": 508
+    },
+    "secondary_candidate": {
+      "title": "2025배구지수0801 학교기본정보",
+      "status": "DERIVED_SHEET_HEADER_INSPECTED_NOT_INDEPENDENT_POPULATION",
+      "note": "학교정보 tab uses region, office and school name; no unique code in inspected header. No name-based identity inference."
+    },
+    "comparison_enabled": false,
+    "notes": [
+      "Archived spreadsheet CSV text (not original file bytes) parsed. Historical population, source date and completeness not authenticated.",
+      "Current 2026 disclosure-code join is identity-candidate coverage only; not historical jurisdiction evidence. Closed, paused and branch flags not used to infer historical eligibility.",
+      "No raw school records, contact data, protected results or private document links stored in repository."
+    ]
+  },
+  "protected_comparison_preflight": {
+    "observed_on": "2026-12-10",
+    "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+    "status": "OFFLINE_MANIFEST_REVIEW_ONLY",
+    "existing_view_direct_grants": {
+      "beagu_official_numeric_comparisons": {
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_column_select": false,
+        "authenticated_column_select": false
+      },
+      "beagu_2025_domain_comparisons_v1": {
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_column_select": false,
+        "authenticated_column_select": false
+      }
+    },
+    "domain_metric_count": 8,
+    "comparison_enabled": false,
+    "notes": [
+      "Existing view direct SELECT privilege audit only; Edge/RPC, session, revocation and cache exposure not established.",
+      "Conservative candidate policy: exact aggregate cannot contain school values not individually releasable to the same audience under the same fixed edition; insufficient valid count, unknown jurisdiction or missing prerequisites blocks review. This is not an approved minimum threshold or a proof of privacy under all existing releases.",
+      "School records are synthetic test fixtures only; preflight never emits school values, sums, means or IDs; no protected source values read or stored. Internal scope summaries must not become a public payload. No UI or server authorization change.",
+      "Official 2024-11 catalog https://www.data.go.kr/data/15014351/fileData.do and 2023 catalog https://www.data.go.kr/data/15106331/fileData.do are download entry points, not proof of archived file identity; official source bytes and year-specific independent population remain missing."
+    ],
+    "stage33": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_CALCULATION_ONLY",
+      "domain_count": 8,
+      "year": 2025,
+      "required_level": 1,
+      "existing_minimum_valid_schools": 10,
+      "comparison_enabled": false,
+      "source_definition": "Existing approved sanitized domain view, eight-label whitelist, score string 0–100 points with at most one decimal; current view groups national and regional only.",
+      "notes": [
+        "Reuses protected manifest audit. Exact reviewed manifest and approved score tenths must match; refuses withheld/unverified or uncleared small-school rows, including missing. Suppressed aggregate omits mean and counts. Threshold 10 reused, not a new privacy approval.",
+        "Synthetic calculations only; no actual protected scores accessed, no route, authorization, cache or static publication change. Historical roster, actual independent visibility review, session authentication/revocation, existing-release differencing and mobile validation remain required."
+      ]
+    },
+    "stage34": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "status": "OFFLINE_SYNTHETIC_VI_SCORE_REHEARSAL_ONLY",
+      "metric_count": 13,
+      "year": 2026,
+      "eligible_approved_four_review_flags_rows": 0,
+      "comparison_enabled": false,
+      "definition_source": "beagu_metric_catalog: verified Q01–Q13; 2026 수정5 VI13 v1.2; Forms 원문 대조 2026-10-30",
+      "notes": [
+        "정방향6·역방향5·범주형 환산2; 판단 곤란/잘 모르겠다 null, Q12/Q13 실제 환산표 고정. 대표 선택지를 실제 학교 점수로 환산하지 않음.",
+        "기존 2025 영역 합성 계산 코어 재사용. VI13 별도 연도·정의·자료판·기준일·학교 유효응답 평균 의미를 정확 검토본과 대조. 합성용 정규 점수 형식·최소10은 리허설 조건일 뿐 실제 승인 데이터 형식/임계값으로 확정하지 않음.",
+        "운영 원장 읽기 전용 카탈로그와 승인+4개 검토 플래그 행 개수만 확인. 실제 보호값 미조회. 승인된 행 없음; UI/서버/정적 공개 연결 금지. 기존 권한/운영 기능 불변."
+      ]
+    }
+  },
+  "historical_percentile_candidate": {
+    "observed_on": "2026-12-10",
+    "status": "OFFLINE_CALCULATION_REHEARSAL_ONLY",
+    "years": [
+      2023,
+      2024,
+      2025
+    ],
+    "metric": "beagu_percentile",
+    "comparison_enabled": false,
+    "source_catalog": "https://www.gwe.go.kr/open/bbs/list.do?key=m2305310761373",
+    "source_catalog_note": "2023~2025 강원교육통계연보 공식 게시 목록 확인. 원본 파일 및 유천초 당시 학교별 행·고유코드 미확인.",
+    "notes": [
+      "Historical roster preflight reused; complete scope and all existing public values matched to historical roster required. Same edition exact reviewed ID set required. Declared review is not authentication.",
+      "Domestic eligible population; overseas excluded explicitly, no assigned province/office. Unpublished value is not zero; preserve genuine zero; total and valid count distinct. Same-year national/province/office/school lists. School labels not yet verified, IDs only in internal rehearsal.",
+      "Synthetic fixtures only for candidate calculation, no public UI or API changes; actual historical roster/visibility/source authentication and live safety/CI remain blocked. Existing historical percentile definitions kept per year."
+    ],
+    "stage32": {
+      "observed_on": "2026-12-10",
+      "production_sha": "e04774f5742842b742f0fa2d1e2229e18275828d",
+      "source_blobs": {
+        "history": "18d6d0021ce6d3d4fc8f885170daaf2c1d34b784",
+        "directory": "81d8085124e53f90802e3b9ec9079f07869cc34c",
+        "participation": "8747e2343b83b89ab01b7e08a4680dc0d3e21e07"
+      },
+      "pilot_school_id": "7832070",
+      "same_name_school_count": 3,
+      "years": [
+        {
+          "year": 2023,
+          "public_numeric_present": true,
+          "public_status": "VERIFIED_LEGACY_RESTORATION",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        },
+        {
+          "year": 2024,
+          "public_numeric_present": true,
+          "public_status": "VERIFIED_LEGACY_RESTORATION",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        },
+        {
+          "year": 2025,
+          "public_numeric_present": true,
+          "public_status": "EXISTING_PUBLIC_VALUE_PRESERVED",
+          "participation_present": true,
+          "historical_jurisdiction_verified": false
+        }
+      ],
+      "status": "EXACT_REVIEW_BINDING_INTERNAL_ONLY",
+      "comparison_enabled": false,
+      "notes": [
+        "현재 운영 공개 blob과 동일한 후보 원본 기준 유천초 고유코드·동명 학교 분리·3개년 기존 공개값 존재 확인. 실제 백분위 수치 재기록 없음. 연도별 법정 관할 및 독립 모집단 미확인.",
+        "기존 ID 목록 검증을 정확 공개값·정규화 명부행·자료판 메타데이터 대조로 강화. 독립 리뷰의 진위와 원본 바이트 인증은 별도 필요. 공개 UI 미연결."
+      ]
+    },
+    "stage33_source_discovery": {
+      "catalog": "https://www.data.go.kr/data/15134838/fileData.do",
+      "status": "CATALOG_ONLY",
+      "title": "한국교육학술정보원_학교알리미_학교정보_20240531",
+      "note": "External download entry point (schoolinfo), not authenticated archived bytes or school-level roster."
+    }
+  }
+}
