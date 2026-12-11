@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "asOf": "2026-12-12",
+  "baseline": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+  "parent": "8efd013f43456319bd177251da0b5f6a298b27f2",
+  "sourceBlobs": [
+    {
+      "path": "data/public-office-jurisdiction-pilot-v1.json",
+      "sha": "3a7d35e0777589874cff95fdaaaaab69c7605856"
+    },
+    {
+      "path": "docs/596-office-public-projection-20261212.json",
+      "sha": "6921f0c1c7ef613585270e9b9f561373ebcce3e1"
+    }
+  ],
+  "workingLedger": {
+    "asOf": "2026-12-12",
+    "checkedThrough": "2026-12-11",
+    "groups": [
+      {
+        "priority": 1,
+        "label": "국회 교육위원회",
+        "terms": 0,
+        "observations": 6,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 2,
+        "label": "나머지 지역구 국회의원",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 3,
+        "label": "나머지 비례대표 국회의원",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 4,
+        "label": "교육감·교육장",
+        "terms": 128,
+        "observations": 33,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 5,
+        "label": "광역·기초단체장",
+        "terms": 2,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 6,
+        "label": "광역의회 교육위원회",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      }
+    ],
+    "deferred": {
+      "terms": 2,
+      "observations": 27
+    },
+    "records": 198,
+    "firstUnresolvedPriority": 1,
+    "publicationAuthorized": false,
+    "notes": [
+      "Record counts, not unique people. No roster denominator or stable person identity in legacy schema.",
+      "Exact-day counts are evidence only; no current membership or jurisdiction inferred.",
+      "Preserve existing artifacts; no automatic selection, release, or change of historic records."
+    ]
+  },
+  "priorProjection": {
+    "asOf": "2026-12-12",
+    "checkedThrough": "2026-12-11",
+    "groups": [
+      {
+        "priority": 1,
+        "label": "국회 교육위원회",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 2,
+        "label": "나머지 지역구 국회의원",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 3,
+        "label": "나머지 비례대표 국회의원",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 4,
+        "label": "교육감·교육장",
+        "terms": 1,
+        "observations": 8,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 5,
+        "label": "광역·기초단체장",
+        "terms": 1,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      },
+      {
+        "priority": 6,
+        "label": "광역의회 교육위원회",
+        "terms": 0,
+        "observations": 0,
+        "exactDayObservations": 0,
+        "checkedActiveTerms": 0,
+        "denominator": null,
+        "verifiedCurrentPeople": null,
+        "releaseEligible": null
+      }
+    ],
+    "deferred": {
+      "terms": 2,
+      "observations": 16
+    },
+    "records": 28,
+    "firstUnresolvedPriority": 1,
+    "publicationAuthorized": false,
+    "notes": [
+      "Record counts, not unique people. No roster denominator or stable person identity in legacy schema.",
+      "Exact-day counts are evidence only; no current membership or jurisdiction inferred.",
+      "Preserve existing artifacts; no automatic selection, release, or change of historic records."
+    ]
+  },
+  "fixtureChecks": 27,
+  "verification": "V8 adapter; real stored ledgers + synthetic official roster shape; no official roster obtained",
+  "related": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7633450072"
+}
