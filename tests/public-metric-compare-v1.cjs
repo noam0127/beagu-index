@@ -337,3 +337,4 @@ require('./596-disclosure-population-reference-v1.cjs');
 require('./596-detail-metric-inventory-recheck-v2.cjs');
 
 require('./596-disclosure-bound-percentile-v1.cjs');
+require('./596-public-value-crosswalk-coverage-v1.cjs');
