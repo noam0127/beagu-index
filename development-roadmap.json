@@ -5747,6 +5747,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 257,
+      "version": "v2.00.15",
+      "name": "함께 성장하는 지역",
+      "scope": "함께 성장하는 지역 · 시도교육청·교육지원청 역대 참여율 5단계 훈장 · 지역 명예의 전당과 훈장 도감·다음 목표·연도별 참여 · 기존 지역 조회수·좋아요 및 학교 훈장 보존 · 지역 트로피·포인트 제외",
+      "scope_type": "regional-participation-honor",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-regional-honor-v20015-b73cf32",
+      "baseline_sha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+      "dependencies": [
+        "v2.00.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

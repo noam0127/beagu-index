@@ -27,6 +27,12 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ if(h.includes('dev0777-r3')){
+  for(const asset of ['<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=dev0777-r3">\n','<script defer src="js/beagu-region-honor-v1.js?v=dev0777-r3"></script>\n']){
+   assert.equal(h.split(asset).length,2,'exact region honor loader');h=h.replace(asset,'');
+  }
+  const key='js/region-personal-feed-v1.js?v=dev0777-r3';assert.equal(h.split(key).length,2,'exact region honor feed cache');h=h.replace(key,'js/region-personal-feed-v1.js?v=20261212-dev0760-r1');
+ }
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
  // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.

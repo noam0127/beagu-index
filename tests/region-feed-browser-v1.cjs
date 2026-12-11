@@ -18,13 +18,14 @@ module.exports=async function regionFeedBrowser(browser){
    await page.goto('https://region-feed-fixture.invalid/');
    assert.equal(await page.evaluate(()=>document.characterSet),'UTF-8','fixture must decode Korean options as UTF-8');
    assert.deepEqual(await page.locator('#regionSelect option').evaluateAll(es=>es.map(e=>e.value)),['',...new Set(provinces)],'fixture province options must match canonical values');
-   await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.container{max-width:600px;margin:auto;padding:12px}.school-card{border:1px solid #ccd5e0;border-radius:12px;padding:12px}[hidden]{display:none!important}'+read('styles/beagu-wide-workspaces-v1.css')+read('styles/beagu-region-navigator-v1.css')+read('styles/region-personal-feed-v1.css')});
+   await page.addStyleTag({content:'*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.container{max-width:600px;margin:auto;padding:12px}.school-card{border:1px solid #ccd5e0;border-radius:12px;padding:12px}[hidden]{display:none!important}'+read('styles/beagu-wide-workspaces-v1.css')+read('styles/beagu-region-navigator-v1.css') +read('styles/region-personal-feed-v1.css')+read('styles/beagu-region-honor-v1.css')});
    await page.evaluate(({rows,tier,stories})=>{
     localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
     window.fixtureTier=tier;window.fixtureExpiry='2099-01-01T00:00:00Z';window.fixtureCalls=[];window.fixtureRegionEvents=[];window.fixtureVerifyCalls=0;
     window.BeaguVerifyLevelSession=async()=>{window.fixtureVerifyCalls++;return {ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:window.fixtureExpiry})};};
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
     window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
+    window.fixtureHonorReads=0;window.BeaguHonorUI={readPublicHistory:async()=>{window.fixtureHonorReads++;},publicParticipation:id=>({complete:true,years:(Number(id)-7001000)%6<3?[2023,2026]:[]})};
     window.fetch=async url=>{window.fixtureCalls.push(String(url));if(stories&&String(url).includes('regional-culture-stories-v1.json'))return {ok:true,json:async()=>stories};if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
     const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
     region.addEventListener('change',e=>{
@@ -37,12 +38,16 @@ module.exports=async function regionFeedBrowser(browser){
    },{rows,tier,stories:JSON.parse(read('data/regional-culture-stories-v1.json'))});
    await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});
    await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
-   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
+   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
    assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','대한민국']);
    assert.equal(await chips.first().getAttribute('aria-pressed'),'true');
    assert.equal(await grid.locator('.region-feed-card').count(),6);
+   await grid.locator('.region-honor-badge[data-state="ready"]').first().waitFor({state:'visible'});
+   assert.equal(await grid.locator('.region-honor-badge[data-state="ready"]').count(),6,'all office cards have verified medals');
+   assert.ok((await grid.locator('.region-honor-badge').evaluateAll(es=>es.every(e=>e.getAttribute('aria-label').includes('동메달')&&new URL(e.href).searchParams.get('scope')==='office'))),'50% fixture bronze and correct scope links');
+   assert.equal(await page.evaluate(()=>fixtureHonorReads),1,'one shared public honor read for all cards');
    assert.equal(await feed.locator('.region-search-wordmark').innerText(),'BAEGUINDEX');
    assert.equal(await feed.locator('label[for="beaguRegionQuery"]').innerText(),'지역검색');
    assert.equal(await feed.locator('[data-region-search-form] button[type="submit"]').innerText(),'검색');
@@ -89,6 +94,7 @@ module.exports=async function regionFeedBrowser(browser){
    }
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
    const nation=grid.locator('.region-feed-card');await nation.scrollIntoViewIfNeeded();assert.equal(await nation.locator('.region-feed-card-title').textContent(),'대한민국');assert.equal(await nation.evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');
+   assert.equal(await grid.locator('.region-honor-badge').count(),0,'national card has no regional participation medal');
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
    const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
@@ -111,6 +117,8 @@ module.exports=async function regionFeedBrowser(browser){
    await grid.locator('.region-feed-card .region-feed-score-label').first().click();
    await page.locator('.region-detail-header .region-feed-detail-name').waitFor({state:'visible'});
    assert.equal(await page.locator('.region-detail-header .region-feed-score').count(),1);
+   const honorDetail=page.locator('.region-detail-header .region-honor-badge[data-state="ready"]');await honorDetail.waitFor({state:'visible'});
+   assert.match(await honorDetail.getAttribute('aria-label'),/동메달/);assert.equal(await page.evaluate(()=>fixtureHonorReads),1,'detail reuses shared public read');
    assert.equal(await page.locator('.region-detail-header .region-feed-motto').count(),0,'office detail has analysis but no provincial slogan');
    assert.equal(await page.locator('#regionPanel #beaguEducationMotto:visible').count(),0,'no duplicate lower motto');
    assert.doesNotMatch(await page.locator('.region-detail-header').innerText(),/2026 평균 배구지수|집계 준비 중/);

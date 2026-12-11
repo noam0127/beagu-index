@@ -110,7 +110,9 @@ for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
  check(page.includes('styles/region-personal-feed-v1.css?v=20261212-dev0760-r1'),'cache-busted UI stylesheet');
- check(page.includes('js/region-personal-feed-v1.js?v=20261212-dev0760-r1'),'matching region engagement script revision');
+ check(page.includes('js/region-personal-feed-v1.js?v=dev0777-r3'),'matching regional honor feed revision');
+ check(page.includes('js/beagu-region-honor-v1.js?v=dev0777-r3'),'region honor loader present');
+ check(page.includes('styles/beagu-region-honor-v1.css?v=dev0777-r3'),'region honor stylesheet present');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -152,3 +154,6 @@ check(directSimilar.includes('wrap.append(card(p.region))')&&!directSimilar.incl
 for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
 check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
 console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');
+
+// DEV-0777: execute cumulative participation medal tests with regional model checks.
+require('./region-honor-v1.test.cjs');

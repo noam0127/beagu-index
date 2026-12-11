@@ -35,7 +35,8 @@ async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.w
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
-try{const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(await fs.readFile('release-info.json','utf8')).version);
+try{require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
+const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(await fs.readFile('release-info.json','utf8')).version);
 // The retired homepage's historical behavior remains fully exercised in a local-only fixture.
 // Its original markup comes from the verified predecessor, not from a weakened imitation.
 const legacyHome=minimal?execFileSync('git',['show','ea5b49272cfff4afe2ba2eb9d0d4cdbd9e5179f7:index.html'],{encoding:'utf8',maxBuffer:4*1024*1024}):null;
