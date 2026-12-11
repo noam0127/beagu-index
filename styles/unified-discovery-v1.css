@@ -261,3 +261,8 @@ body.beagu-minimal-home #beaguUnifiedSuggestions button .unified-suggestion-name
 body.beagu-minimal-home #beaguUnifiedSuggestions button .unified-suggestion-type{flex:0 0 auto;font-size:11px;font-weight:650;line-height:1.4;white-space:nowrap;background:var(--suggest-tint);color:var(--suggest-accent);padding:3px 7px;border-radius:6px}
 body.beagu-minimal-home #beaguUnifiedSuggestions button:hover,body.beagu-minimal-home #beaguUnifiedSuggestions button:focus-visible{background:#f0f5fb!important;outline:2px solid #4476db;outline-offset:-2px}
 @media(max-width:768px){body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{border-radius:13px;max-height:min(280px,40dvh)}body.beagu-minimal-home #beaguUnifiedSuggestions button{padding:9px 10px!important}}
+
+/* DEV-0731: canonical facts have explicit CSS order; the inline MBTI follows housing. */
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] :is(.glory-price-locked,[data-fact-key="housing_price_won"]){order:5!important}
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbti-slot{order:6!important}
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-context{order:999!important}

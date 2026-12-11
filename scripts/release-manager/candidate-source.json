@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.05",
-  "name": "고요한 첫 화면",
-  "summary": "고요한 첫 화면 · PC 첫 화면 로고·검색 중심 · 추천 피드와 선택 탭 하단 이동 · 모바일 기존 배치 유지 · 4개 도움말을 YouTube 채널 링크로 교체",
-  "branch": "release/central-quiet-v20005-b1b10c5",
+  "version": "v2.00.07",
+  "name": "한눈에 읽는 기본정보",
+  "summary": "한눈에 읽는 기본정보 · Lv.2 홈 기본카드 행정동 공시가격·승진 가산점·0904 참여율 실제 승인값 표시 · 학교 MBTI 병렬 · 고요한 첫 화면·기존 일괄 요청·인증 철회·권한 보존",
+  "branch": "release/central-card-facts-v20007-c79ee90",
   "baseline": {
-    "version": "v2.00.03",
-    "sha": "b1b10c50bba50ac41c40a5f1f9edbad89f8c370a"
+    "version": "v2.00.05",
+    "sha": "c79ee90e210511b681fb1f3b6f3fdc7468582246"
   },
-  "scope_type": "desktop-home-youtube",
+  "scope_type": "card-search-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
