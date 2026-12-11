@@ -8,14 +8,21 @@ const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SE
 });
 const repo="noam0127/beagu-index";
 const mainApi="https://api.github.com/repos/"+repo;
-const dispatchToken=Deno.env.get("BEAGU_RELEASE_DISPATCH_TOKEN")||"";
+const dispatchToken=(Deno.env.get("BEAGU_RELEASE_DISPATCH_TOKEN")||"").trim();
 async function wakeDispatcher(jobId:string,candidateSha:string){
  if(!dispatchToken)return "scheduled_only";
  const permit=await transition("reserve_dispatch",{job_id:jobId,candidate_sha:candidateSha});
  if(permit.error)return permit.error==="dispatch_rate_limited"?"dispatch_rate_limited":"dispatch_unavailable";
  try{
   const response=await fetch(mainApi+"/actions/workflows/beagu-release-controller.yml/dispatches",{method:"POST",headers:{"Authorization":"Bearer "+dispatchToken,"Accept":"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"beaguindex-release-v2"},body:JSON.stringify({ref:"main"}),signal:AbortSignal.timeout(8000)});
-  return response.status===204?"dispatched":"dispatch_unavailable";
+  // Acknowledgement is not a claimed or deployed job.
+  if(response.status===204||response.status===200)return "dispatched";
+  if(response.status===401)return "dispatch_auth_invalid";
+  if(response.status===429||(response.status===403&&response.headers.get("x-ratelimit-remaining")==="0"))return "dispatch_github_rate_limited";
+  if(response.status===403)return "dispatch_permission_denied";
+  if(response.status===404)return "dispatch_workflow_unavailable";
+  if(response.status===422)return "dispatch_request_rejected";
+  return "dispatch_unavailable";
  }catch{return "dispatch_unavailable";}
 }
 async function transition(action:string,payload:Record<string,unknown>){
@@ -93,6 +100,16 @@ async function changedFiles(from:string,to:string){
  return (diff.files||[]).map((f:{filename?:string})=>f.filename||"")
   .filter((path:string)=>path&&path!=="release-candidate.json");
 }
+function exactCleanProof(runs:any,sha:string,repo:string){
+ if(!runs||!Array.isArray(runs.workflow_runs)||!Number.isSafeInteger(runs.total_count)||runs.total_count!==runs.workflow_runs.length||runs.total_count>100)return false;
+ const rows=runs.workflow_runs;
+ if(rows.some(r=>!r||!Number.isSafeInteger(r.id)||r.id<=0)||new Set(rows.map(r=>r.id)).size!==rows.length)return false;
+ const matches=rows.filter(r=>r.head_sha===sha&&r.path===".github/workflows/clean-release-validation.yml"&&r.head_repository?.full_name===repo);
+ if(!matches.length||matches.some(r=>!Number.isSafeInteger(r.run_number)||r.run_number<=0||!Number.isSafeInteger(r.run_attempt)||r.run_attempt<=0))return false;
+ matches.sort((a,b)=>b.run_number-a.run_number||b.run_attempt-a.run_attempt);
+ if(matches.length>1&&matches[0].run_number===matches[1].run_number&&matches[0].run_attempt===matches[1].run_attempt)return false;
+ return matches[0].status==="completed"&&matches[0].conclusion==="success";
+}
 // Direct Pages release gate: exact candidate, current production ancestor, and server-read CI.
 async function directCandidate(base:string,sha:string){
  if(!SHA.test(base)||!SHA.test(sha)||base===sha)return {error:"invalid_direct_sha",status:400};
@@ -104,10 +121,9 @@ async function directCandidate(base:string,sha:string){
  const value=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(doc.content.replace(/\s/g,"")),ch=>ch.charCodeAt(0))));
  const version=String(value.version||"").trim(),summary=String(value.summary||"").trim();
  if(!allowedVersion.test(version)||summary.length<3||summary.length>500)return {error:"invalid_direct_manifest",status:400};
- // Code-only validation workflow must report success at the immutable candidate SHA.
- const runs=await github("/actions/runs?head_sha="+sha+"&status=success&per_page=50");
- const proof=(runs.workflow_runs||[]).find((r:any)=>r.head_sha===sha&&r.conclusion==="success"&&r.status==="completed"&&r.path===".github/workflows/clean-release-validation.yml"&&r.head_repository?.full_name===repo);
- if(!proof)return {error:"direct_ci_required",status:409};
+ // Fetch the complete exact-SHA page without a success filter; do not hide failed or pending attempts.
+ const runs=await github("/actions/runs?head_sha="+sha+"&per_page=100");
+ if(!exactCleanProof(runs,sha,repo))return {error:"direct_ci_required",status:409};
  return {version,summary,files:delta.files.map((f:any)=>String(f.filename||"")).filter(Boolean)};
 }
 async function state(){

@@ -7,7 +7,7 @@
  const auth=supabaseClient.auth;
  const api=SUPABASE_URL+"/functions/v1/beagu-release-manager-v1";
  const gate=SUPABASE_URL+"/functions/v1/beagu-admin-access";
- let busy=false,model=null,timer=null,cachedHead=null,cachedProposal=null,readyKey=null,lastKey=null,refreshSeq=0,liveSeq=0,liveSHA=null,liveVersion=null,liveCheckedAt=0,lastDispatch=null,wakeAt=0,refreshInFlight=false,refreshRequested=false;
+ let busy=false,model=null,timer=null,cachedHead=null,cachedProposal=null,readyKey=null,lastKey=null,refreshSeq=0,liveSeq=0,liveSHA=null,liveVersion=null,liveCheckedAt=0,lastDispatch=null,lastDispatchJobId=null,wakeAt=0,refreshInFlight=false,refreshRequested=false;
  const SHA=/^[0-9a-f]{40}$/;
  function parseQuickSha(value){
   const input=String(value||"").trim();
@@ -124,8 +124,8 @@
     if(registered.draft_sha!==c.sha||registered.version!==c.version||registered.summary!==c.summary)throw Error("서버 등록 정보 불일치 · 실제 웹 적용 중단");
     result=await request("prod_direct_apply",{candidate_sha:c.sha,expected_production_sha:c.base,confirmed_direct:true});
    }
-   lastDispatch=result.dispatch||null;quickCandidate=null;draftEditing=false;
-   message("배포 승인 등록 완료 · 실제 웹 게시 여부는 별도로 확인합니다.");
+   lastDispatch=result.dispatch||null;lastDispatchJobId=result.job_id||null;quickCandidate=null;draftEditing=false;
+   message("배포 승인 등록 완료 · "+dispatchMessage(lastDispatch));
   }catch(e){message((e.message||"간편 적용 실패")+" · 등록된 후보는 유지될 수 있습니다. 상태 확인 후 다시 승인하세요.",true);}
   finally{busy=false;await refresh(false);quickPaint();}
  }
@@ -208,6 +208,20 @@
    item.append(title,when,desc,sha);root.append(item);
   }
  }
+ function dispatchMessage(code){
+  const labels={
+   scheduled_only:"즉시 실행용 서버 인증 미설정 · 예약 실행 또는 GitHub 수동 실행",
+   dispatch_rate_limited:"재실행 요청 간격 제한 · 기존 요청 유지",
+   dispatch_auth_invalid:"GitHub 실행 인증 만료 또는 무효 · 서버 인증 확인",
+   dispatch_permission_denied:"GitHub 실행 권한 부족 · 저장소 및 Actions 권한 확인",
+   dispatch_github_rate_limited:"GitHub 요청 제한 · 기존 승인 작업 유지",
+   dispatch_workflow_unavailable:"실행 워크플로 확인 필요 · 예약 실행 유지",
+   dispatch_request_rejected:"GitHub 실행 요청 거부 · 워크플로 및 실행 대상 확인",
+   dispatch_unavailable:"즉시 실행 요청 미확인 · 기존 승인 작업 유지",
+   dispatched:"GitHub 즉시 실행 요청 전달 · 실제 시작 및 게시 확인 필요"
+  };
+  return Object.prototype.hasOwnProperty.call(labels,code)?labels[code]:"실행용 인증 설정 감지 · 실제 실행 권한 미확인";
+ }
  function renderJob(data){
   const s=data.state||{},current=data.job,recent=data.recent_jobs||[],job=current||recent[0],now=Date.now();
   const waiting=job?.status==="queued",running=job?.status==="running",published=job?.status==="deployed",failed=job?.status==="failed";
@@ -219,9 +233,11 @@
   const stages={approved:!!job,running:!!job?.started_at,deployed:published,verified:targetVerified};
   for(const node of el("releaseJobProgress").querySelectorAll("[data-phase]"))node.dataset.done=String(!!stages[node.dataset.phase]);
   const dispatch=data.dispatch_configured===true;
-  write("releaseDispatchStatus",dispatch?(lastDispatch==="dispatch_rate_limited"?"재실행 요청 간격 제한 · 기존 요청 유지":lastDispatch==="dispatch_unavailable"?"즉시 실행 요청 실패 · 예약 실행 유지":lastDispatch==="dispatched"?"GitHub 즉시 실행 요청 전달 · 시작 대기":"즉시 실행 연결 사용 가능"):"즉시 실행용 서버 인증 미설정 · 예약 실행 또는 GitHub 수동 실행");
+   const dispatchResult=job?.id===lastDispatchJobId?lastDispatch:null;
+   write("releaseDispatchStatus",!dispatch?dispatchMessage("scheduled_only"):running?"승인된 작업 실행 중":published?(targetVerified?"게시 완료 · 실제 웹 일치 확인됨":"게시 완료 · 실제 웹 일치 확인 필요"):failed?"작업 실패 · 운영 상태 확인":dispatchMessage(dispatchResult));
   const eligible=waiting&&["prod_apply","prod_rollback"].includes(job.action)&&job.from_sha===s.production_sha;
-  el("releaseWake").hidden=!eligible||!dispatch;el("releaseWake").disabled=busy||!eligible||!dispatch||now-wakeAt<60000;
+  el("releaseWake").hidden=!eligible;el("releaseWake").disabled=busy||!eligible||!dispatch||now-wakeAt<60000;
+   el("releaseWake").title=dispatch?"기존 승인 작업만 재실행 요청":"서버 실행 인증 설정이 필요합니다";
   el("releaseManualDispatch").hidden=!eligible;
   const reason=job?.error_code||"";
   write("releaseJobWarning",failed?"최근 작업 실패: "+reason+" · 다시 적용하기 전에 운영 코드 확인":waiting&&seconds(job.created_at)>=60?"승인 완료 · GitHub 실행 대기 중":running&&seconds(job.started_at)>=840?"실행 지연 · 중복 배포를 시작하지 마세요.":liveSHA&&liveSHA!==s.production_sha&&!current?"서버 기록과 실제 웹 코드가 다릅니다. 캐시 전파 또는 기록 오류 확인 필요":"");
@@ -307,8 +323,8 @@
   try{
    if(action==="prod_apply"&&model?.direct_release_v1!==true)throw Error("직접 적용 서버가 아직 활성화되지 않았습니다.");
    const result=action==="prod_apply"?await request("prod_direct_apply",{candidate_sha:snapshot.draft_sha,expected_production_sha:snapshot.production_sha,confirmed_direct:true}):await request(action,{expected_production_sha:snapshot.production_sha,expected_rollback_sha:rollback,confirmed_direct:true});
-   lastDispatch=result.dispatch||null;
-   message("배포 승인 등록 완료 ("+result.job_id.slice(0,8)+"). "+(lastDispatch==="dispatched"?"GitHub 실행 요청을 전달했습니다.":"예약 실행 대기 중입니다. 필요하면 GitHub에서 실행하세요."));
+   lastDispatch=result.dispatch||null;lastDispatchJobId=result.job_id||null;
+   message("배포 승인 등록 완료 ("+result.job_id.slice(0,8)+"). "+dispatchMessage(lastDispatch));
   }catch(err){message(err.message,true)}
   finally{busy=false;await refresh(true);}
  }
@@ -350,7 +366,7 @@
   ["releaseProdApply","prod_apply"],["releaseProdRollback","prod_rollback"]])
     el(id).addEventListener("click",()=>void command(action));
  el("releaseRefresh").addEventListener("click",()=>void refresh(false));
- el("releaseWake").addEventListener("click",async()=>{const j=model?.job;if(busy||el("releaseWake").disabled||!j||j.status!=="queued")return;busy=true;++refreshSeq;wakeAt=Date.now();render(model);try{const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});lastDispatch=r.dispatch;message(r.dispatch==="dispatched"?"승인된 작업의 실행 요청 전달 완료":"실행 요청 미완료 · 예약 실행 유지",r.dispatch!=="dispatched");}catch(e){message(e.message,true)}finally{busy=false;await refresh(true)}});
+ el("releaseWake").addEventListener("click",async()=>{const j=model?.job;if(busy||el("releaseWake").disabled||!j||j.status!=="queued")return;busy=true;++refreshSeq;wakeAt=Date.now();render(model);try{const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});lastDispatch=r.dispatch;lastDispatchJobId=r.job_id||j.id;message(dispatchMessage(r.dispatch),r.dispatch!=="dispatched");}catch(e){message(e.message,true)}finally{busy=false;await refresh(true)}});
  (async()=>{
   try{
    const proof=await request("verify",{},gate);
