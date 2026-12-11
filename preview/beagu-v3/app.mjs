@@ -4,12 +4,14 @@ import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./resea
 import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
 import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./directory-handoff.mjs";
 import {readPublicJson} from "./public-json.mjs";
+import {installMobileViewport} from "./mobile-shell.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
 const interests=createInterests();
 const chatScope=createChatScope();
-let pending=false,directoryCache=null,directoryAt=0;
+let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
+installMobileViewport();
 function routeLink(key,label){
  if(!Object.hasOwn(routes,key))throw Error("unknown route");
  const r=routes[key],a=el("a",label??r.title);a.href=r.href;
@@ -24,7 +26,7 @@ function renderNavigation(){
   section.append(links);return section;
  }));
 }
-function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);n.scrollIntoView({block:"nearest"});return n}
+function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);if(!$("chat").hidden)n.scrollIntoView({block:"nearest",inline:"nearest"});return n}
 function removeOffers(){conversation.querySelectorAll("[data-interest-offer]").forEach(n=>n.remove())}
 function renderFeed(){
  const state=interests.snapshot();
@@ -55,8 +57,21 @@ function offerInterest(intent){
  };
  box.append(el("p","이 주제를 둘러보기에서 먼저 보고 싶나요?"),button);conversation.append(box);
 }
-function showTab(tab){$("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));if(tab==="browse")renderFeed()}
-function busy(value){pending=value;send.disabled=value;document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value)}
+function showTab(tab){
+ if(!["chat","browse"].includes(tab))return;
+ const leaving=$(tab==="chat"?"browse":"chat"),moveFocus=!leaving.hidden&&leaving.contains(document.activeElement);
+ $("chat").hidden=tab!=="chat";$("browse").hidden=tab!=="browse";
+ document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));
+ if(tab==="browse")renderFeed();
+ if(moveFocus)$(tab==="chat"?"chatTitle":"browseTitle").focus({preventScroll:true});
+}
+function busy(value){
+ const cancel=$("cancelLookup"),restoreFocus=!value&&document.activeElement===cancel;
+ pending=value;send.disabled=value;cancel.hidden=!value;
+ if(!value)pendingNode=null;
+ document.querySelectorAll("[data-question]").forEach(b=>b.disabled=value);
+ if(restoreFocus&&!$("chat").hidden)send.focus({preventScroll:true});
+}
 async function directory(ticket){
  if(directoryCache&&Date.now()-directoryAt<=300000){
   try{assertDirectoryFreshness(directoryCache.generatedAt);return directoryCache}catch{/* Never revive a snapshot across its freshness deadline. */}
@@ -118,14 +133,14 @@ async function ask(raw){
  append("user",q);question.value="";offerInterest(intent);
  if(intent.kind==="researchMenu"){researchMenu(append("assistant","어떤 연구 기록을 읽을까요?"));return}
  if(intent.kind==="research"){
-  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=append("assistant","공개 연구 자료를 확인하고 있어요.");
+  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=pendingNode=append("assistant","공개 연구 자료를 확인하고 있어요.");
   try{const data=await loadResearch(fetch,ticket.signal);if(chatScope.isCurrent(ticket))renderResearch(node,researchCards(data,intent.year))}
   catch{if(chatScope.isCurrent(ticket))node.replaceChildren(el("p","공개 연구 자료를 확인하지 못했어요. 수치를 추정하지 않을게요."),routeLink("research"))}
   finally{if(chatScope.finish(ticket))busy(false)}
   return;
  }
  if(intent.kind==="lookup"||intent.kind==="compareSchools"){
-  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=append("assistant","공개 학교 명부를 확인하고 있어요.");
+  const ticket=chatScope.start();if(!ticket)return;busy(true);const node=pendingNode=append("assistant","공개 학교 명부를 확인하고 있어요.");
   try{
     const snapshot=await directory(ticket);
     if(!chatScope.isCurrent(ticket))return;
@@ -156,7 +171,14 @@ function clearConversation(){
  chatScope.cancel();directoryCache=null;directoryAt=0;
  conversation.replaceChildren();question.value="";busy(false);
 }
-$("clearChat").onclick=()=>{clearConversation();question.focus()};
+$("clearChat").onclick=()=>{clearConversation();$("chatScroll").scrollTop=0;question.focus()};
+$("cancelLookup").onclick=()=>{
+ if(!pending)return;
+ const node=pendingNode;
+ chatScope.cancel();
+ if(node)node.replaceChildren(el("p","조회를 취소했어요. 다시 질문할 수 있어요."));
+ busy(false);
+};
 // Back-forward cache must not restore a departed conversation or consent.
 window.addEventListener("pagehide",()=>{clearConversation();interests.setConsent(false);renderFeed()});
 $("interestConsent").addEventListener("change",()=>{interests.setConsent($("interestConsent").checked);removeOffers();renderFeed()});
