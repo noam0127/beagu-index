@@ -219,6 +219,23 @@ console.log('PASS: #596 public formula metadata and independent raw arithmetic, 
  assert.throws(()=>model.partyList({...request,metric:'private_answers'}));
  assert.throws(()=>model.partyList({...request,year:2025}));
  assert.throws(()=>model.partyList({...request,as_of:'2026-12-10'}));
+ // Same legal region on the same date/role is independent of the seat and party.
+ // Never silently union contradictory school maps or substitute a smaller map.
+ const openFixture=(boundaries,termsOverride=terms)=>createOffice({schema_version:1,scope:'PILOT_PARTIAL',checked_through:through,terms:termsOverride,affiliations,boundaries},mock);
+ const replaceBound=(seat_id,patch)=>bounds.map(b=>b.seat_id===seat_id?{...b,...patch}:b);
+ assert.throws(()=>openFixture(replaceBound('two',{school_ids:[a,c]})),/CONFLICTING_ELECTORAL_REGION_MAP/);
+ assert.throws(()=>openFixture(replaceBound('two',{school_ids:[a]})),/CONFLICTING_ELECTORAL_REGION_MAP/);
+ assert.throws(()=>openFixture(replaceBound('two',{region_label:'inconsistent fixture'})),/CONFLICTING_ELECTORAL_REGION_MAP/);
+ assert.throws(()=>openFixture(replaceBound('four',{region_id:'r1',region_label:'r1'})),/CONFLICTING_ELECTORAL_REGION_MAP/);
+ assert.deepEqual(openFixture(replaceBound('two',{school_ids:[b,a]})).partyList(request),result);
+ const crossParty=openFixture(replaceBound('four',{region_id:'r1',region_label:'r1',school_ids:[b,a]})).partyList(request);
+ assert.equal(crossParty.cross_party_overlap_school_count,2);
+ assert.equal(crossParty.total,3);
+ assert.deepEqual(openFixture([...bounds,{...bounds[0],as_of:'2026-12-08',school_ids:[a,c]}]).partyList(request),result);
+ const distinctRoles=openFixture(replaceBound('four',{region_id:'r1',region_label:'r1'}),terms.map(t=>t.id==='four'?{...t,role:'province_member'}:t));
+ assert.equal(distinctRoles.partyList(request).cross_party_overlap_school_count,0);
+ assert.equal(distinctRoles.partyList({...request,party_id:'fixture-b',role:'province_member'}).total,2);
+ console.log('PASS: #596 same-region same-date same-role map identity across seats and parties; dated/role differences allowed');
  const actual=createOffice(read('data/public-office-jurisdiction-pilot-v1.json'),i);
  const partial=actual.partyList({...request,party_id:'fixture-not-present'});
  assert.equal(partial.total,0);assert.equal(partial.mean,null);assert.equal(partial.coverage_complete,false);assert.equal(partial.without_value,0);assert.equal(partial.definition.source,'학교알리미 2026');

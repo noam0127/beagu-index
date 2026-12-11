@@ -38,10 +38,17 @@ function createPublicOfficeIndex(snapshot, metrics) {
     if(peers.some(p=>overlap(p,a)))fail("OVERLAPPING_PARTY_AFFILIATION");
     aff.set(a.term_id,[...peers,Object.freeze({...a})]);
   }
+  const regionSignatures=new Map();
   for(const b of snapshot.boundaries){
     if(!fields(b,["seat_id","as_of","region_id","region_label","source","checked_at","status","school_ids"])||!nonempty(b.seat_id)||!bySeat.has(b.seat_id)||!Object.hasOwn(roles,bySeat.get(b.seat_id)[0].role)||!date(b.as_of)||b.as_of>through||!nonempty(b.region_id)||!nonempty(b.region_label)||!source(b.source)||!date(b.checked_at)||b.checked_at<b.as_of||b.checked_at>through||b.status!=="OFFICIAL_BOUNDARY_SCHOOL_MAP_VERIFIED"||!Array.isArray(b.school_ids)||!b.school_ids.length||b.school_ids.some(id=>!schoolId(id)||!metrics.school(id))||new Set(b.school_ids).size!==b.school_ids.length)fail("INVALID_ELECTORAL_BOUNDARY");
     const key=JSON.stringify([b.seat_id,b.as_of]);
     if(boundaries.has(key))fail("DUPLICATE_ELECTORAL_BOUNDARY");
+    // The same role/date/region must denote exactly one verified school set,
+    // regardless of the seat's party. Different regions may legitimately overlap.
+    const regionKey=JSON.stringify([bySeat.get(b.seat_id)[0].role,b.as_of,b.region_id]);
+    const regionSignature=JSON.stringify([b.region_label,[...b.school_ids].sort()]);
+    if(regionSignatures.has(regionKey)&&regionSignatures.get(regionKey)!==regionSignature)fail("CONFLICTING_ELECTORAL_REGION_MAP");
+    regionSignatures.set(regionKey,regionSignature);
     boundaries.set(key,Object.freeze({...b,school_ids:Object.freeze([...b.school_ids])}));
   }
   // Current directory association only: past school boundaries are deliberately not inferred.
