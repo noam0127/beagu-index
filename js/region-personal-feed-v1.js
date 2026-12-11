@@ -421,6 +421,31 @@ function renderDetailContent(r,schools){
  else aggregate.replaceChildren();
  renderTail(r);
 }
+function nationalBenchmarkPanel(r){
+ const wrap=node('details','region-national-benchmarks');wrap.append(node('summary','','연도별 설문 항목 전국 평균 · 대표 응답'));
+ const body=node('div','region-national-benchmark-body');wrap.append(body);
+ if(level<1){body.append(node('p','region-detail-note','Lv.1부터 공개 승인된 역대 비교값을 볼 수 있어요.'));return wrap;}
+ const label=node('label','','조사 연도'),select=node('select','region-aggregate-sort-select');select.id='beaguNationalBenchmarkYear';label.htmlFor=select.id;
+ for(const y of [2026,2025,2024,2023]){const opt=node('option','',String(y)+(y===2026&&level<2?' (Lv.2부터)':''));opt.value=String(y);opt.disabled=y===2026&&level<2;select.append(opt);}
+ select.value=level>=2?'2026':'2025';
+ const results=node('div','region-national-benchmark-results');body.append(label,select,results);let request=0;
+ async function read(){
+  const n=++request,token=activeToken,tier=level,year=Number(select.value);
+  const current=()=>n===request&&wrap.isConnected&&wrap.open&&route()===r.id&&level===tier&&token&&token===activeToken&&token===session();
+  results.replaceChildren(node('p','region-detail-note','승인된 전국 비교값을 불러오는 중…'));
+  try{
+   const reader=root.BeaguNationalBenchmarks;if(!reader)throw Error('BENCHMARK_UNAVAILABLE');
+   const response=await reader.read(year);if(!current())return;
+   const rows=node('div','region-national-benchmark-grid');
+   for(const item of response.rows){const row=node('article','region-national-benchmark-row');row.append(node('span','',item.id+' · '+item.label),node('small','',item.kind),node('strong','',item.value));rows.append(row);}
+   results.replaceChildren(node('p','region-detail-note',response.source+' · 공개 가능한 '+response.rows.length+'개 항목 · 수치화할 수 없는 문항은 최다 선택으로 표시합니다. 전국 모집단 전체의 대표값이 아닙니다.'),rows);
+   if(!response.rows.length)results.append(node('p','region-detail-note','공개 승인된 비교값이 아직 없습니다.'));
+  }catch(e){if(current())results.replaceChildren(node('p','region-detail-note','전국 비교값을 확인하지 못했습니다.'),btn('region-feed-return','다시 시도',()=>void read()));}
+ }
+ wrap.addEventListener('toggle',()=>{if(wrap.open)void read();else{request++;results.replaceChildren();}});
+ select.addEventListener('change',()=>{if(wrap.open)void read();});
+ return wrap;
+}
 function renderDetail(r){
  if(!input||!r||!visible())return;
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
@@ -432,7 +457,7 @@ function renderDetail(r){
   const averages=node('section','region-national-averages');averages.append(node('h3','','연도별 전국 평균 배구지수 백분위'));
   if(level>=1){const facts=node('div','glory-facts');for(const [i,year] of [2023,2024,2025].entries()){const y=r.years?.[i];facts.append(metric(year+'년 평균',y?.value,'%',y?.n??null,100));}averages.append(facts);}
   else averages.append(node('p','region-detail-note','Lv.1부터 연도별 평균을 확인할 수 있어요.'));
-  averages.append(node('p','region-detail-note','학교 동일 가중 · 결측 제외 · 공개 승인된 유효 자료만 집계'));basic.append(averages);
+  averages.append(node('p','region-detail-note','학교 동일 가중 · 결측 제외 · 공개 승인된 유효 자료만 집계'));basic.append(averages,nationalBenchmarkPanel(r));
  }
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
  renderDetailContent(r,schools);
