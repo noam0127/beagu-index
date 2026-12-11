@@ -51,9 +51,9 @@ function card(row){
   // For verified cards restore the existing context slots, without supplying
   // any unverified housing, promotion or participation values.
   if(level>=1){const facts=host.querySelector('.glory-facts');canonical.prependSchoolContext(facts,{},level);
-   // A feed has no authorized housing/designation payload. Do not mislabel unrequested data as missing.
-   if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='상세에서 확인';
-    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(node('strong','glory-fact-value glory-context-value','상세에서 확인'));}}}
+   // The signed batch below fills these placeholders only after final Lv.2 verification.
+   if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='확인 중';
+    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(node('strong','glory-fact-value glory-context-value','확인 중'));}}}
    const price=facts.querySelector('[data-fact-key="housing_price_won"],.glory-price-locked'),slot=facts.querySelector('.glory-mbti-slot');if(price&&slot)price.after(slot);
   }
  }
@@ -120,12 +120,28 @@ function paintMbti(x,value,error){
  const badge=node('div','beagu-mbti-badge');slot.replaceChildren(badge);
  root.BeaguMBTIChipCandidate.mount(badge,{level:2,result:value||null});
 }
+// The existing percentiles endpoint uses these same reviewed fields on the detail page.
+function paintReferenceFacts(x,result){
+ if(level!==2||x.card.dataset.accessLevel!=='2')return;
+ const id=x.id,record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ const own=v=>record(v)&&Object.hasOwn(v,id);
+ const amount=own(result?.housingPrices)?result.housingPrices[id]:null;
+ const rate=own(result?.septemberParticipationRate2023)?result.septemberParticipationRate2023[id]:null;
+ const designation=own(result?.remoteSchoolDesignations2026)?result.remoteSchoolDesignations2026[id]:null;
+ const types={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+ const housing=result?.housingPricesStatus!=='OK'||!record(result?.housingPrices)?'조회 실패':typeof amount==='number'&&Number.isFinite(amount)&&amount>0?root.BeaguSchoolSearchCard.formatHousingPrice(amount):own(result.housingPrices)?'자료 없음':'자료 미확인';
+ const promotion=!record(result?.remoteSchoolDesignations2026)?'조회 실패':typeof designation==='string'&&Object.hasOwn(types,designation)?types[designation]:'자료 미확인';
+ const participation=result?.septemberParticipationStatus!=='OK'||!record(result?.septemberParticipationRate2023)?'조회 실패':finite(rate)?rate.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':own(result.septemberParticipationRate2023)?'자료 없음':'자료 미확인';
+ for(const [selector,value] of [['[data-fact-key="housing_price_won"] .glory-fact-value',housing],['.beagu-promotion-meta .glory-context-value',promotion],['[data-beagu-september-participation] .glory-context-value',participation]]){
+  const field=x.card.querySelector(selector);if(field)field.textContent=value;
+ }
+}
 async function hydrate(cards,ctx){
  const {lv,t,signal,still}=ctx;if(!still()||lv===0)return;
  const ids=cards.map(x=>x.id);
  // Existing readers only. These two requests are sequential, bounded by
  // the new-card batch size; the final verification guards the paint.
- const p=await postBatch('beagu-level-api',{action:'percentiles',schoolIds:ids,viewLevel:lv},t,signal);
+ const p=await postBatch('beagu-level-api',{action:'percentiles',schoolIds:ids,viewLevel:lv,...(lv===2?{housingSchoolIds:ids,includeSeptemberParticipation2023:true}:{})},t,signal);
  if(!still())return;
  if(p.denied){publicFallback('인증 자료를 다시 확인해 주세요.');return;}
  let mbti=null,mbtiError=false;
@@ -149,7 +165,7 @@ async function hydrate(cards,ctx){
   const panel=percentilePanel(x.row,lv,v,p.failed||!validMap?'error':v===null?'unpublished':'published');
   x.card.querySelector('.percentile-panel')?.replaceWith(panel);
   paintHistory(x.card,x.id);
-  if(lv===2)paintMbti(x,mbti?.values[x.id],mbtiError);
+  if(lv===2){paintReferenceFacts(x,p.failed||!validMap?null:p.data);paintMbti(x,mbti?.values[x.id],mbtiError);}
  }
 }
 function enqueue(cards){
@@ -164,7 +180,7 @@ function enqueue(cards){
   const ctl=new AbortController(),stop=()=>ctl.abort(),deadline=setTimeout(stop,18000);
   signal.addEventListener?.('abort',stop,{once:true});if(signal.aborted)stop();
   try{await hydrate(cards,{lv,t,signal:ctl.signal,still});}finally{clearTimeout(deadline);signal.removeEventListener?.('abort',stop);}
- }).catch(()=>{if(still())for(const x of cards){const panel=percentilePanel(x.row,lv,null,'error');x.card.querySelector('.percentile-panel')?.replaceWith(panel);if(lv===2)paintMbti(x,null,true);}});
+ }).catch(()=>{if(still())for(const x of cards){const panel=percentilePanel(x.row,lv,null,'error');x.card.querySelector('.percentile-panel')?.replaceWith(panel);if(lv===2&&grid.contains(x.card)){paintReferenceFacts(x,null);paintMbti(x,null,true);}}});
  batchTail=task.finally(()=>{if(still()){queued=Math.max(0,queued-1);more.disabled=queued>=2;armObserver();}});
 }
 function append(){if(busy||queued>=2||!visible()||!currentInput||!batchController)return;if(level>0&&(!activeToken||activeToken!==token())){void refresh();return;}
