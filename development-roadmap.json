@@ -5632,6 +5632,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 252,
+      "version": "v2.00.09",
+      "name": "이어지는 코트",
+      "scope": "이어지는 코트 · 공개 학교 기본4지표 비교 · 주소 및 부분 공직자 원장 검증 후보 · 미확인 역사 모집단·당적·법정 선거구 공개 금지",
+      "scope_type": "public-geography-pilot",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-geography-v20006-b1b10c5",
+      "baseline_sha": "5cd848081c843d802d8a81e1d100812eb9afe707",
+      "dependencies": [
+        "v2.00.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

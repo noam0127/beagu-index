@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.08",
-  "name": "독립적으로 발행하는 코트",
-  "summary": "독립적으로 발행하는 코트 · 교직문화 리포트 CMS 독립 발행 · 사람과 AI 동일 공개 원문 · 기존 발행 및 조회·하트 보존 · 운영 서버 별도 승인 필요",
-  "branch": "release/central-culture-cms-v20004-57e05d1",
+  "version": "v2.00.09",
+  "name": "이어지는 코트",
+  "summary": "이어지는 코트 · 공개 학교 기본4지표 비교 · 주소 및 부분 공직자 원장 검증 후보 · 미확인 역사 모집단·당적·법정 선거구 공개 금지",
+  "branch": "release/central-geography-v20006-b1b10c5",
   "baseline": {
-    "version": "v2.00.07",
-    "sha": "5291d339fcb30ab6e4f9a1fef1ec84422877283c"
+    "version": "v2.00.08",
+    "sha": "5cd848081c843d802d8a81e1d100812eb9afe707"
   },
-  "scope_type": "culture-chat-cms",
+  "scope_type": "public-geography-pilot",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
