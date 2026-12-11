@@ -14,7 +14,7 @@ let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',ob
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
 function assets(){if(!assetPromise)assetPromise=Promise.all([(root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(x=>x.directory):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex)),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
-function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
+function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?(r.reason.includes('규모')||r.reason.includes('교원 구성')):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
 function setFilters(){const list=[['all','전체'],['region','관심 지역'],['size','규모'],['name','이름'],...(level>=1?[['culture','교직문화']]:[]),['explore','새로운 발견']];if(!list.some(x=>x[0]===filter))filter='all';filters.replaceChildren();for(const [key,label] of list){const b=node('button','',label);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.addEventListener('click',()=>{filter=key;setFilters();resetCards();});filters.append(b);}}
 function stopObserving(){io?.unobserve(sentinel);if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
 function armObserver(){stopObserving();if(!io||more.hidden||busy||queued>=2||!currentInput||!visible())return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&visible())io.observe(sentinel);});}
@@ -171,7 +171,7 @@ async function protectedMatches(h,directory,basics,historyIndex,t,signal){
    if(!/^[EI][SN][TF][JP]$/.test(d.type||'')||!/^2026:[1-9]\d*:[1-9]\d*$/.test(d.edition||''))continue;
    if(edition&&edition!==d.edition)return null;edition=d.edition;
   }
-  for(const m of d.matches.slice(0,5)){if(m?.schoolId===id||!directory.has(m?.schoolId)||(kind==='current'?!finite(m.value):m.type!==d.type))continue;const v=matches.get(m.schoolId)||[];if(!v.includes(kind))v.push(kind);matches.set(m.schoolId,v);}
+  const matchedHere=new Set();for(const m of d.matches.slice(0,5)){if(matchedHere.has(m?.schoolId)||m?.schoolId===id||!directory.has(m?.schoolId)||(kind==='current'?!finite(m.value):m.type!==d.type))continue;matchedHere.add(m.schoolId);const v=matches.get(m.schoolId)||[];v.push(kind);matches.set(m.schoolId,v);}
  }
  // One bounded shortlist, seeded by already authorized matches and nationwide public ranking.
  const anchor=ids[0];
@@ -188,15 +188,51 @@ async function protectedMatches(h,directory,basics,historyIndex,t,signal){
  }
  return {matches,edition};
 }
+// One existing public totals RPC, at most 40 IDs, no nationwide per-school calls.
+async function readRecommendationGamePoints(h,directory,basics,historyIndex,lv,t,signal){
+ if(h.paused||!h.schools.length||![1,2].includes(lv)||!t||t!==token()||signal.aborted||typeof root.BeaguSchoolGamePoints?.readTotals!=='function')return new Map();
+ const ranked=core.rankSchools({directory,basics,historyIndex,history:h,level:lv,seed:history.seed()});
+ const ids=core.gamePointShortlist({directory,history:h,ranked,level:lv});
+ if(ids.length<2)return new Map();
+ let timer;const empty=()=>new Map();
+ try{
+  const raw=await Promise.race([Promise.resolve().then(()=>root.BeaguSchoolGamePoints.readTotals(ids)),new Promise(resolve=>{timer=setTimeout(()=>resolve(empty()),1800);})]);
+  if(signal.aborted||t!==token()||history.read().paused||!(raw instanceof Map))return empty();
+  return new Map(ids.filter(id=>Number.isSafeInteger(raw.get(id))&&raw.get(id)>=0).map(id=>[id,raw.get(id)]));
+ }catch{return empty();}finally{if(timer!==undefined)clearTimeout(timer);}
+}
+// Use exactly the official badge projection and existing game-rank loader.
+async function readRecommendationHonors(h,directory,lv,t,signal){
+ const empty=()=>({participation:new Map(),gameHonors:null});
+ if(h.paused||!h.schools.some(x=>directory.has(x.id))||signal.aborted)return empty();
+ const deadline=async(task,fallback)=>{let timer;try{return await Promise.race([Promise.resolve().then(task),new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),1800);})]);}catch{return fallback;}finally{if(timer!==undefined)clearTimeout(timer);}};
+ const still=()=>!signal.aborted&&t===token()&&!history.read().paused;
+ const honor=root.BeaguHonorUI,gameLoader=root.BeaguGameRankUI?.loader;
+ const [participation,gameHonors]=await Promise.all([
+  typeof honor?.readPublicHistory==='function'&&typeof honor.publicParticipation==='function'?deadline(async()=>{
+   await honor.readPublicHistory(false);
+   if(!still())return new Map();
+   const out=new Map();
+   for(const id of directory.keys()){const p=honor.publicParticipation(id);if(p)out.set(id,{years:[...p.years],count:p.count,complete:p.complete});}
+   return out;
+  },new Map()):Promise.resolve(new Map()),
+  [1,2].includes(lv)&&t&&typeof gameLoader?.load==='function'&&typeof root.BeaguHonorCore?.gameIndex==='function'?deadline(async()=>{
+   const snapshot=await gameLoader.load();
+   if(!still())return null;
+   return root.BeaguHonorCore.gameIndex(snapshot);
+  },null):Promise.resolve(null)
+ ]);
+ return still()?{participation,gameHonors}:empty();
+}
 async function refresh(){clearProtected();const seq=serial;host.hidden=!visible();if(host.hidden)return;const ctl=new AbortController();controller=ctl;busy=true;status.textContent='추천을 준비하고 있어요…';const deadline=setTimeout(()=>{if(seq===serial&&busy){ctl.abort();busy=false;status.textContent='추천 조회 시간이 길어졌어요. 다시 시도해 주세요.';more.hidden=false;more.textContent='다시 불러오기';}},20000);
  try{
   const h=history.read(),t=token();observedToken=t;const [directory,basics,historyIndex]=await assets();if(seq!==serial||ctl.signal.aborted||!visible())return;
   let lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
-  let protectedRows=lv===2?await protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):{matches:new Map(),edition:null};if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+  let [protectedRows,gamePoints,honors]=await Promise.all([lv===2?protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):Promise.resolve({matches:new Map(),edition:null}),readRecommendationGamePoints(h,directory,basics,historyIndex,lv,t,ctl.signal),readRecommendationHonors(h,directory,lv,t,ctl.signal)]);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   // A denied or mixed-edition read invalidates all protected results.
-  if(protectedRows===null){lv=0;protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
-  else if(lv===2&&protectedRows.matches.size){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};}
-  level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;currentInput={directory,basics,historyIndex};const args={directory,basics,historyIndex,history:h,level,seed:history.seed(),protectedMatches:protectedRows.matches};
+  if(protectedRows===null){lv=0;gamePoints=new Map();honors.gameHonors=null;protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
+  else if((lv===2&&protectedRows.matches.size)||gamePoints.size||honors.gameHonors instanceof Map){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};if(lv<1){gamePoints=new Map();honors.gameHonors=null;}}
+  level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;currentInput={directory,basics,historyIndex};const args={directory,basics,historyIndex,history:h,level,seed:history.seed(),protectedMatches:protectedRows.matches,gamePoints,...honors};
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요. 전국의 새로운 곳을 둘러보세요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();

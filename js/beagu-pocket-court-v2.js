@@ -15,6 +15,24 @@ const dialog=elem('dialog');dialog.id='beaguPocketDrawer';dialog.setAttribute('a
 const panel=elem('div','beagu-pocket-panel'),title=elem('h2','','배구지수');title.id='beaguPocketTitle';panel.append(title);
 const nav=elem('nav');nav.setAttribute('aria-label','배구지수 메뉴');
 for(const [label,items] of groups){const g=elem('section');g.append(elem('h3','',label));for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);}panel.append(nav);
+const settings=elem('section','beagu-pocket-settings'),settingsButton=elem('button','beagu-pocket-settings-toggle','⚙ 설정'),settingsBody=elem('div','beagu-pocket-settings-body');
+settingsButton.type='button';settingsButton.setAttribute('aria-expanded','false');settingsButton.setAttribute('aria-controls','beaguPocketSettings');settingsBody.id='beaguPocketSettings';settingsBody.hidden=true;
+const togglePersonal=elem('button','','개인화 확인 중'),resetPersonal=elem('button','','추천 기록 초기화'),settingsStatus=elem('p','beagu-pocket-settings-status');
+togglePersonal.type=resetPersonal.type='button';togglePersonal.disabled=resetPersonal.disabled=true;togglePersonal.setAttribute('role','switch');togglePersonal.setAttribute('aria-label','개인화 추천');settingsStatus.setAttribute('aria-live','polite');
+settingsBody.append(elem('p','','이 기기의 학교·지역 열람 기록으로 추천합니다.'),togglePersonal,resetPersonal,settingsStatus);
+settings.append(settingsButton,settingsBody);panel.append(settings);
+let settingsLoading=null;
+function loadSettingsHistory(){
+ if(window.BeaguPersonalFeedHistory?.settingsVersion===2)return Promise.resolve(window.BeaguPersonalFeedHistory);
+ if(window.BeaguPersonalFeedHistory)return Promise.reject(Error('UPDATE_REQUIRED'));
+ if(!settingsLoading)settingsLoading=new Promise((resolve,reject)=>{const script=elem('script');script.src='js/personal-discovery-v1.js?v=20261211-dev0725';script.onload=()=>window.BeaguPersonalFeedHistory?.settingsVersion===2?resolve(window.BeaguPersonalFeedHistory):reject(Error('SETTINGS_UNAVAILABLE'));script.onerror=()=>reject(Error('SETTINGS_UNAVAILABLE'));d.head.append(script);}).catch(e=>{settingsLoading=null;throw e;});
+ return settingsLoading;
+}
+function paintSettings(){const history=window.BeaguPersonalFeedHistory;if(history?.settingsVersion!==2)return;const state=history.read();togglePersonal.setAttribute('aria-checked',String(!state.paused));togglePersonal.textContent=state.paused?'개인화 추천 꺼짐':'개인화 추천 켜짐';togglePersonal.disabled=resetPersonal.disabled=false;}
+on(settingsButton,'click',async()=>{const opening=settingsBody.hidden;settingsBody.hidden=!opening;settingsButton.setAttribute('aria-expanded',String(opening));if(!opening)return;settingsStatus.textContent='';try{await loadSettingsHistory();paintSettings();}catch{settingsStatus.textContent='설정을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';}});
+on(togglePersonal,'click',()=>{const history=window.BeaguPersonalFeedHistory;if(!history)return;history.setPaused(!history.read().paused);paintSettings();settingsStatus.textContent=history.read().paused?'추천용 기록 수집을 중지했습니다.':'개인화 추천을 시작합니다.';});
+on(resetPersonal,'click',()=>{const history=window.BeaguPersonalFeedHistory;if(!history||!window.confirm('이 기기의 학교·지역 추천 기록을 초기화할까요?'))return;history.clear();paintSettings();settingsStatus.textContent='추천 기록을 초기화했습니다.';});
+on(window,'beagu:personal-feed-history',paintSettings);on(window,'storage',e=>{if(e.key===null||window.BeaguPersonalFeedHistory?.ownsKey(e.key))paintSettings();});
 const dismiss=elem('button','beagu-pocket-dismiss');dismiss.type='button';dismiss.setAttribute('aria-label','메뉴 닫기');dialog.append(panel,dismiss);d.body.append(dialog);
 const toggle=t.cloneNode(false);toggle.id='beagu-pocket-toggle';toggle.textContent='메뉴';toggle.removeAttribute('hidden');toggle.setAttribute('aria-controls',dialog.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');t.after(toggle);h.dataset.pocketShell='1';if(d.activeElement===t)toggle.focus({preventScroll:true});
 let lastFocus=null,lastPosition=null,epoch=0;
