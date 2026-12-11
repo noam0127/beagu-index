@@ -80,5 +80,10 @@ with tempfile.TemporaryDirectory() as temp:
         for name in ("v116-link-routing-backend-draft.sql", "v116-link-routing-edge-draft.ts", "v116-link-inflow-backend-draft.sql", "v116-link-inflow-edge-draft.ts"):
             assert not list(worker.OUTPUT.rglob(name)), "private draft leaked: " + name
             assert (root / "docs" / name).is_file(), "proposal must remain preserved"
+    if (root / 'data/public-school-address-groups-v1.json').is_file():
+        assert (worker.OUTPUT / 'data/public-school-address-groups-v1.json').is_file(), 'reviewed address projection missing'
+        for path in ('data/public-office-jurisdiction-pilot-v1.json', 'js/public-office-jurisdiction-v1.js'):
+            assert not (root / path).exists(), 'unreviewed office source present: ' + path
+            assert not (worker.OUTPUT / path).exists(), 'unreviewed office asset published: ' + path
     assert (worker.OUTPUT / "CNAME").read_text().strip()=="baeguindex.com"
 print("PASS: immutable production snapshot, no preview")

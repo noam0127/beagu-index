@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.08",
-  "name": "독립적으로 발행하는 코트",
-  "summary": "독립적으로 발행하는 코트 · 교직문화 리포트 CMS 독립 발행 · 사람과 AI 동일 공개 원문 · 기존 발행 및 조회·하트 보존 · 운영 서버 별도 승인 필요",
-  "branch": "release/central-culture-cms-v20004-57e05d1",
+  "version": "v2.00.10",
+  "name": "한눈에 비교하는 코트",
+  "summary": "한눈에 비교하는 코트 · 공개 기본 4지표의 계산식·결측·선택 학교 고정 · 2026 공개 주소 기반 부분 비교 6330교 · 공직자 원장·당적·과거 관할 미포함",
+  "branch": "release/central-public-address-v20010-5cd8480",
   "baseline": {
-    "version": "v2.00.07",
-    "sha": "5291d339fcb30ab6e4f9a1fef1ec84422877283c"
+    "version": "v2.00.08",
+    "sha": "5cd848081c843d802d8a81e1d100812eb9afe707"
   },
-  "scope_type": "culture-chat-cms",
+  "scope_type": "public-geography-pilot",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
