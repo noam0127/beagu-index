@@ -1,11 +1,14 @@
 // DEV-0713: unmounted client adapter; endpoint is a proposed, NOT installed route.
+import {validHistoryCommand,validatedMemoryReply} from './memory-protocol.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
 import {validWithdrawalScopes} from './withdrawal-journal.mjs';
 import {validPreferenceCommand,validPreferenceState} from './preference-contract.mjs';
 import {validWithdrawalCommand,validatedWithdrawalReply} from './withdrawal-protocol.mjs';
 export const PREFERENCE_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-v3-preferences';
+export const MEMORY_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-v3-memory';
+export const HISTORY_RESPONSE_LIMIT=32768;
 const TOKEN=/^[a-f0-9]{64}$/;
-const errors={401:['unauthorized'],403:['authorization_changed'],409:['conflict','consent_required'],408:['cancelled','timeout'],503:['busy','unavailable'],504:['timeout']};
+const errors={400:['invalid_selection'],429:['rate_limited'],401:['unauthorized'],403:['authorization_changed'],409:['conflict','consent_required'],408:['cancelled','timeout'],503:['busy','unavailable'],504:['timeout']};
 const fail=code=>({ok:false,code});
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 async function json(response,limit=4096){
@@ -17,8 +20,8 @@ async function json(response,limit=4096){
  finally{reader.releaseLock()}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,n)));
 }
-export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000,withdrawalReceipts=false,withdrawalRotation=false}={}){
- if(typeof withdrawalRotation!=='boolean'||(withdrawalRotation&&!withdrawalReceipts)||typeof withdrawalReceipts!=='boolean'||endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
+export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000,withdrawalReceipts=false,withdrawalRotation=false,memoryTransport=false}={}){
+ if(typeof memoryTransport!=='boolean'||typeof withdrawalRotation!=='boolean'||(withdrawalRotation&&!withdrawalReceipts)||typeof withdrawalReceipts!=='boolean'||endpoint!==(memoryTransport?MEMORY_ENDPOINT:PREFERENCE_ENDPOINT)||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
  let current=null,verification=null,disposed=false,timer=null,scope=null,scopeToken="";const active=new Set();
  const token=()=>{try{const t=readToken();return typeof t==='string'&&TOKEN.test(t)?t:''}catch{return ''}};
  function revoke(){if(disposed||token()!==scopeToken){scope=null;scopeToken=""}clearTimeout(timer);timer=null;current=null;const v=verification;verification=null;v?.abort();for(const c of active)c.abort();try{onLease(null)}catch{}}
@@ -46,8 +49,9 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
  async function request(command,lease,signal){
   if(disposed||!valid(lease)){if(current?.lease===lease)revoke();return fail('unauthorized')}
   const receipt=withdrawalReceipts&&validWithdrawalCommand(command);
-  if(!receipt&&!validPreferenceCommand(command))return fail('unavailable');
-  const receiptCommand=receipt?JSON.parse(JSON.stringify(command)):null;
+  const history=memoryTransport&&validHistoryCommand(command);
+  if(!receipt&&!history&&!validPreferenceCommand(command))return fail('unavailable');
+  const receiptCommand=receipt||history?JSON.parse(JSON.stringify(command)):null;
   if(!signal||signal.aborted)return fail('cancelled');
   if(active.size)return fail('busy');
   const body=JSON.stringify(receiptCommand??command),c=new AbortController();active.add(c);
@@ -58,7 +62,8 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
     const r=await fetcher(endpoint,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Beagu-Session':current.token},body,signal:inner});
     if(!valid(lease)||inner.aborted)return fail('authorization_changed');
     if(r.status===401||r.status===403)return fail('authorization_changed');
-    const data=await json(r);
+    const data=await json(r,history?HISTORY_RESPONSE_LIMIT:4096);
+    if(r.status===200&&history)return validatedMemoryReply(receiptCommand,data)??fail('unavailable');
     if(r.status===200&&receipt)return validatedWithdrawalReply(receiptCommand,data)??fail('unavailable');
     if(r.status===200&&exact(data,['ok','state'])&&data.ok===true&&validPreferenceState(data.state))return {ok:true,state:{enabled:data.state.enabled,revision:data.state.revision,selected:[...data.state.selected]}};
     if(exact(data,['ok','code'])&&data.ok===false&&errors[r.status]?.includes(data.code))return fail(data.code);
