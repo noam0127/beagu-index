@@ -6,11 +6,12 @@ const exact=(v,ks)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).le
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const topics=['school-data','education-statistics'];
 const kinds={dataset:['public-data'],notice:['moe'],report:['moe']};
-const licences=['unverified','kogl-type1-page','kogl-type2-page'];
+const licences=['unverified','kogl-type1-page','kogl-type2-page','portal-unrestricted-notice'];
 // Explicitly scoped source URL contracts. Extend only after checking provider's actual URL format.
 function canonical(sourceId,url){
  if(typeof url!=='string'||url.length>240)return null;
  if(sourceId==='public-data'&&/^https:\/\/www\.data\.go\.kr\/data\/[0-9]{8}\/standard\.do$/.test(url))return url;
+ if(sourceId==='public-data'&&url==='https://www.data.go.kr/data/15134838/fileData.do')return url;
  if(sourceId==='moe'){
   const m=/^https:\/\/www\.moe\.go\.kr\/boardCnts\/viewRenew\.do\?boardID=(294|351)&boardSeq=([0-9]{1,9})&lev=0&m=020402$/.exec(url);
   if(m)return url;
@@ -20,8 +21,9 @@ function canonical(sourceId,url){
 const safeTitle=x=>typeof x==='string'&&x.trim()===x&&x.length>=2&&x.length<=160&&/^[가-힣A-Za-z0-9 「」『』·.,:()\-–~]+$/u.test(x);
 const allowedFields=['sourceId','kind','topic','url','title','publisher','publishedOn','sourceUpdatedOn','observedOn','licenseNotice','status','review'];
 function row(v){
- if(!exact(v,allowedFields)||!Object.hasOwn(kinds,v.kind)||!kinds[v.kind].includes(v.sourceId)||!topics.includes(v.topic)||!canonical(v.sourceId,v.url)||!safeTitle(v.title)||!['교육부','한국교육시설안전원'].includes(v.publisher)||!date(v.observedOn)||!licences.includes(v.licenseNotice)||!['link_only','withdrawn','reviewed'].includes(v.status))throw Error('invalid reference');
- if(v.sourceId==='moe'&&v.publisher!=='교육부'||v.sourceId==='public-data'&&v.publisher!=='한국교육시설안전원')throw Error('publisher mismatch');
+ if(!exact(v,allowedFields)||!Object.hasOwn(kinds,v.kind)||!kinds[v.kind].includes(v.sourceId)||!topics.includes(v.topic)||!canonical(v.sourceId,v.url)||!safeTitle(v.title)||!['교육부','한국교육시설안전원','한국교육학술정보원'].includes(v.publisher)||!date(v.observedOn)||!licences.includes(v.licenseNotice)||!['link_only','withdrawn','reviewed'].includes(v.status))throw Error('invalid reference');
+ if(v.sourceId==='moe'&&v.publisher!=='교육부'||v.sourceId==='public-data'&&v.publisher!==(v.url.endsWith('/15134838/fileData.do')?'한국교육학술정보원':'한국교육시설안전원'))throw Error('publisher mismatch');
+ if((v.licenseNotice==='portal-unrestricted-notice'&&v.url!=='https://www.data.go.kr/data/15134838/fileData.do')||(v.url==='https://www.data.go.kr/data/15134838/fileData.do'&&!['unverified','portal-unrestricted-notice'].includes(v.licenseNotice)))throw Error('license mismatch');
  if(![v.publishedOn,v.sourceUpdatedOn].every(x=>x===null||date(x)&&x<=v.observedOn)||v.publishedOn&&v.sourceUpdatedOn&&v.publishedOn>v.sourceUpdatedOn)throw Error('invalid dates');
  if(v.status==='reviewed'){
   const d=intakeDecision(v.sourceId,v.review);

@@ -5,10 +5,10 @@ async function runChecks(){
  let n=0;const check=(ok,label)=>{if(!ok)throw Error(label);n++};
  const rejects=(f,label)=>{let err=false;try{f()}catch{err=true}check(err,label)};
  const i=createReferenceIndex(VERIFIED_LINKS),first=VERIFIED_LINKS[0],later={...first,observedOn:'2026-12-13'};
- check(i.coverage().tracked===4&&i.coverage().bodyCount===0&&i.coverage().trainingCount===0,'four observed links no bodies');
- check(i.find('all',0).items.length===3&&i.find('all',0).total===4,'lv0 cap');
- check(i.find('all',1).items.length===4,'lv1 expands');
- check(i.find('school-data',2).items.length===2,'topic');
+ check(i.coverage().tracked===5&&i.coverage().bodyCount===0&&i.coverage().trainingCount===0,'five observed links no bodies');
+ check(i.find('all',0).items.length===3&&i.find('all',0).total===5,'lv0 cap');
+ check(i.find('all',1).items.length===5,'lv1 expands');
+ check(i.find('school-data',2).items.length===3,'topic');
  check(i.find('education-statistics',3).items.some(x=>x.licenseNotice==='kogl-type2-page'),'license distinction');
  check(i.find('all',3).items.every(x=>x.usage==='reference_link_only'&&!Object.hasOwn(x,'review')),'link only projection');
  rejects(()=>i.find('school-data',4),'invalid mode');
@@ -16,7 +16,7 @@ async function runChecks(){
  rejects(()=>createReferenceIndex([...VERIFIED_LINKS,first]),'duplicate');
  rejects(()=>createReferenceIndex([later,first]),'backdated revision');
  const withdrawal={...later,status:'withdrawn'};
- const w=createReferenceIndex([...VERIFIED_LINKS,withdrawal]);check(w.coverage().withdrawn===1&&w.find('school-data',3).total===1,'withdraw');
+ const w=createReferenceIndex([...VERIFIED_LINKS,withdrawal]);check(w.coverage().withdrawn===1&&w.find('school-data',3).total===2,'withdraw');
  rejects(()=>createReferenceIndex([first,withdrawal,{...later,observedOn:'2026-12-14'}]),'no silent resurrection');
  const review={permissionRef:'synthetic metadata permission',reviewedOn:'2026-12-14',allowMetadata:true,allowRetrieval:false,allowTraining:false,privacyCleared:true,contractRef:null};
  const reactivated={...later,observedOn:'2026-12-14',status:'reviewed',review};
@@ -39,7 +39,7 @@ async function runChecks(){
  let x=await ask(0);check(x.ok&&x.results[0].items.length===3&&reads===0,'reader real seed no fetch');
  check((await ask(0,{source:'educationReferences',topic:'all',query:'secret'})).code==='unsupported','no free text');
  check((await ask(1)).code==='level_locked','no upgrade');
- base={subject:'session_'+'a'.repeat(64),level:1,revision:1,expiresAt:9000};check((await ask(1)).results[0].items.length===4,'authorized lv1');
+ base={subject:'session_'+'a'.repeat(64),level:1,revision:1,expiresAt:9000};check((await ask(1)).results[0].items.length===5,'authorized lv1');
  quota=false;check((await ask(1)).code==='rate_limited','shared quota');quota=true;
  check((await ask(3)).code==='level_locked','no unverified lv3');
  base=null;check((await ask(0)).code==='unauthorized','no anonymous fallback');

@@ -29,10 +29,10 @@ export function createPublicArtifactReader(fetcher){
  const base='https://baeguindex.com/preview/beagu-v3/index.html';
  return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
 }
-export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:ready});
- const references=createReferenceIndex(VERIFIED_LINKS);
+ const references=createReferenceIndex(referenceHistory);
  let active=0;
  return async function handle(request,context,signal){
   if(signal?.aborted)return fail('cancelled');
