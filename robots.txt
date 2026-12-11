@@ -25,6 +25,9 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
+Allow: /culture-reports.html?issue=
+Allow: /culture-reports.html?archive=1
+Allow: /culture-reports.html?article=
 Allow: /agents/
 
 User-agent: Claude-SearchBot
@@ -43,6 +46,9 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
+Allow: /culture-reports.html?issue=
+Allow: /culture-reports.html?archive=1
+Allow: /culture-reports.html?article=
 Allow: /agents/
 
 User-agent: *
@@ -61,6 +67,9 @@ Allow: /research.html$
 Allow: /methodology.html$
 Allow: /faq.html$
 Allow: /culture-reports.html$
+Allow: /culture-reports.html?issue=
+Allow: /culture-reports.html?archive=1
+Allow: /culture-reports.html?article=
 Allow: /agents/
 Allow: /levels.html$
 Allow: /challenge.html$
