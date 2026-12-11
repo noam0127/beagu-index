@@ -13,6 +13,8 @@ export function createPreferencePanel({root,topics,request,onChange=()=>{}}={}){
   withdraw.disabled=!s.canRequestWithdraw;
   for(const [id,b] of buttons){b.disabled=!s.enabled;b.setAttribute("aria-pressed",String(s.selected.includes(id)))}
   status.textContent=s.phase==="detached"?"인증 연결이 없어 기본 피드를 표시합니다. 서버 삭제는 확인되지 않았습니다."
+   :s.issue==="journal_unavailable"?"삭제 복구 기록을 확인할 수 없어 개인화를 차단했습니다. 인증과 저장 기능을 확인해 주세요."
+   :s.issue==="withdraw_confirmed"?"동의 철회 응답 확인 · 현재 상태를 다시 확인해 주세요."
    :s.withdrawPending?(s.phase==="loading"?"삭제 결과를 확인하고 있습니다.":"개인화 숨김 · 삭제 미확인. 상태 확인 후 동의 철회를 다시 요청하세요.")
    :s.phase==="loading"?"상태를 확인하고 있습니다."
    :s.phase==="reconcile"?"서버 상태 미확인 · 기본 피드 표시. 상태를 확인해 주세요."

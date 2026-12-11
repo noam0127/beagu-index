@@ -198,9 +198,9 @@ export function connectAccountPreferences({request,onChange=()=>{}}={}){
  renderFeed();return candidate;
 }
 // Future trusted host must explicitly inject the approved endpoint and existing auth verifier.
-export function connectVerifiedAccountPreferences({endpoint,readToken,verify,fetcher,store}={}){
+export function connectVerifiedAccountPreferences({endpoint,readToken,verify,fetcher,store,withdrawalReceipts=false,withdrawalStorage}={}){
  const auth=$("accountInterestAuthenticate");
- const bridge=createPreferenceBridge({endpoint,readToken,verify,fetcher,store,win:window,doc:document,connectPanel:connectAccountPreferences});
+ const bridge=createPreferenceBridge({endpoint,readToken,verify,fetcher,store,withdrawalReceipts,withdrawalStorage,win:window,doc:document,connectPanel:connectAccountPreferences});
  auth.hidden=false;
  auth.onclick=async()=>{auth.disabled=true;try{await bridge.revalidate()}finally{auth.disabled=false}};
  return Object.freeze({dispose(){auth.hidden=true;auth.onclick=null;bridge.dispose()}});

@@ -1,6 +1,7 @@
 // DEV-0713: unmounted client adapter; endpoint is a proposed, NOT installed route.
 import {withDeadline} from './chat-lifecycle.mjs';
 import {validPreferenceCommand,validPreferenceState} from './preference-contract.mjs';
+import {validWithdrawalCommand,validatedWithdrawalReply} from './withdrawal-protocol.mjs';
 export const PREFERENCE_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-v3-preferences';
 const TOKEN=/^[a-f0-9]{64}$/;
 const errors={401:['unauthorized'],403:['authorization_changed'],409:['conflict','consent_required'],408:['cancelled','timeout'],503:['busy','unavailable'],504:['timeout']};
@@ -15,8 +16,8 @@ async function json(response,limit=4096){
  finally{reader.releaseLock()}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,n)));
 }
-export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000}={}){
- if(endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
+export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000,withdrawalReceipts=false}={}){
+ if(typeof withdrawalReceipts!=='boolean'||endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
  let current=null,verification=null,disposed=false,timer=null,scope=null,scopeToken="";const active=new Set();
  const token=()=>{try{const t=readToken();return typeof t==='string'&&TOKEN.test(t)?t:''}catch{return ''}};
  function revoke(){if(disposed||token()!==scopeToken){scope=null;scopeToken=""}clearTimeout(timer);timer=null;current=null;const v=verification;verification=null;v?.abort();for(const c of active)c.abort();try{onLease(null)}catch{}}
@@ -32,16 +33,21 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
    if(data?.level!==2||data.provisional!==false||!Number.isFinite(expiry)||expiry<=clock())return false;
    // Continuity is opaque and memory-only; never follows a changed token.
    if(!scope||scopeToken!==t){scope=Object.freeze({});scopeToken=t}
-   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease,scope);return valid(lease);
+   // The current production verifier does not supply this future domain-separated scope.
+   const receiptScope=withdrawalReceipts?data.withdrawal_scope:null;
+   if(withdrawalReceipts&&(typeof receiptScope!=='string'||!TOKEN.test(receiptScope)||receiptScope===t))return false;
+   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease,scope,receiptScope);return valid(lease);
   }catch{if(verification===c)revoke();return false}
   finally{if(verification===c)verification=null}
  }
  async function request(command,lease,signal){
   if(disposed||!valid(lease)){if(current?.lease===lease)revoke();return fail('unauthorized')}
-  if(!validPreferenceCommand(command))return fail('unavailable');
+  const receipt=withdrawalReceipts&&validWithdrawalCommand(command);
+  if(!receipt&&!validPreferenceCommand(command))return fail('unavailable');
+  const receiptCommand=receipt?JSON.parse(JSON.stringify(command)):null;
   if(!signal||signal.aborted)return fail('cancelled');
   if(active.size)return fail('busy');
-  const body=JSON.stringify(command),c=new AbortController();active.add(c);
+  const body=JSON.stringify(receiptCommand??command),c=new AbortController();active.add(c);
   const cancel=()=>c.abort();signal.addEventListener('abort',cancel,{once:true});if(signal.aborted)cancel();
   try{
    const result=await withDeadline(c.signal,async inner=>{
@@ -50,6 +56,7 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
     if(!valid(lease)||inner.aborted)return fail('authorization_changed');
     if(r.status===401||r.status===403)return fail('authorization_changed');
     const data=await json(r);
+    if(r.status===200&&receipt)return validatedWithdrawalReply(receiptCommand,data)??fail('unavailable');
     if(r.status===200&&exact(data,['ok','state'])&&data.ok===true&&validPreferenceState(data.state))return {ok:true,state:{enabled:data.state.enabled,revision:data.state.revision,selected:[...data.state.selected]}};
     if(exact(data,['ok','code'])&&data.ok===false&&errors[r.status]?.includes(data.code))return fail(data.code);
     return fail('unavailable');
