@@ -5655,6 +5655,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 253,
+      "version": "v2.00.11",
+      "name": "함께 읽는 리포트",
+      "scope": "함께 읽는 리포트 · 교직문화 리포트 검색·분류·정렬 및 반응형 발행 기록 개선 · 오즈비 등 18개 통계용어 첫 등장 주석·풀이·복귀 링크 · 기존 공개 원문·권한·조회·하트 보존",
+      "scope_type": "culture-report-reader",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-culture-reader-v20011-d1ba394",
+      "baseline_sha": "d1ba394c551653e13d0a6301d64f01c07cd26035",
+      "dependencies": [
+        "v2.00.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

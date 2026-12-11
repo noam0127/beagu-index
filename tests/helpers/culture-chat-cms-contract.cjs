@@ -15,6 +15,7 @@ function verify(){
   assert.equal(execFileSync('git',['hash-object',p],{encoding:'utf8'}).trim(),expected,p+' reviewed candidate bytes');
  }
  execFileSync('node',['tests/culture-chat-cms-v1.cjs'],{stdio:'inherit'});
+ execFileSync('node',['tests/culture-stat-notes-v1.cjs'],{stdio:'inherit'});
  return new Set(files.keys());
 }
 function expectedDiscovery(path,old){
