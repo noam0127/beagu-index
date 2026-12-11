@@ -18,6 +18,8 @@
   function paintLoginCode(){const target=byId('challengeLoginCode');if(!target)return;
     const code=loggedCode();target.textContent=code;
     const unavailable=byId('challengeLoginCodeUnavailable');if(unavailable)unavailable.hidden=!!code;
+    const copy=byId('copyChallengeLoginCode');if(copy){copy.disabled=!code;copy.hidden=!code;}
+    const feedback=byId('challengeLoginCodeCopyFeedback');if(feedback)feedback.textContent='';
   }
   const currentSession=()=>{try{return localStorage.getItem(levelSessionKey)||"";}catch(_){return "";}};
   function renderMilestone(n){
@@ -177,17 +179,35 @@
     }
   });
 
+  // Copy only the existing locally available verified login code.
+  byId('copyChallengeLoginCode')?.addEventListener('click',async()=>{
+    const panel=byId('challengeLoginCodePanel'),feedback=byId('challengeLoginCodeCopyFeedback');
+    const code=loggedCode(),session=activeSession,mine=epoch;
+    if(!code||!panel||panel.hidden||byId('challengeProtected')?.hidden!==false||!feedback)return;
+    const stillCurrent=()=>epoch===mine&&activeSession===session&&currentSession()===session&&loggedCode()===code&&!panel.hidden&&byId('challengeProtected')?.hidden===false;
+    try{
+      if(!navigator.clipboard?.writeText)throw Error('UNAVAILABLE');
+      await navigator.clipboard.writeText(code);
+      if(stillCurrent())feedback.textContent='참여코드를 복사했습니다. 개인적으로 보관해 주세요.';
+    }catch(_){
+      if(stillCurrent())feedback.textContent='복사가 지원되지 않습니다. 번호를 길게 눌러 직접 복사해 주세요.';
+    }
+  });
+
   copyIdentityCode.addEventListener('click', async () => {
     if (byId('challengeAccessPanel')?.dataset?.accountLevel==='3'||!accessGranted || currentSession()!==activeSession || !personalCode || byId('challengeIdentityPanel')?.dataset.referralState !== 'earned') return;
+    const code=personalCode,session=activeSession,mine=epoch;
+    const stillCurrent=()=>accessGranted&&epoch===mine&&activeSession===session&&currentSession()===session&&personalCode===code&&byId('challengeIdentityPanel')?.dataset.referralState==='earned'&&byId('challengeAccessPanel')?.dataset?.accountLevel!=='3';
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('UNAVAILABLE');
-      await navigator.clipboard.writeText(personalCode);
+      await navigator.clipboard.writeText(code);
+      if(!stillCurrent())return;
       const confirmedLv2 = byId('challengeIdentityPanel')?.dataset.referralState === 'earned';
       identityCopyFeedback.textContent = confirmedLv2
         ? 'Lv2 참여코드를 복사했습니다. 개인적으로 보관해 주세요.'
         : '고유번호를 복사했습니다. 개인적으로 보관해 주세요.';
     } catch (_) {
-      identityCopyFeedback.textContent = '복사가 지원되지 않습니다. 번호를 길게 눌러 직접 복사해 주세요.';
+      if(stillCurrent())identityCopyFeedback.textContent = '복사가 지원되지 않습니다. 번호를 길게 눌러 직접 복사해 주세요.';
     }
   });
 
