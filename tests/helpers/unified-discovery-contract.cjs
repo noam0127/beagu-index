@@ -28,6 +28,8 @@ function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
+ // Restore only the two exact revised suggestion asset keys before the older contracts.
+ if(h.includes('20261211-dev0721-suggest1'))for(const [asset,prior] of [['styles/unified-discovery-v1.css','20261211-dev0721-r1'],['js/unified-discovery-v1.js','20261211-rotary1']]){const key=asset+'?v=20261211-dev0721-suggest1';assert.equal(h.split(key).length,2);h=h.replace(key,asset+'?v='+prior);}
  const neatDeltas=[["styles/unified-discovery-v1.css","20261211-rotary1"],["js/school-search-card-v1.js","20261210-feed6"],["js/public-school-basics-2026-v1.js","13401-readable"],["js/beagu-detail-rails-v1.js","20261211-rotary1"],["js/beagu-home-school-search-v1.js","20261210-dev0694-r5"],["js/personal-discovery-ui-v1.js","20261211-rotary1"],["js/region-personal-feed-v1.js","20261210-dev0694-merged1"]];
  if(h.includes('20261211-dev0721-r1'))for(const [asset,previous] of neatDeltas){const next=asset+'?v=20261211-dev0721-r1';assert.equal(h.split(next).length,2,'reviewed neat card asset occurs exactly once');h=h.replace(next,asset+'?v='+previous);}
  const rotaryDeltas=[
@@ -86,6 +88,7 @@ function checkSources(){
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(css),'unified '+kind+' border');
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(region),'regional detail '+kind+' border');
  }
+ const suggestJs=read('js/unified-discovery-v1.js');assert.match(suggestJs,/form\.append\(suggest\)/);assert.match(suggestJs,/unified-suggestion-name/);assert.match(suggestJs,/unified-suggestion-type/);assert.match(css,/#beaguUnifiedSuggestions\{\s*position:absolute;top:calc\(100% \+ 6px\);left:0;right:0/);
  const edge=read('styles/beagu-card-edge-v1.css');
  assert.match(edge,/border-left:6px solid var\(--beagu-card-edge,#6798df\)!important/);
  for(const [scope,color] of [['office','#43a477'],['province','#d26469'],['national','#9364d7']])assert.ok(new RegExp('data-region-scope='+scope+'[^}]*--beagu-card-edge:'+color).test(edge),'edge color '+scope);
