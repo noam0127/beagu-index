@@ -170,3 +170,6 @@ html.beagu-nav-boot .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav>a
 
 @media(max-width:768px){html.beagu-nav-boot .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}}
 html.beagu-nav-boot .beagu-minimal-home .beagu-unified-inner:not(.beagu-human-nav)>.beagu-core-nav{visibility:hidden}
+
+/* CMS initial unlisted phase: do not show culture reports in the common primary menu. Public URLs remain readable for everyone. */
+#beagu-primary-nav > a[href="culture-reports.html"],#beagu-primary-nav > a[href="./culture-reports.html"]{display:none!important}
