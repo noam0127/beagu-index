@@ -13,3 +13,21 @@ check(!('points' in b)&&!('trophies' in b),'no points or trophies');
 check(H.build(d,id=>({...read(id),complete:false}))===null,'incomplete');check(H.build(d,id=>({...read(id),years:[2026,2026]}))===null,'duplicate years');check(H.build(d,id=>({...read(id),years:[2027]}))===null,'unknown year');check(H.build(new Map(),read)===null,'empty');
 check(H.hallHref('national')===null,'national excluded');check(decodeURIComponent(H.hallHref('office',o.id).split('&id=')[1])===o.id,'route');check(H.detailHref(o.id).includes(encodeURIComponent(o.id)),'detail link');
 console.log('DEV-0777 '+n+' assertions PASS');
+
+// Real versioned public directory/history; 2026 is a deliberately synthetic
+// complete empty-year fixture, NOT a current participation certificate or award.
+const fs=require('node:fs'),C=require('../js/personal-discovery-v1.js');
+const directory=C.directoryIndex(JSON.parse(fs.readFileSync('data/public-compare-school-directory-v1.json','utf8')));
+const history=JSON.parse(fs.readFileSync('data/public-2023-2025-school-records-v2.json','utf8')).schoolIdsByYear;
+const historySets=new Map(Object.entries(history).map(([y,ids])=>[Number(y),new Set(ids)]));
+const sample=H.build(directory,id=>({complete:true,years:[...historySets].filter(([,ids])=>ids.has(id)).map(([y])=>y)}));
+const provinces=[...sample.values()].filter(r=>r.kind==='province'),offices=[...sample.values()].filter(r=>r.kind==='office');
+check(provinces.length===17,'all 17 provinces');check(offices.length>150,'office coverage');
+check(provinces.reduce((sum,r)=>sum+r.total,0)===[...directory.values()].filter(s=>s.region&&s.region!=='재외한국학교').length,'domestic denominator');
+for(const r of sample.values()){
+ check(r.total>=r.participating&&r.participating>=0,'valid counts');
+ check(H.grade(r.participating,r.total).medal.key===r.medal.key,'stable grade');
+ check(r.annual[2026]===0,'synthetic year only');
+}
+check(H.build(directory,id=>({complete:false,years:[...historySets].filter(([,ids])=>ids.has(id)).map(([y])=>y)}))===null,'real historical only fails closed');
+console.log('DEV-0777 total '+n+' assertions PASS with versioned directory and synthetic 2026 fixture');
