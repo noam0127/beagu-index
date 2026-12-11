@@ -75,3 +75,5 @@ for(const [p,owner] of Object.entries(ISOLATED_TEST_OWNERS)){
  const job=jobs(workflow,owningJob);selected(job);assert.ok(job.includes('node '+p));
 }
 console.log('PASS isolated test owner inventory against six official CI definitions');
+
+require('./central-batch-plan.cjs');
