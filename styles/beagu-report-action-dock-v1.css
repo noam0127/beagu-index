@@ -1,0 +1,52 @@
+/* DEV-0775: single school-detail action dock, original controls remain available.
+   Fixed only at usable viewport heights. Safe-area and final content clearance. */
+body.beagu-page-report #reportActionDock[hidden],
+body.beagu-page-report #reportDockMoreDialog:not([open]),
+body.beagu-page-report #reportDockMoreDialog [hidden],
+body.beagu-page-report #reportActionDock [hidden]{display:none!important}
+body.beagu-page-report #reportActionDock:not([hidden]){
+ box-sizing:border-box;position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:0;
+ width:min(100%,720px);max-width:100%;padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+ background:#fff;border:1px solid #dce5ef;border-bottom:0;border-radius:14px 14px 0 0;color:#172b4d;
+}
+#reportActionDock .report-dock-inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;align-items:stretch;min-width:0}
+body.beagu-page-report #reportActionDock :is(.report-dock-action,.report-dock-heart){
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;
+ min-height:56px;min-width:0;width:100%;max-width:100%;padding:4px 1px;margin:0;
+ position:relative;border:0;border-radius:8px;background:#fff;color:#172b4d;
+ text-decoration:none;text-align:center;cursor:pointer;white-space:normal;font:inherit;
+}
+#reportActionDock .report-dock-label{font-size:12px;line-height:1.3;font-weight:700;white-space:nowrap}
+#reportActionDock .report-dock-lock{position:absolute;top:2px;right:2px;font-size:10px;line-height:1}
+#reportActionDock .report-dock-like{display:block;min-width:0;width:100%}
+body.beagu-page-report #reportActionDock .report-dock-heart{
+ display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:20px auto;
+ justify-content:center;align-content:center;justify-items:center;column-gap:2px;row-gap:4px;
+}
+#reportActionDock .report-dock-heart .report-dock-label{grid-column:1/-1}
+#reportActionDock .school-like-glyph{font-size:18px;line-height:1}
+#reportActionDock .school-like-count{font-size:10px;font-variant-numeric:tabular-nums;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reportActionDock :is(a,button):focus-visible,#reportDockMoreDialog :is(a,button):focus-visible{outline:2px solid #3155c7!important;outline-offset:-2px}
+#reportActionDock :is(a,button):hover{background:#f1f5fa}
+#reportActionDock button:disabled:not(.school-like-button){color:#475569;background:#f8fafc;cursor:default;opacity:1}
+#reportActionDock .report-dock-heart[aria-pressed="true"]{background:#fff1f4}
+#reportDockMoreDialog{box-sizing:border-box;width:min(calc(100vw - 24px),460px);max-height:calc(88vh - env(safe-area-inset-bottom,0px));max-height:calc(88dvh - env(safe-area-inset-bottom,0px));margin:auto;padding:16px;border:1px solid #dce5ef;border-radius:16px;overflow:auto;overscroll-behavior:contain;background:#fff;color:#172b4d}
+#reportDockMoreDialog::backdrop{background:#0f172a66}
+#reportDockMoreDialog .report-dock-more-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#reportDockMoreDialog h2{font-size:20px;line-height:1.4;margin:0}
+#reportDockMoreDialog .report-dock-more-list{display:grid;gap:6px}
+#reportDockMoreDialog :is(a,button){display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;min-height:44px;min-width:0;border:1px solid #dce5ef;border-radius:8px;padding:8px 12px;background:#fff;color:#172b4d;font:inherit;text-decoration:none;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#reportDockMoreDialog .report-dock-more-head button{justify-content:center}
+@media(min-height:481px){
+ body.beagu-page-report.beagu-report-dock-active{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+ html:has(body.beagu-report-dock-active){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ body.beagu-page-report.beagu-report-dock-active #beaguSchoolLikeGuide:not(.school-like-guide-pointer){bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-height:480px){
+ body.beagu-page-report #reportActionDock:not([hidden]){position:static;transform:none;margin:12px auto 0;border-radius:14px;border-bottom:1px solid #dce5ef}
+}
+@media(max-width:360px){#reportActionDock .report-dock-label{font-size:11px}#reportActionDock .school-like-count{font-size:9px}}
+@media(max-width:768px){
+ html[data-pocket-open="1"] body.beagu-page-report #reportActionDock:not([hidden]),
+ body.beagu-page-report:has(input:focus,textarea:focus) #reportActionDock:not([hidden]){display:none!important}
+}
