@@ -340,3 +340,5 @@ require('./596-disclosure-bound-percentile-v1.cjs');
 require('./596-public-value-crosswalk-coverage-v1.cjs');
 
 require('./596-office-public-projection-v1.cjs');
+
+require('./596-reduced-office-release-contract.cjs');
