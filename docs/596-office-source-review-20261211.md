@@ -61,3 +61,23 @@
 | nec-2025-12-23-chair (신규) | 2025-12-23 | [국가교육위원장 공식 기조발언](https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260204091959357&q_bbsSn=1028) | 1건, 본문 일자와 직책 확인. 2026-02-04 게시일과 구별 |
 
 기존 17건의 공식 본문 날짜·직책 표기 재대조, 신규 차정인 날짜별 단건 1건 추가. 회의록 첨부 PDF는 분석하지 않았으며 실제 참석·전체 재임·위촉기간·정당·선거구 인증이 아니다. 기존 62개 관측·132개 재임·48 scope 그대로, 관측63개로 증가, 새 확인일 2026-12-11에 맞춰 상한 checked_through만 변경(기존 행 확인일 보존). 원장 정확 신규 blob c5f03b23d0dc6173c141d079d10def23f5a44a15, 보호 검사 및 pin 갱신, 기존 count 62→63, 유천초 2025 한 건만 추가되고 2026 미표시 회귀 계약. V8 실제 공개 자료 28/28 단언 성공. 전체 Node/390px 브라우저 및 새 공식 CI 별도. 누적 기존 관측 재검토25/62, 신규1건, 남은 기존37건; 재임 검토9/132 유지. 추가 비교 지표0/42, 실제 당적/법정 경계0. 중앙에서 최신 운영과 원장 및 pin 동시 통합·정식 검증 전 공개하지 않음.
+
+
+## 85차 — 지역 교육감·대전 교육장 날짜별 기록 검토 및 독립 공식 근거 2건 추가
+2026-12-11 KST. 실제 운영 원장 v2.00.10 / d1ba394c551653e13d0a6301d64f01c07cd26035 (18:08:05 KST), #739 발행 확인. 독립 부모 b1acad4339cc8a9e1c1e995f8984a85584076d86. 기존 공개 학교 비교 4종은 운영에 발행됐으므로 중복 발행하지 않는다. 원장 및 새 pin은 후속 중앙 통합 검토용.
+
+| 기존 원장 ID | 검증 상태 | 공식 근거 |
+|---|---|---|
+| bs-acting-2024-12-23 | 직접 본문 일치 | https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30397&nttSn=1124542 |
+| bs-acting-2025-02-26 | 직접 훈령 본문 서명·일자 일치 | https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30361&nttSn=1133621 |
+| sj-dated-2025-01-24 | 동일 공식 검색 색인, 등록일 및 교육감 자기소개 일치 | https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52232&nttSn=3046243 |
+| sj-dated-2025-09-18 | 동일 공식 검색 색인, 행사일과 권한대행 표기 일치 | https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&nttSn=3057630 |
+| sj-dated-2025-12-31 | 동일 공식 검색 색인, 등록일과 권한대행 자기소개 일치 | https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52232&nttSn=3061088 |
+| jb-dated-2025-08-21 | 동일 공식 검색 색인, 등록일·직책 일치 | https://news.jbe.go.kr/board/view.jbe?boardId=BBS_0000222&dataSid=847908&menuCd=DOM_000001201001000000&paging=ok&searchOperation=AND&startPage=107 |
+| jb-dated-2026-06-05 | 동일 게시물 ID 공식 검색 색인, 행사일·직책 일치, 원 URL과 메뉴 경로가 달라 직접 접근 재시도 필요 | https://www.jbe.go.kr/board/view.jbe?boardId=BBS_0000222&dataSid=1139584&menuCd=DOM_000000107005000000&paging=ok&searchOperation=AND&startPage=31 |
+| us-dated-2023-03-29 / us-dated-2023-04-03 | 보류 2건: 동일 공식 URL 색인에 최성부 권한대행 표기는 있으나 이번 표시 본문에서 정확 게시일 미확보. 공식 연혁의 2023-01-01 권한대행 취임/04-06 후임 취임은 보조 근거일 뿐 날짜별 원문 인증과 구분 | https://use.go.kr/www/office/history/history02.jsp ; https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=65765&q_bbsSn=1005 ; https://use.go.kr/news/user/bbs/BD_selectBbs.do?q_bbsDocNo=65821&q_bbsSn=1005 |
+| dj-east/west-dated-2025-07-15 | 2건 직접 공식 회의록 발언자 일치 | https://council.daejeon.go.kr/cms/mntsMbrSimpleViewer.do?mntsId=8141 |
+| dj-east/west-dated-2026-01-29 | 2건 직접 공식 회의록 발언자 일치 | https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8359 |
+| dj-east/west-dated-2026-11-27 | 2건 직접 공식 임시 회의록 출석공무원 직책 일치, 완결본 재확인 필요 | https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8620 |
+
+기존 관측 15개 검토 중 13개 일치(직접8, 공식 검색 색인5), 그 중 임시회의록2; 울산2 정확 날짜 재확인 보류. 2026-03-19 공식 회의록 https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8400 의 3월1일 자 인사발령과 기존 dj-east-office-20260301 / dj-west-office-20260301 두 재임구간 성명·시작일 일치, 종료 미확정 및 11/27 임시회의록 확인일 유지. 추가 신규 기록 dj-east-dated-2026-09-08, dj-west-dated-2026-09-08는 2026-09-08 완결 회의록의 동부 조진형·서부 조성만 실제 발언과 출석 직책 명단으로 직접 확인: https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8569. 2개 날짜별 기록 추가, 기존 63개 관측·132개 재임·48 scope·당적0·경계0 유지. 추가 기록은 임기 전체 또는 시점별 학교 관할 인증 아님. 2026-12-11 검토 상한 유지, 기존 관측 및 URL 변경 없음. 새 원장 정확 blob 794c28f1ace5e3c5837c48c2296984348a89a003. 실제 공개 데이터 모듈 및 유천초/대전 동·서부 학교(7441048/7451057) 분리 검증 V8 48/48 단언. 운영 v2.00.10와 동일한 5개 공개 입력/공통 지표 모듈 blob 재사용. 공식 CI/실제 브라우저 미완료. 기존 관측 누적38/62 재대조, 신규3건 포함 총41/65, 남은24(울산2·현직 명단16의 해당 조회일 증거 및 기타6). 독립 재임 검토11/132(중앙 별도 검토 중복 제외), 추가 비교지표0/42. 최종 공개 적격 아님. 직접 운영 변경/승인/발행 없음.
