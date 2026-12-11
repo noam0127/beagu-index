@@ -31,6 +31,11 @@ jobs:
         run: |
           node --check js/beagu-admin-updates-v1.js
           python3 -m py_compile scripts/release-manager/worker.py
+      - name: Verify delegated release with disposable local PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb beagu_delegation_ci
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d beagu_delegation_ci -f tests/delegated-release-transaction.sql
       - name: Test approval and security invariants
         run: |
           node --test tests/site-release-center.mjs
