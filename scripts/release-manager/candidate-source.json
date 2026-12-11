@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.12",
-  "name": "교원 구성을 읽는 코트",
-  "summary": "교원 구성을 읽는 코트 · 2026 학교알리미 공개 2급 정교사 비율 17개 시도 내 상·하위 10% 경계 강조 · 동률 포함 실제 비중 · 결측·연도·기존 권한 보존",
-  "branch": "release/central-teacher-ratio-v20012-88e19c3",
+  "version": "v2.00.13",
+  "name": "마음이 모이는 지역",
+  "summary": "마음이 모이는 지역 · 교육지원청·시도교육청·대한민국 기본카드 조회수·좋아요 · 독립 지역 누적 집계 및 개인 Lv.2 1회 좋아요 · 기존 학교 집계·인증·보호자료 유지 · 신규 서버 설치 별도 승인 필요",
+  "branch": "release/central-region-engagement-v20013-7203c5b",
   "baseline": {
-    "version": "v2.00.11",
-    "sha": "88e19c3f07051f8cc82a16e5f56203e5d440cbda"
+    "version": "v2.00.12",
+    "sha": "7203c5b5cddfe83a5702e41fb476735c14bb0615"
   },
-  "scope_type": "public-teacher-ratio-deciles",
+  "scope_type": "region-engagement",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
