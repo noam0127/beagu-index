@@ -395,6 +395,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-section-rail-v1.css?v=20261210-text4">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3">
+<link rel="stylesheet" href="styles/beagu-report-action-dock-v1.css?v=20261212-dev0775-r6">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -480,6 +481,28 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
+<nav id="reportActionDock" aria-label="학교 상세 빠른 메뉴" hidden>
+  <div class="report-dock-inner">
+    <span id="reportDockLike" class="report-dock-like"></span>
+    <a id="reportDockCompare" class="report-dock-action" href="statistics.html" aria-label="학교 지표 비교"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m6 10V5m6 14v-7m4 7H3"/></svg><span class="report-dock-label">비교</span></a>
+    <button id="reportDockAI" class="report-dock-action" type="button" data-locked="true" aria-controls="schoolAiTools" aria-label="AI 상담 · Lv.2 잠금"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/><path d="M19 3v4m-2-2h4"/></svg><span class="report-dock-lock" aria-hidden="true">🔒</span><span class="report-dock-label">AI 상담</span></button>
+    <a id="reportDockQuestion" class="report-dock-action" href="faq.html" aria-label="자주 묻는 질문 · Q&A"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H6l-3 3 1-5a8 8 0 1 1 16-6z"/><path d="M9.5 8a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2M12 15h.01"/></svg><span class="report-dock-label">Q&A</span></a>
+    <button id="reportDockShare" class="report-dock-action" type="button" aria-label="학교별 조사 참여 링크 복사"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span class="report-dock-label">공유</span></button>
+    <button id="reportDockMore" class="report-dock-action" type="button" aria-controls="reportDockMoreDialog" aria-expanded="false" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="report-dock-label">더보기</span></button>
+  </div>
+</nav>
+<dialog id="reportDockMoreDialog" aria-labelledby="reportDockMoreTitle">
+  <div class="report-dock-more-head"><h2 id="reportDockMoreTitle">학교 메뉴</h2><button type="button" id="reportDockMoreClose">닫기</button></div>
+  <div class="report-dock-more-list">
+    <button type="button" id="reportDockMoreSearch">다른 학교 검색</button>
+    <a href="/go/survey/" target="_blank" rel="noopener noreferrer" id="reportDockMoreParticipation">설문 참여</a>
+    <button type="button" id="reportDockMoreQr" hidden>학교별 조사 QR코드</button>
+    <a href="teacher-volleyball.html" id="reportDockMoreGame" hidden>트로피받기</a>
+    <a href="statistics.html">학교 비교 페이지</a>
+    <button type="button" id="reportDockMoreHelp">자료 해석 안내</button>
+    <button type="button" id="reportDockMoreFlag" hidden>학교 자료 신고</button>
+  </div>
+</dialog>
 <dialog id="infoDialog" class="info-dialog" aria-labelledby="dialogTitle"><div class="dialog-header"><h2 id="dialogTitle">자료 해석 안내</h2><button id="closeDialog" type="button" aria-label="닫기">×</button></div><p>2023년은 관행과 빈도를, 2024년은 자율과 강요를 보다 직접적으로 구분하고, 2025년은 여러 조직환경 지표를, 2026년은 수직성·문화유형·업무·시설 등을 조사했습니다. 동일한 이름처럼 보이는 문항도 선택지와 조사 의도가 다를 수 있습니다.</p><p>2025년 전국 백분위는 편집본의 8개 영역 평균값을 1,458개교 안에서 오름차순으로 재순위화(PERCENT_RANK × 100)한 수치입니다. 백분위가 높을수록 교사 부담 방향의 평균점수가 상대적으로 높습니다. 99백분위는 점수 순위 상위 약 1% 수준이며 학교의 우열을 뜻하지 않습니다. 2023·2024년은 당시 검증 공개값이며 산식과 조사 문항이 달라 연도 간 직접 비교는 주의해야 합니다. 2026년 수직성 백분위는 등록 편집본의 Q01~Q13 존중 평균을 내림차순으로 상대 순위화한 값입니다. 존중 평균이 높을수록 수직성 백분위는 낮습니다. 높은 백분위는 상대적으로 높은 수직성 방향의 조사값이지 학교 또는 개인의 우열을 뜻하지 않습니다. 공개가 승인된 통계의 산식과 공개 상태를 우선 확인해 주세요.</p><button id="dialogOkay" class="primary-btn" type="button">확인했어요</button></dialog>
 <script>if(location.protocol==='http:' && /^(www\.)?baeguindex\.com$/.test(location.hostname)){location.replace('https:'+location.href.slice(5))}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -505,6 +528,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=20261212-dev0775-r4b"></script>
+<script src="js/beagu-report-action-dock-v1.js?v=20261212-dev0775-r6"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
   "sourceNote": "2023 편집본·2024/2025 편집본 및 각 연도 원자료, 2026 수정5 응답 시트의 실제 열 제목을 반영. 보기 목록은 원문으로 확인된 일부에만 제공함.",
@@ -1598,6 +1622,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     $('copyCurrentSchool').title='Lv.2 전용 맞춤형 상담 프롬프트 복사';
     $('schoolCopyStatus').textContent='';$('schoolCopyStatus').hidden=true;
     $('accessTag').textContent=state.demo?'가상 자료 · 시연':'Lv.'+state.tier+(state.tier===0?' 공개 정보':' 인증된 승인 통계');
+    reportActionDock?.sync();
   }
 
   function officialUI(){
@@ -2158,8 +2183,15 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }
     window.BeaguDetailRails?.sync(jumps);
   }
-  let historyUnlockPending=false;
+  let historyUnlockPending=false,reportActionDock;
   function bind(){
+    reportActionDock=window.BeaguReportActionDock?.mount({doc:document,likes:window.BeaguSchoolLikes,selectPanel:selectReportPanel,readContext:()=>({schoolId:String(state.school?.school_id||''),demo:state.demo,pending:!!state.selectingReportSchool,mainVisible:!$('mainContent').hidden,documentHidden:document.hidden,aiAllowed:counselorAllowed(),shareId:schoolRecordId()})});
+    document.addEventListener('visibilitychange',()=>reportActionDock?.sync());
+    window.addEventListener('pagehide',()=>reportActionDock?.suspend());
+    window.addEventListener('pageshow',()=>reportActionDock?.resume());
+    window.addEventListener('storage',event=>{if(event.key===TIER_SESSION_KEY||event.key===null)reportActionDock?.sync();});
+    window.addEventListener('beagu:level-state-change',()=>reportActionDock?.sync());
+    window.addEventListener('beagu:participation-logged-out',()=>reportActionDock?.sync());
     $('retryReportAuth').addEventListener('click',()=>{
       const problem=currentReportAuthProblem();
       if(!problem?.retryable||problem.pending)return;
@@ -2259,7 +2291,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       state.demo=false;
       const id=u.searchParams.get('school_id');
       if(id){await selectSchoolById(id,false);await restoreReportTier();}
-      else{$('mainContent').hidden=true;$('welcome').hidden=false;state.school=null}
+      else{$('mainContent').hidden=true;$('welcome').hidden=false;state.school=null;reportActionDock?.prepareLike('',true);reportActionDock?.sync();}
     });
   }
   async function searchSchools(q){
@@ -2311,6 +2343,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const selection=++schoolSelection;
     clearReportEnhancements();
     const selecting=state.selectingReportSchool={denial:0};
+    reportActionDock?.sync();
     ++state.reportSerial;
     if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
     if(state.reportAuthProblem){state.reportAuthProblem=null;$('reportAuthFeedback').hidden=true;}
@@ -2329,6 +2362,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }catch(e){if(selection!==schoolSelection)return;console.warn(e);$('searchHelp').textContent='학교 정보를 조회하지 못했습니다.'}
     } finally {
       if(state.selectingReportSchool===selecting)state.selectingReportSchool=null;
+      reportActionDock?.sync();
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
@@ -2336,7 +2370,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     ++schoolSelection;
     clearHonorMembership();
     if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
-    const actions=$('reportSchoolLikes');actions.replaceChildren();if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
+    const actions=$('reportSchoolLikes');actions.replaceChildren();reportActionDock?.prepareLike(String(school.school_id),state.demo);
+    if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id))){actions.append(window.BeaguSchoolLikes.create(String(school.school_id)));void window.BeaguSchoolLikes.refreshCards(actions);}
     const flagHost=$('reportDataFlag');flagHost.replaceChildren();flagHost.hidden=!!state.demo;if(!state.demo&&/^[A-Z0-9]{7}$/.test(String(school.school_id)))flagHost.append(window.BeaguSchoolSearchCard.createReportFlag(school));
     state.facilityProfile=null;
     const factsHost=$('reportPublicBasics2026');factsHost.hidden=!!state.demo;window.BeaguPublicSchoolBasics2026.render(factsHost,null,false,true);
