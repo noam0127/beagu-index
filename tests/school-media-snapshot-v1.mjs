@@ -2,7 +2,7 @@
 import {schoolMediaSnapshot} from "../scripts/school-media-snapshot-v1.mjs";
 function runSchoolMediaTests(build){
  const directory={schema_version:2,count:3,rows:[["7000001","가상초등학교","서울"],["7000002","가상초등학교","부산"],["7000003","다른초등학교","강원"]]};
- const s={source_id:"fixture-outlet",outlet:"테스트 매체",status:"approved",hosts:["news.example.invalid"],rights:{persist:true,aggregate:true,displayMetadata:true,displaySummary:false,evidence:"test fixture only",verified_on:"2026-01-01",valid_through:"2026-12-31"}};
+ const s={source_id:"fixture-outlet",outlet_id:"fixture-media",outlet:"테스트 매체",status:"approved",hosts:["news.example.invalid"],rights:{persist:true,aggregate:true,displayMetadata:true,displaySummary:false,evidence:"test fixture only",verified_on:"2026-01-01",valid_through:"2026-12-31"}};
  const a={article_id:"test-a",source_id:s.source_id,canonical_url:"https://news.example.invalid/a",status:"active",editorial_kind:"independent",synthetic:false,public_review:"approved",published_on:"2026-02-01",verified_on:"2026-02-02",title:"테스트 기사",category:"education",story_id:"story-1",summary:"비공개 요약",summary_review:"approved",private_note:"never export"};
  const l={school_code:"7000001",article_id:a.article_id,status:"verified",major_subject:true,school_name:"가상초등학교",region:"서울",match_method:"address",match_evidence:"test fixture only"};
  const c={school_code:"7000003",state:"checked",start:"2023-01-01",end:"2026-12-01",checked_on:"2026-12-02",source_ids:[s.source_id],audit_evidence:"test fixture only"};
@@ -36,6 +36,8 @@ function runSchoolMediaTests(build){
  test("source and school id validation",()=>throws(()=>get({directory:{...directory,count:4}})));
  test("multi-school article counted separately",()=>{const x=get({links:[l,{...l,school_code:"7000002",region:"부산"}]});return x.summaries["7000001"].verified_article_count===1&&x.summaries["7000002"].verified_article_count===1;});
  test("year and last date",()=>one(get()).year_counts["2026"]===1&&one(get()).latest_published_date==="2026-02-01");
+ test("duplicate coverage fails even if first invalid",()=>throws(()=>get({coverage:[{...c,state:"invalid"},c]})));
+ test("two feeds of the same outlet count once",()=>{const s2={...s,source_id:"fixture-feed-two"},b={...a,article_id:"test-b",source_id:s2.source_id,canonical_url:"https://news.example.invalid/b"};const x=one(get({sources:[s,s2],articles:[a,b],links:[l,{...l,article_id:b.article_id}]}));return x.verified_article_count===2&&x.verified_outlet_count===1;});
  return cases;
 }
 const passed=runSchoolMediaTests(schoolMediaSnapshot);
