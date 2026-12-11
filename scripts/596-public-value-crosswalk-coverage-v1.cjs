@@ -44,12 +44,12 @@ function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,his
   current.set(row[0],row);
  }
  const ids=new Set(),codes=new Set(),missing=new Set(),candidates=new Map(),categories=['labels_match','name_differs','office_differs','both_differ','unresolved'];
- const counts=Object.fromEntries(['ADDRESS','NATIONAL','NO_CURRENT_PROFILE'].map(rule=>[rule,Object.fromEntries(categories.map(k=>[k,0]))]));
+ const counts=Object.fromEntries(['ADDRESS','NATIONAL','NO_CURRENT_PROFILE','EXACT_WITHOUT_HISTORICAL_CODE'].map(rule=>[rule,Object.fromEntries(categories.map(k=>[k,0]))]));
  for(const row of priorityRows){
   if(!Array.isArray(row)||row.length!==3||!values.has(row[0])||ids.has(row[0]))throw Error('INVALID_PRIORITY_PROFILE_ROW');
   ids.add(row[0]);const [id,code,rule]=row;
   if(code===null&&rule===null){missing.add(id);continue;}
-  if(!validCode(code)||!['ADDRESS','NATIONAL'].includes(rule)||codes.has(code))throw Error('INVALID_PRIORITY_PROFILE_ROW');
+  if(!validCode(code)||!(['ADDRESS','NATIONAL'].includes(rule)||rule==='EXACT'&&!historical.has(code))||codes.has(code))throw Error('INVALID_PRIORITY_PROFILE_ROW');
   codes.add(code);
  }
  if(!Array.isArray(missingCandidates))throw Error('INVALID_MISSING_PROFILE_CANDIDATE');
@@ -58,7 +58,7 @@ function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,his
   candidates.set(row[0],row[1]);codes.add(row[1]);
  }
  for(const [id,code,rule] of priorityRows){
-  const group=counts[rule??'NO_CURRENT_PROFILE'],h=historical.get(code??candidates.get(id)),c=current.get(id);
+  const group=counts[rule==='EXACT'?'EXACT_WITHOUT_HISTORICAL_CODE':rule??'NO_CURRENT_PROFILE'],h=historical.get(code??candidates.get(id)),c=current.get(id);
   if(!h||!c||typeof c[1]!=='string'||!c[1].trim()||typeof c[3]!=='string'||!c[3].trim()){group.unresolved++;continue;}
   const sameName=h[1]===c[1],sameOffice=h[2]===c[3];
   group[sameName&&sameOffice?'labels_match':!sameName&&!sameOffice?'both_differ':!sameName?'name_differs':'office_differs']++;
@@ -68,3 +68,21 @@ function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,his
   priority_subset_only:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false});
 }
 module.exports.auditPriorityProfileLabels=auditPriorityProfileLabels;
+
+// Derive the entire priority cohort from every already-public school value.
+// Caller-supplied counts/subsets cannot establish completeness. Even an EXACT
+// current profile needs review when its code is absent from the historical roster.
+function auditFullPriorityProfileLabels({year,history,historicalRows,profileRows,directory,missingCandidates=[]}){
+ if(!Array.isArray(historicalRows))throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
+ const historicalCodes=historicalRows.map(row=>Array.isArray(row)?row[0]:null);
+ const coverage=auditPublicValueCrosswalkCoverage({year,history,historicalCodes,profileRows});
+ const historical=new Set(historicalCodes),currentCodes=new Set(profileRows.map(row=>row[1]).filter(code=>code!==null));
+ const priorityRows=profileRows.filter(([,code,rule])=>rule!=='EXACT'||!historical.has(code));
+ // The missing-profile candidate must not duplicate ANY current code, including
+ // an EXACT school outside the priority cohort.
+ if(!Array.isArray(missingCandidates)||missingCandidates.some(row=>Array.isArray(row)&&currentCodes.has(row[1])))throw Error('CONFLICTING_MISSING_PROFILE_CANDIDATE');
+ const labels=auditPriorityProfileLabels({year,history,priorityRows,expectedCount:coverage.requiring_additional_code_review,historicalRows,directory,missingCandidates});
+ if(labels.reviewed_priority_rows!==coverage.requiring_additional_code_review)throw Error('PRIORITY_COHORT_MISMATCH');
+ return Object.freeze({year,coverage,labels,priority_cohort_derived:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'INTERNAL_FULL_PRIORITY_REVIEW_ONLY'});
+}
+module.exports.auditFullPriorityProfileLabels=auditFullPriorityProfileLabels;

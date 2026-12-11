@@ -49,3 +49,27 @@ console.log('PASS #596 public-value crosswalk coverage: exact denominator, expli
  assert.throws(()=>{a.counts.ADDRESS.labels_match=100;},TypeError);
  console.log('PASS #596 priority profile name/office label review; no historical join or publication');
 }
+
+{
+ const {auditFullPriorityProfileLabels:review}=require('../scripts/596-public-value-crosswalk-coverage-v1.cjs');
+ const year=2024,history={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],rows:[0,20,40,60,80,100,50].map((v,i)=>({school_id:id(i+1),percentiles:[v,v,v],statuses:Array(3).fill(i===6?'NOT_PUBLIC':'EXISTING_PUBLIC_VALUE_PRESERVED')}))};
+ const historicalRows=Array.from({length:get(year).total},(_,i)=>[code(i+1),'학교'+(i+1),'지원청'+(i+1)]);
+ const directory={source:'public.schools',schema_version:2,count:6,rows:Array.from({length:6},(_,i)=>[id(i+1),'학교'+(i+1),'지역','지원청'+(i+1),'공립'])};
+ const profileRows=[[id(1),code(1),'EXACT'],[id(2),code(2),'ADDRESS'],[id(3),code(3),'NATIONAL'],[id(4),code(999999),'EXACT'],[id(5),null,null],[id(6),code(999998),'ADDRESS']];
+ const input={year,history,historicalRows,directory,profileRows,missingCandidates:[[id(5),code(5)]]},a=review(input);
+ assert.equal(a.coverage.public_values,6);assert.equal(a.coverage.requiring_additional_code_review,5);
+ assert.equal(a.labels.reviewed_priority_rows,5);assert.equal(a.labels.counts.EXACT_WITHOUT_HISTORICAL_CODE.unresolved,1);
+ assert.equal(a.labels.counts.ADDRESS.unresolved,1);assert.equal(a.labels.counts.ADDRESS.labels_match,1);
+ assert.equal(a.labels.counts.NATIONAL.labels_match,1);assert.equal(a.labels.counts.NO_CURRENT_PROFILE.labels_match,1);
+ assert.equal(a.priority_cohort_derived,true);assert.equal(Object.hasOwn(a,'rows'),false);assert.equal(Object.hasOwn(a,'mean'),false);
+ for(const k of ['source_authenticated','identity_verified','historical_scope_verified','comparison_enabled','production_ready'])assert.equal(a[k],false);
+ assert.deepEqual(review({...input,profileRows:[...profileRows].reverse()}),a);
+ assert.throws(()=>review({...input,profileRows:profileRows.slice(1)}),/INCOMPLETE_PUBLIC_VALUE_PROFILE_REVIEW/);
+ assert.throws(()=>review({...input,profileRows:[...profileRows.slice(1),profileRows[1]]}),/INVALID_PUBLIC_VALUE_PROFILE_ROW/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(5),code(1)]]}),/CONFLICTING_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(5),code(2)]]}),/CONFLICTING_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(4),code(4)]]}),/INVALID_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,historicalRows:historicalRows.slice(1)}),/INVALID_HISTORICAL_CODE_COHORT/);
+ assert.throws(()=>{a.labels.counts.EXACT_WITHOUT_HISTORICAL_CODE.unresolved=0;},TypeError);
+ console.log('PASS #596 full priority cohort derivation, absent EXACT code, and cross-cohort collision rejection');
+}
