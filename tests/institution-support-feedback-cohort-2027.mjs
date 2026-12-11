@@ -26,7 +26,9 @@ check(run([a,{...z,schoolCode:"B"}]).finalRate===0.6,"verified zero contributes 
 check(run([],null).counts===null,"default no observation");
 const later={...scope,asOf:"2027-04-20"};
 const laterA={...a,asOf:later.asOf,final:7,open:2}, laterB={...b,asOf:later.asOf};
-const stability=(after=[laterA,laterB],s=later,before=[a,b],o=scope)=>auditSupportFeedbackStability(before,after,o,s);
+const review=(r,n)=>({schoolCode:r.schoolCode,period:scope.period,definition:scope.definition,beforeAsOf:scope.asOf,afterAsOf:later.asOf,beforeSourceRef:r.sourceRef,beforeSourceVersion:r.sourceVersion,afterSourceRef:n.sourceRef,afterSourceVersion:n.sourceVersion,approval:"public-approved",withdrawn:false,publicationSafe:true,independentlyReviewed:true,sameOriginalRequests:true,sourceRef:"SYNTHETIC-REVIEW",sourceVersion:"fixture-review-v1"});
+const reviews=[review(a,laterA),review(b,laterB)];
+const stability=(after=[laterA,laterB],s=later,before=[a,b],o=scope,rv=reviews)=>auditSupportFeedbackStability(before,after,o,s,rv);
 check(stability().status==="audit-only","late reply with fixed cohort");
 check(stability([laterB,laterA,laterA]).status==="audit-only","duplicate/order invariant stability");
 check(stability([{...laterA,due:11,open:3},{...laterB,due:4,open:2}]).reason==="school-denominator-drift","offsetting school drift");
@@ -37,6 +39,14 @@ check(stability([laterA,{...laterB,schoolCode:"C"}],{...later,expectedSchoolCode
 check(stability([a,b],scope).reason==="incomparable-snapshots","same date");
 check(stability([laterA]).reason==="unverified-snapshot","missing school");
 check(stability([laterA,{...laterB,withdrawn:true}]).reason==="unverified-snapshot","revoked approval");
+check(stability(undefined,undefined,undefined,undefined,null).reason==="request-identity-unverified","identical totals are not identity proof");
+check(stability(undefined,undefined,undefined,undefined,[reviews[0]]).reason==="incomplete-identity-review","missing school attestation");
+check(stability(undefined,undefined,undefined,undefined,[...reviews,reviews[0]]).reason==="invalid-identity-review","duplicate attestation");
+for(const patch of [{sameOriginalRequests:false},{independentlyReviewed:false},{withdrawn:true},{approval:"pending"},{publicationSafe:false},{afterSourceVersion:"other"},{beforeAsOf:"2027-04-09"},{afterAsOf:"2027-04-21"},{schoolCode:"C"},{sourceRef:""},{sourceVersion:""},{requestIds:["synthetic-disallowed"]}]){
+ check(stability(undefined,undefined,undefined,undefined,[reviews[0],{...reviews[1],...patch}]).reason==="invalid-identity-review","identity fail closed "+Object.keys(patch)[0]);
+}
+check(stability([{...laterA,sourceVersion:"new"},laterB]).reason==="invalid-identity-review","revised source requires new review");
+check(stability(undefined,undefined,undefined,undefined,[...reviews].reverse()).status==="audit-only","review order invariant");
 return n;
 }
 console.log("support feedback cohort: "+checks()+" cases passed");

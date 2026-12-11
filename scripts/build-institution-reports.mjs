@@ -464,7 +464,7 @@ export function auditSupportFeedbackCohort(rows, scope){
 // Internal only: compare approved snapshots of the SAME original due cohort.
 // Equal aggregate totals cannot conceal a school-level denominator change.
 // Reopening/corrections may be legitimate; a withheld result requests reconciliation, not blame.
-export function auditSupportFeedbackStability(before, after, oldScope, newScope){
+export function auditSupportFeedbackStability(before, after, oldScope, newScope, identityReviews=null){
  const hold=reason=>({status:"withheld",reason});
  const a=auditSupportFeedbackCohort(before,oldScope), b=auditSupportFeedbackCohort(after,newScope);
  if(a.status!=="audit-only"||b.status!=="audit-only")return hold("unverified-snapshot");
@@ -477,10 +477,24 @@ export function auditSupportFeedbackStability(before, after, oldScope, newScope)
   if(n.final<r.final||n.onTime<r.onTime||n.withdrawnAfterDue<r.withdrawnAfterDue)return hold("revision-or-reopening-review");
   if(n.onTime>r.onTime)return hold("timeliness-revision-review");
  }
+ // Equal totals do not establish that the same underlying requests were retained.
+ // Only non-identifying, independently reviewed school-level attestations are accepted.
+ // This validator checks binding and flags, not the underlying request ledger.
+ if(!Array.isArray(identityReviews))return hold("request-identity-unverified");
+ const reviewFields=new Set(["schoolCode","period","definition","beforeAsOf","afterAsOf","beforeSourceRef","beforeSourceVersion","afterSourceRef","afterSourceVersion","approval","withdrawn","publicationSafe","independentlyReviewed","sameOriginalRequests","sourceRef","sourceVersion"]);
+ const seen=new Set();
+ for(const e of identityReviews){
+  if(!e||typeof e!=="object"||Array.isArray(e)||Object.keys(e).some(k=>!reviewFields.has(k))||!old.has(e.schoolCode)||seen.has(e.schoolCode))return hold("invalid-identity-review");
+  const r=old.get(e.schoolCode), n=next.get(e.schoolCode);
+  if(e.period!==oldScope.period||e.definition!==oldScope.definition||e.beforeAsOf!==oldScope.asOf||e.afterAsOf!==newScope.asOf||e.beforeSourceRef!==r.sourceRef||e.beforeSourceVersion!==r.sourceVersion||e.afterSourceRef!==n.sourceRef||e.afterSourceVersion!==n.sourceVersion||e.approval!=="public-approved"||e.withdrawn!==false||e.publicationSafe!==true||e.independentlyReviewed!==true||e.sameOriginalRequests!==true||typeof e.sourceRef!=="string"||!e.sourceRef.trim()||typeof e.sourceVersion!=="string"||!e.sourceVersion.trim())return hold("invalid-identity-review");
+  seen.add(e.schoolCode);
+ }
+ if(seen.size!==old.size)return hold("incomplete-identity-review");
  return {status:"audit-only",reason:null};
 }
 
 deliberationSources.DD5={label:"전북특별자치도고창교육지원청 학교 맞춤형 업무 지원 안내",url:"https://school.jbedu.kr/gce/MABAGCHBA/index.do",dataset:"학교업무지원센터 공식 업무안내 HTML",version:"게시·갱신일 미제공 / 2026-12-11 공식 페이지 본문 확인",method:"희망 학교의 한시적 지원 신청, 접수 및 학교와 센터 협의, 센터의 지원 안내, 방문 지원 후 만족도 확인 절차. 조사 표본·분자·분모·실측값 미제공.",limit:"고창 관할 서비스 안내 사례이며 타 관할의 신청 자격, 실제 처리·회신·지원시간, 만족도, 개선 효과나 차년도 사업 지속을 입증하지 않음. 법적 의무나 기한 신설 근거 아님."};
+deliberationSources.DD6={label:"경상남도통영교육지원청 학교통합지원센터 교육활동지원",url:"https://tyedu.gne.go.kr/tyedu/cm/cntnts/cntntsView.do?cntntsId=4111&mi=7188",dataset:"학교통합지원센터 공식 교육활동지원 HTML",version:"게시·갱신일 미제공 / 2026-12-11 공식 본문 확인",method:"관내 유·초·중·고·특수학교 대상 학교 요청, 지원 내용·방법 협의, 맞춤 지원, 결과 정리와 후속 지원 모색 및 만족도 참여 절차 안내. 조사 표본·분자·분모·실측값 미제공.",limit:"통영 관할의 서비스 절차 안내이며 신청 가능 여부, 최종 회신율, 실제 지원 또는 업무경감 효과를 입증하지 않음. 타 관할·재외 적용 및 법정 의무 단정 금지."};
 const followupResponsibility={
  school:"교직원 협의체·권한 있는 학교 운영주체 / 학교 자체 해결이 어렵다면 관할 지원기관",
  office:"교육지원청 담당부서·학교지원 담당 / 학교별 요청을 확인하고 상위 교육청과 협의",
@@ -502,8 +516,9 @@ export function buildDeliberationFollowup(level,region,references){
  e("closure","숙의 실행대장 제안 — 이행과 재개: 채택 또는 수정된 과제는 실제 이행의 확인 근거가 있을 때만 이행 확인으로 기록합니다. 이유 있는 미채택은 응답 절차를 충족할 수 있으나 개선 성공이 아닙니다. 답변만 받은 이관 과제도 실제 이행으로 간주하지 않습니다. 미해결·미이행 사유는 다음 숙의 의제로 돌려줍니다."),
  e("selection","반증 질문 — 소리 내기 쉬운 의견만 수집하고 있지 않은가? 의견 제출 여부와 교직문화 경험이 관련되는지 독립 검토하고, 긍정·부정·상반된 경험 및 미응답의 여러 가능성을 고려합니다. 주관식 작성자의 경험을 전체 구성원으로 일반화하지 않습니다. 기존 공개 연구의 협의 의견 반영·이견 안전감·업무분장 공정성·참여 자율성은 확인 의제를 정하는 근거이며, 미승인 질적·양적 집계는 전재하지 않습니다.",["E","X","T","PS2","V2","DD3"]),
  e("cohort","상향 지원 요청 환류의 기한 코호트 제안 — 기존 요청대장에서 최초 합의 또는 법정 답변기한이 해당 월에 도래한 고유 유효 요청을 기준으로, 관측 마감일까지 결과·이유·재검토 경로가 학교에 전달된 최종 답변과 기한 내 답변을 분리합니다. 보류·단순 이관·접수 확인은 최종 답변이 아닙니다. 기한 전 자발적 철회는 별도 근거로 제외하고 기한 후 철회는 원래 분모에 남겨 별도 상태로 확인합니다. 기한 변경으로 지연을 지우지 않습니다. 학교 간 동일 정의·기준월·마감일의 승인된 안전 집계만 학교코드별 중복 제거하여 합산하고, 누락·충돌·철회·소수 또는 식별 위험·분모 없음은 보류합니다. 회신은 실제 지원이나 개선 효과와 다르며 법정 처리기한을 새로 정하는 제안이 아닙니다. 실제 기록·분자·분모·값 미제공."),
- e("stability","동일 기한 코호트의 후속 점검 제안 — 최초 관측 마감 이후의 추가 회신은 같은 최초 기한·학교 범위에서 추적합니다. 상위기관 총계가 같아도 학교별 분모 변동을 확인하며, 기한 내 회신 수의 뒤늦은 수정·재개·철회 변경은 정정 근거를 확인하기 전 비교를 보류합니다. 실제 기록과 원자료 확인 전 개선 추세를 주장하지 않습니다."),
+ e("stability","동일 기한 코호트의 후속 점검 제안 — 최초 관측 마감 이후의 추가 회신은 같은 최초 기한·학교 범위에서 추적합니다. 상위기관 총계가 같아도 학교별 분모 변동을 확인하며, 기한 내 회신 수의 뒤늦은 수정·재개·철회 변경은 정정 근거를 확인하기 전 비교를 보류합니다. 같은 분모라도 기존 요청이 다른 요청으로 바뀌었을 수 있으므로 원래 요청 집합의 동일성을 독립 검토한 비식별 학교 단위 증빙이 없으면 추세 비교를 보류합니다. 요청 식별자나 원문을 공개하지 않습니다. 실제 기록과 원자료 확인 전 개선 추세를 주장하지 않습니다."),
  ...(region==="재외한국학교"?[]:[e("service-reference","국내 절차 참고 사례 — 고창교육지원청은 자체 해결이 어려운 교육활동 관련 업무에 대해 희망 학교의 신청, 접수와 협의, 지원 안내, 방문 지원 및 만족도 확인 절차를 안내합니다. 이는 고창 관할의 안내 사례이며 다른 학교의 신청 자격·실제 회신·이행 또는 개선 효과를 의미하지 않습니다. 관할 기관의 현재 절차를 별도 확인하고, 지원받지 못한 요청과 미응답을 만족도 결과에서 구분합니다.",["E","DD5"])]),
+ ...(region==="재외한국학교"?[]:[e("service-followthrough","국내 절차 참고 사례 — 통영교육지원청의 교육활동지원 안내는 요청 사항 검토·지원 협의 후 지원 결과 정리와 후속 지원 모색을 포함합니다. 최초 요청과 후속 요청의 관계를 내부적으로 확인하고, 만족도 조사에 참여하지 않았거나 지원받지 못한 학교의 경험을 구분합니다. 통영 관할 안내 사례이지 실제 성과 또는 타 관할 지원 자격을 의미하지 않습니다.",["E","DD6"])]),
  e("audit","추가 점검 제안: 처리기한이 도래한 고유 유효 제안 대비 최종 이유·재검토 경로 통지 건의 비율, 기한이 지났지만 해결되지 않은 고유 제안의 비율, 이관한 고유 요청 대비 상위기관의 최종 답변을 확인한 비율을 서로 구분합니다. 최종 통지는 실제 이행의 대체 지표가 아닙니다. 측정 기간·분자·분모·실측값은 미제공이며 분모 없음 또는 공개 보호 미충족 시 보류합니다.")
  ];
  const measures=[
