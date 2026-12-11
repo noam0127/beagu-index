@@ -10,3 +10,9 @@
 .honor-discovery-results .beagu-interest-link{display:flex;align-items:center;gap:5px;min-height:54px;padding:8px 6px}
 .honor-discovery-results .beagu-interest-rank{flex:0 0 auto}
 @media(max-width:768px){.honor-discovery-results .beagu-interest-list{grid-template-columns:repeat(2,minmax(0,1fr))}.honor-catalog-button{grid-template-columns:54px minmax(0,1fr)}}
+
+.mbti-evidence:has(.mbti-type-discover-button){cursor:pointer}
+.mbti-type-discover-button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;width:100%;min-height:36px;padding:0}
+.mbti-type-discover-button:after{content:"⌄";float:right}
+.mbti-type-discover-button[aria-expanded="true"]:after{content:"⌃"}
+.mbti-type-discover-button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}

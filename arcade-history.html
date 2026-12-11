@@ -91,6 +91,8 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:empty,
 body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:not(:has(.beagu-honor-list-slot:not([hidden]):not(:empty))){display:none}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-awards .beagu-honor-list-slot{margin:0;gap:5px}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
+body.beagu-ui-page #schoolRankPanel .beagu-rank-more{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #d7e3f0;border-radius:10px;background:#fff;color:#28477c;font:700 14px system-ui;cursor:pointer}
+body.beagu-ui-page #schoolRankPanel .beagu-rank-more:disabled{opacity:.6;cursor:wait}
 </style>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 </head>
@@ -102,14 +104,14 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <div class="history-head"><h1 class="history-title" id="historyTitle">게임기록</h1></div>
 <section id="schoolRankPanel" class="history-toolbar" aria-labelledby="schoolRankTitle"><h2 id="schoolRankTitle">🏫 학교별 TOP10</h2><p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p><div id="schoolRankList" aria-live="polite"></div></section>
 </main><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
-<script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
-<script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
+<script src="js/beagu-game-rank-reader-v12304.js?v=20261211-top100"></script>
+<script src="js/beagu-game-rank-snapshot-v12304.js?v=20261211-top100"></script>
 <script src="js/beagu-game-medals-v12304.js?v=12311-prep2"></script>
 <script src="js/beagu-honor-core-v12310.js?v=12311-core-r5"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311-nav2"></script>
 <script src="js/beagu-honor-ui-v12311.js?v=20261210-sprout"></script>
-<script src="js/beagu-game-rank-panel-v12304.js?v=12509"></script>
-<script src="js/arcade-history-v1.js?v=20261211-honor723"></script>
+<script src="js/beagu-game-rank-panel-v12304.js?v=20261211-top100"></script>
+<script src="js/arcade-history-v1.js?v=20261211-top100"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script><script defer src="js/visit-stats.js?v=visitref20261208"></script><script defer src="js/beagu-communication-court-v11406.js?v=20261211-honor723"></script>
 </body>
 </html>

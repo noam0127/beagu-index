@@ -8,12 +8,12 @@ const categories=Object.freeze([
  Object.freeze({key:"runScore",label:"교직생활 최고포인트",color:"green",unit:"P"})
 ]);
 const idOK=v=>typeof v==="string"&&/^[A-Z0-9]{7}$/.test(v);
-function normalize(input){
+function normalizeWithLimit(input,limit){
  if(!input||input.scope!=="verified_complete"||!input.categories||typeof input.categories!=="object")throw Error("UNVERIFIED_RANK_SCOPE");
  const out={};
  for(const k of categories){
   const rows=input.categories[k.key];
-  if(!Array.isArray(rows)||rows.length>10)throw Error("INVALID_RANK_CATEGORY");
+  if(!Array.isArray(rows)||rows.length>limit)throw Error("INVALID_RANK_CATEGORY");
   let prior=null;const ids=new Set();
   out[k.key]=Object.freeze(rows.map((row,i)=>{
    if(!row||!idOK(row.schoolId)||ids.has(row.schoolId)||row.rank!==i+1||typeof row.schoolName!=="string"||!row.schoolName.trim()||row.schoolName.length>100||!Number.isSafeInteger(row.value)||row.value<(k.unit==="tenths"?1:0))throw Error("INVALID_RANK_ROW");
@@ -24,14 +24,19 @@ function normalize(input){
  }
  return Object.freeze({scope:"verified_complete",categories:Object.freeze(out)});
 }
-function createLoader(read,{ttlMs=45000,now=()=>Date.now()}={}){
+function normalize(input){return normalizeWithLimit(input,10);}
+function normalizeExtended(input){
+ if(input?.maxRank!==100||input?.basis!=="retained_official_records")throw Error("UNVERIFIED_EXTENDED_RANK_SCOPE");
+ return normalizeWithLimit(input,100);
+}
+function createLoader(read,{ttlMs=45000,now=()=>Date.now(),extended=false}={}){
  if(typeof read!=="function")throw Error("MISSING_RANK_READER");
  let pending=null,cache=null,expires=0,revision=0;
  function load(){
   if(cache&&now()<expires)return Promise.resolve(cache);
   if(pending)return pending;
   cache=null;const token=revision;
-  const p=Promise.resolve().then(read).then(normalize).then(data=>{
+  const p=Promise.resolve().then(read).then(extended?normalizeExtended:normalize).then(data=>{
    if(token!==revision)throw Error("STALE_RANK_REQUEST");
    cache=data;expires=now()+Math.max(0,ttlMs);return data;
   }).finally(()=>{if(pending===p)pending=null;});
@@ -46,5 +51,5 @@ function format(key,value){
  if(k.unit==="tenths")return Math.floor(value/600)+":"+String(Math.floor(value%600/10)).padStart(2,"0")+"."+(value%10);
  return value.toLocaleString("ko-KR")+" P";
 }
-root.BeaguGameRankSnapshot=Object.freeze({categories,normalize,createLoader,format});
+root.BeaguGameRankSnapshot=Object.freeze({categories,normalize,normalizeExtended,createLoader,format});
 })(window);
