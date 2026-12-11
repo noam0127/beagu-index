@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.03",
-  "name": "가지런한 코트",
-  "summary": "가지런한 코트 · 학교·지역 기본카드 정렬과 좌측 4색 6px 강조 · 행정동 공시가격·학교 MBTI 병렬 · PC 추천 태그와 검색 후보창 정돈 · 기존 인증·공개 정책 유지",
-  "branch": "release/central-neat-v20003-235b517",
+  "version": "v2.00.04",
+  "name": "독립적으로 발행하는 코트",
+  "summary": "독립적으로 발행하는 코트 · ChatGPT 검증 원고 독립 발행 · 메뉴 비노출 및 검색용 공개 읽기 · 신규 글 조회·공감 집계 · 기존 콘텐츠와 권한 보호 유지",
+  "branch": "release/central-culture-cms-v20004-57e05d1",
   "baseline": {
-    "version": "v2.00.02",
-    "sha": "57e05d10c07cacabbdb1a7b03fddeeaa2856078d"
+    "version": "v2.00.03",
+    "sha": "b1b10c50bba50ac41c40a5f1f9edbad89f8c370a"
   },
-  "scope_type": "card-search-ui",
+  "scope_type": "culture-chat-cms",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
