@@ -26,3 +26,45 @@ function auditPublicValueCrosswalkCoverage({year,history,historicalCodes,profile
   requiring_additional_code_review:values.size-counts.EXACT,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false,status:'INTERNAL_PUBLIC_VALUE_COVERAGE_ONLY'});
 }
 module.exports={auditPublicValueCrosswalkCoverage};
+
+// Review the priority subset independently returned by the read-only profile join.
+// A label match is a documentary candidate, never a verified historical code join.
+function auditPriorityProfileLabels({year,history,priorityRows,expectedCount,historicalRows,directory,missingCandidates=[]}){
+ const values=publicValues(history,year),ref=getDisclosurePopulationReference(year);
+ if(!Number.isSafeInteger(expectedCount)||expectedCount<0||expectedCount>values.size||!Array.isArray(priorityRows)||priorityRows.length!==expectedCount)throw Error('INCOMPLETE_PRIORITY_REVIEW');
+ if(!Array.isArray(historicalRows)||historicalRows.length!==ref.total)throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
+ const historical=new Map(),current=new Map();
+ for(const row of historicalRows){
+  if(!Array.isArray(row)||row.length!==3||!validCode(row[0])||historical.has(row[0])||row.slice(1).some(x=>typeof x!=='string'||!x.trim()))throw Error('INVALID_PRIORITY_HISTORICAL_ROWS');
+  historical.set(row[0],row);
+ }
+ if(directory?.schema_version!==2||directory.source!=='public.schools'||!Array.isArray(directory.rows)||directory.count!==directory.rows.length)throw Error('INVALID_PRIORITY_DIRECTORY');
+ for(const row of directory.rows){
+  if(!Array.isArray(row)||row.length!==5||!(/^[A-Z0-9]{7}$/.test(row[0]))||current.has(row[0]))throw Error('INVALID_PRIORITY_DIRECTORY');
+  current.set(row[0],row);
+ }
+ const ids=new Set(),codes=new Set(),missing=new Set(),candidates=new Map(),categories=['labels_match','name_differs','office_differs','both_differ','unresolved'];
+ const counts=Object.fromEntries(['ADDRESS','NATIONAL','NO_CURRENT_PROFILE'].map(rule=>[rule,Object.fromEntries(categories.map(k=>[k,0]))]));
+ for(const row of priorityRows){
+  if(!Array.isArray(row)||row.length!==3||!values.has(row[0])||ids.has(row[0]))throw Error('INVALID_PRIORITY_PROFILE_ROW');
+  ids.add(row[0]);const [id,code,rule]=row;
+  if(code===null&&rule===null){missing.add(id);continue;}
+  if(!validCode(code)||!['ADDRESS','NATIONAL'].includes(rule)||codes.has(code))throw Error('INVALID_PRIORITY_PROFILE_ROW');
+  codes.add(code);
+ }
+ if(!Array.isArray(missingCandidates))throw Error('INVALID_MISSING_PROFILE_CANDIDATE');
+ for(const row of missingCandidates){
+  if(!Array.isArray(row)||row.length!==2||!missing.has(row[0])||candidates.has(row[0])||!validCode(row[1])||!historical.has(row[1])||codes.has(row[1]))throw Error('INVALID_MISSING_PROFILE_CANDIDATE');
+  candidates.set(row[0],row[1]);codes.add(row[1]);
+ }
+ for(const [id,code,rule] of priorityRows){
+  const group=counts[rule??'NO_CURRENT_PROFILE'],h=historical.get(code??candidates.get(id)),c=current.get(id);
+  if(!h||!c||typeof c[1]!=='string'||!c[1].trim()||typeof c[3]!=='string'||!c[3].trim()){group.unresolved++;continue;}
+  const sameName=h[1]===c[1],sameOffice=h[2]===c[3];
+  group[sameName&&sameOffice?'labels_match':!sameName&&!sameOffice?'both_differ':!sameName?'name_differs':'office_differs']++;
+ }
+ for(const group of Object.values(counts))Object.freeze(group);
+ return Object.freeze({year,reviewed_priority_rows:ids.size,missing_profile_candidates:candidates.size,counts:Object.freeze(counts),
+  priority_subset_only:true,source_authenticated:false,identity_verified:false,historical_scope_verified:false,comparison_enabled:false,production_ready:false});
+}
+module.exports.auditPriorityProfileLabels=auditPriorityProfileLabels;

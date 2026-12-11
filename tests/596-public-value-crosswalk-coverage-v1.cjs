@@ -23,3 +23,29 @@ for(const year of [2023,2024,2025]){
  assert.equal(Object.hasOwn(a,'rows'),false);assert.equal(Object.hasOwn(a,'mean'),false);
 }
 console.log('PASS #596 public-value crosswalk coverage: exact denominator, explicit missing and no publication');
+
+{
+ const {auditPriorityProfileLabels:review}=require('../scripts/596-public-value-crosswalk-coverage-v1.cjs');
+ const year=2024,history={publication_status:'LV0_EXISTING_PUBLIC_SCOPE',years:[2023,2024,2025],rows:Array.from({length:7},(_,i)=>({school_id:id(i+1),percentiles:[10,10,10],statuses:Array(3).fill(i===6?'NOT_PUBLIC':'EXISTING_PUBLIC_VALUE_PRESERVED')}))};
+ const historicalRows=Array.from({length:get(year).total},(_,i)=>[code(i+1),'학교'+(i+1),'지원청'+(i+1)]);
+ const directory={source:'public.schools',schema_version:2,count:6,rows:Array.from({length:6},(_,i)=>[id(i+1),i===1?'다른학교':'학교'+(i+1),'지역',i===2?'다른지원청':'지원청'+(i+1),'공립'])};
+ const priorityRows=[[id(1),code(1),'ADDRESS'],[id(2),code(2),'ADDRESS'],[id(3),code(3),'NATIONAL'],[id(4),null,null],[id(5),null,null],[id(6),code(999999),'ADDRESS']];
+ const input={year,history,priorityRows,expectedCount:6,historicalRows,directory,missingCandidates:[[id(4),code(4)]]};
+ const a=review(input);
+ assert.equal(a.reviewed_priority_rows,6);assert.equal(a.missing_profile_candidates,1);
+ assert.deepEqual(a.counts.ADDRESS,{labels_match:1,name_differs:1,office_differs:0,both_differ:0,unresolved:1});
+ assert.deepEqual(a.counts.NATIONAL,{labels_match:0,name_differs:0,office_differs:1,both_differ:0,unresolved:0});
+ assert.deepEqual(a.counts.NO_CURRENT_PROFILE,{labels_match:1,name_differs:0,office_differs:0,both_differ:0,unresolved:1});
+ for(const k of ['source_authenticated','identity_verified','historical_scope_verified','comparison_enabled','production_ready'])assert.equal(a[k],false);
+ assert.equal(a.priority_subset_only,true);assert.equal(Object.hasOwn(a,'rows'),false);assert.equal(Object.hasOwn(a,'mean'),false);
+ assert.throws(()=>review({...input,expectedCount:5}),/INCOMPLETE_PRIORITY_REVIEW/);
+ assert.throws(()=>review({...input,historicalRows:historicalRows.slice(1)}),/INVALID_PRIORITY_HISTORICAL_ROWS/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(4),code(1)]]}),/INVALID_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(4),code(4)],[id(5),code(4)]]}),/INVALID_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,missingCandidates:[[id(1),code(4)]]}),/INVALID_MISSING_PROFILE_CANDIDATE/);
+ assert.throws(()=>review({...input,priorityRows:priorityRows.map((x,i)=>i===0?[id(7),code(1),'ADDRESS']:x)}),/INVALID_PRIORITY_PROFILE_ROW/);
+ assert.throws(()=>review({...input,priorityRows:priorityRows.map((x,i)=>i===0?[id(1),code(1),'EXACT']:x)}),/INVALID_PRIORITY_PROFILE_ROW/);
+ assert.throws(()=>review({...input,priorityRows:priorityRows.map((x,i)=>i===0?[id(1),null,'ADDRESS']:x)}),/INVALID_PRIORITY_PROFILE_ROW/);
+ assert.throws(()=>{a.counts.ADDRESS.labels_match=100;},TypeError);
+ console.log('PASS #596 priority profile name/office label review; no historical join or publication');
+}
