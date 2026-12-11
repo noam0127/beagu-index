@@ -1,6 +1,6 @@
 (function(){
  'use strict';
- const fields=[['학생 수','student_count','명'],['교원 수','teacher_total','명'],['남교사 비율','male_teacher_ratio','%'],['2급 정교사 비율','second_grade_teacher_ratio','%']];
+ const fields=[['학생 수','student_count','명'],['교원 수','teacher_total','명'],['2급 정교사 비율','second_grade_teacher_ratio','%'],['남교사 비율','male_teacher_ratio','%']];
  const metricKeys=new Set(['student_count','male_teacher_ratio','junior_teacher_ratio','beagu_percentile_2025']);
  const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
  function parseIndex(data){
