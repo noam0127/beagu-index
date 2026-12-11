@@ -223,6 +223,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     await suggestions.locator('button:focus').press('Escape');assert.equal(await suggestions.isVisible(),false);
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
+    if(await page.evaluate(()=>innerWidth>768))await page.waitForFunction(()=>document.querySelector('.beagu-landing-hero').getBoundingClientRect().height<innerHeight&&document.getElementById('beaguUnifiedHeading').getBoundingClientRect().top<innerHeight);
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national]'));
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').count(),1);
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-card-title').textContent(),'대한민국');
