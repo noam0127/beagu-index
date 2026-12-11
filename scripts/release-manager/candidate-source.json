@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.01",
-  "name": "손안의 코트",
-  "summary": "손안의 코트 · 모바일 좌측 메뉴 7개 · 홈 통합 검색 및 1열 피드 유지 · 데스크탑·4색 카드·인증·보호자료 유지",
-  "branch": "release/central-pocket-v20001-00df730",
+  "version": "v2.00.03",
+  "name": "가지런한 코트",
+  "summary": "가지런한 코트 · 학교·지역 기본카드 정렬과 좌측 4색 6px 강조 · 행정동 공시가격·학교 MBTI 병렬 · PC 추천 태그와 검색 후보창 정돈 · 기존 인증·공개 정책 유지",
+  "branch": "release/central-neat-v20003-235b517",
   "baseline": {
-    "version": "v1.34.44",
-    "sha": "00df730d57df26b5d3eb93835a3415b28c321877"
+    "version": "v2.00.01",
+    "sha": "235b517d02703ebef90eb5e5a5d066b4d0a03b9f"
   },
-  "scope_type": "mobile-ui",
+  "scope_type": "card-search-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

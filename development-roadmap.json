@@ -5517,6 +5517,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 247,
+      "version": "v2.00.03",
+      "name": "가지런한 코트",
+      "scope": "가지런한 코트 · 학교·지역 기본카드 정렬과 좌측 4색 6px 강조 · 행정동 공시가격·학교 MBTI 병렬 · PC 추천 태그와 검색 후보창 정돈 · 기존 인증·공개 정책 유지",
+      "scope_type": "card-search-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-neat-v20003-235b517",
+      "baseline_sha": "235b517d02703ebef90eb5e5a5d066b4d0a03b9f",
+      "dependencies": [
+        "v2.00.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

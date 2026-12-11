@@ -210,7 +210,17 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-mode'),'region');
     assert.equal(await page.locator('html').getAttribute('data-unified-school-feed'),'0');
-    await page.locator('#homeSchoolSearch').fill('대한민국');
+    const searchInput=page.locator('#homeSchoolSearch'),suggestions=page.locator('#beaguUnifiedSuggestions');
+    const toolbarBefore=await page.locator('#beaguUnifiedToolbar').boundingBox();
+    await searchInput.fill('대한민국');
+    await suggestions.locator('button[data-scope=national]').waitFor({state:'visible'});
+    const formRect=await page.locator('.beagu-home-school-search').boundingBox(),menuRect=await suggestions.boundingBox(),toolbarAfter=await page.locator('#beaguUnifiedToolbar').boundingBox();
+    assert.ok(Math.abs(formRect.x-menuRect.x)<=2&&Math.abs(formRect.width-menuRect.width)<=2,'search suggestions match search width');
+    assert.ok(Math.abs(toolbarBefore.y-toolbarAfter.y)<=2,'suggestions do not shift the feed toolbar');
+    assert.equal(await suggestions.locator('.unified-suggestion-name').first().textContent(),'대한민국');
+    assert.equal(await suggestions.locator('.unified-suggestion-type').first().textContent(),'전국');
+    await searchInput.press('ArrowDown');assert.equal(await suggestions.locator('button:focus').count(),1);
+    await suggestions.locator('button:focus').press('Escape');assert.equal(await suggestions.isVisible(),false);
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national]'));
