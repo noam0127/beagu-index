@@ -159,6 +159,10 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   console.log('PASS: premium personal code card is gated by verified referral; link retained and logout resets');
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
-assert.ok(html.indexOf('id="challengeIdentityPanel"')>html.indexOf('id="challengeReferralPanel"'));
+// DEV-0757: the protected member card now precedes the certificate and referral panel.
+const memberAt=html.indexOf('id="togetherIdentityDetails"'), codeAt=html.indexOf('id="challengeIdentityPanel"'), certAt=html.indexOf('id="certificate"');
+assert.ok(html.indexOf('id="challengeProtected"')>=0&&html.indexOf('id="challengeProtected"')<memberAt&&memberAt<codeAt&&codeAt<certAt&&certAt<html.indexOf('id="challengeReferralPanel"'));
+assert.match(html, /<section id="togetherIdentityDetails"[^>]*data-html2canvas-ignore="true"/);
+assert.doesNotMatch(html, /<details id="togetherIdentityDetails"/);
 assert.match(html,/VIP LEVEL 2/);
 assert.doesNotMatch(html,/id="challengeReferralNote"/);
