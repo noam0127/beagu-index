@@ -1,0 +1,24 @@
+/* DEV-0728: quiet desktop landing; the actual feed and existing controls stay available below. */
+@media(min-width:769px){
+ html:not([data-unified-query="1"]) body.beagu-minimal-home main#main-content.container > .beagu-landing-hero{
+  box-sizing:border-box;
+  min-height:max(320px,calc(100vh - var(--beagu-quiet-home-top,0px)))!important;
+  min-height:max(320px,calc(100svh - var(--beagu-quiet-home-top,0px)))!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;
+  padding:0 0 clamp(20px,6vh,72px)!important;margin:0!important;
+ }
+ html[data-unified-query="1"] body.beagu-minimal-home main#main-content.container > .beagu-landing-hero{
+  min-height:0!important;
+ }
+ body.beagu-minimal-home #beaguUnifiedDiscovery > #beaguUnifiedToolbar{
+  margin:6px 0 12px!important;
+ }
+}
+a.light-touch-opinion.light-touch-youtube{
+ display:grid;place-items:center;box-sizing:border-box;
+ width:44px;height:44px;padding:0;border:1px solid #d1dae5;border-radius:50%;
+ background:#fff;color:#ff0033;text-decoration:none;box-shadow:0 3px 12px #19344d1c;
+}
+a.light-touch-opinion.light-touch-youtube svg{display:block;width:25px;height:25px}
+a.light-touch-opinion.light-touch-youtube:hover{background:#fff4f4;border-color:#e5a9a9}
+a.light-touch-opinion.light-touch-youtube:focus-visible{outline:3px solid #4476db;outline-offset:3px}

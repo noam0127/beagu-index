@@ -67,6 +67,9 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       assert.equal(columns,expected,'responsive card columns by available width');
       if(unified){
        const toolbar=page.locator('#beaguUnifiedToolbar');
+       await page.evaluate(()=>scrollTo(0,0));
+       const fold=await page.evaluate(()=>({viewport:innerHeight,feed:document.getElementById('beaguUnifiedDiscovery').getBoundingClientRect().top,toolbarParent:document.getElementById('beaguUnifiedToolbar').parentElement.id||document.getElementById('beaguUnifiedToolbar').parentElement.className,title:document.getElementById('beaguLandingTitle').getBoundingClientRect().bottom,search:document.querySelector('.beagu-home-school-search').getBoundingClientRect().bottom}));
+       if(width>768){assert.ok(fold.feed>=fold.viewport-2,JSON.stringify(fold));assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');assert.ok(fold.title<fold.viewport&&fold.search<fold.viewport,JSON.stringify(fold));}else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),['전체','학교','지역']);
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexDirection),'row');
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
