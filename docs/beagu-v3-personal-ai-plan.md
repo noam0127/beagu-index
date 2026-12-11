@@ -121,3 +121,5 @@
 - 인증 무효화 전 미확정 동의 철회를 opaque continuity scope로 메모리에만 보존. 동일 토큰 재인증 후에도 주제 숨김, 명시적 상태 확인 및 CAS 철회 성공 전 재동의 차단. 다른 토큰/계정으로 복구 의도 이전 금지. 토큰 회전/페이지 새로고침/브라우저 종료 이후 영속 복구는 불가능하며 서버 측 안정적 principal 기반 삭제 receipt/재조회 설계 필요. 기존 토큰의 메모리 복제는 동일 토큰 continuity에 한정되고 토큰 변경/폐기 시 제거. 자동 재시도/자동 인증 없음.
 - Node22.16.0: 실제 기존 contract/transport/lifecycle 원본 blob 각각 856ead7459d7fb8031b3c8a5d3486a2a1198d967 / 249bf72255112a2336f5c018d44f96611fdfc66a / 90735f1ebbf989ba2c6a25f0b6dd404756849bdf 대조. 기존 세션35/35, 신규 bridge23/23 통과(실제 Request/Response/streams/HMAC, 합성 verifier/인메모리 CAS/DOM 더블). Chromium390px 전체 신규 통합 검증 미통과: localhost 및 fixture origin 탐색 관리자 차단, about:blank data URL의 WebCrypto 미지원, 합성 서버 치환 후에도 explicit read 실패(Origin 등 원인 미확정). 실제 페이지 app 연결은 코드 작성만, 전체 DOM·실기기·실DB·부하 미검증. 우회 성공으로 처리하지 않음.
 - 직전 exact 7cb8f5de19d4ee87feb93b9d21bfaffba8d604bb 공식5/6, Clean run48734846743 job149813645643 exact six-run release evidence/live baseline 단계 실패. DRAFT/NOT READY/USER HOLD. 다음 최신 홈 기준 재대조, 실제 브라우저 테스트 환경 및 영속 삭제 receipt 후보, 12/14 Astra 인계(자동 모델 전환 미확인).
+
+- 22차 후속: 기존 mobile-shell.py의 data URL 모듈 목록에 session/bridge 추가, 미활성 계정 인증 UI 숨김 검사 추가. 러너 재실행은 전체 소스 로컬 확보 필요; 통과 미확인.

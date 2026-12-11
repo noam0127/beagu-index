@@ -46,7 +46,7 @@ def local_html():
     modules = {name:module_url(source) for name,source in STUBS.items()}
     for name in ('mobile-shell.mjs','chat-lifecycle.mjs'):
         modules[name] = module_url((ROOT / name).read_text(encoding='utf-8'))
-    for name in ('preference-contract.mjs','preference-client.mjs','preference-panel.mjs'):
+    for name in ('preference-contract.mjs','preference-client.mjs','preference-panel.mjs','preference-session.mjs','preference-bridge.mjs'):
         source = (ROOT / name).read_text(encoding='utf-8')
         for dep,url in modules.items():
             source = source.replace('"./'+dep+'"','"'+url+'"').replace("'./"+dep+"'","'"+url+"'")
@@ -89,6 +89,7 @@ def run(browser):
     page.locator('#interestSettings').click()
     expect(page.locator('#browse')).to_be_visible()
     check(page.evaluate('document.activeElement.id')=='interestConsent','settings moves focus to consent')
+    check(page.locator('#accountPreferences').is_hidden() and page.locator('#accountInterestAuthenticate').is_hidden(),'account auth requires explicit trusted activation')
     check(page.locator('#browse').evaluate('e=>e.scrollHeight>e.clientHeight'),'browse scrolls independently')
     page.locator('#browse').evaluate('e=>e.scrollTop=e.scrollHeight')
     check(visible_within(page,'.tabs'),'tabs stay visible in long browse feed')
