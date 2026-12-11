@@ -17,3 +17,35 @@ Pilot only. National unique current-person denominator NOT yet established. Seve
 - Public draft uses 2 calendar days grace on source check (design choice pending daily refresh implementation); term_end_exclusive null not guaranteed future tenure. Browser projection fails closed for stale/invalid/duplicate/closed rows. Date of lookup vs date of event distinct; official profiles served from search cache, live source availability and daily refresh not yet certified. No private information in data. Pilot noindex profile until production publication policy decision.
 - 2024 [21st Assembly source lead](https://v.daum.net/v/20240115073806415) mixes graduation and 4-year attendance and is stale. Use as discovery only; verify individually against 22nd assembly roster, no wholesale import.
 - Next: verify latest roster denominator and exact release baseline, current #596 overlap / shared person resolver, expand by role and region, actual browser/rights/packaging CI, missing school original IDs and stale refresh workflow; no production changes.
+
+## Run 2 — 2026-12-12 KST
+군산시의회 현직 전체 명부 [24명](https://council.gunsan.go.kr/kr/member/active.do) 및 [2026-07-02 개원 보도](https://council.gunsan.go.kr/kr/activity/bbsPress.do?flag=&key=01b4bdcd965c058f060c4970354b73d7c515159592361e796753c33978080b1bc5f505e22663023a&keyword=&pageNum=2&reform=view) 대조. 24/24 프로필 검토, 신규 23명, 누적 조사 시도 30명; 명시 졸업 8명(기존 3+5), 기준 명부 코드 연결 7명(기존 2+5), 시범 후보 6명, 보류 24명. 군산 6/24 명시 졸업, 10/24 학교명만, 8/24 초등 학력 미기재. 전국 모집단 미확정. 군산 전 정당/무소속 포함, 학교명만으로 졸업 추정 금지. 조회 도구의 캐시 페이지를 사용하였으며 확인일은 조회일, 실제 원천 갱신일 아님. 2026-07-01 제10대 개원 시작일. 신규 코드 5건 모두 기준 SHA 7203c5b5... 명부 및 [군산교육지원청 운영 학교 목록](https://school.jbedu.kr/jbgse/M01020503/index.do) 대조. 설경민은 [학교 공식 연혁](https://school.jbedu.kr/ksbs/M010211/index.do) 1996 부속초→2001 부설초 확인. 지해춘은 명시 졸업 및 같은 학교 동문회 경력, 전국 명부 정확 명칭 문창초 1개(서울/대전은 별도 교명), 군산 지원청 목록 대조; 졸업 연도는 미확인. 신규 ID는 공식 기관 회원 경로 기반, #596 HEAD 1ecfed389... 기존 132 terms에 6명 없음; 원장 합류 전 중복 검증 필요.
+
+| 성명 | 공식 프로필 (제10대) | 초등 학력 조사 상태 |
+|---|---|---|
+| 서동수 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=818dd4e27fbee2174cbeb1569caba39c462d7e5997c34919bacc0002e605cd5fb040bad63010c299) | 졸업 명시 · 8342075 |
+| 송미숙 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=d831085329ddca0fae0581e4182842f3778eb5dbd2d8f167b2ba607311f0fbca0adbd8656645b1d2) | 익산 왕북초 이름만 · 보류 |
+| 강수정 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=1a8eb48542cb27ce78b50f042e0da99d0246089c23dbc6c8063ed3b0b57d72bb7375df87528e8ff4) | 문창초 이름만 · 보류 |
+| 김경식 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=a403782d1aedbf3762f221656c932b93139bbb01c351d3f78d944d82b4d489ba430cfa09574f54db) | 졸업 명시 · 8342123 |
+| 김관우 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=085c91a1eb47ef0885c9a9076e37ad7c5bf0dc42f019a1e260d9fd03e27ae49dfcbb3b42f23b913c) | 옥봉초 이름만 · 보류 |
+| 김영란 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=f2fbbc95a7fb18cfcce4869b6ee23f52fb46c4961c38a0e7db9c2825e087f0c0a096697d29a93089) | 초등 학력 미기재 |
+| 김영일 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=effaa217d23264aa42ffaa4126c6fe720ea12ba7f9964fa2bc87522e9a8f5b2348cf44f578e2ea21) | 졸업 명시 · 8342113 · 기존 |
+| 김효주 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=3644d5a80ce969a6a787acdbfea38d16ee29812bd93a3668e41638f1654beecb51a093b540684d59) | 초등 학력 미기재 · 운영위원 이력 제외 |
+| 박광일 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=9d119be0ce662df13aebe98fe1e02aba3495a20678730d8f719793fcb0dec5e8fe96ca987413702e) | 졸업 명시 · 8342081 |
+| 박다혜 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=8c240927f0583032850e4527a1556f9a15da1d9ec4581b6dd05025d34b4c415d2c4468229a61c632) | 전주 동북초 이름만 · 보류 |
+| 서동완 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=ed1e10d3826e8fd4aef53e7e26168e1186633f0090fafb558663d38bdcb176286dfe2ec7baee0813) | 초등 학력 미기재 · 운영위원 제외 |
+| 서은식 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=624f2876fe0011e8f173b642b87b6c6bea4bb2fe6449c2ac0aefc81d9c0b3b393ec3ad17e6d14f67) | 초등 학력 미기재 |
+| 설경민 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=6da8a162896d442b595cba8d460b466a75ee6e26602dc31c2e2616ef06c1fde1f9390f2c7fdd0f59) | 졸업 명시 · 7005348 |
+| 오승철 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=f8bcfdb4a2fd69a41b3addb60570b40d07fa594cf3a5dfc1581efb8d8ed6b647b6aee691637d2f36) | 옥산초 이름만 · 보류 |
+| 윤신애 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=43cac0a8027018ed778e3dc56e09bbdd3ffad453b6ec7a3552d76c56ffa43e80474e1defb56d7481) | 초등 학력 미기재 · 운영위원 제외 |
+| 윤요섭 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=d425dfa592c900c6b7ea49fd793f073a5f68ffd373355febd68279b0d2079b48ee02104835ce25fb) | 문창초 이름만 · 보류 |
+| 이동현 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=9baad62891457609b3a5a61c07b1fc6e3515b464d5b8019055c8e68d0781efd6c44601fa7c71968d) | 증석초 이름만 · 보류 |
+| 이영미 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=104edfa5ce097d577f1172a94ca58e736499914d2a332b677f64f278463b92bb0609c90633826860) | 군산 중앙초 이름만 · 보류 |
+| 이화숙 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=b0b937bab0ad46ab316ca1f96ff31e793f6bcc6543d36c15f0660a75d9d27f908395ffac0cae9f5e) | 군산동초 이름만 · 보류 |
+| 임동준 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=19fc80273b3ec6adf36545f7de93a1d03e2b1c13c2f96f900ebb8d13b098930615a60a871da66902) | 초등 학력 미기재 |
+| 정도원 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=1c43f1e6e6fc8fbf4f3d0e8e51b6ef491761466e52b1a059cf0c5b5fa98ddd658fb3b7a47da0288a) | 군산 경포초 이름만 · 보류 |
+| 지해춘 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=2c149f8b929442fba77a40591ec8432c34715f9264c137153e6ed678c241db8df418d4ad38f52069) | 졸업 명시 · 8342100 |
+| 최경애 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=32080d943240b9ff386168db4dd7bcf8ce6cb39d9f9595a5ce7ecc85b08442776e5f22137dfb1555) | 초등 학력 미기재 · 운영위원 제외 |
+| 최유정 | [프로필](https://council.gunsan.go.kr/kr/profile/profile.do?key=1736bf516bf3f34afd7cdfe8c2c543b6282c59ee69e7bf94719c554434adc8e15a8d236307fd58a9) | 초등 학력 미기재 |
+
+직접 운영 release-info 조회 실패, 중앙 기록 v2.00.12 기준 유지. 공개 후보는 draft 데이터에만 저장, 발행 아님. 개인 연락처 등 미저장.
