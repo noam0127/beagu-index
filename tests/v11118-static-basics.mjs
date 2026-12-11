@@ -39,3 +39,22 @@ assert.match(client,/common2026:null/);
 assert.match(client,/official\?\.student_count/);
 assert.doesNotMatch(client,/beagu_historical_mean_ranked_schools_v1|beagu_official_basics_ranked_schools_v1/);
 console.log('PASS 6277 static official facts, loading/missing/failure/zero states, all four global sorts, nulls, auth and existing public scope');
+
+// 2026 province deciles use the full verified public population, not search pages.
+const directory=JSON.parse(fs.readFileSync('data/public-compare-school-directory-v1.json','utf8'));
+const deciles=api.teacherDeciles(directory,index),groups=new Map();
+for(const [id,,region] of directory.rows){const v=index.get(id)?.second_grade_teacher_ratio;if(v===undefined)continue;if(!groups.has(region))groups.set(region,[]);groups.get(region).push([id,v]);}
+assert.equal(groups.size,17);
+for(const [region,entries] of groups){
+ const n=entries.length,k=Math.ceil(n/10),a=entries.map(x=>x[1]).sort((x,y)=>x-y),lo=a[k-1],hi=a[n-k];
+ for(const [id,v] of entries){
+  const tail=lo>=hi?undefined:v<=lo?'low':v>=hi?'high':undefined,r=deciles.get(id);
+  assert.equal(r?.tail,tail,id);
+  if(r){assert.equal(r.region,region);assert.equal(r.value,v);assert.equal(r.n,n);assert.equal(r.count,entries.filter(x=>tail==='low'?x[1]<=lo:x[1]>=hi).length);}
+ }
+}
+assert.throws(()=>api.teacherDeciles({...directory,count:directory.count+1},index));
+assert.throws(()=>api.teacherDeciles({...directory,rows:[...directory.rows.slice(0,-1),directory.rows[0]]},index));
+assert.equal(deciles.has('ZZZZZZZ'),false);
+assert.match(client,/decorateTeacherDecile\(item,item\.querySelector/);
+console.log('PASS: 17 province full-snapshot teacher deciles, missing and tie handling');

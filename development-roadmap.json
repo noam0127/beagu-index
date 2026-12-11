@@ -5678,6 +5678,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 254,
+      "version": "v2.00.12",
+      "name": "교원 구성을 읽는 코트",
+      "scope": "교원 구성을 읽는 코트 · 2026 학교알리미 공개 2급 정교사 비율 17개 시도 내 상·하위 10% 경계 강조 · 동률 포함 실제 비중 · 결측·연도·기존 권한 보존",
+      "scope_type": "public-teacher-ratio-deciles",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-teacher-ratio-v20012-88e19c3",
+      "baseline_sha": "88e19c3f07051f8cc82a16e5f56203e5d440cbda",
+      "dependencies": [
+        "v2.00.11"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
