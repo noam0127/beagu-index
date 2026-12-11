@@ -14,7 +14,7 @@ assert.ok(adminUpperEntries(a)[2].sourceRefs.includes('AWM1'));
 assert.throws(()=>adminUpperEntries({...a,adminWorkCoverage:{...a.adminWorkCoverage,actualHoursSaved:0}}),/ADMIN_WORK_COVERAGE_INVALID/);
 
  // Shared provider totals: synthetic only, not an observed school result.
-const pool={providerId:"P1",period:"2027-03",workScope:"all-support-work",unit:"minutes",approval:"public-approved",withdrawn:false,publicationSafe:true,canonicalPoolVerified:true,fullProviderPeriod:true,sourceRef:"SYNTHETIC",sourceVersion:"fixture-v1",usedMinutes:120,availableMinutes:100};
+const pool={providerId:"P1",period:"2027-03",workScope:"all-support-work",unit:"minutes",approval:"public-approved",withdrawn:false,publicationSafe:true,canonicalPoolVerified:true,fullProviderPeriod:true,resourceBasis:"provider-actual-work-minutes",eligibleServiceScopeVerified:true,sourceRef:"SYNTHETIC",sourceVersion:"fixture-v1",usedMinutes:120,availableMinutes:100};
 const scope={period:"2027-03",workScope:"all-support-work",expectedProviderIds:["P1","P2"]};
 const second={...pool,providerId:"P2",usedMinutes:30,availableMinutes:100};
 const audit=(rows,s=scope)=>auditSharedSupportCapacity(rows,s);
@@ -46,4 +46,22 @@ for(const id of ["AW4","AW2"]){
  assert.equal(entries.length,3);
  assert.equal(entries[1].text.includes("계절별 업무 집중"),id==="AW4");
  for(const ref of ["AW19","AW20","AW21"]) assert.equal(entries[1].sourceRefs.includes(ref),id==="AW4");
+}
+
+// AW22–23: regional reference only; never infer provider capacity from organization-wide headcount.
+for(const region of ["부산","서울","경기","재외한국학교"]){
+ const plan=buildAdminWorkPlan({id:"SYNTHETIC",region});
+ const entries=adminSchoolEntries(plan);
+ for(const id of ["AW22","AW23"]){assert.equal(plan.sourceRefs.includes(id),region==="부산");assert.equal(entries[0].sourceRefs.includes(id),region==="부산");}
+ assert.equal(entries[0].text.includes("전체 정·현원"),region==="부산");
+ assert.equal(plan.capacityAudit.value,null);
+}
+for(const id of ["AW2","AW4","AW3"]){
+ const summary={schools:1,adminWorkCoverage:{regional:1,nationalOnly:0,overseas:0,regionalBySource:{[id]:1},actualHoursSaved:null,actualTransfers:null,actualCost:null}};
+ const entries=adminUpperEntries(summary);
+ for(const ref of ["AW22","AW23"]){assert.equal(entries[0].sourceRefs.includes(ref),id==="AW2");assert.equal(entries[1].sourceRefs.includes(ref),id==="AW2");}
+ assert.equal(entries[1].text.includes("다른 지원청에 남부 수치"),id==="AW2");
+}
+for(const patch of [{resourceBasis:"organization-headcount"},{resourceBasis:"budget-conversion"},{resourceBasis:undefined},{eligibleServiceScopeVerified:false},{eligibleServiceScopeVerified:undefined}]){
+ assert.equal(audit([pool,{...second,...patch}]).status,"withheld");assert.equal(audit([pool,{...second,...patch}]).value,null);
 }
