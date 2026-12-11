@@ -46,3 +46,24 @@ assert.deepEqual(api.lookupCurrent(code(9)),{school_id:id(9),mapping_rule:'EXACT
 assert.equal(api.lookupCurrent(code(2)),null);
 assert.throws(()=>{api.lookupCurrent(code(9)).school_id=id(99);},TypeError);
 assert.throws(()=>{s.current_by_rule.EXACT=99;},TypeError);
+
+ // A genuinely missing historical office is null, not the current office.
+ // Empty strings, malformed labels and missing names/provinces remain invalid.
+ const missing=clone(f);missing.historical.rows[4][3]=null;
+ const missingAudit=audit(missing);
+ assert.equal(missingAudit.summary.historical_count,5);
+ assert.equal(missingAudit.summary.historical_office_missing_count,1);
+ assert.equal(s.historical_office_missing_count,0);
+ assert.equal(missingAudit.summary.code_intersection,3);
+ assert.equal(missingAudit.lookup(code(5)).historical_office,null);
+ assert.equal(missingAudit.lookup(code(5)).current_mapping_rule,'ADDRESS');
+ assert.equal(missingAudit.lookup(code(5)).comparison_enabled,false);
+ for(const key of ['historical_scope_verified','source_authenticated','production_ready'])assert.equal(missingAudit.summary[key],false);
+ missing.historical.rows[4][3]='현재지원청';
+ assert.equal(missingAudit.lookup(code(5)).historical_office,null);
+ bad(x=>x.historical.rows[1][1]=null,/INVALID_HISTORICAL_CODE_ROW/);
+ bad(x=>x.historical.rows[1][2]=null,/INVALID_HISTORICAL_CODE_ROW/);
+ bad(x=>x.historical.rows[1][3]=0,/INVALID_HISTORICAL_CODE_ROW/);
+ bad(x=>x.historical.rows[1][3]=' ',/INVALID_HISTORICAL_CODE_ROW/);
+ bad(x=>x.historical.rows[1].pop(),/INVALID_HISTORICAL_CODE_ROW/);
+ console.log('PASS #596 explicit null historical office preserved; no current-office backfill or release');
