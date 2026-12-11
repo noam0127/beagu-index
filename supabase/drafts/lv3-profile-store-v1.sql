@@ -100,7 +100,7 @@ declare
   err text; next_revision uuid; has_profile boolean; active boolean;
 begin
   if p_session_hash is null or p_session_hash !~ '^[0-9a-f]{64}$'
-     or p_action is null or p_action not in ('status','save','withdraw')
+     or p_action is null or p_action not in ('status','catalog','save','withdraw')
      or (p_action<>'save' and (p_input is not null or p_offer is not null or p_revision is not null)) then
     return jsonb_build_object('error','INVALID_REQUEST');
   end if;
@@ -128,6 +128,15 @@ begin
   end if;
   select * into c from beagu_lv3_private.profile_catalog_v1 where singleton for share;
   if not found then return jsonb_build_object('error','CATALOG_UNAVAILABLE'); end if;
+  -- Catalog uses the same session, earned and revisit locks as profile status.
+  if p_action='catalog' then
+    if expiry<=clock_timestamp() then return jsonb_build_object('error','LV2_REQUIRED'); end if;
+    if c.catalog->>'version' is distinct from c.catalog_version then
+      return jsonb_build_object('error','CATALOG_UNAVAILABLE');
+    end if;
+    return jsonb_build_object('enabled',true,'catalog_version',c.catalog_version,
+      'consent_version',c.consent_version,'catalog',c.catalog);
+  end if;
   if p_action='status' then
     select * into current_profile from beagu_lv3_private.interest_profile_v1 where visitor_id=actor;
     has_profile:=found;
