@@ -213,8 +213,8 @@ body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-f
 @media(prefers-reduced-motion:reduce){body.beagu-minimal-home :is(#beaguUnifiedToolbar,#beaguUnifiedSubfilters [data-feed-filters])[data-detail-rotary="true"]>button[data-detail-position]{transform:none;transition:none}}
 
 /* DEV-0721: matched information hierarchy; home compact cards only. */
-body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-price-locked{grid-column:auto!important}
-body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-actions:not(:has(.glory-mbti-slot)){display:none!important}
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] :is(.glory-price-locked,[data-fact-key="housing_price_won"]){grid-column:auto!important}
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-actions:empty{display:none!important}
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbti-slot{grid-column:auto!important;min-width:0;width:auto!important}
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbti-slot :is(.beagu-mbti-badge,.bi-mbti-inline){display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:2px!important;width:100%!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important}
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbti-slot :is(.beagu-mbti-label,.bi-mbti-inline__label){font-size:11px!important;font-weight:400!important;line-height:1.35!important;color:#475569!important}
@@ -225,7 +225,7 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-region-feed-card] :is(.region
 @media(min-width:769px){
  body.beagu-minimal-home #beaguUnifiedCards{align-items:stretch!important}
  body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source].school-card.school-glory-card{align-self:stretch;box-sizing:border-box}
- body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .school-name{grid-template-columns:minmax(0,1fr)!important;align-items:start!important}
+ body.beagu-minimal-home #beaguUnifiedCards > .school-card.school-glory-card[data-compact-facts="1"] .school-name{grid-template-columns:minmax(0,1fr)!important;align-items:start!important}
  body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .school-name-link{width:100%!important;word-break:keep-all!important;overflow-wrap:anywhere!important}
  body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-header-meta{justify-content:flex-start!important;flex-wrap:wrap!important}
  body.beagu-minimal-home #beaguUnifiedSubfilters [data-feed-filters]{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;max-width:100%;width:auto;justify-content:flex-start;touch-action:auto}
