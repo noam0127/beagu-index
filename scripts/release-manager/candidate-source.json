@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.10",
-  "name": "한눈에 비교하는 코트",
-  "summary": "한눈에 비교하는 코트 · 공개 기본 4지표의 계산식·결측·선택 학교 고정 · 2026 공개 주소 기반 부분 비교 6330교 · 공직자 원장·당적·과거 관할 미포함",
-  "branch": "release/central-public-address-v20010-5cd8480",
+  "version": "v2.00.11",
+  "name": "함께 읽는 리포트",
+  "summary": "함께 읽는 리포트 · 교직문화 리포트 검색·분류·정렬 및 반응형 발행 기록 개선 · 오즈비 등 18개 통계용어 첫 등장 주석·풀이·복귀 링크 · 기존 공개 원문·권한·조회·하트 보존",
+  "branch": "release/central-culture-reader-v20011-d1ba394",
   "baseline": {
-    "version": "v2.00.08",
-    "sha": "5cd848081c843d802d8a81e1d100812eb9afe707"
+    "version": "v2.00.10",
+    "sha": "d1ba394c551653e13d0a6301d64f01c07cd26035"
   },
-  "scope_type": "public-geography-pilot",
+  "scope_type": "culture-report-reader",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
