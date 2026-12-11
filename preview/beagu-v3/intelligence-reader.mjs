@@ -6,7 +6,9 @@ import {researchCards} from './research.mjs';
 import {DirectoryFreshnessError} from './directory-handoff.mjs';
 import {readPublicJson} from './public-json.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
-const ready=['guide','publicDirectory','publicResearch','researchDeep'];
+import {createReferenceIndex} from './education-reference-ledger.mjs';
+import {VERIFIED_LINKS} from './education-reference-seed.mjs';
+const ready=['guide','publicDirectory','publicResearch','researchDeep','educationReferences'];
 const known=[...ready,'publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
 const years=[2023,2024,2025,2026,'change'];
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
@@ -14,6 +16,7 @@ const fail=code=>({ok:false,code});
 const queryText=q=>typeof q==='string'&&q.length<=80&&q.trim().length>0&&/^[가-힣A-Za-z0-9· .()-]+$/u.test(q);
 function validQuery(q){
  if(!q||!known.includes(q.source))return false;
+ if(q.source==='educationReferences')return exact(q,['source','topic'])&&['school-data','education-statistics','all'].includes(q.topic);
  if(q.source==='guide')return exact(q,['source','key'])&&typeof q.key==='string'&&Object.hasOwn(routes,q.key);
  if(q.source==='publicDirectory')return exact(q,['source','field','query'])&&['school','region'].includes(q.field)&&queryText(q.query);
  if(q.source==='publicResearch')return exact(q,['source','year'])&&years.includes(q.year);
@@ -29,6 +32,7 @@ export function createPublicArtifactReader(fetcher){
 export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:ready});
+ const references=createReferenceIndex(VERIFIED_LINKS);
  let active=0;
  return async function handle(request,context,signal){
   if(signal?.aborted)return fail('cancelled');
@@ -48,6 +52,8 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
       const before=await gate.recheck(lease,inner);if(!before.ok)return before;
       if(q.source==='guide'){
        const route=routes[q.key];out.push({source:'guide',title:route.title,href:route.href,scope:'existing_public_route'});
+      }else if(q.source==='educationReferences'){
+       out.push({source:q.source,...references.find(q.topic,mode)});
       }else if(q.source==='publicDirectory'){
        const d=await readPublic('directory',inner);
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
