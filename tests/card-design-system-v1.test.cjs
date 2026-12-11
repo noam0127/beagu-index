@@ -129,11 +129,11 @@ check(find(recordFixture(undefined,2),'beagu-record-text').textContent.includes(
 const analysisModule={exports:{}};
 new Function('module',read('js/beagu-card-report-analysis-v1.js'))(analysisModule);
 const A=analysisModule.exports;
-const context={tier:2,authLevel:2,sessionMatches:true,hidden:false,demo:false};
+const context={tier:2,authLevel:2,sessionMatches:true,hidden:false,demo:false,pendingSchool:false,authProblem:false};
 check(A.allowed(context,2),'verified Lv2 chart');
 check(!A.allowed({...context,tier:1,authLevel:1},2),'Lv1 no new four-year chart');
 check(A.allowed({...context,tier:1,authLevel:1},1),'existing Lv1 diagnosis');
-for(const variant of [{tier:0},{tier:3},{authLevel:1},{sessionMatches:false},{hidden:true},{demo:true}])check(!A.allowed({...context,...variant},2),'fail closed context '+JSON.stringify(variant));
+for(const variant of [{tier:0},{tier:3},{authLevel:1},{sessionMatches:false},{hidden:true},{demo:true},{pendingSchool:true},{authProblem:true}])check(!A.allowed({...context,...variant},2),'fail closed context '+JSON.stringify(variant));
 const years4=[{year:2023,value:0,status:'value'},{year:2024,value:null,status:'미참여'},{year:2025,value:80,status:'value'},{year:2026,value:40.2,status:'value'}];
 const hm=A.historyModel(years4),chart=A.historyMarkup(years4);
 check(hm.records[0].value===0,'actual zero preserved');
