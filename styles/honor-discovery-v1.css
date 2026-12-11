@@ -1,0 +1,12 @@
+/* DEV-0723: use the rising-school card vocabulary and arrival animation. */
+.honor-catalog-item.honor-catalog-selectable{display:block;grid-column:1/-1;min-width:0}
+.honor-catalog-button{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center;width:100%;background:transparent;border:0;border-radius:8px;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.honor-catalog-button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.honor-catalog-button[aria-expanded="true"]{color:#2455a0}
+.honor-discovery-results[hidden]{display:none!important}
+.honor-discovery-results.beagu-interest{margin:10px 0 0;padding:8px;background:#fff;border:0;box-shadow:none}
+.honor-discovery-results .beagu-interest-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.honor-discovery-results .beagu-interest-item{min-width:0;border:1px solid #d7e3f0;border-radius:8px;background:#f7f9fd}
+.honor-discovery-results .beagu-interest-link{display:flex;align-items:center;gap:5px;min-height:54px;padding:8px 6px}
+.honor-discovery-results .beagu-interest-rank{flex:0 0 auto}
+@media(max-width:768px){.honor-discovery-results .beagu-interest-list{grid-template-columns:repeat(2,minmax(0,1fr))}.honor-catalog-button{grid-template-columns:54px minmax(0,1fr)}}

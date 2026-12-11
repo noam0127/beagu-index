@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>역대 게임 기록 | 배구지수</title>
-<meta name="description" content="배구지수 선생님배구·험난한 교직생활의 역대 경기 결과를 날짜순으로 확인하세요. 개인 닉네임은 표시하지 않습니다.">
+<title>게임기록 | 배구지수</title>
+<meta name="description" content="배구지수 학교별 공식 게임 순위를 네 분야로 확인하세요.">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-b1">
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=11210-open-court">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
@@ -77,7 +77,7 @@ body.beagu-ui-page .history-tabs .history-tab{display:flex;align-items:center;ju
 body.beagu-ui-page .history-toolbar:not(#schoolRankPanel)>div{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
 body.beagu-ui-page .history-toolbar #difficulty{flex:1;min-width:0;max-width:100%;min-height:44px}
 body.beagu-ui-page #schoolRankPanel{display:block;box-sizing:border-box;min-width:0;width:100%;max-width:none}
-body.beagu-ui-page #schoolRankPanel>summary{cursor:pointer}
+body.beagu-ui-page #schoolRankPanel>h2{font-size:18px;margin:0 0 8px;line-height:1.35}
 body.beagu-ui-page #schoolRankPanel #schoolRankScope{width:100%;margin:10px 0 6px}
 body.beagu-ui-page #schoolRankPanel #schoolRankList,
 body.beagu-ui-page #schoolRankPanel :is(.beagu-rank-tabs,.beagu-rank-board){width:100%;max-width:none;min-width:0;box-sizing:border-box}
@@ -99,16 +99,8 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main class="history-shell">
 <a href="games.html" class="history-back">‹ 게임 목록으로</a>
-<div class="history-head"><div><h1 class="history-title" id="historyTitle">역대 게임 기록</h1><p class="history-intro">검증된 경기 기록을 높은 점수순으로 보여줍니다.</p></div></div>
-<nav class="history-tabs" aria-label="게임 선택">
-<a id="tabVolley" class="history-tab" href="arcade-history.html?game=volleyball_25">🏐 선생님배구</a>
-<a id="tabRun" class="history-tab" href="arcade-history.html?game=teacher_run_retirement">🎒 험난한 교직생활 기록</a>
-</nav>
-<div class="history-toolbar"><div><label for="difficulty">난이도</label> <select id="difficulty"><option value="">전체 난이도</option><option value="easy">EASY</option><option value="normal">NORMAL</option><option value="hard">HARD</option><option value="very_hard">VERY HARD</option><option value="extreme">EXTREME</option></select></div><span class="history-note" id="historyScope">기존 상위 100위 · 30개씩</span></div>
-<details id="schoolRankPanel" class="history-toolbar" open><summary>🏫 학교별 TOP 10</summary><p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p><div id="schoolRankList" aria-live="polite"></div></details>
-<section id="recordList" class="history-list" aria-live="polite" aria-label="역대 경기 결과"></section>
-<nav class="history-pages" aria-label="기록 페이지 이동"><button type="button" id="older" disabled>이전</button><span id="pageInfo">1 페이지</span><button type="button" id="newer" disabled>다음</button></nav>
-<p class="history-privacy">기록 보존 기능 활성화 이후 검증된 경기는 별도 보존됩니다. 이전에 삭제된 기록은 복구하지 않습니다. 배구의 승리 최단시간 TOP 10은 별도 보존합니다. 닉네임·방문자 및 세션 식별정보는 공개하지 않습니다. 이전 버전의 세부 정보는 제공되지 않을 수 있습니다.</p>
+<div class="history-head"><h1 class="history-title" id="historyTitle">게임기록</h1></div>
+<section id="schoolRankPanel" class="history-toolbar" aria-labelledby="schoolRankTitle"><h2 id="schoolRankTitle">🏫 학교별 TOP10</h2><p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p><div id="schoolRankList" aria-live="polite"></div></section>
 </main><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
@@ -117,7 +109,7 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <script src="js/beagu-honor-return-v12311.js?v=12311-nav2"></script>
 <script src="js/beagu-honor-ui-v12311.js?v=20261210-sprout"></script>
 <script src="js/beagu-game-rank-panel-v12304.js?v=12509"></script>
-<script src="js/arcade-history-v1.js?v=12304"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script><script defer src="js/visit-stats.js?v=visitref20261208"></script><script defer src="js/beagu-communication-court-v11406.js?v=13115-light"></script>
+<script src="js/arcade-history-v1.js?v=20261211-honor723"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script><script defer src="js/visit-stats.js?v=visitref20261208"></script><script defer src="js/beagu-communication-court-v11406.js?v=20261211-honor723"></script>
 </body>
 </html>
