@@ -1,7 +1,7 @@
 -- DEV-0723 candidate only. No production install without central approval.
 begin;
-create or replace function public.beagu_mbti_type_discovery_v1(p_token_sha256 text,p_type text,p_seed text)
-returns jsonb language plpgsql stable security invoker set search_path = '' as $function$
+create or replace function beagu_private.beagu_mbti_type_discovery_v1(p_token_sha256 text,p_type text,p_seed text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $function$
 declare summary jsonb; edition text; ids jsonb;
 begin
  if p_token_sha256 is null or p_token_sha256 !~ '^[a-f0-9]{64}$' or p_type is null or p_type !~ '^[EI][SN][TF][JP]$'
@@ -39,6 +39,13 @@ begin
  select coalesce(jsonb_agg(school_id order by md5(p_seed||school_id),school_id),'[]'::jsonb) into ids from sampled;
  return jsonb_build_object('status','ready','edition',edition,'ids',ids);
 end $function$;
+-- Preserve existing denial of direct SELECT on private MBTI and audit tables.
+revoke all on function beagu_private.beagu_mbti_type_discovery_v1(text,text,text) from public,anon,authenticated;
+grant execute on function beagu_private.beagu_mbti_type_discovery_v1(text,text,text) to service_role;
+create or replace function public.beagu_mbti_type_discovery_v1(p_token_sha256 text,p_type text,p_seed text)
+returns jsonb language sql stable security invoker set search_path = '' as $wrapper$
+ select beagu_private.beagu_mbti_type_discovery_v1(p_token_sha256,p_type,p_seed);
+$wrapper$;
 revoke all on function public.beagu_mbti_type_discovery_v1(text,text,text) from public,anon,authenticated;
 grant execute on function public.beagu_mbti_type_discovery_v1(text,text,text) to service_role;
 commit;
