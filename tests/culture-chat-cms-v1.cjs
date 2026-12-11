@@ -82,3 +82,74 @@ async function checkCmsCounters(edgeSource,frontendSource,ResponseCtor,URLCtor,h
 }
 
 checkCmsCounters(fs.readFileSync('supabase/functions/beagu-culture-cms-engagement-v1/index.ts','utf8'),code,Response,URL,require('node:crypto').webcrypto,TextEncoder).then(n=>console.log('CMS exact handler counter regression: '+n+' assertions')).catch(e=>{console.error(e);process.exitCode=1;});
+
+
+/* Reader UI interaction regression, executing the exact archive renderer with an
+   isolated DOM fixture. This does not substitute for a real browser/layout test. */
+async function checkReaderArchive(frontendSource){
+ let checks=0;const check=(ok,label)=>{if(!ok)throw Error('reader UI: '+label);checks++;};
+ function cut(start,end){const a=frontendSource.indexOf(start),b=frontendSource.indexOf(end,a);check(a>=0&&b>a,'source boundaries '+start);return frontendSource.slice(a,b);}
+ class Node{
+  constructor(tag,txt,klass){this.tag=tag;this.txt=txt??'';this.klass=klass??'';this.children=[];this.attrs={};this.events={};this.disabled=false;this.value='';this.classList={add:x=>this.klass+=' '+x};}
+  append(...nodes){for(const n of nodes){this.children.push(n);if(this.tag==='select'&&this.children.length===1)this.value=n.value;}}
+  prepend(...nodes){this.children.unshift(...nodes);}
+  replaceChildren(...nodes){this.children=nodes;}
+  get options(){return this.children;}
+  get textContent(){return this.txt+this.children.map(n=>n.textContent).join(' ');}
+  set textContent(v){this.txt=String(v);this.children=[];}
+  setAttribute(k,v){this.attrs[k]=v;}
+  addEventListener(k,fn){this.events[k]=fn;}
+  fire(k){this.events[k]();}
+ }
+ const el=(tag,txt,klass)=>new Node(tag,txt,klass);
+ const append=(p,...c)=>{p.append(...c);return p;};
+ const link=(txt,href,klass)=>{const n=el('a',txt,klass);n.href=href;return n;};
+ const find=(node,pred)=>pred(node)?node:node.children.map(n=>find(n,pred)).find(Boolean);
+ const all=(node,pred)=>[...(pred(node)?[node]:[]),...node.children.flatMap(n=>all(n,pred))];
+ const {cmsNormalize,cmsKey}=new Function(cut('const cmsIssue=','async function cmsMetrics')+'\nreturn {cmsNormalize,cmsKey};')();
+ const {matchesQuery}=new Function(cut('const normalizeQuery=','const detail=')+'\nreturn {matchesQuery};')();
+ const countTextFactory=new Function('state',cut('const countText=','function browserVisitor')+'\nreturn countText;');
+ const renderer= cut('async function cmsRender','function cmsError');
+ const make=new Function('state','cmsRead','cmsNormalize','cmsShell','el','append','link','matchesQuery','cmsKey','publicDate','countText','cmsSetCanonical','cmsMetrics',renderer+'\nreturn cmsRender;');
+ const rows=[
+  {issue:31,title:'민원대응팀',published_at:'2026-12-11T01:00:00Z',private_field:'PRIVATE_TEST_ONLY'},
+  {issue:32,title:'졸업앨범',published_at:'2026-12-11T02:00:00Z'},
+  {issue:33,title:'<script>안전한 텍스트</script>',published_at:'2026-12-12T01:00:00Z'}
+ ];
+ const counts={r031:{views:30,hearts:1},r032:{views:10,hearts:8},r033:{views:2,hearts:2}};
+ async function fixture(items,page,ok){
+  const state={counts:{},available:false};let root,canonical,reads=0,metricReads=0;
+  const run=make(state,async(action,params)=>{reads++;check(action==='reports'&&params.page===page,'existing list endpoint');return {items};},cmsNormalize,title=>{root=el('article');root.append(el('h1',title));return root;},el,append,link,matchesQuery,cmsKey,s=>s,countTextFactory(state),q=>canonical=q,async()=>{metricReads++;if(ok){state.counts=counts;state.available=true;}});
+  await run({kind:'archive',page});
+  check(reads===1&&metricReads===1,'one list request and one metrics pass');
+  check(canonical==='?archive=1'+(page?'&page='+page:''),'canonical route preserved');
+  return {root,state};
+ }
+ const {root}=await fixture(rows,0,true);
+ const field=find(root,n=>n.tag==='input'),order=find(root,n=>n.tag==='select');
+ const list=find(root,n=>n.klass==='culture-archive-list');
+ const titles=()=>all(list,n=>n.klass==='culture-item-title').map(n=>n.textContent);
+ check(titles().join('|')==='<script>안전한 텍스트</script>|졸업앨범|민원대응팀','newest order and literal title');
+ check(!root.textContent.includes('PRIVATE_TEST_ONLY')&&!find(root,n=>n.tag==='script'),'private field excluded and title never executable');
+ check(all(root,n=>n.tag==='a').every(n=>n.href.startsWith('culture-reports.html')),'local navigation only');
+ check(root.textContent.includes('조회 30')&&root.textContent.includes('♡ 8'),'real fixture counts');
+ check(order.options.every(n=>!n.disabled),'valid metrics unlock sort');
+ order.value='views';order.fire('change');check(titles()[0]==='민원대응팀','views sort');
+ order.value='hearts';order.fire('change');check(titles()[0]==='졸업앨범','heart sort');
+ field.value='민원';field.fire('input');check(titles().length===1&&titles()[0]==='민원대응팀','title filtering');
+ field.value='2026';field.fire('input');check(!titles().length&&list.textContent.includes('일치하는 글이 없습니다'),'title-only search and empty result');
+ field.value='';field.fire('input');check(titles().length===3,'clear search restores list');
+ check(!find(root,n=>n.klass==='culture-page-link'),'short first page no fake next');
+ const {root:failed}=await fixture(rows,1,false);
+ const failOrder=find(failed,n=>n.tag==='select');
+ check(failOrder.options.slice(1).every(n=>n.disabled),'unavailable counts disable popularity sorts');
+ check(failed.textContent.includes('조회 —')&&failed.textContent.includes('♡ —'),'unknown counts not zero');
+ check(find(failed,n=>n.href==='culture-reports.html?archive=1&page=0'),'previous page navigation');
+ const full=Array.from({length:30},(_,i)=>({issue:31+i,title:'리포트 '+i,published_at:'2026-12-11T01:00:00Z'}));
+ const {root:fullRoot}=await fixture(full,2,false);
+ check(find(fullRoot,n=>n.href==='culture-reports.html?archive=1&page=3'),'full page next navigation');
+ const {root:empty}=await fixture([],0,false);
+ check(empty.textContent.includes('현재 이 페이지에 발행된 글이 없습니다'),'empty archive safe state');
+ return checks;
+}
+checkReaderArchive(code).then(n=>console.log('Reader archive DOM fixture: '+n+' assertions')).catch(e=>{console.error(e);process.exitCode=1;});

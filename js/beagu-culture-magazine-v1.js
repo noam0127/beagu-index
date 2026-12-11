@@ -283,7 +283,7 @@ async function cmsRender(route){
  const result=el('p',undefined,'culture-result-count');result.setAttribute('role','status');
  const list=el('div',undefined,'culture-archive-list');
  function paintArchive(){
-  const filtered=rows.filter(row=>matchesQuery(row,field.value)).slice();
+  const filtered=rows.filter(row=>matchesQuery({title:row.title},field.value)).slice();
   filtered.sort((a,b)=>{if(state.available&&order.value!=='published'){const k=order.value;const d=state.counts[cmsKey(b.issue)][k]-state.counts[cmsKey(a.issue)][k];if(d)return d;}return b.posted_at.localeCompare(a.posted_at)||b.issue-a.issue;});
   result.textContent=''+(route.page+1)+'페이지 · '+filtered.length+'편 (현재 페이지 '+rows.length+'편)';
   list.replaceChildren();
