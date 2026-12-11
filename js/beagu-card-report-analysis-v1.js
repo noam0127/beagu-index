@@ -10,7 +10,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function allowed(context,minimum){
  return (context?.tier===1||context?.tier===2)&&context.tier>=minimum&&
   (context.authLevel===1||context.authLevel===2)&&context.authLevel>=context.tier&&
-  context.sessionMatches===true&&context.hidden===false&&context.demo===false;
+  context.sessionMatches===true&&context.hidden===false&&context.demo===false&&
+  context.pendingSchool===false&&context.authProblem===false;
 }
 function historyModel(entries){
  if(!Array.isArray(entries)||entries.length<2||entries.length>12)return null;
