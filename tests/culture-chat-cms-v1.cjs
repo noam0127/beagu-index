@@ -37,3 +37,48 @@ for(const agent of ['OAI-SearchBot','Claude-SearchBot','*']){const group=robots.
 assert.match(fs.readFileSync('styles/beagu-site-header-v1.css','utf8'),/#beagu-primary-nav > a\[href="culture-reports\.html"\]/);
 assert.match(fs.readFileSync('sitemap.xml','utf8'),/\?archive=1/);
 console.log('CMS reader / route / ACL source / discovery contract passed; not a Postgres or browser integration test.');
+
+
+/* Exact candidate source, isolated RPC/HTTP fixture. No live credentials or network. */
+async function checkCmsCounters(edgeSource,frontendSource,ResponseCtor,URLCtor,hashCrypto,Encoder){
+ let checks=0;const check=(value,label)=>{if(!value)throw Error(label);checks++;};
+ const src=edgeSource.replace("import { createClient } from 'npm:@supabase/supabase-js@2.58.0';","")
+  .replace("(s:unknown):number|null=>","(s)=>")
+  .replace("const out:Record<string,{views:number,hearts:number,liked:boolean}>={};","const out={};");
+ let handle,reply,calls=[];
+ const deno={env:{get:()=> 'fixture-only'},serve:fn=>handle=fn};
+ const client=()=>({rpc:async(name,args)=>{calls.push({name,args});return reply;}});
+ new Function('Deno','createClient','Response','URL','crypto','TextEncoder',src)(deno,client,ResponseCtor,URLCtor,hashCrypto,Encoder);
+ const visitor='11111111-1111-4111-8111-111111111111';
+ async function request(method,record,expected){
+  calls=[];reply={data:method==='GET'?{r031:record}:record,error:null};
+  const res=await handle({method,url:'https://fixture.invalid/?keys=r031',headers:{get:k=>k==='origin'?'https://baeguindex.com':k==='content-type'?'application/json':null},
+   text:async()=>JSON.stringify({key:'r031',visitor,action:'heart'})});
+  check(res.status===expected,method+' expected '+expected+' for '+JSON.stringify(record));
+  check(calls.length===1&&calls[0].name===(method==='GET'?'beagu_culture_cms_counts_v1':'beagu_culture_cms_engage_v1'),'existing RPC only');
+  check(!JSON.stringify(calls[0]).includes(visitor),'no raw visitor RPC payload');
+  const output=await res.json();
+  if(expected===200){const row=method==='GET'?output.counts.r031:output;check(row.views===record.views&&row.hearts===record.hearts&&row.liked===true&&Object.keys(row).sort().join(',')==='hearts,liked,views','exact nonnegative response allowlist');}
+  else check(output.error==='service_unavailable'&&Object.keys(output).length===1,'invalid counters fail closed');
+ }
+ for(const method of ['GET','POST']){
+  for(const value of [0,1,Number.MAX_SAFE_INTEGER])await request(method,{views:value,hearts:value,liked:true,private_field:'fixture'},200);
+  for(const bad of [-1,null,'', '1',1.5,Number.MAX_SAFE_INTEGER+1,undefined])for(const key of ['views','hearts']){
+   const record={views:1,hearts:1,liked:true};record[key]=bad;await request(method,record,503);
+  }
+ }
+ const start=frontendSource.indexOf('async function act(item,action){'),end=frontendSource.indexOf('async function shareItem(',start);
+ check(start>=0&&end>start,'actual frontend act found');
+ const makeAct=new Function('state','metrics','safeStatus','detail','updateDetailMetrics','render',frontendSource.slice(start,end)+'\nreturn act;');
+ for(const [v,h] of [[-1,2],[2,-1],[0,0]]){
+  const state={available:true,visitor,counts:{r031:{views:7,hearts:3,liked:false}},cmsBusy:false};
+  const messages=[];const act=makeAct(state,async()=>({views:v,hearts:h,liked:true}),x=>messages.push(x),null,()=>{},()=>{});
+  await act({id:'r031',kind:'cms'},'heart');
+  check(state.counts.r031.views===(v<0||h<0?7:v)&&state.counts.r031.hearts===(v<0||h<0?3:h),'frontend keeps last valid counts');
+  check(state.cmsBusy===false,'busy released');
+  check(messages.length===1&&(v<0||h<0?messages[0].includes('다시 시도'):messages[0].includes('반영되었습니다')),'frontend visible result');
+ }
+ return checks;
+}
+
+checkCmsCounters(fs.readFileSync('supabase/functions/beagu-culture-cms-engagement-v1/index.ts','utf8'),code,Response,URL,require('node:crypto').webcrypto,TextEncoder).then(n=>console.log('CMS exact handler counter regression: '+n+' assertions')).catch(e=>{console.error(e);process.exitCode=1;});

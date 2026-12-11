@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{execFileSync}=
 const files=new Map([
  ['supabase/sql/culture_chat_publish_v1_install.sql','6db03eeb8d4642e89dc87c959b029076620bf885'],
  ['supabase/sql/culture_cms_engagement_v1_install.sql','9bdce94ec04f00de61b79311afd2f1c7461695e0'],
- ['supabase/functions/beagu-culture-cms-engagement-v1/index.ts','1986303a392b3a3085fc20f791f8b9d472dbbcd4'],
+ ['supabase/functions/beagu-culture-cms-engagement-v1/index.ts','58313dccad3dbe9c4a976e71da42523f34454a93'],
  ['supabase/sql/tests/culture_chat_publish_v1_regression.sql','b2b761a635f1c7463038d35d0f112de0347ffd5e'],
  ['supabase/sql/tests/culture_cms_engagement_v1_regression.sql','64bae253878d91282a76975234fce3d14d917bc9']
 ]);

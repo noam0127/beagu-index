@@ -8,6 +8,8 @@ const issueOf=(s:unknown):number|null=>{
  return Number.isSafeInteger(n)&&n>=31&&n<=999999&&s==='r'+String(n).padStart(3,'0')?n:null;
 };
 const validVisitor=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
+// Reject malformed RPC counters instead of coercing absent or invalid values into public counts.
+const validCount=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
 const headers=origin=>({
  'Access-Control-Allow-Origin':origins.has(origin)?origin:'https://baeguindex.com',
  'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -40,7 +42,7 @@ Deno.serve(async req=>{
    if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==unique.length)return reply(503,{error:'service_unavailable'},origin);
    const out:Record<string,{views:number,hearts:number,liked:boolean}>={};
    for(const key of unique){
-     const row=data[key];if(!row||!Number.isSafeInteger(Number(row.views))||Number(row.views)<0||!Number.isSafeInteger(Number(row.hearts))||Number(row.hearts)<0)return reply(503,{error:'service_unavailable'},origin);
+     const row=data[key];if(!row||!validCount(row.views)||!validCount(row.hearts))return reply(503,{error:'service_unavailable'},origin);
      out[key]={views:Number(row.views),hearts:Number(row.hearts),liked:row.liked===true};
    }
    return reply(200,{counts:out},origin);
@@ -53,7 +55,7 @@ Deno.serve(async req=>{
    return reply(400,{error:'invalid_input'},origin);
   const {data:result,error}=await db.rpc('beagu_culture_cms_engage_v1',{p_issue:issueOf(data.key),p_reader_hash:await readerHash(data.visitor),p_action:data.action});
   if(error?.code==='22023')return reply(404,{error:'not_found'},origin);
-  if(error||!result||!Number.isSafeInteger(Number(result.views))||!Number.isSafeInteger(Number(result.hearts)))
+  if(error||!result||!validCount(result.views)||!validCount(result.hearts))
    return reply(503,{error:'service_unavailable'},origin);
   return reply(200,{views:Number(result.views),hearts:Number(result.hearts),liked:result.liked===true},origin);
  }catch{return reply(503,{error:'service_unavailable'},origin);}

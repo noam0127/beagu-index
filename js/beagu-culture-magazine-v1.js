@@ -54,7 +54,7 @@ async function act(item,action){
  if(cms){state.cmsBusy=true;updateDetailMetrics(item);}
  try{
   const result=await metrics('POST',{key:item.id,action},cms);
-  if(!result||!Number.isSafeInteger(result.views)||!Number.isSafeInteger(result.hearts))throw Error('format');
+  if(!result||!Number.isSafeInteger(result.views)||!Number.isSafeInteger(result.hearts)||(cms&&(result.views<0||result.hearts<0)))throw Error('format');
   state.counts[item.id]={views:result.views,hearts:result.hearts,liked:Boolean(result.liked)};
   safeStatus(action==='view'?'읽은 기록을 반영했습니다.':'공감이 반영되었습니다.');
   if(detail&&!detail.hidden)updateDetailMetrics(item);
