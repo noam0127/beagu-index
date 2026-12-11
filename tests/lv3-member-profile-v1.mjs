@@ -22,3 +22,14 @@ assert.ok((()=>{try{selectInterest(c,p,"support_office","강릉");return false}c
 let e=1,next={...status};const ctl=createLv3ProfileController({getAuthEpoch:()=>e,loadCatalog:async()=>fixture,request:async req=>req.action==='save'?{...status,lv3:true,profile:req.input.profile}:req.action==='withdraw'?{lv3:false,withdrawn:true}:next});
 await ctl.refresh();assert.ok(ctl.snapshot().phase==='edit'&&!ctl.snapshot().lv3);ctl.choose('region','부산');assert.ok(!ctl.snapshot().canSave);ctl.agree(true);assert.ok(ctl.snapshot().canSave);await ctl.save();assert.ok(ctl.snapshot().lv3&&ctl.snapshot().profile.region==='부산');ctl.edit();ctl.choose('region','강원');assert.ok(!ctl.snapshot().canSave);await ctl.withdraw();assert.ok(ctl.snapshot().phase==='withdrawn'&&ctl.snapshot().profile.region===null);next={eligible:false,lv3:false};await ctl.refresh();assert.ok(ctl.snapshot().phase==='ineligible'&&!ctl.snapshot().lv3);let resolve;const stale=createLv3ProfileController({getAuthEpoch:()=>e,loadCatalog:async()=>fixture,request:()=>new Promise(r=>{resolve=r})});const pending=stale.refresh();e=2;stale.invalidate();resolve({...status,lv3:true,profile:p});await pending;assert.ok(stale.snapshot().phase==='hidden'&&!stale.snapshot().lv3);
 console.log('Lv3 member profile: 24 synthetic checks');
+
+const calls=[];
+const api=createLv3ProfileController({getAuthEpoch:()=>1,request:async req=>{calls.push(req.action);return req.action==='catalog'?fixture:req.action==='save'?{...status,lv3:true,profile:req.input.profile,consent_version:'changed-consent-v2'}:status;}});
+await api.refresh();assert.deepEqual(calls,['status','catalog']);assert.equal(api.snapshot().phase,'edit');
+api.choose('region','부산');api.agree(true);await api.save();
+assert.equal(api.snapshot().phase,'error');assert.equal(api.snapshot().lv3,false);
+assert.equal(api.snapshot().profile.region,null);
+assert.equal(buildSave({...status,consent_version:'other'},c,p,true),null);
+const staleConsent=createLv3ProfileController({getAuthEpoch:()=>1,request:async req=>req.action==='catalog'?{...fixture,consent_version:'wrong-consent'}:status});
+await staleConsent.refresh();assert.equal(staleConsent.snapshot().phase,'error');assert.equal(staleConsent.snapshot().lv3,false);
+console.log('Lv3 authorized catalog adapter: 8 additional assertions');
