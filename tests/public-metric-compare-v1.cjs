@@ -335,3 +335,5 @@ require('./596-workbook-roster-candidate-v1.cjs');
 require('./596-disclosure-population-reference-v1.cjs');
 
 require('./596-detail-metric-inventory-recheck-v2.cjs');
+
+require('./596-disclosure-bound-percentile-v1.cjs');
