@@ -46,6 +46,11 @@ def local_html():
     modules = {name:module_url(source) for name,source in STUBS.items()}
     for name in ('mobile-shell.mjs','chat-lifecycle.mjs'):
         modules[name] = module_url((ROOT / name).read_text(encoding='utf-8'))
+    for name in ('preference-contract.mjs','preference-client.mjs','preference-panel.mjs'):
+        source = (ROOT / name).read_text(encoding='utf-8')
+        for dep,url in modules.items():
+            source = source.replace('"./'+dep+'"','"'+url+'"').replace("'./"+dep+"'","'"+url+"'")
+        modules[name] = module_url(source)
     app = (ROOT / 'app.mjs').read_text(encoding='utf-8')
     for name,url in modules.items():
         app = app.replace('"./'+name+'"','"'+url+'"')

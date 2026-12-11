@@ -5,10 +5,12 @@ import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
 import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./directory-handoff.mjs";
 import {readPublicJson} from "./public-json.mjs";
 import {installMobileViewport} from "./mobile-shell.mjs";
+import {createPreferencePanel} from "./preference-panel.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
 const interests=createInterests();
+let accountPanel=null;
 const chatScope=createChatScope();
 let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
 installMobileViewport();
@@ -36,11 +38,12 @@ function renderFeed(){
  $("topics").replaceChildren(...Object.entries(topics).map(([id,label])=>{
    const b=el("button",label);b.type="button";b.disabled=!state.enabled;b.setAttribute("aria-pressed",String(state.selected.includes(id)));b.onclick=()=>{interests.toggle(id);renderFeed();$("topics").querySelectorAll("button")[Object.keys(topics).indexOf(id)]?.focus()};return b
  }));
- $("feed").replaceChildren(...pickFeed(state.selected).map(item=>{
+ $("feed").replaceChildren(...pickFeed(accountPanel?accountPanel.snapshot().selected:state.selected).map(item=>{
   const a=routeLink(item.id,item.title);a.className="feed-item";a.append(el("small",item.note));return a
  }));
 }
 function offerInterest(intent){
+ if(accountPanel)return;
  const state=interests.snapshot(),id=interestTopic(intent);
  if(!state.enabled||!id||state.selected.includes(id))return;
  removeOffers();
@@ -180,9 +183,18 @@ $("cancelLookup").onclick=()=>{
  busy(false);
 };
 // Back-forward cache must not restore a departed conversation or consent.
-window.addEventListener("pagehide",()=>{clearConversation();interests.setConsent(false);renderFeed()});
+window.addEventListener("pagehide",()=>{clearConversation();accountPanel?.detach();interests.setConsent(false);renderFeed()});
 $("interestConsent").addEventListener("change",()=>{interests.setConsent($("interestConsent").checked);removeOffers();renderFeed()});
 $("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
-$("interestSettings").onclick=()=>{showTab("browse");$("interestConsent").focus()};
+$("interestSettings").onclick=()=>{showTab("browse");$(accountPanel?"accountInterestStatus":"interestConsent").focus()};
+// Explicit future trusted adapter only; normal preview remains memory-only.
+export function connectAccountPreferences({request}={}){
+ if(accountPanel)throw Error("account preference panel already connected");
+ const root=$("accountPreferences");
+ const candidate=createPreferencePanel({root,topics,request,onChange:()=>{removeOffers();renderFeed()}});
+ interests.setConsent(false);removeOffers();accountPanel=candidate;
+ $("localInterestSettings").hidden=true;$("localInterestNote").hidden=true;root.hidden=false;
+ renderFeed();return candidate;
+}
 renderFeed();
 renderNavigation();

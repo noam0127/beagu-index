@@ -6,7 +6,7 @@ const codes=['unauthorized','authorization_changed','conflict','consent_required
 export function createPreferenceClient({request,onChange=()=>{}}={}){
  if(typeof request!=='function'||typeof onChange!=='function')throw Error('invalid configuration');
  let lease=null,active=null,state=null,revision=-1,phase='detached',withdrawPending=false,issue=null;
- const snapshot=()=>({phase,enabled:phase==='ready'&&!withdrawPending&&state?.enabled===true,selected:phase==='ready'&&!withdrawPending&&state?.enabled?[...state.selected]:[],canWithdraw:phase==='ready'&&state?.enabled===true,withdrawPending,issue});
+ const snapshot=()=>({phase,enabled:phase==='ready'&&!withdrawPending&&state?.enabled===true,selected:phase==='ready'&&!withdrawPending&&state?.enabled?[...state.selected]:[],canWithdraw:phase==='ready'&&(state?.enabled===true||withdrawPending),canRequestWithdraw:!!lease&&active?.action!=='withdraw'&&(phase==='loading'||phase==='reconcile'||(phase==='ready'&&(state?.enabled===true||withdrawPending))),withdrawPending,issue});
  const emit=()=>{try{onChange(snapshot())}catch{}};
  function cancel(){const old=active;active=null;old?.controller.abort()}
  function change(next){cancel();lease=next;state=null;revision=-1;phase=next?'idle':'detached';withdrawPending=false;issue=null;emit()}
@@ -19,8 +19,8 @@ export function createPreferenceClient({request,onChange=()=>{}}={}){
   if(!read&&(phase!=='ready'||!state||withdrawPending&&action!=='withdraw'))return false;
   const cmd=read?{action}:action==='setTopics'?{action,expectedRevision:state.revision,selected:Array.isArray(selected)?[...selected]:selected}:{action,expectedRevision:state.revision};
   if(!validPreferenceCommand(cmd))return false;
-  if(!read&&((action==='enable'&&state.enabled)||(action!=='enable'&&!state.enabled)))return false;
-  const ticket={lease,controller:new AbortController()};active=ticket;
+  if(!read&&((action==='enable'&&state.enabled)||(['setTopics','reset'].includes(action)&&!state.enabled)))return false;
+  const ticket={lease,action,controller:new AbortController()};active=ticket;
   if(action==='withdraw')withdrawPending=true;
   phase='loading';issue=null;emit();
   if(active!==ticket)return false;
@@ -35,15 +35,17 @@ export function createPreferenceClient({request,onChange=()=>{}}={}){
    const s=result.state;
    if(s.revision<revision||(!read&&(s.revision!==cmd.expectedRevision+1||s.enabled!==(action!=='withdraw')||JSON.stringify(s.selected)!==JSON.stringify(action==='setTopics'?cmd.selected:[])))){reconcile('unavailable');return false}
    active=null;revision=s.revision;state={enabled:s.enabled,revision:s.revision,selected:[...s.selected]};phase='ready';issue=null;
-   if(!s.enabled)withdrawPending=false;
+   // Reading disabled state cannot rule out a cancelled, still-running enable.
+   // Only successful CAS withdrawal advances the tombstone.
+   if(action==='withdraw')withdrawPending=false;
    emit();return true;
   }catch{if(active!==ticket||lease!==ticket.lease)return false;reconcile('unavailable');return false}
  }
  return Object.freeze({snapshot,attach,detach,refresh:()=>run('get'),enable:()=>run('enable'),setTopics:ids=>run('setTopics',ids),reset:()=>run('reset'),
   withdraw(){
    if(!lease)return Promise.resolve(false);
+   if(active?.action==='withdraw')return Promise.resolve(false);
    if(active||phase!=='ready'||!state){withdrawPending=true;reconcile('withdraw_reconcile');return Promise.resolve(false)}
-   if(!state.enabled){withdrawPending=false;emit();return Promise.resolve(true)}
    return run('withdraw');
   }
  });

@@ -103,3 +103,8 @@
 ## 19차: 개인화 클라이언트 권한·철회 조정 후보 (2026-12-11 KST)
 - 미설치 preference-client.mjs: immutable session lease attach/detach, 이전 계정 요청 취소·응답 격리, 조회 중 개인화 숨김, revision/응답 스키마 검증, 철회 중 기본 피드 투영, unknown 결과 재조회 및 명시 철회만 허용. 인증 이벤트와 실제 UI/HTTP adapter 미연결, 토큰 저장·실 API 호출 없음. 철회 대기 상태는 메모리 한정(재접속 후 별도 삭제 확인 경로 필요). 실제 DB CAS·분산 한도·인증 철회 후 삭제 미완료.
 - 실제 transitionPreference 및 신규 client 함수, 합성 요청/세션·지연 응답 V8 37/37 검사(import/export 제거, AbortController 단순 플래그 더블), 운영 v2.00.03 b1b10c50bba50ac41c40a5f1f9edbad89f8c370a index blob e5f2b7a2bf3cfd1ec85f2671be67e2251aba1fe8 실제 Git 원문 역변환/단일 진입점 2/2. root index 미변경. 직전 공식 4/6: 학교자료 PostgreSQL atomic publication/restore fixture 실패(48723192692), Clean exact SHA/live baseline gate 실패(48723192701), 로그 미확인. 실제 Node 전체 suite/390px 실기기/전체 브라우저/200~500 부하 미실행. DRAFT/NOT READY/USER HOLD, 직접 배포·main·운영 DB/키/결제 변경 없음. 다음 실인증 adapter 및 UI 연동, 철회 후 삭제 경계와 전체 모듈 브라우저, 12/14 인계.
+
+## 20차: 계정 관심사 UI 연결 후보 및 철회 CAS 경계 (2026-12-11 KST)
+- 기존 preview의 휘발 개인화 기본값 유지. 명시적 connectAccountPreferences({request}) 호출 시에만 계정 패널 활성화; 기존 로컬 동의/질문 추천 제거, 계정 상태 기반 피드, 페이지 이탈 시 기본 피드. 실제 인증 adapter·endpoint·운영 연결 없음. 상태 조회, 동의, 주제 수정, 초기화, 철회 및 미확인 안내 연결.
+- 취소된 enable이 늦게 도착하는 경우 disabled 조회만으로 삭제 완료 간주하지 않음. 비활성 상태라도 pending 철회는 CAS tombstone 성공 후 종료. 진행 중인 철회 중복 클릭 차단. 인증/재접속 이후 미확정 삭제 복구 및 실DB transaction은 남음.
+- 기존 client 검사 및 신규 panel 합성 DOM/세션/CAS 검사: PASS 37 client checks; PASS 20 preference panel checks (V8, import/export 변환, AbortController 플래그 더블, 실제 transition 부분). HTML ID 9개 대조. 기존 모바일 회귀 runner의 data URL 의존성 갱신, 실제 브라우저/물리기기 재실행 미수행. 직전 SHA 29488ca17060fd47f683cd3220da8746cfb8292d 공식 CI 4/6, Browser 및 Clean 실패. 상세 원인 미확인. 운영 #501 기록 v2.00.03 유지, main/DB/키/결제/직접 배포 없음. DRAFT/NOT READY/USER HOLD.
