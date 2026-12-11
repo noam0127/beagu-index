@@ -1,3 +1,5 @@
+import cmsContract from './helpers/culture-chat-cms-contract.cjs';
+const cmsServerFiles=cmsContract.verify();
 import reviewedRegionalStories from './helpers/regional-stories-contract.cjs';
 import reviewedResearchStories from './helpers/research-stories-contract.cjs';
 import personalFeedContract from './helpers/personal-school-feed-contract.cjs';
@@ -144,7 +146,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    assert.equal(read(file),old(file),file+' unchanged');
   }
  }
- for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),old(p));
+ for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),cmsContract.expectedDiscovery(p,old(p)));
  // The two source manuscripts carry the same notice asset as their rendered pages.
  // Permit only this reviewed cache token; every other source byte must still
  // match the historical baseline, including authentication and notice markup.
@@ -205,7 +207,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  assert.match(cultureEdge,/allowedKey/);
  assert.match(cultureEdge,/readerHash/);
  assert.doesNotMatch(cultureEdge,/raw_question|private_qa|raw_user_meta_data|SUPABASE_SERVICE_ROLE_KEY.*console/);
- assert.doesNotMatch(diff.split('\n').filter(p=>!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ assert.doesNotMatch(diff.split('\n').filter(p=>!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!cmsServerFiles.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);
