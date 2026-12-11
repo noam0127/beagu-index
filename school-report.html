@@ -504,7 +504,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/school-search-card-v1.js?v=20261212-dev0775-r3"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=20261212-dev0775-r4"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=20261212-dev0775-r4b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
   "sourceNote": "2023 편집본·2024/2025 편집본 및 각 연도 원자료, 2026 수정5 응답 시트의 실제 열 제목을 반영. 보기 목록은 원문으로 확인된 일부에만 제공함.",
@@ -2614,7 +2614,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     renderYearBody();
   }
   function reportAnalysisContext(){
-    return {tier:state.tier,authLevel:state.authLevel,sessionMatches:!!state.authToken&&state.authToken===remembered(),hidden:document.hidden,demo:state.demo};
+    return {tier:state.tier,authLevel:state.authLevel,sessionMatches:!!state.authToken&&state.authToken===remembered(),hidden:document.hidden,demo:state.demo,pendingSchool:!!state.selectingReportSchool,authProblem:!!state.reportAuthProblem};
   }
   function clearReportEnhancements(){
     for(const id of ['beaguYearGraph','reportOutcomes']){
