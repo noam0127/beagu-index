@@ -45,6 +45,7 @@
  }
  function render(host,profile,failed=false,loading=false,schoolId=null){
   if(!host)return;
+  const compactSlot=host.closest('.school-card[data-compact-facts="1"]')?.querySelector('.glory-mbti-slot');
   const title=document.createElement('h3');title.className='official-school-basics-2026';title.textContent='2026 학교 기본정보';
   const facts=document.createElement('div');facts.className='glory-facts';
   for(const [label,key,unit] of fields){
@@ -58,6 +59,7 @@
   }
   // The public search renderer replaces its fact grid on every refresh. Only recreate locked rows, never read protected values.
   if(host.classList.contains('public-official-basics')&&host.closest('.school-card')?.dataset.accessLevel==='0')window.BeaguSchoolSearchCard?.prependSchoolContext(facts,{},0);
+  if(compactSlot){const price=facts.querySelector('[data-fact-key="housing_price_won"],.glory-price-locked');if(price)price.after(compactSlot);else facts.append(compactSlot);}
   const historical=host.id==='reportPublicBasics2026'?host.querySelector('.beagu-historical-mean'):null;
   if(historical)facts.append(historical);
   host.replaceChildren(title,facts);
