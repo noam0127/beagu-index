@@ -39,7 +39,7 @@
   if(kind!=='navigation'&&kind!=='filter'&&kind!=='feed')return;
   const items=()=>[...group.children].filter(el=>!el.hidden&&!el.disabled&&el.matches('a[href],button'));
   const active=list=>Math.max(0,list.findIndex(el=>el.getAttribute(kind==='navigation'?'aria-expanded':'aria-pressed')==='true'));
-  const desktopSchoolTags=kind==='feed'&&group.hasAttribute('data-feed-filters');
+  const desktopSchoolTags=kind==='feed'&&group.dataset.feedFilters!==undefined;
   const media=(kind==='navigation'||desktopSchoolTags)&&typeof window!=='undefined'?window.matchMedia?.('(max-width:768px)'):null;
   const rotary=()=>kind==='feed'&&!desktopSchoolTags||!!media?.matches;
   let lastStep=-Infinity,amount=0,lastWheel=-Infinity,lastDirection=0,drag=null,suppressUntil=0,rotaryKey='';
