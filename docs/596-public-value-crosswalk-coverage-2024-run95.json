@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "kind": "INTERNAL_FULL_PRIORITY_REVIEW_ONLY",
+  "year": 2024,
+  "observed_on": "2026-12-12",
+  "production_sha": "7203c5b5cddfe83a5702e41fb476735c14bb0615",
+  "diagnostic_commit": "b616503a6a2791367b8b72d0b1b520b6a68084e4",
+  "diagnostic_blob": "a0af0dff988854d86f8e858923b42a8595b26899",
+  "history_blob": "18d6d0021ce6d3d4fc8f885170daaf2c1d34b784",
+  "directory_blob": "81d8085124e53f90802e3b9ec9079f07869cc34c",
+  "historical_working_copy": {
+    "spreadsheet_id": "1wmn27pJhmI3s81rbzTpG-VDIgr1g8gRLCY4rxwZTHFk",
+    "range": "B3:E6304",
+    "modified_time": "2024-10-08T14:08:52.913Z",
+    "rows": 6302,
+    "missing_office": 71
+  },
+  "profile_read": {
+    "source": "public.beagu_2026_official_school_profiles",
+    "source_year": 2026,
+    "rows": 3284,
+    "method": "7 SELECT chunks restricted to existing public percentile IDs"
+  },
+  "categories": [
+    "labels_match",
+    "name_differs",
+    "office_differs",
+    "both_differ",
+    "historical_code_missing",
+    "historical_office_missing",
+    "current_labels_missing"
+  ],
+  "groups": {
+    "EXACT": [
+      3005,
+      0,
+      157,
+      0,
+      0,
+      11,
+      0
+    ],
+    "ADDRESS": [
+      7,
+      0,
+      76,
+      0,
+      0,
+      21,
+      0
+    ],
+    "NATIONAL": [
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "NO_CURRENT_PROFILE": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "totals": [
+    3019,
+    0,
+    233,
+    0,
+    0,
+    32,
+    0
+  ],
+  "priority_count": 111,
+  "code_match_candidates": 3282,
+  "missing_profile_label_candidates": 2,
+  "pilot": {
+    "school": "유천초등학교",
+    "current_id": "7832070",
+    "candidate_code": "S100004002",
+    "historical_office": "강원특별자치도강릉교육지원청",
+    "labels_match": true
+  },
+  "reversed_profile_order_same": true,
+  "source_authenticated": false,
+  "identity_verified": false,
+  "historical_scope_verified": false,
+  "comparison_enabled": false,
+  "production_ready": false
+}
