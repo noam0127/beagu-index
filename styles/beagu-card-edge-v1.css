@@ -296,3 +296,54 @@ html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="e
 @media(max-width:360px) {
   html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="expanded"] {padding:var(--bc-space-3)!important}
 }
+
+/* DEV-0775 phase 3: score reading order is now in the DOM, not just CSS.
+   Preserve the existing year-row selectors and live protected context wrapper. */
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-change {
+  display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between;
+  gap:var(--bc-space-1) var(--bc-space-2); min-width:0; margin:var(--bc-space-1) 0;
+  font-size:var(--bc-note); line-height:1.5; color:var(--bc-muted);
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-change-value {
+  font-size:var(--bc-value); color:var(--bc-ink); font-variant-numeric:tabular-nums;
+  white-space:normal; overflow-wrap:anywhere;
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-year-change[data-card-score-state="status"] .glory-year-change-value {
+  font-size:var(--bc-note); color:var(--bc-muted);
+}
+:is(.school-card.school-glory-card,#reportBasicCard) .glory-record-years {
+  color:var(--bc-muted)!important; opacity:1!important;
+  font-size:var(--bc-note)!important; line-height:1.5; padding:var(--bc-space-2) 0;
+  margin:0 0 var(--bc-space-2); overflow-wrap:anywhere;
+}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts :is([data-fact-key="junior_teacher_ratio"],[data-fact-key="second_grade_teacher_ratio"]),
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-facts [data-fact-key="second_grade_teacher_ratio"] {order:3!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts [data-fact-key="male_teacher_ratio"],
+body.beagu-page-report #mainContent #reportPublicBasics2026 .glory-facts [data-fact-key="male_teacher_ratio"] {order:4!important}
+/* Only flatten the visible protected group for layout; the existing hidden
+   gate still wins on both the parent and individual rows. */
+body.beagu-ui-page .school-card.school-glory-card .glory-facts > .glory-context:not([hidden]),
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-facts > .glory-context:not([hidden]) {
+  display:contents!important;
+}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts > .glory-context[hidden],
+body.beagu-ui-page .school-card.school-glory-card .glory-facts .glory-context-row[hidden] {display:none!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts [data-beagu-september-participation] {order:5!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts > :is(.glory-price-locked,[data-fact-key="housing_price_won"]),
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-facts > :is(.glory-price-locked,[data-fact-key="housing_price_won"]) {order:6!important;grid-column:auto!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts .beagu-promotion-meta {order:7!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-facts > .glory-mbti-slot,
+body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-facts > .glory-mbti-slot {order:8!important}
+html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="expanded"] .hero-foot > .bi-mbti-detail-footer:has(> :is([data-kind="type"],[data-kind="locked"])) {
+  display:inline-flex; align-items:center; justify-content:flex-start; flex-wrap:wrap;
+  margin:0!important; min-width:0; max-width:100%; gap:var(--bc-space-2);
+  color:var(--bc-ink);
+}
+html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="expanded"] .hero-foot > .bi-mbti-detail-footer:has(> :is([data-kind="type"],[data-kind="locked"]))::before {
+  content:"학교 MBTI"; color:var(--bc-muted); font-size:var(--bc-note);
+}
+html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="expanded"] .hero-foot > .bi-mbti-detail-footer > .bi-mbti-detail-footer__chip {
+  min-height:44px; max-width:100%; box-sizing:border-box; white-space:normal;
+  overflow-wrap:anywhere; text-align:start; font-size:var(--bc-value);
+  color:var(--bc-ink); background:transparent; border:1px solid #94b5e5;
+}
