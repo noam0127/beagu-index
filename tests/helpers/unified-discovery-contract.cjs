@@ -86,6 +86,11 @@ function checkSources(){
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(css),'unified '+kind+' border');
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(region),'regional detail '+kind+' border');
  }
+ const edge=read('styles/beagu-card-edge-v1.css');
+ assert.match(edge,/border-left:6px solid var\(--beagu-card-edge,#6798df\)!important/);
+ for(const [scope,color] of [['office','#43a477'],['province','#d26469'],['national','#9364d7']])assert.ok(new RegExp('data-region-scope='+scope+'[^}]*--beagu-card-edge:'+color).test(edge),'edge color '+scope);
+ assert.match(edge,/#reportSchoolBasics\.school-hero/);
+ for(const page of ['index.html','search.html','search-lv1.html','school-report.html'])assert.equal(read(page).split('<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1">').length,2,'one edge stylesheet on '+page);
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
  assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
  assert.deepEqual(r.cardContent('province'),{slogan:true,analysis:true});
