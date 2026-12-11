@@ -29,10 +29,18 @@ export function createPublicArtifactReader(fetcher){
  const base='https://baeguindex.com/preview/beagu-v3/index.html';
  return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
 }
-export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:ready});
- const references=createReferenceIndex(referenceHistory);
+ if(readReferences!==null&&typeof readReferences!=='function')throw Error('invalid reference reader');
+ // Static seed is only an isolated preview fallback. A mounted server must
+ // supply a strongly consistent authoritative snapshot on every request.
+ const references=readReferences===null?createReferenceIndex(referenceHistory):null;
+ async function currentReferences(signal){
+  const s=await readReferences(signal);
+  if(!exact(s,['revision','history'])||!Number.isSafeInteger(s.revision)||s.revision<0||signal.aborted)throw Error('reference snapshot');
+  return {revision:s.revision,history:JSON.stringify(s.history),index:createReferenceIndex(s.history)};
+ }
  let active=0;
  return async function handle(request,context,signal){
   if(signal?.aborted)return fail('cancelled');
@@ -47,13 +55,17 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
      const begun=await gate.begin({mode,sources:queries.map(q=>q.source)},context,inner);
      if(!begun.ok)return begun;lease=begun.lease;
      const quota=await gate.reserve(lease,reserveQuota,inner);if(!quota.ok)return quota;
-     const out=[];let research=null;
+     const out=[];let research=null,referenceSnapshot=null;
      for(const q of queries){
       const before=await gate.recheck(lease,inner);if(!before.ok)return before;
       if(q.source==='guide'){
        const route=routes[q.key];out.push({source:'guide',title:route.title,href:route.href,scope:'existing_public_route'});
       }else if(q.source==='educationReferences'){
-       out.push({source:q.source,...references.find(q.topic,mode)});
+       if(readReferences!==null){
+        referenceSnapshot=await currentReferences(inner);
+        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
+       }
+       out.push({source:q.source,...(referenceSnapshot?.index??references).find(q.topic,mode)});
       }else if(q.source==='publicDirectory'){
        const d=await readPublic('directory',inner);
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
@@ -65,6 +77,11 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
        const selected=q.source==='publicResearch'?[q.year]:q.years;
        out.push({source:q.source,provenance:'public_teacher_research_stories_v1',groups:selected.map(year=>({year,...researchCards(research,year)})),scope:'공개 연구 참조. 연도 간 동등성·인과·대표성을 새로 확정하지 않음.'});
       }else return fail('source_unavailable');
+     }
+     if(referenceSnapshot){
+      const latest=await currentReferences(inner);
+      // Fail closed on any revision or content change; no stale fallback.
+      if(latest.revision!==referenceSnapshot.revision||latest.history!==referenceSnapshot.history)return fail('reference_changed');
      }
      const final=await gate.recheck(lease,inner);if(!final.ok)return final;
      return {ok:true,mode,depth:begun.plan.depth,results:out};
