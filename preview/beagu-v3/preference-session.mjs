@@ -1,5 +1,6 @@
 // DEV-0713: unmounted client adapter; endpoint is a proposed, NOT installed route.
 import {withDeadline} from './chat-lifecycle.mjs';
+import {validWithdrawalScopes} from './withdrawal-journal.mjs';
 import {validPreferenceCommand,validPreferenceState} from './preference-contract.mjs';
 import {validWithdrawalCommand,validatedWithdrawalReply} from './withdrawal-protocol.mjs';
 export const PREFERENCE_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-v3-preferences';
@@ -16,8 +17,8 @@ async function json(response,limit=4096){
  finally{reader.releaseLock()}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,n)));
 }
-export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000,withdrawalReceipts=false}={}){
- if(typeof withdrawalReceipts!=='boolean'||endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
+export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLease,clock=Date.now,verifyMs=12000,requestMs=4000,withdrawalReceipts=false,withdrawalRotation=false}={}){
+ if(typeof withdrawalRotation!=='boolean'||(withdrawalRotation&&!withdrawalReceipts)||typeof withdrawalReceipts!=='boolean'||endpoint!==PREFERENCE_ENDPOINT||![readToken,verify,fetcher,onLease,clock].every(f=>typeof f==='function')||![verifyMs,requestMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=12000))throw Error('invalid configuration');
  let current=null,verification=null,disposed=false,timer=null,scope=null,scopeToken="";const active=new Set();
  const token=()=>{try{const t=readToken();return typeof t==='string'&&TOKEN.test(t)?t:''}catch{return ''}};
  function revoke(){if(disposed||token()!==scopeToken){scope=null;scopeToken=""}clearTimeout(timer);timer=null;current=null;const v=verification;verification=null;v?.abort();for(const c of active)c.abort();try{onLease(null)}catch{}}
@@ -35,8 +36,10 @@ export function createPreferenceSession({endpoint,readToken,verify,fetcher,onLea
    if(!scope||scopeToken!==t){scope=Object.freeze({});scopeToken=t}
    // The current production verifier does not supply this future domain-separated scope.
    const receiptScope=withdrawalReceipts?data.withdrawal_scope:null;
-   if(withdrawalReceipts&&(typeof receiptScope!=='string'||!TOKEN.test(receiptScope)||receiptScope===t))return false;
-   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease,scope,receiptScope);return valid(lease);
+   const previousScopes=withdrawalRotation?data.withdrawal_previous_scopes:[];
+   if(withdrawalReceipts&&(!validWithdrawalScopes(receiptScope,previousScopes)||receiptScope===t||
+    (withdrawalRotation?(!Array.isArray(previousScopes)||previousScopes.length!==1||previousScopes.includes(t)):Object.hasOwn(data,'withdrawal_previous_scopes'))))return false;
+   const lease=Object.freeze({});current={lease,token:t,expiresAt:expiry};schedule();onLease(lease,scope,receiptScope,Object.freeze([...previousScopes]));return valid(lease);
   }catch{if(verification===c)revoke();return false}
   finally{if(verification===c)verification=null}
  }

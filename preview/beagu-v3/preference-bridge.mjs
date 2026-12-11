@@ -10,11 +10,11 @@ export function createPreferenceBridge({connectPanel,win,doc,store,withdrawalRec
   if(state.withdrawPending)pending.add(scope);
   else if(state.phase==='ready'||state.issue==='withdraw_confirmed')pending.delete(scope);
  }
- const session=createPreferenceSession({...options,withdrawalReceipts,onLease(lease,nextScope,receiptScope){
+ const session=createPreferenceSession({...options,withdrawalReceipts,onLease(lease,nextScope,receiptScope,previousScopes){
   if(!panel)return;
   if(!lease){panel.detach();scope=null;return}
   scope=nextScope;
-  const withdrawalJournal=withdrawalReceipts?createWithdrawalJournal({storage:withdrawalStorage,scope:receiptScope}):null;
+  const withdrawalJournal=withdrawalReceipts?createWithdrawalJournal({storage:withdrawalStorage,scope:receiptScope,previousScopes}):null;
   panel.attach(lease,{recoverWithdrawal:pending.has(scope),withdrawalJournal});
  }});
  try{
