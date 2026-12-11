@@ -1,0 +1,59 @@
+/* DEV-0775: deterministic renderer/model checks. No network, no real school records. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const core={exports:{}};
+new Function('module',read('js/personal-discovery-v1.js'))(core);
+const C=core.exports,region={exports:{}};
+new Function('module','require',read('js/region-personal-feed-v1.js'))(region,()=>C);
+const M=region.exports;
+let passed=0;
+function check(ok,label){if(!ok)throw Error(label);passed++;}
+const ids=['A000001','A000002','A000003','A000004'];
+const D=new Map(ids.map((id,i)=>[id,{id,region:i===3?'서울':'부산',office:i===3?'강남교육지원청':'동래교육지원청'}]));
+const years=[[2023,2024,2025,2026],[2026],[],[2023,2024]];
+const reader=id=>({complete:true,years:years[ids.indexOf(id)],count:years[ids.indexOf(id)].length});
+const a=M.cumulativeCoverage(D,reader);
+check(a.get('national').participating===3,'national unique count');
+check(a.get('national').total===4,'national denominator');
+check(a.get('national').rate===75,'national rate');
+check(a.get(C.regionKey('부산')).participating===2,'province');
+check(a.get(C.regionKey('부산','동래교육지원청')).total===3,'office denominator');
+check(a.get(C.regionKey('서울')).rate===100,'province 100');
+check(M.cumulativeCoverage(D,()=>({complete:true,years:[],count:0})).get('national').rate===0,'actual zero');
+check(M.cumulativeCoverage(D,id=>({...reader(id),complete:false}))===null,'incomplete fail closed');
+check(M.cumulativeCoverage(D,id=>id===ids[0]?null:reader(id))===null,'missing school fail closed');
+check(M.cumulativeCoverage(D,()=>({complete:true,years:[2026,2026],count:2}))===null,'duplicates invalid');
+check(M.cumulativeCoverage(D,()=>({complete:true,years:[2025],count:0}))===null,'invalid count');
+check(M.cumulativeCoverage(new Map(),reader)===null,'missing denominator');
+check(M.cumulativeCoverage(D,()=>({complete:true,years:[2027],count:1}))===null,'unverified future year');
+class Node{
+ constructor(){this.children=[];this.dataset={};this.style={};this.attrs={};this.textContent='';this.className='';this.classList={add:v=>{this.className+=' '+v;}};}
+ append(...nodes){this.children.push(...nodes);}
+ setAttribute(k,v){this.attrs[k]=String(v);}
+}
+const window={},document={createElement:()=>new Node()};
+new Function('window','document',read('js/school-search-card-v1.js'))(window,document);
+const S=window.BeaguSchoolSearchCard;
+const walk=n=>[n,...n.children.flatMap(walk)];
+const find=(n,c)=>walk(n).find(v=>v.className.split(/\s+/).includes(c));
+const row=(n,y)=>walk(n).find(v=>v.dataset.year===String(y));
+const base={publicValues:[20,40,60],value2026:91.37,viewerTier:2,status2026:'published'};
+const p=S.percentiles(base);
+check(find(p,'glory-score').textContent==='40.0%','historical mean unchanged');
+check(find(p,'glory-score').dataset.cardScoreKind==='average','average design hook');
+check(row(p,2026).dataset.cardScoreState==='value','verified score hook');
+check(find(row(p,2026),'glory-year-value').textContent==='91.4%','current decimal');
+check(find(row(p,2026),'glory-year-label').textContent==='2026 배구지수','current label');
+check(row(S.percentiles({...base,value2026:0}),2026).dataset.cardScoreState==='value','zero state');
+check(find(row(S.percentiles({...base,value2026:0}),2026),'glory-year-value').textContent==='0.0%','zero text');
+check(row(S.percentiles({...base,value2026:null}),2026).dataset.cardScoreState==='status','missing state');
+for(const viewerTier of [1,2]){
+ const locked=S.percentiles({...base,viewerTier,locked:true});
+ check(row(locked,2026).dataset.cardScoreState==='status','locked design hook Lv'+viewerTier);
+ check(!walk(locked).some(n=>n.textContent.includes('91.4%')||n.style.width==='91.37%'||n.attrs['aria-valuenow']==='91.37'),'no unauthorized rendered value Lv'+viewerTier);
+}
+const lv0=S.percentiles({...base,viewerTier:0});
+check(!walk(lv0).some(n=>n.textContent.includes('91.4%')||n.style.width==='91.37%'||n.attrs['aria-valuenow']==='91.37'),'Lv0 no unauthorized 2026 value');
+check(!lv0.dataset.publishedYears.includes('2026'),'Lv0 no published 2026 marker');
+console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
