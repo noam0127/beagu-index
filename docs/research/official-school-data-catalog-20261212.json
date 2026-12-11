@@ -1,0 +1,1000 @@
+{
+  "schema": "beagu.official-school-data-catalog.v1",
+  "asOf": "2026-12-12",
+  "status": "development-only-hold",
+  "scope": "2026 공시 지침 51개 세부 행과 별도 기본정보, 공개용 목록 35개; 전체 원자료 확보 아님",
+  "sources": {
+    "SI": {
+      "provider": "교육부·KERIS",
+      "url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do",
+      "dataset": "공개용 데이터 목록",
+      "version": "2026-12-12 목록 확인",
+      "method": "공개용 항목 분류",
+      "limit": "개별 원자료 판·기준일 미확보"
+    },
+    "GUIDE": {
+      "provider": "교육부·KERIS",
+      "url": "https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l0.do",
+      "dataset": "2026 공시항목 및 공시내용별 지침기준",
+      "version": "2026 기준표 확인",
+      "method": "학교급·공시시기 대조",
+      "limit": "공시 대상과 실제 공시 여부는 다름"
+    },
+    "NOTICE": {
+      "provider": "KERIS",
+      "url": "https://www.schoolinfo.go.kr/ng/no/pnngno_a01_l0.do",
+      "dataset": "2026 정시 4차 서비스",
+      "version": "2026-12-10 공지",
+      "method": "공지 날짜·제목 확인",
+      "limit": "실제 차수 원자료 미확보"
+    },
+    "NEIS": {
+      "provider": "교육부·시도교육청",
+      "url": "https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17020190531110010104913&infSeq=3",
+      "dataset": "학교기본정보",
+      "version": "매주 적재 메타 확인",
+      "method": "학교명·소재지·설립·학교코드 등 식별원천 후보",
+      "limit": "폐교 별도 명부, 실제 최신 파일 미확보; 샘플 전수 간주 금지"
+    },
+    "GEO": {
+      "provider": "교육부·한국교육시설안전원",
+      "url": "https://www.data.go.kr/data/15021148/standard.do",
+      "dataset": "전국초중등학교위치표준데이터",
+      "version": "2026-10-06 수정 / 목록 2026-10-01",
+      "method": "학교ID·관할·운영상태·주소·좌표 명세",
+      "limit": "NEIS 코드와 별도 ID 교차표 필요; 행정체제 개편 확인"
+    },
+    "KESS": {
+      "provider": "교육부·KEDI",
+      "url": "https://moe.go.kr/boardCnts/list.do?boardID=294&m=020402&page=16&prntBoardID=0&prntBoardSeq=0&prntLev=0&s=moe&searchType=S&type=default",
+      "dataset": "2026 교육기본통계 발표",
+      "version": "2026-08-26 발표 목록",
+      "method": "발표일 확인, 지역/학교급 비교 분모 후보",
+      "limit": "원문·학교별 원자료 미확보; 모집단과 기준일 차이"
+    },
+    "CLASS": {
+      "provider": "교육부·시도교육청",
+      "url": "https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN15320190408174919197546&infSeq=1",
+      "dataset": "학급정보",
+      "version": "매월 적재 메타 확인",
+      "method": "학급정보 범위 확인",
+      "limit": "개별 학생·교원 추론 금지"
+    },
+    "SCHEDULE": {
+      "provider": "교육부",
+      "url": "https://www.data.go.kr/data/15137088/openapi.do",
+      "dataset": "학사일정",
+      "version": "2025-05-27 포털 수정",
+      "method": "학년도·행사일 등 명세 확인",
+      "limit": "행사수는 업무량·강제 여부 아님"
+    },
+    "TIMETABLE": {
+      "provider": "교육부·시도교육청",
+      "url": "https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN15020190408160341416743&infSeq=2",
+      "dataset": "초등학교시간표",
+      "version": "매일 적재 메타 확인",
+      "method": "학교·학년·학급·교시별 편성 범위 확인",
+      "limit": "2023년 8월~2024학년도 API 제한; 실제 교원 노동시간 아님"
+    },
+    "MEAL": {
+      "provider": "교육부·시도교육청",
+      "url": "https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN17320190722180924242823&infSeq=2",
+      "dataset": "급식식단정보",
+      "version": "매일 적재 메타 확인",
+      "method": "현재년도 식단·영양정보 범위 확인",
+      "limit": "업무부담·품질 직접 측정 아님"
+    },
+    "EDSS": {
+      "provider": "KERIS",
+      "url": "https://www.edmgr.kr/",
+      "dataset": "에듀데이터서비스",
+      "version": "학교알리미 안내 확인",
+      "method": "공개용 외 연구 신청·심사 경로",
+      "limit": "승인 전 수집 금지, 비공개 공개보고서 전재 금지"
+    },
+    "D": {
+      "provider": "배구지수 공개 명부",
+      "url": "https://github.com/noam0127/beagu-index/blob/74cf17dce5d3588e4ae6e685cf86463d040f3eab/data/public-compare-school-directory-v1.json",
+      "dataset": "public-compare-school-directory-v1.json",
+      "version": "2026-11-22 생성 / blob 81d8085124e53f90802e3b9ec9079f07869cc34c",
+      "method": "고유 학교코드 명부 분모",
+      "limit": "공식 최신 전체 원본과 동등성 미확인; 재외 포함"
+    },
+    "B": {
+      "provider": "배구지수 공개 학교알리미 기반 스냅샷",
+      "url": "https://github.com/noam0127/beagu-index/blob/74cf17dce5d3588e4ae6e685cf86463d040f3eab/data/public-school-basics-2026-v1.json",
+      "dataset": "public-school-basics-2026-v1.json",
+      "version": "schoolinfo-2026-certified-v1 / 공시 2026 / blob 2a7547793e255e5d74b28d4bafa2bf99138d1213",
+      "method": "학생 및 공시 초등 정교사1·2급·준교사 관련 필드",
+      "limit": "필드별 공시 갱신일 미제공; 전체 인력·경력·문화 아님"
+    }
+  },
+  "items": [
+    {
+      "id": "SI-BASE",
+      "domain": "기본정보",
+      "name": "학교기본정보",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "별도 기준일",
+      "bulk": true,
+      "sourceRefs": [
+        "SI",
+        "NEIS",
+        "D"
+      ],
+      "availability": "partial",
+      "rawRowsAcquired": false,
+      "use": "식별·설립·관할·운영상태",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-01",
+      "domain": "운영규정",
+      "name": "학교규칙 등 학교운영 규정",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "수시",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "협의절차 맥락, 적법성 단정 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-02",
+      "domain": "교육과정",
+      "name": "학교교육과정 편성·운영 및 평가",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "4월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "교육활동 맥락, 실제 노동시간 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-03",
+      "domain": "교육과정",
+      "name": "수업일수·수업시수",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "교육활동 맥락, 실제 노동시간 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-04",
+      "domain": "교육과정",
+      "name": "수업공개 계획",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "4·9월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "교육활동 맥락, 실제 노동시간 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-05",
+      "domain": "교육과정",
+      "name": "교육운영 특색사업 계획",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "교육활동 맥락, 실제 노동시간 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-06",
+      "domain": "교육과정",
+      "name": "자유학기제 운영",
+      "schoolLevels": "중",
+      "elementary": "not-applicable",
+      "disclosureTiming": "4·9월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "교육활동 맥락, 실제 노동시간 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-07",
+      "domain": "학생",
+      "name": "학교 현황",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "partial",
+      "rawRowsAcquired": false,
+      "use": "규모·학생 변동의 지원 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-08",
+      "domain": "학생",
+      "name": "성별 학생수",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "규모·학생 변동의 지원 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-09",
+      "domain": "학생",
+      "name": "학년별·학급별 학생수",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "규모·학생 변동의 지원 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-10",
+      "domain": "학생",
+      "name": "전출입·학업중단 학생 수",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "규모·학생 변동의 지원 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-11",
+      "domain": "교수학습",
+      "name": "교과별·학년별 교수학습 및 평가계획",
+      "schoolLevels": "초중고",
+      "elementary": "applicable",
+      "disclosureTiming": "4·9월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "수업 계획 맥락, 개인 성과 순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-12",
+      "domain": "교수학습",
+      "name": "교과별 학업성취",
+      "schoolLevels": "중고",
+      "elementary": "not-applicable",
+      "disclosureTiming": "4·9월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "수업 계획 맥락, 개인 성과 순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-13",
+      "domain": "시설",
+      "name": "학교용지 현황",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "지원시설 접근성, 문화 직접 측정 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-14",
+      "domain": "시설",
+      "name": "교사(校舍) 현황",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "지원시설 접근성, 문화 직접 측정 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-15",
+      "domain": "시설",
+      "name": "교육활동 지원시설 현황",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "지원시설 접근성, 문화 직접 측정 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-16",
+      "domain": "시설",
+      "name": "학교시설 개방",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "지원시설 접근성, 문화 직접 측정 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-17",
+      "domain": "시설",
+      "name": "장애인 편의시설",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "지원시설 접근성, 문화 직접 측정 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-18",
+      "domain": "교원",
+      "name": "직위별 교원 현황",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력구조, 자격=경력·기피 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-19",
+      "domain": "교원",
+      "name": "자격종별 교원 현황",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "partial",
+      "rawRowsAcquired": false,
+      "use": "인력구조, 자격=경력·기피 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-20",
+      "domain": "교원",
+      "name": "표시과목별 교원 현황",
+      "schoolLevels": "초중고",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력구조, 자격=경력·기피 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-21",
+      "domain": "재정",
+      "name": "학교회계 예·결산서",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "5·9월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "설립유형·회계연도·예산/결산 구분, 효과 단정 금지",
+      "conditions": "설립유형·회계연도·예산/결산 적용 범위 검증"
+    },
+    {
+      "id": "SI-22",
+      "domain": "재정",
+      "name": "사립학교 교비회계 예·결산서",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5·9월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "설립유형·회계연도·예산/결산 구분, 효과 단정 금지",
+      "conditions": "설립유형·회계연도·예산/결산 적용 범위 검증"
+    },
+    {
+      "id": "SI-23",
+      "domain": "재정",
+      "name": "사립학교 법인회계 예·결산서",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "5·9월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "설립유형·회계연도·예산/결산 구분, 효과 단정 금지",
+      "conditions": "설립유형·회계연도·예산/결산 적용 범위 검증"
+    },
+    {
+      "id": "SI-24",
+      "domain": "재정",
+      "name": "학교발전기금",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "설립유형·회계연도·예산/결산 구분, 효과 단정 금지",
+      "conditions": "설립유형·회계연도·예산/결산 적용 범위 검증"
+    },
+    {
+      "id": "SI-25",
+      "domain": "운영위원회",
+      "name": "학교운영위원회 구성현황",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "수시",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "참여절차 맥락, 개인 명단 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-26",
+      "domain": "급식",
+      "name": "급식실시 현황",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "서비스 범위, 업무부담 미측정",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-27",
+      "domain": "급식",
+      "name": "급식비 집행 실적",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "서비스 범위, 업무부담 미측정",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-28",
+      "domain": "보건환경안전",
+      "name": "보건관리 현황",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "보호·시설 지원 맥락, 개인 건강정보 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-29",
+      "domain": "보건환경안전",
+      "name": "환경위생관리 현황",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "보호·시설 지원 맥락, 개인 건강정보 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-30",
+      "domain": "보건환경안전",
+      "name": "시설안전 점검",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "보호·시설 지원 맥락, 개인 건강정보 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-31",
+      "domain": "보건환경안전",
+      "name": "안전교육 계획 및 실시",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "보호·시설 지원 맥락, 개인 건강정보 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-32",
+      "domain": "학교폭력",
+      "name": "학교폭력 예방·대책 실시계획",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "예방 및 지원체계, 재식별·학교 낙인·순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-33",
+      "domain": "학교폭력",
+      "name": "대상별 학교폭력 예방교육 실적",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "예방 및 지원체계, 재식별·학교 낙인·순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-34",
+      "domain": "학교폭력",
+      "name": "학교폭력 실태 조사 결과",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "9월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "예방 및 지원체계, 재식별·학교 낙인·순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-35",
+      "domain": "학교폭력",
+      "name": "학교폭력대책심의위원회 심의 결과",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "예방 및 지원체계, 재식별·학교 낙인·순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-36",
+      "domain": "학교폭력",
+      "name": "학교장 자체해결 결과",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "예방 및 지원체계, 재식별·학교 낙인·순위 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-37",
+      "domain": "입학진로",
+      "name": "입학전형 요강",
+      "schoolLevels": "중고",
+      "elementary": "not-applicable",
+      "disclosureTiming": "수시",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "학생 변동 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-38",
+      "domain": "입학진로",
+      "name": "입학생 현황",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "학생 변동 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-39",
+      "domain": "입학진로",
+      "name": "졸업생 진로",
+      "schoolLevels": "중고특각",
+      "elementary": "not-applicable",
+      "disclosureTiming": "11월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "학생 변동 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-40",
+      "domain": "입학진로",
+      "name": "마이스터고·특성화고 졸업생 취업 등",
+      "schoolLevels": "고",
+      "elementary": "not-applicable",
+      "disclosureTiming": "11월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "학생 변동 맥락, 소수셀 보호",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-41",
+      "domain": "시정명령",
+      "name": "위반내용 및 조치결과",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "수시",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "공식 처분의 시점·정정만 확인, 위법 자동 판정 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-42",
+      "domain": "교육여건",
+      "name": "장학금 수혜",
+      "schoolLevels": "중고특",
+      "elementary": "not-applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "not-applicable",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-43",
+      "domain": "교육여건",
+      "name": "동아리 활동",
+      "schoolLevels": "초중고",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-44",
+      "domain": "교육여건",
+      "name": "학교도서관",
+      "schoolLevels": "초중고특각",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-45",
+      "domain": "교육여건",
+      "name": "방과후학교 운영·지원",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-46",
+      "domain": "교육여건",
+      "name": "학생·학부모 상담계획·실시",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-47",
+      "domain": "교육여건",
+      "name": "직원 현황",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "5월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-48",
+      "domain": "교육여건",
+      "name": "교복 구매 유형 및 단가",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "9월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-49",
+      "domain": "교육여건",
+      "name": "학생 체력 증진",
+      "schoolLevels": "초중고",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": true,
+      "sourceRefs": [
+        "GUIDE",
+        "SI"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-50",
+      "domain": "교육여건",
+      "name": "학교평가지표 및 종합의견",
+      "schoolLevels": "초중고특",
+      "elementary": "applicable",
+      "disclosureTiming": "4월",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "인력·지원자원, 소수셀 및 개인 추론 금지",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    },
+    {
+      "id": "SI-51",
+      "domain": "자율공시",
+      "name": "자율공시",
+      "schoolLevels": "all",
+      "elementary": "applicability-review",
+      "disclosureTiming": "수시",
+      "bulk": false,
+      "sourceRefs": [
+        "GUIDE"
+      ],
+      "availability": "unacquired",
+      "rawRowsAcquired": false,
+      "use": "개별 문서 검토, 미공시=부재 아님",
+      "conditions": "개별 학교 적용 여부 및 공시 정의·판·공개범위 확인"
+    }
+  ],
+  "additionalSources": [
+    "NEIS",
+    "GEO",
+    "KESS",
+    "CLASS",
+    "SCHEDULE",
+    "TIMETABLE",
+    "MEAL",
+    "EDSS"
+  ],
+  "rules": {
+    "source": "원자료명·자료판·공시/조사연도·기준일·지표·단위·분자/분모·비교집단·산식·한계",
+    "join": "학교코드/공식 교차표·관할·운영상태·유효기간 검증; 이름 단독 결합 금지; 재외 별도; 비교지역 기존 명부 보존",
+    "privacy": "공개 승인·정정/철회·소수셀·차분 보호, 비공개/제한레벨/개인정보 금지",
+    "aggregation": "고유 학교코드별 검증 자료부터 상향; null·비해당·0 구별; 실측 분모 확보 전 집계 금지",
+    "interpretation": "공식 구조 자료는 교직문화 응답·원인·효과가 아님; 만족도와 잔류의향 별도",
+    "release": "운영 배포·main·READY·승인 요청 금지"
+  }
+}
