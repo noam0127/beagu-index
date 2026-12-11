@@ -1,0 +1,39 @@
+{
+  "status": "draft_not_ready",
+  "base": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+  "source": "c2fb2032350930cb98a9054354589ac04edfd420",
+  "exact_blobs": {
+    "data/lv3-interest-catalog-v1.candidate.json": "425e5767e93b7eb8e365924305ac1a54fa94b3b0",
+    "docs/lv3-http-boundary-v1.md": "fa0eb4a1d8f7661ffab6b9900592d8414cfda0e8",
+    "docs/lv3-member-profile-v1.md": "199f4d4570633cc496dc5daaa2b191789b6e9d82",
+    "docs/lv3-profile-contract-v1.md": "f23fc6c86ea999d34eecce48dc9f7fea32f7dbb9",
+    "docs/lv3-profile-store-v1.md": "b4c677f55ad8d57a4174e90a1a43361ffc2f4c47",
+    "docs/lv3-visit-gate-v1.md": "cc7523bc3962a48f29749643ab302d2950892feb",
+    "js/lv3-member-profile-v1.mjs": "42d2116cf28f92dd55b0f4fb27deb48611ff9274",
+    "styles/lv3-member-profile-v1.css": "0a574945ef170edccf96ce0d6dad9f9227f293b8",
+    "supabase/drafts/lv3-profile-store-v1.sql": "8c61bebe22a20be541b8e01e15072000292f06e7",
+    "supabase/drafts/lv3-visit-gate-v1.sql": "baee5779905e8a47f5115551dbf2cf6cf4aacc85",
+    "supabase/functions/_shared/lv3-http-boundary-v1.mjs": "96e5e351ff51e68990ac4ae1db0b6b7e470761c3",
+    "supabase/functions/_shared/lv3-profile-v1.mjs": "7398e66500a45ec09dbc67994d86b9e8fbef48e2",
+    "tests/lv3-catalog-action-v1.mjs": "48e89598a0c9bdfb8a9c85a726f753f63521a144",
+    "tests/lv3-http-boundary-v1-cases.mjs": "6c318574a0c2bc99e1be640ee542d75f38193827",
+    "tests/lv3-http-boundary-v1.mjs": "3a55849d3fc1e5a82da660f6a1f0f80bebb7c134",
+    "tests/lv3-member-profile-v1.mjs": "283c4d4a05f55c10d2ded715f412e7f79ae7dee7",
+    "tests/lv3-profile-contract-v1.mjs": "307ceea7a78336f3c07abba97153fa27bd47e777",
+    "tests/lv3-profile-store-v1-static.mjs": "32ae073fbce7611fd6abaeaca40a182f74bc4d01",
+    "tests/lv3-visit-gate-v1-cases.sql": "a0e554612c0329b579b927a79b8adb96899c19bd"
+  },
+  "excluded": [
+    "challenge.html",
+    "js/challenge.js",
+    "js/challenge-referral-v1.js",
+    "tests/challenge-search-telemetry.mjs",
+    "prototypes/lv3-survey/points-policy.draft.json",
+    "prototypes/lv3-survey/question-bank.draft.json"
+  ],
+  "notes": [
+    "Original draft #758 stays intact. Shared paths must be integrated against current live base, not copied from divergent branch.",
+    "No legacy account enablement, no active catalog/consent, no installed SQL, no deployment.",
+    "Not a release candidate approved for publication. Central #501 exact CI and approval required."
+  ]
+}
