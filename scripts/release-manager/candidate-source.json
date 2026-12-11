@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.11",
-  "name": "함께 읽는 리포트",
-  "summary": "함께 읽는 리포트 · 교직문화 리포트 검색·분류·정렬 및 반응형 발행 기록 개선 · 오즈비 등 18개 통계용어 첫 등장 주석·풀이·복귀 링크 · 기존 공개 원문·권한·조회·하트 보존",
-  "branch": "release/central-culture-reader-v20011-d1ba394",
+  "version": "v2.00.12",
+  "name": "교원 구성을 읽는 코트",
+  "summary": "교원 구성을 읽는 코트 · 2026 학교알리미 공개 2급 정교사 비율 17개 시도 내 상·하위 10% 경계 강조 · 동률 포함 실제 비중 · 결측·연도·기존 권한 보존",
+  "branch": "release/central-teacher-ratio-v20012-88e19c3",
   "baseline": {
-    "version": "v2.00.10",
-    "sha": "d1ba394c551653e13d0a6301d64f01c07cd26035"
+    "version": "v2.00.11",
+    "sha": "88e19c3f07051f8cc82a16e5f56203e5d440cbda"
   },
-  "scope_type": "culture-report-reader",
+  "scope_type": "public-teacher-ratio-deciles",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
