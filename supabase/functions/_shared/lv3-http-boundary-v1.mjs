@@ -40,6 +40,16 @@ async function readBody(req,decoderFactory){
  }catch{return {error:'INVALID_JSON',status:400};}
  finally{try{reader?.releaseLock();}catch{}}
 }
+export function projectCatalog(data){
+ if(!object(data)||data.enabled!==true||typeof data.catalog_version!=="string"||!VERSION.test(data.catalog_version)||typeof data.consent_version!=="string"||!VERSION.test(data.consent_version))return null;
+ const c=data.catalog,fields=FIELDS.filter(k=>k!=="support_office");
+ if(!exact(c,["version","values","officesByRegion"])||c.version!==data.catalog_version||!exact(c.values,fields)||!object(c.officesByRegion))return null;
+ const validList=a=>Array.isArray(a)&&a.length<=100&&a.every(label)&&new Set(a).size===a.length;
+ if(!fields.every(k=>validList(c.values[k]))||!c.values.region.length||!exact(c.officesByRegion,c.values.region)||!Object.values(c.officesByRegion).every(validList))return null;
+ const values=Object.fromEntries(fields.map(k=>[k,c.values[k].slice()]));
+ const officesByRegion=Object.fromEntries(values.region.map(k=>[k,c.officesByRegion[k].slice()]));
+ return {enabled:true,catalog_version:data.catalog_version,consent_version:data.consent_version,catalog:{version:c.version,values,officesByRegion}};
+}
 // Only allowlisted result fields leave the service boundary. No IDs or session hashes.
 function project(action,data){
  if(!object(data))return null;
@@ -48,6 +58,7 @@ function project(action,data){
   if(!Number.isInteger(data.visit_count)||data.visit_count<0||data.visit_count>2||data.eligible!==(data.visit_count===2))return null;
   return {body:{visit_count:data.visit_count,eligible:data.eligible}};
  }
+ if(action==='catalog'){const catalog=projectCatalog(data);return catalog?{body:catalog}:null;}
  if(action==='withdraw')return data.lv3===false&&data.withdrawn===true?{body:{lv3:false,withdrawn:true}}:null;
  if(action==='status'&&data.eligible===false&&data.lv3===false)return {body:{eligible:false,lv3:false}};
  if(data.eligible!==true||typeof data.lv3!=='boolean'||typeof data.revision!=='string'||!UUID.test(data.revision)||typeof data.catalog_version!=='string'||!VERSION.test(data.catalog_version)||typeof data.consent_version!=='string'||!VERSION.test(data.consent_version))return null;
@@ -85,7 +96,7 @@ export function createLv3HttpHandler({rpc,enabled=()=>false,resolveOffer,hash=sh
    const body=decoded.value;
    if(!object(body)||typeof body.action!=='string')return fail('INVALID_REQUEST',400);
    const action=body.action;
-   const simple=['observe','visit_status','status','withdraw'];
+   const simple=['observe','visit_status','status','catalog','withdraw'];
    if(!simple.includes(action)&&action!=='save')return fail('INVALID_REQUEST',400);
    if(!exact(body,action==='save'?['action','revision','input']:['action']))return fail('INVALID_REQUEST',400);
    let name,args;
