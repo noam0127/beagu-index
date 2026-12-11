@@ -144,7 +144,9 @@
       "id": "15062804",
       "kind": "monthly",
       "url": "https://www.data.go.kr/data/15062804/fileData.do",
-      "expectedRows": null
+      "expectedRows": null,
+      "edition": "2026-09",
+      "portalModifiedOn": "2026-12-08"
     },
     {
       "id": "15121937",
@@ -321,8 +323,8 @@
       "title": "학교알리미 공시공통내역",
       "role": "dictionary",
       "edition": "2025-09-30",
-      "reportedRows": null,
-      "note": "실제 학교 단위 여부 원본 검증 필요",
+      "reportedRows": 216635,
+      "note": "2025-09-30 공시공통내역, 공식 페이지 전체행 216635(모든 학교급/공시행 포함 가능), 학교 수 아님; 원자료 미확보",
       "url": "https://www.data.go.kr/data/15154558/fileData.do",
       "stage": "metadata_only",
       "rawAcquired": false,
@@ -370,6 +372,132 @@
       "rawAcquired": false,
       "verified": false,
       "applied": false
+    },
+    {
+      "id": "15139276",
+      "provider": "교육부",
+      "title": "교육통계서비스 유초중등 데이터셋",
+      "role": "school_candidate",
+      "edition": "2024-11-12",
+      "reportedRows": null,
+      "note": "상·하반기 학교·교직원·학생·시설 자료, 학교급/기준일/학교 식별자 확인 필요",
+      "url": "https://www.data.go.kr/data/15139276/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15051021",
+      "provider": "교육부",
+      "title": "특수교육정보 특수학급 현황",
+      "role": "context",
+      "edition": null,
+      "reportedRows": null,
+      "note": "시도×설립별 집계, 학교별 수치 대입 금지",
+      "url": "https://www.data.go.kr/data/15051021/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15121146",
+      "provider": "교육부",
+      "title": "교육통계서비스 행정구역별 학년별 학급수 및 학생수",
+      "role": "context",
+      "edition": null,
+      "reportedRows": null,
+      "note": "1999~2022; 2020년까지 인가학급 기준",
+      "url": "https://www.data.go.kr/data/15121146/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15037482",
+      "provider": "교육부",
+      "title": "정보공시 초중등학교 기본정보",
+      "role": "school_candidate",
+      "edition": null,
+      "reportedRows": null,
+      "note": "2024년 및 과거 공개본 확인 대상, 공공저작물 출처표시",
+      "url": "https://www.data.go.kr/data/15037482/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15014351",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 공개용데이터",
+      "role": "school_candidate",
+      "edition": "2024-11-01",
+      "reportedRows": 26,
+      "note": "메타데이터 표기 26행은 학교 총수 아님; 연도·항목별 외부 다운로드",
+      "url": "https://www.data.go.kr/data/15014351/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15090212",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 학교별 공시정보",
+      "role": "school_candidate",
+      "edition": "2024-11-01",
+      "reportedRows": null,
+      "note": "학교별 공시 조회, 공공저작물 출처표시",
+      "url": "https://www.data.go.kr/data/15090212/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15134829",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 운영정보",
+      "role": "school_candidate",
+      "edition": "2024-05-31",
+      "reportedRows": null,
+      "note": "운영·재정·시설·안전·교육활동",
+      "url": "https://www.data.go.kr/data/15134829/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15134838",
+      "provider": "한국교육학술정보원",
+      "title": "학교알리미 학교정보",
+      "role": "school_candidate",
+      "edition": "2024-05-31",
+      "reportedRows": null,
+      "note": "공식 JSON-LD 소재 확인; 학교 기본정보 및 운영지표",
+      "url": "https://www.data.go.kr/data/15134838/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
+    },
+    {
+      "id": "15154541",
+      "provider": "한국교육학술정보원",
+      "title": "대국민에 제공되는 시간표 강의실 정보",
+      "role": "school_candidate",
+      "edition": "2019-04-01",
+      "reportedRows": 10000,
+      "note": "메타 표기 10000행; 전체 학교수/전체 실제 시간표로 해석 금지, 공개된 비식별 학교 수준만 검토",
+      "url": "https://www.data.go.kr/data/15154541/fileData.do",
+      "stage": "metadata_only",
+      "rawAcquired": false,
+      "verified": false,
+      "applied": false
     }
   ],
   "additionalCatalogs": [
@@ -404,6 +532,7 @@
   "notes": [
     "공식 목록 상세페이지 확인만 수행. 실제 파일 다운로드/파싱/학교코드 결합/분류 반영 0건.",
     "기관명 목록은 초기 후보이고 새 기관명·교육지원청·개편 기관은 미확인 목록에서 보완한다.",
-    "목록 전체 행과 학교 수, 파일 수, API 목록 수는 서로 다른 단위다."
+    "목록 전체 행과 학교 수, 파일 수, API 목록 수는 서로 다른 단위다.",
+    "2차: 컨테이너 www.data.go.kr DNS 실패, 원본 미다운로드. API 문서 확인, 실호출은 발급된 인증키 및 네트워크 필요."
   ]
 }
