@@ -394,7 +394,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-unified2">
 <link rel="stylesheet" href="styles/beagu-section-rail-v1.css?v=20261210-text4">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
-<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261212-dev0775-r2">
+<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -408,7 +408,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   <div class="main-content" id="mainContent" hidden>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="열람 레벨과 참여"><span class="beagu-detail-access-label">열람 레벨</span><div class="tier-selector" id="tierSelector" data-detail-access="compact"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2</strong></button></div><a id="reportParticipationCta" class="beagu-detail-participation-cta" href="/go/survey/" target="_blank" rel="noopener noreferrer">설문 참여 ↗</a><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
     <div class="beagu-report-sticky-group">
-    <section class="school-hero" id="reportSchoolBasics" data-card-layout="expanded" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="bi-mbti-detail-footer"></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div>
+    <section class="school-hero" id="reportSchoolBasics" data-card-layout="expanded" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div></div><div class="court-hero-right"><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div>
       <div class="beagu-report-desktop-overview" data-card-layout="expanded">
       <section id="reportBasicCard" tabindex="-1" class="school-survey-snapshot" aria-live="polite" aria-label="배구지수"></section>
       <div id="reportSchoolFacts" class="beagu-report-facts-card" role="group" aria-label="2026 학교 기본정보">
@@ -416,7 +416,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
       </div>
       </div><!-- /beagu-report-desktop-overview -->
-    <div class="hero-foot"><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피받기</a></span></div></div><p id="schoolAddress" class="address">—</p></section>
+    <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피받기</a></span></div></div><p id="schoolAddress" class="address">—</p></section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a><a href="#reportSimilarSchools" hidden>닮은 학교</a></nav>
     </div>
     <div id="reportAuthFeedback" class="tier-code-panel" hidden>
@@ -500,7 +500,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4-trophy-cta2"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=20261212-dev0775-r1"></script>
+<script src="js/school-search-card-v1.js?v=20261212-dev0775-r3"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1425,7 +1425,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/public-metric-compare-v1.css?v=596-dev3">
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=596-address-only-20261211"></script>
-<script src="js/public-school-basics-2026-v1.js?v=13401-readable-596-public1-deciles20261211"></script>
+<script src="js/public-school-basics-2026-v1.js?v=20261212-dev0775-r3"></script>
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261209-tier">
 <script src="js/school-discovery-v1.js?v=20261210-flow2"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
@@ -2419,7 +2419,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const info=document.createElement('p');info.className='report-reference-note';
     info.textContent=level===2?'확인된 자료만 표시합니다. 미확인은 지정 없음이나 0을 뜻하지 않습니다.':'🔒 Lv.2에서 확인할 수 있는 학교 참고정보입니다.';
     const grid=document.createElement('div');grid.className='report-reference-grid';
-    for(const item of rows){
+    const fieldOrder=['0904 참여율','행정동 공시가격','승진 가산점 참고'];
+    for(const item of [...rows].sort((a,b)=>fieldOrder.indexOf(a.label)-fieldOrder.indexOf(b.label))){
       const row=document.createElement('div');row.className='report-reference-item';
       const name=document.createElement('span');name.className='report-reference-label';name.textContent=item.label;
       const value=document.createElement('strong');value.className='report-reference-value';value.textContent=item.value;
@@ -2550,6 +2551,12 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     if(state.tier===0)renderSchoolSurveySnapshot($('reportBasicCard'),state.selected===2026?2025:state.selected);
     else{const host=$('reportBasicCard');host.replaceChildren(window.BeaguSchoolSearchCard.percentiles({viewerTier:state.tier,recordedYears:recordedReportYears(),publicValues:[2023,2024,2025].map(y=>num(yearData(y).percentile)),value2026:state.tier>=1?num(yearData(2026).percentile):null,common2026:null,status2026:state.latestLoading?'loading':state.yearLookupError?'error':yearData(2026).approved?'published':'unpublished'}));}
     const overviewHeading=document.createElement('h3');overviewHeading.className='report-overview-title';overviewHeading.textContent='배구지수';$('reportBasicCard').prepend(overviewHeading);
+    // Reuse the basic-card participation renderer. This host has no separate
+    // authorization state; pass the same effective report tier explicitly.
+    const recordHost=document.createElement('div');recordHost.className='glory-record-years';
+    $('reportBasicCard').append(recordHost);
+    const historicalYears=recordedReportYears().concat([2023,2024,2025].filter(y=>{const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100;}));
+    window.BeaguSchoolSearchCard.updateRecordedYears($('reportBasicCard'),[...new Set(historicalYears)],state.tier);
     renderReportReferenceFacts();
     // Keep the historical mean beside its year rows, separate from 2026 official facts.
     // The shared renderer preserves the existing tier and published-value checks.
