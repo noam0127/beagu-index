@@ -1,0 +1,42 @@
+// Test-only synthetic inputs; never publish their output.
+import {schoolMediaSnapshot} from "../scripts/school-media-snapshot-v1.mjs";
+function runSchoolMediaTests(build){
+ const directory={schema_version:2,count:3,rows:[["7000001","가상초등학교","서울"],["7000002","가상초등학교","부산"],["7000003","다른초등학교","강원"]]};
+ const s={source_id:"fixture-outlet",outlet:"테스트 매체",status:"approved",hosts:["news.example.invalid"],rights:{persist:true,aggregate:true,displayMetadata:true,displaySummary:false,evidence:"test fixture only",verified_on:"2026-01-01",valid_through:"2026-12-31"}};
+ const a={article_id:"test-a",source_id:s.source_id,canonical_url:"https://news.example.invalid/a",status:"active",editorial_kind:"independent",synthetic:false,public_review:"approved",published_on:"2026-02-01",verified_on:"2026-02-02",title:"테스트 기사",category:"education",story_id:"story-1",summary:"비공개 요약",summary_review:"approved",private_note:"never export"};
+ const l={school_code:"7000001",article_id:a.article_id,status:"verified",major_subject:true,school_name:"가상초등학교",region:"서울",match_method:"address",match_evidence:"test fixture only"};
+ const c={school_code:"7000003",state:"checked",start:"2023-01-01",end:"2026-12-01",checked_on:"2026-12-02",source_ids:[s.source_id],audit_evidence:"test fixture only"};
+ const input={directory,sources:[s],articles:[a],links:[l],coverage:[c],asOf:"2026-12-12"};
+ const cases=[];
+ const test=(name,fn)=>{if(!fn())throw Error("FAIL "+name);cases.push(name);};
+ const get=(patch={})=>build({...input,...patch});
+ const one=x=>x.summaries["7000001"];
+ const throws=fn=>{try{fn();return false;}catch{return true;}};
+ test("verified article counted",()=>one(get()).verified_article_count===1);
+ test("same-name different-region not linked",()=>get({links:[{...l,school_code:"7000002"}]}).summaries["7000002"].verified_article_count===null);
+ test("unknown remains null",()=>get().summaries["7000002"].verified_article_count===null);
+ test("explicit checked zero",()=>get().summaries["7000003"].verified_article_count===0);
+ test("partial no matches is unknown",()=>get({coverage:[{...c,state:"partial"}]}).summaries["7000003"].verified_article_count===null);
+ test("unlicensed source denies article and coverage",()=>{const x=get({sources:[{...s,rights:{...s.rights,aggregate:false}}]});return one(x).verified_article_count===null&&x.summaries["7000003"].verified_article_count===null;});
+ test("expired rights deny",()=>one(get({sources:[{...s,rights:{...s.rights,valid_through:"2026-12-11"}}]})).verified_article_count===null);
+ test("duplicate link once",()=>one(get({links:[l,l]})).verified_article_count===1);
+ test("same URL fails snapshot",()=>throws(()=>get({articles:[a,{...a,article_id:"test-b"}]})));
+ test("different reports one story",()=>{const b={...a,article_id:"test-b",canonical_url:"https://news.example.invalid/b"};const x=one(get({articles:[a,b],links:[l,{...l,article_id:b.article_id}]}));return x.verified_article_count===2&&x.distinct_story_count===1;});
+ test("missing story count unknown",()=>one(get({articles:[{...a,story_id:null}]})).distinct_story_count===null);
+ test("syndication excluded",()=>one(get({articles:[{...a,editorial_kind:"syndicated"}]})).verified_article_count===null);
+ test("withdrawn excluded",()=>one(get({articles:[{...a,status:"withdrawn"}]})).verified_article_count===null);
+ test("synthetic marker excluded",()=>one(get({articles:[{...a,synthetic:true}]})).verified_article_count===null);
+ test("public review required",()=>one(get({articles:[{...a,public_review:"pending"}]})).verified_article_count===null);
+ test("host spoof denied",()=>one(get({articles:[{...a,canonical_url:"https://news.example.invalid@evil.invalid/a"}]})).verified_article_count===null);
+ test("unknown host denied",()=>one(get({articles:[{...a,canonical_url:"https://other.example.invalid/a"}]})).verified_article_count===null);
+ test("invalid date denied",()=>one(get({articles:[{...a,published_on:"2026-02-30"}]})).verified_article_count===null);
+ test("future article denied",()=>one(get({articles:[{...a,published_on:"2026-12-13"}]})).verified_article_count===null);
+ test("name alone not sufficient",()=>one(get({links:[{...l,match_method:"name_only"}]})).verified_article_count===null);
+ test("summary and internal fields not leaked",()=>{const row=get().details["7000001"][0];return row.summary===null&&!Object.hasOwn(row,"private_note")&&!Object.hasOwn(row,"match_evidence");});
+ test("source and school id validation",()=>throws(()=>get({directory:{...directory,count:4}})));
+ test("multi-school article counted separately",()=>{const x=get({links:[l,{...l,school_code:"7000002",region:"부산"}]});return x.summaries["7000001"].verified_article_count===1&&x.summaries["7000002"].verified_article_count===1;});
+ test("year and last date",()=>one(get()).year_counts["2026"]===1&&one(get()).latest_published_date==="2026-02-01");
+ return cases;
+}
+const passed=runSchoolMediaTests(schoolMediaSnapshot);
+console.log(`school-media snapshot: ${passed.length}/${passed.length} passed`);
