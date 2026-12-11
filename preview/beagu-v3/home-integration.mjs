@@ -1,7 +1,7 @@
 // DEV-0713: offline-only additive integration candidate; not mounted in the live home.
 // verifiedBlob must come from a trusted Git blob read or locally computed Git SHA-1.
-export const LIVE_SHA="57e05d10c07cacabbdb1a7b03fddeeaa2856078d";
-export const HOME_BLOB="1fdbb726509c3c084161298afa043f64548073e8";
+export const LIVE_SHA="b1b10c50bba50ac41c40a5f1f9edbad89f8c370a";
+export const HOME_BLOB="e5f2b7a2bf3cfd1ec85f2671be67e2251aba1fe8";
 const ANCHOR="</div></section>\n<style>#homeSchoolResults";
 export const ENTRY="\n<!-- DEV-0713: optional 3.0 entry; existing 2.0 search and feed remain unchanged. -->\n<div id=\"beaguV3Entry\" style=\"max-width:520px;margin:8px auto 16px;text-align:center\"><a href=\"preview/beagu-v3/index.html\" style=\"display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:8px 16px;border:1px solid currentColor;border-radius:12px;color:inherit;text-decoration:none;overflow-wrap:anywhere\">내게 맞는 배구지수</a></div>\n";
 export function buildHomeCandidate(html,verifiedBlob){
