@@ -395,6 +395,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-section-rail-v1.css?v=20261210-text4">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1">
+<link rel="stylesheet" href="styles/school-alumni-v1.css?v=759-r1">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -422,6 +423,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
     </div>
     </div><!-- /beagu-report-desktop-overview -->
+    <section id="reportSchoolAlumni" class="beagu-alumni-panel" aria-label="이 학교 출신 현직 정치인" hidden></section>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
@@ -1427,6 +1429,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-school-basics-2026-v1.js?v=13401-readable-596-public1-deciles20261211"></script>
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261209-tier">
 <script src="js/school-discovery-v1.js?v=20261210-flow2"></script>
+<script src="js/school-alumni-v1.js?v=759-r1"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2323,6 +2326,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     }
   }
   function showSchool(school,years){
+    void window.BeaguSchoolAlumni?.renderSchool($('reportSchoolAlumni'),school,state.demo);
     ++schoolSelection;
     clearHonorMembership();
     if(typeof clearReportReferenceFacts==='function')clearReportReferenceFacts();
@@ -2370,6 +2374,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
   window.addEventListener('beagu:level-state-change',()=>{registeredMbtiDetail?.clear();clearHonorMembership();});
   window.addEventListener('pagehide',()=>{registeredMbtiDetail?.clear();clearHonorMembership();state.reportSerial++;});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&state.school)void window.BeaguSchoolAlumni?.renderSchool($('reportSchoolAlumni'),state.school,state.demo);});
   function refreshReportGameAwards(){
     const s=state.school;if(!s)return;
     window.BeaguGameRankUI?.detail($('reportSchoolBasics'),{schoolId:String(s.school_id),level:state.authToken&&state.authToken===remembered()&&!document.hidden?Math.min(state.tier,state.authLevel||0):0,demo:state.demo});
