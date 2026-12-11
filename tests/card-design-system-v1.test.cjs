@@ -104,4 +104,25 @@ check(report.split('class="bi-mbti-detail-footer"').length===2,'single existing 
 check(report.includes("updateRecordedYears($('reportBasicCard'),[...new Set(historicalYears)],state.tier)"),'shared record renderer same tier');
 check(read('js/school-search-card-v1.js').includes("card.append(percentile,el('div','glory-record-years'));"),'basic card records before facts');
 check(styles.includes('.glory-context-row[hidden] {display:none!important}'),'protected row hidden guard');
+// Exercise the actual record renderer with an explicit report tier and the
+// original exact-string card tier. Invalid values never broaden visibility.
+document.createTextNode=value=>{const node=new Node();node.textContent=String(value);return node;};
+function recordFixture(tier,explicit){
+ const footer=new Node(),panel=new Node(),card={dataset:{accessLevel:tier},querySelector:q=>q==='.glory-record-years'?footer:panel};
+ footer.querySelector=()=>null;footer.replaceChildren=(...nodes)=>{footer.children=nodes;};
+ panel.dataset.publishedYears='2023,2025,2026';
+ if(explicit===undefined)S.updateRecordedYears(card,[2023,2026]);else S.updateRecordedYears(card,[2023,2026],explicit);
+ return footer;
+}
+for(const tier of ['0','02','2.0','3',undefined]){
+ const f=recordFixture(tier);
+ check(!f.dataset.knownYears.includes('2026'),'invalid or public card tier clears 2026 record '+String(tier));
+ check(find(f,'beagu-record-locked-2026')!==undefined,'invalid or public tier remains locked '+String(tier));
+}
+for(const tier of ['1','2']){
+ const f=recordFixture(tier);
+ check(find(f,'beagu-record-text').textContent.includes('2026')&&!find(f,'beagu-record-locked-2026'),'verified card record '+tier);
+}
+check(!recordFixture('2',0).dataset.knownYears.includes('2026'),'explicit public report tier overrides old card metadata');
+check(find(recordFixture(undefined,2),'beagu-record-text').textContent.includes('2026'),'explicit verified report tier');
 console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
