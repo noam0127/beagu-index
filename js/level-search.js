@@ -646,6 +646,14 @@
   // Reuse the authenticated geography endpoint; only its already-approved
   // national projection is returned. No additional raw responses or regional
   // fallback are exposed. The required region is an existing request context.
+  window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page,summary=false)=>{
+    const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
+    if(!onNational()||!session||session!==localStorage.getItem(key))throw Error('ACCESS_DENIED');
+    const generation=authGeneration,token=session,tier=viewerTier;
+    const result=await api('ranked_schools',{scope:'national',sort,direction,page,summary});
+    if(generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier||!onNational())throw Error('STALE_NATIONAL');
+    return result;
+  }});
   window.BeaguNationalBenchmarks=Object.freeze({read:async year=>{
     const nationalRoute=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
     if(!nationalRoute()||!session||session!==localStorage.getItem(key)||![2023,2024,2025,2026].includes(year)||viewerTier<(year===2026?2:1))throw Error('ACCESS_DENIED');
@@ -655,7 +663,7 @@
     if(Number(result?.year)!==year||result?.region!=='서울'||!result.items||typeof result.items!=='object'||Array.isArray(result.items))throw Error('BAD_COMPARISON_RESULT');
     const rows=[];
     for(const [id,item] of Object.entries(result.items).sort((a,b)=>a[0].localeCompare(b[0]))){
-      if(!/^Q\\d{2}$/.test(id)||!item?.national)continue;
+      if(!/^Q\d{2}$/.test(id)||!item?.national)continue;
       const n=item.national;
       if(year!==2026){
         const question=window.BeaguHistoricalOriginalQuestions?.[String(year)]?.[id];
@@ -670,7 +678,7 @@
         const add=(v,label,allowed)=>{
           if(!['ordinal_mean','time_mean','most_frequent'].includes(v?.kind)||typeof v.value!=='string'||!v.value.trim()||v.value.length>180||v.value==='기타')return;
           if(v.kind!=='time_mean'&&(!Array.isArray(allowed)||!allowed.includes(v.value)))return;
-          if(v.kind==='time_mean'&&!/^\\d{1,2}:\\d{2}$/.test(v.value))return;
+          if(v.kind==='time_mean'&&!/^\d{1,2}:\d{2}$/.test(v.value))return;
           rows.push({id,label,kind:v.kind==='most_frequent'?'최다 선택':v.kind==='time_mean'?'평균 시각':'평균에 가까운 보기',value:v.value});
         };
         if(n.kind==='grid'&&Array.isArray(n.rows)&&Array.isArray(q.rows)){
