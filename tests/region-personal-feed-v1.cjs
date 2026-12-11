@@ -65,7 +65,7 @@ check(M.analysisRows(q.profiles,q.profiles.get(C.regionKey('부산')),2).every(x
 const tiny=new Map(q.profiles),suppressed={...anchor,mean:null,meanN:null};tiny.set(anchor.id,suppressed);
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').selected===null,'missing historic score remains missing');
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').comparisons.every(x=>x.difference===null),'no subtraction from withheld value');
-check(!ui.includes('2026 평균 배구지수 백분위')&&!ui.includes('집계 준비 중'),'2026 regional scores and placeholders excluded from this release');
+check(!ui.includes('2026 평균 배구지수 백분위')&&!ui.includes('집계 준비 중')&&ui.includes('nationalNumericSummary(r)'),'2026 aggregate limited to national detail, not regional card placeholders');
 check(ui.includes("score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null"),'existing authorized historical score and ranks preserved');
 check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minmax(0,1fr)'),'one historical score spans full card');
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
@@ -109,8 +109,8 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261212-dev0760-r1'),'cache-busted UI stylesheet');
- check(page.includes('js/region-personal-feed-v1.js?v=20261212-dev0760-r1'),'matching region engagement script revision');
+ check(page.includes('styles/region-personal-feed-v1.css?v=national-sort-20261212-r4'),'cache-busted UI stylesheet');
+ check(page.includes('js/region-personal-feed-v1.js?v=national-sort-20261212-r4'),'matching region engagement script revision');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -140,7 +140,7 @@ check(!railSource.includes('renderDetail(r)')&&!railSource.includes('replaceChil
 check(ui.includes('regionFeedDetail:true')&&!ui.includes('onSelected:()=>root.requestAnimationFrame'),'detail office loading cannot schedule a late header scroll');
 check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scrollIntoView"),'legacy public ranking scroll retained, detail scroll suppressed');
 check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
-check(read('search-lv1.html').includes('js/level-search.js?v=20261210-region-detail-scroll1'),'authenticated script cache updated');
+check(read('search-lv1.html').includes('js/level-search.js?v=national-benchmarks-20261212-r2'),'authenticated script cache updated');
 console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');
 
 check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');
@@ -152,3 +152,5 @@ check(directSimilar.includes('wrap.append(card(p.region))')&&!directSimilar.incl
 for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
 check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
 console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');
+
+require('./national-detail-sort-20261212.cjs');

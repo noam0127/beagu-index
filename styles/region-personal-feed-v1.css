@@ -178,3 +178,21 @@ body.beagu-ui-page .region-feed-card .school-name>.region-engagement{position:re
 body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-height:44px;min-width:44px}
 .region-engagement .region-like-feedback{position:absolute;right:0;top:100%;z-index:5;white-space:normal;width:max-content;max-width:min(220px,75vw);padding:7px 10px;border-radius:7px;background:#253548;color:#fff;font-size:12px;line-height:1.4;box-shadow:0 2px 9px #0002}
 .region-engagement .region-like-feedback[hidden]{display:none!important}
+
+/* Unified detail sorting */
+#beaguRegionQuickAverages[hidden]{display:none!important}
+html[data-region-feed-view="detail"] .beagu-search-sort,.region-aggregate-sort{box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;margin:8px 0 14px;box-shadow:none;min-width:0}
+html[data-region-feed-view="detail"] .beagu-search-sort label,.region-aggregate-sort-title{display:block;font-size:14px;font-weight:800;color:#253047;margin-bottom:10px;letter-spacing:-.02em}
+html[data-region-feed-view="detail"] .beagu-sort-controls,.region-aggregate-sort-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+html[data-region-feed-view="detail"] .beagu-sort-controls select,.region-aggregate-sort-select{box-sizing:border-box;min-width:0;width:100%;height:48px;padding:0 12px;background:#f7f8fb;border:1px solid #dce2ee;border-radius:11px;color:#26334a;font:inherit;font-size:15px;font-weight:700}
+html[data-region-feed-view="detail"] .beagu-sort-direction,.region-aggregate-direction{box-sizing:border-box;min-height:48px;min-width:48px;padding:0 12px;border-radius:11px;border:1px solid #dce2ee;background:#fff;color:#354560;font-size:13px;font-weight:750;cursor:pointer}
+.region-aggregate-direction{color:#6942b8;border-color:#dfd4f3;background:#f7f3ff;white-space:nowrap}
+.region-aggregate-sort-select:focus-visible,.region-aggregate-direction:focus-visible,html[data-region-feed-view="detail"] .beagu-sort-controls :focus-visible{outline:2px solid #7652c5;outline-offset:2px}
+.region-aggregate-count{margin:10px 0 0;font-size:12px;color:#64748b;line-height:1.5}
+.region-aggregate-results{display:grid;gap:12px}.region-aggregate-rank-value{color:#6942b8;font-size:14px;font-variant-numeric:tabular-nums}
+.region-national-averages{display:grid;gap:8px;margin-top:6px;min-width:0}.region-national-averages h3{font-size:14px;margin:0;font-weight:750}
+@media(max-width:390px){.region-aggregate-sort{padding:12px}.region-aggregate-sort-line{gap:6px}.region-aggregate-direction{padding-inline:8px;font-size:12px}.region-aggregate-sort-select{font-size:16px}}
+
+.region-national-benchmarks{border:1px solid #e4e7ef;border-radius:12px;padding:12px;background:#fff}.region-national-benchmarks summary{font-weight:750;font-size:14px;cursor:pointer;color:#30394d;min-height:32px}.region-national-benchmark-body{display:grid;gap:8px;margin-top:8px}.region-national-benchmark-body label{font-weight:650;font-size:12px;color:#52657a}.region-national-benchmark-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}.region-national-benchmark-row{display:grid;gap:5px;border:1px solid #e4e7ef;border-radius:10px;padding:10px;min-width:0}.region-national-benchmark-row span{font-size:13px;overflow-wrap:anywhere;color:#34425c}.region-national-benchmark-row small{font-size:11px;color:#64748b}.region-national-benchmark-row strong{color:#6942b8;font-size:14px;overflow-wrap:anywhere}
+
+.region-national-summary-body{display:grid;gap:8px;min-width:0}.region-aggregate-direction:disabled{cursor:default;opacity:.75}
