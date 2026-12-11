@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.03",
-  "name": "가지런한 코트",
-  "summary": "가지런한 코트 · 학교·지역 기본카드 정렬과 좌측 4색 6px 강조 · 행정동 공시가격·학교 MBTI 병렬 · PC 추천 태그와 검색 후보창 정돈 · 기존 인증·공개 정책 유지",
-  "branch": "release/central-neat-v20003-235b517",
+  "version": "v2.00.05",
+  "name": "고요한 첫 화면",
+  "summary": "고요한 첫 화면 · PC 첫 화면 로고·검색 중심 · 추천 피드와 선택 탭 하단 이동 · 모바일 기존 배치 유지 · 4개 도움말을 YouTube 채널 링크로 교체",
+  "branch": "release/central-quiet-v20005-b1b10c5",
   "baseline": {
-    "version": "v2.00.02",
-    "sha": "57e05d10c07cacabbdb1a7b03fddeeaa2856078d"
+    "version": "v2.00.03",
+    "sha": "b1b10c50bba50ac41c40a5f1f9edbad89f8c370a"
   },
-  "scope_type": "card-search-ui",
+  "scope_type": "desktop-home-youtube",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

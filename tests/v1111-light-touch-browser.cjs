@@ -211,18 +211,19 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     assert.equal(await page.locator('html').getAttribute('data-unified-mode'),'region');
     assert.equal(await page.locator('html').getAttribute('data-unified-school-feed'),'0');
     const searchInput=page.locator('#homeSchoolSearch'),suggestions=page.locator('#beaguUnifiedSuggestions');
-    const toolbarBefore=await page.locator('#beaguUnifiedToolbar').boundingBox();
+    const toolbarBefore=await page.locator('#beaguUnifiedToolbar').evaluate(el=>el.getBoundingClientRect().top+scrollY);
     await searchInput.fill('대한민국');
     await suggestions.locator('button[data-scope=national]').waitFor({state:'visible'});
-    const formRect=await page.locator('.beagu-home-school-search').boundingBox(),menuRect=await suggestions.boundingBox(),toolbarAfter=await page.locator('#beaguUnifiedToolbar').boundingBox();
+    const formRect=await page.locator('.beagu-home-school-search').boundingBox(),menuRect=await suggestions.boundingBox(),toolbarAfter=await page.locator('#beaguUnifiedToolbar').evaluate(el=>el.getBoundingClientRect().top+scrollY);
     assert.ok(Math.abs(formRect.x-menuRect.x)<=2&&Math.abs(formRect.width-menuRect.width)<=2,'search suggestions match search width');
-    assert.ok(Math.abs(toolbarBefore.y-toolbarAfter.y)<=2,'suggestions do not shift the feed toolbar');
+    assert.ok(Math.abs(toolbarBefore-toolbarAfter)<=2,'suggestions do not shift the feed toolbar');
     assert.equal(await suggestions.locator('.unified-suggestion-name').first().textContent(),'대한민국');
     assert.equal(await suggestions.locator('.unified-suggestion-type').first().textContent(),'전국');
     await searchInput.press('ArrowDown');assert.equal(await suggestions.locator('button:focus').count(),1);
     await suggestions.locator('button:focus').press('Escape');assert.equal(await suggestions.isVisible(),false);
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
+    if(await page.evaluate(()=>innerWidth>768))await page.waitForFunction(()=>document.querySelector('.beagu-landing-hero').getBoundingClientRect().height<innerHeight&&document.getElementById('beaguUnifiedHeading').getBoundingClientRect().top<innerHeight);
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national]'));
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').count(),1);
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-card-title').textContent(),'대한민국');
@@ -264,6 +265,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.goto(origin+'/search.html');
   if(tier)await page.waitForURL(url=>url.pathname==='/search-lv1.html',{waitUntil:'domcontentloaded'});
   else await page.waitForURL(url=>url.pathname==='/search.html',{waitUntil:'domcontentloaded'});
+  const youtube=page.locator('a.light-touch-opinion.light-touch-youtube');
+  await youtube.waitFor({state:'visible'});assert.equal(await youtube.getAttribute('href'),'https://www.youtube.com/@CaribeManatee');assert.equal(await youtube.getAttribute('target'),'_blank');assert.equal(await page.locator('.light-touch-opinion-panel,details.light-touch-opinion').count(),0);
+  const youtubeRect=await youtube.boundingBox();assert.ok(youtubeRect.width>=43.5&&youtubeRect.height>=43.5,'accessible YouTube icon target');
   if(regionFeed){
    await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
    assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
