@@ -135,7 +135,29 @@ function analysisRows(profiles,anchor,lv){
 }
 // Editorial content remains distinct from protected numeric analysis.
 function cardContent(kind){return {slogan:kind==='province',analysis:kind==='province'||kind==='office'};}
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent};
+// DEV-0760: distinct target keys and bounded request/response contract.
+const engagementId=id=>{if(id===NATIONAL)return true;const p=C.regionParts(id);return !!p&&provinces.has(p.region)&&(!p.office||p.office.endsWith('교육지원청'))&&canonicalOffice(p.office)===p.office;};
+function engagementBatches(ids){
+ const result=[];let batch=[];
+ for(const id of new Set(ids.filter(engagementId))){
+  const next=[...batch,id];
+  if(batch.length&&(next.length>6||new TextEncoder().encode(JSON.stringify({action:'region_engagement_state',regionIds:next})).length>900)){result.push(batch);batch=[];}
+  batch.push(id);
+ }
+ if(batch.length)result.push(batch);return result;
+}
+function engagementRows(data,ids){
+ if(!Array.isArray(data?.regions)||typeof data.canLike!=='boolean')return [];
+ const accepted=new Map(),duplicates=new Set();
+ for(const r of data.regions){
+  if(!r||!ids.includes(r.region_id)||!engagementId(r.region_id))continue;
+  if(accepted.has(r.region_id)||duplicates.has(r.region_id)){accepted.delete(r.region_id);duplicates.add(r.region_id);continue;}
+  if(!Number.isSafeInteger(r.likes)||r.likes<0||!Number.isSafeInteger(r.views)||r.views<0||typeof r.liked!=='boolean')continue;
+  accepted.set(r.region_id,{id:r.region_id,likes:r.likes,views:r.views,liked:data.canLike&&r.liked,canLike:data.canLike});
+ }
+ return [...accepted.values()];
+}
+const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -218,6 +240,79 @@ function score(label,v,n,rank,kind,waiting){
  if(kind!=='national'){item.append(node('small','region-feed-rank','전국 순위 '+rankText(rank?.national)));if(kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(rank?.local)));}
  return item;
 }
+// Counts are confirmed by the server; do not infer totals from constituent schools.
+const engagementPending=new Map(),engagementViews=new Set(),engagementQueued=new Set();
+let engagementScheduled=false;
+function engagementNodes(id){return [...doc.querySelectorAll('[data-region-engagement-id]')].filter(n=>n.dataset.regionEngagementId===id);}
+function paintEngagement(rows){
+ for(const row of rows)for(const n of engagementNodes(row.id)){
+  const b=n.querySelector('button'),like=n.querySelector('.school-like-count'),eye=n.querySelector('.school-view-number');
+  if(!b||!like||!eye)continue;
+  const likes=Math.max(Number(n.dataset.confirmedLikes)||0,row.likes),views=Math.max(Number(n.dataset.confirmedViews)||0,row.views);
+  n.dataset.confirmedLikes=String(likes);n.dataset.confirmedViews=String(views);
+  like.textContent=likes.toLocaleString('ko-KR');eye.textContent=views.toLocaleString('ko-KR');
+  const allowed=level===2&&row.canLike,liked=allowed&&(row.liked||b.getAttribute('aria-pressed')==='true');
+  b.dataset.canLike=String(allowed);b.dataset.likeLocked=String(!allowed);b.setAttribute('aria-pressed',String(liked));b.disabled=liked||engagementPending.has(row.id);
+  b.querySelector('.school-like-glyph').textContent=liked?'♥':'♡';
+  b.title=liked?'이미 좋아요를 누른 지역':allowed?'지역 좋아요 · 한 번만 가능':'레벨 2부터 좋아요를 누를 수 있어요.';
+  b.setAttribute('aria-label',b.title+' · '+likes+'개');
+ }
+}
+async function engagementCall(action,args,ids){
+ const generation=seq,t=session(),ctl=new AbortController();
+ const deadline=root.setTimeout(()=>ctl.abort(),8000);
+ try{
+  if(typeof SUPABASE_URL!=='string')return false;
+  const response=await root.fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{method:'POST',cache:'no-store',signal:ctl.signal,headers:{'Content-Type':'application/json',...(t?{'X-Beagu-Session':t}:{})},body:JSON.stringify({action,...args})});
+  if(!response.ok)return false;
+  const result=await response.json();
+  if(generation!==seq||t!==session()||!visible()||ctl.signal.aborted)return false;
+  const rows=engagementRows(result,ids);paintEngagement(rows);return rows.length>0;
+ }catch{return false;}finally{root.clearTimeout(deadline);}
+}
+function queueEngagement(id){
+ if(!engagementId(id))return;engagementQueued.add(id);
+ if(engagementScheduled)return;engagementScheduled=true;
+ queueMicrotask(async()=>{
+  engagementScheduled=false;const ids=[...engagementQueued];engagementQueued.clear();
+  const generation=seq,t=session();
+  for(const batch of engagementBatches(ids.filter(id=>engagementNodes(id).length))){
+   if(generation!==seq||t!==session()||!visible())break;
+   await engagementCall('region_engagement_state',{regionIds:batch},batch);
+  }
+ });
+}
+function regionEngagement(r){
+ const wrap=node('div','glory-header-meta school-count-pair region-engagement');
+ wrap.dataset.regionEngagementId=r.id;
+ const heart=node('button','school-like-button');heart.type='button';heart.dataset.likeLocked='true';heart.dataset.canLike='false';heart.setAttribute('aria-pressed','false');
+ heart.title='레벨 2부터 좋아요를 누를 수 있어요.';heart.setAttribute('aria-label',r.name+' 좋아요 확인 중');
+ const glyph=node('span','school-like-glyph','♡');glyph.setAttribute('aria-hidden','true');
+ heart.append(glyph,node('strong','school-like-count','—'));
+ const view=node('span','school-view-count');view.title='지역 상세조회 · 방문자당 하루 1회';
+ view.setAttribute('aria-label','지역 상세조회 수 확인 중');
+ const eye=node('span','school-view-eye');eye.setAttribute('aria-hidden','true');view.append(eye,node('strong','school-view-number','—'));
+ const message=node('span','region-like-feedback');message.setAttribute('role','status');message.hidden=true;
+ heart.addEventListener('click',async e=>{
+  e.preventDefault();e.stopPropagation();
+  if(heart.disabled||engagementPending.has(r.id))return;
+  if(level!==2||heart.dataset.canLike!=='true'){message.textContent=level===2?'좋아요 권한을 확인해 주세요.':'레벨 2부터 좋아요를 누를 수 있어요.';message.hidden=false;return;}
+  const marker={token:session(),seq};engagementPending.set(r.id,marker);heart.disabled=true;message.hidden=true;
+  const ok=await engagementCall('region_engagement_like',{regionId:r.id},[r.id]);
+  if(engagementPending.get(r.id)===marker)engagementPending.delete(r.id);
+  if(marker.seq!==seq||marker.token!==session())return;
+  for(const n of engagementNodes(r.id)){const b=n.querySelector('button');if(b)b.disabled=b.getAttribute('aria-pressed')==='true';}
+  if(!ok){message.textContent='좋아요 조회 실패 · 다시 확인해 주세요.';message.hidden=false;}
+ });
+ wrap.append(heart,view,message);queueEngagement(r.id);return wrap;
+}
+function recordRegionDetail(r){
+ if(engagementViews.has(r.id)||!engagementId(r.id))return;
+ let visitor=root.beaguVisitor;try{if(!visitor)visitor=root.localStorage.getItem('beagu-visitor-v1');}catch{}
+ if(!C.UUID.test(String(visitor||'')))return;
+ engagementViews.add(r.id);
+ void engagementCall('region_engagement_view',{regionId:r.id,visitor},[r.id]);
+}
 function card(r,interactive=true){
  const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);
  const content=cardContent(r.kind),lower=[];
@@ -235,6 +330,7 @@ function card(r,interactive=true){
  const heading=node('div','school-name');
  if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
  else heading.append(node('h2','region-feed-detail-name',r.name));
+ heading.append(regionEngagement(r));
  a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
  // Public, reviewed descriptive observations only. The existing Lv.2 numeric
  // analysis in renderTail remains independently gated and unchanged.
@@ -381,6 +477,7 @@ function renderDetail(r){
  const back=btn('region-feed-return','‹ 학교·지역찾기로 돌아가기',goBack),basic=card(r,false),schools=section('소속 학교',0);
  schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
+ recordRegionDetail(r);
  renderDetailContent(r,schools);
 }
 function renderRoute(){
