@@ -1,5 +1,5 @@
 // Unmounted deterministic reader. No provider, protected endpoint, database or external model.
-// Public artefacts only; unsupported sources remain locked/unavailable rather than guessed.
+// Public artifacts and opt-in protected API adapter; unavailable sources fail closed.
 import {createIntelligenceGate} from './intelligence-gate.mjs';
 import {routes,publicDirectory,lookupSchools} from './core.mjs';
 import {researchCards} from './research.mjs';
@@ -8,14 +8,16 @@ import {readPublicJson} from './public-json.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
 import {createReferenceIndex} from './education-reference-ledger.mjs';
 import {VERIFIED_LINKS} from './education-reference-seed.mjs';
+import {validSchoolEvidenceQuery,schoolApiRequest,projectSchoolEvidence} from './school-evidence.mjs';
 const ready=['guide','publicDirectory','publicResearch','researchDeep','educationReferences'];
 const known=[...ready,'publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
 const years=[2023,2024,2025,2026,'change'];
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const fail=code=>({ok:false,code});
 const queryText=q=>typeof q==='string'&&q.length<=80&&q.trim().length>0&&/^[가-힣A-Za-z0-9· .()-]+$/u.test(q);
-function validQuery(q){
+function validQuery(q,schoolReady){
  if(!q||!known.includes(q.source))return false;
+ if(['schoolBasicStats','schoolExtended'].includes(q.source))return validSchoolEvidenceQuery(q)||(!schoolReady&&exact(q,['source']));
  if(q.source==='educationReferences')return exact(q,['source','topic'])&&['school-data','education-statistics','all'].includes(q.topic);
  if(q.source==='guide')return exact(q,['source','key'])&&typeof q.key==='string'&&Object.hasOwn(routes,q.key);
  if(q.source==='publicDirectory')return exact(q,['source','field','query'])&&['school','region'].includes(q.field)&&queryText(q.query);
@@ -29,9 +31,10 @@ export function createPublicArtifactReader(fetcher){
  const base='https://baeguindex.com/preview/beagu-v3/index.html';
  return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
 }
-export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
- const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:ready});
+ if(readLevelApi!==null&&typeof readLevelApi!=='function')throw Error('invalid school reader');
+ const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:readLevelApi===null?ready:[...ready,'schoolBasicStats','schoolExtended']});
  if(readReferences!==null&&typeof readReferences!=='function')throw Error('invalid reference reader');
  // Static seed is only an isolated preview fallback. A mounted server must
  // supply a strongly consistent authoritative snapshot on every request.
@@ -44,7 +47,7 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
  let active=0;
  return async function handle(request,context,signal){
   if(signal?.aborted)return fail('cancelled');
-  if(!exact(request,['mode','queries'])||!Number.isInteger(request.mode)||request.mode<0||request.mode>3||!Array.isArray(request.queries)||request.queries.length<1||request.queries.length>8||!request.queries.every(validQuery))return fail('unsupported');
+  if(!exact(request,['mode','queries'])||!Number.isInteger(request.mode)||request.mode<0||request.mode>3||!Array.isArray(request.queries)||request.queries.length<1||request.queries.length>8||!request.queries.every(q=>validQuery(q,readLevelApi!==null)))return fail('unsupported');
   const mode=request.mode,queries=JSON.parse(JSON.stringify(request.queries));
   if(active>=maxConcurrent)return fail('busy');
   active++;let started=false;
@@ -66,6 +69,10 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
         const after=await gate.recheck(lease,inner);if(!after.ok)return after;
        }
        out.push({source:q.source,...(referenceSnapshot?.index??references).find(q.topic,mode)});
+      }else if(q.source==='schoolBasicStats'||q.source==='schoolExtended'){
+       const response=await readLevelApi(context,schoolApiRequest(q),inner);
+       const after=await gate.recheck(lease,inner);if(!after.ok)return after;
+       out.push(projectSchoolEvidence(q,response));
       }else if(q.source==='publicDirectory'){
        const d=await readPublic('directory',inner);
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
