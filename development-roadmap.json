@@ -5517,6 +5517,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 247,
+      "version": "v2.00.02",
+      "name": "스스로 움직이는 코트",
+      "scope": "스스로 움직이는 코트 · 승인된 작업의 관리자 화면 즉시 실행 진단 · GitHub 인증·권한·요청 실패 구분 · 기존 MFA·정확 SHA·OIDC·권한 보호 유지",
+      "scope_type": "admin-release-dispatch",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-dispatch-v20002-235b517",
+      "baseline_sha": "235b517d02703ebef90eb5e5a5d066b4d0a03b9f",
+      "dependencies": [
+        "v2.00.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
