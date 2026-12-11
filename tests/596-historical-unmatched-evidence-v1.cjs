@@ -262,3 +262,61 @@ console.log('PASS #596 status review coverage partition; no incomplete universe,
  assert.throws(()=>auditDirectoryBoundHistoricalUnmatched(wrong,cw,directory),/UNMATCHED_HISTORICAL_ROW_MISMATCH/);
  console.log('PASS #596 remaining two real candidate identities for triage; historical office preserved, unconfirmed notice not promoted');
 }
+
+
+// 2026-12-11: combine the previously separated real documentary examples.
+// This is an 11-row regression fixture, not the full 87-row historical roster.
+// Synthetic fingerprints identify fixture inputs only, not source authentication.
+// A profile page, operating activity or advance notice is not a status instrument.
+{
+ const {auditHistoricalCodeCrosswalk}=require('../scripts/596-historical-code-crosswalk-v1.cjs');
+ const {auditDirectoryBoundHistoricalUnmatched,auditCandidateStatusCoverage}=require('../scripts/596-historical-unmatched-evidence-v1.cjs');
+ const directory=require('../data/public-compare-school-directory-v1.json');
+ const records=[
+ ['S000003503','7006149','광주교육대학교광주부설초등학교','광주광역시교육청','교육부','광주','PROFILE_PRESENT'],
+ ['S020001238','7201046','괘법초등학교','부산광역시교육청','부산광역시북부교육지원청','부산','CLOSED_ORDINANCE'],
+ ['S020001463','7171060','봉삼초등학교','부산광역시교육청','부산광역시서부교육지원청','부산','CLOSED_YEAR'],
+ ['S020001474','7171071','신선초등학교','부산광역시교육청','부산광역시서부교육지원청','부산','CLOSED_REGISTER'],
+ ['S030002096','7281111','대구세현초등학교','대구광역시교육청','대구광역시달성교육지원청','대구','PROFILE_PRESENT'],
+ ['S030002192','8862013','대구우보초등학교','대구광역시교육청','대구광역시군위교육지원청','대구','SUSPENDED_REGISTER'],
+ ['S040001633','7321061','인천삼목초등학교장봉분교장','인천광역시교육청','인천광역시남부교육지원청','인천','SUSPENDED_REGISTER'],
+ ['S050000503','7402190','효광초등학교','광주광역시교육청','광주광역시서부교육지원청','광주','ADVANCE_NOTICE'],
+ ['S110000638','8101022','부윤초등학교','충청북도교육청','충청북도음성교육지원청','충북','OPERATING_ACTIVITY'],
+ ['S140003262','8712038','의신초등학교모도분교장','전라남도교육청','전라남도진도교육지원청','전남','SUSPENDED_REGISTER'],
+ ['S100003354',null,'주문진초등학교삼덕분교장','강원특별자치도교육청','강원특별자치도강릉교육지원청','강원','NO_CURRENT_CANDIDATE']
+ ].map(([code,sid,name,historical_province,historical_office,current_region_candidate,evidence])=>({code,sid,name,historical_province,historical_office,current_region_candidate,evidence}));
+ const hashes=['a'.repeat(64),'b'.repeat(64)];
+ const historical_rows=records.map(({sid,evidence,...h})=>h);
+ const lookup_rows=records.map(r=>({historical_code:r.code,same_code_present:false,school_id:r.sid,school_name:r.sid?r.name:null,sido:r.sid?r.current_region_candidate:null,status:r.sid?'운영':null,current_profile_code:null}));
+ const cw=auditHistoricalCodeCrosswalk({historical:{year:2024,as_of:null,source_sha256:hashes[0],expected_count:records.length,rows:records.map(r=>[r.code,r.name,r.historical_province,r.historical_office])},current:{year:2026,expected_count:1,rows:[['7832070','S100004002','EXACT']]}});
+ const bound=auditDirectoryBoundHistoricalUnmatched({historical_year:2024,current_year:2026,source_sha256:hashes,expected_count:records.length,historical_rows,lookup_rows},cw,directory);
+ const byCode=new Map(records.map(r=>[r.code,r]));
+ const docs=[
+ ['S020001238','ORDINANCE','CLOSED','2026-03-01','https://www.law.go.kr/LSW/ordinInfoP.do?ordinSeq=2098419'],
+ ['S020001463','OFFICIAL_REGISTER','CLOSED',null,'https://www.data.go.kr/data/15107729/standard.do'],
+ ['S020001474','OFFICIAL_REGISTER','CLOSED',null,'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=ad01868c-0fb9-4db7-8ac0-1b55018b3675'],
+ ['S030002192','OFFICIAL_REGISTER','SUSPENDED',null,'https://www.dge.go.kr/dggwe/cm/cntnts/cntntsView.do?cntntsId=4625&mi=9359'],
+ ['S040001633','OFFICIAL_REGISTER','SUSPENDED',null,'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=43d8c5f9-91cd-4848-bd44-1d18414f652f'],
+ ['S140003262','OFFICIAL_REGISTER','SUSPENDED',null,'https://www.schoolinfo.go.kr/ei/ss/Pneiss_b01_s0.do?SHL_IDF_CD=88f1aced-0f93-40b7-afb4-afa09342be82']
+ ].map(([historical_code,kind,status,effective_on,source_url])=>{const r=byCode.get(historical_code);return {historical_code,candidate_id:r.sid,name:r.name,region:r.current_region_candidate,kind,status,effective_on,checked_on:'2026-12-11',source_url};});
+ const result=auditCandidateStatusCoverage(bound,records.map(r=>r.code),docs,'2026-12-11');
+ assert.deepEqual(result.summary.coverage_partition,{no_candidate:1,multiple_candidates:0,unique_candidate_reviewed:6,unique_candidate_unreviewed:4});
+ assert.equal(result.summary.unique_candidate_count,10);
+ assert.equal(result.summary.dated_ordinance_review,1);
+ assert.equal(result.summary.undated_or_unconfirmed_review,5);
+ assert.equal(result.summary.all_unique_candidates_reviewed,false);
+ for(const r of records){
+  const x=result.lookup(r.code);
+  assert.equal(bound.lookup(r.code).historical.historical_office,r.historical_office);
+  assert.equal(x.historical_school_preserved,true);
+  for(const k of ['identity_verified','closure_verified','comparison_enabled'])assert.equal(x[k],false);
+  if(['PROFILE_PRESENT','OPERATING_ACTIVITY','ADVANCE_NOTICE','NO_CURRENT_CANDIDATE'].includes(r.evidence))assert.equal(x.review,null);
+ }
+ assert.equal(result.lookup('S020001238').review.documented_effective_on,'2026-03-01');
+ assert.equal(result.lookup('S020001463').review.documented_effective_on,null);
+ assert.equal(result.lookup('S100003354').category,'no_candidate');
+ assert.equal(result.summary.production_ready,false);
+ assert.equal(result.summary.source_authenticated,false);
+ assert.equal(cw.lookupCurrentSchoolId('7832070').disclosure_code,'S100004002');
+ console.log('PASS #596 combined historical documentary fixture: 6 status reviews, 4 non-status observations, 1 no current candidate; no publication');
+}
