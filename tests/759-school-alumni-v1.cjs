@@ -25,3 +25,9 @@ assert.ok(read("politician-profile.html").includes('id="politicianProfile"'));
 assert.ok(read("js/politician-profile-v1.js").includes('get("person_id")'));
 assert.equal(a.todayKst(Date.parse("2026-12-11T15:00:00Z")),"2026-12-12");
 console.log("DEV-0759 pure projection and detail-only static integration PASS");
+
+// Current draft records must resolve both directions, even when multiple distinct people share a school.
+const all=a.project(data,date);assert.equal(all.length,data.records.length);
+for(const r of all){assert.equal(a.byPerson(all,r.person_id).school_id,r.school_id);assert.ok(a.bySchool(all,r.school_id).some(x=>x.person_id===r.person_id));assert.ok(a.personHref(r.person_id));assert.ok(a.schoolHref(r.school_id));}
+const other={...fixture,person_id:"test-distinct-person",name:"테스트"};assert.equal(a.bySchool(a.project({...initial,records:[fixture,other]},date),fixture.school_id).length,2);
+assert.ok(read("js/school-alumni-v1.js").includes("if(!current())return;"));
