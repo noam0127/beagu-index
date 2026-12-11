@@ -57,6 +57,22 @@ begin
   insert into beagu_code_guard_v1.credentials(credential_id,visitor_id)
     values('76600000-0000-4000-8000-000000000004',v);
   if (select count(*) from beagu_code_guard_v1.credentials where visitor_id=v) <> 2 then raise exception 'visitor preservation failed'; end if;
+  -- Separate replacement credential remains associated with the same visitor.
+  c := '76600000-0000-4000-8000-000000000004';
+  insert into beagu_code_guard_v1.devices(credential_id,device_id,secret_digest,first_seen,last_seen)
+    values(c,d,s,clock_timestamp()-interval '31 days',clock_timestamp());
+  r := beagu_code_guard_v1.record_attempt(c,1,d,wrong);
+  if r->>'new24h' is distinct from '1' or r->>'device' is distinct from 'candidate' then raise exception 'expired candidate retention %',r; end if;
+  if beagu_code_guard_v1.check_binding(c,1,d,wrong) then raise exception 'replacement candidate auto-trusted'; end if;
+  update beagu_code_guard_v1.credentials set state='manual_hold' where credential_id=c;
+  r := beagu_code_guard_v1.record_attempt(c,1,d,wrong);
+  if r->>'ok' is distinct from 'false' then raise exception 'manual hold bypass'; end if;
+  begin
+    insert into beagu_code_guard_v1.credentials(credential_id,visitor_id)
+      values('76600000-0000-4000-8000-000000000005',v);
+    raise exception 'duplicate live credential allowed';
+  exception when unique_violation then null;
+  end;
   raise notice 'DEV-0766 storage fixture PASS';
 end $$;
 rollback;
