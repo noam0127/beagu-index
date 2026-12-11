@@ -8,6 +8,10 @@
   const identityEndpoint = SUPABASE_URL + '/functions/v1/beagu-challenge-identity';
   const levelSessionKey = 'beagu-level-session-v1';
   let imageUrl = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
+  // An earlier identity/certificate request must never populate a new session.
+  let accessEpoch = 0, activeSession = '';
+  const readSession = () => { try { return sessionStorage.getItem(levelSessionKey) || ''; } catch (_) { return ''; } };
+  const isCurrent = (epoch, token) => accessGranted && epoch === accessEpoch && !!token && token === activeSession && token === readSession();
   const deadline = (promise, ms, message) => {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => {
@@ -16,7 +20,8 @@
   };
 
   async function prepare() {
-    if (!accessGranted || busy) return;
+    const epoch = accessEpoch, token = activeSession;
+    if (!isCurrent(epoch, token) || busy) return;
     busy = true;
     capture.disabled = true;
     retry.hidden = true;
@@ -26,19 +31,17 @@
       if (participant === null || personalCode === null) {
         status.textContent = '참여 순번과 고유번호를 확인하고 있습니다.';
         identityCode.textContent = '고유번호 확인 중';
-        let sessionToken = '';
-        try { sessionToken = sessionStorage.getItem(levelSessionKey) || ''; } catch (_) {}
-        if (!sessionToken) throw new Error('레벨1 인증이 필요합니다. 다시 인증해 주세요.');
+        const sessionToken = token;
         const response = await deadline(fetch(identityEndpoint, {
           method: 'POST', cache: 'no-store',
           headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': sessionToken },
           body: JSON.stringify({ action: 'issue', visitor: window.beaguVisitor })
         }), 15000, '연결이 지연되고 있습니다. 다시 시도해주세요.');
-        if (!accessGranted) return;
+        if (!isCurrent(epoch, token)) return;
         if (response.status === 401 || response.status === 403) throw new Error('레벨1 인증이 만료되었습니다. 다시 인증해 주세요.');
         if (!response.ok) throw new Error('고유번호 발급에 실패했습니다. 다시 시도해주세요.');
         const data = await response.json();
-        if (!accessGranted) return;
+        if (!isCurrent(epoch, token)) return;
         const n = Number(data.participantNo);
         const code = data.identityCode;
         if (!Number.isSafeInteger(n) || n < 1 ||
@@ -57,10 +60,11 @@
         }));
         if (window.BeaguChallengeProgress) await window.BeaguChallengeProgress.refresh();
       }
-      if (!accessGranted) return;
+      if (!isCurrent(epoch, token)) return;
       status.textContent = '인증 이미지를 준비하고 있습니다.';
       if (typeof html2canvas !== 'function') throw new Error('이미지 기능을 불러오지 못했습니다. 페이지를 새로고침해주세요.');
       if (document.fonts) await deadline(document.fonts.ready, 10000, '글꼴 로딩이 지연되고 있습니다. 다시 시도해주세요.');
+      if (!isCurrent(epoch, token)) return;
       // Strictly capture only public information. Never serialize the whole page.
       const root=byId('certificate');
       if(!root || root.querySelector('#identityCode,#challengeReferralLink,#challengeReferralPanel,#challengeIdentityPanel,[data-referral-secret]') ||
@@ -69,14 +73,16 @@
       const canvas = await deadline(html2canvas(root, {
         scale: 2, backgroundColor: '#ffffff', logging: false
       }), 20000, '이미지 생성이 지연되고 있습니다. 다시 시도해주세요.');
+      if (!isCurrent(epoch, token)) return;
       const blob = await deadline(new Promise(resolve => canvas.toBlob(resolve, 'image/png')), 10000, '이미지 변환에 실패했습니다. 다시 시도해주세요.');
       if (!blob) throw new Error('이미지를 생성하지 못했습니다. 다시 시도해주세요.');
-      if (!accessGranted) return;
+      if (!isCurrent(epoch, token)) return;
       if (imageUrl) URL.revokeObjectURL(imageUrl);
       imageUrl = URL.createObjectURL(blob);
       capture.disabled = false;
       status.textContent = '';
     } catch (error) {
+      if (!isCurrent(epoch, token)) return;
       if (participant === null) participantNo.textContent = '순번 조회 실패';
       if (personalCode === null) {
         identityCode.textContent = '고유번호 발급 실패';
@@ -87,17 +93,19 @@
         : error.message || '처리하지 못했습니다. 다시 시도해주세요.';
       retry.hidden = false;
     } finally {
-      busy = false;
-      retry.disabled = false;
-      if(certificateRefreshPending && accessGranted){
-        certificateRefreshPending=false;
-        void prepare();
+      if (isCurrent(epoch, token)) {
+        busy = false;
+        retry.disabled = false;
+        if(certificateRefreshPending){
+          certificateRefreshPending=false;
+          void prepare();
+        }
       }
     }
   }
 
   capture.addEventListener('click', () => {
-    if (!accessGranted || !imageUrl) return;
+    if (!isCurrent(accessEpoch, activeSession) || !imageUrl) return;
     try {
       const link = document.createElement('a');
       link.href = imageUrl;
@@ -113,15 +121,18 @@
   });
 
   copyIdentityCode.addEventListener('click', async () => {
-    if (!accessGranted || !personalCode || byId('challengeIdentityPanel')?.dataset.referralState !== 'earned') return;
+    const epoch = accessEpoch, token = activeSession;
+    if (!isCurrent(epoch, token) || !personalCode || byId('challengeIdentityPanel')?.dataset.referralState !== 'earned') return;
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('UNAVAILABLE');
       await navigator.clipboard.writeText(personalCode);
+      if (!isCurrent(epoch, token)) return;
       const confirmedLv2 = byId('challengeIdentityPanel')?.dataset.referralState === 'earned';
       identityCopyFeedback.textContent = confirmedLv2
         ? 'Lv2 참여코드를 복사했습니다. 개인적으로 보관해 주세요.'
         : '고유번호를 복사했습니다. 개인적으로 보관해 주세요.';
     } catch (_) {
+      if (!isCurrent(epoch, token)) return;
       identityCopyFeedback.textContent = '복사가 지원되지 않습니다. 번호를 길게 눌러 직접 복사해 주세요.';
     }
   });
@@ -131,7 +142,10 @@
   window.addEventListener('pagehide', event => {
     if (!event.persisted && imageUrl) URL.revokeObjectURL(imageUrl);
   });
-  window.addEventListener('beagu:challenge-access-revoked', () => {
+  function clearAccess() {
+    ++accessEpoch;
+    activeSession = '';
+    busy = false;
     accessGranted = false;
     certificateRefreshPending=false;
     participant = null;
@@ -145,14 +159,22 @@
     participantNo.textContent = '순번 확인 중';
     status.textContent = '';
     retry.hidden = true;
-  });
+    retry.disabled = false;
+  }
+  window.addEventListener('beagu:challenge-access-revoked', clearAccess);
   window.addEventListener('beagu:referral-status-changed', () => {
-    if(!accessGranted)return;
+    if(!isCurrent(accessEpoch, activeSession))return;
     if(busy){certificateRefreshPending=true;return;}
     void prepare();
   });
   window.addEventListener('beagu:challenge-access-granted', () => {
-    accessGranted = true;
+    const token = readSession();
+    if (!token) { clearAccess(); return; }
+    if (!accessGranted || activeSession !== token) {
+      clearAccess();
+      activeSession = token;
+      accessGranted = true;
+    }
     void prepare();
   });
 })();
