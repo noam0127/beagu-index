@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {validateAccountInput,REGIONS} from './lv3-account-validation.mjs';
+const valid={mode:'signup',username:'demo_teacher',password:'demo-password-123',confirm:'demo-password-123',region:'부산'};
+assert.equal(REGIONS.length,18);
+assert.deepEqual(validateAccountInput(valid),{ok:true});
+for (const username of ['a','UPPER','a b c','abc<script>','a'.repeat(25)])assert.equal(validateAccountInput({...valid,username}).ok,false);
+for (const password of ['short','가'.repeat(43),''])assert.equal(validateAccountInput({...valid,password,confirm:password}).ok,false);
+assert.equal(validateAccountInput({...valid,confirm:'different'}).ok,false);
+assert.equal(validateAccountInput({...valid,region:'학교명'}).ok,false);
+assert.equal(validateAccountInput({...valid,mode:'login',region:'',confirm:''}).ok,true);
+assert.equal(validateAccountInput({...valid,mode:'unknown'}).ok,false);
+assert.equal(validateAccountInput().ok,false);
+console.log('Lv3 draft input validation: all checks passed');
