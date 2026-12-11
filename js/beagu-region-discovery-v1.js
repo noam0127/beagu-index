@@ -69,25 +69,8 @@ function mount(){
  const pct=v=>v===null?'자료 없음':fmt(v*100,'%');
  const button=(label,fn)=>{const e=make('button','beagu-region-discovery-button',label);e.type='button';e.addEventListener('click',fn);return e;};
  let token=0,last='',model=null,active=null,mode='schools',target=null;
- function updateQuick(r,state='ready'){
-  const motto=doc.getElementById('beaguEducationMotto');
-  if(motto&&!motto.hidden) motto.insertAdjacentElement('afterend',quick);
-  else panel.insertBefore(quick,sort);
-  if(!province.value||panel.hidden){quick.hidden=true;quick.replaceChildren();return;}
-  const selectedLabel=r?.label||(office.value?office.selectedOptions[0]?.textContent:province.selectedOptions[0]?.textContent)||province.value;
-  const title=make('p','beagu-region-quick-heading',selectedLabel+' · 학교 평균');
-  if(!r){
-   const message=state==='loading'?'공개 학교 기본정보를 확인하고 있어요.':state==='unsupported'?'이 선택 범위의 학교 평균은 제공되지 않아요.':'확인 가능한 평균 자료가 없어요.';
-   quick.replaceChildren(title,make('p','beagu-region-quick-note',message));quick.hidden=false;return;
-  }
-  const grid=make('div','beagu-region-quick-grid');
-  for(const [label,value] of [['학교당 평균 학생 수',r.meanStudents],['학교당 평균 교원 수',r.meanTeachers]]){
-   const item=make('div','beagu-region-quick-item');
-   item.append(make('span','',label),make('strong','',fmt(value,'명')));grid.append(item);
-  }
-  const note=make('p','beagu-region-quick-note','학교 '+fmt(r.count,'개교')+' · 학생수 확인 '+fmt(r.n,'개교')+' · 교원수 확인 '+fmt(r.teacherN,'개교')+' · 2026 학교알리미 기반 공개 명부, 확인 자료만 학교별 동일 가중 평균 ('+(model?.asOf||'집계일 미확인')+')');
-  quick.replaceChildren(title,grid,note);quick.hidden=false;
- }
+ // Averages belong in the detail card, not above sorting.
+ function updateQuick(){quick.hidden=true;quick.replaceChildren();}
  function openRegion(r){
   if(!Array.from(province.options).some(o=>o.value===r.province))return;
   province.value=r.province;
@@ -149,7 +132,8 @@ function mount(){
   if(panel.hidden||!province.value){token++;last='';host.hidden=true;updateQuick(null);return;}
   if(!force&&last===current&&(metricsOnly||!host.hidden))return;
   last=current;const seq=++token;host.hidden=metricsOnly;mode='schools';target=null;active=null;
-  updateQuick(null,'loading');
+  updateQuick();
+  if(metricsOnly)return;
   host.replaceChildren(make('p','beagu-region-discovery-note','지역 기본정보 확인 중…'));
   if(!provinces.has(province.value)||(office.value&&!office.value.endsWith('교육지원청'))){
    updateQuick(null,'unsupported');
