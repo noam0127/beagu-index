@@ -19,7 +19,8 @@ export function planSurveyCredit(ctx){
  // A verified membership owner is a server-resolved pseudonymous principal, never the raw participation code.
  const owner=ctx.verifiedOwner===true&&typeof ctx.ownerId==='string'&&/^[A-Za-z0-9_-]{16,128}$/.test(ctx.ownerId);
  if(ctx.hasExistingCode!==true&&ctx.hasExistingCode!==false)return blocked('held','code_state_unverified');
- if(!ctx.requiredComplete&&!ctx.hasExistingCode)return blocked('incomplete','required_incomplete','continue');
+ // requiredComplete is cumulative verified core completion for this survey year; an old code cannot bypass it.
+ if(!ctx.requiredComplete)return blocked('incomplete','required_incomplete','continue');
  if(!owner)return blocked('held','member_identity_unverified','hold');
  const ids=[...new Set(ctx.validQuestionIds)].filter(id=>eligible.has(id)&&!credited.has(id)).sort();
  return {state:'accepted',reason:null,submissionAction:'eligible',codeAction:ctx.hasExistingCode?'reuse':ctx.requiredComplete?'request_existing_issuer':'none',
