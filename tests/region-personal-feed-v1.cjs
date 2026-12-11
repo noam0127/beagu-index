@@ -152,3 +152,6 @@ check(directSimilar.includes('wrap.append(card(p.region))')&&!directSimilar.incl
 for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
 check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
 console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');
+
+// DEV-0777: execute cumulative participation medal tests with regional model checks.
+require('./region-honor-v1.test.cjs');
