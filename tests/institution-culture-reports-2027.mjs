@@ -886,3 +886,16 @@ for(const level of ["school","office","province","ministry","national"]){
  assert.throws(()=>html(copy),/OFFICIAL_SNAPSHOT_(SCOPE|COVERAGE)_INVALID/);
  assert.equal(html(JSON.parse(JSON.stringify(r))),html(r));
 }
+
+// Official disclosure correction checks: an unreviewed snapshot must not masquerade as current.
+for(const r of built.reports){
+ const school=r.level==="school";const a=school?r.improvementPlan.structureEvidence.snapshotScope:r.bottomUpActionSummary.structureCoverage.snapshotScope;
+ if(school){assert.equal(a.latestPublicVersion,null);assert.equal(a.correctionCheckedAt,null);assert.equal(a.correctionReviewStatus,r.region==="재외한국학교"?"local-rule-review":"unverified-latest-public-version");}
+ else {assert.equal(a.correctionVerifiedSchools,0);assert.equal(a.actualCorrectionPendingSchools,null);}
+}
+for(const level of ["school","office","province","ministry","national"]){
+ const original=built.reports.find(x=>x.level===level);const copy=JSON.parse(JSON.stringify(original));
+ if(level==="school")copy.improvementPlan.structureEvidence.snapshotScope.latestPublicVersion="unverified-test";
+ else copy.bottomUpActionSummary.structureCoverage.snapshotScope.actualCorrectionPendingSchools=0;
+ assert.throws(()=>html(copy),/OFFICIAL_SNAPSHOT_(SCOPE|COVERAGE)_INVALID/);
+}
