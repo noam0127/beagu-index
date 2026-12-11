@@ -66,6 +66,19 @@ export function createIntelligenceGate({authorize,verifyLevel3=async()=>null,clo
    return {ok:true};
   }catch{return reject(signal?.aborted?'cancelled':'unavailable')}
  }
+ // Shared quota is a trusted server callback; never expose the subject or lease.
+ // An attempted reservation cannot be retried, even on an ambiguous outcome.
+ async function reserve(lease,reserveQuota,signal){
+  const state=leases.get(lease);
+  if(!state||state.reservationStarted||typeof reserveQuota!=='function')return fail('unavailable');
+  state.reservationStarted=true;
+  const before=await recheck(lease,signal);if(!before.ok)return before;
+  try{
+   const accepted=await reserveQuota({subject:state.base.subject,units:1},signal);
+   const after=await recheck(lease,signal);if(!after.ok)return after;
+   return accepted===true?{ok:true}:fail(accepted===false?'rate_limited':'unavailable');
+  }catch{return fail(signal?.aborted?'cancelled':'unavailable')}
+ }
  function finish(lease){return leases.delete(lease)}
- return Object.freeze({begin,recheck,finish});
+ return Object.freeze({begin,recheck,reserve,finish});
 }

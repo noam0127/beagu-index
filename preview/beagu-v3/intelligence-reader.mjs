@@ -1,0 +1,71 @@
+// Unmounted deterministic reader. No provider, protected endpoint, database or external model.
+// Public artefacts only; unsupported sources remain locked/unavailable rather than guessed.
+import {createIntelligenceGate} from './intelligence-gate.mjs';
+import {routes,publicDirectory,lookupSchools} from './core.mjs';
+import {researchCards} from './research.mjs';
+import {DirectoryFreshnessError} from './directory-handoff.mjs';
+import {readPublicJson} from './public-json.mjs';
+import {withDeadline} from './chat-lifecycle.mjs';
+const ready=['guide','publicDirectory','publicResearch','researchDeep'];
+const known=[...ready,'publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
+const years=[2023,2024,2025,2026,'change'];
+const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
+const fail=code=>({ok:false,code});
+const queryText=q=>typeof q==='string'&&q.length<=80&&q.trim().length>0&&/^[가-힣A-Za-z0-9· .()-]+$/u.test(q);
+function validQuery(q){
+ if(!q||!known.includes(q.source))return false;
+ if(q.source==='guide')return exact(q,['source','key'])&&typeof q.key==='string'&&Object.hasOwn(routes,q.key);
+ if(q.source==='publicDirectory')return exact(q,['source','field','query'])&&['school','region'].includes(q.field)&&queryText(q.query);
+ if(q.source==='publicResearch')return exact(q,['source','year'])&&years.includes(q.year);
+ if(q.source==='researchDeep')return exact(q,['source','years'])&&Array.isArray(q.years)&&q.years.length>=2&&q.years.length<=4&&new Set(q.years).size===q.years.length&&q.years.every(y=>years.includes(y));
+ // No reader exists for these sources yet. Do not accept arbitrary query data.
+ return exact(q,['source']);
+}
+export function createPublicArtifactReader(fetcher){
+ if(typeof fetcher!=='function')throw Error('invalid public fetcher');
+ const base='https://baeguindex.com/preview/beagu-v3/index.html';
+ return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
+}
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+ if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
+ const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:ready});
+ let active=0;
+ return async function handle(request,context,signal){
+  if(signal?.aborted)return fail('cancelled');
+  if(!exact(request,['mode','queries'])||!Number.isInteger(request.mode)||request.mode<0||request.mode>3||!Array.isArray(request.queries)||request.queries.length<1||request.queries.length>8||!request.queries.every(validQuery))return fail('unsupported');
+  const mode=request.mode,queries=JSON.parse(JSON.stringify(request.queries));
+  if(active>=maxConcurrent)return fail('busy');
+  active++;let started=false;
+  try{
+   return await withDeadline(signal??new AbortController().signal,async inner=>{
+    started=true;let lease;
+    try{
+     const begun=await gate.begin({mode,sources:queries.map(q=>q.source)},context,inner);
+     if(!begun.ok)return begun;lease=begun.lease;
+     const quota=await gate.reserve(lease,reserveQuota,inner);if(!quota.ok)return quota;
+     const out=[];let research=null;
+     for(const q of queries){
+      const before=await gate.recheck(lease,inner);if(!before.ok)return before;
+      if(q.source==='guide'){
+       const route=routes[q.key];out.push({source:'guide',title:route.title,href:route.href,scope:'existing_public_route'});
+      }else if(q.source==='publicDirectory'){
+       const d=await readPublic('directory',inner);
+       const after=await gate.recheck(lease,inner);if(!after.ok)return after;
+       const rows=publicDirectory(d),found=lookupSchools(rows,q.query,q.field);
+       out.push({source:q.source,asOf:d.generated_at,provenance:'public.schools',directoryCount:rows.length,total:found.total,items:found.items,scope:'공개 학교 명부·교육지원청 기준. 조사 표본·추천 순위 아님.'});
+      }else if(q.source==='publicResearch'||q.source==='researchDeep'){
+       if(research===null)research=await readPublic('research',inner);
+       const after=await gate.recheck(lease,inner);if(!after.ok)return after;
+       const selected=q.source==='publicResearch'?[q.year]:q.years;
+       out.push({source:q.source,provenance:'public_teacher_research_stories_v1',groups:selected.map(year=>({year,...researchCards(research,year)})),scope:'공개 연구 참조. 연도 간 동등성·인과·대표성을 새로 확정하지 않음.'});
+      }else return fail('source_unavailable');
+     }
+     const final=await gate.recheck(lease,inner);if(!final.ok)return final;
+     return {ok:true,mode,depth:begun.plan.depth,results:out};
+    }catch(e){return fail(inner.aborted?'cancelled':e instanceof DirectoryFreshnessError&&e.code==='stale'?'source_stale':'unavailable')}
+    finally{if(lease)gate.finish(lease);active--}
+   },deadlineMs);
+  }catch(e){return fail(signal?.aborted?'cancelled':e?.message==='timeout'?'timeout':'unavailable')}
+  finally{if(!started)active--}
+ };
+}
