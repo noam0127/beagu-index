@@ -1692,6 +1692,34 @@ export function buildAdminTimeUsePlan(){
  days30:"당사자와 업무 범주·보호 시간·자발적 측정 방식을 합의하고 기초선을 확인.",days90:"중복 행정을 줄인 뒤 수업 준비·학생 지원과 휴식에 대한 선택을 보장하고 신규 보고 업무를 점검.",days365:"시간 사용과 체감 부담·부담 전가를 함께 비교하고 새로운 업무가 시간을 다시 점유하는지 숙의."};
 }
 
+// Task review is a proposal, not a permission to discontinue mandatory work.
+adminReviewSources.AWM5={label:"England Department for Education — Prioritise change using impact graphs",url:"https://improve-workload-and-wellbeing-for-school-staff.education.gov.uk/workload-reduction-toolkit/identify-workload-issues/prioritise-change-using-impact-graphs/",version:"게시·갱신일 미제공 / 2026-12-11 공식 HTML 확인",method:"교직원 협의에서 업무부담과 교수학습에 대한 기여를 구분하여 개선 우선순위를 검토하는 도구. 조사 표본·분자·분모·효과크기 해당 없음.",limit:"잉글랜드 실천 지침을 참고한 자체 제안. 교육적 기여가 낮다고 법정·안전·권리보호 업무를 폐지할 수 있다는 의미가 아니며 한국 학교의 효과 실측 아님."};
+adminReviewSources.AWM6={label:"England Department for Education — Reducing teacher workload: Data Management Review Group report",url:"https://www.gov.uk/government/publications/reducing-teacher-workload-data-management-review-group-report",version:"2016-03-26 발행 / 2026-12-11 공식 HTML 소개 확인",method:"독립 검토그룹 보고서의 공식 소개: 자료 수집 목적의 명확화와 효율적 절차 원칙. 첨부 원문은 이번 검토에 미사용; 표본·분자·분모 미제공.",limit:"소개 페이지에 확인된 원칙만 적용하며 국내 법적 의무·학교별 효과 근거 아님."};
+// A recommendation is not a decision. Unknown authority or safeguards never yields a stop candidate.
+export function screenAdminTaskReview(x){
+ const out=(status,reason)=>({status,reason,actualDecision:null,actualEffect:null});
+ if(!x||x.approval!=="public-approved"||x.withdrawn!==false||x.publicationSafe!==true||x.independentReview!==true||typeof x.sourceRef!=="string"||!x.sourceRef.trim()||typeof x.sourceVersion!=="string"||!x.sourceVersion.trim())return out("withheld","unverified-evidence");
+ if(!["mandatory","optional","unknown"].includes(x.obligation)||!["protected","ordinary","unknown"].includes(x.safeguard))return out("withheld","invalid-classification");
+ if(x.safeguard==="protected"||x.obligation==="mandatory")return out("preserve-duty-review-process","protected-or-required");
+ if(x.obligation==="unknown"||x.safeguard==="unknown"||x.authorityVerified!==true||x.affectedRolesConsulted!==true||x.dissentProtected!==true||x.serviceContinuityVerified!==true||x.transferRiskReviewed!==true)return out("withheld","authority-or-safeguards-unverified");
+ if(!["high","low"].includes(x.burden)||!["high","low"].includes(x.educationalContribution)||!["high","low"].includes(x.otherPublicValue))return out("withheld","incomplete-value-assessment");
+ if(x.educationalContribution==="high"||x.otherPublicValue==="high")return out(x.burden==="high"?"simplification-review":"retain-review","public-value");
+ return out("discontinuation-review-candidate","low-assessed-value");
+}
+export function buildAdminTaskReview(s){
+ const overseas=s.region==="재외한국학교",sourceRefs=["E","AWM5","AWM6","AWM4",...(overseas?[]:["AW1"])];
+ return {schema:"beagu.admin-task-review.v1",schoolCode:s.id,status:"proposal-unmeasured",sourceRefs,actualReview:screenAdminTaskReview(null),actualDecisions:null,actualImplemented:null,
+ fields:["고유 업무코드 및 요청기관","업무 목적·근거·권한 및 필수 여부","학생 안전·권리 및 서비스 연속성","교직원 부담·교육적 기여·기타 공익","대안·타 직종 부담·이견","권한 있는 결정 주체·결정 이유·재검토 경로","이행 확인·재평가 결과"],
+ rule:"신규·반복 업무의 목적과 수집 자료의 실제 사용처를 확인하고 교직원과 부담·교육적 기여·그 밖의 공익을 숙의합니다. 법정 업무·긴급 보호·학생과 보호자의 권리 관련 업무는 유지하고 절차 개선만 검토합니다. 근거·권한·보호 기준이 미확인되면 보류합니다. 선택 업무는 유지·간소화·폐지 검토 후보를 제시할 수 있으나 실제 변경은 권한 있는 주체의 결정과 서비스 연속성 확인이 필요합니다. 이견·불참을 불이익 없이 보호하고 회의·폐지 건수 목표를 강제하지 않습니다. "+(overseas?"현지 법령과 운영주체 권한을 별도 확인합니다.":"교육청 등 외부기관 요청 업무는 학교 단독 폐지 권한을 가정하지 않습니다."),
+ metrics:[
+ {id:"AW-TASK-REASON",numerator:"검토기한이 도래한 업무 중 결정 이유와 재검토 경로를 안전하게 안내한 고유 업무 수",denominator:"같은 기간 검토기한이 도래한 전체 고유 업무 수",method:"미결·보류 업무도 분모에 포함하고 답변 사유를 확인. 기한 변경 기록 보존."},
+ {id:"AW-TASK-FOLLOWUP",numerator:"이행 확인 기한까지 실제 변경 여부와 균형 지표를 확인한 고유 승인 개선 업무 수",denominator:"같은 기간 이행 확인 기한이 도래한 고유 승인 개선 업무 수",method:"업무 이관과 중복 보고는 동일 업무코드로 대조. 변경 없음과 효과 없음도 보존하며 폐지 건수 목표 금지."}
+ ].map(m=>({...m,unit:"비율",sourceRefs,observedNumerator:null,observedDenominator:null,observedValue:null})),
+ days30:"교직원 대표와 기존 업무 기록에서 목적·근거·요청기관·부담을 확인하고 반복 신규 업무의 우선 검토 대상을 합의.",
+ days90:"유지·간소화·폐지 검토 후보와 권한 있는 결정 주체를 구분하고 이유·이견·재검토 경로를 안내.",
+ days365:"이행 및 업무시간·서비스 품질·타 직종 부담을 확인하고 외부기관 중복 요청과 미해결 사유를 상향 전달."};
+}
+
 export function buildAdminWorkPlan(s){
  const overseas=s.region==="재외한국학교",local=Object.hasOwn(adminRegionalSourceIds,s.region)?adminRegionalSourceIds[s.region]:null;
  const metrics=[
@@ -1703,11 +1731,11 @@ export function buildAdminWorkPlan(s){
  {id:"AW-DELAY",questionRefs:["Q11","Q15"],numerator:"합의 또는 법정 처리기한까지 완료하지 못한 고유 업무 수(미완료 포함)",denominator:"같은 관측기간에 처리기한이 도래한 전체 고유 업무 수",unit:"비율",method:"기한 변경·취소는 근거를 별도 보존하고 기한을 사후 변경하여 지연을 숨기지 않음. 긴급·법정 기한 우선."},
  {id:"AW-CAPACITY",questionRefs:["Q11","Q15"],numerator:"지원기관에서 해당 업무 범위에 실제 투입한 시간(인수인계·재작업 포함)",denominator:"같은 기간·범위에서 협의로 확보된 지원업무 가능 시간",unit:"시간/시간",method:"지원기관이 제공 가능한 시간과 잔여 업무를 자발적으로 확인. 초과 투입은 가능하며 임의 상한·인력 적정성 판정 금지. 학교는 지원기관의 기관코드·기준월·전체 지원업무 범위를 확인하고 기관 전체 투입시간과 가용시간을 학교별로 반복 합산하지 않음. 기관 총계는 학교별 배정량 또는 수혜량이 아님."}
  ].map(x=>({...x,measureType:["AW-Q15-NET","AW-Q15-PERCEPTION"].includes(x.id)?"outcome":x.id==="AW-Q11-TRANSFER"?"process":"balancing",observedNumerator:null,observedDenominator:null,observedValue:null,baseline:null,followup:null,sourceRefs:["E","AWM1",...(x.id==="AW-Q15-PERCEPTION"?["AWM2"]:[]),...(overseas?[]:["AW1"]),...(local?[local]:[])]}));
- return {schema:"beagu.admin-work-plan.v1",schoolCode:s.id,region:s.region,status:overseas?"local-review":local?"regional-policy-reference":"national-policy-reference",burdenReview:buildAdminBurdenReview(),timeUse:buildAdminTimeUsePlan(),sourceRefs:["E","AWM1","AWM2","AWM3","AWM4",...(overseas?[]:["AW1"]),...(local?[local]:[]),...(local==="AW4"?adminSeoulResourceRefs:[]),...(local==="AW2"?adminBusanResourceRefs:[])],regionalSourceId:local,actualHoursSaved:null,actualTransfers:null,actualCost:null,capacityAudit:auditSharedSupportCapacity([],null),metrics,decisionRule:{status:"proposed-unmeasured",measuredDecision:null,rule:"교원 업무시간이 감소해도 직종별 부담·재작업·기한 지연·지원기관 가용시간 지표 중 악화 또는 결측이 있으면 개선 성공으로 단정하지 않고 당사자 협의로 원인을 확인합니다. 법정·긴급 업무 보호와 개인정보 보호를 우선하며 일률적 수치 목표를 강제하지 않습니다."},owner:overseas?"학교장·현지 운영주체·교직원 대표":"학교장·교직원 대표·행정 담당·관할 지원기관",days30:"업무분장 협의에서 반복 공문, 중복 보고, 증빙 취합 등 실제 업무 종류와 처리시간을 비식별 확인.",days90:"권한·책임과 담당자 동의, 서비스 연속성 및 타 직종 부담을 확인하고 폐지·간소화·공동처리·이관 시범안을 협의.",days365:"동일 업무 범위의 전후 시간, 인수인계·재작업, 타 직종 부담과 서비스 지연을 점검하고 미해결 사유를 상위기관에 전달."};
+ return {schema:"beagu.admin-work-plan.v1",schoolCode:s.id,region:s.region,status:overseas?"local-review":local?"regional-policy-reference":"national-policy-reference",burdenReview:buildAdminBurdenReview(),timeUse:buildAdminTimeUsePlan(),taskReview:buildAdminTaskReview(s),sourceRefs:["E","AWM1","AWM2","AWM3","AWM4","AWM5","AWM6",...(overseas?[]:["AW1"]),...(local?[local]:[]),...(local==="AW4"?adminSeoulResourceRefs:[]),...(local==="AW2"?adminBusanResourceRefs:[])],regionalSourceId:local,actualHoursSaved:null,actualTransfers:null,actualCost:null,capacityAudit:auditSharedSupportCapacity([],null),metrics,decisionRule:{status:"proposed-unmeasured",measuredDecision:null,rule:"교원 업무시간이 감소해도 직종별 부담·재작업·기한 지연·지원기관 가용시간 지표 중 악화 또는 결측이 있으면 개선 성공으로 단정하지 않고 당사자 협의로 원인을 확인합니다. 법정·긴급 업무 보호와 개인정보 보호를 우선하며 일률적 수치 목표를 강제하지 않습니다."},owner:overseas?"학교장·현지 운영주체·교직원 대표":"학교장·교직원 대표·행정 담당·관할 지원기관",days30:"업무분장 협의에서 반복 공문, 중복 보고, 증빙 취합 등 실제 업무 종류와 처리시간을 비식별 확인.",days90:"권한·책임과 담당자 동의, 서비스 연속성 및 타 직종 부담을 확인하고 폐지·간소화·공동처리·이관 시범안을 협의.",days365:"동일 업무 범위의 전후 시간, 인수인계·재작업, 타 직종 부담과 서비스 지연을 점검하고 미해결 사유를 상위기관에 전달."};
 }
 export function adminSchoolEntries(p){
  const refs=p.sourceRefs;
- const policyRefs=refs.filter(id=>!["AWM1","AWM2","AWM3","AWM4"].includes(id));
+ const policyRefs=refs.filter(id=>!["AWM1","AWM2","AWM3","AWM4","AWM5","AWM6"].includes(id));
  const base=p.status==="local-review"?"재외학교는 국내 교육부 업무이관 정책을 적용한다고 가정하지 않고 현지 운영주체의 지원 범위를 먼저 확인합니다.":adminWorkSources.AW1.description+" 방향의 교육부 발표안을 참고합니다. "+adminWorkSources.AW1.version+". "+adminWorkSources.AW1.limit;
  const local=p.regionalSourceId?adminWorkSources[p.regionalSourceId]:null;
  return [{kind:p.status==="local-review"?"withheld":"official-policy-reference",sourceRefs:policyRefs,text:base+(local?" 지역 참고: "+local.label+" — "+local.description+". "+local.version+". "+local.limit:p.status==="local-review"?"":" 해당 지역의 구체적 실행사업 원문은 별도 확인합니다.")+(p.regionalSourceId==="AW4"?adminSeoulSchoolContext:"")+(p.regionalSourceId==="AW2"?adminBusanSchoolContext:"")},
@@ -1715,18 +1743,22 @@ export function adminSchoolEntries(p){
  {kind:"proposal",sourceRefs:["E","AWM1"],text:"측정 설계: IHI의 결과·과정·균형 지표 틀을 학교에 응용한 제안입니다. "+p.decisionRule.rule+" 측정 대상 직종과 지원기관이 지표 및 해석에 함께 참여하도록 제안합니다."},
  {kind:"proposal",sourceRefs:p.burdenReview.sourceRefs,text:"시간과 체감 부담의 독립 평가 — OECD TALIS의 학교급 구분 및 자기보고 국제 비교에서 두 지표의 변화 방향이 다를 수 있음을 참고합니다. "+p.burdenReview.comparability+" "+p.burdenReview.rule+" 추가 확인: "+p.burdenReview.balancing.join(" · ")+". 실제 전후 관측값·분자·분모 미제공."},
  {kind:"proposal",sourceRefs:p.timeUse.sourceRefs,text:"교육활동 시간과 선택권 환류 제안 — "+p.timeUse.rule+" 30일: "+p.timeUse.days30+" 90일: "+p.timeUse.days90+" 365일: "+p.timeUse.days365+" 실제 관측값 미제공."},
+ {kind:"proposal",sourceRefs:p.taskReview.sourceRefs,text:"신규·반복 업무 숙의 결정대장 제안 — "+p.taskReview.rule+" 검토 항목: "+p.taskReview.fields.join(" · ")+". 30일: "+p.taskReview.days30+" 90일: "+p.taskReview.days90+" 365일: "+p.taskReview.days365+" 실제 결정·이행·효과 미제공."},
+ ...p.taskReview.metrics.map(m=>({kind:"proposal",sourceRefs:m.sourceRefs,text:m.id+" 측정 제안: "+m.numerator+" / "+m.denominator+" ("+m.unit+"). "+m.method+" 실제 분자·분모·값 미제공. 분모 0·결측·소수 또는 식별 위험 시 공개 보류."})),
  ...p.timeUse.metrics.map(m=>({kind:"proposal",sourceRefs:m.sourceRefs,text:m.id+" 측정 제안: "+m.numerator+" / "+m.denominator+" ("+m.unit+"). "+m.method+" 실제 분자·분모·값 미제공. 분모 0·결측·소수 또는 식별 위험 시 공개 보류."})),
  ...p.metrics.map(m=>({kind:"proposal",sourceRefs:m.sourceRefs,text:m.id+" ("+({outcome:"결과",process:"과정",balancing:"균형"}[m.measureType])+") 측정 제안: "+m.numerator+" / "+m.denominator+" ("+m.unit+"). "+m.method+" 기초선·후속 관측값 미제공. 분모 0·결측·소수 또는 식별 위험 시 공개 보류."}))];
 }
 export function adminUpperEntries(a){
  const c=a.adminWorkCoverage,n=a.schools,keys=["regional","nationalOnly","overseas"];
- if(!c||!Number.isSafeInteger(n)||n<0||keys.some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||keys.reduce((t,k)=>t+c[k],0)!==n||!c.regionalBySource||Object.keys(c.regionalBySource).some(k=>!Object.values(adminRegionalSourceIds).includes(k)||!Number.isSafeInteger(c.regionalBySource[k])||c.regionalBySource[k]<=0)||Object.values(c.regionalBySource).reduce((a,b)=>a+b,0)!==c.regional||["actualHoursSaved","actualTransfers","actualCost","actualEducationMinutes","actualChoiceRespect"].some(k=>c[k]!==null)||c.timeUsePlanSchools!==n)throw Error("ADMIN_WORK_COVERAGE_INVALID");
+ if(!c||!Number.isSafeInteger(n)||n<0||keys.some(k=>!Number.isSafeInteger(c[k])||c[k]<0)||keys.reduce((t,k)=>t+c[k],0)!==n||!c.regionalBySource||Object.keys(c.regionalBySource).some(k=>!Object.values(adminRegionalSourceIds).includes(k)||!Number.isSafeInteger(c.regionalBySource[k])||c.regionalBySource[k]<=0)||Object.values(c.regionalBySource).reduce((a,b)=>a+b,0)!==c.regional||["actualHoursSaved","actualTransfers","actualCost","actualEducationMinutes","actualChoiceRespect"].some(k=>c[k]!==null)||c.timeUsePlanSchools!==n||c.taskReviewPlanSchools!==n||c.actualTaskDecisions!==null)throw Error("ADMIN_WORK_COVERAGE_INVALID");
  const refs=["D","A","E",...(c.regional+c.nationalOnly?["AW1"]:[]),...Object.keys(c.regionalBySource),...(c.regionalBySource.AW4?adminSeoulResourceRefs:[]),...(c.regionalBySource.AW2?adminBusanResourceRefs:[])],f=x=>x.toLocaleString("ko-KR");
  return [{kind:"derived-proposal-count",sourceRefs:refs,text:"고유 하위 학교 "+f(n)+"개교: 지역 공식 정책 참고 연결 "+f(c.regional)+"개교, 국내 교육부 발표안만 연결 "+f(c.nationalOnly)+"개교, 재외 현지 별도 확인 "+f(c.overseas)+"개교. 지역별 학교코드 중복 없이 집계한 근거 연결 범위이며 실제 업무 부담·지원 수요·절감 실적은 아닙니다."},
  {kind:"proposal",sourceRefs:refs,text:"지원청은 하위 학교가 확인한 중복 업무와 이관 장애를 검토하고, 교육청은 추가 업무 유입 및 직종 간 부담 전가를 점검하여 인력·예산을 조정합니다. 교육부·국가는 독립적 평가로 교육활동 시간 확보와 서비스 품질을 함께 확인합니다. 학교 간 실측값 없이 절감시간이나 금액을 합산하지 않습니다."+(c.regionalBySource.AW4?adminSeoulUpperContext:"")+(c.regionalBySource.AW2?adminBusanUpperContext:"")},
  {kind:"proposal",sourceRefs:["E","AWM1"],text:"균형 평가: 하위 학교의 업무시간 감소와 함께 재작업률·처리기한 지연률·지원기관 투입시간 대비 가용시간을 확인합니다. 지원기관의 전체 업무 투입·가용시간은 검증된 고유 기관코드와 동일 기준월·업무 범위에서 각각 한 번만 계산합니다. 기관 총계의 중복·불일치, 범위 누락, 공개 철회 또는 분모 미확인 시 산출을 보류합니다. 학교별 자료가 결측이거나 직종별 부담이 악화된 경우 효과 판정을 보류합니다. 학교 수는 실제 수혜 또는 효과가 아닙니다."},
  {kind:"derived-proposal-count",sourceRefs:["D","A","E","AWM2","AWM3","AWM4"],text:"고유 하위 학교 "+f(n)+"개교 중 교육활동 시간과 선택권 환류 측정계획 연결 "+f(c.timeUsePlanSchools)+"개교. 계획 연결 범위이며 실제 절감·교육활동 증가·선택권 보장 학교 수가 아닙니다."},
  {kind:"proposal",sourceRefs:["E","AWM2","AWM3","AWM4"],text:"지원청은 학교의 확보 시간이 신규 행정업무로 다시 채워지는지 확인하고 교육청은 반복 보고 및 추가 요구를 검토합니다. 교육부·국가는 교원-주당 교육활동·총 업무·근무시간 밖 업무의 변화를 분리해 독립 평가합니다. 학교별 비교 가능성과 고유 관측 범위 검증 전 시간 합산·평균의 평균·인과 추정은 보류합니다. "+buildAdminTimeUsePlan().rule+" 실제 분자·분모·값 미제공."},
+ {kind:"derived-proposal-count",sourceRefs:["D","A","E","AWM5","AWM6"],text:"고유 하위 학교 "+f(n)+"개교 중 업무 숙의 결정대장 제안 연결 "+f(c.taskReviewPlanSchools)+"개교. 계획 연결 수이며 업무 폐지·결정·실제 이행 학교 수가 아닙니다."},
+ {kind:"proposal",sourceRefs:["E","AWM5","AWM6","AWM4"],text:"지원청은 동일 요청기관·업무 범위·자료 사용 목적을 대조해 하위 학교의 중복 보고와 미해결 이견을 검토합니다. 교육청은 권한 내 요청의 유지·간소화·폐지 검토 결과와 이유를 회신하고 교육부·국가는 제도 개선 및 독립 평가에 활용합니다. 법정·안전·권리 업무의 중단 금지, 국내외 관할 별도 확인, 학교별 업무 수의 단순 합산 금지. 실제 결정·이행·효과 미제공."},
  {kind:"proposal",sourceRefs:["E","AWM1","AWM2","AWM3"],text:"하위 학교의 시간·체감 부담 독립 평가 제안을 상향 연결합니다. "+buildAdminBurdenReview().rule+" 학교별 비교 가능성 및 모든 영향받는 직종의 확인이 선행되어야 하며 미확인 학교를 성공이나 실패로 분류하지 않습니다. 실제 효과·수혜·분자·분모 미제공."}];
 }
 export function assertAdminWorkPresentation(r){
@@ -1805,7 +1837,7 @@ export function assertDeliberationCoveragePresentation(report){
 }
 
 export function aggregateSchoolActionPlans(xs,planIndex){
- const adminWorkCoverage={regional:0,nationalOnly:0,overseas:0,regionalBySource:{},actualHoursSaved:null,actualTransfers:null,actualCost:null,timeUsePlanSchools:0,actualEducationMinutes:null,actualChoiceRespect:null};
+ const adminWorkCoverage={regional:0,nationalOnly:0,overseas:0,regionalBySource:{},actualHoursSaved:null,actualTransfers:null,actualCost:null,timeUsePlanSchools:0,actualEducationMinutes:null,actualChoiceRespect:null,taskReviewPlanSchools:0,actualTaskDecisions:null};
  const officialProtectionCoverage={linkedSchools:0,unlinkedSchools:0,overseasSchools:0,sourceIds:[],schoolsBySource:{},eligibleSchools:null,actualRequests:null,actualSupport:null,actualCost:null};
  const seen=new Set(),byTask=new Map(),byQuestion=new Map();const protectedSupportCoverage={smallStaff:0,verifyStaff:0,general:0,overseas:0,actualNeed:null,actualService:null};const deliberationCoverage={linkedSchools:0,followupPlanSchools:0,participationEvaluationPlanSchools:0,pilotPlanSchools:0,cognitiveReviewPlanSchools:0,measuredSchools:null,verifiedNeeds:null,verifiedEffects:null,actualCaseCount:null,actualImplementationCount:null,pilotMeasuredSchools:null,cognitiveValidatedSchools:null,adoptedSchools:null,implementationVerifiedSchools:null};const rationaleCoverage={linkedSchools:0,domesticReferences:0,overseasReviewPending:0,verifiedEffects:null,legalViolationCount:null};let recordUnconfirmed=0,recentUnconfirmed=0,questionEvidenceUnavailable=0;const structureCoverage={ratioAvailable:0,ratioUnavailable:0,compositionAvailable:0,compositionSuppressed:0,compositionMissing:0};const fiscalCoverage={referenceSchools:0,unlinkedSchools:0,overseasSchools:0,schoolAllocationVerified:0,regionalKeys:[],pendingReferenceSchools:0,pendingRegionalKeys:[]};const readinessCoverage={legacyKnown:0,legacyUnconfirmed:0,approvedYears:[2023,2024,2025].map(year=>({year,schools:0})),smallStaffCheck:0,generalCheck:0,staffingUnavailable:0,overseasContext:0};
  for(const s of xs){
@@ -1813,7 +1845,7 @@ export function aggregateSchoolActionPlans(xs,planIndex){
   const plan=planIndex.get(s.id);
   if(!plan||plan.schoolCode!==s.id)throw Error("MISSING_CHILD_ACTION_PLAN");
   assertPublicSchoolQuestions(plan);
-  const aw=buildAdminWorkPlan(s);if(JSON.stringify(plan.adminWorkPlan)!==JSON.stringify(aw))throw Error('ADMIN_WORK_CHILD_INVALID');adminWorkCoverage.timeUsePlanSchools++;adminWorkCoverage[aw.status==='local-review'?'overseas':aw.regionalSourceId?'regional':'nationalOnly']++;if(aw.regionalSourceId)adminWorkCoverage.regionalBySource[aw.regionalSourceId]=(adminWorkCoverage.regionalBySource[aw.regionalSourceId]??0)+1;
+  const aw=buildAdminWorkPlan(s);if(JSON.stringify(plan.adminWorkPlan)!==JSON.stringify(aw))throw Error('ADMIN_WORK_CHILD_INVALID');adminWorkCoverage.timeUsePlanSchools++;adminWorkCoverage.taskReviewPlanSchools++;adminWorkCoverage[aw.status==='local-review'?'overseas':aw.regionalSourceId?'regional':'nationalOnly']++;if(aw.regionalSourceId)adminWorkCoverage.regionalBySource[aw.regionalSourceId]=(adminWorkCoverage.regionalBySource[aw.regionalSourceId]??0)+1;
   const route=buildOfficialProtectionRoute(s);if(JSON.stringify(plan.officialProtectionRoute)!==JSON.stringify(route))throw Error("OFFICIAL_PROTECTION_CHILD_INVALID");
   officialProtectionCoverage[route.status==="official-information-linked"?"linkedSchools":route.status==="overseas-local-review"?"overseasSchools":"unlinkedSchools"]++;if(route.reference){const id=route.reference.id;if(!officialProtectionCoverage.sourceIds.includes(id))officialProtectionCoverage.sourceIds.push(id);officialProtectionCoverage.schoolsBySource[id]=(officialProtectionCoverage.schoolsBySource[id]??0)+1;}
   assertProtectedSupportPlan(plan.protectedSupport,s.id,s.region,s.teachers,plan.protectedSupport?.peerKind);
