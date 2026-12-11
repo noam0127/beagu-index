@@ -56,4 +56,24 @@ for(const viewerTier of [1,2]){
 const lv0=S.percentiles({...base,viewerTier:0});
 check(!walk(lv0).some(n=>n.textContent.includes('91.4%')||n.style.width==='91.37%'||n.attrs['aria-valuenow']==='91.37'),'Lv0 no unauthorized 2026 value');
 check(!lv0.dataset.publishedYears.includes('2026'),'Lv0 no published 2026 marker');
+// Phase 2: preserve the unique live renderer hosts; only re-parent the overview.
+const report=read('school-report.html'),styles=read('styles/beagu-card-edge-v1.css');
+const heroStart=report.indexOf('<section class="school-hero" id="reportSchoolBasics"');
+const navStart=report.indexOf('<nav class="beagu-detail-jumps" id="reportDetailJumps"');
+check(heroStart>=0&&navStart>heroStart,'report identity/nav exists');
+const hero=report.slice(heroStart,navStart);
+for(const id of ['reportBasicCard','reportSchoolFacts','reportPublicBasics2026','reportReferenceFacts','schoolName','reportSchoolLikes','reportSchoolViews','reportGameRow','schoolAddress']){
+ check(report.split('id="'+id+'"').length===2,'unique live host '+id);
+ check(hero.includes('id="'+id+'"'),'host belongs to expanded hero '+id);
+}
+check(hero.indexOf('id="schoolName"')<hero.indexOf('id="reportBasicCard"'),'identity before score');
+check(hero.indexOf('id="reportBasicCard"')<hero.indexOf('id="reportPublicBasics2026"'),'score before basics');
+check(hero.indexOf('id="reportPublicBasics2026"')<hero.indexOf('id="reportReferenceFacts"'),'public before reference facts');
+check(/id="reportReferenceFacts"[^>]* hidden/.test(hero),'reference initial hidden gate');
+check(hero.indexOf('id="reportReferenceFacts"')<hero.indexOf('id="schoolAddress"'),'address after facts');
+check(styles.includes('data-card-layout="expanded"')&&styles.includes('not([data-report-panel="basics"])'),'existing selected panel preserved');
+check(styles.includes('display:contents!important; position:static!important'),'tall wrapper not sticky');
+check(styles.includes('position:sticky!important; top:env(safe-area-inset-top,0px)!important'),'mobile rail sticky');
+check(report.includes('if(!stillCurrent())return;')&&report.includes('reportReferenceEpoch++'),'existing protected response/clear guards');
+check(report.includes('beagu:participation-logged-out\',clearReportReferenceFacts)'),'reference clears on logout');
 console.log('DEV-0775 PASS '+passed+' assertions (synthetic fixtures, not browser/CI)');
