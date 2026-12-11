@@ -4,6 +4,10 @@ const $=id=>document.getElementById(id);
 const sections={report:$('culture-list-original'),study:$('culture-list-reading')};
 if(!sections.report||!sections.study)return;
 const more={report:$('culture-more-original'),study:$('culture-more-reading')};
+const search=$('culture-search'),kindButtons=[...document.querySelectorAll('[data-culture-kind]')];
+let selectedKind='all';
+const normalizeQuery=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
+const matchesQuery=(item,q)=>normalizeQuery([item.title,item.teaser,item.publisher,item.type,item.posted_at].filter(Boolean).join(' ')).includes(normalizeQuery(q));
 const detail=$('culture-detail'),grid=$('culture-grid'),toolbar=$('culture-toolbar'),hero=document.querySelector('.culture-hero'),sort=$('culture-sort'),status=$('culture-live-status');
 const canonical='https://baeguindex.com/culture-reports.html';
 const lounge='https://indischool.com/';
@@ -111,15 +115,19 @@ function sorted(items,kind){
 }
 function render(){
  for(const kind of ['report','study']){
-  const list=sections[kind],items=sorted(state[kind],kind),num=state.shown[kind];
+  const list=sections[kind],items=sorted(state[kind].filter(item=>matchesQuery(item,search?.value)),kind),num=state.shown[kind];
+  const column=list.closest('.culture-column');if(column)column.hidden=selectedKind!=='all'&&selectedKind!==kind;
   list.replaceChildren(...items.slice(0,num).map(renderItem));
-  if(!items.length)list.append(el('p','소개할 글을 불러오지 못했습니다.','culture-state'));
+  if(!items.length)list.append(el('p',search?.value.trim()?'검색 결과가 없습니다. 다른 검색어로 찾아보세요.':'소개할 글을 불러오지 못했습니다.','culture-state'));
+  const head=list.previousElementSibling;if(head){let total=head.querySelector('.culture-result-count');if(!total){total=el('p',undefined,'culture-result-count');head.append(total);}total.textContent='리포트 '+items.length+'편';}
   more[kind].hidden=items.length<=num;
   more[kind].textContent=kind==='report'?'자체발행 글 더 읽기':'국내외 연구 더 읽기';
  }
 }
 for(const kind of ['report','study'])more[kind].addEventListener('click',()=>{state.shown[kind]+=5;render();});
 sort?.addEventListener('change',()=>{state.shown.report=5;state.shown.study=5;render();});
+search?.addEventListener('input',()=>{state.shown.report=5;state.shown.study=5;render();});
+for(const b of kindButtons)b.addEventListener('click',()=>{selectedKind=b.dataset.cultureKind;for(const x of kindButtons)x.setAttribute('aria-pressed',String(x===b));grid.classList.toggle('culture-one-column',selectedKind!=='all');render();});
 const sameOrigin=raw=>{try{const u=new URL(raw);return u.origin===new URL(canonical).origin;}catch{return false;}};
 function inline(parent,text){
  // A deliberately small, text-only markdown parser. Published text is never passed to innerHTML.
@@ -250,10 +258,11 @@ async function cmsRender(route){
  if(route.kind==='detail'){
   const data=await cmsRead('report',{issue:route.issue});
   const doc=cmsNormalize(data?.item,route.issue,true),a=cmsShell(doc.title);
-  const meta=el('p','발행 '+publicDate(doc.posted_at),'culture-meta');
+  const back=link('← 발행 기록으로 돌아가기','culture-reports.html?archive=1','culture-back');a.prepend(back);
+  const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+doc.issue+'편'),el('span','발행 '+publicDate(doc.posted_at)));
   const body=el('div',undefined,'culture-article-body');markdown(body,doc.body);
   const sources=el('section',undefined,'culture-source');append(sources,el('h2','자료와 해석의 한계'),el('p','자료: '+doc.source),el('p','해석 안내: '+doc.limitations));
-  append(a,meta,body,sources,link('발행 기록','culture-reports.html?archive=1','culture-back'));
+  append(a,meta,body,sources);
   cmsSetCanonical('?issue='+doc.issue);
   const item={id:cmsKey(doc.issue),issue:doc.issue,title:doc.title,kind:'cms'};
   detailActions(a,item);await cmsMetrics([doc]);updateDetailMetrics(item);
@@ -263,15 +272,40 @@ async function cmsRender(route){
  const data=await cmsRead('reports',{page:route.page});
  if(!Array.isArray(data?.items)||data.items.length>30)throw Error('invalid_public_report');
  const rows=data.items.filter(r=>Number.isSafeInteger(r?.issue)&&r.issue>=31).map(r=>cmsNormalize(r,null,false));
- const a=cmsShell('교직문화 리포트 발행 기록'),list=el('ul');
- const counters=[];
- for(const row of rows){const li=el('li'),counter=el('small',' · 조회 — · 하트 —');append(li,link(row.title,'culture-reports.html?issue='+row.issue),el('span',' · '+publicDate(row.posted_at)),counter);list.append(li);counters.push([row,counter]);}
- append(a,el('p','공개 검증을 마치고 발행한 글입니다. 일반 메뉴에는 표시하지 않습니다.'),list);
- if(!rows.length)a.append(el('p','현재 이 페이지에 발행된 글이 없습니다.'));
- if(route.page>0)a.append(link('이전 페이지','culture-reports.html?archive=1&page='+(route.page-1),'culture-back'));
- if(data.items.length===30&&route.page<1000)a.append(link('다음 페이지','culture-reports.html?archive=1&page='+(route.page+1),'culture-back'));
+ const a=cmsShell('교직문화 리포트 발행 기록');a.classList.add('culture-archive');
+ a.prepend(link('← 교직문화 리포트','culture-reports.html','culture-back'));
+ const lead=el('p','학교의 하루를, 함께 읽는 연구로.','culture-tagline');
+ const controls=el('div',undefined,'culture-archive-controls');
+ const label=el('label',undefined,'culture-search-label'),field=el('input');field.type='search';field.placeholder='이 페이지의 리포트 제목 검색';field.setAttribute('aria-label','현재 페이지 리포트 제목 검색');field.autocomplete='off';label.append(field);
+ const orderLabel=el('label','정렬','culture-sort-label'),order=el('select');order.setAttribute('aria-label','현재 페이지 정렬');
+ for(const [value,title] of [['published','최신순'],['views','조회순'],['hearts','하트순']]){const option=el('option',title);option.value=value;if(value!=='published')option.disabled=true;order.append(option);}orderLabel.append(order);
+ append(controls,label,orderLabel);
+ const result=el('p',undefined,'culture-result-count');result.setAttribute('role','status');
+ const list=el('div',undefined,'culture-archive-list');
+ function paintArchive(){
+  const filtered=rows.filter(row=>matchesQuery(row,field.value)).slice();
+  filtered.sort((a,b)=>{if(state.available&&order.value!=='published'){const k=order.value;const d=state.counts[cmsKey(b.issue)][k]-state.counts[cmsKey(a.issue)][k];if(d)return d;}return b.posted_at.localeCompare(a.posted_at)||b.issue-a.issue;});
+  result.textContent=''+(route.page+1)+'페이지 · '+filtered.length+'편 (현재 페이지 '+rows.length+'편)';
+  list.replaceChildren();
+  for(const row of filtered){
+   const item={id:cmsKey(row.issue)},card=el('article',undefined,'culture-archive-item');
+   const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+row.issue+'편'),el('span',publicDate(row.posted_at)));
+   const title=el('h2');title.append(link(row.title,'culture-reports.html?issue='+row.issue,'culture-item-title'));
+   const foot=el('div',undefined,'culture-archive-foot'),counts=el('div',undefined,'culture-engagement');append(counts,el('span','조회 '+countText(item,'views')),el('span','♡ '+countText(item,'hearts')));
+   append(foot,counts,link('리포트 읽기 →','culture-reports.html?issue='+row.issue,'culture-read-link'));
+   append(card,meta,title,foot);list.append(card);
+  }
+  if(!filtered.length)list.append(el('p',field.value.trim()?'이 페이지에 일치하는 글이 없습니다.':'현재 이 페이지에 발행된 글이 없습니다.','culture-state'));
+ }
+ field.addEventListener('input',paintArchive);order.addEventListener('change',paintArchive);
+ append(a,lead,el('p','공개 검증을 마치고 발행한 글입니다. 검색과 정렬은 현재 페이지에 적용됩니다.','culture-archive-note'),controls,result,list);
+ const nav=el('nav',undefined,'culture-pagination');nav.setAttribute('aria-label','발행 기록 페이지');
+ if(route.page>0)nav.append(link('← 이전 페이지','culture-reports.html?archive=1&page='+(route.page-1),'culture-page-link'));
+ nav.append(el('span',String(route.page+1)+' 페이지','culture-page-current'));
+ if(data.items.length===30&&route.page<1000)nav.append(link('다음 페이지 →','culture-reports.html?archive=1&page='+(route.page+1),'culture-page-link'));
+ a.append(nav);paintArchive();
  cmsSetCanonical('?archive=1'+(route.page?'&page='+route.page:''));
- await cmsMetrics(rows);for(const [row,counter] of counters){const item={id:cmsKey(row.issue)};counter.textContent=' · 조회 '+countText(item,'views')+' · 하트 '+countText(item,'hearts');}
+ await cmsMetrics(rows);if(state.available)for(const option of order.options)option.disabled=false;paintArchive();
 }
 function cmsError(error){
  const missing=error?.message==='not_found';
