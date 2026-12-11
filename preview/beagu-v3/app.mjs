@@ -1,4 +1,4 @@
-import {routes,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed,createInterests,interestTopic} from "./core.mjs";
+import {routes,navigationGroups,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed,createInterests,interestTopic} from "./core.mjs";
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
@@ -9,7 +9,20 @@ const conversation=$("conversation"),question=$("question"),send=$("send");
 const interests=createInterests();
 const chatScope=createChatScope();
 let pending=false,directoryCache=null,directoryAt=0;
-function routeLink(key){const r=routes[key];const a=el("a",r.title);a.href=r.href;return a}
+function routeLink(key,label){
+ if(!Object.hasOwn(routes,key))throw Error("unknown route");
+ const r=routes[key],a=el("a",label??r.title);a.href=r.href;
+ if(key==="community"){a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label",a.textContent+" (외부 사이트, 새 탭)")}
+ return a
+}
+function renderNavigation(){
+ $("existingNav").replaceChildren(...navigationGroups.map(group=>{
+  const section=el("section");section.append(el("h3",group.title));
+  const links=el("div",undefined,"existing-nav-links");
+  for(const key of group.keys)links.append(routeLink(key));
+  section.append(links);return section;
+ }));
+}
 function append(role,text){const n=el("div",undefined,"message "+role);n.append(el("p",text));conversation.append(n);n.scrollIntoView({block:"nearest"});return n}
 function removeOffers(){conversation.querySelectorAll("[data-interest-offer]").forEach(n=>n.remove())}
 function renderFeed(){
@@ -21,7 +34,7 @@ function renderFeed(){
    const b=el("button",label);b.type="button";b.disabled=!state.enabled;b.setAttribute("aria-pressed",String(state.selected.includes(id)));b.onclick=()=>{interests.toggle(id);renderFeed();$("topics").querySelectorAll("button")[Object.keys(topics).indexOf(id)]?.focus()};return b
  }));
  $("feed").replaceChildren(...pickFeed(state.selected).map(item=>{
-  const a=el("a",item.title,"feed-item");a.href=routes[item.id].href;a.append(el("small",item.note));return a
+  const a=routeLink(item.id,item.title);a.className="feed-item";a.append(el("small",item.note));return a
  }));
 }
 function offerInterest(intent){
@@ -134,7 +147,7 @@ async function ask(raw){
   finally{if(chatScope.finish(ticket))busy(false)}
  }else{
    const node=append("assistant",intent.text);
-   if(intent.kind==="route")node.append(routeLink(intent.key));else node.append(routeLink("home"));
+   if(intent.kind==="route")node.append(routeLink(intent.key));else if(intent.kind==="menu")for(const key of intent.keys)node.append(routeLink(key));else node.append(routeLink("home"));
  }
 }
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();void ask(question.value)});
@@ -151,3 +164,4 @@ $("interestConsent").addEventListener("change",()=>{interests.setConsent($("inte
 $("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
 $("interestSettings").onclick=()=>{showTab("browse");$("interestConsent").focus()};
 renderFeed();
+renderNavigation();
