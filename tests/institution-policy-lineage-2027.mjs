@@ -1,0 +1,31 @@
+import {auditPolicyLineage,buildPolicyLineagePlan} from "../scripts/build-institution-reports.mjs";
+function checks(){
+ let n=0;const check=(v,label)=>{if(!v)throw Error(label);n++};
+ const safe={approval:"public-approved",withdrawn:false,publicationSafe:true,independentReview:true};
+ const p={...safe,issuerCode:"A",policyCode:"P",decisionVersion:"V1",scopeCode:"S",sourceRef:"DOC1",sourceVersion:"V1",effectiveDate:"2025-01-01",state:"active",identityVerified:true};
+ const q={...p,decisionVersion:"V2",effectiveDate:"2026-01-01",sourceRef:"DOC2"};
+ const key=x=>JSON.stringify([x.issuerCode,x.policyCode,x.decisionVersion]);
+ const edge=(a,b,kind="revision")=>({...safe,from:key(a),to:key(b),kind,sourceRef:"LINK",sourceVersion:"V1",effectiveDate:b.effectiveDate,authorityVerified:true,scopeReviewed:true,explicitOfficialLink:true});
+ const run=(a=p,b=q,e=edge(a,b))=>auditPolicyLineage(a,b,e);
+ check(run().status==="documented-change-only","revision");
+ check(run().verifiedSuccessor===null&&run().actualImplementation===null,"no implementation inference");
+ check(run(p,{...q,identityVerified:false}).status==="withheld","document locator not policy ID");
+ check(run(p,q,{...edge(p,q),explicitOfficialLink:false}).status==="withheld","title not linkage");
+ check(run(p,q,{...edge(p,q),withdrawn:true}).status==="withheld","withdrawal");
+ check(run(p,{...q,withdrawn:true}).status==="withheld","withdrawn revision");
+ check(run(p,{...q,effectiveDate:"2026-02-30"}).status==="withheld","invalid calendar");
+ check(run(q,p).status==="withheld","reverse chronology");
+ check(run(p,p).status==="withheld","self edge");
+ check(run(p,q,{...edge(p,q),to:"WRONG"}).status==="withheld","edge mismatch");
+ check(run(p,{...q,scopeCode:"S2"}).status==="withheld","scope change");
+ const s={...q,scopeCode:"S2"};check(run(p,s,{...edge(p,s),scopeChangeDocumented:true}).status==="documented-change-only","documented scope change");
+ const t={...q,issuerCode:"B"};check(run(p,t).status==="withheld","issuer not alias");
+ check(run(p,t,edge(p,t,"transfer")).status==="withheld","transfer authority missing");
+ check(run(p,t,{...edge(p,t,"transfer"),transferAuthorityVerified:true}).status==="documented-change-only","documented transfer");
+ const r={...q,state:"retired"};check(run(p,r,edge(p,r,"retirement")).status==="documented-change-only","retirement");
+ check(run(p,r).status==="withheld","wrong state");
+ check(buildPolicyLineagePlan("경기").sourceRefs.includes("AWM11"),"local evidence");
+ check(!buildPolicyLineagePlan("재외한국학교").sourceRefs.includes("AWM11"),"overseas boundary");
+ return n;
+}
+console.log("policy lineage: "+checks()+" cases passed");
