@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {CONTENT,enabled,isEntity,plan,reconcile}=require('../js/beagu-mixed-home-feed-v1.js');
+const {CONTENT,TOPICS,enabled,topicView,isEntity,plan,reconcile}=require('../js/beagu-mixed-home-feed-v1.js');
 let passed=0;
 function check(name,fn){fn();passed++;console.log('PASS '+name);}
 const state={ready:'1',mode:'all',query:'0',input:''};
@@ -25,4 +25,17 @@ check('lazy-load changes restore slots with same node identity',()=>{const {grid
 check('focused editorial is not moved by lazy load',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const card=nodes.get('report');card.focus={};const prev=entities[4];grid.insertBefore(node('new','school'),entities[0]);reconcile(grid,nodes,true,card.focus);assert.equal(prev.nextElementSibling,card);reconcile(grid,nodes,true,null);assert.equal(grid.children.filter(isEntity)[4].nextElementSibling,card);});
 check('unrelated and search nodes preserved',()=>{const {grid,nodes,node}=fixture(5);const x=node('search','search');grid.insertBefore(x,null);reconcile(grid,nodes,true);reconcile(grid,nodes,false);assert.equal(x.parentNode,grid);});
 check('shrinking entity set removes excess cards',()=>{const {grid,entities,nodes}=fixture(11);reconcile(grid,nodes,true);for(let i=5;i<11;i++)entities[i].remove();reconcile(grid,nodes,true);assert.equal(nodes.get('compare').parentNode,null);assert.equal(nodes.get('report').parentNode,grid);});
+check('four explicit topic options',()=>assert.deepEqual(TOPICS.map(t=>t.label),['추천','학교 선택','교직문화','함께하기']));
+check('default retains full mixed feed',()=>assert.deepEqual(topicView(state,'recommend'),{active:true,topic:'recommend',inline:true,entities:true,items:[]}));
+for(const [id,entities,links] of [
+ ['choose',true,['statistics.html','methodology.html']],
+ ['culture',false,['culture-reports.html','methodology.html']],
+ ['play',false,['games.html','challenge.html']]
+])check('topic '+id+' has distinct routes and visibility',()=>{
+ const v=topicView(state,id);assert.equal(v.active,true);assert.equal(v.topic,id);assert.equal(v.inline,false);assert.equal(v.entities,entities);assert.deepEqual(v.items.map(c=>c.href),links);
+});
+for(const [key,value] of [['mode','school'],['mode','region'],['query','1'],['input','강릉'],['ready','0']])check('search/mode takes precedence over culture: '+key,()=>assert.deepEqual(topicView({...state,[key]:value},'culture'),{active:false,topic:'recommend',inline:false,entities:true,items:[]}));
+check('unknown topic falls back to recommendation',()=>assert.deepEqual(topicView(state,'untrusted'),topicView(state,'recommend')));
+check('changing topic does not reorder source cards',()=>{const {grid,entities,nodes}=fixture(23);reconcile(grid,nodes,topicView(state,'recommend').inline);reconcile(grid,nodes,topicView(state,'culture').inline);assert.deepEqual(grid.children,entities);reconcile(grid,nodes,topicView(state,'recommend').inline);assert.deepEqual(grid.children.filter(isEntity),entities);});
+check('topic content contains no survey identifiers or external links',()=>{for(const t of TOPICS)for(const c of topicView(state,t.id).items){assert.equal(/^[a-z-]+\.html$/.test(c.href),true);assert.equal(Object.hasOwn(c,'schoolId'),false);assert.equal(Object.hasOwn(c,'participationCode'),false);}});
 console.log(passed+' checks passed');
