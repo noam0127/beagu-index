@@ -54,5 +54,26 @@ export async function runBoundaryTests(){
  let done,begin;const began=new Promise(resolve=>begin=resolve),pending=new Promise(resolve=>done=resolve);
  const global=createLv3HttpHandler({...deps,maxInFlight:1,rpc:async()=>{begin();await pending;return {data:activeResult};}});
  const one=global(req(save));await began;r=await global(req(save,{headers:{'x-beagu-session':'c'.repeat(64)}}));check(r.status===503,'global bound');done();await one;
+ // Paused mode: explicitly approved deletion only, no profile or catalog reads.
+ const paused=createLv3HttpHandler({...deps,enabled:()=>false,erasureEnabled:()=>true});
+ const beforePause=calls.length;
+ r=await paused(req({action:'withdraw'}));check(r.status===200&&r.body.withdrawn===true&&r.body.lv3===false&&!('visitor_id' in r.body),'paused erasure');
+ check(calls.length===beforePause+1&&calls.at(-1).name==='beagu_lv3_profile_v1'&&Object.keys(calls.at(-1).args).length===5&&calls.at(-1).args.p_action==='withdraw'&&calls.at(-1).args.p_session_hash===digest&&calls.at(-1).args.p_revision===null&&calls.at(-1).args.p_input===null&&calls.at(-1).args.p_offer===null,'paused exact erasure RPC');
+ for(const body of [{action:'status'},{action:'catalog'},{action:'observe'},{action:'visit_status'},save]){
+  const before=calls.length;r=await paused(req(body));check(r.status===503&&r.body.error==='LV3_NOT_READY'&&calls.length===before,'paused blocks '+body.action);
+ }
+ for(const request of [req({action:'withdraw',visitor_id:'other'}),req({action:'withdraw',revision}),req({action:'withdraw',input}),req({action:'withdraw',offer:profile})]){
+  const before=calls.length;r=await paused(request);check(r.status===400&&calls.length===before,'paused denies forged target');
+ }
+ r=await paused(req({action:'withdraw'},{headers:{'x-beagu-session':'bad'}}));check(r.status===401,'paused requires session');
+ r=await paused(req({action:'withdraw'},{headers:{origin:'https://bad.example'}}));check(r.status===403,'paused origin gate');
+ r=await createLv3HttpHandler({...deps,enabled:()=>false,erasureEnabled:()=>true,rpc:async()=>({data:{error:'LV2_REQUIRED'}})})(req({action:'withdraw'}));check(r.status===403&&r.body.error==='LV2_REQUIRED','server rejects expired or unbound session');
+ r=await createLv3HttpHandler({...deps,enabled:()=>false,erasureEnabled:()=>false})(req({action:'withdraw'}));check(r.status===503,'erasure default off');
+ let allowed=true;
+ const racing=createLv3HttpHandler({...deps,enabled:()=>allowed,erasureEnabled:()=>true,resolveOffer:async()=>{allowed=false;return profile;}});
+ const preRace=calls.length;r=await racing(req(confirm));check(r.status===503&&calls.length===preRace,'collection pause during offer blocks write');
+ let erase=true;
+ const eraseRace=createLv3HttpHandler({...deps,enabled:()=>false,erasureEnabled:()=>erase,hash:async()=>{erase=false;return digest;}});
+ const preErase=calls.length;r=await eraseRace(req({action:'withdraw'}));check(r.status===503&&calls.length===preErase,'erasure disabled before RPC');
  return count;
 }
