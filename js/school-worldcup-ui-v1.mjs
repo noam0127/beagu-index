@@ -181,8 +181,10 @@ function mountSchoolWorldCup(root,transport){
     serial++;access=next;view=null;busy=false;phase=access?"ready":"locked";render();
   }
   function destroy(){if(destroyed)return;destroyed=true;serial++;access=null;view=null;busy=false;root.replaceChildren()}
+  // Detail-card entry may start directly after verified access is set.
+  function start(){if(phase==="ready")return open()}
   render();
-  return Object.freeze({setAccess,destroy});
+  return Object.freeze({setAccess,start,destroy});
 }
 
 export { parseWorldCupView, mountSchoolWorldCup };
