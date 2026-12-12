@@ -23,6 +23,7 @@ jobs:
           python3 -m py_compile scripts/release-manager/worker.py
           node --test tests/site-release-center.mjs tests/site-release-single-publisher.mjs tests/pages-publish-verified.test.cjs tests/pages-repair-candidate.test.cjs
           node tests/pages-repair-edge-isolated.cjs
+          node tests/pages-785-resume-edge-isolated.cjs
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
@@ -36,3 +37,5 @@ jobs:
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-repair-schema.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-repair-v20014-install-candidate.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-repair-assertions.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-785-resume-install-candidate.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-785-resume-assertions.sql

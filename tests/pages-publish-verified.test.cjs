@@ -66,3 +66,19 @@ test('repair publisher accepts only the incident-pinned approved archive',()=>{
 test('no POST, no public ACK for reused or ambiguous identity; keep job intent',async()=>{
  for(const mode of ['used','empty_status','lookup_error','bad_commit']){const f=fixture(mode);await assert.rejects(()=>P.publish(ctx,expected,f.io));assert.equal(f.info().posts,0);assert.ok(f.info().intent);assert.equal(f.info().reads,0);}
 });
+
+test('only a correctly bound one-time incident lease permits blank status preflight',async()=>{
+ const same='b73cf32f0a9845dd62524a76e209c73d6e271578',id='01683dfc-d806-4cbf-b994-0df3cd1a2dd0';
+ const signed={...env,GITHUB_EVENT_NAME:'push'};
+ const resumePlan={...plan,job_id:id,action:'prod_repair',production_sha:same,resume_lease:{id,run_id:env.GITHUB_RUN_ID,controller_sha:env.GITHUB_SHA,attempt:1}};
+ const m={...meta,commit:same};
+ assert.equal(P.context(signed,resumePlan,m).resume,true);
+ for(const bad of [{GITHUB_RUN_ID:'999'},{GITHUB_RUN_ATTEMPT:'2'},{GITHUB_SHA:'f'.repeat(40)},{GITHUB_EVENT_NAME:'schedule'}])assert.throws(()=>P.context({...signed,...bad},resumePlan,m));
+ assert.throws(()=>P.context(signed,{...resumePlan,action:'prod_apply'},m));
+ let count=0;
+ const api=async(method,path)=>{assert.equal(method,'GET');if(path.includes('/git/commits/'))return {sha:env.GITHUB_SHA};if(path==='/pages')return {build_type:'workflow'};count++;return {status:''};};
+ await P.requireUnusedCommit(env.GITHUB_SHA,api,true);assert.equal(count,2);
+ await assert.rejects(()=>P.requireUnusedCommit(env.GITHUB_SHA,api,false),/PAGES_ID_NOT_PROVEN_UNUSED/);
+ let reads=0;
+ await assert.rejects(()=>P.requireUnusedCommit(env.GITHUB_SHA,async(method,path)=>path.includes('/git/commits/')?{sha:env.GITHUB_SHA}:path==='/pages'?{}:{status:++reads===1?'':'succeed'},true),/incident deployment state changed/);
+});

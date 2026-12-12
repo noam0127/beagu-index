@@ -17,7 +17,13 @@ function context(env,plan,meta){
  insist(meta?.schema===1&&meta.environment==='production'&&meta.commit===plan.production_sha&&/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(meta.version||''),'archive identity mismatch');
  if(/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(plan.version||''))insist(meta.version===plan.version,'archive version mismatch');
  if(plan.action==='prod_repair')insist(plan.production_sha==='b73cf32f0a9845dd62524a76e209c73d6e271578'&&meta.version==='v2.00.14','repair archive scope mismatch');
- return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,controllerSha:env.GITHUB_SHA,job:plan.job_id,sha:plan.production_sha,version:meta.version};
+ let resume=false;
+ if(plan.resume_lease){
+  const l=plan.resume_lease;
+  insist(plan.action==='prod_repair'&&plan.job_id==='01683dfc-d806-4cbf-b994-0df3cd1a2dd0'&&l.id===plan.job_id&&l.run_id===env.GITHUB_RUN_ID&&l.controller_sha===env.GITHUB_SHA&&l.attempt===1&&env.GITHUB_RUN_ATTEMPT==='1'&&env.GITHUB_EVENT_NAME==='push','invalid signed incident resume lease');
+  resume=true;
+ }
+ return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,controllerSha:env.GITHUB_SHA,job:plan.job_id,sha:plan.production_sha,version:meta.version,resume};
 }
 function artifactOf(data){
  insist(Array.isArray(data?.artifacts)&&data.total_count===data.artifacts.length,'incomplete artifact listing');
@@ -30,13 +36,20 @@ function buildId(ctx){
  insist(SHA.test(ctx.controllerSha||''),'invalid real controller commit');
  return ctx.controllerSha;
 }
-async function requireUnusedCommit(id,api){
+async function requireUnusedCommit(id,api,resume=false){
  const commit=await api('GET','/git/commits/'+id);
  insist(commit?.sha===id,'controller commit not proven');
- // A GET 200 with an empty status is ambiguous, NOT proof of absence.
- // Do not treat network failure or an existing terminal deployment as reusable.
+ // A blank status is not sufficient by itself. Only the one-time incident
+ // lease, signed current push, and independent Edge evidence may permit it.
+ // General releases still fail closed until a durable per-job identity exists.
  try {
-  await api('GET','/pages/deployments/'+id);
+  const observed=await api('GET','/pages/deployments/'+id);
+  if(resume&&observed?.status===''){
+   await api('GET','/pages');
+   const second=await api('GET','/pages/deployments/'+id);
+   insist(second?.status==='','incident deployment state changed');
+   return;
+  }
  } catch(e) {
   if(e?.httpStatus===404)return;
   throw e;
@@ -68,7 +81,7 @@ async function publish(ctx,expected,io){
  // Persist before POST. Never blindly repeat an ambiguous creation or mark a
  // possibly published job as failed.
  recordIntent({job:ctx.job,sha:ctx.sha,run:ctx.run,attempt:ctx.attempt,artifact,id});
- await requireUnusedCommit(id,api);
+ await requireUnusedCommit(id,api,ctx.resume===true);
  const token=await oidc();
  insist(typeof token==='string'&&token.length>20,'missing Pages OIDC token');
  const deployed=await api('POST','/pages/deployments',{artifact_id:artifact,pages_build_version:id,oidc_token:token});
