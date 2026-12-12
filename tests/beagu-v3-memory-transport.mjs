@@ -1,9 +1,10 @@
+const edition='a'.repeat(64);
 import {createMemoryTransport} from '../preview/beagu-v3/memory-transport.mjs';
 import {memoryServiceCommand,validatedMemoryReply} from '../preview/beagu-v3/memory-protocol.mjs';
 const origin='https://baeguindex.com',token='a'.repeat(64),id='research-card-fixture',receiptId='c'.repeat(32);
 let count=0;function check(ok,label){if(!ok)throw Error(label);count++}
-const list={action:'historyList'},record={action:'recordResearch',expectedRevision:2,year:2026,ids:[id]};
-const entry={year:2026,asOf:'2026-12-11',ids:[id]},history={enabled:true,revision:3,entries:[entry]};
+const list={action:'historyList'},record={action:'recordResearch',expectedRevision:2,year:2026,edition,ids:[id]};
+const entry={year:2026,asOf:'2026-12-11',edition,ids:[id]},history={enabled:true,revision:3,entries:[entry]};
 const state={enabled:false,revision:0,selected:[]};
 let result={ok:true,history},calls=[],hold=false,finish;
 const handle=async(c,t,signal)=>{calls.push({c,t,signal});if(hold){hold=false;return new Promise(r=>{finish=r})}return result};

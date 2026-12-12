@@ -1,3 +1,4 @@
+const edition='a'.repeat(64);
 import {createHistoryPanel} from '../preview/beagu-v3/history-panel.mjs';
 import {createHistoryJournal} from '../preview/beagu-v3/history-client.mjs';
 let n=0;const check=(v,l)=>{if(!v)throw Error(l);n++};
@@ -10,7 +11,7 @@ const request=async cmd=>{calls.push(copy(cmd));if(timeout){timeout=false;return
   if(cmd.expectedRevision!==row.revision)return {ok:false,code:'conflict'};
   row.revision++;
   if(cmd.action==='historyEnable')row.enabled=true;
-  if(cmd.action==='recordResearch')row.entries.push({year:cmd.year,asOf:'2026-12-11',ids:cmd.ids});
+  if(cmd.action==='recordResearch')row.entries.push({year:cmd.year,asOf:'2026-12-11',edition,ids:cmd.ids});
   if(cmd.action==='historyDelete')row.entries.splice(cmd.index,1);
   if(cmd.action==='historyReset'||cmd.action==='historyWithdraw')row.entries=[];
   if(cmd.action==='historyWithdraw')row.enabled=false;
@@ -28,16 +29,16 @@ panel.setPreference(yes);check(!controls.Refresh.disabled&&controls.Enable.disab
 check(await controls.Refresh.onclick()&&!panel.snapshot().enabled&&!controls.Enable.disabled,'server disabled');
 check(await controls.Enable.onclick()&&panel.snapshot().enabled,'explicit consent');
 check(!calls.some(x=>x.action==='recordResearch'),'no auto save');
-const offer=panel.offerRecord(2026,['fixture']);check(typeof offer==='function'&&await offer(),'explicit record');
+const offer=panel.offerRecord(2026,['fixture'],edition);check(typeof offer==='function'&&await offer(),'explicit record');
 check(controls.List.children.length===1&&controls.List.children[0].children[1].textContent.includes('2026-12-11'),'source date shown');
 const old=controls.List.children[0].children[2].onclick;
 check(await old()&&!controls.List.children.length,'delete button');
 check(!await old(),'stale UI ignored');
-check(await panel.offerRecord(2025,['second'])(),'append');
+check(await panel.offerRecord(2025,['second'],edition)(),'append');
 timeout=true;check(!await controls.List.children[0].children[2].onclick()&&!controls.List.children.length&&controls.Status.textContent.includes('미확인'),'ambiguous delete hidden');
 check(await controls.Refresh.onclick()&&panel.snapshot().pending&&!controls.Reset.disabled,'explicit recovery');
 check(await controls.Reset.onclick()&&!panel.snapshot().pending&&!row.entries.length,'reset');
-const offer2=panel.offerRecord(2026,['fixture']);panel.setPreference({phase:'loading',enabled:false,withdrawPending:true});
+const offer2=panel.offerRecord(2026,['fixture'],edition);panel.setPreference({phase:'loading',enabled:false,withdrawPending:true});
 check(!await offer2()&&controls.Refresh.disabled&&!controls.List.children.length,'parent revoke invalidates offers');
 panel.setPreference(yes);check(await controls.Refresh.onclick()&&await controls.Withdraw.onclick()&&!row.enabled,'withdraw');
 panel.detach();check(controls.Refresh.disabled&&!controls.List.children.length,'detach');

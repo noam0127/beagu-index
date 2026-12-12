@@ -240,3 +240,7 @@
 ## 42차 B — 계정 연구 기록 UI·미설치 host 연결 (2026-12-12 KST)
 - A exact ea626f27b00d88692a44c5c2bb47ee52983b7c6a 후속. history-panel/둘러보기 fieldset, 공개 연구 근거 직접 저장 버튼. raw chat/학교검색/원응답 저장 없음, 최대20 기존 정책. 미래 memoryTransport=true+검증된 Lv2/receipt scope+두 journal storage 명시 주입시만 연결; 기존 preference host와 기본 미리보기 변경 없음. 부모 동의·인증 회수·pagehide 및 지연 callback 무효화. 전체 대화 저장/재생 아님; 새 대화 화면 초기화와 계정 삭제 구분.
 - PASS 17 history panel checks. V8 원문 ESM 변환, 합성 DOM/서버/storage/AbortController/TextEncoder. app/bridge 구문·HTML controls 정적 확인; A 신규35+회귀101은 B에서 재실행 안 함. 실제 Node ESM/Fetch bridge 통합/390px 실기기/200~500 부하/공식 전용검사 연결 미실행. UI 위치·CAS index 및 모호한 삭제 시 사용자 전체삭제/철회 선택 임시 결정. 다음 통합 memory bridge 검증, 승인 host/명부 최신화, 최신2.0 통합, 12/14 Astra 인계(고정 Extra High/자동 전환 미확인). DRAFT/NOT READY/USER HOLD; main/운영 DB/키/결제/직접 배포0.
+
+## 43차: 연구기록 판본 일치 (2026-12-12 KST)
+- 직전 #714 HEAD 7e06665048f4a1bbe2ca3ef50481bc7379cab660, draft/미병합 및 #713/#711/#501 기록 대조. 직전 공식 5/6, Clean 하위 6/6, exact gate job 150443842470 로그 stale candidate: live SHA changed. 본 후보의 운영 적용·READY 금지.
+- 공개 연구 그룹의 정규화 JSON SHA-256 지문(연도/기준일/범위/표본/출처/공개 카드 내용 포함)으로 화면 제공 판본과 서버 스냅샷을 대조. 같은 날짜의 정정도 감지, 불일치 시 edition_changed 409 및 기록 없음. 서버 검증 후 연도/기준일/카드 IDs/edition만 저장. 질문, 답변, 식별정보, 원응답 외부 전송 없음. 전송·클라이언트·서버·패널 동시 변경, 기존 권한과 CAS 유지. 이 해시는 인증 서명이 아니며 과거 판본 본문 재생·현재 운영 최신성 보장 아님. 미설치 후보라 구형 판본 없는 저장 요청/행은 fail closed(설치 전 마이그레이션 필요 여부 검토). 256KB 해시 입력 상한 임시. 테스트 수정 및 Node crypto parity 테스트 추가. 실제 Node/브라우저/부하/서버 검증 여부는 후속 정확 SHA 기록으로 판정. 12/14 Astra 인계 목표, 모델 자동 전환 미확인.

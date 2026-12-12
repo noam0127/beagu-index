@@ -3,7 +3,7 @@
 import {memoryServiceCommand,validatedMemoryReply} from './memory-protocol.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
 const failure=code=>({ok:false,code});
-const errors=Object.freeze({unsupported:400,unauthorized:401,authorization_changed:403,consent_required:409,conflict:409,invalid_selection:400,cancelled:408,timeout:504,busy:503,rate_limited:429,unavailable:503});
+const errors=Object.freeze({unsupported:400,unauthorized:401,authorization_changed:403,consent_required:409,edition_changed:409,conflict:409,invalid_selection:400,cancelled:408,timeout:504,busy:503,rate_limited:429,unavailable:503});
 const validOrigin=o=>{try{return typeof o==='string'&&o.startsWith('https://')&&new URL(o).origin===o}catch{return false}};
 export function createMemoryTransport({handle,origins,maxBytes=2048,bodyDeadlineMs=1000,operationDeadlineMs=3000,maxConcurrent=16}={}){
  if(typeof handle!=='function'||!Array.isArray(origins)||!origins.length||!origins.every(validOrigin)||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>128||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>4096||![bodyDeadlineMs,operationDeadlineMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=5000))throw Error('invalid transport configuration');

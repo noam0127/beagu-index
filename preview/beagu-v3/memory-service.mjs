@@ -1,3 +1,4 @@
+import {validResearchEdition} from './research-edition.mjs';
 // Server-only candidate; no endpoint, DB or key installed.
 // The adapter MUST lock the stable principal AND authoritative entitlement/session
 // rows in one DB transaction. Resolve/recheck are live reads, never cached badges.
@@ -18,7 +19,7 @@ function validCommand(c){
  if(c?.action==='preference')return exact(c,['action','command'])&&(validPreferenceCommand(c.command)||validWithdrawalCommand(c.command));
  if(c?.action==='historyList')return exact(c,['action']);
  if(c?.action==='historyDelete')return exact(c,['action','expectedRevision','index'])&&revision(c.expectedRevision)&&Number.isSafeInteger(c.index)&&c.index>=0&&c.index<20;
- if(c?.action==='recordResearch')return exact(c,['action','expectedRevision','year','ids'])&&revision(c.expectedRevision)&&[2023,2024,2025,2026,'change'].includes(c.year)&&Array.isArray(c.ids)&&c.ids.length>=1&&c.ids.length<=12&&new Set(c.ids).size===c.ids.length&&c.ids.every(id=>typeof id==='string'&&/^[a-z0-9-]{1,90}$/.test(id));
+ if(c?.action==='recordResearch')return exact(c,['action','expectedRevision','year','ids','edition'])&&revision(c.expectedRevision)&&validResearchEdition(c.edition)&&[2023,2024,2025,2026,'change'].includes(c.year)&&Array.isArray(c.ids)&&c.ids.length>=1&&c.ids.length<=12&&new Set(c.ids).size===c.ids.length&&c.ids.every(id=>typeof id==='string'&&/^[a-z0-9-]{1,90}$/.test(id));
  return ['historyEnable','historyReset','historyWithdraw'].includes(c?.action)&&exact(c,['action','expectedRevision'])&&revision(c.expectedRevision);
 }
 export function createMemoryService({resolveSession,withPrincipalTransaction,snapshot,clock=Date.now}={}){

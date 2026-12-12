@@ -8,7 +8,7 @@ export const PREFERENCE_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/funct
 export const MEMORY_ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-v3-memory';
 export const HISTORY_RESPONSE_LIMIT=32768;
 const TOKEN=/^[a-f0-9]{64}$/;
-const errors={400:['invalid_selection'],429:['rate_limited'],401:['unauthorized'],403:['authorization_changed'],409:['conflict','consent_required'],408:['cancelled','timeout'],503:['busy','unavailable'],504:['timeout']};
+const errors={400:['invalid_selection'],429:['rate_limited'],401:['unauthorized'],403:['authorization_changed'],409:['conflict','consent_required','edition_changed'],408:['cancelled','timeout'],503:['busy','unavailable'],504:['timeout']};
 const fail=code=>({ok:false,code});
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 async function json(response,limit=4096){

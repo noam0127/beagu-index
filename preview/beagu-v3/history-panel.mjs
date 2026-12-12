@@ -1,3 +1,4 @@
+import {validResearchEdition} from './research-edition.mjs';
 // Unmounted account research reference history; no raw chat or automatic save.
 import {createHistoryClient} from './history-client.mjs';
 export function createHistoryPanel({root,request,onChange=()=>{}}={}){
@@ -18,7 +19,8 @@ export function createHistoryPanel({root,request,onChange=()=>{}}={}){
    remove.onclick=()=>current===generation?client.remove(index):Promise.resolve(false);
    item.append(remove);list.append(item);
   }
-  status.textContent=s.issue==='journal_unavailable'?'삭제 복구 기록을 확인할 수 없어 기록을 숨겼습니다.'
+  status.textContent=s.issue==='edition_changed'?'연구 자료가 바뀌었습니다. 새 연구 결과를 다시 조회한 뒤 기록하세요.'
+   :s.issue==='journal_unavailable'?'삭제 복구 기록을 확인할 수 없어 기록을 숨겼습니다.'
    :s.pending?(s.phase==='loading'?'삭제 결과 확인 중 · 기록 숨김':'삭제 결과 미확인 · 기록 숨김. 상태 확인 후 필요하면 전체 삭제 또는 동의 철회를 직접 선택하세요.')
    :s.phase==='detached'?'인증 연결 없음 · 서버 저장 및 삭제를 확인할 수 없습니다.'
    :s.issue==='preference_required'||s.phase==='idle'&&!s.canRefresh?'계정 관심 주제 동의가 필요합니다.'
@@ -32,9 +34,9 @@ export function createHistoryPanel({root,request,onChange=()=>{}}={}){
  reset.onclick=()=>client.reset();withdraw.onclick=()=>client.withdraw();
  render(client.snapshot());
  return Object.freeze({snapshot:client.snapshot,attach:client.attach,detach:client.detach,setPreference:client.setPreference,
-  offerRecord(year,ids){
-   if(!client.snapshot().enabled||!Array.isArray(ids))return null;
+  offerRecord(year,ids,edition){
+   if(!client.snapshot().enabled||!Array.isArray(ids)||!validResearchEdition(edition))return null;
    const current=generation,selected=[...ids];
-   return ()=>current===generation&&client.snapshot().enabled?client.record(year,selected):Promise.resolve(false);
+   return ()=>current===generation&&client.snapshot().enabled?client.record(year,selected,edition):Promise.resolve(false);
   }});
 }

@@ -1,3 +1,4 @@
+import {researchEdition} from './research-edition.mjs';
 import {routes,navigationGroups,topics,classify,publicDirectory,lookupSchools,schoolLink,pickFeed,createInterests,interestTopic} from "./core.mjs";
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
@@ -138,7 +139,7 @@ function renderResearch(node,result,year){
  const source=el("a","공개 연구 근거 데이터");source.href=RESEARCH_SOURCE;node.append(source);
  const overview=el("a","기존 조사 연구 안내");overview.href="../../research.html";node.append(overview);
  node.append(el("small","자발적 조사 자료이며 개별 학교의 결과나 교사 전체를 대표하지 않습니다. 연도별 문항·표본의 차이를 고려하세요."));
- const offer=historyPanel?.offerRecord(year,result.cards.map(c=>c.id));
+ const offer=historyPanel?.offerRecord(year,result.cards.map(c=>c.id),researchEdition({year,...result}));
  if(offer){const save=el("button","이 공개 연구 근거를 계정에 기록");save.type="button";save.dataset.historyOffer="";save.onclick=async()=>{save.disabled=true;await offer();save.remove()};node.append(save)}
 }
 async function ask(raw){

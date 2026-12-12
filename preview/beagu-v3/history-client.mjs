@@ -57,12 +57,12 @@ export function createHistoryClient({request,onChange=()=>{}}={}){
  }
  // Goal-state proof, not a receipt for a specific deletion transaction.
  function confirmed(h){return marker&&h.revision>marker.expectedRevision&&h.entries.length===0&&(marker.action!=='historyWithdraw'||!h.enabled)}
- async function run(action,year,ids,index){
+ async function run(action,year,ids,index,edition){
   if(!lease||!allowed||active||blocked||!checkJournal())return false;
   const read=action==='historyList';
   if(!read&&(phase!=='ready'||!state))return false;
   if(action==='historyEnable'&&!snapshot().canEnable||action==='historyReset'&&!snapshot().canReset||action==='historyWithdraw'&&!snapshot().canWithdraw||action==='recordResearch'&&!snapshot().enabled||action==='historyDelete'&&(!snapshot().canDelete||!Number.isSafeInteger(index)||index<0||index>=state.entries.length))return false;
-  const cmd=read?{action}:action==='recordResearch'?{action,expectedRevision:state.revision,year,ids:Array.isArray(ids)?[...ids]:ids}:action==='historyDelete'?{action,expectedRevision:state.revision,index}:{action,expectedRevision:state.revision};
+  const cmd=read?{action}:action==='recordResearch'?{action,expectedRevision:state.revision,year,ids:Array.isArray(ids)?[...ids]:ids,edition}:action==='historyDelete'?{action,expectedRevision:state.revision,index}:{action,expectedRevision:state.revision};
   const expectedRemaining=action==='historyDelete'?copy(state.entries.filter((_,i)=>i!==index)):null;
   if(!validHistoryCommand(cmd))return false;
   if(deletion.includes(action)&&!persist(action))return false;
@@ -74,7 +74,7 @@ export function createHistoryClient({request,onChange=()=>{}}={}){
    if(!current()||!checkJournal())return false;
    if(r?.ok===false&&['unauthorized','authorization_changed'].includes(r.code)){detach();return false}
    const safe=validatedMemoryReply(cmd,r);
-   if(!safe||safe.history.revision<revision){hide('reconcile',r?.ok===false&&['conflict','consent_required','timeout','busy','cancelled','rate_limited'].includes(r.code)?r.code:'unavailable');return false}
+   if(!safe||safe.history.revision<revision){hide('reconcile',r?.ok===false&&['conflict','consent_required','edition_changed','timeout','busy','cancelled','rate_limited'].includes(r.code)?r.code:'unavailable');return false}
    const h=safe.history;
    // Direct exact result proves indexed deletion; an ambiguous write
    // cannot be resolved by retrying an index against a different revision.
@@ -83,5 +83,5 @@ export function createHistoryClient({request,onChange=()=>{}}={}){
    active=null;state=h;revision=h.revision;phase='ready';issue=marker?'delete_unconfirmed':null;emit();return true;
   }catch{if(current())hide('reconcile','unavailable');return false}
  }
- return Object.freeze({snapshot,attach,detach,setPreference,refresh:()=>run('historyList'),enable:()=>run('historyEnable'),reset:()=>run('historyReset'),remove:index=>run('historyDelete',undefined,undefined,index),withdraw:()=>run('historyWithdraw'),record:(year,ids)=>run('recordResearch',year,ids)});
+ return Object.freeze({snapshot,attach,detach,setPreference,refresh:()=>run('historyList'),enable:()=>run('historyEnable'),reset:()=>run('historyReset'),remove:index=>run('historyDelete',undefined,undefined,index),withdraw:()=>run('historyWithdraw'),record:(year,ids,edition)=>run('recordResearch',year,ids,undefined,edition)});
 }

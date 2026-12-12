@@ -1,6 +1,9 @@
+import {researchEdition} from '../preview/beagu-v3/research-edition.mjs';
+import {researchCards} from '../preview/beagu-v3/research.mjs';
 import {createMemoryService} from '../preview/beagu-v3/memory-service.mjs';
 import {readFileSync} from 'node:fs';
 const snapshot=JSON.parse(readFileSync(new URL('../data/research-stories-v1.json',import.meta.url),'utf8'));
+const edition=year=>researchEdition({year,...researchCards(snapshot,year)});
 let count=0;const check=(ok,label)=>{if(!ok)throw Error(label);count++};
 const A='a'.repeat(64),B='b'.repeat(64),T='c'.repeat(64),U='d'.repeat(64);
 const copy=x=>JSON.parse(JSON.stringify(x)),rows=new Map(),ents=new Map([[A,{epoch:1,eligible:true}],[B,{epoch:1,eligible:true}]]),sessions=new Map([[T,A],[U,B]]);
@@ -33,14 +36,14 @@ check((await call({action:'preference',command:{action:'get',principal:A}})).cod
 check((await call(list)).history.enabled===false&&!rows.has(A),'read no row');
 check((await call(p('enable',0))).ok,'opt in');
 check((await call(h('historyEnable',0))).ok,'history opt in');
-check((await call(h('recordResearch',1,{year:2026,ids:[id]}))).ok,'actual public card');
+check((await call(h('recordResearch',1,{year:2026,edition:edition(2026),ids:[id]}))).ok,'actual public card');
 check((await call(list,U)).history.entries.length===0&&!rows.has(B),'isolated account');
-check((await call(h('recordResearch',2,{year:2026,ids:['invented']}))).code==='invalid_selection','no invented card');
+check((await call(h('recordResearch',2,{year:2026,edition:edition(2026),ids:['invented']}))).code==='invalid_selection','no invented card');
 let before=JSON.stringify(rows.get(A));failCommit=true;
 check((await call(h('historyReset',2))).code==='unavailable'&&JSON.stringify(rows.get(A))===before,'failed commit rollback');
 const race=await Promise.all([call(h('historyReset',2)),call(h('historyReset',2))]);
 check(race.filter(x=>x.ok).length===1&&race.filter(x=>x.code==='conflict').length===1,'serialized CAS');
-let c=h('recordResearch',3,{year:2026,ids:[id]});mutateBeforeLock=()=>{c.ids[0]='invented'};
+let c=h('recordResearch',3,{year:2026,edition:edition(2026),ids:[id]});mutateBeforeLock=()=>{c.ids[0]='invented'};
 check((await call(c)).ok,'copy before await');
 check(rows.get(A).history.entries[0].ids[0]===id,'original selection only');
 changeBeforeLock=()=>ents.set(A,{epoch:2,eligible:false});
@@ -52,7 +55,7 @@ check((await call(list)).code==='authorization_changed'&&rows.get(A).epoch===3,'
 check((await call(list)).history.entries.length===0,'regrant empty');
 check((await call(p('enable',rows.get(A).preferences.state.revision))).ok,'fresh consent');
 check((await call(h('historyEnable',rows.get(A).history.revision))).ok,'fresh history');
-check((await call(h('recordResearch',rows.get(A).history.revision,{year:2026,ids:[id]}))).ok,'fresh record');
+check((await call(h('recordResearch',rows.get(A).history.revision,{year:2026,edition:edition(2026),ids:[id]}))).ok,'fresh record');
 afterCommit=()=>ents.set(A,{epoch:4,eligible:false});
 check((await call(list)).code==='authorization_changed','late revocation hides read');
 check(rows.get(A).history.entries.length===1,'cleanup needs authority worker');
