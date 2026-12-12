@@ -66,7 +66,9 @@
   return;
  }
  const g=epoch,t=token();pending.add(id);nodes(id).forEach(n=>paint(n,false));
- try{apply(await call('school_like_add',{schoolId:id},t),[id],g,t);}
+ try{const result=await call('school_like_add',{schoolId:id},t);apply(result,[id],g,t);
+   if(g===epoch&&t===token()&&result?.canLike===true&&Array.isArray(result.schools)&&result.schools.some(r=>r.school_id===id&&r.liked===true&&Number.isSafeInteger(r.likes)&&r.likes>=0))window.BeaguActivityJournal?.like('school',String(id));
+  }
  catch{if(g===epoch&&t===token())b.title='좋아요 처리 실패 · 다시 확인해 주세요';}
  finally{if(g===epoch&&t===token()){pending.delete(id);await refreshCards(document);}}
  });

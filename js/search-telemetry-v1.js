@@ -75,13 +75,18 @@
  function selected(id,level,page,ev){
   // Programmatic click() from automatic search previews is not an intention.
   if(!ev||ev.isTrusted!==true)return null;
-  if(valid(id,'school_selected',level,page))window.BeaguPersonalFeedHistory?.recordSchool(String(id));
+  if(valid(id,'school_selected',level,page)){
+   window.BeaguPersonalFeedHistory?.recordSchool(String(id));
+   // Real links are recorded on successful report rendering; inline button choices here.
+   const target=ev.target?.closest?.('a,button')||ev.target?.closest?.('.school-card')?.querySelector('.school-name-link');
+   if(target&&target.tagName!=='A')window.BeaguActivityJournal?.record('school',String(id));
+  }
   return emit(id,'school_selected',level,page);
  }
  function selectedFromReport(id){
   // Opening a specific school's public report is a school selection, including direct links.
   // The server still requires a saved school_selected action and deduplicates per day.
-  if(valid(id,'school_selected',0,'school-report'))window.BeaguPersonalFeedHistory?.recordSchool(String(id));
+  if(valid(id,'school_selected',0,'school-report')){window.BeaguPersonalFeedHistory?.recordSchool(String(id));window.BeaguActivityJournal?.record('school',String(id));}
   return emit(id,'school_selected',0,'school-report');
  }
  function detailViewed(id,level,page,actionId){
