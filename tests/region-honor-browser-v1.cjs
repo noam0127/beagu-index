@@ -52,9 +52,18 @@ module.exports=async function regionHonorBrowser(browser){
    await page.locator('#card1 [data-state=ready]').waitFor();await page.locator('#card2 [data-state=unavailable]').waitFor();
    check(await page.locator('#card1 a').count()===1,'no duplicate medal');
    check((await page.locator('#card1 a').getAttribute('aria-label')).includes('동메달'),'verified badge');
-   check(await page.locator('#card3 a').count()===0,'no country medal');
+   await page.locator('#card3 [data-state=ready]').waitFor();check(await page.locator('#card3 .region-honor-stack').count()===1,'national collective medal');check(await page.locator('#card3 .region-honor-stack > *').count()===3,'national triple artwork');check(await page.locator('#card1 .region-honor-stack > *').count()===2,'office double artwork');
    check(await page.evaluate(()=>honorReads)===1,'card read coalesced');
-   check(await page.locator('#card1 [aria-hidden=true]').getAttribute('title')===null,'old school year label removed');
+   check(await page.locator('#card1 .region-honor-stack [title]').count()===0,'old school year labels removed');
+   await page.evaluate(()=>{const H=BeaguRegionHonor,main=document.querySelector('main');const overview=document.createElement('section');overview.id='overview';main.append(overview);H.mountOverview(overview,'office',honorDirectory);const preview=document.createElement('button');preview.id='preview';main.append(preview);H.mountPreview(preview,{scope:'national'},honorDirectory);const summary=document.createElement('div');summary.id='summary';main.append(summary);H.mountScopeSummary(summary,'national','national',honorDirectory);});
+   await page.locator('#overview .region-honor-overview-card').first().waitFor();
+   check(await page.locator('#overview .region-honor-overview-card').count()===5,'all medal tiers');
+   await page.locator('#overview .region-honor-overview-card').nth(2).click();
+   check(await page.locator('#overview .region-honor-row').count()===1,'overview matching grade');
+   await page.locator('#preview .region-honor-stack').waitFor();
+   check(await page.locator('#preview .region-honor-stack > *').count()===3,'national suggestion uses same art');
+   await page.locator('#summary .region-honor-row').waitFor();
+   check((await page.locator('#summary .region-honor-row').innerText()).includes('대한민국'),'scope summary');
    check(errors.length===0,'no page errors');
   }finally{await page.close();}
  }
