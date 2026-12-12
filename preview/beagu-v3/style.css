@@ -8,3 +8,6 @@
 
 /* DEV-0713 account history */
 #accountHistory{min-width:0;overflow-wrap:anywhere}.history-actions{display:flex;flex-wrap:wrap;gap:8px}.history-actions button{max-width:100%;white-space:normal}#accountHistoryList{padding-left:24px;margin:12px 0}#accountHistoryList li{padding:8px 0;border-bottom:1px solid var(--line)}#accountHistoryList small{display:block;color:#526075;margin:4px 0}#accountHistoryList button{display:block;font-size:13px;margin-top:6px;max-width:100%}
+
+/* DEV-0713: approved evidence viewer; isolated preview only. */
+[data-bedubase-panel]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}[data-bedubase-panel] h3,[data-bedubase-panel] p,[data-bedubase-panel] button,[data-bd-results]{grid-column:1/-1;min-width:0}[data-bedubase-panel] label{display:grid;gap:4px;min-width:0}[data-bedubase-panel] select,[data-bedubase-panel] input{font:inherit;font-size:16px;min-width:0;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;background:#fff;color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px}[data-bedubase-panel] select:focus-visible,[data-bedubase-panel] input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}

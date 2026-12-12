@@ -57,6 +57,36 @@ with sync_playwright() as w:
     p.locator('#intelligencePanel summary').first.click()
     expect(p.locator('[data-intelligence-modes] button')).to_have_count(4)
     assert p.locator('[data-intelligence-modes] button:disabled').count()==3
+    bd=p.locator('[data-bedubase-panel]')
+    expect(bd.locator('[data-bd-run]')).to_be_disabled()
+    expect(bd.locator('[data-bd-status]')).to_contain_text('서버 미연결')
+    assert bd.locator('[data-bd-room] option').count()==8
+    # Explicit trusted host double only; no network calls or real approved data.
+    p.evaluate("""async ()=>{
+      const app=await import('/preview/beagu-v3/app.mjs');
+      const lease=Object.freeze({});
+      const host=app.connectVerifiedIntelligence({isCurrent:l=>l===lease,request:async req=>{
+        const q=req.queries[0];
+        return {ok:true,mode:req.mode,depth:['guide','explore','research'][req.mode],results:[{
+          source:q.source,scope:'national_aggregate',state:'available',items:[{
+            room:'07',metric:'survey_response_count',year:2026,basisOn:'2026-01-01',
+            publishedOn:null,observedOn:'2026-01-02',sourceUrl:'https://www.data.go.kr/data/12345678/fileData.do',
+            edition:1,value:123,unit:'responses',sampleSize:123}]}]};
+      }});
+      if(!host.attach({level:2,expiresAt:Date.now()+60000,lease}))throw Error('fixture attach failed');
+    }""")
+    bd.locator('[data-bd-mode]').select_option('2')
+    bd.locator('[data-bd-room]').select_option('07')
+    bd.locator('[data-bd-metric]').select_option('survey_response_count')
+    bd.locator('[data-bd-run]').click()
+    expect(bd.locator('[data-bd-results]')).to_contain_text('123건')
+    expect(bd.locator('[data-bd-results]')).to_contain_text('기준일: 2026-01-01')
+    expect(bd.locator('[data-bd-results]')).to_contain_text('발표일: 미확인')
+    expect(bd.locator('[data-bd-results] a')).to_have_attribute('href','https://www.data.go.kr/data/12345678/fileData.do')
+    assert p.evaluate('document.documentElement.scrollWidth<=390')
+    p.evaluate('window.dispatchEvent(new Event("beagu:challenge-access-revoked"))')
+    expect(bd.locator('[data-bd-results] article')).to_have_count(0)
+    assert bd.locator('[data-bd-mode] option[value="2"]').is_disabled()
     p.locator('#interestSettings').click()
     expect(p.locator('#browse')).to_be_visible()
     assert p.locator('#accountHistory').is_hidden() and p.locator('#accountPreferences').is_hidden()
