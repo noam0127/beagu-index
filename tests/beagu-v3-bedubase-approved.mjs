@@ -44,7 +44,12 @@ revoked=false;check((await call({...options,readBedubase:null})).code==='source_
 check((await call({...options,readBedubase:async()=>{throw Error('offline')}})).code==='unavailable','no stale fallback');
 // A batch must not replace its original approval snapshot. Otherwise a withdrawal
 // between queries can leave an earlier result in the successful response.
-const batch={mode:1,queries:[q,{...q,room:'03',metric:'reference'}]};
+// The current gate deliberately rejects repeated source types. Preserve that limit.
+const duplicate={mode:1,queries:[q,{...q,room:'03',metric:'reference'}]};
+reads=0;
+const duplicateReply=await createIntelligenceReader(options)(duplicate,{},new AbortController().signal);
+check(duplicateReply.code==='unsupported'&&reads===0,'duplicate source types rejected before any read');
+const batch={mode:1,queries:[q,{source:'guide',key:'home'}]};
 const batchCall=opts=>createIntelligenceReader(opts)(batch,{},new AbortController().signal);
 reads=0;
 const stable=await batchCall({...options,readBedubase:async()=>{reads++;return raw()}});
