@@ -32,3 +32,6 @@ jobs:
           docker cp supabase/drafts/lv3-visit-gate-v1.sql "$PG_CONTAINER:/tmp/lv3-ci/supabase/drafts/"
           docker cp supabase/drafts/lv3-profile-store-v1.sql "$PG_CONTAINER:/tmp/lv3-ci/supabase/drafts/"
           docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d lv3_core_ci_disposable -f /tmp/lv3-ci/tests/lv3-isolated-postgres-v1.sql
+          docker cp tests/lv3-isolated-postgres-concurrency-v1.sh "$PG_CONTAINER:/tmp/lv3-ci/tests/"
+          docker exec "$PG_CONTAINER" bash -n /tmp/lv3-ci/tests/lv3-isolated-postgres-concurrency-v1.sh
+          docker exec "$PG_CONTAINER" bash /tmp/lv3-ci/tests/lv3-isolated-postgres-concurrency-v1.sh
