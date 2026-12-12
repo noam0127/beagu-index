@@ -30,6 +30,7 @@ jobs:
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-read-adapter.test.mjs
           node --test tests/pages-data-refresh-db-reader.test.mjs
+          python3 tests/pages-general-artifact-proof-test.py
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
