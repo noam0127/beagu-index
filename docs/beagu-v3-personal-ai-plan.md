@@ -260,3 +260,7 @@
 ## 46차: 배치 승인 판본 고정 (2026-12-12 KST)
 - 기존 reader의 같은 종류 query 반복 시 snapshot 덮어쓰기 가능성을 방어적으로 보완. 현재 gate는 중복 source 종류를 이미 거부하므로 현행 경로에서 노출이 확인된 취약점은 아님. Bedubase 및 교육 참고자료 snapshot을 요청당 한 번 고정하고 반환 직전 권위 원장 재조회와 최종 인증 검증을 유지. 중간 철회/AI 승인 해제/최소 레벨 상승/수치·판본 변경 및 revision 변경 시 결과 전체 차단. 기존 레벨·응답 no-store·한도 유지.
 - tests/beagu-v3-bedubase-approved.mjs에 중복 source 선차단 및 서로 다른 source 혼합 배치 정상·변경 7개 단언 추가. 첫 CI에서 중복 source를 정상 허용으로 잘못 가정한 테스트 1개가 실패하여 현행 gate를 보존하고 테스트를 수정. 실제 승인 export/UI 연동·화면에서 이미 표시한 결과 철회/만료 처리, 실기기·실환경 부하 및 운영 적용 미완료. 실제 자료 추가/중복 조사 없음. 독립 draft, 중앙 HOLD/NOT READY. 직전 ab66574eec99c79771544d082b28b44ae59ff3da 공식 5/6 (Clean 내부6/6, 최종 gate stale candidate 실제 로그 확인), 독립 push Node·mobile 모두 success. 이번 exact SHA CI는 별도 확인. API/DB/키/결제/main/발행 변경 없음.
+
+
+## 47차: 베듀베이스 승인 근거 독립 화면 (2026-12-12)
+- 기존 지능 패널 내 8개 분야/연도/허용 자료 검색, 서버 응답의 엄격한 구조·출처 URL·날짜·표본·판본 검증 및 textContent 렌더링. 서버 미연결 기본 잠금, 승인 host 주입만 허용. Lv2 응답수, 기존 서버 권한 유지. 최초 표시 10초, 자동 재검사 최대 1회(이전 DOM 숨김; 결과 변경·철회·실패는 재표시 금지), 재검사 동일하면 최대 추가 10초 후 수동 조회 필요. host 인증/페이지 이벤트 및 초기화 시 지움. 실제 원장 철회 push 없음; 백그라운드 timer 지연/서버 권한 adapter/승인 export·실기기 및 부하 검증은 차단 사항. 임시 표시 상한·분야 번호·자동 1회 조회는 운영 승인 전 조정 필요. 기존 2.0 및 운영 파일/DB/API/키/비용 미변경. 신규 tests/beagu-v3-bedubase-panel.mjs, 독립 Node/Chromium 결과 및 정확 SHA 공식 CI 별도 확인. DRAFT/HOLD/NOT READY.

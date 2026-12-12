@@ -1,6 +1,7 @@
 // DEV-0713: isolated, explicit research panel. No live endpoint, token, persistent cache or provider.
 // Existing chat/navigation remain unchanged. Server decides actual permissions, never the UI.
 import {researchCards,validProjectedResearchGroup,loadResearch,RESEARCH_SOURCE} from './research.mjs';
+import {createBedubasePanel} from './bedubase-panel.mjs';
 import {withDeadline} from './chat-lifecycle.mjs';
 import {schoolCommand,validateSchoolReply} from './school-panel-evidence.mjs';
 import {publicDirectory,lookupSchools,schoolLink} from './core.mjs';
@@ -133,7 +134,9 @@ export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResea
   const b=make('button',undefined);b.type='button';b.append(make('strong','Lv.'+l.id+' '+l.title),make('small',l.description));b.onclick=()=>controller.select(l.id);return b
  });
  modeBox.replaceChildren(...modes);
+ let bedubase=null;
  function render(s){
+  if(s.maxLevel===0)bedubase?.detach();
   modes.forEach((b,i)=>{b.disabled=i>s.maxLevel;b.setAttribute('aria-pressed',String(i===s.mode));b.setAttribute('aria-label','Lv.'+i+' '+levels[i].title+(i>s.maxLevel?' · 현재 잠김':''))});
   const options=[...years,...(s.mode===2?['all']:[])];
   if([...period.options].map(o=>o.value).join(',')!==options.join(',')){
@@ -184,7 +187,9 @@ export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResea
  start.onclick=()=>void controller.run();
  kindBox.onchange=()=>controller.selectKind(kindBox.value);
  schoolSearch.onclick=()=>void controller.searchSchool(schoolInput.value);
- const detach=()=>controller.detach(),off=[];
+ const bdRoot=$('[data-bedubase-panel]');
+ if(bdRoot)bedubase=createBedubasePanel({root:bdRoot,request,isCurrent,doc});
+ const detach=()=>{controller.detach();bedubase?.detach()},off=[];
  const listen=(target,event,fn)=>{target.addEventListener(event,fn);off.push(()=>target.removeEventListener(event,fn))};
  // Invalidate on any auth transition, tab visibility change and navigation. No auto reattach.
  for(const event of ['beagu:level-state-change','beagu:level-state-updated','beagu:participation-logged-out','beagu:challenge-access-revoked','pagehide','focus'])listen(win,event,detach);
@@ -192,5 +197,5 @@ export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResea
  listen(win,'storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1')detach()});
  listen(doc,'visibilitychange',detach);
  render(controller.snapshot());
- return Object.freeze({attach:controller.attach,reset:controller.reset,detach,dispose(){off.forEach(f=>f());detach();start.onclick=null;period.onchange=null;kindBox.onchange=null;schoolSearch.onclick=null;modes.forEach(b=>b.onclick=null)}});
+ return Object.freeze({attach(next){const ok=controller.attach(next);if(ok)bedubase?.attach(next);return ok},reset(){controller.reset();bedubase?.reset()},detach,dispose(){off.forEach(f=>f());detach();bedubase?.dispose();start.onclick=null;period.onchange=null;kindBox.onchange=null;schoolSearch.onclick=null;modes.forEach(b=>b.onclick=null)}});
 }
