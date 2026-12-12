@@ -13,50 +13,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Observe provider deployment to workflow-run linkage (no publishing)
+      - name: Observe current public directory and approved admin shell (read only)
         env:
           GH_TOKEN: ${{ github.token }}
-          DIAG_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           node <<'NODE'
-          const repo='noam0127/beagu-index',api='https://api.github.com/repos/'+repo;
-          const cases=[
-            {label:'completed_repair',sha:'7ce3018d5cb26d876dd08d90bc8c4bc7ea6396f1',run:'48945662168'},
-            {label:'failed_repair',sha:'ecfcac62567177ae5e65ba856a9b6eedfe8fa3dc',run:'48930202354'},
-            {label:'fresh_diagnostic_only',sha:process.env.DIAG_HEAD,run:null}
-          ];
-          async function get(path){
-            try{
-              const r=await fetch(api+path,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(12000)});
-              return {http:r.status,body:await r.json().catch(()=>null),next:/rel="next"/.test(r.headers.get('link')||'')};
-            }catch{return {http:0,body:null,next:false};}
+          const crypto=require('node:crypto'),repo='noam0127/beagu-index';
+          const api='https://api.github.com/repos/'+repo,site='https://baeguindex.com/';
+          const prod='b73cf32f0a9845dd62524a76e209c73d6e271578',main='1964d05dd9cf9d1b35415b79e8c3d8b156ef9194',oldBlob='d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3',newBlob='a6e90821c3b0145cf205eeebfa1519edf79340ec';
+          const path='data/public-compare-school-directory-v1.json';
+          const hash=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+          async function read(url,github=false){
+            const r=await fetch(url,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:github?{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+            if(r.status!==200)throw Error('read HTTP '+r.status);
+            const b=Buffer.from(await r.arrayBuffer());if(b.length>16000000)throw Error('body exceeds bound');return b;
           }
-          function runId(url){
-            try{
-              const u=new URL(String(url));
-              if(u.origin!=='https://github.com')return null;
-              const m=u.pathname.match(/^\/noam0127\/beagu-index\/actions\/runs\/([0-9]+)(?:\/|$)/);
-              return m?m[1]:null;
-            }catch{return null;}
+          function pub(p){return read(site+p+'?directory_check='+crypto.randomUUID());}
+          function git(p,ref){return read(api+'/contents/'+p+'?ref='+ref,true);}
+          function markers(b){
+            const s=b.toString('utf8');
+            return Object.fromEntries(['adminSiteHeading','adminSchoolRanking','adminPasswordChangeForm','adminReview2026','adminReview2026List','adminTelemetryHealthPanel','adminTelemetryAsOf','adminTelemetryHourlyStatus'].map(k=>[k,s.includes('id="'+k+'"')]));
           }
           (async()=>{
-            for(const c of cases){
-              if(!/^[a-f0-9]{40}$/.test(c.sha))throw Error('invalid commit control');
-              const [pages,generic,commit]=await Promise.all([
-                get('/pages/deployments/'+c.sha),
-                get('/deployments?sha='+c.sha+'&environment=github-pages&per_page=100'),
-                get('/git/commits/'+c.sha)]);
-              const list=Array.isArray(generic.body)?generic.body:[];
-              const details=await Promise.all(list.slice(0,20).map(async d=>{
-                const statuses=await get('/deployments/'+d.id+'/statuses?per_page=100');
-                const rows=Array.isArray(statuses.body)?statuses.body:[];
-                return {id:d.id,sha:d.sha,environment:d.environment,task:d.task,statusHttp:statuses.http,next:statuses.next,
-                  rows:rows.slice(0,20).map(s=>({state:s.state,logRun:runId(s.log_url),targetRun:runId(s.target_url)}))};
-              }));
-              console.log('PAGES_RUN_LINK '+JSON.stringify({label:c.label,sha:c.sha,expectedRun:c.run,
-                realCommit:commit.http===200&&commit.body?.sha===c.sha,pagesHttp:pages.http,pagesStatus:pages.body?.status??null,
-                genericHttp:generic.http,genericCount:Array.isArray(generic.body)?list.length:null,genericNext:generic.next,details}));
+            const [approvedAdmin,mainAdmin,approvedBlob,pendingBlob]=await Promise.all([git('admin.html',prod),git('admin.html',main),git(path,prod),git(path,main)]);
+            console.log('DIRECTORY_EXPECTED '+JSON.stringify({prod,main,oldBlob,newBlob,approvedGitHash:hash(approvedBlob),pendingGitHash:hash(pendingBlob),approvedAdminMarkers:markers(approvedAdmin),mainAdminMarkers:markers(mainAdmin)}));
+            for(let i=0;i<2;i++){
+              const [meta,dir,admin]=await Promise.all([pub('release-info.json'),pub(path),pub('admin.html')]);
+              const m=JSON.parse(meta),h=hash(dir);
+              console.log('DIRECTORY_LIVE '+JSON.stringify({attempt:i+1,version:m.version,commit:m.commit,environment:m.environment,publicBlob:h,oldExact:h===oldBlob,newExact:h===newBlob,adminMatchesApproved:admin.equals(approvedAdmin),adminMatchesMain:admin.equals(mainAdmin),adminMarkers:markers(admin)}));
             }
-            console.log('READ ONLY: no token values, no deployment, no approval, no claim; missing run linkage is not authorization');
+            console.log('READ ONLY: no auth login, no publish, no job or ledger changes');
           })().catch(e=>{console.error(e.message);process.exitCode=1});
           NODE
