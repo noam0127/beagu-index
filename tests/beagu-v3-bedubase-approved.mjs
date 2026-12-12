@@ -84,4 +84,51 @@ check((await run()).code==='reference_changed','same revision revoked approval b
 exportState=raw([row],12);
 check((await run()).code==='reference_changed','same revision cannot restore approval');
 
+// Shared authoritative head test double: independent of any reader instance.
+const proofFor=async state=>{
+ const s=createBedubaseSnapshot(state,now);
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.fingerprint));
+ return {revision:s.revision,digest:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')};
+};
+const approved=raw([row],20),withdrawn=raw([{...row,status:'withdrawn'}],21);
+let authority=await proofFor(approved),candidate=approved,proofCalls=0;
+const authoritative=async proof=>{
+ proofCalls++;
+ assert.deepEqual(Object.keys(proof).sort(),['digest','revision']);
+ return proof.revision===authority.revision&&proof.digest===authority.digest;
+};
+const sharedOpts={...options,readBedubase:async()=>candidate,checkBedubaseRevision:authoritative};
+const workerA=createIntelligenceReader(sharedOpts);
+const workerB=createIntelligenceReader(sharedOpts);
+const onWorker=worker=>worker(req,{},new AbortController().signal);
+check((await onWorker(workerA)).ok&&proofCalls===1,'independent authority confirms approved proof');
+authority=await proofFor(withdrawn);
+check((await onWorker(workerB)).code==='reference_changed','cold worker rejects stale export after withdrawal');
+candidate=withdrawn;
+check((await onWorker(workerB)).results[0].items.length===0,'authoritative withdrawal visible as empty');
+candidate=raw([row],21);
+check((await onWorker(createIntelligenceReader(sharedOpts))).code==='reference_changed','cold worker rejects same revision wrong digest');
+candidate=approved;authority=await proofFor(approved);
+for(const checkBedubaseRevision of [async()=>false,async()=>({ok:true}),async()=>{throw Error('offline')}]) {
+ const reply=await call({...sharedOpts,checkBedubaseRevision});
+ check(!reply.ok&&!Object.hasOwn(reply,'results'),'authority failure or ambiguous reply fails closed');
+}
+const revocation=await call({...sharedOpts,checkBedubaseRevision:async()=>{revoked=true;return true}});
+check(revocation.code==='authorization_changed','authorization revoked during authority check');revoked=false;
+// A later request observes withdrawal while the first request waits on its
+// final authority comparison. Local proof must be checked again after await.
+let unblock,entered;
+const waiting=new Promise(resolve=>{entered=resolve});
+const racing=createIntelligenceReader({...sharedOpts,checkBedubaseRevision:async proof=>{
+ if(proof.revision===20){entered();return new Promise(resolve=>{unblock=resolve})}
+ return authoritative(proof);
+}});
+const oldRequest=onWorker(racing);
+await waiting;candidate=withdrawn;authority=await proofFor(withdrawn);
+const fresh=await onWorker(racing);
+check(fresh.ok&&fresh.results[0].items.length===0,'concurrent withdrawal accepted');
+unblock(true);
+const oldReply=await oldRequest;
+check(oldReply.code==='reference_changed'&&!Object.hasOwn(oldReply,'results'),'in-flight old proof rejected even after delayed positive check');
+
 console.log('PASS '+n+' approved Bedubase checks');
