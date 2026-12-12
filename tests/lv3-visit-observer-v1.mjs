@@ -22,7 +22,8 @@ const cases=async()=>{
  t=300000;session="b".repeat(64);assert(!await o.activity({isTrusted:true})&&!o.snapshot().verified,"token switch");
  assert(await o.verifiedOpening(),"new verified token");
  policy=false;t=360000;assert(!await o.activity({isTrusted:true}),"policy withdrawn");
- policy=true;next={visit_count:9,eligible:true};assert(!await o.activity({isTrusted:true})&&!o.snapshot().eligible,"malformed result");
+ policy=true;assert(!await o.activity({isTrusted:true}),"policy restoration requires fresh verify");
+ next={visit_count:9,eligible:true};assert(!await o.verifiedOpening()&&!o.snapshot().eligible,"malformed result");
  t=420000;resolve=()=>{};const pending=o.activity({isTrusted:true});assert(o.snapshot().busy,"pending");
  assert(!await o.activity({isTrusted:true}),"single flight");
  o.invalidate();resolve({visit_count:2,eligible:true});await pending;assert(!o.snapshot().eligible&&eligibleCallbacks===1,"late response discarded");
