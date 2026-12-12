@@ -1,0 +1,4 @@
+# DEV-0797 발견하는 명예의 전당
+Base v2.00.14 b73cf32f0a9845dd62524a76e209c73d6e271578; independent draft.
+Public directory only; 2026 full certificate required for exact medal distribution; no missing=zero. School selection retains its panel and defaults to support office or province. Five exclusive medal groups; count, random up to ten, reshuffle and paged full list. Four official TOP10 lists retain national rank; missing region explicitly indicated. No personal records, new API, DB or production changes.
+Central integration: preserve #782 region award tabs; distinguish region's own award from schools' medal distribution. #724 overlapping discovery UI must be unified; preserve its independent game-record and MBTI scope. Exact CI, browser 390/1280, keyboard, real public data failure/empty fixtures, logout, and central approval required. No READY or publish before checks.
