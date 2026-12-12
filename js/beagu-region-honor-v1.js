@@ -151,6 +151,18 @@ function mountPreview(host,row,directory){
   }).catch(()=>{});
  }
 }
+function mountScopeSummary(host,kind,id,directory){
+ if(!host)return;
+ const note=el('span','honor-status','선택 범위의 집단 훈장 확인 중');host.replaceChildren(note);
+ void load(directory).then(rows=>{
+  if(!note.isConnected||note.parentNode!==host)return;
+  const r=rows.get(id);if(!r||r.kind!==kind)throw Error('SCOPE');
+  const a=link('region-honor-row','',hallHref(kind,id));
+  a.append(art(r.medal,kind),el('strong','',r.name+' · '+r.medal.label),el('span','region-honor-rate',pct(r)));
+  a.setAttribute('aria-label',r.name+' '+r.medal.label+' '+pct(r)+' 명예의 전당');
+  host.replaceChildren(a);
+ }).catch(()=>{if(note.isConnected&&note.parentNode===host)note.textContent='선택 범위의 집단 훈장 미확인';});
+}
 function randomTen(rows){
  const a=rows.slice();for(let i=0;i<Math.min(a.length,10);i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,10);
 }
@@ -183,6 +195,6 @@ function mountOverview(host,kind,directory){
   sampled=randomTen(rows.filter(r=>r.medal.key===medals[pick].key));draw();
  }).catch(()=>{if(host.isConnected){status.textContent='완전한 공개 참여 기록 미확인 · 미확인을 새싹이나 0곳으로 표시하지 않습니다.';const b=el('button','honor-action','다시 확인');b.type='button';b.addEventListener('click',()=>mountOverview(host,kind,directory));detail.append(b);}});
 }
-root.BeaguRegionHonor=Object.freeze({...api,load,mountBadge,mountPreview,mountOverview,loadTrophies});
+root.BeaguRegionHonor=Object.freeze({...api,load,mountBadge,mountPreview,mountOverview,mountScopeSummary,loadTrophies});
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',mountHall,{once:true});else mountHall();
 })(typeof window==='object'?window:globalThis);

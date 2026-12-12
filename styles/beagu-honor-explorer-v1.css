@@ -30,3 +30,6 @@
 .hex-suggestion .unified-suggestion-name small{display:block;font-size:11px;font-weight:400}
 .hex-suggestion .unified-suggestion-type{flex:none;color:var(--accent);background:var(--tint);font-size:11px;border-radius:6px;padding:3px 6px}
 .hex-suggestion:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+
+/* DEV-0799 revision 2: use original school award art at the same scale. */
+.hex-icon{display:inline-flex;align-items:center;justify-content:center;min-height:38px}.hex-icon .beagu-honor-medal,.hex-icon .beagu-game-medal{pointer-events:none}.hex-icon .beagu-honor-medal svg{width:32px;height:38px}.hex-icon .beagu-game-medal svg{width:32px;height:25px}.hex-scope-summary:empty{display:none}.hex-scope-summary .region-honor-row{border:1px solid #cbd5e1;border-radius:10px}
