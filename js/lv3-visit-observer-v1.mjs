@@ -11,7 +11,8 @@ export function createLv3VisitObserver({transport,readVerifiedSession,readPolicy
  const setVisible=v=>{const next=v===true;if(!next){visible=false;invalidate();return;}if(!visible){visible=true;opened=false;}};
  const current=(g,e,s)=>g===generation&&e===epoch&&visible&&verified&&!suspended&&policy()&&readVerifiedSession()===s&&transport.getAuthEpoch()===e;
  async function observe(){
-  if(!visible||!verified||suspended||eligible||busy||!policy())return false;
+  if(!policy()){invalidate();return false;}
+  if(!visible||!verified||suspended||eligible||busy)return false;
   if(readVerifiedSession()!==session||transport.getAuthEpoch()!==epoch){invalidate();return false;}
   const t=now();if(!Number.isFinite(t)||t<last||t-last<minIntervalMs)return false;
   last=t;busy=true;const g=generation,e=epoch,s=session;
