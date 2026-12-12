@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {parseDirectory,findSchools,parseAuthorizedTypes,answerType} from '../js/mbti-discovery-model-v1.mjs';
+const now=Date.parse('2026-12-12T00:00:00Z'),rows=Array.from({length:6000},(_,i)=>[String(1000000+i),i<2?'가상초등학교':'테스트학교'+i,i===0?'가상시 A':'가상시 B','가상교육지원청','공립']);
+const snapshot={schema_version:2,source:'public.schools',generated_at:new Date(now).toISOString(),count:rows.length,rows};
+const list=parseDirectory(snapshot,now);assert.equal(list.length,6000);assert.deepEqual(findSchools(list,'가상초등학교').map(s=>s.id),['1000000','1000001']);assert.equal(findSchools(list,'가상시 A 가상초등학교').length,1);assert.equal(findSchools(list,'테스트').length,12);assert.equal(findSchools(list,'가').length,0);
+assert.throws(()=>parseDirectory(snapshot,now+8*86400000));assert.throws(()=>parseDirectory({...snapshot,rows:[rows[0],...rows.slice(0,-1)]},now));assert.throws(()=>parseDirectory({...snapshot,rows:[['bad','x',null,null,null],...rows.slice(1)]},now));
+const edition='2026:1:2',id='1000000',good={status:'ready',level:2,edition,values:{[id]:{status:'published',schoolId:id,year:2026,edition,type:'ENFJ',axes:['private fixture']},'1000001':{status:'withheld',schoolId:'1000001',year:2026,edition,type:'ISTJ'}}};
+assert.deepEqual([...parseAuthorizedTypes(good,[id,'1000001'])],[[id,'ENFJ']]);for(const level of [0,1,0.5,1.5])assert.equal(parseAuthorizedTypes({...good,level},[id]).size,0);assert.equal(parseAuthorizedTypes({...good,edition:'2026:1:3'},[id]).size,0);assert.equal(parseAuthorizedTypes(good,['1000002']).size,0);
+assert.equal(answerType([0,0,0,0]),'INFJ');assert.equal(answerType([4,4,4,4]),'ESTP');assert.equal(answerType([0,0,2,0]),null);assert.equal(answerType([0,0,5,0]),null);assert.equal(answerType([0,0,0]),null);const codes=new Set();for(let a of [0,4])for(let b of [0,4])for(let c of [0,4])for(let d of [0,4])codes.add(answerType([a,b,c,d]));assert.equal(codes.size,16);
+console.log('DEV-0723 MBTI discovery model PASS');
