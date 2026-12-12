@@ -20,6 +20,7 @@ PLAN = ROOT / ".release-job.json"
 OUTPUT = ROOT / "_release_site"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 AUDIENCE = "beagu-release-worker"
+RESUME_PROTOCOL = "incident-785-same-job-resume-v1"
 
 
 def token():
@@ -130,7 +131,7 @@ def main():
             cwd=ROOT, text=True).strip()
         if not SHA.fullmatch(data_blob):
             raise RuntimeError("Approved public directory is missing")
-        plan = api("worker_next", head_sha=sha, data_blob_sha=data_blob, repair_protocol="approved-v20014-publication-repair-v1")
+        plan = api("worker_next", head_sha=sha, data_blob_sha=data_blob, repair_protocol="approved-v20014-publication-repair-v1", resume_protocol=RESUME_PROTOCOL)
         PLAN.write_text(json.dumps(plan), encoding="utf8")
         output("has_job", "true" if plan.get("has_job") else "false")
         if plan.get("has_job"):
@@ -140,8 +141,10 @@ def main():
     elif op in ("complete", "fail"):
         plan = read_plan()
         if op == "complete":
-            result = api("worker_complete", job_id=plan["job_id"], repair_protocol="approved-v20014-publication-repair-v1")
+            result = api("worker_complete", job_id=plan["job_id"], repair_protocol="approved-v20014-publication-repair-v1", **({"resume_protocol": RESUME_PROTOCOL} if plan.get("resume_lease") else {}))
         else:
+            if plan.get("resume_lease"):
+                raise RuntimeError("Incident repair held for reconciliation; never clear resumed lease")
             result = api("worker_fail", job_id=plan["job_id"], repair_protocol="approved-v20014-publication-repair-v1")
         print("Release worker", op, json.dumps(result, ensure_ascii=False))
     else:
