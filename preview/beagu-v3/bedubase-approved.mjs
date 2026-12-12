@@ -60,5 +60,8 @@ export function createBedubaseRevisionGuard(){
   if(hash!==digest){tainted=true;token=null;return null}
   return token;
  }
- return Object.freeze({observe,isCurrent:t=>t!==null&&t===token&&!tainted});
+ // A proof contains no rows, session or identifiers. Only the trusted server adapter
+ // may compare it with the independently committed authoritative head.
+ const isCurrent=t=>t!==null&&t===token&&!tainted;
+ return Object.freeze({observe,isCurrent,proof:t=>isCurrent(t)?Object.freeze({revision:highest,digest}):null});
 }
