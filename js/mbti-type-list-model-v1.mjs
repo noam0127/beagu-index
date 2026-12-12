@@ -14,7 +14,7 @@ export function readContext(v){
  // local level override, or a user-supplied request parameter.
  if(!exact(v,['verified','allowed','generation','baseLevel','mbtiEntitled'])||v.verified!==true||typeof v.allowed!=='boolean'||!Number.isSafeInteger(v.generation)||v.generation<0||![0,1,2,3].includes(v.baseLevel)||typeof v.mbtiEntitled!=='boolean')return null;
  if(v.allowed!==(v.baseLevel>=2||v.mbtiEntitled))return null;
- return v;
+ return Object.freeze({verified:true,allowed:v.allowed,generation:v.generation,baseLevel:v.baseLevel,mbtiEntitled:v.mbtiEntitled});
 }
 
 export function displayLevel(v){

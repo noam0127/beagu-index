@@ -25,6 +25,7 @@ async function exercise(parseTypePage,readContext,displayLevel,createTypeListCon
  const bad=ctl.load('ENFJ');pending.shift()({...response(),private:'no'});await bad;check(last().status==='unavailable'&&!last().rows,'bad shape');
  const hidden=ctl.load('ENFJ');ctl.reset();pending.shift()(response());await hidden;check(last().status==='idle'&&!last().rows,'hide clears pending');
  const rotation=ctl.load('ENFJ');access=ctx(2,false,6);pending.shift()(response());await rotation;check(last().status==='locked','auth generation changed');
+ const mutable=ctx(2,false,7);access=mutable;const mut=ctl.load('ENFJ');mutable.generation=8;pending.shift()(response());await mut;check(last().status==='locked','mutable provider snapshot cannot rewrite generation');
  await ctl.load('BAD',1);check(last().status==='unavailable','invalid type');
  await ctl.load('ENFJ',751);check(last().status==='unavailable','invalid page');
  return count;
