@@ -107,6 +107,30 @@
       "version": "schoolinfo-2026-certified-v1 / 공시 2026 / blob 2a7547793e255e5d74b28d4bafa2bf99138d1213",
       "method": "학생 및 공시 초등 정교사1·2급·준교사 관련 필드",
       "limit": "필드별 공시 갱신일 미제공; 전체 인력·경력·문화 아님"
+    },
+    "API_SCOPE": {
+      "provider": "교육부·KERIS",
+      "url": "https://www.schoolinfo.go.kr/ng/no/pnngno_a01_s0.do?notice_no=00000000000000000000000000000256",
+      "dataset": "Open API 파라미터 운영 기준 변경 안내",
+      "version": "2025-12-24 공지; 2026-01-01 적용",
+      "method": "신규 인증키 시군구 파라미터 필수; 이전 인증키 기존 방식 허용. 전수 수집 설계는 모든 키에 지역 분할 사용",
+      "limit": "인증키 발급/호출하지 않음. 실제 최신 시도시군구 목록과 응답 미확보."
+    },
+    "API_BASIC": {
+      "provider": "교육부·KERIS",
+      "url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l0.do",
+      "dataset": "학교기본정보 Open API 명세",
+      "version": "2026-12-12 공식 목록 및 학교기본정보 상세 확인",
+      "method": "apiType=0, schulKndCode=02, sidoCode/sggCode, resultCode/list; 학교기본정보부터 식별",
+      "limit": "세부 출력값·직위별/직원 API 번호는 확인 전 추정 금지. 인증키 미확보."
+    },
+    "API_REGION": {
+      "provider": "교육부·KERIS",
+      "url": "https://www.schoolinfo.go.kr/download/sido_sggCode.xlsx",
+      "dataset": "시도시군구코드.xlsx",
+      "version": "2026-12-12 공식 링크 확인; 원본판 미제공",
+      "method": "공식 지역 코드표 확보 후 정확한 분할 명부 생성",
+      "limit": "링크 접근 실패; 파일 바이트·행수·해시·변경 시점 미확보. 임의 행정코드 대체 금지."
     }
   },
   "items": [
@@ -121,7 +145,10 @@
       "sourceRefs": [
         "SI",
         "NEIS",
-        "D"
+        "D",
+        "API_SCOPE",
+        "API_BASIC",
+        "API_REGION"
       ],
       "availability": "partial",
       "rawRowsAcquired": false,
@@ -996,5 +1023,22 @@
     "aggregation": "고유 학교코드별 검증 자료부터 상향; null·비해당·0 구별; 실측 분모 확보 전 집계 금지",
     "interpretation": "공식 구조 자료는 교직문화 응답·원인·효과가 아님; 만족도와 잔류의향 별도",
     "release": "운영 배포·main·READY·승인 요청 금지"
+  },
+  "apiAcquisition": {
+    "state": "withheld",
+    "scope": "국내 초등 학교기본정보; 재외·폐교·분교 포함범위는 별도 검증",
+    "officialRegionRosterAcquired": false,
+    "requestsSent": 0,
+    "successfulReceipts": 0,
+    "schoolRowsAcquired": 0,
+    "partitionCoverage": null,
+    "schoolCoverage": null,
+    "sourceRefs": [
+      "API_SCOPE",
+      "API_BASIC",
+      "API_REGION"
+    ],
+    "auditScript": "scripts/audit-schoolinfo-partition-coverage.mjs",
+    "note": "API 지역 분할 완료율은 학교 수집률·공개 승인·보고서 반영률과 별개."
   }
 }
