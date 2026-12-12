@@ -26,6 +26,17 @@ module.exports=async function regionFeedBrowser(browser){
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
     window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
     window.fetch=async url=>{window.fixtureCalls.push(String(url));if(stories&&String(url).includes('regional-culture-stories-v1.json'))return {ok:true,json:async()=>stories};if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
+    window.fixtureNationalReads=[];
+    const rank=async(sort,direction,page,summary=false)=>{
+     window.fixtureNationalReads.push({sort,direction,page,summary,tier:window.fixtureTier});
+     if(summary){const items={};for(const k of ['view_count','like_count','game_points',...(window.fixtureTier===2?['beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation']:[])])items[k]={value:k==='promotion_designation'?3:20,n:k==='promotion_designation'?null:rows.length};return {total:rows.length,items};}
+     const values=rows.map((r,i)=>({id:r[0],name:r[1],region:r[2],office:r[3],value:sort==='address'?'주소 '+i:i}));
+     if(direction==='desc')values.reverse();
+     return {total:rows.length,valid:rows.length,page,schools:values.slice(page*20,page*20+20)};
+    };
+    window.BeaguNationalRank={read:rank};
+    window.BeaguSchoolLikes={search:args=>rank(args.sort,args.direction,args.page,args.summary)};
+    window.BeaguNationalBenchmarks={read:async year=>({year,source:'검증 표본',rows:[{id:'Q01',label:'검증 질문',kind:'평균에 가까운 보기',value:'그렇다'}]})};
     const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
     region.addEventListener('change',e=>{
      const target=e.detail?.rankingOffice||'',current=region.value;window.fixtureRegionEvents.push({phase:'change',region:current,target});
@@ -90,6 +101,27 @@ module.exports=async function regionFeedBrowser(browser){
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
    const nation=grid.locator('.region-feed-card');await nation.scrollIntoViewIfNeeded();assert.equal(await nation.locator('.region-feed-card-title').textContent(),'대한민국');assert.equal(await nation.evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
+   const nationalSort=page.locator('#beaguAggregateSort');
+   assert.equal(await nationalSort.locator('option').count(),18);
+   assert.equal(await nationalSort.locator('option[value="housing_price_won"]').isDisabled(),tier!==2);
+   assert.equal(await nationalSort.locator('option[value="beagu_percentile_2026"]').isDisabled(),tier!==2);
+   await nationalSort.selectOption('like_count');
+   await page.waitForFunction(()=>document.querySelector('.region-aggregate-rank-value')?.textContent==='35개');
+   await page.locator('.region-aggregate-direction').click();
+   await page.waitForFunction(()=>document.querySelector('.region-aggregate-rank-value')?.textContent==='0개');
+   await page.locator('.region-detail-page button').last().click();
+   await page.waitForFunction(()=>document.querySelector('.region-aggregate-rank-value')?.textContent==='20개');
+   assert.equal(await page.locator('.region-detail-school-list>div').count(),16);
+   if(tier){
+    await page.waitForFunction(()=>document.querySelector('.region-national-summary-body')?.textContent.includes('조회수 평균'));
+    assert.equal(await page.locator('.region-national-summary-body .glory-fact').count(),tier===2?7:3);
+    assert.equal((await page.locator('.region-national-summary-body').innerText()).includes('2026 배구지수 평균'),tier===2);
+    const benchmark=page.locator('.region-national-benchmarks');await benchmark.locator('summary').click();
+    await benchmark.getByText('그렇다',{exact:true}).waitFor({state:'visible'});
+   }
+   await nationalSort.selectOption('school_name');
+   await page.waitForFunction(()=>document.querySelector('.region-detail-page span')?.textContent==='1 / 2');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'national sorter fits viewport');
    const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-feed-motto').count(),0);
