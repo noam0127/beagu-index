@@ -5,3 +5,25 @@
 
 /* Coexists with DEV-0760 view/like controls; do not shrink the medal. */
 body.beagu-ui-page .region-feed-card .school-name>.region-honor-badge{flex:0 0 auto;margin-inline-start:0;align-self:center}
+
+/* DEV-0799 collective artwork, shared by all public surfaces. */
+.region-honor-stack{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;white-space:nowrap;vertical-align:middle;isolation:isolate}
+.region-honor-stack>*{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transform:scale(.82);margin-inline:0!important}
+.region-honor-stack>*+*{margin-inline-start:-12px!important}
+.region-honor-stack>*:last-child{transform:scale(.95);z-index:2}
+.region-honor-stack .beagu-honor-medal{min-width:0;min-height:0;pointer-events:none}
+.region-honor-stack svg{width:26px!important;height:31px!important}
+.region-honor-stack .honor-sprout-icon{font-size:18px}
+.region-honor-preview,.honor-preview-trophies,.honor-preview-trophy{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;vertical-align:middle}
+.region-honor-preview:empty,.honor-preview-participation:empty,.honor-preview-trophies:empty{display:none}
+.region-honor-preview .beagu-honor-medal{min-width:0;min-height:0;pointer-events:none}
+.region-honor-preview .beagu-honor-medal svg{width:18px!important;height:22px!important}
+.region-honor-preview .beagu-game-medal{min-width:0;min-height:0;padding:0;pointer-events:none}
+.region-honor-preview .beagu-game-medal svg{width:20px!important;height:18px!important}
+.region-honor-preview .honor-preview-trophy small{font-size:9px}
+.region-honor-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-block:12px}
+.region-honor-overview-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:92px;padding:8px;border:1px solid #94a3b8;border-radius:10px;font:inherit;background:transparent;color:inherit;cursor:pointer}
+.region-honor-overview-card[aria-pressed=true]{outline:2px solid #2563eb;outline-offset:-2px}
+.region-honor-overview-detail{border:1px solid #94a3b8;border-radius:12px;padding:12px}
+.region-honor-overview-detail h3{margin:0}
+@media(max-width:420px){.region-honor-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.region-honor-preview{flex-wrap:wrap;max-width:46%}}

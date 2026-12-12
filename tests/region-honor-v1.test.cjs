@@ -8,10 +8,10 @@ const d=new Map([['A000001',{id:'A000001',region:'부산',office:'동래교육�
 const p={A000001:[2023,2024,2025,2026],A000002:[],A000003:[2025],A000004:[2026],A000005:[]};
 const read=id=>({complete:true,years:p[id]});
 const m=H.build(d,read),b=m.get(H.key('부산')),o=m.get(H.key('부산','동래교육지원청')),c=m.get(H.key('경남','창원교육지원청'));
-check(m.size===5,'scope count');check(b.total===3&&b.participating===2,'province unique');check(b.annual[2025]===2&&b.annual[2026]===1,'annual');check(o.total===2&&o.participating===1,'office unique');check(c.total===2&&c.participating===1,'canonical changwon');
+check(m.size===6,'scope count including national');check(m.get('national').total===5&&m.get('national').participating===3,'national counts domestic schools once');check(b.total===3&&b.participating===2,'province unique');check(b.annual[2025]===2&&b.annual[2026]===1,'annual');check(o.total===2&&o.participating===1,'office unique');check(c.total===2&&c.participating===1,'canonical changwon');
 check(!('points' in b)&&!('trophies' in b),'no points or trophies');
 check(H.build(d,id=>({...read(id),complete:false}))===null,'incomplete');check(H.build(d,id=>({...read(id),years:[2026,2026]}))===null,'duplicate years');check(H.build(d,id=>({...read(id),years:[2027]}))===null,'unknown year');check(H.build(new Map(),read)===null,'empty');
-check(H.hallHref('national')===null,'national excluded');check(decodeURIComponent(H.hallHref('office',o.id).split('&id=')[1])===o.id,'route');check(H.detailHref(o.id).includes(encodeURIComponent(o.id)),'detail link');
+check(H.hallHref('national')==='region-honor-hall.html?scope=national','national route');check(decodeURIComponent(H.hallHref('office',o.id).split('&id=')[1])===o.id,'route');check(H.detailHref(o.id).includes(encodeURIComponent(o.id)),'detail link');
 console.log('DEV-0777 '+n+' assertions PASS');
 
 // Real versioned public directory/history; 2026 is a deliberately synthetic
@@ -22,7 +22,7 @@ const history=JSON.parse(fs.readFileSync('data/public-2023-2025-school-records-v
 const historySets=new Map(Object.entries(history).map(([y,ids])=>[Number(y),new Set(ids)]));
 const sample=H.build(directory,id=>({complete:true,years:[...historySets].filter(([,ids])=>ids.has(id)).map(([y])=>y)}));
 const provinces=[...sample.values()].filter(r=>r.kind==='province'),offices=[...sample.values()].filter(r=>r.kind==='office');
-check(provinces.length===17,'all 17 provinces');check(offices.length>150,'office coverage');
+check(provinces.length===17,'all 17 provinces');check(sample.get('national').total===provinces.reduce((sum,r)=>sum+r.total,0),'national denominator once');check(offices.length>150,'office coverage');
 check(provinces.reduce((sum,r)=>sum+r.total,0)===[...directory.values()].filter(s=>s.region&&s.region!=='재외한국학교').length,'domestic denominator');
 for(const r of sample.values()){
  check(r.total>=r.participating&&r.participating>=0,'valid counts');

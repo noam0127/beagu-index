@@ -52,7 +52,7 @@ module.exports=async function regionHonorBrowser(browser){
    await page.locator('#card1 [data-state=ready]').waitFor();await page.locator('#card2 [data-state=unavailable]').waitFor();
    check(await page.locator('#card1 a').count()===1,'no duplicate medal');
    check((await page.locator('#card1 a').getAttribute('aria-label')).includes('동메달'),'verified badge');
-   check(await page.locator('#card3 a').count()===0,'no country medal');
+   await page.locator('#card3 [data-state=ready]').waitFor();check(await page.locator('#card3 .region-honor-stack').count()===1,'national collective medal');check(await page.locator('#card3 .region-honor-stack > *').count()===3,'national triple artwork');check(await page.locator('#card1 .region-honor-stack > *').count()===2,'office double artwork');
    check(await page.evaluate(()=>honorReads)===1,'card read coalesced');
    check(await page.locator('#card1 [aria-hidden=true]').getAttribute('title')===null,'old school year label removed');
    check(errors.length===0,'no page errors');
