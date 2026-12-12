@@ -58,3 +58,15 @@ assert.throws(()=>api.teacherDeciles({...directory,rows:[...directory.rows.slice
 assert.equal(deciles.has('ZZZZZZZ'),false);
 assert.match(client,/decorateTeacherDecile\(item,item\.querySelector/);
 console.log('PASS: 17 province full-snapshot teacher deciles, missing and tie handling');
+
+// The ratio keeps its highlighted percentage, without extra visible caption rows.
+const ratioSource=fs.readFileSync('js/public-school-basics-2026-v1.js','utf8');
+assert.doesNotMatch(ratioSource,/note\.className='glory-decile-note'|item\.append\(note\)/);
+assert.match(ratioSource,/target\.replaceChildren\(mark\)/);
+assert.match(ratioSource,/mark\.title=r\.region/);
+assert.match(client,/if\(key==='junior_teacher_ratio'\)\{\s*source\?\.remove\(\);\s*item\.dataset\.factSource=sourceText;/);
+assert.match(client,/key==='junior_teacher_ratio'\?item\.dataset\.factSource:/);
+assert.match(client,/if\(official&&factKey==='junior_teacher_ratio'\)div\.title=sourceText;/);
+for(const page of ['index.html','search.html','search-lv1.html','school-report.html'])assert.match(fs.readFileSync(page,'utf8'),/public-school-basics-2026-v1\.js\?v=[^" ]+-cleanratio20261213/);
+assert.match(fs.readFileSync('search-lv1.html','utf8'),/level-search\.js\?v=[^" ]+-cleanratio20261213/);
+console.log('PASS: ratio captions removed, highlight and year metadata preserved, cache revisions aligned');
