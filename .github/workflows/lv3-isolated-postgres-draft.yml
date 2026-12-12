@@ -15,7 +15,7 @@ jobs:
           POSTGRES_DB: lv3_core_ci_disposable
           POSTGRES_HOST_AUTH_METHOD: trust
         options: >-
-          --health-cmd 'pg_isready -U postgres -d lv3_core_ci_disposable'
+          --health-cmd "pg_isready -U postgres -d lv3_core_ci_disposable"
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
