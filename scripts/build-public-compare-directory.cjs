@@ -29,6 +29,20 @@ async function page(offset){
   if(!Array.isArray(rows)||rows.length>PAGE)throw new Error('Unexpected response shape');
   return rows;
 }
+// A checked, unchanged snapshot need not acquire a new Git blob every night.
+// Renew the timestamp at 48h even if rows are unchanged, leaving a five-day
+// margin before the existing browser's seven-day static-file fallback.
+const RENEW_AFTER_MS=48*60*60*1000;
+function selectPayload(previous,rows,now=Date.now()){
+  const next={schema_version:2,source:'public.schools',
+    generated_at:new Date(now).toISOString(),count:rows.length,rows};
+  const age=now-Date.parse(previous?.generated_at||'');
+  if(previous&&Object.keys(previous).sort().join(',')===Object.keys(next).sort().join(',')&&
+     previous.schema_version===next.schema_version&&previous.source===next.source&&
+     previous.count===next.count&&Number.isFinite(age)&&age>=0&&age<RENEW_AFTER_MS&&
+     JSON.stringify(previous.rows)===JSON.stringify(rows))return previous;
+  return next;
+}
 async function main(){
   const entries=[];
   for(let offset=0;offset<20000;offset+=PAGE){
@@ -45,12 +59,16 @@ async function main(){
     ids.add(id);
     return fields.map(field=>s[field]??null);
   });
-  const payload={
-    schema_version:2,source:'public.schools',generated_at:new Date().toISOString(),
-    count:rows.length,rows
-  };
   const destination=path.resolve(__dirname,'../data/public-compare-school-directory-v1.json');
+  let previous=null;
+  try{previous=JSON.parse(fs.readFileSync(destination,'utf8'));}catch(_){}
+  const payload=selectPayload(previous,rows);
+  if(payload===previous){
+    process.stdout.write('Validated '+rows.length+' public operating schools; unchanged snapshot retained.\n');
+    return;
+  }
   fs.writeFileSync(destination,JSON.stringify(payload)+'\n');
   process.stdout.write('Validated '+rows.length+' public operating schools.\n');
 }
-main().catch(e=>{console.error(e.message);process.exitCode=1});
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
+module.exports={selectPayload};
