@@ -62,4 +62,26 @@ for(const next of [{...row,status:'withdrawn'},{...row,aiApproved:false},{...row
 reads=0;
 const changedRevision=await batchCall({...options,readBedubase:async()=>raw([row],++reads)});
 check(changedRevision.code==='reference_changed'&&!Object.hasOwn(changedRevision,'results'),'batch rejects changed revision');
+
+// Keep the SAME service instance across independent requests: a fresh-looking
+// old export must not resurrect a withdrawn item after a newer revision.
+let exportState=raw([row],10);
+const persistent=createIntelligenceReader({...options,readBedubase:async()=>exportState});
+const run=()=>persistent(req,{},new AbortController().signal);
+check((await run()).results[0].items.length===1,'initial approved export');
+exportState=raw([{...row,status:'withdrawn'}],11);
+check((await run()).results[0].items.length===0,'new revision withdrawal');
+exportState=raw([row],10);
+check((await run()).code==='reference_changed','rollback rejected across requests');
+exportState=raw([row],11);
+check((await run()).code==='reference_changed','same revision changed content taints revision');
+exportState=raw([{...row,status:'withdrawn'}],11);
+check((await run()).code==='reference_changed','tainted revision stays blocked');
+exportState=raw([row],12);
+check((await run()).results[0].items.length===1,'new authoritative approval revision recovers');
+exportState=raw([{...row,aiApproved:false}],12);
+check((await run()).code==='reference_changed','same revision revoked approval blocked');
+exportState=raw([row],12);
+check((await run()).code==='reference_changed','same revision cannot restore approval');
+
 console.log('PASS '+n+' approved Bedubase checks');
