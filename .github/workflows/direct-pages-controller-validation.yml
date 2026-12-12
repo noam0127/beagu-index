@@ -26,6 +26,7 @@ jobs:
           node tests/pages-785-resume-edge-isolated.cjs
           node --test tests/pages-general-claim-proof.test.cjs
           node --test tests/pages-general-stage-routing.test.cjs
+          node --test tests/pages-general-read-adapter.test.mjs
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
