@@ -20,9 +20,9 @@ let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
 installMobileViewport();
 let intelligencePanel=createIntelligencePanel({root:$("intelligencePanel")});
 // Explicit future host injection only. No endpoint or token is mounted by the preview.
-export function connectVerifiedIntelligence({request,isCurrent}={}){
- if(typeof request!=="function"||typeof isCurrent!=="function")throw Error("verified adapter required");
- intelligencePanel.dispose();intelligencePanel=createIntelligencePanel({root:$("intelligencePanel"),request,isCurrent});
+export function connectVerifiedIntelligence({request,watch=null,isCurrent}={}){
+ if(typeof request!=="function"||typeof isCurrent!=="function"||(watch!==null&&typeof watch!=="function"))throw Error("verified adapter required");
+ intelligencePanel.dispose();intelligencePanel=createIntelligencePanel({root:$("intelligencePanel"),request,watch,isCurrent});
  return intelligencePanel;
 }
 function routeLink(key,label){

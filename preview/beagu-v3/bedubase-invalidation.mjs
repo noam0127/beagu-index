@@ -5,7 +5,8 @@ const channel='bedubase_approval_changed',ping='SELECT 1 AS alive';
 export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
  if(!client||!['on','query'].every(k=>typeof client[k]==='function')||!Number.isSafeInteger(probeDeadlineMs)||probeDeadlineMs<1||probeDeadlineMs>1000)throw Error('invalid notification client');
  let state='idle',epoch=Symbol(),pending=null;
- const invalidate=()=>{epoch=Symbol()};
+ const listeners=new Set();
+ const invalidate=()=>{epoch=Symbol();const previous=[...listeners];listeners.clear();for(const notify of previous){try{notify()}catch{}}};
  const fail=()=>{state='closed';invalidate()};
  client.on('notification',event=>{if(event?.channel===channel)invalidate()});
  for(const event of ['error','end','close'])client.on(event,fail);
@@ -38,7 +39,12 @@ export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
   },()=>{fail();return false}).finally(()=>{pending=null});
   return await pending&&isCurrent(token);
  }
- return Object.freeze({start,capture,isCurrent,probe,close:fail});
+ // One-shot content-free watcher; only valid for the captured epoch.
+ function subscribe(token,notify){
+  if(typeof notify!=='function'||!isCurrent(token))return null;
+  listeners.add(notify);return ()=>listeners.delete(notify);
+ }
+ return Object.freeze({start,capture,isCurrent,probe,subscribe,close:fail});
 }
 // Wrap the entire bounded request, including existing independent committed-head
 // and session checks. No notification or heartbeat data enters the result.

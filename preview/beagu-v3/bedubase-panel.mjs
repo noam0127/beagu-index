@@ -28,13 +28,13 @@ export function validateBedubaseReply(req,reply,now=Date.now()){
 }
 // A short display lease, one bounded recheck, then explicit user action. This is not push revocation.
 // Clear before recheck; changed/withdrawn/unavailable evidence cannot be silently replaced.
-export function createBedubaseController({request=null,isCurrent=()=>false,onChange=()=>{},clock=Date.now,schedule=setTimeout,unschedule=clearTimeout,leaseMs=10000,deadlineMs=7000}={}){
- if(request!==null&&typeof request!=='function'||![isCurrent,onChange,clock,schedule,unschedule].every(f=>typeof f==='function')||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>15000||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000)throw Error('invalid Bedubase panel configuration');
- let grant=null,active=null,timer=null,items=[],phase='idle',issue=null,until=0;
+export function createBedubaseController({request=null,watch=null,isCurrent=()=>false,onChange=()=>{},clock=Date.now,schedule=setTimeout,unschedule=clearTimeout,leaseMs=10000,deadlineMs=7000}={}){
+ if(request!==null&&typeof request!=='function'||watch!==null&&typeof watch!=='function'||![isCurrent,onChange,clock,schedule,unschedule].every(f=>typeof f==='function')||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>15000||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000)throw Error('invalid Bedubase panel configuration');
+ let grant=null,active=null,watcher=null,timer=null,items=[],phase='idle',issue=null,until=0;
  const live=()=>{try{return !!grant&&grant.expiresAt>clock()&&isCurrent(grant.lease)===true}catch{return false}};
  const snapshot=()=>({connected:!!request,maxLevel:live()?grant.level:0,phase,issue,items:until>clock()&&(!grant||live())?copy(items):[]});
  const emit=()=>onChange(snapshot());
- function stop(){if(timer!==null)unschedule(timer);timer=null;const old=active;active=null;old?.abort();items=[];until=0}
+ function stop(){if(timer!==null)unschedule(timer);timer=null;const old=active;active=null;old?.abort();const previous=watcher;watcher=null;previous?.abort();items=[];until=0}
  function reset(){stop();phase='idle';issue=null;emit()}
  function detach(){grant=null;reset()}
  // A content-free hint clears both visible evidence and in-flight responses.
@@ -46,6 +46,13 @@ export function createBedubaseController({request=null,isCurrent=()=>false,onCha
   stop();const g=grant,t=new AbortController();active=t;phase='loading';issue=null;emit();
   const current=()=>active===t&&!t.signal.aborted&&grant===g&&(!g||live());
   try{
+   if(watch){
+    const w=new AbortController();watcher=w;
+    const onInvalid=()=>{if(watcher===w&&!w.signal.aborted)invalidate()};
+    const ready=await withDeadline(t.signal,()=>watch(g?.lease??null,w.signal,onInvalid),deadlineMs);
+    if(!current()||watcher!==w||w.signal.aborted)return false;
+    if(ready!==true){invalidate();return false}
+   }
    const raw=await withDeadline(t.signal,signal=>request(req,g?.lease??null,signal),deadlineMs);
    if(!current()){if(active===t)detach();return false}
    const result=validateBedubaseReply(req,raw,clock());
@@ -57,14 +64,14 @@ export function createBedubaseController({request=null,isCurrent=()=>false,onCha
    timer=schedule(()=>{if(active!==null)return;if(clock()<until)return reset();if(previous===null&&(!g||live())&&grant===g){void query(req,fingerprint)}else{reset();phase='error';issue='reference_changed';emit()}},Math.max(0,until-clock()));
    return true;
   }catch(e){if(current()){phase='error';issue=e?.message==='timeout'?'timeout':'unavailable'}else if(active===t)detach();return false}
-  finally{if(active===t){active=null;emit()}}
+  finally{if(active===t){active=null;if(phase!=='ready'){const w=watcher;watcher=null;w?.abort()}emit()}}
  }
  function run(mode,room,year,metric){const req=bedubaseCommand(mode,room,year,metric);if(!req)return Promise.resolve(false);return query(req)}
  return Object.freeze({snapshot,attach,detach,reset,invalidate,run});
 }
 const labels={reference:'공개 문서',school_count:'학교 수',teacher_count:'교원 수',survey_response_count:'조사 응답 수'};
 const units={schools:'개교',teachers:'명',responses:'건'};
-export function createBedubasePanel({root,request=null,isCurrent,doc=document}={}){
+export function createBedubasePanel({root,request=null,watch=null,isCurrent,doc=document}={}){
  const $=s=>root.querySelector(s),mode=$('[data-bd-mode]'),room=$('[data-bd-room]'),year=$('[data-bd-year]'),metric=$('[data-bd-metric]'),run=$('[data-bd-run]'),status=$('[data-bd-status]'),results=$('[data-bd-results]');
  if(![mode,room,year,metric,run,status,results].every(Boolean))throw Error('Bedubase controls required');
  const make=(tag,t)=>{const n=doc.createElement(tag);n.textContent=t;return n};
@@ -82,7 +89,7 @@ export function createBedubasePanel({root,request=null,isCurrent,doc=document}={
    card.append(make('strong',labels[v.metric]+(v.value===null?'': ' · '+v.value.toLocaleString('ko-KR')+units[v.unit])),make('small','자료 연도: '+v.year+' · 판본: '+v.edition),make('small','기준일: '+v.basisOn),make('small','발표일: '+(v.publishedOn??'미확인')),make('small','관측일: '+v.observedOn),make('small','표본: '+(v.sampleSize===null?'해당 없음 (공식 문서/전국 집계)':v.sampleSize.toLocaleString('ko-KR')+'건')),a);results.append(card);
   }
  }
- const c=createBedubaseController({request,isCurrent,onChange:render});
+ const c=createBedubaseController({request,watch,isCurrent,onChange:render});
  for(const e of [mode,room,year,metric])e.onchange=()=>c.reset();
  run.onclick=()=>void c.run(Number(mode.value),room.value,Number(year.value),metric.value);
  render(c.snapshot());

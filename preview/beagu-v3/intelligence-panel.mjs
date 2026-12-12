@@ -125,7 +125,7 @@ export function createIntelligencePanelController({readLocal,readDirectory=signa
  return Object.freeze({snapshot,attach,detach,select,selectYear,selectKind,searchSchool,toggleSchool,reset,run});
 }
 const messages={choose_school:'검색 결과에서 학교를 선택하세요.',no_school:'일치하는 학교가 없어요. 추천 학교를 추정하지 않아요.',busy:'다른 조회가 진행 중이에요.',rate_limited:'조회 한도에 도달했어요.',timeout:'조회 시간이 초과됐어요.',source_stale:'자료 갱신이 필요해요.',reference_changed:'자료가 바뀌었어요. 다시 조회해 주세요.',source_locked:'현재 지능에서는 사용할 수 없는 자료예요.',source_unavailable:'아직 연결되지 않은 자료예요.'};
-export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResearch(fetch,signal),request=null,isCurrent,readDirectory,win=window,doc=document}={}){
+export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResearch(fetch,signal),request=null,watch=null,isCurrent,readDirectory,win=window,doc=document}={}){
  if(!root||!win||!doc)throw Error('panel root required');
  const $=s=>root.querySelector(s),modeBox=$('[data-intelligence-modes]'),period=$('[data-intelligence-period]'),start=$('[data-intelligence-run]'),status=$('[data-intelligence-status]'),results=$('[data-intelligence-results]'),kindBox=$('[data-intelligence-kind]'),schoolBox=$('[data-school-picker]'),schoolInput=$('[data-school-input]'),schoolSearch=$('[data-school-search]'),schoolChoices=$('[data-school-choices]'),periodLabel=$('[data-period-label]');
  if(![modeBox,period,start,status,results,kindBox,schoolBox,schoolInput,schoolSearch,schoolChoices,periodLabel].every(Boolean))throw Error('panel controls required');
@@ -188,7 +188,7 @@ export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResea
  kindBox.onchange=()=>controller.selectKind(kindBox.value);
  schoolSearch.onclick=()=>void controller.searchSchool(schoolInput.value);
  const bdRoot=$('[data-bedubase-panel]');
- if(bdRoot)bedubase=createBedubasePanel({root:bdRoot,request,isCurrent,doc});
+ if(bdRoot)bedubase=createBedubasePanel({root:bdRoot,request,watch,isCurrent,doc});
  const detach=()=>{controller.detach();bedubase?.detach()},off=[];
  const listen=(target,event,fn)=>{target.addEventListener(event,fn);off.push(()=>target.removeEventListener(event,fn))};
  // Invalidate on any auth transition, tab visibility change and navigation. No auto reattach.
