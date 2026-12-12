@@ -75,3 +75,9 @@ html[data-beagu-theme='dark'] body.beagu-page-mbti .mbti-browse-all{background:v
 .mbti-browse-all:hover:not([hidden]){background:#e1ebff;border-color:#93b4ed}
 .mbti-heading{margin-bottom:10px}
 @media(max-width:768px){.mbti-browse-all:not([hidden]){margin:2px auto 10px;padding:9px 17px;font-size:13px}.mbti-heading{margin-bottom:8px}}
+
+/* Registered MBTI statistics: distinguish access lock from unavailable values. */
+.mbti-evidence.is-level-locked .mbti-kpis dd{color:#475569;min-height:1.4em}
+.mbti-stat-lock{display:inline-block;font-size:19px;line-height:1.4;letter-spacing:0}
+.mbti-evidence .mbti-stat-upgrade{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;margin-top:12px;padding:10px 14px;border-radius:10px;background:#2458d3;color:#fff;text-decoration:none;text-align:center;font-weight:750;font-size:14px;line-height:1.4}
+.mbti-evidence .mbti-stat-upgrade:hover{background:#1946b4;color:#fff}

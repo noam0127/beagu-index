@@ -18,12 +18,31 @@ function mount(){
  function context(){return {level:Number(badge.dataset.level),current:verified&&verifiedToken===token()&&badge.dataset.provisional==='false',visible:!document.hidden,token:token(),epoch,edition:null};}
  function reset(){
   hasFresh=false;
+  const level=badge.dataset.level;
+  const locked=level==='0'||level==='1';
   for(const card of cards){
-   card.querySelectorAll('.mbti-kpis dd').forEach(n=>{n.textContent='—';n.removeAttribute('title')});
-   card.querySelectorAll('[data-mbti-live]').forEach(n=>n.remove());const note=card.querySelector('.mbti-evidence .mbti-note');if(note)note.textContent='Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
+   const evidence=card.querySelector('.mbti-evidence');
+   if(!evidence)continue;
+   evidence.classList.toggle('is-level-locked',locked);
+   card.querySelectorAll('[data-mbti-live],[data-mbti-upgrade]').forEach(n=>n.remove());
+   card.querySelectorAll('.mbti-kpis dd').forEach(n=>{
+    n.removeAttribute('title');
+    n.textContent='—';
+    if(locked){
+     const lock=node('span','🔒');lock.className='mbti-stat-lock';lock.setAttribute('role','img');lock.setAttribute('aria-label','Lv.2 전용 잠금');
+     n.replaceChildren(lock);
+    }
+   });
+   const note=evidence.querySelector('.mbti-note');
+   if(note)note.textContent=locked?'Lv.2에서 학교유형별 실제 조사 통계를 확인할 수 있어요.':'Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
+   if(locked){
+    const link=node('a','Lv.2로 레벨업하기 ↑');
+    link.className='mbti-stat-upgrade';link.dataset.mbtiUpgrade='';link.href=level==='0'?'levels.html':'challenge.html';
+    evidence.append(link);
+   }
   }
   status.parentElement.hidden=false;
-  status.textContent=Number(badge.dataset.level)===2?'등록 통계 확인 중 또는 일시적으로 미제공 상태입니다.':'Lv.2에서 등록 통계를 확인할 수 있습니다.';
+  status.textContent=locked?'Lv.2에서 등록 통계를 확인할 수 있습니다.':'등록 통계 확인 중 또는 일시적으로 미제공 상태입니다.';
  }
  function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
  function paint(view){
