@@ -11,8 +11,10 @@ function runHostTests(){
  ready=true;host.sync();assert(!root.hidden&&mounts===1,"approved host shown");assert(visibleContext.schoolId==="A123456"&&visibleContext.level===2,"context passed");
  assert(!("token" in visibleContext)&&opts.getSession().token===a,"token stays transport-only");
  host.sync();assert(mounts===1,"same school/session stable");
+ const stale=opts;
  ctx={...ctx,schoolId:"B123456"};assert(opts.getSession()===null,"old session fails before render");
  host.sync();assert(mounts===2&&destroys===1,"school change remounts");
+ assert(stale.getSession()===null,"old adapter cannot use fresh context");stale.onAccessDenied();assert(!root.hidden,"stale denial cannot close current host");
  ctx={...ctx,token:b};assert(opts.getSession()===null,"token rotation invalidates");
  host.sync();assert(opts.getSession().token===b,"fresh token accepted");
  opts.onAccessDenied();assert(root.hidden&&opts.getSession()===null,"denial clears");
@@ -22,6 +24,7 @@ function runHostTests(){
  ready=true;ctx={...ctx,hidden:true};host.sync();assert(root.hidden,"hidden page closed");
  ctx={...ctx,hidden:false,demo:true};host.sync();assert(root.hidden,"demo closed");
  ctx={...ctx,demo:false,schoolId:"bad"};host.sync();assert(root.hidden,"invalid school closed");
+ ctx={...ctx,schoolId:1234567};host.sync();assert(root.hidden,"non-string school id closed");
  ctx={...ctx,schoolId:"C123456",level:0};host.sync();assert(!root.hidden&&visibleContext.level===0&&opts.getSession()===null,"locked school CTA no session");
  host.clear();assert(root.hidden,"explicit lifecycle clear");host.sync();assert(!root.hidden,"subsequent verified sync");
  host.destroy();host.sync();assert(root.hidden&&opts.getSession()===null,"destroy terminal");assert(fetches===0,"host does not make requests itself");
