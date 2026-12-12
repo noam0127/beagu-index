@@ -37,6 +37,9 @@ export function createBedubaseController({request=null,isCurrent=()=>false,onCha
  function stop(){if(timer!==null)unschedule(timer);timer=null;const old=active;active=null;old?.abort();items=[];until=0}
  function reset(){stop();phase='idle';issue=null;emit()}
  function detach(){grant=null;reset()}
+ // A content-free hint clears both visible evidence and in-flight responses.
+ // It never refreshes or grants access; the next lookup is explicit.
+ function invalidate(){stop();phase='error';issue='reference_changed';emit()}
  function attach(g){detach();if(!request||!exact(g,['level','expiresAt','lease'])||![1,2].includes(g.level)||!Number.isSafeInteger(g.expiresAt)||!g.lease||typeof g.lease!=='object'||!Object.isFrozen(g.lease))return false;grant={...g};if(!live()){detach();return false}emit();return true}
  async function query(req,previous=null){
   if(!request||req.mode>0&&!live()){detach();return false}
@@ -57,7 +60,7 @@ export function createBedubaseController({request=null,isCurrent=()=>false,onCha
   finally{if(active===t){active=null;emit()}}
  }
  function run(mode,room,year,metric){const req=bedubaseCommand(mode,room,year,metric);if(!req)return Promise.resolve(false);return query(req)}
- return Object.freeze({snapshot,attach,detach,reset,run});
+ return Object.freeze({snapshot,attach,detach,reset,invalidate,run});
 }
 const labels={reference:'공개 문서',school_count:'학교 수',teacher_count:'교원 수',survey_response_count:'조사 응답 수'};
 const units={schools:'개교',teachers:'명',responses:'건'};
@@ -83,5 +86,5 @@ export function createBedubasePanel({root,request=null,isCurrent,doc=document}={
  for(const e of [mode,room,year,metric])e.onchange=()=>c.reset();
  run.onclick=()=>void c.run(Number(mode.value),room.value,Number(year.value),metric.value);
  render(c.snapshot());
- return Object.freeze({attach:c.attach,detach:c.detach,reset:c.reset,dispose(){c.detach();for(const e of [mode,room,year,metric])e.onchange=null;run.onclick=null}});
+ return Object.freeze({attach:c.attach,detach:c.detach,reset:c.reset,invalidate:c.invalidate,dispose(){c.detach();for(const e of [mode,room,year,metric])e.onchange=null;run.onclick=null}});
 }

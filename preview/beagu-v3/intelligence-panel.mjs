@@ -197,5 +197,5 @@ export function createIntelligencePanel({root,readLocal=(year,signal)=>loadResea
  listen(win,'storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1')detach()});
  listen(doc,'visibilitychange',detach);
  render(controller.snapshot());
- return Object.freeze({attach(next){const ok=controller.attach(next);if(ok)bedubase?.attach(next);return ok},reset(){controller.reset();bedubase?.reset()},detach,dispose(){off.forEach(f=>f());detach();bedubase?.dispose();start.onclick=null;period.onchange=null;kindBox.onchange=null;schoolSearch.onclick=null;modes.forEach(b=>b.onclick=null)}});
+ return Object.freeze({attach(next){const ok=controller.attach(next);if(ok)bedubase?.attach(next);return ok},reset(){controller.reset();bedubase?.reset()},invalidateBedubase(){bedubase?.invalidate()},detach,dispose(){off.forEach(f=>f());detach();bedubase?.dispose();start.onclick=null;period.onchange=null;kindBox.onchange=null;schoolSearch.onclick=null;modes.forEach(b=>b.onclick=null)}});
 }
