@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {publicQuestionResults} from '../_shared/results-2026.mjs';
+import {handleSchoolOneLineBatch} from '../_shared/school-one-line-review.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -74,7 +75,7 @@ Deno.serve(async(req:Request)=>{
    if(writeError)return send({error:'SESSION_UNAVAILABLE'},503,origin);
    return send({token:v,level,provisional,expires_at:expiry},200,origin);
   }
-  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons')return send({error:'UNKNOWN_ACTION'},400,origin);
+  if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='school_one_line_batch')return send({error:'UNKNOWN_ACTION'},400,origin);
   const session=await check(req);
   if(!session)return send({error:'AUTH_REQUIRED'},401,origin);
   if(body.action==='logout'){
@@ -82,6 +83,21 @@ Deno.serve(async(req:Request)=>{
    return send(error?{error:'LOGOUT_UNAVAILABLE'}:{ok:true},error?503:200,origin);
   }
   if(body.action==='verify')return send({level:session.access_level,provisional:Number(session.access_level)>=2&&!session.identity_visitor_id,expires_at:session.expires_at},200,origin);
+  if(body.action==='school_one_line_batch'){
+   // check(req) already validated the current session and earned access.
+   // Remains off until the service-only storage and source invalidation pipeline pass E2E.
+   const result=await handleSchoolOneLineBatch({
+    session,schoolIds:body.schoolIds,
+    enabled:Deno.env.get('BEAGU_AI_ONE_LINE_ENABLED')==='true',
+    loadRows:async(ids:string[])=>{
+     const {data,error}=await admin.from('beagu_ai_one_line_released_v1')
+      .select('school_id,status,text,valid_until').in('school_id',ids).limit(20);
+     if(error)throw Error('REVIEW_UNAVAILABLE');
+     return data||[];
+    }
+   });
+   return send(result.body,result.status,origin);
+  }
   if(body.action==='percentiles'){
    // Batch only a vetted 2026 percentile, never raw survey rows, counts or metadata.
    const ids=body.schoolIds;
