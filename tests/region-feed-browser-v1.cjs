@@ -94,8 +94,22 @@ module.exports=async function regionFeedBrowser(browser){
    }
    await chips.nth(2).click();assert.equal(await grid.locator('.region-feed-card').count(),1);assert.equal(await grid.locator('.region-feed-score').count(),1);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.equal(await grid.locator('.region-feed-rank').count(),0);assert.equal(await grid.locator('.region-feed-strength').count(),0,'no invented national feature');
    const nation=grid.locator('.region-feed-card');await nation.scrollIntoViewIfNeeded();assert.equal(await nation.locator('.region-feed-card-title').textContent(),'대한민국');assert.equal(await nation.evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(147, 100, 215)');
-   assert.equal(await grid.locator('.region-honor-badge').count(),0,'national card has no regional participation medal');
+   // DEV-0799: the national participation medal is now an explicit feature.
+   const nationalBadge=nation.locator('.region-honor-badge[data-state="ready"]');
+   await nationalBadge.waitFor({state:'visible'});
+   assert.equal(await grid.locator('.region-honor-badge').count(),1,'exactly one national participation medal');
+   assert.match(await nationalBadge.getAttribute('aria-label'),/동메달.*50\.0%/,'national 18/36 fixture bronze');
+   assert.equal(await nationalBadge.locator('.region-honor-stack > *').count(),3,'national collective uses three glyphs');
+   assert.equal(await nationalBadge.locator('.region-honor-stack').getAttribute('data-collective'),'national');
+   const nationalHref=new URL(await nationalBadge.getAttribute('href'),'https://region-feed-fixture.invalid/');
+   assert.equal(nationalHref.searchParams.get('scope'),'national');assert.equal(nationalHref.searchParams.get('id'),'national');
    await grid.locator('.region-feed-card-title').click();await page.locator('.region-detail-school-list').waitFor({state:'visible'});assert.match(await page.locator('.region-detail-aggregate').innerText(),/36개교/);
+   const nationalDetailBadge=page.locator('.region-detail-header .region-honor-badge[data-state="ready"]');
+   await nationalDetailBadge.waitFor({state:'visible'});
+   assert.match(await nationalDetailBadge.getAttribute('aria-label'),/동메달.*50\.0%/,'same national medal on detail');
+   assert.equal(await nationalDetailBadge.locator('.region-honor-stack > *').count(),3,'same national detail glyph');
+   assert.equal(await nationalDetailBadge.getAttribute('href'),nationalHref.pathname.slice(1)+nationalHref.search);
+   assert.equal(await page.evaluate(()=>fixtureHonorReads),1,'national basic/detail share one public read');
    const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-feed-motto').count(),0);
@@ -106,6 +120,10 @@ module.exports=async function regionFeedBrowser(browser){
    await chips.first().click();const query=feed.locator('[data-region-query]');await query.fill('강');
    assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),true);
    assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 전체/);assert.match(await feed.locator('[data-region-suggestions]').innerText(),/강원 · 강릉/);
+   const provinceSuggestion=feed.locator('[data-region-suggestions] [role="option"]').filter({hasText:'강원 전체'});
+   await provinceSuggestion.locator('.region-honor-stack').waitFor({state:'visible'});
+   assert.equal(await provinceSuggestion.locator('.region-honor-stack > *').count(),2,'province suggestion uses collective glyph');
+   assert.match(await provinceSuggestion.locator('.region-honor-preview').getAttribute('title'),/동메달.*50\.0%/);
    await query.press('ArrowDown');await query.press('Enter');assert.equal(await query.inputValue(),'강원');assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await query.fill('강원');assert.equal(await chips.nth(1).getAttribute('aria-pressed'),'true');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 전체']);
    await query.fill('부산');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['부산 전체']);
