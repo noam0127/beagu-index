@@ -1,0 +1,13 @@
+import {scanContext} from "../lib/school-worldcup-qualitative-context-v1.mjs";
+let n=0;const eq=(a,b,l)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("ASSERT "+l+" "+JSON.stringify(a)+" != "+JSON.stringify(b));n++};
+const fails=(fn,msg)=>{let x=false;try{fn()}catch(e){x=e.message===msg}eq(x,true,msg)};
+const h="Q51. 학교에 대한 추가적인 정보를 써주세요.",hi="현재 근무하고 계신 학교에서 개선되었으면 하는 점을 알려주세요.";
+const rows=[["연구실에 안마의자가 없다."],["작년에는 연구실에 안마의자가 있었다."],["연구실에 안마의자가 있으면 좋겠다."],["업무분장이 공정하다. 업무분장이 공정하다."],["학부모 민원이 너무 많다. 010-0000-0000"],["동료 교사가 협력하는 것 같다."],["없음"],[],["연구실에 커피머신이 있다."],["아무 관련 없는 의견"]];
+const a=scanContext({year:2026,kind:"additional",header:h,first:2,last:13,ranges:[{lo:2,hi:11,rows},{lo:13,hi:13,rows:[]}]});
+eq(a.lexicalCoverage,93,"all vocabulary");eq(Object.keys(a.codeCounts).length,93,"all codes");eq(a.returned,10,"returned");eq(a.unread,1,"unread");eq(a.unreturned,1,"unreturned");eq(a.blank,1,"blank");eq(a.nonanswers,1,"nonanswer");eq(a.comments,8,"comments");
+eq(a.codeCounts.studyroom_massage_chair.matched,3,"chair three");eq(a.codeCounts.studyroom_massage_chair.negation,1,"negation");eq(a.codeCounts.studyroom_massage_chair.past,1,"past");eq(a.codeCounts.studyroom_massage_chair.desired,1,"desired");eq(a.codeCounts.studyroom_massage_chair.unflagged,0,"all caution");eq(a.codeCounts.fair_work.matched,1,"within-row dedup");eq(a.codeCounts.fair_work.unflagged,1,"unflagged not evidence");eq(a.codeCounts.heavy_parent_complaints.contactLike,1,"possible contact");eq(a.codeCounts.collegial_support.uncertainty,1,"uncertainty");eq(a.codeCounts.studyroom_coffee_machine.unflagged,1,"plain match");eq(a.approvedTradeoffs,null,"never approved");eq(a.approvedMembership,null,"no assignments");
+const b=scanContext({year:2026,kind:"improvement",header:hi,first:2,last:2,ranges:[{lo:2,hi:2,rows:[["연구실에 커피머신"]]}]});
+eq(b.codeCounts.studyroom_coffee_machine.caution,1,"prompt caution");eq(b.codeCounts.studyroom_coffee_machine.unflagged,0,"not direct observation");eq(b.kind,"improvement","separate frame");
+fails(()=>scanContext({year:2025,kind:"improvement",header:hi,first:2,last:2,ranges:[]}),"UNVERIFIED_CONTEXT_HEADER");
+fails(()=>scanContext({year:2026,kind:"additional",header:h,first:2,last:3,ranges:[{lo:2,hi:2,rows:[[]]},{lo:2,hi:3,rows:[]}]}),"INVALID_RANGE");
+console.log("School World Cup qualitative context: "+n+" assertions passed");
