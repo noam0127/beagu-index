@@ -110,13 +110,13 @@ Deno.serve(async(req:Request)=>{
   // Only named metrics and a bounded page are accepted. The database function is service-only.
   const nationalRank=async(tier:number)=>{
    const sort=body.sort,direction=body.direction,page=body.page,summary=body.summary===true;
-   const allowed=['address','like_count',...(tier>=1?['beagu_percentile_2026','view_count','game_points']:[]),...(tier===2?['housing_price_won','september_participation_rate','promotion_designation']:[])];
+   const allowed=['address','like_count',...(tier>=1?['view_count','game_points']:[]),...(tier===2?['beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation']:[])];
    if(![0,1,2].includes(tier)||Object.keys(body).some(k=>!['action','scope','sort','direction','page','summary'].includes(k))||typeof sort!=='string'||!allowed.includes(sort)||!['asc','desc'].includes(String(direction))||typeof page!=='number'||!Number.isSafeInteger(page)||page<0||page>500||(body.summary!==undefined&&typeof body.summary!=='boolean')||(summary&&(tier===0||page!==0)))return send({error:'INVALID_NATIONAL_FILTER'},400,origin);
    const {data,error}=await admin.rpc('beagu_national_rank_v1',{p_sort:sort,p_direction:direction,p_page:page,p_level:tier,p_designated:tier===2&&(summary||sort==='promotion_designation')?approvedRemoteSchoolIds2026(tier):[],p_summary:summary});
    if(error||!data||!Number.isSafeInteger(data.total)||data.total<0||data.total>15000)return send({error:'NATIONAL_RANK_UNAVAILABLE'},503,origin);
    if(tier>0){const current=await check(req);if(!current||Number(current.access_level)!==tier)return send({error:'ACCESS_DENIED'},403,origin);}
    if(summary){
-    const keys=['beagu_percentile_2026','view_count','like_count','game_points',...(tier===2?['housing_price_won','september_participation_rate','promotion_designation']:[])];
+    const keys=['view_count','like_count','game_points',...(tier===2?['beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation']:[])];
     if(!data.items||typeof data.items!=='object'||Array.isArray(data.items))return send({error:'NATIONAL_RANK_UNAVAILABLE'},503,origin);
     const items:Record<string,unknown>={};
     for(const k of keys){const v=data.items[k];if(!v||!(v.value===null||typeof v.value==='number'&&Number.isFinite(v.value)&&v.value>=0)||!(v.n===null||Number.isSafeInteger(v.n)&&v.n>=0&&v.n<=data.total))return send({error:'NATIONAL_RANK_UNAVAILABLE'},503,origin);items[k]={value:v.value,n:v.n};}

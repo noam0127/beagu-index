@@ -175,7 +175,7 @@ function aggregateSortRows(directory,basics,historyIndex,lv,requested,direction)
 }
 const NATIONAL_REMOTE_SORTS=[
  ['address','주소',0,'',null],['like_count','좋아요 수',0,'개',1e15],
- ['beagu_percentile_2026','2026 배구지수',1,'%',100],['view_count','조회수',1,'회',1e15],['game_points','포인트',1,'점',1e15],
+ ['beagu_percentile_2026','2026 배구지수',2,'%',100],['view_count','조회수',1,'회',1e15],['game_points','포인트',1,'점',1e15],
  ['housing_price_won','행정동 공시가격',2,'원',1e15],['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',2,'',1]];
 function validateNationalRank(response,def,page){
  if(!response||response.page!==page||!Number.isSafeInteger(response.total)||response.total<0||response.total>15000||!Number.isSafeInteger(response.valid)||response.valid<0||response.valid>response.total||!Array.isArray(response.schools)||response.schools.length!==Math.max(0,Math.min(20,response.total-page*20)))throw Error('INVALID_NATIONAL_RANK');
@@ -462,7 +462,7 @@ async function renderAggregate(r){
  const select=controls.querySelector('select'),direction=controls.querySelector('button'),count=controls.querySelector('[role="status"]'),content=aggregate.querySelector('.region-aggregate-results');
  if(select.dataset.sortTier!==String(level)){
   select.replaceChildren();
-  const groups=[['학교 기본정보',AGGREGATE_SORTS.slice(0,6).concat(remoteDefs.filter(d=>d[0]==='address'))],['교직문화',AGGREGATE_SORTS.slice(6).concat(remoteDefs.filter(d=>d[0]==='beagu_percentile_2026'))],['이용자 반응',remoteDefs.filter(d=>['like_count','view_count','game_points'].includes(d[0]))],['Lv.2 참고정보',remoteDefs.filter(d=>d[2]===2)]];
+  const groups=[['학교 기본정보',AGGREGATE_SORTS.slice(0,6).concat(remoteDefs.filter(d=>d[0]==='address'))],['교직문화',AGGREGATE_SORTS.slice(6).concat(remoteDefs.filter(d=>d[0]==='beagu_percentile_2026'))],['이용자 반응',remoteDefs.filter(d=>['like_count','view_count','game_points'].includes(d[0]))],['Lv.2 참고정보',remoteDefs.filter(d=>d[2]===2&&d[0]!=='beagu_percentile_2026')]];
   for(const [title,defs] of groups){if(!defs.length)continue;
    const group=node('optgroup','');group.label=title;
    for(const d of defs){const option=node('option','',d[1]+(d[2]>level?' (Lv.'+d[2]+'부터)':''));option.value=d[0];option.disabled=d[2]>level;group.append(option);}select.append(group);
@@ -566,7 +566,7 @@ function nationalNumericSummary(r){
  async function read(){
   if(!current()||busy)return;busy=true;body.replaceChildren(node('p','region-detail-note','전국 평균을 확인 중…'));
   try{
-   const response=await root.BeaguNationalRank.read('beagu_percentile_2026','desc',0,true);if(!current())return;
+   const response=await root.BeaguNationalRank.read('view_count','desc',0,true);if(!current())return;
    if(!Number.isSafeInteger(response.total)||response.total<0||response.total>15000||!response.items||typeof response.items!=='object')throw Error('INVALID_SUMMARY');
    const defs=NATIONAL_REMOTE_SORTS.filter(d=>d[0]!=='address'&&d[2]<=tier),grid=node('div','glory-facts');
    for(const d of defs){

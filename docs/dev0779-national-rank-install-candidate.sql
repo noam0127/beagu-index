@@ -8,7 +8,7 @@ WITH permitted AS (
  SELECT 1 WHERE (p_level IN (1,2) OR (p_level=0 AND p_sort IN ('address','like_count') AND NOT p_summary)) AND p_direction IN ('asc','desc')
  AND p_page BETWEEN 0 AND 500 AND p_summary IS NOT NULL
  AND p_sort IN ('address','beagu_percentile_2026','view_count','like_count','game_points','housing_price_won','september_participation_rate','promotion_designation')
- AND (p_level=2 OR (p_sort NOT IN ('housing_price_won','september_participation_rate','promotion_designation') AND coalesce(cardinality(p_designated),0)=0))
+ AND (p_level=2 OR (p_sort NOT IN ('beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation') AND coalesce(cardinality(p_designated),0)=0))
 ), matched AS MATERIALIZED (
  SELECT s.school_id,s.school_name,s.sido_standard,s.support_office,s.address,
  c.view_count,c.housing_price_won
@@ -18,7 +18,7 @@ WITH permitted AS (
 ), latest_rows AS MATERIALIZED (
  SELECT e.school_id,CASE WHEN jsonb_typeof(e.display_values->'percentile')='number' THEN (e.display_values->>'percentile')::numeric END AS v
  FROM public.beagu_edited_school_rows e JOIN matched m USING(school_id)
- WHERE p_level IN (1,2) AND (p_summary OR p_sort='beagu_percentile_2026')
+ WHERE p_level=2 AND (p_summary OR p_sort='beagu_percentile_2026')
  AND e.survey_year=2026 AND e.source_tab='2026 최종 편집본' AND e.release_status='APPROVED'
  AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_civic_publication_hold h WHERE h.school_id=e.school_id AND h.active)
  AND NOT EXISTS (SELECT 1 FROM beagu_private.beagu_2026_percentile_v13_decisions d WHERE d.id=(
@@ -67,11 +67,11 @@ WITH permitted AS (
 ), totals AS (
  SELECT count(*) AS total,count(CASE WHEN p_sort='address' THEN 1 ELSE metric END) FILTER(WHERE p_sort<>'address' OR address IS NOT NULL) AS valid FROM metrics
 ), summary AS (
- SELECT jsonb_build_object('beagu_percentile_2026',jsonb_build_object('value',CASE WHEN count(score)>=5 THEN avg(score) END,'n',CASE WHEN count(score)>=5 THEN count(score) END),
- 'view_count',jsonb_build_object('value',avg(views),'n',count(views)),
+ SELECT jsonb_build_object('view_count',jsonb_build_object('value',avg(views),'n',count(views)),
  'like_count',jsonb_build_object('value',avg(likes),'n',count(likes)),
  'game_points',jsonb_build_object('value',avg(points),'n',count(points)))
  || CASE WHEN p_level=2 THEN jsonb_build_object(
+ 'beagu_percentile_2026',jsonb_build_object('value',CASE WHEN count(score)>=5 THEN avg(score) END,'n',CASE WHEN count(score)>=5 THEN count(score) END),
  'housing_price_won',jsonb_build_object('value',avg(price),'n',count(price)),
  'september_participation_rate',jsonb_build_object('value',CASE WHEN count(rate)>=5 THEN avg(rate) END,'n',CASE WHEN count(rate)>=5 THEN count(rate) END),
  'promotion_designation',jsonb_build_object('value',count(designated),'n',null)) ELSE '{}'::jsonb END AS items FROM ranked

@@ -29,7 +29,7 @@ module.exports=async function regionFeedBrowser(browser){
     window.fixtureNationalReads=[];
     const rank=async(sort,direction,page,summary=false)=>{
      window.fixtureNationalReads.push({sort,direction,page,summary,tier:window.fixtureTier});
-     if(summary){const items={};for(const k of ['beagu_percentile_2026','view_count','like_count','game_points',...(window.fixtureTier===2?['housing_price_won','september_participation_rate','promotion_designation']:[])])items[k]={value:k==='promotion_designation'?3:20,n:k==='promotion_designation'?null:rows.length};return {total:rows.length,items};}
+     if(summary){const items={};for(const k of ['view_count','like_count','game_points',...(window.fixtureTier===2?['beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation']:[])])items[k]={value:k==='promotion_designation'?3:20,n:k==='promotion_designation'?null:rows.length};return {total:rows.length,items};}
      const values=rows.map((r,i)=>({id:r[0],name:r[1],region:r[2],office:r[3],value:sort==='address'?'주소 '+i:i}));
      if(direction==='desc')values.reverse();
      return {total:rows.length,valid:rows.length,page,schools:values.slice(page*20,page*20+20)};
@@ -104,7 +104,7 @@ module.exports=async function regionFeedBrowser(browser){
    const nationalSort=page.locator('#beaguAggregateSort');
    assert.equal(await nationalSort.locator('option').count(),18);
    assert.equal(await nationalSort.locator('option[value="housing_price_won"]').isDisabled(),tier!==2);
-   assert.equal(await nationalSort.locator('option[value="beagu_percentile_2026"]').isDisabled(),tier===0);
+   assert.equal(await nationalSort.locator('option[value="beagu_percentile_2026"]').isDisabled(),tier!==2);
    await nationalSort.selectOption('like_count');
    await page.waitForFunction(()=>document.querySelector('.region-aggregate-rank-value')?.textContent==='35개');
    await page.locator('.region-aggregate-direction').click();
@@ -113,8 +113,9 @@ module.exports=async function regionFeedBrowser(browser){
    await page.waitForFunction(()=>document.querySelector('.region-aggregate-rank-value')?.textContent==='20개');
    assert.equal(await page.locator('.region-detail-school-list>div').count(),16);
    if(tier){
-    await page.waitForFunction(()=>document.querySelector('.region-national-summary-body')?.textContent.includes('2026 배구지수 평균'));
-    assert.equal(await page.locator('.region-national-summary-body .glory-fact').count(),tier===2?7:4);
+    await page.waitForFunction(()=>document.querySelector('.region-national-summary-body')?.textContent.includes('조회수 평균'));
+    assert.equal(await page.locator('.region-national-summary-body .glory-fact').count(),tier===2?7:3);
+    assert.equal((await page.locator('.region-national-summary-body').innerText()).includes('2026 배구지수 평균'),tier===2);
     const benchmark=page.locator('.region-national-benchmarks');await benchmark.locator('summary').click();
     await benchmark.getByText('그렇다',{exact:true}).waitFor({state:'visible'});
    }

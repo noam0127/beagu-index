@@ -648,7 +648,7 @@
   // fallback are exposed. The required region is an existing request context.
   window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page,summary=false)=>{
     const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
-    if(!onNational()||!session||session!==localStorage.getItem(key))throw Error('ACCESS_DENIED');
+    if(!onNational()||!session||session!==localStorage.getItem(key)||(sort==='beagu_percentile_2026'&&viewerTier!==2))throw Error('ACCESS_DENIED');
     const generation=authGeneration,token=session,tier=viewerTier;
     const result=await api('ranked_schools',{scope:'national',sort,direction,page,summary});
     if(generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier||!onNational())throw Error('STALE_NATIONAL');

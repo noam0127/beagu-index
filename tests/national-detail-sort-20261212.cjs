@@ -39,3 +39,12 @@ assert.match(sql,/LIMIT 20 OFFSET/);
 assert.match(edge,/if\(body\.scope==='national'\)return await nationalRank\(0\)/);
 assert.match(edge,/if\(body\.scope==='national'\)return await nationalRank\(Number\(session\.access_level\)\)/);
 assert.match(edge,/const current=await check\(req\);if\(!current\|\|Number\(current\.access_level\)!==tier\)/);
+
+// Central release: nationwide 2026 data must not reach Lv.0/1, including summaries.
+assert.equal(NATIONAL_REMOTE_SORTS.find(d=>d[0]==='beagu_percentile_2026')[2],2);
+assert.ok(sql.includes("p_sort NOT IN ('beagu_percentile_2026','housing_price_won'"));
+assert.ok(sql.includes("WHERE p_level=2 AND (p_summary OR p_sort='beagu_percentile_2026')"));
+assert.ok(sql.includes("CASE WHEN p_level=2 THEN jsonb_build_object(\n 'beagu_percentile_2026'"));
+assert.ok(edge.includes("const keys=['view_count','like_count','game_points',...(tier===2?['beagu_percentile_2026'"));
+assert.ok(edge.includes("...(tier>=1?['view_count','game_points']:[]),...(tier===2?['beagu_percentile_2026'"));
+assert.ok(read('js/level-search.js').includes("sort==='beagu_percentile_2026'&&viewerTier!==2"));
