@@ -250,3 +250,5 @@
 - 신규 실제 ESM offline Chromium 시험: 정확 checkout 미리보기 및 공개 JSON 2개만 허용, 외부 요청 모두 차단. 390/320px·축소 viewport·1024px, 학교 검색/비교, 연구 표본·출처, 지능 잠금, 옵트인·초기화, pagehide, 8일 stale 검사. 역사적 clock은 시험만. 기존 스텁 시험은 보존. 실기기 아님.
 - 신규 실제 Fetch/service 통합: 합성 authority/transaction, 공개 연구 JSON, 판본·CAS·계정 격리·삭제·철회·권한 회수, 200/500개 in-process burst admission 16개/나머지 503. 실네트워크/DB/유료 API 부하 아님; 16개 임시 제한 시험.
 - 브랜치 전용 push workflow, read-only contents/exact SHA, Node 전체 v3 mjs 및 별도 Chromium. 테스트 도구 설치 이외 운영 서비스 연결 없음. 운영 릴리스에 workflow 포함 금지. 직전 a3f96035f73508b3466a8cada306bdaf45f33f20 공식5/6 성공, Clean 6 하위 성공, gate job150463552506 실제 stale candidate. #501 최신 DB v2.00.14 vs 공개 v2.00.13 불일치 보고. 신규 실제 결과는 로그로 확인. DRAFT/HOLD/NOT READY.
+
+- 첫 독립 push run 48927653578: 실제 Node 전체 42/42 파일 성공, 신규 통합 42 assertions, memory transport 60, research edition 19(crypto parity 포함). 모바일은 ubuntu-latest=26.04에서 Playwright 1.51.0 지원 불가로 설치 단계 실패. 24.04로 고정하고 실제 명부/연구의 다른 기준일을 테스트에서 순차 적용하도록 보완. 다음 exact 결과 확인 필요. 제품 코드 변경0.

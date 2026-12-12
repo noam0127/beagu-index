@@ -38,7 +38,7 @@ jobs:
           git diff --exit-code
   mobile:
     if: github.ref == 'refs/heads/feat/beagu-v3-personal-ai-20261211'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

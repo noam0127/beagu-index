@@ -46,6 +46,9 @@ with sync_playwright() as w:
     expect(p.locator('#conversation')).to_contain_text('출처:')
     submit(p,'강원 유천초와 강릉초 비교해줘')
     expect(p.locator('#conversation a[href*="compare="]')).to_have_count(4)
+    # The research snapshot is newer than the directory; advance only after search.
+    research_date=json.loads((ROOT/'data/research-stories-v1.json').read_text(encoding='utf-8'))['asOf']
+    p.evaluate('stamp=>{Date.now=()=>Date.parse(stamp)+1}',research_date)
     submit(p,'2026년 교직문화 연구')
     expect(p.locator('#conversation .research-card').first).to_be_visible()
     expect(p.locator('#conversation')).to_contain_text('표본:')
