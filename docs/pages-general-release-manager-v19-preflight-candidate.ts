@@ -6,6 +6,7 @@ import {createNormalPreflight} from "./pages-general-edge-preflight-candidate.mj
 import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
+import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
 // REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
 
 const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"",{
@@ -15,32 +16,17 @@ const repo="noam0127/beagu-index";
 const mainApi="https://api.github.com/repos/"+repo;
 const dispatchToken=(Deno.env.get("BEAGU_RELEASE_DISPATCH_TOKEN")||"").trim();
 async function wakeDispatcher(jobId:string,candidateSha:string){
- let result="dispatch_unavailable",httpStatus:number|null=null,runId:number|null=null;
- const record=async()=>{
-  try{
-   const out=await db.from("beagu_site_release_jobs_v1").update({dispatch_outcome:result,dispatch_http_status:httpStatus,dispatch_workflow_run_id:runId,dispatch_result_at:new Date().toISOString()}).eq("id",jobId).eq("to_sha",candidateSha);
-   if(out.error)console.warn("release_dispatch_record_failed");
-  }catch{console.warn("release_dispatch_record_failed");}
-  return result;
- };
- if(!dispatchToken){result="scheduled_only";return await record();}
- const permit=await transition("reserve_dispatch",{job_id:jobId,candidate_sha:candidateSha});
- if(permit.error)return permit.error==="dispatch_rate_limited"?"dispatch_rate_limited":"dispatch_unavailable";
- try{
-  const response=await fetch(mainApi+"/actions/workflows/beagu-release-controller.yml/dispatches",{method:"POST",headers:{"Authorization":"Bearer "+dispatchToken,"Accept":"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2026-03-10","User-Agent":"beaguindex-release-v2"},body:JSON.stringify({ref:"main"}),signal:AbortSignal.timeout(8000)});
-  httpStatus=response.status;
-  if(response.status===200){
-   // 2026-03-10 returns a concrete run ID. Acknowledgement never means deployed.
-   let body:any=null;try{body=await response.json();}catch{}
-   if(Number.isSafeInteger(body?.workflow_run_id)&&body.workflow_run_id>0){runId=body.workflow_run_id;result="dispatched";}
-   else result="dispatch_unavailable";
-  }else if(response.status===204)result="dispatched";
-  else if(response.status===401)result="dispatch_auth_invalid";
-  else if(response.status===429||(response.status===403&&response.headers.get("x-ratelimit-remaining")==="0"))result="dispatch_github_rate_limited";
-  else if(response.status===403)result="dispatch_permission_denied";
-  else if(response.status===422)result="dispatch_request_rejected";
- }catch{/* An ambiguous transport result is not proof of a run. Do not blindly retry. */}
- return await record();
+ const dispatch=createNormalDispatcher({token:dispatchToken,fetcher:fetch,
+  reserve:async(args:Record<string,unknown>)=>{
+   const {data,error:e}=await db.rpc("beagu_release_reserve_normal_dispatch_v1",args);
+   if(e||!data)throw Error("dispatch_reserve_unavailable");return data;
+  },
+  record:async(args:Record<string,unknown>)=>{
+   const {data,error:e}=await db.rpc("beagu_release_record_normal_dispatch_v1",args);
+   if(e||!data)throw Error("dispatch_record_unavailable");return data;
+  }
+ });
+ return dispatch(jobId,candidateSha);
 }
 async function transition(action:string,payload:Record<string,unknown>){
  const {data,error}=await db.rpc("beagu_release_transition_v2",{p_action:action,p_payload:payload});
@@ -189,10 +175,13 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
     production_history:prodHistory,staging_url:null,production_url:"https://baeguindex.com/"},200,origin);
  }
  if(action==="wake_approved_job"){
-  if(!current||current.id!==input.job_id||current.status!=="queued"||current.target!=="production"||current.from_sha!==s.production_sha||current.to_sha!==input.candidate_sha||!["prod_apply","prod_rollback"].includes(current.action))return error("direct_confirmation_required",409,origin);
+  if(!current||current.id!==input.job_id||current.status!=="queued"||current.target!=="production"||current.from_sha!==s.production_sha||current.to_sha!==input.candidate_sha||current.action!=="prod_apply")return error("direct_confirmation_required",409,origin);
   return respond({job_id:current.id,dispatch:await wakeDispatcher(current.id,current.to_sha)},200,origin);
  }
  if(current)return error("release_in_progress",409,origin);
+ // REVIEW GUARD: rollback requires its own verified staged route before cutover.
+ // Do not enqueue a job that the current candidate cannot execute.
+ if(action==="prod_rollback")return error("rollback_route_review_required",409,origin);
  if(["register","stage_apply","stage_rollback","prod_apply"].includes(action))return error("direct_route_required",409,origin);
  if(!s.production_sha)return error("release_bootstrap_pending",409,origin);
  if(action==="register_direct"){
