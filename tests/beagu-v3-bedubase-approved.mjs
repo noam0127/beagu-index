@@ -42,4 +42,19 @@ reads=0;changed=false;
 check((await call({...options,readBedubase:async()=>{reads++;if(reads===2)revoked=true;return raw()}})).code==='authorization_changed','revocation before reply');
 revoked=false;check((await call({...options,readBedubase:null})).code==='source_unavailable','unconfigured source');
 check((await call({...options,readBedubase:async()=>{throw Error('offline')}})).code==='unavailable','no stale fallback');
+// A batch must not replace its original approval snapshot. Otherwise a withdrawal
+// between queries can leave an earlier result in the successful response.
+const batch={mode:1,queries:[q,{...q,room:'03',metric:'reference'}]};
+const batchCall=opts=>createIntelligenceReader(opts)(batch,{},new AbortController().signal);
+reads=0;
+const stable=await batchCall({...options,readBedubase:async()=>{reads++;return raw()}});
+check(stable.ok===true&&stable.results.length===2&&reads===2,'batch pins one snapshot and rechecks once');
+for(const next of [{...row,status:'withdrawn'},{...row,aiApproved:false},{...row,minimumLevel:2},{...row,value:43,edition:2}]){
+ reads=0;
+ const reply=await batchCall({...options,readBedubase:async()=>{reads++;return raw(reads===1?[row]:[next])}});
+ check(reply.code==='reference_changed'&&!Object.hasOwn(reply,'results')&&reads===2,'batch rejects changed approval or content');
+}
+reads=0;
+const changedRevision=await batchCall({...options,readBedubase:async()=>raw([row],++reads)});
+check(changedRevision.code==='reference_changed'&&!Object.hasOwn(changedRevision,'results'),'batch rejects changed revision');
 console.log('PASS '+n+' approved Bedubase checks');
