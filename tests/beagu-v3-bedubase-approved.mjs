@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createBedubaseSnapshot,validBedubaseQuery} from '../preview/beagu-v3/bedubase-approved.mjs';
+import {createBedubaseSnapshot,validBedubaseQuery,bedubaseExportProof,createBedubasePublisher,createBedubaseAuthorityCheck} from '../preview/beagu-v3/bedubase-approved.mjs';
 import {createIntelligenceReader} from '../preview/beagu-v3/intelligence-reader.mjs';
 const now=Date.parse('2026-12-12T04:00:00Z');
 const q={source:'bedubaseApproved',room:'02',year:2026,metric:'school_count'};
@@ -131,4 +131,50 @@ unblock(true);
 const oldReply=await oldRequest;
 check(oldReply.code==='reference_changed'&&!Object.hasOwn(oldReply,'results'),'in-flight old proof rejected even after delayed positive check');
 
+// Publisher and reader share a canonical proof. The following atomic store is
+// a synthetic in-memory test double, not an installed database or approval.
+const other={...row,id:'bd_'+'b'.repeat(32),status:'held'};
+const first=raw([row,other],30);
+const firstProof=await bedubaseExportProof(first,now);
+check(JSON.stringify(firstProof)===JSON.stringify(await proofFor(first)),'publisher digest matches existing reader digest');
+check((await bedubaseExportProof(raw([other,row],30,now-10),now)).digest===firstProof.digest,'row order and freshness do not change canonical digest');
+check((await bedubaseExportProof(raw([row,{...other,status:'withdrawn'}],30),now)).digest!==firstProof.digest,'hidden status covered by digest');
+let head=firstProof,stored=first,commits=0;
+const matches=(a,b)=>a&&b&&a.revision===b.revision&&a.digest===b.digest;
+const publish=createBedubasePublisher({clock:()=>now,commitApprovedExport:async ({expected,next,approvedExport})=>{
+ commits++;
+ if(!matches(expected,head))return false;
+ // no await between CAS and transaction commit in the test double
+ head=next;stored=approvedExport;return true;
+}});
+const currentCheck=createBedubaseAuthorityCheck({readCommittedHead:async()=>head});
+check(await currentCheck(firstProof),'reader sees provisioned head');
+const removal=raw([{...row,status:'withdrawn'},other],31);
+const alternative=raw([row,{...other,status:'withdrawn'}],31);
+const raced=await Promise.all([publish(firstProof,removal),publish(firstProof,alternative)]);
+check(raced.filter(Boolean).length===1&&commits===2,'concurrent publishers only one CAS wins');
+check(matches(head,await bedubaseExportProof(stored,now)),'committed projection and head match');
+check(!await currentCheck(firstProof),'old proof denied after publication');
+const winner=head;
+check(await currentCheck(winner),'new proof permitted');
+const readCommitted=createIntelligenceReader({...options,readBedubase:async()=>stored,checkBedubaseRevision:currentCheck});
+const consistentReply=await onWorker(readCommitted);
+check(consistentReply.ok&&consistentReply.results[0].items.length===(stored.rows.some(v=>v.id===row.id&&v.status==='verified')?1:0),'reader consumes winning publisher projection');
+const staleWorker=createIntelligenceReader({...options,readBedubase:async()=>first,checkBedubaseRevision:currentCheck});
+check((await onWorker(staleWorker)).code==='reference_changed','reader rejects previous export even after restart');
+const beforeCommits=commits;
+for(const bad of [raw([row],31),raw([row],33),raw([{...row,raw:'private'}],32),raw([row],32,now-60001)]){
+ check(!await publish(winner,bad),'invalid successor rejected');
+}
+check(commits===beforeCommits,'invalid successors never reach commit adapter');
+check(!await publish(null,raw([row],32)),'missing expected head cannot bootstrap');
+check(!await publish({...winner,digest:'x'.repeat(64)},raw([row],32)),'invalid proof cannot publish');
+const cancelled=new AbortController();cancelled.abort();
+check(!await publish(winner,raw([row],32),cancelled.signal)&&!await currentCheck(winner,cancelled.signal),'cancelled calls fail closed');
+check(!await createBedubaseAuthorityCheck({readCommittedHead:async()=>null})(winner),'missing authoritative head denied');
+check(!await createBedubaseAuthorityCheck({readCommittedHead:async()=>({...winner,extra:true})})(winner),'unexpected authority shape denied');
+check(!await createBedubaseAuthorityCheck({readCommittedHead:async()=>{throw Error('offline')}})(winner),'offline authority denied');
+check(!await createBedubasePublisher({clock:()=>now,commitApprovedExport:async()=>({ok:true})})(winner,raw([row],32)),'ambiguous commit not reported as success');
+check(!await publish(firstProof,raw([row],31)),'stale CAS cannot overwrite winner');
+check(matches(head,winner),'failed CAS leaves head intact');
 console.log('PASS '+n+' approved Bedubase checks');
