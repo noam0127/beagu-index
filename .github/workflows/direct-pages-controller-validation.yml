@@ -37,6 +37,12 @@ jobs:
           node --test tests/pages-data-refresh-db-reader.test.mjs
           python3 tests/pages-general-artifact-proof-test.py
           python3 tests/pages-general-staged-worker-test.py
+      - name: Read only incident evidence (no production writes)
+        if: github.event.pull_request.number == 794
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node docs/pages-data-refresh-incident-ci-observe.mjs
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
