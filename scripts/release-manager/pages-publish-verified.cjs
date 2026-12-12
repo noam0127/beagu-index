@@ -11,9 +11,10 @@ function context(env,plan,meta){
  insist(env.GITHUB_WORKFLOW_REF===REPO+'/.github/workflows/beagu-release-controller.yml@refs/heads/main','trusted controller only');
  insist(/^[1-9]\d*$/.test(env.GITHUB_RUN_ID||'')&&/^[1-9]\d*$/.test(env.GITHUB_RUN_ATTEMPT||''),'missing run identity');
  insist(plan?.has_job===true&&plan.target==='production'&&plan.staging_sha===null&&UUID.test(plan.job_id||'')&&SHA.test(plan.production_sha||''),'missing signed production claim');
- insist(['bootstrap','prod_apply','prod_rollback','data_refresh'].includes(plan.action),'invalid job action');
+ insist(['bootstrap','prod_apply','prod_rollback','data_refresh','prod_repair'].includes(plan.action),'invalid job action');
  insist(meta?.schema===1&&meta.environment==='production'&&meta.commit===plan.production_sha&&/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(meta.version||''),'archive identity mismatch');
  if(/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(plan.version||''))insist(meta.version===plan.version,'archive version mismatch');
+ if(plan.action==='prod_repair')insist(plan.production_sha==='b73cf32f0a9845dd62524a76e209c73d6e271578'&&meta.version==='v2.00.14','repair archive scope mismatch');
  return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,job:plan.job_id,sha:plan.production_sha,version:meta.version};
 }
 function artifactOf(data){

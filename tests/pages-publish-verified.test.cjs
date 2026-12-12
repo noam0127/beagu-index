@@ -48,3 +48,9 @@ test('stale, mixed or stale stamped public data cannot complete',async()=>{
 test('ambiguous POST, wrong ID and terminal status fail closed with intent retained',async()=>{
  for(const mode of ['lost','wrong_id','terminal']){const f=fixture(mode);await assert.rejects(()=>P.publish(ctx,expected,f.io));assert.equal(f.info().posts,1);assert.ok(f.info().intent);assert.equal(f.info().reads,0);}
 });
+
+test('repair publisher accepts only the incident-pinned approved archive',()=>{
+ const same='b73cf32f0a9845dd62524a76e209c73d6e271578';
+ assert.throws(()=>P.context(env,{...plan,action:'prod_repair'},meta));
+ assert.equal(P.context(env,{...plan,action:'prod_repair',production_sha:same},{...meta,commit:same}).sha,same);
+});

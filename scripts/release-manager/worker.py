@@ -130,7 +130,7 @@ def main():
             cwd=ROOT, text=True).strip()
         if not SHA.fullmatch(data_blob):
             raise RuntimeError("Approved public directory is missing")
-        plan = api("worker_next", head_sha=sha, data_blob_sha=data_blob)
+        plan = api("worker_next", head_sha=sha, data_blob_sha=data_blob, repair_protocol="approved-v20014-publication-repair-v1")
         PLAN.write_text(json.dumps(plan), encoding="utf8")
         output("has_job", "true" if plan.get("has_job") else "false")
         if plan.get("has_job"):
@@ -140,9 +140,9 @@ def main():
     elif op in ("complete", "fail"):
         plan = read_plan()
         if op == "complete":
-            result = api("worker_complete", job_id=plan["job_id"])
+            result = api("worker_complete", job_id=plan["job_id"], repair_protocol="approved-v20014-publication-repair-v1")
         else:
-            result = api("worker_fail", job_id=plan["job_id"])
+            result = api("worker_fail", job_id=plan["job_id"], repair_protocol="approved-v20014-publication-repair-v1")
         print("Release worker", op, json.dumps(result, ensure_ascii=False))
     else:
         raise SystemExit("usage: worker.py next|build|complete|fail")
