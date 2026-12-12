@@ -39,6 +39,23 @@ jobs:
           node --test tests/pages-data-refresh-db-reader.test.mjs
           python3 tests/pages-general-artifact-proof-test.py
           python3 tests/pages-general-staged-worker-test.py
+      - name: Set up pinned Deno for Edge compatibility checks (review only)
+        if: github.event.pull_request.number == 794
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 'v2.1.4'
+          cache: false
+      - name: Exercise Edge candidate in Deno 2.1 without network or credentials
+        if: github.event.pull_request.number == 794
+        timeout-minutes: 3
+        run: |
+          deno --version
+          deno test --no-config --no-prompt --allow-read=docs,tests \
+            tests/pages-general-edge-artifact.test.mjs \
+            tests/pages-general-edge-preflight.test.mjs \
+            tests/pages-general-edge-publish.test.mjs \
+            tests/pages-general-edge-postflight.test.mjs \
+            tests/pages-general-dispatch.test.mjs
       - name: Read only active v2.00.15 incident evidence (no production writes)
         if: github.event.pull_request.number == 794
         timeout-minutes: 2
