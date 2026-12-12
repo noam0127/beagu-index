@@ -1,0 +1,882 @@
+{
+  "schema": 2,
+  "checked_on": "2026-12-11",
+  "production_sha": "88e19c3f07051f8cc82a16e5f56203e5d440cbda",
+  "production_version": "v2.00.11",
+  "source_blobs": {
+    "school-report.html": "cf52580c1f7a1819ba8016c9eee28c6ed7590c14",
+    "js/2026-questionnaire-options-v1.2.js": "50b490d8cb8ee758ae09825210dd2a23075804ea",
+    "supabase/functions/beagu-level-api/index.ts": "6efc7e830c9c1f58670a71e052c10dbbbc48e9ff",
+    "js/school-facilities-v11126.js": "d4390ccaee8f54821b391479fa3a448935235fba"
+  },
+  "archived_inventory_blob": "47839bb342c5139d7d58f36c73e3c0bdb723ff70",
+  "coverage": "PARTIAL_STATIC_AND_DISPLAY_CONTRACT_RECHECK_ONLY",
+  "archived_record_count": 297,
+  "archived_scope_cells": 1188,
+  "embedded_questions_by_year": {
+    "2023": 14,
+    "2024": 14,
+    "2025": 50,
+    "2026": 50
+  },
+  "grid_rows_2026": 71,
+  "edited_allowlist": [
+    {
+      "year": 2024,
+      "count": 2
+    },
+    {
+      "year": 2025,
+      "count": 24
+    }
+  ],
+  "offline_numeric_candidate_families": {
+    "historical_percentile": [
+      {
+        "year": 2023,
+        "id": "beagu_percentile",
+        "source_year": null,
+        "level": 0,
+        "status": "BLOCKED_HISTORICAL_SCOPE",
+        "scope_status": {
+          "national": "BLOCKED_HISTORICAL_SCOPE",
+          "province": "BLOCKED_HISTORICAL_SCOPE",
+          "office": "BLOCKED_HISTORICAL_SCOPE",
+          "school": "BLOCKED_HISTORICAL_SCOPE"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "beagu_percentile",
+        "source_year": null,
+        "level": 0,
+        "status": "BLOCKED_HISTORICAL_SCOPE",
+        "scope_status": {
+          "national": "BLOCKED_HISTORICAL_SCOPE",
+          "province": "BLOCKED_HISTORICAL_SCOPE",
+          "office": "BLOCKED_HISTORICAL_SCOPE",
+          "school": "BLOCKED_HISTORICAL_SCOPE"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "beagu_percentile",
+        "source_year": null,
+        "level": 0,
+        "status": "BLOCKED_HISTORICAL_SCOPE",
+        "scope_status": {
+          "national": "BLOCKED_HISTORICAL_SCOPE",
+          "province": "BLOCKED_HISTORICAL_SCOPE",
+          "office": "BLOCKED_HISTORICAL_SCOPE",
+          "school": "BLOCKED_HISTORICAL_SCOPE"
+        }
+      }
+    ],
+    "official_facts": [
+      {
+        "year": 2024,
+        "id": "official:admin_employees",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "official:classes",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "official:school_employees",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "official:students",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "official:students_per_class",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2024,
+        "id": "official:teachers",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:september_participation_rate",
+        "source_year": 2023,
+        "level": 2,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:cafeterias",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:classrooms",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:gym_spaces",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:junior_teacher_ratio",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:land_area",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:male_teacher_ratio",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:playground_area",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:students",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:teacher_support_spaces",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:teachers",
+        "source_year": 2024,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "official:district_housing_price_mean",
+        "source_year": 2025,
+        "level": 2,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      }
+    ],
+    "domains": [
+      {
+        "year": 2025,
+        "id": "domain:학생·학부모 문화",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:교직원 문화",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:조직운영",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:업무부하",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:교직관행",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:체험학습 관행",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:복무관행",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2025,
+        "id": "domain:학교환경",
+        "source_year": 2025,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      }
+    ],
+    "vi_scores": [
+      {
+        "year": 2026,
+        "id": "vi_score:Q01",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q02",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q03",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q04",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q05",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q06",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q07",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q08",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q09",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q10",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q11",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q12",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      },
+      {
+        "year": 2026,
+        "id": "vi_score:Q13",
+        "source_year": 2026,
+        "level": 1,
+        "status": "BLOCKED_AUTH_SERVER",
+        "scope_status": {
+          "national": "BLOCKED_AUTH_SERVER",
+          "province": "BLOCKED_AUTH_SERVER",
+          "office": "BLOCKED_AUTH_SERVER",
+          "school": "BLOCKED_AUTH_SERVER"
+        }
+      }
+    ]
+  },
+  "additional_display_record": {
+    "year": 2026,
+    "id": "promotion_designation_reference",
+    "label": "승진 가산점 참고",
+    "kind": "categorical",
+    "level": 2,
+    "status": "NOT_AGGREGATABLE",
+    "scope_status": {
+      "national": "NOT_AGGREGATABLE",
+      "province": "NOT_AGGREGATABLE",
+      "office": "NOT_AGGREGATABLE",
+      "school": "NOT_AGGREGATABLE"
+    }
+  },
+  "facility_display_definitions": [
+    {
+      "id": "rest",
+      "label": "교사 휴게실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "extraRest",
+      "label": "별도 휴식공간",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "grade",
+      "label": "학년 연구실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "subject",
+      "label": "전담 연구실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "toilet",
+      "label": "교직원 화장실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "pantry",
+      "label": "탕비 공간",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "supplies",
+      "label": "학습준비물실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "shower",
+      "label": "샤워 공간",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "nursing",
+      "label": "수유 공간",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "gym",
+      "label": "체력단련실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "dining",
+      "label": "교직원 식당",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "parent",
+      "label": "학부모 상담실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "student",
+      "label": "학생 상담실",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "wee",
+      "label": "Wee클래스",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "ev",
+      "label": "전기차 충전시설",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "lift",
+      "label": "엘리베이터",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "separate",
+      "label": "학생 분리 장소",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "parking",
+      "label": "교내 주차 이용",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "pc",
+      "label": "교사용 데스크톱 PC",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "dual",
+      "label": "듀얼 모니터",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "laptop",
+      "label": "교사용 노트북",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "locker",
+      "label": "개인 사물함",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "tv",
+      "label": "교실 TV",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "board",
+      "label": "전자칠판",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "air",
+      "label": "공기청정기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "hvac",
+      "label": "교실 냉난방기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "fan",
+      "label": "선풍기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "wind",
+      "label": "에어컨 바람막이",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "cool",
+      "label": "냉방",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "heat",
+      "label": "난방",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "hotwater",
+      "label": "화장실 온수",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "gradeWater",
+      "label": "연구실 정수기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "water",
+      "label": "일반 정수기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "ice",
+      "label": "얼음정수기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "fridge",
+      "label": "냉장고",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "microwave",
+      "label": "전자레인지",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "coffee",
+      "label": "커피머신",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "massage",
+      "label": "안마의자",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "exercise",
+      "label": "운동 기구",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "mono",
+      "label": "흑백 프린터",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "color",
+      "label": "컬러 프린터",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "copier",
+      "label": "복합기",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "wifi",
+      "label": "안정적 와이파이",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "wifiWeak",
+      "label": "불안정한 와이파이",
+      "kind": "categorical",
+      "comparison_enabled": false
+    },
+    {
+      "id": "phone",
+      "label": "녹음 가능한 업무용 전화",
+      "kind": "categorical",
+      "comparison_enabled": false
+    }
+  ],
+  "comparison_enabled": false,
+  "production_ready": false,
+  "notes": [
+    "기존 297행 인벤토리 원본 정확 blob 보존. 추가 승진 참고는 도서·벽지·접적 범주이며 숫자나 개인별 가산점 아님. 시설 아이콘 목록은 연도별 전체 적용 주장 아님.",
+    "42종 계산 후보의 실제 수치/공시일/권한/역사 관할 인증 또는 신규 공개 아님. 기존 2026 비교 4종 외 활성화 없음. 시설 O/X 및 대표 보기 숫자화 금지.",
+    "서버 원문·시설 모듈 변경 확인. 표시 계약과 정적 목록만 검사; 실제 응답·동적 카탈로그·캐시/차분 검증 미완료."
+  ]
+}

@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {auditIncrement}=require('../scripts/596-committee-evidence-increment-v1.cjs');
+const prev=require('../docs/596-committee-profile-history-run101.json');
+const roster=require('../docs/596-committee-corroboration-run100.json').sources[0].names;
+const d=require('../docs/596-committee-evidence-run102.json');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};const bad=f=>{assert.throws(f);n++};
+const run=(a=d.rows,p=prev,r=roster,date='2026-12-12')=>auditIncrement(r,p,a,date);
+const o=run();
+eq(o.candidateCount,16);eq(o.previousCoverage,9);eq(o.newCoverage,16);eq(o.newlyCovered,7);eq(o.previousIndividual,7);eq(o.individualCoverage,16);eq(o.missing,[]);eq(o.outsideRoster,['박정현']);eq(o.conflicts,[{name:'김문수',field:'districtLabel'}]);eq(o.officialCurrentCount,null);eq(o.verifiedAppointmentCount,null);eq(o.verifiedVacancies,null);eq(o.publicationAuthorized,false);eq(run([]).newCoverage,9);eq(run(d.rows.slice(0,4)).newCoverage,13);
+const patch=(i,x)=>d.rows.map((r,j)=>i===j?{...r,...x}:r);
+bad(()=>run([...d.rows,d.rows[0]]));bad(()=>run(patch(0,{name:'미확인'})));bad(()=>run(patch(0,{sourceAsOf:'2026-12-12'})));bad(()=>run(patch(0,{committeeEvidence:'current'})));bad(()=>run(patch(0,{url:'https://example.com/'})));bad(()=>run(patch(4,{id:'G1899351'})));bad(()=>run(patch(4,{committeeEvidence:'term22_history'})));bad(()=>run(patch(0,{officialCurrent:true})));bad(()=>run(patch(0,{observedAt:'2026-12-13'})));bad(()=>run(d.rows,prev,roster,'2026-02-31'));bad(()=>run(d.rows,prev,[...roster.slice(1),roster[1]]));bad(()=>run(patch(1,{id:d.rows[0].id,url:d.rows[0].url})));bad(()=>run(patch(5,{id:d.rows[4].id,url:d.rows[4].url})));
+eq(run(patch(7,{party:'다른 표기'})).conflicts.length,2);eq(run(patch(8,{district:'다른 표기'})).publicationAuthorized,false);console.log('PASS '+n+' assertions');

@@ -1,0 +1,102 @@
+{
+  "development": "DEV-0596",
+  "run": 100,
+  "asOf": "2026-12-12",
+  "productionSha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+  "parent": "eeab6251c58283a76f5092b54a6823de686ac6ef",
+  "sources": [
+    {
+      "url": "https://jeongchimap.com/committee/교육위원회/",
+      "kind": "secondary",
+      "date": "2026-12-11",
+      "names": [
+        "강경숙",
+        "고민정",
+        "김문수",
+        "김준혁",
+        "김희정",
+        "박범계",
+        "박정훈",
+        "백승아",
+        "서범수",
+        "안규백",
+        "윤호중",
+        "이인선",
+        "이주영",
+        "장동혁",
+        "정성국",
+        "한병도"
+      ],
+      "roles": {
+        "김희정": "chair"
+      }
+    },
+    {
+      "url": "https://polichart.co.kr/committees/education",
+      "kind": "secondary",
+      "date": "2026-12-07",
+      "names": [
+        "강경숙",
+        "고민정",
+        "김문수",
+        "김준혁",
+        "김희정",
+        "박범계",
+        "박정훈",
+        "백승아",
+        "서범수",
+        "안규백",
+        "윤호중",
+        "이인선",
+        "이주영",
+        "장동혁",
+        "정성국",
+        "한병도"
+      ]
+    },
+    {
+      "url": "https://jungtalk.com/div/5",
+      "kind": "secondary",
+      "date": "2026-12-12",
+      "dateBasis": "retrieval date; upstream roster as-of not shown",
+      "names": [
+        "강경숙",
+        "고민정",
+        "김문수",
+        "김준혁",
+        "김희정",
+        "박범계",
+        "박정훈",
+        "백승아",
+        "서범수",
+        "안규백",
+        "윤호중",
+        "이인선",
+        "이주영",
+        "장동혁",
+        "정성국",
+        "한병도"
+      ],
+      "roles": {
+        "김희정": "chair",
+        "고민정": "secretary",
+        "이인선": "secretary"
+      }
+    }
+  ],
+  "officialSchedule": {
+    "url": "https://assembly.webcast.go.kr/schedule.asp?month=12&today=-1&year=2026",
+    "eventDate": "2026-12-02",
+    "session": 439,
+    "meeting": 9,
+    "evidenceType": "schedule_only_not_roster"
+  },
+  "minutesAttempts": [
+    "https://record.assembly.go.kr/assembly/viewer/minutes/xml.do?id=57824&type=view",
+    "https://record.assembly.go.kr/assembly/viewer/minutes/download/pdf.do?id=57824"
+  ],
+  "minutesAccessible": false,
+  "officialRosterAccessible": false,
+  "sharedResearch": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7635915769",
+  "notes": "Secondary sources may share the same upstream data. No official current roster or vacancies established. District-label conflict remains unresolved. Names are manually transcribed for offline comparison, not a new public roster. No role or boundary publication."
+}

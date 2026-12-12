@@ -491,6 +491,7 @@ const server=http.createServer((req,res)=>{
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
    const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(flowing&&await page.locator('#reportSimilarSchools').count()&&!await page.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedJumps.push('#reportSimilarSchools');
+   expectedJumps.push('#reportEducationPeople');
    strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
    const lockedHistory=jumps.locator('a[href="#reportHistory"]');
    strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
@@ -514,7 +515,10 @@ const server=http.createServer((req,res)=>{
       await page.waitForFunction(()=>document.querySelector('#reportDetailJumps')?.dataset.detailRotary==='true');
       strictAssert.equal(await jumps.locator('a[aria-expanded="true"]').getAttribute('data-detail-position'),'center');
       const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
-      await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='similar');
+      await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='people');
+      strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('data-detail-position'),'center');
+      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false);
       await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
       await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
      }
@@ -533,11 +537,32 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-list li').count(),0,'wheel cannot disclose locked recommendations');
      strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-upgrade').isVisible(),true);
      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'filter scroll does not open authentication');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),false);
+     await jumps.locator('a[href="#reportEducationPeople"]').click();
+     strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'people');
+     strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+     for(const id of ['reportSimilarSchools','reportBasicCard','schoolAiTools','reportHistory'])strictAssert.equal(await page.locator('#'+id).isVisible(),false,'fifth panel isolates '+id);
+     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'public people panel does not open authentication');
+     // DEV-0596: the v2 pocket drawer must not change the selected detail panel or access.
+     if(width===390&&await page.locator('#beagu-pocket-toggle').count()){
+      const beforeURL=page.url();
+      strictAssert.equal(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width),true);
+      strictAssert.equal(page.url(),beforeURL,'drawer dismissal keeps the selected school URL');
+      strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'people');
+      strictAssert.equal(await jumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+      strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
+      strictAssert.equal(await page.locator('#reportHistory').isVisible(),false);
+      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'drawer does not request an upgrade');
+      console.log('PASS #596 pocket drawer preserves public people panel and Lv0 lock 390px');
+     }
      await jumps.locator('a[href="#reportSchoolBasics"]').click();
      strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
+     strictAssert.equal(await page.locator('#reportEducationPeople').isVisible(),false,'return to basics hides people');
      if(width>768){
       const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width}));
-      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=440.5);
+      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=680.5);
       await jumps.hover();await page.waitForTimeout(220);
       const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
       await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
@@ -659,8 +684,25 @@ const server=http.createServer((req,res)=>{
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
+     expectedAuthJumps.push('#reportEducationPeople');
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
      if(authFlow){strictAssert.ok(await authJumps.evaluate(el=>{const links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return getComputedStyle(el).display==='flex'&&getComputedStyle(el).flexWrap==='nowrap'&&Math.max(...tops)-Math.min(...tops)<2;}),'authenticated navigation stays in one row');strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
+     await authJumps.locator('a[href="#reportEducationPeople"]').click();
+     strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),true);
+     strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'public people panel preserves verified level');
+     if(width===390&&await p.locator('#beagu-pocket-toggle').count()){
+      const beforeURL=p.url();
+      strictAssert.equal(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(p,width),true);
+      strictAssert.equal(p.url(),beforeURL,'drawer dismissal keeps authenticated school URL');
+      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'people');
+      strictAssert.equal(await authJumps.locator('a[href="#reportEducationPeople"]').getAttribute('aria-expanded'),'true');
+      strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),true);
+      strictAssert.equal(await p.locator('#reportHistory').isVisible(),false);
+      strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'drawer retains verified access level');
+      console.log('PASS #596 pocket drawer preserves authenticated people panel Lv'+tier+' 390px');
+     }
+     await authJumps.locator('a[href="#reportSchoolBasics"]').click();
+     strictAssert.equal(await p.locator('#reportEducationPeople').isVisible(),false);
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
      strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'배구지수');

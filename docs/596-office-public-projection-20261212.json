@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "scope": "PILOT_PARTIAL",
+  "checked_through": "2026-12-11",
+  "notes": [
+    "1차 공개 검토용 선별 자료. 공식 근거를 재대조한 일부 재임구간과 날짜별 기록만 수록.",
+    "열린 종료일과 자료 확인일 이후 재임은 미확정. 날짜별 기록은 전체 임기나 하루 전체 재임을 뜻하지 않음.",
+    "현재 공개 학교 명부에 따른 지역 기관 맥락이며 과거 학교 법정 관할이나 선거구가 아님.",
+    "미확인은 공석이 아님. 정당 및 법정 선거구 연결 없음. 정치 평가·인과 추정 금지."
+  ],
+  "terms": [
+    {
+      "id": "kr-president-20",
+      "seat_id": "kr-president",
+      "role": "president",
+      "name": "윤석열",
+      "office_label": "대한민국 대통령",
+      "start": "2022-05-10",
+      "end_exclusive": "2025-04-05",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.ccourt.go.kr/site/kor/ex/bbs/View.do?bcIdx=4262238&cbIdx=1195",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT",
+      "authority_suspended_on": "2024-12-14",
+      "termination_event_on": "2025-04-04"
+    },
+    {
+      "id": "kr-president-21",
+      "seat_id": "kr-president",
+      "role": "president",
+      "name": "이재명",
+      "office_label": "대한민국 대통령",
+      "start": "2025-06-04",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943945",
+      "checked_at": "2026-12-08",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.president.go.kr/briefings/mgdTvBz8"
+    },
+    {
+      "id": "gw-governor-39",
+      "seat_id": "gw-governor",
+      "role": "province_head",
+      "name": "김진태",
+      "office_label": "강원 도지사",
+      "start": "2022-07-01",
+      "end_exclusive": "2026-07-01",
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://state.gwd.go.kr/portal/introduce/situation/formerGovernor",
+      "checked_at": "2026-12-09",
+      "occupancy": "INCUMBENT"
+    },
+    {
+      "id": "gn-office-28",
+      "seat_id": "gn-office",
+      "role": "education_office_head",
+      "name": "강장혁",
+      "office_label": "강릉교육지원청 교육장",
+      "start": "2026-09-01",
+      "end_exclusive": null,
+      "status": "OFFICIAL_VERIFIED",
+      "source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640",
+      "checked_at": "2026-11-27",
+      "occupancy": "INCUMBENT",
+      "confirmation_source": "https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58253&key=m2611029338660"
+    }
+  ],
+  "affiliations": [],
+  "boundaries": [],
+  "seat_scopes": [
+    {
+      "seat_id": "gw-governor",
+      "province": "강원",
+      "office": null
+    },
+    {
+      "seat_id": "gn-office",
+      "province": "강원",
+      "office": "강원특별자치도강릉교육지원청"
+    },
+    {
+      "seat_id": "kr-president",
+      "nationwide": true,
+      "province": null,
+      "office": null
+    }
+  ],
+  "observations": [
+    {
+      "id": "moe-20250912",
+      "role": "education_minister",
+      "name": "최교진",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-09-12",
+      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=408&boardSeq=104085&lev=0&opType=N&page=1&s=moe",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261116",
+      "role": "education_minister",
+      "name": "최교진",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-11-16",
+      "source": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=408&boardSeq=107684&lev=0&opType=N&page=1&s=moe",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261126",
+      "role": "education_minister",
+      "name": "최은옥",
+      "office_label": "교육부 장관",
+      "occupancy": "ACTING",
+      "observed_on": "2026-11-26",
+      "source": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791031",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-20261207",
+      "role": "education_minister",
+      "name": "최은옥",
+      "office_label": "교육부 장관",
+      "occupancy": "ACTING",
+      "observed_on": "2026-12-07",
+      "source": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156792598",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2024-09-11",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2024-09-11",
+      "source": "https://www.moe.go.kr/mnstrBoardView.do?boardID=430&boardSeq=101025&lev=0",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2025-01-13",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-01-13",
+      "source": "https://www.korea.kr/briefing/speechView.do?newsId=132037388",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "moe-lee-2025-05-28",
+      "role": "education_minister",
+      "name": "이주호",
+      "office_label": "교육부 장관",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-05-28",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943779",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20241214",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-14",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148937485",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20241227",
+      "role": "president",
+      "name": "최상목",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-27",
+      "source": "https://m.korea.kr/news/policyNewsView.do?newsId=148937994",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250324",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-03-24",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148940895",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250501",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-01",
+      "source": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156687342",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250502",
+      "role": "president",
+      "name": "이주호",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-02",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148942747",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250528",
+      "role": "president",
+      "name": "이주호",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-05-28",
+      "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148943779",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "kr-acting-20250404",
+      "role": "president",
+      "name": "한덕수",
+      "office_label": "대한민국 대통령",
+      "occupancy": "ACTING",
+      "observed_on": "2025-04-04",
+      "source": "https://www.korea.kr/briefing/policyBriefingView.do?call_from=rsslink&newsId=156682630",
+      "checked_at": "2026-12-11",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2026-08-05-0",
+      "role": "national_education_member",
+      "name": "차정인",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-08-05",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260805160051409&q_bbsSn=1004",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "nec-2025-12-23-chair",
+      "role": "national_education_member",
+      "name": "차정인",
+      "office_label": "국가교육위원회 위원장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-12-23",
+      "source": "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260204091959357&q_bbsSn=1028",
+      "checked_at": "2026-12-11",
+      "status": "OFFICIAL_DAY_VERIFIED"
+    },
+    {
+      "id": "bs-acting-2024-12-23",
+      "role": "superintendent",
+      "name": "최윤홍",
+      "office_label": "부산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2024-12-23",
+      "source": "https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30397&nttSn=1124542",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "부산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "bs-acting-2025-02-26",
+      "role": "superintendent",
+      "name": "최윤홍",
+      "office_label": "부산광역시교육감",
+      "occupancy": "ACTING",
+      "observed_on": "2025-02-26",
+      "source": "https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30361&nttSn=1133621",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "부산"
+      ],
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2025-07-15",
+      "role": "education_office_head",
+      "name": "양수조",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-07-15",
+      "source": "https://council.daejeon.go.kr/cms/mntsMbrSimpleViewer.do?mntsId=8141",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2025-07-15",
+      "role": "education_office_head",
+      "name": "윤정병",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2025-07-15",
+      "source": "https://council.daejeon.go.kr/cms/mntsMbrSimpleViewer.do?mntsId=8141",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2026-01-29",
+      "role": "education_office_head",
+      "name": "양수조",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-01-29",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8359",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2026-01-29",
+      "role": "education_office_head",
+      "name": "윤정병",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-01-29",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8359",
+      "checked_at": "2026-12-09",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-east-dated-2026-09-08",
+      "role": "education_office_head",
+      "name": "조진형",
+      "office_label": "대전광역시동부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-09-08",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8569",
+      "checked_at": "2026-12-11",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시동부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    },
+    {
+      "id": "dj-west-dated-2026-09-08",
+      "role": "education_office_head",
+      "name": "조성만",
+      "office_label": "대전광역시서부교육지원청 교육장",
+      "occupancy": "INCUMBENT",
+      "observed_on": "2026-09-08",
+      "source": "https://council.daejeon.go.kr/cms/mntsViewer.do?mntsId=8569",
+      "checked_at": "2026-12-11",
+      "status": "OFFICIAL_DAY_VERIFIED",
+      "directory_provinces": [
+        "대전"
+      ],
+      "directory_office": "대전광역시서부교육지원청",
+      "evidence_basis": "OFFICIAL_DATED_RECORD"
+    }
+  ]
+}

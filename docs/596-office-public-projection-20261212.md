@@ -1,0 +1,10 @@
+# DEV-0596 1차 공개용 원장 분리 제안 (2026-12-12 KST)
+
+기발행 기본 4종 #739 및 운영 v2.00.11을 보존한다. 기존 #732의 전체 원장 대신 아래 선별 바이트만 사용할 수 있는 후속 검증 후보로 인계한다. 이 문서는 배포 승인이나 전체 법정 관할 인증이 아니다.
+
+- 작업 원장 정확 blob 3a7d35e0777589874cff95fdaaaaab69c7605856: 재임132, 관측66. **선별 출력 정확 blob 6921f0c1c7ef613585270e9b9f561373ebcce3e1**: 재임4, 관측24, 연결3, 정당0, 법정경계0. 나머지 재임128/관측42는 공개 출력에서 제거. 기존 원장 원본은 독립 개발에 보존.
+- 선별 기준: 82~86차의 날짜 명시 공식 문헌 검토 재사용. 교육부 직접 본문 7(2023 색인만 있는 1 제외), 대통령 권한대행 7, 국교위 날짜 명시 업무보고/기조발언 2, 부산 직접 공식 문헌 2, 대전 완결 회의록 발언 6. 위원회 참석 예정/자료집, 임시 회의록, 조회일 미인증 동적 명단 및 기타 색인 단독 확인을 이번에는 제외. 해당 날짜·직책만, 전체 재임 및 실제 출석 추정 금지.
+- 재임4: 대통령 2(취임 및 헌재 결정, 현임 확인일 12/08 청와대 공식 색인과 정부 정책브리핑 동일 날짜), 강원도지사 종료 명시 1, 강릉교육장 1(2026-09-01 공식 취임 보도·11-27 공식 재직표기, 직접 접근 실패로 두 정확 공식 URL 검색 색인 확인). 강릉교육장 출력에 시작/확인 출처 분리. 확인일 이후 재직/종료는 추정 금지. 강원교육감 등의 추가 원문·날짜 대조 이후 확대. 
+- 근거: https://www.ccourt.go.kr/site/kor/ex/bbs/View.do?bcIdx=4262238&cbIdx=1195 ; https://www.korea.kr/news/policyNewsView.do?newsId=148943945 ; https://www.president.go.kr/briefings/mgdTvBz8 ; https://m.korea.kr/briefing/presidentView.do?gubun=president&newsId=148977501&pageIndex=1 ; https://state.gwd.go.kr/portal/introduce/situation/formerGovernor ; https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=55202&key=m2411225294640 ; https://www.gwe.go.kr/promotion/bbs/view.do?bbsSn=58253&key=m2611029338660 . 기존 docs/596-office-source-review-20261211.md 재사용. 일부 웹 직접 접근 실패 및 공식 색인 대체의 한계 명시.
+- 중앙 통합 시 **docs/596-office-public-projection-20261212.json의 정확 바이트를 data/public-office-jurisdiction-pilot-v1.json로 사용**, 기존 전체 원장과 전체 원장 notes/증거·오프라인 스크립트는 배포하지 않는다. 단순 CSS/UI 숨김 금지. 현재 운영 공개 기본 4종 모듈/HTML에 독립 인물 탭 변경만 선택 이식하고 기존 권한 및 UI 유지, 캐시 갱신. 정확 pin과 reduced-snapshot 전용 회귀 시험/기존 CI 계약을 함께 조정하되 원본 검증 대장은 독립 보존. 정당 선택 UI가 비활성임을 명확히 표시, 미확인≠공석, 학교별 지역 연결은 현재 공개명부 맥락만. 정확 최신 운영 후보·6 CI·실 390px·실 archive/정적 직접 요청·MFA/OIDC 전 NOT READY.
+- 이 선별 JSON과 생성/검증 스크립트는 docs/scripts export-ignore 대상이며 아직 실제 runtime path 미적용. V8 403 단언, 실제 운영 공개 입력/정확 source/model 사용, SHA1 어댑터 실제 blob 일치. 공식 Node/브라우저·전체 배포 archive 미검증.
