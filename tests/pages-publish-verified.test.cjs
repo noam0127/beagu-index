@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),test=require('node:test'),crypto=requ
 const P=require('../scripts/release-manager/pages-publish-verified.cjs');
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const sha='a'.repeat(40),job='12345678-1234-4234-8234-123456789012';
-const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'noam0127/beagu-index',GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:'noam0127/beagu-index/.github/workflows/beagu-release-controller.yml@refs/heads/main',GITHUB_RUN_ID:'100',GITHUB_RUN_ATTEMPT:'1'};
+const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'noam0127/beagu-index',GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:'noam0127/beagu-index/.github/workflows/beagu-release-controller.yml@refs/heads/main',GITHUB_RUN_ID:'100',GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:'c'.repeat(40)};
 const plan={has_job:true,target:'production',staging_sha:null,job_id:job,production_sha:sha,action:'prod_apply',version:'v2.00.14'};
 const meta={schema:1,version:'v2.00.14',environment:'production',commit:sha,builtAt:'fixture'};
 const ctx=P.context(env,plan,meta);
@@ -13,15 +13,16 @@ const files=Object.fromEntries(P.FILES.map(p=>[p,p==='release-info.json'?JSON.st
 const expected=Object.fromEntries(Object.entries(files).map(([p,v])=>[p,hash(v)]));
 test('trusted signed claim and exact archive only',()=>{
  assert.equal(ctx.sha,sha);
- for(const bad of [{GITHUB_REF:'refs/heads/other'},{GITHUB_WORKFLOW_REF:'other'},{GITHUB_ACTIONS:'false'},{GITHUB_RUN_ID:'0'}])assert.throws(()=>P.context({...env,...bad},plan,meta));
+ for(const bad of [{GITHUB_REF:'refs/heads/other'},{GITHUB_WORKFLOW_REF:'other'},{GITHUB_ACTIONS:'false'},{GITHUB_RUN_ID:'0'},{GITHUB_SHA:'synthetic'},{GITHUB_SHA:''}])assert.throws(()=>P.context({...env,...bad},plan,meta));
  for(const bad of [{has_job:false},{staging_sha:sha},{target:'staging'},{production_sha:'bad'},{action:'unknown'},{version:'v2.00.13'}])assert.throws(()=>P.context(env,{...plan,...bad},meta));
  assert.throws(()=>P.context(env,plan,{...meta,commit:'b'.repeat(40)}));
 });
-test('unique ID for distinct artifacts, runs and attempts on the same source',()=>{
- const id=P.buildId(ctx,1234,hash);
- assert.match(id,/^[a-f0-9]{40}$/);
- assert.equal(P.buildId(ctx,1234,hash),id);
- for(const other of [P.buildId(ctx,1235,hash),P.buildId({...ctx,attempt:'2'},1234,hash),P.buildId({...ctx,run:'101'},1234,hash)])assert.notEqual(other,id);
+test('real controller SHA is separate from approved product SHA; reruns do not invent a commit',()=>{
+ const id=P.buildId(ctx);
+ assert.equal(id,env.GITHUB_SHA);assert.notEqual(id,ctx.sha);
+ assert.equal(P.buildId({...ctx,attempt:'2',run:'101'}),id);
+ assert.notEqual(P.buildId({...ctx,controllerSha:'d'.repeat(40)}),id);
+ assert.throws(()=>P.buildId({...ctx,controllerSha:'invalid'}));
 });
 test('strict single artifact, no duplicate/expired/partial listing',()=>{
  assert.equal(P.artifactOf(data),1234);
@@ -32,6 +33,13 @@ function fixture(mode='ok'){
  const io={hash,now:()=>t,sleep:async n=>{t+=n;},log:m=>logs.push(m),oidc:async()=>'mock_oidc_token_not_a_real_token',recordIntent:x=>{assert.equal(posts,0);intent=x;},
  api:async(method,p,body)=>{
   if(p.includes('/artifacts?'))return data;
+  if(p.startsWith('/git/commits/'))return {sha:mode==='bad_commit'?sha:ctx.controllerSha};
+  if(method==='GET'&&posts===0){
+   if(mode==='used')return {status:'succeed'};
+   if(mode==='empty_status')return {status:''};
+   if(mode==='lookup_error')throw Error('network unavailable');
+   const e=Error('HTTP 404');e.httpStatus=404;throw e;
+  }
   if(method==='POST'){posts++;assert.ok(intent);assert.equal(body.artifact_id,1234);assert.equal(body.pages_build_version,intent.id);if(mode==='lost')throw Error('lost response');return {id:mode==='wrong_id'?sha:intent.id};}
   statusReads++;return {status:mode==='terminal'?'deployment_failed':'succeed'};
  },
@@ -53,4 +61,8 @@ test('repair publisher accepts only the incident-pinned approved archive',()=>{
  const same='b73cf32f0a9845dd62524a76e209c73d6e271578';
  assert.throws(()=>P.context(env,{...plan,action:'prod_repair'},meta));
  assert.equal(P.context(env,{...plan,action:'prod_repair',production_sha:same},{...meta,commit:same}).sha,same);
+});
+
+test('no POST, no public ACK for reused or ambiguous identity; keep job intent',async()=>{
+ for(const mode of ['used','empty_status','lookup_error','bad_commit']){const f=fixture(mode);await assert.rejects(()=>P.publish(ctx,expected,f.io));assert.equal(f.info().posts,0);assert.ok(f.info().intent);assert.equal(f.info().reads,0);}
 });
