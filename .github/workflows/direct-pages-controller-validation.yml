@@ -28,6 +28,7 @@ jobs:
           node --test tests/pages-general-stage-routing.test.cjs
           node --test tests/pages-general-read-adapter.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
+          node --test tests/pages-data-refresh-read-adapter.test.mjs
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
