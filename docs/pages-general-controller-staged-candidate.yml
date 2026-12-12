@@ -1,0 +1,111 @@
+# REVIEW ONLY: replacement shape for existing beagu-release-controller.yml.
+# No live trigger; normal prod_apply only. Do not install before all routes are ready.
+name: BAEGU release controller (admin approval)
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: github-pages-direct
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      has_job: ${{ steps.claim.outputs.has_job }}
+      plan: ${{ steps.claim.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Claim signed release job (GitHub Actions OIDC)
+        id: claim
+        run: python3 docs/pages-general-staged-worker-candidate.py preflight
+  approved-release:
+    name: Publish only admin-requested, approved SHA
+    needs: preflight
+    if: needs.preflight.outputs.has_job == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact preflight plan
+        env:
+          NORMAL_PLAN: ${{ needs.preflight.outputs.plan }}
+        run: python3 docs/pages-general-staged-worker-candidate.py restore
+      - name: Validate existing Lv2 and region release
+        run: node tests/lv2-price-region-20261123.mjs
+      - name: Validate arcade and private VIP
+        run: |
+          node tests/arcade-item-upgrade-v1.mjs
+          node scripts/test-challenge-referral-premium.cjs
+          node tests/challenge-certificate-privacy-v1.mjs
+      - name: Validate school comparison and auth
+        run: |
+          node tests/statistics-lv2-price-upgrade-v1.mjs
+          node tests/search-compare-unity.mjs
+          node tests/2026-lv2-n1-policy-ui.mjs
+          node tests/2026-lv2-school-first-v1.mjs
+      - name: Enforce single publisher invariant
+        run: node --test tests/site-release-single-publisher.mjs
+      - name: Build immutable production and optional preview snapshots
+        run: python3 docs/pages-general-staged-worker-candidate.py build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _release_site
+      - name: Wait for unique indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 15); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
+            if [ "$count" = "1" ]; then exit 0; fi
+            if [ "$count" -gt 1 ]; then exit 1; fi
+            sleep 4
+          done
+          exit 1
+      - name: Publish tested release artifact with unique ID and verify public bytes
+        id: deployment
+        # Hard stop BEFORE permit consumption or publication until the existing
+        # sole publisher consumes that permit; no alternate POST implementation.
+        run: |
+          echo 'REVIEW ONLY: normal permit not connected to sole publisher'
+          exit 1
+      - name: Hold ambiguous or failed publication for reconciliation
+        if: failure()
+        run: echo 'Do not retry publication, clear a lease or record failure automatically.'
+  postflight:
+    name: Independently verify publication and acknowledge once
+    needs: [preflight, approved-release]
+    if: needs.preflight.outputs.has_job == 'true' && needs.approved-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      # Unspecified permissions are none, including pages/actions.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Independent signed postflight and ACK
+        # No hashes, artifact identity or job outputs supplied by publisher.
+        run: python3 docs/pages-general-staged-worker-candidate.py postflight
