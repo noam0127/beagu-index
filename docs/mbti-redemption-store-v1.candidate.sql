@@ -34,6 +34,7 @@ GRANT SELECT ON mbti_redemption_private.season_gate TO mbti_redemption_worker;
 GRANT UPDATE(enabled) ON mbti_redemption_private.season_gate TO mbti_redemption_worker;
 GRANT SELECT,INSERT ON mbti_redemption_private.spent_proofs,mbti_redemption_private.capabilities TO mbti_redemption_worker;
 CREATE POLICY read_season ON mbti_redemption_private.season_gate FOR SELECT TO mbti_redemption_worker USING(true);
+CREATE POLICY lock_season ON mbti_redemption_private.season_gate FOR UPDATE TO mbti_redemption_worker USING(true) WITH CHECK(false);
 CREATE POLICY read_proofs ON mbti_redemption_private.spent_proofs FOR SELECT TO mbti_redemption_worker USING(true);
 CREATE POLICY insert_proofs ON mbti_redemption_private.spent_proofs FOR INSERT TO mbti_redemption_worker WITH CHECK(true);
 CREATE POLICY read_caps ON mbti_redemption_private.capabilities FOR SELECT TO mbti_redemption_worker USING(true);

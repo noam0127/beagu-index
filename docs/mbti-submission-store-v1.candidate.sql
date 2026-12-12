@@ -45,14 +45,17 @@ ALTER TABLE mbti_submission_private.answer_counts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA mbti_submission_private FROM PUBLIC;
 GRANT USAGE ON SCHEMA mbti_submission_private TO mbti_submission_worker;
 GRANT SELECT ON mbti_submission_private.season_gate,mbti_submission_private.school_gate TO mbti_submission_worker;
--- Row locks require UPDATE privilege; no UPDATE policy for the gates, so the
--- worker can lock but cannot alter the gate rows. Verify this in target PG.
+-- SELECT FOR SHARE requires UPDATE privilege AND the UPDATE policy's USING.
+-- WITH CHECK(false) allows locking existing rows but rejects actual modifications.
+-- PostgreSQL CREATE POLICY docs, command table SELECT FOR UPDATE/SHARE.
 GRANT UPDATE(enabled) ON mbti_submission_private.season_gate TO mbti_submission_worker;
 GRANT UPDATE(open) ON mbti_submission_private.school_gate TO mbti_submission_worker;
 GRANT SELECT,INSERT ON mbti_submission_private.spent_admissions TO mbti_submission_worker;
 GRANT SELECT,INSERT,UPDATE ON mbti_submission_private.answer_counts TO mbti_submission_worker;
 CREATE POLICY read_season ON mbti_submission_private.season_gate FOR SELECT TO mbti_submission_worker USING (true);
 CREATE POLICY read_school ON mbti_submission_private.school_gate FOR SELECT TO mbti_submission_worker USING (true);
+CREATE POLICY lock_season ON mbti_submission_private.season_gate FOR UPDATE TO mbti_submission_worker USING(true) WITH CHECK(false);
+CREATE POLICY lock_school ON mbti_submission_private.school_gate FOR UPDATE TO mbti_submission_worker USING(true) WITH CHECK(false);
 CREATE POLICY read_spent ON mbti_submission_private.spent_admissions FOR SELECT TO mbti_submission_worker USING (true);
 CREATE POLICY insert_spent ON mbti_submission_private.spent_admissions FOR INSERT TO mbti_submission_worker WITH CHECK (true);
 CREATE POLICY read_counts ON mbti_submission_private.answer_counts FOR SELECT TO mbti_submission_worker USING (true);
