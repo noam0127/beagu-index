@@ -6,6 +6,12 @@ async function runChecks(){
  const origin='https://baeguindex.com',token='a'.repeat(64),digest='b'.repeat(64),id='A123456';
  let level=1,valid=true,quota=true,calls=[],auth=0,reservations=[],revoked=false;
  const options={origins:[origin],clock:()=>1000,digestToken:async()=>digest,checkSession:async t=>{auth++;return valid&&t===token?{access_level:level,expires_at:new Date(100000).toISOString(),identity_visitor_id:'PRIVATE',identity_campaign:'2026'}:null},readPublic:async()=>{throw Error('unexpected public')},readReferences:async()=>({revision:1,history:VERIFIED_LINKS}),reserveQuota:async r=>{reservations.push(r);return quota},callSchoolApi:async(t,b)=>{check(t===token,'bound token');calls.push(b);if(revoked)valid=false;return {official2026_status:'OK',official2026:{[id]:{source_year:2026,student_count:400,teacher_total:20,male_teachers:5,female_teachers:15,second_grade_teachers:4,teacher_source_status:'MATCHED',ratio_basis:'ELEMENTARY_TEACHER_CERTIFIED',male_teacher_ratio:25,second_grade_teacher_ratio:20,phone:'PRIVATE'}},respondents:1,raw:'PRIVATE'}},deadlineMs:500,operationDeadlineMs:700,bodyDeadlineMs:100,maxIngress:2,maxConcurrent:1};
+ let missingAuthority=false;
+ try{createIntelligenceService({...options,readBedubase:async()=>({revision:0,checkedAt:1000,rows:[]})})}catch{missingAuthority=true}
+ check(missingAuthority,'composed service rejects approved reader without authoritative revision check');
+ let orphanAuthority=false;
+ try{createIntelligenceService({...options,checkBedubaseRevision:async()=>true})}catch{orphanAuthority=true}
+ check(orphanAuthority,'composed service rejects unpaired revision authority');
  const service=createIntelligenceService(options);
  const guide={mode:0,queries:[{source:'guide',key:'guide'}]},school={mode:1,queries:[{source:'schoolBasicStats',schoolId:id}]};
  function req(data=guide,headers={},method='POST',raw=null,signal){return new Request('https://example.invalid/intelligence',{method,headers:{origin,'content-type':'application/json',...headers},...(method==='POST'?{body:raw??JSON.stringify(data)}:{}),...(signal?{signal}:{})})}
