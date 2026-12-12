@@ -9,9 +9,9 @@ const history=C.addHistory(null,'schools',id(0),now);
 const input={directory,basics,historyIndex,history,seed:'test',now};
 const p=M.model({...input,level:0}),q=M.model({...input,level:1});let n=0;
 const check=(v,m)=>{assert.ok(v,m);n++;};
-check(p.profiles.size===9,'4 offices,4 provinces,1 countrywide');check(p.profiles.get(M.NATIONAL).count===24,'domestic national denominator');
+check(p.profiles.size===10,'4 offices,4 provinces,1 countrywide,1 independent overseas');check(p.profiles.get(M.NATIONAL).count===24,'domestic national denominator');
 check(p.profiles.get(C.regionKey('경남','창원교육지원청')).count===6,'merged Changwon subareas');
-check(![...p.profiles.values()].some(r=>r.region==='재외한국학교'),'overseas stays in legacy search');
+check([...p.profiles.values()].filter(r=>r.region==='재외한국학교').length===1&&p.profiles.get(C.regionKey('재외한국학교'))?.kind==='overseas'&&p.profiles.get(C.regionKey('재외한국학교')).count===2,'one independent overseas region, no domestic denominator change');
 check(p.ordered.every(r=>r.mean===null&&!r.historicRank),'Lv0 has no gated history');
 check(Math.abs(q.profiles.get(M.NATIONAL).mean-130/3)<1e-8,'equal-weight national history');
 check(q.profiles.get(M.NATIONAL).historicRank===null,'national no rank');
@@ -50,7 +50,7 @@ if(mergedDiscovery){
  check(ui.includes('배구지수 분석')&&ui.includes('BeaguRegionStrengths177?.lookup')&&ui.includes('BeaguRegionalStories?.headline')&&ui.includes('BeaguRegionExplore?.mottoFor'),'both reviewed story sources and approved motto registry');
  check(ui.includes("text!==r.region+'의 교직문화 이야기'")&&ui.includes('feature.remove()'),'no fabricated analysis when editorial source is missing');
 }else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
-check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
+check(ui.includes("['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME],['overseas',OVERSEAS]"),'four scope tags, three domestic plus independent overseas');
 if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
 check(ui.includes("section('소속 학교',0)")&&ui.includes("sim.setAttribute('aria-label','닮은 지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("const peers=similar(data.profiles,r,level)")&&ui.includes('analysisRows(data.profiles,r,level)'),'direct recommendations and real analysis');
@@ -109,8 +109,8 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261212-dev0760-r1'),'cache-busted UI stylesheet');
- check(page.includes('js/region-personal-feed-v1.js?v=20261212-dev0760-r1'),'matching region engagement script revision');
+ check(page.includes('styles/region-personal-feed-v1.css?v=20261212-overseas-region2'),'cache-busted UI stylesheet');
+ check(page.includes('js/region-personal-feed-v1.js?v=20261212-overseas-region2'),'matching overseas scope script revision');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');

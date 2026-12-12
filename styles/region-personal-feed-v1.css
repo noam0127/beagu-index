@@ -178,3 +178,10 @@ body.beagu-ui-page .region-feed-card .school-name>.region-engagement{position:re
 body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-height:44px;min-width:44px}
 .region-engagement .region-like-feedback{position:absolute;right:0;top:100%;z-index:5;white-space:normal;width:max-content;max-width:min(220px,75vw);padding:7px 10px;border-radius:7px;background:#253548;color:#fff;font-size:12px;line-height:1.4;box-shadow:0 2px 9px #0002}
 .region-engagement .region-like-feedback[hidden]{display:none!important}
+
+/* Overseas schools are a distinct region, not a domestic province. */
+.region-feed-card[data-region-scope=overseas]{--beagu-card-edge:#d26469;border:1px solid #d26469!important}
+#beaguUnifiedCards > [data-unified-source=region][data-region-scope=overseas]{--beagu-card-edge:#d26469;border:1px solid #d26469!important}
+.region-feed-card[data-region-scope=overseas]:focus-within,.region-feed-card[data-region-scope=overseas] .region-feed-card-title:focus-visible{outline-color:#b83c46}
+.region-scope-chip[data-scope=overseas][aria-pressed=true] span{background:#fff0f1;border-color:#efb8bd;color:#a72f3b}
+.region-country-select{max-width:100%;min-height:44px;font:inherit}
