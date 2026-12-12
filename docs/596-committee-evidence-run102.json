@@ -1,0 +1,118 @@
+{
+  "development": "DEV-0596",
+  "run": 102,
+  "parent": "b9c21fe7ab1a4d54d5bbae249b9d2ca56b3c9fc6",
+  "productionLedger": {
+    "version": "v2.00.14",
+    "sha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+    "publicPagesSha": null
+  },
+  "previousEvidence": "docs/596-committee-profile-history-run101.json",
+  "rows": [
+    {
+      "name": "박범계",
+      "kind": "ampos",
+      "id": "G1899351",
+      "party": "더불어민주당",
+      "district": "대전 서구을",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899351",
+      "committeeEvidence": "term22_history",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "안규백",
+      "kind": "ampos",
+      "id": "G1802140",
+      "party": "더불어민주당",
+      "district": "서울 동대문구갑",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1802140",
+      "committeeEvidence": "term22_history",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "한병도",
+      "kind": "ampos",
+      "id": "G1714310",
+      "party": "더불어민주당",
+      "district": "전북 익산시을",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1714310",
+      "committeeEvidence": "term22_history",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "장동혁",
+      "kind": "ampos",
+      "id": "G1899869",
+      "party": "국민의힘",
+      "district": "충남 보령시서천군",
+      "url": "https://ampos.nanet.go.kr/activityCongressDetail.do?congress_no=G1899869",
+      "committeeEvidence": "term22_history",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "김준혁",
+      "kind": "argos",
+      "id": "9771343",
+      "party": "더불어민주당",
+      "district": "경기 수원시정",
+      "url": "https://argos.nanet.go.kr/main/personalize/personalizeGuest.do?deptCd=9771343&pageIndex=1",
+      "committeeEvidence": "undated_profile_label",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "윤호중",
+      "kind": "argos",
+      "id": "9770876",
+      "party": "더불어민주당",
+      "district": "경기 구리시",
+      "url": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9770876&pageIndex=1",
+      "committeeEvidence": "undated_profile_label",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "정성국",
+      "kind": "argos",
+      "id": "9771429",
+      "party": "국민의힘",
+      "district": "부산 부산진구갑",
+      "url": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771429&pageIndex=1",
+      "committeeEvidence": "undated_profile_label",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "고민정",
+      "kind": "argos",
+      "id": "9771109",
+      "party": "더불어민주당",
+      "district": "서울 광진구을",
+      "url": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771109&pageIndex=1",
+      "committeeEvidence": "undated_profile_label",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "이인선",
+      "kind": "argos",
+      "id": "9771299",
+      "party": "국민의힘",
+      "district": "대구 수성구을",
+      "url": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771299&pageIndex=1",
+      "committeeEvidence": "undated_profile_label",
+      "sourceAsOf": null,
+      "observedAt": "2026-12-12"
+    }
+  ],
+  "sharedResearch": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7639036802",
+  "notes": [
+    "Official library profile evidence only. Search crawl date is not source effective date or appointment date.",
+    "AMPOs and Argos identifiers are separate namespaces, not verified Open Assembly IDs.",
+    "Existing outside-roster counterexample and district-label conflict remain unresolved. No contacts, school links, current appointment certification or publication."
+  ]
+}
