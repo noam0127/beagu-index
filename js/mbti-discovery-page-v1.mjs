@@ -2,8 +2,11 @@
 import {parseDirectory,findSchools,parseAuthorizedTypes} from './mbti-discovery-model-v1.mjs';
 import {parsePublicPreview} from './mbti-discovery-preview-v1.mjs';
 import {mountQuestionnaire} from './mbti-discovery-form-v1.mjs';
+import {mountTypeExplorer} from './mbti-type-explorer-v1.mjs';
 // OFF until a separately approved server adapter and public release gate exist.
 const PUBLIC_PREVIEW_ENABLED=false;
+// No actual approved provider is wired. Both the public preview and type list remain OFF.
+const TYPE_LIST_ENABLED=false,TYPE_LIST_PROVIDER=null;
 const query=document.getElementById('mbtiDiscoveryQuery'),status=document.getElementById('mbtiDiscoveryStatus'),results=document.getElementById('mbtiDiscoveryResults'),selection=document.getElementById('mbtiDiscoverySelection'),badge=document.getElementById('beaguLevelState');
 const KEY='beagu-level-session-v1',ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-culture-v1';
 if(query&&status&&results&&selection&&badge)mount();
@@ -68,5 +71,5 @@ function mount(){
  window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)invalidate()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidate();else search()});
  window.addEventListener('pageshow',e=>{if(e.persisted)search()});
- (async()=>{try{const res=await fetch('data/public-compare-school-directory-v1.json',{cache:'no-store'});if(!res.ok)throw Error('DIRECTORY_UNAVAILABLE');schools=parseDirectory(await res.json());ready=true;query.disabled=false;search()}catch{status.textContent='공개 학교 목록을 불러오지 못했습니다. 새로고침해 주세요.'}})();
+ (async()=>{try{const res=await fetch('data/public-compare-school-directory-v1.json',{cache:'no-store'});if(!res.ok)throw Error('DIRECTORY_UNAVAILABLE');schools=parseDirectory(await res.json());ready=true;query.disabled=false;search();mountTypeExplorer({root:document,schools,enabled:TYPE_LIST_ENABLED,provider:TYPE_LIST_PROVIDER})}catch{status.textContent='공개 학교 목록을 불러오지 못했습니다. 새로고침해 주세요.'}})();
 }

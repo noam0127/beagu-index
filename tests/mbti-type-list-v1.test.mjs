@@ -1,0 +1,32 @@
+import {parseTypePage,readContext,displayLevel,createTypeListController} from '../js/mbti-type-list-model-v1.mjs';
+async function exercise(parseTypePage,readContext,displayLevel,createTypeListController){
+ let count=0;const check=(c,l)=>{if(!c)throw Error('FAIL '+l);count++};
+ const schools=Array.from({length:21},(_,i)=>({id:String(1000000+i),name:'가상학교'+i,region:i===0?'가상시 A':'가상시 B'}));
+ const dir=new Map(schools.map(s=>[s.id,s]));
+ const response=(type='ENFJ',page=1,total=21)=>({status:'ready',type,page,total,rows:schools.slice((page-1)*20,Math.min(page*20,total)).map(s=>({schoolId:s.id,type}))});
+ const ctx=(baseLevel,mbtiEntitled,generation=1)=>({verified:true,allowed:baseLevel>=2||mbtiEntitled,generation,baseLevel,mbtiEntitled});
+ check(displayLevel(ctx(0,false))===0,'lv0');check(displayLevel(ctx(0,true))===.5,'lv0.5');check(displayLevel(ctx(1,true))===1.5,'lv1.5');check(displayLevel(ctx(1,false))===1,'lv1');check(displayLevel(ctx(2,true))===2,'lv2');check(displayLevel(ctx(3,true))===3,'lv3');check(displayLevel({...ctx(0,false),allowed:true})===null,'unverified claim');check(readContext({...ctx(0,true),verified:false})===null,'verification required');check(readContext({...ctx(0,true),token:'raw'})===null,'no token in context');
+ const v=parseTypePage(response(),{type:'ENFJ',page:1},dir);
+ check(v.rows.length===20&&v.next&&!v.previous&&v.last===2&&v.rows[0].name==='가상학교0','first page');
+ const p2=parseTypePage(response('ENFJ',2),{type:'ENFJ',page:2},dir);check(p2.rows.length===1&&p2.previous&&!p2.next,'last page');
+ check(parseTypePage(response('ENFJ',1,0),{type:'ENFJ',page:1},dir)?.total===0,'true zero');
+ for(const b of [{...response(),total:22,rows:response().rows.slice(1)},{...response(),type:'INTJ'},{...response(),page:2},{...response(),rows:[...response().rows.slice(0,19),response().rows[0]]},{...response(),rows:response().rows.map((r,i)=>i===0?{...r,schoolId:'9999999'}:r)},{...response(),rows:response().rows.map((r,i)=>i===0?{...r,type:'INTJ'}:r)},{...response(),rows:response().rows.map((r,i)=>i===0?{...r,answers:[0,1,2,3]}:r)},{...response(),total:-1},{...response(),scope:'lv2'},{status:'denied'}])check(parseTypePage(b,{type:'ENFJ',page:1},dir)===null,'reject body');
+ let access=ctx(0,false),calls=[],pending=[],views=[],timers=new Map(),seq=0,aborts=0;
+ const ctl=createTypeListController({getAccess:()=>access,getDirectory:()=>dir,render:v=>views.push(v),readPage:req=>{calls.push(req);return new Promise(resolve=>pending.push(resolve))},makeAbort:()=>({signal:{},abort(){aborts++}}),schedule:fn=>{timers.set(++seq,fn);return seq},cancelSchedule:id=>timers.delete(id)});
+ const last=()=>views.at(-1);
+ await ctl.load('ENFJ');check(last().status==='locked'&&calls.length===0,'locked no request');
+ access=ctx(0,true,2);const a=ctl.load('ENFJ');check(last().status==='loading'&&calls.length===1,'allowed starts');pending.shift()(response());await a;check(last().status==='ready'&&last().level===.5,'grant page');
+ check(timers.size===1,'expiry scheduled');
+ [...timers.values()][0]();check(last().status==='expired'&&timers.size===0,'expiry clear');
+ access=ctx(1,true,3);const b=ctl.load('ENFJ',2);pending.shift()(response('ENFJ',2));await b;check(last().level===1.5&&last().rows.length===1,'lv1.5 page2');
+ const old=ctl.load('ENFJ');const fresh=ctl.load('INTJ');check(aborts>=1,'previous aborted');const finishOld=pending.shift(),finishFresh=pending.shift();finishFresh(response('INTJ'));await fresh;check(last().type==='INTJ','new type');finishOld(response('ENFJ'));await old;check(last().type==='INTJ','old response ignored');
+ const rev=ctl.load('ENFJ');access=ctx(1,false,4);pending.shift()(response());await rev;check(last().status==='locked'&&!last().rows,'revocation while pending');
+ access=ctx(2,false,5);const denied=ctl.load('ENFJ');pending.shift()({status:'capability_required'});await denied;check(last().status==='locked','server denial');
+ const bad=ctl.load('ENFJ');pending.shift()({...response(),private:'no'});await bad;check(last().status==='unavailable'&&!last().rows,'bad shape');
+ const hidden=ctl.load('ENFJ');ctl.reset();pending.shift()(response());await hidden;check(last().status==='idle'&&!last().rows,'hide clears pending');
+ const rotation=ctl.load('ENFJ');access=ctx(2,false,6);pending.shift()(response());await rotation;check(last().status==='locked','auth generation changed');
+ await ctl.load('BAD',1);check(last().status==='unavailable','invalid type');
+ await ctl.load('ENFJ',751);check(last().status==='unavailable','invalid page');
+ return count;
+}
+console.log('DEV-0723 R5 type list model PASS',await exercise(parseTypePage,readContext,displayLevel,createTypeListController));
