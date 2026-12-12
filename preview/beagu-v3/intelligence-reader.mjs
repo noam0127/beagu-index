@@ -35,10 +35,11 @@ export function createPublicArtifactReader(fetcher){
  const base='https://baeguindex.com/preview/beagu-v3/index.html';
  return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
 }
-export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readBedubase=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readBedubase=null,checkBedubaseRevision=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  if(readLevelApi!==null&&typeof readLevelApi!=='function')throw Error('invalid school reader');
  if(readBedubase!==null&&typeof readBedubase!=='function')throw Error('invalid approved export reader');
+ if(checkBedubaseRevision!==null&&(typeof checkBedubaseRevision!=='function'||readBedubase===null))throw Error('invalid approved revision authority');
  const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:[...ready,...(readLevelApi===null?[]:['schoolBasicStats','schoolExtended','schoolAnnual']),...(readBedubase===null?[]:['bedubaseApproved'])]});
  if(readReferences!==null&&typeof readReferences!=='function')throw Error('invalid reference reader');
  // Static seed is only an isolated preview fallback. A mounted server must
@@ -120,6 +121,16 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
       if(!latestToken||latestToken!==bdToken||latest.revision!==bedubaseSnapshot.revision||latest.fingerprint!==bedubaseSnapshot.fingerprint)return fail(inner.aborted?'cancelled':'reference_changed');
      }
      const final=await gate.recheck(lease,inner);if(!final.ok)return final;
+     if(bedubaseSnapshot&&checkBedubaseRevision!==null){
+      // Compare with a durable, independently committed head; NEVER initialize
+      // that head from a candidate read or accept a cached/replica comparison.
+      const proof=bdGuard.proof(bdToken);
+      if(!proof)return fail('reference_changed');
+      const current=await checkBedubaseRevision(proof,inner);
+      if(inner.aborted)return fail('cancelled');
+      if(current!==true)return fail('reference_changed');
+      const afterAuthority=await gate.recheck(lease,inner);if(!afterAuthority.ok)return afterAuthority;
+     }
      if(bedubaseSnapshot&&!bdGuard.isCurrent(bdToken))return fail('reference_changed');
      return {ok:true,mode,depth:begun.plan.depth,results:out};
     }catch(e){return fail(inner.aborted?'cancelled':e instanceof DirectoryFreshnessError&&e.code==='stale'?'source_stale':'unavailable')}
