@@ -51,9 +51,7 @@ export function createBedubaseRevisionGuard(){
  let highest=-1,digest=null,token=null,tainted=false;
  async function observe(snapshot,signal){
   if(signal?.aborted)return null;
-  const bytes=new TextEncoder().encode(snapshot.fingerprint);
-  if(bytes.length>2000000)throw Error('approved export too large');
-  const hash=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const {digest:hash}=await bedubaseSnapshotProof(snapshot);
   if(signal?.aborted||snapshot.revision<highest)return null;
   if(snapshot.revision>highest){highest=snapshot.revision;digest=hash;tainted=false;token=Object.freeze({});return token}
   if(tainted)return null;
@@ -64,4 +62,59 @@ export function createBedubaseRevisionGuard(){
  // may compare it with the independently committed authoritative head.
  const isCurrent=t=>t!==null&&t===token&&!tainted;
  return Object.freeze({observe,isCurrent,proof:t=>isCurrent(t)?Object.freeze({revision:highest,digest}):null});
+}
+
+// Shared canonical digest for publisher and reader. checkedAt is freshness,
+// not edition content; all validated rows (including withdrawals) are hashed.
+async function bedubaseSnapshotProof(snapshot){
+ const bytes=new TextEncoder().encode(snapshot.fingerprint);
+ if(bytes.length>2000000)throw Error('approved export too large');
+ const digest=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ return Object.freeze({revision:snapshot.revision,digest});
+}
+export async function bedubaseExportProof(raw,now){
+ return bedubaseSnapshotProof(createBedubaseSnapshot(raw,now));
+}
+const validProof=p=>exact(p,['revision','digest'])&&Number.isSafeInteger(p.revision)&&p.revision>=0&&typeof p.digest==='string'&&/^[a-f0-9]{64}$/.test(p.digest);
+const sameProof=(a,b)=>validProof(a)&&validProof(b)&&a.revision===b.revision&&a.digest===b.digest;
+
+// Unmounted publisher-side contract; ONLY a separately authorized publisher
+// may hold the commit adapter. It must atomically CAS the durable head AND
+// the validated export in one transaction. A request worker cannot bootstrap,
+// publish, use a stale replica, or infer an approval from a candidate row.
+// Missing head denies; explicit provisioning belongs to the approval path.
+export function createBedubasePublisher({commitApprovedExport,clock=Date.now}={}){
+ if(typeof commitApprovedExport!=='function'||typeof clock!=='function')throw Error('invalid approval publisher');
+ return async function publish(expected,raw,signal){
+  if(signal?.aborted||!validProof(expected))return false;
+  const previous=Object.freeze({revision:expected.revision,digest:expected.digest});
+  try{
+   const checkedAt=raw?.checkedAt;
+   const snapshot=createBedubaseSnapshot(raw,clock());
+   if(snapshot.revision!==previous.revision+1||!Number.isSafeInteger(previous.revision+1))return false;
+   const next=await bedubaseSnapshotProof(snapshot);
+   if(signal?.aborted)return false;
+   // Reconstruct from validated canonical projection, never pass arbitrary
+   // worksheet columns or mutable caller-owned rows to the transaction.
+   const approvedExport={revision:next.revision,checkedAt,rows:JSON.parse(snapshot.fingerprint)};
+   createBedubaseSnapshot(approvedExport,clock());
+   const committed=await commitApprovedExport({expected:previous,next,approvedExport},signal);
+   // Timeout/abort can be ambiguous about whether storage committed. Do not
+   // retry blindly: read the authoritative head before any further publish.
+   return !signal?.aborted&&committed===true;
+  }catch{return false}
+ };
+}
+// Reader-side adapter only. It has no commit capability; proof comparison
+// must use a strongly consistent committed head, never local or replica cache.
+export function createBedubaseAuthorityCheck({readCommittedHead}={}){
+ if(typeof readCommittedHead!=='function')throw Error('invalid approval authority');
+ return async function check(proof,signal){
+  if(signal?.aborted||!validProof(proof))return false;
+  const expected={revision:proof.revision,digest:proof.digest};
+  try{
+   const head=await readCommittedHead(signal);
+   return !signal?.aborted&&sameProof(expected,head);
+  }catch{return false}
+ };
 }
