@@ -1,0 +1,144 @@
+{
+  "development": "DEV-0596",
+  "run": 104,
+  "parent": "c17fcaf8a5a7524045b912d9ca59fafc62b52a8f",
+  "productionLedger": {
+    "version": "v2.00.14",
+    "sha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+    "publicPagesSha": null
+  },
+  "asOf": "2026-12-12",
+  "sharedEvidence": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7641620926",
+  "rosterBlob": "9955308c31b63fb392482e3a1ce0a804e54ca615",
+  "officeLedgerBlob": "3a7d35e0777589874cff95fdaaaaab69c7605856",
+  "priorProfileBlob": "6b3d7eeab51439db1cc77e78bd7ecfc62d76fbf7",
+  "priorAppointmentBlob": "0e3a3ff47eae68e214d90d573a2101edc2aaa4dd",
+  "rows": [
+    {
+      "name": "김희정",
+      "secondaryMemberCode": "HRG9655C",
+      "argosDeptCd": "9771348",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771348&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "고민정",
+      "secondaryMemberCode": "WCD5518S",
+      "argosDeptCd": "9771109",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771109&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "이인선",
+      "secondaryMemberCode": "DWK26447",
+      "argosDeptCd": "9771299",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771299&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "김준혁",
+      "secondaryMemberCode": "YM42715P",
+      "argosDeptCd": "9771343",
+      "profileUrl": "https://argos.nanet.go.kr/main/personalize/personalizeGuest.do?deptCd=9771343&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "안규백",
+      "secondaryMemberCode": "TST4507I",
+      "argosDeptCd": "9770587",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9770587&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "한병도",
+      "secondaryMemberCode": "H5476989",
+      "argosDeptCd": "9771211",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771211&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "김문수",
+      "secondaryMemberCode": "86R9476S",
+      "argosDeptCd": "9771327",
+      "profileUrl": "https://argos.nanet.go.kr/main/personalize/personalizeGuest.do?deptCd=9771327&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "윤호중",
+      "secondaryMemberCode": "M0A1658U",
+      "argosDeptCd": "9770876",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9770876&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "박범계",
+      "secondaryMemberCode": "7R156073",
+      "argosDeptCd": "9770770",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9770770&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "백승아",
+      "secondaryMemberCode": "MDC3257K",
+      "argosDeptCd": "9771372",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771372&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "박정훈",
+      "secondaryMemberCode": "AEJ19639",
+      "argosDeptCd": "9771364",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771364&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "서범수",
+      "secondaryMemberCode": "L7J93733",
+      "argosDeptCd": "9771166",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771166&pageIndex=1&srchkwd=",
+      "sourceAsOf": null
+    },
+    {
+      "name": "장동혁",
+      "secondaryMemberCode": "KFM1081G",
+      "argosDeptCd": "9771301",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771301&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "정성국",
+      "secondaryMemberCode": "CGW7415Z",
+      "argosDeptCd": "9771429",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771429&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "이주영",
+      "secondaryMemberCode": "WI719547",
+      "argosDeptCd": "9771415",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771415&pageIndex=1",
+      "sourceAsOf": null
+    },
+    {
+      "name": "강경숙",
+      "secondaryMemberCode": "T2T8225E",
+      "argosDeptCd": "9771310",
+      "profileUrl": "https://argos.nanet.go.kr/main/mobile/personalizeGuest.do?deptCd=9771310&pageIndex=1",
+      "sourceAsOf": null
+    }
+  ],
+  "independentProfileChecks": [
+    "김희정",
+    "정성국",
+    "강경숙"
+  ],
+  "historicalCounterexample": {
+    "name": "박성준",
+    "url": "https://argos.nanet.go.kr/main/personalize/personalizeGuest.do?deptCd=9771107&pageIndex=1",
+    "meaning": "Undated profile labels education committee as former, foreign affairs committee separately."
+  },
+  "officialCurrentCount": null,
+  "officialVacancies": null,
+  "canonicalMappingVerified": false,
+  "notes": "Shared DEV-0759 profile references and secondary codes are provisional co-references. Name and role only for historical record matching; no identity merge, public projection or party/district promotion. Source dates unknown."
+}
