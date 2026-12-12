@@ -48,6 +48,7 @@ jobs:
           node tests/communication-contract.cjs
           node tests/beagu-notice-pages-v1.mjs
           node tests/title-activity-server-v1.mjs
+          node tests/title-activity-sync-client-v1.mjs
           node tests/personal-discovery-v1.cjs
           node tests/personal-discovery-ui-v1.cjs
           node tests/personal-discovery-pattern-v1.mjs

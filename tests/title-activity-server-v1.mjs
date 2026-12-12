@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createTitleActivityService,parseTitleAction,deriveTitleSubject} from '../supabase/functions/_shared/title-activity-v1.mjs';
+import {createTitleActivityService,parseTitleAction,deriveTitleSubject} from '../docs/title-activity-preview/server-adapter.mjs';
 export async function testAdapter({createTitleActivityService,parseTitleAction,deriveTitleSubject},cryptoTest=false){
  let n=0;const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('mismatch: '+JSON.stringify(a)+' expected '+JSON.stringify(b));n++;};
  const token='a'.repeat(64),secret='b'.repeat(64),subject='c'.repeat(64),id='12345678-1234-4234-8234-123456789abc',epoch='12345678-1234-4234-8234-123456789abd';
