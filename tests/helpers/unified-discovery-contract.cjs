@@ -27,6 +27,10 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ // DEV-0799 exact cache-only inverse, before the DEV-0777 contract.
+ if(h.includes('dev0799-r2'))for(const [asset,prior] of [['styles/beagu-region-honor-v1.css','dev0777-r3'],['js/beagu-region-honor-v1.js','dev0777-r3'],['js/region-personal-feed-v1.js','dev0777-r3'],['js/unified-discovery-v1.js','20261211-dev0721-suggest1']]){
+  const key=asset+'?v=dev0799-r2';assert.equal(h.split(key).length,2,'exact DEV-0799 home cache key');h=h.replace(key,asset+'?v='+prior);
+ }
  if(h.includes('dev0777-r3')){
   for(const asset of ['<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=dev0777-r3">\n','<script defer src="js/beagu-region-honor-v1.js?v=dev0777-r3"></script>\n']){
    assert.equal(h.split(asset).length,2,'exact region honor loader');h=h.replace(asset,'');
