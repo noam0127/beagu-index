@@ -266,3 +266,9 @@
 - 기존 지능 패널 내 8개 분야/연도/허용 자료 검색, 서버 응답의 엄격한 구조·출처 URL·날짜·표본·판본 검증 및 textContent 렌더링. 서버 미연결 기본 잠금, 승인 host 주입만 허용. Lv2 응답수, 기존 서버 권한 유지. 최초 표시 10초, 자동 재검사 최대 1회(이전 DOM 숨김; 결과 변경·철회·실패는 재표시 금지), 재검사 동일하면 최대 추가 10초 후 수동 조회 필요. host 인증/페이지 이벤트 및 초기화 시 지움. 실제 원장 철회 push 없음; 백그라운드 timer 지연/서버 권한 adapter/승인 export·실기기 및 부하 검증은 차단 사항. 임시 표시 상한·분야 번호·자동 1회 조회는 운영 승인 전 조정 필요. 기존 2.0 및 운영 파일/DB/API/키/비용 미변경. 신규 tests/beagu-v3-bedubase-panel.mjs, 독립 Node/Chromium 결과 및 정확 SHA 공식 CI 별도 확인. DRAFT/HOLD/NOT READY.
 
 - 47차 추가: 독립 Chromium 390px 회귀에 미연결 잠금, 명시 host 더블 Lv2 응답수의 기준일/발표일/출처 표시, 횡스크롤 및 권한회수 이벤트 제거를 추가. 2열 모바일 입력(44px/16px). 이 검사에서 사용하는 123건은 합성 fixture이며 실제 승인 자료 아님.
+
+## 48차 — 승인 원장 revision 역행 방어 (2026-12-12 KST)
+- 47차 exact efc2f1319eb9be406eb593ea10ee8bbc562c5efc 독립 Node·Chromium 모두 success(run 48982323868), 공식5/6; Clean 내부6/6, exact gate job150658548605 실제 로그 stale candidate: live SHA changed.
+- 공통 원장 00_사용법 이용 범위·철회 규칙 및 07_교직통계 헤더 재확인. 별도 승인 레벨/AI 승인·durable revision의 기계판독 export는 확인하지 못함. 내부전용 기본, AI후보는 승인 아님. 원장 행, 원자료·개인정보 수집/복제/공개 없음.
+- reader 인스턴스 단위 revision high-water + SHA-256 digest(내용 캐시 아님) 및 opaque token. 이전 revision 응답 거부, 동일 revision 내용 상충 시 해당 revision 전체 차단, 더 높은 revision에서만 회복. 최종 권한 검사 후 동시 요청에 의한 token 무효화도 확인. 기존 요청 내 판본 재조회 유지. 최대 digest 입력 2MB 임시 설정, WebCrypto 필요. 8개 순차 회귀 단언 추가. 검증은 exact workflow 증거 기준.
+- 한 프로세스 내 방어일 뿐 재시작·다중 Edge 인스턴스에서 공유되는 철회 보장 아님. 실제 승인 export는 변경마다 영속 monotonic revision을 원자적으로 갱신하고 권위 저장소로부터 최신 상태를 제공해야 함. 실제 승인 export, push 철회 통지, 실제 AI/운영 DB·API 결제·키·실기기·200~500 실환경 부하 미검증. 서버 미설치/실자료0, DRAFT/HOLD/NOT READY. 운영 적용·발행 금지. 12/14 모델 전환 자동 여부 미확인.
