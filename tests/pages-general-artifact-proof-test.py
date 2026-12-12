@@ -44,6 +44,7 @@ class Proof(unittest.TestCase):
     def test_exact_four_bytes(self):
         l,b=fixture();p=self.check(l,b)
         self.assertEqual(p["artifact_id"],42)
+        self.assertEqual(p["artifact_digest"],l["artifacts"][0]["digest"])
         self.assertEqual(p["blob"],BLOB)
         self.assertEqual(p["hashes"],{n:hashlib.sha256(v).hexdigest() for n,v in files()})
     def test_listing_fail_closed(self):

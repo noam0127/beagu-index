@@ -114,5 +114,5 @@ def artifact_proof(listing, link, archive_bytes, lease, version):
     require(blob == lease["blob"], "archive_public_blob_mismatch")
     return dict(job_id=lease["job_id"], controller=lease["controller"],
                 run_id=str(lease["run_id"]), candidate=lease["candidate"],
-                blob=lease["blob"], artifact_id=a["id"],
+                blob=lease["blob"], artifact_id=a["id"], artifact_digest=a["digest"],
                 hashes={name: hashlib.sha256(found[name]).hexdigest() for name in FILES})
