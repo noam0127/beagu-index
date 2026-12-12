@@ -69,3 +69,11 @@ test('server pinned fresh installation HEAD and actual generator commit are dist
 for(const [name,edit] of [
  ['no server pin',f=>delete f.options.installBridgePin],['wrong server pin',f=>f.options.installBridgePin=previous],['merge',f=>f.routes.get('/commits/'+install).parents.push({sha:previous})],['bridge directory modification',f=>f.routes.get('/commits/'+install).files.push({filename:data})],['bridge directory rename',f=>f.routes.get('/commits/'+install).files.push({filename:'other',previous_filename:data})],['bridge blob mismatch',f=>f.routes.get('/contents/'+data+'?ref='+install).sha=old],['incomplete bridge',f=>f.linked='/commits/'+install],['incomplete generator diff',f=>f.linked='/commits/'+head]
 ])test('server bridge rejects '+name,async()=>{const f=bridgeFixture();edit(f);await assert.rejects(()=>createDataRefreshReadAdapter(f.options).gather(f.input));});
+
+test('accept actual-size release history, reject oversized metadata without truncation',async()=>{
+ const f=fixture();f.meta.changes=[''];f.meta.changes[0]='x'.repeat(48113-Buffer.byteLength(JSON.stringify(f.meta)));
+ assert.equal(Buffer.byteLength(JSON.stringify(f.meta)),48113);
+ assert.equal((await createDataRefreshReadAdapter(f.options).gather(f.input)).kind,'prepare_data_refresh_only');
+ const huge=fixture();huge.meta.changes=['x'.repeat(256*1024)];
+ await assert.rejects(()=>createDataRefreshReadAdapter(huge.options).gather(huge.input),/read_too_large/);
+});

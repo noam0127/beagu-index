@@ -84,7 +84,18 @@ class Proof(unittest.TestCase):
             mod.MAX_MEMBERS=4
             with self.assertRaises(ValueError):self.check(l,b)
         finally:mod.MAX_MEMBERS=old
-        l,b=fixture([(mod.FILES[0],b"x"*8193)]+files()[1:])
+        l,b=fixture([(mod.FILES[0],b"x"*(mod.MAX_RELEASE_INFO+1))]+files()[1:])
+        with self.assertRaises(ValueError):self.check(l,b)
+    def test_actual_release_metadata_size_and_digest(self):
+        # Same byte length as the downloaded v2.00.14 metadata; no actual history copied.
+        entries=files()
+        meta=json.loads(entries[0][1])
+        meta["changes"]=["x"*(48113-len(json.dumps(dict(meta,changes=[""])).encode()))]
+        large=json.dumps(meta).encode()
+        self.assertEqual(len(large),48113)
+        l,b=fixture([(entries[0][0],large)]+entries[1:])
+        self.assertEqual(self.check(l,b)["hashes"][mod.FILES[0]],hashlib.sha256(large).hexdigest())
+        l["artifacts"][0]["size_in_bytes"]+=1
         with self.assertRaises(ValueError):self.check(l,b)
     def test_wrong_attempt(self):
         l,b=fixture()

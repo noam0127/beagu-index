@@ -6,6 +6,8 @@ const {decideDataRefresh,pushMatches}=preflight;
 const repo='noam0127/beagu-index',api='https://api.github.com/repos/'+repo;
 const path='.github/workflows/refresh-public-compare-directory.yml',controller='.github/workflows/beagu-release-controller.yml';
 const data='data/public-compare-school-directory-v1.json',sha=/^[a-f0-9]{40}$/;
+// Match the bounded artifact verifier; actual v2.00.14 changelog is 48,113 bytes.
+const MAX_RELEASE_INFO=256*1024;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const need=(v,e)=>{if(!v)throw Error(e);};
 const unique=rows=>Array.isArray(rows)&&rows.every(x=>positive(x?.id))&&new Set(rows.map(x=>x.id)).size===rows.length;
@@ -47,7 +49,7 @@ export function createDataRefreshReadAdapter({token,sourcePins,logHosts,installB
    const r=await fetcher(u.href,{...opts(),headers:{'Cache-Control':'no-cache'}});
    need(r.status===200,'public_read_failed');return bounded(r,max);
   }
-  const m=decode(await get('release-info.json',8192)),blob=gitBlob(await get(data,16_000_000));
+  const m=decode(await get('release-info.json',MAX_RELEASE_INFO)),blob=gitBlob(await get(data,16_000_000));
   return {http:200,schema:m.schema,environment:m.environment,version:m.version,commit:m.commit,blob};
  }
  async function gather({signed,state,activeJobs,lastPublication}){

@@ -16,7 +16,10 @@ REPO_ID = 1354330944
 MAX_ZIP = 64 * 1024 * 1024
 MAX_TAR = 256 * 1024 * 1024
 MAX_MEMBERS = 20000
-LIMITS = dict(zip(FILES, (8192, 4000000, 4000000, 16000000)))
+# Real v2.00.14 release-info.json is 48,113 bytes (cumulative public changelog).
+# Bounded headroom; never truncate the bytes used for the independent proof.
+MAX_RELEASE_INFO = 256 * 1024
+LIMITS = dict(zip(FILES, (MAX_RELEASE_INFO, 4000000, 4000000, 16000000)))
 
 def require(value, code):
     if not value:
@@ -66,7 +69,7 @@ def artifact_proof(listing, link, archive_bytes, lease, version):
             and lease.get("attempt") == 1
             and re.fullmatch(r"v\d+\.\d+\.\d+(?:\.\d+)?", version), "lease_invalid")
     a = select_artifact(listing, link, lease)
-    require(isinstance(archive_bytes, bytes) and 0 < len(archive_bytes) <= MAX_ZIP
+    require(isinstance(archive_bytes, bytes) and 0 < len(archive_bytes) == a["size_in_bytes"] <= MAX_ZIP
             and "sha256:" + hashlib.sha256(archive_bytes).hexdigest() == a["digest"],
             "artifact_digest_mismatch")
     found, seen, total = {}, set(), 0
