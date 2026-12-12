@@ -101,5 +101,75 @@ class Proof(unittest.TestCase):
         l,b=fixture()
         with self.assertRaises(ValueError):self.check(l,b,dict(LEASE,attempt=2))
 
+
+# Adapter regression: actual archive verification is reused, not mocked.
+aspec = importlib.util.spec_from_file_location("artifact_reader", Path(__file__).resolve().parents[1] / "docs/pages-general-artifact-read-candidate.py")
+reader = importlib.util.module_from_spec(aspec)
+aspec.loader.exec_module(reader)
+
+class ArtifactReader(unittest.TestCase):
+    def read(self, mutate=None, **kwargs):
+        listing, archive = fixture()
+        calls = []
+        responses = [(200, {}, json.dumps(listing).encode()),
+                     (302, {"location":"https://storage.example.com/archive?sig=fixture-only"}, b""),
+                     (200, {}, archive)]
+        if mutate:
+            mutate(responses)
+        def get(url, headers, limit):
+            i = len(calls)
+            calls.append((url,headers,limit))
+            self.assertLess(i, 3)
+            if i < 2:
+                self.assertTrue(url.startswith(reader.API+"/actions/"))
+                self.assertEqual(headers["Authorization"],"Bearer fixture-only")
+            else:
+                self.assertNotIn("Authorization",headers)
+                self.assertNotIn("Cookie",headers)
+                self.assertEqual(limit,len(archive))
+            return responses[i]
+        options = dict(token="fixture-only",download_hosts=["storage.example.com"],get=get)
+        options.update(kwargs)
+        return reader.read_artifact_proof(LEASE,V,**options),calls
+
+    def test_download_exact_run_and_artifact(self):
+        p,calls=self.read()
+        self.assertEqual(p["artifact_id"],42)
+        self.assertEqual(p["hashes"],{n:hashlib.sha256(v).hexdigest() for n,v in files()})
+        self.assertEqual(calls[0][0],reader.API+"/actions/runs/"+LEASE["run_id"]+"/artifacts?per_page=100")
+        self.assertEqual(calls[1][0],reader.API+"/actions/artifacts/42/zip")
+        self.assertEqual(len(calls),3)
+
+    def test_redirect_rejects_untrusted_hosts(self):
+        for url in ("http://storage.example.com/x","https://storage.example.com.evil.invalid/x",
+                    "https://name:secret@storage.example.com/x","https://storage.example.com:443/x",
+                    "https://storage.example.com/x#fragment","https://storage.example.com/\\evil",
+                    "https://api.github.com/x","https://storage.example.com/x\n"):
+            with self.subTest(url=url),self.assertRaisesRegex(ValueError,"artifact_evidence_unverified"):
+                self.read(lambda r:r.__setitem__(1,(302,{"location":url},b"")))
+
+    def test_listing_and_transport_fail_closed(self):
+        for mutate in (lambda r:r.__setitem__(0,(200,{"link":"next"},r[0][2])),
+                       lambda r:r.__setitem__(0,(403,{},b"private provider body")),
+                       lambda r:r.__setitem__(1,(410,{},b"")),
+                       lambda r:r.__setitem__(2,(302,{"location":"https://other.invalid/"},b"")),
+                       lambda r:r.__setitem__(2,(200,{},b"truncated")),
+                       lambda r:r.__setitem__(2,(200,{},b"x"*len(r[2][2])))):
+            with self.subTest(mutate=mutate),self.assertRaisesRegex(ValueError,"artifact_evidence_unverified"):
+                self.read(mutate)
+
+    def test_server_configuration_required(self):
+        for options in ({"token":""},{"token":"a\nb"},{"download_hosts":[]},{"download_hosts":["*.example.com"]},
+                        {"download_hosts":["api.github.com"]}):
+            with self.subTest(options=options),self.assertRaises(ValueError):
+                self.read(**options)
+
+    def test_transport_error_not_leaked(self):
+        def fail(*args):
+            raise RuntimeError("https://secret.example.com/?sig=private")
+        with self.assertRaisesRegex(ValueError,"^artifact_evidence_unverified$"):
+            self.read(get=fail)
+
+
 if __name__ == "__main__":
     unittest.main()
