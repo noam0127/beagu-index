@@ -13,8 +13,9 @@ class SyntheticDB extends EventEmitter {
 }
 const db=new SyntheticDB(),guard=createBedubaseInvalidation({client:db});
 assert.equal(await guard.start(),true);
+const expiry=Date.now()+60000;
 const transport=createBedubaseWatchTransport({
-  guard, origins:[origin], authorize:async t=>t===token?{level:1}:null,
+  guard, origins:[origin], authorize:async t=>t===token?{level:1,subject:'synthetic_session',revision:0,expiresAt:expiry}:null,
   reserve:async()=>true,maxConcurrent:500,leaseMs:30000,startupMs:5000
 });
 let active=0,peak=0;

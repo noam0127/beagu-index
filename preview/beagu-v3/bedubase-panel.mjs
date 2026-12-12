@@ -89,7 +89,9 @@ export function createBedubasePanel({root,request=null,watch=null,isCurrent,doc=
    card.append(make('strong',labels[v.metric]+(v.value===null?'': ' · '+v.value.toLocaleString('ko-KR')+units[v.unit])),make('small','자료 연도: '+v.year+' · 판본: '+v.edition),make('small','기준일: '+v.basisOn),make('small','발표일: '+(v.publishedOn??'미확인')),make('small','관측일: '+v.observedOn),make('small','표본: '+(v.sampleSize===null?'해당 없음 (공식 문서/전국 집계)':v.sampleSize.toLocaleString('ko-KR')+'건')),a);results.append(card);
   }
  }
- const c=createBedubaseController({request,watch,isCurrent,onChange:render});
+ // Direct controller remains available for isolated unit fixtures. The actual UI
+ // must never query evidence without a verified watch adapter.
+ const c=createBedubaseController({request:typeof watch==='function'?request:null,watch,isCurrent,onChange:render});
  for(const e of [mode,room,year,metric])e.onchange=()=>c.reset();
  run.onclick=()=>void c.run(Number(mode.value),room.value,Number(year.value),metric.value);
  render(c.snapshot());

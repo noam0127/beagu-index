@@ -4,8 +4,13 @@ import {withDeadline} from './chat-lifecycle.mjs';
 const originOk=o=>{try{return typeof o==='string'&&o.startsWith('https://')&&new URL(o).origin===o}catch{return false}};
 const sessionOk=t=>t===null||typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
 const encode=s=>new TextEncoder().encode(s);
-export function createBedubaseWatchTransport({guard,origins,authorize,reserve,maxConcurrent=128,leaseMs=24000,startupMs=1500}={}){
- if(!guard||!['capture','isCurrent','probe','subscribe'].every(k=>typeof guard[k]==='function')||!Array.isArray(origins)||!origins.length||!origins.every(originOk)||typeof authorize!=='function'||typeof reserve!=='function'||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>512||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>30000||!Number.isSafeInteger(startupMs)||startupMs<1||startupMs>5000)throw Error('invalid watch configuration');
+// Authorization is server-local; only a fixed changed frame crosses the wire.
+function authStamp(auth,token,now){
+ if(!auth||![0,1,2].includes(auth.level)||(token===null?auth.level!==0:auth.level===0)||typeof auth.subject!=='string'||!auth.subject.length||auth.subject.length>128||!Number.isSafeInteger(auth.revision)||auth.revision<0||!Number.isSafeInteger(auth.expiresAt)||auth.expiresAt<=now)return null;
+ return JSON.stringify([auth.subject,auth.level,auth.revision,auth.expiresAt]);
+}
+export function createBedubaseWatchTransport({guard,origins,authorize,reserve,maxConcurrent=128,leaseMs=24000,startupMs=1500,recheckMs=5000,clock=Date.now}={}){
+ if(!guard||!['capture','isCurrent','probe','subscribe'].every(k=>typeof guard[k]==='function')||!Array.isArray(origins)||!origins.length||!origins.every(originOk)||typeof authorize!=='function'||typeof reserve!=='function'||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>512||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>30000||!Number.isSafeInteger(startupMs)||startupMs<1||startupMs>5000||!Number.isSafeInteger(recheckMs)||recheckMs<1||recheckMs>5000||typeof clock!=='function')throw Error('invalid watch configuration');
  let active=0;const allowed=new Set(origins);
  return async req=>{
   const origin=req.headers.get('origin'),headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Vary':'Origin'};
@@ -24,20 +29,42 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
   if(active>=maxConcurrent)return empty(503);
   active++;
   // Hold the slot until the bounded startup adapter settles, even on timeout.
-  let started=false,settled=false,handed=false,finished=false,off=null,timer=null,streamController=null,abortListener=null;
+  let started=false,settled=false,handed=false,finished=false,off=null,timer=null,streamController=null,abortListener=null,authTimer=null,authProbe=null,authPending=false,released=false,stamp=null,expiresAt=0;
+  function release(){if(!released&&!authPending){released=true;active--}}
   function finish(notify=false){
-   if(finished)return;finished=true;clearTimeout(timer);
+   if(finished)return;finished=true;clearTimeout(timer);clearTimeout(authTimer);authProbe?.abort();
    if(abortListener)req.signal.removeEventListener('abort',abortListener);
    try{off?.()}catch{}
    if(streamController){try{if(notify)streamController.enqueue(encode('changed\n'));streamController.close()}catch{}}
-   active--;
+   release();
+  }
+  // One fresh server authorization at a time; a stalled adapter holds its slot
+  // until it settles, but the client is invalidated on the bounded deadline.
+  function scheduleAuth(){
+   if(finished)return;
+   authTimer=setTimeout(async()=>{
+    if(finished)return;
+    const probe=new AbortController();authProbe=probe;
+    try{
+     const next=await withDeadline(probe.signal,async signal=>{
+      authPending=true;
+      try{return authStamp(await authorize(token,signal),token,clock())}
+      finally{authPending=false;if(finished)release()}
+     },startupMs);
+     if(finished)return;
+     if(next===null||next!==stamp){finish(true);return}
+     scheduleAuth();
+    }catch{finish(true)}finally{if(authProbe===probe)authProbe=null}
+   },recheckMs);
   }
   try{
    const epoch=await withDeadline(req.signal,async signal=>{
     started=true;
     try{
      const auth=await authorize(token,signal);
-     if(signal.aborted||!auth||![0,1,2].includes(auth.level)||(token===null?auth.level!==0:auth.level===0))return null;
+     stamp=authStamp(auth,token,clock());
+     if(signal.aborted||stamp===null)return null;
+     expiresAt=auth.expiresAt;
      if(await reserve(auth,signal)!==true||signal.aborted)return null;
      const e=guard.capture();
      return e!==null&&await guard.probe(e)===true&&guard.isCurrent(e)&&!signal.aborted?e:null;
@@ -48,11 +75,13 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
     start(controller){
      streamController=controller;
      off=guard.subscribe(epoch,()=>finish(true));
-     if(typeof off!=='function'||!guard.isCurrent(epoch)){finish(true);return}
+     if(finished){try{off?.()}catch{};return}
+     if(typeof off!=='function'||!guard.isCurrent(epoch)||expiresAt<=clock()){finish(true);return}
      abortListener=()=>finish();req.signal.addEventListener('abort',abortListener,{once:true});
      if(req.signal.aborted){finish();return}
      controller.enqueue(encode('ready\n'));
-     timer=setTimeout(()=>finish(true),leaseMs);
+     timer=setTimeout(()=>finish(true),Math.min(leaseMs,expiresAt-clock()));
+     scheduleAuth();
     },
     cancel(){finish()}
    });

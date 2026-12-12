@@ -8,8 +8,10 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 class Client extends EventEmitter{async query(sql){return sql.startsWith('SELECT')?{rows:[{alive:1}]}:undefined}}
 const db=new Client(),guard=createBedubaseInvalidation({client:db});await guard.start();
 const origin='https://baeguindex.com',url='https://example.invalid/watch',token='a'.repeat(64);
-let allowed=true,quota=true;
-const watchServer=createBedubaseWatchTransport({guard,origins:[origin],authorize:async t=>allowed?{level:t===null?0:1}:null,reserve:async()=>quota,maxConcurrent:2,leaseMs:1000});
+let allowed=true,quota=true,level=1,revision=0;
+const expiresAt=Date.now()+60000;
+const authorize=async t=>allowed?{level:t===null?0:level,subject:t===null?'anonymous_public':'synthetic_session',revision,expiresAt}:null;
+const watchServer=createBedubaseWatchTransport({guard,origins:[origin],authorize,reserve:async()=>quota,maxConcurrent:2,leaseMs:1000});
 const request=(signal,headers={},method='POST')=>new Request(url,{method,headers:{origin,'x-beagu-session':token,...headers},signal});
 const send=(signal,headers,method)=>watchServer(request(signal,headers,method));
 const client=createBedubaseWatchClient({open:(_,signal)=>send(signal),timeoutMs:900});
@@ -37,5 +39,18 @@ for(let i=0;i<20&&!release;i++)await tick();check(search===1,'watch ready before
 db.emit('notification',{channel:'bedubase_approval_changed'});await tick();release({ok:false,code:'unavailable'});check(!await pending&&ctl.snapshot().issue==='reference_changed'&&!ctl.snapshot().items.length,'pending result cleared');
 const noWatch=createBedubaseController({watch:async()=>false,request:async()=>{search++}});
 check(!await noWatch.run(0,'01',2026,'reference')&&search===1,'no search without signal ready');
+// Reauthorization after the handshake, independent from DB approval notifications.
+const fast=createBedubaseWatchTransport({guard,origins:[origin],authorize,reserve:async()=>true,maxConcurrent:2,leaseMs:1000,recheckMs:10,startupMs:100});
+const fastClient=createBedubaseWatchClient({open:(_,signal)=>fast(request(signal)),timeoutMs:800});
+const waitFor=async predicate=>{for(let i=0;i<100&&!predicate();i++)await new Promise(r=>setTimeout(r,5));return predicate()};
+let revokes=0;
+const f=new AbortController();check(await fastClient(null,f.signal,()=>revokes++),'reauth handshake');
+allowed=false;check(await waitFor(()=>revokes===1),'session revoked while watching');allowed=true;
+const g=new AbortController();check(await fastClient(null,g.signal,()=>revokes++),'new watch after fresh authorization');
+level=2;check(await waitFor(()=>revokes===2),'level changed while watching');level=1;
+const h=new AbortController();check(await fastClient(null,h.signal,()=>revokes++),'revision handshake');
+revision++;check(await waitFor(()=>revokes===3),'authorization revision changed');
+const malformed=createBedubaseWatchTransport({guard,origins:[origin],authorize:async()=>({level:1}),reserve:async()=>true});
+check((await malformed(request(undefined))).status===503,'incomplete authorization stamp denied');
 const e=new AbortController();check(await client(null,e.signal,()=>hints++),'before disconnect');db.emit('end');await tick();check(hints===5,'disconnect signal');check(!await client(null,new AbortController().signal,()=>{}),'closed guard denied');
 console.log('PASS '+n+' Bedubase signal transport checks (in-process Fetch/Streams)');

@@ -65,7 +65,10 @@ with sync_playwright() as w:
     p.evaluate("""async ()=>{
       const app=await import('/preview/beagu-v3/app.mjs');
       const lease=Object.freeze({});
-      const host=app.connectVerifiedIntelligence({isCurrent:l=>l===lease,request:async req=>{
+      let denied=false;
+      try{app.connectVerifiedIntelligence({isCurrent:l=>l===lease,request:async()=>{}})}catch{denied=true}
+      if(!denied)throw Error('watch required');
+      const host=app.connectVerifiedIntelligence({isCurrent:l=>l===lease,watch:async()=>true,request:async req=>{
         const q=req.queries[0];
         return {ok:true,mode:req.mode,depth:['guide','explore','research'][req.mode],results:[{
           source:q.source,scope:'national_aggregate',state:'available',items:[{
