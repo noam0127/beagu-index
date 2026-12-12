@@ -389,7 +389,7 @@ function renderSuggestions(){
  if(home)return;
  if(!input||!query.value.trim()||doc.activeElement!==query){closeSuggestions();return;}
  candidates=suggestions(rows,query.value);candidateIndex=-1;suggestionBox.replaceChildren();
- candidates.forEach((r,i)=>{const b=btn('region-query-option',r.name,()=>chooseSuggestion(r));b.id='beagu-region-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('pointerdown',e=>e.preventDefault());suggestionBox.append(b);});
+ candidates.forEach((r,i)=>{const b=btn('region-query-option',r.name,()=>chooseSuggestion(r));b.id='beagu-region-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('pointerdown',e=>e.preventDefault());root.BeaguRegionHonor?.mountPreview(b,r,data?.directory);suggestionBox.append(b);});
  suggestionBox.hidden=!candidates.length;query.setAttribute('aria-expanded',String(!!candidates.length));query.removeAttribute('aria-activedescendant');
 }
 function setFilters(){
