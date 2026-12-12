@@ -10,7 +10,7 @@ import {createReferenceIndex} from './education-reference-ledger.mjs';
 import {VERIFIED_LINKS} from './education-reference-seed.mjs';
 import {validSchoolEvidenceQuery,schoolApiRequest,projectSchoolEvidence} from './school-evidence.mjs';
 import {validAnnualQuery,readAnnualEvidence} from './school-annual-evidence.mjs';
-import {validBedubaseQuery,createBedubaseSnapshot} from './bedubase-approved.mjs';
+import {validBedubaseQuery,createBedubaseSnapshot,createBedubaseRevisionGuard} from './bedubase-approved.mjs';
 const ready=['guide','publicDirectory','publicResearch','researchDeep','educationReferences'];
 const known=[...ready,'bedubaseApproved','publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
 const years=[2023,2024,2025,2026,'change'];
@@ -49,6 +49,7 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
   if(!exact(s,['revision','history'])||!Number.isSafeInteger(s.revision)||s.revision<0||signal.aborted)throw Error('reference snapshot');
   return {revision:s.revision,history:JSON.stringify(s.history),index:createReferenceIndex(s.history)};
  }
+ const bdGuard=createBedubaseRevisionGuard();
  let active=0;
  return async function handle(request,context,signal){
   if(signal?.aborted)return fail('cancelled');
@@ -63,7 +64,7 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
      const begun=await gate.begin({mode,sources:queries.map(q=>q.source)},context,inner);
      if(!begun.ok)return begun;lease=begun.lease;
      const quota=await gate.reserve(lease,reserveQuota,inner);if(!quota.ok)return quota;
-     const out=[];let research=null,referenceSnapshot=null,bedubaseSnapshot=null;
+     const out=[];let research=null,referenceSnapshot=null,bedubaseSnapshot=null,bdToken=null;
      for(const q of queries){
       const before=await gate.recheck(lease,inner);if(!before.ok)return before;
       if(q.source==='guide'){
@@ -71,7 +72,11 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
       }else if(q.source==='bedubaseApproved'){
        // One authoritative snapshot per request, including multi-query batches.
        // Never overwrite it with a newer snapshot after projecting an earlier result.
-       if(bedubaseSnapshot===null)bedubaseSnapshot=createBedubaseSnapshot(await readBedubase(inner),clock());
+       if(bedubaseSnapshot===null){
+        bedubaseSnapshot=createBedubaseSnapshot(await readBedubase(inner),clock());
+        bdToken=await bdGuard.observe(bedubaseSnapshot,inner);
+        if(!bdToken)return fail(inner.aborted?'cancelled':'reference_changed');
+       }
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
        out.push(bedubaseSnapshot.find(q,Math.min(mode,2)));
       }else if(q.source==='educationReferences'){
@@ -111,9 +116,11 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
      }
      if(bedubaseSnapshot){
       const latest=createBedubaseSnapshot(await readBedubase(inner),clock());
-      if(latest.revision!==bedubaseSnapshot.revision||latest.fingerprint!==bedubaseSnapshot.fingerprint)return fail('reference_changed');
+      const latestToken=await bdGuard.observe(latest,inner);
+      if(!latestToken||latestToken!==bdToken||latest.revision!==bedubaseSnapshot.revision||latest.fingerprint!==bedubaseSnapshot.fingerprint)return fail(inner.aborted?'cancelled':'reference_changed');
      }
      const final=await gate.recheck(lease,inner);if(!final.ok)return final;
+     if(bedubaseSnapshot&&!bdGuard.isCurrent(bdToken))return fail('reference_changed');
      return {ok:true,mode,depth:begun.plan.depth,results:out};
     }catch(e){return fail(inner.aborted?'cancelled':e instanceof DirectoryFreshnessError&&e.code==='stale'?'source_stale':'unavailable')}
     finally{if(lease)gate.finish(lease);active--}
