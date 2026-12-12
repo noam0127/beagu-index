@@ -1,0 +1,66 @@
+import {researchEdition} from '../preview/beagu-v3/research-edition.mjs';
+import {researchCards} from '../preview/beagu-v3/research.mjs';
+import {createHistoryClient,createHistoryJournal} from '../preview/beagu-v3/history-client.mjs';
+import {validHistoryCommand,memoryServiceCommand,validatedMemoryReply} from '../preview/beagu-v3/memory-protocol.mjs';
+import {createMemoryService} from '../preview/beagu-v3/memory-service.mjs';
+import {readFileSync} from 'node:fs';
+const snapshot=JSON.parse(readFileSync(new URL('../data/research-stories-v1.json',import.meta.url),'utf8'));
+const edition=year=>researchEdition({year,...researchCards(snapshot,year)});
+let n=0;const check=(v,l)=>{if(!v)throw Error(l);n++};
+const copy=x=>JSON.parse(JSON.stringify(x)),A='a'.repeat(64),B='b'.repeat(64),token='c'.repeat(64),lease=()=>Object.freeze({});
+const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const yes={phase:'ready',enabled:true,withdrawPending:false};
+let row=null,ent={epoch:1,eligible:true};
+const session={principal:A,epoch:1,level:2,expiresAt:9000};
+const service=createMemoryService({snapshot,clock:()=>1000,resolveSession:async t=>t===token?copy(session):null,withPrincipalTransaction:async(p,work)=>{
+ if(p!==A)throw Error('principal');let next=row;
+ await work({readEntitlement:async()=>copy(ent),readSession:async()=>copy(session),readRow:async()=>copy(row),writeRow:async r=>{next=copy(r)}});row=next;
+}});
+const call=cmd=>service.handle(memoryServiceCommand(cmd),token);
+const id=snapshot.crossSection.years[3].cards[0].id,other=snapshot.crossSection.years[2].cards[0].id;
+check((await call({action:'enable',expectedRevision:0})).ok,'parent consent');
+check((await call({action:'historyEnable',expectedRevision:0})).ok,'history consent');
+for(const [year,i] of [[2026,id],[2025,other],[2026,id]])check((await call({action:'recordResearch',expectedRevision:row.history.revision,year,edition:edition(year),ids:[i]})).ok,'actual reference');
+const journal=scope=>createHistoryJournal({storage,scope});
+let mode='normal',calls=[],release;
+const request=async cmd=>{
+ calls.push(copy(cmd));
+ if(mode==='timeout'){mode='normal';return {ok:false,code:'timeout'}}
+ if(mode==='wrong'){mode='normal';return {ok:true,history:{enabled:true,revision:cmd.expectedRevision+1,entries:copy(row.history.entries.slice(0,2))}}}
+ if(mode==='hold'){mode='normal';return new Promise(r=>{release=r})}
+ return call(cmd);
+};
+const c=createHistoryClient({request});
+const attach=scope=>{c.attach(lease(),{historyJournal:journal(scope)});c.setPreference(yes)};
+const bad=[{action:'historyDelete',expectedRevision:0,index:-1},{action:'historyDelete',expectedRevision:0,index:20},{action:'historyDelete',expectedRevision:0,index:'0'},{action:'historyDelete',expectedRevision:0,index:0,ids:[id]}];
+check(bad.every(x=>!validHistoryCommand(x)&&!memoryServiceCommand(x)),'strict wire');
+for(const x of bad)check((await service.handle(x,token)).code==='unsupported','strict service');
+attach(A);check(await c.refresh()&&c.snapshot().canDelete,'list');
+const initial=copy(row.history);
+check(!await c.remove(3)&&row.history.revision===initial.revision,'invalid local index');
+check((await call({action:'historyDelete',expectedRevision:initial.revision-1,index:0})).code==='conflict','CAS stale');
+check((await call({action:'historyDelete',expectedRevision:initial.revision,index:9})).code==='invalid_selection','server range');
+check(await c.remove(1)&&c.snapshot().entries.length===2&&c.snapshot().entries.every(x=>x.year===2026),'exact middle deletion duplicate refs');
+check(journal(A).load()===null,'direct confirmed');
+check(await c.record(2025,[other],edition(2025)),'append');
+mode='wrong';check(!await c.remove(0)&&c.snapshot().pending&&!c.snapshot().entries.length,'wrong remaining set hidden');
+check(journal(A).load().action==='historyDelete','durable marker');
+c.detach();attach(A);check(await c.refresh()&&c.snapshot().pending&&!c.snapshot().canDelete&&c.snapshot().canReset,'ambiguous list cannot prove specific delete');
+let count=calls.length;check(!await c.remove(0)&&calls.length===count,'no index retry');
+c.detach();attach(B);check(await c.refresh()&&!c.snapshot().pending,'journal isolated');
+c.detach();attach(A);check(await c.refresh()&&c.snapshot().pending,'original marker retained');
+check(await c.reset()&&!c.snapshot().pending&&!row.history.entries.length,'explicit reset');
+check(await c.record(2026,[id],edition(2026)),'new entry');
+mode='timeout';check(!await c.remove(0)&&c.snapshot().pending,'timeout hides');
+check(await c.refresh()&&c.snapshot().pending,'list cannot resolve timeout');
+check(await c.withdraw()&&!row.history.enabled&&!row.history.entries.length&&!c.snapshot().pending,'explicit withdrawal');
+check(await c.enable()&&await c.record(2026,[id],edition(2026)),'new consent');
+mode='hold';const pending=c.remove(0);c.setPreference({phase:'loading',enabled:false,withdrawPending:true});
+release({ok:true,history:{enabled:true,revision:row.history.revision+1,entries:[]}});
+check(!await pending&&!c.snapshot().entries.length,'late response hidden');
+check(journal(A).load().action==='historyDelete','late not proof');
+c.detach();attach(A);check(await c.refresh()&&c.snapshot().pending,'recover');
+check(await c.reset(),'reset recovery');
+check([...map.values()].every(v=>!v.includes(id)&&!v.includes(other)),'no reference in journal');
+check(validatedMemoryReply({action:'historyDelete',expectedRevision:3,index:0},{ok:true,history:{enabled:true,revision:5,entries:[]}})===null,'wrong revision');
+console.log('PASS '+n+' history deletion checks');
