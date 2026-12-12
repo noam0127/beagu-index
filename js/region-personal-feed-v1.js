@@ -21,6 +21,22 @@ function ranks(profiles,field='mean'){
  for(const r of eligible){const peers=eligible.filter(x=>group(x)===group(r)),local=group(r)==='office'?peers.filter(x=>x.region===r.region):[];result.set(r.id,{national:rank(r,peers),local:local.length?rank(r,local):null});}
  return result;
 }
+// Public participation presence only: use the current domestic directory's unique
+// school codes, never score availability or protected membership as a proxy.
+function cumulativeCoverage(directory,participation){
+ if(!(directory instanceof Map)||!directory.size||typeof participation!=='function')return null;
+ const counts=new Map();
+ for(const [id,school] of directory){
+  if(!C.ID.test(id)||id!==school.id||!provinces.has(school.region))return null;
+  const p=participation(id);
+  if(!p||p.complete!==true||!Array.isArray(p.years)||new Set(p.years).size!==p.years.length||p.count!==p.years.length||p.years.some(y=>!Number.isInteger(y)||y<2023||y>2026))return null;
+  const keys=[NATIONAL,C.regionKey(school.region),school.office?C.regionKey(school.region,canonicalOffice(school.office)):null].filter(Boolean);
+  for(const key of new Set(keys)){
+   const row=counts.get(key)||{total:0,participating:0};row.total++;if(p.years.length)row.participating++;counts.set(key,row);
+  }
+ }
+ return new Map([...counts].map(([id,v])=>[id,{...v,rate:v.participating/v.total*100}]));
+}
 function model(args){
  const directory=new Map([...args.directory].filter(([,s])=>provinces.has(s.region)).map(([id,s])=>[id,{...s,office:canonicalOffice(s.office)}]));
  const basics=args.basics||new Map(),historyIndex=args.historyIndex||new Map(),lv=args.level||0;
@@ -157,7 +173,7 @@ function engagementRows(data,ids){
  }
  return [...accepted.values()];
 }
-const api={model,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
+const api={model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -235,7 +251,7 @@ function open(r){
 function metric(label,value,unit,n,max=100000){const item=node('div','glory-fact');item.append(node('span','glory-fact-label',label),node('strong','glory-fact-value',finite(value,max)?fmt(value,max)+unit:'자료 없음'));if(n!==null&&n!==undefined)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));return item;}
 function rankText(rank){return rank?rank.place+'위 / '+rank.total+'곳':'—';}
 function score(label,v,n,rank,kind,waiting){
- const item=node('section','region-feed-score');item.append(node('span','region-feed-score-label',label),node('strong','region-feed-score-value',finite(v)?fmt(v,100)+'%':waiting));
+ const item=node('section','region-feed-score');item.dataset.cardScoreState=finite(v)?'value':'status';item.append(node('span','region-feed-score-label',label),node('strong','region-feed-score-value',finite(v)?v.toFixed(1)+'%':waiting));
  if(finite(v)&&n!==null)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));
  if(kind!=='national'){item.append(node('small','region-feed-rank','전국 순위 '+rankText(rank?.national)));if(kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(rank?.local)));}
  return item;
@@ -317,6 +333,33 @@ function recordRegionDetail(r){
  engagementViews.add(r.id);
  void engagementCall('region_engagement_view',{regionId:r.id,visitor},[r.id]);
 }
+function paintParticipation(host,total){
+ const rate=host.querySelector('.glory-fact-value'),basis=host.querySelector('.region-feed-fact-n');
+ const value=data?.coverage?.get(host.dataset.regionCoverageId);
+ if(value&&value.total===total){
+  rate.textContent=value.rate.toFixed(1)+'%';
+  basis.textContent=value.participating.toLocaleString('ko-KR')+' / '+value.total.toLocaleString('ko-KR')+'개교 · 2023~2026';
+ }else{
+  rate.textContent=data?.coverageStatus==='loading'?'확인 중':data?.coverageStatus==='error'?'조회 실패':'자료 미확인';
+  basis.textContent='2023~2026 전체 공개 참여기록 필요';
+ }
+}
+function loadCoverage(current,n,ctl){
+ const honor=root.BeaguHonorUI;
+ const active=()=>n===seq&&!ctl.signal.aborted&&data===current;
+ const paint=()=>{for(const slot of doc.querySelectorAll('[data-region-coverage-id]')){
+  const profile=current.profiles.get(slot.dataset.regionCoverageId);
+  if(profile)paintParticipation(slot,profile.count);
+ }};
+ if(!honor?.readPublicHistory||!honor?.publicParticipation){current.coverageStatus='missing';paint();return;}
+ // Reuse the existing shared, memoized anonymous public reader. No extra
+ // per-school or protected API calls. Do not delay the initial region card.
+ void Promise.resolve().then(()=>honor.readPublicHistory(false)).then(()=>{
+  if(!active())return;
+  current.coverage=cumulativeCoverage(current.directory,id=>honor.publicParticipation(id));
+  current.coverageStatus=current.coverage?'ready':'missing';paint();
+ }).catch(()=>{if(active()){current.coverageStatus='error';paint();}});
+}
 function card(r,interactive=true){
  const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);
  const content=cardContent(r.kind),lower=[];
@@ -360,8 +403,13 @@ function card(r,interactive=true){
   }
  }
  const scores=node('div','region-feed-scores');
- scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));a.append(scores);
- const facts=node('div','glory-facts');facts.append(metric('관할 학교 수',r.count,'개교',null));
+ scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));
+ const coverage=node('div','region-feed-coverage');coverage.append(metric('관할 학교 수',r.count,'개교',null));
+ const participation=node('div','glory-fact region-feed-participation');
+ participation.dataset.regionCoverageId=r.id;
+ participation.append(node('span','glory-fact-label','누적 참여율'),node('strong','glory-fact-value'),node('small','region-feed-fact-n'));
+ paintParticipation(participation,r.count);coverage.append(participation);scores.append(coverage);a.append(scores);
+ const facts=node('div','glory-facts');
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);for(const block of lower)a.append(block);
@@ -501,8 +549,8 @@ async function refresh(){
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
   level=lv;activeToken=lv?t:'';input={...base,historyAsOf:past.asOf};const current=h.read();
-  data=model({...base,historyIndex:past.index,history:current,level:lv,seed:h.seed()});rows=data.ordered;
-  pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();
+  data=model({...base,historyIndex:past.index,history:current,level:lv,seed:h.seed()});data.coverage=null;data.coverageStatus='loading';rows=data.ordered;
+  pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadCoverage(data,n,ctl);
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}
 }
 function queue(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;void refresh();});}

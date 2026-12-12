@@ -27,13 +27,53 @@
   if(['asc','desc'].includes(sort))rows.sort((a,b)=>a.mean===null?(b.mean===null?0:1):b.mean===null?-1:sort==='asc'?a.mean-b.mean:b.mean-a.mean);
   return {...data,rows};
  }
+ // Use the same verified public 2026 index. The domestic overview is separate
+ // from the original all-directory drilldown; never substitute one for the other.
+ const domestic=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
+ const aggregateCache=new WeakMap();
+ function comparisonOverview(index,id,metric,year){
+  if(!idOK(id)||!allowed(metric)||year!==2026||!index||typeof index.school!=='function'||typeof index.list!=='function'||typeof index.value!=='function')return null;
+  let cache=aggregateCache.get(index);if(!cache){cache=new Map();aggregateCache.set(index,cache);}
+  const key=id+'|'+metric;if(cache.has(key))return cache.get(key);
+  const school=index.school(id);if(!school||school.id!==id||!domestic.has(school.province))return null;
+  const nation=index.list({metric,year,level:'province'});
+  const consistent=(d,anchor)=>d?.metric===metric&&d.year===year&&d.metric_source_year===year&&
+   d.kind==='edu'&&d.method==='EQUAL_SCHOOL_WEIGHT'&&d.geography_basis==='PUBLIC_DIRECTORY_SNAPSHOT'&&
+   d.unit===(metric.endsWith('_ratio')?'%':'명')&&typeof d.directory_at==='string'&&d.directory_at.length>0&&
+   (!anchor||d.directory_at===anchor.directory_at)&&Array.isArray(d.rows);
+  if(!consistent(nation))return null;
+  const rowOK=r=>r&&Number.isSafeInteger(r.total)&&r.total>0&&Number.isSafeInteger(r.valid)&&r.valid>=0&&r.valid<=r.total&&
+    r.without_value===r.total-r.valid&&(r.valid===0?r.mean===null:typeof r.mean==='number'&&Number.isFinite(r.mean)&&r.mean>=0&&(!metric.endsWith('_ratio')||r.mean<=100));
+  const provinceRows=nation.rows.filter(r=>domestic.has(r.key));
+  if(provinceRows.length!==17||new Set(provinceRows.map(r=>r.key)).size!==17||provinceRows.some(r=>!rowOK(r)))return null;
+  const province=provinceRows.find(r=>r.key===school.province);
+  const selected=index.value(id,metric,year);
+  if(selected!==null&&!valid(metric,selected))return null;
+  const total=provinceRows.reduce((sum,r)=>sum+r.total,0),n=provinceRows.reduce((sum,r)=>sum+r.valid,0);
+  const sum=provinceRows.reduce((s,r)=>s+(r.valid?r.mean*r.valid:0),0);
+  const rows=[{scope:'school',label:'우리 학교',detail:school.name,mean:selected,valid:selected===null?0:1,total:1}];
+  if(typeof school.office==='string'&&school.office.trim()&&school.office.endsWith('교육지원청')){
+   const offices=index.list({metric,year,level:'office',province:school.province});
+   if(consistent(offices,nation)){
+    const matches=offices.rows.filter(r=>r.key===school.office);
+    if(matches.length===1&&rowOK(matches[0])&&matches[0].total<=province.total&&matches[0].valid<=province.valid){
+     const o=matches[0];rows.push({scope:'office',label:'교육지원청 평균',detail:school.office,mean:o.mean,valid:o.valid,total:o.total});
+    }
+   }
+  }
+  rows.push({scope:'province',label:'시도교육청 평균',detail:school.province,mean:province.mean,valid:province.valid,total:province.total},
+   {scope:'national',label:'대한민국 평균',detail:'국내 17개 시도',mean:n?sum/n:null,valid:n,total});
+  const result={metric,year,unit:nation.unit,directoryAt:nation.directory_at,rows};
+  if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,result);
+  return result;
+ }
  // Keep the selected school visible even beyond the first page, without changing the selected sort or totals.
  function comparisonPage(rows,limit,id,scope){
   const visible=rows.slice(0,limit);
   const selected=scope.level==='school'&&!visible.some(r=>r.key===id)?rows.find(r=>r.key===id):null;
   return {visible,pinned:selected??null};
  }
- if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,comparisonPage};return;}
+ if(typeof module==='object'&&module.exports){module.exports={initial,child,rowsFor,valid,comparisonPage,comparisonOverview};return;}
  if(!root?.document)return;
  const doc=root.document;
  let pending,basePending,adminPending,dialog,seq=0,opener;
@@ -82,17 +122,36 @@
   dialog=node('dialog',undefined,'beagu-metric-dialog');dialog.setAttribute('aria-labelledby','beaguMetricHeading');
   dialog.addEventListener('close',()=>{seq++;if(opener?.isConnected)opener.focus();opener=null;});doc.body.append(dialog);
  }
+ function overviewCard(model){
+  if(!model)return null;
+  const section=node('section',undefined,'metric-overview-card');section.setAttribute('aria-label','우리 학교와 교육행정 단위 비교');
+  section.append(node('h3','한눈에 비교하기'),node('p',model.year+'년 · 동일 지표 · 학교 동일 가중 평균','metric-note'));
+  const grid=node('div',undefined,'metric-overview-grid');
+  for(const row of model.rows){
+   const card=node('div',undefined,'metric-overview-item');card.dataset.scope=row.scope;
+   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+model.unit;
+   card.append(node('span',row.label,'metric-overview-label'),node('small',row.detail,'metric-overview-detail'),node('strong',fmt(row.mean),'metric-overview-value'),
+    node('small','유효 '+row.valid.toLocaleString('ko-KR')+' / '+row.total.toLocaleString('ko-KR')+'개교','metric-overview-count'));
+   grid.append(card);
+  }
+  section.append(grid,node('p','국내 평균은 명부의 17개 시도만 포함합니다. 기존 아래 전국 목록은 재외·기타 학교를 포함할 수 있는 별도 범위입니다. 유효 학교 기준 · 결측 제외 · 실제 0 포함. 명부 '+model.directoryAt.slice(0,10),'metric-note'));
+  return section;
+ }
  function draw(i,id,metric,year,scope,sort='name',query='',limit=25,focus=''){
   const school=i.school(id),h=header(labels[metric]+' · 지역 및 학교별 비교'),body=node('section');
   body.append(node('p',school?.name||'선택 학교의 공개 명부 미확인','metric-note'));
   const y=choice(years.map(n=>[n,n+'년']),year);
-  y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));body.append(labelled('자료 연도',y));
+  y.addEventListener('change',()=>draw(i,id,metric,Number(y.value),scope,sort,query,25,'year'));
+  const metricSelect=choice(Object.entries(labels),metric);metricSelect.setAttribute('aria-label','비교 지표');
+  metricSelect.addEventListener('change',()=>draw(i,id,metricSelect.value,year,scope,sort,query,25,'metric'));
+  const selectors=node('div',undefined,'metric-overview-selectors');selectors.append(labelled('비교 지표',metricSelect),labelled('자료 연도',y));body.append(selectors);
   const isAdmin=scope.kind==='admin',kind=isAdmin?'admin':'edu',tabs=node('div',undefined,'metric-controls');
   for(const [key,label] of [['edu','교육행정'],['admin','행정구역']]){
    const b=button(label,()=>key==='admin'&&!i.adminAvailable?void openAdmin(i,id,metric,year):draw(i,id,metric,year,initial(school,key),sort,'',25));b.setAttribute('aria-pressed',String(key===kind));tabs.append(b);
   }
   body.append(tabs,node('p','교육행정과 주소 기반 행정구역은 별도 기준입니다. 행정구역은 2026년 확인된 주소 시범 자료만 포함합니다.','metric-note'));
   if(isAdmin&&!school?.district)body.append(node('p','선택 학교의 주소 관할 미확인 · 주소가 확인된 지역만 비교할 수 있습니다.','metric-note'));
+  if(!isAdmin&&year===2026){const overview=overviewCard(comparisonOverview(i,id,metric,year));if(overview)body.append(overview);}
   const nav=node('nav',undefined,'metric-controls');nav.setAttribute('aria-label',isAdmin?'주소 기반 행정구역 비교 범위':'교육행정 비교 범위');
   nav.append(button(isAdmin?'전국 행정구역':'전국',()=>draw(i,id,metric,year,isAdmin?{kind:'admin',level:'province'}:{level:'province'})));
   if(scope.province)nav.append(button(scope.province,()=>draw(i,id,metric,year,isAdmin?child({kind:'admin',level:'province'},scope.province):{level:'office',province:scope.province})));
@@ -101,7 +160,7 @@
   if(home.level==='school'&&(scope.level!=='school'||scope.province!==home.province||(isAdmin?scope.district!==home.district:scope.office!==home.office)))nav.append(button('우리 학교 관할',()=>draw(i,id,metric,year,home)));
   body.append(nav);
   const data=rowsFor(i,metric,year,scope,sort,query);
-  if(!data){body.append(node('p',isAdmin&&year===2026?'주소 기반 비교 자료를 아직 불러올 수 없습니다. 교육행정 비교는 계속 이용할 수 있습니다.':'해당 연도의 검증된 지표·관할 자료가 아직 연결되지 않았습니다. 현재값으로 대체하지 않습니다.','metric-note'));dialog.replaceChildren(h,body);if(focus==='year')y.focus();return;}
+  if(!data){body.append(node('p',isAdmin&&year===2026?'주소 기반 비교 자료를 아직 불러올 수 없습니다. 교육행정 비교는 계속 이용할 수 있습니다.':'해당 연도의 검증된 지표·관할 자료가 아직 연결되지 않았습니다. 현재값으로 대체하지 않습니다.','metric-note'));dialog.replaceChildren(h,body);if(focus==='year')y.focus();if(focus==='metric')metricSelect.focus();return;}
   const fmt=v=>v===null?'자료 없음':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+data.unit;
   if(isAdmin)body.append(node('p',(data.address_scope==='PILOT_PARTIAL'?'주소 기반 시범 자료 · 전국 집계 아님. ':'주소 확인 학교만 포함. ')+'명부 '+data.address_mapped+'교 연결, '+data.address_excluded+'교 미연결/제외.','metric-note'));
   body.append(node('p','학교별 동일 가중 평균 '+fmt(data.mean)+' · 유효 '+data.valid+' / '+(isAdmin?'주소 확인 ':'명부 ')+data.total,'metric-summary'));
@@ -138,7 +197,7 @@
   if(data.rows.length>limit)body.append(button('더 보기 ('+Math.min(limit,data.rows.length)+' / '+data.rows.length+')',()=>draw(i,id,metric,year,scope,sort,query,limit+25,'more'),'metric-more'));
   body.append(node('p','출처: 2026 학교알리미 기반 공개 기본정보 및 공개 학교명부. 명부 기준일: '+(data.directory_at||'미확인')+'. '+(isAdmin?'공개 학교주소 조회일: '+data.address_at+'. 주소 확인된 지역만 비교합니다. 일반구는 소속 시에 포함하며, 제주시·서귀포시는 기초자치단체가 아닌 행정시입니다. 세종은 기초자치단체 없이 전체 학교로 연결됩니다. 2026년 12월 주소 기준이며 과거 관할 또는 선거구와 동일하지 않습니다.':'전국은 공개 명부 범위(분교·재외 등 포함 가능)이며 국내 모집단과 다릅니다. 창원 조사센터는 창원교육지원청에 합산합니다.')+' 교원 지표는 초등 정교사 기준. 결측 제외, 0 포함.','metric-note'));
   dialog.replaceChildren(h,body);
-  if(focus==='year')y.focus();if(focus==='search')q.focus();if(focus==='sort')s.focus();if(focus==='more')dialog.querySelector('.metric-more')?.focus();
+  if(focus==='year')y.focus();if(focus==='metric')metricSelect.focus();if(focus==='search')q.focus();if(focus==='sort')s.focus();if(focus==='more')dialog.querySelector('.metric-more')?.focus();
  }
  async function open(id,metric,year,trigger){
   if(!idOK(id)||!allowed(metric)||year!==2026)return;
