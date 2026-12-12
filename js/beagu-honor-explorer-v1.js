@@ -4,7 +4,7 @@
 function modelFactory(){
  const names=["새싹","상장","동메달","은메달","금메달"],keys=["total","volleyFastest","volleyScore","runScore"];
  const valid=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
- const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+ const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/[\s·・]/g,"");
  const short=s=>norm(s).replace(/특별자치시|특별자치도|특별시|광역시|교육지원청|교육청/g,"");
  const pair=(region,office)=>JSON.stringify([region,office]);
  function directory(d){
@@ -14,7 +14,7 @@ function modelFactory(){
    if(!Array.isArray(r)||!valid(r[0])||byId.has(r[0])||r.slice(1,4).length!==3||r.slice(1,4).some(v=>typeof v!=="string"||!v.trim()))throw Error("INVALID_ROW");
    const s={id:r[0],name:r[1].trim(),region:r[2].trim(),office:["창원교육지원청(마산센터)","창원교육지원청(진해센터)"].includes(r[3].trim())?"창원교육지원청":r[3].trim()};
    schools.push(s);byId.set(s.id,s);regions.add(s.region);
-   if(s.office.includes("교육지원청"))offices.set(pair(s.region,s.office),{region:s.region,office:s.office});
+   if(s.office.endsWith("교육지원청"))offices.set(pair(s.region,s.office),{region:s.region,office:s.office});
   }return {schools,byId,regions,offices};
  }
  function scope(d,p){
@@ -32,19 +32,21 @@ function modelFactory(){
   if(kind)p.set("kind",kind);return "honor-hall.html"+(p.toString()?"?"+p.toString():"");
  }
  const domestic=new Set("서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주".split(" "));
+ const fullProvinceNames={서울:"서울특별시",부산:"부산광역시",대구:"대구광역시",인천:"인천광역시",광주:"광주광역시",대전:"대전광역시",울산:"울산광역시",세종:"세종특별자치시",경기:"경기도",강원:"강원특별자치도",충북:"충청북도",충남:"충청남도",전북:"전북특별자치도",전남:"전라남도",경북:"경상북도",경남:"경상남도",제주:"제주특별자치도"};
+ const provinceAliases=region=>[region,region+" 전체",region+"교육청",fullProvinceNames[region]||region,(fullProvinceNames[region]||region)+"교육청"];
  const inScope=(r,s)=>(s.type==="national"&&domestic.has(r.region))||(s.type==="province"&&r.region===s.region)||(s.type==="office"&&r.region===s.region&&r.office===s.office);
  function search(d,q,limit=20){
   const terms=String(q??"").trim().split(/\s+/).map(norm).filter(Boolean);if(!terms.length)return [];
   const exact=norm(q),out=[],matches=(...parts)=>terms.every(t=>parts.some(p=>norm(p).includes(t)||(short(t)!==""&&short(p).includes(short(t)))));
   const add=(v,parts)=>{if(matches(...parts))out.push({...v,priority:parts.some(p=>norm(p)===exact)?0:parts.some(p=>norm(p).startsWith(exact))?1:2});};
-  add({type:"national",label:"대한민국",detail:"전국"},["대한민국","전국"]);
-  for(const region of d.regions)if(domestic.has(region))add({type:"province",region,label:region,detail:"지역"},[region,region+"교육청"]);
-  for(const {region,office} of d.offices.values())if(domestic.has(region))add({type:"office",region,office,label:office,detail:region+" · 교육지원청"},[region,office,region+short(office)]);
+  add({type:"national",label:"대한민국",detail:"전국"},["대한민국","전국","전국평균","대한민국평균"]);
+  for(const region of d.regions)if(domestic.has(region))add({type:"province",region,label:region,detail:"지역"},provinceAliases(region));
+  for(const {region,office} of d.offices.values())if(domestic.has(region))add({type:"office",region,office,label:office,detail:region+" · 교육지원청"},[region,office,region+short(office),...provinceAliases(region)]);
   for(const s of d.schools){
    if(!terms.some(t=>norm(s.name).includes(t)||s.id===t.toUpperCase()))continue;
-   add({schoolId:s.id,label:s.name,detail:s.region+" · "+s.office},[s.name,s.region,s.office,s.id]);
+   add({schoolId:s.id,label:s.name,detail:s.region+" · "+s.office},[s.name,s.region,s.office,s.id,...provinceAliases(s.region)]);
   }
-  return out.sort((a,b)=>a.priority-b.priority||Number(!!a.schoolId)-Number(!!b.schoolId)||a.label.localeCompare(b.label,"ko")).slice(0,limit);
+  return out.sort((a,b)=>a.priority-b.priority||Number(b.type==="province")-Number(a.type==="province")||Number(!!a.schoolId)-Number(!!b.schoolId)||a.label.localeCompare(b.label,"ko")).slice(0,limit);
  }
  function medals(rows,read){
   if(!rows.length)return null;
@@ -129,7 +131,7 @@ function boot(root,doc,m){
   }
  }
  input.addEventListener("input",renderSearch);input.addEventListener("focus",renderSearch);
- input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";results.replaceChildren();}else if(e.key==="ArrowDown"&&results.querySelector("a")){e.preventDefault();results.querySelector("a").focus();}});
+ input.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();results.replaceChildren();}else if(e.key==="ArrowDown"&&results.querySelector("a")){e.preventDefault();results.querySelector("a").focus();}});
  results.addEventListener("keydown",e=>{const links=[...results.querySelectorAll("a")],i=links.indexOf(doc.activeElement);if(!["ArrowDown","ArrowUp","Escape"].includes(e.key))return;e.preventDefault();if(e.key==="Escape"||e.key==="ArrowUp"&&i===0){input.focus();if(e.key==="Escape")results.replaceChildren();}else links[Math.max(0,Math.min(links.length-1,i+(e.key==="ArrowDown"?1:-1)))]?.focus();});
  doc.addEventListener("pointerdown",e=>{if(!form.contains(e.target))results.replaceChildren();});
  form.addEventListener("focusout",e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))results.replaceChildren();});
@@ -158,7 +160,7 @@ function boot(root,doc,m){
    const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>m.trophies(d,s,v))]);
    groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;picked=m.sample(groups?.[mp]||[]);page=0;
    status.textContent=groups&&trophies?"2023~2026년 공개 조사 참여 및 공식 게임 기록 확인 완료.":"일부 공개 기록 미확인. 확인된 항목만 표시합니다.";medalRender();trophyRender();
-  }catch{status.textContent="공개 학교 명부를 불러오지 못했습니다.";status.append(" ",button("다시 확인",refresh));}
+  }catch{status.textContent="공개 학교 명부를 불러오지 못했습니다.";status.append(" ",button("다시 확인",refresh));for(const placeholder of doc.querySelectorAll("[data-collective-placeholder]"))placeholder.textContent="공개 학교 명부 미확인 · 다시 확인 후 표시됩니다.";}
   finally{busy=false;}
  }
  void refresh();

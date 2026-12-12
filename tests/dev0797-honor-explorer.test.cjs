@@ -27,3 +27,12 @@ assert.equal(duplicateRows.length,2);assert.equal(new Set(duplicateRows.map(x=>x
 assert.equal(m.inScope({region:"재외한국학교"},{type:"national"}),false);assert.equal(m.inScope({region:"부산"},{type:"national"}),true);
 const html=fs.readFileSync("honor-hall.html","utf8");const ids=["honor-search-panel","honor-explorer","honor-collective-province","honor-collective-office","honor-collective-national"].map(s=>html.indexOf('id="'+s+'"'));assert.ok(ids.every((n,i)=>n>=0&&(!i||n>ids[i-1])));
 console.log("DEV-0799 combined model checks PASS");
+
+for(const [region,official] of Object.entries({서울:"서울특별시",부산:"부산광역시",대구:"대구광역시",인천:"인천광역시",광주:"광주광역시",대전:"대전광역시",울산:"울산광역시",세종:"세종특별자치시",경기:"경기도",강원:"강원특별자치도",충북:"충청북도",충남:"충청남도",전북:"전북특별자치도",전남:"전라남도",경북:"경상북도",경남:"경상남도",제주:"제주특별자치도"})){
+ const source=m.directory({schema_version:2,count:1,rows:[["A000001","검증초등학교",region,"검증교육지원청"]]});
+ const match=m.search(source,official+"교육청");assert.equal(match[0]?.type,"province");assert.equal(match[0]?.region,region);
+}
+assert.equal(m.search(d,"대한민국평균")[0].type,"national");
+assert.ok(m.search(d,"부산 · 동래").some(r=>r.type==="office"));
+assert.equal((html.match(/data-collective-placeholder/g)||[]).length,3);
+console.log("DEV-0799 province aliases and visible loading states PASS");
