@@ -1,6 +1,7 @@
 /* Editorial cards are a separate type, not school/region survey cards. */
 body.beagu-ui-page #beaguUnifiedCards > .beagu-editorial-card,
-#beaguUnifiedCards > .beagu-editorial-card{
+#beaguUnifiedCards > .beagu-editorial-card,
+.beagu-topic-grid > .beagu-editorial-card{
  box-sizing:border-box;grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:8px;
  padding:16px;border:1px solid var(--landing-line,#cbd5e1);border-radius:16px;
  background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);
@@ -13,3 +14,25 @@ body.beagu-ui-page #beaguUnifiedCards > .beagu-editorial-card,
 .beagu-editorial-card .beagu-editorial-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
 html:not([data-unified-mode="all"]) #beaguUnifiedCards > .beagu-editorial-card,
 html[data-unified-query="1"] #beaguUnifiedCards > .beagu-editorial-card{display:none!important;}
+
+/* Keep topic selection distinct from existing search-mode controls. */
+#beaguUnifiedDiscovery .beagu-feed-topics{
+ display:flex;gap:6px;max-width:100%;min-width:0;overflow-x:auto;margin:0 0 12px;padding:4px 3px;scrollbar-width:thin;
+}
+#beaguUnifiedDiscovery .beagu-topic-button{
+ flex:0 0 auto;white-space:nowrap;font:inherit;font-size:14px;font-weight:700;
+ min-height:44px;padding:8px 15px;border:1px solid var(--landing-line,#cbd5e1);
+ border-radius:999px;background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);cursor:pointer;
+}
+#beaguUnifiedDiscovery .beagu-topic-button[aria-pressed=true]{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+#beaguUnifiedDiscovery .beagu-topic-button:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+#beaguUnifiedDiscovery .beagu-topic-button[aria-pressed=true]:focus-visible{outline-color:#1d4ed8;}
+.beagu-topic-panel{margin:0 0 14px;min-width:0;}
+.beagu-topic-note{font-size:13px;line-height:1.5;margin:0 0 8px;color:var(--landing-muted,#475569);}
+.beagu-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;min-width:0;}
+@media(max-width:768px){.beagu-topic-grid{grid-template-columns:minmax(0,1fr);}}
+#beaguUnifiedDiscovery :is(.beagu-feed-topics,.beagu-topic-panel)[hidden]{display:none!important;}
+html:not([data-unified-mode="all"]) #beaguUnifiedDiscovery :is(.beagu-feed-topics,.beagu-topic-panel),
+html[data-unified-query="1"] #beaguUnifiedDiscovery :is(.beagu-feed-topics,.beagu-topic-panel){display:none!important;}
+/* Hide original feed lanes only in editorial-only views; search state always wins. */
+html[data-unified-mode="all"][data-unified-query="0"] body #beaguUnifiedDiscovery[data-mixed-topic-entities="0"] :is(#beaguUnifiedCards,#beaguPersonalFeed,#beaguRegionPersonalFeed){display:none!important;}
