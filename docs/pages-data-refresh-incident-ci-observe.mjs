@@ -34,3 +34,10 @@ const evidence=await reader.gather();
 console.log('INCIDENT_READ_ONLY_EVIDENCE '+JSON.stringify({incident:P.job,controller:P.controller,run:P.run,observedAt:new Date().toISOString(),publicReads:evidence.publicReads??null,provider:evidence.provider??null,requests:results}));
 // Missing proof is not success. Keep diagnostic separate from the code-only validation result.
 console.log('INCIDENT_READ_ONLY_OUTCOME '+(evidence.publicReads&&evidence.provider?'observations_available_for_manual_review':'incomplete_evidence_keep_hold'));
+
+// Observe redirect hostname only, never follow, disclose a signed URL or install host policy.
+try{
+ const r=await fetch('https://api.github.com/repos/'+P.repo+'/actions/artifacts/'+P.artifact+'/zip',{method:'GET',redirect:'manual',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'beagu-read-only-artifact-host'}});
+ const u=r.status===302?new URL(r.headers.get('location')):null;
+ console.log('INCIDENT_ARTIFACT_HOST '+JSON.stringify({http:r.status,host:u?.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.hostname:null}));
+}catch{console.log('INCIDENT_ARTIFACT_HOST unavailable');}
