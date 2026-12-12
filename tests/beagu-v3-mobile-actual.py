@@ -86,7 +86,10 @@ with sync_playwright() as w:
     assert p.evaluate('document.documentElement.scrollWidth<=390')
     p.evaluate('window.dispatchEvent(new Event("beagu:challenge-access-revoked"))')
     expect(bd.locator('[data-bd-results] article')).to_have_count(0)
-    assert bd.locator('[data-bd-mode] option[value="2"]').is_disabled()
+    expect(bd.locator('[data-bd-mode]')).to_have_value('0')
+    # Playwright's is_disabled uses actionability semantics; check actual HTML option state.
+    options=bd.locator('[data-bd-mode]').evaluate('e=>Array.from(e.options,o=>({value:o.value,disabled:o.disabled}))')
+    assert options==[{'value':'0','disabled':False},{'value':'1','disabled':True},{'value':'2','disabled':True}], options
     p.locator('#interestSettings').click()
     expect(p.locator('#browse')).to_be_visible()
     assert p.locator('#accountHistory').is_hidden() and p.locator('#accountPreferences').is_hidden()
