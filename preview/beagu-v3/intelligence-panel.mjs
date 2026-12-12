@@ -115,7 +115,7 @@ export function createIntelligencePanelController({readLocal,readDirectory=signa
     if(['unauthorized','authorization_changed','level_locked'].includes(result.code)){detach();return false}
     phase='error';issue=result.code;return false;
    }
-   if(result.evidence){if(!fresh()){clear();clearSchools();phase='error';issue='source_stale';return false}schoolEvidence=result.evidence;scope=result.evidence.scope}
+   if(result.evidence){if(!fresh()){clear();clearSchools();phase='error';issue='source_stale';emit();return false}schoolEvidence=result.evidence;scope=result.evidence.scope}
    else{groups=result.groups;scope=result.scope}
    phase='ready';return true;
   }catch(e){if(current()){phase='error';issue=e?.message==='timeout'?'timeout':'unavailable'}else if(active===t&&t.mode>0)detach();return false}

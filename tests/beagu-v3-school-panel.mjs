@@ -51,6 +51,15 @@ async function runSchoolChecks(){
  valid=false;hold.resolve();hold=null;check(!await pending&&ctrl.snapshot().schoolEvidence===null&&ctrl.snapshot().maxLevel===0,'revocation clears');
  valid=true;check(ctrl.attach(grant)&&ctrl.select(1)&&ctrl.selectKind('annual')&&await ctrl.searchSchool('가상초')&&ctrl.toggleSchool(a),'reattach');
  raw={...fixture,generated_at:new Date(Date.now()-1000).toISOString()};check(await ctrl.searchSchool('모의초')&&ctrl.snapshot().selected.length===0,'changed snapshot clears');
+ // A directory can cross its expiry while a protected request is still in flight.
+ let now=Date.now(),end=null,last=null;
+ const staleDate=new Date(now-7*86400000+1000).toISOString();
+ const expiring={...fixture,generated_at:staleDate};
+ const exp=createIntelligencePanelController({readLocal:async()=>null,readDirectory:async()=>expiring,request:req=>new Promise(resolve=>{end=()=>resolve(reply(req))}),isCurrent:l=>l===lease,clock:()=>now,onChange:s=>{last=s},deadlineMs:100});
+ check(exp.attach({level:1,expiresAt:now+60000,lease})&&exp.select(1)&&exp.selectKind('basic')&&await exp.searchSchool('가상초')&&exp.toggleSchool(a),'fresh at start');
+ const outstanding=exp.run();for(let i=0;i<20&&!end;i++)await new Promise(r=>setTimeout(r,0));
+ check(!!end,'in-flight source');now+=2000;end();
+ check(!await outstanding&&last.phase==='error'&&last.issue==='source_stale'&&last.schoolEvidence===null,'late stale UI cleared');exp.detach();
  ctrl.detach();check(html.includes('data-school-input')&&html.includes('data-school-choices')&&html.includes('data-intelligence-kind'),'markup');
  return n;
 }
