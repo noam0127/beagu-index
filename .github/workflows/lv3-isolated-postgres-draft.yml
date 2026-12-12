@@ -1,0 +1,34 @@
+name: Lv3 draft isolated PostgreSQL verification
+on:
+  push:
+    branches: [dev/757-lv3-core-v20014]
+permissions:
+  contents: read
+jobs:
+  isolated-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: lv3_core_ci_disposable
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd 'pg_isready -U postgres -d lv3_core_ci_disposable'
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Execute only synthetic fixture in ephemeral service container
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          test -n "$PG_CONTAINER"
+          docker exec "$PG_CONTAINER" mkdir -p /tmp/lv3-ci/tests /tmp/lv3-ci/supabase/drafts
+          docker cp tests/lv3-isolated-postgres-v1.sql "$PG_CONTAINER:/tmp/lv3-ci/tests/"
+          docker cp supabase/drafts/lv3-visit-gate-v1.sql "$PG_CONTAINER:/tmp/lv3-ci/supabase/drafts/"
+          docker cp supabase/drafts/lv3-profile-store-v1.sql "$PG_CONTAINER:/tmp/lv3-ci/supabase/drafts/"
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d lv3_core_ci_disposable -f /tmp/lv3-ci/tests/lv3-isolated-postgres-v1.sql
