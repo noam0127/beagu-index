@@ -43,3 +43,22 @@ export function createBedubaseSnapshot(raw,now){
   return {source:q.source,scope:q.metric==='reference'?'public_document_reference':'national_aggregate',items,state:items.length?'available':'unavailable'};
  }});
 }
+
+// Process-local rollback fence, not an authorization grant or a shared response cache.
+// The authoritative export must advance a durable revision on every change.
+// Keep only a digest and opaque token; never retain rows across requests.
+export function createBedubaseRevisionGuard(){
+ let highest=-1,digest=null,token=null,tainted=false;
+ async function observe(snapshot,signal){
+  if(signal?.aborted)return null;
+  const bytes=new TextEncoder().encode(snapshot.fingerprint);
+  if(bytes.length>2000000)throw Error('approved export too large');
+  const hash=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(signal?.aborted||snapshot.revision<highest)return null;
+  if(snapshot.revision>highest){highest=snapshot.revision;digest=hash;tainted=false;token=Object.freeze({});return token}
+  if(tainted)return null;
+  if(hash!==digest){tainted=true;token=null;return null}
+  return token;
+ }
+ return Object.freeze({observe,isCurrent:t=>t!==null&&t===token&&!tainted});
+}
