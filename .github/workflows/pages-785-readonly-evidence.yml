@@ -1,0 +1,64 @@
+name: Pages incident read-only evidence (P0 785)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages-785-readonly-evidence.yml'
+permissions:
+  contents: read
+  actions: read
+  pages: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read old run, deployment statuses and public version without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const crypto=require('node:crypto');
+          const repo='noam0127/beagu-index';
+          const run='48930202354',artifact=16596923364,job='01683dfc-d806-4cbf-b994-0df3cd1a2dd0';
+          const target='b73cf32f0a9845dd62524a76e209c73d6e271578',previous='118d4b49475e0a6f56b5d462e39ebeddb3ef6c1d';
+          const main='ecfcac62567177ae5e65ba856a9b6eedfe8fa3dc',priorMain='fd85a77fa465c96dcb3f1c2ea6af98e83d8d5ce6';
+          const api='https://api.github.com/repos/'+repo;
+          async function get(path){
+            try{
+              const r=await fetch(api+path,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(12000)});
+              const b=await r.json().catch(()=>null);
+              return {status:r.status,body:b};
+            }catch{return {status:0,body:null};}
+          }
+          async function publicRead(){
+            try{
+              const u=new URL('https://baeguindex.com/release-info.json');
+              u.searchParams.set('p0_readonly',crypto.randomUUID());
+              const r=await fetch(u,{method:'GET',cache:'no-store',redirect:'error',headers:{'Cache-Control':'no-cache',Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+              const b=await r.json().catch(()=>null);
+              return {http:r.status,version:b?.version??null,commit:b?.commit??null,environment:b?.environment??null};
+            }catch{return {http:0,version:null,commit:null,environment:null};}
+          }
+          (async()=>{
+            const rr=await get('/actions/runs/'+run);
+            const att=rr.body?.run_attempt;
+            if(!Number.isSafeInteger(att)||att<1||rr.body?.head_sha!==main||rr.body?.status!=='completed'||rr.body?.conclusion!=='failure')throw Error('prior run evidence unavailable or mismatched');
+            const id=crypto.createHash('sha256').update(JSON.stringify([repo,run,String(att),job,target,artifact])).digest('hex').slice(0,40);
+            const jobs=await get('/actions/runs/'+run+'/jobs?per_page=100');
+            const failed=jobs.body?.jobs?.find(j=>j.id===150490320422);
+            const stages=(failed?.steps??[]).filter(s=>/Claim signed|Build immutable|Upload|Publish tested|Store successful|Record deployment/i.test(s.name)).map(s=>({name:s.name,conclusion:s.conclusion}));
+            const art=await get('/actions/runs/'+run+'/artifacts?per_page=100');
+            const exactArtifact=art.body?.artifacts?.filter(a=>a.id===artifact&&a.name==='github-pages')?.length===1;
+            const paths=['/pages','/pages/deployments/'+id,'/pages/deployments/'+main,'/pages/deployments/'+priorMain,'/git/commits/'+id,'/git/commits/'+main];
+            const v=await Promise.all(paths.map(get));
+            const pub1=await publicRead(),pub2=await publicRead();
+            const evidence={priorRun:{id:run,attempt:att,head:rr.body.head_sha,status:rr.body.status,conclusion:rr.body.conclusion},stages,exactArtifact,syntheticId:id,
+              pages:v.map((r,i)=>({path:paths[i],http:r.status,deploymentStatus:i>=1&&i<=3?r.body?.status??null:undefined})),public:[pub1,pub2],
+              publicStillOld:[pub1,pub2].every(p=>p.http===200&&p.version==='v2.00.13'&&p.commit===previous&&p.environment==='production'),
+              publicTarget:[pub1,pub2].every(p=>p.http===200&&p.version==='v2.00.14'&&p.commit===target&&p.environment==='production')};
+            console.log('P0_READ_ONLY_EVIDENCE '+JSON.stringify(evidence));
+            if(v[0].status!==200||!exactArtifact||pub1.http!==200||pub2.http!==200)console.log('INCONCLUSIVE: absence cannot be certified; do not requeue or acknowledge.');
+            console.log('READ ONLY: no deployment, claim, ACK, token changes, or DB write');
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          NODE
