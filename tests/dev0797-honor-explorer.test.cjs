@@ -19,3 +19,11 @@ assert.equal(m.trophies(d,{type:"national"},{scope:"partial"}),null);
 assert.throws(()=>m.directory({schema_version:2,count:1,rows:[]}));
 assert.match(fs.readFileSync("honor-hall.html","utf8"),/id="honor-explorer"/);
 console.log("DEV-0797 model and HTML checks PASS");
+
+const U=require("../js/unified-discovery-v1.js");
+const duplicateDirectory=new Map([["A000001",{id:"A000001",name:"가초등학교",region:"부산",office:"동래교육지원청"}],["A000002",{id:"A000002",name:"가초등학교",region:"강원",office:"강릉교육지원청"}]]);
+const duplicateRows=U.candidatesFromDirectory(duplicateDirectory,"가초").filter(x=>x.type==="school");
+assert.equal(duplicateRows.length,2);assert.equal(new Set(duplicateRows.map(x=>x.schoolId)).size,2);assert.ok(duplicateRows.every(x=>x.ambiguous));
+assert.equal(m.inScope({region:"재외한국학교"},{type:"national"}),false);assert.equal(m.inScope({region:"부산"},{type:"national"}),true);
+const html=fs.readFileSync("honor-hall.html","utf8");const ids=["honor-search-panel","honor-explorer","honor-collective-province","honor-collective-office","honor-collective-national"].map(s=>html.indexOf('id="'+s+'"'));assert.ok(ids.every((n,i)=>n>=0&&(!i||n>ids[i-1])));
+console.log("DEV-0799 combined model checks PASS");
