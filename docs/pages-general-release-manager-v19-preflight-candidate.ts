@@ -3,6 +3,7 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.58.0";
 import {createRemoteJWKSet,jwtVerify} from "https://esm.sh/jose@5.10.0";
 import {createNormalPreflight} from "./pages-general-edge-preflight-candidate.mjs";
+import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 // REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
 
 const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"",{
@@ -311,6 +312,15 @@ async function resumeProviderEvidence(run:string,sha:string){
 
 async function workerAction(input:Record<string,unknown>,origin:string,signed:Record<string,unknown>):Promise<Response>{
  const action=String(input.action||"");
+ if(action==="worker_normal_publish"){
+  try{
+   const permit=createNormalPublish({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,authorize:async(args:Record<string,unknown>)=>{
+    const {data,error:e}=await db.rpc("beagu_release_authorize_publish_v1",args);
+    if(e||!data||data.error)throw Error("normal_publish_unavailable");return data;
+   }});
+   return respond(await permit(signed),200,origin);
+  }catch{return error("normal_publish_unverified",409,origin);}
+ }
  if(action==="worker_normal_preflight"){
   try{
    const preflight=createNormalPreflight({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,claim:async(args:Record<string,unknown>)=>{

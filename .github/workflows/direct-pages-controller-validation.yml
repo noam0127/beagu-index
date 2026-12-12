@@ -28,6 +28,7 @@ jobs:
           node --test tests/pages-general-stage-routing.test.cjs
           node --test tests/pages-general-read-adapter.test.mjs
           node --test tests/pages-general-edge-preflight.test.mjs
+          node --test tests/pages-general-edge-publish.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-read-adapter.test.mjs
           node --test tests/pages-data-refresh-db-reader.test.mjs
@@ -50,5 +51,7 @@ jobs:
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-claim-schema.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-general-claim-install-candidate.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-claim-assertions.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-general-publish-install-candidate.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-publish-assertions.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-data-refresh-claim-install-candidate.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-data-refresh-claim-assertions.sql

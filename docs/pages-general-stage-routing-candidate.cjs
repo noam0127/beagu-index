@@ -32,9 +32,9 @@ function decidePreflight({signed,job,state,manifest,provider,oldPublic}){
  return {kind:'claim_once',lease:preclaim({signed,job,manifest,provider})};
 }
 function statusRun(url){try{const u=new URL(String(url));return u.origin==='https://github.com'?u.pathname.match(/^\/noam0127\/beagu-index\/actions\/runs\/([0-9]+)(?:\/|$)/)?.[1]||null:null;}catch{return null;}}
-function decidePublish({signed,job,lease,provider,manifest,meta}){
+function decidePublishProvider({signed,job,lease,provider,manifest}){
  signedRun(signed,true);bound(signed,job,lease);
- must(manifest?.base===lease.base&&manifest.candidate===lease.candidate&&manifest.blob===lease.blob&&manifest.version===job.version&&meta?.schema===1&&meta.environment==='production'&&meta.commit===lease.candidate&&meta.version===job.version,'archive_manifest_mismatch');
+ must(manifest?.base===lease.base&&manifest.candidate===lease.candidate&&manifest.blob===lease.blob&&manifest.version===job.version ,'archive_manifest_mismatch');
  // The environment job itself creates a generic deployment. It must be the
  // unique current run, not a previous failed attempt sharing the commit.
  const ds=provider?.generic;
@@ -44,6 +44,11 @@ function decidePublish({signed,job,lease,provider,manifest,meta}){
  // Existing single publisher must persist intent before POST, then check
  // exactly one artifact and verify public four-file bytes twice. No ACK here.
  return {kind:'publish_once_no_ack',job_id:lease.job_id,controller:lease.controller,run_id:lease.run_id};
+}
+function decidePublish(input){
+ const {meta,lease,job}=input;
+ must(meta?.schema===1&&meta.environment==='production'&&meta.commit===lease.candidate&&meta.version===job.version,'archive_metadata_mismatch');
+ return decidePublishProvider(input);
 }
 function decidePostflight({signed,job,lease,provider,publisher,archive,publicReads}){
  signedRun(signed,false);bound(signed,job,lease);
@@ -55,4 +60,4 @@ function decidePostflight({signed,job,lease,provider,publisher,archive,publicRea
  must(Array.isArray(publicReads)&&publicReads.length===2&&publicReads.every(x=>x?.schema===1&&x.environment==='production'&&x.commit===lease.candidate&&x.version===job.version&&files.every(f=>x.hashes?.[f]===archive.hashes[f])),'public_bytes_unverified');
  return {kind:'ack_once',job_id:lease.job_id,controller:lease.controller,run_id:lease.run_id};
 }
-module.exports={decidePreflight,decidePublish,decidePostflight};
+module.exports={decidePreflight,decidePublish,decidePublishProvider,decidePostflight};

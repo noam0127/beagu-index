@@ -87,5 +87,14 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
   need(Array.isArray(j.steps)&&j.steps.filter(s=>s.name==='Publish tested release artifact with unique ID and verify public bytes'&&s.status==='completed'&&s.conclusion==='success').length===1,'publisher_step_not_success');
   return {name:j.name,status:j.status,conclusion:j.conclusion,run_id:j.run_id,head_sha:j.head_sha,run_attempt:j.run_attempt};
  }
- return {provider,publisher,readPublicTwice:async(withHashes=false,withBlob=false)=>[await readPublic(withHashes,withBlob),await readPublic(withHashes,withBlob)]};
+ async function artifact(signed){
+  const {id,head}=identity(signed),r=await gh('/actions/runs/'+id+'/artifacts?per_page=100');
+  const rows=r.body?.artifacts;
+  need(complete(r)&&unique(rows)&&r.body.total_count===rows.length,'artifact_listing_unverified');
+  const all=rows.filter(a=>a.name==='github-pages');need(all.length===1,'artifact_not_unique');
+  const a=all[0],w=a.workflow_run;
+  need(a.expired===false&&positive(a.size_in_bytes)&&a.size_in_bytes<=64*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===id&&w.head_sha===head&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'artifact_identity_unverified');
+  return {id:a.id,digest:a.digest};
+ }
+ return {provider,publisher,artifact,readPublicTwice:async(withHashes=false,withBlob=false)=>[await readPublic(withHashes,withBlob),await readPublic(withHashes,withBlob)]};
 }
