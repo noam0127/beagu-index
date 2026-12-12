@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {parsePreviewRequest,projectApprovedPreview,handlePublicPreview} from '../supabase/functions/_shared/mbti-public-preview-contract-v1.mjs';
+import {parsePreviewRequest,projectApprovedPreview,handlePublicPreview} from '../docs/mbti-public-preview-contract-v1.candidate.mjs';
 import {parsePublicPreview,questionnaireItems} from '../js/mbti-discovery-preview-v1.mjs';
 const input={action:'preview',query:'가상 초등학교'},approved={schoolId:'1000000',state:'published',type:'ENFJ',source:'registered_2026_edited_sheet',current:true,previewApproved:true,held:false,revoked:false,axes:['private']},missing={schoolId:'1000001',state:'unregistered',source:'verified_missing_review',current:true,previewApproved:true,held:false,revoked:false,missingVerified:true};
 assert.equal(parsePreviewRequest(input).query,input.query);for(const x of [null,{...input,schoolIds:['1000000']},{action:'preview',query:'가'},{action:'preview',query:'x'.repeat(61)},{action:'preview',query:'x\nq'}])assert.equal(parsePreviewRequest(x),null);

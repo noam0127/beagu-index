@@ -1,4 +1,4 @@
-/* DEV-0723 R2, server-only candidate. No runtime adapter or grant is enabled. */
+/* DEV-0723 R2, non-runtime review candidate. No server adapter or grant is enabled. */
 function isId(v){return typeof v==='string'&&/^[A-Z0-9]{7}$/.test(v)}
 function isType(v){return typeof v==='string'&&/^[EI][SN][TF][JP]$/.test(v)}
 function plain(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
