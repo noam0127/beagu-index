@@ -42,17 +42,14 @@ async function requireUnusedCommit(id,api,resume=false){
  // A blank status is not sufficient by itself. Only the one-time incident
  // lease, signed current push, and independent Edge evidence may permit it.
  // General releases still fail closed until a durable per-job identity exists.
- try {
-  const observed=await api('GET','/pages/deployments/'+id);
-  if(resume&&observed?.status===''){
-   await api('GET','/pages');
-   const second=await api('GET','/pages/deployments/'+id);
-   insist(second?.status==='','incident deployment state changed');
-   return;
-  }
- } catch(e) {
-  if(e?.httpStatus===404)return;
-  throw e;
+ let observed;
+ try {observed=await api('GET','/pages/deployments/'+id);}
+ catch(e){if(e?.httpStatus===404)return;throw e;}
+ if(resume&&observed?.status===''){
+  await api('GET','/pages');
+  const second=await api('GET','/pages/deployments/'+id);
+  insist(second?.status==='','incident deployment state changed');
+  return;
  }
  throw Error('PAGES_ID_NOT_PROVEN_UNUSED: reconciliation required');
 }

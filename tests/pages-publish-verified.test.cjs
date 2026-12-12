@@ -82,3 +82,16 @@ test('only a correctly bound one-time incident lease permits blank status prefli
  let reads=0;
  await assert.rejects(()=>P.requireUnusedCommit(env.GITHUB_SHA,async(method,path)=>path.includes('/git/commits/')?{sha:env.GITHUB_SHA}:path==='/pages'?{}:{status:++reads===1?'':'succeed'},true),/incident deployment state changed/);
 });
+
+test('incident preflight never mistakes missing Pages access or changing second read for absent deployment',async()=>{
+ for(const failAt of ['/pages','second']){
+  let reads=0;
+  const api=async(method,path)=>{
+   if(path.includes('/git/commits/'))return {sha:env.GITHUB_SHA};
+   if(path==='/pages'&&failAt!=='/pages')return {build_type:'workflow'};
+   if(path.startsWith('/pages/deployments/')&&++reads===1)return {status:''};
+   const e=Error('HTTP 404');e.httpStatus=404;throw e;
+  };
+  await assert.rejects(()=>P.requireUnusedCommit(env.GITHUB_SHA,api,true),/HTTP 404/);
+ }
+});
