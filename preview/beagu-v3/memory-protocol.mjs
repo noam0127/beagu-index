@@ -9,6 +9,7 @@ const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinit
 const entry=e=>exact(e,['year','asOf','ids'])&&year(e.year)&&date(e.asOf)&&ids(e.ids);
 export function validHistoryCommand(c){
  if(c?.action==='historyList')return exact(c,['action']);
+ if(c?.action==='historyDelete')return exact(c,['action','expectedRevision','index'])&&revision(c.expectedRevision)&&Number.isSafeInteger(c.index)&&c.index>=0&&c.index<20;
  if(c?.action==='recordResearch')return exact(c,['action','expectedRevision','year','ids'])&&revision(c.expectedRevision)&&year(c.year)&&ids(c.ids);
  return ['historyEnable','historyReset','historyWithdraw'].includes(c?.action)&&exact(c,['action','expectedRevision'])&&revision(c.expectedRevision);
 }
@@ -32,7 +33,7 @@ export function validatedMemoryReply(c,result){
   if(c.action==='recordResearch'){
    const last=h.entries.at(-1);
    if(!last||last.year!==c.year||JSON.stringify(last.ids)!==JSON.stringify(c.ids))return null;
-  }else if(h.entries.length)return null;
+  }else if(c.action!=='historyDelete'&&h.entries.length)return null;
  }
  return {ok:true,history:{enabled:h.enabled,revision:h.revision,entries:h.entries.map(e=>({year:e.year,asOf:e.asOf,ids:[...e.ids]}))}};
 }

@@ -45,12 +45,17 @@ export function transitionMemoryLedger(stored,entitlement,command,snapshot){
  }
  const h=r.history;
  if(exact(command,['action'])&&command.action==='historyList')return out({ok:true,history:clone(h)});
- if(!['historyEnable','historyReset','historyWithdraw','recordResearch'].includes(command?.action)||!exact(command,command.action==='recordResearch'?['action','expectedRevision','year','ids']:['action','expectedRevision'])||!rev(command.expectedRevision))return out(fail('unsupported'));
+ if(!['historyEnable','historyReset','historyWithdraw','recordResearch','historyDelete'].includes(command?.action)||!exact(command,command.action==='recordResearch'?['action','expectedRevision','year','ids']:command.action==='historyDelete'?['action','expectedRevision','index']:['action','expectedRevision'])||!rev(command.expectedRevision))return out(fail('unsupported'));
  if(command.expectedRevision!==h.revision)return out(fail('conflict'));
  if(h.revision===Number.MAX_SAFE_INTEGER)return out(fail('unavailable'));
  if(command.action==='historyEnable'&&(!r.preferences.state.enabled||h.enabled))return out(fail(r.preferences.state.enabled?'conflict':'consent_required'));
- if(['historyReset','recordResearch'].includes(command.action)&&(!h.enabled||!r.preferences.state.enabled))return out(fail('consent_required'));
+ if(['historyReset','recordResearch','historyDelete'].includes(command.action)&&(!h.enabled||!r.preferences.state.enabled))return out(fail('consent_required'));
  const next={enabled:command.action==='historyWithdraw'?false:command.action==='historyEnable'?true:h.enabled,revision:h.revision+1,entries:[]};
+ if(command.action==='historyDelete'){
+  // Index is meaningful only for the exact CAS revision; never retry after conflict.
+  if(!Number.isSafeInteger(command.index)||command.index<0||command.index>=h.entries.length)return out(fail('invalid_selection'));
+  next.entries=clone(h.entries).filter((_,i)=>i!==command.index);
+ }
  if(command.action==='recordResearch'){
   if(!year(command.year)||!ids(command.ids))return out(fail('unsupported'));
   // Only references to actual public cards. No raw prompts, model answers,

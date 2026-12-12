@@ -17,6 +17,7 @@ const same=(a,b)=>validSession(a)&&validSession(b)&&a.principal===b.principal&&a
 function validCommand(c){
  if(c?.action==='preference')return exact(c,['action','command'])&&(validPreferenceCommand(c.command)||validWithdrawalCommand(c.command));
  if(c?.action==='historyList')return exact(c,['action']);
+ if(c?.action==='historyDelete')return exact(c,['action','expectedRevision','index'])&&revision(c.expectedRevision)&&Number.isSafeInteger(c.index)&&c.index>=0&&c.index<20;
  if(c?.action==='recordResearch')return exact(c,['action','expectedRevision','year','ids'])&&revision(c.expectedRevision)&&[2023,2024,2025,2026,'change'].includes(c.year)&&Array.isArray(c.ids)&&c.ids.length>=1&&c.ids.length<=12&&new Set(c.ids).size===c.ids.length&&c.ids.every(id=>typeof id==='string'&&/^[a-z0-9-]{1,90}$/.test(id));
  return ['historyEnable','historyReset','historyWithdraw'].includes(c?.action)&&exact(c,['action','expectedRevision'])&&revision(c.expectedRevision);
 }

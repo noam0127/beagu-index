@@ -231,3 +231,8 @@
 - V8 원문 import/export 변환+합성 AbortController/auth/학교 API(기존 실제 projector 사용) 및 실제 공개 JSON/합성 fresh 명부: PASS 41 intelligence panel checks; PASS 37 school panel checks. Node ESM/실제 브라우저 390px/실기기/200~500 부하·공식 CI 내 신규 테스트 편입 미실행. 직전 exact 66756ca82563a1c3c3b5b031e7b2d39bc70a174c 공식5/6, Clean 하위6/6, gate job150392629262 실제 로그 stale candidate: live SHA changed. #501 중앙 기록 DB v2.00.14 b73cf32f0a9845dd62524a76e209c73d6e271578, 실제 Pages SHA 미인증. 12/14 Astra 전환/Extra High 설정 실제 지원 미확인. 다음: history-client UI 및 삭제 확인, 인증 host 실제 adapter, 명부 최신화 담당과 협업, 최신 운영 통합/공식 정확 CI/모바일 및 부하 검증. DRAFT/NOT READY/USER HOLD; main/운영/DB/결제/키/직접 배포 변경0.
 
 - 41차 후속 안전 보완: 요청 도중 명부 유효기간 만료 시 결과/학교선택을 지우고 오류 상태를 즉시 화면에 반영. 직전 abb7102f649771f77c6734d4750538bb20a18e0f 기반 연구41/41 및 학교40/40 모의 실행 통과(새 만료 경합3개 포함). 실제 브라우저/서버 검증 아님.
+
+## 42차 A — 계정 연구 기록 개별 삭제 (2026-12-12 KST)
+- #713/#714/#711/#501 및 직전 exact 85093702cdd74d3522449d471034b3cf7e6cb782 확인. 공식5/6, Clean 하위6/6, gate job150417749481 실제 stale candidate: live SHA changed. 중앙 기록 v2.00.14 b73cf32f0a9845dd62524a76e209c73d6e271578 실제 Pages SHA 미인증.
+- memory ledger/service/protocol/history-client CAS index 개별 삭제, 정확한 나머지 목록과 revision 확인. 모호한 응답/타임아웃/부모 동의 회수시 기존 durable journal(행동/revision만) 유지·기록 숨김. 목록 조회만으로 특정 항목 삭제 단정 또는 index 재시도 금지; 전체 비어있는 높은 revision 목표상태 또는 사용자 명시적 전체 삭제/철회로 복구. 기존 전체 삭제/철회 유지.
+- PASS 35 history deletion checks; PASS 32 history client checks; PASS 69 memory ledger checks. V8 원문 ESM 변환, 실제 공개 연구 JSON과 합성 transaction/authority/AbortController/TextEncoder. 실제 Node ESM/Fetch/390px 실기기/200~500 부하/공식 전용검사 연결 미실행. UI/bridge 다음 커밋. DRAFT/NOT READY/USER HOLD; main/운영 DB/키/결제/직접 배포0.
