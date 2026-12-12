@@ -609,8 +609,11 @@
         grid.append(cell);
       }
       div.append(grid);
-      if(Number.isInteger(comparison?.referenceYear))
-        div.append(make('small','beagu-compare-source',comparison.referenceYear+'년 자료 기준 · '+(domain?'승인된 학교별 점수 평균 참고값':'검수된 학교 집계값')));
+      if(Number.isInteger(comparison?.referenceYear)){
+        const sourceText=comparison.referenceYear+'년 자료 기준 · '+(domain?'승인된 학교별 점수 평균 참고값':'검수된 학교 집계값');
+        if(official&&factKey==='junior_teacher_ratio')div.title=sourceText;
+        else div.append(make('small','beagu-compare-source',sourceText));
+      }
     }else{
       div.append(make('span','',label),make('strong','',value));
     }
@@ -1033,7 +1036,7 @@
       // A delayed public file may fill its own fields, but cannot erase a
       // newer signed value or failure for fields absent from that file.
       if(publicOnly&&latest===null){
-        if(item.querySelector('.glory-fact-year')?.textContent!=='2026년 기준')all2026=false;
+        if((key==='junior_teacher_ratio'?item.dataset.factSource:item.querySelector('.glory-fact-year')?.textContent)!=='2026년 기준')all2026=false;
         continue;
       }
       const value=latest!==null?latest:previous;
@@ -1045,8 +1048,15 @@
       if(year===2026&&official&&value!==null&&value===official[publicKey])window.BeaguPublicMetricCompare?.linkValue(item.querySelector('.glory-fact-value'),String(school.school_id),publicKey,2026,value);
       if(key==='junior_teacher_ratio')window.BeaguPublicSchoolBasics2026?.decorateTeacherDecile(item,item.querySelector('.glory-fact-value'),String(school.school_id),year===2026&&official&&value===official[publicKey]?value:null);
       let source=item.querySelector('.glory-fact-year');
-      if(!source){source=make('span','glory-fact-year');item.append(source);}
-      source.textContent=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      const sourceText=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      if(key==='junior_teacher_ratio'){
+        source?.remove();
+        item.dataset.factSource=sourceText;
+        item.title=sourceText;
+      }else{
+        if(!source){source=make('span','glory-fact-year');item.append(source);}
+        source.textContent=sourceText;
+      }
     }
     let heading=card.querySelector('.official-school-basics-2026');
     if(!heading){heading=make('h3','official-school-basics-2026');facts.before(heading);}
