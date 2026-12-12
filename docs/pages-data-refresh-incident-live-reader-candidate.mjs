@@ -22,7 +22,9 @@ async function boundedJSON(r){
  const bytes=new Uint8Array(n);let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-export function createIncidentLiveReader({token,fetcher=globalThis.fetch,nonce}={}){
+const RESTORED_MAIN='11ab74d052a4c5b73212a98c400342c8e7d3a5a3'; // exact approved #803 merge, diagnostic only
+export function createIncidentLiveReader({token,fetcher=globalThis.fetch,nonce,expectedMain=P.controller}={}){
+ need(expectedMain===P.controller||expectedMain===RESTORED_MAIN,'incident_main_not_pinned');
  need(typeof token==='string'&&token.length>0&&token.trim()===token&&!/[\r\n]/.test(token),'incident_server_credential_required');
  const reader=createReadAdapter({token,fetcher,nonce});
  async function gh(path){
@@ -33,7 +35,13 @@ export function createIncidentLiveReader({token,fetcher=globalThis.fetch,nonce}=
   const [main,access,pages,deploys]=await Promise.all([
    gh('/git/ref/heads/main'),gh('/pages'),gh('/pages/deployments/'+P.controller),gh('/deployments?sha='+P.controller+'&environment=github-pages&per_page=100')
   ]);
-  need(main?.object?.type==='commit'&&main.object.sha===P.controller,'incident_main_changed');
+  need(main?.object?.type==='commit'&&main.object.sha===expectedMain,'incident_main_changed');
+  if(expectedMain===RESTORED_MAIN){
+   const pr=await gh('/pulls/803');
+   need(pr?.merged===true&&pr.merge_commit_sha===RESTORED_MAIN&&pr.head?.sha==='388454281fe0bf05edaecee1ca9cc9905b8ba21e'&&pr.base?.ref==='main','incident_restoration_pr_mismatch');
+   const f=await gh('/contents/data/public-compare-school-directory-v1.json?ref='+expectedMain);
+   need(f?.type==='file'&&f.path==='data/public-compare-school-directory-v1.json'&&f.sha===P.oldBlob,'incident_restoration_blob_mismatch');
+  }
   need(access?.cname==='baeguindex.com'&&access?.build_type==='workflow','incident_pages_site_mismatch');
   need(pages?.status===''&&unique(deploys)&&deploys.length===1,'incident_provider_not_unused');
   const d=deploys[0];
@@ -49,7 +57,7 @@ export function createIncidentLiveReader({token,fetcher=globalThis.fetch,nonce}=
   const results=await Promise.allSettled([reader.readPublicTwice(false,true),(async()=>{
    const first=await providerRound(),second=await providerRound();
    need(first.id===second.id&&JSON.stringify(first.statusIds)===JSON.stringify(second.statusIds)&&JSON.stringify(first.statusStates)===JSON.stringify(second.statusStates),'incident_provider_changed_between_reads');
-   return {controller:P.controller,mainSha:P.controller,pagesAccess:200,pagesReads:[first.pages,second.pages],genericComplete:true,generic:[{run_id:P.run,sha:P.controller,environment:'github-pages',terminal:'failure'}]};
+   return {controller:P.controller,mainSha:expectedMain,pagesAccess:200,pagesReads:[first.pages,second.pages],genericComplete:true,generic:[{run_id:P.run,sha:P.controller,environment:'github-pages',terminal:'failure'}]};
   })()]);
   if(results[0].status==='fulfilled')out.publicReads=results[0].value;
   if(results[1].status==='fulfilled')out.provider=results[1].value;

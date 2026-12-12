@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createIncidentLiveReader} from './pages-data-refresh-incident-live-reader-candidate.mjs';
 import incident from './pages-data-refresh-incident-review-candidate.cjs';
 const {P}=incident;
+const restoredMain='11ab74d052a4c5b73212a98c400342c8e7d3a5a3';
 const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
 if(process.env.GITHUB_ACTIONS!=='true'||process.env.GITHUB_EVENT_NAME!=='pull_request'||
  process.env.GITHUB_REPOSITORY!==P.repo||event.pull_request?.number!==794||
@@ -14,7 +15,7 @@ if(!token)throw Error('existing_runner_read_token_unavailable');
 const results=[];
 const allowedPublic=new Set(['/release-info.json','/data/public-compare-school-directory-v1.json']);
 const base='/repos/'+P.repo;
-const fixedProvider=new Set([base+'/git/ref/heads/main',base+'/pages',base+'/pages/deployments/'+P.controller,base+'/deployments']);
+const fixedProvider=new Set([base+'/git/ref/heads/main',base+'/pages',base+'/pages/deployments/'+P.controller,base+'/deployments',base+'/pulls/803',base+'/contents/data/public-compare-school-directory-v1.json']);
 const fetcher=async(url,options)=>{
  const u=new URL(url),headers=new Headers(options?.headers);
  if(options?.method!=='GET'||options?.redirect!=='error'||u.username||u.password||u.protocol!=='https:')throw Error('unexpected_method_or_destination');
@@ -28,7 +29,7 @@ const fetcher=async(url,options)=>{
   return r;
  }catch{results.push({path,http:null});throw Error('network_read_failed');}
 };
-const reader=createIncidentLiveReader({token,fetcher});
+const reader=createIncidentLiveReader({token,fetcher,expectedMain:restoredMain});
 const evidence=await reader.gather();
 console.log('INCIDENT_READ_ONLY_EVIDENCE '+JSON.stringify({incident:P.job,controller:P.controller,run:P.run,observedAt:new Date().toISOString(),publicReads:evidence.publicReads??null,provider:evidence.provider??null,requests:results}));
 // Missing proof is not success. Keep diagnostic separate from the code-only validation result.
