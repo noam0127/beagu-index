@@ -27,6 +27,11 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ // Restore the reviewed overseas-only cache and example changes before earlier preservation checks.
+ if(h.includes('20261212-overseas-region2')){
+  for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261212-dev0760-r1'],['js/region-personal-feed-v1.js','20261212-dev0760-r1'],['js/unified-discovery-v1.js','20261211-dev0721-suggest1']]){const key=asset+'?v=20261212-overseas-region2';assert.equal(h.split(key).length,2,'exact overseas cache delta');h=h.replace(key,asset+'?v='+prior);}
+  const example='예: 강릉, 부산 동래, 강원 전체, 대한민국, 재외한국학교';assert.equal(h.split(example).length,2,'exact overseas example delta');h=h.replace(example,'예: 강릉, 부산 동래, 강원 전체, 대한민국');
+ }
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
  // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.
@@ -84,6 +89,7 @@ function checkHome(h){
 }
 function checkSources(){
  require('../region-engagement-v1.cjs');
+ require('../region-overseas-v1.cjs');
  const read=p=>fs.readFileSync(path.join(__dirname,'../../',p),'utf8');
  const u=require('../../js/unified-discovery-v1.js'),r=require('../../js/region-personal-feed-v1.js');
  const css=read('styles/unified-discovery-v1.css'),region=read('styles/region-personal-feed-v1.css');

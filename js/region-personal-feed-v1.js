@@ -4,7 +4,7 @@
 const C=root?.BeaguPersonalFeedCore||(typeof module==='object'&&module.exports?require('./personal-discovery-v1.js'):null);
 if(!C)return;
 const NATIONAL='national',OVERSEAS='재외한국학교',SCOPES=['office','province','national','overseas'];
-const OVERSEAS_ALIASES=['재외','재외한국학교','재외한국학교전체','해외','해외한국학교','한국학교'];
+const OVERSEAS_ALIASES=['재외','재외한국학교','재외한국학교전체','해외','해외한국학교'];
 const NATIONAL_NAME='대한민국',NATIONAL_ALIASES=['전국','전국평균','대한민국','대한민국평균'];
 const provinces=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
 const finite=(v,max=100)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
@@ -86,7 +86,7 @@ function homeMatches(rows,scope,query,mode='region'){
 function queryScope(q,scope){
  const s=norm(q);if(NATIONAL_ALIASES.includes(s))return 'national';
  if(provinceMatch(q))return 'province';
- if(overseasQuery(q))return 'overseas';
+ if(overseasQuery(q)||s.length>=2&&OVERSEAS_ALIASES.some(a=>a.startsWith(s)))return 'overseas';
  return s?'office':scope;
 }
 function suggestions(rows,q,limit=8){
@@ -206,7 +206,7 @@ function setView(kind){
  if(home){host.hidden=!visible();return;}
  if(!visible()){delete doc.documentElement.dataset.regionFeedView;delete doc.documentElement.dataset.regionDetailTab;host.hidden=header.hidden=tail.hidden=aggregate.hidden=true;if(schoolRank)schoolRank.hidden=!panel.hidden;return;}
  doc.documentElement.dataset.regionFeedView=kind;host.hidden=kind!=='browse'&&kind!=='legacy';header.hidden=!['detail','aggregate','loading'].includes(kind);tail.hidden=kind!=='detail'&&kind!=='aggregate';aggregate.hidden=kind!=='aggregate';if(schoolRank)schoolRank.hidden=true;
- legacy.textContent=kind==='legacy'?'지역 카드 둘러보기':'기존 지역별 학교 검색';
+ legacy.textContent=kind==='legacy'?'지역 카드 둘러보기':'기타 지역 검색';
  if(kind!=='detail'&&kind!=='aggregate')delete doc.documentElement.dataset.regionDetailTab;
  root.BeaguRegionExplore?.syncMotto?.();
 }

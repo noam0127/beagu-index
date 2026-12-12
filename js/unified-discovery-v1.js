@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 const PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
-const OVERSEAS='재외한국학교',OVERSEAS_ALIASES=['재외','재외한국학교','재외한국학교전체','해외','해외한국학교','한국학교'];
+const OVERSEAS='재외한국학교',OVERSEAS_ALIASES=['재외','재외한국학교','재외한국학교전체','해외','해외한국학교'];
 const normalize=s=>String(s||'').normalize('NFKC').replace(/[\s·・]/g,'').toLocaleLowerCase('ko');
 const fullProvinceNames={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'광주광역시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',전남:'전라남도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
 function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국','대한민국평균',...OVERSEAS_ALIASES,...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청',fullProvinceNames[p],fullProvinceNames[p]+'교육청'])].map(normalize).includes(s);}
