@@ -8,11 +8,12 @@ import {installMobileViewport} from "./mobile-shell.mjs";
 import {createPreferencePanel} from "./preference-panel.mjs";
 import {createIntelligencePanel} from "./intelligence-panel.mjs";
 import {createPreferenceBridge} from "./preference-bridge.mjs";
+import {createHistoryPanel} from "./history-panel.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
 const interests=createInterests();
-let accountPanel=null;
+let accountPanel=null,historyPanel=null;
 const chatScope=createChatScope();
 let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
 installMobileViewport();
@@ -124,7 +125,7 @@ function researchMenu(node){
   const b=el("button",String(label)+" 보기");b.type="button";b.addEventListener("click",()=>void ask(q));node.append(b);
  }
 }
-function renderResearch(node,result){
+function renderResearch(node,result,year){
  node.replaceChildren(el("p",result.scope),el("small","기록 확인일: "+result.asOf+" · 공개 연구 이야기"));
  for(const item of result.cards){
   const card=el("article",undefined,"research-card");
@@ -137,6 +138,8 @@ function renderResearch(node,result){
  const source=el("a","공개 연구 근거 데이터");source.href=RESEARCH_SOURCE;node.append(source);
  const overview=el("a","기존 조사 연구 안내");overview.href="../../research.html";node.append(overview);
  node.append(el("small","자발적 조사 자료이며 개별 학교의 결과나 교사 전체를 대표하지 않습니다. 연도별 문항·표본의 차이를 고려하세요."));
+ const offer=historyPanel?.offerRecord(year,result.cards.map(c=>c.id));
+ if(offer){const save=el("button","이 공개 연구 근거를 계정에 기록");save.type="button";save.dataset.historyOffer="";save.onclick=async()=>{save.disabled=true;await offer();save.remove()};node.append(save)}
 }
 async function ask(raw){
  if(pending)return;
@@ -146,7 +149,7 @@ async function ask(raw){
  if(intent.kind==="researchMenu"){researchMenu(append("assistant","어떤 연구 기록을 읽을까요?"));return}
  if(intent.kind==="research"){
   const ticket=chatScope.start();if(!ticket)return;busy(true);const node=pendingNode=append("assistant","공개 연구 자료를 확인하고 있어요.");
-  try{const data=await loadResearch(fetch,ticket.signal);if(chatScope.isCurrent(ticket))renderResearch(node,researchCards(data,intent.year))}
+  try{const data=await loadResearch(fetch,ticket.signal);if(chatScope.isCurrent(ticket))renderResearch(node,researchCards(data,intent.year),intent.year)}
   catch{if(chatScope.isCurrent(ticket))node.replaceChildren(el("p","공개 연구 자료를 확인하지 못했어요. 수치를 추정하지 않을게요."),routeLink("research"))}
   finally{if(chatScope.finish(ticket))busy(false)}
   return;
@@ -193,7 +196,7 @@ $("cancelLookup").onclick=()=>{
  busy(false);
 };
 // Back-forward cache must not restore a departed conversation or consent.
-window.addEventListener("pagehide",()=>{clearConversation();accountPanel?.detach();interests.setConsent(false);renderFeed()});
+window.addEventListener("pagehide",()=>{clearConversation();historyPanel?.detach();accountPanel?.detach();interests.setConsent(false);renderFeed()});
 $("interestConsent").addEventListener("change",()=>{interests.setConsent($("interestConsent").checked);removeOffers();renderFeed()});
 $("resetTopics").onclick=()=>{interests.reset();removeOffers();renderFeed();$("interestConsent").focus()};
 $("interestSettings").onclick=()=>{showTab("browse");$(accountPanel?"accountInterestStatus":"interestConsent").focus()};
@@ -207,9 +210,15 @@ export function connectAccountPreferences({request,onChange=()=>{}}={}){
  renderFeed();return candidate;
 }
 // Future trusted host must explicitly inject the approved endpoint and existing auth verifier.
-export function connectVerifiedAccountPreferences({endpoint,readToken,verify,fetcher,store,withdrawalReceipts=false,withdrawalStorage}={}){
+function connectAccountHistory({request}={}){
+ if(historyPanel)throw Error("account history panel already connected");
+ const root=$("accountHistory");
+ const candidate=createHistoryPanel({root,request,onChange:()=>conversation.querySelectorAll("[data-history-offer]").forEach(n=>n.remove())});
+ historyPanel=candidate;root.hidden=false;return candidate;
+}
+export function connectVerifiedAccountPreferences({endpoint,readToken,verify,fetcher,store,withdrawalReceipts=false,withdrawalRotation=false,withdrawalStorage,memoryTransport=false,historyStorage}={}){
  const auth=$("accountInterestAuthenticate");
- const bridge=createPreferenceBridge({endpoint,readToken,verify,fetcher,store,withdrawalReceipts,withdrawalStorage,win:window,doc:document,connectPanel:connectAccountPreferences});
+ const bridge=createPreferenceBridge({endpoint,readToken,verify,fetcher,store,withdrawalReceipts,withdrawalRotation,withdrawalStorage,memoryTransport,historyStorage,win:window,doc:document,connectPanel:connectAccountPreferences,connectHistoryPanel:connectAccountHistory});
  auth.hidden=false;
  auth.onclick=async()=>{auth.disabled=true;try{await bridge.revalidate()}finally{auth.disabled=false}};
  return Object.freeze({dispose(){auth.hidden=true;auth.onclick=null;bridge.dispose()}});
