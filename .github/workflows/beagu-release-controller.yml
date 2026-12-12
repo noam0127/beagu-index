@@ -103,7 +103,7 @@ jobs:
   approved-release:
     name: Publish only admin-requested, approved SHA
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -186,14 +186,21 @@ jobs:
           done
           echo "Pages artifact not indexed after repeated checks." >&2
           exit 1
-      - name: Publish tested release artifact
+      - name: Publish tested release artifact with unique ID and verify public bytes
         if: steps.job.outputs.has_job == 'true'
         id: deployment
-        uses: actions/deploy-pages@v4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-manager/pages-publish-verified.cjs
       - name: Store successful release and history
-        if: success() && steps.job.outputs.has_job == 'true'
+        if: success() && steps.job.outputs.has_job == 'true' && steps.deployment.outcome == 'success'
         run: python3 scripts/release-manager/worker.py complete
-      - name: Record deployment failure
+      - name: Record deployment failure only before publish intent
         if: failure() && steps.job.outputs.has_job == 'true'
-        run: python3 scripts/release-manager/worker.py fail
+        run: |
+          if test -f .pages-publish-intent.json; then
+            echo 'Publication uncertain. Leave the signed job running for owner reconciliation; do not enqueue another.'
+          else
+            python3 scripts/release-manager/worker.py fail
+          fi
 # Owner-authorized v1.29.07.09: wake signed Pages worker for queued job d0257de6-8d77-420b-bc64-93b290ba334e, exact six-CI verified SHA c4a7fce4ece7ae8fde78b17dd998206504b88190.
