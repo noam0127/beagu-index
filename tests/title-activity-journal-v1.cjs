@@ -1,4 +1,4 @@
-const {journalFactory}=require('../js/title-activity-journal-v1.js');
+const {journalFactory,similarReceipt}=require('../js/title-activity-journal-v1.js');
 function testJournal(factory){
  const m=new Map();const store={get length(){return m.size},getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i]};
  let now=Date.parse('2026-09-30T14:59:59Z'),hits=[],n=0;
@@ -14,3 +14,14 @@ function testJournal(factory){
  return n;
 }
 console.log('title activity journal assertions:',testJournal(journalFactory));
+
+function testSimilar(make){
+ const m=new Map(),store={setItem:(k,v)=>m.set(k,v),getItem:k=>m.get(k)||null,removeItem:k=>m.delete(k)};let t=1000,on=true,events=[],n=0;
+ const r=make(()=>store,()=>t,()=>on,(k,id)=>{events.push([k,id]);return true;});
+ const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('receipt '+JSON.stringify(a));n++;};
+ eq(r.mark('bad'),false);eq(r.mark('A123456'),true);eq(r.consume('A123457'),false);eq(r.consume('A123456'),false);eq(events.length,0);
+ eq(r.mark('A123456'),true);eq(r.consume('A123456'),true);eq(events,[['similar','A123456']]);eq(r.consume('A123456'),false);
+ eq(r.mark('A123457'),true);t+=120001;eq(r.consume('A123457'),false);
+ eq(r.mark('A123456'),true);on=false;eq(r.consume('A123456'),false);eq(r.mark('A123456'),false);on=true;eq(r.mark('A123456'),true);r.clear();eq(r.consume('A123456'),false);return n;
+}
+console.log('recommendation receipt assertions:',testSimilar(similarReceipt));

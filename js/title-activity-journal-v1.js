@@ -38,6 +38,13 @@ function journalFactory(storage,clock,celebrate){
  function clear(){try{const s=storage(),keys=[];for(let i=0;i<s.length;i++){const k=s.key(i);if(k?.startsWith(p)&&k!==disabled)keys.push(k);}keys.forEach(k=>s.removeItem(k));return true;}catch{return false;}}
  return Object.freeze({record,visit,stats,setEnabled,clear,enabled});
 }
+function similarReceipt(storage,clock,enabled,record){
+ const key='beagu-title-similar-receipt-v1',valid=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
+ function mark(id){if(!valid(id)||!enabled())return false;try{storage().setItem(key,JSON.stringify({id,expires:clock()+120000}));return true;}catch{return false;}}
+ function consume(id){try{const s=storage(),raw=s.getItem(key);s.removeItem(key);if(!raw||!valid(id)||!enabled())return false;const v=JSON.parse(raw),now=clock();if(v?.id!==id||!Number.isFinite(v.expires)||v.expires<now||v.expires>now+120000)return false;return record('similar',id);}catch{return false;}}
+ function clear(){try{storage().removeItem(key);}catch{}}
+ return Object.freeze({mark,consume,clear});
+}
 function mountJournal(root){
  if(root.BeaguActivityJournal)return;
  const doc=root.document;
@@ -55,7 +62,8 @@ function mountJournal(root){
   toast.append(sparks);doc.body.append(toast);timer=root.setTimeout(()=>{toast?.remove();toast=null;},2300);
  }
  const core=journalFactory(()=>root.localStorage,()=>Date.now(),celebrate);
- root.BeaguActivityJournal=Object.freeze({...core,like:(k,id)=>core.record('like',k+':'+id)});
+ const receipt=similarReceipt(()=>root.sessionStorage,()=>Date.now(),core.enabled,core.record);
+ root.BeaguActivityJournal=Object.freeze({...core,like:(k,id)=>core.record('like',k+':'+id),markSimilar:receipt.mark,consumeSimilar:receipt.consume,clear:()=>{receipt.clear();return core.clear();},setEnabled:on=>{if(!on)receipt.clear();return core.setEnabled(on);}});
  function visit(){if(root.top===root&&doc.visibilityState==='visible')core.visit();}
  function settings(){
   for(const host of doc.querySelectorAll('#beaguUnifiedSettings,.personal-feed-settings,.region-feed-settings')){
@@ -65,8 +73,8 @@ function mountJournal(root){
    const status=doc.createElement('p');status.className='beagu-title-journal-count';status.setAttribute('role','status');
    const toggle=doc.createElement('button');toggle.type='button';const reset=doc.createElement('button');reset.type='button';reset.textContent='칭호용 기록 삭제';
    function sync(){const s=core.stats();toggle.textContent=s.enabled?'칭호용 기록 중지':'칭호용 기록 시작';status.textContent='누적 발견 학교 '+s.all.school+'개 · 좋아요 '+s.all.like+'개 · 방문 '+s.visitDays+'일';}
-   toggle.addEventListener('click',()=>{core.setEnabled(!core.enabled());sync();});
-   reset.addEventListener('click',()=>{if(root.confirm('이 브라우저의 칭호용 활동 기록을 삭제할까요?')){core.clear();sync();}});
+   toggle.addEventListener('click',()=>{root.BeaguActivityJournal.setEnabled(!core.enabled());sync();});
+   reset.addEventListener('click',()=>{if(root.confirm('이 브라우저의 칭호용 활동 기록을 삭제할까요?')){root.BeaguActivityJournal.clear();sync();}});
    host.addEventListener('toggle',()=>{if(host.open)sync();});root.addEventListener('storage',e=>{if(e.key===null||e.key.startsWith('beagu-title-journal-v1:'))sync();});
    panel.append(note,status,toggle,reset);host.append(panel);sync();
   }
@@ -75,6 +83,6 @@ function mountJournal(root){
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();
  doc.addEventListener('visibilitychange',visit);
 }
-if(typeof module==='object'&&module.exports)module.exports={journalFactory};
+if(typeof module==='object'&&module.exports)module.exports={journalFactory,similarReceipt};
 if(root?.document)mountJournal(root);
 })(typeof window!=='undefined'?window:null);

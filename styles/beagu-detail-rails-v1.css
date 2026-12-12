@@ -58,8 +58,7 @@ body.beagu-page-report #mainContent #reportDetailJumps[data-detail-rail="navigat
 body.beagu-page-report #reportSimilarSchools .discovery-tabs[data-detail-rail="filter"]>button:focus-visible{
  outline:2px solid #3155c7!important;outline-offset:-2px!important;
 }
-/* Dedicated fourth panel only. Never override the component's own hidden gate. */
-body.beagu-page-report #mainContent:not([data-report-panel="similar"])>#reportSimilarSchools,
+/* Exploration is a persistent footer; preserve the main panel switching rules. */
 body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"])>:is(#reportReferenceFacts,.beagu-report-desktop-overview){display:none!important}
 /* On PC keep only the compact menu, not the school header or auth strip,
    in reach while reading long content. The group remains display:contents. */

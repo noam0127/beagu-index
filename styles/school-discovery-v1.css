@@ -1,6 +1,6 @@
 /* Lightweight school discovery + home feed. */
 #reportSimilarSchools,#beaguTodaySchoolFeed{box-sizing:border-box;min-width:0;background:var(--landing-surface,#fff);border:1px solid #dce5ee;border-radius:14px;padding:16px;margin:12px 0;text-align:left;color:#172b42}
-#reportSimilarSchools[hidden],#beaguTodaySchoolFeed[hidden],#mainContent[data-report-panel="history"] #reportSimilarSchools,#mainContent[data-report-panel="ai"] #reportSimilarSchools{display:none!important}
+#reportSimilarSchools[hidden],#beaguTodaySchoolFeed[hidden],#reportSimilarSchools .discovery-list[hidden],#reportSimilarSchools .discovery-list li[hidden],#reportSimilarSchools .discovery-reveal[hidden],#reportSimilarSchools .discovery-progress[hidden]{display:none!important}
 #reportSimilarSchools h3,#beaguTodaySchoolFeed h2{font-size:18px;line-height:1.4;margin:0 0 6px;font-weight:800}
 .discovery-intro,.discovery-description,.discovery-status{font-size:13px;line-height:1.55;color:#526477;margin:6px 0 10px;overflow-wrap:anywhere}
 .discovery-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:12px 0}
@@ -18,3 +18,11 @@
 
 .discovery-year{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;color:#526477}.discovery-year[hidden]{display:none!important}.discovery-year select{min-height:40px;flex:1;min-width:0;border:1px solid #d7e2ed;border-radius:8px;padding:5px 8px;background:#fff;color:inherit;font:inherit}
 @media(min-width:680px){.discovery-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Exploration stays below the selected report section; its own data gate remains authoritative. */
+body.beagu-page-report #mainContent>#reportSimilarSchools:not([hidden]){grid-column:1/-1;order:100;scroll-margin-top:90px}
+#reportSimilarSchools .discovery-kicker{color:#3155c7;font-size:12px;font-weight:800;letter-spacing:.02em;margin:0 0 4px}
+#reportSimilarSchools .discovery-list li:not([hidden]){border:1px solid #bed0eb;border-radius:12px;padding:10px 12px;background:#f7faff}
+#reportSimilarSchools .discovery-reveal{display:block;min-height:44px;width:100%;max-width:420px;margin:10px 0 0;border:1px solid #3155c7;border-radius:12px;background:#3155c7;color:#fff;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+#reportSimilarSchools .discovery-progress{margin:7px 0 0;color:#526477;font-size:12px}
+@media(min-width:769px){#reportSimilarSchools .discovery-list{max-width:700px}#reportSimilarSchools .discovery-reveal{width:auto;min-width:220px;padding:10px 18px}}

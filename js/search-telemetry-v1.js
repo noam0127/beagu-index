@@ -86,7 +86,7 @@
  function selectedFromReport(id){
   // Opening a specific school's public report is a school selection, including direct links.
   // The server still requires a saved school_selected action and deduplicates per day.
-  if(valid(id,'school_selected',0,'school-report')){window.BeaguPersonalFeedHistory?.recordSchool(String(id));window.BeaguActivityJournal?.record('school',String(id));}
+  if(valid(id,'school_selected',0,'school-report')){window.BeaguPersonalFeedHistory?.recordSchool(String(id));window.BeaguActivityJournal?.record('school',String(id));window.BeaguActivityJournal?.consumeSimilar(String(id));}
   return emit(id,'school_selected',0,'school-report');
  }
  function detailViewed(id,level,page,actionId){
