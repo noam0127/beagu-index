@@ -1,0 +1,1214 @@
+{
+  "schema": "beagu.official-disclosure-crosswalk.v1",
+  "asOf": "2026-12-12",
+  "status": "development-only-hold",
+  "catalogBlob": "4457522371b9401c9b872dc9b51e296ce8c31212",
+  "sources": {
+    "SI2023": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l1.do?searchYear=2023",
+      "dataset": "2023 공시분류별 공시항목",
+      "version": "2023 공시분류표 / 2026-12-12 열람",
+      "method": "공식 표의 공시항목번호·명칭을 대조; 학교 관측 분자·분모 해당 없음",
+      "limit": "분류표에 존재하는 항목만 확인; 원자료 필드 정의·기준일·공시차수·학교별 값·연도간 동등성 미확인"
+    },
+    "SI2024": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l1.do?searchYear=2024",
+      "dataset": "2024 공시분류별 공시항목",
+      "version": "2024 공시분류표 / 2026-12-12 열람",
+      "method": "공식 표의 공시항목번호·명칭을 대조; 학교 관측 분자·분모 해당 없음",
+      "limit": "분류표에 존재하는 항목만 확인; 원자료 필드 정의·기준일·공시차수·학교별 값·연도간 동등성 미확인"
+    },
+    "SI2025": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l1.do?searchYear=2025",
+      "dataset": "2025 공시분류별 공시항목",
+      "version": "2025 공시분류표 / 2026-12-12 열람",
+      "method": "공식 표의 공시항목번호·명칭을 대조; 학교 관측 분자·분모 해당 없음",
+      "limit": "분류표에 존재하는 항목만 확인; 원자료 필드 정의·기준일·공시차수·학교별 값·연도간 동등성 미확인"
+    },
+    "SI2026": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/si/pi/pnsipi_a01_l1.do?searchYear=2026",
+      "dataset": "2026 공시분류별 공시항목",
+      "version": "2026 공시분류표 / 2026-12-12 열람",
+      "method": "공식 표의 공시항목번호·명칭을 대조; 학교 관측 분자·분모 해당 없음",
+      "limit": "분류표에 존재하는 항목만 확인; 원자료 필드 정의·기준일·공시차수·학교별 값·연도간 동등성 미확인"
+    },
+    "BULK": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do",
+      "dataset": "공개용데이터 항목 목록",
+      "version": "2026-12-12 목록 열람",
+      "method": "현재 목록과 공시 항목번호 대응; 개별 연도 파일 미확보",
+      "limit": "목록상 공개용 항목이 각 연도에 모두 다운로드 가능하다는 의미 아님"
+    },
+    "COMMON": {
+      "provider": "한국교육학술정보원",
+      "url": "https://www.data.go.kr/data/15154558/fileData.do",
+      "dataset": "학교알리미 공시공통내역_20250930",
+      "version": "2025-09-30 자료명 / 2025-11-26 등록·수정 / 2026-12-12 메타데이터 대조",
+      "method": "컬럼정의·미리보기의 공시연도/차수, 학생수·교사수 필드를 확인; 학교코드 확인 못함",
+      "limit": "포털 표의 식별코드 미확인으로 학교별 결합 보류; 포털 전체 행수는 학교수 아님; 총교사수와 자격교원합계는 별도 정의"
+    },
+    "API": {
+      "provider": "교육부·한국교육학술정보원",
+      "url": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_m0.do",
+      "dataset": "학교알리미 API 이용안내",
+      "version": "2026-12-12 열람 / 정확한 개정일 미제공",
+      "method": "로그인·인증키 발급 및 사용목적 등록 안내 확인",
+      "limit": "API 인증과 사용범위 검토 필요; 인증 우회 금지, 상업이용 불가 API의 상업 활용 제한"
+    },
+    "EDSSLIST": {
+      "provider": "교육부",
+      "url": "https://www.data.go.kr/data/15160434/fileData.do",
+      "dataset": "에듀데이터서비스 교육관련 데이터 제공 세부 목록_20260630",
+      "version": "2026-06-30 자료명 / 2026-07-21 등록·수정",
+      "method": "공식 카탈로그 메타데이터에서 교육통계·공시·특수교육 등 범주 확인",
+      "limit": "세부 XLSX 원본 및 접근 승인 미확보; 목록 공개와 원자료 이용 승인 구별"
+    },
+    "SEOUL": {
+      "provider": "서울특별시교육청",
+      "url": "https://www.data.go.kr/data/3070110/fileData.do",
+      "dataset": "학교별 현황 정보_20250401",
+      "version": "2025-04-01 자료명 / 2025-11-07 수정 / 2026-12-12 메타 확인",
+      "method": "학급·학생·교원 직위·직원·교실·교지 필드의 설명 확인",
+      "limit": "원자료와 학교 식별코드 미확보, 서울 한정; 전국 2026 공시와 대체 결합 금지"
+    }
+  },
+  "rows": [
+    {
+      "id": "SI-01",
+      "officialCode": "1-가",
+      "shortLabel": "학교규칙 등 학교운영 규정",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-02",
+      "officialCode": "2-가",
+      "shortLabel": "학교교육과정 편성·운영 및 평가",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-03",
+      "officialCode": "2-나",
+      "shortLabel": "수업일수·수업시수",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-04",
+      "officialCode": "2-다",
+      "shortLabel": "수업공개 계획",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-05",
+      "officialCode": "2-라",
+      "shortLabel": "교육운영 특색사업 계획",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-06",
+      "officialCode": "2-마",
+      "shortLabel": "자유학기제 운영",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-07",
+      "officialCode": "3-가-1",
+      "shortLabel": "학교 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-08",
+      "officialCode": "3-가-2",
+      "shortLabel": "성별 학생수",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-09",
+      "officialCode": "3-가-3",
+      "shortLabel": "학년별·학급별 학생수",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-10",
+      "officialCode": "3-나",
+      "shortLabel": "전출입·학업중단 학생 수",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-11",
+      "officialCode": "4-가",
+      "shortLabel": "교과별·학년별 교수학습 및 평가계획",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false,
+      "labelByYear": {
+        "2023": "교과별(학년별) 평가계획에 관한 사항",
+        "2024": "교과별(학년별) 교수ㆍ학습 및 평가계획에 관한 사항",
+        "2025": "교과별(학년별) 교수ㆍ학습 및 평가계획에 관한 사항",
+        "2026": "교과별(학년별) 교수ㆍ학습 및 평가계획에 관한 사항"
+      }
+    },
+    {
+      "id": "SI-12",
+      "officialCode": "4-나",
+      "shortLabel": "교과별 학업성취",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-13",
+      "officialCode": "5-가",
+      "shortLabel": "학교용지 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-14",
+      "officialCode": "5-나-1",
+      "shortLabel": "교사(校舍) 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-15",
+      "officialCode": "5-나-2",
+      "shortLabel": "교육활동 지원시설 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-16",
+      "officialCode": "5-다",
+      "shortLabel": "학교시설 개방",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-17",
+      "officialCode": "5-라",
+      "shortLabel": "장애인 편의시설",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-18",
+      "officialCode": "6-가",
+      "shortLabel": "직위별 교원 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-19",
+      "officialCode": "6-나-1",
+      "shortLabel": "자격종별 교원 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-20",
+      "officialCode": "6-나-2",
+      "shortLabel": "표시과목별 교원 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-21",
+      "officialCode": "7-가",
+      "shortLabel": "학교회계 예·결산서",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-22",
+      "officialCode": "7-나-1",
+      "shortLabel": "사립학교 교비회계 예·결산서",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-23",
+      "officialCode": "7-나-2",
+      "shortLabel": "사립학교 법인회계 예·결산서",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-24",
+      "officialCode": "7-다",
+      "shortLabel": "학교발전기금",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-25",
+      "officialCode": "8-가",
+      "shortLabel": "학교운영위원회 구성현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-26",
+      "officialCode": "9-가-1",
+      "shortLabel": "급식실시 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-27",
+      "officialCode": "9-가-2",
+      "shortLabel": "급식비 집행 실적",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-28",
+      "officialCode": "10-가",
+      "shortLabel": "보건관리 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-29",
+      "officialCode": "10-나",
+      "shortLabel": "환경위생관리 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-30",
+      "officialCode": "10-다",
+      "shortLabel": "시설안전 점검",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-31",
+      "officialCode": "10-라",
+      "shortLabel": "안전교육 계획 및 실시",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-32",
+      "officialCode": "11-가-1",
+      "shortLabel": "학교폭력 예방·대책 실시계획",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-33",
+      "officialCode": "11-가-2",
+      "shortLabel": "대상별 학교폭력 예방교육 실적",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-34",
+      "officialCode": "11-나",
+      "shortLabel": "학교폭력 실태 조사 결과",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-35",
+      "officialCode": "11-다",
+      "shortLabel": "학교폭력대책심의위원회 심의 결과",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-36",
+      "officialCode": "11-라",
+      "shortLabel": "학교장 자체해결 결과",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-37",
+      "officialCode": "13-가",
+      "shortLabel": "입학전형 요강",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-38",
+      "officialCode": "13-나",
+      "shortLabel": "입학생 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-39",
+      "officialCode": "13-다",
+      "shortLabel": "졸업생 진로",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-40",
+      "officialCode": "13-라",
+      "shortLabel": "마이스터고·특성화고 졸업생 취업 등",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-41",
+      "officialCode": "14-가",
+      "shortLabel": "위반내용 및 조치결과",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-42",
+      "officialCode": "15-가",
+      "shortLabel": "장학금 수혜",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-43",
+      "officialCode": "15-나",
+      "shortLabel": "동아리 활동",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-44",
+      "officialCode": "15-다",
+      "shortLabel": "학교도서관",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-45",
+      "officialCode": "15-라",
+      "shortLabel": "방과후학교 운영·지원",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-46",
+      "officialCode": "15-마",
+      "shortLabel": "학생·학부모 상담계획·실시",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-47",
+      "officialCode": "15-바",
+      "shortLabel": "직원 현황",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-48",
+      "officialCode": "15-카",
+      "shortLabel": "교복 구매 유형 및 단가",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-49",
+      "officialCode": "15-자",
+      "shortLabel": "학생 체력 증진",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": true,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026",
+        "BULK"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-50",
+      "officialCode": "15-차",
+      "shortLabel": "학교평가지표 및 종합의견",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "SI-51",
+      "officialCode": "16-가",
+      "shortLabel": "자율공시",
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "HIST-4-다",
+      "officialCode": "4-다",
+      "shortLabel": "교과진도 운영계획",
+      "years": [
+        2023
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    },
+    {
+      "id": "HIST-15-아",
+      "officialCode": "15-아",
+      "shortLabel": "교원능력개발평가 항목 및 결과",
+      "years": [
+        2023
+      ],
+      "bulkListedNow": false,
+      "sourceRefs": [
+        "SI2023",
+        "SI2024",
+        "SI2025",
+        "SI2026"
+      ],
+      "definitionStatus": "unverified",
+      "yearlyOriginalsAcquired": false
+    }
+  ],
+  "schoolBase": {
+    "id": "SI-BASE",
+    "officialCode": null,
+    "bulkListedNow": true,
+    "sourceRefs": [
+      "BULK"
+    ],
+    "definitionStatus": "unverified",
+    "note": "별도 공개용 기본정보; 공시분류표 공식 번호 부여하지 않음"
+  },
+  "sourceAcquisition": [
+    {
+      "id": "BULK",
+      "status": "blocked-network-dns",
+      "reason": "직접 원자료 다운로드를 위한 학교알리미 요청 DNS 실패"
+    },
+    {
+      "id": "COMMON",
+      "status": "withheld-identity",
+      "reason": "공시공통내역 공개 컬럼에서 학교코드 미확인; 원문 다운로드 DNS 실패"
+    },
+    {
+      "id": "API",
+      "status": "authorization-and-network-review",
+      "reason": "실제 인증키와 이용범위 검토 전 호출 금지"
+    },
+    {
+      "id": "EDSSLIST",
+      "status": "metadata-only",
+      "reason": "세부 목록과 승인 데이터 별도 확보 필요"
+    },
+    {
+      "id": "SEOUL",
+      "status": "metadata-only",
+      "reason": "기준일·학교코드·표 정의·원문 검증 필요"
+    }
+  ],
+  "rules": "동일 공시번호는 식별 후보이지 측정동등성 근거 아님. 2023에만 나타나는 항목을 2024 이후 결측·0으로 치환 금지. 실제 학교별 공개자료와 원자료 스키마·기준일·정의·분모·권한·철회 검증 후 연결. 재외 별도. 학교 이름으로 결합 금지."
+}
