@@ -30,9 +30,11 @@ async function page(offset){
   return rows;
 }
 // A checked, unchanged snapshot need not acquire a new Git blob every night.
-// Renew the timestamp at 48h even if rows are unchanged, leaving a five-day
+// Proposed temporary 120h renewal interval: avoid repeating the restored
+// timestamp-only incident at the very next daily generation. Keep a two-day
 // margin before the existing browser's seven-day static-file fallback.
-const RENEW_AFTER_MS=48*60*60*1000;
+// Real row changes still write immediately; this is not permanent incident recovery.
+const RENEW_AFTER_MS=120*60*60*1000;
 function selectPayload(previous,rows,now=Date.now()){
   const next={schema_version:2,source:'public.schools',
     generated_at:new Date(now).toISOString(),count:rows.length,rows};

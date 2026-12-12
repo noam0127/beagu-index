@@ -53,8 +53,12 @@ for(const file of ['js/statistics-directory-v2.js','scripts/build-public-compare
   const rows=snapshot.rows;
   const fresh={...snapshot,generated_at:new Date(now-86400000).toISOString()};
   assert.equal(selectPayload(fresh,rows,now),fresh,'retain identical public rows and bytes at 24h');
-  const boundary={...fresh,generated_at:new Date(now-48*3600000).toISOString()};
-  assert.notEqual(selectPayload(boundary,rows,now),boundary,'renew at 48h before 7-day fallback');
+  const recovered={...fresh,generated_at:'2026-12-11T09:24:55.564Z'};
+  const nextNight=Date.parse('2026-12-13T18:40:00Z');
+  assert(nextNight-Date.parse(recovered.generated_at)>48*3600000,'old 48h rule would recreate drift');
+  assert.equal(selectPayload(recovered,rows,nextNight),recovered,'next daily refresh preserves exact restored bytes for identical rows');
+  const boundary={...fresh,generated_at:new Date(now-120*3600000).toISOString()};
+  assert.notEqual(selectPayload(boundary,rows,now),boundary,'renew at 120h before 7-day fallback');
   assert.equal(selectPayload(boundary,rows,now).generated_at,new Date(now).toISOString());
   const changed=rows.map((row,i)=>i===0?[...row.slice(0,1),row[1]+' 변경',...row.slice(2)]:row);
   assert.deepEqual(selectPayload(fresh,changed,now).rows,changed,'real row change publishes immediately');
@@ -67,7 +71,7 @@ for(const file of ['js/statistics-directory-v2.js','scripts/build-public-compare
     assert.deepEqual(Object.keys(result),['schema_version','source','generated_at','count','rows']);
   }
   assert.match(generator,/if\(payload===previous\)/,'unchanged path skips write');
-  console.log('PASS: timestamp-only no-op, 48h renewal, real row changes and invalid snapshot recovery');
+  console.log('PASS: timestamp-only no-op, restored snapshot, 120h renewal, real row changes and invalid snapshot recovery');
 
 async function staticProgressive(){
  const events=[];
