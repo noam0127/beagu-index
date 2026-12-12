@@ -12,7 +12,7 @@ test("only the signed admin controller can publish GitHub Pages", () => {
     const text = readFileSync(join(DIR, name), "utf8");
     // Any direct Pages publisher outside the administrator release queue can
     // replace the entire site with an obsolete frozen snapshot.
-    return /^[^#\n]*uses:\s*actions\/deploy-pages@/m.test(text);
+    return /^[^#\n]*uses:\s*actions\/deploy-pages@/m.test(text)||/^\s*run:\s*node scripts\/release-manager\/pages-publish-verified\.cjs\s*$/m.test(text);
   });
   assert.deepEqual(publishers, [RELEASE],
     "An alternate workflow can overwrite the approved production site");
@@ -43,4 +43,14 @@ test("release worker pins production and rejects all preview publication", () =>
   assert.match(api, /claimed\.target==="production"\?claimed\.to_sha:s\.production_sha/);
   assert.match(api, /const stagingSha=null;/);
   assert.match(api, /staging_route_retired/);
+});
+
+test("public verification precedes completion, and ambiguous publish is not released",()=>{
+ const w=readFileSync(join(DIR, RELEASE),"utf8");
+ assert.match(w,/id: deployment[\s\S]*?run: node scripts\/release-manager\/pages-publish-verified\.cjs/);
+ assert.match(w,/steps\.deployment\.outcome == 'success'/);
+ assert.match(w,/if test -f \.pages-publish-intent\.json; then[\s\S]*?else[\s\S]*?worker\.py fail/);
+ const p=readFileSync("scripts/release-manager/pages-publish-verified.cjs","utf8");
+ assert.match(p,/GITHUB_WORKFLOW_REF/);assert.match(p,/recordIntent\([\s\S]*?api\('POST','\/pages\/deployments'/);
+ assert.match(p,/await verifyPublic\(ctx,expected,io\)/);
 });

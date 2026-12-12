@@ -1,0 +1,108 @@
+'use strict';
+// Sole signed Pages controller. Keep the immutable approved source SHA separate
+// from the unique per-artifact Pages deployment identity. No alternate publisher.
+const REPO='noam0127/beagu-index',ORIGIN='https://baeguindex.com',API='https://api.github.com/repos/'+REPO;
+const SHA=/^[a-f0-9]{40}$/,UUID=/^[a-f0-9-]{36}$/;
+const FILES=['release-info.json','index.html','levels.html','data/public-compare-school-directory-v1.json'];
+const TERMINAL=new Set(['deployment_failed','deployment_perms_error','deployment_content_failed','deployment_cancelled','deployment_lost']);
+function insist(value,message){if(!value)throw Error(message);}
+function context(env,plan,meta){
+ insist(env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY===REPO&&env.GITHUB_REF==='refs/heads/main','trusted main workflow only');
+ insist(env.GITHUB_WORKFLOW_REF===REPO+'/.github/workflows/beagu-release-controller.yml@refs/heads/main','trusted controller only');
+ insist(/^[1-9]\d*$/.test(env.GITHUB_RUN_ID||'')&&/^[1-9]\d*$/.test(env.GITHUB_RUN_ATTEMPT||''),'missing run identity');
+ insist(plan?.has_job===true&&plan.target==='production'&&plan.staging_sha===null&&UUID.test(plan.job_id||'')&&SHA.test(plan.production_sha||''),'missing signed production claim');
+ insist(['bootstrap','prod_apply','prod_rollback','data_refresh'].includes(plan.action),'invalid job action');
+ insist(meta?.schema===1&&meta.environment==='production'&&meta.commit===plan.production_sha&&/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(meta.version||''),'archive identity mismatch');
+ if(/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(plan.version||''))insist(meta.version===plan.version,'archive version mismatch');
+ return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,job:plan.job_id,sha:plan.production_sha,version:meta.version};
+}
+function artifactOf(data){
+ insist(Array.isArray(data?.artifacts)&&data.total_count===data.artifacts.length,'incomplete artifact listing');
+ const entries=data.artifacts.filter(a=>a.name==='github-pages'&&a.expired===false);
+ insist(entries.length===1,'expected exactly one current Pages artifact');
+ const a=entries[0];insist(Number.isSafeInteger(a.id)&&a.id>0&&Number.isSafeInteger(a.size_in_bytes)&&a.size_in_bytes>0&&a.size_in_bytes<=1073741824,'invalid Pages artifact');
+ return a.id;
+}
+function buildId(ctx,artifactId,hash){
+ const v=hash(JSON.stringify([REPO,ctx.run,ctx.attempt,ctx.job,ctx.sha,artifactId])).slice(0,40);
+ insist(SHA.test(v),'invalid unique deployment identity');return v;
+}
+async function verifyPublic(ctx,expected,{readPublic,hash,now,sleep,log},budget=660000){
+ const deadline=now()+budget;let streak=0;
+ while(now()<deadline){
+  let ok=false;
+  try{
+   const salt=ctx.run+'-'+ctx.attempt+'-'+now();
+   const meta=await readPublic(FILES[0],salt),parsed=JSON.parse(meta);
+   if(parsed.commit===ctx.sha&&parsed.version===ctx.version&&parsed.environment==='production'&&hash(meta)===expected[FILES[0]]){
+    const results=await Promise.all(FILES.slice(1).map(async path=>hash(await readPublic(path,salt))===expected[path]));
+    ok=results.every(Boolean);
+   }
+  }catch{/* Network failure, partial propagation and malformed bodies are not proof. */}
+  streak=ok?streak+1:0;
+  if(streak===2){log('PASS public metadata and three exact artifact files');return;}
+  if(now()<deadline)await sleep(ok?3000:10000);
+ }
+ throw Error('PUBLICATION_UNCONFIRMED: live bytes do not match the approved archive; keep the signed job running for reconciliation');
+}
+async function publish(ctx,expected,io){
+ const {api,oidc,hash,now,sleep,log,recordIntent}=io;
+ const artifact=artifactOf(await api('GET','/actions/runs/'+ctx.run+'/artifacts?per_page=100'));
+ const id=buildId(ctx,artifact,hash);
+ const token=await oidc();
+ insist(typeof token==='string'&&token.length>20,'missing Pages OIDC token');
+ // Persist before POST. Never blindly repeat an ambiguous creation or mark a
+ // possibly published job as failed.
+ recordIntent({job:ctx.job,sha:ctx.sha,run:ctx.run,attempt:ctx.attempt,artifact,id});
+ const deployed=await api('POST','/pages/deployments',{artifact_id:artifact,pages_build_version:id,oidc_token:token});
+ insist(String(deployed?.id||'')===id,'unexpected Pages deployment identity; reconciliation required');
+ log('Created unique Pages deployment '+id+' for '+ctx.sha.slice(0,8));
+ const until=now()+600000;let ready=false;
+ while(now()<until){
+  let status;
+  try{status=(await api('GET','/pages/deployments/'+id))?.status;}catch{/* Retry status reads only. */}
+  if(status==='succeed'){ready=true;break;}
+  if(TERMINAL.has(status))throw Error('Pages terminal status: '+status+'; reconciliation required');
+  await sleep(5000);
+ }
+ insist(ready,'Pages status timeout; reconciliation required');
+ await verifyPublic(ctx,expected,io);
+ return {id,page_url:ORIGIN+'/'};
+}
+async function main(){
+ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+ const root=path.resolve(__dirname,'../..'),env=process.env;
+ const plan=JSON.parse(fs.readFileSync(path.join(root,'.release-job.json'),'utf8')),site=path.join(root,'_release_site');
+ const meta=JSON.parse(fs.readFileSync(path.join(site,FILES[0]),'utf8')),ctx=context(env,plan,meta);
+ insist(env.GITHUB_TOKEN&&env.ACTIONS_ID_TOKEN_REQUEST_URL&&env.ACTIONS_ID_TOKEN_REQUEST_TOKEN&&env.GITHUB_OUTPUT,'missing trusted runner credentials');
+ const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+ const expected=Object.fromEntries(FILES.map(p=>[p,hash(fs.readFileSync(path.join(site,p)))]));
+ const request=async(url,options={})=>{
+  const r=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  return r;
+ };
+ const api=async(method,endpoint,body)=>{
+  const r=await request(API+endpoint,{method,headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  return r.json();
+ };
+ const oidc=async()=>{
+  const url=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  insist(url.protocol==='https:','OIDC endpoint must use TLS');
+  const r=await request(url,{headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+  return (await r.json()).value;
+ };
+ const readPublic=async(p,salt)=>{
+  insist(FILES.includes(p),'unexpected public path');
+  const url=new URL(p,ORIGIN+'/');url.searchParams.set('release_check',salt);
+  // Never send GitHub or OIDC credentials to the public site.
+  const r=await request(url,{cache:'no-store',headers:{'Cache-Control':'no-cache',Pragma:'no-cache','Accept-Encoding':'identity'}});
+  const bytes=Buffer.from(await r.arrayBuffer());
+  insist(bytes.length<=4000000,'public verification body too large');return bytes;
+ };
+ const result=await publish(ctx,expected,{api,oidc,hash,readPublic,now:Date.now,sleep:ms=>new Promise(r=>setTimeout(r,ms)),log:console.log,
+  recordIntent:x=>fs.writeFileSync(path.join(root,'.pages-publish-intent.json'),JSON.stringify(x)+'\n',{flag:'wx',mode:0o600})});
+ fs.appendFileSync(env.GITHUB_OUTPUT,'page_url='+result.page_url+'\n');
+}
+module.exports={context,artifactOf,buildId,verifyPublic,publish,FILES};
+if(require.main===module)main().catch(e=>{console.error('Verified Pages publication stopped:',e instanceof Error?e.message:'unknown');process.exitCode=1;});

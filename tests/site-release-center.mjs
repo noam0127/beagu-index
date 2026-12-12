@@ -51,7 +51,7 @@ test("the old workflow may no longer deploy main automatically",()=>{
  assert.match(release,/cron: '\*\/5 \* \* \* \*'/);
  assert.match(release,/id-token: write/);
  assert.match(release,/fetch-depth: 0/);
- assert.match(release,/actions\/deploy-pages@v4/);
+ assert.match(release,/run: node scripts\/release-manager\/pages-publish-verified\.cjs/);
 });
 
 test("anonymous admin commands are denied by server",async()=>{
