@@ -1,0 +1,58 @@
+name: DEV-0713 isolated v3 regression (draft only)
+on:
+  push:
+    branches: ['feat/beagu-v3-personal-ai-20261211']
+permissions:
+  contents: read
+jobs:
+  node:
+    if: github.ref == 'refs/heads/feat/beagu-v3-personal-ai-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Exact SHA real Node tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -v
+          failed=0
+          passed=0
+          for file in tests/beagu-v3-*.mjs; do
+            echo "RUN $file"
+            if timeout 45s node "$file"; then
+              passed=$((passed+1))
+            else
+              echo "FAIL $file"
+              failed=$((failed+1))
+            fi
+          done
+          echo "V3_NODE_FILES passed=$passed failed=$failed"
+          test "$failed" -eq 0
+          git diff --exit-code
+  mobile:
+    if: github.ref == 'refs/heads/feat/beagu-v3-personal-ai-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Exact SHA offline browser
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python tests/beagu-v3-mobile-actual.py
+          git diff --exit-code

@@ -244,3 +244,9 @@
 ## 43차: 연구기록 판본 일치 (2026-12-12 KST)
 - 직전 #714 HEAD 7e06665048f4a1bbe2ca3ef50481bc7379cab660, draft/미병합 및 #713/#711/#501 기록 대조. 직전 공식 5/6, Clean 하위 6/6, exact gate job 150443842470 로그 stale candidate: live SHA changed. 본 후보의 운영 적용·READY 금지.
 - 공개 연구 그룹의 정규화 JSON SHA-256 지문(연도/기준일/범위/표본/출처/공개 카드 내용 포함)으로 화면 제공 판본과 서버 스냅샷을 대조. 같은 날짜의 정정도 감지, 불일치 시 edition_changed 409 및 기록 없음. 서버 검증 후 연도/기준일/카드 IDs/edition만 저장. 질문, 답변, 식별정보, 원응답 외부 전송 없음. 전송·클라이언트·서버·패널 동시 변경, 기존 권한과 CAS 유지. 이 해시는 인증 서명이 아니며 과거 판본 본문 재생·현재 운영 최신성 보장 아님. 미설치 후보라 구형 판본 없는 저장 요청/행은 fail closed(설치 전 마이그레이션 필요 여부 검토). 256KB 해시 입력 상한 임시. 테스트 수정 및 Node crypto parity 테스트 추가. 실제 Node/브라우저/부하/서버 검증 여부는 후속 정확 SHA 기록으로 판정. 12/14 Astra 인계 목표, 모델 자동 전환 미확인.
+
+
+## 44차: 정확 SHA 실제 Node/Chromium 검증 기반 (2026-12-12)
+- 신규 실제 ESM offline Chromium 시험: 정확 checkout 미리보기 및 공개 JSON 2개만 허용, 외부 요청 모두 차단. 390/320px·축소 viewport·1024px, 학교 검색/비교, 연구 표본·출처, 지능 잠금, 옵트인·초기화, pagehide, 8일 stale 검사. 역사적 clock은 시험만. 기존 스텁 시험은 보존. 실기기 아님.
+- 신규 실제 Fetch/service 통합: 합성 authority/transaction, 공개 연구 JSON, 판본·CAS·계정 격리·삭제·철회·권한 회수, 200/500개 in-process burst admission 16개/나머지 503. 실네트워크/DB/유료 API 부하 아님; 16개 임시 제한 시험.
+- 브랜치 전용 push workflow, read-only contents/exact SHA, Node 전체 v3 mjs 및 별도 Chromium. 테스트 도구 설치 이외 운영 서비스 연결 없음. 운영 릴리스에 workflow 포함 금지. 직전 a3f96035f73508b3466a8cada306bdaf45f33f20 공식5/6 성공, Clean 6 하위 성공, gate job150463552506 실제 stale candidate. #501 최신 DB v2.00.14 vs 공개 v2.00.13 불일치 보고. 신규 실제 결과는 로그로 확인. DRAFT/HOLD/NOT READY.
