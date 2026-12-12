@@ -13,9 +13,9 @@ function runDetailCTATests(){
   }
   const doc={createElement:t=>new El(t,doc)},root=new El("div",doc);
   const walk=e=>[e,...e.children.flatMap(walk)],find=(t)=>walk(root).find(x=>x.textContent===t);
-  let mounts=0,destroys=0,access=[],calls=0;
+  let mounts=0,destroys=0,starts=0,access=[],calls=0;
   const transport={open(){calls++},choose(){calls++}};
-  const mountGame=(r,t)=>{assert(t===transport,"same engine transport");mounts++;return {setAccess:(...a)=>access.push(a),destroy:()=>{destroys++;r.replaceChildren()}}};
+  const mountGame=(r,t)=>{assert(t===transport,"same engine transport");mounts++;return {setAccess:(...a)=>access.push(a),start:()=>{starts++},destroy:()=>{destroys++;r.replaceChildren()}}};
   const ui=mountSchoolWorldCupDetailCTA(root,{transport,mountGame});
   const ctx={schoolId:"A123456",level:2,epoch:"opaque-a",releaseReady:true};
   assert(root.children.length===0,"no school context no CTA");
@@ -27,10 +27,12 @@ function runDetailCTATests(){
   ui.setContext({...ctx,epoch:""});assert(!find("이상형 월드컵 시작하기"),"missing epoch locked");
   ui.setContext(ctx);const old=find("이상형 월드컵 시작하기");assert(!!old&&!old.disabled,"approved CTA");
   old.click();assert(mounts===1&&JSON.stringify(access[0])==='[2,"opaque-a"]',"mount existing game with access only");
+  assert(starts===1,"single click starts existing engine");
   old.click();assert(mounts===1,"old start cannot remount");
   ui.setContext(ctx);assert(mounts===1&&destroys===0,"same context stable");
   const back=find("학교 상세카드로 돌아가기");back.click();assert(destroys===1&&!!find("이상형 월드컵 시작하기"),"return destroys game and restores CTA");
-  find("이상형 월드컵 시작하기").click();assert(mounts===2,"resume by existing engine");
+  old.click();assert(mounts===1,"detached CTA cannot reopen");
+  find("이상형 월드컵 시작하기").click();assert(mounts===2&&starts===2,"resume by existing engine");
   const staleBack=find("학교 상세카드로 돌아가기");
   ui.setContext({...ctx,schoolId:"B123456"});assert(destroys===2&&!!find("이상형 월드컵 시작하기"),"school change clears");
   staleBack.click();assert(!!find("이상형 월드컵 시작하기"),"stale return ignored");
