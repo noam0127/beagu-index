@@ -40,7 +40,7 @@ module.exports=async function regionFeedBrowser(browser){
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
-   assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','대한민국']);
+   assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','대한민국','재외한국학교']);
    assert.equal(await chips.first().getAttribute('aria-pressed'),'true');
    assert.equal(await grid.locator('.region-feed-card').count(),6);
    assert.equal(await feed.locator('.region-search-wordmark').innerText(),'BAEGUINDEX');
