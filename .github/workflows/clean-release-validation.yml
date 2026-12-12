@@ -48,6 +48,8 @@ jobs:
           node tests/communication-contract.cjs
           node tests/beagu-notice-pages-v1.mjs
           node tests/personal-discovery-v1.cjs
+          node --check js/beagu-recent-views-ui-v1.js
+          node tests/recent-views-v1.cjs
           node tests/personal-discovery-ui-v1.cjs
           node tests/personal-discovery-pattern-v1.mjs
           node tests/notice-audience-server.mjs

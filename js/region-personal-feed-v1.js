@@ -481,6 +481,7 @@ function renderDetail(r){
  const back=btn('region-feed-return','‹ 학교·지역찾기로 돌아가기',goBack),basic=card(r,false),schools=section('소속 학교',0);
  schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
+ root.BeaguRecentViews?.record('region',r.id);
  recordRegionDetail(r);
  renderDetailContent(r,schools);
 }
