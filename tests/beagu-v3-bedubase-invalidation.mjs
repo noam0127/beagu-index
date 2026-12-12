@@ -69,7 +69,7 @@ const conn=new Client(),live=createBedubaseInvalidation({client:conn});await liv
 let withdraw=false,authorityReads=0;
 const origin='https://baeguindex.com',token='a'.repeat(64);
 const opts={origins:[origin],clock:()=>now,digestToken:async()=> 'b'.repeat(64),
- checkSession:async()=>({access_level:1,expires_at:new Date(now+100000).toISOString()}),
+ checkSession:async()=>({access_level:1,expires_at:new Date(now+100000).toISOString(),identity_visitor_id:null,identity_campaign:null}),
  readPublic:async()=>{throw Error('unexpected')},readReferences:async()=>({revision:1,history:VERIFIED_LINKS}),
  reserveQuota:async()=>true,callSchoolApi:async()=>{throw Error('unexpected')},
  readBedubase:async()=>exported,checkBedubaseRevision:async(p)=>{authorityReads++;if(withdraw)conn.notify();return p.revision===proof.revision&&p.digest===proof.digest}};
