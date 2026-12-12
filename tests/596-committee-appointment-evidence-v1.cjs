@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {auditAppointmentEvidence:audit}=require('../scripts/596-committee-appointment-evidence-v1.cjs');
+const roster=require('../docs/596-committee-corroboration-run100.json').sources[0].names;
+const d=require('../docs/596-committee-appointment-run103.json');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};const bad=f=>{assert.throws(f);n++};
+const run=(e=d.events,o=d.recentObservations,r=roster,date=d.asOf)=>audit(r,e,o,date);
+const x=run();eq(x.candidateCount,16);eq(x.reportedAppointmentCoverage,16);eq(x.missing,[]);eq(x.recentObservationCoverage,5);eq(x.reportedDateGroups,{'2026-06-30':10,'2026-07-23':6});eq(x.officialCurrentCount,null);eq(x.officialAppointmentCount,null);eq(x.officialVacancies,null);eq(x.publicRows,[]);eq(x.publicationAuthorized,false);
+eq(run([d.events[0]],[]).reportedAppointmentCoverage,10);eq(run([],[]).missing.length,16);eq(run(d.events,[]).recentObservationCoverage,0);eq(run([...d.events].reverse()).reportedDateGroups,x.reportedDateGroups);
+const ep=(v)=>[{...d.events[0],...v},d.events[1]],op=v=>[{...d.recentObservations[0],...v},...d.recentObservations.slice(1)];
+bad(()=>run(ep({names:[...d.events[0].names,d.events[1].names[0]]})));bad(()=>run(ep({names:['외부 인물']})));bad(()=>run(ep({officialOriginalVerified:true})));bad(()=>run(ep({sourceKind:'official'})));bad(()=>run(ep({meetingDate:'2026-02-31'})));bad(()=>run(ep({reportedAppointmentDate:'2026-07-01'})));bad(()=>run(ep({officialUrl:'https://example.com/'})));bad(()=>run(ep({sourceUrl:'https://example.com/'})));bad(()=>run([d.events[0],d.events[0]]));bad(()=>run(d.events,op({date:'2026-06-29'})));bad(()=>run(d.events,op({date:'2026-12-13'})));bad(()=>run(d.events,op({kind:'official_membership'})));bad(()=>run(d.events,op({url:'https://example.com/'})));bad(()=>run(d.events,[...d.recentObservations,d.recentObservations[0]]));bad(()=>run(d.events,op({name:'외부 인물'})));bad(()=>run(d.events,d.recentObservations,[...roster,roster[0]]));bad(()=>run(d.events,d.recentObservations,roster,'2026-02-31'));bad(()=>run(ep({current:true})));
+console.log('PASS '+n+' assertions');

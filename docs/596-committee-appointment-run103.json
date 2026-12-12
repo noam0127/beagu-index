@@ -1,0 +1,96 @@
+{
+  "development": "DEV-0596",
+  "run": 103,
+  "parent": "2a57f3d54aff76bc88385bb59b5f7df155e7df1a",
+  "productionLedger": {
+    "version": "v2.00.14",
+    "sha": "b73cf32f0a9845dd62524a76e209c73d6e271578",
+    "publicPagesSha": null
+  },
+  "asOf": "2026-12-12",
+  "sharedEvidence": "https://github.com/noam0127/beagu-index/issues/759#issuecomment-7640343701",
+  "events": [
+    {
+      "meetingDate": "2026-06-30",
+      "reportedAppointmentDate": "2026-06-30",
+      "session": 436,
+      "meeting": 4,
+      "page": 14,
+      "sourceKind": "third_party_transcript_copy",
+      "sourceUrl": "https://www.scribd.com/document/1064756874/",
+      "officialUrl": "https://record.assembly.go.kr/assembly/viewer/minutes/download/pdf.do?id=56930",
+      "officialOriginalVerified": false,
+      "names": [
+        "고민정",
+        "김문수",
+        "김준혁",
+        "박범계",
+        "백승아",
+        "안규백",
+        "윤호중",
+        "한병도",
+        "강경숙",
+        "이주영"
+      ]
+    },
+    {
+      "meetingDate": "2026-07-23",
+      "reportedAppointmentDate": "2026-07-23",
+      "session": 437,
+      "meeting": 2,
+      "page": 39,
+      "sourceKind": "third_party_transcript_copy",
+      "sourceUrl": "https://www.scribd.com/document/1078078152/",
+      "officialUrl": "https://record.assembly.go.kr/assembly/viewer/minutes/download/pdf.do?id=57012",
+      "officialOriginalVerified": false,
+      "names": [
+        "김희정",
+        "박정훈",
+        "서범수",
+        "이인선",
+        "장동혁",
+        "정성국"
+      ]
+    }
+  ],
+  "recentObservations": [
+    {
+      "date": "2026-12-02",
+      "kind": "third_party_attendance",
+      "url": "https://watch.peoplepower21.org/Member?member_seq=1212",
+      "name": "강경숙"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "third_party_attendance",
+      "url": "https://watch.peoplepower21.org/Member?member_seq=1203",
+      "name": "장동혁"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "third_party_attendance",
+      "url": "https://watch.peoplepower21.org/Member?member_seq=1238",
+      "name": "박정훈"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "third_party_speaker_role",
+      "url": "https://assembly.datapopcorn.ai/minutes/57824/",
+      "name": "김희정"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "third_party_speaker_role",
+      "url": "https://assembly.datapopcorn.ai/minutes/57824/",
+      "name": "서범수"
+    }
+  ],
+  "officialMeetingSchedule": "https://assembly.webcast.go.kr/schedule.asp?month=12&today=-1&year=2026",
+  "officialCurrentCount": null,
+  "officialVacancies": null,
+  "notes": [
+    "Dates and roster are provisional evidence from external transcript copies and DEV-0759. Official originals could not be retrieved; reported dates are not certified effective intervals.",
+    "The December meeting is confirmed by official schedule; individual observations are third-party only, not a full attendance roster or current membership. No attendance rate, ranking, political inference or public projection.",
+    "Previous profile and district conflicts remain unchanged. No school mapping, current party, confirmed Open Assembly ID or new public data."
+  ]
+}
