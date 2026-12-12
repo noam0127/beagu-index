@@ -69,11 +69,13 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
       if(q.source==='guide'){
        const route=routes[q.key];out.push({source:'guide',title:route.title,href:route.href,scope:'existing_public_route'});
       }else if(q.source==='bedubaseApproved'){
-       bedubaseSnapshot=createBedubaseSnapshot(await readBedubase(inner),clock());
+       // One authoritative snapshot per request, including multi-query batches.
+       // Never overwrite it with a newer snapshot after projecting an earlier result.
+       if(bedubaseSnapshot===null)bedubaseSnapshot=createBedubaseSnapshot(await readBedubase(inner),clock());
        const after=await gate.recheck(lease,inner);if(!after.ok)return after;
        out.push(bedubaseSnapshot.find(q,Math.min(mode,2)));
       }else if(q.source==='educationReferences'){
-       if(readReferences!==null){
+       if(readReferences!==null&&referenceSnapshot===null){
         referenceSnapshot=await currentReferences(inner);
         const after=await gate.recheck(lease,inner);if(!after.ok)return after;
        }
