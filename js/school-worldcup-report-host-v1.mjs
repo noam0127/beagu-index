@@ -9,7 +9,7 @@ function mountReportWorldCupHost(root,{readContext,readReleaseReady,fetchImpl,mo
     try{
       if(disposed||readReleaseReady()!==true)return null;
       const c=readContext();
-      if(!c||c.hidden||c.demo||!/^[A-Z0-9]{7}$/.test(c.schoolId)||![0,1,2].includes(c.level))return null;
+      if(!c||c.hidden||c.demo||typeof c.schoolId!=="string"||!/^[A-Z0-9]{7}$/.test(c.schoolId)||![0,1,2].includes(c.level))return null;
       const token=c.level===2&&typeof c.token==="string"&&/^[a-f0-9]{64}$/.test(c.token)&&c.token!==deniedToken?c.token:null;
       return {schoolId:c.schoolId,level:token?2:Math.min(c.level,1),token};
     }catch(_){return null}
@@ -32,7 +32,9 @@ function mountReportWorldCupHost(root,{readContext,readReleaseReady,fetchImpl,mo
     clear();
     active=next;
     try{
-      const transport=makeTransport({getSession,fetchImpl,onAccessDenied:()=>{
+      const mountEpoch=epoch;
+      const transport=makeTransport({getSession:()=>epoch===mountEpoch?getSession():null,fetchImpl,onAccessDenied:()=>{
+        if(epoch!==mountEpoch)return;
         const current=active;if(current?.token)deniedToken=current.token;clear();
       }});
       mounted=mountCTA(root,{transport});
