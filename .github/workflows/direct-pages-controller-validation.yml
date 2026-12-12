@@ -22,3 +22,17 @@ jobs:
           node tests/direct-pages-release-contract.cjs
           python3 -m py_compile scripts/release-manager/worker.py
           node --test tests/site-release-center.mjs tests/site-release-single-publisher.mjs tests/pages-publish-verified.test.cjs tests/pages-repair-candidate.test.cjs
+          node tests/pages-repair-edge-isolated.cjs
+      - name: Install and exercise the candidate on disposable PostgreSQL only
+        run: |
+          set -euo pipefail
+          docker run -d --rm --name beagu-repair-test -e POSTGRES_PASSWORD=fixture-only postgres:16
+          trap 'docker rm -f beagu-repair-test >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if docker exec beagu-repair-test pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec beagu-repair-test pg_isready -U postgres
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-repair-schema.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-repair-v20014-install-candidate.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-repair-assertions.sql
