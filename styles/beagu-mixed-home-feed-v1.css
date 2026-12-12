@@ -1,0 +1,15 @@
+/* Editorial cards are a separate type, not school/region survey cards. */
+body.beagu-ui-page #beaguUnifiedCards > .beagu-editorial-card,
+#beaguUnifiedCards > .beagu-editorial-card{
+ box-sizing:border-box;grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:8px;
+ padding:16px;border:1px solid var(--landing-line,#cbd5e1);border-radius:16px;
+ background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);
+ text-align:start;overflow-wrap:anywhere;
+}
+.beagu-editorial-card .beagu-editorial-kind{font-size:12px;font-weight:700;color:var(--landing-muted,#475569);margin:0;line-height:1.5;}
+.beagu-editorial-card .beagu-editorial-title{font-size:18px;line-height:1.45;font-weight:750;letter-spacing:-.025em;margin:0;word-break:keep-all;}
+.beagu-editorial-card .beagu-editorial-body{font-size:14px;line-height:1.6;color:var(--landing-muted,#475569);margin:0;}
+.beagu-editorial-card .beagu-editorial-link{display:inline-flex;align-items:center;min-height:44px;align-self:flex-start;margin-top:auto;padding:4px 0;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;}
+.beagu-editorial-card .beagu-editorial-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+html:not([data-unified-mode="all"]) #beaguUnifiedCards > .beagu-editorial-card,
+html[data-unified-query="1"] #beaguUnifiedCards > .beagu-editorial-card{display:none!important;}
