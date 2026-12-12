@@ -68,6 +68,11 @@ jobs:
           node tests/2026-public-projection-integrity.mjs
           node tests/2026-release-consent-gate.mjs
           node tests/2026-public-revalidation-fail-closed.mjs
+          node tests/mbti-discovery-model-v1.test.mjs
+          node tests/mbti-public-preview-contract-v1.test.mjs
+          node tests/mbti-anonymous-participation-v1.test.mjs
+          node tests/mbti-isolated-db-adapters-v1.test.mjs
+          node tests/mbti-type-list-v1.test.mjs
           python3 -m py_compile scripts/release-manager/stamp_release_info.py
       - name: Verify isolated notice and telemetry retry contracts
         run: |
@@ -231,6 +236,8 @@ jobs:
           psql_region < tests/region-engagement-postgres-fixture.sql
           psql_region < docs/dev0760-region-engagement-install-candidate.sql
           psql_region < tests/region-engagement-postgres-assertions.sql
+          # Review candidates only; two fresh test databases in this disposable container.
+          bash tests/mbti-isolated-postgres-ci.sh "$container"
   direct-pages-controller-validation__validate:
     runs-on: ubuntu-latest
     steps:
