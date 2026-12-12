@@ -117,8 +117,16 @@ assert.ok(read('js/challenge.js').includes('[A-HJ-NP-Z2-9]{10}'),
 assert.ok(read('supabase/functions/beagu-challenge-identity/index.ts').includes('[A-HJ-NP-Z2-9]{10}'),
  'Edge function validates new 10-character format');
 
-assert.ok(challenge.indexOf('id="identityCode"') > challenge.indexOf('</section>',challenge.indexOf('id="certificate"')),
- 'Identity code must be outside the image capture root');
+const memberStart=challenge.indexOf('id="togetherIdentityDetails"'),captureStart=challenge.indexOf('<section class="certificate"'),captureEnd=challenge.indexOf('<section class="together-save"',captureStart);
+assert.ok(challenge.indexOf('id="challengeProtected"')>=0&&challenge.indexOf('id="challengeProtected"')<memberStart&&memberStart<captureStart&&captureStart<captureEnd,
+ 'Member card must be inside protected area and before the certificate');
+for(const id of ['identityCode','challengeLoginCode','beaguLv3InterestProfile']){
+ const marker='id="'+id+'"',index=challenge.indexOf(marker);
+ assert.ok(index>memberStart&&index<captureStart&&challenge.indexOf(marker,index+1)===-1,'Unique private field before the image capture root: '+id);
+ assert.ok(!challenge.slice(captureStart,captureEnd).includes(marker),'Private field outside image capture: '+id);
+}
+assert.match(challenge,/<section id="togetherIdentityDetails"[^>]*data-html2canvas-ignore="true"/);
+assert.match(challenge,/<div id="beaguLv3InterestProfile" hidden data-lv3-core-enabled="false" data-html2canvas-ignore="true" data-referral-secret>/);
 assert.match(challenge,/data-html2canvas-ignore="true"/,'Private code should never render in generated certificate');
 assert.ok(challenge.includes('id="challengeReferralTag"') &&
  read('js/challenge-referral-v1.js').includes("'Lv.2 참여코드(비활성)'"),

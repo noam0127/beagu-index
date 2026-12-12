@@ -27,6 +27,13 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
+ // DEV-0757: reverse only the three exact reviewed member-card settings links.
+ const memberLink="<a class=\"beagu-member-settings-link\" href=\"challenge.html#togetherIdentityDetails\">내 회원증 보기 · 관심 유형 관리</a>";
+ if(h.includes('beagu-member-settings-link')){
+  assert.equal(h.split(memberLink).length,4,'exactly three Lv3 member settings links');
+  for(const control of ['unified','feed','region-feed'])assert.ok(h.includes('data-'+control+'-clear>추천 기록 삭제</button>'+memberLink+'</details>'),'member link follows exact '+control+' settings control');
+  h=h.split(memberLink).join('');
+ }
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
  // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.

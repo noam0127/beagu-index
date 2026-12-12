@@ -249,6 +249,7 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <link rel="stylesheet" href="styles/beagu-challenge-shot-v1.css?v=20261210-dev0663">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1">
+<link rel="stylesheet" href="styles/lv3-member-profile-v1.css">
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -286,6 +287,41 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
   
 
 
+  <section id="togetherIdentityDetails" class="challenge-account-details beagu-member-card-v1" data-html2canvas-ignore="true" aria-labelledby="beaguMemberCardTitle">
+    <header class="beagu-member-card-heading"><h2 id="beaguMemberCardTitle">회원증</h2><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></header><p class="beagu-member-code-warning">참여코드는 본인의 인증 정보입니다. 다른 사람에게 공유하지 마세요.</p>
+    
+  <section id="challengeLoginCodePanel" class="challenge-identity challenge-code-card is-lv2" hidden data-html2canvas-ignore="true" data-referral-secret aria-labelledby="challengeLoginCodeTitle">
+    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
+    <div class="challenge-vip-crown"><div class="challenge-vip-emblem" aria-hidden="true">🏅</div><div class="challenge-vip-wordmark"><span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span><strong>VIP LEVEL 2</strong></div><span class="challenge-vip-star" aria-hidden="true">✦</span></div>
+    <div class="challenge-identity-head"><h2 id="challengeLoginCodeTitle">나의 Lv.2 참여코드</h2><span class="challenge-identity-tag">✓ Lv.2 인증 완료</span></div>
+    <div class="challenge-identity-row"><strong class="challenge-identity-value" id="challengeLoginCode" aria-live="polite"></strong><button class="challenge-identity-copy" id="copyChallengeLoginCode" type="button" hidden disabled>코드 복사</button></div>
+    <p id="challengeLoginCodeCopyFeedback" class="challenge-identity-feedback" role="status" aria-live="polite"></p>
+    <p id="challengeLoginCodeUnavailable" class="challenge-identity-feedback" hidden>이전에 입력한 코드는 확인할 수 없습니다. 필요할 때 로그아웃 후 참여코드로 인증하면 표시됩니다.</p>
+  </section>
+  <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
+    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
+    <div class="challenge-vip-crown" id="challengeVipMedal" hidden aria-label="Lv.2 인증 완료 VIP 회원">
+      <div class="challenge-vip-emblem" aria-hidden="true">🏅</div>
+      <div class="challenge-vip-wordmark">
+        <span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span>
+        <strong>VIP LEVEL 2</strong>
+      </div>
+      <span class="challenge-vip-star" aria-hidden="true">✦</span>
+    </div>
+    <div class="challenge-identity-head">
+      <h2 id="challengeIdentityTitle">Lv.2 참여코드(비활성)</h2>
+      <span class="challenge-identity-tag" id="challengeIdentityTag">승급 대기</span>
+    </div>
+    <div class="challenge-identity-row">
+      <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
+      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>번호 복사</button>
+    </div>
+    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
+    <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <div id="beaguLv3InterestProfile" hidden data-lv3-core-enabled="false" data-html2canvas-ignore="true" data-referral-secret></div>
+  </section>
   <!-- #certificate 내부만 인증 이미지로 저장. 개인 정보는 밖에 둡니다. -->
   <section class="certificate" id="certificate" data-level="1" aria-label="2026 배구지수 참여 인증서">
     <div id="certificateLevelBanner" class="certificate-level-banner" role="status" aria-live="polite">Lv.1 챌린지 달성</div>
@@ -353,39 +389,7 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
     <ul id="togetherBenefitsList"><li>확장 학교 상세자료 열람</li><li>최신 조사자료 열람</li><li>행정동 공동주택 평균 공시가격 열람</li><li>좋아요 누르기</li></ul>
     <a class="together-level-guide" href="levels.html">레벨별 안내 →</a>
   </section>
-  <details id="togetherIdentityDetails" class="challenge-account-details" data-html2canvas-ignore="true">
-    <summary><span>나의 인증정보 관리</span><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></summary>
-    
-  <section id="challengeLoginCodePanel" class="challenge-identity challenge-code-card is-lv2" hidden data-html2canvas-ignore="true" data-referral-secret aria-labelledby="challengeLoginCodeTitle">
-    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
-    <div class="challenge-vip-crown"><div class="challenge-vip-emblem" aria-hidden="true">🏅</div><div class="challenge-vip-wordmark"><span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span><strong>VIP LEVEL 2</strong></div><span class="challenge-vip-star" aria-hidden="true">✦</span></div>
-    <div class="challenge-identity-head"><h2 id="challengeLoginCodeTitle">나의 Lv.2 참여코드</h2><span class="challenge-identity-tag">✓ Lv.2 인증 완료</span></div>
-    <div class="challenge-identity-row"><strong class="challenge-identity-value" id="challengeLoginCode" aria-live="polite"></strong></div>
-    <p id="challengeLoginCodeUnavailable" class="challenge-identity-feedback" hidden>이전에 입력한 코드는 확인할 수 없습니다. 필요할 때 로그아웃 후 참여코드로 인증하면 표시됩니다.</p>
-  </section>
-  <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
-    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
-    <div class="challenge-vip-crown" id="challengeVipMedal" hidden aria-label="Lv.2 인증 완료 VIP 회원">
-      <div class="challenge-vip-emblem" aria-hidden="true">🏅</div>
-      <div class="challenge-vip-wordmark">
-        <span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span>
-        <strong>VIP LEVEL 2</strong>
-      </div>
-      <span class="challenge-vip-star" aria-hidden="true">✦</span>
-    </div>
-    <div class="challenge-identity-head">
-      <h2 id="challengeIdentityTitle">Lv.2 참여코드(비활성)</h2>
-      <span class="challenge-identity-tag" id="challengeIdentityTag">승급 대기</span>
-    </div>
-    <div class="challenge-identity-row">
-      <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
-      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>번호 복사</button>
-    </div>
-    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
-    <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
-  </section>
 
-  </details>
   </div>
 
 <a class="light-touch-opinion light-touch-youtube" href="https://www.youtube.com/@CaribeManatee" target="_blank" rel="noopener noreferrer" aria-label="카리브해매너티 YouTube 채널 (새 탭)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></a>
@@ -402,9 +406,10 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
-<script src="js/challenge.js?v=12603-r7"></script>
+<script src="js/challenge.js?v=dev0757-member-copy1"></script>
 <script src="js/challenge-referral-v1.js?v=12603-r4"></script>
 <script src="js/challenge-access-v1.js?v=auth20261208recovery"></script>
+<script type="module" src="js/lv3-challenge-bootstrap-v1.mjs"></script>
 </body>
 </html>
 

@@ -82,7 +82,7 @@ const start=html.indexOf('<section class="certificate"');
 const end=html.indexOf('<section class="together-save"',start);
 assert.ok(start>0&&end>start);
 const publicCertificate=html.slice(start,end);
-for(const forbidden of ['id="identityCode"','id="challengeReferralLink"','id="challengeIdentityPanel"','id="challengeReferralPanel"','id="challengeLoginCode"'])
+for(const forbidden of ['id="identityCode"','id="challengeReferralLink"','id="challengeIdentityPanel"','id="challengeReferralPanel"','id="challengeLoginCode"','id="beaguLv3InterestProfile"','id="togetherIdentityDetails"'])
  assert.ok(!publicCertificate.includes(forbidden),'Private value inside screenshot: '+forbidden);
 assert.ok(publicCertificate.includes('id="participantNo"'));
 assert.ok(publicCertificate.includes('data-beagu-xp'));
@@ -98,7 +98,7 @@ assert.match(ref, /copyIdentityCode\.hidden = account3\|\|!upgraded/);
 assert.match(html, /id="copyIdentityCode"[^>]*disabled hidden/);
 assert.match(capture, /dataset\.referralState !== 'earned'/);
 assert.ok(publicCertificate.includes('id="certificateThanks"'));
-const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','class="together-benefits"','id="togetherIdentityDetails"','id="challengeIdentityPanel"','beagu-common-notice-title'];
+const order=['id="challengeProtected"','id="togetherIdentityDetails"','id="challengeLoginCodePanel"','id="challengeIdentityPanel"','id="beaguLv3InterestProfile"','id="certificate"','id="capture"','id="challengeReferralPanel"','class="together-benefits"','beagu-common-notice-title'];
 let previous=-1;for(const key of order){const i=html.indexOf(key);assert.ok(i>previous,'Challenge layout order violated: '+key);previous=i;}
 assert.match(capture,/html2canvas\(root,\s*\{/);
 assert.match(capture,/root\.querySelector\('#identityCode,#challengeReferralLink/);
@@ -124,4 +124,7 @@ assert.match(ref,/referralCount\.textContent = countKnown \? count\.toLocaleStri
 assert.match(read('styles/challenge-premium-grid-v1.css'),/grid-template-columns:minmax\(0,2fr\) minmax\(0,1fr\)/);
 assert.doesNotMatch(ref,/유효한 추천 1건이 확인되면 \(비활성\)이 사라지고/);
 assert.match(html,/BAEGU INDEX · VERIFIED MEMBER/);
-assert.ok(html.indexOf('id="challengeIdentityPanel"')>html.indexOf('id="challengeReferralPanel"'));
+assert.ok(html.indexOf('id="challengeIdentityPanel"')<html.indexOf('id="certificate"'));
+assert.match(html, /<div id="beaguLv3InterestProfile" hidden data-html2canvas-ignore="true" data-referral-secret>/);
+assert.match(html, /<section id="togetherIdentityDetails"[^>]*data-html2canvas-ignore="true"/);
+assert.doesNotMatch(html, /<details id="togetherIdentityDetails"/);
