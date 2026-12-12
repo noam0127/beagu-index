@@ -25,6 +25,15 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // Mixed home feed: undo only the exact two reviewed presentation references.
+ // Missing, duplicated or changed asset keys must still fail the preservation contract.
+ if(h.includes('beagu-mixed-home-feed-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-mixed-home-feed-v1.css?v=20261213-r2">','<script defer src="js/beagu-mixed-home-feed-v1.js?v=20261213-r2"></script>']){
+   assert.equal(h.split('\n'+tag).length,2,'one exact mixed home feed asset');
+   h=h.replace('\n'+tag,'');
+  }
+  assert.ok(!h.includes('beagu-mixed-home-feed-v1'),'no unreviewed mixed feed asset');
+ }
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
