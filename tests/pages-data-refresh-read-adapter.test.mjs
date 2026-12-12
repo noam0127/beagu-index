@@ -51,3 +51,21 @@ for(const [name,edit] of [
  ['used provider deployment',f=>f.routes.set('/deployments?sha='+head+'&environment=github-pages&per_page=100',[{id:1}])]
 ])test(name,async()=>{const f=fixture();edit(f);await assert.rejects(()=>createDataRefreshReadAdapter(f.options).gather(f.input));});
 test('source pins must include every dependency; exact log host policy required',()=>{const f=fixture();assert.throws(()=>createDataRefreshReadAdapter({...f.options,sourcePins:{}}));assert.throws(()=>createDataRefreshReadAdapter({...f.options,logHosts:[]}));});
+
+const install='e'.repeat(40);
+function bridgeFixture(){
+ const f=fixture();
+ f.options.installBridgePin=install;
+ f.input.signed.sha=install;
+ f.routes.set('/commits/'+install,{sha:install,parents:[{sha:head}],files:[{filename:workflow,status:'modified',sha:'f'.repeat(40)}]});
+ f.routes.set('/contents/'+data+'?ref='+install,{type:'file',path:data,sha:blob});
+ f.routes.set('/git/ref/heads/main',{object:{type:'commit',sha:install}});
+ f.routes.set('/actions/runs/'+run,{...common,id:run,path:workflow,head_sha:install,status:'in_progress'});
+ f.routes.set('/pages/deployments/'+install,{status:''});
+ f.routes.set('/deployments?sha='+install+'&environment=github-pages&per_page=100',[]);
+ return f;
+}
+test('server pinned fresh installation HEAD and actual generator commit are distinct',async()=>{const f=bridgeFixture(),r=await createDataRefreshReadAdapter(f.options).gather(f.input);assert.equal(r.controller,install);assert.equal(r.generator_commit,head);assert.equal(r.new_blob,blob);});
+for(const [name,edit] of [
+ ['no server pin',f=>delete f.options.installBridgePin],['wrong server pin',f=>f.options.installBridgePin=previous],['merge',f=>f.routes.get('/commits/'+install).parents.push({sha:previous})],['bridge directory modification',f=>f.routes.get('/commits/'+install).files.push({filename:data})],['bridge directory rename',f=>f.routes.get('/commits/'+install).files.push({filename:'other',previous_filename:data})],['bridge blob mismatch',f=>f.routes.get('/contents/'+data+'?ref='+install).sha=old],['incomplete bridge',f=>f.linked='/commits/'+install],['incomplete generator diff',f=>f.linked='/commits/'+head]
+])test('server bridge rejects '+name,async()=>{const f=bridgeFixture();edit(f);await assert.rejects(()=>createDataRefreshReadAdapter(f.options).gather(f.input));});

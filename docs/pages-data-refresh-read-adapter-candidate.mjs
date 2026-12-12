@@ -18,10 +18,11 @@ async function bounded(r,limit){
  finally{await reader.cancel().catch(()=>{});}return Buffer.concat(chunks,n);
 }
 function decode(b){return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));}
-export function createDataRefreshReadAdapter({token,sourcePins,logHosts,fetcher=globalThis.fetch,nonce=randomUUID}={}){
+export function createDataRefreshReadAdapter({token,sourcePins,logHosts,installBridgePin,fetcher=globalThis.fetch,nonce=randomUUID}={}){
  need(typeof token==='string'&&token.length>0&&token.trim()===token&&!/[\r\n]/.test(token),'server_credential_required');
  need(sourcePins&&Object.keys(sourcePins).length===generatorPaths.length&&generatorPaths.every(p=>sha.test(sourcePins[p]||'')),'trusted_source_pins_required');
  need(Array.isArray(logHosts)&&logHosts.length>0&&logHosts.every(h=>typeof h==='string'&&/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(h)),'trusted_log_hosts_required');
+ need(installBridgePin===undefined||sha.test(installBridgePin||''),'invalid_install_bridge_pin');
  const pins=Object.freeze({...sourcePins}),hosts=new Set(logHosts);
  const opts=()=>({method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'beagu-data-refresh-read-v1'};
@@ -58,7 +59,18 @@ export function createDataRefreshReadAdapter({token,sourcePins,logHosts,fetcher=
    gh('/pages'),gh('/pages/deployments/'+head),gh('/deployments?sha='+head+'&environment=github-pages&per_page=100'),
    gh('/actions/workflows/refresh-public-compare-directory.yml/runs?event=schedule&head_sha='+previous+'&per_page=100')
   ]);
-  need(!c.link&&c.body?.sha===head&&c.body?.files?.length===1&&c.body.files[0].filename===data,'refresh_commit_incomplete');
+  need(!c.link&&c.body?.sha===head&&Array.isArray(c.body.files),'refresh_commit_incomplete');
+  let dataCommit=c,bridge;
+  const direct=c.body.files.length===1&&c.body.files[0].filename===data;
+  if(!direct){
+   need(installBridgePin===head&&c.body.parents?.length===1&&sha.test(c.body.parents[0].sha||'')&&c.body.files.length>0&&c.body.files.every(f=>f.filename!==data&&f.previous_filename!==data),'refresh_install_bridge_unapproved');
+   dataCommit=await gh('/commits/'+c.body.parents[0].sha);
+   need(!dataCommit.link&&dataCommit.body?.sha===c.body.parents[0].sha&&dataCommit.body?.files?.length===1&&dataCommit.body.files[0].filename===data,'refresh_bridge_data_commit_incomplete');
+   const b=await gh('/contents/'+data+'?ref='+head,25_000_000);
+   need(b.body?.type==='file'&&b.body.path===data&&b.body.sha===dataCommit.body.files[0].sha,'refresh_bridge_blob_changed');
+   bridge={approvedExact:true,complete:true,pin:installBridgePin,commit:c.body,blob:b.body.sha};
+  }
+  const dataHead=dataCommit.body.sha;
   need(base.body?.sha===previous&&sha.test(base.body?.tree?.sha||''),'generator_tree_unverified');
   const t=await gh('/git/trees/'+base.body.tree.sha+'?recursive=1',12_000_000);
   need(t.body?.sha===base.body.tree.sha&&t.body.truncated===false&&Array.isArray(t.body.tree)&&generatorPaths.every(p=>{const rows=t.body.tree.filter(x=>x.path===p);return rows.length===1&&rows[0].type==='blob'&&rows[0].mode==='100644'&&rows[0].sha===pins[p];}),'generator_source_untrusted');
@@ -75,13 +87,13 @@ export function createDataRefreshReadAdapter({token,sourcePins,logHosts,fetcher=
    const j=js[0],raw=await log(j.id);
    // A completed unchanged generator may coexist. It is not a publication.
    if(/(?:^|\n)[0-9TZ:.+-]+Z\s+Directory unchanged\s*(?:\r?\n|$)/.test(raw)&&!raw.includes('HEAD -> main'))continue;
-   pushMatches(raw,previous,head);
+   pushMatches(raw,previous,dataHead);
    matches.push({trustedWorkflowSource:true,run:g,job:j,log:raw});
   }
   need(matches.length===1,'generator_push_not_unique');
   const oldPublic=[await readPublic(),await readPublic()];
-  const evidence={signed,state,activeJobs,lastPublication,commit:c.body,commitComplete:true,generator:matches[0],oldPublic,
-   provider:{mainSha:main.body.object.sha,commitSha:c.body.sha,blob:c.body.files[0].sha,run:wr.body,pagesAccess:access.http,pagesStatusHttp:pages.http,pagesStatus:pages.body.status,genericHttp:deploys.http,genericComplete:true,generic:[]}};
+  const evidence={signed,state,activeJobs,lastPublication,commit:dataCommit.body,commitComplete:true,bridge,generator:matches[0],oldPublic,
+   provider:{mainSha:main.body.object.sha,commitSha:c.body.sha,blob:dataCommit.body.files[0].sha,run:wr.body,pagesAccess:access.http,pagesStatusHttp:pages.http,pagesStatus:pages.body.status,genericHttp:deploys.http,genericComplete:true,generic:[]}};
   // Only the reduced decision leaves this adapter, not raw logs/URLs/credentials.
   return decideDataRefresh(evidence);
  }
