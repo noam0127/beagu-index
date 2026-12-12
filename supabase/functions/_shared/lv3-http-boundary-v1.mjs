@@ -68,9 +68,11 @@ function project(action,data){
  if(!data.lv3&&data.profile!==null)return null;
  return {body:{eligible:true,lv3:data.lv3,needs_review:data.needs_review===true,revision:data.revision,catalog_version:data.catalog_version,consent_version:data.consent_version,profile,selection_method:data.lv3?data.selection_method:null}};
 }
-export function createLv3HttpHandler({rpc,enabled=()=>false,resolveOffer,hash=sha256,decoderFactory=()=>new TextDecoder('utf-8',{fatal:true}),respond=(body,status,headers)=>new Response(body===null?null:JSON.stringify(body),{status,headers}),maxInFlight=16}){
- if(typeof rpc!=='function'||!Number.isInteger(maxInFlight)||maxInFlight<1||maxInFlight>64)throw new TypeError('INVALID_CONFIGURATION');
+export function createLv3HttpHandler({rpc,enabled=()=>false,erasureEnabled=()=>false,resolveOffer,hash=sha256,decoderFactory=()=>new TextDecoder('utf-8',{fatal:true}),respond=(body,status,headers)=>new Response(body===null?null:JSON.stringify(body),{status,headers}),maxInFlight=16}){
+ if(typeof rpc!=='function'||typeof enabled!=='function'||typeof erasureEnabled!=='function'||!Number.isInteger(maxInFlight)||maxInFlight<1||maxInFlight>64)throw new TypeError('INVALID_CONFIGURATION');
  const occupied=new Set();let active=0;
+ // Separate collection and deletion controls. Default off for both.
+ const allowed=action=>enabled()===true||(action==='withdraw'&&erasureEnabled()===true);
  return async function handle(req){
   const origin=req.headers.get('origin')||'';
   const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
@@ -80,7 +82,7 @@ export function createLv3HttpHandler({rpc,enabled=()=>false,resolveOffer,hash=sh
   if(origin&&!ORIGINS.includes(origin))return fail('ORIGIN_NOT_ALLOWED',403);
   if(req.method==='OPTIONS')return send(null,204);
   if(req.method!=='POST')return fail('METHOD_NOT_ALLOWED',405);
-  if(enabled()!==true)return fail('LV3_NOT_READY',503);
+  if(enabled()!==true&&erasureEnabled()!==true)return fail('LV3_NOT_READY',503);
   const token=(req.headers.get('x-beagu-session')||'').trim();
   if(!DIGEST.test(token))return fail('AUTH_REQUIRED',401);
   if(active>=maxInFlight)return fail('LV3_BUSY',503);
@@ -99,6 +101,7 @@ export function createLv3HttpHandler({rpc,enabled=()=>false,resolveOffer,hash=sh
    const simple=['observe','visit_status','status','catalog','withdraw'];
    if(!simple.includes(action)&&action!=='save')return fail('INVALID_REQUEST',400);
    if(!exact(body,action==='save'?['action','revision','input']:['action']))return fail('INVALID_REQUEST',400);
+   if(!allowed(action))return fail('LV3_NOT_READY',503);
    let name,args;
    if(action==='observe'||action==='visit_status'){
     name='beagu_lv3_visit_gate_v1';args={p_session_hash:key,p_action:action==='observe'?'observe':'status'};
@@ -120,6 +123,10 @@ export function createLv3HttpHandler({rpc,enabled=()=>false,resolveOffer,hash=sh
     }
    }
    if(req.signal?.aborted)return fail('INVALID_REQUEST',400);
+   // Recheck policy after all asynchronous preparation; paused collection cannot
+   // enter RPC through a request admitted while enabled. An already committed
+   // transaction is not undone by toggling policy.
+   if(!allowed(action))return fail('LV3_NOT_READY',503);
    const {data,error}=await rpc(name,args);
    if(error)return fail('LV3_UNAVAILABLE',503);
    const result=project(action,data);
