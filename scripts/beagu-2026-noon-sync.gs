@@ -143,11 +143,10 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
       runStage(1,()=>{
         const result=refreshBeagu2026QuestionResults(snapshot);
         if(Number.isSafeInteger(result?.basicReviewRows))report.basic_review_rows=result.basicReviewRows;
-        // A successful private ingest does not prove public publication.
-        if(result?.publicationStatus&&!["PUBLISHED","UNCHANGED","ACKNOWLEDGED_UNCHANGED"].includes(result.publicationStatus)){
-          throw Error(result.publicationStatus==="AUTO_DISABLED"?"OPEN_COURT 설정 필요":
-            /^HTTP_\d{3}$/.test(result.publicationStatus)?"OPEN_COURT HTTP "+result.publicationStatus.slice(5):
-            "OPEN_COURT partial sync "+result.publicationStatus);
+        // The existing four-stage heartbeat reports private question storage only.
+        // Publication has its own allowlisted status log; never infer it from this stage.
+        if(!["STORED","ACKNOWLEDGED_UNCHANGED"].includes(result?.privateStatus)){
+          throw Error("QUESTION_RESULTS partial sync missing private ACK");
         }
       });
       runStage(2,()=>{
@@ -959,17 +958,20 @@ function refreshBeagu2026QuestionResults(snapshot) {
     beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,!snapshot);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
-    // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
-    // A legacy approval/storage failure must not suppress this new route.
+    // Reuse the private-first ordering from #615, without its publication policy.
+    // A failed private ingest must not reach the optional publication path.
+    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
+    if(typeof sent!=='boolean')throw Error('QUESTION_RESULTS partial sync invalid private ACK');
+    const privateStatus=sent?'STORED':'ACKNOWLEDGED_UNCHANGED';
+    Logger.log('BEAGU26_QUESTION_PRIVATE_ACK '+privateStatus);
     let publicationStatus=null;
     if(snapshot){
       try{publicationStatus=beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}
       catch(_){publicationStatus='SOURCE_FAILED';Logger.log('OPEN_COURT_SOURCE_FAILED');}
       Logger.log('OPEN_COURT_PUBLICATION '+publicationStatus);
     }
-    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
-    return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size,publicationStatus};
+    return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size,privateStatus,publicationStatus};
   } finally {if(lock)lock.releaseLock();}
 }
 
