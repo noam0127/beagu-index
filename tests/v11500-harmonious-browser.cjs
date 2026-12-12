@@ -486,8 +486,10 @@ const server=http.createServer((req,res)=>{
    const guided=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.24.00')>=0;
    if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.11')>=0){
     const geometry=await page.locator('.beagu-report-sticky-group').evaluate(el=>({position:getComputedStyle(el).position,display:getComputedStyle(el).display,hero:el.firstElementChild.id,nav:el.lastElementChild.id}));
-    strictAssert.equal(geometry.hero,'reportSchoolBasics');strictAssert.equal(geometry.nav,'reportDetailJumps');strictAssert.equal(geometry.display,width<=768?'block':'contents');
-    if(width<=768)strictAssert.equal(geometry.position,'sticky');
+    strictAssert.equal(geometry.hero,'reportSchoolBasics');strictAssert.equal(geometry.nav,'reportDetailJumps');
+    const expanded=await page.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded';
+    strictAssert.equal(geometry.display,expanded?'contents':width<=768?'block':'contents');
+    if(width<=768)strictAssert.equal(geometry.position,expanded?'static':'sticky');
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
    const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(flowing&&await page.locator('#reportSimilarSchools').count()&&!await page.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedJumps.push('#reportSimilarSchools');
@@ -560,11 +562,19 @@ const server=http.createServer((req,res)=>{
     const addressAtBottom=address.parentElement===hero&&hero.lastElementChild===address;
     // Both viewports now render one visual wrapper around the independent fact hosts.
     const mobileOrder=getComputedStyle(united).display==='block'&&u.width>0&&u.height>0&&u.top<=f.top+1&&u.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+    if(hero.dataset.cardLayout==='expanded'){
+     const inside=hero.contains(basic)&&hero.contains(united)&&a.width>0&&u.width>0&&a.left>=h.left-1&&a.right<=h.right+1&&u.left>=h.left-1&&u.right<=h.right+1;
+     const order=innerWidth>=900?a.right<=u.left+2:a.bottom<=u.top+2;
+     return shared&&addressAtBottom&&inside&&order&&f.bottom<=r.top+1;
+    }
     return shared&&addressAtBottom&&(innerWidth>=1100
      ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.width>0&&u.top>=Math.max(h.bottom,a.bottom)-2
      :mobileOrder);
    }),'desktop identity and historical average equal columns, unified protected facts, address last');
-   if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
+   if(width<=768&&await page.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded'){
+    const sticky=await page.evaluate(async()=>{const nav=document.getElementById('reportDetailJumps'),hero=document.getElementById('reportSchoolBasics'),parent=document.getElementById('mainContent'),pad=document.createElement('div');pad.style.height='1500px';parent.append(pad);const old=scrollY,behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{const before=nav.getBoundingClientRect().top+scrollY;window.scrollTo(0,before+140);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {position:getComputedStyle(nav).position,top:nav.getBoundingClientRect().top,hero:hero.getBoundingClientRect().top,scroll:scrollY,before};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
+    strictAssert.ok(sticky.position==='sticky'&&sticky.scroll>=sticky.before+100&&Math.abs(sticky.top)<=2,'only the mobile navigation stays sticky '+JSON.stringify(sticky));
+   }else if(width<=768&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.20.12')>=0){
     const sticky=await page.evaluate(async()=>{const g=document.querySelector('.beagu-report-sticky-group'),parent=g.parentElement;const pad=document.createElement('div');pad.style.height='1500px';pad.setAttribute('aria-hidden','true');parent.append(pad);const before=g.getBoundingClientRect().top+scrollY;const old=scrollY;const behavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';try{window.scrollTo(0,before+120);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const box=g.getBoundingClientRect(),hero=g.firstElementChild.getBoundingClientRect(),tabs=g.lastElementChild.getBoundingClientRect();return {top:box.top,scroll:scrollY,before,hero:hero.top,tabs:tabs.top,heroBottom:hero.bottom};}finally{window.scrollTo(0,old);pad.remove();document.documentElement.style.scrollBehavior=behavior;}});
     strictAssert.ok(sticky.scroll>=sticky.before+90&&Math.abs(sticky.top)<=2&&Math.abs(sticky.hero-sticky.top)<=2&&sticky.tabs>=sticky.heroBottom-1,'mobile report actual scroll pins combined header to viewport top '+JSON.stringify(sticky));
    }
@@ -693,6 +703,7 @@ const server=http.createServer((req,res)=>{
       beforeFacts:(()=>{const hero=document.getElementById('reportSchoolBasics'),facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),group=facts.parentElement,a=el.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=group.getBoundingClientRect();
        const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
        const mobileOrder=getComputedStyle(group).display==='block'&&b.width>0&&b.height>0&&b.top<=f.top+1&&b.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
+       if(hero.dataset.cardLayout==='expanded')return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&hero.contains(el)&&hero.contains(group)&&a.width>0&&b.width>0&&a.left>=h.left-1&&a.right<=h.right+1&&b.left>=h.left-1&&b.right<=h.right+1&&(innerWidth>=900?a.right<=b.left+2:a.bottom<=b.top+2)&&f.bottom<=r.top+1;
        return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&(innerWidth>=1100
         ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
         :mobileOrder);})(),
@@ -721,6 +732,14 @@ const server=http.createServer((req,res)=>{
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
+     if(await p.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded'){
+      strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),tier===2,'new graph retains the Lv2 gate');
+      strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),false,'expanded overview stays out of history');
+      const dock=p.locator('#reportActionDock');
+      strictAssert.equal(await dock.isVisible(),true,'selected authenticated school action dock');
+      strictAssert.equal(await dock.locator('a,button').count(),6,'six real dock controls');
+      strictAssert.ok(await dock.locator('a,button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44)),'full report dock target size');
+     }
      strictAssert.equal(await facilities.isVisible(),false,'facilities only belong to basics');
      const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
      strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
@@ -839,4 +858,6 @@ const server=http.createServer((req,res)=>{
  // Reuse the browser toolchain already installed by the existing workflow.
  if(fs.existsSync(path.join(root,'tests/rotary-picker-browser-v1.mjs')))
   require('node:child_process').execFileSync(process.execPath,['tests/rotary-picker-browser-v1.mjs'],{cwd:root,stdio:'inherit',timeout:180000});
+ if(fs.existsSync(path.join(root,'tests/card-action-dock-browser-v1.cjs')))
+  require('node:child_process').execFileSync(process.execPath,['tests/card-action-dock-browser-v1.cjs'],{cwd:root,stdio:'inherit',timeout:180000});
 }).catch(e=>{console.error(e);process.exitCode=1});
