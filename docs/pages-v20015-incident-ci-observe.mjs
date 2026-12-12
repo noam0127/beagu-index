@@ -35,11 +35,19 @@ async function provider(){
  need(main?.object?.type==='commit'&&main.object.sha===controller,'main_changed');
  need(access?.cname==='baeguindex.com'&&access.build_type==='workflow','pages_site_changed');
  need(wr?.id===run&&wr.head_sha===controller&&wr.head_branch==='main'&&wr.event==='workflow_dispatch'&&wr.path===workflow&&wr.run_attempt===1&&wr.status==='completed'&&wr.conclusion==='failure'&&wr.repository?.full_name===repo&&wr.head_repository?.full_name===repo,'failed_run_identity_changed');
- need(pages?.status===''&&unique(ds)&&ds.length===1,'provider_not_blank_or_ambiguous');
- const d=ds[0];need(d.sha===controller&&d.environment==='github-pages'&&d.task==='deploy','deployment_identity_changed');
- const s=await gh('/deployments/'+d.id+'/statuses?per_page=100');
- need(unique(s)&&s.length>0&&s[0].state==='failure'&&s.filter(x=>x.state==='failure').length===1&&s.every(x=>['queued','pending','waiting','in_progress','failure'].includes(x.state)&&owned(x.log_url)&&owned(x.target_url)),'deployment_status_not_exact_terminal_failure');
- return {controller,run,pagesHttp:200,pagesStatus:pages.status,deployment:d.id,statusIds:s.map(x=>x.id),statusStates:s.map(x=>x.state)};
+ // Report bounded provider facts even if ambiguous; NEVER convert ambiguity to proof.
+ need(typeof pages?.status==='string'&&unique(ds)&&ds.length<=10,'provider_listing_unverified');
+ const allowedStates=new Set(['queued','pending','waiting','in_progress','failure','success','error','inactive','cancelled']);
+ const runOf=v=>{try{const u=new URL(v),m=u.pathname.match(/^\/noam0127\/beagu-index\/actions\/runs\/([1-9][0-9]*)(?:\/job\/[1-9][0-9]*)?$/);return u.origin==='https://github.com'&&!u.username&&!u.password&&!u.search&&!u.hash&&m?m[1]:null;}catch{return null;}};
+ const generic=await Promise.all(ds.map(async d=>{
+  need(d.sha===controller&&d.environment==='github-pages'&&d.task==='deploy','deployment_identity_changed');
+  const st=await gh('/deployments/'+d.id+'/statuses?per_page=100');
+  need(unique(st)&&st.length>0,'deployment_status_incomplete');
+  return {id:d.id,statusIds:st.map(x=>x.id),states:st.map(x=>allowedStates.has(x.state)?x.state:'unknown'),runs:[...new Set(st.flatMap(x=>[runOf(x.log_url),runOf(x.target_url)]))],exactFailedRun:st[0].state==='failure'&&st.filter(x=>x.state==='failure').length===1&&st.every(x=>['queued','pending','waiting','in_progress','failure'].includes(x.state)&&owned(x.log_url)&&owned(x.target_url))};
+ }));
+ const status=pages.status===''?'blank':['succeed','failure','building','built','queued','in_progress'].includes(pages.status)?pages.status:'other';
+ return {controller,run,pagesHttp:200,pagesStatus:status,genericCount:generic.length,generic,uniqueTerminalFailure:pages.status===''&&generic.length===1&&generic[0].exactFailedRun};
+
 }
 async function sourceAndRun(){
  const [p,w,d,j,a]=await Promise.all([gh('/contents/scripts/release-manager/pages-publish-verified.cjs?ref='+controller),gh('/contents/'+workflow+'?ref='+controller),gh('/contents/data/public-compare-school-directory-v1.json?ref='+controller),gh('/actions/runs/'+run+'/jobs?per_page=100'),gh('/actions/runs/'+run+'/artifacts?per_page=100')]);
@@ -55,13 +63,19 @@ async function sourceAndRun(){
 }
 const adapter=createReadAdapter({token,fetcher});
 const results={releaseJob,old,candidate,blob,run,job,artifact,observedAt:new Date().toISOString()};
-try{
- const [a,b,s]=await Promise.all([adapter.readPublicTwice(true,true),(async()=>{const first=await provider(),last=await provider();need(JSON.stringify(first)===JSON.stringify(last),'provider_changed');return [first,last];})(),sourceAndRun()]);
- results.publicReads=a;results.provider=b;results.sourceAndRun=s;
- const stable=a.length===2&&a.every(x=>x.http===200&&x.schema===1&&x.environment==='production'&&x.commit===old&&x.version==='v2.00.14'&&x.blob===blob&&Object.keys(hashes).every(k=>x.hashes[k]===a[0].hashes[k])&&x.hashes['release-info.json']!==hashes['release-info.json']&&x.hashes['index.html']!==hashes['index.html']);
- need(stable,'public_old_not_proven');
- results.outcome='old_public_bytes_and_failed_run_observed';
-}catch(e){results.outcome='incomplete_evidence_hold';results.reason=e instanceof Error&&/^[a-z_]+$/.test(e.message)?e.message:'read_failed';}
+const observed=await Promise.allSettled([adapter.readPublicTwice(true,true),(async()=>{const first=await provider(),last=await provider();return {reads:[first,last],stable:JSON.stringify(first)===JSON.stringify(last)};})(),sourceAndRun()]);
+const safeReason=e=>e instanceof Error&&/^[a-z_]+$/.test(e.message)?e.message:'read_failed';
+if(observed[0].status==='fulfilled'){
+ const a=observed[0].value;results.publicReads=a;
+ results.oldPublicConfirmed=a.length===2&&a.every(x=>x.http===200&&x.schema===1&&x.environment==='production'&&x.commit===old&&x.version==='v2.00.14'&&x.blob===blob&&Object.keys(hashes).every(k=>x.hashes[k]===a[0].hashes[k])&&x.hashes['release-info.json']!==hashes['release-info.json']&&x.hashes['index.html']!==hashes['index.html']);
+}else results.publicError=safeReason(observed[0].reason);
+if(observed[1].status==='fulfilled'){
+ results.provider=observed[1].value;
+ results.uniqueTerminalFailure=results.provider.stable&&results.provider.reads.every(p=>p.uniqueTerminalFailure);
+}else results.providerError=safeReason(observed[1].reason);
+if(observed[2].status==='fulfilled')results.sourceAndRun=observed[2].value;else results.sourceError=safeReason(observed[2].reason);
+results.outcome=results.oldPublicConfirmed&&results.uniqueTerminalFailure&&results.sourceAndRun?'old_public_bytes_and_failed_run_observed':'incomplete_evidence_hold';
+
 results.requests=reqs;
 console.log('V20015_INCIDENT_READ_ONLY '+JSON.stringify(results));
 // Only observations. A separate fresh DB/approval/reconciliation is required.
