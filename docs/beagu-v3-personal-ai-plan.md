@@ -252,3 +252,7 @@
 - 브랜치 전용 push workflow, read-only contents/exact SHA, Node 전체 v3 mjs 및 별도 Chromium. 테스트 도구 설치 이외 운영 서비스 연결 없음. 운영 릴리스에 workflow 포함 금지. 직전 a3f96035f73508b3466a8cada306bdaf45f33f20 공식5/6 성공, Clean 6 하위 성공, gate job150463552506 실제 stale candidate. #501 최신 DB v2.00.14 vs 공개 v2.00.13 불일치 보고. 신규 실제 결과는 로그로 확인. DRAFT/HOLD/NOT READY.
 
 - 첫 독립 push run 48927653578: 실제 Node 전체 42/42 파일 성공, 신규 통합 42 assertions, memory transport 60, research edition 19(crypto parity 포함). 모바일은 ubuntu-latest=26.04에서 Playwright 1.51.0 지원 불가로 설치 단계 실패. 24.04로 고정하고 실제 명부/연구의 다른 기준일을 테스트에서 순차 적용하도록 보완. 다음 exact 결과 확인 필요. 제품 코드 변경0.
+
+
+### 2026-12-12 DEV-0713 45차 — 베듀베이스 승인 자료 연결 (DRAFT/HOLD)
+공통 원장의 00_사용법 및 8개 탭 구조/헤더만 읽었다. 원장 행·원자료·개인정보를 코드나 AI로 복사하지 않는다. 별도 승인된 현재 판본 export adapter만 서버에 주입한다. 검증 상태와 AI 이용승인, 최소 레벨, 개인정보 분류를 별개로 강제한다. 8개 주제의 공개 문서 링크와 제한된 전국 단위 숫자만 허용(07 응답수 Lv2 및 표본 필수); 출처는 우선 검증 가능한 형식의 공공데이터포털/교육부 링크로 제한. 원장 자체에는 별도 AI 승인·권한 등 확정된 기계판독 열이 없으므로 자동 매핑/실자료 연결 금지. 승인된 export 계약, 출처별 URL 정책과 철회 원자성은 중앙 검수 담당과 확정해야 한다. 후보·보류·철회·미승인 제거, 충돌 시 무응답, 60초 read receipt/최대2000행/10결과 임시 상한, 응답 직전 판본 재조회·권한 재검증, no-store 기존 transport 사용. 승인 adapter 미설치, 기본 비활성. 물리기기/실서버/운영 통합/AI 비용 승인 별도. main/운영 DB/배포 금지.

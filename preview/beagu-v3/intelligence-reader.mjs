@@ -10,14 +10,16 @@ import {createReferenceIndex} from './education-reference-ledger.mjs';
 import {VERIFIED_LINKS} from './education-reference-seed.mjs';
 import {validSchoolEvidenceQuery,schoolApiRequest,projectSchoolEvidence} from './school-evidence.mjs';
 import {validAnnualQuery,readAnnualEvidence} from './school-annual-evidence.mjs';
+import {validBedubaseQuery,createBedubaseSnapshot} from './bedubase-approved.mjs';
 const ready=['guide','publicDirectory','publicResearch','researchDeep','educationReferences'];
-const known=[...ready,'publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
+const known=[...ready,'bedubaseApproved','publicIndex','schoolAnnual','schoolDetail2026','schoolBasicStats','schoolExtended','interestProfile','schoolTypes64','surveyAggregates','communityApproved'];
 const years=[2023,2024,2025,2026,'change'];
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const fail=code=>({ok:false,code});
 const queryText=q=>typeof q==='string'&&q.length<=80&&q.trim().length>0&&/^[가-힣A-Za-z0-9· .()-]+$/u.test(q);
 function validQuery(q,schoolReady){
  if(!q||!known.includes(q.source))return false;
+ if(q.source==='bedubaseApproved')return validBedubaseQuery(q);
  if(q.source==='schoolAnnual')return validAnnualQuery(q)||(!schoolReady&&exact(q,['source']));
  if(['schoolBasicStats','schoolExtended'].includes(q.source))return validSchoolEvidenceQuery(q)||(!schoolReady&&exact(q,['source']));
  if(q.source==='educationReferences')return exact(q,['source','topic'])&&['school-data','education-statistics','all'].includes(q.topic);
@@ -33,10 +35,11 @@ export function createPublicArtifactReader(fetcher){
  const base='https://baeguindex.com/preview/beagu-v3/index.html';
  return (kind,signal)=>readPublicJson(kind,(url,options)=>fetcher(new URL(url,base).href,options),signal);
 }
-export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
+export function createIntelligenceReader({authorize,verifyLevel3,readPublic,reserveQuota,referenceHistory=VERIFIED_LINKS,readReferences=null,readBedubase=null,readLevelApi=null,clock=Date.now,deadlineMs=5000,maxConcurrent=8}={}){
  if(![authorize,readPublic,reserveQuota,clock].every(f=>typeof f==='function')||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>64)throw Error('invalid reader configuration');
  if(readLevelApi!==null&&typeof readLevelApi!=='function')throw Error('invalid school reader');
- const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:readLevelApi===null?ready:[...ready,'schoolBasicStats','schoolExtended','schoolAnnual']});
+ if(readBedubase!==null&&typeof readBedubase!=='function')throw Error('invalid approved export reader');
+ const gate=createIntelligenceGate({authorize,verifyLevel3,clock,availableSources:[...ready,...(readLevelApi===null?[]:['schoolBasicStats','schoolExtended','schoolAnnual']),...(readBedubase===null?[]:['bedubaseApproved'])]});
  if(readReferences!==null&&typeof readReferences!=='function')throw Error('invalid reference reader');
  // Static seed is only an isolated preview fallback. A mounted server must
  // supply a strongly consistent authoritative snapshot on every request.
@@ -60,11 +63,15 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
      const begun=await gate.begin({mode,sources:queries.map(q=>q.source)},context,inner);
      if(!begun.ok)return begun;lease=begun.lease;
      const quota=await gate.reserve(lease,reserveQuota,inner);if(!quota.ok)return quota;
-     const out=[];let research=null,referenceSnapshot=null;
+     const out=[];let research=null,referenceSnapshot=null,bedubaseSnapshot=null;
      for(const q of queries){
       const before=await gate.recheck(lease,inner);if(!before.ok)return before;
       if(q.source==='guide'){
        const route=routes[q.key];out.push({source:'guide',title:route.title,href:route.href,scope:'existing_public_route'});
+      }else if(q.source==='bedubaseApproved'){
+       bedubaseSnapshot=createBedubaseSnapshot(await readBedubase(inner),clock());
+       const after=await gate.recheck(lease,inner);if(!after.ok)return after;
+       out.push(bedubaseSnapshot.find(q,Math.min(mode,2)));
       }else if(q.source==='educationReferences'){
        if(readReferences!==null){
         referenceSnapshot=await currentReferences(inner);
@@ -99,6 +106,10 @@ export function createIntelligenceReader({authorize,verifyLevel3,readPublic,rese
       const latest=await currentReferences(inner);
       // Fail closed on any revision or content change; no stale fallback.
       if(latest.revision!==referenceSnapshot.revision||latest.history!==referenceSnapshot.history)return fail('reference_changed');
+     }
+     if(bedubaseSnapshot){
+      const latest=createBedubaseSnapshot(await readBedubase(inner),clock());
+      if(latest.revision!==bedubaseSnapshot.revision||latest.fingerprint!==bedubaseSnapshot.fingerprint)return fail('reference_changed');
      }
      const final=await gate.recheck(lease,inner);if(!final.ok)return final;
      return {ok:true,mode,depth:begun.plan.depth,results:out};

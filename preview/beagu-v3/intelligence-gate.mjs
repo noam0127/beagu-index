@@ -5,7 +5,7 @@ export function createIntelligenceGate({authorize,verifyLevel3=async()=>null,clo
  const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
  const revision=n=>Number.isSafeInteger(n)&&n>=0;
  const fail=code=>({ok:false,code});
- const sourceLevels=Object.freeze({guide:0,publicDirectory:0,publicIndex:0,publicResearch:0,educationReferences:0,schoolAnnual:1,schoolDetail2026:1,schoolBasicStats:1,schoolExtended:2,researchDeep:2,interestProfile:3,schoolTypes64:3,surveyAggregates:3,communityApproved:3});
+ const sourceLevels=Object.freeze({guide:0,publicDirectory:0,publicIndex:0,publicResearch:0,educationReferences:0,bedubaseApproved:0,schoolAnnual:1,schoolDetail2026:1,schoolBasicStats:1,schoolExtended:2,researchDeep:2,interestProfile:3,schoolTypes64:3,surveyAggregates:3,communityApproved:3});
  const limits=Object.freeze([2,4,6,8]); // Provisional distinct-source planning limits, NOT API quotas.
  const depth=Object.freeze(['guide','explore','research','personalize']);
  const known=s=>typeof s==='string'&&Object.hasOwn(sourceLevels,s);

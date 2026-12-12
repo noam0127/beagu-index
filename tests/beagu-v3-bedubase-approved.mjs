@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {createBedubaseSnapshot,validBedubaseQuery} from '../preview/beagu-v3/bedubase-approved.mjs';
+import {createIntelligenceReader} from '../preview/beagu-v3/intelligence-reader.mjs';
+const now=Date.parse('2026-12-12T04:00:00Z');
+const q={source:'bedubaseApproved',room:'02',year:2026,metric:'school_count'};
+const row={id:'bd_'+'a'.repeat(32),room:'02',metric:'school_count',year:2026,basisOn:'2026-04-01',publishedOn:'2026-05-01',observedOn:'2026-12-11',sourceUrl:'https://www.data.go.kr/data/12345678/standard.do',edition:1,minimumLevel:1,status:'verified',aiApproved:true,privacy:'national_aggregate',value:42,unit:'schools',sampleSize:null};
+const raw=(rows=[row],revision=1,checkedAt=now)=>({rows,revision,checkedAt});
+let n=0;const check=(ok,label)=>{assert.ok(ok,label);n++};
+const find=(rows,mode=1,query=q)=>createBedubaseSnapshot(raw(rows),now).find(query,mode);
+check(validBedubaseQuery(q),'query');
+check(!validBedubaseQuery({...q,person:'x'}),'no person query');
+check(!validBedubaseQuery({...q,room:'05'}),'metric domain');
+check(find([row],0).items.length===0,'level locked');
+const result=find([row]);
+check(result.items[0].value===42&&result.items[0].basisOn===row.basisOn&&result.items[0].sourceUrl===row.sourceUrl&&result.items[0].sampleSize===null,'source, time, sample');
+check(!JSON.stringify(result).includes(row.id),'no internal identifiers');
+for(const status of ['candidate','held','withdrawn'])check(find([{...row,status}]).items.length===0,status);
+check(find([{...row,aiApproved:false}]).items.length===0,'approval required');
+check(find([{...row,value:0}]).items[0].value===0,'explicit zero');
+check(find([row,{...row,id:'bd_'+'b'.repeat(32),minimumLevel:2,value:43}]).state==='unavailable','cross-level conflicting facts');
+for(const bad of [{...row,raw:'private'},{...row,sourceUrl:'https://docs.google.com/private'},{...row,privacy:'school'},{...row,value:null},{...row,basisOn:'2025-04-01'},{...row,observedOn:'2027-01-01'}]){
+ assert.throws(()=>find([bad]));n++;
+}
+assert.throws(()=>find([row,row]));n++;
+assert.throws(()=>createBedubaseSnapshot(raw([row],1,now-60001),now));n++;
+const survey={...row,room:'07',metric:'survey_response_count',unit:'responses',minimumLevel:2,sampleSize:42};
+const sq={...q,room:'07',metric:'survey_response_count'};
+check(find([survey],1,sq).items.length===0,'survey level2');
+check(find([survey],2,sq).items[0].sampleSize===42,'sample required');
+assert.throws(()=>find([{...survey,sampleSize:null}],2,sq));n++;
+for(const room of ['01','02','03','04','05','06','07','08']){
+ const item={...row,room,metric:'reference',value:null,unit:null,privacy:'public_document'};
+ check(find([item],1,{...q,room,metric:'reference'}).items.length===1,'reference room '+room);
+}
+let reads=0,mode=1,revision=1,changed=false,revoked=false;
+const options={clock:()=>now,authorize:async()=>revoked?null:{subject:'fixture',level:mode,revision:0,expiresAt:now+100000},reserveQuota:async()=>true,readPublic:async()=>{throw Error('unexpected read')},readBedubase:async()=>{reads++;return raw(changed&&reads===2?[{...row,status:'withdrawn'}]:[row],revision)}};
+const req={mode:1,queries:[q]};
+const call=opts=>createIntelligenceReader(opts)(req,{},new AbortController().signal);
+check((await call(options)).results[0].items[0].value===42&&reads===2,'two authoritative reads');
+reads=0;changed=true;check((await call(options)).code==='reference_changed','same revision withdrawal in flight');
+reads=0;changed=false;
+check((await call({...options,readBedubase:async()=>{reads++;if(reads===2)revoked=true;return raw()}})).code==='authorization_changed','revocation before reply');
+revoked=false;check((await call({...options,readBedubase:null})).code==='source_unavailable','unconfigured source');
+check((await call({...options,readBedubase:async()=>{throw Error('offline')}})).code==='unavailable','no stale fallback');
+console.log('PASS '+n+' approved Bedubase checks');
