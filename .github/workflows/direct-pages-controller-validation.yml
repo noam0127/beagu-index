@@ -27,6 +27,7 @@ jobs:
           node --test tests/pages-general-claim-proof.test.cjs
           node --test tests/pages-general-stage-routing.test.cjs
           node --test tests/pages-general-read-adapter.test.mjs
+          node --test tests/pages-general-edge-preflight.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-read-adapter.test.mjs
           node --test tests/pages-data-refresh-db-reader.test.mjs

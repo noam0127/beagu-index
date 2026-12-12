@@ -2,6 +2,7 @@
 // No DB mutation, POST, dispatch, secret logging, or authorization decision here.
 // Caller supplies only an already-verified signed identity and server credential.
 import {createHash,randomUUID} from 'node:crypto';
+import {Buffer} from 'node:buffer';
 const repo='noam0127/beagu-index',origin='https://api.github.com',base='/repos/'+repo;
 const publicOrigin='https://baeguindex.com',workflow='.github/workflows/beagu-release-controller.yml';
 const manifestPath='scripts/release-manager/normal-release-manifest.json';
@@ -40,12 +41,14 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
   need(r.status===200,'public_read_failed');
   return bytes(r,path===blobPath?16_000_000:4_000_000);
  }
- async function readPublic(withHashes=false){
+ async function readPublic(withHashes=false,withBlob=false){
   const meta=await publicFile(paths[0]),m=parse(meta);
   need(m?.schema===1&&m.environment==='production'&&sha.test(m.commit||'')&&typeof m.version==='string','public_metadata_invalid');
   const observation={http:200,schema:m.schema,environment:m.environment,commit:m.commit,version:m.version};
+  if(withBlob&&!withHashes){const b=await publicFile(blobPath);observation.blob=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');}
   if(withHashes){
    const rest=await Promise.all(paths.slice(1).map(publicFile));
+   if(withBlob){const b=rest[2];observation.blob=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');}
    observation.hashes=Object.fromEntries([meta,...rest].map((b,i)=>[paths[i],createHash('sha256').update(b).digest('hex')]));
   }return observation;
  }
@@ -84,5 +87,5 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
   need(Array.isArray(j.steps)&&j.steps.filter(s=>s.name==='Publish tested release artifact with unique ID and verify public bytes'&&s.status==='completed'&&s.conclusion==='success').length===1,'publisher_step_not_success');
   return {name:j.name,status:j.status,conclusion:j.conclusion,run_id:j.run_id,head_sha:j.head_sha,run_attempt:j.run_attempt};
  }
- return {provider,publisher,readPublicTwice:async(withHashes=false)=>[await readPublic(withHashes),await readPublic(withHashes)]};
+ return {provider,publisher,readPublicTwice:async(withHashes=false,withBlob=false)=>[await readPublic(withHashes,withBlob),await readPublic(withHashes,withBlob)]};
 }
