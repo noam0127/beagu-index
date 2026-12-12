@@ -4,6 +4,7 @@
 import {readFileSync} from 'node:fs';
 import {createIncidentLiveReader} from './pages-data-refresh-incident-live-reader-candidate.mjs';
 import incident from './pages-data-refresh-incident-review-candidate.cjs';
+import {createEdgeArtifactReader} from './pages-general-edge-artifact-candidate.mjs';
 const {P}=incident;
 const restoredMain='11ab74d052a4c5b73212a98c400342c8e7d3a5a3';
 const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
@@ -41,3 +42,16 @@ try{
  const u=r.status===302?new URL(r.headers.get('location')):null;
  console.log('INCIDENT_ARTIFACT_HOST '+JSON.stringify({http:r.status,host:u?.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.hostname:null}));
 }catch{console.log('INCIDENT_ARTIFACT_HOST unavailable');}
+
+// Read-only proof of the exact original (failed, never published) artifact.
+// This exact host was observed by the existing 22:39:39Z CI GET/302.
+// It is a diagnostic allowlist only, not an installed production policy.
+try{
+ const lease={job_id:P.job,controller:P.controller,candidate:P.production,blob:P.newBlob,run_id:String(P.run),attempt:1};
+ const reader=createEdgeArtifactReader({token,downloadHosts:['productionresultssa4.blob.core.windows.net']});
+ const proof=await reader(lease,P.version,{id:P.artifact,digest:P.digest});
+ const expected={'release-info.json':'ff305f35d1021b46da48f79333ab7d0f082ecdd55a312a5ab180d51eda0186a7','index.html':'9e20bc5b3efd4ec585d19ac315584d589947beb2910a5aed96489d9d8073edad','levels.html':'63b333cf909d0411917bdf58625891e2848a4046661ee7482913e82ca698b3f0','data/public-compare-school-directory-v1.json':'225eb10444e768f6bffbc3bfa79503bec4e7d2a20ea170f391961afbd9b09a63'};
+ const match=Object.keys(expected).length===Object.keys(proof.hashes).length&&Object.entries(expected).every(([p,h])=>proof.hashes[p]===h);
+ if(!match)throw Error('archive_hashes_do_not_match_independent_read');
+ console.log('INCIDENT_EDGE_ARCHIVE_PROOF '+JSON.stringify({artifactId:proof.artifact_id,artifactDigest:proof.artifact_digest,blob:proof.blob,files:4,independentHashesMatch:true,publication:false}));
+}catch{console.log('INCIDENT_EDGE_ARCHIVE_PROOF unavailable_or_unverified');}
