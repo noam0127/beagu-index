@@ -334,6 +334,7 @@ function card(r,interactive=true){
  const heading=node('div','school-name');
  if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
  else heading.append(node('h2','region-feed-detail-name',r.name));
+ root.BeaguRegionHonor?.mountBadge(heading,r,data?.directory);
  heading.append(regionEngagement(r));
  a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
  // Public, reviewed descriptive observations only. The existing Lv.2 numeric
@@ -388,7 +389,7 @@ function renderSuggestions(){
  if(home)return;
  if(!input||!query.value.trim()||doc.activeElement!==query){closeSuggestions();return;}
  candidates=suggestions(rows,query.value);candidateIndex=-1;suggestionBox.replaceChildren();
- candidates.forEach((r,i)=>{const b=btn('region-query-option',r.name,()=>chooseSuggestion(r));b.id='beagu-region-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('pointerdown',e=>e.preventDefault());suggestionBox.append(b);});
+ candidates.forEach((r,i)=>{const b=btn('region-query-option',r.name,()=>chooseSuggestion(r));b.id='beagu-region-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;b.addEventListener('pointerdown',e=>e.preventDefault());root.BeaguRegionHonor?.mountPreview(b,r,data?.directory);suggestionBox.append(b);});
  suggestionBox.hidden=!candidates.length;query.setAttribute('aria-expanded',String(!!candidates.length));query.removeAttribute('aria-activedescendant');
 }
 function setFilters(){

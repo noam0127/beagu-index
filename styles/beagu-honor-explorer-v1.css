@@ -1,0 +1,35 @@
+/* DEV-0797 */
+#honor-explorer{display:grid;gap:12px}
+#honor-explorer h2,#honor-explorer h3,#honor-explorer h4,#honor-explorer p{margin:0}
+.hex-search{display:grid;gap:6px}
+.hex-search input{width:100%;min-width:0;min-height:46px;box-sizing:border-box;padding:12px;border:1px solid #94a3b8;border-radius:10px;font:inherit;background:transparent;color:inherit}
+.hex-results{display:grid;gap:3px;max-height:300px;overflow:auto}.hex-results:empty{display:none}
+.hex-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hex-button{font:inherit;color:inherit;background:transparent;border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.hex-button:disabled{opacity:.55;cursor:default}
+.hex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}
+.hex-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-width:0;overflow-wrap:anywhere}
+.hex-card[aria-pressed=true]{outline:2px solid #2563eb;outline-offset:-2px}
+.hex-icon{font-size:24px}.hex-card strong{font-size:1.15rem}
+.hex-card small,.hex-school small{font-size:.8rem;opacity:.8}
+.hex-detail{display:grid;gap:8px;border:1px solid #94a3b8;border-radius:12px;padding:12px;min-width:0}
+.hex-list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.hex-school{display:grid;gap:3px;padding:10px;border-radius:8px;min-height:44px;box-sizing:border-box;text-decoration:none;color:inherit;border-bottom:1px solid #94a3b855;overflow-wrap:anywhere}
+#honor-explorer a:focus-visible,#honor-explorer button:focus-visible,#honor-explorer input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media(max-width:420px){.hex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#honor-search-panel{position:relative;display:grid;gap:8px}
+#honor-search-panel h2{margin:0}
+#hex-results{position:absolute;z-index:10;inset-inline:12px;top:100%;background:var(--beagu-surface,#fff);color:var(--beagu-ink,#172033);border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 25px #0002;max-height:300px;overflow:auto}
+#hex-results:empty{display:none}
+.hex-suggestion{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;text-decoration:none;color:inherit;border-bottom:1px solid #e2e8f0;--accent:#245bbb;--tint:#eff5ff}
+.hex-suggestion[data-scope=office]{--accent:#176745;--tint:#e9f7ee}
+.hex-suggestion[data-scope=province]{--accent:#a72f3b;--tint:#fff0f1}
+.hex-suggestion[data-scope=national]{--accent:#7945c2;--tint:#f4edff}
+.hex-suggestion .unified-suggestion-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.hex-suggestion .unified-suggestion-name small{display:block;font-size:11px;font-weight:400}
+.hex-suggestion .unified-suggestion-type{flex:none;color:var(--accent);background:var(--tint);font-size:11px;border-radius:6px;padding:3px 6px}
+.hex-suggestion:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+
+/* DEV-0799 revision 2: use original school award art at the same scale. */
+.hex-icon{display:inline-flex;align-items:center;justify-content:center;min-height:38px}.hex-icon .beagu-honor-medal,.hex-icon .beagu-game-medal{pointer-events:none}.hex-icon .beagu-honor-medal svg{width:32px;height:38px}.hex-icon .beagu-game-medal svg{width:32px;height:25px}.hex-scope-summary:empty{display:none}.hex-scope-summary .region-honor-row{border:1px solid #cbd5e1;border-radius:10px}

@@ -1,0 +1,7 @@
+# DEV-0799 네 개의 명예 상자
+Follow-up to #797/#798 and #777/#782. Independent draft based on exact #782 7f16abf45bbfed06275f229aa79e28bc486fdc62. Integrates #798 explorer; original #798 must not be separately duplicated. No production changes.
+- Order: live search above school, province, office, national boxes. All five tiers counts and random up to ten entities; national has one entity. School trophies remain official TOP10. No collective game trophy or points.
+- Two existing school glyphs for province/office, three for national; same glyph on basic/detail/suggestions. National unique domestic schools only; prior provisional 0/20/40/60/80% cutoffs extended. No incomplete=zero. Changwon canonical grouping.
+- Compact realtime search matching current UI patterns and keyboard; hall and home disambiguate duplicate names by exact school ID, with direct school route for ambiguous home rows. Public data only. No new API, storage or DB. Preserve #782 routes and cards.
+- Browser/official CI/latest baseline and exact cache-contract review pending; not READY.
+- 2026-12-13: existing official validation base (same as #782) used for the draft only, no production merge. Combined 390/1280 browser regression connected to the existing runner; new 17 official province names/keyboard/visible loading and failure state checks. Final release metadata remains inherited, central exact candidate and approval required.

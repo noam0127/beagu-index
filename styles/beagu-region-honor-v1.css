@@ -1,0 +1,31 @@
+/* DEV-0777 — scoped regional honor */
+.region-honor-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:36px;min-height:36px;font-size:1.3rem;text-decoration:none;border-radius:8px;margin-inline-start:6px;vertical-align:middle}.region-honor-badge[hidden]{display:none!important}.region-honor-badge:focus-visible,.region-honor-tabs a:focus-visible,.region-honor-grades button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}.region-honor-tabs,.region-honor-grades{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.region-honor-tabs a,.region-honor-grades button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #dce2ea;border-radius:10px;background:#fff;color:#26354b;font:inherit;text-decoration:none;cursor:pointer}.region-honor-tabs [aria-current=page],.region-honor-grades [aria-pressed=true]{background:#e8f0fe;border-color:#7598d6;font-weight:700}.region-honor-list{display:grid;gap:6px}.region-honor-row{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #e3e7ed;color:inherit;text-decoration:none;min-height:44px}.region-honor-row strong{min-width:0;overflow-wrap:anywhere;flex:1}.region-honor-rate{font-variant-numeric:tabular-nums;white-space:nowrap}.region-honor-symbol{font-size:1.4rem}.region-honor-big{display:block;font-size:2.2rem;font-variant-numeric:tabular-nums}.region-honor-progress{width:100%;height:12px;accent-color:#2563eb}.region-honor-annual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.region-honor-annual>div{display:grid;gap:4px;background:#f4f6f8;border-radius:8px;padding:10px;text-align:center}@media(max-width:420px){.region-honor-annual{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.region-honor-badge[data-state=checking],.region-honor-badge[data-state=unavailable]{font-size:.72rem;color:#64748b;border:1px solid #dce2ea;padding:0 6px;min-height:32px}.region-honor-badge .beagu-honor-medal{pointer-events:none}.region-honor-badge .beagu-honor-medal svg,.region-honor-row .beagu-honor-medal svg,.region-honor-grades .beagu-honor-medal svg{width:24px;height:29px}.region-honor-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.region-honor-grades button{gap:6px}.region-honor-grades button .beagu-honor-medal{pointer-events:none}
+
+/* Coexists with DEV-0760 view/like controls; do not shrink the medal. */
+body.beagu-ui-page .region-feed-card .school-name>.region-honor-badge{flex:0 0 auto;margin-inline-start:0;align-self:center}
+
+/* DEV-0799 collective artwork, shared by all public surfaces. */
+.region-honor-stack{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;white-space:nowrap;vertical-align:middle;isolation:isolate}
+.region-honor-stack>*{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transform:scale(.82);margin-inline:0!important}
+.region-honor-stack>*+*{margin-inline-start:-12px!important}
+.region-honor-stack>*:last-child{transform:scale(.95);z-index:2}
+.region-honor-stack .beagu-honor-medal{min-width:0;min-height:0;pointer-events:none}
+.region-honor-stack svg{width:26px!important;height:31px!important}
+.region-honor-stack .honor-sprout-icon{font-size:18px}
+.region-honor-preview,.honor-preview-trophies,.honor-preview-trophy{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;vertical-align:middle}
+.region-honor-preview:empty,.honor-preview-participation:empty,.honor-preview-trophies:empty{display:none}
+.region-honor-preview .beagu-honor-medal{min-width:0;min-height:0;pointer-events:none}
+.region-honor-preview .beagu-honor-medal svg{width:18px!important;height:22px!important}
+.region-honor-preview .beagu-game-medal{min-width:0;min-height:0;padding:0;pointer-events:none}
+.region-honor-preview .beagu-game-medal svg{width:20px!important;height:18px!important}
+.region-honor-preview .honor-preview-trophy small{font-size:9px}
+.region-honor-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-block:12px}
+.region-honor-overview-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:92px;padding:8px;border:1px solid #94a3b8;border-radius:10px;font:inherit;background:transparent;color:inherit;cursor:pointer}
+.region-honor-overview-card[aria-pressed=true]{outline:2px solid #2563eb;outline-offset:-2px}
+.region-honor-overview-detail{border:1px solid #94a3b8;border-radius:12px;padding:12px}
+.region-honor-overview-detail h3{margin:0}
+@media(max-width:420px){.region-honor-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.region-honor-preview{flex-wrap:wrap;max-width:46%}}
+
+.unified-suggestion-context{display:block;font-size:11px;font-weight:400;overflow-wrap:anywhere}
