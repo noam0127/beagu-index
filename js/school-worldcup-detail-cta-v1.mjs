@@ -11,6 +11,7 @@ function mountSchoolWorldCupDetailCTA(root,{transport,mountGame=mountSchoolWorld
   function button(label,action){const b=element("button","wc2-action",label);b.type="button";b.addEventListener("click",action);return b}
   function render(focus=false){
     if(destroyed)return;
+    revision++;
     root.replaceChildren();
     if(!context)return;
     const section=element("section","beagu-worldcup-v1 wc2-detail-entry");
@@ -42,6 +43,8 @@ function mountSchoolWorldCupDetailCTA(root,{transport,mountGame=mountSchoolWorld
       try{
         game=mountGame(gameRoot,transport);
         game.setAccess(context.level,context.epoch);
+        // Open the existing authoritative game directly, with no second click.
+        void game.start();
       }catch(_){
         stop();gameRoot.replaceChildren(element("p","wc2-note","게임을 불러오지 못했습니다. 학교 상세카드로 돌아가 다시 시도해 주세요."));
         opened=true;
