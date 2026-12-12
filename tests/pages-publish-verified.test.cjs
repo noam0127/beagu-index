@@ -95,3 +95,43 @@ test('incident preflight never mistakes missing Pages access or changing second 
   await assert.rejects(()=>P.requireUnusedCommit(env.GITHUB_SHA,api,true),/HTTP 404/);
  }
 });
+
+const nenv={...env,GITHUB_EVENT_NAME:'workflow_dispatch'};
+const lease={job_id:job,base:'b'.repeat(40),candidate:sha,blob:'d'.repeat(40),controller:env.GITHUB_SHA,run_id:env.GITHUB_RUN_ID,attempt:1};
+const nctx=P.context(nenv,{...plan,normal_lease:lease},meta);
+const digest='sha256:'+'e'.repeat(64);
+const na={...artifact,digest,workflow_run:{id:100,head_sha:env.GITHUB_SHA,head_branch:'main',repository_id:1354330944,head_repository_id:1354330944}};
+const permit={kind:'publish_once_no_ack',lease,version:meta.version,artifact_id:na.id,artifact_digest:digest};
+function normalFixture(mode='ok'){
+ let t=0,posts=0,permits=0,lists=0,reads=0,issued=false,intent=null;
+ const io={hash,now:()=>t,sleep:async n=>{t+=n;},log:()=>{},recordIntent:x=>{if(intent)throw Error('already intended');intent=x;},
+ authorizeNormal:async()=>{permits++;assert.ok(intent);if(mode==='lost_permit')throw Error('lost permit');issued=true;return mode==='wrong_permit'?{...permit,artifact_id:999}:permit;},
+ oidc:async()=>{assert.ok(issued);return 'mock_oidc_token_not_a_real_token';},
+ api:async(method,p,body)=>{
+  if(p.includes('/artifacts?')){lists++;return {total_count:1,artifacts:[mode==='changed_artifact'&&lists===2?{...na,digest:'sha256:'+'f'.repeat(64)}:na]};}
+  if(p.startsWith('/git/commits/'))return {sha:env.GITHUB_SHA};
+  if(p==='/pages')return {cname:'baeguindex.com',build_type:'workflow'};
+  if(method==='POST'){posts++;assert.ok(issued&&intent);assert.equal(body.artifact_id,na.id);assert.equal(body.pages_build_version,env.GITHUB_SHA);if(mode==='lost_post')throw Error('lost POST');return {id:env.GITHUB_SHA};}
+  if(posts===0){if(mode==='missing_pages'){const e=Error('404');e.httpStatus=404;throw e;}return {status:mode==='used'?'succeed':''};}
+  return {status:'succeed'};
+ },readPublic:async p=>{reads++;return files[p];}};
+ return {io,info:()=>({posts,permits,lists,reads,intent})};
+}
+test('normal existing publisher consumes exactly one signed permit and posts once with re-read artifact',async()=>{
+ const f=normalFixture();await P.publish(nctx,expected,f.io);
+ assert.equal(f.info().posts,1);assert.equal(f.info().permits,1);assert.equal(f.info().lists,2);assert.equal(f.info().reads,8);
+});
+test('normal never falls back to legacy on malformed permit, uncertain response or changed provider',async()=>{
+ for(const mode of ['lost_permit','wrong_permit','changed_artifact','used','missing_pages','lost_post']){
+  const f=normalFixture(mode);await assert.rejects(()=>P.publish(nctx,expected,f.io));
+  assert.equal(f.info().permits,1);assert.equal(f.info().posts,mode==='lost_post'?1:0);assert.equal(f.info().reads,0);assert.ok(f.info().intent);
+  await assert.rejects(()=>P.publish(nctx,expected,f.io));assert.equal(f.info().permits,1);
+ }
+ const f=normalFixture();delete f.io.authorizeNormal;await assert.rejects(()=>P.publish(nctx,expected,f.io));assert.equal(f.info().posts,0);
+});
+test('normal artifact exact run, repo and digest; legacy and incident path unaffected',()=>{
+ for(const a of [{...na,expired:true},{...na,digest:''},{...na,workflow_run:{...na.workflow_run,id:999}},{...na,workflow_run:{...na.workflow_run,head_repository_id:1}}])assert.throws(()=>P.normalArtifactOf({total_count:1,artifacts:[a]},nctx));
+ assert.throws(()=>P.normalArtifactOf({total_count:2,artifacts:[na,{...na,id:1235,expired:true}]},nctx));
+ for(const bad of [{GITHUB_EVENT_NAME:'schedule'},{GITHUB_RUN_ATTEMPT:'2'}])assert.throws(()=>P.context({...nenv,...bad},{...plan,normal_lease:lease},meta));
+ assert.throws(()=>P.context(nenv,{...plan,normal_lease:{...lease,run_id:'999'}},meta));
+});

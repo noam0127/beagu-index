@@ -23,7 +23,11 @@ function context(env,plan,meta){
   insist(plan.action==='prod_repair'&&plan.job_id==='01683dfc-d806-4cbf-b994-0df3cd1a2dd0'&&l.id===plan.job_id&&l.run_id===env.GITHUB_RUN_ID&&l.controller_sha===env.GITHUB_SHA&&l.attempt===1&&env.GITHUB_RUN_ATTEMPT==='1'&&env.GITHUB_EVENT_NAME==='push','invalid signed incident resume lease');
   resume=true;
  }
- return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,controllerSha:env.GITHUB_SHA,job:plan.job_id,sha:plan.production_sha,version:meta.version,resume};
+ const normal=plan.normal_lease;
+ if(normal){
+  insist(!resume&&plan.action==='prod_apply'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_RUN_ATTEMPT==='1'&&Object.keys(normal).sort().join(',')==='attempt,base,blob,candidate,controller,job_id,run_id'&&normal.job_id===plan.job_id&&normal.candidate===plan.production_sha&&normal.controller===env.GITHUB_SHA&&normal.run_id===env.GITHUB_RUN_ID&&normal.attempt===1&&SHA.test(normal.base||'')&&normal.base!==normal.candidate&&SHA.test(normal.blob||'')&&plan.version===meta.version,'invalid normal signed lease');
+ }
+ return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,controllerSha:env.GITHUB_SHA,job:plan.job_id,sha:plan.production_sha,version:meta.version,resume,...(normal?{normal}: {})};
 }
 function artifactOf(data){
  insist(Array.isArray(data?.artifacts)&&data.total_count===data.artifacts.length,'incomplete artifact listing');
@@ -31,6 +35,26 @@ function artifactOf(data){
  insist(entries.length===1,'expected exactly one current Pages artifact');
  const a=entries[0];insist(Number.isSafeInteger(a.id)&&a.id>0&&Number.isSafeInteger(a.size_in_bytes)&&a.size_in_bytes>0&&a.size_in_bytes<=1073741824,'invalid Pages artifact');
  return a.id;
+}
+// REVIEW ONLY normal mode; legacy behavior remains unchanged until approved cutover.
+function normalArtifactOf(data,ctx){
+ const id=artifactOf(data),rows=data.artifacts;
+ insist(rows.length<=100&&rows.every(a=>Number.isSafeInteger(a?.id)&&a.id>0)&&new Set(rows.map(a=>a.id)).size===rows.length&&rows.filter(a=>a.name==='github-pages').length===1,'normal artifact listing ambiguous');
+ const a=rows.find(a=>a.id===id),w=a.workflow_run;
+ insist(a.size_in_bytes<=64*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===ctx.run&&w.head_sha===ctx.controllerSha&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'normal artifact identity mismatch');
+ return {id,digest:a.digest};
+}
+function normalPermit(p,ctx,a){
+ const l=p?.lease,n=ctx.normal;
+ insist(n&&l&&Object.keys(l).length===Object.keys(n).length&&Object.keys(n).every(k=>l[k]===n[k])&&p.kind==='publish_once_no_ack'&&p.version===ctx.version&&p.artifact_id===a.id&&p.artifact_digest===a.digest,'normal publisher permit mismatch');
+}
+async function requireNormalUnused(id,api){
+ const commit=await api('GET','/git/commits/'+id);
+ insist(commit?.sha===id,'normal controller commit not proven');
+ const site=await api('GET','/pages');
+ insist(site?.cname==='baeguindex.com'&&site.build_type==='workflow','normal pages access not proven');
+ const first=await api('GET','/pages/deployments/'+id),second=await api('GET','/pages/deployments/'+id);
+ insist(first?.status===''&&second?.status==='','normal deployment no longer unused');
 }
 function buildId(ctx){
  insist(SHA.test(ctx.controllerSha||''),'invalid real controller commit');
@@ -73,12 +97,24 @@ async function verifyPublic(ctx,expected,{readPublic,hash,now,sleep,log},budget=
 }
 async function publish(ctx,expected,io){
  const {api,oidc,hash,now,sleep,log,recordIntent}=io;
- const artifact=artifactOf(await api('GET','/actions/runs/'+ctx.run+'/artifacts?per_page=100'));
+ const endpoint='/actions/runs/'+ctx.run+'/artifacts?per_page=100';
+ const listing=await api('GET',endpoint);
+ const bound=ctx.normal?normalArtifactOf(listing,ctx):null;
+ const artifact=bound?bound.id:artifactOf(listing);
  const id=buildId(ctx);
  // Persist before POST. Never blindly repeat an ambiguous creation or mark a
  // possibly published job as failed.
  recordIntent({job:ctx.job,sha:ctx.sha,run:ctx.run,attempt:ctx.attempt,artifact,id});
- await requireUnusedCommit(id,api,ctx.resume===true);
+ if(ctx.normal){
+  insist(typeof io.authorizeNormal==='function','normal permit callback missing');
+  // Once intent is persisted, consume the server's durable permit at most once.
+  // No alternate POST, no legacy fallback, no automatic retry on lost response.
+  const p=await io.authorizeNormal();
+  normalPermit(p,ctx,bound);
+  const again=normalArtifactOf(await api('GET',endpoint),ctx);
+  normalPermit(p,ctx,again);
+  await requireNormalUnused(id,api);
+ }else await requireUnusedCommit(id,api,ctx.resume===true);
  const token=await oidc();
  insist(typeof token==='string'&&token.length>20,'missing Pages OIDC token');
  const deployed=await api('POST','/pages/deployments',{artifact_id:artifact,pages_build_version:id,oidc_token:token});
@@ -101,6 +137,14 @@ async function main(){
  const root=path.resolve(__dirname,'../..'),env=process.env;
  const plan=JSON.parse(fs.readFileSync(path.join(root,'.release-job.json'),'utf8')),site=path.join(root,'_release_site');
  const meta=JSON.parse(fs.readFileSync(path.join(site,FILES[0]),'utf8')),ctx=context(env,plan,meta);
+ const normalMode=process.argv[2]==='--normal';
+ insist(process.argv.length===(normalMode?3:2)&&normalMode===Boolean(ctx.normal),'normal publisher mode/lease mismatch');
+ const authorizeNormal=normalMode?async()=>{
+  // Same trusted runner; the Python helper uses existing signed Edge OIDC.
+  const cp=require('node:child_process').spawnSync('python3',[path.join(root,'docs/pages-general-staged-worker-candidate.py'),'permit'],{cwd:root,encoding:'utf8',timeout:60000,maxBuffer:32768,stdio:['ignore','pipe','pipe']});
+  insist(cp.status===0&&!cp.error,'normal signed permit unavailable; reconcile');
+  try{return JSON.parse(cp.stdout);}catch{throw Error('normal signed permit malformed');}
+ }:undefined;
  insist(env.GITHUB_TOKEN&&env.ACTIONS_ID_TOKEN_REQUEST_URL&&env.ACTIONS_ID_TOKEN_REQUEST_TOKEN&&env.GITHUB_OUTPUT,'missing trusted runner credentials');
  const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
  const expected=Object.fromEntries(FILES.map(p=>[p,hash(fs.readFileSync(path.join(site,p)))]));
@@ -124,12 +168,17 @@ async function main(){
   const url=new URL(p,ORIGIN+'/');url.searchParams.set('release_check',salt);
   // Never send GitHub or OIDC credentials to the public site.
   const r=await request(url,{cache:'no-store',headers:{'Cache-Control':'no-cache',Pragma:'no-cache','Accept-Encoding':'identity'}});
-  const bytes=Buffer.from(await r.arrayBuffer());
-  insist(bytes.length<=4000000,'public verification body too large');return bytes;
+  const limit=ctx.normal&&p===FILES[3]?16000000:4000000;
+  const length=r.headers.get('content-length');
+  if(length!==null)insist(/^\d+$/.test(length)&&Number(length)<=limit,'public verification body too large');
+  const reader=r.body.getReader(),chunks=[];let size=0;
+  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;insist(size<=limit,'public verification body too large');chunks.push(Buffer.from(value));}}
+  finally{await reader.cancel().catch(()=>{});}
+  return Buffer.concat(chunks,size);
  };
- const result=await publish(ctx,expected,{api,oidc,hash,readPublic,now:Date.now,sleep:ms=>new Promise(r=>setTimeout(r,ms)),log:console.log,
+ const result=await publish(ctx,expected,{api,oidc,hash,readPublic,now:Date.now,sleep:ms=>new Promise(r=>setTimeout(r,ms)),log:console.log,authorizeNormal,
   recordIntent:x=>fs.writeFileSync(path.join(root,'.pages-publish-intent.json'),JSON.stringify(x)+'\n',{flag:'wx',mode:0o600})});
  fs.appendFileSync(env.GITHUB_OUTPUT,'page_url='+result.page_url+'\n');
 }
-module.exports={context,artifactOf,buildId,requireUnusedCommit,verifyPublic,publish,FILES};
+module.exports={context,artifactOf,normalArtifactOf,normalPermit,requireNormalUnused,buildId,requireUnusedCommit,verifyPublic,publish,FILES};
 if(require.main===module)main().catch(e=>{console.error('Verified Pages publication stopped:',e instanceof Error?e.message:'unknown');process.exitCode=1;});

@@ -36,6 +36,14 @@ class Stage(unittest.TestCase):
         self.assertEqual(s.permit_of(r,plan,env),r)
         for k,v in [("artifact_id",True),("artifact_digest","bad"),("version","v2.00.16"),("lease",dict(lease,run_id="2"))]:
             with self.subTest(k=k),self.assertRaises(ValueError):s.permit_of(dict(r,**{k:v}),plan,env)
+    def test_permit_uses_only_signed_action(self):
+        calls=[]
+        r={"kind":"publish_once_no_ack","lease":lease,"version":plan["version"],"artifact_id":42,"artifact_digest":"sha256:"+"e"*64}
+        def call(*a,**kw):
+            calls.append((a,kw));return r
+        self.assertEqual(s.permit(call,plan,env),r)
+        self.assertEqual(calls,[(("worker_normal_publish",),{})])
+        with self.assertRaises(ValueError):s.permit(lambda _:dict(r,artifact_id=True),plan,env)
     def test_postflight_no_publisher_evidence(self):
         calls=[]
         ack={"ok":True,"controller_sha":env["GITHUB_SHA"],"run_id":env["GITHUB_RUN_ID"],"attempt":1,"id":lease["job_id"],"production_sha":lease["candidate"],"version":plan["version"]}
@@ -63,7 +71,9 @@ class Stage(unittest.TestCase):
         self.assertIn("needs.approved-release.result == 'success'",post)
         self.assertNotIn("outputs.plan",post)
         self.assertIn("postflight",post)
-        self.assertIn("REVIEW ONLY: normal permit not connected",pub)
+        self.assertEqual(pub.count("node scripts/release-manager/pages-publish-verified.cjs --normal"),1)
+        self.assertNotIn("worker_normal_publish",pub)
+        self.assertNotIn("pages-publish-verified",post)
         self.assertNotIn("worker.py complete",t)
         self.assertNotIn("worker.py fail",t)
         self.assertFalse((ROOT/".github/workflows/pages-general-controller-staged-candidate.yml").exists())

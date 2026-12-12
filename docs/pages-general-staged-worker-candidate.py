@@ -68,6 +68,11 @@ def permit_of(r, p, env):
          and DIGEST.fullmatch(r.get("artifact_digest", "")), "normal_permit_mismatch")
     return {k:r[k] for k in ("kind","lease","version","artifact_id","artifact_digest")}
 
+def permit(call, plan, env):
+    p = plan_of(plan, env)
+    # No caller-provided artifact ID, digest, environment, or proof.
+    return permit_of(call("worker_normal_publish"), p, env)
+
 def postflight(call, env):
     identity(env)
     # No arguments from runner outputs, local artifact or public bytes.
@@ -110,6 +115,8 @@ def main():
             need("종료된 서비스입니다" in page and "<script" not in page.lower() and "<form" not in page.lower(),"retired_page")
         for pattern in ("assets/class-diary","js/postit*","js/class-diary*","styles/postit*","styles/class-diary*","js/challenge-level3-v1.js","js/challenge-member-auth-v1.js","js/beagu-admin-members-v1.js","supabase/functions/beagu-postit-api-v1","supabase/functions/class-diary-*","supabase/functions/beagu-admin-members-v1"):
             need(not list(site.glob(pattern)), "retired_public_path")
+    elif op == "permit":
+        print(json.dumps(permit(old.api,old.read_plan(),env),separators=(",",":")))
     elif op == "postflight":
         postflight(old.api,env)
         print("Independent signed ACK verified")

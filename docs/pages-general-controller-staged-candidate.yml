@@ -84,11 +84,11 @@ jobs:
           exit 1
       - name: Publish tested release artifact with unique ID and verify public bytes
         id: deployment
-        # Hard stop BEFORE permit consumption or publication until the existing
-        # sole publisher consumes that permit; no alternate POST implementation.
-        run: |
-          echo 'REVIEW ONLY: normal permit not connected to sole publisher'
-          exit 1
+        # REVIEW ONLY: existing sole publisher consumes the signed one-shot
+        # permit. Do not install until independent postflight and all routes pass.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-manager/pages-publish-verified.cjs --normal
       - name: Hold ambiguous or failed publication for reconciliation
         if: failure()
         run: echo 'Do not retry publication, clear a lease or record failure automatically.'
