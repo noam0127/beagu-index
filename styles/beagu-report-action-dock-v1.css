@@ -20,12 +20,12 @@ body.beagu-page-report #reportActionDock :is(.report-dock-action,.report-dock-he
 #reportActionDock .report-dock-lock{position:absolute;top:2px;right:2px;font-size:10px;line-height:1}
 #reportActionDock .report-dock-like{display:block;min-width:0;width:100%}
 body.beagu-page-report #reportActionDock .report-dock-heart{
- display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:20px auto;
- justify-content:center;align-content:center;justify-items:center;column-gap:2px;row-gap:4px;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+ justify-content:center;align-content:center;justify-items:center;column-gap:0;row-gap:2px;
 }
 #reportActionDock .report-dock-heart .report-dock-label{grid-column:1/-1}
 #reportActionDock .school-like-glyph{font-size:18px;line-height:1}
-#reportActionDock .school-like-count{font-size:10px;font-variant-numeric:tabular-nums;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reportActionDock .school-like-count{font-size:10px;line-height:1.1;font-variant-numeric:tabular-nums;min-width:0;max-width:100%;overflow:visible;overflow-wrap:anywhere;white-space:normal}
 #reportActionDock :is(a,button):focus-visible,#reportDockMoreDialog :is(a,button):focus-visible{outline:2px solid #3155c7!important;outline-offset:-2px}
 #reportActionDock :is(a,button):hover{background:#f1f5fa}
 #reportActionDock button:disabled:not(.school-like-button){color:#475569;background:#f8fafc;cursor:default;opacity:1}
