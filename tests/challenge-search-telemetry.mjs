@@ -126,7 +126,7 @@ for(const id of ['identityCode','challengeLoginCode','beaguLv3InterestProfile'])
  assert.ok(!challenge.slice(captureStart,captureEnd).includes(marker),'Private field outside image capture: '+id);
 }
 assert.match(challenge,/<section id="togetherIdentityDetails"[^>]*data-html2canvas-ignore="true"/);
-assert.match(challenge,/<div id="beaguLv3InterestProfile" hidden data-html2canvas-ignore="true" data-referral-secret>/);
+assert.match(challenge,/<div id="beaguLv3InterestProfile" hidden data-lv3-core-enabled="false" data-html2canvas-ignore="true" data-referral-secret>/);
 assert.match(challenge,/data-html2canvas-ignore="true"/,'Private code should never render in generated certificate');
 assert.ok(challenge.includes('id="challengeReferralTag"') &&
  read('js/challenge-referral-v1.js').includes("'Lv.2 참여코드(비활성)'"),
