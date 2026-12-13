@@ -22,7 +22,7 @@ const scripts=[...shared,...(strict?additions:[])];
 const origins='http://home-feed-fixture.invalid';
 const rows=Array.from({length:24},(_,i)=>[String(7001000+i),'검증초등학교 '+i,i%2?'부산':'강원',i%2?'동래교육지원청':'강릉교육지원청','공립']);
 const directory={schema_version:2,source:'public.schools',generated_at:'2026-12-13T00:00:00Z',count:rows.length,rows};
-const widths=[320,390,768,769,1024,1279,1280,1440,1535,1536,1656,1920,2560];
+const widths=[320,375,390,430,768,769,1023,1024,1279,1280,1440,1535,1536,1656,1920,2560];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const mainHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
  .replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
@@ -35,13 +35,14 @@ async function run(){
  try{
   const ctx=await browser.newContext({viewport:{width:1280,height:900}});
   try{
-   let directoryReads=0;
+   let directoryReads=0,releaseDirectory;
+   const directoryReady=new Promise(resolve=>{releaseDirectory=resolve;});
    const unexpected=[],errors=[];
    await ctx.route('**/*',async route=>{
     const u=new URL(route.request().url()),p=u.pathname.slice(1);
     if(u.origin!==origins){if(['fetch','xhr','script'].includes(route.request().resourceType()))unexpected.push(u.origin+u.pathname);return route.abort();}
     if(p==='index.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:mainHtml});
-    if(p==='data/public-compare-school-directory-v1.json'){directoryReads++;return route.fulfill({json:directory});}
+    if(p==='data/public-compare-school-directory-v1.json'){directoryReads++;await directoryReady;return route.fulfill({json:directory});}
     if(scripts.includes(p))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:read(p)});
     if(/^(styles|css)\/[a-zA-Z0-9._/-]+\.css$/.test(p)&&!p.includes('..')&&exists(p))return route.fulfill({contentType:'text/css; charset=utf-8',body:read(p)});
     if(['fetch','xhr','script'].includes(route.request().resourceType()))unexpected.push(p);
@@ -52,6 +53,35 @@ async function run(){
    await page.waitForFunction(()=>document.documentElement.dataset.unifiedReady==='1');
    assert.equal(await page.locator('#beaguUnifiedDiscovery > #beaguUnifiedCards').count(),1);
    assert.equal(await page.locator('#homeSchoolSearch').count(),1);
+   const search=page.locator('#homeSchoolSearch'),suggestions=page.locator('#beaguUnifiedSuggestions');
+   await search.fill('검증');
+   await search.press('Escape');
+   releaseDirectory();
+   await page.evaluate(()=>BeaguUnifiedDiscovery.directory().then(()=>true));
+   await settle(page);
+   assert.equal(await suggestions.isVisible(),false,'a late directory cannot reopen a dismissed menu');
+   await search.fill('검증초');
+   await suggestions.waitFor({state:'visible'});
+   const options=suggestions.locator('button');
+   assert.ok(await options.count()>0&&await options.count()<=8);
+   assert.equal(await suggestions.locator('.school-card,.glory-facts,.glory-percentile').count(),0);
+   assert.ok(await options.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44)));
+   await search.dispatchEvent('keydown',{key:'ArrowDown',isComposing:true});
+   assert.ok(await search.evaluate(n=>n===document.activeElement),'IME retains arrow keys');
+   await search.press('ArrowDown');
+   assert.ok(await options.first().evaluate(n=>n===document.activeElement));
+   await page.keyboard.press('Escape');
+   assert.equal(await suggestions.isVisible(),false);
+   assert.equal(await search.getAttribute('aria-expanded'),'false');
+   await search.fill('');
+   assert.equal(directoryReads,1);
+   // A single producer must still become visible if the other one fails.
+   await page.evaluate(()=>{
+    const node=document.createElement('article');node.textContent='검증 지역';
+    node.dataset.fixtureSolo='1';BeaguUnifiedDiscovery.lane('region').append(node);
+   });
+   await page.locator('[data-fixture-solo]').waitFor({state:'visible',timeout:2000});
+   await page.evaluate(()=>BeaguUnifiedDiscovery.lane('region').replaceChildren());
    // Use the real shared school card renderer and actual unified lanes. Region
    // samples stand in for the separate region producer, not its own browser test.
    await page.evaluate(rows=>{
@@ -73,13 +103,29 @@ async function run(){
     window.fixtureEntityNodes=[...document.getElementById('beaguUnifiedCards').children].filter(x=>['school','region'].includes(x.dataset.unifiedSource));
    },rows);
    const order=await currentOrder(page);assert.equal(order.length,24);assert.equal(new Set(order).size,24);
+   // In the real app producers clear their own cards. Retain the nodes here
+   // to prove that CSS also excludes stale cards during an asynchronous switch.
+   for(const type of ['school','region','all']){
+    await page.locator('[data-discovery-mode="'+type+'"]').click();
+    for(const source of ['school','region']){
+     const count=await page.locator(gridSelector+' > [data-unified-source="'+source+'"]:visible').count();
+     assert.equal(count,type==='all'||type===source?12:0,source+' cards in '+type+' mode');
+    }
+    assert.deepEqual(await currentOrder(page),order);
+   }
+   await search.focus();
    const originalControls=await page.evaluate(()=>{window.originalHomeNodes=['beaguLandingTitle','homeSchoolSearch','beaguUnifiedToolbar'].map(id=>document.getElementById(id));return window.originalHomeNodes.length;});assert.equal(originalControls,3);
    for(const width of widths){
     await page.setViewportSize({width,height:900});await settle(page);
+    assert.ok(await search.evaluate(n=>n===document.activeElement),'search focus at '+width);
     assert.equal(await page.locator('h1#beaguLandingTitle').count(),1);assert.equal(await page.locator('#homeSchoolSearch').count(),1);assert.equal(await page.locator('#beaguUnifiedToolbar').count(),1);
     assert.ok(await page.evaluate(()=>window.originalHomeNodes.every(n=>document.getElementById(n.id)===n)),'resize must preserve control node identity');
     if(width>=769){
      const geometry=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const h=rect('.beagu-unified-header'),b=rect('#beaguLandingTitle'),i=rect('#homeSchoolSearch'),m=rect('#beagu-nav-toggle'),lv=rect('#beaguLevelState'),t=rect('#beaguUnifiedToolbar'),g=rect('#beaguUnifiedCards');return {mode:document.documentElement.dataset.homeFeedFirst,h:h.height,top:h.top,headerBottom:h.bottom,logoRight:b.right,searchLeft:i.left,searchRight:i.right,menuLeft:m.left,levelRight:lv.right,aligned:Math.abs((b.top+b.bottom-i.top-i.bottom)/2)<=4,toolbarTop:t.top,gridTop:g.top};});
+     if(width>=1100){
+      const form=await page.locator('.beagu-home-school-search').boundingBox();
+      assert.ok(Math.abs(form.x+form.width/2-width/2)<2,'center search at '+width);
+     }
      assert.equal(geometry.mode,'1');assert.ok(geometry.h>=44&&geometry.h<=80&&geometry.aligned,'compact top bar '+JSON.stringify(geometry));
      assert.ok(geometry.logoRight<=geometry.searchLeft&&geometry.searchRight<=geometry.menuLeft&&geometry.levelRight<=width+1,'one-row controls '+JSON.stringify(geometry));
      assert.ok(geometry.toolbarTop>=geometry.headerBottom-2&&geometry.toolbarTop<=geometry.headerBottom+30,'filters immediately below header');
@@ -97,6 +143,11 @@ async function run(){
     assert.deepEqual(await currentOrder(page),order,'resizing must preserve card order');
    }
    await page.setViewportSize({width:1280,height:768});await settle(page);
+   const link=page.locator(gridSelector+' .school-name-link').first();
+   await link.evaluate(a=>{a.scrollIntoView({block:'start'});a.focus({preventScroll:true});});
+   await settle(page);
+   const filter=await page.locator('#beaguUnifiedToolbar').boundingBox();
+   assert.ok((await link.boundingBox()).y>=filter.y+filter.height,'sticky rows must not cover the focused school');
    await page.evaluate(()=>window.scrollTo(0,600));await settle(page);
    const sticky=await page.evaluate(()=>{const h=document.querySelector('.beagu-unified-header').getBoundingClientRect(),t=document.getElementById('beaguUnifiedToolbar').getBoundingClientRect();return {scroll:scrollY,header:h.top,headerBottom:h.bottom,toolbar:t.top};});
    assert.ok(sticky.scroll>=500&&Math.abs(sticky.header)<=2&&Math.abs(sticky.toolbar-sticky.headerBottom)<=3,'search and filter remain visible on scroll '+JSON.stringify(sticky));

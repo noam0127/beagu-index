@@ -27,7 +27,15 @@ const DELTAS=Object.freeze([
 function restoreUnifiedHome(h){
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
- if(h.includes('styles/unified-discovery-v1.css?v=20261214-home-grid-r1')){assert.equal(h.split('styles/unified-discovery-v1.css?v=20261214-home-grid-r1').length,2,'exact home grid cache delta');h=h.replace('styles/unified-discovery-v1.css?v=20261214-home-grid-r1','styles/unified-discovery-v1.css?v=20261211-dev0731-r1');}
+ if(h.includes('20261214-home-grid-r2'))for(const [asset,rev,prior] of [
+  ['styles/unified-discovery-v1.css','20261214-home-grid-r2','20261211-dev0731-r1'],
+  ['js/unified-discovery-v1.js','20261214-home-directory-r1','20261211-dev0721-suggest1'],
+  ['js/public-school-basics-2026-v1.js','20261214-home-directory-r1','20261211-dev0721-r1-deciles20261211']
+ ]){
+  const key=asset+'?v='+rev;
+  assert.equal(h.split(key).length,2,'exact home asset '+asset);
+  h=h.replace(key,asset+'?v='+prior);
+ }
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
  // DEV-0721 changes only these reviewed home asset cache keys. Restore the exact prior versions.
  // DEV-0731: restore only the two revised Lv.2 card asset keys for prior HTML contracts.

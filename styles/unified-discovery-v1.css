@@ -16,6 +16,7 @@
 html:not([data-unified-mode=school]) #beaguUnifiedSubfilters [data-feed-filters],html:not([data-unified-mode=region]) #beaguUnifiedSubfilters [data-region-feed-filters],html[data-unified-query="1"] :is(#beaguUnifiedSubfilters,#beaguUnifiedSettings){display:none!important}
 #beaguUnifiedCards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))!important;gap:12px;align-items:stretch;min-width:0;width:100%;margin:0 auto}
 #beaguUnifiedCards:empty{display:none!important}
+#beaguUnifiedCards[data-awaiting-pair]{visibility:hidden}
 html[data-unified-ready='1'] #beaguUnifiedDiscovery :is(.personal-feed-header,.region-feed-header,.region-feed-search,.region-feed-legacy,[data-feed-grid],[data-region-feed-grid],#homeSchoolCards){display:none!important}
 html:not([data-unified-ready='1']) :is(.unified-discovery-head,#beaguUnifiedSubfilters,#beaguUnifiedProtected,#beaguUnifiedCards,#beaguUnifiedToolbar){display:none!important}
 #beaguUnifiedDiscovery :is(#beaguPersonalFeed,#beaguRegionPersonalFeed,#homeSchoolResults){max-width:none!important;width:100%;margin:0!important}
@@ -84,7 +85,9 @@ body.beagu-ui-page #beaguUnifiedCards > .school-card:not([data-region-feed-card]
 @media(max-width:359px){#beaguUnifiedCards{grid-template-columns:minmax(0,1fr)!important}}
 
 /* Fail-closed presentation mirrors the producer cancellation guards. */
-html[data-unified-school-feed="0"] #beaguUnifiedCards > [data-unified-source=school],html[data-unified-school-search="0"] #beaguUnifiedCards > [data-unified-source=search],html[data-unified-region="0"] #beaguUnifiedCards > [data-unified-source=region]{display:none!important}
+html[data-unified-school-feed="0"] #beaguUnifiedDiscovery > #beaguUnifiedCards > [data-unified-source=school],
+html[data-unified-school-search="0"] #beaguUnifiedDiscovery > #beaguUnifiedCards > [data-unified-source=search],
+html[data-unified-region="0"] #beaguUnifiedDiscovery > #beaguUnifiedCards > [data-unified-source=region]{display:none!important}
 body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card:is([data-unified-source=school],[data-unified-source=search]){border-color:#6798df!important}
 @media(min-width:360px) and (max-width:640px){body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source]{padding:9px!important}body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source] .glory-facts{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}body.beagu-ui-page #beaguUnifiedCards > .school-card.school-glory-card[data-unified-source] .glory-fact-value{font-size:15px!important}}
 
@@ -269,12 +272,13 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-con
 
 /* Home-only desktop density: preserve mobile, content, source order and access.
    A wider screen must never create a seventh column. */
-@media (min-width:1024px) and (max-width:1279px) {
+@media (min-width:1024px) {
  body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   gap:12px!important;
  }
 }
-@media (min-width:1280px) and (max-width:1535px) {
+@media (min-width:1280px) {
  body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
    grid-template-columns:repeat(5,minmax(0,1fr))!important;
  }
