@@ -43,7 +43,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
   }
   // One fresh server authorization at a time; a stalled adapter holds its slot
   // until it settles, but the client is invalidated on the bounded deadline.
-  function scheduleAuth(){
+  function scheduleAuth(epoch){
    if(finished)return;
    authTimer=setTimeout(async()=>{
     if(finished)return;
@@ -51,12 +51,19 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
     try{
      const next=await withDeadline(probe.signal,async signal=>{
       authPending=true;
-      try{return authStamp(await authorize(token,signal),token,clock())}
+      try{
+       const next=authStamp(await authorize(token,signal),token,clock());
+       if(signal.aborted||next===null||next!==stamp)return null;
+       // For the durable candidate, a fresh primary metadata probe also checks
+       // approval changes even if every LISTEN notification was missed.
+       if(guard.durableHead===true&&(await guard.probe(epoch)!==true||!guard.isCurrent(epoch)))return null;
+       return signal.aborted?null:next;
+      }
       finally{authPending=false;if(finished)release()}
      },startupMs);
      if(finished)return;
      if(next===null||next!==stamp){finish(true);return}
-     scheduleAuth();
+     scheduleAuth(epoch);
     }catch{finish(true)}finally{if(authProbe===probe)authProbe=null}
    },recheckMs);
   }
@@ -85,7 +92,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
      if(req.signal.aborted){finish();return}
      controller.enqueue(encode('ready\n'));
      timer=setTimeout(()=>finish(true),Math.min(leaseMs,expiresAt-clock()));
-     scheduleAuth();
+     scheduleAuth(epoch);
     },
     cancel(){finish()}
    });
