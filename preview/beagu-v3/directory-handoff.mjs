@@ -16,7 +16,7 @@ export function lookupHandoff(intent,snapshot){
  // Never forward the user's original question, an unknown name or a stale result.
  const q=intent?.kind==='lookup'&&intent.field==='school'&&typeof intent.query==='string'?intent.query.normalize('NFKC').trim().replace(/\s+/g,' '):'';
  let name='';
- if(q.length<=80&&q&&!splitSchoolScope(q).region&&Array.isArray(snapshot?.rows)){
+ if(q.length<=80&&/^[가-힣A-Za-z0-9· ]+(?:초등학교|초)$/u.test(q)&&!splitSchoolScope(q).region&&Array.isArray(snapshot?.rows)){
   try{
    assertDirectoryFreshness(snapshot.generatedAt);
    const matches=exactDirectorySchools(snapshot.rows,q);
