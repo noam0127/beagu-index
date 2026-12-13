@@ -43,7 +43,8 @@ def finish(p,e,b):
 
 # Actual Chromium fetch + TLS loopback + real route candidate, with synthetic
 # approval authority and verifier. Self-signed cert is ignored only in this test.
-NODE_FIXTURE=r"""import {EventEmitter} from 'node:events';
+NODE_FIXTURE=r"""import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
 import {createServer} from 'node:https';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
@@ -141,7 +142,7 @@ def browser_http(browser):
             }""",config)
             assert not seen,seen
             p.locator('#intelligenceAuthenticate').click()
-            expect(bd.locator('[data-bd-mode] option[value="2"]')).not_to_be_disabled()
+            p.wait_for_function("!document.querySelector('[data-bd-mode] option[value=\"2\"]').disabled")
             bd.locator('[data-bd-mode]').select_option('2')
             bd.locator('[data-bd-room]').select_option('07')
             bd.locator('[data-bd-metric]').select_option('survey_response_count')
