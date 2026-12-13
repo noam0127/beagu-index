@@ -159,10 +159,14 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   // Exercise the real selection and facilities renderer with delayed public profiles.
   const facilityStart=html.indexOf('  function renderSchoolFacilities(){'),facilityEnd=html.indexOf('  function render(){',facilityStart);
   assert.ok(facilityStart>=0&&facilityEnd>facilityStart);
-  const part=yearSelectionSource+'\n'+html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){'))+'\n'+html.slice(facilityStart,facilityEnd);
+  const clearStart=html.indexOf('  function clearReportEnhancements(){'),clearEnd=html.indexOf('  function renderReportHistoryChart(){',clearStart);
+  assert.ok(clearStart>=0&&clearEnd>clearStart);
+  const part=[yearSelectionSource,html.slice(clearStart,clearEnd),html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){')),html.slice(facilityStart,facilityEnd)].join('\n');
   const held=deferred(),nodes=new Map(),profiles=[],state={reportSerial:0,demo:false,publicParticipationByYear:{}};
   const node=(tag='div')=>({tag,dataset:{},children:[],attrs:{},replaceChildren(...children){this.children=children;},append(...children){this.children.push(...children);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},querySelector:()=>({remove(){},textContent:''})});
+  const dockSchools=[];
   const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
+    reportActionDock:{sync(){},prepareLike(schoolId){dockSchools.push(schoolId);}},
     $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null,createElement:node},
     window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load(ids){const p=deferred();profiles.push({id:ids[0],...p});return p.promise;}}},
     clearHonorMembership(){},tierUI(){},render(){ctx.renderSchoolFacilities();},remembered:()=>'',publicYearDB(){},num:x=>x==null?null:Number(x),
@@ -176,6 +180,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   ctx.showSchool({school_id:'7761039',school_name:'new'},ctx.buildYears());
   held.resolve({data:{school_id:id,school_name:'old'},error:null});await oldLookup;
   assert.equal(state.school.school_id,'7761039','direct search selection invalidates an older URL lookup');
+  assert.deepEqual(dockSchools,['7761039'],'stale lookups cannot rebind dock actions to the old school');
   ctx.location.search='?school_id='+id+'&year=2024';
   ctx.showSchool({school_id:id,school_name:'explicit year'},ctx.buildYears());
   assert.equal(state.selected,2024);assert.equal(state.selectedExplicit,true,'a valid year URL remains explicit across school initialization');

@@ -709,14 +709,19 @@ const server=http.createServer((req,res)=>{
         ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
         :mobileOrder);})(),
       separate:!document.querySelector('#reportPublicBasics2026 .beagu-historical-mean'),
-      rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
+      expanded:el.closest('#reportSchoolBasics')?.dataset.cardLayout==='expanded',
+      rows:[...el.querySelectorAll('.glory-year-row')].map(row=>({year:row.dataset.year,display:getComputedStyle(row).display,columns:getComputedStyle(row).gridTemplateColumns.split(' ').length,overflow:row.scrollWidth>row.clientWidth+2})),
       tracks:[...el.querySelectorAll('[role="progressbar"]')].map(track=>({height:track.getBoundingClientRect().height,width:track.getBoundingClientRect().width,fill:track.firstElementChild.getBoundingClientRect().width,value:Number(track.getAttribute('aria-valuenow'))}))
      }));
      strictAssert.equal(summary.heading,'평균 배구지수');
      strictAssert.equal(summary.note,'2023~2025년 유효 자료 평균 · 2026년 제외');
      strictAssert.ok(summary.beforeFacts&&summary.separate,'historical mean and 2026 official facts keep distinct sections');
      strictAssert.equal(summary.rows.length,tier===1?1:4);
-     strictAssert.ok(summary.rows.every(row=>row.display==='grid'&&row.columns===(tier===1?2:3)&&!row.overflow),'year rows remain aligned at every tested width');
+     strictAssert.deepEqual(summary.rows.map(row=>row.year),tier===1?['2026']:['2026','2025','2024','2023'],'only authorized year rows appear');
+     for(const row of summary.rows){
+      const columns=summary.expanded&&row.year==='2026'?1:(tier===1?2:3);
+      strictAssert.ok(row.display==='grid'&&row.columns===columns&&!row.overflow,'year row layout '+JSON.stringify({width,tier,columns,row}));
+     }
      strictAssert.equal(summary.tracks.length,tier===1?1:5,'mean and authorized yearly bars are present');
      strictAssert.ok(summary.tracks.every(track=>track.height>=7&&track.width>0&&Math.abs(track.fill/track.width*100-track.value)<1),'authorized percentile bars match their numeric values');
      if(counselorLocked){
