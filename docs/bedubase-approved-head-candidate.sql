@@ -16,12 +16,18 @@ CREATE TABLE bedubase_private.approved_head (
     AND jsonb_typeof(approved_export->'checkedAt') = 'number'
     AND CASE WHEN jsonb_typeof(approved_export->'rows') = 'array'
       THEN jsonb_array_length(approved_export->'rows') <= 2000 ELSE false END
-  )
+  ),
+  -- Derived atomically from the export; not independently writable.
+  -- Watcher needs only slot, revision, digest and checked_at.
+  checked_at text GENERATED ALWAYS AS (approved_export->>'checkedAt') STORED
 );
 REVOKE ALL ON TABLE bedubase_private.approved_head FROM PUBLIC;
 ALTER TABLE bedubase_private.approved_head ENABLE ROW LEVEL SECURITY;
 -- No runtime access until explicit narrowly scoped role grants and policies
--- are reviewed. No direct client role; never expose this table through API.
+-- are reviewed. Candidate watcher: schema USAGE, column SELECT on slot,
+-- revision,digest,checked_at and SELECT RLS policy for slot=1. No table-wide
+-- SELECT, export column, publisher membership, BYPASSRLS or ownership.
+-- No direct client role; never expose this table through API.
 -- Optional transaction-bound invalidation hint: no record ID, content,
 -- revision, user identity or raw data; recipients must recheck authority.
 -- Notifications may be missed or delayed. They cannot grant access.

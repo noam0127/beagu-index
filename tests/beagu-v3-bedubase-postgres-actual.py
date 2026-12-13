@@ -41,14 +41,28 @@ with connect() as admin, connect() as listener:
     check(admin.execute("SELECT to_regnamespace('bedubase_private')").fetchone() == (None,), "fresh schema")
     admin.execute(SCHEMA)
     # Test-only privileges, never part of the review SQL or an applied migration.
-    admin.execute("CREATE ROLE bd_reader NOLOGIN; CREATE ROLE bd_writer NOLOGIN; CREATE ROLE bd_denied NOLOGIN")
-    admin.execute("GRANT USAGE ON SCHEMA bedubase_private TO bd_reader,bd_writer")
+    admin.execute("CREATE ROLE bd_reader NOLOGIN; CREATE ROLE bd_writer NOLOGIN; CREATE ROLE bd_denied NOLOGIN; CREATE ROLE bd_watch NOLOGIN NOSUPERUSER NOBYPASSRLS")
+    admin.execute("GRANT USAGE ON SCHEMA bedubase_private TO bd_reader,bd_writer,bd_watch")
     admin.execute("GRANT SELECT ON bedubase_private.approved_head TO bd_reader,bd_writer")
+    admin.execute("GRANT SELECT (slot,revision,digest,checked_at) ON bedubase_private.approved_head TO bd_watch")
     admin.execute("GRANT UPDATE (revision,digest,approved_export) ON bedubase_private.approved_head TO bd_writer")
-    admin.execute("CREATE POLICY test_read ON bedubase_private.approved_head FOR SELECT TO bd_reader,bd_writer USING (slot=1)")
+    admin.execute("CREATE POLICY test_read ON bedubase_private.approved_head FOR SELECT TO bd_reader,bd_writer,bd_watch USING (slot=1)")
     admin.execute("CREATE POLICY test_write ON bedubase_private.approved_head FOR UPDATE TO bd_writer USING (slot=1) WITH CHECK (slot=1)")
-    admin.execute("INSERT INTO bedubase_private.approved_head VALUES (1,1,%s,%s::jsonb)", ("a"*64, projection(1)))
+    admin.execute("INSERT INTO bedubase_private.approved_head (slot,revision,digest,approved_export) VALUES (1,1,%s,%s::jsonb)", ("a"*64, projection(1)))
+    listener.execute("SET ROLE bd_watch")
     listener.execute("LISTEN bedubase_approval_changed")
+    check(listener.execute("SELECT revision,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchone() == (1,"a"*64,"1797048000000"), "watcher can read metadata and listen")
+    for statement in (
+        "SELECT approved_export FROM bedubase_private.approved_head",
+        "SELECT approved_export->>'checkedAt' FROM bedubase_private.approved_head",
+        "SELECT * FROM bedubase_private.approved_head",
+        "UPDATE bedubase_private.approved_head SET revision=2",
+        "UPDATE bedubase_private.approved_head SET checked_at=DEFAULT",
+        "DELETE FROM bedubase_private.approved_head",
+        "INSERT INTO bedubase_private.approved_head (slot,revision,digest,approved_export) VALUES (1,1,'x','{}')",
+    ):
+        check(denied(listener, statement, psycopg.errors.InsufficientPrivilege), "watcher denied: " + statement.split()[0] + " " + statement.split()[1])
+    check(not admin.execute("SELECT pg_has_role('bd_watch','bd_writer','MEMBER')").fetchone()[0], "watcher has no publisher membership")
     with connect() as reader:
         reader.execute("SET ROLE bd_reader")
         check(reader.execute("SELECT revision FROM bedubase_private.approved_head").fetchone() == (1,), "reader can read")
@@ -72,12 +86,16 @@ with connect() as admin, connect() as listener:
     notes = list(listener.notifies(timeout=2, stop_after=1))
     check(len(notes)==1 and notes[0].channel=="bedubase_approval_changed" and notes[0].payload=="changed", "commit sends content-free notification")
     check(not list(listener.notifies(timeout=0.5, stop_after=1)), "losing CAS sends no notification")
+    check(listener.execute("SELECT revision,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchone() == (2,winner[1],"1797048000000"), "watcher sees committed metadata without export grant")
     with connect() as writer:
         writer.execute("SET ROLE bd_writer")
         check(writer.execute(CAS,params(2,"d"*64,1,"a"*64)).fetchall()==[], "stale writer denied")
         check(writer.execute(CAS,params(4,"d"*64,2,winner[1])).fetchall()==[], "skipped revision denied")
         with writer.transaction():
-            check(len(writer.execute(CAS,params(3,"d"*64,2,winner[1])).fetchall())==1, "transactional update before rollback")
+            updated = list(params(3,"d"*64,2,winner[1]))
+            updated[2] = json.dumps({"revision":3,"checkedAt":1797048000001,"rows":[]})
+            check(len(writer.execute(CAS,updated).fetchall())==1, "transactional update before rollback")
+            check(writer.execute("SELECT checked_at FROM bedubase_private.approved_head").fetchone() == ("1797048000001",), "generated timestamp follows projection atomically")
             check(admin.execute("SELECT revision FROM bedubase_private.approved_head").fetchone()==(2,), "uncommitted update invisible")
             # Explicit rollback using transaction context.
             raise psycopg.Rollback()
@@ -85,7 +103,7 @@ with connect() as admin, connect() as listener:
         check(not list(listener.notifies(timeout=0.5, stop_after=1)), "rollback sends no notification")
         check(denied(writer, "UPDATE bedubase_private.approved_head SET approved_export='{}'::jsonb", psycopg.errors.CheckViolation), "invalid projection rejected")
         check(denied(writer, "DELETE FROM bedubase_private.approved_head", psycopg.errors.InsufficientPrivilege), "publisher cannot delete head")
-        check(denied(writer, "INSERT INTO bedubase_private.approved_head VALUES (1,1,'x','{}')", psycopg.errors.InsufficientPrivilege), "publisher cannot bootstrap head")
+        check(denied(writer, "INSERT INTO bedubase_private.approved_head (slot,revision,digest,approved_export) VALUES (1,1,'x','{}')", psycopg.errors.InsufficientPrivilege), "publisher cannot bootstrap head")
     check(not list(listener.notifies(timeout=0.5, stop_after=1)), "rejected writes send no notification")
 print(f"PASS {checks} disposable PostgreSQL checks", flush=True)
 
@@ -119,7 +137,7 @@ const check=(v,msg)=>{assert.ok(v,msg);count++;console.error('PASS',msg)};
 class Primary extends EventEmitter{
  async query(sql){
   if(sql==='LISTEN bedubase_approval_changed'){await rpc('listen');return {rows:[]}}
-  assert.equal(sql,'SELECT revision::text AS revision, digest, approved_export->>\'checkedAt\' AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1');
+  assert.equal(sql,'SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1');
   reads++;return {rows:await rpc('read')};
  }
 }
@@ -167,7 +185,7 @@ try{
 """
 
 with connect() as bridge_reader, connect() as bridge_writer:
-    bridge_reader.execute("SET ROLE bd_reader")
+    bridge_reader.execute("SET ROLE bd_watch")
     bridge_writer.execute("SET ROLE bd_writer")
     child = subprocess.Popen(
         ["node", "--input-type=module", "-e", NODE_DURABLE],
@@ -184,7 +202,7 @@ with connect() as bridge_reader, connect() as bridge_writer:
                     bridge_reader.execute("LISTEN bedubase_approval_changed")
                 elif op == "read":
                     rows = bridge_reader.execute(
-                        """SELECT revision::text, digest, approved_export->>'checkedAt'
+                        """SELECT revision::text, digest, checked_at
                         FROM bedubase_private.approved_head WHERE slot = 1"""
                     ).fetchall()
                     reply["rows"] = [dict(zip(("revision", "digest", "checkedAt"), row)) for row in rows]

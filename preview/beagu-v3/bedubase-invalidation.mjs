@@ -3,7 +3,7 @@
 // invalidation hints only; a heartbeat is not an authorization or freshness proof.
 const channel='bedubase_approval_changed',ping='SELECT 1 AS alive';
 // Same primary connection, metadata only; never select the approved export itself.
-const headSql=`SELECT revision::text AS revision, digest, approved_export->>'checkedAt' AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1`;
+const headSql=`SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1`;
 const decimal=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(v)&&Number.isSafeInteger(Number(v));
 function parseHead(result,now){
  const r=result?.rows;

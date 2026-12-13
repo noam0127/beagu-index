@@ -4,7 +4,7 @@
 // No auto-bootstrap, stale replica, retry after ambiguous commit, or source fetch.
 import {bedubaseExportProof,createBedubasePublisher,createBedubaseAuthorityCheck} from './bedubase-approved.mjs';
 const EXPORT_SQL='SELECT revision::text AS revision, digest, approved_export AS "approvedExport" FROM bedubase_private.approved_head WHERE slot = 1';
-const HEAD_SQL='SELECT revision::text AS revision, digest, approved_export->>\'checkedAt\' AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1';
+const HEAD_SQL='SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1';
 const CAS_SQL='UPDATE bedubase_private.approved_head SET revision = $3::bigint, digest = $4::text, approved_export = $5::jsonb WHERE slot = 1 AND revision = $1::bigint AND digest = $2::text AND $3::bigint = revision + 1 RETURNING revision::text AS revision, digest';
 const exact=(v,ks)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
 const decimal=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(v)&&Number.isSafeInteger(Number(v));

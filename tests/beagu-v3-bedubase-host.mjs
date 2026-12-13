@@ -15,14 +15,14 @@ async function setup(recheck=5000){
  const conn=new EventEmitter();
  conn.query=async sql=>{
   if(sql==='LISTEN bedubase_approval_changed')return;
-  assert.match(sql,/^SELECT revision::text AS revision, digest, approved_export->>/);
+  assert.match(sql,/^SELECT revision::text AS revision, digest, checked_at AS "checkedAt"/);
   probes++;return {rows:head?[{...head}]:[]};
  };
  const options={notificationClient:conn,origins:[origin],clock:()=>now,
   execute:async ({text,values})=>{
    assert.deepEqual(values,[]);
    if(text.includes('AS "approvedExport"')){reads++;return [{revision:'1',digest:proof.digest,approvedExport:exported}]}
-   assert.match(text,/^SELECT revision::text AS revision, digest, approved_export->>/);return head?[{...head}]:[];
+   assert.match(text,/^SELECT revision::text AS revision, digest, checked_at AS "checkedAt"/);return head?[{...head}]:[];
   },
   checkSession:async()=>{auths++;return sessionLevel===0?null:{access_level:sessionLevel,expires_at:new Date(now+120000).toISOString(),identity_visitor_id:identity,identity_campaign:null}},
   digestToken:async()=> 'b'.repeat(64),readPublic:async()=>{throw Error('unexpected')},

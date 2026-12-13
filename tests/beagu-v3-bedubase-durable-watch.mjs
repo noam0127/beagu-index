@@ -11,7 +11,7 @@ class Primary extends EventEmitter{
  constructor(){super();this.row={revision:'1',digest:'a'.repeat(64),checkedAt:String(now)};this.reads=0;this.hang=false}
  async query(sql){
   if(sql==='LISTEN bedubase_approval_changed')return;
-  assert.match(sql,/^SELECT revision::text AS revision, digest, approved_export->>'checkedAt' AS "checkedAt" FROM bedubase_private\.approved_head WHERE slot = 1$/);
+  assert.match(sql,/^SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private\.approved_head WHERE slot = 1$/);
   this.reads++;if(this.hang)return new Promise(()=>{});
   return {rows:this.row?[{...this.row}]:[]};
  }
