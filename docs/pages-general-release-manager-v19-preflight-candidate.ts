@@ -7,6 +7,7 @@ import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
+import {releasePhase} from "./pages-general-failure-phase-candidate.mjs";
 // REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
 
 const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"",{
@@ -171,7 +172,7 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
     }catch{reason="github_unavailable";}
    }
   }
-  return respond({direct_release_v1:true,quick_apply_v1:true,control_tower_v2:true,dispatch_configured:!!dispatchToken,recent_jobs:recent.data||[],direct_candidate_ready:ready,direct_candidate_reason:reason,state:s,job:current,head_sha:null,suggested_draft:null,staging_history:stageHistory,
+  return respond({direct_release_v1:true,quick_apply_v1:true,control_tower_v2:true,dispatch_configured:!!dispatchToken,recent_jobs:recent.data||[],direct_candidate_ready:ready,direct_candidate_reason:reason,state:s,job:current,job_phase:releasePhase(current),head_sha:null,suggested_draft:null,staging_history:stageHistory,
     production_history:prodHistory,staging_url:null,production_url:"https://baeguindex.com/"},200,origin);
  }
  if(action==="wake_approved_job"){

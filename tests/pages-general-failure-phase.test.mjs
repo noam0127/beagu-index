@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {releasePhase} from '../docs/pages-general-failure-phase-candidate.mjs';
+const now=Date.parse('2026-12-13T00:00:00Z');
+const job=()=>({status:'running',started_at:new Date(now).toISOString(),normal_claimed_at:'fixture',dispatch_outcome:'dispatched',normal_publish_authorized_at:null,normal_publish_artifact_id:null,normal_publish_artifact_digest:null});
+test('fresh exact claim, before permit',()=>assert.equal(releasePhase(job(),now),'prepublish_running'));
+test('permit is not proof of publication',()=>assert.equal(releasePhase({...job(),normal_publish_authorized_at:'fixture',normal_publish_artifact_id:42,normal_publish_artifact_digest:'fixture'},now),'publication_unconfirmed'));
+test('55 minutes, even without permit, never marks failure',()=>{const j=job();const copy=structuredClone(j);assert.equal(releasePhase(j,now+55*60000),'reconciliation_required');assert.deepEqual(j,copy);});
+test('55 minutes after permit also remains unresolved',()=>assert.equal(releasePhase({...job(),normal_publish_authorized_at:'fixture',normal_publish_artifact_id:42,normal_publish_artifact_digest:'fixture'},now+55*60000),'reconciliation_required'));
+for(const [name,change] of [['legacy',j=>delete j.normal_claimed_at],['missing permit',j=>delete j.normal_publish_artifact_digest],['partial permit',j=>j.normal_publish_artifact_id=42],['missing timestamp',j=>delete j.started_at],['clock drift',j=>j.started_at=new Date(now+1).toISOString()],['dispatch denied',j=>j.dispatch_outcome='dispatch_permission_denied']])test(name,()=>{const j=job();change(j);assert.equal(releasePhase(j,now),'reconciliation_required');});
+test('queued and rejected dispatch distinguish waiting from reconciliation',()=>{assert.equal(releasePhase({status:'queued'},now),'queued');assert.equal(releasePhase({status:'queued',dispatch_outcome:'dispatch_permission_denied'},now),'reconciliation_required');});
+test('only persisted proven failure can show prepublish failed',()=>{assert.equal(releasePhase({status:'failed',error_code:'prepublish_proven_failure'},now),'prepublish_failed');assert.equal(releasePhase({status:'failed',error_code:'worker_timeout'},now),'unknown');assert.equal(releasePhase(null,now),'idle');});
