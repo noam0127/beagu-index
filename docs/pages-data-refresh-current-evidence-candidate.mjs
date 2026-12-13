@@ -19,7 +19,7 @@ export function directoryDelta(oldDoc,newDoc){
   need(d&&Object.keys(d).sort().join('|')===keys.slice().sort().join('|')&&Array.isArray(d.rows)&&d.rows.length===d.count,'directory_shape');
   const map=new Map();
   for(const row of d.rows){
-   need(Array.isArray(row)&&row.length===5&&row.every(x=>typeof x==='string')&&/^\d+$/.test(row[0])&&!map.has(row[0]),'directory_row_identity');
+   need(Array.isArray(row)&&row.length===5&&row.every((x,i)=>typeof x==='string'||(i===4&&x===null))&&/^\d+$/.test(row[0])&&!map.has(row[0]),'directory_row_identity');
    map.set(row[0],JSON.stringify(row));
   }
   return map;

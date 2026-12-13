@@ -55,9 +55,15 @@ async function directory(ref,expected){
  const r=await fetcher(base+'/contents/'+P.directory+'?ref='+ref,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),headers:{...headers,Accept:'application/vnd.github.raw+json'}});
  const b=await bounded(r,16_000_000);need(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')===expected,'directory_blob_unverified');return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));
 }
+// Observe only the redirect host from the exact original artifact; never log URL or follow an unknown host.
+async function observeArtifactHost(){
+ const r=await fetcher(base+'/actions/artifacts/'+P.artifact+'/zip',{method:'GET',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000),headers});
+ if(r.status!==302)return {http:r.status,host:null};
+ const u=new URL(r.headers.get('location'));return {http:302,host:u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.hash?u.hostname:null};
+}
 const adapter=createReadAdapter({token,fetcher});
 const result={job:P.job,observedAt:new Date().toISOString()};
-const tasks={publicReads:()=>adapter.readPublicTwice(true,true),providerRounds:async()=>[await providerRound(),await providerRound()],source:sourceAndRun,delta:async()=>directoryDelta(await directory(P.parent,P.oldBlob),await directory(P.controller,P.newBlob)),artifactProof:()=>createEdgeArtifactReader({token,downloadHosts:['productionresultssa4.blob.core.windows.net'],fetcher})({job_id:P.job,controller:P.controller,candidate:P.production,blob:P.newBlob,run_id:String(P.run),attempt:1},P.version,{id:P.artifact,digest:P.digest})};
+const tasks={artifactHost:observeArtifactHost,publicReads:()=>adapter.readPublicTwice(true,true),providerRounds:async()=>[await providerRound(),await providerRound()],source:sourceAndRun,delta:async()=>directoryDelta(await directory(P.parent,P.oldBlob),await directory(P.controller,P.newBlob)),artifactProof:()=>createEdgeArtifactReader({token,downloadHosts:['productionresultssa4.blob.core.windows.net'],fetcher})({job_id:P.job,controller:P.controller,candidate:P.production,blob:P.newBlob,run_id:String(P.run),attempt:1},P.version,{id:P.artifact,digest:P.digest})};
 await Promise.all(Object.entries(tasks).map(async([k,fn])=>{try{result[k]=await fn();}catch(e){result[k+'Error']=e instanceof Error&&/^[a-z_]+$/.test(e.message)?e.message:'read_failed';}}));
 result.review=decideCurrentEvidence(result);
 result.requests=requests;
