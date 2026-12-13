@@ -18,8 +18,10 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
  try{
   for(const [width,colorScheme] of selected.home){
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
+    let directoryReads=0;
     await ctx.route('**/*',r=>{
       const url=r.request().url();
+      if(url.split('?')[0]===origin+'/data/public-compare-school-directory-v1.json')directoryReads++;
       if(url.endsWith('/functions/v1/beagu-notice-audience-v1')){const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({level:0,notices:[{audience:'all',body:'홈 공지사항 검증'}]})});}
       if(url.endsWith('/functions/v1/beagu-ranking-snapshot-v2')){
         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS'};
@@ -45,11 +47,19 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     const hero=page.locator('.beagu-landing-hero');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
     const unified=await page.locator('#beaguUnifiedDiscovery').count()===1;
     const schoolResultSelector=unified?'#beaguUnifiedCards > [data-unified-source="search"]':'#homeSchoolCards .school-card';
-    await hero.waitFor({state:'visible'});
+    const feedFirst=minimal&&unified&&width>=769;
+    const landing=feedFirst?page.locator('.beagu-unified-header .beagu-home-topbar-content'):hero;
+    await landing.waitFor({state:'visible'});
+    if(feedFirst){
+     assert.equal(await page.locator('html').getAttribute('data-home-feed-first'),'1');
+     assert.equal(await hero.isVisible(),false);
+     assert.equal(await page.locator('h1').count(),1);
+     assert.equal(await landing.locator('#homeSchoolSearch').count(),1);
+    }
     const rising=await page.locator('#beaguInterest[data-interest-home="true"]').count()>0;
     const schoolSearch=rising||personalSchoolFeed;
     const compact=schoolSearch||await hero.locator('.beagu-home-quicklinks').count()>0;
-    assert.equal((await hero.locator('h1').innerText()).trim(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
+    assert.equal((await landing.locator('h1').innerText()).trim(),minimal?'BAEGUINDEX':compact?'나에게 맞는 학교를 찾으세요.':'전보를 앞두고 어느 학교로 가야 할지 고민하고 있으신가요?');
     const fonts=await page.evaluate(async()=>{const faces=await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Pretendard','선생님 학교')));return faces.map(f=>f.some(x=>x.status==='loaded'))});
     assert.deepEqual(fonts,[true,true,true]);assert.deepEqual(failed,[]);
     const metrics=await page.evaluate(({compact,schoolSearch})=>{
@@ -57,19 +67,28 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
      return selectors.map(selector=>{const el=document.querySelector(selector),s=getComputedStyle(el),b=el.getBoundingClientRect();return {selector,size:parseFloat(s.fontSize),family:s.fontFamily,x:b.x,right:b.right,scroll:el.scrollWidth,client:el.clientWidth,height:b.height}});
     },{compact,schoolSearch});
     for(const m of metrics){assert(m.x>=-1&&m.right<=width+1,JSON.stringify(m));assert(m.scroll<=m.client+2,JSON.stringify(m));assert(m.family.includes('Pretendard'),JSON.stringify(m))}
-    assert(metrics[0].size>=26);if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));if(rising){assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);await page.locator('#beaguInterest li').nth(9).waitFor({state:'visible'});await page.locator('#beaguInterest').evaluate(async el=>{await Promise.all(el.querySelector('ol').getAnimations({subtree:true}).filter(a=>a.animationName==='beaguRankArrival').map(a=>a.finished.catch(()=>{})));});const ranks=await page.locator('#beaguInterest').evaluate(el=>{const list=el.querySelector('ol'),items=[...list.children];return {columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,rows:items.map(e=>{const r=e.getBoundingClientRect(),a=e.querySelector('a');return {top:r.top,left:r.left,right:r.right,height:a.getBoundingClientRect().height,scroll:a.scrollWidth,client:a.clientWidth,rank:e.querySelector('.beagu-interest-rank').textContent,href:a.getAttribute('href')}}),privateCounts:el.querySelectorAll('.beagu-interest-number').length};});assert.equal(ranks.columns,width<=768?2:5);assert.equal(ranks.rows.length,10);assert.equal(ranks.privateCounts,0);for(const [i,r] of ranks.rows.entries()){assert.equal(r.rank,String(i+1));assert.match(r.href,/^school-report\.html\?school_id=/);assert(r.left>=0&&r.right<=width+1&&r.height>=44&&r.scroll<=r.client+2,JSON.stringify(r));const columns=width<=768?2:5;if(i%columns)assert(Math.abs(r.top-ranks.rows[i-1].top)<=1,'ranks per row');else if(i)assert(r.top>ranks.rows[i-1].top,'next row');}if(require('../tests/helpers/release-contract.cjs').hasFeature('nationwideRankingSnapshot',require('../release-info.json').version)){assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),0);assert.doesNotMatch(await page.locator('#beaguInterest').innerText(),/갱신/);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.new').count(),1);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.up,#beaguInterest .beagu-interest-change.down').count(),0);}else assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),1);assert.equal(await page.locator('#beaguInterest').count(),1);assert.equal(new Set(ranks.rows.map(r=>r.href)).size,10);await page.evaluate(()=>{window.dispatchEvent(new Event('beagu:level-state-updated'));window.dispatchEvent(new Event('beagu:level-state-updated'));});assert.equal(await page.locator('#beaguInterest li').count(),10);assert.equal(await page.locator('#beaguInterest [data-interest-list]').count(),1);}else if(personalSchoolFeed){
+    if(feedFirst)assert.equal(metrics[0].size,22,'compact desktop wordmark');
+    else assert(metrics[0].size>=26);
+    if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));if(rising){assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);await page.locator('#beaguInterest li').nth(9).waitFor({state:'visible'});await page.locator('#beaguInterest').evaluate(async el=>{await Promise.all(el.querySelector('ol').getAnimations({subtree:true}).filter(a=>a.animationName==='beaguRankArrival').map(a=>a.finished.catch(()=>{})));});const ranks=await page.locator('#beaguInterest').evaluate(el=>{const list=el.querySelector('ol'),items=[...list.children];return {columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,rows:items.map(e=>{const r=e.getBoundingClientRect(),a=e.querySelector('a');return {top:r.top,left:r.left,right:r.right,height:a.getBoundingClientRect().height,scroll:a.scrollWidth,client:a.clientWidth,rank:e.querySelector('.beagu-interest-rank').textContent,href:a.getAttribute('href')}}),privateCounts:el.querySelectorAll('.beagu-interest-number').length};});assert.equal(ranks.columns,width<=768?2:5);assert.equal(ranks.rows.length,10);assert.equal(ranks.privateCounts,0);for(const [i,r] of ranks.rows.entries()){assert.equal(r.rank,String(i+1));assert.match(r.href,/^school-report\.html\?school_id=/);assert(r.left>=0&&r.right<=width+1&&r.height>=44&&r.scroll<=r.client+2,JSON.stringify(r));const columns=width<=768?2:5;if(i%columns)assert(Math.abs(r.top-ranks.rows[i-1].top)<=1,'ranks per row');else if(i)assert(r.top>ranks.rows[i-1].top,'next row');}if(require('../tests/helpers/release-contract.cjs').hasFeature('nationwideRankingSnapshot',require('../release-info.json').version)){assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),0);assert.doesNotMatch(await page.locator('#beaguInterest').innerText(),/갱신/);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.new').count(),1);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.up,#beaguInterest .beagu-interest-change.down').count(),0);}else assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),1);assert.equal(await page.locator('#beaguInterest').count(),1);assert.equal(new Set(ranks.rows.map(r=>r.href)).size,10);await page.evaluate(()=>{window.dispatchEvent(new Event('beagu:level-state-updated'));window.dispatchEvent(new Event('beagu:level-state-updated'));});assert.equal(await page.locator('#beaguInterest li').count(),10);assert.equal(await page.locator('#beaguInterest [data-interest-list]').count(),1);}else if(personalSchoolFeed){
       assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);
       const feed=page.locator('#beaguPersonalFeed'),grid=page.locator(unified?'#beaguUnifiedCards':'#beaguPersonalFeed [data-feed-grid]'),cards=grid.locator('[data-feed-card="school"]');
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
       const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
       const gridWidth=await grid.evaluate(e=>e.clientWidth);
-      const expected=unified?(width<=768?1:Math.max(1,Math.floor((gridWidth+10)/230))):(width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254)));
+      const expected=unified
+       ? width<=768?1:width<1024?Math.max(1,Math.floor((gridWidth+10)/230)):width<1280?4:width<1536?5:6
+       : width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254));
       assert.equal(columns,expected,'responsive card columns by available width');
       if(unified){
        const toolbar=page.locator('#beaguUnifiedToolbar');
        await page.evaluate(()=>scrollTo(0,0));
        const fold=await page.evaluate(()=>({viewport:innerHeight,feed:document.getElementById('beaguUnifiedDiscovery').getBoundingClientRect().top,toolbarParent:document.getElementById('beaguUnifiedToolbar').parentElement.id||document.getElementById('beaguUnifiedToolbar').parentElement.className,title:document.getElementById('beaguLandingTitle').getBoundingClientRect().bottom,search:document.querySelector('.beagu-home-school-search').getBoundingClientRect().bottom}));
-       if(width>768){assert.ok(fold.feed>=fold.viewport-2,JSON.stringify(fold));assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');assert.ok(fold.title<fold.viewport&&fold.search<fold.viewport,JSON.stringify(fold));}else assert.match(fold.toolbarParent,/beagu-landing-hero/);
+       if(feedFirst){
+        const first=await cards.first().boundingBox(),bar=await toolbar.boundingBox();
+        assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');
+        assert.ok(fold.feed>=fold.search&&fold.title<=bar.y&&fold.search<=bar.y,JSON.stringify(fold));
+        assert.ok(first.y>=bar.y+bar.height-1&&first.y<=300&&first.y<fold.viewport,'visible first school below filters '+JSON.stringify({first,bar}));
+       }else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),['전체','학교','지역']);
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexDirection),'row');
        assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
@@ -101,6 +120,10 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
         assert.equal(await card.evaluate(e=>getComputedStyle(e).borderTopColor),color,kind+' border');
        }
        assert.ok(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'mixed cards fit the viewport');
+       // The complete page includes the public teacher decile renderer too.
+       // A random batch may contain no highlighted deciles.
+       await cards.locator('[data-fact-key="second_grade_teacher_ratio"] .glory-fact-value').filter({hasText:/%/}).first().waitFor({state:'attached'});
+       assert.equal(directoryReads,1,'one public directory shared by suggestions, feeds and teacher deciles');
       }
       const ids=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.schoolId));
       assert.equal(new Set(ids).size,ids.length,'first feed cards unique');

@@ -54,7 +54,11 @@
  let decilesPending;
  const paintGeneration=new WeakMap();
  function decileIndex(){
-  if(!decilesPending)decilesPending=Promise.all([index(),fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY_UNAVAILABLE');return r.json()})]).then(([b,d])=>teacherDeciles(d,b)).catch(e=>{decilesPending=null;throw e;});
+  if(!decilesPending){
+   const directory=window.BeaguUnifiedDiscovery?.publicSchoolDirectory?.() ??
+    fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY_UNAVAILABLE');return r.json()});
+   decilesPending=Promise.all([index(),directory]).then(([b,d])=>teacherDeciles(d,b)).catch(e=>{decilesPending=null;throw e;});
+  }
   return decilesPending;
  }
  function decorateTeacherDecile(item,val,id,value){
