@@ -1,5 +1,10 @@
 /* Desktop feed-first home: replace the old full-height quiet landing.
    Existing wordmark, search, toolbar and navigation nodes stay canonical. */
+@media(max-width:768px){
+ /* Allow the two wordmark halves to wrap only when text zoom needs the space. */
+ body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name{min-width:0;white-space:normal;text-align:center}
+ body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name-accent{display:inline-block}
+}
 @media(min-width:769px){
  /* Leave focused cards clear of both sticky rows, including reverse tabbing. */
  html[data-home-feed-first="1"]{

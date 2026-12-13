@@ -62,7 +62,10 @@ async function run(){
    assert.equal(await suggestions.isVisible(),false,'a late directory cannot reopen a dismissed menu');
    await search.fill('검증초');
    await suggestions.waitFor({state:'visible'});
-   const options=suggestions.locator('button');
+   assert.equal(await page.getByRole('combobox',{name:'학교 또는 지역 검색'}).count(),1);
+   assert.equal(await page.getByRole('listbox',{name:'검색 후보'}).count(),1);
+   const options=suggestions.getByRole('option');
+   assert.equal(await options.count(),await suggestions.locator('button').count());
    assert.ok(await options.count()>0&&await options.count()<=8);
    assert.equal(await suggestions.locator('.school-card,.glory-facts,.glory-percentile').count(),0);
    assert.ok(await options.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44)));
@@ -142,6 +145,17 @@ async function run(){
     assert.ok(dims.overflow<=2&&dims.gridOverflow<=2,'horizontal overflow at '+width+': '+JSON.stringify(dims));
     assert.deepEqual(await currentOrder(page),order,'resizing must preserve card order');
    }
+   await page.setViewportSize({width:320,height:640});await settle(page);
+   const wordmark=page.locator('#beaguLandingTitle .beagu-unified-name');
+   const fits=await wordmark.evaluate(el=>{
+    const previous=el.style.fontSize;
+    el.style.setProperty('font-size',parseFloat(getComputedStyle(el).fontSize)*2+'px','important');
+    const ok=document.documentElement.scrollWidth<=innerWidth+2&&el.scrollWidth<=el.clientWidth+2;
+    el.style.removeProperty('font-size');
+    if(previous)el.style.fontSize=previous;
+    return ok;
+   });
+   assert.ok(fits,'200% mobile wordmark reflows without clipping');
    await page.setViewportSize({width:1280,height:768});await settle(page);
    const link=page.locator(gridSelector+' .school-name-link').first();
    await link.evaluate(a=>{a.scrollIntoView({block:'start'});a.focus({preventScroll:true});});

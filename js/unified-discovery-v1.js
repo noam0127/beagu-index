@@ -41,6 +41,11 @@ const doc=root.document,html=doc.documentElement,form=doc.querySelector('.beagu-
 if(!form||!input||!grid||!toolbar||!suggest||!heading||!settings||!subfilters||!protectedSlot||!regionQuery)return;
 // Anchor the existing suggestions to the search form, not the feed layout.
 form.append(suggest);
+input.setAttribute('role','combobox');
+input.setAttribute('aria-autocomplete','list');
+input.setAttribute('aria-controls',suggest.id);
+input.setAttribute('aria-expanded','false');
+suggest.setAttribute('role','listbox');
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
 let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
 function directory(){
@@ -78,7 +83,7 @@ function candidates(){
   return;
  }
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label);b.append(name,type);b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label);b.append(name,type);b.addEventListener('click',()=>{input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
