@@ -1,0 +1,17 @@
+import {hierarchyFromProfiles} from "../lib/school-worldcup-integrated-types-v1.mjs";
+let n=0;const ok=(v,m)=>{if(!v)throw Error(m);n++};
+const mk=(i)=>{const g=i<40?0:1;return {key:"fixture"+i,culture:Array(4).fill(g?0.8+(i%3)*.02:0.15+(i%3)*.02),outcomes:[.5,.5],multiObjective:i%2===0};};
+const p=Array.from({length:80},(_,i)=>mk(i));
+const child=p.filter((_,i)=>i%4!==0).map((x,i)=>({...x,teacherCount:20+i,structure:[i/60,.2,.1],v:Array.from({length:133},(_,j)=>j===0?1:0),textYears:1,currentText:null}));
+const a=hierarchyFromProfiles(p,child,{parentKs:[2],childKs:[2]});
+ok(a.parentProfiles===80&&a.childProfiles===60,"no text subset restriction");
+ok(a.parentK===2&&a.parentScreened,"separable parents");
+ok(a.parents.reduce((s,x)=>s+x.n,0)===80,"parent denominator");
+ok(a.parents.reduce((s,x)=>s+x.childUnknown,0)===20,"unknown children");
+ok(a.parents.every(x=>x.tags.dominant.governance===x.matchedChildProfiles),"nonexclusive mention tags");
+ok(a.approvedMembership===null&&!a.fullHierarchyResampling,"no approval");
+ok(!JSON.stringify(a).includes("fixture"),"no school key returned");
+let caught=false;try{hierarchyFromProfiles([...p,p[0]],child,{parentKs:[2],childKs:[2]})}catch{caught=true}ok(caught,"duplicate parent");
+caught=false;try{hierarchyFromProfiles(p,[{...child[0],key:"unknown"}],{parentKs:[2],childKs:[2]})}catch{caught=true}ok(caught,"unmatched child");
+caught=false;try{hierarchyFromProfiles(p,[{...child[0],v:Array(133).fill(0)}],{parentKs:[2],childKs:[2]})}catch{caught=true}ok(caught,"invalid text denominator");
+console.log("PASS",n);
