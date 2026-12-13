@@ -37,7 +37,13 @@ eq(parseNatural('강원 유천초 찾아줘'),{kind:'lookup',field:'school',quer
 eq(parseNatural('강원 유천초와 강릉초 비교해줘'),{kind:'compareSchools',names:['강원 유천초','강릉초'],year:null},'natural scoped compare');
 eq(exactSchoolCandidates(rows,'서울 유천초').length,0,'no invented match');
 eq(lookupHandoff({kind:'lookup',field:'school',query:'강원 유천초'}).href,'../../index.html','unverified scoped query not sent to old UI');
-eq(lookupHandoff({kind:'lookup',field:'school',query:'유천초'}).href,'../../index.html?q='+encodeURIComponent('유천초'),'plain name handoff');
+eq(lookupHandoff({kind:'lookup',field:'school',query:'유천초'}).href,'../../index.html','unverified name not forwarded');
+try{
+ Date.now=()=>stamp+1;
+ const snapshot={rows,generatedAt:directory.generated_at};
+ eq(lookupHandoff({kind:'lookup',field:'school',query:'유천초'},snapshot).href,'../../index.html','ambiguous public name not prefilled');
+ eq(lookupHandoff({kind:'lookup',field:'school',query:'강릉초'},snapshot).href,'../../index.html?q='+encodeURIComponent('강릉초등학교'),'unique verified canonical name handoff');
+}finally{Date.now=realNow}
 for(const year of [2023,2024,2025,2026,'change']){
  const result=researchCards(research,year);
  assert.ok(result.cards.length&&result.cards.every(c=>c.evidence.sample&&c.evidence.source&&c.evidence.period&&c.evidence.limitations.length));passed++;
