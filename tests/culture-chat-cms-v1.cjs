@@ -3,9 +3,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const code=fs.readFileSync('js/beagu-culture-magazine-v1.js','utf8');
 new Function(code);
-const start=code.indexOf('const cmsIssue='),end=code.indexOf('function cmsSetCanonical',start);
+const start=code.indexOf('const CARIBE_TAG='),end=code.indexOf('function cmsSetCanonical',start);
 assert.ok(start>=0&&end>start);
-const {cmsRoute,cmsDate,cmsNormalize}=new Function(code.slice(start,end)+'\nreturn {cmsRoute,cmsDate,cmsNormalize}')();
+const {cmsRoute,cmsDate,cmsNormalize,cmsArchiveUrl}=new Function(code.slice(start,end)+'\nreturn {cmsRoute,cmsDate,cmsNormalize,cmsArchiveUrl}')();
 const route=s=>cmsRoute(new URLSearchParams(s));
 assert.deepEqual(route('issue=31'),{kind:'detail',issue:31});
 assert.deepEqual(route('article=r031'),{kind:'detail',issue:31});
@@ -14,9 +14,14 @@ assert.deepEqual(route('issue=999999'),{kind:'detail',issue:999999});
 for(const n of [1,20,30])assert.equal(route('article=r'+String(n).padStart(3,'0')),null);
 for(const bad of ['issue=30','issue=031','issue=1000000','issue=-1','issue=31&issue=32','issue=31&article=r031','issue=31&source=x','article=r000031','archive=1&page=1001','archive=1&page=0&page=1'])assert.equal(route(bad).kind,'invalid',bad);
 assert.deepEqual(route('archive=1&page=10'),{kind:'archive',page:10});
+assert.deepEqual(route('archive=1&tag=caribe-records&page=10'),{kind:'archive',page:10,tag:'caribe-records'});
+assert.equal(cmsArchiveUrl(10,'caribe-records'),'culture-reports.html?archive=1&tag=caribe-records&page=10');
+for(const bad of ['archive=1&tag=invalid','archive=1&tag=caribe-records&tag=caribe-records','issue=31&tag=caribe-records','tag=caribe-records'])assert.equal(route(bad).kind,'invalid');
 assert.equal(cmsDate('2026-12-10T21:00:00Z'),'2026-12-11');
 const doc={issue:31,title:'공개 검증용 가상 글',body:'<script>not executable</script>',source:'공개 출처',limitations:'가상 테스트',published_at:'2026-12-11T00:00:00Z',private_field:'never render'};
 assert.equal(cmsNormalize(doc,31,true).body,doc.body);
+assert.deepEqual(cmsNormalize({...doc,tags:['caribe-records','unknown']},31,true).tags,['caribe-records']);
+assert.equal(cmsNormalize({...doc,tags:['unknown']},31,true).tags,undefined);
 assert.equal(cmsNormalize(doc,31,true).private_field,undefined);
 for(const bad of [{...doc,issue:32},{...doc,published_at:null},{...doc,body:''},{...doc,source:'x'.repeat(2001)}])assert.throws(()=>cmsNormalize(bad,31,true));
 assert.match(code,/markdown\(body,doc\.body\)/);
@@ -82,3 +87,17 @@ async function checkCmsCounters(edgeSource,frontendSource,ResponseCtor,URLCtor,h
 }
 
 checkCmsCounters(fs.readFileSync('supabase/functions/beagu-culture-cms-engagement-v1/index.ts','utf8'),code,Response,URL,require('node:crypto').webcrypto,TextEncoder).then(n=>console.log('CMS exact handler counter regression: '+n+' assertions')).catch(e=>{console.error(e);process.exitCode=1;});
+
+// Actual board handler, read-only fixture for tagged summaries and detail.
+async function checkCaribeBoard(){
+ const {createBoardHandler}=await import('../supabase/functions/beagu-culture-board-v1/handler.mjs');
+ const data=[{issue:40,title:'기록 원제',source:'[카리브해매너티의 기록] 인디스쿨',body:'원문',limitations:'과거 기록',status:'published',published_at:'2026-12-13T00:00:00Z',updated_at:'2026-12-13T00:00:00Z'},{issue:39,title:'다른 리포트',source:'기록 속 카리브해매너티의 기록',status:'published'},{issue:41,title:'초안',source:'[카리브해매너티의 기록] 인디스쿨',status:'draft'}];
+ const db={from(){let rows=data.slice(),selected='';const q={select(v){selected=v;return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},like(k,v){assert.equal(v,'[카리브해매너티의 기록] %');rows=rows.filter(r=>r[k].startsWith(v.slice(0,-1)));return q},order(){return q},range(a,b){return Promise.resolve({data:rows.slice(a,b+1).map(project),error:null})},maybeSingle(){return Promise.resolve({data:rows[0]?project(rows[0]):null,error:null})}};function project(r){return Object.fromEntries(selected.split(',').map(k=>[k,r[k]]))}return q}};
+ const handle=createBoardHandler(db,()=>false);async function get(query,status=200){const r=await handle(new Request('https://fixture.invalid/?'+query));assert.equal(r.status,status);return r.json()}
+ const all=await get('action=reports');assert.equal(all.items.length,2);assert.deepEqual(all.items[0].tags,['caribe-records']);assert.equal(all.items[0].source,undefined);assert.equal(all.items[1].tags,undefined);
+ const filtered=await get('action=reports&tag=caribe-records');assert.deepEqual(filtered.items.map(x=>x.issue),[40]);assert.equal(filtered.items[0].title,'기록 원제');
+ const agent=await get('action=reports&tag=caribe-records&format=agent');assert.deepEqual(agent.items[0].tags,['caribe-records']);assert.equal(agent.items[0].source,undefined);
+ const detail=await get('action=report&issue=40');assert.equal(detail.item.body,'원문');assert.deepEqual(detail.item.tags,['caribe-records']);
+ await get('action=report&issue=41',404);await get('action=reports&tag=unknown',400);await get('action=reports&tag=caribe-records&tag=caribe-records',400);
+}
+checkCaribeBoard().then(()=>console.log('Caribe tag fixture passed')).catch(e=>{console.error(e);process.exitCode=1;});

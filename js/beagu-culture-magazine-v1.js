@@ -289,12 +289,16 @@ async function fetchJson(url){
  if(!r.ok)throw Error('load_failed');return r.json();
 }
 // Unlisted CMS routes. Same published data as the existing agent collection.
+const CARIBE_TAG='caribe-records';
+const cmsTags=value=>Array.isArray(value)&&value.includes(CARIBE_TAG)?[CARIBE_TAG]:[];
+const cmsArchiveUrl=(page=0,tag)=>'culture-reports.html?archive=1'+(tag===CARIBE_TAG?'&tag='+CARIBE_TAG:'')+(page?'&page='+page:'');
 const cmsIssue=v=>typeof v==='string'&&/^[1-9]\d{0,5}$/.test(v)&&Number(v)>=31?Number(v):null;
 const cmsDate=v=>{const t=typeof v==='string'?Date.parse(v):NaN;return Number.isFinite(t)?new Date(t+9*3600000).toISOString().slice(0,10):'';};
 function cmsRoute(params){
- const issue=params.get('issue'),archive=params.get('archive'),article=params.get('article'),source=params.get('source');
+ const issue=params.get('issue'),archive=params.get('archive'),article=params.get('article'),source=params.get('source'),tag=params.get('tag');
+ if(tag!==null&&(tag!==CARIBE_TAG||archive!=='1'||params.getAll('tag').length!==1))return {kind:'invalid'};
  if(issue!==null){const id=cmsIssue(issue);return id!==null&&archive===null&&article===null&&source===null&&params.getAll('issue').length===1?{kind:'detail',issue:id}:{kind:'invalid'};}
- if(archive!==null){const p=params.get('page')||'0';return archive==='1'&&params.getAll('archive').length===1&&article===null&&source===null&&/^(?:0|[1-9]\d{0,3})$/.test(p)&&Number(p)<=1000&&params.getAll('page').length<=1?{kind:'archive',page:Number(p)}:{kind:'invalid'};}
+ if(archive!==null){const p=params.get('page')||'0';return archive==='1'&&params.getAll('archive').length===1&&article===null&&source===null&&/^(?:0|[1-9]\d{0,3})$/.test(p)&&Number(p)<=1000&&params.getAll('page').length<=1?{kind:'archive',page:Number(p),...(tag?{tag}:{})}:{kind:'invalid'};}
  if(typeof article==='string'&&/^r\d{3,6}$/.test(article)&&Number(article.slice(1))>=31){
    const n=Number(article.slice(1));return article==='r'+String(n).padStart(3,'0')&&source===null&&params.getAll('article').length===1?{kind:'detail',issue:n}:{kind:'invalid'};
  }
@@ -303,7 +307,7 @@ function cmsRoute(params){
 function cmsNormalize(r,issue,full){
  if(!r||!Number.isSafeInteger(r.issue)||r.issue<31||r.issue>999999||(issue!==null&&r.issue!==issue)||typeof r.title!=='string'||!r.title.trim()||r.title.length>150||!cmsDate(r.published_at))throw Error('invalid_public_report');
  if(full&&(['body','source','limitations'].some(k=>typeof r[k]!=='string'||!r[k].trim())||r.body.length>30000||r.source.length>2000||r.limitations.length>2000))throw Error('invalid_public_report');
- return {issue:r.issue,title:r.title,posted_at:cmsDate(r.published_at),...(full?{body:r.body,source:r.source,limitations:r.limitations}:{})};
+ return {issue:r.issue,title:r.title,posted_at:cmsDate(r.published_at),...(cmsTags(r.tags).length?{tags:cmsTags(r.tags)}:{}),...(full?{body:r.body,source:r.source,limitations:r.limitations}:{})};
 }
 const cmsKey=issue=>'r'+String(issue).padStart(3,'0');
 async function cmsMetrics(rows){
@@ -336,29 +340,33 @@ async function cmsRender(route){
  if(route.kind==='detail'){
   const data=await cmsRead('report',{issue:route.issue});
   const doc=cmsNormalize(data?.item,route.issue,true),a=cmsShell(doc.title);
-  const back=link('← 발행 기록으로 돌아가기','culture-reports.html?archive=1','culture-back');a.prepend(back);
+  const tagged=doc.tags?.includes(CARIBE_TAG),back=link('← 발행 기록으로 돌아가기',cmsArchiveUrl(0,tagged?CARIBE_TAG:undefined),'culture-back');a.prepend(back);
   const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+doc.issue+'편'),el('span','발행 '+publicDate(doc.posted_at)));
+  if(tagged)meta.append(link('#카리브해매너티의 기록',cmsArchiveUrl(0,CARIBE_TAG),'culture-type'));
   const body=el('div',undefined,'culture-article-body');markdown(body,doc.body);
   const sources=el('section',undefined,'culture-source');append(sources,el('h2','자료와 해석의 한계'),el('p','자료: '+doc.source),el('p','해석 안내: '+doc.limitations));
   append(a,meta,body,sources);
-  const statNotes=statisticsNotes([body,sources.lastElementChild],doc.body);if(statNotes)a.append(statNotes);
+  if(!tagged){const statNotes=statisticsNotes([body,sources.lastElementChild],doc.body);if(statNotes)a.append(statNotes);}
   cmsSetCanonical('?issue='+doc.issue);
   const item={id:cmsKey(doc.issue),issue:doc.issue,title:doc.title,kind:'cms'};
   detailActions(a,item);await cmsMetrics([doc]);updateDetailMetrics(item);
   await visitDetail(item);
   return;
  }
- const data=await cmsRead('reports',{page:route.page});
+ const data=await cmsRead('reports',{page:route.page,...(route.tag?{tag:route.tag}:{})});
  if(!Array.isArray(data?.items)||data.items.length>30)throw Error('invalid_public_report');
  const rows=data.items.filter(r=>Number.isSafeInteger(r?.issue)&&r.issue>=31).map(r=>cmsNormalize(r,null,false));
- const a=cmsShell('교직문화 리포트 발행 기록');a.classList.add('culture-archive');
+ if(route.tag&&rows.some(row=>!row.tags?.includes(route.tag)))throw Error('invalid_public_report');
+ const a=cmsShell(route.tag?'카리브해매너티의 기록':'교직문화 리포트 발행 기록');a.classList.add('culture-archive');
  a.prepend(link('← 교직문화 리포트','culture-reports.html','culture-back'));
  const lead=el('p','학교의 하루를, 함께 읽는 연구로.','culture-tagline');
  const controls=el('div',undefined,'culture-archive-controls');
  const label=el('label',undefined,'culture-search-label'),field=el('input');field.type='search';field.placeholder='이 페이지의 리포트 제목 검색';field.setAttribute('aria-label','현재 페이지 리포트 제목 검색');field.autocomplete='off';label.append(field);
  const orderLabel=el('label','정렬','culture-sort-label'),order=el('select');order.setAttribute('aria-label','현재 페이지 정렬');
  for(const [value,title] of [['published','최신순'],['views','조회순'],['hearts','하트순']]){const option=el('option',title);option.value=value;if(value!=='published')option.disabled=true;order.append(option);}orderLabel.append(order);
- append(controls,label,orderLabel);
+ const tags=el('div',undefined,'culture-filter');tags.setAttribute('aria-label','발행 기록 태그');
+ for(const [name,tag] of [['전체 발행 기록',undefined],['#카리브해매너티의 기록',CARIBE_TAG]]){const l=link(name,cmsArchiveUrl(0,tag),'culture-action');if(route.tag===tag)l.setAttribute('aria-current','page');tags.append(l);}
+ append(controls,tags,label,orderLabel);
  const result=el('p',undefined,'culture-result-count');result.setAttribute('role','status');
  const list=el('div',undefined,'culture-archive-list');
  function paintArchive(){
@@ -369,6 +377,7 @@ async function cmsRender(route){
   for(const row of filtered){
    const item={id:cmsKey(row.issue)},card=el('article',undefined,'culture-archive-item');
    const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+row.issue+'편'),el('span',publicDate(row.posted_at)));
+   if(row.tags?.includes(CARIBE_TAG))meta.append(link('#카리브해매너티의 기록',cmsArchiveUrl(0,CARIBE_TAG),'culture-type'));
    const title=el('h2');title.append(link(row.title,'culture-reports.html?issue='+row.issue,'culture-item-title'));
    const foot=el('div',undefined,'culture-archive-foot'),counts=el('div',undefined,'culture-engagement');append(counts,el('span','조회 '+countText(item,'views')),el('span','♡ '+countText(item,'hearts')));
    append(foot,counts,link('리포트 읽기 →','culture-reports.html?issue='+row.issue,'culture-read-link'));
@@ -377,13 +386,13 @@ async function cmsRender(route){
   if(!filtered.length)list.append(el('p',field.value.trim()?'이 페이지에 일치하는 글이 없습니다.':'현재 이 페이지에 발행된 글이 없습니다.','culture-state'));
  }
  field.addEventListener('input',paintArchive);order.addEventListener('change',paintArchive);
- append(a,lead,el('p','공개 검증을 마치고 발행한 글입니다. 검색과 정렬은 현재 페이지에 적용됩니다.','culture-archive-note'),controls,result,list);
+ append(a,lead,el('p',route.tag?'카리브해매너티가 인디스쿨에 작성했던 글을 원문 취지 그대로 다듬어 기록합니다. 인디스쿨 반응 수치는 본문에, 현재 배구지수 반응 수치는 카드에 표시합니다. 검색과 정렬은 현재 페이지에 적용됩니다.':'공개 검증을 마치고 발행한 글입니다. 검색과 정렬은 현재 페이지에 적용됩니다.','culture-archive-note'),controls,result,list);
  const nav=el('nav',undefined,'culture-pagination');nav.setAttribute('aria-label','발행 기록 페이지');
- if(route.page>0)nav.append(link('← 이전 페이지','culture-reports.html?archive=1&page='+(route.page-1),'culture-page-link'));
+ if(route.page>0)nav.append(link('← 이전 페이지',cmsArchiveUrl(route.page-1,route.tag),'culture-page-link'));
  nav.append(el('span',String(route.page+1)+' 페이지','culture-page-current'));
- if(data.items.length===30&&route.page<1000)nav.append(link('다음 페이지 →','culture-reports.html?archive=1&page='+(route.page+1),'culture-page-link'));
+ if(data.items.length===30&&route.page<1000)nav.append(link('다음 페이지 →',cmsArchiveUrl(route.page+1,route.tag),'culture-page-link'));
  a.append(nav);paintArchive();
- cmsSetCanonical('?archive=1'+(route.page?'&page='+route.page:''));
+ cmsSetCanonical(cmsArchiveUrl(route.page,route.tag).slice('culture-reports.html'.length));
  await cmsMetrics(rows);if(state.available)for(const option of order.options)option.disabled=false;paintArchive();
 }
 function cmsError(error){

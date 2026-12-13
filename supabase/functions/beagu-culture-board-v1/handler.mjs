@@ -3,6 +3,9 @@ const REPORTS='beagu_culture_reports_v1',QUESTIONS='beagu_culture_questions_v1';
 const ORIGINS=new Set(['https://baeguindex.com','https://www.baeguindex.com']);
 const PUBLIC_REPORT='issue,title,body,source,limitations,published_at,updated_at';
 const PUBLIC_SUMMARY='issue,title,published_at,updated_at';
+const CARIBE_TAG='caribe-records',CARIBE_SOURCE_PREFIX='[카리브해매너티의 기록] ';
+const reportTags=r=>typeof r.source==='string'&&r.source.startsWith(CARIBE_SOURCE_PREFIX)?{tags:[CARIBE_TAG]}:{};
+const summaryReport=r=>({issue:r.issue,title:r.title,published_at:r.published_at,updated_at:r.updated_at,...reportTags(r)});
 const PUBLIC_QA='id,public_question,answer,published_at';
 const ADMIN_REPORT='issue,title,body,source,limitations,status,revision,published_at,updated_at';
 const ADMIN_QA='id,raw_question,public_question,answer,status,revision,created_at,published_at,updated_at';
@@ -16,7 +19,7 @@ const now=()=>new Date().toISOString();
 const PUBLIC_SITE='https://baeguindex.com/';
 const AGENT_POLICY='배구지수는 공식 학교평가가 아닌 자발적 인식조사입니다. 연도, 문항, 비교집단, 대표성 및 출처를 확인하고 학교·개인의 우열이나 확인되지 않은 값을 단정하지 마세요.';
 const agentMeta=()=>({schema:'beagu.public-content.v1',representation:'agent',visibility:'public',publisher:'배구지수 (BAEGUINDEX)',language:'ko-KR',interpretation_policy:PUBLIC_SITE+'ai-guide.html',general_limitations:AGENT_POLICY});
-const reportAgent=(r,detail=false)=>({...agentMeta(),type:'report',issue:r.issue,title:r.title,canonical_url:PUBLIC_SITE+'culture-reports.html?issue='+encodeURIComponent(r.issue),published_at:r.published_at,updated_at:r.updated_at,...(detail?{content:r.body,source:r.source,limitations:r.limitations}:{}),provenance:'공개 인간용 리포트와 동일한 원문 및 출처'});
+const reportAgent=(r,detail=false)=>({...agentMeta(),type:'report',issue:r.issue,title:r.title,canonical_url:PUBLIC_SITE+'culture-reports.html?issue='+encodeURIComponent(r.issue),published_at:r.published_at,updated_at:r.updated_at,...reportTags(r),...(detail?{content:r.body,source:r.source,limitations:r.limitations}:{}),provenance:'공개 인간용 리포트와 동일한 원문 및 출처'});
 const questionAgent=r=>({...agentMeta(),type:'public_question_answer',id:r.id,canonical_url:PUBLIC_SITE+'faq.html',question:r.public_question,answer:r.answer,published_at:r.published_at,provenance:'관리자가 검토하고 공개한 질문과 답변만 포함'});
 const agentList=(items,page,transform)=>({...agentMeta(),type:'collection',page,next_page:items.length===30&&page<1000?page+1:null,items:items.map(transform)});
 
@@ -36,13 +39,17 @@ return async req=>{
   const agent=format==='agent';
   if(!integer(page,0,1000))return reply(400,{error:'invalid_page'});
   if(action==='reports'){
-   const {data,error}=await db.from(REPORTS).select(PUBLIC_SUMMARY).eq('status','published').order('issue',{ascending:false}).range(page*30,page*30+29);
-   return error?unavailable():reply(200,agent?agentList(data,page,r=>reportAgent(r)): {items:data});
+   const tag=params.get('tag');
+   if(tag!==null&&(tag!==CARIBE_TAG||params.getAll('tag').length!==1))return reply(400,{error:'invalid_tag'});
+   let query=db.from(REPORTS).select(PUBLIC_SUMMARY+',source').eq('status','published');
+   if(tag===CARIBE_TAG)query=query.like('source',CARIBE_SOURCE_PREFIX+'%');
+   const {data,error}=await query.order('issue',{ascending:false}).range(page*30,page*30+29);
+   return error?unavailable():reply(200,agent?agentList(data,page,r=>reportAgent(r)): {items:data.map(summaryReport)});
   }
   if(action==='report'){
    const issue=Number(params.get('issue'));if(!integer(issue,1,999999))return reply(400,{error:'invalid_issue'});
    const {data,error}=await db.from(REPORTS).select(PUBLIC_REPORT).eq('status','published').eq('issue',issue).maybeSingle();
-   return error?unavailable():data?reply(200,agent?reportAgent(data,true):{item:data}):reply(404,{error:'not_found'});
+   return error?unavailable():data?reply(200,agent?reportAgent(data,true):{item:{...data,...reportTags(data)}}):reply(404,{error:'not_found'});
   }
   if(action==='questions'){
    const {data,error}=await db.from(QUESTIONS).select(PUBLIC_QA).eq('status','published').order('published_at',{ascending:false}).range(page*30,page*30+29);
