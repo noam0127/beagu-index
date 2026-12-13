@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {createServer} from 'node:http';
+import {createBedubaseRouteCandidate,INTELLIGENCE_PATH,BEDUBASE_WATCH_PATH} from '../preview/beagu-v3/bedubase-routes.mjs';
 import {bedubaseExportProof} from '../preview/beagu-v3/bedubase-approved.mjs';
 import {CONNECTION_AUDIT_SQL,createBedubaseCheckedConnection,createVerifiedBedubaseHost} from '../preview/beagu-v3/bedubase-connection.mjs';
 const HEAD='SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1';
@@ -103,7 +104,9 @@ for(const f of [readerFixture,watchFixture]){
   assert.equal(sql,'LISTEN bedubase_approval_changed');return {rows:[]};
  };
 }
-const host=await createVerifiedBedubaseHost({
+const endpointOrigin='https://example.invalid';
+await assert.rejects(createBedubaseRouteCandidate({endpointOrigin:'http://example.invalid'}),/invalid route origin/);passed();
+const host=await createBedubaseRouteCandidate({endpointOrigin,
  searchClient:readerFixture.client,notificationClient:watchFixture.client,
  searchRole:'bd_search',watchRole:'bd_watch',database:'isolated',origins:[origin],clock:()=>now,
  checkSession:async()=>({access_level:1,expires_at:new Date(now+120000).toISOString(),identity_visitor_id:'synthetic',identity_campaign:null}),
@@ -114,14 +117,32 @@ const host=await createVerifiedBedubaseHost({
 const server=createServer(async(req,res)=>{
  try{
   const chunks=[];for await(const chunk of req)chunks.push(chunk);
-  const response=await host.intelligence(new Request('https://example.invalid/intelligence',{method:'POST',headers:req.headers,body:Buffer.concat(chunks)}));
+  const response=await host.handle(new Request(endpointOrigin+req.url,{method:'POST',headers:req.headers,body:Buffer.concat(chunks)}));
   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch{res.writeHead(500);res.end()}
 });
 try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const send=data=>fetch('http://127.0.0.1:'+server.address().port,{method:'POST',headers:{origin,'content-type':'application/json','x-beagu-session':'a'.repeat(64)},body:JSON.stringify(data)});
+ const send=data=>fetch('http://127.0.0.1:'+server.address().port+INTELLIGENCE_PATH,{method:'POST',headers:{origin,'content-type':'application/json','x-beagu-session':'a'.repeat(64)},body:JSON.stringify(data)});
  const query={mode:1,queries:[{source:'bedubaseApproved',room:'02',year:2026,metric:'school_count'}]};
+ // Route rejects other origins/paths/query strings without touching the database.
+ const before=readerFixture.calls.length+watchFixture.calls.length;
+ for(const url of [endpointOrigin+'/unknown',endpointOrigin+INTELLIGENCE_PATH+'?token=synthetic',endpointOrigin+INTELLIGENCE_PATH+'?', 'https://other.invalid'+INTELLIGENCE_PATH]){
+  const denied=await host.handle(new Request(url,{method:'POST',headers:{origin}}));
+  assert.equal(denied.status,404);assert.match(denied.headers.get('cache-control'),/no-store/);passed();
+ }
+ assert.equal(readerFixture.calls.length+watchFixture.calls.length,before);passed();
+ for(const [p,headers] of [[INTELLIGENCE_PATH,'content-type,x-beagu-session'],[BEDUBASE_WATCH_PATH,'x-beagu-session']]){
+  const preflight=await host.handle(new Request(endpointOrigin+p,{method:'OPTIONS',headers:{origin,'access-control-request-method':'POST','access-control-request-headers':headers}}));
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),origin);passed();
+ }
+ const watchAbort=new AbortController();
+ const watchResponse=await host.handle(new Request(endpointOrigin+BEDUBASE_WATCH_PATH,{method:'POST',headers:{origin,'x-beagu-session':'a'.repeat(64)},signal:watchAbort.signal}));
+ assert.equal(watchResponse.status,200);
+ assert.match(watchResponse.headers.get('cache-control'),/no-store/);
+ const stream=watchResponse.body.getReader();
+ assert.equal(new TextDecoder().decode((await stream.read()).value),'ready\n');passed();
+ watchAbort.abort();assert.equal((await stream.read()).done,true);stream.releaseLock();passed();
  const good=await send(query);
  assert.equal(good.status,200);await good.json();passed();
  drift=true;
@@ -132,5 +153,8 @@ try{
  assert.ok(again.status>=400);await again.json();passed();
  const guide=await send({mode:0,queries:[{source:'guide',key:'guide'}]});
  assert.equal(guide.status,200);await guide.json();passed();
+ host.close();
+ const closed=await host.handle(new Request(endpointOrigin+INTELLIGENCE_PATH,{method:'POST',headers:{origin}}));
+ assert.equal(closed.status,503);passed();
 }finally{host.close();await new Promise(r=>server.close(r))}
 console.log('PASS '+n+' verified connection contract checks (synthetic driver and loopback HTTP)');
