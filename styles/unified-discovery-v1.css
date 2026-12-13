@@ -266,3 +266,21 @@ body.beagu-minimal-home #beaguUnifiedSuggestions button:hover,body.beagu-minimal
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] :is(.glory-price-locked,[data-fact-key="housing_price_won"]){order:5!important}
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbti-slot{order:6!important}
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-context{order:999!important}
+
+/* Home-only desktop density: preserve mobile, content, source order and access.
+   A wider screen must never create a seventh column. */
+@media (min-width:1024px) and (max-width:1279px) {
+ body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
+   grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ }
+}
+@media (min-width:1280px) and (max-width:1535px) {
+ body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
+   grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ }
+}
+@media (min-width:1536px) {
+ body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
+   grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ }
+}

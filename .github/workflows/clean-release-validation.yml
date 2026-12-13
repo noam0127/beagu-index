@@ -84,6 +84,7 @@ jobs:
           fi
       - name: Verify playground in Chromium (offline intercepted requests)
         run: |
+          node tests/home-feed-integration-browser.cjs --ci
           node tests/playground-browser.cjs
           node tests/v1111-light-touch-browser.cjs
           node tests/playback-browser.cjs
