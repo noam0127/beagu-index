@@ -10,8 +10,8 @@ function authStamp(auth,token,now){
  if(!auth||![0,1,2].includes(auth.level)||(token===null?auth.level!==0:auth.level===0)||typeof auth.subject!=='string'||!auth.subject.length||auth.subject.length>128||!Number.isSafeInteger(auth.revision)||auth.revision<0||!Number.isSafeInteger(auth.expiresAt)||auth.expiresAt<=now)return null;
  return JSON.stringify([auth.subject,auth.level,auth.revision,auth.expiresAt]);
 }
-export function createBedubaseWatchTransport({guard,origins,authorize,reserve,maxConcurrent=128,leaseMs=24000,startupMs=1500,recheckMs=5000,clock=Date.now}={}){
- if(!guard||!['capture','isCurrent','probe','subscribe'].every(k=>typeof guard[k]==='function')||!Array.isArray(origins)||!origins.length||!origins.every(originOk)||typeof authorize!=='function'||typeof reserve!=='function'||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>512||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>30000||!Number.isSafeInteger(startupMs)||startupMs<1||startupMs>5000||!Number.isSafeInteger(recheckMs)||recheckMs<1||recheckMs>5000||typeof clock!=='function')throw Error('invalid watch configuration');
+export function createBedubaseWatchTransport({guard,origins,authorize=null,openAuthorization=null,reserve,maxConcurrent=128,leaseMs=24000,startupMs=1500,recheckMs=5000,clock=Date.now}={}){
+ if(!guard||!['capture','isCurrent','probe','subscribe'].every(k=>typeof guard[k]==='function')||!Array.isArray(origins)||!origins.length||!origins.every(originOk)||!((typeof authorize==='function'&&openAuthorization===null)||(authorize===null&&typeof openAuthorization==='function'))||typeof reserve!=='function'||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>512||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>30000||!Number.isSafeInteger(startupMs)||startupMs<1||startupMs>5000||!Number.isSafeInteger(recheckMs)||recheckMs<1||recheckMs>5000||typeof clock!=='function')throw Error('invalid watch configuration');
  let active=0,markerEpoch=null,marker=null;const allowed=new Set(origins);
  // Shared, non-identifying process-local continuity marker. A new guard epoch
  // or worker restart changes it; it never grants access or substitutes for durable head checks.
@@ -33,7 +33,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
   if(active>=maxConcurrent)return new Response(null,{status:503,headers:{...headers,'X-Beagu-Watch-Capacity':'1','Access-Control-Expose-Headers':'X-Beagu-Watch-Capacity'}});
   active++;
   // Hold the slot until the bounded startup adapter settles, even on timeout.
-  let started=false,settled=false,handed=false,finished=false,off=null,timer=null,streamController=null,abortListener=null,authTimer=null,authProbe=null,authPending=false,released=false,stamp=null,expiresAt=0;
+  let started=false,settled=false,handed=false,finished=false,off=null,timer=null,streamController=null,abortListener=null,authTimer=null,authProbe=null,authPending=false,released=false,stamp=null,expiresAt=0,authorizeCurrent=null;
   function release(){if(!released&&!authPending){released=true;active--}}
   function finish(notify=false){
    if(finished)return;finished=true;clearTimeout(timer);clearTimeout(authTimer);authProbe?.abort();
@@ -53,7 +53,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
      const next=await withDeadline(probe.signal,async signal=>{
       authPending=true;
       try{
-       const next=authStamp(await authorize(token,signal),token,clock());
+       const next=authStamp(await authorizeCurrent(signal),token,clock());
        if(signal.aborted||next===null||next!==stamp)return null;
        // For the durable candidate, a fresh primary metadata probe also checks
        // approval changes even if every LISTEN notification was missed.
@@ -72,7 +72,9 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
    const epoch=await withDeadline(req.signal,async signal=>{
     started=true;
     try{
-     const auth=await authorize(token,signal);
+     authorizeCurrent=openAuthorization===null?(s=>authorize(token,s)):openAuthorization(token);
+     if(typeof authorizeCurrent!=='function')return null;
+     const auth=await authorizeCurrent(signal);
      stamp=authStamp(auth,token,clock());
      if(signal.aborted||stamp===null)return null;
      expiresAt=auth.expiresAt;
