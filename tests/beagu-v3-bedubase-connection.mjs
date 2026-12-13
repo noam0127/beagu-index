@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
+import {createServer} from 'node:http';
+import {bedubaseExportProof} from '../preview/beagu-v3/bedubase-approved.mjs';
 import {CONNECTION_AUDIT_SQL,createBedubaseCheckedConnection,createVerifiedBedubaseHost} from '../preview/beagu-v3/bedubase-connection.mjs';
 const HEAD='SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1';
 const EXPORT='SELECT revision::text AS revision, digest, approved_export AS "approvedExport" FROM bedubase_private.approved_head WHERE slot = 1';
@@ -50,4 +52,85 @@ await reject(createVerifiedBedubaseHost({...hostOpts,watchRole:'bd_search'}));
 await reject(createVerifiedBedubaseHost({...hostOpts,execute:async()=>[]}));
 b.change({pid:13});await reject(createVerifiedBedubaseHost(hostOpts));
 assert.ok([...a.calls,...b.calls].every(x=>x===CONNECTION_AUDIT_SQL));passed();
-console.log('PASS '+n+' verified connection contract checks (synthetic driver; SQL catalog execution pending)');
+// 500 simultaneous admissions against a deliberately stalled first read.
+// Exactly sixteen admitted operations, no uncontrolled driver queue or shared
+// positive result. Each admitted operation audits its own read independently.
+const burst=fixture('search');
+const original=burst.client.query;
+let release,entered;
+const gate=new Promise(r=>{release=r}),started=new Promise(r=>{entered=r});
+let first=true;
+burst.client.query=async(sql,values)=>{
+ if(sql===EXPORT&&first){first=false;entered();await gate}
+ return original(sql,values);
+};
+const limited=createBedubaseCheckedConnection(burst.options);
+const batch=Promise.allSettled(Array.from({length:500},()=>limited.query(EXPORT)));
+await started;release();
+const settled=await batch;
+assert.equal(settled.filter(x=>x.status==='fulfilled').length,16);passed();
+assert.equal(settled.filter(x=>x.status==='rejected').length,484);passed();
+assert.deepEqual(burst.calls,Array.from({length:16},()=>[CONNECTION_AUDIT_SQL,EXPORT,CONNECTION_AUDIT_SQL]).flat());passed();
+assert.ok((await limited.query(EXPORT)).rows);passed(); // overload is not a permanent poison
+// A waiting operation can expire without entering the driver. The in-flight
+// operation times out and poisons the session; queued work cannot emit content.
+const stalled=fixture('search');
+let auditCount=0;
+// Use the fixture's own audit implementation (not the burst fixture).
+const stalledOriginal=fixture('search'); 
+stalled.client.query=async(sql,values)=>{
+ if(sql===CONNECTION_AUDIT_SQL){auditCount++;return stalledOriginal.client.query(sql,values)}
+ return new Promise(()=>{});
+};
+const waiting=createBedubaseCheckedConnection({...stalled.options,deadlineMs:20});
+const timed=await Promise.allSettled([waiting.query(EXPORT),waiting.query(EXPORT)]);
+assert.ok(timed.every(x=>x.status==='rejected'));assert.equal(auditCount,1);passed();
+// Actual loopback HTTP, using a synthetic driver only; no operating DB or data.
+const now=Date.parse('2026-12-13T10:00:00Z'),origin='https://baeguindex.com';
+const projection={revision:1,checkedAt:now,rows:[]};
+const proof=await bedubaseExportProof(projection,now);
+const readerFixture=fixture('search'),watchFixture=fixture();
+let drift=false;
+for(const f of [readerFixture,watchFixture]){
+ const originalQuery=f.client.query;
+ f.client.query=async(sql,values)=>{
+  if(sql===CONNECTION_AUDIT_SQL)return originalQuery(sql,values);
+  if(sql===HEAD)return {rows:[{revision:'1',digest:proof.digest,checkedAt:String(now)}]};
+  if(sql===EXPORT){
+   if(drift)f.change({safe:false});
+   return {rows:[{revision:'1',digest:proof.digest,approvedExport:projection}]};
+  }
+  assert.equal(sql,'LISTEN bedubase_approval_changed');return {rows:[]};
+ };
+}
+const host=await createVerifiedBedubaseHost({
+ searchClient:readerFixture.client,notificationClient:watchFixture.client,
+ searchRole:'bd_search',watchRole:'bd_watch',database:'isolated',origins:[origin],clock:()=>now,
+ checkSession:async()=>({access_level:1,expires_at:new Date(now+120000).toISOString(),identity_visitor_id:'synthetic',identity_campaign:null}),
+ digestToken:async()=> 'b'.repeat(64),readPublic:async()=>{throw Error('unexpected')},
+ readReferences:async()=>{throw Error('unexpected')},reserveQuota:async()=>true,reserveWatch:async()=>true,
+ callSchoolApi:async()=>{throw Error('unexpected')}
+});
+const server=createServer(async(req,res)=>{
+ try{
+  const chunks=[];for await(const chunk of req)chunks.push(chunk);
+  const response=await host.intelligence(new Request('https://example.invalid/intelligence',{method:'POST',headers:req.headers,body:Buffer.concat(chunks)}));
+  res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+ }catch{res.writeHead(500);res.end()}
+});
+try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const send=data=>fetch('http://127.0.0.1:'+server.address().port,{method:'POST',headers:{origin,'content-type':'application/json','x-beagu-session':'a'.repeat(64)},body:JSON.stringify(data)});
+ const query={mode:1,queries:[{source:'bedubaseApproved',room:'02',year:2026,metric:'school_count'}]};
+ const good=await send(query);
+ assert.equal(good.status,200);await good.json();passed();
+ drift=true;
+ const bad=await send(query);
+ assert.ok(bad.status>=400);assert.equal((await bad.json()).ok,false);passed();
+ drift=false;readerFixture.change({safe:true});
+ const again=await send(query);
+ assert.ok(again.status>=400);await again.json();passed();
+ const guide=await send({mode:0,queries:[{source:'guide',key:'guide'}]});
+ assert.equal(guide.status,200);await guide.json();passed();
+}finally{host.close();await new Promise(r=>server.close(r))}
+console.log('PASS '+n+' verified connection contract checks (synthetic driver and loopback HTTP)');

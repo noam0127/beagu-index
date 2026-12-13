@@ -39,6 +39,23 @@ const fail=()=>Error('bedubase connection contract failed');
 export function createBedubaseCheckedConnection({client,role,database,kind,deadlineMs=750}={}){
  if(!client||typeof client.query!=='function'||typeof client.on!=='function'||!identifier(role)||!identifier(database)||!['search','watch'].includes(kind)||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>2000)throw fail();
  let poisoned=false,pid=null;
+ // A physical session is single-flight: do not interleave another operation
+ // between its pre-audit, read and post-audit. Bound admitted work, not just SQL.
+ const maxPending=16;
+ let pending=0,tail=Promise.resolve();
+ function schedule(work,signal){
+  if(poisoned||pending>=maxPending)return Promise.reject(fail());
+  if(signal?.aborted)return Promise.reject(Error('cancelled'));
+  const admitted=performance.now();pending++;
+  const result=tail.then(()=>{
+   if(poisoned||performance.now()-admitted>=deadlineMs)throw fail();
+   if(signal?.aborted)throw Error('cancelled');
+   return work();
+  });
+  const finished=result.finally(()=>{pending--});
+  tail=finished.catch(()=>{});
+  return finished;
+ }
  const poison=()=>{poisoned=true};
  for(const event of ['error','end','close'])client.on(event,poison);
  async function bounded(sql,values=[]){
@@ -50,7 +67,7 @@ export function createBedubaseCheckedConnection({client,role,database,kind,deadl
    return result;
   }catch{poison();throw fail()}finally{clearTimeout(timer)}
  }
- async function verify(){
+ async function audit(){
   try{
    const rows=(await bounded(CONNECTION_AUDIT_SQL))?.rows;
    const row=Array.isArray(rows)&&rows.length===1?rows[0]:null;
@@ -62,15 +79,17 @@ export function createBedubaseCheckedConnection({client,role,database,kind,deadl
  async function query(sql,values=[],signal){
   if(signal?.aborted)throw Error('cancelled');
   if(!Array.isArray(values)||values.length||!(sql===HEAD||(kind==='search'?sql===EXPORT:sql===LISTEN)))throw fail();
-  await verify();
-  if(signal?.aborted)throw Error('cancelled');
-  const result=await bounded(sql,values);
-  // A role, privilege or backend change during a query must not yield content.
-  await verify();
-  if(signal?.aborted)throw Error('cancelled');
-  return result;
+  return schedule(async()=>{
+   await audit();
+   if(signal?.aborted)throw Error('cancelled');
+   const result=await bounded(sql,values);
+   // A role, privilege or backend change during a query must not yield content.
+   await audit();
+   if(signal?.aborted)throw Error('cancelled');
+   return result;
+  },signal);
  }
- return Object.freeze({verify,query,on:(event,fn)=>client.on(event,fn),close:poison});
+ return Object.freeze({verify:()=>schedule(audit),query,on:(event,fn)=>client.on(event,fn),close:poison});
 }
 
 // Only this explicit entrypoint is the checked-host candidate. The old host
