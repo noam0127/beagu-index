@@ -35,10 +35,10 @@ wait=false;check(await controller.run(2,'07',2026,'survey_response_count'),'manu
 controller.invalidate();
 // Finite, planned reconnects: never renew after ambiguous changed/EOF signals.
 {
- let seq=0,steps=new Map(),watches=[],requests=0,fixture=row,ready=true;
+ let seq=0,steps=new Map(),watches=[],requests=0,fixture=row,ready=true,marker='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
  const flush=()=>new Promise(r=>setTimeout(r,0));
  const advance=async()=>{now+=100;const f=[...steps.values()];steps.clear();f.forEach(x=>x());await flush()};
- const c=createBedubaseController({request:async q=>{requests++;return response(q,fixture)},watch:async(g,signal,onInvalid)=>{watches.push({signal,onInvalid});return ready},isCurrent:g=>g===lease,clock:()=>now,schedule:fn=>{steps.set(++seq,fn);return seq},unschedule:i=>steps.delete(i),leaseMs:100,deadlineMs:1000,maxRenewals:3});
+ const c=createBedubaseController({request:async q=>{requests++;return response(q,fixture)},watch:async(g,signal,onInvalid,renew,onContinuity)=>{watches.push({signal,onInvalid});if(ready)onContinuity(marker);return ready},isCurrent:g=>g===lease,clock:()=>now,schedule:fn=>{steps.set(++seq,fn);return seq},unschedule:i=>steps.delete(i),leaseMs:100,deadlineMs:1000,maxRenewals:3});
  const attach=(level=2,ttl=10000)=>c.attach({level,expiresAt:now+ttl,lease});
  check(attach(),'renewal attach');
  check(await c.run(2,'07',2026,'survey_response_count'),'initial watched query');
@@ -56,6 +56,10 @@ controller.invalidate();
  ready=true;check(await c.run(2,'07',2026,'survey_response_count'),'fresh query after connection failure');
  fixture={...row,edition:2};await advance();
  check(c.snapshot().items.length===0&&c.snapshot().issue==='reference_changed','changed projection not silently replaced');
+ fixture=row;check(await c.run(2,'07',2026,'survey_response_count'),'fresh query before continuity gap');
+ const beforeGap=requests;marker='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';await advance();
+ check(c.snapshot().items.length===0&&c.snapshot().issue==='reference_changed'&&requests===beforeGap,'changed continuity denies before query even if projection identical');
+ check(await c.run(2,'07',2026,'survey_response_count'),'explicit query after continuity change');
  fixture=row;check(attach(1),'lower-level attach');
  const beforeLocked=requests;check(!await c.run(2,'07',2026,'survey_response_count')&&requests===beforeLocked,'mode above grant blocked before request');
  check(attach(2,100),'short grant');check(await c.run(2,'07',2026,'survey_response_count'),'short grant initial');

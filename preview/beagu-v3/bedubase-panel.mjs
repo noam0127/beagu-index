@@ -41,17 +41,18 @@ export function createBedubaseController({request=null,watch=null,isCurrent=()=>
  // It never refreshes or grants access; the next lookup is explicit.
  function invalidate(){stop();phase='error';issue='reference_changed';emit()}
  function attach(g){detach();if(!request||!exact(g,['level','expiresAt','lease'])||![1,2].includes(g.level)||!Number.isSafeInteger(g.expiresAt)||!g.lease||typeof g.lease!=='object'||!Object.isFrozen(g.lease))return false;grant={...g};if(!live()){detach();return false}emit();return true}
- async function query(req,previous=null,remaining=maxRenewals){
+ async function query(req,previous=null,remaining=maxRenewals,previousMarker=null){
   if(!request||req.mode>0&&(!live()||req.mode>grant.level)){detach();return false}
   stop();const epoch=generation,g=grant,t=new AbortController();active=t;phase='loading';issue=null;emit();
   const current=()=>active===t&&!t.signal.aborted&&grant===g&&(!g||live());
   try{
+   let marker=null;
    if(watch){
     const w=new AbortController();watcher=w;
     const onInvalid=()=>{if(watcher===w&&!w.signal.aborted)invalidate()};
-    const ready=await withDeadline(t.signal,()=>watch(g?.lease??null,w.signal,onInvalid,previous!==null),deadlineMs);
+    const ready=await withDeadline(t.signal,()=>watch(g?.lease??null,w.signal,onInvalid,previous!==null,value=>{if(typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value))marker=value}),deadlineMs);
     if(!current()||watcher!==w||w.signal.aborted)return false;
-    if(ready!==true){invalidate();return false}
+    if(ready!==true||previous!==null&&(marker===null||marker!==previousMarker)){invalidate();return false}
    }
    const raw=await withDeadline(t.signal,signal=>request(req,g?.lease??null,signal),deadlineMs);
    if(!current()){if(active===t)detach();return false}
@@ -65,7 +66,7 @@ export function createBedubaseController({request=null,watch=null,isCurrent=()=>
     // A queued callback from a stopped watch cannot affect a newer query.
     if(generation!==epoch||active!==null||phase!=='ready')return;
     if(clock()<until)return reset();
-    if(remaining>0&&(!g||live())&&grant===g){void query(req,fingerprint,remaining-1)}
+    if(remaining>0&&(!g||live())&&grant===g&&(!watch||marker!==null)){void query(req,fingerprint,remaining-1,marker)}
     else{stop();phase='error';issue='reference_changed';emit()}
    },Math.max(0,until-clock()));
    return true;

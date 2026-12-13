@@ -16,12 +16,13 @@ const row={id:'bd_'+'a'.repeat(32),room:'07',metric:'survey_response_count',year
 class SyntheticDB extends EventEmitter {
   async query(sql){return sql.startsWith('SELECT')?{rows:[{alive:1}]}:undefined}
 }
+async function scenario(capacity){
 const db=new SyntheticDB(),guard=createBedubaseInvalidation({client:db});
 assert.equal(await guard.start(),true);
 const sessions=new Map();
 const expiry=Date.now()+120000;
 const auth=async token=>sessions.has(token)?{level:2,subject:'fixture_'+sessions.get(token).i,revision:0,expiresAt:expiry}:null;
-const transport=createBedubaseWatchTransport({guard,origins:[origin],authorize:auth,reserve:async()=>true,maxConcurrent:128,leaseMs:30000,startupMs:5000});
+const transport=createBedubaseWatchTransport({guard,origins:[origin],authorize:auth,reserve:async()=>true,...(capacity===128?{}:{maxConcurrent:capacity}),leaseMs:30000,startupMs:5000});
 let projection=row,queries=0,active=0,peak=0,held=null,holdToken=null;
 const query=guardBedubaseRequests(async (req,context,signal)=>{
   if(!await auth(context.token))return {ok:false,code:'unauthorized'};
@@ -92,11 +93,11 @@ try{
   const initial=await Promise.all(clients.map(s=>s.run()));
   const admitted=clients.filter((_,i)=>initial[i]);
   const denied=clients.filter((_,i)=>!initial[i]);
-  assert.equal(admitted.length,128,'default capacity must admit exactly 128');
-  assert.equal(denied.length,372);
-  assert.equal(queries-before,128,'denied watchers must not query');
+  assert.equal(admitted.length,capacity,'configured capacity must admit exactly expected sessions');
+  assert.equal(denied.length,500-capacity);
+  assert.equal(queries-before,capacity,'denied watchers must not query');
   assert.ok(denied.every(s=>s.state().items.length===0&&s.state().phase==='error'));
-  await until(()=>active===128,'denied sockets released');
+  await until(()=>active===capacity,'denied sockets released');
   const begin=performance.now(),preRenew=queries;
   // All 128 admitted clients renew together; explicit capacity-only backoff
   // lets closing sockets settle without exposing old evidence.
@@ -105,7 +106,7 @@ try{
   await until(()=>admitted.every(s=>s.state().phase!=='loading'),'all renewals settle');
   const renewed=admitted.filter(isReady);
   const rejected=admitted.filter(s=>!isReady(s));
-  assert.equal(renewed.length,128,'all admitted clients recover within bounded retry budget');
+  assert.equal(renewed.length,capacity,'all admitted clients recover within bounded retry budget');
   assert.ok(rejected.every(s=>s.state().items.length===0&&s.state().phase==='error'));
   assert.equal(queries-preRenew,renewed.length);
   await until(()=>active===renewed.length,'renewal socket accounting');
@@ -114,7 +115,12 @@ try{
   const stable=queries;
   [...denied,...rejected].forEach(s=>s.tick());
   await sleep(25);assert.equal(queries,stable);
-  projection={...row,status:'withdrawn'};invalidate();
+  // Withdraw and reapprove before new watch starts; identical projection must not be restored.
+  const beforeGap=queries;
+  projection={...row,status:'withdrawn'};invalidate();projection=row;invalidate();
+  await until(()=>renewed.every(s=>s.state().items.length===0&&s.state().issue==='reference_changed'),'all surviving displays removed');
+  await until(()=>active===0,'all sockets released after withdrawal');
+  assert.equal(queries,beforeGap);
   await until(()=>renewed.every(s=>s.state().items.length===0&&s.state().issue==='reference_changed'),'all surviving displays removed');
   await until(()=>active===0,'all sockets released after withdrawal');
   assert.ok(clients.every(s=>s.state().items.length===0));
@@ -126,9 +132,13 @@ try{
   assert.equal(await clients[499].run(),true);
   clients[499].controller.detach();
   await until(()=>active===0,'explicit recovery released');
-  console.log(JSON.stringify({synthetic:true,attempted:500,capacity:128,admitted:admitted.length,denied:denied.length,renewed:renewed.length,renewalRejected:rejected.length,elapsedMs:Math.round(performance.now()-begin),renewalExtraAttempts:admitted.reduce((n,s)=>n+Math.max(0,s.counts().opens-2),0),remainingSockets:active}));
+  console.log(JSON.stringify({synthetic:true,attempted:500,capacity,admitted:admitted.length,denied:denied.length,renewed:renewed.length,renewalRejected:rejected.length,elapsedMs:Math.round(performance.now()-begin),renewalExtraAttempts:admitted.reduce((n,s)=>n+Math.max(0,s.counts().opens-2),0),remainingSockets:active}));
   console.log('PASS default watch cap and simultaneous renewal: bounded capacity retry, no stale display, explicit recovery');
 }finally{
   for(const s of all)s.controller.detach();
   guard.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
 }
+
+}
+await scenario(128);
+await scenario(500);

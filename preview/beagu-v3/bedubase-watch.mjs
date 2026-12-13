@@ -11,7 +11,10 @@ function authStamp(auth,token,now){
 }
 export function createBedubaseWatchTransport({guard,origins,authorize,reserve,maxConcurrent=128,leaseMs=24000,startupMs=1500,recheckMs=5000,clock=Date.now}={}){
  if(!guard||!['capture','isCurrent','probe','subscribe'].every(k=>typeof guard[k]==='function')||!Array.isArray(origins)||!origins.length||!origins.every(originOk)||typeof authorize!=='function'||typeof reserve!=='function'||!Number.isSafeInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>512||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>30000||!Number.isSafeInteger(startupMs)||startupMs<1||startupMs>5000||!Number.isSafeInteger(recheckMs)||recheckMs<1||recheckMs>5000||typeof clock!=='function')throw Error('invalid watch configuration');
- let active=0;const allowed=new Set(origins);
+ let active=0,markerEpoch=null,marker=null;const allowed=new Set(origins);
+ // Shared, non-identifying process-local continuity marker. A new guard epoch
+ // or worker restart changes it; it never grants access or substitutes for durable head checks.
+ const continuity=e=>{if(e!==markerEpoch){marker=globalThis.crypto.randomUUID();markerEpoch=e}return marker};
  return async req=>{
   const origin=req.headers.get('origin'),headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Vary':'Origin'};
   if(allowed.has(origin))headers['Access-Control-Allow-Origin']=origin;
@@ -71,6 +74,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
     }finally{settled=true;if(signal.aborted)finish()}
    },startupMs);
    if(finished||req.signal.aborted||epoch===null||!guard.isCurrent(epoch))return empty(503);
+   const watchMarker=continuity(epoch);
    const stream=new ReadableStream({
     start(controller){
      streamController=controller;
@@ -86,7 +90,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
     cancel(){finish()}
    });
    handed=true;
-   return new Response(stream,{status:200,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}});
+   return new Response(stream,{status:200,headers:{...headers,'Content-Type':'text/plain; charset=utf-8','X-Beagu-Watch-Epoch':watchMarker,'Access-Control-Expose-Headers':'X-Beagu-Watch-Epoch'}});
   }catch{return empty(503)}
   finally{if(!handed&&(!started||settled))finish()}
  };
@@ -95,7 +99,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
 // It must send only POST, no body, no credential URL, no redirects or storage.
 export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
  if(typeof open!=='function'||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>30000)throw Error('invalid watch client');
- return (lease,signal,onInvalid,plannedRenewal=false)=>new Promise(resolve=>{
+ return (lease,signal,onInvalid,plannedRenewal=false,onContinuity=null)=>new Promise(resolve=>{
   if(!signal||typeof onInvalid!=='function'||signal.aborted){resolve(false);return}
   const local=new AbortController();let reader=null,done=false,ready=false,timer,retryTimer,retryWake;
   const finish=(notify)=>{
@@ -122,6 +126,8 @@ export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
      retryWake=null;clearTimeout(retryTimer);if(done)return;
     }
     if(response?.status!==200||response.headers.get('content-type')!=='text/plain; charset=utf-8'||!response.headers.get('cache-control')?.includes('no-store')||!response.body){finish(true);return}
+    const continuity=response.headers.get('x-beagu-watch-epoch');
+    if(onContinuity!==null&&(typeof onContinuity!=='function'||typeof continuity!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(continuity))){finish(true);return}
     reader=response.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let pending='',bytes=0;
     while(!done){
      const {value,done:eof}=await reader.read();if(done)return;
@@ -131,7 +137,7 @@ export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
      let index;
      while((index=pending.indexOf('\n'))>=0){
       const frame=pending.slice(0,index);pending=pending.slice(index+1);
-      if(!ready&&frame==='ready'){ready=true;resolve(true)}
+      if(!ready&&frame==='ready'){if(onContinuity!==null)onContinuity(continuity);ready=true;resolve(true)}
       else{finish(true);return}
      }
     }
