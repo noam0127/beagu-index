@@ -88,3 +88,123 @@ with connect() as admin, connect() as listener:
         check(denied(writer, "INSERT INTO bedubase_private.approved_head VALUES (1,1,'x','{}')", psycopg.errors.InsufficientPrivilege), "publisher cannot bootstrap head")
     check(not list(listener.notifies(timeout=0.5, stop_after=1)), "rejected writes send no notification")
 print(f"PASS {checks} disposable PostgreSQL checks", flush=True)
+
+# Actual JS guard against a disposable primary, deliberately suppressing all
+# NOTIFY delivery. Narrow test-only JSON-lines adapter, no arbitrary SQL.
+import subprocess
+
+NODE_DURABLE = r"""
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {createInterface} from 'node:readline';
+import {performance} from 'node:perf_hooks';
+import {createBedubaseDurableInvalidation} from './preview/beagu-v3/bedubase-invalidation.mjs';
+import {createBedubaseWatchTransport,createBedubaseWatchClient} from './preview/beagu-v3/bedubase-watch.mjs';
+const now=1797048000000, origin='https://baeguindex.com';
+const lines=createInterface({input:process.stdin});
+let serial=0, reads=0, count=0;
+const pending=new Map();
+lines.on('line',line=>{
+ const {id,ok,rows}=JSON.parse(line), p=pending.get(id);
+ if(!p)return;
+ pending.delete(id);ok?p.resolve(rows):p.reject(Error('isolated database unavailable'));
+});
+function rpc(op){
+ return new Promise((resolve,reject)=>{
+  const id=++serial;pending.set(id,{resolve,reject});
+  process.stdout.write(JSON.stringify({id,op})+'\n');
+ });
+}
+const check=(v,msg)=>{assert.ok(v,msg);count++;console.error('PASS',msg)};
+class Primary extends EventEmitter{
+ async query(sql){
+  if(sql==='LISTEN bedubase_approval_changed'){await rpc('listen');return {rows:[]}}
+  assert.equal(sql,'SELECT revision::text AS revision, digest, approved_export->>\'checkedAt\' AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1');
+  reads++;return {rows:await rpc('read')};
+ }
+}
+const guard=createBedubaseDurableInvalidation({client:new Primary(),clock:()=>now,probeDeadlineMs:1000});
+const controllers=[];
+const watchdog=setTimeout(()=>{console.error('durable test deadline');process.exit(1)},30000);
+async function until(fn,ms){
+ const deadline=performance.now()+ms;
+ while(!fn()&&performance.now()<deadline)await new Promise(r=>setTimeout(r,10));
+ return fn();
+}
+try{
+ check(await guard.start(),'real primary LISTEN and committed head startup');
+ const epoch=guard.capture(), initial=reads;
+ const probes=await Promise.all(Array.from({length:500},()=>guard.probe(epoch)));
+ check(probes.every(Boolean)&&reads===initial+1,'500 overlapping probes coalesce into one real primary SELECT');
+ check(await guard.probe(epoch)&&reads===initial+2,'next probe performs a fresh real SELECT');
+ let authCalls=0;
+ const invalid=new Set();
+ const server=createBedubaseWatchTransport({guard,origins:[origin],
+  authorize:async token=>{authCalls++;return {subject:token,level:1,revision:1,expiresAt:now+60000}},
+  reserve:async()=>true,maxConcurrent:512,recheckMs:1000,startupMs:5000,leaseMs:15000,clock:()=>now});
+ const markers=new Set(), before=reads;
+ const active=await Promise.all(Array.from({length:500},(_,i)=>{
+  const token=(i+1).toString(16).padStart(64,'0'), ac=new AbortController();controllers.push(ac);
+  const open=(_,signal)=>server(new Request('https://example.invalid/watch',{method:'POST',headers:{origin,'x-beagu-session':token},signal}));
+  return createBedubaseWatchClient({open,timeoutMs:20000})(null,ac.signal,()=>invalid.add(i),false,m=>markers.add(m));
+ }));
+ check(active.every(Boolean)&&invalid.size===0&&markers.size===1,'500 distinct synthetic sessions ready on real primary-backed guard');
+ check(await until(()=>authCalls>=1000,6000)&&invalid.size===0&&reads>before,'500 sessions sustain repeated authorization with fresh primary probes');
+ const readsBeforeChange=reads, start=performance.now();
+ await rpc('advance_twice');
+ check(await until(()=>invalid.size===500,6000),'500 active sessions invalidated despite suppressed NOTIFY and two committed revisions');
+ check(!guard.isCurrent(epoch)&&reads>readsBeforeChange,'silent change detected by real SELECT');
+ console.error('DURABLE_PG_METRICS sessions=500 auth_calls='+authCalls+' primary_selects='+reads+' invalidation_ms='+Math.round(performance.now()-start));
+ const next=guard.capture();
+ check(next!==null&&next!==epoch&&await guard.probe(next),'explicit fresh epoch can be verified');
+ await rpc('close_reader');
+ check(!await guard.probe(next)&&guard.capture()===null,'real closed reader fails permanently closed');
+ console.error('PASS '+count+' real-primary JS durable watch checks');
+}finally{
+ for(const ac of controllers)ac.abort();
+ guard.close();clearTimeout(watchdog);lines.close();process.stdin.pause();
+}
+"""
+
+with connect() as bridge_reader, connect() as bridge_writer:
+    bridge_reader.execute("SET ROLE bd_reader")
+    bridge_writer.execute("SET ROLE bd_writer")
+    child = subprocess.Popen(
+        ["node", "--input-type=module", "-e", NODE_DURABLE],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+    )
+    try:
+        for line in child.stdout:
+            req = json.loads(line)
+            assert set(req) == {"id", "op"} and type(req["id"]) is int
+            op = req["op"]
+            reply = {"id": req["id"], "ok": True, "rows": []}
+            try:
+                if op == "listen":
+                    bridge_reader.execute("LISTEN bedubase_approval_changed")
+                elif op == "read":
+                    rows = bridge_reader.execute(
+                        """SELECT revision::text, digest, approved_export->>'checkedAt'
+                        FROM bedubase_private.approved_head WHERE slot = 1"""
+                    ).fetchall()
+                    reply["rows"] = [dict(zip(("revision", "digest", "checkedAt"), row)) for row in rows]
+                elif op == "advance_twice":
+                    previous, digest = bridge_writer.execute(
+                        "SELECT revision,digest FROM bedubase_private.approved_head WHERE slot=1"
+                    ).fetchone()
+                    intermediate = "e"*64 if digest != "e"*64 else "f"*64
+                    assert len(bridge_writer.execute(CAS, params(previous+1, intermediate, previous, digest)).fetchall()) == 1
+                    assert len(bridge_writer.execute(CAS, params(previous+2, digest, previous+1, intermediate)).fetchall()) == 1
+                elif op == "close_reader":
+                    bridge_reader.close()
+                else:
+                    raise AssertionError("unexpected bridge operation")
+            except psycopg.Error:
+                reply["ok"] = False
+            child.stdin.write(json.dumps(reply) + "\n")
+            child.stdin.flush()
+        assert child.wait(timeout=5) == 0, "real-primary JS durable watch checks failed"
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
