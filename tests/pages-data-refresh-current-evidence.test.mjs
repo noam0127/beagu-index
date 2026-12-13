@@ -7,6 +7,7 @@ test('timestamp-only changes are distinct from actual additions',()=>{const a=do
 test('changes and removals are not treated as timestamp-only',()=>{const d=directoryDelta(doc([row(1),row(2)]),doc([row(1,'new')]));assert.equal(d.changed,1);assert.equal(d.removed,1);assert.equal(d.hasContentChange,true);});
 test('duplicate identity and malformed rows fail closed',()=>{assert.throws(()=>directoryDelta(doc([row(1),row(1)]),doc([])));assert.throws(()=>directoryDelta(doc([['1']]),doc([])));});
 test('existing overseas rows legitimately have null establishment field, not null identity',()=>{const a=['9900001','overseas','overseas','Japan',null];assert.equal(directoryDelta(doc([a]),doc([a,row(2)])).added,1);assert.throws(()=>directoryDelta(doc([[null,'school','region','office',null]]),doc([])));assert.throws(()=>directoryDelta(doc([['9900001',null,'region','office',null]]),doc([])));});
+test('known existing alphanumeric public-school identity is preserved, not normalized',()=>{const a=['C150029','Jeju school','Jeju','Ministry','national'];assert.equal(directoryDelta(doc([a]),doc([a,row(2)])).added,1);assert.throws(()=>directoryDelta(doc([['C150030','unknown','region','office','public']]),doc([])));});
 const hashes=()=>Object.fromEntries(['release-info.json','index.html','levels.html',P.directory].map(k=>[k,'a'.repeat(64)]));
 function fixture(){
  const old={http:200,schema:1,environment:'production',commit:P.production,version:P.version,blob:P.oldBlob,hashes:hashes()};

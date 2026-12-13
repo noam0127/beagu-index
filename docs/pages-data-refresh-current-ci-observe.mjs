@@ -16,8 +16,8 @@ async function fetcher(url,opts){
  const u=new URL(url),h=new Headers(opts?.headers),suffix=url.slice(base.length);
  const provider=url.startsWith(base+'/')&&(fixed.has(suffix)||/^\/deployments\/[1-9][0-9]*\/statuses\?per_page=100$/.test(suffix))&&h.get('authorization')==='Bearer '+token;
  const publicRead=u.origin==='https://baeguindex.com'&&paths.has(u.pathname)&&!h.has('authorization')&&!h.has('cookie');
- // Only the previously observed exact artifact-storage hostname; never forward bearer.
- const storage=u.origin==='https://productionresultssa4.blob.core.windows.net'&&!h.has('authorization')&&!h.has('cookie');
+ // Exact hostname from run49101709283 diagnostic GET/302 for artifact16663124577; never forward bearer.
+ const storage=u.origin==='https://productionresultssa31.blob.core.windows.net'&&!h.has('authorization')&&!h.has('cookie');
  need(opts?.method==='GET'&&u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&(provider||publicRead||storage)&&(opts.redirect==='error'||provider&&suffix==='/actions/artifacts/'+P.artifact+'/zip'&&opts.redirect==='manual'),'unexpected_read');
  const r=await fetch(u,opts);requests.push({kind:provider?'provider':publicRead?'public':'artifact',http:r.status});return r;
 }
@@ -63,7 +63,7 @@ async function observeArtifactHost(){
 }
 const adapter=createReadAdapter({token,fetcher});
 const result={job:P.job,observedAt:new Date().toISOString()};
-const tasks={artifactHost:observeArtifactHost,publicReads:()=>adapter.readPublicTwice(true,true),providerRounds:async()=>[await providerRound(),await providerRound()],source:sourceAndRun,delta:async()=>directoryDelta(await directory(P.parent,P.oldBlob),await directory(P.controller,P.newBlob)),artifactProof:()=>createEdgeArtifactReader({token,downloadHosts:['productionresultssa4.blob.core.windows.net'],fetcher})({job_id:P.job,controller:P.controller,candidate:P.production,blob:P.newBlob,run_id:String(P.run),attempt:1},P.version,{id:P.artifact,digest:P.digest})};
+const tasks={artifactHost:observeArtifactHost,publicReads:()=>adapter.readPublicTwice(true,true),providerRounds:async()=>[await providerRound(),await providerRound()],source:sourceAndRun,delta:async()=>directoryDelta(await directory(P.parent,P.oldBlob),await directory(P.controller,P.newBlob)),artifactProof:()=>createEdgeArtifactReader({token,downloadHosts:['productionresultssa31.blob.core.windows.net'],fetcher})({job_id:P.job,controller:P.controller,candidate:P.production,blob:P.newBlob,run_id:String(P.run),attempt:1},P.version,{id:P.artifact,digest:P.digest})};
 await Promise.all(Object.entries(tasks).map(async([k,fn])=>{try{result[k]=await fn();}catch(e){result[k+'Error']=e instanceof Error&&/^[a-z_]+$/.test(e.message)?e.message:'read_failed';}}));
 result.review=decideCurrentEvidence(result);
 result.requests=requests;
