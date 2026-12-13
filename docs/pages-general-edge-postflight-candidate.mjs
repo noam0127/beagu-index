@@ -1,3 +1,4 @@
+import {checkLeaseState,leaseOf} from './pages-general-eligibility-candidate.mjs';
 // REVIEW ONLY. Independent signed postflight orchestration, not an installed Edge route.
 // readArchive is a trusted server-side byte verifier; never accept client proofs.
 // The existing Python proof module is not yet executable in Supabase Edge.
@@ -10,16 +11,17 @@ export function createNormalPostflight({readState,readActiveJob,readArchive,ack,
  need([readState,readActiveJob,readArchive,ack].every(f=>typeof f==='function'),'postflight_dependency_missing');
  return async signed=>{
   const run=String(signed?.run_id||'');
-  need(signed?.repository===repo&&signed.ref==='refs/heads/main'&&signed.workflow_ref===repo+'/'+wf+'@refs/heads/main'&&signed.event_name==='workflow_dispatch'&&String(signed.run_attempt)==='1'&&!signed.environment&&/^[1-9][0-9]{0,15}$/.test(run)&&Number.isSafeInteger(Number(run))&&sha.test(signed.sha||''),'postflight_signed_stage');
+  need(signed?.repository===repo&&signed.ref==='refs/heads/main'&&signed.workflow_ref===repo+'/'+wf+'@refs/heads/main'&&['workflow_dispatch','schedule'].includes(signed.event_name)&&String(signed.run_attempt)==='1'&&!signed.environment&&/^[1-9][0-9]{0,15}$/.test(run)&&Number.isSafeInteger(Number(run))&&sha.test(signed.sha||''),'postflight_signed_stage');
   const j=await readActiveJob(),s=await readState();
-  need(uuid.test(j?.id||'')&&j.status==='running'&&j.action==='prod_apply'&&j.target==='production'&&j.normal_controller_sha===signed.sha&&String(j.normal_run_id)===run&&j.normal_claimed_at&&j.normal_publish_authorized_at&&Number.isSafeInteger(j.normal_publish_artifact_id)&&j.normal_publish_artifact_id>0&&digest.test(j.normal_publish_artifact_digest||'')&&j.dispatch_result_at&&j.dispatch_outcome==='dispatched'&&j.dispatch_http_status===200&&String(j.dispatch_workflow_run_id)===run&&s.production_sha===j.from_sha&&s.draft_sha===j.to_sha&&s.draft_version===j.version&&s.public_data_blob_sha===j.public_data_blob_sha,'postflight_lease_or_state');
-  const lease=Object.freeze({job_id:j.id,base:j.from_sha,candidate:j.to_sha,blob:j.public_data_blob_sha,controller:j.normal_controller_sha,run_id:run,attempt:1});
+  need(uuid.test(j?.id||'')&&checkLeaseState(j,s,signed)&&j.normal_publish_authorized_at&&Number.isSafeInteger(j.normal_publish_artifact_id)&&j.normal_publish_artifact_id>0&&digest.test(j.normal_publish_artifact_digest||'')&&
+   (j.action==='data_refresh'||(j.dispatch_result_at&&j.dispatch_outcome==='dispatched'&&j.dispatch_http_status===200&&String(j.dispatch_workflow_run_id)===run)),'postflight_lease_or_state');
+  const lease=leaseOf(j);
   const adapter=createReadAdapter({token,fetcher});
-  const publisher=await adapter.publisher(signed);
-  const first=await adapter.provider(signed);
-  const matches=({manifest:m,provider:p})=>m.base===lease.base&&m.candidate===lease.candidate&&m.blob===lease.blob&&m.version===j.version&&p.mainSha===lease.controller&&p.commitSha===lease.controller&&p.pagesAccess===200;
+  const publisher=await adapter.publisher(signed,j);
+  const first=await adapter.provider(signed,j);
+  const matches=({manifest:m,provider:p})=>(m.action??'prod_apply')===j.action&&m.base===lease.base&&m.candidate===lease.candidate&&m.blob===lease.blob&&m.version===j.version&&p.mainSha===lease.controller&&p.commitSha===lease.controller&&p.pagesAccess===200;
   need(matches(first),'postflight_manifest_or_provider');
-  const a=await adapter.artifact(signed);
+  const a=await adapter.artifact(signed,j);
   need(a.id===j.normal_publish_artifact_id&&a.digest===j.normal_publish_artifact_digest,'postflight_artifact_not_permitted');
   // The server reader downloads/verifies exact archive bytes against the persisted permit.
   const archive=await readArchive(lease,j.version,Object.freeze({id:a.id,digest:a.digest}));
@@ -27,7 +29,7 @@ export function createNormalPostflight({readState,readActiveJob,readArchive,ack,
   const publicReads=await adapter.readPublicTwice(true,true);
   need(publicReads.every(p=>p.blob===lease.blob),'postflight_public_blob_mismatch');
   // Re-read actual provider after public observations; no success from stale initial state.
-  const last=await adapter.provider(signed);
+  const last=await adapter.provider(signed,j);
   need(matches(last),'postflight_final_provider');
   for(const {provider} of [first,last])need(decidePostflight({signed,job:j,lease,provider,publisher,archive,publicReads}).kind==='ack_once','postflight_unverified');
   need(first.provider.generic[0].id===last.provider.generic[0].id,'postflight_deployment_changed');

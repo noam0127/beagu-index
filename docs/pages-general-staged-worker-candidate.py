@@ -27,21 +27,26 @@ def identity(env):
     need(env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REPOSITORY") == REPO
          and env.get("GITHUB_REF") == "refs/heads/main"
          and env.get("GITHUB_WORKFLOW_REF") == REPO + "/.github/workflows/beagu-release-controller.yml@refs/heads/main"
-         and env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_RUN_ATTEMPT") == "1"
+         and env.get("GITHUB_EVENT_NAME") in ("workflow_dispatch","schedule","push") and env.get("GITHUB_RUN_ATTEMPT") == "1"
          and SHA.fullmatch(env.get("GITHUB_SHA", ""))
          and re.fullmatch(r"[1-9][0-9]{0,15}", env.get("GITHUB_RUN_ID", "")), "normal_workflow_identity")
     return env["GITHUB_SHA"], env["GITHUB_RUN_ID"]
 
 def plan_of(p, env):
     head, run = identity(env)
-    need(isinstance(p, dict) and p.get("has_job") is True and p.get("action") == "prod_apply"
+    need(isinstance(p, dict) and p.get("has_job") is True and p.get("action") in ("prod_apply","prod_rollback","data_refresh")
          and p.get("target") == "production" and "staging_sha" in p and p["staging_sha"] is None
          and UUID.fullmatch(p.get("job_id", "")) and SHA.fullmatch(p.get("production_sha", ""))
          and VERSION.fullmatch(p.get("version", "")), "normal_plan_shape")
     l = p.get("normal_lease")
-    need(isinstance(l, dict) and set(l) == {"job_id","base","candidate","blob","controller","run_id","attempt"}
+    refresh = p["action"] == "data_refresh"
+    keys = {"job_id","base","candidate","blob","controller","run_id","attempt"}
+    if p["action"] != "prod_apply":
+        keys.add("action")
+    need(env["GITHUB_EVENT_NAME"] == ("schedule" if refresh else "workflow_dispatch"), "route_event_mismatch")
+    need(isinstance(l, dict) and set(l) == keys and l.get("action","prod_apply") == p["action"]
          and l["job_id"] == p["job_id"] and l["candidate"] == p["production_sha"]
-         and SHA.fullmatch(l["base"]) and SHA.fullmatch(l["blob"]) and l["base"] != l["candidate"]
+         and SHA.fullmatch(l["base"]) and SHA.fullmatch(l["blob"]) and (l["base"] == l["candidate"]) == refresh and head not in (l["base"], l["candidate"])
          and l["controller"] == head and str(l["run_id"]) == run
          and type(l["attempt"]) is int and l["attempt"] == 1, "normal_plan_lease")
     return {k:p[k] for k in ("has_job","action","target","staging_sha","job_id","production_sha","version","normal_lease")}
@@ -116,6 +121,11 @@ def main():
         import subprocess
         blob = subprocess.check_output(["git","rev-parse","HEAD:data/public-compare-school-directory-v1.json"],cwd=ROOT,text=True).strip()
         need(blob == p["normal_lease"]["blob"], "normal_build_blob_mismatch")
+        need(subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip() == env["GITHUB_SHA"], "checkout_mismatch")
+        if p["action"] != "data_refresh":
+            manifest = json.loads((ROOT / "scripts/release-manager/normal-release-manifest.json").read_text(encoding="utf8"))
+            need(manifest == {"schema":1, "base":p["normal_lease"]["base"], "candidate":p["production_sha"],
+                             "blob":blob, "version":p["version"], "action":p["action"]}, "local_manifest_mismatch")
         old.build()
         site = old.OUTPUT
         meta = json.loads((site/"release-info.json").read_text(encoding="utf8"))
@@ -129,8 +139,18 @@ def main():
     elif op == "permit":
         print(json.dumps(permit(old.api,old.read_plan(),env),separators=(",",":")))
     elif op == "postflight":
-        postflight(old.api,env)
+        ack = postflight(old.api,env)
         print("Independent signed ACK verified")
+        if env["GITHUB_EVENT_NAME"] == "workflow_dispatch" and ack["production_sha"] == "7f16abf45bbfed06275f229aa79e28bc486fdc62":
+            # The existing ACK is terminal. Never replay a publication if the next review fails.
+            try:
+                review = old.api("worker_review_successor")
+                need(review.get("number")==801 and review.get("status") in {
+                    "predecessor_unconfirmed","new_head_requires_review","candidate_gate_hold",
+                    "new_version_required","new_manifest_and_mfa_required"}, "invalid_followup")
+                print("Central queue #801", review["status"])
+            except Exception:
+                print("Central queue #801 review unavailable. Keep on hold.")
     elif op == "reconcile-failure":
         reconcile_failure(old.api,env)
         print("Prepublication failure verified; no deployment or retry")

@@ -77,3 +77,37 @@ test('accept actual-size release history, reject oversized metadata without trun
  const huge=fixture();huge.meta.changes=['x'.repeat(256*1024)];
  await assert.rejects(()=>createDataRefreshReadAdapter(huge.options).gather(huge.input),/read_too_large/);
 });
+
+import {sourcePins,onSchedule} from '../docs/pages-general-schedule-candidate.mjs';
+test('signed scheduled preflight reads the newly pinned tree, prior SQL snapshot and binds a single atomic data lease',async()=>{
+ const f=fixture(),id='11111111-1111-4111-8111-111111111111',prior='22222222-2222-4222-8222-222222222222';
+ const state={...f.input.state,draft_version:meta.version};
+ f.routes.set('/contents/'+data+'?ref='+head,{type:'file',path:data,sha:blob});
+ f.routes.get('/git/trees/'+tree+'?recursive=1').tree.forEach(row=>row.sha=sourcePins[row.path]);
+ const previous={...state,active_count:0,previous_job_id:prior,job_status:'deployed',job_target:'production',
+  history_action:'prod_apply',job_action:'prod_apply',history_version:meta.version,job_version:meta.version,
+  history_sha:prod,job_sha:prod,job_blob:old,completion_matches:true,normal_controller:previousController(),normal_run:'60000000000'};
+ function previousController(){return f.input.lastPublication.controller;}
+ let claims=0;
+ const plan=await onSchedule(f.input.signed,{...f.options,readActiveJob:async()=>null,readState:async()=>state,
+  readPrevious:async()=>[previous],claim:async a=>{
+   claims++;assert.equal(a.p_previous_job,prior);assert.equal(a.p_generator_run,gid);assert.equal(a.p_controller,head);
+   return {id,action:'data_refresh',target:'production',production_sha:prod,version:meta.version,old_blob:old,
+    public_data_blob_sha:blob,run_id:Number(run),controller_sha:head,attempt:1,generator_run_id:gid,previous_job_id:prior};
+  }});
+ assert.equal(plan.normal_lease.base,prod);assert.equal(plan.normal_lease.candidate,prod);assert.equal(plan.normal_lease.blob,blob);
+ assert.equal(plan.action,'data_refresh');assert.equal(claims,1);
+});
+test('push, pending draft, bootstrap and active jobs cannot auto-dispatch or start a new lease',async()=>{
+ const f=fixture(),s=f.input.signed,st=f.input.state;
+ const deps=(j,state=st)=>({readState:async()=>state,readActiveJob:async()=>j});
+ for(const action of ['prod_apply','prod_rollback','data_refresh']){
+  assert.equal((await onSchedule(s,deps({action,target:'production',status:'queued'}))).reason,'active_job_owned');
+ }
+ assert.equal((await onSchedule({...s,event_name:'push'},{})).has_job,false);
+ assert.equal((await onSchedule(s,deps(null,{...st,draft_sha:head}))).reason,'pending_draft');
+ await assert.rejects(()=>onSchedule(s,deps(null,{})),/bootstrap_requires/);
+ await assert.rejects(()=>onSchedule(s,deps({action:'bootstrap'})),/bootstrap_requires/);
+ await assert.rejects(()=>onSchedule(s,deps({action:'foreign'})),/unknown_active_route/);
+ await assert.rejects(()=>onSchedule({...s,environment:'github-pages'},deps(null)),/invalid_automatic/);
+});

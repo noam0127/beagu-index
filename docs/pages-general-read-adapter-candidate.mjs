@@ -22,9 +22,9 @@ async function bytes(response,limit){
  try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;need(total<=limit,'response_too_large');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}
  const out=new Uint8Array(total);let offset=0;for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.byteLength;}return out;
 }
-function identity(s){
+function identity(s,schedule=false){
  const id=String(s?.run_id||''),head=s?.sha;
- need(s?.repository===repo&&s.ref==='refs/heads/main'&&s.workflow_ref===repo+'/'+workflow+'@refs/heads/main'&&s.event_name==='workflow_dispatch'&&String(s.run_attempt)==='1'&&run.test(id)&&sha.test(head||''),'invalid_signed_identity');
+ need(s?.repository===repo&&s.ref==='refs/heads/main'&&s.workflow_ref===repo+'/'+workflow+'@refs/heads/main'&&s.event_name===(schedule?'schedule':'workflow_dispatch')&&String(s.run_attempt)==='1'&&run.test(id)&&sha.test(head||''),'invalid_signed_identity');
  return {id,head};
 }
 export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUUID}={}){
@@ -32,6 +32,11 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
  async function gh(path,limit=2_000_000){
   const url=origin+base+path;
   const r=await fetcher(url,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'beagu-normal-read-v1'}});
+  if(r.status===403||r.status===404){
+   if(path.startsWith('/pages'))throw Error('pages_read_denied');
+   if(path.startsWith('/deployments'))throw Error('deployments_read_denied');
+   if(path.startsWith('/contents/')||path.startsWith('/git/'))throw Error('contents_read_denied');
+  }
   need(r.status===200,'github_read_failed');return {http:r.status,link:r.headers.get('link'),body:parse(await bytes(r,limit))};
  }
  async function publicFile(path){
@@ -52,22 +57,55 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
    observation.hashes=Object.fromEntries([meta,...rest].map((b,i)=>[paths[i],createHash('sha256').update(b).digest('hex')]));
   }return observation;
  }
- async function provider(signed){
-  const {id,head}=identity(signed);
-  const [main,commit,manifest,blob,wr,access,pages,deploys]=await Promise.all([
-   gh('/git/ref/heads/main'),gh('/git/commits/'+head),
-   gh('/contents/'+manifestPath+'?ref='+head),gh('/contents/'+blobPath+'?ref='+head,25_000_000),
-   gh('/actions/runs/'+id),gh('/pages'),gh('/pages/deployments/'+head),
-   gh('/deployments?sha='+head+'&environment=github-pages&per_page=100')
-  ]);
-  need(main.body?.object?.type==='commit'&&main.body.object.sha===head&&commit.body?.sha===head,'real_main_mismatch');
+ function validateManifest(manifest,blob){
   need(manifest.body?.type==='file'&&manifest.body.path===manifestPath&&manifest.body.encoding==='base64'&&sha.test(manifest.body.sha||'')&&typeof manifest.body.content==='string','manifest_read_invalid');
   const encoded=manifest.body.content.replace(/\s/g,'');need(/^[A-Za-z0-9+/]+={0,2}$/.test(encoded),'manifest_encoding_invalid');
   const decoded=Buffer.from(encoded,'base64');need(decoded.length<=8192&&createHash('sha1').update('blob '+decoded.length+'\0').update(decoded).digest('hex')===manifest.body.sha,'manifest_blob_mismatch');
   const m=parse(decoded);
   need(m?.schema===1&&[m.base,m.candidate,m.blob].every(x=>sha.test(x||''))&&m.base!==m.candidate&&typeof m.version==='string','manifest_invalid');
   need(blob.body?.type==='file'&&blob.body.path===blobPath&&blob.body.sha===m.blob,'public_blob_mismatch');
-  need(String(wr.body?.id)===id&&wr.body.head_sha===head&&wr.body.head_branch==='main'&&wr.body.event==='workflow_dispatch'&&wr.body.path===workflow&&wr.body.repository?.full_name===repo&&wr.body.head_repository?.full_name===repo&&wr.body.run_attempt===1&&wr.body.status==='in_progress','provider_run_mismatch');
+  need(['prod_apply','prod_rollback'].includes(m.action??'prod_apply'),'manifest_invalid');
+  return m;
+ }
+ const readBlob=head=>gh('/contents/'+blobPath+'?ref='+head,25_000_000);
+ async function directory(head){
+  need(sha.test(head),'real_main_mismatch');
+  const b=(await readBlob(head)).body;
+  need(b.type==='file'&&b.path===blobPath&&sha.test(b.sha),'public_blob_mismatch');
+  return b.sha;
+ }
+ async function controller(){
+  const main=await gh('/git/ref/heads/main'),head=main.body?.object?.sha;
+  need(main.body?.object?.type==='commit'&&sha.test(head),'real_main_mismatch');
+  const [commit,manifest,blob,source,access,pages,deploys]=await Promise.all([
+   gh('/git/commits/'+head),gh('/contents/'+manifestPath+'?ref='+head),readBlob(head),
+   gh('/contents/'+workflow+'?ref='+head),gh('/pages'),gh('/pages/deployments/'+head),
+   gh('/deployments?sha='+head+'&environment=github-pages&per_page=100')]);
+  need(commit.body?.sha===head,'real_main_mismatch');
+  need(source.body?.type==='file'&&source.body.path===workflow,'controller_source_mismatch');
+  need(access.body?.cname==='baeguindex.com'&&access.body.build_type==='workflow','pages_site_mismatch');
+  need(complete(deploys)&&unique(deploys.body)&&typeof pages.body?.status==='string','deployment_listing_unverified');
+  const m=validateManifest(manifest,blob);
+  return {head,manifest:m,workflowBlob:source.body.sha,unused:pages.body.status===''&&deploys.body.length===0&&head!==m.candidate&&head!==m.base};
+ }
+ async function provider(signed,job){
+  const scheduled=job?.action==='data_refresh';
+  const {id,head}=identity(signed,scheduled);
+  const [main,commit,manifest,blob,wr,access,pages,deploys]=await Promise.all([
+   gh('/git/ref/heads/main'),gh('/git/commits/'+head),
+   scheduled?null:gh('/contents/'+manifestPath+'?ref='+head),readBlob(head),
+   gh('/actions/runs/'+id),gh('/pages'),gh('/pages/deployments/'+head),
+   gh('/deployments?sha='+head+'&environment=github-pages&per_page=100')
+  ]);
+  need(main.body?.object?.type==='commit'&&main.body.object.sha===head&&commit.body?.sha===head,'real_main_mismatch');
+  let m;
+  if(scheduled){
+   need(job.from_sha===job.to_sha&&job.normal_controller_sha===head&&String(job.normal_run_id)===id&&
+    blob.body?.type==='file'&&blob.body.path===blobPath&&blob.body.sha===job.public_data_blob_sha,'public_blob_mismatch');
+   // The signed generator proof was persisted under the state lock. Code cannot change on this route.
+   m={schema:1,action:'data_refresh',base:job.from_sha,candidate:job.to_sha,version:job.version,blob:blob.body.sha};
+  }else m=validateManifest(manifest,blob);
+  need(String(wr.body?.id)===id&&wr.body.head_sha===head&&wr.body.head_branch==='main'&&wr.body.event===signed.event_name&&wr.body.path===workflow&&wr.body.repository?.full_name===repo&&wr.body.head_repository?.full_name===repo&&wr.body.run_attempt===1&&wr.body.status==='in_progress','provider_run_mismatch');
   need(access.body?.cname==='baeguindex.com'&&access.body?.build_type==='workflow','pages_site_mismatch');
   need(typeof pages.body?.status==='string'&&complete(deploys)&&unique(deploys.body)&&deploys.body.length<=1,'deployment_listing_unverified');
   const generic=await Promise.all(deploys.body.map(async d=>{
@@ -78,8 +116,8 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
   }));
   return {manifest:m,provider:{mainSha:head,commitSha:head,manifestCommit:head,blob:m.blob,run:wr.body,pagesAccess:access.http,pagesStatusHttp:pages.http,pagesStatus:pages.body.status,genericHttp:deploys.http,genericComplete:true,generic}};
  }
- async function publisher(signed){
-  const {id,head}=identity(signed),r=await gh('/actions/runs/'+id+'/attempts/1/jobs?per_page=100');
+ async function publisher(signed,job){
+  const {id,head}=identity(signed,job?.action==='data_refresh'),r=await gh('/actions/runs/'+id+'/attempts/1/jobs?per_page=100');
   const rows=r.body?.jobs;need(complete(r)&&unique(rows)&&r.body.total_count===rows.length,'jobs_listing_unverified');
   const matches=rows.filter(j=>j.name==='Publish only admin-requested, approved SHA');
   need(matches.length===1,'publisher_job_ambiguous');const j=matches[0];
@@ -97,14 +135,14 @@ export function createReadAdapter({fetcher=globalThis.fetch,token,nonce=randomUU
   need(Array.isArray(steps)&&steps.filter(s=>s.name==='Publish tested release artifact with unique ID and verify public bytes').length<=1&&!steps.some(s=>s.name==='Publish tested release artifact with unique ID and verify public bytes'&&s.conclusion==='success'),'publisher_step_uncertain');
   return true;
  }
- async function artifact(signed){
-  const {id,head}=identity(signed),r=await gh('/actions/runs/'+id+'/artifacts?per_page=100');
+ async function artifact(signed,job){
+  const {id,head}=identity(signed,job?.action==='data_refresh'),r=await gh('/actions/runs/'+id+'/artifacts?per_page=100');
   const rows=r.body?.artifacts;
   need(complete(r)&&unique(rows)&&r.body.total_count===rows.length,'artifact_listing_unverified');
   const all=rows.filter(a=>a.name==='github-pages');need(all.length===1,'artifact_not_unique');
   const a=all[0],w=a.workflow_run;
-  need(a.expired===false&&positive(a.size_in_bytes)&&a.size_in_bytes<=64*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===id&&w.head_sha===head&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'artifact_identity_unverified');
+  need(a.expired===false&&positive(a.size_in_bytes)&&a.size_in_bytes<=16*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===id&&w.head_sha===head&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'artifact_identity_unverified');
   return {id:a.id,digest:a.digest};
  }
- return {provider,publisher,failedPublisher,artifact,readPublicTwice:async(withHashes=false,withBlob=false)=>[await readPublic(withHashes,withBlob),await readPublic(withHashes,withBlob)]};
+ return {controller,directory,provider,publisher,failedPublisher,artifact,readPublicTwice:async(withHashes=false,withBlob=false)=>[await readPublic(withHashes,withBlob),await readPublic(withHashes,withBlob)]};
 }

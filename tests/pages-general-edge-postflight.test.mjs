@@ -18,3 +18,19 @@ function fixture(){
 test('non-environment signed postflight, two provider rounds, eight public reads and single ACK',async()=>{const f=fixture();const r=await f.make()(f.signed);assert.equal(r.ok,true);assert.equal(f.acks,1);assert.equal(f.reads,1);assert.equal(f.publicReads,8);assert.equal(f.providerRounds,2);});
 for(const [name,mutate] of [['environment publisher forbidden',f=>f.signed.environment='github-pages'],['wrong attempt',f=>f.signed.run_attempt=2],['wrong run',f=>f.signed.run_id=id+1],['data refresh',f=>f.job.action='data_refresh'],['permit missing',f=>delete f.job.normal_publish_authorized_at],['draft changed',f=>f.state.draft_sha=base],['publisher still running',f=>f.rows['/actions/runs/'+id+'/attempts/1/jobs'].jobs[0].status='in_progress'],['publisher failed',f=>f.rows['/actions/runs/'+id+'/attempts/1/jobs'].jobs[0].conclusion='failure'],['wrong permit artifact',f=>f.job.normal_publish_artifact_id=43],['wrong permit digest',f=>f.job.normal_publish_artifact_digest='sha256:'+'f'.repeat(64)],['archive unavailable',f=>f.archiveError=true],['archive digest changed',f=>f.archive.artifact_digest='sha256:'+'f'.repeat(64)],['archive wrong job',f=>f.archive.job_id='22222222-2222-4222-8222-222222222222'],['second public read changed',f=>f.changePublic=true],['provider changes after public reads',f=>f.changeProvider=true]])test(name,async()=>{const f=fixture();mutate(f);await assert.rejects(()=>f.make()(f.signed));assert.equal(f.acks,0);});
 test('ACK refusal does not retry or call alternative completion',async()=>{const f=fixture();f.ackError=true;await assert.rejects(()=>f.make()(f.signed));assert.equal(f.acks,1);});
+for(const action of ['prod_rollback','data_refresh'])test('independent postflight proof for '+action,async()=>{
+ const f=fixture();f.job.action=action;
+ if(action==='data_refresh'){
+  Object.assign(f.job,{created_by:null,from_sha:candidate,data_refresh_previous_blob:base,data_refresh_previous_job_id:'fixture',
+   data_refresh_generator_run_id:222,dispatch_workflow_run_id:null,dispatch_outcome:null,dispatch_http_status:null,dispatch_result_at:null});
+  Object.assign(f.state,{production_sha:candidate,production_version:v,public_data_blob_sha:base});
+  f.signed.event_name=f.rows['/actions/runs/'+id].event='schedule';
+  delete f.rows['/contents/'+mp];
+ }else{
+  f.job.normal_expected_controller=head;f.state.draft_sha=base;
+  const b=Buffer.from(JSON.stringify({...JSON.parse(m),action}));
+  Object.assign(f.rows['/contents/'+mp],{content:b.toString('base64'),sha:git(b)});
+ }
+ const r=await f.make()(f.signed);
+ assert.equal(r.production_sha,candidate);assert.equal(f.acks,1);assert.equal(f.publicReads,8);
+});

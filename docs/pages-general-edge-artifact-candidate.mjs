@@ -76,6 +76,7 @@ function select(list,link,lease,permit){
  need(a.id===permit.id&&a.digest===permit.digest&&a.expired===false&&positive(a.size_in_bytes)&&a.size_in_bytes<=MAX_ZIP&&DIG.test(a.digest||'')&&String(w?.id)===String(lease.run_id)&&w.head_sha===lease.controller&&w.head_branch==='main'&&w.repository_id===REPO&&w.head_repository_id===REPO,'artifact_identity_unverified');
  return {id:a.id,digest:a.digest,size:a.size_in_bytes};
 }
+/** @param {{token:string, downloadHosts:string[], fetcher?:typeof fetch}} options */
 export function createEdgeArtifactReader({token,downloadHosts,fetcher=globalThis.fetch}={}){
  need(typeof token==='string'&&token.length>0&&token.length<=4096&&token.trim()===token&&!/[\x00-\x20\x7f]/.test(token),'archive_server_token_required');
  need(Array.isArray(downloadHosts)&&downloadHosts.length>0&&downloadHosts.length<=16&&downloadHosts.every(h=>typeof h==='string'&&/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(h)&&h!=='api.github.com'),'archive_host_policy_required');

@@ -8,33 +8,33 @@ const sha=/^[a-f0-9]{40}$/,run=/^[1-9][0-9]{0,15}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{
 const files=['release-info.json','index.html','levels.html','data/public-compare-school-directory-v1.json'];
 const digest=/^[a-f0-9]{64}$/;
 function must(ok,code){if(!ok)throw Error(code);}
-function signedRun(s,environment){
- must(s?.repository===repo&&s.ref==='refs/heads/main'&&s.workflow_ref===repo+'/'+workflow+'@refs/heads/main'&&s.event_name==='workflow_dispatch'&&String(s.run_attempt)==='1'&&run.test(String(s.run_id||''))&&sha.test(s.sha||'')&&(environment?s.environment==='github-pages':!s.environment),'wrong_signed_stage');
+function signedRun(s,environment,action){
+ must(s?.repository===repo&&s.ref==='refs/heads/main'&&s.workflow_ref===repo+'/'+workflow+'@refs/heads/main'&&s.event_name===(action==='data_refresh'?'schedule':'workflow_dispatch')&&String(s.run_attempt)==='1'&&run.test(String(s.run_id||''))&&sha.test(s.sha||'')&&(environment?s.environment==='github-pages':!s.environment),'wrong_signed_stage');
 }
 function bound(s,j,l){
- must(uuid.test(j?.id||'')&&j.status==='running'&&j.target==='production'&&j.action==='prod_apply'&&j.id===l?.job_id&&j.from_sha===l.base&&j.to_sha===l.candidate&&j.public_data_blob_sha===l.blob&&j.normal_controller_sha===l.controller&&String(j.normal_run_id)===String(l.run_id)&&j.normal_claimed_at&&l.controller===s.sha&&String(l.run_id)===String(s.run_id)&&l.attempt===1,'lease_not_bound');
+ must(uuid.test(j?.id||'')&&j.status==='running'&&j.target==='production'&&['prod_apply','prod_rollback','data_refresh'].includes(j.action)&&j.action===(l?.action??'prod_apply')&&((j.from_sha===j.to_sha)===(j.action==='data_refresh'))&&j.id===l?.job_id&&j.from_sha===l.base&&j.to_sha===l.candidate&&j.public_data_blob_sha===l.blob&&j.normal_controller_sha===l.controller&&String(j.normal_run_id)===String(l.run_id)&&j.normal_claimed_at&&l.controller===s.sha&&String(l.run_id)===String(s.run_id)&&l.attempt===1,'lease_not_bound');
 }
 function readOld(observations,j,state){
- must(Array.isArray(observations)&&observations.length===2&&state?.production_sha===j.from_sha&&state.draft_sha===j.to_sha&&observations.every(x=>x?.http===200&&x.schema===1&&x.environment==='production'&&x.commit===state.production_sha&&x.version===state.production_version),'live_base_unverified');
+ must(Array.isArray(observations)&&observations.length===2&&state?.production_sha===j.from_sha&&(j.action==='prod_rollback'||state.draft_sha===j.to_sha)&&observations.every(x=>x?.http===200&&x.schema===1&&x.environment==='production'&&x.commit===state.production_sha&&x.version===state.production_version),'live_base_unverified');
 }
 function decidePreflight({signed,job,state,manifest,provider,oldPublic}){
  signedRun(signed,false);
  if(!job)return {kind:'idle'};
  // A scheduled/manual runner or an unknown action must never claim the
- // normal route. Other actions require their own separately reviewed path.
- must(job.action==='prod_apply'&&job.target==='production'&&job.status==='queued'&&uuid.test(job.id||''),'unsupported_or_nonqueued');
+ // admin route. Rollback must be named by the controller manifest.
+ must(['prod_apply','prod_rollback'].includes(job.action)&&job.action===(manifest?.action??'prod_apply')&&job.target==='production'&&job.status==='queued'&&uuid.test(job.id||''),'unsupported_or_nonqueued');
  // Dispatch POST can start the run before the Edge persists the response.
  // A pending read yields only a bounded same-run poll; no write or redispatch.
  if(job.dispatch_result_at==null&&job.dispatch_outcome==null&&job.dispatch_http_status==null&&job.dispatch_workflow_run_id==null)return {kind:'await_dispatch_record'};
  must(job.dispatch_result_at&&job.dispatch_http_status===200&&job.dispatch_outcome==='dispatched'&&String(job.dispatch_workflow_run_id)===String(signed.run_id),'dispatch_not_exact');
  readOld(oldPublic,job,state);
- must(state.public_data_blob_sha===manifest?.blob&&state.draft_version===job.version,'state_manifest_mismatch');
+ must(state.public_data_blob_sha===manifest?.blob&&(job.action==='prod_rollback'||state.draft_version===job.version),'state_manifest_mismatch');
  return {kind:'claim_once',lease:preclaim({signed,job,manifest,provider})};
 }
 function statusRun(url){try{const u=new URL(String(url));return u.origin==='https://github.com'?u.pathname.match(/^\/noam0127\/beagu-index\/actions\/runs\/([0-9]+)(?:\/|$)/)?.[1]||null:null;}catch{return null;}}
 function decidePublishProvider({signed,job,lease,provider,manifest}){
- signedRun(signed,true);bound(signed,job,lease);
- must(manifest?.base===lease.base&&manifest.candidate===lease.candidate&&manifest.blob===lease.blob&&manifest.version===job.version ,'archive_manifest_mismatch');
+ signedRun(signed,true,job?.action);bound(signed,job,lease);
+ must((manifest?.action??'prod_apply')===job.action&&manifest?.base===lease.base&&manifest.candidate===lease.candidate&&manifest.blob===lease.blob&&manifest.version===job.version ,'archive_manifest_mismatch');
  // The environment job itself creates a generic deployment. It must be the
  // unique current run, not a previous failed attempt sharing the commit.
  const ds=provider?.generic;
@@ -51,7 +51,7 @@ function decidePublish(input){
  return decidePublishProvider(input);
 }
 function decidePostflight({signed,job,lease,provider,publisher,archive,publicReads}){
- signedRun(signed,false);bound(signed,job,lease);
+ signedRun(signed,false,job?.action);bound(signed,job,lease);
  must(publisher?.status==='completed'&&publisher.conclusion==='success'&&publisher.name==='Publish only admin-requested, approved SHA'&&String(publisher.run_id)===String(lease.run_id)&&publisher.head_sha===lease.controller&&publisher.run_attempt===1,'publisher_not_completed');
  completion({lease,provider});
  // The expected hash map must be derived by the trusted verifier from the

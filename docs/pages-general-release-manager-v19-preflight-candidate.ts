@@ -7,9 +7,16 @@ import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
-import {createDispatchDiagnostic} from "./pages-general-dispatch-diagnostic-candidate.mjs";
+import {inspectController,assertDispatchReadback} from "./pages-general-eligibility-candidate.mjs";
+import {reviewSuccessor} from "./pages-general-successor-candidate.mjs";
+import {onSchedule} from "./pages-general-schedule-candidate.mjs";
 import {releasePhase,createNormalFailure} from "./pages-general-failure-phase-candidate.mjs";
-// REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
+// Install only as a reviewed unit with the staged controller and its RPCs.
+// No legacy repair, generic completion or automatic takeover on this route.
+const allowedHosts=(key:string)=>(Deno.env.get(key)||"").split(",").map(h=>h.trim()).filter(Boolean);
+function archiveReader(){
+ return createEdgeArtifactReader({token:dispatchToken,fetcher:fetch,downloadHosts:allowedHosts("BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS")});
+}
 
 const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"",{
   auth:{persistSession:false,autoRefreshToken:false}
@@ -25,7 +32,13 @@ async function wakeDispatcher(jobId:string,candidateSha:string){
   },
   record:async(args:Record<string,unknown>)=>{
    const {data,error:e}=await db.rpc("beagu_release_record_normal_dispatch_v1",args);
-   if(e||!data)throw Error("dispatch_record_unavailable");return data;
+   if(e||!data||data.error)throw Error("dispatch_record_unavailable");
+   const saved=await db.from("beagu_site_release_jobs_v1")
+    .select("id,to_sha,dispatch_requested_at,dispatch_result_at,dispatch_outcome,dispatch_http_status,dispatch_workflow_run_id")
+    .eq("id",jobId).single();
+   if(saved.error)throw Error("dispatch_readback_unavailable");
+   assertDispatchReadback(saved.data,args);
+   return data;
   }
  });
  return dispatch(jobId,candidateSha);
@@ -81,39 +94,25 @@ async function githubWorker(token:string):Promise<Record<string,unknown>|null>{
  }catch{return null;}
 }
 async function github(path:string){
- const response=await fetch(mainApi+path,{headers:{
+ const response=await fetch(mainApi+path,{redirect:"error",cache:"no-store",headers:{
   "Accept":"application/vnd.github+json","User-Agent":"beaguindex-release-v1",...(dispatchToken?{"Authorization":"Bearer "+dispatchToken}:{})
  },signal:AbortSignal.timeout(11000)});
  if(!response.ok)throw Error("github_unavailable");
  return response.json();
 }
-async function latestManifest(){
- try{
-  const doc=await github("/contents/release-candidate.json?ref=main");
-  if(typeof doc?.content!=="string")return null;
-  const decoded=atob(doc.content.replace(/\s/g,""));
-  const value=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
-  const version=typeof value?.version==="string"?value.version.trim():"";
-  const summary=typeof value?.summary==="string"?value.summary.trim():"";
-  if(!allowedVersion.test(version)||summary.length<3||summary.length>500)return null;
-  return {version,summary};
- }catch{return null;}
-}
-async function changedFiles(from:string,to:string){
- if(!SHA.test(from)||!SHA.test(to)||from===to)return [];
- const diff=await github("/compare/"+from+"..."+to);
- return (diff.files||[]).map((f:{filename?:string})=>f.filename||"")
-  .filter((path:string)=>path&&path!=="release-candidate.json");
-}
 function exactCleanProof(runs:any,sha:string,repo:string){
  if(!runs||!Array.isArray(runs.workflow_runs)||!Number.isSafeInteger(runs.total_count)||runs.total_count!==runs.workflow_runs.length||runs.total_count>100)return false;
- const rows=runs.workflow_runs;
+ const rows:Array<{id:number;head_sha:string;path:string;head_repository?:{full_name:string};run_number:number;run_attempt:number;status:string;conclusion:string}>=runs.workflow_runs;
  if(rows.some(r=>!r||!Number.isSafeInteger(r.id)||r.id<=0)||new Set(rows.map(r=>r.id)).size!==rows.length)return false;
- const matches=rows.filter(r=>r.head_sha===sha&&r.path===".github/workflows/clean-release-validation.yml"&&r.head_repository?.full_name===repo);
- if(!matches.length||matches.some(r=>!Number.isSafeInteger(r.run_number)||r.run_number<=0||!Number.isSafeInteger(r.run_attempt)||r.run_attempt<=0))return false;
- matches.sort((a,b)=>b.run_number-a.run_number||b.run_attempt-a.run_attempt);
- if(matches.length>1&&matches[0].run_number===matches[1].run_number&&matches[0].run_attempt===matches[1].run_attempt)return false;
- return matches[0].status==="completed"&&matches[0].conclusion==="success";
+ const required=["clean-release-validation","v121-browser-ui","v121-games-challenge",
+  "v121-authorization-privacy","v121-school-data","v121-ai-mcp-publication"];
+ return required.every(name=>{
+  const matches=rows.filter(r=>r.head_sha===sha&&r.path===".github/workflows/"+name+".yml"&&r.head_repository?.full_name===repo);
+  if(!matches.length||matches.some(r=>!Number.isSafeInteger(r.run_number)||r.run_number<=0||!Number.isSafeInteger(r.run_attempt)||r.run_attempt<=0))return false;
+  matches.sort((a,b)=>b.run_number-a.run_number||b.run_attempt-a.run_attempt);
+  if(matches.length>1&&matches[0].run_number===matches[1].run_number&&matches[0].run_attempt===matches[1].run_attempt)return false;
+  return matches[0].status==="completed"&&matches[0].conclusion==="success";
+ });
 }
 // Direct Pages release gate: exact candidate, current production ancestor, and server-read CI.
 async function directCandidate(base:string,sha:string){
@@ -143,16 +142,14 @@ async function history(target:string){
 }
 async function activeJob(){
  const {data,error}=await db.from("beagu_site_release_jobs_v1")
-  .select("*").in("status",["queued","running"]).order("created_at",{ascending:true}).limit(1).maybeSingle();
+  .select("*").in("status",["queued","running"]).maybeSingle();
  if(error)throw Error("job_unavailable");return data;
 }
-async function enqueue(job:{action:string;target:string;to_sha:string|null;from_sha:string|null;
- version:string;summary:string;created_by:string}){
- if(await activeJob())return {error:"release_in_progress",status:409};
- const {data,error:e}=await db.from("beagu_site_release_jobs_v1").insert(job).select("id").single();
- if(e){if(e.code==="23505")return {error:"release_in_progress",status:409};
-  throw Error("queue_unavailable");}
- return {id:data.id};
+async function gate(s:any,job:any){
+ const report=await inspectController({token:dispatchToken,state:s,job,fetcher:fetch});
+ if(!report.ready)return report;
+ try{archiveReader();}catch{return {...report,ready:false,reason:"archive_host_policy_required"};}
+ return report;
 }
 async function adminAction(input:Record<string,unknown>,userId:string,origin:string):Promise<Response>{
  const action=String(input.action||"");
@@ -160,8 +157,11 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
  const current=await activeJob();
  // Owner + active AAL2 is enforced before adminAction. Read-only, fixed destination.
  if(action==="dispatch_diagnose"){
-  const probe=createDispatchDiagnostic({token:dispatchToken,fetcher:fetch});
-  return respond({...(await probe()),last_outcome:current?.dispatch_outcome||null,last_http:current?.dispatch_http_status??null},200,origin);
+  const report=await gate(s,current||{action:"prod_apply",from_sha:s.production_sha,to_sha:s.draft_sha,version:s.draft_version});
+  const last=await db.from("beagu_site_release_jobs_v1").select("dispatch_outcome,dispatch_http_status")
+    .eq("target","production").in("action",["prod_apply","prod_rollback"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(last.error)throw Error("job_unavailable");
+  return respond({...report,active:!!current,last_outcome:last.data?.dispatch_outcome||null,last_http:last.data?.dispatch_http_status??null},200,origin);
  }
  if(action==="status"){
   const [stageHistory,prodHistory,recent]=await Promise.all([history("staging"),history("production"),db.from("beagu_site_release_jobs_v1").select("id,version,action,status,to_sha,from_sha,created_at,started_at,finished_at,error_code,dispatch_outcome,dispatch_http_status,dispatch_workflow_run_id,dispatch_result_at").eq("target","production").order("created_at",{ascending:false}).limit(8)]);
@@ -173,7 +173,11 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
     try{
      const candidate=await directCandidate(s.production_sha,s.draft_sha);
      if("error" in candidate)reason=candidate.error||"direct_candidate_invalid";
-     else if(candidate.version===s.draft_version&&candidate.summary===s.draft_summary)ready=true;
+     else if(candidate.version===s.draft_version&&candidate.summary===s.draft_summary){
+      const report=await gate(s,{action:"prod_apply",from_sha:s.production_sha,to_sha:s.draft_sha,version:s.draft_version});
+      ready=report.ready&&!current;
+      if(!ready)reason=current?"release_in_progress":("reason" in report?report.reason:"controller_read_unverified");
+     }
      else reason="direct_version_mismatch";
     }catch{reason="github_unavailable";}
    }
@@ -182,13 +186,13 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
     production_history:prodHistory,staging_url:null,production_url:"https://baeguindex.com/"},200,origin);
  }
  if(action==="wake_approved_job"){
-  if(!current||current.id!==input.job_id||current.status!=="queued"||current.target!=="production"||current.from_sha!==s.production_sha||current.to_sha!==input.candidate_sha||current.action!=="prod_apply")return error("direct_confirmation_required",409,origin);
+  if(!current||current.id!==input.job_id||current.status!=="queued"||current.target!=="production"||current.from_sha!==s.production_sha||current.to_sha!==input.candidate_sha||!["prod_apply","prod_rollback"].includes(current.action))return error("direct_confirmation_required",409,origin);
+  if(current.dispatch_requested_at||current.dispatch_result_at)return error("dispatch_reconciliation_required",409,origin);
+  const checked=await gate(s,current);
+  if(!checked.ready||!("controller" in checked)||current.normal_expected_controller!==checked.controller)return error("controller_read_unverified",409,origin);
   return respond({job_id:current.id,dispatch:await wakeDispatcher(current.id,current.to_sha)},200,origin);
  }
  if(current)return error("release_in_progress",409,origin);
- // REVIEW GUARD: rollback requires its own verified staged route before cutover.
- // Do not enqueue a job that the current candidate cannot execute.
- if(action==="prod_rollback")return error("rollback_route_review_required",409,origin);
  if(["register","stage_apply","stage_rollback","prod_apply"].includes(action))return error("direct_route_required",409,origin);
  if(!s.production_sha)return error("release_bootstrap_pending",409,origin);
  if(action==="register_direct"){
@@ -214,10 +218,6 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
   const candidate=await directCandidate(s.production_sha,sha);
   if("error" in candidate)return error(candidate.error!,candidate.status!,origin);
   if(candidate.version!==input.version||candidate.summary!==input.summary)return error("direct_version_mismatch",409,origin);
-  const registered=await transition("register",{base:s.production_sha,expected_draft:s.draft_sha,sha,version:candidate.version,summary:candidate.summary});
-  if(registered.error)return error(registered.error,409,origin);
-  if(registered.draft_sha!==sha)return error("direct_draft_conflict",409,origin);
-  await db.from("beagu_admin_audit_events").insert({actor_user_id:userId,event_type:"site_release_register_direct",outcome:"success",details:{sha,version:candidate.version,base:s.production_sha}});
   job={action:"prod_apply",target:"production",from_sha:s.production_sha,to_sha:sha,version:candidate.version,summary:candidate.summary,created_by:userId};
  }else if(action==="prod_direct_apply"){
   const sha=String(input.candidate_sha||"");
@@ -234,82 +234,42 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
    .order("deployed_at",{ascending:false}).limit(1).maybeSingle();
   if(previousError)throw Error("history_unavailable");
   const prev=recentRollbackTarget;
-  if(!prev||!prev.from_sha||prev.from_sha===s.production_sha)
+  if(!prev||prev.to_sha!==s.production_sha||!prev.from_sha||prev.from_sha===s.production_sha)
    return error("no_production_rollback",409,origin);
   job={action,target:"production",from_sha:s.production_sha,to_sha:prev.from_sha,
    version:"이전 운영 버전",summary:"관리자 요청에 따라 직전 운영 배포 복원",created_by:userId};
-  if(input.expected_production_sha!==undefined&&(input.expected_production_sha!==s.production_sha||input.expected_rollback_sha!==prev.from_sha||input.confirmed_direct!==true))return error("direct_confirmation_required",409,origin);
-  // Recover the exact restored version from the pinned historical manifest, not a generic label.
-  try{const doc=await github("/contents/release-info.json?ref="+prev.from_sha);const meta=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(doc.content.replace(/\s/g,"")),ch=>ch.charCodeAt(0))));if(allowedVersion.test(meta.version))job.version=meta.version;}catch{/* Older pre-version history can lack metadata. */}
+  if(input.expected_production_sha!==s.production_sha||input.expected_rollback_sha!==prev.from_sha||input.confirmed_direct!==true)return error("direct_confirmation_required",409,origin);
+  const doc=await github("/contents/release-info.json?ref="+prev.from_sha);
+  const meta=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(doc.content.replace(/\s/g,"")),ch=>ch.charCodeAt(0))));
+  if(meta.schema!==1||!/^v\d+\.\d+\.\d+(?:\.\d+)?$/.test(meta.version))return error("rollback_metadata_invalid",409,origin);
+  job.version=meta.version;
  }else return error("invalid_action",400,origin);
- const queued=await transition("enqueue",job);
- if(queued.error)return error(queued.error,409,origin);
- await db.from("beagu_admin_audit_events").insert({
-  actor_user_id:userId,event_type:"site_release_"+(action==="prod_quick_apply"?"prod_direct_apply":action),outcome:"success",
-  details:{job_id:queued.id,target:job.target,from_sha:job.from_sha,to_sha:job.to_sha,version:job.version}
+ // No job, registration or dispatch on missing read permissions, used controller, or wrong manifest.
+ const checked=await gate(s,job);
+ if(!checked.ready||!("controller" in checked))return error("reason" in checked?checked.reason:"controller_read_unverified",409,origin);
+ const {data:queued,error:qe}=await db.rpc("beagu_release_enqueue_approved_v1",{
+  p_job:job,p_controller:checked.controller,p_blob:s.public_data_blob_sha,
+  p_quick:action==="prod_quick_apply",p_draft:s.draft_sha
  });
- const dispatch=await wakeDispatcher(queued.id,job.to_sha||'').catch(()=>"dispatch_unavailable");
+ if(qe||!queued)throw Error("queue_unavailable");
+ if(queued.error||!queued.id)return error(queued.error||"queue_unavailable",409,origin);
+ const dispatch=await wakeDispatcher(queued.id,job.to_sha||"").catch(()=>"dispatch_reconciliation_required");
  return respond({queued:true,job_id:queued.id,action,dispatch,service:"GitHub Actions"},202,origin);
-}
-// Incident-pinned replay: only the already authorized v2.00.14 archive and data.
-const REPAIR_PROTOCOL="approved-v20014-publication-repair-v1",REPAIR_SHA="b73cf32f0a9845dd62524a76e209c73d6e271578",REPAIR_OLD="118d4b49475e0a6f56b5d462e39ebeddb3ef6c1d",REPAIR_DATA="d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3";
-async function repairPublicIdentity():Promise<string|null>{
- try{
-  const u=new URL("https://baeguindex.com/release-info.json");u.searchParams.set("repair_check",crypto.randomUUID());
-  const r=await fetch(u,{headers:{"Cache-Control":"no-cache",Accept:"application/json"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
-  if(r.status!==200)return null;const raw=await r.text();if(raw.length>1000000)return null;
-  const m=JSON.parse(raw);if(m.schema!==1||m.environment!=="production")return null;
-  if(m.version==="v2.00.14"&&m.commit===REPAIR_SHA)return REPAIR_SHA;
-  if(m.version==="v2.00.13"&&m.commit===REPAIR_OLD)return REPAIR_OLD;
-  return null;
- }catch{return null;}
-}
-async function repairPublicTwice():Promise<string|null>{
- const a=await repairPublicIdentity(),b=await repairPublicIdentity();return a&&a===b?a:null;
-}
-
-
-const RESUME_PROTOCOL="incident-785-same-job-resume-v1",RESUME_JOB="01683dfc-d806-4cbf-b994-0df3cd1a2dd0",FAILED_RUN="48930202354",FAILED_JOB=150490320422,FAILED_ARTIFACT=16596923364,FAILED_CONTROLLER="ecfcac62567177ae5e65ba856a9b6eedfe8fa3dc",OLD_CONTROLLER="fd85a77fa465c96dcb3f1c2ea6af98e83d8d5ce6",FAILED_BUILD="74d2d99108bc95fba80688a0d2cfa356cd49ac73";
-function resumeIdentity(c:Record<string,unknown>){
- const run=String(c.run_id||""),sha=String(c.sha||"");
- return c.event_name==="push"&&String(c.run_attempt)==="1"&&c.environment==="github-pages"&&/^[1-9][0-9]{0,19}$/.test(run)&&run!==FAILED_RUN&&SHA.test(sha)&&![FAILED_CONTROLLER,OLD_CONTROLLER,FAILED_BUILD,REPAIR_SHA,REPAIR_OLD].includes(sha)?{run,sha}:null;
-}
-async function readProvider(path:string){
- if(!dispatchToken)throw Error("resume_provider_read_unavailable");
- const r=await fetch(mainApi+path,{method:"GET",redirect:"error",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+dispatchToken,"X-GitHub-Api-Version":"2022-11-28","User-Agent":"beaguindex-release-resume-785"},signal:AbortSignal.timeout(8000)});
- const body=await r.json().catch(()=>null);
- return {http:r.status,body};
-}
-// The exact prior POST returned HTTP 404 after intent, as recorded in reviewed #785/#789 logs.
-// A blank 200 alone does not establish absence; require the pinned rejected request, prior
-// terminal run, absent synthetic Git object, authenticated Pages read, fresh signed real main,
-// no provider status for the old/new identity, and old public identity twice.
-function noKnownDeployment(r:{http:number,body:any}){return r.http===404||(r.http===200&&r.body?.status==="");}
-async function resumeProviderEvidence(run:string,sha:string){
- try{
-  const [prior,jobs,artifacts,pages,badCommit,oldStatus,newStatus,newCommit,main,known,current]=await Promise.all([
-   readProvider("/actions/runs/"+FAILED_RUN),readProvider("/actions/runs/"+FAILED_RUN+"/jobs?per_page=100"),readProvider("/actions/runs/"+FAILED_RUN+"/artifacts?per_page=100"),
-   readProvider("/pages"),readProvider("/git/commits/"+FAILED_BUILD),readProvider("/pages/deployments/"+FAILED_BUILD),readProvider("/pages/deployments/"+sha),
-   readProvider("/git/commits/"+sha),readProvider("/git/ref/heads/main"),readProvider("/pages/deployments/"+OLD_CONTROLLER),readProvider("/actions/runs/"+run)
-  ]);
-  const p=prior.body,j=jobs.body?.jobs?.find((x:any)=>x.id===FAILED_JOB),a=artifacts.body?.artifacts;
-  const steps=j?.steps||[];
-  const exact=(n:string,c:string)=>steps.filter((x:any)=>x.name===n&&x.conclusion===c).length===1;
-  return prior.http===200&&String(p?.id)===FAILED_RUN&&p?.head_sha===FAILED_CONTROLLER&&p?.head_branch==="main"&&p?.event==="push"&&p?.run_attempt===1&&p?.status==="completed"&&p?.conclusion==="failure"
-   &&jobs.http===200&&j?.status==="completed"&&j?.conclusion==="failure"
-   &&exact("Claim signed release job (GitHub Actions OIDC)","success")&&exact("Build immutable production and optional preview snapshots","success")
-   &&exact("Publish tested release artifact with unique ID and verify public bytes","failure")&&exact("Store successful release and history","skipped")
-   &&artifacts.http===200&&Array.isArray(a)&&a.filter((x:any)=>x.id===FAILED_ARTIFACT&&x.name==="github-pages").length===1
-   &&pages.http===200&&badCommit.http===404&&noKnownDeployment(oldStatus)&&noKnownDeployment(newStatus)
-   &&newCommit.http===200&&newCommit.body?.sha===sha&&main.http===200&&main.body?.object?.sha===sha
-   &&known.http===200&&known.body?.status==="succeed"
-   &&current.http===200&&String(current.body?.id)===run&&current.body?.head_sha===sha&&current.body?.head_branch==="main"&&current.body?.event==="push"&&current.body?.run_attempt===1&&current.body?.status==="in_progress"
-   &&await repairPublicTwice()===REPAIR_OLD;
- }catch{return false;}
 }
 
 async function workerAction(input:Record<string,unknown>,origin:string,signed:Record<string,unknown>):Promise<Response>{
  const action=String(input.action||"");
+ if(action==="worker_review_successor"){
+  if(signed.event_name!=="workflow_dispatch"||signed.environment||String(signed.run_attempt)!=="1"||
+     !/^[1-9][0-9]{0,15}$/.test(String(signed.run_id)))return error("invalid_successor_identity",409,origin);
+  const job=await db.from("beagu_site_release_jobs_v1").select("*").eq("normal_run_id",signed.run_id).maybeSingle();
+  if(job.error||!job.data||job.data.status!=="deployed")return error("predecessor_unconfirmed",409,origin);
+  const history=await db.from("beagu_site_release_history_v1").select("job_id,to_sha,version")
+   .eq("target","production").order("deployed_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
+  if(history.error||!history.data)return error("predecessor_unconfirmed",409,origin);
+  return respond(await reviewSuccessor({signed,job:job.data,state:await state(),active:await activeJob(),
+    history:history.data,github,check:directCandidate}),200,origin);
+ }
  if(action==="worker_normal_reconcile_failure"){
   try{
    const reconcile=createNormalFailure({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,fail:async(args:Record<string,unknown>)=>{
@@ -321,9 +281,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
  }
  if(action==="worker_normal_postflight"){
   try{
-   // Exact server-reviewed hosts only. Empty or unknown configuration holds the job.
-   const downloadHosts=(Deno.env.get("BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS")||"").split(",").map(h=>h.trim()).filter(Boolean);
-   const readArchive=createEdgeArtifactReader({token:dispatchToken,downloadHosts,fetcher:fetch});
+   const readArchive=archiveReader();
    const verify=createNormalPostflight({readState:state,readActiveJob:activeJob,readArchive,token:dispatchToken,fetcher:fetch,ack:async(args:Record<string,unknown>)=>{
     const {data,error:e}=await db.rpc("beagu_release_ack_normal_v1",args);
     if(e||!data||data.error)throw Error("normal_ack_unavailable");return data;
@@ -333,7 +291,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
  }
  if(action==="worker_normal_publish"){
   try{
-   const permit=createNormalPublish({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,authorize:async(args:Record<string,unknown>)=>{
+   const permit=createNormalPublish({readArchive:archiveReader(),readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,authorize:async(args:Record<string,unknown>)=>{
     const {data,error:e}=await db.rpc("beagu_release_authorize_publish_v1",args);
     if(e||!data||data.error)throw Error("normal_publish_unavailable");return data;
    }});
@@ -342,6 +300,22 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
  }
  if(action==="worker_normal_preflight"){
   try{
+   if(signed.event_name!=="workflow_dispatch"){
+    const decision=await onSchedule(signed,{
+     readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,
+     logHosts:allowedHosts("BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS"),
+     readPrevious:async()=>{
+      const {data,error:e}=await db.rpc("beagu_release_previous_publication_v1");
+      if(e||!data)throw Error("previous_publication_unavailable");
+      return data;
+     },
+     claim:async(args:Record<string,unknown>)=>{
+      const {data,error:e}=await db.rpc("beagu_release_claim_data_refresh_v1",args);
+      if(e||!data||data.error)throw Error("refresh_claim_unavailable");return data;
+     }
+    });
+    return respond(decision,200,origin);
+   }
    const preflight=createNormalPreflight({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,claim:async(args:Record<string,unknown>)=>{
     const {data,error:e}=await db.rpc("beagu_release_claim_normal_v1",args);
     if(e||!data||data.error)throw Error("normal_claim_unavailable");return data;
@@ -349,116 +323,9 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
    return respond(await preflight(signed),200,origin);
   }catch{return error("normal_preflight_unverified",409,origin);}
  }
- if(action==="worker_next"){
-  const s=await state();
-  // A timed-out worker might already have published Pages. Never automatically
-  // clear a running job or claim a replacement; the owner must reconcile it.
-  let job=await activeJob();
-  const publicDataBlob=String(input.data_blob_sha||"");
-  if(!SHA.test(publicDataBlob))return error("invalid_public_data_blob",400,origin);
-  // Cutover guard: no legacy claim or auto-enqueue for the general route.
-  // Rollback/bootstrap/data refresh require reviewed bindings before install.
-  if((job&&job.action!=="prod_repair"&&job.target==="production")||(!job&&(!s.production_sha||s.public_data_blob_sha!==publicDataBlob)))return error("general_release_requires_reviewed_route",409,origin);
-  // Only the new reviewed signed publisher sends this protocol. Old workers cannot claim a repair.
-  if(!job&&input.repair_protocol===REPAIR_PROTOCOL&&s.production_sha===REPAIR_SHA&&s.production_version==="v2.00.14"&&s.public_data_blob_sha===REPAIR_DATA&&publicDataBlob===REPAIR_DATA){
-   const prior=await db.from("beagu_site_release_jobs_v1").select("id").eq("action","prod_repair").eq("to_sha",REPAIR_SHA).limit(1).maybeSingle();
-   if(prior.error)throw Error("repair_history_unavailable");
-   if(!prior.data){
-    const observed=await repairPublicTwice();
-    if(observed===REPAIR_OLD){
-     const queued=await transition("repair_v20014",{sha:REPAIR_SHA,observed_sha:REPAIR_OLD,data_blob_sha:REPAIR_DATA});
-     if(queued.error)return error(queued.error,409,origin);
-     job=await activeJob();if(!job||job.id!==queued.id||job.action!=="prod_repair")return error("repair_claim_conflict",409,origin);
-    }else if(observed!==REPAIR_SHA)return error("repair_live_unverified",409,origin);
-   }
-  }
-  if(job?.action==="prod_repair"&&(input.repair_protocol!==REPAIR_PROTOCOL||job.to_sha!==REPAIR_SHA||job.from_sha!==REPAIR_SHA||s.production_sha!==REPAIR_SHA||s.public_data_blob_sha!==REPAIR_DATA||publicDataBlob!==REPAIR_DATA))return error("repair_scope_mismatch",409,origin);
-  if(!job&&!s.production_sha){
-   const initial=String(input.head_sha||"");
-   if(!SHA.test(initial))return error("invalid_bootstrap_sha",400,origin);
-   const {data, error:e}=await db.from("beagu_site_release_jobs_v1").insert({
-    action:"bootstrap",target:"production",to_sha:initial,from_sha:null,
-    version:"관리자 배포 시스템 1.0",summary:"관리자 업데이트 페이지 최초 설치",status:"queued",
-    public_data_blob_sha:publicDataBlob
-   }).select("*").single();
-   if(e)throw Error("bootstrap_unavailable");job=data;
-  }
-  if(!job&&s.production_sha&&s.public_data_blob_sha!==publicDataBlob){
-   const {data,error:e}=await db.from("beagu_site_release_jobs_v1").insert({
-    action:"data_refresh",target:"production",to_sha:s.production_sha,from_sha:s.production_sha,
-    version:s.production_version||"운영 데이터",summary:"공개 학교 목록 자동 갱신",
-    status:"queued",public_data_blob_sha:publicDataBlob
-   }).select("*").single();
-   if(e)throw Error("auto_data_refresh_unavailable");
-   job=data;
-  }
-  if(job?.id===RESUME_JOB&&job.status==="running"&&input.resume_protocol===RESUME_PROTOCOL&&!job.repair_resume_run_id){
-   const identity=resumeIdentity(signed);
-   if(!identity)return respond({has_job:false,already_running:true},200,origin);
-   if(input.head_sha!==identity.sha||publicDataBlob!==REPAIR_DATA)return error("resume_scope_mismatch",409,origin);
-   if(!await resumeProviderEvidence(identity.run,identity.sha))return error("resume_provider_unverified",409,origin);
-   const {data:lease,error:e}=await db.rpc("beagu_release_resume_785_v1",{p_run_id:identity.run,p_controller_sha:identity.sha,p_observed_sha:REPAIR_OLD});
-   if(e||!lease)return error("resume_lease_unavailable",503,origin);
-   if(lease.error)return error(lease.error,409,origin);
-   if(lease.id!==RESUME_JOB||lease.run_id!==identity.run||lease.controller_sha!==identity.sha||lease.attempt!==1)return error("resume_lease_mismatch",409,origin);
-   return respond({has_job:true,job_id:RESUME_JOB,action:"prod_repair",target:"production",production_sha:REPAIR_SHA,staging_sha:null,version:"v2.00.14",resume_lease:lease},200,origin);
-  }
-  if(!job)return respond({has_job:false},200,origin);
-  if(job.status!=="queued")return respond({has_job:false,already_running:true},200,origin);
-  if(job.target==="staging"){
-   await db.from("beagu_site_release_jobs_v1").update({status:"failed",error_code:"staging_route_retired",finished_at:new Date().toISOString()}).eq("id",job.id).eq("status","queued");
-   return respond({has_job:false,staging_route_retired:true},200,origin);
-  }
-  if(job.target==="production"&&job.action!=="bootstrap"&&job.from_sha!==s.production_sha){
-   await db.from("beagu_site_release_jobs_v1").update({status:"failed",error_code:"stale_production_base",finished_at:new Date().toISOString()}).eq("id",job.id).eq("status","queued");
-   return respond({has_job:false,stale_production_base:true},200,origin);
-  }
-  const {data:claimed,error:e}=await db.from("beagu_site_release_jobs_v1")
-   .update({status:"running",started_at:new Date().toISOString(),
-    public_data_blob_sha:publicDataBlob})
-   .eq("id",job.id).eq("status","queued").select("*").maybeSingle();
-  if(e)throw Error("claim_unavailable");
-  if(!claimed)return respond({has_job:false},200,origin);
-  const productionSha=claimed.target==="production"?claimed.to_sha:s.production_sha;
-  const stagingSha=null; // No preview archive is produced. Retain old staging history in the database.
-  if(!productionSha||!SHA.test(productionSha)||(stagingSha&&!SHA.test(stagingSha)))
-   return error("invalid_release_pointer",503,origin);
-  return respond({has_job:true,job_id:claimed.id,action:claimed.action,
-   target:claimed.target,production_sha:productionSha,staging_sha:stagingSha||null,
-   version:claimed.version},200,origin);
- }
- if(action==="worker_complete"||action==="worker_fail"){
-  const id=String(input.job_id||"");
-  if(!/^[0-9a-f-]{36}$/.test(id))return error("invalid_job_id",400,origin);
-  const {data:job,error:e}=await db.from("beagu_site_release_jobs_v1")
-    .select("*").eq("id",id).maybeSingle();
-  if(e||!job)return error("job_not_found",404,origin);
-  // Legacy ACK/fail must not touch a general lease.
-  if(job.target==="production"&&job.action!=="prod_repair")return error("general_release_requires_reviewed_route",409,origin);
-  if(job.status==="deployed"&&action==="worker_complete")return respond({ok:true,version:job.version,url:job.deployed_url},200,origin);
-  if(job.status!=="running")return error("job_not_running",409,origin);
-  if(job.id===RESUME_JOB){
-   const identity=resumeIdentity(signed);
-   if(!identity||input.resume_protocol!==RESUME_PROTOCOL||job.repair_resume_run_id!==identity.run||job.repair_resume_controller_sha!==identity.sha||!job.repair_resume_claimed_at)return error("resume_lease_mismatch",409,origin);
-   if(action!=="worker_complete")return error("resume_reconciliation_required",409,origin);
-   const proof=await readProvider("/pages/deployments/"+identity.sha);
-   if(proof.http!==200||proof.body?.status!=="succeed")return error("resume_provider_unconfirmed",409,origin);
-  }
-  if(job.action==="prod_repair"){
-   if(input.repair_protocol!==REPAIR_PROTOCOL||job.to_sha!==REPAIR_SHA||job.from_sha!==REPAIR_SHA||job.public_data_blob_sha!==REPAIR_DATA)return error("repair_scope_mismatch",409,origin);
-   if(action==="worker_complete"&&await repairPublicTwice()!==REPAIR_SHA)return error("repair_publication_unconfirmed",409,origin);
-  }
-  if(action==="worker_fail"){
-   await db.from("beagu_site_release_jobs_v1").update({
-    status:"failed",finished_at:new Date().toISOString(),error_code:"deployment_failed"
-   }).eq("id",id).eq("status","running");
-   return respond({ok:true},200,origin);
-  }
-  const result=await transition("complete",{job_id:id});
-  if(result.error)return error(result.error,409,origin);
-  return respond(result,200,origin);
- }
- return error("invalid_action",400,origin);
+ // The v18 worker has no authority after cutover, even for a previously
+ // failed repair. Do not auto-create a bootstrap on a populated installation.
+ return error("staged_worker_required",409,origin);
 }
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("Origin")||"";
@@ -482,8 +349,8 @@ Deno.serve(async(req:Request)=>{
   const userId=await owner(jwt);
   if(!userId)return error("admin_mfa_required",403,origin);
   return await adminAction(input,userId,origin);
- }catch(e){
-  console.error("site_release_failure",e instanceof Error?e.message:"unknown");
+ }catch{
+  console.error("site_release_failure");
   return error("release_service_unavailable",503,origin);
  }
 });

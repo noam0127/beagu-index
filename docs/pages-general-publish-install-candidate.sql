@@ -18,24 +18,26 @@ begin
  then return jsonb_build_object('error','invalid_publish_identity'); end if;
  select * into strict s from public.beagu_site_release_state_v1 where id=1 for update;
  select * into j from public.beagu_site_release_jobs_v1 where id=p_job for update;
- if not found or j.status<>'running' or j.target<>'production' or j.action<>'prod_apply'
- or j.created_by is null or j.finished_at is not null
+ if not found or j.status<>'running' or j.finished_at is not null
+ or not public.beagu_release_route_current_v1(j,s)
  or j.normal_controller_sha is distinct from p_controller or j.normal_run_id is distinct from p_run
- or j.normal_claimed_at is null or j.dispatch_workflow_run_id is distinct from p_run
- or j.dispatch_http_status is distinct from 200 or j.dispatch_outcome is distinct from 'dispatched'
- or j.dispatch_result_at is null or s.production_sha is distinct from j.from_sha
- or s.draft_sha is distinct from j.to_sha or s.draft_version is distinct from j.version
- or s.public_data_blob_sha is distinct from j.public_data_blob_sha
+ or j.normal_claimed_at is null or j.public_data_blob_sha is null
+ or (j.action<>'data_refresh' and (
+   j.normal_expected_controller is distinct from p_controller or j.dispatch_requested_at is null
+   or j.dispatch_workflow_run_id is distinct from p_run or j.dispatch_http_status is distinct from 200
+   or j.dispatch_outcome is distinct from 'dispatched' or j.dispatch_result_at is null
+   or s.public_data_blob_sha is distinct from j.public_data_blob_sha))
  or j.normal_publish_authorized_at is not null or j.normal_publish_artifact_id is not null
  or j.normal_publish_artifact_digest is not null
  then return jsonb_build_object('error','publish_lease_mismatch_or_used'); end if;
  if (select count(*) from public.beagu_site_release_jobs_v1 where status in ('queued','running'))<>1
  or exists(select 1 from public.beagu_site_release_history_v1 where job_id=p_job)
  then return jsonb_build_object('error','publish_history_or_active_conflict'); end if;
- if not exists(select 1 from public.beagu_admin_audit_events a where a.actor_user_id=j.created_by
- and a.event_type='site_release_prod_direct_apply' and a.outcome='success'
+ if (j.action<>'data_refresh' and not exists(select 1 from public.beagu_admin_audit_events a where a.actor_user_id=j.created_by
+ and a.event_type=case j.action when 'prod_apply' then 'site_release_prod_direct_apply' else 'site_release_prod_rollback' end and a.outcome='success'
+ and a.details->>'controller_sha'=j.normal_expected_controller and a.details->>'blob'=s.public_data_blob_sha
  and a.details->>'job_id'=p_job::text and a.details->>'from_sha'=j.from_sha
- and a.details->>'to_sha'=j.to_sha and a.details->>'version'=j.version)
+ and a.details->>'to_sha'=j.to_sha and a.details->>'version'=j.version))
  then return jsonb_build_object('error','approval_missing'); end if;
  update public.beagu_site_release_jobs_v1 set normal_publish_authorized_at=now(),
  normal_publish_artifact_id=p_artifact,normal_publish_artifact_digest=p_digest where id=p_job;

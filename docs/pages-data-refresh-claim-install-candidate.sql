@@ -66,4 +66,28 @@ begin
 end $$;
 revoke all on function public.beagu_release_claim_data_refresh_v1(text,text,text,text,text,bigint,integer,bigint,uuid) from public,anon,authenticated;
 grant execute on function public.beagu_release_claim_data_refresh_v1(text,text,text,text,text,bigint,integer,bigint,uuid) to service_role;
+create or replace function public.beagu_release_previous_publication_v1()
+returns jsonb language sql stable security invoker set search_path=pg_catalog,public as $$
+ select jsonb_agg(row_to_json(proof)) from (
+WITH latest AS (
+ SELECT id,job_id,target,action,version,to_sha,deployed_at
+ FROM public.beagu_site_release_history_v1
+ WHERE target='production' ORDER BY deployed_at DESC,id DESC LIMIT 1
+)
+SELECT s.production_sha,s.production_version,s.draft_sha,s.draft_version,s.public_data_blob_sha,
+ (SELECT count(*)::integer FROM public.beagu_site_release_jobs_v1 WHERE status IN ('queued','running')) AS active_count,
+ h.job_id::text AS previous_job_id,h.action AS history_action,h.version AS history_version,h.to_sha AS history_sha,
+ j.status AS job_status,j.target AS job_target,j.action AS job_action,j.version AS job_version,j.to_sha AS job_sha,
+ j.public_data_blob_sha AS job_blob,
+ (j.finished_at IS NOT NULL AND j.finished_at=h.deployed_at) AS completion_matches,
+ j.repair_resume_controller_sha AS repair_controller,j.repair_resume_run_id AS repair_run,
+ to_jsonb(j)->>'normal_controller_sha' AS normal_controller,to_jsonb(j)->>'normal_run_id' AS normal_run
+FROM public.beagu_site_release_state_v1 s
+LEFT JOIN latest h ON true
+LEFT JOIN public.beagu_site_release_jobs_v1 j ON j.id=h.job_id
+WHERE s.id=1
+ ) proof
+$$;
+revoke all on function public.beagu_release_previous_publication_v1() from public,anon,authenticated;
+grant execute on function public.beagu_release_previous_publication_v1() to service_role;
 commit;

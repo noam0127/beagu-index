@@ -1,14 +1,25 @@
-# REVIEW ONLY: replacement shape for existing beagu-release-controller.yml.
-# No live trigger; normal prod_apply only. Do not install before all routes are ready.
 name: BAEGU release controller (admin approval)
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/beagu-release-controller.yml'
+      - '.github/workflows/deploy-github-pages-direct.yml'
+      - 'scripts/release-manager/worker.py'
+      - 'admin-updates.html'
+      - 'js/beagu-admin-updates-v1.js'
+      - 'data/public-compare-school-directory-v1.json'
 permissions: {}
 concurrency:
   group: github-pages-direct
   cancel-in-progress: false
 jobs:
   preflight:
+    # A push installs a new controller identity. Never consume it on an idle run.
+    if: github.repository == 'noam0127/beagu-index' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,9 +38,9 @@ jobs:
   approved-release:
     name: Publish only admin-requested, approved SHA
     needs: preflight
-    if: needs.preflight.outputs.has_job == 'true'
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.has_job == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: read
@@ -77,15 +88,13 @@ jobs:
         run: |
           for attempt in $(seq 1 15); do
             count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
-            if [ "$count" = "1" ]; then exit 0; fi
+            if [ "$count" = "1" ]; then sleep 4; exit 0; fi
             if [ "$count" -gt 1 ]; then exit 1; fi
             sleep 4
           done
           exit 1
       - name: Publish tested release artifact with unique ID and verify public bytes
         id: deployment
-        # REVIEW ONLY: existing sole publisher consumes the signed one-shot
-        # permit. Do not install until independent postflight and all routes pass.
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/release-manager/pages-publish-verified.cjs --normal

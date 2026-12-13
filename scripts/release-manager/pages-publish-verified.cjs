@@ -25,7 +25,11 @@ function context(env,plan,meta){
  }
  const normal=plan.normal_lease;
  if(normal){
-  insist(!resume&&plan.action==='prod_apply'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_RUN_ATTEMPT==='1'&&Object.keys(normal).sort().join(',')==='attempt,base,blob,candidate,controller,job_id,run_id'&&normal.job_id===plan.job_id&&normal.candidate===plan.production_sha&&normal.controller===env.GITHUB_SHA&&normal.run_id===env.GITHUB_RUN_ID&&normal.attempt===1&&SHA.test(normal.base||'')&&normal.base!==normal.candidate&&SHA.test(normal.blob||'')&&plan.version===meta.version,'invalid normal signed lease');
+  const refresh=plan.action==='data_refresh';
+  const keys=(plan.action==='prod_apply'?'':'action,')+'attempt,base,blob,candidate,controller,job_id,run_id';
+  insist(!resume&&['prod_apply','prod_rollback','data_refresh'].includes(plan.action)&&
+   (normal.action??'prod_apply')===plan.action&&env.GITHUB_EVENT_NAME===(refresh?'schedule':'workflow_dispatch')&&
+   env.GITHUB_RUN_ATTEMPT==='1'&&Object.keys(normal).sort().join(',')===keys&&normal.job_id===plan.job_id&&normal.candidate===plan.production_sha&&normal.controller===env.GITHUB_SHA&&normal.run_id===env.GITHUB_RUN_ID&&normal.attempt===1&&SHA.test(normal.base||'')&&(normal.base===normal.candidate)===refresh&&![normal.base,normal.candidate].includes(normal.controller)&&SHA.test(normal.blob||'')&&plan.version===meta.version,'invalid normal signed lease');
  }
  return {run:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,controllerSha:env.GITHUB_SHA,job:plan.job_id,sha:plan.production_sha,version:meta.version,resume,...(normal?{normal}: {})};
 }
@@ -41,7 +45,7 @@ function normalArtifactOf(data,ctx){
  const id=artifactOf(data),rows=data.artifacts;
  insist(rows.length<=100&&rows.every(a=>Number.isSafeInteger(a?.id)&&a.id>0)&&new Set(rows.map(a=>a.id)).size===rows.length&&rows.filter(a=>a.name==='github-pages').length===1,'normal artifact listing ambiguous');
  const a=rows.find(a=>a.id===id),w=a.workflow_run;
- insist(a.size_in_bytes<=64*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===ctx.run&&w.head_sha===ctx.controllerSha&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'normal artifact identity mismatch');
+ insist(a.size_in_bytes<=16*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest||'')&&String(w?.id)===ctx.run&&w.head_sha===ctx.controllerSha&&w.head_branch==='main'&&w.repository_id===1354330944&&w.head_repository_id===1354330944,'normal artifact identity mismatch');
  return {id,digest:a.digest};
 }
 function normalPermit(p,ctx,a){

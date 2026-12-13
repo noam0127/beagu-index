@@ -4,6 +4,7 @@ import {classifyDispatchResponse} from './pages-general-dispatch-diagnostic-cand
 const URL='https://api.github.com/repos/noam0127/beagu-index/actions/workflows/beagu-release-controller.yml/dispatches';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,SHA=/^[a-f0-9]{40}$/;
 const validRun=n=>Number.isSafeInteger(n)&&n>0;
+/** @param {{token:string, reserve:(a:Record<string,unknown>)=>Promise<unknown>, record:(a:Record<string,unknown>)=>Promise<unknown>, fetcher?:typeof fetch}} options */
 export function createNormalDispatcher({token,reserve,record,fetcher=globalThis.fetch}={}){
  if(typeof reserve!=='function'||typeof record!=='function'||typeof fetcher!=='function')throw Error('dispatch_dependency_missing');
  return async (job,candidate)=>{
