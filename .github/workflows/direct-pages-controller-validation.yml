@@ -35,6 +35,7 @@ jobs:
           node --test tests/pages-general-dispatch-diagnostic.test.mjs
           node --test tests/pages-general-failure-phase.test.mjs
           node --test tests/pages-v20015-noop-evidence.test.mjs
+          node --test tests/pages-data-refresh-current-evidence.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-incident-review.test.cjs
           node --test tests/pages-data-refresh-incident-live-reader.test.mjs
@@ -61,12 +62,12 @@ jobs:
             tests/pages-general-dispatch.test.mjs \
             tests/pages-general-dispatch-diagnostic.test.mjs \
             tests/pages-general-failure-phase.test.mjs
-      - name: Read only active v2.00.15 incident evidence (no production writes)
+      - name: Read only current data-refresh incident evidence (no production writes)
         if: github.event.pull_request.number == 794
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node docs/pages-v20015-incident-ci-observe.mjs
+        run: node docs/pages-data-refresh-current-ci-observe.mjs
       - name: Install and exercise the candidate on disposable PostgreSQL only
         run: |
           set -euo pipefail
