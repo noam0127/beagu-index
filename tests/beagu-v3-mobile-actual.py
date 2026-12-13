@@ -2,27 +2,33 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+import subprocess
+import tempfile
+import select
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 HOST='https://v3-fixture.invalid'
 PREFIX='/preview/beagu-v3/'
 DATA={'/data/public-compare-school-directory-v1.json','/data/research-stories-v1.json'}
 stamp=json.loads((ROOT/'data/public-compare-school-directory-v1.json').read_text(encoding='utf-8'))['generated_at']
-def setup(browser,width,height,days):
-    page=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<768,has_touch=width<768,service_workers='block')
+def setup(browser,width,height,days,*,frontend=HOST,api=None):
+    page=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<768,has_touch=width<768,service_workers='block',ignore_https_errors=api is not None)
     errors=[]; blocked=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     def route(r):
         u=urlsplit(r.request.url); path=u.path
-        if u.scheme=='https' and u.netloc=='v3-fixture.invalid' and not u.query and (path in DATA or (path.startswith(PREFIX) and '/' not in path[len(PREFIX):] and Path(path).suffix in {'.mjs','.css','.html'})):
+        if api and u.scheme=='https' and u.netloc==urlsplit(api).netloc and path in {'/v3/intelligence','/v3/bedubase/watch'} and not u.query and r.request.method in {'POST','OPTIONS'}:
+            r.continue_();return
+        if u.scheme=='https' and u.netloc==urlsplit(frontend).netloc and not u.query and (path in DATA or (path.startswith(PREFIX) and '/' not in path[len(PREFIX):] and Path(path).suffix in {'.mjs','.css','.html'})):
             file=ROOT/path.lstrip('/')
             if file.is_file():
                 r.fulfill(status=200,body=file.read_bytes(),content_type={'.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'}[file.suffix]);return
         if path!='/favicon.ico': blocked.append(r.request.url)
         r.abort()
     page.route('**/*',route)
-    page.add_init_script('Date.now=()=>Date.parse('+json.dumps(stamp)+')+'+str(days*86400000+1)+';')
-    page.goto(HOST+PREFIX+'index.html')
+    if api is None:
+        page.add_init_script('Date.now=()=>Date.parse('+json.dumps(stamp)+')+'+str(days*86400000+1)+';')
+    page.goto(frontend+PREFIX+'index.html')
     expect(page.locator('#existingNav a')).to_have_count(17)
     return page,errors,blocked
 def submit(p,q):
@@ -34,6 +40,141 @@ def finish(p,e,b):
     assert not e, e
     assert not b, b
     p.close()
+
+# Actual Chromium fetch + TLS loopback + real route candidate, with synthetic
+# approval authority and verifier. Self-signed cert is ignored only in this test.
+NODE_FIXTURE=r"""import {EventEmitter} from 'node:events';
+import {createServer} from 'node:https';
+import {readFileSync} from 'node:fs';
+import {createInterface} from 'node:readline';
+import {createBedubaseRouteCandidate} from './preview/beagu-v3/bedubase-routes.mjs';
+import {CONNECTION_AUDIT_SQL} from './preview/beagu-v3/bedubase-connection.mjs';
+import {bedubaseExportProof} from './preview/beagu-v3/bedubase-approved.mjs';
+const [key,cert,frontend]=process.argv.slice(1);
+const now=Date.now(),expiry=now+60000;
+const projection={room:'07',metric:'survey_response_count',year:2026,basisOn:'2026-01-01',publishedOn:null,observedOn:new Date(now).toISOString().slice(0,10),sourceUrl:'https://www.data.go.kr/data/12345678/fileData.do',edition:1,value:123,unit:'responses',sampleSize:123};
+const row={...projection,id:'bd_'+'1'.repeat(32),minimumLevel:2,status:'verified',aiApproved:true,privacy:'national_aggregate'};
+let exportHead={revision:1,checkedAt:now,rows:[row]};
+let proof=await bedubaseExportProof(exportHead,now);
+function db(kind,pid){
+ const client=new EventEmitter(),role='bd_'+kind;
+ client.query=async(sql,values)=>{
+  assert.deepEqual(values,[]);
+  if(sql===CONNECTION_AUDIT_SQL)return {rows:[{login:role,role,database:'isolated',pid,safe:true,canReadExport:kind==='search'}]};
+  if(sql==='LISTEN bedubase_approval_changed'){assert.equal(kind,'watch');return {rows:[]}}
+  if(sql.includes('checked_at AS "checkedAt"'))return {rows:[{revision:String(exportHead.revision),digest:proof.digest,checkedAt:String(now)}]};
+  assert.equal(kind,'search');assert.match(sql,/approved_export AS "approvedExport"/);
+  return {rows:[{revision:String(exportHead.revision),digest:proof.digest,approvedExport:exportHead}]};
+ };
+ return client;
+}
+const unexpected=async()=>{throw Error('unexpected source')};
+let host,origin;
+const server=createServer({key:readFileSync(key),cert:readFileSync(cert)},async(req,res)=>{
+ const abort=new AbortController();res.on('close',()=>abort.abort());
+ let reader;
+ try{
+  const chunks=[];for await(const chunk of req)chunks.push(chunk);
+  const body=Buffer.concat(chunks);
+  const response=await host.handle(new Request(origin+req.url,{method:req.method,headers:req.headers,signal:abort.signal,...(body.length?{body}:{})}));
+  res.writeHead(response.status,Object.fromEntries(response.headers));res.flushHeaders();
+  if(response.body){
+   reader=response.body.getReader();
+   while(!abort.signal.aborted){
+    const {done,value}=await reader.read();if(done||abort.signal.aborted)break;
+    res.write(value);
+   }
+  }
+  if(!res.destroyed)res.end();
+ }catch{if(!res.headersSent)res.writeHead(500);if(!res.destroyed)res.end()}
+ finally{if(reader){await reader.cancel().catch(()=>{});reader.releaseLock()}}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+origin='https://127.0.0.1:'+server.address().port;
+host=await createBedubaseRouteCandidate({endpointOrigin:origin,
+ searchClient:db('search',101),notificationClient:db('watch',102),searchRole:'bd_search',watchRole:'bd_watch',database:'isolated',
+ origins:[frontend],clock:()=>now,watchRecheckMs:50,
+ checkSession:async()=>({access_level:2,expires_at:new Date(expiry).toISOString(),identity_visitor_id:'synthetic',identity_campaign:null}),
+ digestToken:async()=> 'b'.repeat(64),readPublic:unexpected,readReferences:unexpected,
+ reserveQuota:async()=>true,reserveWatch:async()=>true,callSchoolApi:unexpected});
+console.log(JSON.stringify({origin,expiry:new Date(expiry).toISOString()}));
+const input=createInterface({input:process.stdin});
+for await(const command of input){
+ if(command!=='withdraw')break;
+ const withdrawn={revision:2,checkedAt:now,rows:[{...row,status:'withdrawn',aiApproved:false}]};
+ const nextProof=await bedubaseExportProof(withdrawn,now);exportHead=withdrawn;proof=nextProof;
+ console.log('withdrawn');
+}
+host.close();server.closeAllConnections();await new Promise(r=>server.close(r));
+"""
+def read_control(proc):
+    if not select.select([proc.stdout],[],[],15)[0]:
+        raise AssertionError('local fixture control timeout')
+    line=proc.stdout.readline()
+    assert line, 'local fixture exited'
+    return line.strip()
+def browser_http(browser):
+    frontend='https://127.0.0.1:18443'
+    with tempfile.TemporaryDirectory() as directory:
+        key=Path(directory)/'key.pem';cert=Path(directory)/'cert.pem'
+        subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
+            '-subj','/CN=127.0.0.1','-keyout',str(key),'-out',str(cert)],
+            check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        proc=subprocess.Popen(['node','--input-type=module','-e',NODE_FIXTURE,str(key),str(cert),frontend],
+            cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+        p=None
+        try:
+            config=json.loads(read_control(proc))
+            p,e,b=setup(browser,390,844,0,frontend=frontend,api=config['origin'])
+            seen=[]
+            p.on('request',lambda req:seen.append((urlsplit(req.url).path,req.method)) if req.url.startswith(config['origin']+'/') else None)
+            p.locator('#intelligencePanel summary').first.click()
+            bd=p.locator('[data-bedubase-panel]')
+            expect(bd.locator('[data-bd-run]')).to_be_disabled()
+            p.evaluate("""async config=>{
+                const app=await import('/preview/beagu-v3/app.mjs');
+                window.fixtureBridge=app.connectVerifiedIntelligenceHttp({
+                    endpointOrigin:config.origin,readToken:()=> 'a'.repeat(64),
+                    verify:async()=>new Response(JSON.stringify({level:2,provisional:false,expires_at:config.expiry}),{headers:{'Content-Type':'application/json'}}),
+                    fetcher:(url,options)=>fetch(url,options)
+                });
+            }""",config)
+            assert not seen,seen
+            p.locator('#intelligenceAuthenticate').click()
+            expect(bd.locator('[data-bd-mode] option[value="2"]')).not_to_be_disabled()
+            bd.locator('[data-bd-mode]').select_option('2')
+            bd.locator('[data-bd-room]').select_option('07')
+            bd.locator('[data-bd-metric]').select_option('survey_response_count')
+            bd.locator('[data-bd-run]').click()
+            result=bd.locator('[data-bd-results]')
+            expect(result).to_contain_text('123건')
+            expect(result).to_contain_text('기준일: 2026-01-01')
+            expect(result).to_contain_text('표본')
+            expect(result.locator('a')).to_have_attribute('href','https://www.data.go.kr/data/12345678/fileData.do')
+            assert 'bd_'+'1'*32 not in result.inner_html()
+            assert p.evaluate('document.documentElement.scrollWidth<=390')
+            assert ('/v3/bedubase/watch','POST') in seen and ('/v3/intelligence','POST') in seen,seen
+            # Change the authoritative head without NOTIFY; no page event or
+            # manually injected invalidation. Real stream must remove DOM.
+            proc.stdin.write('withdraw\n');proc.stdin.flush()
+            assert read_control(proc)=='withdrawn'
+            expect(result.locator('article')).to_have_count(0,timeout=5000)
+            expect(bd.locator('[data-bd-status]')).to_contain_text('승인 자료 변경')
+            bd.locator('[data-bd-run]').click()
+            expect(bd.locator('[data-bd-status]')).to_contain_text('수치를 추정하지 않습니다')
+            expect(result.locator('article')).to_have_count(0)
+            p.evaluate('window.fixtureBridge.dispose();delete window.fixtureBridge')
+            expect(bd.locator('[data-bd-run]')).to_be_disabled()
+            finish(p,e,b);p=None
+        finally:
+            if p is not None:p.close()
+            if proc.poll() is None:
+                proc.terminate()
+                try:proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:proc.kill();proc.wait()
+            proc.stdin.close();proc.stdout.close()
+    print('PASS 390px Chromium native fetch + cross-origin TLS loopback route + silent withdrawal DOM removal + reread denial (synthetic authority; self-signed test cert)')
+
 with sync_playwright() as w:
     browser=w.chromium.launch()
     p,e,b=setup(browser,390,844,0)
@@ -125,5 +266,6 @@ with sync_playwright() as w:
     assert p.evaluate('document.documentElement.scrollWidth<=1024')
     assert p.locator('.tabs').evaluate('e=>getComputedStyle(e).position')=='fixed'
     finish(p,e,b)
+    browser_http(browser)
     browser.close()
 print('PASS actual-module 390/320/1024px, research, search, consent, stale directory; emulation only')
