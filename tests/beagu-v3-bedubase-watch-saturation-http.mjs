@@ -120,7 +120,10 @@ try{
   // Withdraw and reapprove before new watch starts; identical projection must not be restored.
   const beforeGap=queries,first=renewed[0],beforeOpen=first.counts().opens;
   gapClient=first;first.tick(); // old watch cancelled; hook runs before opening new HTTP watch
-  assert.equal(gapClient,null,'withdraw/reapprove hook executed in gap');
+  assert.equal(first.state().items.length,0,'old evidence hidden synchronously before reconnect');
+  // withDeadline defers the watch opener to a microtask; wait for actual injection,
+  // not merely for the display timer callback to return.
+  await until(()=>gapClient===null,'withdraw/reapprove hook executed in gap');
   await until(()=>first.state().phase==='error','renewal with changed epoch denied');
   assert.ok(first.counts().opens>beforeOpen&&first.state().issue==='reference_changed');
   assert.equal(queries,beforeGap,'no query after changed epoch');
