@@ -23,7 +23,7 @@ const sessions=new Map();
 const expiry=Date.now()+120000;
 const auth=async token=>sessions.has(token)?{level:2,subject:'fixture_'+sessions.get(token).i,revision:0,expiresAt:expiry}:null;
 const transport=createBedubaseWatchTransport({guard,origins:[origin],authorize:auth,reserve:async()=>true,...(capacity===128?{}:{maxConcurrent:capacity}),leaseMs:30000,startupMs:5000});
-let projection=row,queries=0,active=0,peak=0,held=null,holdToken=null;
+let projection=row,queries=0,active=0,peak=0,held=null,holdToken=null,gapClient=null;
 const query=guardBedubaseRequests(async (req,context,signal)=>{
   if(!await auth(context.token))return {ok:false,code:'unauthorized'};
   queries++;
@@ -67,14 +67,16 @@ function make(i){
   const s={i,token,lease};sessions.set(token,s);
   const headers={origin,'x-beagu-session':token};
   const watch=createBedubaseWatchClient({timeoutMs:20000,open:(_,signal)=>{
-    opens++;return fetch(endpoint+'/watch',{method:'POST',headers,cache:'no-store',redirect:'error',signal});
+    opens++;
+    if(gapClient===s){gapClient=null;projection={...row,status:'withdrawn'};invalidate();projection=row;invalidate();}
+    return fetch(endpoint+'/watch',{method:'POST',headers,cache:'no-store',redirect:'error',signal});
   }});
   const controller=createBedubaseController({
     watch,request:async(q,_,signal)=>{
       reads++;
       const r=await fetch(endpoint+'/query',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(q),cache:'no-store',redirect:'error',signal});
       assert.equal(r.status,200);return r.json();
-    },isCurrent:g=>g===lease,clock:()=>now,leaseMs:100,deadlineMs:7000,maxRenewals:1,
+    },isCurrent:g=>g===lease,clock:()=>now,leaseMs:100,deadlineMs:7000,maxRenewals:2,
     schedule:fn=>{timers.set(++seq,fn);return seq},unschedule:id=>timers.delete(id),
     onChange:v=>{state=v;if(v.phase==='loading'&&v.items.length===0)hidden++}
   });
@@ -86,7 +88,7 @@ function make(i){
 }
 const invalidate=()=>db.emit('notification',{channel:'bedubase_approval_changed',payload:'fixture-only'});
 const isReady=s=>s.state().phase==='ready'&&s.state().items.length===1;
-// No staggered batches: default capacity is intentionally exercised, not raised.
+// No staggered batches: test both default and explicitly configured 500 capacity.
 try{
   const clients=Array.from({length:500},(_,i)=>make(i));
   const before=queries;
@@ -99,7 +101,7 @@ try{
   assert.ok(denied.every(s=>s.state().items.length===0&&s.state().phase==='error'));
   await until(()=>active===capacity,'denied sockets released');
   const begin=performance.now(),preRenew=queries;
-  // All 128 admitted clients renew together; explicit capacity-only backoff
+  // All admitted clients renew together; explicit capacity-only backoff
   // lets closing sockets settle without exposing old evidence.
   admitted.forEach(s=>s.tick());
   assert.ok(admitted.every(s=>s.state().items.length===0),'hide before any renewal');
@@ -116,11 +118,12 @@ try{
   [...denied,...rejected].forEach(s=>s.tick());
   await sleep(25);assert.equal(queries,stable);
   // Withdraw and reapprove before new watch starts; identical projection must not be restored.
-  const beforeGap=queries;
-  projection={...row,status:'withdrawn'};invalidate();projection=row;invalidate();
-  await until(()=>renewed.every(s=>s.state().items.length===0&&s.state().issue==='reference_changed'),'all surviving displays removed');
-  await until(()=>active===0,'all sockets released after withdrawal');
-  assert.equal(queries,beforeGap);
+  const beforeGap=queries,first=renewed[0],beforeOpen=first.counts().opens;
+  gapClient=first;first.tick(); // old watch cancelled; hook runs before opening new HTTP watch
+  assert.equal(gapClient,null,'withdraw/reapprove hook executed in gap');
+  await until(()=>first.state().phase==='error','renewal with changed epoch denied');
+  assert.ok(first.counts().opens>beforeOpen&&first.state().issue==='reference_changed');
+  assert.equal(queries,beforeGap,'no query after changed epoch');
   await until(()=>renewed.every(s=>s.state().items.length===0&&s.state().issue==='reference_changed'),'all surviving displays removed');
   await until(()=>active===0,'all sockets released after withdrawal');
   assert.ok(clients.every(s=>s.state().items.length===0));
