@@ -1,0 +1,14 @@
+import {screen,runHierarchy} from "../lib/school-worldcup-hierarchy-v1.mjs";
+let n=0;const eq=(a,b,l)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("ASSERT "+l+" "+JSON.stringify(a)+" != "+JSON.stringify(b));n++};
+const fail=(f)=>{let x=false;try{f()}catch(e){x=true}eq(x,true,"invalid")};
+const d={k:2,status:"exploratory",convergedFullFits:4,convergedSubsamples:4,minSize:20,silhouette:.5,seedARI:.9,subsampleARI:.9};
+eq(screen(d,50,2),"screened_candidate","stable");eq(screen(d,39,2),"insufficient_sample","sample");eq(screen({...d,convergedSubsamples:3},50,2),"incomplete_fit","fits");
+eq(screen({...d,minSize:9},50,2),"small_group","small");eq(screen({...d,silhouette:.19},50,2),"weak_separation","weak");eq(screen({...d,seedARI:.59},50,2),"unstable","unstable seed");eq(screen({...d,subsampleARI:null},50,2),"unstable","missing ARI");
+const ps=Array.from({length:160},(_,i)=>{const p=i<80?.15:.85,q=i%80<40?.15:.85;return {culture:Array(4).fill(p).map((x,j)=>x+((i+j)%5-2)*.005),facility:Array(4).fill(q).map((x,j)=>x+((i+j)%5-2)*.005),workload:[q,q]}});
+const r=runHierarchy(ps,[2]);eq(r.parentResults[0].parentStatus,"screened_candidate","parent");eq(r.parentResults[0].screenedLeaves,4,"two children each");eq(r.parentResults[0].subdividedParents,2,"two subdivided");eq(r.parentResults[0].selected[2],2,"conservative selection");
+eq(r.approved,false,"not approved");eq(r.approvedMembership,null,"no membership");eq(r.approvedTradeoffs,null,"no tradeoffs");
+eq(runHierarchy(ps,[2]),r,"deterministic");
+const uniform=ps.map(p=>({...p,facility:[.5,.5,.5,.5],workload:[.5,.5]}));eq(runHierarchy(uniform,[2]).parentResults[0].screenedLeaves,2,"no forced split");
+eq(runHierarchy(ps.slice(0,3),[2]).parentResults[0].screenedLeaves,null,"small sample");
+fail(()=>runHierarchy([{culture:[0,0,0,0],facility:[1,1,1,1],workload:[0,2]}]));fail(()=>runHierarchy(ps,[2,2]));fail(()=>screen(d,-1,2));
+console.log("School World Cup hierarchy: "+n+" assertions passed");

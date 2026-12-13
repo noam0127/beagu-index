@@ -1,0 +1,13 @@
+import {summarizeLongitudinal} from "../lib/school-worldcup-longitudinal-type-v1.mjs";
+let n=0;const eq=(a,b,l)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error("ASSERT "+l+" "+JSON.stringify(a)+" != "+JSON.stringify(b));n++};
+const fail=(f)=>{let ok=false;try{f()}catch(e){ok=true}eq(ok,true,"reject")};
+const k="studyroom_massage_chair";
+const year=(clean=true)=>({codes:[k],clean:clean?[k]:[]});
+const p=(a=null,b=null,c=false,u=false)=>({historical:{2024:a,2025:b},evidence:{comments:{additional:c?1:0},mentions:{additional:new Set(c?[k]:[])},unflagged:new Set(u?[k]:[])}});
+const g1=[p(year(),year(),true,true),p(year(false),null,true,true),p(year()),p(null,year()),p(year(),year())],g2=[p(year(),year(false),true,true),p()];
+const r=summarizeLongitudinal([g1,g2]);eq(r.schools,7,"schools");eq(r.historySchools,6,"history");eq(r.bothHistory,3,"both years");eq(r.allYears,2,"three comment years");
+eq(r.repeatAny,3,"past repeat");eq(r.repeatAnyClean,2,"past clean");eq(r.threeAny,2,"three mentions");eq(r.threeClean,1,"three clean");eq(r.groupsWithHistory,2,"coverage");eq(r.groupsWithFiveHistory,1,"threshold");
+eq(r.groupsWithRepeatAcrossSchools,1,"two schools");eq(r.groupsWithRepeatedCleanAcrossSchools,0,"caution held");eq(r.groupsWithThreeYearMention,2,"not threshold");
+eq(r.approvedMembership,null,"no membership");eq(r.approvedTradeoffs,null,"no approval");eq(r.historicalIdentityVerified,false,"not verified");eq(r.usedForTypeAssignment,false,"not used to fit");
+fail(()=>summarizeLongitudinal([[g1[0],g1[0]]]));fail(()=>summarizeLongitudinal([[p({codes:[k],clean:["invalid"]})]]));fail(()=>summarizeLongitudinal([[p(null,null,false,true)]]));
+console.log("School World Cup longitudinal type: "+n+" assertions passed");
