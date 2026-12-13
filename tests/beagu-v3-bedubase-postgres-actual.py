@@ -275,3 +275,150 @@ with connect("bd_watch") as bridge_reader, connect("bd_writer") as bridge_writer
         if child.poll() is None:
             child.kill()
             child.wait(timeout=5)
+
+
+# Actual loopback HTTP + checked host + independently authenticated PostgreSQL.
+# Nonempty, entirely synthetic projection; the fixture URL is not a real citation.
+# SQL and admin mutations are confined to the disposable loopback database above.
+import hashlib
+NODE_CHECKED_HTTP = r"""
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {createInterface} from 'node:readline';
+import {createServer} from 'node:http';
+import {createVerifiedBedubaseHost,CONNECTION_AUDIT_SQL} from './preview/beagu-v3/bedubase-connection.mjs';
+const now=1797048000000,origin='https://baeguindex.com',token='a'.repeat(64);
+const lines=createInterface({input:process.stdin});
+let serial=0,count=0;
+const pending=new Map();
+lines.on('line',line=>{
+ const {id,ok,rows}=JSON.parse(line),p=pending.get(id);
+ if(!p)return;pending.delete(id);ok?p.resolve(rows):p.reject(Error('isolated DB unavailable'));
+});
+function rpc(op,kind='control'){
+ return new Promise((resolve,reject)=>{
+  const id=++serial;pending.set(id,{resolve,reject});
+  process.stdout.write(JSON.stringify({id,op,kind})+'\n');
+ });
+}
+class Primary extends EventEmitter{
+ constructor(kind){super();this.kind=kind}
+ async query(sql,values=[]){
+  assert.deepEqual(values,[]);
+  const op=sql===CONNECTION_AUDIT_SQL?'audit':
+   sql==='SELECT revision::text AS revision, digest, checked_at AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1'?'head':
+   sql==='SELECT revision::text AS revision, digest, approved_export AS "approvedExport" FROM bedubase_private.approved_head WHERE slot = 1'?'export':
+   sql==='LISTEN bedubase_approval_changed'?'listen':null;
+  assert.ok(op);return {rows:await rpc(op,this.kind)};
+ }
+}
+const check=(v,msg)=>{assert.ok(v,msg);count++;console.error('PASS',msg)};
+const watchdog=setTimeout(()=>{console.error('checked HTTP deadline');process.exit(1)},30000);
+let host,server;
+try{
+ host=await createVerifiedBedubaseHost({
+  searchClient:new Primary('search'),notificationClient:new Primary('watch'),
+  searchRole:'bd_reader',watchRole:'bd_watch',database:'bedubase_test',origins:[origin],
+  clock:()=>now,connectionDeadlineMs:2000,probeDeadlineMs:2000,
+  checkSession:async()=>({access_level:1,expires_at:new Date(now+120000).toISOString(),identity_visitor_id:'synthetic',identity_campaign:null}),
+  digestToken:async()=> 'b'.repeat(64),readPublic:async()=>{throw Error('unexpected')},
+  readReferences:async()=>{throw Error('unexpected')},reserveQuota:async()=>true,reserveWatch:async()=>true,
+  callSchoolApi:async()=>{throw Error('unexpected')}
+ });
+ server=createServer(async(req,res)=>{
+  try{
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);
+   const response=await host.intelligence(new Request('https://example.invalid/intelligence',
+    {method:'POST',headers:req.headers,body:Buffer.concat(chunks)}));
+   res.writeHead(response.status,Object.fromEntries(response.headers));
+   res.end(Buffer.from(await response.arrayBuffer()));
+  }catch{res.writeHead(500);res.end()}
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const send=async(data,t=token)=>{
+  const response=await fetch('http://127.0.0.1:'+server.address().port,{method:'POST',
+   headers:{origin,'content-type':'application/json',...(t?{'x-beagu-session':t}:{})},body:JSON.stringify(data)});
+  return {status:response.status,cache:response.headers.get('cache-control'),body:await response.json()};
+ };
+ const q={source:'bedubaseApproved',room:'02',year:2026,metric:'school_count'};
+ const query={mode:1,queries:[q]},guide={mode:0,queries:[{source:'guide',key:'guide'}]};
+ const good=await send(query);
+ const item=good.body.results?.[0]?.items?.[0];
+ check(good.status===200&&good.body.ok===true&&item?.value===424242&&item?.year===2026&&item?.basisOn==='2026-04-01'&&item?.sampleSize===null&&item?.sourceUrl==='https://www.data.go.kr/data/12345678/standard.do','actual PostgreSQL approved nonempty synthetic aggregate and provenance over HTTP');
+ check(good.cache?.includes('no-store')&&!JSON.stringify(good.body).includes('bd_'+'a'.repeat(32)),'private response not cached and internal row ID absent');
+ const low=await send({mode:0,queries:[q]},null);
+ check(!JSON.stringify(low.body).includes('424242'),'anonymous level cannot receive protected synthetic value');
+ await rpc('arm');
+ const bad=await send(query);
+ check(bad.status>=400&&bad.body.ok===false&&!Object.hasOwn(bad.body,'results')&&!JSON.stringify(bad.body).includes('424242'),'real GRANT between export and post-audit blocks nonempty HTTP result');
+ await rpc('restore');
+ const again=await send(query);
+ check(again.status>=400&&!JSON.stringify(again.body).includes('424242'),'restored grant does not revive poisoned checked reader');
+ const publicReply=await send(guide,null);
+ check(publicReply.status===200&&publicReply.body.ok===true,'public guide survives protected reader failure');
+ console.error('PASS '+count+' actual checked PostgreSQL loopback HTTP checks');
+}finally{
+ host?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}
+ clearTimeout(watchdog);lines.close();process.stdin.pause();
+}
+"""
+with connect() as admin, connect("bd_reader") as search, connect("bd_watch") as watcher, connect("bd_writer") as writer:
+    row = dict(id="bd_"+"a"*32, room="02", metric="school_count", year=2026,
+               basisOn="2026-04-01", publishedOn="2026-05-01", observedOn="2026-12-11",
+               sourceUrl="https://www.data.go.kr/data/12345678/standard.do",
+               edition=1, minimumLevel=1, status="verified", aiApproved=True,
+               privacy="national_aggregate", value=424242, unit="schools", sampleSize=None)
+    previous, old_digest = writer.execute("SELECT revision,digest FROM bedubase_private.approved_head WHERE slot=1").fetchone()
+    digest = hashlib.sha256(json.dumps([row],separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    exported = json.dumps(dict(revision=previous+1,checkedAt=1797048000000,rows=[row]))
+    assert len(writer.execute(CAS,(previous+1,digest,exported,previous,old_digest,previous+1)).fetchall())==1
+    armed = False
+    drifted = False
+    child = subprocess.Popen(["node","--input-type=module","-e",NODE_CHECKED_HTTP],
+                             stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+    try:
+        for line in child.stdout:
+            req=json.loads(line)
+            assert set(req)=={"id","op","kind"} and type(req["id"]) is int
+            op,kind=req["op"],req["kind"]
+            reply=dict(id=req["id"],ok=True,rows=[])
+            try:
+                if kind=="control":
+                    if op=="arm":
+                        assert not armed and not drifted
+                        armed=True
+                    elif op=="restore":
+                        assert drifted
+                        admin.execute("REVOKE UPDATE (revision) ON bedubase_private.approved_head FROM bd_reader")
+                    else:
+                        raise AssertionError("unexpected control")
+                else:
+                    assert kind in ("search","watch")
+                    conn=search if kind=="search" else watcher
+                    if op=="audit":
+                        keys=("login","role","database","pid","safe","canReadExport")
+                        reply["rows"]=[dict(zip(keys,x)) for x in conn.execute(AUDIT).fetchall()]
+                    elif op=="head":
+                        keys=("revision","digest","checkedAt")
+                        reply["rows"]=[dict(zip(keys,x)) for x in conn.execute("SELECT revision::text,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchall()]
+                    elif op=="export" and kind=="search":
+                        keys=("revision","digest","approvedExport")
+                        reply["rows"]=[dict(zip(keys,x)) for x in conn.execute("SELECT revision::text,digest,approved_export FROM bedubase_private.approved_head WHERE slot=1").fetchall()]
+                        if armed:
+                            admin.execute("GRANT UPDATE (revision) ON bedubase_private.approved_head TO bd_reader")
+                            armed=False
+                            drifted=True
+                    elif op=="listen" and kind=="watch":
+                        watcher.execute("LISTEN bedubase_approval_changed")
+                    else:
+                        raise AssertionError("unexpected checked bridge operation")
+            except psycopg.Error:
+                reply["ok"]=False
+            child.stdin.write(json.dumps(reply)+"\n")
+            child.stdin.flush()
+        assert child.wait(timeout=5)==0 and drifted, "actual checked HTTP tests failed"
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
+        admin.execute("REVOKE UPDATE (revision) ON bedubase_private.approved_head FROM bd_reader")
