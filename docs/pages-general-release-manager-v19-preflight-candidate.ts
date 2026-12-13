@@ -6,6 +6,7 @@ import {createNormalPreflight} from "./pages-general-edge-preflight-candidate.mj
 import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
+import {inspectCredential} from "./pages-general-access-evidence.mjs";
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
 import {inspectController,assertDispatchReadback} from "./pages-general-eligibility-candidate.mjs";
 import {reviewSuccessor} from "./pages-general-successor-candidate.mjs";
@@ -147,9 +148,16 @@ async function activeJob(){
   .select("*").in("status",["queued","running"]).maybeSingle();
  if(error)throw Error("job_unavailable");return data;
 }
+// GET evidence is never a dispatch permission or an approval.
+async function checkAccess(){
+ const identity=await inspectCredential(dispatchToken,fetch);
+ console.info("BEAGU_RELEASE_IDENTITY_V1 "+JSON.stringify(identity));
+ return identity.account==="owner"&&identity.repository==="exact"&&identity.kind==="fine_grained"&&identity.push;
+}
 async function gate(s:any,job:any){
  const report=await inspectController({token:dispatchToken,state:s,job,fetcher:fetch});
  if(!report.ready)return report;
+ if(!await checkAccess())return {...report,ready:false,reason:"dispatch_identity_unverified"};
  try{archiveReader();allowedHosts("BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS");}catch{return {...report,ready:false,reason:"archive_host_policy_required"};}
  return report;
 }
@@ -356,7 +364,10 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
       if(e||!data||data.error)throw Error("refresh_claim_unavailable");return data;
      }
     });
-    if(signed.event_name==="push"&&decision.has_job===false)await installationReads(signed.sha);
+    if(signed.event_name==="push"&&decision.has_job===false){
+     if(await activeJob())await checkAccess();
+     else await installationReads(signed.sha);
+    }
     return respond(decision,200,origin);
    }
    const preflight=createNormalPreflight({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,claim:async(args:Record<string,unknown>)=>{

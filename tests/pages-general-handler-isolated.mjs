@@ -8,7 +8,7 @@ const repo='noam0127/beagu-index',path='.github/workflows/beagu-release-controll
 const head='c'.repeat(40),job='11111111-1111-4111-8111-111111111111',run=60000000001;
 const mpath='scripts/release-manager/normal-release-manifest.json',bp='data/public-compare-school-directory-v1.json';
 const file=p=>Deno.readFileSync(p),blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-const manifest=JSON.parse(Deno.readTextFileSync(mpath)),token='offline-only';
+const manifest=JSON.parse(Deno.readTextFileSync(mpath)),token='github_pat_offline_fixture_only';
 const repoRoot='https://api.github.com/repos/'+repo;
 const {base,candidate,version}=manifest,summary='approved fixture';
 const state={production_sha:base,production_version:'v2.00.14',draft_sha:candidate,draft_version:version,draft_summary:summary,public_data_blob_sha:manifest.blob};
@@ -69,6 +69,8 @@ async function fetcher(url,options){
   f.sites.push(u.pathname);
   return u.pathname==='/release-info.json'?Response.json({schema:1,environment:'production',commit:base,version:state.production_version}):new Response(file(bp));
  }
+ if(url==='https://api.github.com/user')return Response.json({login:'noam0127',id:f.other?1:128855058});
+ if(url===repoRoot)return Response.json({full_name:repo,id:1354330944,owner:{id:128855058},permissions:{push:!f.noPush,admin:true}});
  assert(url.startsWith(repoRoot+'/'));assert.equal(options.headers.Authorization,'Bearer '+token);
  const k=url.slice(repoRoot.length);
  if(options.method==='POST'){
@@ -127,7 +129,7 @@ Deno.test('owner diagnostic returns only read evidence including the latest fail
  assert.deepEqual([f.posts,f.writes.length],[0,0]);
 });
 for(const [name,edit] of [
- ['one failed upstream',()=>f.ciFailed=true],['workflow 403',()=>f.workflow=403],['deployments 403',()=>f.deny='/deployments?sha='+head+'&environment=github-pages&per_page=100'],
+ ['mismatched account',()=>f.other=true],['no push access',()=>f.noPush=true],['one failed upstream',()=>f.ciFailed=true],['workflow 403',()=>f.workflow=403],['deployments 403',()=>f.deny='/deployments?sha='+head+'&environment=github-pages&per_page=100'],
  ['Pages 403',()=>f.deny='/pages'],['unreviewed workflow',()=>f.source='f'.repeat(40)],
  ['used main',()=>f.deployments=[{id:8}]],['other candidate',()=>f.manifest={...manifest,candidate:'a'.repeat(40)}]
 ])Deno.test('no approval or dispatch on '+name,async()=>{
@@ -159,6 +161,6 @@ Deno.test('signed installation never reserves or publishes with unavailable stor
  reset();globalThis.fixtureClaims.event_name='push';
  const old=console.info,items=[];console.info=x=>items.push(x);
  try{assert.equal((await worker('worker_normal_preflight')).has_job,false);}finally{console.info=old;}
- assert.deepEqual([f.posts,f.writes.length],[0,0]);assert.equal(items.length,1);
- assert.deepEqual(JSON.parse(items[0].split(' ')[1]),{head,controller:'ready',candidate:'ready',archive:'unverified',log:'unverified'});
+ assert.deepEqual([f.posts,f.writes.length],[0,0]);assert.equal(items.length,2);assert(!items.join().includes(token));
+ assert.deepEqual(JSON.parse(items.find(x=>x.startsWith('BEAGU_RELEASE_INSTALL_V1 ')).split(' ')[1]),{head,controller:'ready',candidate:'ready',archive:'unverified',log:'unverified'});
 });
