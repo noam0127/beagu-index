@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.15",
-  "name": "함께 성장하는 지역",
-  "summary": "함께 성장하는 지역 · 시도교육청·교육지원청 역대 참여율 5단계 훈장 · 지역 명예의 전당과 훈장 도감·다음 목표·연도별 참여 · 기존 지역 조회수·좋아요 및 학교 훈장 보존 · 지역 트로피·포인트 제외",
-  "branch": "release/central-regional-honor-v20015-b73cf32",
+  "version": "v2.00.16",
+  "name": "네 개의 명예 상자",
+  "summary": "네 개의 명예 상자 · 명예의 전당에 학교·시도교육청·교육지원청·전국 훈장과 실시간 검색 추가 · 홈과 명예의 전당에서 동명이교를 학교 ID로 구분 · 학교 트로피와 지역 참여 훈장 유지",
+  "branch": "release/central-four-honor-v20016",
   "baseline": {
-    "version": "v2.00.14",
-    "sha": "b73cf32f0a9845dd62524a76e209c73d6e271578"
+    "version": "v2.00.15",
+    "sha": "7f16abf45bbfed06275f229aa79e28bc486fdc62"
   },
-  "scope_type": "regional-participation-honor",
+  "scope_type": "honor-explorer",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

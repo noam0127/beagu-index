@@ -5770,6 +5770,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 258,
+      "version": "v2.00.16",
+      "name": "네 개의 명예 상자",
+      "scope": "네 개의 명예 상자 · 명예의 전당에 학교·시도교육청·교육지원청·전국 훈장과 실시간 검색 추가 · 홈과 명예의 전당에서 동명이교를 학교 ID로 구분 · 학교 트로피와 지역 참여 훈장 유지",
+      "scope_type": "honor-explorer",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/central-four-honor-v20016",
+      "baseline_sha": "7f16abf45bbfed06275f229aa79e28bc486fdc62",
+      "dependencies": [
+        "v2.00.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
