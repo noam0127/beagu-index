@@ -1,5 +1,6 @@
 """DEV-0713: disposable PostgreSQL only; no project connection or real data."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from pathlib import Path
 from threading import Barrier
 import json
@@ -20,8 +21,19 @@ def check(condition, label):
     checks += 1
     print("PASS", label, flush=True)
 
-def connect():
-    return psycopg.connect(DSN, autocommit=True, options="-c statement_timeout=8000 -c lock_timeout=5000")
+def connect(role="postgres"):
+    # Distinct credentials for disposable logins only. No real secrets or DSNs.
+    assert role in {"postgres", "bd_reader", "bd_writer", "bd_watch", "bd_denied"}
+    password = "synthetic-ci-only" if role == "postgres" else f"synthetic-ci-{role}-only"
+    conn = psycopg.connect(DSN, user=role, password=password, autocommit=True,
+                           options="-c statement_timeout=8000 -c lock_timeout=5000")
+    try:
+        assert conn.execute("SELECT session_user,current_user,current_database(),pg_is_in_recovery(),current_setting('transaction_read_only')").fetchone() == (
+            role, role, "bedubase_test", False, "off")
+        return conn
+    except BaseException:
+        conn.close()
+        raise
 
 def projection(revision):
     return json.dumps({"revision": revision, "checkedAt": 1797048000000, "rows": []})
@@ -36,12 +48,21 @@ def denied(conn, statement, error):
         return True
     return False
 
-with connect() as admin, connect() as listener:
+with connect() as admin, ExitStack() as stack:
     check(admin.execute("SELECT current_database(), inet_server_port()").fetchone() == ("bedubase_test", 5432), "dedicated disposable service")
     check(admin.execute("SELECT to_regnamespace('bedubase_private')").fetchone() == (None,), "fresh schema")
     admin.execute(SCHEMA)
     # Test-only privileges, never part of the review SQL or an applied migration.
-    admin.execute("CREATE ROLE bd_reader NOLOGIN; CREATE ROLE bd_writer NOLOGIN; CREATE ROLE bd_denied NOLOGIN; CREATE ROLE bd_watch NOLOGIN NOSUPERUSER NOBYPASSRLS")
+    for role in ("bd_reader", "bd_writer", "bd_denied", "bd_watch"):
+        # Fixed identifiers and distinct synthetic passwords, local CI only.
+        admin.execute(f"CREATE ROLE {role} LOGIN NOINHERIT NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS PASSWORD 'synthetic-ci-{role}-only'")
+    check(admin.execute("""SELECT count(*) FROM pg_roles WHERE rolname IN
+        ('bd_reader','bd_writer','bd_denied','bd_watch') AND rolcanlogin AND
+        NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls OR rolinherit)""").fetchone() == (4,),
+        "four distinct non-privileged login roles")
+    check(admin.execute("""SELECT count(*) FROM pg_auth_members m JOIN pg_roles r
+        ON m.member=r.oid WHERE r.rolname IN ('bd_reader','bd_writer','bd_denied','bd_watch')""").fetchone() == (0,),
+        "runtime logins have no role memberships")
     admin.execute("GRANT USAGE ON SCHEMA bedubase_private TO bd_reader,bd_writer,bd_watch")
     admin.execute("GRANT SELECT ON bedubase_private.approved_head TO bd_reader,bd_writer")
     admin.execute("GRANT SELECT (slot,revision,digest,checked_at) ON bedubase_private.approved_head TO bd_watch")
@@ -49,7 +70,11 @@ with connect() as admin, connect() as listener:
     admin.execute("CREATE POLICY test_read ON bedubase_private.approved_head FOR SELECT TO bd_reader,bd_writer,bd_watch USING (slot=1)")
     admin.execute("CREATE POLICY test_write ON bedubase_private.approved_head FOR UPDATE TO bd_writer USING (slot=1) WITH CHECK (slot=1)")
     admin.execute("INSERT INTO bedubase_private.approved_head (slot,revision,digest,approved_export) VALUES (1,1,%s,%s::jsonb)", ("a"*64, projection(1)))
-    listener.execute("SET ROLE bd_watch")
+    listener = stack.enter_context(connect("bd_watch"))
+    check(listener.execute("SELECT session_user,current_user").fetchone() == ("bd_watch","bd_watch"), "watcher independently authenticated")
+    for target in ("postgres", "bd_reader", "bd_writer"):
+        check(denied(listener, f"SET ROLE {target}", psycopg.errors.InsufficientPrivilege), "watcher cannot assume " + target)
+    check(denied(listener, "SET SESSION AUTHORIZATION bd_writer", psycopg.errors.InsufficientPrivilege), "watcher cannot change session identity")
     listener.execute("LISTEN bedubase_approval_changed")
     check(listener.execute("SELECT revision,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchone() == (1,"a"*64,"1797048000000"), "watcher can read metadata and listen")
     for statement in (
@@ -63,18 +88,20 @@ with connect() as admin, connect() as listener:
     ):
         check(denied(listener, statement, psycopg.errors.InsufficientPrivilege), "watcher denied: " + statement.split()[0] + " " + statement.split()[1])
     check(not admin.execute("SELECT pg_has_role('bd_watch','bd_writer','MEMBER')").fetchone()[0], "watcher has no publisher membership")
-    with connect() as reader:
-        reader.execute("SET ROLE bd_reader")
+    with connect("bd_reader") as reader:
+        check(reader.execute("SELECT session_user,current_user").fetchone() == ("bd_reader","bd_reader"), "reader independently authenticated")
+        check(reader.execute("SELECT approved_export FROM bedubase_private.approved_head").fetchone()[0]["revision"] == 1, "reader can read approved projection")
+        check(denied(reader, "SET ROLE bd_writer", psycopg.errors.InsufficientPrivilege), "reader cannot assume publisher")
         check(reader.execute("SELECT revision FROM bedubase_private.approved_head").fetchone() == (1,), "reader can read")
         check(denied(reader, "UPDATE bedubase_private.approved_head SET revision=2", psycopg.errors.InsufficientPrivilege), "reader cannot update")
-    with connect() as outsider:
-        outsider.execute("SET ROLE bd_denied")
+    with connect("bd_denied") as outsider:
+        check(denied(outsider, "SET ROLE bd_watch", psycopg.errors.InsufficientPrivilege), "outsider cannot assume watcher")
+        check(denied(outsider, "SET ROLE bd_reader", psycopg.errors.InsufficientPrivilege), "outsider cannot assume reader")
         check(denied(outsider, "SELECT * FROM bedubase_private.approved_head", psycopg.errors.InsufficientPrivilege), "unprivileged role denied")
     # Both workers use the identical expected head, separate DB connections.
     barrier = Barrier(2, timeout=5)
     def publish(digest):
-        with connect() as writer:
-            writer.execute("SET ROLE bd_writer")
+        with connect("bd_writer") as writer:
             barrier.wait()
             return writer.execute(CAS, params(2,digest,1,"a"*64)).fetchall()
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -87,8 +114,9 @@ with connect() as admin, connect() as listener:
     check(len(notes)==1 and notes[0].channel=="bedubase_approval_changed" and notes[0].payload=="changed", "commit sends content-free notification")
     check(not list(listener.notifies(timeout=0.5, stop_after=1)), "losing CAS sends no notification")
     check(listener.execute("SELECT revision,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchone() == (2,winner[1],"1797048000000"), "watcher sees committed metadata without export grant")
-    with connect() as writer:
-        writer.execute("SET ROLE bd_writer")
+    with connect("bd_writer") as writer:
+        check(writer.execute("SELECT session_user,current_user").fetchone() == ("bd_writer","bd_writer"), "publisher independently authenticated")
+        check(denied(writer, "SET ROLE postgres", psycopg.errors.InsufficientPrivilege), "publisher cannot assume owner")
         check(writer.execute(CAS,params(2,"d"*64,1,"a"*64)).fetchall()==[], "stale writer denied")
         check(writer.execute(CAS,params(4,"d"*64,2,winner[1])).fetchall()==[], "skipped revision denied")
         with writer.transaction():
@@ -184,9 +212,7 @@ try{
 }
 """
 
-with connect() as bridge_reader, connect() as bridge_writer:
-    bridge_reader.execute("SET ROLE bd_watch")
-    bridge_writer.execute("SET ROLE bd_writer")
+with connect("bd_watch") as bridge_reader, connect("bd_writer") as bridge_writer:
     child = subprocess.Popen(
         ["node", "--input-type=module", "-e", NODE_DURABLE],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
