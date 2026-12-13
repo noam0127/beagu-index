@@ -88,5 +88,8 @@ jobs:
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-publish-assertions.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-general-ack-install-candidate.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-ack-assertions.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 -c 'alter table public.beagu_site_release_jobs_v1 add column if not exists error_code text'
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-general-failure-install-candidate.sql
+          docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-general-failure-assertions.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < docs/pages-data-refresh-claim-install-candidate.sql
           docker exec -i beagu-repair-test psql -U postgres -v ON_ERROR_STOP=1 < tests/fixtures/pages-data-refresh-claim-assertions.sql
