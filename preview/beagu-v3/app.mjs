@@ -128,8 +128,8 @@ async function directory(ticket){
  if(chatScope.isCurrent(ticket)){directoryCache=snapshot;directoryAt=Date.now()}
  return snapshot;
 }
-function appendHandoff(node,intent){
- const handoff=lookupHandoff(intent),a=el("a",handoff.label);a.href=handoff.href;node.append(a,el("small",handoff.note));
+function appendHandoff(node,intent,snapshot){
+ const handoff=lookupHandoff(intent,snapshot),a=el("a",handoff.label);a.href=handoff.href;node.append(a,el("small",handoff.note));
 }
 function appendSchool(node,row){
  const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
@@ -198,7 +198,7 @@ async function ask(raw){
       node.append(el("small",intent.field==="region"?"시도·교육지원청 명부 기준입니다. 행정구역과 교육지원청 관할은 다를 수 있어요.":"학교 명부 정보입니다. 교직문화 점수나 추천 순위를 뜻하지 않아요. 같은 이름은 시도를 붙여 검색해 보세요."));
     }
     node.append(el("small","출처: 배구지수 공개 학교 명부 · "+sourceDate(snapshot.generatedAt)+" 기준"));
-    appendHandoff(node,intent);
+    appendHandoff(node,intent,snapshot);
   }catch(error){if(chatScope.isCurrent(ticket)){
     const stale=error instanceof DirectoryFreshnessError&&error.code==="stale";
     node.replaceChildren(el("p",stale?"공개 명부는 "+sourceDate(error.generatedAt)+" 기준이며 7일이 지나 여기서는 결과를 표시하지 않아요.":"최신 공개 명부를 확인하지 못했어요. 학교나 수치를 추정하지 않을게요."));
