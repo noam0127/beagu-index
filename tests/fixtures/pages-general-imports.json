@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "https://esm.sh/@supabase/supabase-js@2.58.0": "./pages-general-services.mjs",
+    "https://esm.sh/jose@5.10.0": "./pages-general-services.mjs"
+  }
+}

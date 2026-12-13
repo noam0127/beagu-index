@@ -1,83 +1,4 @@
 name: BAEGU release controller (admin approval)
-# DEV-0586: wake the existing MFA-approved Pages job 8ace34cf-77d1-487a-b137-6abf3c464b0c for six-CI verified immutable candidate 81f775634f12017cd34e0f1a8cbbe9b6ea08be4f; preserve the existing single signed publisher.
-# DEV-0581: wake the existing admin-approved Pages job 4244cfe8-c025-4557-b41a-1716d95890ca for six-CI verified immutable candidate 82bb638c60f2faebf75bc32333ede4375bf36061; retain the single signed publisher.
-# DEV-0578: wake the existing MFA-approved Pages job d890d23a-2e6e-409c-93df-3d2e00b6a98b for six-CI verified immutable candidate e2932dd586fd5a39d6092572914e5f65a5063640; retain the single signed publisher.
-# DEV-0573: wake the normally MFA-approved queued job cc8fb00e for six-CI verified immutable candidate 0a4e81414f493885ea5114328d4f617b3ba58072; use a fresh run after duplicate-artifact protection stopped the prior attempt.
-# DEV-0575: wake the existing MFA-approved Pages job 32adb219-6b61-46cd-b948-7102e509a669 for six-CI verified immutable candidate 271ffcef06f8d272f1fd494e9c2fbbc54df926f7.
-# DEV-0572: wake the existing MFA-approved Pages job 1660e16d-a87e-41e4-ab45-272aeb5f21b1 for six-CI verified immutable candidate 4edc9ab268dc2def3a428ad9815bde4726f1c6c5.
-# DEV-0570: wake the existing MFA-approved Pages job 50ec56ee-565c-46d0-8008-bb839830ce11 for six-CI verified immutable candidate 016df2785b297a3c37912034ac312af32e114eba.
-# DEV-0567: wake the existing MFA-approved Pages job c2572dc9-d3e0-4712-adbe-0bdbf22a50c0 for six-CI verified immutable candidate 43d5b570c302fa56eb2030ee78c65ac3b7276b7d.
-# DEV-0568: wake the existing MFA-approved Pages job 3a86da66-1f5e-4cef-9e02-6b19cfab4113 for six-CI verified immutable candidate c428e6c54771f122acaec4805a689b7ff975400e.
-# DEV-0565: wake the existing MFA-approved Pages job f9605599-d187-4cce-8e91-bdeac84fdec8 for six-CI verified immutable candidate 97b2577449b84d218d75d43b7d229fcf72d51849.
-# DEV-0566: wake the existing MFA-approved Pages job fceb9d23 for six-CI verified immutable candidate 8563554b7f26789f9dc9997d072cab227be405b2.
-# DEV-0564: wake the existing MFA-approved Pages job f839c4ab-7d7c-45d8-a202-96d57354b9e5 for six-CI verified immutable candidate a8fcaabdbcc94b0e5a13b68ff026b9da679c3408.
-# DEV-0563: wake the existing MFA-approved Pages job 622c06da-1b6e-41f8-b6e7-86904611bf3a for six-CI verified immutable candidate c6a8082f0af16f675593924b82ab15c1a7e67905.
-# DEV-0562: wake the already MFA-approved Pages job d783a616-c7d6-468c-b48c-a02f3014d44f for immutable candidate 0247c4aead0b9e9b1a44c03540d4dafeb048d88b.
-# DEV-0561: wake the existing MFA-approved Pages job 1070398e-8b03-4e06-9788-c6ecc38d105d for verified v1.33.02 at 1eef6c0134d92cbd0930909f0794e33c56d03c01.
-# DEV-0559: wake the existing MFA-approved Pages job 2001552f-8c91-4c58-badb-e82d0039b9de for verified v1.33.00 at 5d97a80f68b0c6c064f4857ada0241f0e258048f.
-# DEV-0557: wake the existing MFA-approved Pages job 5d190254-8059-4afc-bf1a-cbf822fe6ddd for verified v1.32.14 at 6ee28cdd6bb826c66fdb8aa25a9010965ec5f67a.
-# DEV-0554: wake the approved production job for v1.32.12 at 02af2d09f2c19997bfe26e45a2d04333045ee5d7.
-# DEV-0552: wake the already MFA-approved Pages job db6275e4-61b3-4ddd-b996-9a9f2ca2fee7 for immutable candidate 4cfb07162d0b2bd9e2f2aa3ae811df2f6fafdaff.
-# Explicit staging-only request 2026-11-22: wake existing signed OIDC release worker; production SHA remains pinned.
-# Emergency fix: verified latest main SHA, admin-recorded production deploy; stale staging cannot replace it.
-# Authorized 2026-11-23 hotfix: production job 4dd58c2f-16a4-477c-8944-85277283a358 publishes pinned c2ac5615 after QA.
-# Authorized emergency release: 2026-11-23 arcade and VIP, queued job 520b0770-f3d1-40c5-bd82-8488ce16fc1a pinned to 4e9cbd0e.
-# Re-run: validate correct Lv2 masked price rendering after independent search UI update.
-# The worker claims only server-authorized jobs; older staging cannot overwrite production.
-# Emergency compare fix 2026-11-23: job 786a73d4-b75d-4e21-8a0b-eabb453f49c6 publishes reviewed 241f03e after preflight.
-# Emergency owner request 2026-11-23 13:59 KST: wake production job 585ad673-9313-48d4-988b-77a67d4bc376 (pinned df83ae9) without altering release worker safeguards.
-# Owner-requested emergency production publish, 2026-11-23: queue 07266cd9-6661-4262-9896-b7701543c207 pinned to SHA 4113e9582698f340281fef61a6b6dfb571e0d04b; keep OIDC worker checks.
-# Owner-requested notice wording follow-up, 2026-11-23: signed queue job 1253f097-b0e1-4089-92a2-e10046157b23 publishes immutable 93ebc83afdfa44f1e19296d253906d7e7f5c2398.
-# Owner-requested 2026-11-23 challenge UI and 2026-data notice: trigger signed Pages worker for queued c9eae0c2-30e1-49bf-999a-26d8d6e7263f pinned to 0b15df7df31ef1ef7ba99ffbbe0e1e060665d8eb.
-# Owner-requested Pages retry after artifact-indexing fix, 2026-11-23: signed queue job 364cdf44-a86a-4a03-9ef0-7d9554177188 pins 052962383c9c5690736f1cb0e292337d11aa3d93.
-# Signed urgent Lv2 search 2026 N=1 eligibility display; authorized queue 138c8d0b-231c-4752-a170-05b67fc441da pinned to 567f92e7103cbbc6010fc8d9dc58fd3e2ec401a4.
-# Owner-requested 2026-11-23 emergency arcade school-name links: signed Pages queue d1ce57cc-fcb6-4aed-95b2-54ffbba1a559 pins ee700c46a96c80b0978b95c872cbd4b717ea27de; backend arcade-leaderboard v26 deployed separately.
-# Owner-requested class diary literary Lv2 beta release, 2026-11-23: signed job f0262a08-bb8b-4d76-ab3f-5c8b2de8f770 pins e9c07fb843df2b55c5e5548647bab11acc26b82e, GitHub Pages only.
-# Owner-requested 2026-11-23 CC0 arcade soundtrack release: signed GitHub Pages job f076c4a1-0d1e-4fcb-ac7a-2a30b60b944f pins 2e04067c0a93be15512b7a56e0dfefa5e4994aa4. Vercel is not involved.
-# Owner-approved 2026 bulk UI emergency: release job 000bf5f1-a567-4bde-b7ae-63e906cc490e pinned to be811d896ed82d65c34da419882cc5ed4d943a58.
-# Owner-requested 2026-11-23 bulk approval cap 400 and enabled button release job 2211af99-e648-4a86-91d1-73fdcd8e78c4 pinned f21fb7a164adb30a402b38fa62e575649a9860f8.
-# Owner-requested 2026-11-23 volleyball touch-jump release: signed Pages job 94335fa9-30fa-4692-a520-70462d24c7cf pins af94d2158b0cb6b1a6def02644e54715fdc38518; Vercel not used.
-# Owner authorized 2026 civic feedback release, job 4b33f962-b574-4d9d-b74a-a918dfc27b2f targets verified dc7f645deb849c1ae462b78428ededa51f1e5d52.
-# Owner-requested survival fullscreen center/contain and both games wing-hover release, 2026-11-23: signed Pages job 1c1e8e14-b441-4c72-bf62-9a4b62a8657a pins 8ae2ed90c2c51f18e1422588ce76429bffb14ecd, GitHub Pages only.
-# Owner-requested subtitle transparency and non-jumping mobile volleyball release, 2026-11-23: signed GitHub Pages job d8c3d958-9621-406a-9775-15176c36ca7f pins cd7126b9729d22e843b330228fd1d938fd4c45c3.
-# Owner-requested homepage Class Diary coming-soon replacement, 2026-11-23: signed Pages job a110fad1-e067-4960-a1ca-e57cc3fafb11 pins 36c68c8394a77a94541a2ad04a83db7242639c0c; no DB changes.
-# Wake existing owner-approved v1.2.0 job 3c632989-d85e-4622-9f46-25c33e9bc028; pinned 01a3dcd, no new job and no preview.
-# Wake existing owner-approved v1.3.0 job 0802e7fd-a1f1-4a5d-a481-bfec8f798ed9; pinned 1a3a67e, no new job and no preview.
-# Wake existing owner-approved v1.4.0 job 36ceeb70-8ca1-4a1d-9316-08eaaa771036; pinned 494383c, no new job and no preview.
-# Wake existing owner-approved v1.5.0 job 7cdbe8c6-43dc-422b-9f13-26b3b9f9731d; pinned c7676cc, no new job and no preview.
-# Wake existing owner-approved v1.6.0 job 5cce3de3-e5fd-4946-b68b-b264ed4528f6; pinned d9a52a8, no new job and no preview.
-# Wake existing owner-approved v1.7.0 job 54eec5d6-d578-4f01-b692-93a0efe5e000; pinned 55612c3, no new job and no preview.
-# Wake existing owner-approved v1.8.0 job 5fdbc103-c493-4b09-acba-efa2392aab7f; pinned 4fd176c, no new job and no preview.
-# Wake existing owner-approved v1.9.0 job d81129ee-8609-45f5-aa2a-2d9ff069d5a7; pinned af045d4, no duplicate job and no preview.
-# Wake existing owner-approved v1.10.0 job cf84f818-7a3e-408d-8bd8-520ceaa2930a; pinned 5f19ddf, backend applied, no duplicate.
-# Owner-authorized deployment through connected DB administrator: queued job 37afcc84-1351-40f5-8c5d-8f486b28aae2, immutable candidate c691dff3490cf34b13c9d0fcc1a2a2a3e59ac66f; existing OIDC publisher unchanged.
-# Owner-authorized deployment via connected DB administrator: queued job f18d5c56-1315-4584-b6e1-d475cdddf2ec, verified immutable candidate b5841fe4659f3c41bd01478fb53fe90661bebc84; existing OIDC worker unchanged.
-# Owner-authorized release request 2b15c0bb-0a14-481b-80b8-f770e3e4114e; verified candidate dce2b1ca8cbc3023d19910671120f51571c3e2be. Existing worker unchanged.
-# Owner-authorized v1.28.07 production job 1ae44988-335d-42e7-bc6b-b3bbd32567d0, immutable candidate 5c98272e486bd2f1c2cbdc12f6429ef1a8702c08; existing signed publisher unchanged.
-# Owner-authorized v1.28.09 production job dace31a7-b6b3-43bf-b6bc-0a04d9a6fe6f, immutable verified candidate b240cc3220fecc7e8a1bdf26e02a23970dd3f23c; existing signed publisher unchanged.
-# Owner-authorized v1.29.01 production job fef8f4eb-a74e-4070-8bdd-d76b20e1cd51, verified immutable candidate a31ed66b6f45151dd648efd06c0f9879323a6073; existing signed publisher unchanged.
-# Owner-authorized v1.29.01.01 production job 71ef9378-c202-4d74-83da-5f7fb22237b8, verified immutable candidate e1c5881bfc2d6741532f2c2b2a5967c01caef3fc; existing signed publisher unchanged.
-# Owner-authorized v1.29.03 production job ae545dda-a362-4c3d-a7fe-d07d09e8fbe4, verified immutable candidate edfa7963542b80d30eaef75048121e36fdb23db0; existing signed publisher unchanged.
-# Owner-authorized v1.29.03.01 production job f1d6d9d3-10dd-4eeb-a37d-1e18a9a094f1, exact six-CI verified immutable candidate 1a66dcdcd1ef9b90a49c0aa8fa9a558901f134e0; existing signed publisher unchanged.
-# Owner-authorized v1.29.03.02 production job 27376ded-c5e7-4cbf-9edb-c5724cf235e4, exact six-CI verified immutable candidate d00341f7317ec6de0496587c762802002ecf11fa; existing signed publisher unchanged.
-# Owner-authorized v1.29.03.03 production job 20ce337f-c477-4af2-b1f8-c0698965223e, exact six-CI verified immutable candidate c328457b1901dd75d91505f1f11ee2d3a5e094d4; existing signed publisher unchanged.
-# Owner-authorized v1.29.05 production job b7cd2a64-9259-4f3f-aca9-7ed242904936, exact six-CI verified immutable candidate 3b6963989d23551295aed2e94f0bb2d517e48006; existing signed publisher unchanged.
-# Owner-authorized v1.29.05.01 production job 7c19ec0a-9f57-4fd0-a8a3-833bd7bb4e9d, exact six-CI verified immutable candidate 684a79bea42377fcc528e7f750d8933c0551d3cd; existing signed publisher unchanged.
-# Owner-authorized v1.29.05.02 production job 1b52e5b9-3e2d-48f2-8b3c-2c1b7df5718a, exact six-CI verified immutable candidate 1cfd525dd4f63a6f32820215ee00a8177c5286f6; existing signed publisher unchanged.
-# Owner-requested v1.29.06: wake existing signed Pages worker for queued job ad817740-5b74-42ca-9826-42490bd73fe8 pinned to fae462893d8e6566583570e8e964bed162ee0c96.
-# Owner-authorized v1.29.06.01 production job ca76c274-9891-4c44-935d-11e7776a014a, exact six-CI verified immutable candidate cdc2b11143827f9908143fc4c31a9108aa6393a0; existing signed publisher unchanged.
-# Owner-requested v1.29.06.02: wake existing signed Pages worker for queued job 60a1a403-1353-420d-b7d3-b3a99a0264c8 pinned to 695e9ec4356097fef881345e7f0d08a63717613c.
-# Owner-requested v1.29.06.03: wake existing signed Pages worker for queued job e80a32a7-9fda-4c10-8b6e-a49f34ee2012 pinned to 6fdec828fe024801b4b1aef54be99d28ea3533fc.
-# Owner-requested v1.29.06.04: wake existing signed Pages worker for queued job 55789301-d904-437d-b01e-79b1546a28c9 pinned to da0bd64bf8d120220dc0b38d96c4c95e45a93fb3.
-# Owner-authorized menu priority release: wake signed Pages worker for queued job f5d1ce0f-c911-4aca-81df-ca3d45d8d015, pinned 0d2e4820c9667f78668df88db4ad2f6485f5c077.
-# Owner-authorized desktop menu release: wake signed Pages worker for queued job 6f592405-6e93-47d1-a07e-7db63368c928, pinned 7b3a693f5e44b05d430f059f5de93b26bd623336.
-# Owner-authorized v1.29.07.07 production job c1106c59-905a-4fed-928b-d46676d1cc11: all six CI checks passed for d33ba39cfb10b51ae4450bccee0235a199f90e4c; wake existing signed worker.
-# Owner-authorized v1.29.07.08: wake signed Pages worker for queued job 5232aff3-685d-448a-acbc-e5327e61875c, exact six-CI verified SHA 08aee8b75a477c5b6c6bc9ced1eef4e8933c6988.
-# Owner-requested v1.29.07.10 school-like guide: wake signed Pages job 5795cf76-72b7-46a9-9098-6edc98bb4dbe pinned to 2951609c1f33653afc8b5c81c3ef21c6ce1977fa after all six CI passed.
-# Owner-requested v1.29.07.11 touch-heart guidance: wake signed Pages job 09eef2fd-1960-4977-9e88-e1e07e4dabcb pinned to c1360293cb1757f20f9cb136d5bedac0a5b5b4d0 after all six CI passed.
-# Owner-requested management-account release v1.29.08.00: wake queued job 0d21332d-2293-4657-b2d0-fec657106dff pinned to 90769d4cafdf96d4e878e2cd5f034cd3dd4e2c54; retain OIDC and single publisher safeguards.
-# Owner-requested management-account release v1.29.09.00: wake queued job 5d44d6ad-da12-47e6-a6d8-2ae6640538f2 pinned to 8bdc9d66e903b3d8807c89556f9c83d20f7fc353 after all six CI passed; retain OIDC and single publisher safeguards.
-# Wake existing queued v1.31.16 signed Pages publication, pinned 682d48bc02ff97f757846a2edf598123e30ab930; no publisher logic or approval changes.
 on:
   schedule:
     - cron: '*/5 * * * *'
@@ -91,19 +12,40 @@ on:
       - 'admin-updates.html'
       - 'js/beagu-admin-updates-v1.js'
       - 'data/public-compare-school-directory-v1.json'
-permissions:
-  contents: read
-  pages: write
-  actions: read
-  id-token: write
+permissions: {}
 concurrency:
   group: github-pages-direct
   cancel-in-progress: false
 jobs:
+  preflight:
+    # A push installs a new controller identity. Never consume it on an idle run.
+    if: github.repository == 'noam0127/beagu-index' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      has_job: ${{ steps.claim.outputs.has_job }}
+      plan: ${{ steps.claim.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Claim signed release job (GitHub Actions OIDC)
+        id: claim
+        run: python3 docs/pages-general-staged-worker-candidate.py preflight
   approved-release:
     name: Publish only admin-requested, approved SHA
+    needs: preflight
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.has_job == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -115,92 +57,79 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate Lv2 and 17-region emergency release
+      - name: Restore exact preflight plan
+        env:
+          NORMAL_PLAN: ${{ needs.preflight.outputs.plan }}
+        run: python3 docs/pages-general-staged-worker-candidate.py restore
+      - name: Validate existing Lv2 and region release
         run: node tests/lv2-price-region-20261123.mjs
-      - name: Validate arcade item rules and private VIP code card
+      - name: Validate arcade and private VIP
         run: |
           node tests/arcade-item-upgrade-v1.mjs
           node scripts/test-challenge-referral-premium.cjs
           node tests/challenge-certificate-privacy-v1.mjs
-      - name: Validate Lv2 school comparison and auth upgrade
+      - name: Validate school comparison and auth
         run: |
           node tests/statistics-lv2-price-upgrade-v1.mjs
           node tests/search-compare-unity.mjs
-      - name: Validate 2026 Lv2 N=1 school search public status
-        run: |
           node tests/2026-lv2-n1-policy-ui.mjs
           node tests/2026-lv2-school-first-v1.mjs
-      - name: Enforce single publisher invariant (prevent stale snapshots)
+      - name: Enforce single publisher invariant
         run: node --test tests/site-release-single-publisher.mjs
-      - name: Claim signed release job (GitHub Actions OIDC)
-        id: job
-        run: python3 scripts/release-manager/worker.py next
       - name: Build immutable production and optional preview snapshots
-        if: steps.job.outputs.has_job == 'true'
-        run: |
-          python3 scripts/release-manager/worker.py build
-          cd _release_site
-          test -f index.html
-          test -f CNAME
-          test "$(cat CNAME)" = "baeguindex.com"
-          # Version-aware archive contract. Older approved snapshots retain their existing checks.
-          retired=$(python3 -c 'import json; v=json.load(open("release-info.json"))["version"]; print("yes" if tuple(map(int,v.lstrip("v").split(".")[:3])) >= (1,21,0) else "no")')
-          if [ "$retired" = yes ]; then
-            python3 - <<'PY'
-          from pathlib import Path
-          for name in ("postit.html","teacher-class-diary.html","teacher-class-diary-entry.html","teacher-class-diary-play.html"):
-              page=Path(name).read_text(encoding="utf-8")
-              assert "종료된 서비스입니다" in page and "<script" not in page.lower() and "<form" not in page.lower()
-          for pattern in ("assets/class-diary","js/postit*","js/class-diary*","styles/postit*","styles/class-diary*","js/challenge-level3-v1.js","js/challenge-member-auth-v1.js","js/beagu-admin-members-v1.js","supabase/functions/beagu-postit-api-v1","supabase/functions/class-diary-*","supabase/functions/beagu-admin-members-v1"):
-              assert not list(Path(".").glob(pattern)), "retired public path: "+pattern
-          PY
-          else
-            test -f teacher-class-diary-play.html
-            node scripts/test-class-diary-progress.cjs
-            node scripts/test-class-diary-play-page.cjs
-            node scripts/test-class-diary-semester.cjs
-          fi
+        run: python3 docs/pages-general-staged-worker-candidate.py build
       - uses: actions/configure-pages@v5
-        if: steps.job.outputs.has_job == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: steps.job.outputs.has_job == 'true'
         with:
           path: _release_site
-      - name: Wait for indexed Pages artifact (prevent transient 0-count failures)
-        if: steps.job.outputs.has_job == 'true'
+      - name: Wait for unique indexed Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 15); do
             count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
-            if [ "$count" = "1" ]; then
-              echo "Pages artifact visible to deployment API."
-              sleep 4
-              exit 0
-            fi
-            if [ "$count" -gt 1 ]; then
-              echo "Multiple Pages artifacts found in the current run; refusing publication." >&2
-              exit 1
-            fi
+            if [ "$count" = "1" ]; then sleep 4; exit 0; fi
+            if [ "$count" -gt 1 ]; then exit 1; fi
             sleep 4
           done
-          echo "Pages artifact not indexed after repeated checks." >&2
           exit 1
       - name: Publish tested release artifact with unique ID and verify public bytes
-        if: steps.job.outputs.has_job == 'true'
         id: deployment
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/release-manager/pages-publish-verified.cjs
-      - name: Store successful release and history
-        if: success() && steps.job.outputs.has_job == 'true' && steps.deployment.outcome == 'success'
-        run: python3 scripts/release-manager/worker.py complete
-      - name: Record deployment failure only before publish intent
-        if: failure() && steps.job.outputs.has_job == 'true'
-        run: |
-          if test -f .pages-publish-intent.json; then
-            echo 'Publication uncertain. Leave the signed job running for owner reconciliation; do not enqueue another.'
-          else
-            python3 scripts/release-manager/worker.py fail
-          fi
-# Owner-authorized v1.29.07.09: wake signed Pages worker for queued job d0257de6-8d77-420b-bc64-93b290ba334e, exact six-CI verified SHA c4a7fce4ece7ae8fde78b17dd998206504b88190.
+        run: node scripts/release-manager/pages-publish-verified.cjs --normal
+      - name: Hold ambiguous or failed publication for reconciliation
+        if: failure()
+        run: echo 'Do not retry publication, clear a lease or record failure automatically.'
+  postflight:
+    name: Independently verify publication and acknowledge once
+    needs: [preflight, approved-release]
+    if: needs.preflight.outputs.has_job == 'true' && needs.approved-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      # Unspecified permissions are none, including pages/actions.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Independent signed postflight and ACK
+        # No hashes, artifact identity or job outputs supplied by publisher.
+        run: python3 docs/pages-general-staged-worker-candidate.py postflight
+  failure-review:
+    name: Verify prepublication failure without republishing
+    needs: [preflight, approved-release]
+    if: ${{ always() && !cancelled() && needs.preflight.outputs.has_job == 'true' && needs.approved-release.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Signed prepublication failure reconciliation
+        run: python3 docs/pages-general-staged-worker-candidate.py reconcile-failure

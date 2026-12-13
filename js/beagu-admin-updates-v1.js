@@ -94,7 +94,7 @@
   }
   const active=!!job;
   write("releaseQueueText",active?
-    ((job.status==="running"?"배포 중":"배포 대기")+" · "+job.version+
+    ((({queued:"배포 대기",prepublish_running:"게시 전 준비 중",publication_unconfirmed:"게시·검증 중 (공개 미확정)",reconciliation_required:"복구 확인 필요 · 재실행 금지"})[data.job_phase]||(job.status==="running"?"배포 중 · 게시 여부 미확인":"배포 대기"))+" · "+job.version+
      " · "+(job.target==="staging"?"시험 웹":"실제 웹")+
      " · 요청 시각 "+date(job.created_at)):
     "현재 진행 중인 배포가 없습니다.");

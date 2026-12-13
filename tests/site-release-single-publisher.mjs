@@ -12,7 +12,7 @@ test("only the signed admin controller can publish GitHub Pages", () => {
     const text = readFileSync(join(DIR, name), "utf8");
     // Any direct Pages publisher outside the administrator release queue can
     // replace the entire site with an obsolete frozen snapshot.
-    return /^[^#\n]*uses:\s*actions\/deploy-pages@/m.test(text)||/^\s*run:\s*node scripts\/release-manager\/pages-publish-verified\.cjs\s*$/m.test(text);
+    return /^[^#\n]*uses:\s*actions\/deploy-pages@/m.test(text)||/^[^#\n]*\bpages-publish-verified\.cjs\b/m.test(text);
   });
   assert.deepEqual(publishers, [RELEASE],
     "An alternate workflow can overwrite the approved production site");
@@ -48,8 +48,18 @@ test("release worker pins production and rejects all preview publication", () =>
 test("public verification precedes completion, and ambiguous publish is not released",()=>{
  const w=readFileSync(join(DIR, RELEASE),"utf8");
  assert.match(w,/id: deployment[\s\S]*?run: node scripts\/release-manager\/pages-publish-verified\.cjs/);
- assert.match(w,/steps\.deployment\.outcome == 'success'/);
- assert.match(w,/if test -f \.pages-publish-intent\.json; then[\s\S]*?else[\s\S]*?worker\.py fail/);
+ assert.equal(w,readFileSync("docs/pages-general-controller-staged-candidate.yml","utf8"));
+ const [before,rest]=w.split("\n  approved-release:\n");
+ const [publish,after]=rest.split("\n  postflight:\n");
+ assert.equal((w.match(/pages: write/g)||[]).length,1);
+ assert.equal((w.match(/pages-publish-verified\.cjs/g)||[]).length,1);
+ assert.doesNotMatch(before+after,/environment:|pages: write|github\.token|steps\.deployment/);
+ assert.match(publish,/needs\.preflight\.result == 'success' && needs\.preflight\.outputs\.has_job == 'true'/);
+ assert.match(publish,/environment:\s+name: github-pages/);
+ assert.match(publish,/run: node scripts\/release-manager\/pages-publish-verified\.cjs --normal\s*\n/);
+ assert.match(after,/needs\.approved-release\.result == 'success'[\s\S]*?staged-worker-candidate\.py postflight/);
+ assert.match(after,/needs\.approved-release\.result == 'failure'[\s\S]*?staged-worker-candidate\.py reconcile-failure/);
+ assert.doesNotMatch(w,/worker\.py (?:next|complete|fail)/);
  const p=readFileSync("scripts/release-manager/pages-publish-verified.cjs","utf8");
  assert.match(p,/GITHUB_WORKFLOW_REF/);assert.match(p,/recordIntent\([\s\S]*?api\('POST','\/pages\/deployments'/);
  assert.match(p,/await verifyPublic\(ctx,expected,io\)/);
