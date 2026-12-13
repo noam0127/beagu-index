@@ -22,6 +22,14 @@ const OFFICES = [
 ];
 const PAGE_SIZE = 1000;
 
+// Verified 2027-03 pre-opening schools; retain school identity and all source fields.
+// Reclassify only after separately verified actual opening, not a date guess.
+// Seongnam 1927836; Hwaseong-Osan 1271849; Anseong 1094243; Siheung 515357.
+const VERIFIED_PREOPEN_CODES = new Set(["7551337", "7679542", "7761127", "7781201"]);
+const statusForSync = (schoolId: string): string =>
+  VERIFIED_PREOPEN_CODES.has(schoolId) ? "개교예정" : "운영";
+
+
 const changwonSurveyOffice = (region: string, address: unknown, officialOffice: unknown): string => {
   const source = String(officialOffice || '').trim();
   if(region !== '경남') return source;
@@ -171,7 +179,7 @@ for (const school of rows) {
         school.HMPG_ADRES,
 
       status:
-        "운영",
+        statusForSync(schoolId),
 
       source:
         "neis",
