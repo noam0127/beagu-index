@@ -10,6 +10,7 @@ import {createPreferencePanel} from "./preference-panel.mjs";
 import {createIntelligencePanel} from "./intelligence-panel.mjs";
 import {createPreferenceBridge} from "./preference-bridge.mjs";
 import {createHistoryPanel} from "./history-panel.mjs";
+import {createIntelligenceBrowserSession} from "./intelligence-browser-session.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const conversation=$("conversation"),question=$("question"),send=$("send");
@@ -18,12 +19,41 @@ let accountPanel=null,historyPanel=null;
 const chatScope=createChatScope();
 let pending=false,pendingNode=null,directoryCache=null,directoryAt=0;
 installMobileViewport();
+let httpIntelligence=null;
 let intelligencePanel=createIntelligencePanel({root:$("intelligencePanel")});
 // Explicit future host injection only. No endpoint or token is mounted by the preview.
 export function connectVerifiedIntelligence({request,watch,isCurrent}={}){
- if(typeof request!=="function"||typeof isCurrent!=="function"||typeof watch!=="function")throw Error("verified adapter required");
+ if(httpIntelligence||typeof request!=="function"||typeof isCurrent!=="function"||typeof watch!=="function")throw Error("verified adapter required");
  intelligencePanel.dispose();intelligencePanel=createIntelligencePanel({root:$("intelligencePanel"),request,watch,isCurrent});
  return intelligencePanel;
+}
+// Explicit candidate mount only. A deployment host must supply the approved
+// HTTPS origin, existing token reader and verifier; never infer these from the URL.
+export function connectVerifiedIntelligenceHttp({endpointOrigin,readToken,verify,fetcher}={}){
+ if(httpIntelligence)throw Error("intelligence HTTP already connected");
+ let panel=null;
+ const session=createIntelligenceBrowserSession({endpointOrigin,readToken,verify,fetcher,onLease:grant=>{
+  if(grant)panel?.attach(grant);else panel?.detach();
+ }});
+ panel=connectVerifiedIntelligence({request:session.request,watch:session.watch,isCurrent:session.isCurrent});
+ const button=$("intelligenceAuthenticate"),note=$("intelligenceConnectionNote"),off=[];
+ const listen=(target,event,fn)=>{target.addEventListener(event,fn);off.push(()=>target.removeEventListener(event,fn))};
+ const revoke=()=>session.revoke();
+ for(const event of ["beagu:level-state-change","beagu:level-state-updated","beagu:participation-logged-out","beagu:challenge-access-revoked","pagehide","focus"])listen(window,event,revoke);
+ listen(window,"pageshow",e=>{if(e.persisted)revoke()});
+ listen(window,"storage",e=>{if(e.key===null||e.key==="beagu-level-session-v1")revoke()});
+ listen(document,"visibilitychange",revoke);
+ button.hidden=false;
+ note.textContent="승인 근거 조회 후보 연결 · 선택한 자료만 서버에서 확인합니다. 일반 채팅 질문은 전송하지 않아요. 생성형 AI는 미연결 상태입니다.";
+ button.onclick=async()=>{button.disabled=true;try{await session.revalidate()}finally{button.disabled=false}};
+ const bridge=Object.freeze({revalidate:session.revalidate,dispose(){
+  if(httpIntelligence!==bridge)return;
+  off.forEach(f=>f());session.dispose();panel.dispose();
+  button.onclick=null;button.hidden=true;button.disabled=false;
+  note.textContent="개발 미리보기 · 생성형 AI나 실제 서버가 연결된 상태가 아닙니다.";
+  httpIntelligence=null;intelligencePanel=createIntelligencePanel({root:$("intelligencePanel")});
+ }});
+ httpIntelligence=bridge;return bridge;
 }
 function routeLink(key,label){
  if(!Object.hasOwn(routes,key))throw Error("unknown route");
