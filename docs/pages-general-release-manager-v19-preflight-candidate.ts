@@ -7,6 +7,7 @@ import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
+import {createDispatchDiagnostic} from "./pages-general-dispatch-diagnostic-candidate.mjs";
 import {releasePhase,createNormalFailure} from "./pages-general-failure-phase-candidate.mjs";
 // REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
 
@@ -157,6 +158,11 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
  const action=String(input.action||"");
  const s=await state();
  const current=await activeJob();
+ // Owner + active AAL2 is enforced before adminAction. Read-only, fixed destination.
+ if(action==="dispatch_diagnose"){
+  const probe=createDispatchDiagnostic({token:dispatchToken,fetcher:fetch});
+  return respond({...(await probe()),last_outcome:current?.dispatch_outcome||null,last_http:current?.dispatch_http_status??null},200,origin);
+ }
  if(action==="status"){
   const [stageHistory,prodHistory,recent]=await Promise.all([history("staging"),history("production"),db.from("beagu_site_release_jobs_v1").select("id,version,action,status,to_sha,from_sha,created_at,started_at,finished_at,error_code,dispatch_outcome,dispatch_http_status,dispatch_workflow_run_id,dispatch_result_at").eq("target","production").order("created_at",{ascending:false}).limit(8)]);
   if(recent.error)throw Error("job_unavailable");

@@ -32,6 +32,7 @@ jobs:
           node --test tests/pages-general-edge-postflight.test.mjs
           node --test tests/pages-general-edge-artifact.test.mjs
           node --test tests/pages-general-dispatch.test.mjs
+          node --test tests/pages-general-dispatch-diagnostic.test.mjs
           node --test tests/pages-general-failure-phase.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-incident-review.test.cjs
@@ -57,6 +58,7 @@ jobs:
             tests/pages-general-edge-publish.test.mjs \
             tests/pages-general-edge-postflight.test.mjs \
             tests/pages-general-dispatch.test.mjs \
+            tests/pages-general-dispatch-diagnostic.test.mjs \
             tests/pages-general-failure-phase.test.mjs
       - name: Read only active v2.00.15 incident evidence (no production writes)
         if: github.event.pull_request.number == 794

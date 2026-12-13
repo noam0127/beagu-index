@@ -1,5 +1,6 @@
 // REVIEW ONLY: one authenticated admin job, one durable reservation, at most one POST.
 // An ambiguous response is not evidence of rejection. Never retry that job.
+import {classifyDispatchResponse} from './pages-general-dispatch-diagnostic-candidate.mjs';
 const URL='https://api.github.com/repos/noam0127/beagu-index/actions/workflows/beagu-release-controller.yml/dispatches';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,SHA=/^[a-f0-9]{40}$/;
 const validRun=n=>Number.isSafeInteger(n)&&n>0;
@@ -17,10 +18,7 @@ export function createNormalDispatcher({token,reserve,record,fetcher=globalThis.
    const r=await fetcher(URL,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2026-03-10','User-Agent':'beaguindex-release-v2'},body:JSON.stringify({ref:'main'}),signal:AbortSignal.timeout(8000)});
    if(Number.isInteger(r.status)&&r.status>=100&&r.status<=599)http=r.status;
    if(http===200){let data;try{data=await r.json();}catch{}if(validRun(data?.workflow_run_id)){run=data.workflow_run_id;outcome='dispatched';}}
-   else if(http===401)outcome='dispatch_auth_invalid';
-   else if(http===429||(http===403&&r.headers.get('x-ratelimit-remaining')==='0'))outcome='dispatch_github_rate_limited';
-   else if(http===403)outcome='dispatch_permission_denied';
-   else if(http===422)outcome='dispatch_request_rejected';
+   else outcome=classifyDispatchResponse(r);
    // A 204 or malformed 200 may have created a run. No retry or fabricated run ID.
   }catch{/* The reservation remains consumed even on ambiguous transport errors. */}
   let result;
