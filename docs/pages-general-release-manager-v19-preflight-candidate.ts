@@ -7,7 +7,7 @@ import {createNormalPublish} from "./pages-general-edge-publish-candidate.mjs";
 import {createNormalPostflight} from "./pages-general-edge-postflight-candidate.mjs";
 import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.mjs";
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
-import {releasePhase} from "./pages-general-failure-phase-candidate.mjs";
+import {releasePhase,createNormalFailure} from "./pages-general-failure-phase-candidate.mjs";
 // REVIEW ONLY: incomplete multi-stage cutover; never install this candidate alone.
 
 const db=createClient(Deno.env.get("SUPABASE_URL")||"",Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"",{
@@ -304,6 +304,15 @@ async function resumeProviderEvidence(run:string,sha:string){
 
 async function workerAction(input:Record<string,unknown>,origin:string,signed:Record<string,unknown>):Promise<Response>{
  const action=String(input.action||"");
+ if(action==="worker_normal_reconcile_failure"){
+  try{
+   const reconcile=createNormalFailure({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,fail:async(args:Record<string,unknown>)=>{
+    const {data,error:e}=await db.rpc("beagu_release_fail_prepublish_v1",args);
+    if(e||!data||data.error)throw Error("normal_failure_unavailable");return data;
+   }});
+   return respond(await reconcile(signed),200,origin);
+  }catch{return error("normal_failure_requires_reconciliation",409,origin);}
+ }
  if(action==="worker_normal_postflight"){
   try{
    // Exact server-reviewed hosts only. Empty or unknown configuration holds the job.

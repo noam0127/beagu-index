@@ -85,6 +85,17 @@ def postflight(call, env):
          and VERSION.fullmatch(r.get("version","")), "normal_ack_unverified")
     return r
 
+def reconcile_failure(call, env):
+    identity(env)
+    r = call("worker_normal_reconcile_failure")
+    need(isinstance(r,dict) and r.get("ok") is True
+         and r.get("controller_sha") == env["GITHUB_SHA"]
+         and str(r.get("run_id")) == env["GITHUB_RUN_ID"]
+         and type(r.get("attempt")) is int and r["attempt"] == 1
+         and UUID.fullmatch(r.get("id",""))
+         and r.get("status") == "failed" and r.get("error_code") == "prepublish_proven_failure", "normal_failure_unverified")
+    return r
+
 def write_once(path, data):
     with path.open("x", encoding="utf8") as f:
         json.dump(data, f, separators=(",",":"))
@@ -120,6 +131,9 @@ def main():
     elif op == "postflight":
         postflight(old.api,env)
         print("Independent signed ACK verified")
+    elif op == "reconcile-failure":
+        reconcile_failure(old.api,env)
+        print("Prepublication failure verified; no deployment or retry")
     else:
         raise ValueError("unsupported_normal_stage")
 

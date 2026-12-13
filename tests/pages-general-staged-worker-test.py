@@ -53,11 +53,26 @@ class Stage(unittest.TestCase):
         self.assertEqual(calls,[(("worker_normal_postflight",),{})])
         for k,v in [("ok",False),("run_id","2"),("attempt",2),("production_sha","bad")]:
             with self.subTest(k=k),self.assertRaises(ValueError):s.postflight(lambda _:dict(ack,**{k:v}),env)
+    def test_failure_reconciliation_is_signed_and_exact(self):
+        calls=[]
+        result={"ok":True,"id":lease["job_id"],"controller_sha":env["GITHUB_SHA"],"run_id":env["GITHUB_RUN_ID"],"attempt":1,"status":"failed","error_code":"prepublish_proven_failure"}
+        def call(*a,**kw):
+            calls.append((a,kw));return result
+        self.assertEqual(s.reconcile_failure(call,env),result)
+        self.assertEqual(calls,[(("worker_normal_reconcile_failure",),{})])
+        for k,v in [("ok",False),("run_id","2"),("attempt",2),("status","deployed"),("error_code","worker_timeout")]:
+            with self.subTest(k=k),self.assertRaises(ValueError):s.reconcile_failure(lambda _:dict(result,**{k:v}),env)
     def test_review_workflow_stage_boundaries(self):
         t=(ROOT/"docs/pages-general-controller-staged-candidate.yml").read_text()
         pre=t.split("  preflight:\n")[1].split("  approved-release:\n")[0]
         pub=t.split("  approved-release:\n")[1].split("  postflight:\n")[0]
-        post=t.split("  postflight:\n")[1]
+        post=t.split("  postflight:\n")[1].split("  failure-review:\n")[0]
+        failure=t.split("  failure-review:\n")[1]
+        self.assertIn("always() && !cancelled()",failure)
+        self.assertIn("needs.approved-release.result == 'failure'",failure)
+        self.assertIn("reconcile-failure",failure)
+        for bad in ("environment:","pages: write","actions: write","github.token","outputs.plan","pages-publish-verified"):
+            self.assertNotIn(bad,failure)
         self.assertIn("permissions: {}",t)
         self.assertIn("needs: preflight",pub)
         self.assertIn("name: github-pages",pub)

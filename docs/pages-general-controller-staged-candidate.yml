@@ -109,3 +109,18 @@ jobs:
       - name: Independent signed postflight and ACK
         # No hashes, artifact identity or job outputs supplied by publisher.
         run: python3 docs/pages-general-staged-worker-candidate.py postflight
+  failure-review:
+    name: Verify prepublication failure without republishing
+    needs: [preflight, approved-release]
+    if: ${{ always() && !cancelled() && needs.preflight.outputs.has_job == 'true' && needs.approved-release.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Signed prepublication failure reconciliation
+        run: python3 docs/pages-general-staged-worker-candidate.py reconcile-failure
