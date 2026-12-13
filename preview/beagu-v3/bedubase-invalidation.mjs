@@ -2,9 +2,17 @@
 // Caller owns connection, primary routing and disposal. Notifications are
 // invalidation hints only; a heartbeat is not an authorization or freshness proof.
 const channel='bedubase_approval_changed',ping='SELECT 1 AS alive';
-export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
- if(!client||!['on','query'].every(k=>typeof client[k]==='function')||!Number.isSafeInteger(probeDeadlineMs)||probeDeadlineMs<1||probeDeadlineMs>1000)throw Error('invalid notification client');
- let state='idle',epoch=Symbol(),pending=null;
+// Same primary connection, metadata only; never select the approved export itself.
+const headSql=`SELECT revision::text AS revision, digest, approved_export->>'checkedAt' AS "checkedAt" FROM bedubase_private.approved_head WHERE slot = 1`;
+const decimal=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(v)&&Number.isSafeInteger(Number(v));
+function parseHead(result,now){
+ const r=result?.rows;
+ if(!Array.isArray(r)||r.length!==1||!r[0]||Object.keys(r[0]).length!==3||!decimal(r[0].revision)||typeof r[0].digest!=='string'||!/^[a-f0-9]{64}$/.test(r[0].digest)||!decimal(r[0].checkedAt)||!Number.isSafeInteger(now)||Number(r[0].checkedAt)>now||now-Number(r[0].checkedAt)>60000)throw Error('invalid committed approval head');
+ return {revision:Number(r[0].revision),digest:r[0].digest};
+}
+export function createBedubaseInvalidation({client,probeDeadlineMs=500,durableHead=false,clock=Date.now}={}){
+ if(!client||!['on','query'].every(k=>typeof client[k]==='function')||!Number.isSafeInteger(probeDeadlineMs)||probeDeadlineMs<1||probeDeadlineMs>1000||typeof durableHead!=='boolean'||typeof clock!=='function')throw Error('invalid notification client');
+ let state='idle',epoch=Symbol(),pending=null,head=null;
  const listeners=new Set();
  const invalidate=()=>{epoch=Symbol();const previous=[...listeners];listeners.clear();for(const notify of previous){try{notify()}catch{}}};
  const fail=()=>{state='closed';invalidate()};
@@ -23,6 +31,8 @@ export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
   try{
    await bounded('LISTEN '+channel);
    if(state!=='starting')return false;
+   if(durableHead)head=parseHead(await bounded(headSql),clock());
+   if(state!=='starting')return false;
    invalidate();state='ready';return true;
   }catch{fail();return false}
  }
@@ -33,10 +43,17 @@ export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
  // positive cache. Even a successful ping does not prove notice delivery.
  async function probe(token){
   if(!isCurrent(token))return false;
-  if(!pending)pending=bounded(ping).then(r=>{
-   if(!Array.isArray(r?.rows)||r.rows.length!==1||r.rows[0]?.alive!==1){fail();return false}
+  if(!pending)pending=bounded(durableHead?headSql:ping).then(r=>{
+   if(state!=='ready')return false;
+   if(durableHead){
+    const next=parseHead(r,clock());
+    // Revision must be monotonic and immutable at a given revision. A rollback
+    // or same-revision digest change poisons this guard; no automatic recovery.
+    if(next.revision<head.revision||(next.revision===head.revision&&next.digest!==head.digest)){fail();return false}
+    if(next.revision!==head.revision){head=next;invalidate();return false}
+   }else if(!Array.isArray(r?.rows)||r.rows.length!==1||r.rows[0]?.alive!==1){fail();return false}
    return state==='ready';
-  },()=>{fail();return false}).finally(()=>{pending=null});
+  }).catch(()=>{fail();return false}).finally(()=>{pending=null});
   return await pending&&isCurrent(token);
  }
  // One-shot content-free watcher; only valid for the captured epoch.
@@ -44,7 +61,11 @@ export function createBedubaseInvalidation({client,probeDeadlineMs=500}={}){
   if(typeof notify!=='function'||!isCurrent(token))return null;
   listeners.add(notify);return ()=>listeners.delete(notify);
  }
- return Object.freeze({start,capture,isCurrent,probe,subscribe,close:fail});
+ return Object.freeze({start,capture,isCurrent,probe,subscribe,close:fail,durableHead});
+}
+// Explicit production-candidate factory: never silently fall back to SELECT 1.
+export function createBedubaseDurableInvalidation(options={}){
+ return createBedubaseInvalidation({...options,durableHead:true});
 }
 // Wrap the entire bounded request, including existing independent committed-head
 // and session checks. No notification or heartbeat data enters the result.
