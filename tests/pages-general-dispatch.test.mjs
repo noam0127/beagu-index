@@ -17,3 +17,34 @@ test('wrong persisted run ID does not report dispatch success',async()=>{const f
 test('missing token never reserves or posts',async()=>{const d=createNormalDispatcher({token:'',reserve:()=>{throw Error('must not reserve')},record:()=>{throw Error('must not record')},fetcher:()=>{throw Error('must not post')}});assert.equal(await d(job,candidate),'dispatch_unavailable');});
 
 test('secondary rate limit 403 consumes reservation, no retry',async()=>{const f=fixture();f.response=()=>new Response(null,{status:403,headers:{'retry-after':'60'}});assert.equal(await f.go(),'dispatch_github_rate_limited');assert.equal(f.result.p_http,403);assert.equal(await f.go(),'dispatch_reconciliation_required');assert.equal(f.posts,1);});
+
+import {inspectCredential,explainForbidden} from '../docs/pages-general-access-evidence.mjs';
+test('credential checks are exact fixed GETs and cannot infer dispatch rights',async()=>{
+ const token='github_pat_local_test',seen=[];
+ const id=await inspectCredential(token,async(u,o)=>{
+  seen.push(u);assert.equal(o.method,'GET');assert.equal(o.redirect,'error');assert.equal(o.headers.Authorization,'Bearer '+token);
+  return Response.json(u.endsWith('/user')?{id:128855058,login:'noam0127',email:'never-export'}:
+   {id:1354330944,owner:{id:128855058},full_name:'noam0127/beagu-index',permissions:{push:true,admin:true}},
+   {headers:{'github-authentication-token-expiration':'2027-03-11 00:00:00 UTC'}});
+ });
+ assert.deepEqual(seen,['https://api.github.com/user','https://api.github.com/repos/noam0127/beagu-index']);
+ assert.deepEqual(id,{kind:'fine_grained',account:'owner',repository:'exact',push:true,admin:true,expiry:'original_date',user_http:200,repo_http:200,dispatch_write:'unverified'});
+});
+test('denied, stale or oversized provider responses cannot establish owner identity',async()=>{
+ for(const response of [()=>new Response('private',{status:403}),()=>Response.json({id:1,login:'noam0127'}),()=>Response.json({login:'noam0127',id:128855058,extra:'x'.repeat(17000)})]){
+  const id=await inspectCredential('github_pat_offline',response);assert.notEqual(id.account,'owner');assert.notEqual(id.repository,'exact');assert.equal(id.push,false);
+ }
+});
+test('denial logs only fixed classes without provider text, user details, tokens or URLs',async()=>{
+ for(const [message,cause] of [['Resource not accessible by personal access token','pat_resource_denied'],['Resource not accessible by integration','integration_resource_denied'],['Secondary rate limit','rate_limit'],['IP allow list','ip_policy'],['Actions disabled','actions_policy'],['write access required','write_access'],['SAML','sso_required'],['x'.repeat(17000),'unknown_403']]){
+  const result=await explainForbidden(Response.json({message:message+' private https://fixture.invalid'},{status:403,headers:{'x-github-request-id':'never-export','x-accepted-github-permissions':'actions=write'}}));
+  assert.deepEqual(result,{cause,github_request:true,requires_actions_write:true});
+ }
+});
+test('new denied evidence is read after reservation is recorded and cannot issue another post',async()=>{
+ const x=fixture(),items=[],before=console.info;
+ x.response=()=>Response.json({message:'Resource not accessible by personal access token'},{status:403});
+ console.info=v=>items.push([x.records,v]);
+ try{assert.equal(await x.go(),'dispatch_permission_denied');assert.equal(await x.go(),'dispatch_reconciliation_required');}finally{console.info=before;}
+ assert.equal(x.posts,1);assert.deepEqual(items,[[1,'BEAGU_RELEASE_DENIED_V1 {"cause":"pat_resource_denied","github_request":false,"requires_actions_write":false}']]);
+});

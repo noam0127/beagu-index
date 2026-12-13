@@ -9,6 +9,7 @@ on:
       - '.github/workflows/beagu-release-controller.yml'
       - '.github/workflows/deploy-github-pages-direct.yml'
       - 'scripts/release-manager/worker.py'
+      - 'scripts/release-manager/normal-release-manifest.json'
       - 'admin-updates.html'
       - 'js/beagu-admin-updates-v1.js'
       - 'data/public-compare-school-directory-v1.json'

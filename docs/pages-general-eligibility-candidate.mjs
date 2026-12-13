@@ -3,7 +3,7 @@ import {createDispatchDiagnostic} from './pages-general-dispatch-diagnostic-cand
 import {createReadAdapter} from './pages-general-read-adapter-candidate.mjs';
 
 const sha=/^[a-f0-9]{40}$/;
-export const controllerBlob='43770cd8900ce1e88a6591c7bdf55e2eb081191f';
+export const controllerBlob='e6c869825a499da94ef17e85a4d6fdc272f2fceb';
 export const requireCurrent = (s,job,manifest) => {
  const action=manifest?.action??'prod_apply';
  if(!['prod_apply','prod_rollback'].includes(action)||action!==job.action||
