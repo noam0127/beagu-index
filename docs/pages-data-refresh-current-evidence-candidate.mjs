@@ -1,6 +1,7 @@
 // REVIEW ONLY. Fixed incident evidence; neither approval nor authority to publish.
 export const P=Object.freeze({
  repo:'noam0127/beagu-index',job:'8715e878-166b-483c-8c8b-5ff96782c78d',
+ restoredMain:'4229336bba2133dcd5afc2011dd3f5c5c8320602',correctionMerge:'3c97497568a05debcb968422c95bb01e7f95f455',correctionHead:'5cdbd35d2b077399d55a0824ec6a3bfcb2ec65de',noopHead:'7cadcb298047038c046993c259514a29dd907c14',
  controller:'4817d31c68d87c51a251ab77c20363466daa93e8',parent:'11ab74d052a4c5b73212a98c400342c8e7d3a5a3',
  production:'b73cf32f0a9845dd62524a76e209c73d6e271578',version:'v2.00.14',
  draft:'7f16abf45bbfed06275f229aa79e28bc486fdc62',
@@ -34,7 +35,7 @@ export function directoryDelta(oldDoc,newDoc){
 export function decideCurrentEvidence({publicReads,providerRounds,source,delta,artifactProof}={}){
  const blockers=[];
  if(!Array.isArray(publicReads)||publicReads.length!==2||!publicReads.every(o=>o?.http===200&&o.schema===1&&o.environment==='production'&&o.commit===P.production&&o.version===P.version&&o.blob===P.oldBlob&&paths.every(k=>sha256.test(o.hashes?.[k]||'')))||JSON.stringify(publicReads[0].hashes)!==JSON.stringify(publicReads[1].hashes))blockers.push('old_public_unverified');
- if(!Array.isArray(providerRounds)||providerRounds.length!==2||!providerRounds.every(r=>r?.main===P.controller&&r.pagesStatus===''&&r.terminalOwned===true)||JSON.stringify(providerRounds[0])!==JSON.stringify(providerRounds[1]))blockers.push('provider_unverified');
+ if(!Array.isArray(providerRounds)||providerRounds.length!==2||!providerRounds.every(r=>r?.main===P.restoredMain&&r.correctedBlob===P.oldBlob&&r.restorationVerified===true&&r.activeControllerCount===0&&r.pagesStatus===''&&r.terminalOwned===true)||JSON.stringify(providerRounds[0])!==JSON.stringify(providerRounds[1]))blockers.push('provider_unverified');
  if(source?.controller!==P.controller||source?.publisher!==P.publisher||source?.workflow!==P.workflow||source?.generatorWorkflow!==P.generatorWorkflow||source?.artifact!==P.artifact||source?.digest!==P.digest||source?.generatorRun!==P.generatorRun)blockers.push('source_unverified');
  if(delta?.oldCount!==6369||delta?.newCount!==6373||delta?.added!==4||delta?.removed!==0||delta?.changed!==0||delta?.hasContentChange!==true)blockers.push('directory_delta_unverified');
  if(artifactProof?.job_id!==P.job||artifactProof?.controller!==P.controller||String(artifactProof?.run_id)!==String(P.run)||artifactProof?.candidate!==P.production||artifactProof?.blob!==P.newBlob||artifactProof?.artifact_id!==P.artifact||artifactProof?.artifact_digest!==P.digest||!paths.every(k=>sha256.test(artifactProof?.hashes?.[k]||'')))blockers.push('archive_unverified');
