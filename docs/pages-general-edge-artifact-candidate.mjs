@@ -79,7 +79,7 @@ function select(list,link,lease,permit){
 /** @param {{token:string, downloadHosts:string[], fetcher?:typeof fetch}} options */
 export function createEdgeArtifactReader({token,downloadHosts,fetcher=globalThis.fetch}={}){
  need(typeof token==='string'&&token.length>0&&token.length<=4096&&token.trim()===token&&!/[\x00-\x20\x7f]/.test(token),'archive_server_token_required');
- need(Array.isArray(downloadHosts)&&downloadHosts.length>0&&downloadHosts.length<=16&&downloadHosts.every(h=>typeof h==='string'&&/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(h)&&h!=='api.github.com'),'archive_host_policy_required');
+ need(Array.isArray(downloadHosts)&&downloadHosts.length>0&&downloadHosts.length<=32&&downloadHosts.every(h=>typeof h==='string'&&/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(h)&&h!=='api.github.com'),'archive_host_policy_required');
  const hosts=new Set(downloadHosts),opts=()=>({method:'GET',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
  const auth={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'beagu-edge-archive-proof-v1','Accept-Encoding':'identity'};
  async function read(r,max,exact=null){

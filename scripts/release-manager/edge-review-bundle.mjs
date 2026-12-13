@@ -27,7 +27,21 @@ export function bundle(mode){
    if(!files.has(name))files.set(name,read(name));
   }
  }
- return Array.from(files,([name,content])=>({name,content}));
+ // The hosted runtime loads an ES module graph with no local require() filesystem.
+ return Array.from(files,([name,content])=>{
+  if(mode==='staged'){
+   if(name.endsWith('.cjs')){
+    name=name.replace(/\.cjs$/,'.mjs');
+    if(content.split('module.exports=').length!==2)throw Error('unexpected_commonjs_export');
+    content=content.replace("const {preclaim,completion}=require('./pages-general-claim-proof-candidate.cjs');",
+      "import claimProof from './pages-general-claim-proof-candidate.mjs';\nconst {preclaim,completion}=claimProof;")
+     .replace('module.exports=','export default ');
+   }
+   content=content.replace(/(from ['"]\.\/pages-[a-z0-9-]+)\.cjs(['"])/g,'$1.mjs$2');
+   if(/\brequire\(|module\.exports|from ['"]\.\/[^'"]+\.cjs/.test(content))throw Error('unsupported_commonjs');
+  }
+  return {name,content};
+ });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const files=bundle(process.argv[2]);

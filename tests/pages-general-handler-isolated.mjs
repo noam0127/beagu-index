@@ -98,7 +98,7 @@ async function fetcher(url,options){
  return Response.json(routes[k],{status:k==='/actions/workflows/beagu-release-controller.yml'?f.workflow:200});
 }
 globalThis.fixtureDB=db;
-Deno.env.get=k=>({BEAGU_RELEASE_DISPATCH_TOKEN:token,BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS:'fixture.example.com'})[k];
+Deno.env.get=k=>({BEAGU_RELEASE_DISPATCH_TOKEN:token,...f?.env})[k];
 Deno.serve=fn=>{handler=fn;};
 globalThis.fetch=fetcher;
 await import('../docs/pages-general-release-manager-v19-preflight-candidate.ts');
@@ -146,4 +146,19 @@ for(const [name,edit,outcome] of [
  else if(name!=='readback mismatch')assert.equal((await worker('worker_normal_preflight')).status,409);
  assert.equal(f.writes.filter(k=>k==='beagu_release_claim_normal_v1').length,name==='exact 200'?1:0);
  assert.equal(f.posts,1);
+});
+
+Deno.test('unreviewed or empty download configuration blocks admission for either channel',async()=>{
+ for(const key of ['BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS','BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS']){
+  for(const val of ['', 'fixture.example.com', '*.blob.core.windows.net']){
+   reset();f.env={[key]:val};assert.equal((await apply()).status,409);assert.deepEqual([f.posts,f.writes.length],[0,0]);
+  }
+ }
+});
+Deno.test('signed installation never reserves or publishes with unavailable storage',async()=>{
+ reset();globalThis.fixtureClaims.event_name='push';
+ const old=console.info,items=[];console.info=x=>items.push(x);
+ try{assert.equal((await worker('worker_normal_preflight')).has_job,false);}finally{console.info=old;}
+ assert.deepEqual([f.posts,f.writes.length],[0,0]);assert.equal(items.length,1);
+ assert.deepEqual(JSON.parse(items[0].split(' ')[1]),{head,controller:'ready',candidate:'ready',archive:'unverified',log:'unverified'});
 });

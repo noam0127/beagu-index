@@ -1,6 +1,6 @@
 # 중앙 발행 경로 인계 · #794
 
-운영 전환 대기. #501의 2026-12-13 22:20 KST 이후 기록과 #794의 `df0d5946344c2915aa4c1b60ab7d96c3c961ed19`에서 시작했다. 코드 전용 CI는 운영 승인과 별개다.
+운영 전환 승인 후 적용 기준. #501의 2026-12-13 22:20 KST 이후 기록과 #794의 `df0d5946344c2915aa4c1b60ab7d96c3c961ed19`에서 시작했다. 코드 전용 CI는 운영 승인과 별개다.
 
 | 구분 | 고정 기준 |
 | --- | --- |
@@ -21,8 +21,8 @@
 
 1. main, 원장, 공개판 네 파일, 명부, 활성 잡과 실행 중인 컨트롤러를 다시 확인한다. 이전 #782 실패, 종료한 명부 사건, #790과 #803은 재사용하지 않는다. #796과 #809는 완료된 기준선이다.
 2. 전환 승인 후 활성 작업이 없는 동안 신규 승인 접수를 중단한다. 운영 DB의 기존 transition_v2와 상태 스키마를 확인한다. 검토한 SQL 순서는 docs 아래 pages-general-{claim,dispatch,publish,ack,failure}-install-candidate.sql, pages-data-refresh-claim-install-candidate.sql 이다. 이전 복구 SQL과 테스트 fixture는 운영에서 실행하지 않는다. service_role 전용 권한과 기존 데이터 보존을 확인한다.
-3. `staged` 모드로 만든 전체 Edge 소스를 동일한 함수에 사용한다. 기존 verify_jwt=false 및 함수 내부 소유자·세션·AAL2 검증, GitHub OIDC issuer/audience/repo/ref/workflow 검증을 유지한다. 파일명 v19는 후보 명칭이다. 운영 버전 번호는 서버가 지정한다. 기존 BEAGU_RELEASE_DISPATCH_TOKEN 외에 **BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS**와 **BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS**는 검증한 실제 GitHub 리다이렉트 호스트만 쉼표로 구분한다. 서명 URL이나 와일드카드는 사용하지 않는다. 새 호스트, 누락, 파일 검증 실패는 중단한다. 저장소 자격은 다운로드 호스트나 공개 사이트로 전달하지 않는다.
-4. 정식 PR로만 기존 단일 컨트롤러를 교체한다. main push는 설치 확인만 하고 환경을 만들지 않는다. 예약 실행은 일반 승인 잡을 가져가지 않는다. 초기 설치가 끝난 운영 서비스의 bootstrap과 과거 복구 요청은 차단한다. 코드 변경 없는 명부 경로는 기존 서명된 생성기와 이전 발행 증거를 결합하고 일반 발행과 같은 검증을 거친다. 롤백도 별도 새 컨트롤러 명세, 직전 이력과 소유자 MFA가 필요하다.
+3. `staged` 모드로 만든 전체 Edge 소스를 동일한 함수에 사용한다. 기존 verify_jwt=false 및 함수 내부 소유자·세션·AAL2 검증, GitHub OIDC issuer/audience/repo/ref/workflow 검증을 유지한다. 파일명 v19는 후보 명칭이다. 운영 버전 번호는 서버가 지정한다. 기존 BEAGU_RELEASE_DISPATCH_TOKEN을 유지한다. pages-general-download-hosts.mjs에 해당 저장소에서 관측한 GitHub Actions의 정확한 저장소 호스트 23개를 고정했다. 선택 설정 BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS와 BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS는 쉼표로 구분한 부분집합으로만 제한할 수 있다. 서명 URL이나 와일드카드는 사용하지 않는다. 새 호스트, 누락, 파일 검증 실패는 중단한다. 저장소 자격은 다운로드 호스트나 공개 사이트로 전달하지 않는다.
+4. 정식 PR로만 기존 단일 컨트롤러를 교체한다. main push는 설치 확인만 하고 환경을 만들지 않는다. 전환 시점의 서명된 push에서만 기존 ZIP과 CI 로그를 GET으로 읽고 BEAGU_RELEASE_INSTALL_V1에 판정만 남긴다. 이 일회성 관측은 보존 기한에 영향을 받으며 새 발행의 증명에 쓰지 않는다. 예약 실행은 일반 승인 잡을 가져가지 않는다. 초기 설치가 끝난 운영 서비스의 bootstrap과 과거 복구 요청은 차단한다. 코드 변경 없는 명부 경로는 기존 서명된 생성기와 이전 발행 증거를 결합하고 일반 발행과 같은 검증을 거친다. 롤백도 별도 새 컨트롤러 명세, 직전 이력과 소유자 MFA가 필요하다.
 5. 최신 main의 실제 SHA, workflow blob과 normal-release-manifest.json, 공개판, GitHub Pages 상태 및 기존 배포 0건을 확인한다. #782 소유자 MFA 승인 한 건만 접수한다. 성공 기준은 예약된 작업의 HTTP 200 및 저장된 run ID, 동일 첫 실행 OIDC, 고유한 실제 main SHA, 해당 환경 실행 귀속, 허가 전 실제 ZIP 검증, 단회 Pages POST, provider 성공, 공개 네 파일 연속 두 번 일치, 독립 검증 및 단회 ACK와 이력이다. 204·시간 초과·저장 불일치·발행 불확실성은 조정 대기로 남긴다. 예약을 풀거나 수동 재시작하지 않는다.
 6. ACK 후 자동 검토는 #801의 고정 SHA 및 브랜치, 선행 원장과 이력, 정확 CI와 버전을 확인한다. 현재 #801은 #782를 포함하며 같은 v2.00.15를 사용하므로 새 버전과 별도 검증이 필요하다. 기존 #798은 중복 발행하지 않는다. 후속 배포마다 검토된 명세 PR의 새 main SHA 및 별도 MFA를 사용한다.
 

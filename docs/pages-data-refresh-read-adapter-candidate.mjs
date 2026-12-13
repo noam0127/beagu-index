@@ -1,5 +1,6 @@
 // REVIEW ONLY: read actual provider evidence for the existing data-only preflight.
 // The policy pins are server-installation inputs, never request fields. No writes.
+import {Buffer} from 'node:buffer';
 import {createHash,randomUUID} from 'node:crypto';
 import preflight from './pages-data-refresh-preflight-candidate.cjs';
 const {decideDataRefresh,pushMatches}=preflight;
@@ -20,6 +21,7 @@ async function bounded(r,limit){
  finally{await reader.cancel().catch(()=>{});}return Buffer.concat(chunks,n);
 }
 function decode(b){return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));}
+/** @param {{token:string, sourcePins:Record<string,string>, logHosts:string[], installBridgePin?:string, fetcher?:typeof fetch, nonce?:()=>string}} options */
 export function createDataRefreshReadAdapter({token,sourcePins,logHosts,installBridgePin,fetcher=globalThis.fetch,nonce=randomUUID}={}){
  need(typeof token==='string'&&token.length>0&&token.trim()===token&&!/[\r\n]/.test(token),'server_credential_required');
  need(sourcePins&&Object.keys(sourcePins).length===generatorPaths.length&&generatorPaths.every(p=>sha.test(sourcePins[p]||'')),'trusted_source_pins_required');
@@ -99,5 +101,6 @@ export function createDataRefreshReadAdapter({token,sourcePins,logHosts,installB
   // Only the reduced decision leaves this adapter, not raw logs/URLs/credentials.
   return decideDataRefresh(evidence);
  }
- return Object.freeze({gather});
+ // The signed controller installation may test only this fixed, completed CI log.
+ return Object.freeze({gather,checkDownload:async()=> (await log(151167498848)).length>0});
 }

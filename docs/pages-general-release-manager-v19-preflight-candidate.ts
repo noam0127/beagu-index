@@ -9,11 +9,13 @@ import {createEdgeArtifactReader} from "./pages-general-edge-artifact-candidate.
 import {createNormalDispatcher} from "./pages-general-dispatch-candidate.mjs";
 import {inspectController,assertDispatchReadback} from "./pages-general-eligibility-candidate.mjs";
 import {reviewSuccessor} from "./pages-general-successor-candidate.mjs";
-import {onSchedule} from "./pages-general-schedule-candidate.mjs";
+import {allowedHosts as reviewedHosts} from "./pages-general-download-hosts.mjs";
+import {createDataRefreshReadAdapter} from "./pages-data-refresh-read-adapter-candidate.mjs";
+import {onSchedule,sourcePins} from "./pages-general-schedule-candidate.mjs";
 import {releasePhase,createNormalFailure} from "./pages-general-failure-phase-candidate.mjs";
 // Install only as a reviewed unit with the staged controller and its RPCs.
 // No legacy repair, generic completion or automatic takeover on this route.
-const allowedHosts=(key:string)=>(Deno.env.get(key)||"").split(",").map(h=>h.trim()).filter(Boolean);
+const allowedHosts=(key:string)=>reviewedHosts(Deno.env.get(key));
 function archiveReader(){
  return createEdgeArtifactReader({token:dispatchToken,fetcher:fetch,downloadHosts:allowedHosts("BEAGU_RELEASE_ARTIFACT_DOWNLOAD_HOSTS")});
 }
@@ -148,7 +150,7 @@ async function activeJob(){
 async function gate(s:any,job:any){
  const report=await inspectController({token:dispatchToken,state:s,job,fetcher:fetch});
  if(!report.ready)return report;
- try{archiveReader();}catch{return {...report,ready:false,reason:"archive_host_policy_required"};}
+ try{archiveReader();allowedHosts("BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS");}catch{return {...report,ready:false,reason:"archive_host_policy_required"};}
  return report;
 }
 async function adminAction(input:Record<string,unknown>,userId:string,origin:string):Promise<Response>{
@@ -257,6 +259,46 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
  return respond({queued:true,job_id:queued.id,action,dispatch,service:"GitHub Actions"},202,origin);
 }
 
+// A signed push can measure readiness during the v2.00.14 cutover, never claim
+// or authorize a release. Old archive bytes are a transport fixture only. No
+// approval, proof, lease or data from the fixture is persisted or returned.
+async function installationReads(head:unknown){
+ const s=await state();
+ if(s.production_sha!=="b73cf32f0a9845dd62524a76e209c73d6e271578"||
+    s.draft_sha!=="7f16abf45bbfed06275f229aa79e28bc486fdc62"||await activeJob())return;
+ const result=await Promise.allSettled([
+  (async()=>{
+   const g=await gate(s,{action:"prod_apply",from_sha:s.production_sha,to_sha:s.draft_sha,version:s.draft_version});
+   return g.ready&&"controller" in g&&g.controller===head?"ready":("reason" in g?g.reason:"head_mismatch");
+  })(),
+  (async()=>{
+   const d=await directCandidate(s.production_sha,s.draft_sha);
+   return d.version===s.draft_version&&d.summary===s.draft_summary?"ready":"candidate_mismatch";
+  })(),
+  (async()=>{
+   await archiveReader()({job_id:"b97e2009-b1ab-4cf9-a0ee-8577b1e59fe1",controller:"11ab74d052a4c5b73212a98c400342c8e7d3a5a3",
+    run_id:"49039877332",attempt:1,candidate:s.draft_sha,blob:s.public_data_blob_sha},s.draft_version,
+    {id:16644617933,digest:"sha256:d33d7b2ed2927351bfc56e3f64774ad1392a39c46e71c5c5dfac99e05fab9b0a"});
+   return "verified";
+  })(),
+  (async()=>{
+   const logs=createDataRefreshReadAdapter({token:dispatchToken,sourcePins,logHosts:allowedHosts("BEAGU_RELEASE_LOG_DOWNLOAD_HOSTS"),fetcher:fetch});
+   return await logs.checkDownload()?"verified":"empty";
+  })()
+ ]);
+ const [controller,candidate,archive,log]=result.map(r=>r.status==="fulfilled"?r.value:"unverified");
+ console.info("BEAGU_RELEASE_INSTALL_V1 "+JSON.stringify({head,controller,candidate,archive,log}));
+}
+
+// A fixed vocabulary keeps credentials, redirects and raw provider errors out of logs.
+function blocked(stage:string,e:unknown){
+ const known=new Set(["provider_run_mismatch","deployment_listing_unverified","pages_read_denied","deployments_read_denied",
+  "contents_read_denied","public_read_failed","normal_dispatch_not_exact","normal_claim_unavailable","publish_provider_not_fresh",
+  "publish_environment_not_owned","normal_publish_unavailable","archive_evidence_unverified","artifact_identity_unverified",
+  "artifact_listing_unverified","publisher_not_success","publisher_step_not_success","provider_not_complete","deployment_run_mismatch",
+  "normal_ack_unavailable","postflight_public_blob_mismatch","public_bytes_mismatch","normal_failure_unavailable","github_read_failed"]);
+ console.info("BEAGU_RELEASE_HOLD_V1 "+stage+" "+(e instanceof Error&&known.has(e.message)?e.message:"unverified"));
+}
 async function workerAction(input:Record<string,unknown>,origin:string,signed:Record<string,unknown>):Promise<Response>{
  const action=String(input.action||"");
  if(action==="worker_review_successor"){
@@ -277,7 +319,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
     if(e||!data||data.error)throw Error("normal_failure_unavailable");return data;
    }});
    return respond(await reconcile(signed),200,origin);
-  }catch{return error("normal_failure_requires_reconciliation",409,origin);}
+  }catch(e){blocked("failure",e);return error("normal_failure_requires_reconciliation",409,origin);}
  }
  if(action==="worker_normal_postflight"){
   try{
@@ -287,7 +329,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
     if(e||!data||data.error)throw Error("normal_ack_unavailable");return data;
    }});
    return respond(await verify(signed),200,origin);
-  }catch{return error("normal_postflight_unverified",409,origin);}
+  }catch(e){blocked("postflight",e);return error("normal_postflight_unverified",409,origin);}
  }
  if(action==="worker_normal_publish"){
   try{
@@ -296,7 +338,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
     if(e||!data||data.error)throw Error("normal_publish_unavailable");return data;
    }});
    return respond(await permit(signed),200,origin);
-  }catch{return error("normal_publish_unverified",409,origin);}
+  }catch(e){blocked("publish",e);return error("normal_publish_unverified",409,origin);}
  }
  if(action==="worker_normal_preflight"){
   try{
@@ -314,6 +356,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
       if(e||!data||data.error)throw Error("refresh_claim_unavailable");return data;
      }
     });
+    if(signed.event_name==="push"&&decision.has_job===false)await installationReads(signed.sha);
     return respond(decision,200,origin);
    }
    const preflight=createNormalPreflight({readState:state,readActiveJob:activeJob,token:dispatchToken,fetcher:fetch,claim:async(args:Record<string,unknown>)=>{
@@ -321,7 +364,7 @@ async function workerAction(input:Record<string,unknown>,origin:string,signed:Re
     if(e||!data||data.error)throw Error("normal_claim_unavailable");return data;
    }});
    return respond(await preflight(signed),200,origin);
-  }catch{return error("normal_preflight_unverified",409,origin);}
+  }catch(e){blocked("preflight",e);return error("normal_preflight_unverified",409,origin);}
  }
  // The v18 worker has no authority after cutover, even for a previously
  // failed repair. Do not auto-create a bootstrap on a populated installation.
