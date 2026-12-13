@@ -215,7 +215,8 @@ function remember(){
  if(!host.hidden&&!legacyMode&&cursor>0){const p={scope,count:Math.min(cursor,250),y:Math.max(0,Math.round(root.scrollY||0))};try{root.sessionStorage.setItem(positionKey,JSON.stringify(p));}catch{}return p;}return null;
 }
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
-function resetDetailState(id){if(knownRoute!==id){knownRoute=id;schoolPage=0;selected=null;detailTab='schools';}}
+let recentEntry=null;
+function resetDetailState(id){if(knownRoute!==id){knownRoute=id;recentEntry=null;schoolPage=0;selected=null;detailTab='schools';}}
 function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();renderSuggestions();}}
 function goBack(){if(new URLSearchParams(root.location.search).get('from')==='unified'){root.location.assign('index.html');return;}routeTo(null,true);restore=getPosition();legacyMode=false;if(input)showBrowse();else queue();}
 function selectRegion(r){
@@ -481,6 +482,8 @@ function renderDetail(r){
  const back=btn('region-feed-return','‹ 학교·지역찾기로 돌아가기',goBack),basic=card(r,false),schools=section('소속 학교',0);
  schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
+ // Same-route refresh and cross-tab deletion must not create a new visit.
+ if(recentEntry!==r.id){recentEntry=r.id;root.BeaguRecentViews?.record('region',r.id);}
  recordRegionDetail(r);
  renderDetailContent(r,schools);
 }

@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // DEV-0804: reverse only the six exact reviewed home history deltas. Preserve every other historical assertion.
+ if(h.includes('id="beaguRecentViews"'))for(const [next,prior] of [["<section id=\"beaguRecentViews\" class=\"recent-views\" data-mode=\"home\" hidden aria-labelledby=\"recentTitle\"><header><h2 id=\"recentTitle\">최근 본 학교</h2><a href=\"recent-schools.html\">기록 전체 보기</a></header><p data-recent-status role=\"status\"></p><div data-recent-list aria-label=\"최근 본 학교·지역\"></div></section>\n",""],["<a href=\"recent-schools.html\">최근 본 학교 기록 관리</a>",""],["<link rel=\"stylesheet\" href=\"styles/beagu-recent-views-v1.css?v=20261213-r2\">\n",""],["<script src=\"js/beagu-recent-views-v1.js?v=20261213-r2\"></script>\n",""],["<script defer src=\"js/beagu-recent-views-ui-v1.js?v=20261213-r2\"></script>\n",""],["js/region-personal-feed-v1.js?v=20261213-recent2","js/region-personal-feed-v1.js?v=20261212-dev0760-r1"]]){assert.equal(h.split(next).length,2,'exact recent views home delta');h=h.replace(next,()=>prior);}
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  if(h.includes('20261212-dev0760-r1'))for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261210-dev0694-merged1'],['js/region-personal-feed-v1.js','20261211-dev0721-r1']]){const key=asset+'?v=20261212-dev0760-r1';assert.equal(h.split(key).length,2,'exact region engagement cache delta');h=h.replace(key,asset+'?v='+prior);}
