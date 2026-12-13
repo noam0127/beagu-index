@@ -29,7 +29,7 @@ def setup(browser,width,height,days,*,frontend=HOST,api=None):
     if api is None:
         page.add_init_script('Date.now=()=>Date.parse('+json.dumps(stamp)+')+'+str(days*86400000+1)+';')
     page.goto(frontend+PREFIX+'index.html')
-    expect(page.locator('#existingNav a')).to_have_count(17)
+    expect(page.locator('#existingNav a')).to_have_count(20)
     return page,errors,blocked
 def submit(p,q):
     p.locator('#question').fill(q);p.locator('#send').click()
@@ -183,6 +183,14 @@ with sync_playwright() as w:
     assert fits(p,'#chatComposer') and fits(p,'.tabs')
     assert p.locator('#question').evaluate('e=>getComputedStyle(e).fontSize')=='16px'
     assert p.locator('#clearChat').bounding_box()['height']>=44
+    # Published v2.00.16 scope handoffs: check DOM without navigating to production.
+    for q,scope in [('지역 명예의 전당 보여줘','province'),('교육지원청 명예의 전당','office'),('대한민국 명예의 전당','national')]:
+        href='https://baeguindex.com/region-honor-hall.html?scope='+scope
+        expect(p.locator('#existingNav a[href="'+href+'"]')).to_have_count(1)
+        submit(p,q)
+        expect(p.locator('#conversation a[href="'+href+'"]')).to_be_visible()
+    p.locator('#clearChat').click()
+    expect(p.locator('#conversation .message')).to_have_count(0)
     submit(p,'강원 유천초 찾아줘')
     expect(p.locator('#conversation')).to_contain_text('유천초등학교')
     expect(p.locator('#conversation')).to_contain_text('출처:')
@@ -237,6 +245,8 @@ with sync_playwright() as w:
     assert options==[{'value':'0','disabled':False},{'value':'1','disabled':True},{'value':'2','disabled':True}], options
     p.locator('#interestSettings').click()
     expect(p.locator('#browse')).to_be_visible()
+    for scope in ['province','office','national']:
+        expect(p.locator('#feed a[href="https://baeguindex.com/region-honor-hall.html?scope='+scope+'"]')).to_have_count(1)
     assert p.locator('#accountHistory').is_hidden() and p.locator('#accountPreferences').is_hidden()
     assert p.locator('#topics button:enabled').count()==0
     p.locator('#interestConsent').check()
