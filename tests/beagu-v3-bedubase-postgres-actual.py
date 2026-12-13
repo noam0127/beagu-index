@@ -9,6 +9,10 @@ import psycopg
 # Fixed loopback, dedicated synthetic CI database; never accept a DSN from env.
 DSN = "host=127.0.0.1 port=55432 dbname=bedubase_test user=postgres password=synthetic-ci-only connect_timeout=5"
 SCHEMA = Path("docs/bedubase-approved-head-candidate.sql").read_text()
+# Execute exactly the candidate's catalog query, not a parallel imitation.
+AUDIT = Path("preview/beagu-v3/bedubase-connection.mjs").read_text().split("CONNECTION_AUDIT_SQL=`", 1)[1].split("`;", 1)[0]
+def audit(conn):
+    return conn.execute(AUDIT).fetchone()
 CAS = """UPDATE bedubase_private.approved_head
 SET revision = %s::bigint, digest = %s::text, approved_export = %s::jsonb
 WHERE slot = 1 AND revision = %s::bigint AND digest = %s::text
@@ -64,7 +68,8 @@ with connect() as admin, ExitStack() as stack:
         ON m.member=r.oid WHERE r.rolname IN ('bd_reader','bd_writer','bd_denied','bd_watch')""").fetchone() == (0,),
         "runtime logins have no role memberships")
     admin.execute("GRANT USAGE ON SCHEMA bedubase_private TO bd_reader,bd_writer,bd_watch")
-    admin.execute("GRANT SELECT ON bedubase_private.approved_head TO bd_reader,bd_writer")
+    admin.execute("GRANT SELECT ON bedubase_private.approved_head TO bd_writer")
+    admin.execute("GRANT SELECT (slot,revision,digest,checked_at,approved_export) ON bedubase_private.approved_head TO bd_reader")
     admin.execute("GRANT SELECT (slot,revision,digest,checked_at) ON bedubase_private.approved_head TO bd_watch")
     admin.execute("GRANT UPDATE (revision,digest,approved_export) ON bedubase_private.approved_head TO bd_writer")
     admin.execute("CREATE POLICY test_read ON bedubase_private.approved_head FOR SELECT TO bd_reader,bd_writer,bd_watch USING (slot=1)")
@@ -75,6 +80,12 @@ with connect() as admin, ExitStack() as stack:
     for target in ("postgres", "bd_reader", "bd_writer"):
         check(denied(listener, f"SET ROLE {target}", psycopg.errors.InsufficientPrivilege), "watcher cannot assume " + target)
     check(denied(listener, "SET SESSION AUTHORIZATION bd_writer", psycopg.errors.InsufficientPrivilege), "watcher cannot change session identity")
+    watcher_audit = audit(listener)
+    check(watcher_audit[:3] == ("bd_watch","bd_watch","bedubase_test") and watcher_audit[3]>0 and watcher_audit[4:] == (True,False), "candidate audit accepts independently authenticated metadata-only watcher")
+    admin.execute("GRANT SELECT (approved_export) ON bedubase_private.approved_head TO bd_watch")
+    check(audit(listener)[5] is True, "candidate audit exposes accidental watcher export permission")
+    admin.execute("REVOKE SELECT (approved_export) ON bedubase_private.approved_head FROM bd_watch")
+    check(audit(listener)[4:] == (True,False), "candidate audit sees watcher permission restoration")
     listener.execute("LISTEN bedubase_approval_changed")
     check(listener.execute("SELECT revision,digest,checked_at FROM bedubase_private.approved_head WHERE slot=1").fetchone() == (1,"a"*64,"1797048000000"), "watcher can read metadata and listen")
     for statement in (
@@ -91,10 +102,21 @@ with connect() as admin, ExitStack() as stack:
     with connect("bd_reader") as reader:
         check(reader.execute("SELECT session_user,current_user").fetchone() == ("bd_reader","bd_reader"), "reader independently authenticated")
         check(reader.execute("SELECT approved_export FROM bedubase_private.approved_head").fetchone()[0]["revision"] == 1, "reader can read approved projection")
+        reader_audit = audit(reader)
+        check(reader_audit[:3] == ("bd_reader","bd_reader","bedubase_test") and reader_audit[3]!=watcher_audit[3] and reader_audit[4:] == (True,True), "candidate audit accepts separate column-scoped reader")
+        admin.execute("GRANT SELECT ON bedubase_private.approved_head TO bd_reader")
+        check(audit(reader)[4] is False, "candidate audit detects table-wide SELECT drift")
+        admin.execute("REVOKE SELECT ON bedubase_private.approved_head FROM bd_reader")
+        admin.execute("GRANT SELECT (slot,revision,digest,checked_at,approved_export) ON bedubase_private.approved_head TO bd_reader")
+        admin.execute("GRANT UPDATE (revision) ON bedubase_private.approved_head TO bd_reader")
+        check(audit(reader)[4] is False, "candidate audit detects column UPDATE drift")
+        admin.execute("REVOKE UPDATE (revision) ON bedubase_private.approved_head FROM bd_reader")
+        check(audit(reader)[4:] == (True,True), "candidate audit sees reader permission restoration")
         check(denied(reader, "SET ROLE bd_writer", psycopg.errors.InsufficientPrivilege), "reader cannot assume publisher")
         check(reader.execute("SELECT revision FROM bedubase_private.approved_head").fetchone() == (1,), "reader can read")
         check(denied(reader, "UPDATE bedubase_private.approved_head SET revision=2", psycopg.errors.InsufficientPrivilege), "reader cannot update")
     with connect("bd_denied") as outsider:
+        check(audit(outsider)[4:] == (False,False), "candidate audit rejects outsider")
         check(denied(outsider, "SET ROLE bd_watch", psycopg.errors.InsufficientPrivilege), "outsider cannot assume watcher")
         check(denied(outsider, "SET ROLE bd_reader", psycopg.errors.InsufficientPrivilege), "outsider cannot assume reader")
         check(denied(outsider, "SELECT * FROM bedubase_private.approved_head", psycopg.errors.InsufficientPrivilege), "unprivileged role denied")
@@ -117,6 +139,7 @@ with connect() as admin, ExitStack() as stack:
     with connect("bd_writer") as writer:
         check(writer.execute("SELECT session_user,current_user").fetchone() == ("bd_writer","bd_writer"), "publisher independently authenticated")
         check(denied(writer, "SET ROLE postgres", psycopg.errors.InsufficientPrivilege), "publisher cannot assume owner")
+        check(audit(writer)[4] is False, "candidate audit rejects writer as reader")
         check(writer.execute(CAS,params(2,"d"*64,1,"a"*64)).fetchall()==[], "stale writer denied")
         check(writer.execute(CAS,params(4,"d"*64,2,winner[1])).fetchall()==[], "skipped revision denied")
         with writer.transaction():
