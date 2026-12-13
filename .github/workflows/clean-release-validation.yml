@@ -49,6 +49,7 @@ jobs:
           node tests/beagu-notice-pages-v1.mjs
           node tests/title-activity-server-v1.mjs
           node tests/title-activity-sync-client-v1.mjs
+          node tests/title-activity-member-v1.mjs
           node tests/personal-discovery-v1.cjs
           node tests/personal-discovery-ui-v1.cjs
           node tests/personal-discovery-pattern-v1.mjs
@@ -96,6 +97,7 @@ jobs:
           node tests/control-tower-browser.cjs
           node tests/admin-2026-compact-browser.cjs
           node tests/admin-release-draft-browser.cjs
+          node tests/title-activity-member-browser.mjs
       - name: Verify Together actual Chromium downloads and search regression
         run: |
           set -euo pipefail

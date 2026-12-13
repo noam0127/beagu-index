@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium} from 'playwright';
+const prefix='docs/title-activity-preview/';
+const b=await chromium.launch({headless:true,...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
+try{
+ const page=await b.newPage({viewport:{width:390,height:844}});
+ const allowed=new Map([['/member-fixture.html','text/html'],['/member-activity.css','text/css'],['/member-activity.mjs','text/javascript'],['/sync-client.mjs','text/javascript']]);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://title-fixture.invalid'||!allowed.has(u.pathname))return r.abort();return r.fulfill({contentType:allowed.get(u.pathname),body:fs.readFileSync(prefix+u.pathname.slice(1),'utf8')});});
+ await page.goto('https://title-fixture.invalid/member-fixture.html');
+ await page.evaluate(async()=>{
+  const {bindTitleActivityMember}=await import('/member-activity.mjs');
+  const root=document.getElementById('beaguTitleActivityMember');
+  let active=false,session={credential:'a'.repeat(64),generation:1,verified:true,privacyBoundaryVerified:true},allowWithdraw=true;
+  const calls=[];window.fixtureCalls=calls;window.fixtureSession=v=>{session=v;};window.allowWithdrawal=v=>{allowWithdraw=v;};
+  const state=()=>active?{active:true,epoch:'12345678-1234-4234-8234-123456789abc',policy:'title-sync-v1',season:2026,lifetime:{school:15,office:2,province:1,national:1},current:{school:5,office:1,province:1,national:1},visitDays:7,streak:3}:{active:false,epoch:'12345678-1234-4234-8234-123456789abc',policy:'title-sync-v1'};
+  const config={root,enabled:true,readSession:()=>session,transport:async(_,body)=>{calls.push(body);if(body.action==='consent')active=body.active;return {status:200,body:state()};},eventTarget:window,doc:document,confirmWithdrawal:()=>allowWithdraw};
+  window.disabledBind=bindTitleActivityMember(config);
+  root.dataset.titleActivityEnabled='true';
+  window.memberBinding=bindTitleActivityMember(config);
+ });
+ const root=page.locator('#beaguTitleActivityMember');
+ await root.getByText('서버에 활동 기록을 저장하지 않는 상태입니다.').waitFor();
+ assert.equal(await page.evaluate(()=>window.disabledBind),null);
+ assert.deepEqual(await page.evaluate(()=>fixtureCalls.map(x=>x.action)),['state']);
+ assert.ok(await root.getByRole('button',{name:'활동 기록 저장 시작'}).isDisabled());
+ await root.getByRole('checkbox').check();
+ await root.getByRole('button',{name:'활동 기록 저장 시작'}).click();
+ await root.getByText('서버 저장에 동의한 상태입니다.').waitFor();
+ assert.equal(await root.locator('.title-member-metric').count(),4);
+ assert.equal(await root.locator('.title-member-metric strong').first().textContent(),'15');
+ for(const width of [390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));for(const button of await root.getByRole('button').all())assert.ok((await button.boundingBox()).height>=44);}
+ assert.equal(await root.getAttribute('data-html2canvas-ignore'),'true');
+ assert.equal(await page.locator('#certificate').locator('#beaguTitleActivityMember').count(),0);
+ assert.doesNotMatch(await root.innerText(),/12345678|aaaaaaaaaaaaaaaa/);
+ await page.evaluate(()=>allowWithdrawal(false));
+ await root.getByRole('button',{name:'저장 동의 철회 및 서버 기록 삭제'}).click();
+ assert.equal(await root.locator('.title-member-metric').count(),4);
+ await page.evaluate(()=>allowWithdrawal(true));
+ await root.getByRole('button',{name:'저장 동의 철회 및 서버 기록 삭제'}).click();
+ await root.getByText('서버에 활동 기록을 저장하지 않는 상태입니다.').waitFor();
+ assert.equal(await root.locator('.title-member-metric').count(),0);
+ assert.equal(await root.getByRole('button',{name:'활동 기록 저장 시작'}).isDisabled(),true);
+ await page.evaluate(()=>{fixtureSession(null);dispatchEvent(new Event('beagu:participation-logged-out'));});
+ assert.equal(await root.isHidden(),true);assert.equal(await root.innerText(),'');
+ await page.evaluate(()=>{fixtureSession({credential:'b'.repeat(64),generation:2,verified:true,privacyBoundaryVerified:false});dispatchEvent(new Event('beagu:challenge-access-granted'));});
+ assert.equal(await root.isHidden(),true);
+ assert.deepEqual(await page.evaluate(()=>fixtureCalls.map(x=>x.action)),['state','consent','consent']);
+ await page.evaluate(()=>memberBinding.dispose());
+ assert.equal(await root.isHidden(),true);
+ console.log('PASS title member browser: actual Chromium DOM at 390/1280, consent, revoke, private certificate boundary, disabled and identity guards');
+}finally{await b.close();}

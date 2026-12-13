@@ -11,3 +11,8 @@ Refs #792 #757 #501. R1/R2 UI의 먼저 배포할 범위를 막지 않도록 별
 - R3 exact b0394e65: 실제 Node HMAC 포함 39단언 및 격리 PostgreSQL consent/ACL/원자성/중복/철회 검사 통과(Clean 내부 6/6). 전체는 3/6: AI/Browser의 승인된 서버 파일 제한 및 최종 stale baseline으로 차단. 미승인 서버 모듈을 deployable supabase/functions 밖의 export-ignore docs/title-activity-preview로 이동. 보안 검사·허용 목록·운영 릴리스 메타 수정 없음. 향후 승인된 설치 후보에만 명시적으로 이식.
 - 새 동기화 조정기는 실제 네트워크 URL/인증 공급자/운영 UI와 연결하지 않는다. 기본 비활성, 메모리 내 현재 인증 세대와 서버 동의 epoch만으로 상태/동의/기록 호출. 두 기기 합성 모의 동일 주체 집계, 인증 교체·로그아웃·오류·비정상 응답·동의 철회 후 늦은 응답 차단. 철회는 진행 중 동기화보다 우선하며 서버 DB lock/epoch로 직렬화. 자동 과거기록 이관·오프라인 재전송·포인트 지급 없음. 사용자가 다시 상태 확인한 이후에만 기록 허용.
 - 실제 개인정보 검토와 별개 인증 provider, 사용자 동의 UI, 운영 HTTP rate limit·로그/백업·보존 정책 검증 후 별도 승인. 기기간 실환경 검증 아님. 기존 #792 독립 UI 유지.
+
+## R5 — 회원증 활동 기록/동의 UI (2026-12-13)
+- R4 exact 13532d07: 공식 5/6 success, Clean 내부6/6, 실제 Node HMAC39+동기화47 및 격리 PostgreSQL 통과 확인. 최종 게이트만 live b73cf32 vs 상속 baseline 118d4b4로 차단. 정식 릴리스 메타 및 게이트는 중앙 담당만 갱신.
+- 신규 export-ignore docs 모듈: 회원증 안 ‘나의 탐험 기록’(학교/지원청/교육청/대한민국 누적·시즌, 방문·연속 방문), 기본 체크 해제의 별도 명시 동의, 철회 확인·서버 삭제 응답, 재확인, 오류/인증세대/로그아웃/숨김 시 이전 값 제거. 인증서 바깥 mount만 허용, 캡처 제외 속성. #784 실제 회원증의 #challengeProtected / #togetherIdentityDetails / #certificate 구조를 참고하되 운영 challenge.html 또는 #784 직접 수정하지 않음.
+- enabled=false + mount data-title-activity-enabled=false 기본, 검증된 별도 privacyBoundaryVerified 인증 provider 및 transport 없으면 호출0. 동의 전 서버 쓰기/과거 이력 자동 전송/칭호·포인트 지급 없음. 실제 회원증 통합 전 목적·보존 기간·삭제/로그/백업 정책 검토와 서버 인증 연결 필수. 설문 응답과 개인 기록 연계 금지. 합성 fixture만 테스트, 실제 사이트 미연결.
