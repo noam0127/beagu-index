@@ -319,7 +319,8 @@ try{
  host=await createVerifiedBedubaseHost({
   searchClient:new Primary('search'),notificationClient:new Primary('watch'),
   searchRole:'bd_reader',watchRole:'bd_watch',database:'bedubase_test',origins:[origin],
-  clock:()=>now,connectionDeadlineMs:2000,probeDeadlineMs:2000,
+  // Guard probes have a hard 1000 ms contract; connection deadline is separate.
+  clock:()=>now,connectionDeadlineMs:2000,probeDeadlineMs:1000,
   checkSession:async()=>({access_level:1,expires_at:new Date(now+120000).toISOString(),identity_visitor_id:'synthetic',identity_campaign:null}),
   digestToken:async()=> 'b'.repeat(64),readPublic:async()=>{throw Error('unexpected')},
   readReferences:async()=>{throw Error('unexpected')},reserveQuota:async()=>true,reserveWatch:async()=>true,
@@ -372,6 +373,14 @@ with connect() as admin, connect("bd_reader") as search, connect("bd_watch") as 
     digest = hashlib.sha256(json.dumps([row],separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
     exported = json.dumps(dict(revision=previous+1,checkedAt=1797048000000,rows=[row]))
     assert len(writer.execute(CAS,(previous+1,digest,exported,previous,old_digest,previous+1)).fetchall())==1
+    # Verify startup prerequisites independently before invoking the checked host.
+    # Emit only synthetic test labels, never session data or projection contents.
+    search_audit, watch_audit = audit(search), audit(watcher)
+    assert search_audit[:3] == ("bd_reader", "bd_reader", "bedubase_test")
+    assert watch_audit[:3] == ("bd_watch", "bd_watch", "bedubase_test")
+    assert search_audit[3] != watch_audit[3]
+    assert search_audit[4:] == (True, True) and watch_audit[4:] == (True, False)
+    print("PASS checked HTTP startup: independent reader and metadata-only watcher", flush=True)
     armed = False
     drifted = False
     child = subprocess.Popen(["node","--input-type=module","-e",NODE_CHECKED_HTTP],
