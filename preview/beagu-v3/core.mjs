@@ -40,6 +40,11 @@ export const routes=Object.freeze({
   },
   "stats": {"title":"참여통계","href":"../../survey.html"},
   "honor": {"title":"명예의 전당","href":"../../honor-hall.html"},
+  // v2.00.16 released these pages after the independent preview base.
+  // Fixed live handoffs; no school selection, credential or query is forwarded.
+  "honorProvince": {"title":"지역 명예의 전당 (운영 화면)","href":"https://baeguindex.com/region-honor-hall.html?scope=province"},
+  "honorOffice": {"title":"교육지원청 명예의 전당 (운영 화면)","href":"https://baeguindex.com/region-honor-hall.html?scope=office"},
+  "honorNational": {"title":"대한민국 명예의 전당 (운영 화면)","href":"https://baeguindex.com/region-honor-hall.html?scope=national"},
   "mbti": {"title":"학교 MBTI","href":"../../school-mbti.html"},
   "about": {"title":"배구지수 안내","href":"../../about.html"},
   "ai": {"title":"AI 활용 안내","href":"../../ai-guide.html"},
@@ -53,12 +58,15 @@ export const routes=Object.freeze({
 // Fixed public entry points from v2.00.01 desktop and mobile menus.
 export const navigationGroups=Object.freeze([
  Object.freeze({title:"탐색",keys:Object.freeze(["home","region","compare","stats"])}),
- Object.freeze({title:"함께하기",keys:Object.freeze(["honor","mbti","games","challenge","survey","community"])}),
+ Object.freeze({title:"함께하기",keys:Object.freeze(["honor","honorProvince","honorOffice","honorNational","mbti","games","challenge","survey","community"])}),
  Object.freeze({title:"자료와 안내",keys:Object.freeze(["reports","research","guide","levels","about","ai","policy"])})
 ]);
 const extraRoutes=Object.freeze([
  [/^참여\s*통계$/u,"stats","기존 참여통계 화면에서 조사 현황과 공개 연구를 확인할 수 있어요."],
- [/^명예의\s*전당$/u,"honor","명예의 전당에서 현재 권한으로 열람 가능한 기록을 확인하세요."],
+ [/^(?:학교\s*)?명예의\s*전당$/u,"honor","명예의 전당에서 현재 권한으로 열람 가능한 기록을 확인하세요."],
+ [/^(?:지역|시도|시·도)\s*명예의\s*전당$/u,"honorProvince","기존 운영 화면에서 지역별 명예의 전당을 확인하세요."],
+ [/^교육\s*지원청\s*명예의\s*전당$/u,"honorOffice","기존 운영 화면에서 교육지원청별 명예의 전당을 확인하세요."],
+ [/^(?:대한민국|전국)\s*명예의\s*전당$/u,"honorNational","기존 운영 화면에서 대한민국 명예의 전당을 확인하세요."],
  [/^학교\s*mbti$/iu,"mbti","학교 MBTI 유형을 둘러보세요. 개인 성격이나 학교 추천을 추정하지 않아요."],
  [/^(?:배구지수\s*)?공개\s*정책$/u,"policy","기존 공개 정책에서 자료 공개 기준을 확인하세요."],
  [/^ai\s*활용(?:\s*안내)?$/iu,"ai","기존 AI 활용 및 자료 해석 안내를 열어 보세요."],
@@ -128,6 +136,9 @@ export function pickFeed(selected){
  {id:"levels",topic:"guide",title:"레벨 안내",note:"인증과 열람 권한"},
  {"id":"stats","topic":"culture","title":"참여통계","note":"공개 조사 현황"},
  {"id":"honor","topic":"game","title":"명예의 전당","note":"기존 권한에 따른 기록 열람"},
+ {"id":"honorProvince","topic":"game","title":"지역 명예의 전당","note":"운영 화면 · 시도별 기록"},
+ {"id":"honorOffice","topic":"game","title":"교육지원청 명예의 전당","note":"운영 화면 · 교육지원청별 기록"},
+ {"id":"honorNational","topic":"game","title":"대한민국 명예의 전당","note":"운영 화면 · 전국 기록"},
  {"id":"mbti","topic":"school","title":"학교 MBTI","note":"학교문화 유형 둘러보기"},
  {"id":"about","topic":"guide","title":"배구지수 안내","note":"서비스의 취지"},
  {"id":"ai","topic":"guide","title":"AI 활용 안내","note":"기존 자료 해석·AI 이용 안내"},
@@ -151,7 +162,7 @@ export function interestTopic(intent){
   case "home":case "region":case "mbti":return "school";
   case "compare":return "compare";
   case "reports":case "research":case "stats":return "culture";
-  case "games":case "challenge":case "honor":return "game";
+  case "games":case "challenge":case "honor":case "honorProvince":case "honorOffice":case "honorNational":return "game";
   case "guide":case "levels":case "survey":case "about":case "ai":case "policy":case "community":return "guide";
   default:return null;
  }
