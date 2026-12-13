@@ -26,24 +26,24 @@ export function validateBedubaseReply(req,reply,now=Date.now()){
  if(q.metric!=='reference'&&new Set(r.items.map(v=>JSON.stringify([v.basisOn,v.value,v.unit,v.sampleSize]))).size>1)return fail('unavailable');
  return {ok:true,items:copy(r.items)};
 }
-// A short display lease, one bounded recheck, then explicit user action. This is not push revocation.
-// Clear before recheck; changed/withdrawn/unavailable evidence cannot be silently replaced.
-export function createBedubaseController({request=null,watch=null,isCurrent=()=>false,onChange=()=>{},clock=Date.now,schedule=setTimeout,unschedule=clearTimeout,leaseMs=10000,deadlineMs=7000}={}){
- if(request!==null&&typeof request!=='function'||watch!==null&&typeof watch!=='function'||![isCurrent,onChange,clock,schedule,unschedule].every(f=>typeof f==='function')||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>15000||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000)throw Error('invalid Bedubase panel configuration');
- let grant=null,active=null,watcher=null,timer=null,items=[],phase='idle',issue=null,until=0;
+// Only a planned local display-lease expiry may renew a watch, within a finite budget.
+// Clear before reconnect; a signal, error or changed projection always needs explicit user action.
+export function createBedubaseController({request=null,watch=null,isCurrent=()=>false,onChange=()=>{},clock=Date.now,schedule=setTimeout,unschedule=clearTimeout,leaseMs=10000,deadlineMs=7000,maxRenewals=1}={}){
+ if(request!==null&&typeof request!=='function'||watch!==null&&typeof watch!=='function'||![isCurrent,onChange,clock,schedule,unschedule].every(f=>typeof f==='function')||!Number.isSafeInteger(leaseMs)||leaseMs<1||leaseMs>15000||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000||!Number.isSafeInteger(maxRenewals)||maxRenewals<0||maxRenewals>3)throw Error('invalid Bedubase panel configuration');
+ let grant=null,active=null,watcher=null,timer=null,items=[],phase='idle',issue=null,until=0,generation=0;
  const live=()=>{try{return !!grant&&grant.expiresAt>clock()&&isCurrent(grant.lease)===true}catch{return false}};
  const snapshot=()=>({connected:!!request,maxLevel:live()?grant.level:0,phase,issue,items:until>clock()&&(!grant||live())?copy(items):[]});
  const emit=()=>onChange(snapshot());
- function stop(){if(timer!==null)unschedule(timer);timer=null;const old=active;active=null;old?.abort();const previous=watcher;watcher=null;previous?.abort();items=[];until=0}
+ function stop(){generation++;if(timer!==null)unschedule(timer);timer=null;const old=active;active=null;old?.abort();const previous=watcher;watcher=null;previous?.abort();items=[];until=0}
  function reset(){stop();phase='idle';issue=null;emit()}
  function detach(){grant=null;reset()}
  // A content-free hint clears both visible evidence and in-flight responses.
  // It never refreshes or grants access; the next lookup is explicit.
  function invalidate(){stop();phase='error';issue='reference_changed';emit()}
  function attach(g){detach();if(!request||!exact(g,['level','expiresAt','lease'])||![1,2].includes(g.level)||!Number.isSafeInteger(g.expiresAt)||!g.lease||typeof g.lease!=='object'||!Object.isFrozen(g.lease))return false;grant={...g};if(!live()){detach();return false}emit();return true}
- async function query(req,previous=null){
-  if(!request||req.mode>0&&!live()){detach();return false}
-  stop();const g=grant,t=new AbortController();active=t;phase='loading';issue=null;emit();
+ async function query(req,previous=null,remaining=maxRenewals){
+  if(!request||req.mode>0&&(!live()||req.mode>grant.level)){detach();return false}
+  stop();const epoch=generation,g=grant,t=new AbortController();active=t;phase='loading';issue=null;emit();
   const current=()=>active===t&&!t.signal.aborted&&grant===g&&(!g||live());
   try{
    if(watch){
@@ -61,7 +61,13 @@ export function createBedubaseController({request=null,watch=null,isCurrent=()=>
    if(!result.items.length){phase='error';issue='source_unavailable';return false}
    items=result.items;phase='ready';until=Math.min(clock()+leaseMs,g?.expiresAt??Infinity);
    const fingerprint=JSON.stringify(items);
-   timer=schedule(()=>{if(active!==null)return;if(clock()<until)return reset();if(previous===null&&(!g||live())&&grant===g){void query(req,fingerprint)}else{reset();phase='error';issue='reference_changed';emit()}},Math.max(0,until-clock()));
+   timer=schedule(()=>{
+    // A queued callback from a stopped watch cannot affect a newer query.
+    if(generation!==epoch||active!==null||phase!=='ready')return;
+    if(clock()<until)return reset();
+    if(remaining>0&&(!g||live())&&grant===g){void query(req,fingerprint,remaining-1)}
+    else{stop();phase='error';issue='reference_changed';emit()}
+   },Math.max(0,until-clock()));
    return true;
   }catch(e){if(current()){phase='error';issue=e?.message==='timeout'?'timeout':'unavailable'}else if(active===t)detach();return false}
   finally{if(active===t){active=null;if(phase!=='ready'){const w=watcher;watcher=null;w?.abort()}emit()}}
@@ -81,7 +87,7 @@ export function createBedubasePanel({root,request=null,watch=null,isCurrent,doc=
   for(const o of metric.options)o.disabled=!bedubaseCommand(Number(mode.value),room.value,Number(year.value),o.value);
   if(metric.selectedOptions[0]?.disabled)metric.value='reference';
   run.disabled=!s.connected||s.phase==='loading'||!bedubaseCommand(Number(mode.value),room.value,Number(year.value),metric.value);
-  status.textContent=!s.connected?'승인 자료 서버 미연결 · 조회 잠김':s.phase==='loading'?'현재 승인 상태 확인 중 · 이전 근거 숨김':s.phase==='ready'?'승인된 근거 · 잠시 후 다시 확인합니다.':s.issue==='reference_changed'?'표시 기간 만료 또는 승인 자료 변경 · 직접 다시 조회하세요.':s.phase==='error'?'승인 자료를 확인하지 못했어요. 수치를 추정하지 않습니다.':'분야·연도·자료를 선택하세요.';
+  status.textContent=!s.connected?'승인 자료 서버 미연결 · 조회 잠김':s.phase==='loading'?'현재 승인 상태 확인 중 · 이전 근거 숨김':s.phase==='ready'?'승인된 근거 · 제한된 횟수만 다시 확인합니다.':s.issue==='reference_changed'?'표시 기간 만료 또는 승인 자료 변경 · 직접 다시 조회하세요.':s.phase==='error'?'승인 자료를 확인하지 못했어요. 수치를 추정하지 않습니다.':'분야·연도·자료를 선택하세요.';
   results.replaceChildren();
   for(const v of s.items){
    const card=make('article','');card.className='intelligence-evidence';
@@ -91,7 +97,7 @@ export function createBedubasePanel({root,request=null,watch=null,isCurrent,doc=
  }
  // Direct controller remains available for isolated unit fixtures. The actual UI
  // must never query evidence without a verified watch adapter.
- const c=createBedubaseController({request:typeof watch==='function'?request:null,watch,isCurrent,onChange:render});
+ const c=createBedubaseController({request:typeof watch==='function'?request:null,watch,isCurrent,onChange:render,maxRenewals:3});
  for(const e of [mode,room,year,metric])e.onchange=()=>c.reset();
  run.onclick=()=>void c.run(Number(mode.value),room.value,Number(year.value),metric.value);
  render(c.snapshot());
