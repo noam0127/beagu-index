@@ -34,6 +34,7 @@ jobs:
           node --test tests/pages-general-dispatch.test.mjs
           node --test tests/pages-general-dispatch-diagnostic.test.mjs
           node --test tests/pages-general-failure-phase.test.mjs
+          node --test tests/pages-v20015-noop-evidence.test.mjs
           node --test tests/pages-data-refresh-preflight.test.cjs
           node --test tests/pages-data-refresh-incident-review.test.cjs
           node --test tests/pages-data-refresh-incident-live-reader.test.mjs

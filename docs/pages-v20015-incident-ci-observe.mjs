@@ -2,6 +2,7 @@
 // No approval creation, Pages POST, DB transition, wake, retry, or recovery endpoint.
 import {readFileSync} from 'node:fs';
 import {createReadAdapter} from './pages-general-read-adapter-candidate.mjs';
+import {observeKnownNoop} from './pages-v20015-noop-evidence-candidate.mjs';
 const repo='noam0127/beagu-index',controller='11ab74d052a4c5b73212a98c400342c8e7d3a5a3',run=49039877332,job=150843468187,releaseJob='b97e2009-b1ab-4cf9-a0ee-8577b1e59fe1';
 const old='b73cf32f0a9845dd62524a76e209c73d6e271578',candidate='7f16abf45bbfed06275f229aa79e28bc486fdc62',blob='d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3',artifact=16644617933;
 const digest='sha256:d33d7b2ed2927351bfc56e3f64774ad1392a39c46e71c5c5dfac99e05fab9b0a';
@@ -12,6 +13,7 @@ need(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='pull_
 const token=process.env.GITHUB_TOKEN;need(typeof token==='string'&&token.length>0,'existing_read_token_unavailable');
 const base='https://api.github.com/repos/'+repo,workflow='.github/workflows/beagu-release-controller.yml',controllerRun='https://github.com/'+repo+'/actions/runs/'+run;
 const requestPaths=new Set(['/git/ref/heads/main','/pages','/pages/deployments/'+controller,'/deployments?sha='+controller+'&environment=github-pages&per_page=100','/actions/runs/'+run,'/actions/runs/'+run+'/jobs?per_page=100','/actions/runs/'+run+'/artifacts?per_page=100','/contents/scripts/release-manager/pages-publish-verified.cjs?ref='+controller,'/contents/'+workflow+'?ref='+controller,'/contents/data/public-compare-school-directory-v1.json?ref='+controller]);
+for(const p of ['/actions/runs/49034510411','/actions/runs/49034510411/jobs?per_page=100','/actions/runs/49034510411/artifacts?per_page=100'])requestPaths.add(p);
 const reqs=[];
 async function fetcher(url,o){
  const u=new URL(url),h=new Headers(o?.headers);
@@ -61,9 +63,13 @@ async function sourceAndRun(){
  need(q.id===artifact&&q.name==='github-pages'&&q.expired===false&&q.size_in_bytes===2753750&&q.digest===digest&&r?.id===run&&r.head_sha===controller&&r.head_branch==='main'&&r.repository_id===1354330944&&r.head_repository_id===1354330944,'artifact_identity_mismatch');
  return {publisherBlob:p.sha,workflowBlob:w.sha,mainDirectoryBlob:d.sha,run,job,artifact,digest};
 }
+async function readKnownNoop(){
+ const [run,jobs,artifacts]=await Promise.all([gh('/actions/runs/49034510411'),gh('/actions/runs/49034510411/jobs?per_page=100'),gh('/actions/runs/49034510411/artifacts?per_page=100')]);
+ return observeKnownNoop({run,jobs,artifacts});
+}
 const adapter=createReadAdapter({token,fetcher});
 const results={releaseJob,old,candidate,blob,run,job,artifact,observedAt:new Date().toISOString()};
-const observed=await Promise.allSettled([adapter.readPublicTwice(true,true),(async()=>{const first=await provider(),last=await provider();return {reads:[first,last],stable:JSON.stringify(first)===JSON.stringify(last)};})(),sourceAndRun()]);
+const observed=await Promise.allSettled([adapter.readPublicTwice(true,true),(async()=>{const first=await provider(),last=await provider();return {reads:[first,last],stable:JSON.stringify(first)===JSON.stringify(last)};})(),sourceAndRun(),readKnownNoop()]);
 const safeReason=e=>e instanceof Error&&/^[a-z_]+$/.test(e.message)?e.message:'read_failed';
 if(observed[0].status==='fulfilled'){
  const a=observed[0].value;results.publicReads=a;
@@ -74,6 +80,8 @@ if(observed[1].status==='fulfilled'){
  results.uniqueTerminalFailure=results.provider.stable&&results.provider.reads.every(p=>p.uniqueTerminalFailure);
 }else results.providerError=safeReason(observed[1].reason);
 if(observed[2].status==='fulfilled')results.sourceAndRun=observed[2].value;else results.sourceError=safeReason(observed[2].reason);
+if(observed[3].status==='fulfilled')results.knownNoop=observed[3].value;else results.knownNoopError=safeReason(observed[3].reason);
+// This extra evidence does NOT change the strict unique-terminal-failure decision.
 results.outcome=results.oldPublicConfirmed&&results.uniqueTerminalFailure&&results.sourceAndRun?'old_public_bytes_and_failed_run_observed':'incomplete_evidence_hold';
 
 results.requests=reqs;
