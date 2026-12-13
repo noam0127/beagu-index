@@ -66,4 +66,32 @@ tries=0;const cancelled=new AbortController();const waiting=createBedubaseWatchC
 const wait=waiting(null,cancelled.signal,()=>invalid++,true);await tick();cancelled.abort();check(!await wait,'cancel during backoff');await new Promise(r=>setTimeout(r,250));check(tries===1,'no retry after cancellation');
 tries=0;const bounded=createBedubaseWatchClient({open:async()=>{tries++;return busy()},timeoutMs:3000});
 check(!await bounded(null,new AbortController().signal,()=>{},true)&&tries===4,'retry budget exhausted fails closed');
+// Rejection before obtaining a reader must cancel the upstream body even
+// for an adapter that ignores AbortSignal.
+for(const [label,status,headers,needMarker] of [
+ ['wrong media type',200,{'content-type':'application/json','cache-control':'no-store'},false],
+ ['missing no-store',200,{'content-type':'text/plain; charset=utf-8','cache-control':'private, x-no-store'},false],
+ ['missing continuity',200,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'},true],
+ ['unmarked overload',503,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'},false],
+ ['false capacity retry',503,{'x-beagu-watch-capacity':'1','cache-control':'x-no-store'},false]
+]){
+ let cancelledBody=0,notified=0,opened=0;
+ const rejected=createBedubaseWatchClient({open:async()=>{
+  opened++;
+  return new Response(new ReadableStream({cancel(){cancelledBody++}}),{status,headers});
+ }});
+ check(!await rejected(null,new AbortController().signal,()=>notified++,true,needMarker?()=>{}:null),label+' rejected');
+ await tick();check(cancelledBody===1&&notified===1&&opened===1,label+' cancels body exactly once without retry');
+}
+const slotDb=new Client(),slotGuard=createBedubaseInvalidation({client:slotDb});await slotGuard.start();
+const single=createBedubaseWatchTransport({guard:slotGuard,origins:[origin],authorize,reserve:async()=>true,maxConcurrent:1,leaseMs:5000});
+const strip=createBedubaseWatchClient({open:async()=>{
+ const real=await single(request(undefined));
+ return new Response(real.body,{status:real.status,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});
+}});
+check(!await strip(null,new AbortController().signal,()=>{},false,()=>{}),'missing continuity on server stream rejected');
+await tick();
+const freshSlot=await single(request(undefined));
+check(freshSlot.status===200,'rejected server stream releases sole slot');
+await freshSlot.body.cancel();slotDb.emit('end');
 console.log('PASS '+n+' Bedubase signal transport checks (in-process Fetch/Streams)');
