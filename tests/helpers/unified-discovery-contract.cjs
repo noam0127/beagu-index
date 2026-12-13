@@ -25,6 +25,41 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // Mixed home feed: undo only the exact two reviewed presentation references.
+ // Missing, duplicated or changed asset keys must still fail the preservation contract.
+ if(h.includes('beagu-mixed-home-feed-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-mixed-home-feed-v1.css?v=20261213-r2">','<script defer src="js/beagu-mixed-home-feed-v1.js?v=20261213-r2"></script>']){
+   assert.equal(h.split('\n'+tag).length,2,'one exact mixed home feed asset');
+   h=h.replace('\n'+tag,'');
+  }
+  assert.ok(!h.includes('beagu-mixed-home-feed-v1'),'no unreviewed mixed feed asset');
+ }
+ // DEV-0804: reverse only the five exact reviewed home history deltas. Preserve every other historical assertion.
+ if(h.includes('id="beaguRecentViews"'))for(const [next,prior] of [["<section id=\"beaguRecentViews\" class=\"recent-views\" data-mode=\"home\" hidden aria-labelledby=\"recentTitle\"><header><h2 id=\"recentTitle\">최근 본 학교</h2><a href=\"recent-schools.html\">기록 전체 보기</a></header><p data-recent-status role=\"status\"></p><div data-recent-list aria-label=\"최근 본 학교·지역\"></div></section>\n",""],["<a href=\"recent-schools.html\">최근 본 학교 기록 관리</a>",""],["<link rel=\"stylesheet\" href=\"styles/beagu-recent-views-v1.css?v=20261213-r2\">\n",""],["<script src=\"js/beagu-recent-views-v1.js?v=20261213-r2\"></script>\n",""],["<script defer src=\"js/beagu-recent-views-ui-v1.js?v=20261213-r2\"></script>\n",""]]){assert.equal(h.split(next).length,2,'exact recent views home delta');h=h.replace(next,()=>prior);}
+ // With no JS, the ordinary search field has no interactive popup.
+ if(h.includes('20261214-home-grid-r2')){
+  const field='id="homeSchoolSearch" name="q" type="search" placeholder="학교 또는 지역을 검색하세요"';
+  assert.equal(h.split(field+' maxlength="80"').length,2,'one native search fallback');
+  h=h.replace(field,field+' aria-controls="beaguUnifiedSuggestions" aria-expanded="false"');
+ }
+ // All three shared scripts have production and development changes at this revision.
+ // Restore their exact historical versions before removing their earlier deltas.
+ if(h.includes('20261214-home-integration-r1')){
+  const keys=[
+   ['styles/beagu-card-edge-v1.css','20261212-dev0775-r3','20261211-dev0721-edge1'],
+   ['js/school-search-card-v1.js','20261212-dev0775-r3','20261211-dev0721-r1'],
+   ['styles/unified-discovery-v1.css','20261214-home-grid-r2','20261211-dev0731-r1'],
+   ['js/public-school-basics-2026-v1.js','20261214-home-integration-r1','20261211-dev0721-r1-deciles20261211'],
+   ['js/unified-discovery-v1.js','20261214-home-integration-r1','dev0799-r2'],
+   ['js/region-personal-feed-v1.js','20261214-home-integration-r1','dev0799-r2']
+  ];
+  for(const [asset,revision,prior] of keys){
+   assert.equal(h.split(asset+'?').length,2,'one asset reference: '+asset);
+   const key=asset+'?v='+revision+'"';
+   assert.equal(h.split(key).length,2,'exact integrated home revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  // DEV-0799 exact cache-only inverse, before the DEV-0777 contract.
@@ -107,7 +142,11 @@ function checkSources(){
  assert.match(edge,/border-left:6px solid var\(--beagu-card-edge,#6798df\)!important/);
  for(const [scope,color] of [['office','#43a477'],['province','#d26469'],['national','#9364d7']])assert.ok(new RegExp('data-region-scope='+scope+'[^}]*--beagu-card-edge:'+color).test(edge),'edge color '+scope);
  assert.match(edge,/#reportSchoolBasics\.school-hero/);
- for(const page of ['index.html','search.html','search-lv1.html','school-report.html'])assert.equal(read(page).split('<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1">').length,2,'one edge stylesheet on '+page);
+ for(const page of ['index.html','search.html','search-lv1.html','school-report.html']){
+  const html=read(page),refs=[...html.matchAll(/<link rel="stylesheet" href="styles\/beagu-card-edge-v1\.css\?v=([^"]+)">/g)];
+  assert.equal(refs.length,1,'one edge stylesheet on '+page);
+  assert.equal(refs[0][1],edge.includes('Baegu Card Design System')?'20261212-dev0775-r3':'20261211-dev0721-edge1','exact card stylesheet revision');
+ }
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
  assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
  assert.match(feed,/lv===2\?\{housingSchoolIds:ids,includeSeptemberParticipation2023:true\}:\{\}/);assert.match(feed,/function paintReferenceFacts/);assert.match(css,/\.glory-mbti-slot\{order:6!important\}/);

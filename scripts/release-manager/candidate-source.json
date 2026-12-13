@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.16",
-  "name": "네 개의 명예 상자",
-  "summary": "네 개의 명예 상자 · 명예의 전당에 학교·시도교육청·교육지원청·전국 훈장과 실시간 검색 추가 · 홈과 명예의 전당에서 동명이교를 학교 ID로 구분 · 학교 트로피와 지역 참여 훈장 유지",
-  "branch": "release/central-four-honor-v20016",
+  "version": "v2.00.17",
+  "name": "피드로 만나는 코트",
+  "summary": "피드로 만나는 코트 · 첫 화면의 학교·지역 혼합 홈 피드와 고정 검색·필터 · 공통 카드와 리포트 동작 정리 · 이 기기에서 최근 본 학교·지역 다시 보기",
+  "branch": "release/central-home-feed-v20017",
   "baseline": {
-    "version": "v2.00.15",
-    "sha": "7f16abf45bbfed06275f229aa79e28bc486fdc62"
+    "version": "v2.00.16",
+    "sha": "2c7fa9104fd6a85c45db3c7d5555a89a87093a3a"
   },
-  "scope_type": "honor-explorer",
+  "scope_type": "integrated-home-feed",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

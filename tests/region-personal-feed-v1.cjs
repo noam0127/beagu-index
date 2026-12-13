@@ -110,7 +110,8 @@ for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
  check(page.includes('styles/region-personal-feed-v1.css?v=20261212-dev0760-r1'),'cache-busted UI stylesheet');
- check(page.includes('js/region-personal-feed-v1.js?v=dev0799-r2'),'matching regional honor feed revision');
+ check(page.includes('js/region-personal-feed-v1.js?v=20261214-home-integration-r1'),'matching integrated card, history and honor revision');
+ check(page.includes('js/beagu-recent-views-v1.js?v=20261213-r2')&&page.indexOf('js/beagu-recent-views-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'device history initialized before region detail');
  check(page.includes('js/beagu-region-honor-v1.js?v=dev0799-r2'),'region honor loader present');
  check(page.includes('styles/beagu-region-honor-v1.css?v=dev0799-r2'),'region honor stylesheet present');
 }

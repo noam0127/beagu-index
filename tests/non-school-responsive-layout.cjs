@@ -3,6 +3,10 @@ const assert = require('node:assert/strict');
 
 module.exports = async function checkNonSchoolLayout(browser, origin) {
   const games = ['teacher-volleyball.html', 'teacher-volleyball-duel.html', 'teacher-run.html', 'teacher-run-4-preview.html'];
+  const gameMenuDestinations = [
+    'index.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html',
+    'https://www.youtube.com/@CaribeManatee/community'
+  ];
   const reading = ['about.html', 'ai-guide.html', 'culture-reports.html', 'democratic-culture.html', 'faq.html', 'methodology.html', 'release-policy.html', 'research.html', 'school-culture.html', 'teacher-transfer.html', 'work-environment.html'];
   const browse = ['index.html', 'search.html', 'search-lv1.html', 'statistics.html', 'survey.html', 'challenge.html', 'games.html', 'arcade-history.html', 'levels.html', 'honor-hall.html', 'school-mbti.html'];
   const admin = ['admin.html', 'admin-enroll.html', 'admin-updates.html'];
@@ -43,7 +47,9 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
             const menu = page.locator('#beagu-nav-toggle');
             await menu.click();
             assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);
-            assert.equal(await page.locator('#beagu-primary-nav [data-v120-menu]:visible').count(), 7, label + ' menu destinations');
+            const destinations = await page.locator('#beagu-primary-nav a:visible')
+              .evaluateAll(links => links.map(link => link.getAttribute('href')));
+            assert.deepEqual(destinations, gameMenuDestinations, label + ' menu destinations');
             await page.keyboard.press('Escape');
             assert.equal(await menu.getAttribute('aria-expanded'), 'false', label);
           }

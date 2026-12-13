@@ -59,5 +59,7 @@ assert.match(client,/ordered\.slice\(requestedPage\*LIMIT,\(requestedPage\+1\)\*
 assert.match(server,/sort==='housing_price_won'&&Number\(session\.access_level\)<2/);
 assert.match(server,/\['district_housing_price_mean','september_participation_rate'\]\.includes\(fact_key\)\?2:/);
 assert.match(compare,/key==='district_housing_price_mean' && \(!state\.sessionToken \|\| state\.authLevel<2\)/);
-assert.match(read('js/school-search-card-v1.js'),/card\.append\(points,el\('div','glory-record-years'\)\)/);
+const cardSource=read('js/school-search-card-v1.js');
+assert.match(cardSource,/card\.append\(percentile,el\('div','glory-record-years'\)\);\s*addFacts\(card,school,level\)/);
+assert.match(cardSource,/points\.append\(el\('span','glory-points-label','🏆 학교 누적 게임포인트'\),amount,experience\);\s*card\.append\(points\);\s*updateRecordedYears\(card,\[\]\)/);
 console.log('PASS offline point batch, zero/missing/failure, sort, rounding and tier contracts');
