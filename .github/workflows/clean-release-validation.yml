@@ -47,6 +47,10 @@ jobs:
           node tests/milestone-contract.cjs
           node tests/communication-contract.cjs
           node tests/beagu-notice-pages-v1.mjs
+          node tests/title-activity-server-v1.mjs
+          node tests/title-activity-sync-client-v1.mjs
+          node tests/title-activity-member-v1.mjs
+          node tests/title-game-rules-v1.mjs
           node tests/personal-discovery-v1.cjs
           node tests/personal-discovery-ui-v1.cjs
           node tests/personal-discovery-pattern-v1.mjs
@@ -94,6 +98,7 @@ jobs:
           node tests/control-tower-browser.cjs
           node tests/admin-2026-compact-browser.cjs
           node tests/admin-release-draft-browser.cjs
+          node tests/title-activity-member-browser.mjs
       - name: Verify Together actual Chromium downloads and search regression
         run: |
           set -euo pipefail
@@ -211,6 +216,12 @@ jobs:
           SQL
           psql_local < supabase/migrations/20261121_earned_challenge_participation_auth.sql
           psql_local < tests/referral-quality-postgres-assertions.sql
+
+          docker exec "$container" createdb -U postgres beagu_title_fixture
+          psql_title() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d beagu_title_fixture; }
+          psql_title < tests/title-activity-server-fixture.sql
+          psql_title < docs/title-activity-server-candidate.sql
+          psql_title < tests/title-activity-server-assertions.sql
 
           docker exec "$container" createdb -U postgres beagu_data_fixture
           psql_data() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d beagu_data_fixture; }

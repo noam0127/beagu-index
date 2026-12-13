@@ -1,0 +1,38 @@
+import {GAME_TITLE_CATALOG,calculateGameTitleProgress,createGameTitleReader} from '../docs/title-activity-preview/game-title-rules.mjs';
+export async function testGameTitles({GAME_TITLE_CATALOG,calculateGameTitleProgress,createGameTitleReader}){
+ let n=0;const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('game titles '+JSON.stringify(a)+' expected '+JSON.stringify(b));n++;};
+ const subject='a'.repeat(64),other='b'.repeat(64),token='c'.repeat(64),epoch='12345678-1234-4234-8234-123456789abc',now=Date.parse('2026-10-01T00:00:00Z');
+ const make=(i,extra={})=>({subject,receiptId:'12345678-1234-4234-8234-'+String(i).padStart(12,'0'),game:'volleyball_25',mode:'cpu',proof:'server-result',outcome:'win',difficulty:'normal',completedDay:'2026-10-01',score:100,bossCount:null,...extra});
+ const a=make(1,{completedDay:'2026-09-30',score:150}),b=make(2,{mode:'pvp',proof:'server-duel',difficulty:'extreme'}),c=make(3,{outcome:'loss',score:50}),d=make(4,{game:'teacher_run_retirement_v4',mode:'solo',proof:'replay-verified',outcome:'retired',difficulty:'extreme',bossCount:5}),e=make(5,{game:'teacher_run_retirement',mode:'solo',outcome:'retired_early'}),f=make(6,{game:'teacher_run_retirement_v4',mode:'solo',proof:'replay-verified',outcome:'retired_early',difficulty:'hard',bossCount:5});
+ const calc=(receipts,complete=true,at=now)=>calculateGameTitleProgress({subject,snapshot:{complete,receipts},now:at});
+ const out=calc([a,b,c,d,e,f,a]);
+ eq(GAME_TITLE_CATALOG.length,42);eq(new Set(GAME_TITLE_CATALOG.map(x=>x.id)).size,42);
+ eq(out.season,2026);eq(out.lifetime.completed,6);eq(out.current.completed,5);eq(out.lifetime.playDays,2);eq(out.current.playDays,1);eq(out.lifetime.families,2);
+ eq(out.lifetime.volley,{completed:3,wins:2,cpuWins:1,pvpWins:1,extremeWins:1,wonTiers:2});
+ eq(out.current.volley,{completed:2,wins:1,cpuWins:0,pvpWins:1,extremeWins:1,wonTiers:1});
+ eq(out.lifetime.run,{completed:3,retirements:1,extremeRetirements:1,retiredTiers:1});
+ eq(out.lifetime.run4,{allBosses:2,extremeRetiredAllBosses:1});
+ eq(out.lifetime.personalBests.find(x=>x.game==='volleyball_25'&&x.mode==='cpu').score,150);
+ eq(out.current.personalBests.find(x=>x.game==='volleyball_25'&&x.mode==='cpu').score,50);
+ eq(out.lifetimeProgress.find(x=>x.id==='run4-legend-1').reached,true);eq(out.seasonProgress.find(x=>x.id==='volley-cpu-1').reached,false);
+ eq(out.lifetimeProgress.find(x=>x.id==='game-complete-10').reached,false);eq(out.lifetimeProgress.find(x=>x.id==='game-diversity-2').reached,true);
+ eq(JSON.stringify(out).includes(subject),false);eq(JSON.stringify(out).includes(a.receiptId),false);eq(JSON.stringify(out).includes(a.completedDay),false);
+ eq(calc([]).lifetime.completed,0);eq(calc([],false),null);eq(calc([a,{...a,score:151}]),null);
+ for(const bad of [{...a,subject:other},{...a,game:'unknown'},{...a,mode:'pvp'},{...a,proof:'browser-local'},{...a,bossCount:5},{...a,completedDay:'2026-02-30'},{...a,completedDay:'2026-10-02'},{...a,outcome:'cancelled'},{...a,ip:'private'},{...d,proof:'server-result'},{...d,bossCount:6},{...a,score:-1},{...a,receiptId:'browser-id'}])eq(calc([bad]),null);
+ eq(calc([a],true,Date.parse('2026-09-30T14:59:59Z')).season,2025);
+ eq(calc([a],true,Date.parse('2026-09-30T15:00:00Z')).current.completed,0);
+ let calls=0,enabledIdentity=true,changed=false,readCount=0;
+ const verifyIdentity=async()=>{calls++;return {subject,privacyBoundaryVerified:true,consentActive:enabledIdentity,consentEpoch:changed&&calls%2===0?'12345678-1234-4234-8234-123456789abd':epoch};};
+ const readVerifiedSnapshot=async(s,e)=>{readCount++;eq(s,subject);eq(e,epoch);return {complete:true,receipts:[a,b,d]};};
+ const off=createGameTitleReader({verifyIdentity,readVerifiedSnapshot,clock:()=>now});
+ eq((await off(token)).error,'GAME_TITLES_DISABLED');eq(calls,0);eq(readCount,0);
+ const on=createGameTitleReader({enabled:true,verifyIdentity,readVerifiedSnapshot,clock:()=>now});
+ eq((await on('bad')).error,'IDENTITY_REQUIRED');eq(readCount,0);
+ enabledIdentity=false;eq((await on(token)).error,'IDENTITY_REQUIRED');eq(readCount,0);
+ enabledIdentity=true;calls=0;eq((await on(token)).value.lifetime.completed,3);eq(readCount,1);
+ calls=0;changed=true;eq((await on(token)).error,'STALE_CONSENT');eq(readCount,2);
+ const forbidden=createGameTitleReader({enabled:true,verifyIdentity:async()=>({subject,privacyBoundaryVerified:false,consentActive:true,consentEpoch:epoch}),readVerifiedSnapshot,clock:()=>now});
+ eq((await forbidden(token)).error,'IDENTITY_REQUIRED');eq(readCount,2);
+ return n;
+}
+console.log('PASS game title catalog and receipt boundary:',await testGameTitles({GAME_TITLE_CATALOG,calculateGameTitleProgress,createGameTitleReader}));
