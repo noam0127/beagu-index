@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {createBedubaseInvalidation,guardBedubaseRequests} from '../preview/beagu-v3/bedubase-invalidation.mjs';
+import {createBedubaseInvalidation,createBedubaseDurableInvalidation,guardBedubaseRequests} from '../preview/beagu-v3/bedubase-invalidation.mjs';
 import {createIntelligenceService} from '../preview/beagu-v3/intelligence-service.mjs';
 import {bedubaseExportProof} from '../preview/beagu-v3/bedubase-approved.mjs';
 import {VERIFIED_LINKS} from '../preview/beagu-v3/education-reference-seed.mjs';
@@ -68,23 +68,28 @@ check((await throwing(request)).code==='unavailable','guard fault closed');
 const now=Date.parse('2026-12-12T04:00:00Z');
 const exported={revision:1,checkedAt:now,rows:[]};
 const proof=await bedubaseExportProof(exported,now);
-const conn=new Client(),live=createBedubaseInvalidation({client:conn});await live.start();
-let withdraw=false,authorityReads=0;
+let committedRevision='1';
+const conn=new Client(async sql=>sql.startsWith('SELECT revision::text')?{rows:[{revision:committedRevision,digest:proof.digest,checkedAt:String(now)}]}:undefined),live=createBedubaseDurableInvalidation({client:conn,clock:()=>now});await live.start();
+let withdraw=false,silent=false,authorityReads=0;
 const origin='https://baeguindex.com',token='a'.repeat(64);
 const opts={origins:[origin],clock:()=>now,digestToken:async()=> 'b'.repeat(64),
  checkSession:async()=>({access_level:1,expires_at:new Date(now+100000).toISOString(),identity_visitor_id:null,identity_campaign:null}),
  readPublic:async()=>{throw Error('unexpected')},readReferences:async()=>({revision:1,history:VERIFIED_LINKS}),
  reserveQuota:async()=>true,callSchoolApi:async()=>{throw Error('unexpected')},
- readBedubase:async()=>exported,checkBedubaseRevision:async(p)=>{authorityReads++;if(withdraw)conn.notify();return p.revision===proof.revision&&p.digest===proof.digest}};
+ readBedubase:async()=>exported,checkBedubaseRevision:async(p)=>{authorityReads++;if(withdraw)conn.notify();if(silent)committedRevision='3';return p.revision===proof.revision&&p.digest===proof.digest}};
 assert.throws(()=>createIntelligenceService(opts));n++;
+assert.throws(()=>createIntelligenceService({...opts,bedubaseInvalidation:guard}));n++;
+assert.throws(()=>createIntelligenceService({...opts,bedubaseInvalidation:{...live,durableHead:true}}));n++;
 const service=createIntelligenceService({...opts,bedubaseInvalidation:live});
 const send=data=>service(new Request('https://example.invalid/intelligence',{method:'POST',headers:{origin,'content-type':'application/json','x-beagu-session':token},body:JSON.stringify(data)}));
 let response=await send(request);
 check(response.status===200&&authorityReads===1,'authoritative check remains required');
 withdraw=true;response=await send(request);
 check(response.status===409&&(await response.json()).code==='reference_changed','notification during final authority check blocks HTTP response');
+withdraw=false;silent=true;response=await send(request);
+check(response.status===409&&(await response.json()).code==='reference_changed'&&authorityReads===3,'silent committed revision change after final authority check blocks HTTP response');
 conn.emit('end');response=await send(request);
-check(response.status===409&&authorityReads===2,'disconnected request blocked before authority');
+check(response.status===409&&authorityReads===3,'disconnected request blocked before authority');
 response=await send(guide);check(response.status===200,'guide retained after loss');
 // Demand-driven heartbeat checks, including silent partition and recovery.
 const ping='SELECT 1 AS alive',good={rows:[{alive:1}]};

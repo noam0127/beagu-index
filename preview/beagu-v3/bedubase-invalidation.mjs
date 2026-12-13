@@ -64,9 +64,14 @@ export function createBedubaseInvalidation({client,probeDeadlineMs=500,durableHe
  return Object.freeze({start,capture,isCurrent,probe,subscribe,close:fail,durableHead});
 }
 // Explicit production-candidate factory: never silently fall back to SELECT 1.
+// Module-private identity prevents a heartbeat guard or a copied marker from
+// satisfying the composed-server contract. This is not proof of DB routing.
+const durableGuards=new WeakSet();
 export function createBedubaseDurableInvalidation(options={}){
- return createBedubaseInvalidation({...options,durableHead:true});
+ const guard=createBedubaseInvalidation({...options,durableHead:true});
+ durableGuards.add(guard);return guard;
 }
+export function isBedubaseDurableInvalidation(guard){return durableGuards.has(guard)}
 // Wrap the entire bounded request, including existing independent committed-head
 // and session checks. No notification or heartbeat data enters the result.
 export function guardBedubaseRequests(handle,guard){

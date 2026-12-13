@@ -1,6 +1,7 @@
 // DEV-0713: isolated HTTP signal-only candidate. No route mounted, no approval
 // data, no session identifier in response, no authority derived from a watch.
 import {withDeadline} from './chat-lifecycle.mjs';
+import {isBedubaseDurableInvalidation} from './bedubase-invalidation.mjs';
 const originOk=o=>{try{return typeof o==='string'&&o.startsWith('https://')&&new URL(o).origin===o}catch{return false}};
 const sessionOk=t=>t===null||typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
 const encode=s=>new TextEncoder().encode(s);
@@ -101,6 +102,12 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
   }catch{return empty(503)}
   finally{if(!handed&&(!started||settled))finish()}
  };
+}
+// Server composition must use this entry point. The low-level transport remains
+// available for isolated heartbeat/stream fixtures, not for mounting routes.
+export function createBedubaseDurableWatchTransport(options={}){
+ if(!isBedubaseDurableInvalidation(options.guard))throw Error('durable approval guard required');
+ return createBedubaseWatchTransport(options);
 }
 // Host supplies a bound fetch (session header resolved outside this module).
 // It must send only POST, no body, no credential URL, no redirects or storage.

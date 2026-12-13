@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {createBedubaseDurableInvalidation,guardBedubaseRequests} from '../preview/beagu-v3/bedubase-invalidation.mjs';
-import {createBedubaseWatchTransport,createBedubaseWatchClient} from '../preview/beagu-v3/bedubase-watch.mjs';
+import {createBedubaseDurableWatchTransport,createBedubaseWatchClient} from '../preview/beagu-v3/bedubase-watch.mjs';
 // Synthetic primary metadata, no source records, no database credentials.
 // Deliberately suppress every NOTIFY event to model lost notifications.
 const now=Date.parse('2026-12-12T04:00:00Z');
@@ -53,7 +53,8 @@ check(!await failed.start()&&failed.capture()===null,'no bootstrap when head abs
 // periodic authorization cycle, not merely when the user manually refreshes.
 const active=await setup();
 const origin='https://baeguindex.com',token='c'.repeat(64);
-const server=createBedubaseWatchTransport({guard:active.guard,origins:[origin],authorize:async()=>({subject:'synthetic',level:1,revision:1,expiresAt:now+60000}),reserve:async()=>true,clock:()=>now,recheckMs:10,startupMs:250,leaseMs:2000});
+assert.throws(()=>createBedubaseDurableWatchTransport({guard:{...active.guard,durableHead:true}}));n++;
+const server=createBedubaseDurableWatchTransport({guard:active.guard,origins:[origin],authorize:async()=>({subject:'synthetic',level:1,revision:1,expiresAt:now+60000}),reserve:async()=>true,clock:()=>now,recheckMs:10,startupMs:250,leaseMs:2000});
 const open=(_,signal)=>server(new Request('https://example.invalid/watch',{method:'POST',headers:{origin,'x-beagu-session':token},signal}));
 const client=createBedubaseWatchClient({open,timeoutMs:1500});
 let invalid=0,marker;
