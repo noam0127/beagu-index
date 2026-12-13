@@ -1,0 +1,10 @@
+.beagu-first-celebration{position:fixed;z-index:1600;left:50%;top:max(14px,env(safe-area-inset-top));width:min(92vw,420px);transform:translateX(-50%);pointer-events:none;display:grid;place-items:center}
+.beagu-first-celebration-panel{position:relative;z-index:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:13px 16px;border-radius:16px;background:#142440;color:#fff;border:1px solid #f9ca67;box-shadow:0 7px 26px #14244038;font:700 15px/1.45 system-ui,sans-serif;animation:beagu-first-arrive .28s ease-out}
+.beagu-first-celebration-icon{color:#ffd275;font-size:25px;line-height:1}
+.beagu-first-celebration-sparks{position:absolute;left:50%;top:50%;width:1px;height:1px}
+.beagu-first-celebration-sparks i{position:absolute;width:7px;height:10px;border-radius:2px;background:hsl(var(--h) 84% 58%);animation:beagu-first-spark .85s ease-out both}
+@keyframes beagu-first-arrive{from{opacity:0;transform:scale(.9) translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes beagu-first-spark{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.beagu-first-celebration-panel{animation:none}.beagu-first-celebration-sparks{display:none}}
+.beagu-title-journal-settings{border-top:1px solid currentColor;padding-top:8px;margin-top:8px}
+.beagu-title-journal-settings button{margin:3px 4px 3px 0;min-height:44px}

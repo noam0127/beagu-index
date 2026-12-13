@@ -267,7 +267,7 @@ async function engagementCall(action,args,ids){
   if(!response.ok)return false;
   const result=await response.json();
   if(generation!==seq||t!==session()||!visible()||ctl.signal.aborted)return false;
-  const rows=engagementRows(result,ids);paintEngagement(rows);return rows.length>0;
+  const rows=engagementRows(result,ids);paintEngagement(rows);return action==='region_engagement_like'?rows.some(row=>row.id===args.regionId&&row.canLike&&row.liked):rows.length>0;
  }catch{return false;}finally{root.clearTimeout(deadline);}
 }
 function queueEngagement(id){
@@ -306,7 +306,7 @@ function regionEngagement(r){
   if(engagementPending.get(r.id)===marker)engagementPending.delete(r.id);
   if(marker.seq!==seq||marker.token!==session())return;
   for(const n of engagementNodes(r.id)){const b=n.querySelector('button');if(b)b.disabled=b.getAttribute('aria-pressed')==='true';}
-  if(!ok){message.textContent='좋아요 조회 실패 · 다시 확인해 주세요.';message.hidden=false;}
+  if(!ok){message.textContent='좋아요 조회 실패 · 다시 확인해 주세요.';message.hidden=false;}else root.BeaguActivityJournal?.like(group(r),r.id);
  });
  wrap.append(heart,view,message);queueEngagement(r.id);return wrap;
 }
@@ -483,6 +483,7 @@ function renderDetail(r){
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
  recordRegionDetail(r);
  renderDetailContent(r,schools);
+ if(navigable(r))root.BeaguActivityJournal?.record(group(r),r.id);
 }
 function renderRoute(){
  if(!visible()){setView('browse');return;}
