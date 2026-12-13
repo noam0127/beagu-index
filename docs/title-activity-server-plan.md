@@ -16,3 +16,6 @@ Refs #792 #757 #501. R1/R2 UI의 먼저 배포할 범위를 막지 않도록 별
 - R4 exact 13532d07: 공식 5/6 success, Clean 내부6/6, 실제 Node HMAC39+동기화47 및 격리 PostgreSQL 통과 확인. 최종 게이트만 live b73cf32 vs 상속 baseline 118d4b4로 차단. 정식 릴리스 메타 및 게이트는 중앙 담당만 갱신.
 - 신규 export-ignore docs 모듈: 회원증 안 ‘나의 탐험 기록’(학교/지원청/교육청/대한민국 누적·시즌, 방문·연속 방문), 기본 체크 해제의 별도 명시 동의, 철회 확인·서버 삭제 응답, 재확인, 오류/인증세대/로그아웃/숨김 시 이전 값 제거. 인증서 바깥 mount만 허용, 캡처 제외 속성. #784 실제 회원증의 #challengeProtected / #togetherIdentityDetails / #certificate 구조를 참고하되 운영 challenge.html 또는 #784 직접 수정하지 않음.
 - enabled=false + mount data-title-activity-enabled=false 기본, 검증된 별도 privacyBoundaryVerified 인증 provider 및 transport 없으면 호출0. 동의 전 서버 쓰기/과거 이력 자동 전송/칭호·포인트 지급 없음. 실제 회원증 통합 전 목적·보존 기간·삭제/로그/백업 정책 검토와 서버 인증 연결 필수. 설문 응답과 개인 기록 연계 금지. 합성 fixture만 테스트, 실제 사이트 미연결.
+
+## R6 — 게임 기록 칭호 준비
+- 42개 후보, 검증 receipt 집계 및 누적·시즌·최고점 분리. 개인별 익명 경기 소급 귀속 금지. docs/title-game-record-contract.md. 아직 운영 기록 수집·지급 없음.
