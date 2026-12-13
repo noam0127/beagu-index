@@ -98,13 +98,14 @@ try{
   assert.ok(denied.every(s=>s.state().items.length===0&&s.state().phase==='error'));
   await until(()=>active===128,'denied sockets released');
   const begin=performance.now(),preRenew=queries;
-  // All 128 currently admitted clients attempt renewal together. Old sockets
-  // can still be closing: contention is allowed, but stale display is not.
+  // All 128 admitted clients renew together; explicit capacity-only backoff
+  // lets closing sockets settle without exposing old evidence.
   admitted.forEach(s=>s.tick());
   assert.ok(admitted.every(s=>s.state().items.length===0),'hide before any renewal');
   await until(()=>admitted.every(s=>s.state().phase!=='loading'),'all renewals settle');
   const renewed=admitted.filter(isReady);
   const rejected=admitted.filter(s=>!isReady(s));
+  assert.equal(renewed.length,128,'all admitted clients recover within bounded retry budget');
   assert.ok(rejected.every(s=>s.state().items.length===0&&s.state().phase==='error'));
   assert.equal(queries-preRenew,renewed.length);
   await until(()=>active===renewed.length,'renewal socket accounting');
@@ -125,8 +126,8 @@ try{
   assert.equal(await clients[499].run(),true);
   clients[499].controller.detach();
   await until(()=>active===0,'explicit recovery released');
-  console.log(JSON.stringify({synthetic:true,attempted:500,capacity:128,admitted:admitted.length,denied:denied.length,renewed:renewed.length,renewalRejected:rejected.length,elapsedMs:Math.round(performance.now()-begin),automaticRetry:0,remainingSockets:active}));
-  console.log('PASS default watch cap and simultaneous renewal: fail closed, no stale display or retry, explicit recovery');
+  console.log(JSON.stringify({synthetic:true,attempted:500,capacity:128,admitted:admitted.length,denied:denied.length,renewed:renewed.length,renewalRejected:rejected.length,elapsedMs:Math.round(performance.now()-begin),renewalExtraAttempts:admitted.reduce((n,s)=>n+Math.max(0,s.counts().opens-2),0),remainingSockets:active}));
+  console.log('PASS default watch cap and simultaneous renewal: bounded capacity retry, no stale display, explicit recovery');
 }finally{
   for(const s of all)s.controller.detach();
   guard.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));

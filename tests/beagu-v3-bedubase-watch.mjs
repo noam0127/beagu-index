@@ -18,12 +18,12 @@ const client=createBedubaseWatchClient({open:(_,signal)=>send(signal),timeoutMs:
 let hints=0;const a=new AbortController(),b=new AbortController();
 check(await client(null,a.signal,()=>hints++),'ready handshake');
 check(await client(null,b.signal,()=>hints++),'second watcher');
-check((await send(undefined)).status===503,'capacity bound');
+const full=await send(undefined);check(full.status===503&&full.headers.get('x-beagu-watch-capacity')==='1'&&full.headers.get('access-control-expose-headers')==='X-Beagu-Watch-Capacity','capacity marker exposed');
 db.emit('notification',{channel:'unrelated'});await tick();check(hints===0,'unrelated ignored');
 db.emit('notification',{channel:'bedubase_approval_changed',payload:'PRIVATE'});await tick();check(hints===2,'one-shot broadcast');
 check((await send(undefined,{origin:'https://evil.invalid'})).status===403,'origin denied');
 check((await send(undefined,{'x-beagu-session':'bad'})).status===401,'bad session denied');
-allowed=false;check((await send(undefined)).status===503,'revoked session denied');allowed=true;
+allowed=false;const revoked=await send(undefined);check(revoked.status===503&&!revoked.headers.has('x-beagu-watch-capacity'),'revoked session denied without capacity marker');allowed=true;
 quota=false;check((await send(undefined)).status===503,'quota denied');quota=true;
 const c=new AbortController();check(await client(null,c.signal,()=>hints++),'slot released');c.abort();await tick();check(hints===2,'intentional cancellation no hint');
 let raw=await send(undefined);check(raw.headers.get('cache-control').includes('no-store'),'no store');
@@ -53,4 +53,17 @@ revision++;check(await waitFor(()=>revokes===3),'authorization revision changed'
 const malformed=createBedubaseWatchTransport({guard,origins:[origin],authorize:async()=>({level:1}),reserve:async()=>true});
 check((await malformed(request(undefined))).status===503,'incomplete authorization stamp denied');
 const e=new AbortController();check(await client(null,e.signal,()=>hints++),'before disconnect');db.emit('end');await tick();check(hints===5,'disconnect signal');check(!await client(null,new AbortController().signal,()=>{}),'closed guard denied');
+// Explicit capacity-only retry contract, independent of real server timing.
+const busy=()=>new Response(null,{status:503,headers:{'cache-control':'no-store','x-beagu-watch-capacity':'1'}});
+const success=()=>new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('ready\n'))}}),{headers:{'cache-control':'no-store','content-type':'text/plain; charset=utf-8'}});
+let tries=0,invalid=0;
+const retry=createBedubaseWatchClient({open:async()=>++tries===1?busy():success(),timeoutMs:2000});
+const renew=new AbortController();check(await retry(null,renew.signal,()=>invalid++,true)&&tries===2&&invalid===0,'planned renewal retries capacity and requires ready');renew.abort();
+tries=0;check(!await retry(null,new AbortController().signal,()=>invalid++)&&tries===1,'initial lookup never retries');
+tries=0;const denied=createBedubaseWatchClient({open:async()=>{tries++;return new Response(null,{status:503})}});
+check(!await denied(null,new AbortController().signal,()=>{},true)&&tries===1,'unmarked failure never retries');
+tries=0;const cancelled=new AbortController();const waiting=createBedubaseWatchClient({open:async()=>{tries++;return busy()}});
+const wait=waiting(null,cancelled.signal,()=>invalid++,true);await tick();cancelled.abort();check(!await wait,'cancel during backoff');await new Promise(r=>setTimeout(r,250));check(tries===1,'no retry after cancellation');
+tries=0;const bounded=createBedubaseWatchClient({open:async()=>{tries++;return busy()},timeoutMs:3000});
+check(!await bounded(null,new AbortController().signal,()=>{},true)&&tries===4,'retry budget exhausted fails closed');
 console.log('PASS '+n+' Bedubase signal transport checks (in-process Fetch/Streams)');

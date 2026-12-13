@@ -49,7 +49,7 @@ export function createBedubaseController({request=null,watch=null,isCurrent=()=>
    if(watch){
     const w=new AbortController();watcher=w;
     const onInvalid=()=>{if(watcher===w&&!w.signal.aborted)invalidate()};
-    const ready=await withDeadline(t.signal,()=>watch(g?.lease??null,w.signal,onInvalid),deadlineMs);
+    const ready=await withDeadline(t.signal,()=>watch(g?.lease??null,w.signal,onInvalid,previous!==null),deadlineMs);
     if(!current()||watcher!==w||w.signal.aborted)return false;
     if(ready!==true){invalidate();return false}
    }

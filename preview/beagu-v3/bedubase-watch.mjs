@@ -26,7 +26,7 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
   const token=req.headers.get('x-beagu-session');
   if(!sessionOk(token))return empty(401);
   if(req.signal.aborted)return empty(408);
-  if(active>=maxConcurrent)return empty(503);
+  if(active>=maxConcurrent)return new Response(null,{status:503,headers:{...headers,'X-Beagu-Watch-Capacity':'1','Access-Control-Expose-Headers':'X-Beagu-Watch-Capacity'}});
   active++;
   // Hold the slot until the bounded startup adapter settles, even on timeout.
   let started=false,settled=false,handed=false,finished=false,off=null,timer=null,streamController=null,abortListener=null,authTimer=null,authProbe=null,authPending=false,released=false,stamp=null,expiresAt=0;
@@ -95,11 +95,11 @@ export function createBedubaseWatchTransport({guard,origins,authorize,reserve,ma
 // It must send only POST, no body, no credential URL, no redirects or storage.
 export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
  if(typeof open!=='function'||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>30000)throw Error('invalid watch client');
- return (lease,signal,onInvalid)=>new Promise(resolve=>{
+ return (lease,signal,onInvalid,plannedRenewal=false)=>new Promise(resolve=>{
   if(!signal||typeof onInvalid!=='function'||signal.aborted){resolve(false);return}
-  const local=new AbortController();let reader=null,done=false,ready=false,timer;
+  const local=new AbortController();let reader=null,done=false,ready=false,timer,retryTimer,retryWake;
   const finish=(notify)=>{
-   if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);
+   if(done)return;done=true;clearTimeout(timer);clearTimeout(retryTimer);retryWake?.();signal.removeEventListener('abort',cancel);
    local.abort();if(reader)void reader.cancel().catch(()=>{});
    if(!ready)resolve(false);
    if(notify&&!signal.aborted){try{onInvalid()}catch{}}
@@ -109,8 +109,18 @@ export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
   timer=setTimeout(()=>finish(true),timeoutMs);
   void (async()=>{
    try{
-    const response=await open(lease,local.signal);
-    if(done){void response?.body?.cancel().catch(()=>{});return}
+    // Retry ONLY a planned display-lease renewal, before the first ready frame,
+    // and only on the server's explicit capacity marker. All other failures stay closed.
+    let response;
+    for(let attempt=0;;attempt++){
+     response=await open(lease,local.signal);
+     if(done){void response?.body?.cancel().catch(()=>{});return}
+     const saturated=response?.status===503&&response.headers.get('x-beagu-watch-capacity')==='1'&&response.headers.get('cache-control')?.includes('no-store');
+     if(plannedRenewal!==true||!saturated||attempt>=3)break;
+     void response.body?.cancel().catch(()=>{});
+     await new Promise(wake=>{retryWake=wake;retryTimer=setTimeout(wake,80*(attempt+1)+Math.floor(Math.random()*120))});
+     retryWake=null;clearTimeout(retryTimer);if(done)return;
+    }
     if(response?.status!==200||response.headers.get('content-type')!=='text/plain; charset=utf-8'||!response.headers.get('cache-control')?.includes('no-store')||!response.body){finish(true);return}
     reader=response.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let pending='',bytes=0;
     while(!done){
