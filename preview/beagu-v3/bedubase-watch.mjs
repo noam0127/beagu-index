@@ -5,6 +5,10 @@ import {isBedubaseDurableInvalidation} from './bedubase-invalidation.mjs';
 const originOk=o=>{try{return typeof o==='string'&&o.startsWith('https://')&&new URL(o).origin===o}catch{return false}};
 const sessionOk=t=>t===null||typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
 const encode=s=>new TextEncoder().encode(s);
+const hasNoStore=response=>response?.headers.get('cache-control')?.split(',').some(v=>v.trim().toLowerCase()==='no-store')===true;
+// Rejected response metadata must release upstream slots, even if the adapter
+// ignores AbortSignal or the response was rejected before getReader().
+function discardResponse(response){try{void response?.body?.cancel().catch(()=>{})}catch{}}
 // Authorization is server-local; only a fixed changed frame crosses the wire.
 function authStamp(auth,token,now){
  if(!auth||![0,1,2].includes(auth.level)||(token===null?auth.level!==0:auth.level===0)||typeof auth.subject!=='string'||!auth.subject.length||auth.subject.length>128||!Number.isSafeInteger(auth.revision)||auth.revision<0||!Number.isSafeInteger(auth.expiresAt)||auth.expiresAt<=now)return null;
@@ -134,16 +138,16 @@ export function createBedubaseWatchClient({open,timeoutMs=12000}={}){
     let response;
     for(let attempt=0;;attempt++){
      response=await open(lease,local.signal);
-     if(done){void response?.body?.cancel().catch(()=>{});return}
-     const saturated=response?.status===503&&response.headers.get('x-beagu-watch-capacity')==='1'&&response.headers.get('cache-control')?.includes('no-store');
+     if(done){discardResponse(response);return}
+     const saturated=response?.status===503&&!response.redirected&&response.headers.get('x-beagu-watch-capacity')==='1'&&hasNoStore(response);
      if(plannedRenewal!==true||!saturated||attempt>=3)break;
-     void response.body?.cancel().catch(()=>{});
+     discardResponse(response);
      await new Promise(wake=>{retryWake=wake;retryTimer=setTimeout(wake,80*(attempt+1)+Math.floor(Math.random()*120))});
      retryWake=null;clearTimeout(retryTimer);if(done)return;
     }
-    if(response?.status!==200||response.headers.get('content-type')!=='text/plain; charset=utf-8'||!response.headers.get('cache-control')?.includes('no-store')||!response.body){finish(true);return}
+    if(response?.status!==200||response.redirected||response.headers.get('content-type')!=='text/plain; charset=utf-8'||!hasNoStore(response)||!response.body){discardResponse(response);finish(true);return}
     const continuity=response.headers.get('x-beagu-watch-epoch');
-    if(onContinuity!==null&&(typeof onContinuity!=='function'||typeof continuity!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(continuity))){finish(true);return}
+    if(onContinuity!==null&&(typeof onContinuity!=='function'||typeof continuity!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(continuity))){discardResponse(response);finish(true);return}
     reader=response.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let pending='',bytes=0;
     while(!done){
      const {value,done:eof}=await reader.read();if(done)return;
