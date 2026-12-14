@@ -388,8 +388,9 @@ with sync_playwright() as w:
             '/js/personal-discovery-v1.js':'35c0e89030d0a0bb8a1ded6c6e9648acdfcbde57',
             '/js/unified-discovery-v1.js':'7e1e5cb03a1e5809c1ef72dcdcfdcca93826f2c5',
         }
+        styles={'/styles/unified-discovery-v1.css':'46aec81e43510eea6d012e7a7b6c263c44502b1b'}
         bodies={}
-        for path,sha in scripts.items():
+        for path,sha in {**scripts,**styles}.items():
             body=(approved/path.lstrip('/')).read_bytes()
             assert hashlib.sha1(('blob '+str(len(body))).encode()+bytes([0])+body).hexdigest()==sha
             bodies[path]=body
@@ -407,35 +408,47 @@ with sync_playwright() as w:
                 u=urlsplit(route.request.url)
                 if u.scheme=='https' and u.netloc==urlsplit(HOST).netloc and route.request.method=='GET':
                     if u.path=='/index.html' and not u.query:
-                        route.fulfill(status=200,body=candidate,content_type='text/html',headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"});return
+                        route.fulfill(status=200,body=candidate,content_type='text/html',headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"});return
                     if u.path in bodies:
                         served.add(u.path)
-                        route.fulfill(status=200,body=bodies[u.path],content_type='text/javascript');return
+                        route.fulfill(status=200,body=bodies[u.path],content_type='text/css' if u.path in styles else 'text/javascript');return
                     if u.path=='/data/public-compare-school-directory-v1.json':
                         route.fulfill(status=200,body=json.dumps(fixture,ensure_ascii=False),content_type='application/json');return
                     if u.path.startswith(PREFIX) and '/' not in u.path[len(PREFIX):] and not u.query:
                         file=ROOT/u.path.lstrip('/')
                         if file.is_file() and file.suffix in {'.mjs','.css','.html'}:
                             route.fulfill(status=200,body=file.read_bytes(),content_type={'.mjs':'text/javascript','.css':'text/css','.html':'text/html'}[file.suffix]);return
+                    if u.path=='/school-report.html' and parse_qs(u.query) in ({'school_id':['S000001']},{'school_id':['S000002']}):
+                        route.fulfill(status=200,body='synthetic detail destination',content_type='text/plain');return
                 route.abort()
             p.route('**/*',reviewed_route)
             p.goto(HOST+'/index.html')
             expect(p.locator('html')).to_have_attribute('data-unified-ready','1')
-            assert served==set(scripts)
+            expect(p.locator('#beaguUnifiedToolbar')).to_be_visible()
+            assert served==set(scripts)|set(styles), served
             search=p.locator('#homeSchoolSearch')
             search.click()
             search.fill('시험가')
             suggestions=p.locator('#beaguUnifiedSuggestions button[data-kind=school]')
             expect(suggestions).to_have_count(2)
             expect(suggestions.first.locator('.unified-suggestion-context')).to_be_visible()
-            p.locator('[data-discovery-mode=region]').click()
+            # The real controller closes suggestions on pointerdown outside the form.
+            # Use its explicit Escape interaction first, avoiding layout shift in the isolated shell.
+            search.press('Escape')
+            expect(p.locator('#beaguUnifiedSuggestions')).to_be_hidden()
+            expect(search).to_have_attribute('aria-expanded','false')
+            p.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click()
             expect(p.locator('html')).to_have_attribute('data-unified-mode','region')
+            expect(p.locator('#beaguUnifiedToolbar [data-discovery-mode=region]')).to_have_attribute('aria-pressed','true')
             search.click()
             search.fill('부산')
             expect(p.locator('#beaguUnifiedSuggestions button[data-kind=region]').first).to_be_visible()
             expect(suggestions).to_have_count(0)
-            p.locator('[data-discovery-mode=school]').click()
+            search.press('Escape')
+            expect(p.locator('#beaguUnifiedSuggestions')).to_be_hidden()
+            p.locator('#beaguUnifiedToolbar [data-discovery-mode=school]').click()
             expect(p.locator('html')).to_have_attribute('data-unified-mode','school')
+            expect(p.locator('#beaguUnifiedToolbar [data-discovery-mode=school]')).to_have_attribute('aria-pressed','true')
             # Existing controller must retain independent feed lane ownership.
             assert p.evaluate("""()=>{const a=BeaguUnifiedDiscovery.lane('school'),b=BeaguUnifiedDiscovery.lane('region');const x=document.createElement('div'),y=document.createElement('div');a.append(x);b.append(y);a.replaceChildren();return !x.isConnected&&y.isConnected&&b.contains(y)}""")
             expect(p.locator('#beaguV3Entry a')).to_be_visible()
@@ -443,7 +456,21 @@ with sync_playwright() as w:
             expect(p.locator('#chatTitle')).to_be_visible()
             assert not urlsplit(p.url).query and p.evaluate('document.referrer')==''
             assert not errors,errors
+            # Actual ambiguous-school suggestion must hand off the selected public ID, not guess by name.
+            p.goto(HOST+'/index.html')
+            expect(p.locator('html')).to_have_attribute('data-unified-ready','1')
+            search=p.locator('#homeSchoolSearch')
+            search.click()
+            search.fill('시험가')
+            choices=p.locator('#beaguUnifiedSuggestions button[data-kind=school]')
+            expect(choices).to_have_count(2)
+            gangwon=choices.filter(has_text='강원')
+            expect(gangwon).to_have_count(1)
+            gangwon.click()
+            assert urlsplit(p.url).path=='/school-report.html'
+            assert parse_qs(urlsplit(p.url).query)=={'school_id':['S000001']}
+            assert not errors,errors
             p.close()
-        print('PASS reviewed 2.0 discovery controller + directory core + 3.0 entry 390/1280px (synthetic public directory; other production scripts blocked)')
+        print('PASS reviewed 2.0 discovery controller + directory core + exact discovery CSS + 3.0 entry and ambiguous school handoff 390/1280px (synthetic public directory; other production scripts blocked)')
     browser.close()
 print('PASS actual-module 390/320/1024px, research, search, consent, stale directory; emulation only')
