@@ -25,6 +25,12 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ const configured="\n<script>\n  // This is a classic parser-time dependency of the following inline scripts.\n  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.\n  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&\n      document.readyState === 'loading') {\n    document.write('<script src=\"js/supabase-config.js?v=12312-r9\"><\\/script>');\n  }\n</script>";
+ if(h.includes("js/supabase-config.js?v=12312-r9")){
+  assert.equal(h.split(configured).length,2,"exact config retry");
+  assert.ok(h.includes('<script src="js/supabase-config.js"></script>'+configured),"retry follows primary config");
+  h=h.replace(configured,"");
+ }
  const recovery="<script defer src=\"js/public-search-recovery-v1.js?v=2001601\"></script>\n";
  if(h.includes('js/public-search-recovery-v1.js')){
   assert.equal(h.split(recovery).length,2,'one public recovery loader');

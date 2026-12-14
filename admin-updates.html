@@ -100,22 +100,42 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-admin-updates-v1.js?v=dispatch-auth-20261211"></script>
 <script>
+  // This is a classic parser-time dependency of the following inline scripts.
+  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.
+  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&
+      document.readyState === 'loading') {
+    document.write('<script src="js/supabase-config.js?v=12312-r9"><\/script>');
+  }
+</script>
+<script defer src="js/beagu-admin-updates-v1.js?v=config-recovery-2001602"></script>
+<script>
+(() => {
+  const status = document.getElementById('releaseStatus');
+  const initial = status.textContent;
+  const configReady = () => typeof supabaseClient !== 'undefined' && !!supabaseClient?.auth &&
+    typeof SUPABASE_URL === 'string' && typeof SUPABASE_PUBLISHABLE_KEY === 'string';
+  function offerRetry() {
+    if (status.textContent !== initial || !document.getElementById('releaseDashboard').hidden) return;
+    status.textContent = configReady() ? '업데이트 관리 화면 연결이 지연되고 있습니다. ' :
+      '업데이트 관리 화면에 필요한 설정을 불러오지 못했습니다. ';
+    const retry = document.createElement('a');
+    retry.href = 'admin-updates.html?reload=' + Date.now() + location.hash;
+    retry.textContent = '관리 화면 다시 열기';
+    status.append(retry);
+  }
+  setTimeout(offerRetry, 15000);
   window.addEventListener('DOMContentLoaded', () => {
-    const status = document.getElementById('releaseStatus');
-    const initial = status.textContent;
-    function offerRetry(){
-      if (status.textContent !== initial || !document.getElementById('releaseDashboard').hidden) return;
-      status.textContent = '관리 화면을 불러오지 못했습니다. 다시 연 뒤 배포 기록을 먼저 확인해 주세요. ';
-      const retry = document.createElement('a');
-      retry.href = 'admin-updates.html?reload=' + Date.now() + location.hash;
-      retry.textContent = '관리 화면 다시 열기';
-      status.append(retry);
-    }
-    if (typeof supabaseClient === 'undefined') offerRetry();
-    else setTimeout(offerRetry, 15000);
-  });
+    if (!configReady()) { offerRetry(); return; }
+    if (status.dataset.authStarted) return;
+    // Only recover an empty entry script. Never replay an action or signed request.
+    const entry = document.createElement('script');
+    entry.src = 'js/beagu-admin-updates-v1.js?v=recover-2001602';
+    entry.onerror = offerRetry;
+    entry.onload = () => { if (!status.dataset.authStarted) offerRetry(); };
+    document.head.append(entry);
+  }, {once:true});
+})();
 </script>
 </body>
 </html>

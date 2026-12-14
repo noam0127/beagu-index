@@ -482,6 +482,14 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script>if(location.protocol==='http:' && /^(www\.)?baeguindex\.com$/.test(location.hostname)){location.replace('https:'+location.href.slice(5))}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script>
+  // This is a classic parser-time dependency of the following inline scripts.
+  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.
+  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&
+      document.readyState === 'loading') {
+    document.write('<script src="js/supabase-config.js?v=12312-r9"><\/script>');
+  }
+</script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/visit-stats.js?v=visitref20261208"></script>

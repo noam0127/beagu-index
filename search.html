@@ -231,6 +231,14 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script>
+  // This is a classic parser-time dependency of the following inline scripts.
+  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.
+  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&
+      document.readyState === 'loading') {
+    document.write('<script src="js/supabase-config.js?v=12312-r9"><\/script>');
+  }
+</script>
 <script src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script src="js/beagu-region-explore-v11510.js?v=20261210-dev0694-merged1"></script>
 <link rel="stylesheet" href="styles/beagu-region-discovery-v1.css?v=0626-dev1">

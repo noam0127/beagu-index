@@ -10,6 +10,7 @@ const roster = {schema_version:2,source:'public.schools',count:3,rows:[
   ['1000003','바다초등학교','부산','동래교육지원청','공립']
 ]};
 module.exports = async function checkRecovery(browser) {
+    await checkAdminRecovery(browser);
 
     await Promise.all([390,1366].map(async width => {
       const page = await browser.newPage({viewport:{width,height:815}});
@@ -32,6 +33,7 @@ module.exports = async function checkRecovery(browser) {
         }
         if (page.url().includes('/school-report.html?')) {
           if (p==='js/mbti-edited-adapter.js') return route.fulfill({contentType:'text/javascript',body:''});
+          if (p==='js/supabase-config.js' && !u.search) return route.fulfill({contentType:'text/javascript',body:''});
           if (p==='js/supabase-config.js') return route.fulfill({contentType:'text/javascript',body:`
             const SUPABASE_URL=location.origin;
             const supabaseClient={from(table){return {
@@ -94,3 +96,59 @@ module.exports = async function checkRecovery(browser) {
       await page.close();
     }));
 };
+
+async function checkAdminRecovery(browser) {
+  const page=await browser.newPage();
+  page.setDefaultTimeout(5500);
+  const errors=[], actions=[];
+  let missing=true, emptyEntry=true, denied=false, requests=0, entries=0;
+  const prod='a'.repeat(40);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*', async route=>{
+    const req=route.request(), url=new URL(req.url()), p=url.pathname.slice(1);
+    if (url.origin!==origin) return route.abort();
+    if (req.method()==='POST') {
+      const {action}=req.postDataJSON();
+      actions.push(action);
+      if (action==='verify') return route.fulfill({json:{permitted:true,role:'owner',mfa_verified:!denied}});
+      if (action==='status') return route.fulfill({json:{state:{production_sha:prod,production_version:'v2.00.16'},direct_release_v1:true}});
+      return route.abort();
+    }
+    if (p==='release-info.json') return route.fulfill({json:{environment:'production',version:'v2.00.16',commit:prod}});
+    if (p==='admin.html' || p==='admin-updates.html') return route.fulfill({path:p});
+    const js=body=>route.fulfill({contentType:'text/javascript',body});
+    if (p==='js/supabase-config.js') {
+      requests++;
+      if (missing && !url.search) return js('');
+      return js(`
+        const SUPABASE_URL=location.origin, SUPABASE_PUBLISHABLE_KEY='fixture';
+        const supabaseClient={auth:{getSession:async()=>({data:{session:location.pathname==='/admin.html'?null:{access_token:'fixture'}}})}};`);
+    }
+    if (['js/beagu-admin-updates-v1.js','js/beagu-admin-access-v1.js'].includes(p)) {
+      entries++;
+      if (emptyEntry && !url.search.includes('recover-2001602')) return js('');
+      return route.fulfill({path:p});
+    }
+    if(p.endsWith('.css'))return route.fulfill({contentType:'text/css',body:''});
+    return js('');
+  });
+  try {
+    await page.goto(origin+'/admin-updates.html');
+    await page.locator('#releaseDashboard').waitFor();
+    assert.equal(requests,2);assert.equal(entries,2);
+    assert.deepEqual(actions,['verify','status']);
+    assert.equal(await page.locator('#releaseQuickApply').isEnabled(),false);
+    await page.goto(origin+'/admin.html');
+    await page.locator('#adminLogin').waitFor();
+    assert.equal(requests,4);assert.equal(entries,4);
+    assert.deepEqual(actions,['verify','status']);
+    missing=emptyEntry=false;denied=true;
+    await page.goto(origin+'/admin-updates.html');
+    await page.locator('#releaseLogin').waitFor();
+    assert.equal(requests,5);assert.equal(entries,5);
+    assert.equal(await page.locator('#releaseDashboard').isVisible(),false);
+    assert.deepEqual(actions,['verify','status','verify']);
+    assert.deepEqual(errors,[]);
+    console.log('PASS missing config and admin entries, single verify/status, no writes, MFA denial');
+  } finally { await page.close(); }
+}
