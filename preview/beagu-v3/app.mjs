@@ -3,7 +3,7 @@ import {routes,navigationGroups,topics,classify,publicDirectory,lookupSchools,sc
 import {parseNatural,exactSchoolCandidates,comparisonLink,sourceDate} from "./query.mjs";
 import {researchIntent,researchCards,loadResearch,RESEARCH_SOURCE} from "./research.mjs";
 import {createChatScope,withDeadline} from "./chat-lifecycle.mjs";
-import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff} from "./directory-handoff.mjs";
+import {assertDirectoryFreshness,DirectoryFreshnessError,lookupHandoff,regionStoryHandoff} from "./directory-handoff.mjs";
 import {readPublicJson} from "./public-json.mjs";
 import {installMobileViewport} from "./mobile-shell.mjs";
 import {createPreferencePanel} from "./preference-panel.mjs";
@@ -130,6 +130,18 @@ async function directory(ticket){
 }
 function appendHandoff(node,intent,snapshot){
  const handoff=lookupHandoff(intent,snapshot),a=el("a",handoff.label);a.href=handoff.href;node.append(a,el("small",handoff.note));
+ const story=regionStoryHandoff(intent,snapshot);
+ if(story){
+  const link=el("a",story.label);link.href=story.href;
+  const note=el("small",story.note);
+  function recheck(event){
+   if(regionStoryHandoff(intent,snapshot)?.href===story.href)return;
+   event.preventDefault();link.remove();note.textContent="공개 명부가 오래되어 지역 이야기 자동 연결을 중단했어요. 다시 검색해 주세요.";
+   note.setAttribute("role","status");
+  }
+  link.addEventListener("click",recheck);link.addEventListener("auxclick",recheck);
+  node.append(link,note);
+ }
 }
 function appendSchool(node,row){
  const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
