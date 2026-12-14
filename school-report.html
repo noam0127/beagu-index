@@ -2363,7 +2363,16 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
     if(document.hidden){registeredMbtiDetail?.clear();return;}
-    if(!window.BeaguRegisteredMBTI?.detailController)return;
+    // A partially delivered optional MBTI widget must not block the school record.
+    if(!window.BeaguRegisteredMBTI?.detailController ||
+       !window.BeaguMBTIDetailFooterCandidate?.create ||
+       !window.BeaguMBTIEditedAdapterCandidate?.create ||
+       !window.BeaguMBTIChipCandidate?.state ||
+       !window.BeaguMBTICatalogCandidate?.validSchool ||
+       !window.BeaguMBTICatalogCandidate?.validType){
+      registeredMbtiDetail?.clear();
+      return;
+    }
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(2)});
     void registeredMbtiDetail.refresh();
   }

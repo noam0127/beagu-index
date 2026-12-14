@@ -28,7 +28,19 @@ module.exports = async function checkRecovery(browser) {
         }
         if (p==='school-report.html') {
           details.push(u.search);
-          return route.fulfill({contentType:'text/html',body:'<h1>상세</h1>'});
+          return route.fulfill({path:p});
+        }
+        if (page.url().includes('/school-report.html?')) {
+          if (p==='js/mbti-edited-adapter.js') return route.fulfill({contentType:'text/javascript',body:''});
+          if (p==='js/supabase-config.js') return route.fulfill({contentType:'text/javascript',body:`
+            const SUPABASE_URL=location.origin;
+            const supabaseClient={from(table){return {
+              select(){return this},eq(){return this},order(){return this},limit(){return this},
+              async maybeSingle(){return {data:table==='schools'?{school_id:'1000003',school_name:'바다초등학교',sido:'부산',support_office:'동래교육지원청'}:null}},
+              data:[]
+            }}};`});
+          if (/^js\/[a-zA-Z0-9_.-]+\.js$/.test(p) && fs.existsSync(p)) return route.fulfill({path:p});
+          return route.fulfill({contentType:'application/json',body:'{}'});
         }
         return route.fulfill({contentType:p.endsWith('.js')?'text/javascript':'text/html',body:''});
       });
@@ -47,6 +59,11 @@ module.exports = async function checkRecovery(browser) {
       await links.first().waitFor(); assert.equal(await links.count(),1);
       await links.first().click(); await page.waitForURL('**/school-report.html?school_id=1000003');
       assert.deepEqual(details,['?school_id=1000003']);
+      await page.locator('#schoolName').filter({hasText:'바다초등학교'}).waitFor({state:'attached'});
+      assert.equal(await page.evaluate(()=>typeof window.BeaguMBTIEditedAdapterCandidate),'undefined');
+      assert.equal(await page.evaluate(()=>typeof window.BeaguRegisteredMBTI?.detailController),'function');
+      assert.doesNotMatch(await page.locator('#searchHelp').textContent(),/초기화 중 오류/);
+      console.log('PASS school name without MBTI adapter',width);
       await page.goto(origin+'/search.html?q='+encodeURIComponent('강릉'));
       await links.first().waitFor();
       assert.equal(await links.first().getAttribute('href'),'school-report.html?school_id=1000001');
