@@ -1,0 +1,124 @@
+name: Pages public journeys (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages-public-journeys.yml'
+      - 'scripts/release-manager/pages-delivery-check.py'
+      - 'scripts/release-manager/public-journeys.cjs'
+      - 'tests/pages-delivery-check.py'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/release-manager/normal-release-manifest.json'
+  workflow_run:
+    workflows: ['BAEGU release controller (admin approval)']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'noam0127/beagu-index' &&
+      (github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/beagu-release-controller.yml' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'push'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate checker offline
+        run: |
+          node --check scripts/release-manager/public-journeys.cjs
+          python3 tests/pages-delivery-check.py
+          node --test tests/site-release-single-publisher.mjs
+      - name: Determine whether a release actually ran
+        id: site
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            [[ "$RUN_ID" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+            api="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+            gh api "$api/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+            jq -e '.total_count == (.jobs|length) and
+              ([.jobs[]|select(.name=="Publish only admin-requested, approved SHA")]|length)==1' "$RUNNER_TEMP/jobs.json"
+            status=$(jq -r '.jobs[]|select(.name=="Publish only admin-requested, approved SHA")|.conclusion' "$RUNNER_TEMP/jobs.json")
+            if [[ "$status" == skipped ]]; then echo "No publication"; exit 0; fi
+            [[ "$status" == success ]]
+            jq -e 'any(.jobs[]; .name=="Independently verify publication and acknowledge once" and .conclusion=="success")' "$RUNNER_TEMP/jobs.json"
+            gh api "$api/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+            jq -e --arg sha "$HEAD_SHA" --arg run "$RUN_ID" '
+              .total_count==(.artifacts|length) and
+              ([.artifacts[] | select(.name=="github-pages")]|length)==1 and
+              any(.artifacts[]; .name=="github-pages" and .expired==false and
+                .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run and
+                .size_in_bytes>0 and .size_in_bytes<=16777216)' "$RUNNER_TEMP/artifacts.json"
+            id=$(jq -r '.artifacts[]|select(.name=="github-pages")|.id' "$RUNNER_TEMP/artifacts.json")
+            digest=$(jq -r '.artifacts[]|select(.name=="github-pages")|.digest' "$RUNNER_TEMP/artifacts.json")
+            [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/pages.zip" 2>"$RUNNER_TEMP/download.log"
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+            echo "mode=post" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=pre" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Rebuild selected candidate or unpack verified Pages artifact
+        id: prepared
+        if: steps.site.outputs.mode
+        env:
+          DIGEST: ${{ steps.site.outputs.digest }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            python3 scripts/release-manager/pages-delivery-check.py unpack "$RUNNER_TEMP/site" --zip "$RUNNER_TEMP/pages.zip" --digest "$DIGEST"
+          else
+            python3 scripts/release-manager/pages-delivery-check.py prepare "$RUNNER_TEMP/site"
+          fi
+      - name: Compare production bytes, MIME types and public JSON
+        if: steps.site.outputs.mode == 'post'
+        run: python3 scripts/release-manager/pages-delivery-check.py live "$RUNNER_TEMP/site"
+      - name: Check real public journeys with fresh browser contexts
+        if: ${{ !cancelled() && steps.prepared.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-save --no-audit --no-fund --no-package-lock playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          "$NODE_PATH/.bin/playwright" install --with-deps chromium webkit
+          python3 -m http.server 8841 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8841/release-info.json > /dev/null
+          result=0
+          node scripts/release-manager/public-journeys.cjs http://127.0.0.1:8841 || result=1
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            node scripts/release-manager/public-journeys.cjs https://baeguindex.com || result=1
+          fi
+          exit "$result"
+      - name: Retain the verified original ZIP for recovery review
+        if: success() && steps.site.outputs.mode == 'post'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-public-site-${{ github.event.workflow_run.id }}
+          path: ${{ runner.temp }}/pages.zip
+          retention-days: 30
+          if-no-files-found: error
