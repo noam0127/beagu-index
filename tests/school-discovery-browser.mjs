@@ -40,7 +40,10 @@ async function fixture(browser, options = {}) {
     window.pending = [];
     window.ctx = {
       id: ids[0], demo: false, level: 0, token: '', generation: 1,
-      index: new Map(ids.slice(0, 60).map((id, i) => [id, { percentiles: [20 + i / 10, 40 + i / 10, 60 + i / 10] }]))
+      // Historical neighbors differ from the monotonic school-size order:
+      // school 13 has the anchor's historical mean while school 1 is nearest
+      // in size. Both sources must therefore contribute distinct first-page cards.
+      index: new Map(ids.slice(0, 60).map((id, i) => [id, { percentiles: [20 + (i % 13) / 2, 40 + (i % 13) / 2, 60 + (i % 13) / 2] }]))
     };
     const basics = new Map(ids.slice(0, 150).map((id, i) => [id, { student_count: 320 + i, teacher_total: 12, male_teacher_ratio: 40, second_grade_teacher_ratio: 20 }]));
     window.BeaguPublicSchoolBasics2026 = {
@@ -120,8 +123,14 @@ for (const engine of [chromium, webkit]) {
     await page.evaluate(() => { window.firstDiscoveryCard = document.querySelector('.discovery-card-grid').firstElementChild; document.querySelector('.discovery-more').click(); });
     await ready(page, 24);
     assert.equal(await page.evaluate(() => firstDiscoveryCard === document.querySelector('.discovery-card-grid').firstElementChild), true, 'append preserves existing card nodes');
-    await root.locator('.discovery-sentinel').scrollIntoViewIfNeeded();
+    // Enter the observer's 240px lookahead without focusing/anchoring the
+    // sentinel itself. Appending cards then moves it beyond that lookahead.
+    await page.evaluate(() => {
+      const sentinel = document.querySelector('.discovery-sentinel');
+      window.scrollTo({ top: scrollY + sentinel.getBoundingClientRect().top - innerHeight - 120, behavior: 'instant' });
+    });
     await ready(page, 36);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const ids = await identities(page);
     assert.equal(new Set(ids).size, ids.length, 'automatic and manual appends never repeat a school');
     assert.ok(!ids.includes('1000000'), 'the current school is excluded');
@@ -150,6 +159,7 @@ for (const engine of [chromium, webkit]) {
     await ready(page);
     assert.deepEqual(await page.evaluate(() => calls.filter(call => ['similar-current', 'similar', 'batch'].includes(call.action))), [], 'Lv1 does not fetch current/MBTI similarity or MBTI cards');
     assert.equal(await page.locator(selector + '[data-recommendation-kind="history"]').count() > 0, true, 'Lv1 historical similarity remains available');
+    assert.deepEqual(await page.locator(selector).evaluateAll(cards => cards.slice(0, 2).map(card => [card.dataset.schoolId, card.dataset.recommendationKind])), [['1000001', 'size'], ['1000013', 'history']], 'different nearest-size and nearest-history schools both lead the feed');
     assert.match(await page.locator(selector).first().innerText(), /93\.7%/, 'existing Lv1 card percentile authorization is retained');
     await page.evaluate(() => document.querySelector('.discovery-more').click());
     await ready(page, 24);

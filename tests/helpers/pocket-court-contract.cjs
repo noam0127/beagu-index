@@ -9,7 +9,8 @@ function stripPocketAssets(html){
  // DEV-0728: reverse exact new layout-only asset links for historical contracts.
  for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r2\"></script>", "<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261214-feed-first-r3\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261214-feed-first-r1\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
  // DEV-0721: reverse only the exact new presentation stylesheet for historical HTML contracts.
- const edgeKey=html.includes('styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3"')?'20261212-dev0775-r3':'20261211-dev0721-edge1';
+ const reportBottom=html.includes('<body class="beagu-ui-page beagu-page-report">')&&html.includes('id="reportSimilarSchools" aria-label="닮은 학교 이어서 둘러보기"');
+ const edgeKey=reportBottom?'20261214-detail-bottom-r1':html.includes('styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3"')?'20261212-dev0775-r3':'20261211-dev0721-edge1';
  const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v="+edgeKey+"\">";
  if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split('styles/beagu-card-edge-v1.css?').length,2,'one card edge reference');assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
  if(!html.includes('beagu-pocket-court-v2'))return html;

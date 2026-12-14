@@ -25,6 +25,17 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // The detail-bottom change only revises these two shared region loaders on
+ // the home page. Reverse their exact reviewed keys before the earlier full
+ // HTML preservation comparison; duplicates and unknown revisions still fail.
+ if(h.includes('id="beaguUnifiedDiscovery"')&&h.includes('20261214-detail-bottom-r1')){
+  for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261212-dev0760-r1'],['js/region-personal-feed-v1.js','20261214-topic-rows-r1']]){
+   assert.equal(h.split(asset+'?').length,2,'one shared region loader: '+asset);
+   const key=asset+'?v=20261214-detail-bottom-r1"';
+   assert.equal(h.split(key).length,2,'exact detail-bottom region revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  // Undo only the exact desktop topic assets/cache revisions before checking
  // all existing integrated HTML and permission-preservation contracts.
  if(h.includes('beagu-home-topic-rows-v1')){
@@ -166,7 +177,8 @@ function checkSources(){
  for(const page of ['index.html','search.html','search-lv1.html','school-report.html']){
   const html=read(page),refs=[...html.matchAll(/<link rel="stylesheet" href="styles\/beagu-card-edge-v1\.css\?v=([^"]+)">/g)];
   assert.equal(refs.length,1,'one edge stylesheet on '+page);
-  assert.equal(refs[0][1],edge.includes('Baegu Card Design System')?'20261212-dev0775-r3':'20261211-dev0721-edge1','exact card stylesheet revision');
+  const detailBottom=page==='school-report.html'&&html.includes('id="reportSimilarSchools" aria-label="닮은 학교 이어서 둘러보기"');
+  assert.equal(refs[0][1],detailBottom?'20261214-detail-bottom-r1':edge.includes('Baegu Card Design System')?'20261212-dev0775-r3':'20261211-dev0721-edge1','exact card stylesheet revision on '+page);
  }
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
  assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
