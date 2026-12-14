@@ -65,6 +65,18 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
  if(meanFailure)await page.waitForFunction(()=>document.querySelectorAll('[data-mean-state="error"]').length>=8);else await ready(page);
  return {context,page,errors,unexpected,requests};
 }
+async function checkMetricWidths(page,label){
+ const failures=await page.locator('.beagu-feed-metrics').evaluateAll(groups=>groups.flatMap(group=>{
+  const groupBox=group.getBoundingClientRect(),card=group.closest('article'),cardBox=card.getBoundingClientRect(),gridStyle=getComputedStyle(group);
+  return [...group.children].flatMap(metric=>{
+   const value=metric.querySelector('strong'),range=document.createRange();range.selectNodeContents(value);
+   const natural=range.getBoundingClientRect(),cell=metric.getBoundingClientRect(),style=getComputedStyle(value);
+   if(natural.width<=cell.width+1&&natural.left>=cell.left-1&&natural.right<=cell.right+1&&cell.left>=groupBox.left-1&&cell.right<=groupBox.right+1)return [];
+   return [{name:card.querySelector('.beagu-feed-name')?.textContent,kind:card.dataset.feedKind,metric:metric.dataset.feedMetric,text:value.textContent,cardWidth:cardBox.width,groupWidth:groupBox.width,cellWidth:cell.width,textWidth:natural.width,cellRight:cell.right-groupBox.left,columns:gridStyle.gridTemplateColumns,gap:gridStyle.columnGap,fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,letterSpacing:style.letterSpacing}];
+  });
+ }));
+ assert.equal(failures.length,0,'metric values fit their own cell at '+label+'; diagnostics: '+JSON.stringify(failures.slice(0,12)));
+}
 async function checkSurface(page){
  const state=await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.map(c=>({kind:c.dataset.feedKind,height:c.getBoundingClientRect().height,accent:getComputedStyle(c).borderLeftColor,metrics:[...c.querySelectorAll('[data-feed-metric]')].map(n=>n.dataset.feedMetric),mean:c.querySelector('[data-feed-mean]')?.dataset.meanState,likes:c.querySelector('.school-like-count')?.textContent,extra:!!c.querySelector('.percentile-panel,.glory-facts,.personal-reason,.region-feed-score,.glory-mbti-slot')})));
  assert.ok(state.some(c=>c.kind==='school')&&state.some(c=>c.kind==='office'));
@@ -73,6 +85,13 @@ async function checkSurface(page){
  await page.waitForFunction(()=>[...document.querySelectorAll('#beaguUnifiedCards [data-feed-compact="1"]')].every(c=>/^\d/.test(c.querySelector('.school-view-number')?.textContent||'')));
  assert.ok(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.every(c=>{const a=c.querySelector('.school-like-button').getBoundingClientRect(),b=c.querySelector('.school-view-count').getBoundingClientRect();return b.top>=a.bottom-1&&Math.abs(b.right-a.right)<=5&&c.querySelector('.beagu-feed-mean-label').textContent==='역대 평균';})));
  assert.ok(await page.locator('[data-feed-kind="school"] .beagu-honor-medal').count());assert.ok(await page.locator('[data-feed-kind="school"] .beagu-game-medal').count());assert.ok(await page.locator('[data-feed-kind="office"] .region-honor-badge').count());
+ const metricLabels={student_count:'학생 수',teacher_total:'교원 수',male_teacher_ratio:'남교사 비율',second_grade_teacher_ratio:'2급 정교사 비율'};
+ for(const metric of await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.map(n=>({key:n.dataset.feedMetric,value:n.querySelector('strong').textContent,aria:n.getAttribute('aria-label'),explanation:n.dataset.feedExplanation})))){
+  if(metric.value==='—')continue;
+  const count=['student_count','teacher_total'].includes(metric.key),full=metric.value+(count?'명':'');
+  if(count)assert.doesNotMatch(metric.value,/명/,'count units are explained without taking numeric column width');else assert.match(metric.value,/%$/,'percent units stay immediately visible');
+  assert.equal(metric.aria,metricLabels[metric.key]+' '+full+' · 설명 보기','complete value and precision remain in the accessible label');assert.ok(metric.explanation.includes(full),'the explanation retains the complete value and unit');
+ }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no page overflow');
  const longName=await page.locator('[data-feed-kind="school"] .beagu-feed-name').first().evaluate(name=>{const original=name.textContent;name.textContent='예시아주긴학교이름이이어지는학교이름초등학교';const range=document.createRange();range.selectNodeContents(name);const style=getComputedStyle(name),r=name.getBoundingClientRect(),result={nowrap:style.whiteSpace,height:r.height,contentHeight:range.getBoundingClientRect().height,line:parseFloat(style.lineHeight),padding:parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),ellipsis:name.scrollWidth>name.clientWidth,inside:r.right<=name.closest('article').getBoundingClientRect().right};name.textContent=original;return result;});
  assert.equal(longName.nowrap,'nowrap');assert.ok(longName.contentHeight<=longName.line+1&&longName.ellipsis&&longName.inside,'long school names stay one line with ellipsis: '+JSON.stringify(longName));
@@ -98,7 +117,18 @@ async function run(){
      const primary=await page.evaluate(()=>Object.fromEntries(['school','region'].map(source=>[source,[...document.querySelectorAll('[data-row-topic="school-size"] [data-unified-source="'+source+'"],[data-row-topic="school-culture"] [data-unified-source="'+source+'"],[data-row-topic="region-interest"] [data-unified-source="'+source+'"],[data-row-topic="region-similar"] [data-unified-source="'+source+'"]')].map(c=>source==='school'?c.dataset.schoolId:c.dataset.regionId)])));
      for(const source of ['school','region']){assert.notDeepEqual(post[source],pre[source]);assert.equal(new Set(post[source]).size,post[source].length);assert.ok(primary[source].every(id=>!pre[source].includes(id)),'primary rows prefer unseen '+source+' when their fixture pools suffice');}
      assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage})),records,'refresh leaves local history unchanged');
-     for(const width of [1024,1440,1920]){await page.setViewportSize({width,height:1100});await settle(page);const count=await page.locator('[data-row-topic="school-size"] [data-topic-viewport]').evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].filter(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;}).length;});assert.equal(count,4,'four visible desktop cards at '+width);assert.ok(await page.locator('.beagu-feed-metric').evaluateAll(metrics=>metrics.every(m=>{const v=m.querySelector('strong'),r=document.createRange();r.selectNodeContents(v);return r.getBoundingClientRect().width<=m.getBoundingClientRect().width+1;})),'metric values fit their own cell at '+width);}
+     for(const width of [769,1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:1100});await settle(page);
+      const count=await page.locator('[data-row-topic="school-size"] [data-topic-viewport]').evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].filter(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;}).length;});assert.equal(count,width<1024?3:4,'visible desktop card count at '+width);await checkMetricWidths(page,width+'px default font');
+      if(width===1024){
+       const text=await page.locator('.beagu-feed-metric-value').allTextContents();
+       for(const [name,font]of [['dejavu','"DejaVu Sans", sans-serif'],['noto','"Noto Sans CJK KR", sans-serif'],['arial','Arial, sans-serif']]){
+        await page.locator('.beagu-feed-metric').evaluateAll((nodes,font)=>nodes.forEach(n=>n.style.setProperty('font-family',font,'important')),font);await page.evaluate(()=>document.fonts.ready);await settle(page);await checkMetricWidths(page,width+'px '+font);assert.deepEqual(await page.locator('.beagu-feed-metric-value').allTextContents(),text,'font changes do not shorten values or decimal precision');
+        if(name==='dejavu'){await capture(page,'compact-metrics-dejavu-1024.png');await page.locator('[data-row-topic="region-interest"]').screenshot({path:path.join(output,'compact-region-metrics-dejavu-1024.png')});}
+       }
+       await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty('font-family')));await settle(page);await capture(page,'compact-metrics-default-1024.png');
+      }
+     }
      await page.locator('#homeSchoolSearch').fill('부산');await page.locator('#homeSchoolSearch').press('Enter');await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1'&&document.querySelector('#beaguUnifiedCards [data-region-feed-card]'));
      assert.equal(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').count(),0,'home search results retain full cards');assert.ok(await page.locator('#beaguUnifiedCards .region-feed-score').count());
      assert.equal(await page.locator('#beaguUnifiedRefresh').count(),0,'no separate refresh control');

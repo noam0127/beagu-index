@@ -85,10 +85,10 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  const metrics=element('div','beagu-feed-metrics');
  for(const spec of metricSpecs){
   const value=facts[spec.key],metric=element('button','beagu-feed-metric');metric.type='button';metric.dataset.feedMetric=spec.key;
-  const display=formatted(value,spec.unit,spec.max);metric.setAttribute('aria-label',spec.full+' '+display+' · 설명 보기');
+  const display=formatted(value,spec.unit,spec.max),compactDisplay=spec.unit==='명'?display.replace(/명$/,''):display;metric.setAttribute('aria-label',spec.full+' '+display+' · 설명 보기');
   const basis=school?'':(' 소속 학교별 값을 같은 비중으로 평균했습니다. '+(Number.isInteger(counts[spec.key])?counts[spec.key]+'개교의 유효 자료를 반영합니다.':''));
-  explain(metric,spec.full+' · '+spec.description+basis+(display==='—'?' 확인된 자료가 없습니다.':''));
-  metric.append(element('span','beagu-feed-metric-label',spec.label),element('strong','beagu-feed-metric-value',display));metrics.append(metric);
+  explain(metric,spec.full+' '+display+' · '+spec.description+basis+(display==='—'?' 확인된 자료가 없습니다.':''));
+  metric.append(element('span','beagu-feed-metric-label',spec.label),element('strong','beagu-feed-metric-value',compactDisplay));metrics.append(metric);
  }
  card.append(metrics);
  const footer=element('footer','beagu-feed-footer'),mean=element('button','beagu-feed-mean'),meanLabel=element('span','beagu-feed-mean-label','역대 평균');
