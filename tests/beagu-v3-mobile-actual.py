@@ -514,9 +514,13 @@ with sync_playwright() as w:
             assert feed.evaluate_all("cards=>cards.every(c=>c.dataset.accessLevel==='0'&&c.querySelector('.beagu-mbti-text')?.textContent.includes('Lv.2'))")
             assert set(renderers).issubset(served),served
             search=p.locator('#homeSchoolSearch')
+            # Native Chromium type=search Escape can clear the query; the controller
+            # closes suggestions but does not prevent the native default. Exercise
+            # the real submit button with the query intact, not a synthetic submit.
             search.fill('시험가')
-            search.press('Escape')
-            search.press('Enter')
+            expect(search).to_have_value('시험가')
+            p.locator('.beagu-home-school-search button[type=submit]').click()
+            expect(search).to_have_value('시험가')
             expect(p.locator('html')).to_have_attribute('data-unified-school-search','1')
             expect(p.locator('#homeSchoolResultCount')).to_contain_text('검색 결과 2개')
             results=lane.locator('[data-unified-source=search].school-card')
@@ -534,9 +538,12 @@ with sync_playwright() as w:
             assert len(set(feed.evaluate_all('cards=>cards.map(c=>c.dataset.schoolId)')))==3
             # The restored controller never chooses an identity from the name-only suggestion.
             # Verify actual result-card selection, not a mock navigation call.
+            # Independently verify keyboard submission with no preceding Escape.
             search.fill('시험가')
-            search.press('Escape')
+            expect(search).to_have_value('시험가')
             search.press('Enter')
+            expect(search).to_have_value('시험가')
+            expect(p.locator('html')).to_have_attribute('data-unified-school-search','1')
             expect(results).to_have_count(2)
             lane.locator('[data-unified-source=search].school-card[data-school-id="S000001"] .school-name-link').click()
             assert urlsplit(p.url).path=='/school-report.html'
