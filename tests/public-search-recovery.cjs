@@ -11,6 +11,7 @@ const roster = {schema_version:2,source:'public.schools',count:3,rows:[
 ]};
 module.exports = async function checkRecovery(browser) {
     await checkAdminRecovery(browser);
+    await require('./admin-startup-recovery.cjs')(browser);
 
     await Promise.all([390,1366].map(async width => {
       const page = await browser.newPage({viewport:{width,height:815}});

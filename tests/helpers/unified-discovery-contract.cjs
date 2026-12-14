@@ -24,7 +24,20 @@ const DELTAS=Object.freeze([
     "<script src=\"js/mbti-chip.js?v=13104-r3\"></script>\n<script src=\"js/mbti-registered-transport-v12307.js?v=13104-r3\"></script>\n<script defer src=\"js/personal-discovery-ui-v1.js?v=20261210-unified1\"></script>\n</body>\n</html>"
   ]
 ]);
+// The independent search must precede parser-blocking SDK loads. Only the
+// exact generated copy of the reviewed JS and five-field roster can be
+// removed before applying the older homepage preservation tests.
+function publicRecovery(h) {
+ const {block,sdk}=require('../../scripts/embed-public-search-recovery.cjs');
+ const inline=block();
+ assert.equal(h.split('id="publicDirectorySnapshot"').length,2,'one public snapshot');
+ assert.equal(h.split(inline+sdk).length,2,'one exact inline recovery before SDK');
+ assert.ok(h.indexOf('</main>')<h.indexOf(inline),'public search controls must exist first');
+ assert.ok(!h.includes('src="js/public-search-recovery-v1.js'),'do not boot twice');
+ return h.replace(inline,'');
+}
 function restoreUnifiedHome(h){
+ if(h.includes('id="publicDirectorySnapshot"'))h=publicRecovery(h);
  const configured="\n<script>\n  // This is a classic parser-time dependency of the following inline scripts.\n  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.\n  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&\n      document.readyState === 'loading') {\n    document.write('<script src=\"js/supabase-config.js?v=12312-r9\"><\\/script>');\n  }\n</script>";
  if(h.includes("js/supabase-config.js?v=12312-r9")){
   assert.equal(h.split(configured).length,2,"exact config retry");
@@ -91,6 +104,7 @@ function restoreUnifiedHome(h){
  return h;
 }
 function checkHome(h){
+ publicRecovery(h);
  for(const id of ['homeSchoolSearch','homeSchoolProtected','beaguUnifiedDiscovery','beaguUnifiedCards','beaguUnifiedToolbar','beaguUnifiedHeading','beaguPersonalFeed','beaguRegionPersonalFeed','beaguRegionQuery']){
   assert.equal(h.split('id="'+id+'"').length,2,'unified home single '+id);
  }
@@ -107,6 +121,7 @@ function checkHome(h){
 function checkSources(){
  require('../region-engagement-v1.cjs');
  const read=p=>fs.readFileSync(path.join(__dirname,'../../',p),'utf8');
+ for(const page of ['search.html','school-report.html'])publicRecovery(read(page));
  const u=require('../../js/unified-discovery-v1.js'),r=require('../../js/region-personal-feed-v1.js');
  const css=read('styles/unified-discovery-v1.css'),region=read('styles/region-personal-feed-v1.css');
  assert.match(css,/data-unified-source=school[^\n]*border[^\n]*#6798df/);

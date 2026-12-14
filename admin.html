@@ -441,7 +441,49 @@
 
     <footer>공개 통계와 관리자 감사 기록은 별도로 관리합니다.</footer>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+  <script>
+(() => {
+  const status = document.getElementById('adminNotice');
+  const initial = status.textContent;
+  const configReady = () => {
+    try {
+      return typeof supabaseClient?.auth?.getSession === 'function' &&
+        typeof SUPABASE_URL === 'string' && typeof SUPABASE_PUBLISHABLE_KEY === 'string';
+    } catch { return false; }
+  };
+  function offerRetry() {
+    if (status.textContent !== initial || !document.getElementById('adminDashboard').hidden) return;
+    status.textContent = configReady() ? '관리자 화면 연결이 지연되고 있습니다. ' :
+      '관리자 화면에 필요한 설정을 불러오지 못했습니다. ';
+    const retry = document.createElement('a');
+    // Both paths serve the same Pages document. A cached empty HTML body cannot run this code.
+    const path = location.pathname.endsWith('.html') ? 'admin' : 'admin.html';
+    const candidate = /^#candidate=[0-9a-f]{40}$/.test(location.hash) ? location.hash : '';
+    retry.href = path + '?reload=' + Date.now() + candidate;
+    retry.textContent = '관리 화면 다시 열기';
+    status.append(retry);
+  }
+  // Start before the parser waits on any network script. Never repeat a signed request.
+  setTimeout(offerRetry, 15000);
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!configReady()) { offerRetry(); return; }
+    if (status.dataset.authStarted) return;
+    // Only recover an empty entry script. Never replay an action or signed request.
+    const entry = document.createElement('script');
+    entry.src = 'js/beagu-admin-access-v1.js?v=recover-2001602';
+    entry.onerror = offerRetry;
+    entry.onload = () => { if (!status.dataset.authStarted) offerRetry(); };
+    document.head.append(entry);
+  }, {once:true});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+  // Retry the same pinned SDK once before the config evaluates its client declaration.
+  if (typeof window.supabase?.createClient !== 'function' && document.readyState === 'loading') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js?v=retry-1"><\/script>');
+  }
+</script>
   <script src="js/supabase-config.js"></script>
 <script>
   // This is a classic parser-time dependency of the following inline scripts.
@@ -458,34 +500,6 @@
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
   <script defer src="js/beagu-admin-pulse-v1.js?v=20261209-referral-rates"></script>
   <script defer src="js/beagu-admin-access-v1.js?v=config-recovery-2001602"></script>
-<script>
-(() => {
-  const status = document.getElementById('adminNotice');
-  const initial = status.textContent;
-  const configReady = () => typeof supabaseClient !== 'undefined' && !!supabaseClient?.auth &&
-    typeof SUPABASE_URL === 'string' && typeof SUPABASE_PUBLISHABLE_KEY === 'string';
-  function offerRetry() {
-    if (status.textContent !== initial || !document.getElementById('adminDashboard').hidden) return;
-    status.textContent = configReady() ? '관리자 화면 연결이 지연되고 있습니다. ' :
-      '관리자 화면에 필요한 설정을 불러오지 못했습니다. ';
-    const retry = document.createElement('a');
-    retry.href = 'admin.html?reload=' + Date.now() + location.hash;
-    retry.textContent = '관리 화면 다시 열기';
-    status.append(retry);
-  }
-  setTimeout(offerRetry, 15000);
-  window.addEventListener('DOMContentLoaded', () => {
-    if (!configReady()) { offerRetry(); return; }
-    if (status.dataset.authStarted) return;
-    // Only recover an empty entry script. Never replay an action or signed request.
-    const entry = document.createElement('script');
-    entry.src = 'js/beagu-admin-access-v1.js?v=recover-2001602';
-    entry.onerror = offerRetry;
-    entry.onload = () => { if (!status.dataset.authStarted) offerRetry(); };
-    document.head.append(entry);
-  }, {once:true});
-})();
-</script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-edited-admin-v1.js?v=12902-tidy1"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>

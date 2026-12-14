@@ -17,6 +17,7 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
  console.log('Landing matrix',useWebKit?'webkit':'chromium',selected.home.length+selected.static.length*7+selected.guides.length*9,'planned cases');
  try{
   await require('../tests/public-search-recovery.cjs')(browser);
+  await require('../tests/public-embedded-directory.cjs')(browser);
   for(const [width,colorScheme] of selected.home){
     const ctx=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block',deviceScaleFactor:1});
     await ctx.route('**/*',r=>{

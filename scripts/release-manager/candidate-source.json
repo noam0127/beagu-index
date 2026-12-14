@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "v2.00.16.2",
-  "name": "다시 열리는 관리 화면",
-  "summary": "다시 열리는 관리 화면 · 학교 검색과 상세 조회 복구 · 공통 설정 또는 관리자 시작 파일이 비어 있을 때 한 번만 다시 읽고 인증 절차 유지",
-  "branch": "release/repair-config-v2001602",
+  "version": "v2.00.16.3",
+  "name": "학교 검색·관리자 접속 복구",
+  "summary": "학교 검색·관리자 접속 복구 · 공개 명부 파일이나 인증 설정이 비어도 학교명과 지역, 기본정보를 표시 · 관리자 연결 지연과 설정 누락 시 안전한 재접속 안내",
+  "branch": "release/repair-public-basics-v2001603",
   "baseline": {
     "version": "v2.00.16",
     "sha": "cc1c83bda830c5e782bc47da54b43c54349da63b"
