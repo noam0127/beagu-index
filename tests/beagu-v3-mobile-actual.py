@@ -283,6 +283,30 @@ with sync_playwright() as w:
     expect(p.locator('#conversation a[href="../../index.html"]')).to_have_count(1)
     expect(p.locator('#conversation a[href^="../../index.html?q="]')).to_have_count(1)
     finish(p,e,b)
+    # Verified region handoff to the existing participation story; destination intercepted.
+    p,e,b=setup(browser,390,844,0)
+    submit(p,'지역 검색: 부산 동래')
+    story=p.get_by_role('link',name='부산 교직문화 이야기 열기')
+    expect(story).to_be_visible()
+    expect(p.locator('#conversation')).to_contain_text('시·도 단위 공개 조사 이야기')
+    expect(p.locator('#conversation a[href="../../search.html"]')).to_have_count(1)
+    p.route('**/survey.html?*',lambda route:route.fulfill(status=200,body='region story destination',content_type='text/plain'))
+    story.click()
+    assert urlsplit(p.url).path=='/survey.html'
+    assert parse_qs(urlsplit(p.url).query)=={'region':['부산']}
+    assert urlsplit(p.url).fragment=='tc-region-stories'
+    finish(p,e,b)
+    p,e,b=setup(browser,390,844,0)
+    submit(p,'지역 검색: 부산 동래구')
+    expect(p.locator('#conversation a[href*="tc-region-stories"]')).to_have_count(0)
+    submit(p,'지역 검색: 부산')
+    story=p.get_by_role('link',name='부산 교직문화 이야기 열기')
+    expect(story).to_be_visible()
+    p.evaluate('Date.now=()=>Date.parse('+json.dumps(stamp)+')+8*86400000')
+    story.click()
+    expect(p.locator('#conversation a[href*="tc-region-stories"]')).to_have_count(0)
+    expect(p.locator('#conversation')).to_contain_text('지역 이야기 자동 연결을 중단')
+    finish(p,e,b)
     # Real clicks into intercepted destination routes: never access live pages.
     rows=json.loads((ROOT/'data/public-compare-school-directory-v1.json').read_text(encoding='utf-8'))['rows']
     gangwon=next(r[0] for r in rows if r[1]=='유천초등학교' and r[2]=='강원')
