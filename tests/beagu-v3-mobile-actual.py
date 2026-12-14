@@ -378,5 +378,72 @@ with sync_playwright() as w:
             expect(p.locator('#existingNav a')).to_have_count(20)
             finish(p,e,b)
         print('PASS exact reviewed 2.0 HTML entry 390/1280px (production scripts disabled)')
+    # Execute the reviewed 2.0 discovery controller and its actual directory/history core.
+    # Other production scripts, network, protected data and telemetry remain blocked.
+    reviewed=os.environ.get('V3_REVIEWED_HOME_SOURCE')
+    if candidate_path and reviewed:
+        import hashlib
+        approved=Path(reviewed)
+        scripts={
+            '/js/personal-discovery-v1.js':'35c0e89030d0a0bb8a1ded6c6e9648acdfcbde57',
+            '/js/unified-discovery-v1.js':'7e1e5cb03a1e5809c1ef72dcdcfdcca93826f2c5',
+        }
+        bodies={}
+        for path,sha in scripts.items():
+            body=(approved/path.lstrip('/')).read_bytes()
+            assert hashlib.sha1(('blob '+str(len(body))+'\\0').encode()+body).hexdigest()==sha
+            bodies[path]=body
+        # Synthetic public directory only: no survey rows, real user history or credentials.
+        fixture={'schema_version':2,'source':'public.schools','count':3,'generated_at':'2026-12-14T00:00:00Z','rows':[
+            ['S000001','시험가초등학교','강원','강릉교육지원청','공립'],
+            ['S000002','시험가초등학교','부산','동래교육지원청','공립'],
+            ['S000003','시험나초등학교','부산','동래교육지원청','공립']]}
+        for width in (390,1280):
+            p=browser.new_page(viewport={'width':width,'height':844},service_workers='block')
+            errors=[]
+            p.on('pageerror',lambda error:errors.append(str(error)))
+            served=set()
+            def reviewed_route(route):
+                u=urlsplit(route.request.url)
+                if u.scheme=='https' and u.netloc==urlsplit(HOST).netloc and route.request.method=='GET':
+                    if u.path=='/index.html' and not u.query:
+                        route.fulfill(status=200,body=candidate,content_type='text/html',headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"});return
+                    if u.path in bodies:
+                        served.add(u.path)
+                        route.fulfill(status=200,body=bodies[u.path],content_type='text/javascript');return
+                    if u.path=='/data/public-compare-school-directory-v1.json':
+                        route.fulfill(status=200,body=json.dumps(fixture,ensure_ascii=False),content_type='application/json');return
+                    if u.path.startswith(PREFIX) and '/' not in u.path[len(PREFIX):] and not u.query:
+                        file=ROOT/u.path.lstrip('/')
+                        if file.is_file() and file.suffix in {'.mjs','.css','.html'}:
+                            route.fulfill(status=200,body=file.read_bytes(),content_type={'.mjs':'text/javascript','.css':'text/css','.html':'text/html'}[file.suffix]);return
+                route.abort()
+            p.route('**/*',reviewed_route)
+            p.goto(HOST+'/index.html')
+            expect(p.locator('html')).to_have_attribute('data-unified-ready','1')
+            assert served==set(scripts)
+            search=p.locator('#homeSchoolSearch')
+            search.click()
+            search.fill('시험가')
+            suggestions=p.locator('#beaguUnifiedSuggestions button[data-kind=school]')
+            expect(suggestions).to_have_count(2)
+            expect(suggestions.first.locator('.unified-suggestion-context')).to_be_visible()
+            p.locator('[data-discovery-mode=region]').click()
+            expect(p.locator('html')).to_have_attribute('data-unified-mode','region')
+            search.click()
+            search.fill('부산')
+            expect(p.locator('#beaguUnifiedSuggestions button[data-kind=region]').first).to_be_visible()
+            expect(suggestions).to_have_count(0)
+            p.locator('[data-discovery-mode=school]').click()
+            expect(p.locator('html')).to_have_attribute('data-unified-mode','school')
+            # Existing controller must retain independent feed lane ownership.
+            assert p.evaluate("""()=>{const a=BeaguUnifiedDiscovery.lane('school'),b=BeaguUnifiedDiscovery.lane('region');const x=document.createElement('div'),y=document.createElement('div');a.append(x);b.append(y);a.replaceChildren();return !x.isConnected&&y.isConnected&&b.contains(y)}""")
+            expect(p.locator('#beaguV3Entry a')).to_be_visible()
+            p.locator('#beaguV3Entry a').click()
+            expect(p.locator('#chatTitle')).to_be_visible()
+            assert not urlsplit(p.url).query and p.evaluate('document.referrer')==''
+            assert not errors,errors
+            p.close()
+        print('PASS reviewed 2.0 discovery controller + directory core + 3.0 entry 390/1280px (synthetic public directory; other production scripts blocked)')
     browser.close()
 print('PASS actual-module 390/320/1024px, research, search, consent, stale directory; emulation only')
