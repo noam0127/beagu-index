@@ -5796,12 +5796,12 @@
     },
     {
       "order": 259,
-      "version": "v2.00.16.1",
-      "name": "다시 찾는 학교",
-      "scope": "다시 찾는 학교 · 학교 검색과 인증 조회 지연 시 공개 명부 검색 및 학교 상세 링크 제공 · 지역 검색 초기화 오류와 관리자 화면 로딩 실패 안내 개선",
+      "version": "v2.00.16.2",
+      "name": "다시 열리는 관리 화면",
+      "scope": "다시 열리는 관리 화면 · 학교 검색과 상세 조회 복구 · 공통 설정 또는 관리자 시작 파일이 비어 있을 때 한 번만 다시 읽고 인증 절차 유지",
       "scope_type": "school-search-recovery",
       "status": "CANDIDATE_CI_PENDING",
-      "branch": "release/repair-school-search-v2001601",
+      "branch": "release/repair-config-v2001602",
       "baseline_sha": "cc1c83bda830c5e782bc47da54b43c54349da63b",
       "dependencies": [
         "v2.00.16"
