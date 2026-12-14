@@ -7,6 +7,7 @@ import {createHonorRpcReader} from '../supabase/functions/_shared/honor-rpc-read
 import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../supabase/functions/_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../supabase/functions/_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/office-directory-inflight-v12602.mjs';
+import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../supabase/functions/_shared/home-feed-percentile-mean-v1.mjs';
 import {regions as geographyRegions2026} from '../supabase/functions/_shared/edited-geography-2026-v1.mjs';
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../supabase/functions/_shared/remote-school-designations-2026.mjs';
 
@@ -44,6 +45,7 @@ const client={
 let handler;
 runInNewContext(stripTypeScriptTypes(source,{mode:'strip'}),{
  createClient:()=>client,createHonorRpcReader,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,
+ createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,
  geographyRegions2026,projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026,
  Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{handler=fn;}},
  fetch:()=>forbidden('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,

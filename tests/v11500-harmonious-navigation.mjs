@@ -191,6 +191,39 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    openCourtFiles.add(path);
   }
  }
+ // v2.00.21: the approved public home mean is a narrowly reviewed publication surface.
+ // Pin its two new files and reverse only the eight reviewed entrypoint lines;
+ // unrelated server changes and every pre-existing authorization branch stay gated.
+ const reviewedHomeMeanFiles=new Set();
+ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.00.21')>=0){
+  const reviewed=new Map([
+   ['supabase/home-feed-percentile-mean-v1.sql','3bf18abe1c13cf365dd6672bdb6e53ed96255b3be6a3496e64773070f6e38b85'],
+   ['supabase/functions/_shared/home-feed-percentile-mean-v1.mjs','c6e817fab9a272b2b9ab1060ad91cc29d2fccda6a1c66ae74e8b11983d92cc9d']
+  ]);
+  for(const [path,digest]of reviewed){
+   assert.equal(createHash('sha256').update(read(path)).digest('hex'),digest,path+' must retain the approved bounded public mean implementation');
+   reviewedHomeMeanFiles.add(path);
+  }
+  const sql=read('supabase/home-feed-percentile-mean-v1.sql');
+  assert.match(sql,/RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''/);
+  assert.match(sql,/REVOKE ALL ON FUNCTION public\.beagu_home_feed_means_v1\(text\[\],text\[\]\) FROM PUBLIC,anon,authenticated;/);
+  assert.match(sql,/GRANT EXECUTE ON FUNCTION public\.beagu_home_feed_means_v1\(text\[\],text\[\]\) TO service_role;/);
+  assert.equal((sql.match(/CREATE OR REPLACE FUNCTION/g)||[]).length,1,'one reviewed service-role-only SQL function');
+  const entry='supabase/functions/beagu-level-api/index.ts';
+  const additions=[
+   "import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';\n",
+   "const readHomeFeedMeans=createPublicHomeFeedMeanAction({admin,readAdmission});\n",
+   "  // Home-only common mean: bounded public projection, independent of session level.\n  // Its own shared helper acquires/releases the same read budget after scope validation.\n  if(body.action===HOME_FEED_MEAN_ACTION){\n   const result=await readHomeFeedMeans(body,req.signal);\n   return send(result.body,result.status,origin);\n  }\n"
+  ];
+  assert.equal(additions.reduce((n,s)=>n+s.split('\n').length-1,0),8,'exactly eight reviewed entrypoint lines');
+  let original=read(entry);
+  for(const added of additions){assert.equal(original.split(added).length,2,'exact approved home mean entrypoint addition');original=original.replace(added,'');}
+  const predecessor=execFileSync('git',['show','6cd2f8f0fe80da413b7b2a16b27b4d286b18babe:'+entry],{encoding:'utf8',maxBuffer:4*1024*1024});
+  assert.equal(original,predecessor,'removing the eight home mean lines restores the deployed predecessor API exactly');
+  reviewedHomeMeanFiles.add(entry);
+  assert.equal(reviewedHomeMeanFiles.size,3,'only the reviewed SQL, helper and entrypoint are permitted');
+  assert.equal(reviewedHomeMeanFiles.has('supabase/functions/unrelated/index.ts'),false);
+ }
  const reviewedEditorialFiles=new Set(['agents/editorials/index.json',...reviewedBriefs.map(slug=>'agents/editorials/'+slug+'.json')]);
  // DEV-0604: precisely scoped, human-public culture magazine data + engagement backend.
  // Retain the broad ban on unrelated data/DB/auth and robots mutations.
@@ -211,7 +244,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  assert.match(cultureEdge,/allowedKey/);
  assert.match(cultureEdge,/readerHash/);
  assert.doesNotMatch(cultureEdge,/raw_question|private_qa|raw_user_meta_data|SUPABASE_SERVICE_ROLE_KEY.*console/);
- assert.doesNotMatch(diff.split('\n').filter(p=>!publicComparePilotFiles.has(p)&&!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!cmsServerFiles.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+ assert.doesNotMatch(diff.split('\n').filter(p=>!reviewedHomeMeanFiles.has(p)&&!publicComparePilotFiles.has(p)&&!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!cmsServerFiles.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))).join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

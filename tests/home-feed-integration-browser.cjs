@@ -35,6 +35,20 @@ async function run(){
  try{
   const ctx=await browser.newContext({viewport:{width:1280,height:900}});
   try{
+   // Resize and earlier media listeners may flush styles before the shell's
+   // matchMedia handler reparents the search form. The old container must stay
+   // rendered until that move completes, or native focus repair can blur input.
+   await ctx.addInitScript(()=>{
+    window.homeSearchTransitionChecks=[];
+    const inspect=()=>{
+     const input=document.getElementById('homeSchoolSearch'),form=input?.closest('form'),hero=form?.parentElement;
+     if(document.documentElement.dataset.homeNavigation!=='1'||innerWidth<769||!hero?.classList.contains('beagu-landing-hero'))return;
+     const rect=input.getBoundingClientRect();
+     window.homeSearchTransitionChecks.push({display:getComputedStyle(hero).display,visible:rect.width>0&&rect.height>0});
+    };
+    window.addEventListener('resize',inspect);
+    matchMedia('(min-width:769px)').addEventListener('change',inspect);
+   });
    let directoryReads=0,releaseDirectory;
    const directoryReady=new Promise(resolve=>{releaseDirectory=resolve;});
    const unexpected=[],errors=[];
@@ -126,6 +140,16 @@ async function run(){
    }
    await search.focus();
    const originalControls=await page.evaluate(()=>{window.originalHomeNodes=['beaguLandingTitle','homeSchoolSearch','beaguUnifiedToolbar'].map(id=>document.getElementById(id));return window.originalHomeNodes.length;});assert.equal(originalControls,3);
+   await search.evaluate(n=>{n.value='검색 입력 유지';n.setSelectionRange(2,5);});
+   for(const width of [768,769,768,769]){
+    await page.setViewportSize({width,height:900});await settle(page);
+    const editing=await search.evaluate(n=>({focused:n===document.activeElement,value:n.value,start:n.selectionStart,end:n.selectionEnd}));
+    assert.deepEqual(editing,{focused:true,value:'검색 입력 유지',start:2,end:5},'breakpoint keeps original search editing state at '+width);
+   }
+   const transitionChecks=await page.evaluate(()=>window.homeSearchTransitionChecks);
+   assert.ok(transitionChecks.length>=2,'exercise layout reads before both desktop reparentings');
+   assert.ok(transitionChecks.every(check=>check.display!=='none'&&check.visible),'focused search container remains rendered until reparenting completes');
+   await search.fill('');
    for(const width of widths){
     await page.setViewportSize({width,height:900});await settle(page);
     assert.ok(await search.evaluate(n=>n===document.activeElement),'search focus at '+width);

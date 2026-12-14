@@ -8,6 +8,7 @@ import {approvedHonorMembership} from '../supabase/functions/_shared/honor-appro
 import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../supabase/functions/_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../supabase/functions/_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/office-directory-inflight-v12602.mjs';
+import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../supabase/functions/_shared/home-feed-percentile-mean-v1.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
 import {validPatternScope,patternMatches} from '../supabase/functions/_shared/discovery-pattern-v1.mjs';
 import {catalog as questionnaire2026} from '../supabase/functions/_shared/questionnaire-2026.mjs';
@@ -22,10 +23,10 @@ function load(slug,{db={}}={}){
  const block=(name)=>{unexpected.push(name);throw Error('Unexpected dependency: '+name)};
  const client={auth:{getUser:async()=>({data:{user:null},error:{message:'fixture invalid JWT'}})},from:name=>block('from:'+name),rpc:name=>block('rpc:'+name),...db};
  const path='supabase/functions/'+slug+'/index.ts';
- // Inject the real honor helpers for the level API; all other unexpected dependencies remain blocked.
+ // Inject the real imported helpers for the level API; all other unexpected dependencies remain blocked.
  const source=readFileSync(path,'utf8').replace(/^import[^\n]*;\s*$/gm,'');
  const js=stripTypeScriptTypes(source,{mode:'strip'});
- runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
+ runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
  assert.equal(typeof serve,'function');
  return async req=>{const r=await serve(req);assert.deepEqual(unexpected,[]);return r};
 }

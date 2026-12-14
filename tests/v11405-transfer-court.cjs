@@ -55,6 +55,39 @@ if(releaseContract.compare(version,'v1.33.06')>=0){
  }
 }
 
+// v2.00.21: the approved public home mean is a narrowly reviewed publication surface.
+// Pin its two new files and reverse only the eight reviewed entrypoint lines;
+// unrelated server changes and every pre-existing authorization branch stay gated.
+const reviewedHomeMeanFiles=new Set();
+if(releaseContract.compare(version,'v2.00.21')>=0){
+ const reviewed=new Map([
+  ['supabase/home-feed-percentile-mean-v1.sql','3bf18abe1c13cf365dd6672bdb6e53ed96255b3be6a3496e64773070f6e38b85'],
+  ['supabase/functions/_shared/home-feed-percentile-mean-v1.mjs','c6e817fab9a272b2b9ab1060ad91cc29d2fccda6a1c66ae74e8b11983d92cc9d']
+ ]);
+ for(const [path,digest]of reviewed){
+  assert.equal(createHash('sha256').update(read(path)).digest('hex'),digest,path+' must retain the approved bounded public mean implementation');
+  reviewedHomeMeanFiles.add(path);
+ }
+ const sql=read('supabase/home-feed-percentile-mean-v1.sql');
+ assert.match(sql,/RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION public\.beagu_home_feed_means_v1\(text\[\],text\[\]\) FROM PUBLIC,anon,authenticated;/);
+ assert.match(sql,/GRANT EXECUTE ON FUNCTION public\.beagu_home_feed_means_v1\(text\[\],text\[\]\) TO service_role;/);
+ assert.equal((sql.match(/CREATE OR REPLACE FUNCTION/g)||[]).length,1,'one reviewed service-role-only SQL function');
+ const entry='supabase/functions/beagu-level-api/index.ts';
+ const additions=[
+  "import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';\n",
+  "const readHomeFeedMeans=createPublicHomeFeedMeanAction({admin,readAdmission});\n",
+  "  // Home-only common mean: bounded public projection, independent of session level.\n  // Its own shared helper acquires/releases the same read budget after scope validation.\n  if(body.action===HOME_FEED_MEAN_ACTION){\n   const result=await readHomeFeedMeans(body,req.signal);\n   return send(result.body,result.status,origin);\n  }\n"
+ ];
+ assert.equal(additions.reduce((n,s)=>n+s.split('\n').length-1,0),8,'exactly eight reviewed entrypoint lines');
+ let original=read(entry);
+ for(const added of additions){assert.equal(original.split(added).length,2,'exact approved home mean entrypoint addition');original=original.replace(added,'');}
+ const predecessor=execFileSync('git',['show','6cd2f8f0fe80da413b7b2a16b27b4d286b18babe:'+entry],{encoding:'utf8',maxBuffer:4*1024*1024});
+ assert.equal(original,predecessor,'removing the eight home mean lines restores the deployed predecessor API exactly');
+ reviewedHomeMeanFiles.add(entry);
+ assert.equal(reviewedHomeMeanFiles.size,3,'only the reviewed SQL, helper and entrypoint are permitted');
+ assert.equal(reviewedHomeMeanFiles.has('supabase/functions/unrelated/index.ts'),false);
+}
 const cultureBackendHashes=new Map([
   ['supabase/sql/culture_article_engagement_v1_install.sql','502fae400d2faa24ee0698571cd32268dd0d401d'],
   ['supabase/functions/beagu-culture-engagement-v1/index.ts','2187ce0d67e25a8403962707300ff86daca523ac']
@@ -77,7 +110,7 @@ assert.ok(cultureSql.includes('create or replace function public.beagu_culture_a
 assert.ok(cultureEdge.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(cultureEdge.includes("crypto.subtle.digest('SHA-256'"));
 assert.ok(cultureEdge.includes("allowedKey(data.key)"));
-assert.ok(backend.every(p=>cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+assert.ok(backend.every(p=>reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
