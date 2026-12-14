@@ -2,6 +2,7 @@
 (()=>{"use strict";
 const el=id=>document.getElementById(id),section=el("adminHomeNoticeSection"),form=el("adminHomeNoticeForm");if(!section||!form)return;
 const audience=el("adminHomeNoticeAudience"),input=el("adminHomeNoticeText"),preview=el("adminHomeNoticePreview"),count=el("adminHomeNoticeCount"),status=el("adminHomeNoticeStatus"),updated=el("adminHomeNoticeUpdated"),save=el("adminHomeNoticeSave"),hide=el("adminHomeNoticeHide"),cancel=el("adminHomeNoticeReset"),reload=el("adminHomeNoticeReload"),publication=el("adminHomeNoticePublication");
+if(typeof SUPABASE_URL!=="string")return;
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-notice-audience-v1";
 let mounted=false,loading=false,seq=0,revision=null,saved="",published=false,scope="all";
 const info=(s,error=false)=>{status.textContent=s;status.classList.toggle("error",error)};

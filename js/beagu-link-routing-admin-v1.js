@@ -2,6 +2,7 @@
 (()=>{"use strict";
 const el=id=>document.getElementById(id),section=el("adminLinkRoutingSection");if(!section)return;
 const P=window.BeaguLinkPolicy,form=el("linkPolicyForm"),status=el("linkPolicyStatus"),mode=el("linkPolicyMode"),survey=el("linkPolicySurvey"),history=el("linkPolicyHistory"),save=el("linkPolicySave"),reload=el("linkPolicyReload"),restore=el("linkPolicyRestore"),revText=el("linkPolicyRevision");
+if(typeof SUPABASE_URL!=="string"||typeof P?.validConfig!=="function")return;
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-link-routing-v1";
 let mounted=false,busy=false,revision=null,serial=0,versions=[];
 const editable=["survey","game-end","archive","legacy"];

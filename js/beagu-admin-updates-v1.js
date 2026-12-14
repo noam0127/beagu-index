@@ -3,6 +3,10 @@
  */
 (() => {
  "use strict";
+ if (typeof supabaseClient === 'undefined' || !supabaseClient?.auth || typeof SUPABASE_URL !== 'string' || typeof SUPABASE_PUBLISHABLE_KEY !== 'string') return;
+ const bootNotice = document.getElementById("releaseStatus");
+ if (bootNotice?.dataset?.authStarted) return;
+ if (bootNotice?.dataset) bootNotice.dataset.authStarted = "1";
  const el=id=>document.getElementById(id);
  const auth=supabaseClient.auth;
  const api=SUPABASE_URL+"/functions/v1/beagu-release-manager-v1";
@@ -153,17 +157,31 @@
   p.classList.toggle("release-status-error",isError);
  }
  function denied(text){
+  if(timer)clearInterval(timer);
+  timer=null;refreshRequested=false;
   ++refreshSeq;++liveSeq;model=null;readyKey=null;liveSHA=null;draftEditing=false;for(const id of draftFields)el(id).value="";el("releaseLogin").hidden=false;el("releaseDashboard").hidden=true;
   quickCandidate=null;++quickGeneration;quickPaint();message(text,true);
  }
+ async function session() {
+  let timer;
+  try {
+   const timeout=new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error("세션 확인 지연")),12000);
+   });
+   // Race only the SDK read. An expired read cannot start or repeat a signed command.
+   return await Promise.race([auth.getSession(),timeout]);
+  } catch {
+   throw Error("관리자 세션을 확인하지 못했습니다. 다시 로그인하세요.");
+  } finally {clearTimeout(timer);}
+ }
  async function request(action,payload={},endpoint=api){
-  const {data,error}=await auth.getSession();
+  const {data,error}=await session();
   if(error||!data?.session?.access_token)throw Error("관리자 세션이 만료되었습니다.");
   const response=await fetch(endpoint,{method:"POST",cache:"no-store",
    headers:{"Authorization":"Bearer "+data.session.access_token,
     "apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(45000)});
-  const result=await response.json().catch(()=>({}));
+   body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(action==="verify"?12000:45000)});
+  const result=await response.json().catch(()=>null);
   if(!response.ok){
    const messages={
     release_in_progress:"다른 배포가 진행 중입니다. 완료 후 다시 시도하세요.",
@@ -188,8 +206,9 @@
     github_unavailable:"GitHub 버전을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
     release_service_unavailable:"배포 서버가 응답하지 않습니다. 잠시 후 다시 확인하세요."
    };
-   const error=Error(messages[result.error]||"요청 실패 ("+(result.error||response.status)+")");error.status=response.status;throw error;
+   const error=Error(messages[result?.error]||"요청 실패 ("+(result?.error||response.status)+")");error.status=response.status;throw error;
   }
+  if(!result||typeof result!=="object"||Array.isArray(result))throw Error("서버 응답이 비어 있거나 잘못되었습니다. 다시 요청하기 전에 배포 기록을 확인하세요.");
   return result;
  }
  function write(id,value){el(id).textContent=value;}
@@ -293,6 +312,7 @@
   try{
    const data=await request("status",{check_latest:!quiet});
    if(seq!==refreshSeq||busy)return;
+   if(!SHA.test(data.state?.production_sha||""))throw Error("운영 상태를 확인할 수 없습니다.");
    el("releaseDashboard").hidden=false;el("releaseLogin").hidden=true;
    render(data);
    if(!quiet||!liveSHA||liveSHA!==data.state?.production_sha||Date.now()-liveCheckedAt>45000)void verifyLive();
@@ -301,6 +321,7 @@
   }catch(err){
    if(seq!==refreshSeq)return;
    if(err.status===401||err.status===403){denied("관리자 인증 필요: "+err.message);return;}
+   if(el("releaseDashboard").hidden){denied("배포 상태 조회 실패: "+err.message);return;}
    readyKey=null;liveSHA=null;liveVersion=null;liveCheckedAt=0;++liveSeq;quickCandidate=null;++quickGeneration;if(model)render({...model,direct_candidate_ready:false});
    if(!quiet)message("배포 상태 조회 실패: "+(err.message||String(err)),true);
   }finally{refreshInFlight=false;if(refreshRequested&&!busy){refreshRequested=false;void refresh(false);}}
@@ -370,12 +391,13 @@
  (async()=>{
   try{
    const proof=await request("verify",{},gate);
-   if(!proof.permitted||!proof.mfa_verified||proof.role!=="owner")
+   if(proof.permitted!==true||proof.mfa_verified!==true||proof.role!=="owner")
     throw Error("최고 관리자 권한과 2단계 인증이 필요합니다.");
    await refresh();
+   if(el("releaseDashboard").hidden)return;
    timer=setInterval(()=>{if(!document.hidden&&!busy)void refresh(true)},10000);
   }catch(err){denied("관리자 인증 필요: "+err.message);}
  })();
  window.addEventListener("pagehide",()=>{++refreshSeq;++liveSeq;if(timer)clearInterval(timer)});
- window.addEventListener("pageshow",event=>{if(event.persisted){void refresh(false);if(timer)clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!busy)void refresh(true)},10000);}});
+ window.addEventListener("pageshow",event=>{if(event.persisted&&!el("releaseDashboard").hidden){void refresh(false);if(timer)clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!busy)void refresh(true)},10000);}});
 })();

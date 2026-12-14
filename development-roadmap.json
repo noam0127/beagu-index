@@ -5793,6 +5793,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 259,
+      "version": "v2.00.16.3",
+      "name": "학교 검색·관리자 접속 복구",
+      "scope": "학교 검색·관리자 접속 복구 · 공개 명부 파일이나 인증 설정이 비어도 학교명과 지역, 기본정보를 표시 · 관리자 연결 지연과 설정 누락 시 안전한 재접속 안내",
+      "scope_type": "school-search-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/repair-public-basics-v2001603",
+      "baseline_sha": "cc1c83bda830c5e782bc47da54b43c54349da63b",
+      "dependencies": [
+        "v2.00.16"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

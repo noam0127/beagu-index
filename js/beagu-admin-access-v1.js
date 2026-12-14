@@ -4,6 +4,10 @@
  */
 (() => {
   "use strict";
+ if (typeof supabaseClient === 'undefined' || !supabaseClient?.auth || typeof SUPABASE_URL !== 'string' || typeof SUPABASE_PUBLISHABLE_KEY !== 'string') return;
+ const bootNotice = document.getElementById("adminNotice");
+ if (bootNotice?.dataset?.authStarted) return;
+ if (bootNotice?.dataset) bootNotice.dataset.authStarted = "1";
   const api = SUPABASE_URL + "/functions/v1/beagu-admin-access";
   const auth = supabaseClient.auth;
   const $ = (id) => document.getElementById(id);
@@ -28,12 +32,24 @@
     pending = value;
     document.querySelectorAll("button").forEach(button => { if(!button.closest("#adminHomeNoticeSection"))button.disabled = value; });
   }
+  // Bound SDK reads only. Late results cannot continue into a request or open a dashboard.
+  async function authRead(read) {
+    let timer;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("auth_timeout")), 12000);
+      });
+      const result = await Promise.race([read(), timeout]);
+      if (result?.error || !result?.data) throw new Error("auth_unavailable");
+      return result;
+    } finally { clearTimeout(timer); }
+  }
   async function gate(action) {
-    const {data, error} = await auth.getSession();
+    const {data} = await authRead(() => auth.getSession());
     const token = data?.session?.access_token;
-    if (error || !token) throw new Error("session_required");
+    if (!token) throw new Error("session_required");
     const response = await fetch(api, {
-      method:"POST", cache:"no-store",
+      method:"POST", cache:"no-store", signal:AbortSignal.timeout(12000),
       headers: {
         "Authorization":"Bearer " + token,
         "apikey":SUPABASE_PUBLISHABLE_KEY,
@@ -41,12 +57,15 @@
       },
       body:JSON.stringify({action})
     });
-    const json = await response.json().catch(() => ({}));
+    const json = await response.json().catch(() => null);
     if (!response.ok) {
-      const err = new Error(json.error || "admin_gate_unavailable");
+      const err = new Error(json?.error || "admin_gate_unavailable");
       err.status = response.status;
       throw err;
     }
+    if (typeof json?.permitted !== "boolean") throw new Error("admin_gate_unavailable");
+    if (action === "verify" && (json.permitted !== true || json.mfa_verified !== true))
+      throw new Error("mfa_required");
     return json;
   }
   const num=v=>v==null?"미수집":Number.isFinite(Number(v))?Number(v).toLocaleString("ko-KR"):"미수집";
@@ -542,8 +561,7 @@
     if(!document.hidden&&!$("adminDashboard").hidden)refreshLiveSafely();
   });
   async function chooseFactor() {
-    const {data, error} = await auth.mfa.listFactors();
-    if (error) throw error;
+    const {data} = await authRead(() => auth.mfa.listFactors());
     const verified = (data?.totp || []).filter(f => f.status === "verified");
     $("adminQrWrap").hidden = true;
     $("adminEnroll").hidden = verified.length > 0;
@@ -555,19 +573,19 @@
     show("adminMfa", "2단계 인증을 완료해야 관리자 화면에 접근할 수 있습니다.");
   }
   async function restore() {
-    const {data} = await auth.getSession();
-    if (!data?.session) {
-      show("adminLogin", "관리자 계정으로 로그인해 주세요.");
-      return;
-    }
     try {
+      const {data} = await authRead(() => auth.getSession());
+      if (!data.session) {
+        show("adminLogin", "관리자 계정으로 로그인해 주세요.");
+        return;
+      }
       const status = await gate("status");
       if (!status.permitted) throw new Error("access_denied");
       if (status.mfa_required) await chooseFactor();
       else await authorized();
     } catch (error) {
       if (error.status === 401 || error.status === 403 || error.message === "access_denied") {
-        await auth.signOut();
+        try { await auth.signOut(); } catch { /* The dashboard stays locked. */ }
         show("adminLogin", "관리자 계정으로 로그인해 주세요. 계정의 권한을 확인할 수 없습니다.", true);
       } else {
         show("adminLogin", "인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", true);
