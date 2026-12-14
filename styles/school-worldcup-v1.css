@@ -43,3 +43,13 @@
 .beagu-worldcup-v1 .wc2-photo-img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .beagu-worldcup-v1 .wc2-photo [hidden]{display:none!important}
 .beagu-worldcup-v1 .wc2-photo-caption{font-size:11px;color:var(--wc2-muted);margin-top:4px}
+
+/* Detail entry is in the normal report flow, not the sticky hero. */
+#reportWorldCupEntry[hidden]{display:none!important}
+#reportWorldCupEntry{margin:6px 0 10px;min-width:0}
+#reportWorldCupEntry>.wc2-detail-entry{max-width:none;padding:12px 14px;border-radius:12px}
+#reportWorldCupEntry>.wc2-detail-entry>.wc2-title{font-size:17px;margin:0 0 6px;line-height:1.4}
+#reportWorldCupEntry>.wc2-detail-entry>.wc2-message{font-size:13px;font-weight:500;margin:0 0 10px}
+#reportWorldCupEntry>.wc2-detail-entry>.wc2-action{display:flex;width:100%;align-items:center;justify-content:center;text-decoration:none;text-align:center;min-height:44px}
+#reportWorldCupEntry .wc2-detail-game{margin-top:12px}
+#reportWorldCupEntry a:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
