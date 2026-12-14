@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "action": "prod_apply",
+  "action": "prod_rollback",
   "base": "cc1c83bda830c5e782bc47da54b43c54349da63b",
-  "candidate": "5563b0bcff63843b8fccee98ab6f6bcffd48d9ef",
-  "version": "v2.00.16.1",
+  "candidate": "7f16abf45bbfed06275f229aa79e28bc486fdc62",
+  "version": "v2.00.15",
   "blob": "d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3"
 }
