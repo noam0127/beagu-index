@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.20",
-  "name": "전국을 살피는 코트",
-  "summary": "전국을 살피는 코트 · 대한민국 상세 소속학교 13개 기준 정렬 · 전국 학교 전체 정렬 후 20개씩 탐색 · 오름차순·내림차순 및 결측값 마지막 배치 · 서버 검증된 레벨별 정렬·인증 철회 보호 · 기존 학교·지역 상세와 하단 추천 유지",
-  "branch": "feat/national-affiliated-school-sort-20261215",
+  "version": "v2.00.21",
+  "name": "발견하는 코트",
+  "summary": "발견하는 코트 · 발견·학교·지역 한 줄 홈 메뉴와 선택 메뉴 재탐색 · PC 좌측 서비스 메뉴와 주제별 4열 피드 · 모바일 단일 피드와 기록·추천 설정 · 학교·지역 축소 카드와 레벨 공통 역대 평균 · 검색 카드·대한민국 소속학교 정렬·인증 유지",
+  "branch": "dev/home-discovery-navigation-20261215",
   "baseline": {
-    "version": "v2.00.19",
-    "sha": "3209906e3bf13e985bb9df001d8db80cb828339e"
+    "version": "v2.00.20",
+    "sha": "6cd2f8f0fe80da413b7b2a16b27b4d286b18babe"
   },
-  "scope_type": "national-affiliated-school-sort",
+  "scope_type": "home-discovery-navigation-compact-feed",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

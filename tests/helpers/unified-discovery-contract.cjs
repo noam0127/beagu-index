@@ -25,14 +25,74 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
- // This feature only changes the exact revision of the shared region assets.
- if(h.includes('20261215-national-sort1')){
-  for(const asset of ['styles/region-personal-feed-v1.css','js/region-personal-feed-v1.js']){
-   const key=asset+'?v=20261215-national-sort1"';
-   assert.equal(h.split(asset+'?').length,2,'one national-sort shared region loader: '+asset);
-   assert.equal(h.split(key).length,2,'exact national-sort region revision: '+asset);
-   h=h.replace(key,asset+'?v=20261214-detail-bottom-r1"');
+ h=require('./home-navigation-contract.cjs')(h);
+ // Retain the national-sort stylesheet revision in the combined home candidate.
+ const nationalStyle='styles/region-personal-feed-v1.css?v=20261215-national-sort1"';
+ if(h.includes(nationalStyle)){
+  assert.equal(h.split(nationalStyle).length,2,'one national-sort region stylesheet');
+  h=h.replace(nationalStyle,'styles/region-personal-feed-v1.css?v=20261214-detail-bottom-r1"');
+ }
+ // Reverse only the reviewed discovery-label cache update before older gates.
+ const mixedDiscoveryKey='js/beagu-mixed-home-feed-v1.js?v=20261215-discovery-r4"';
+ if(h.includes(mixedDiscoveryKey)){
+  assert.equal(h.split(mixedDiscoveryKey).length,2,'one mixed home discovery loader');
+  h=h.replace(mixedDiscoveryKey,'js/beagu-mixed-home-feed-v1.js?v=20261214-topic-rows-r1"');
+ }
+ // Normalize the exact reviewed home-only navigation attributes.
+ for(const [next,prior] of [['id="beaguUnifiedToolbar" data-home-filter-rail="mode"','id="beaguUnifiedToolbar" data-detail-rail="feed"'],['data-feed-filters data-home-filter-rail="topics"','data-feed-filters data-detail-rail="feed"']]){
+  if(h.includes(next)){assert.equal(h.split(next).length,2,'one home navigation rail');h=h.replace(next,prior);}
+ }
+ // Compact cards apply only to the home feed. Reverse these exact new loaders,
+ // producer revisions and history entry before the existing search/card gates.
+ if(h.includes('20261215-compact-feed-r1')||h.includes('id="beaguHomeHistoryLink"')||h.includes('<h2 id="recentTitle">최근 본 학교·지역</h2>')){
+  for(const [asset,tag] of [
+   ['styles/beagu-home-feed-card-v1.css','<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261215-compact-feed-r3">'],
+   ['js/home-feed-percentile-mean-v1.js','<script defer src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>'],
+   ['js/beagu-home-feed-card-v1.js','<script defer src="js/beagu-home-feed-card-v1.js?v=20261215-compact-feed-r2"></script>']
+  ]){
+   assert.equal(h.split(asset+'?').length,2,'one compact home feed loader: '+asset);
+   assert.equal(h.split('\n'+tag).length,2,'exact compact home feed loader: '+asset);
+   h=h.replace('\n'+tag,'');
   }
+  for(const asset of ['js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js']){
+   assert.equal(h.split(asset+'?').length,2,'one compact home feed producer: '+asset);
+   const key=asset+'?v=20261215-compact-feed-'+(asset==='js/personal-discovery-ui-v1.js'?'r4':'r2')+'"';
+   assert.equal(h.split(key).length,2,'exact compact home feed producer revision: '+asset);
+   h=h.replace(key,asset+'?v=20261214-recommendation-refresh-r1"');
+  }
+  for(const [next,prior] of [
+   ['<h2 id="recentTitle">최근 본 학교·지역</h2>','<h2 id="recentTitle">최근 본 학교</h2>'],
+   ['<a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html">기록 보기</a>','']
+  ]){
+   assert.equal(h.split(next).length,2,'exact compact home history integration');
+   h=h.replace(next,prior);
+  }
+  assert.doesNotMatch(h,/beagu-home-feed-card-v1|home-feed-percentile-mean-v1|beaguHomeHistoryLink|unified-home-history|20261215-compact-feed-r1/,'no unreviewed compact home feed or history markup');
+ }
+ // Reverse only the reviewed home recommendation refresh controls and their
+ // cache keys. Every earlier preservation assertion still receives the exact
+ // pre-feature markup; missing or duplicate controls/revisions remain errors.
+ if(h.includes('id="beaguUnifiedRefresh"')||h.includes('20261214-recommendation-refresh-r1')){
+  for(const [asset,prior] of [
+   ['styles/unified-discovery-v1.css','20261214-topic-rows-r1'],
+   ['styles/beagu-home-topic-rows-v1.css','20261214-topic-rows-r1'],
+   ['js/unified-discovery-v1.js','20261214-topic-rows-r1'],
+   ['js/personal-discovery-ui-v1.js','20261214-topic-rows-r1'],
+   ['js/region-personal-feed-v1.js','20261214-detail-bottom-r1']
+  ]){
+   assert.equal(h.split(asset+'?').length,2,'one recommendation refresh loader: '+asset);
+   const key=asset+'?v=20261214-recommendation-refresh-r1"';
+   assert.equal(h.split(key).length,2,'exact recommendation refresh revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+  const heading='<h2 id="beaguUnifiedHeading">다른 학교 살펴보기</h2>';
+  const controls='<div class="unified-discovery-title">'+heading+'<button id="beaguUnifiedRefresh" class="unified-recommendations-refresh" type="button" aria-label="학교·지역 추천 새로고침" title="학교·지역 추천 새로고침" aria-controls="beaguUnifiedCards" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/><path d="m16.5 7.5-3 6-3-3Z" fill="currentColor" stroke="none"/></svg></button></div>';
+  const status='<p id="beaguUnifiedRefreshStatus" class="unified-refresh-status" role="status" aria-live="polite" aria-atomic="true"></p>';
+  for(const [next,prior] of [[controls,heading],[status,'']]){
+   assert.equal(h.split(next).length,2,'exact recommendation refresh markup');
+   h=h.replace(next,prior);
+  }
+  assert.doesNotMatch(h,/beaguUnifiedRefresh|unified-discovery-title|20261214-recommendation-refresh-r1/,'no unreviewed refresh control or revision');
  }
  // The detail-bottom change only revises these two shared region loaders on
  // the home page. Reverse their exact reviewed keys before the earlier full
@@ -211,6 +271,7 @@ function checkSources(){
  assert.equal(first.filter(x=>x.kind==='national').length,1);
  assert.deepEqual(r.homeMatches(rows,'office','강원','all').map(x=>x.id),['p']);
  for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])assert.deepEqual(r.homeMatches(rows,'office',alias,'all').map(x=>x.id),['national']);
- assert.ok(r.homeMatches(rows,'office','','region').every(x=>x.kind==='office'));
+ assert.deepEqual(r.homeMatches(rows,'office','','region'),r.homeMatches(rows,'office','','all'),'region home includes offices, provinces and the national reference without another filter');
+ assert.ok(r.filtered(rows,'office','').every(x=>x.kind==='office'),'dedicated region search keeps its scope filter');
 }
 module.exports={restoreUnifiedHome,checkHome,checkSources};

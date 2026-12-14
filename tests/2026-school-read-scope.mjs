@@ -9,6 +9,7 @@ import {regions as geographyRegions2026,safeGeography2026} from '../supabase/fun
 import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../supabase/functions/_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../supabase/functions/_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/office-directory-inflight-v12602.mjs';
+import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../supabase/functions/_shared/home-feed-percentile-mean-v1.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../supabase/functions/_shared/closed-choice-privacy.mjs';
 import {releaseMetrics,legacyRows} from '../supabase/functions/_shared/release-policy.mjs';
@@ -71,6 +72,7 @@ function fixture(options={}){
    createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
    createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,
    createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,
+   createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,
    historicalChoice,filterEdited2026Results,releaseMetrics,legacyRows,
    Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{handler=fn}},
    createClient:()=>client,fetch:()=>{throw Error('Network prohibited');},

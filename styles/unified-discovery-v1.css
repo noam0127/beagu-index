@@ -10,6 +10,22 @@
 #beaguUnifiedDiscovery{width:100%;min-width:0;margin:0 auto;text-align:start}
 .unified-discovery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
 .unified-discovery-head h2{font-size:clamp(18px,2.2vw,24px);margin:0}
+.unified-discovery-title{display:flex;align-items:center;gap:8px;min-width:0}
+body.beagu-page-home .unified-recommendations-refresh{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;
+ box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;
+ margin:0;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#fff;
+ color:#334155;cursor:pointer;box-shadow:none;touch-action:manipulation;
+}
+body.beagu-page-home .unified-recommendations-refresh:hover{background:#eff6ff;border-color:#93b4e5;color:#1d4ed8}
+body.beagu-page-home .unified-recommendations-refresh:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+body.beagu-page-home .unified-recommendations-refresh[aria-disabled="true"]{cursor:wait;opacity:.6}
+.unified-recommendations-refresh svg{display:block;flex:none}
+.unified-recommendations-refresh[aria-busy="true"] svg{animation:unified-refresh-turn 1s linear infinite}
+.unified-refresh-status:not(.has-error){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.unified-refresh-status.has-error{font-size:13px;line-height:1.5;color:#9a3412;margin:0 0 10px}
+@keyframes unified-refresh-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.unified-recommendations-refresh[aria-busy="true"] svg{animation:none}}
 #beaguUnifiedSubfilters{min-width:0}
 #beaguUnifiedSubfilters [data-feed-filters],#beaguUnifiedSubfilters [data-region-feed-filters]{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;max-width:100%;margin:0 0 12px}
 #beaguUnifiedSubfilters button{flex:0 0 auto;width:auto!important;white-space:nowrap;min-height:44px}

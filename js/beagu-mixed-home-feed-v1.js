@@ -11,7 +11,7 @@ const enabled=(state)=>state?.ready==='1'&&state.mode==='all'&&state.query==='0'
 // Explicit, temporary topic choices. No new data storage or identity inference.
 const CHALLENGE=Object.freeze({id:'challenge',kind:'함께하기',title:'참여 인증 및 챌린지',body:'기존 참여 안내와 이용 가능한 혜택을 확인하세요.',href:'challenge.html',cta:'참여 안내 보기'});
 const TOPICS=Object.freeze([
- Object.freeze({id:'recommend',label:'추천',items:Object.freeze([]),entities:true}),
+ Object.freeze({id:'recommend',label:'새로운 발견',items:Object.freeze([]),entities:true}),
  Object.freeze({id:'choose',label:'학교 선택',items:Object.freeze(['compare','method']),entities:true}),
  Object.freeze({id:'culture',label:'교직문화',items:Object.freeze(['report','method']),entities:false}),
  Object.freeze({id:'play',label:'함께하기',items:Object.freeze(['play','challenge']),entities:false})
@@ -74,15 +74,17 @@ function currentState(){
  const d=html.dataset;
  return {ready:d.unifiedReady,mode:d.unifiedMode,query:d.unifiedQuery,input:input.value};
 }
+function toolbarIsUnified(){return doc.getElementById('beaguUnifiedToolbar')?.dataset.homeNavigation==='single';}
 function syncView(){
  const shelves=html.dataset.homeTopicRows==='1';
- if(shelves)selected='recommend';
+ const singleMenu=toolbarIsUnified();
+ if(shelves||singleMenu)selected='recommend';
  const view=topicView(currentState(),selected);selected=view.topic;
- const key=String(view.active)+'|'+view.topic+'|'+shelves;
+ const key=String(view.active)+'|'+view.topic+'|'+shelves+'|'+singleMenu;
  if(key===lastView)return view;
  lastView=key;
- rail.hidden=!view.active||shelves;
- panel.hidden=!view.active||view.topic==='recommend'||shelves;
+ rail.hidden=!view.active||shelves||singleMenu;
+ panel.hidden=!view.active||view.topic==='recommend'||shelves||singleMenu;
  host.dataset.mixedTopicView=view.active?view.topic:'';
  host.dataset.mixedTopicEntities=view.entities?'1':'0';
  for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(id===view.topic));

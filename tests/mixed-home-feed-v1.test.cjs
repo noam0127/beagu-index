@@ -25,7 +25,7 @@ check('lazy-load changes restore slots with same node identity',()=>{const {grid
 check('focused editorial is not moved by lazy load',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const card=nodes.get('report');card.focus={};const prev=entities[4];grid.insertBefore(node('new','school'),entities[0]);reconcile(grid,nodes,true,card.focus);assert.equal(prev.nextElementSibling,card);reconcile(grid,nodes,true,null);assert.equal(grid.children.filter(isEntity)[4].nextElementSibling,card);});
 check('unrelated and search nodes preserved',()=>{const {grid,nodes,node}=fixture(5);const x=node('search','search');grid.insertBefore(x,null);reconcile(grid,nodes,true);reconcile(grid,nodes,false);assert.equal(x.parentNode,grid);});
 check('shrinking entity set removes excess cards',()=>{const {grid,entities,nodes}=fixture(11);reconcile(grid,nodes,true);for(let i=5;i<11;i++)entities[i].remove();reconcile(grid,nodes,true);assert.equal(nodes.get('compare').parentNode,null);assert.equal(nodes.get('report').parentNode,grid);});
-check('four explicit topic options',()=>assert.deepEqual(TOPICS.map(t=>t.label),['추천','학교 선택','교직문화','함께하기']));
+check('four explicit topic options',()=>assert.deepEqual(TOPICS.map(t=>t.label),['새로운 발견','학교 선택','교직문화','함께하기']));
 check('default retains full mixed feed',()=>assert.deepEqual(topicView(state,'recommend'),{active:true,topic:'recommend',inline:true,entities:true,items:[]}));
 for(const [id,entities,links] of [
  ['choose',true,['statistics.html','methodology.html']],

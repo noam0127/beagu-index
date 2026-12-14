@@ -76,7 +76,6 @@ function filtered(rows,scope='office',query=''){
 function homeMatches(rows,scope,query,mode='region'){
  const q=String(query||'').normalize('NFKC').trim(),compact=q.replace(/[\s·・]/g,'');
  if(!q){
-  if(mode!=='all')return filtered(rows,scope,'');
   // Keep offices the majority; expose the province and national tiers in the first page.
   const offices=filtered(rows,'office',''),provinceRows=filtered(rows,'province',''),nation=filtered(rows,'national',''),out=[];
   let p=0;
@@ -311,10 +310,10 @@ function engagementNodes(id){return [...doc.querySelectorAll('[data-region-engag
 function paintEngagement(rows){
  for(const row of rows)for(const n of engagementNodes(row.id)){
   const b=n.querySelector('button'),like=n.querySelector('.school-like-count'),eye=n.querySelector('.school-view-number');
-  if(!b||!like||!eye)continue;
+  if(!b||!like)continue;
   const likes=Math.max(Number(n.dataset.confirmedLikes)||0,row.likes),views=Math.max(Number(n.dataset.confirmedViews)||0,row.views);
   n.dataset.confirmedLikes=String(likes);n.dataset.confirmedViews=String(views);
-  like.textContent=likes.toLocaleString('ko-KR');eye.textContent=views.toLocaleString('ko-KR');
+  like.textContent=likes.toLocaleString('ko-KR');if(eye)eye.textContent=views.toLocaleString('ko-KR');
   const allowed=level===2&&row.canLike,liked=allowed&&(row.liked||b.getAttribute('aria-pressed')==='true');
   b.dataset.canLike=String(allowed);b.dataset.likeLocked=String(!allowed);b.setAttribute('aria-pressed',String(liked));b.disabled=liked||engagementPending.has(row.id);
   b.querySelector('.school-like-glyph').textContent=liked?'♥':'♡';
@@ -411,6 +410,12 @@ function loadCoverage(current,n,ctl){
  }).catch(()=>{if(active()){current.coverageStatus='error';paint();}});
 }
 function card(r,interactive=true){
+ if(interactive&&home&&root.BeaguHomeFeedCard&&!query.value.trim()&&!doc.getElementById('homeSchoolSearch')?.value.trim()){
+  const facts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.value]));
+  const counts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.n]));
+  const compact=root.BeaguHomeFeedCard.create({id:r.id,name:r.kind==='office'?r.office:r.kind==='province'?r.region+'교육청':r.name,kind:r.kind,region:r.region,office:r.office,facts,counts,level,onOpen:()=>open(r),likes:regionEngagement(r)});
+  root.BeaguRegionHonor?.mountBadge(compact.heading,r,data?.directory);return compact.card;
+ }
  const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);a.dataset.regionId=r.id;
  const content=cardContent(r.kind),lower=[];
  const supplemental=block=>{if(interactive)lower.push(block);else a.append(block);};
@@ -492,6 +497,7 @@ function renderSuggestions(){
 }
 function setFilters(){
  filters.replaceChildren();
+ if(home){filters.hidden=true;return;}
  for(const [k,label] of [['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]]){
   const b=btn('region-scope-chip','',()=>{scope=k;query.value='';restore=null;closeSuggestions();setFilters();resetCards();});b.dataset.scope=k;b.setAttribute('aria-pressed',String(k===scope));b.append(node('span','',label));filters.append(b);
  }
@@ -500,15 +506,16 @@ function append(count=PAGE){
  if(home&&root.BeaguHomeTopicRows?.isActive())return;
  if(busy||!visible()||!input||host.hidden||legacyMode||route())return;
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
- let added=0;while(cursor<view.length&&added<count){const r=view[cursor++];if(seen.has(r.id))continue;seen.add(r.id);grid.append(card(r));added++;}
+ const drawn=[];let added=0;while(cursor<view.length&&added<count){const r=view[cursor++];if(seen.has(r.id))continue;seen.add(r.id);const entry=card(r);grid.append(entry);drawn.push(entry);added++;}
+ const generation=seq;root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&visible());
  more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':'';arm();
 }
 function publishTopicRows(){
  const shelves=root.BeaguHomeTopicRows;
  if(!home||!shelves?.isActive()||!input||!data)return false;
  stop();more.hidden=true;status.textContent='';
- const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,history:h.read(),level,seed:h.seed()},similar);
- const pools=new Map(plans.map(p=>[p.id,{entries:p.entries,cursor:0}]));
+ const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
+ const pools=new Map(plans.map(p=>[p.id,{entries:root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',p.entries)||p.entries,cursor:0}]));
  const generation=seq,snapshot=data,signed=activeToken;
  shelves.publish('region',{
   topics:plans.map(({entries,...p})=>({...p,total:entries.length})),
@@ -516,15 +523,18 @@ function publishTopicRows(){
    const pool=pools.get(id);
    if(!pool||generation!==seq||snapshot!==data||!shelves.isActive()||!visible()||!input||busy)return {added:0,remaining:0};
    if(level>0&&(!signed||signed!==activeToken||signed!==session())){clearState();queue();return {added:0,remaining:0};}
-   let added=0;const take=Math.max(1,Math.min(12,Math.floor(count)||4));
-   while(pool.cursor<pool.entries.length&&added<take){const r=pool.entries[pool.cursor++];if(seen.has(r.id))continue;seen.add(r.id);grid.append(card(r),target);added++;}
+   const drawn=[];let added=0;const take=Math.max(1,Math.min(12,Math.floor(count)||4));
+   while(pool.cursor<pool.entries.length&&added<take){const r=pool.entries[pool.cursor++];if(seen.has(r.id))continue;seen.add(r.id);const entry=card(r);grid.append(entry,target);drawn.push(entry);added++;}
+   root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&snapshot===data&&visible());
    return {added,remaining:pool.entries.slice(pool.cursor).filter(r=>!seen.has(r.id)).length};
   }
  });
  return true;
 }
 function resetCards(){
- view=home?homeMatches(rows,scope,query.value,doc.documentElement.dataset.unifiedMode):filtered(rows,scope,query.value);cursor=0;seen.clear();grid.replaceChildren();const p=restore;restore=null;if(publishTopicRows())return;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
+ view=home?homeMatches(rows,scope,query.value,doc.documentElement.dataset.unifiedMode):filtered(rows,scope,query.value);
+ if(home&&!query.value.trim())view=root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',view)||view;
+ cursor=0;seen.clear();grid.replaceChildren();const p=restore;restore=null;if(publishTopicRows())return;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
 }
 function section(title,minimum){
  const s=node('section','region-detail-section'),line=node('div','region-detail-section-title');line.append(node('h2','',title),node('span','region-detail-level','Lv.'+minimum));s.append(line);return s;
@@ -735,8 +745,8 @@ async function refresh(){
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
   level=lv;activeToken=lv?t:'';input={...base,historyIndex:past.index,historyAsOf:past.asOf};const current=h.read();
-  data=model({...base,historyIndex:past.index,history:current,level:lv,seed:h.seed()});data.coverage=null;data.coverageStatus='loading';rows=data.ordered;
-  pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadCoverage(data,n,ctl);
+  data=model({...base,historyIndex:past.index,history:current,level:lv,seed:home?(root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()):h.seed()});data.coverage=null;data.coverageStatus='loading';rows=data.ordered;
+  pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadCoverage(data,n,ctl);return true;
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}
 }
 function queue(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;void refresh();});}
@@ -770,5 +780,6 @@ root.addEventListener('beagu:level-state-updated',e=>{const t=session(),badge=JS
 root.addEventListener('pagehide',()=>{remember();clearState();});root.addEventListener('pageshow',e=>{if(e.persisted){restore=getPosition();queue();}});
 doc.addEventListener('visibilitychange',()=>{if(doc.hidden){remember();clearState();}else{if(!route())restore=getPosition();queue();}});
 if(root.performance?.getEntriesByType('navigation')?.[0]?.type==='back_forward'&&!route())restore=getPosition();
+if(home)root.BeaguUnifiedDiscovery?.registerRefresh?.('region',{snapshot:()=>[...seen],refresh:()=>{restore=null;return refresh();}});
 void refresh();
 })(typeof window!=='undefined'?window:null);

@@ -10,8 +10,8 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const captureDir=process.env.BEAGU_TOPIC_CAPTURE_DIR||path.join(root,'artifacts/topic-rows');
 const origin='http://desktop-topic-fixture.invalid';
 const scripts=[
- 'js/beagu-communication-court-v11406.js','js/personal-discovery-v1.js',
- 'js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-quiet-home-v1.js',
+ 'js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js',
+ 'js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js',
  'js/beagu-home-topic-rows-v1.js','js/beagu-mixed-home-feed-v1.js',
  'js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js'
 ];
@@ -30,6 +30,65 @@ const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>re
 const row= (page,id)=>page.locator('[data-row-topic="'+id+'"]');
 const track=(page,id)=>row(page,id).locator('[data-topic-viewport]');
 const cards=(page,id)=>track(page,id).locator('[data-unified-source]');
+const recommendationIds=page=>page.evaluate(()=>Object.fromEntries(['school','region'].map(source=>[source,
+ [...document.querySelectorAll('#beaguUnifiedCards [data-unified-source="'+source+'"]')].map(card=>source==='school'?card.dataset.schoolId:card.dataset.regionId)
+])));
+const storedHistory=page=>page.evaluate(()=>({
+ history:BeaguPersonalFeedHistory.read(),
+ storage:Object.fromEntries(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)]))
+}));
+async function holdVerification(page){
+ await page.evaluate(()=>{window.fixtureVerifyWaiters=0;window.fixtureVerifyGate=new Promise(resolve=>{window.fixtureReleaseVerification=resolve;});});
+}
+async function releaseVerification(page){
+ await page.evaluate(()=>{window.fixtureVerifyGate=null;window.fixtureReleaseVerification?.();});
+}
+async function waitForRefresh(page,sources=['school','region']){
+ await page.waitForFunction(sources=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]')?.getAttribute('aria-busy')==='false'&&
+  sources.every(source=>document.querySelector('#beaguUnifiedCards [data-unified-source="'+source+'"]')),sources,{timeout:10000});
+ await settle(page);
+}
+// Refreshing a narrow subject can exhaust that subject's finite fixture pool.
+// Every available unseen candidate must precede a repeated candidate; broad
+// rows still require a completely fresh page when their pools permit it.
+function eligibleIds(source,topic){
+ if(source==='school')return rows.flatMap((r,i)=>{
+  if(!i)return [];
+  const provinces='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
+  const province=topic?.startsWith('school-province-')?provinces[Number(topic.slice('school-province-'.length))]:null;
+  const keep=topic==='school-interest'?r[2]===rows[0][2]&&r[3]===rows[0][3]:topic==='school-small'?students(i)<200:topic==='school-medium'?students(i)>=200&&students(i)<600:topic==='school-large'?students(i)>=600:province?r[2]===province:true;
+  return keep?[r[0]]:[];
+ });
+ const offices=[...new Set(rows.map(r=>r[2]+'\u001f'+r[3]))],provinces=[...new Set(rows.map(r=>r[2]+'\u001f'))];
+ if(topic==='region-interest'||topic==='region-similar')return offices.slice(1);
+ if(topic==='region-offices')return offices;
+ if(topic==='region-provinces')return provinces;
+ if(topic==='region-national')return ['national'];
+ return offices.concat(provinces,'national');
+}
+async function assertFreshRecommendations(page,before,sources,label){
+ const state=await page.evaluate(()=>{
+  const identity=c=>c.dataset.unifiedSource==='school'?c.dataset.schoolId:c.dataset.regionId;
+  return {ids:Object.fromEntries(['school','region'].map(source=>[source,[...document.querySelectorAll('#beaguUnifiedCards [data-unified-source="'+source+'"]')].map(identity)])),rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({source:row.dataset.topicSource,topic:row.dataset.rowTopic,ids:[...row.querySelectorAll('[data-unified-source]')].map(identity)}))};
+ });
+ const after=state.ids;
+ for(const source of sources){
+  assert.ok(after[source].length>0,label+': '+source+' recommendations are populated');
+  assert.ok(after[source].every(Boolean),label+': '+source+' cards retain canonical IDs');
+  assert.equal(new Set(after[source]).size,after[source].length,label+': '+source+' cards are unique');
+  assert.notDeepEqual([...after[source]].sort(),[...before[source]].sort(),label+': '+source+' identities change, not only their order');
+  const previous=new Set(before[source]),drawn=new Set();
+  const topics=state.rows.filter(row=>row.source===source);
+  for(const current of topics.length?topics:[{topic:null,ids:after[source]}]){
+   const pool=eligibleIds(source,current.topic),wanted=Math.min(pool.filter(id=>!previous.has(id)&&!drawn.has(id)).length,current.ids.length);
+   assert.ok(current.ids.every(id=>pool.includes(id)),label+': only eligible candidates in '+current.topic);
+   assert.equal(current.ids.filter(id=>!previous.has(id)).length,wanted,label+': all available unseen candidates are used in '+current.topic);
+   assert.ok(current.ids.slice(0,wanted).every(id=>!previous.has(id)),label+': unseen candidates precede repeats in '+current.topic);
+   current.ids.forEach(id=>drawn.add(id));
+  }
+ }
+ return after;
+}
 async function captureFailure(page,label,error){
  try{
   fs.mkdirSync(captureDir,{recursive:true});
@@ -52,7 +111,11 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
   if(seed)localStorage.setItem('beagu-personal-feed-v1:'+visitor,JSON.stringify({schema:1,paused:false,schools:[{id:rows[0][0],at:Date.now()}],regions:[{id:rows[0][2]+'\u001f'+rows[0][3],at:Date.now()}]}));
   window.fixtureTier=tier;
   window.SUPABASE_URL='http://desktop-topic-fixture.invalid';
-  window.BeaguVerifyLevelSession=async()=>({ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:'2099-01-01T00:00:00Z'})});
+  window.fixtureVerifyWaiters=0;
+  window.BeaguVerifyLevelSession=async()=>{
+   if(window.fixtureVerifyGate){window.fixtureVerifyWaiters++;await window.fixtureVerifyGate;}
+   return {ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:'2099-01-01T00:00:00Z'})};
+  };
   const profiles=new Map(rows.map((r,i)=>[r[0],{student_count:i===0?500:80+(i*73)%1600,teacher_total:20+(i%20),male_teacher_ratio:20,second_grade_teacher_ratio:25}]));
   window.BeaguPublicSchoolBasics2026={
    index:async()=>profiles,
@@ -124,6 +187,48 @@ async function run(){
    assert.ok(sizeDistances.every((v,i)=>!i||v>=sizeDistances[i-1]-1e-8),'size row sorted by similarity to the visited school');
    assert.ok(cultureDistances.every((v,i)=>!i||v>=cultureDistances[i-1]-1e-8),'culture row sorted by authorized historical similarity');
    assert.ok(!sizes.includes(schoolId(0))&&!cultures.includes(schoolId(0)),'recommendations exclude the seed school');
+   const toolbar=page.locator('#beaguUnifiedToolbar'),refresh=toolbar.locator('[data-discovery-mode][aria-pressed="true"]'),refreshStatus=page.locator('#beaguUnifiedRefreshStatus');
+   assert.equal(await page.locator('#beaguUnifiedRefresh').count(),0,'no separate discovery refresh button');
+   assert.deepEqual(await toolbar.locator('button').allTextContents(),['발견','학교','지역'],'one three-choice home menu');
+   assert.equal(await refresh.count(),1,'exactly one selected menu doubles as refresh');
+   assert.equal(await refresh.isVisible(),true,'selected menu is visible above desktop topic rows');
+   assert.equal(await refresh.getAttribute('type'),'button','refresh never submits the search form');
+   assert.equal(await toolbar.getByRole('button',{name:'발견',exact:true}).count(),1,'discovery retains a concise accessible name');
+   assert.match(await refresh.getAttribute('title'),/한 번 더.*학교·지역/);
+   assert.equal(await refresh.locator('svg[aria-hidden="true"]').count(),1,'decorative SVG is paired with the accessible button name');
+   assert.equal(await refreshStatus.getAttribute('role'),'status','completion uses a live status region');
+   const refreshGeometry=await refresh.evaluate(button=>{
+    const b=button.getBoundingClientRect(),tabs=[...document.querySelectorAll('#beaguUnifiedToolbar button')].map(n=>n.getBoundingClientRect()),h=document.getElementById('beaguUnifiedHeading').getBoundingClientRect();
+    return {width:b.width,height:b.height,singleRow:tabs.every(r=>Math.abs(r.top-b.top)<1&&r.width>=44&&r.height>=44),equalWidths:Math.max(...tabs.map(r=>r.width))-Math.min(...tabs.map(r=>r.width))<1.1,headingHidden:h.width<=1&&h.height<=1};
+   });
+   assert.ok(refreshGeometry.width>=44&&refreshGeometry.height>=44&&refreshGeometry.singleRow&&refreshGeometry.equalWidths&&refreshGeometry.headingHidden,'three equal 44px menu choices replace the heading and separate refresh: '+JSON.stringify(refreshGeometry));
+   assert.equal(await page.locator('#beaguUnifiedSubfilters').isVisible(),false,'no second filter row');
+   assert.equal(await page.locator('.beagu-feed-topics').isVisible(),false,'no competing topic tabs');
+   // Wait for initial hydration so only the two refresh producers can enter
+   // this gate; a second activation must not enqueue another pair of reads.
+   await page.waitForFunction(()=>{
+    const values=[...document.querySelectorAll('[data-topic-source="school"] [data-year="2026"] .glory-year-value')];
+    return values.length>=16&&values.every(value=>value.textContent!=='확인 중');
+   });
+   const beforeRefresh=await recommendationIds(page),historyBeforeRefresh=await storedHistory(page);
+   await holdVerification(page);
+   await refresh.click();
+   await page.waitForFunction(()=>fixtureVerifyWaiters>=2);
+   assert.equal(await refresh.getAttribute('aria-busy'),'true');
+   assert.equal(await refresh.getAttribute('aria-disabled'),'true');
+   assert.equal(await refresh.evaluate(button=>button===document.activeElement&&!button.disabled),true,'refresh retains keyboard focus while busy');
+   await refresh.evaluate(button=>button.click());await settle(page);
+   assert.equal(await page.evaluate(()=>fixtureVerifyWaiters),2,'double activation starts only one school refresh and one region refresh');
+   await releaseVerification(page);await waitForRefresh(page);
+   await assertFreshRecommendations(page,beforeRefresh,['school','region'],'desktop refresh');
+   assert.deepEqual(await storedHistory(page),historyBeforeRefresh,'refresh preserves personalization, identity and all local records');
+   assert.equal(await refreshStatus.innerText(),'추천을 새로 바꿨어요.');
+   assert.equal(await refresh.evaluate(button=>button===document.activeElement),true,'refresh completion does not move focus');
+   const freshSizes=await orderedIds('school-size'),freshCultures=await orderedIds('school-culture');
+   const freshSizeDistances=freshSizes.map(id=>Math.abs(Math.log((students(Number(id)-7100000)+25)/(students(0)+25))));
+   const freshCultureDistances=freshCultures.map(id=>Math.abs(percentile(Number(id)-7100000)-percentile(0)));
+   assert.ok(freshSizeDistances.every((v,i)=>!i||v>=freshSizeDistances[i-1]-1e-8),'fresh size candidates retain their similarity order');
+   assert.ok(freshCultureDistances.every((v,i)=>!i||v>=freshCultureDistances[i-1]-1e-8),'fresh culture candidates retain authorized similarity order');
    for(const width of [769,1024,1280,1440,1920,2560]){
     await page.setViewportSize({width,height:900});await page.evaluate(()=>{scrollTo(0,0);for(const rail of document.querySelectorAll('[data-topic-viewport]'))rail.scrollLeft=0;});await settle(page);
     const geometry=await track(page,'school-size').evaluate(el=>{
@@ -164,15 +269,41 @@ async function run(){
     await page.screenshot({path:path.join(captureDir,'desktop-topic-rows-1440.png')});
    }
    await page.locator('[data-discovery-mode="school"]').click();
-   await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows!=='1');
-   await page.locator('#beaguUnifiedCards > [data-unified-source="school"]').first().waitFor({state:'visible'});
-   assert.equal(await page.locator('[data-row-topic]').count(),0,'filter transitions remove row surfaces');
+   await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1'&&document.documentElement.dataset.unifiedMode==='school');
+   await page.locator('[data-row-topic] [data-unified-source="school"]').first().waitFor({state:'visible'});
+   assert.ok(await page.locator('[data-row-topic]').evaluateAll(nodes=>nodes.length>=2&&nodes.every(n=>n.dataset.topicSource==='school')),'school mode retains only school topic rows');
+   const schoolOnlyBefore=await recommendationIds(page);
+   await refresh.click();await waitForRefresh(page,['school']);
+   await assertFreshRecommendations(page,schoolOnlyBefore,['school'],'school-only refresh');
+   assert.equal((await recommendationIds(page)).region.length,0,'school-only refresh does not revive the hidden region source');
+   assert.equal(await refreshStatus.innerText(),'추천을 새로 바꿨어요.','inactive region producer is not included in refresh completion');
+   await page.locator('[data-discovery-mode="region"]').click();
+   await page.locator('[data-row-topic] [data-unified-source="region"]').first().waitFor({state:'visible'});
+   assert.ok(await page.locator('[data-row-topic]').evaluateAll(nodes=>nodes.length>=2&&nodes.every(n=>n.dataset.topicSource==='region')),'region mode retains only region topic rows');
+   const regionOnlyBefore=await recommendationIds(page);
+   await refresh.focus();await refresh.press('Enter');await waitForRefresh(page,['region']);
+   await assertFreshRecommendations(page,regionOnlyBefore,['region'],'region-only keyboard refresh');
+   assert.equal((await recommendationIds(page)).school.length,0,'region-only refresh does not revive the hidden school source');
+   assert.equal(await refreshStatus.innerText(),'추천을 새로 바꿨어요.','inactive school producer is not included in refresh completion');
    await page.locator('[data-discovery-mode="all"]').click();
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
-   await page.locator('#homeSchoolSearch').fill('대한민국');await page.locator('#homeSchoolSearch').press('Enter');
+   await page.locator('#homeSchoolSearch').fill('대한민국');
+   assert.equal(await refresh.isVisible(),true,'the single menu stays visible while typing');
+   const typingIds=await recommendationIds(page),typingSeed=await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard'));
+   await refresh.click();await settle(page);
+   assert.deepEqual(await recommendationIds(page),typingIds,'reselecting a menu cannot replace an unsubmitted search');
+   assert.equal(await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard')),typingSeed,'typing blocks a recommendation refresh generation');
+   await page.locator('#homeSchoolSearch').press('Enter');
    await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1'&&document.documentElement.dataset.homeTopicRows!=='1');
    assert.equal(await page.locator('[data-row-topic]').count(),0,'submitted search does not retain recommendation cards');
+   assert.equal(await refresh.isVisible(),true,'the menu remains available during search');
+   const searchIds=await recommendationIds(page),searchSeed=await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('search-guard'));
+   await refresh.focus();await refresh.press('Enter');await settle(page);
+   assert.equal(await page.locator('#homeSchoolSearch').inputValue(),'대한민국');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.unifiedQuery),'1');
+   assert.deepEqual(await recommendationIds(page),searchIds,'same-menu Enter cannot replace submitted search results');
+   assert.equal(await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('search-guard')),searchSeed,'submitted search blocks a recommendation refresh generation');
    await page.locator('#homeSchoolSearch').fill('');
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
@@ -182,6 +313,14 @@ async function run(){
    assert.equal(await page.locator('[data-row-topic]').count(),0,'mobile uses the existing ordinary feed');
    assert.equal(await page.locator('#beaguUnifiedCards').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length),1,'mobile single-column contract');
    assert.equal(await page.locator('main #homeSchoolSearch').count(),1,'original mobile search restored');
+   await page.locator('#beaguUnifiedCards > [data-unified-source="region"]').first().waitFor({state:'visible'});
+   assert.equal(await refresh.isVisible(),true,'the same selected menu refreshes on mobile');
+   const mobileButton=await refresh.boundingBox();assert.ok(mobileButton.width>=44&&mobileButton.height>=44,'mobile menu keeps its 44px touch target');
+   const mobileBefore=await recommendationIds(page),mobileHistory=await storedHistory(page);
+   await refresh.click();await waitForRefresh(page);
+   await assertFreshRecommendations(page,mobileBefore,['school','region'],'mobile refresh');
+   assert.deepEqual(await storedHistory(page),mobileHistory,'mobile refresh neither deletes history nor records recommendation exposure as a visit');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile refresh causes no horizontal page overflow');
    if(captureDir){await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.screenshot({path:path.join(captureDir,'mobile-feed-390.png')});}
    await page.setViewportSize({width:1440,height:900});
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
@@ -201,19 +340,28 @@ async function run(){
    assert.ok(await page.locator('[data-row-topic] .region-feed-score').evaluateAll(es=>es.every(e=>e.dataset.cardScoreState==='status')),'locked region averages stay missing, not zero');
    assert.equal(f.requests.filter(x=>x.kind==='directory').length,1,'shared school directory stays a single request');
    assert.deepEqual(f.errors,[],'no uncaught browser errors');assert.deepEqual(f.unexpected,[],'no unintended network actions');
-   console.log('DESKTOP TOPIC ROWS PASS: real school/region producers, distinct similarity, 6 widths, both scrolling axes, sticky search, search/mobile fallback and immediate logout cleanup');
+   console.log('DESKTOP TOPIC ROWS PASS: real school/region refresh, unchanged history, double activation and keyboard guards, distinct similarity, 6 widths, both scrolling axes, sticky search, search/mobile fallback and immediate logout cleanup');
   }catch(error){await captureFailure(page,'desktop-topic-failure',error);throw error;}finally{await f.context.close();}
   const delayed=await fixture(browser,{holdPercentiles:true});
   try{
    await delayed.page.waitForFunction(()=>document.querySelector('[data-access-level="1"]'));
    assert.ok(delayed.didHold(),'a protected card response is held in flight');
+   await holdVerification(delayed.page);
+   await delayed.page.locator('#beaguUnifiedToolbar [data-discovery-mode][aria-pressed="true"]').click();
+   await delayed.page.waitForFunction(()=>fixtureVerifyWaiters>=2);
+   assert.equal(await delayed.page.locator('#beaguUnifiedToolbar [data-discovery-mode][aria-pressed="true"]').getAttribute('aria-busy'),'true','manual refresh has an actual in-flight verification');
+   await delayed.page.locator('[data-discovery-mode="region"]').click();
    await delayed.page.evaluate(()=>{fixtureTier=0;localStorage.removeItem('beagu-level-session-v1');dispatchEvent(new Event('beagu:participation-logged-out'));});
-   delayed.releaseProtected();
+   delayed.releaseProtected();await releaseVerification(delayed.page);await waitForRefresh(delayed.page,['region']);
+   assert.equal((await recommendationIds(delayed.page)).school.length,0,'a canceled all-source refresh cannot restore schools after switching to regions');
+   assert.equal(await delayed.page.locator('#beaguUnifiedToolbar [data-discovery-mode][aria-pressed="true"]').getAttribute('aria-disabled'),'false','mode/auth change releases refresh controls');
+   assert.doesNotMatch(await delayed.page.locator('#beaguUnifiedRefreshStatus').textContent(),/준비하고/,'completed cancellation cannot leave a stale loading announcement');
+   await delayed.page.locator('[data-discovery-mode="all"]').click();
    await cards(delayed.page,'school-size').first().waitFor({state:'visible'});await settle(delayed.page);
    assert.equal(await delayed.page.locator('[data-access-level="1"],[data-access-level="2"]').count(),0);
    assert.doesNotMatch(await delayed.page.locator('#beaguUnifiedCards').innerText(),/97\.3%/,'late response after logout cannot restore protected rows');
    assert.deepEqual(delayed.errors,[]);assert.deepEqual(delayed.unexpected,[]);
-   console.log('DESKTOP TOPIC RACE PASS: delayed authorized response discarded after logout');
+   console.log('DESKTOP TOPIC RACE PASS: delayed authorized responses discarded across refresh, scope change and logout');
   }catch(error){await captureFailure(delayed.page,'delayed-topic-failure',error);throw error;}finally{delayed.releaseProtected();await delayed.context.close();}
   const denied=await fixture(browser,{denyPercentiles:true});
   try{

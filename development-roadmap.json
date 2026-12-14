@@ -5885,6 +5885,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 263,
+      "version": "v2.00.21",
+      "name": "발견하는 코트",
+      "scope": "발견하는 코트 · 발견·학교·지역 한 줄 홈 메뉴와 선택 메뉴 재탐색 · PC 좌측 서비스 메뉴와 주제별 4열 피드 · 모바일 단일 피드와 기록·추천 설정 · 학교·지역 축소 카드와 레벨 공통 역대 평균 · 검색 카드·대한민국 소속학교 정렬·인증 유지",
+      "scope_type": "home-discovery-navigation-compact-feed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/home-discovery-navigation-20261215",
+      "baseline_sha": "6cd2f8f0fe80da413b7b2a16b27b4d286b18babe",
+      "dependencies": [
+        "v2.00.20"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

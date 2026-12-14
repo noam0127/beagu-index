@@ -11,6 +11,7 @@ import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
+import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
@@ -50,6 +51,7 @@ async function check(req:Request){
 }
 // Bound work per instance; no cumulative read quota. Authentication remains authoritative.
 const readAdmission=createReadAdmission();
+const readHomeFeedMeans=createPublicHomeFeedMeanAction({admin,readAdmission});
 const actorOccupancy=createActorOccupancy();
 // A presented token is not an authenticated identity. Only bound its in-flight work.
 const tokenOccupancy=createActorOccupancy();
@@ -81,6 +83,12 @@ Deno.serve(async(req:Request)=>{
   if(isLevelReadAction(body.action)){
    releaseRead=await readAdmission.acquire(req.signal);
    if(!releaseRead)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
+  }
+  // Home-only common mean: bounded public projection, independent of session level.
+  // Its own shared helper acquires/releases the same read budget after scope validation.
+  if(body.action===HOME_FEED_MEAN_ACTION){
+   const result=await readHomeFeedMeans(body,req.signal);
+   return send(result.body,result.status,origin);
   }
   // DEV-0760: public aggregate counts; writes remain server-verified and independent of schools.
   if(['region_engagement_state','region_engagement_like','region_engagement_view'].includes(String(body.action))){

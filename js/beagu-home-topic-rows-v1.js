@@ -46,7 +46,8 @@ function regionTopics(args,core,similar){
   {id:'region-national',order:100,title:'대한민국 전체 살펴보기',description:'전국의 공개 자료를 함께 살펴보세요.',entries:all.filter(r=>r.kind==='national')}
  ];
 }
-const planners={schoolTopics,regionTopics};
+function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
+const planners={schoolTopics,regionTopics,topicSources};
 if(typeof module==='object'&&module.exports)module.exports=planners;
 if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
@@ -58,11 +59,11 @@ const tail=element('div','home-topics-tail'),more=element('button','home-topics-
 more.type='button';more.dataset.topicLoadMore='';sentinel.dataset.topicSentinel='';sentinel.setAttribute('aria-hidden','true');tail.append(more,end,sentinel);
 const recent=doc.getElementById('beaguRecentViews'),recentMarker=recent?doc.createComment('recent views home position'):null;
 if(recentMarker)recent.before(recentMarker);
-let active=false,limit=4,observer=null,rendering=false;
-function desired(){return wide.matches&&html.dataset.unifiedReady==='1'&&html.dataset.unifiedMode==='all'&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden;}
+let active=false,activeMode='',limit=4,observer=null,rendering=false;
+function desiredMode(){const mode=html.dataset.unifiedMode;return wide.matches&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
 function sourceDescriptors(source){const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));}
-function descriptors(){return [...sourceDescriptors('school'),...sourceDescriptors('region')].sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
-function belongs(item){return active&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}
+function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
+function belongs(item){return active&&topicSources(activeMode).includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}
 function controls(item){
  if(!item.provider){item.prev.disabled=item.next.disabled=true;return;}
  const maximum=Math.max(0,item.track.scrollWidth-item.track.clientWidth);
@@ -107,7 +108,7 @@ function makeRow(d){
 }
 function placeRecent(){
  if(!recent)return;
- if(active){const fourth=initial.map(t=>items.get(t[0])?.section).filter(Boolean).at(-1);if(fourth)fourth.after(recent);}
+ if(active){const fourth=descriptors().slice(0,Math.min(4,limit)).map(t=>items.get(t.id)?.section).filter(Boolean).at(-1);if(fourth)fourth.after(recent);}
  else if(recentMarker?.isConnected)recentMarker.after(recent);
 }
 function render(){
@@ -121,12 +122,12 @@ function render(){
   // DOM order is also the reading/focus order; existing sections retain nodes.
   let previous=null;for(const d of wanted){const section=items.get(d.id).section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
   grid.append(tail);placeRecent();
-  more.hidden=limit>=all.length;end.textContent=more.hidden&&providers.size===2?'현재 준비된 주제를 모두 둘러봤어요. 각 행에서 가로로 더 살펴보세요.':'';
+  more.hidden=limit>=all.length;end.textContent=more.hidden&&topicSources(activeMode).every(source=>providers.has(source))?'현재 준비된 주제를 모두 둘러봤어요. 각 행에서 가로로 더 살펴보세요.':'';
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
  }finally{rendering=false;}
 }
 function publish(source,provider){
- if(!['school','region'].includes(source)||!active||!provider||!Array.isArray(provider.topics)||typeof provider.draw!=='function')return;
+ if(!active||!topicSources(activeMode).includes(source)||!provider||!Array.isArray(provider.topics)||typeof provider.draw!=='function')return;
  if(!provider.topics.every(t=>typeof t.id==='string'&&/^[a-z0-9-]+$/.test(t.id)&&typeof t.title==='string'&&Number.isFinite(t.order)&&Number.isInteger(t.total)&&t.total>=0))return;
  providers.set(source,provider);render();
 }
@@ -136,20 +137,25 @@ function invalidate(source){
  if(active)render();
 }
 function fail(source,message,retry){
- if(!active)return;invalidate(source);
+ if(!active||!topicSources(activeMode).includes(source))return;invalidate(source);
  for(const item of items.values())if(item.source===source){
   item.section.querySelector('.home-topic-description').textContent=message;
   if(typeof retry==='function'){const button=element('button','home-topic-retry','다시 불러오기');button.type='button';button.addEventListener('click',retry,{once:true});item.section.append(button);}
  }
 }
 function update(){
- const next=desired();if(next===active)return;active=next;
- if(active){limit=4;html.dataset.homeTopicRows='1';host.dataset.homeTopicRows='1';}
- else{delete html.dataset.homeTopicRows;delete host.dataset.homeTopicRows;observer?.disconnect();placeRecent();for(const item of items.values())item.section.remove();items.clear();providers.clear();tail.remove();}
- root.dispatchEvent(new CustomEvent('beagu:home-topic-mode',{detail:{active}}));
+ const nextMode=desiredMode();if(nextMode===activeMode)return;
+ // A source switch starts a fresh generation of rows and bounded page pools,
+ // even when both the old and new modes use desktop shelves.
+ activeMode=nextMode;active=!!activeMode;limit=4;observer?.disconnect();
+ if(recentMarker?.isConnected)recentMarker.after(recent);
+ for(const item of items.values())item.section.remove();items.clear();providers.clear();tail.remove();
+ if(active){html.dataset.homeTopicRows='1';host.dataset.homeTopicRows='1';}
+ else{delete html.dataset.homeTopicRows;delete host.dataset.homeTopicRows;}
+ root.dispatchEvent(new CustomEvent('beagu:home-topic-mode',{detail:{active,mode:activeMode}}));
  if(active)render();
 }
-root.BeaguHomeTopicRows=Object.freeze({isActive:()=>active,publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar)});
+root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar)});
 function expand(){if(!active)return;limit+=2;render();}
 more.addEventListener('click',expand);
 if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden)expand();},{rootMargin:'240px'});

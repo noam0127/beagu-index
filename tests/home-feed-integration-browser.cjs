@@ -11,7 +11,7 @@ const exists=p=>fs.existsSync(path.join(root,p));
 const mode=process.argv[2]||'--integrated';
 assert.ok(['--layout','--integrated','--ci'].includes(mode),'explicit test mode');
 const html=read('index.html');
-const shared=['js/beagu-communication-court-v11406.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-quiet-home-v1.js'];
+const shared=['js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js'];
 const additions=['js/beagu-recent-views-v1.js','js/beagu-recent-views-ui-v1.js','js/beagu-mixed-home-feed-v1.js'];
 const featureFiles=[...additions,'styles/beagu-recent-views-v1.css','styles/beagu-mixed-home-feed-v1.css','tests/card-design-system-v1.test.cjs'];
 const integrated=featureFiles.every(exists)&&html.includes('id="beaguRecentViews"')&&additions.every(p=>html.includes(p))&&read('js/school-search-card-v1.js').includes('yearChange');
@@ -104,6 +104,14 @@ async function run(){
      }
     }
     window.fixtureEntityNodes=[...document.getElementById('beaguUnifiedCards').children].filter(x=>['school','region'].includes(x.dataset.unifiedSource));
+    // This representative-card fixture owns the source DOM itself. Register
+    // bounded no-network refresh providers to exercise the shared menu action
+    // without replacing these identity-preservation samples.
+    window.fixtureRefreshCounts={school:0,region:0};
+    for(const source of ['school','region'])U.registerRefresh(source,{
+     snapshot:()=>window.fixtureEntityNodes.filter(n=>n.dataset.unifiedSource===source).map(n=>n.dataset.fixtureIdentity),
+     refresh:()=>{window.fixtureRefreshCounts[source]++;return true;}
+    });
    },rows);
    const order=await currentOrder(page);assert.equal(order.length,24);assert.equal(new Set(order).size,24);
    // In the real app producers clear their own cards. Retain the nodes here
@@ -124,18 +132,18 @@ async function run(){
     assert.equal(await page.locator('h1#beaguLandingTitle').count(),1);assert.equal(await page.locator('#homeSchoolSearch').count(),1);assert.equal(await page.locator('#beaguUnifiedToolbar').count(),1);
     assert.ok(await page.evaluate(()=>window.originalHomeNodes.every(n=>document.getElementById(n.id)===n)),'resize must preserve control node identity');
     if(width>=769){
-     const geometry=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const h=rect('.beagu-unified-header'),b=rect('#beaguLandingTitle'),i=rect('#homeSchoolSearch'),m=rect('#beagu-nav-toggle'),lv=rect('#beaguLevelState'),t=rect('#beaguUnifiedToolbar'),g=rect('#beaguUnifiedCards');return {mode:document.documentElement.dataset.homeFeedFirst,h:h.height,top:h.top,headerBottom:h.bottom,logoRight:b.right,searchLeft:i.left,searchRight:i.right,menuLeft:m.left,levelRight:lv.right,aligned:Math.abs((b.top+b.bottom-i.top-i.bottom)/2)<=4,toolbarTop:t.top,gridTop:g.top};});
+     const geometry=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const h=rect('.beagu-unified-header'),b=rect('#beaguLandingTitle'),i=rect('#homeSchoolSearch'),m=rect('#beaguHomeSidebarToggle'),lv=rect('#beaguLevelState'),t=rect('#beaguUnifiedToolbar'),g=rect('#beaguUnifiedCards');return {mode:document.documentElement.dataset.homeFeedFirst,h:h.height,top:h.top,headerBottom:h.bottom,logoLeft:b.left,logoRight:b.right,searchLeft:i.left,searchRight:i.right,menuRight:m.right,levelLeft:lv.left,levelRight:lv.right,aligned:Math.abs((b.top+b.bottom-i.top-i.bottom)/2)<=4,toolbarTop:t.top,gridTop:g.top};});
      if(width>=1100){
-      const form=await page.locator('.beagu-home-school-search').boundingBox();
-      assert.ok(Math.abs(form.x+form.width/2-width/2)<2,'center search at '+width);
+      const centered=await page.locator('.beagu-home-school-search').evaluate(form=>{const r=form.getBoundingClientRect(),bar=form.parentElement,b=bar.getBoundingClientRect(),title=document.getElementById('beaguLandingTitle').getBoundingClientRect(),gap=parseFloat(getComputedStyle(bar).columnGap)||0;return Math.abs((r.left+r.right)/2-(title.right+gap+b.right)/2)<2;});
+      assert.ok(centered,'search centered in the available header space at '+width);
      }
      assert.equal(geometry.mode,'1');assert.ok(geometry.h>=44&&geometry.h<=80&&geometry.aligned,'compact top bar '+JSON.stringify(geometry));
-     assert.ok(geometry.logoRight<=geometry.searchLeft&&geometry.searchRight<=geometry.menuLeft&&geometry.levelRight<=width+1,'one-row controls '+JSON.stringify(geometry));
+     assert.ok(geometry.menuRight<=geometry.logoLeft&&geometry.logoRight<=geometry.searchLeft&&geometry.searchRight<=geometry.levelLeft&&geometry.levelRight<=width+1,'one-row controls '+JSON.stringify(geometry));
      assert.ok(geometry.toolbarTop>=geometry.headerBottom-2&&geometry.toolbarTop<=geometry.headerBottom+30,'filters immediately below header');
      assert.ok(geometry.gridTop<=300,'first cards visible without scrolling: '+JSON.stringify(geometry));
      assert.equal(await page.locator('.beagu-unified-header .beagu-home-school-search').count(),1);
     }else{
-     assert.equal(await page.locator('main .beagu-home-school-search').count(),1);assert.equal(await page.locator('main #beaguLandingTitle').count(),1);assert.equal(await page.locator('.beagu-landing-hero #beaguUnifiedToolbar').count(),1);
+     assert.equal(await page.locator('main .beagu-home-school-search').count(),1);assert.equal(await page.locator('.beagu-unified-header #beaguLandingTitle').count(),1);assert.equal(await page.locator('.beagu-landing-hero #beaguUnifiedToolbar').count(),1);
     }
     const dims=await page.locator(gridSelector).evaluate(el=>({cols:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,overflow:document.documentElement.scrollWidth-innerWidth,gridOverflow:el.scrollWidth-el.clientWidth,visible:el.getBoundingClientRect().width>0}));
     assert.ok(dims.visible,'visible grid at '+width);
@@ -221,14 +229,24 @@ async function run(){
     await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1');
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),false,'hide history during submitted search');
     assert.equal(await page.locator(editorial+':visible').count(),0);
+    const searchRefreshCounts=await page.evaluate(()=>({...window.fixtureRefreshCounts}));
+    await page.locator('#beaguUnifiedToolbar [aria-pressed="true"]').press('Enter');await settle(page);
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.unifiedQuery),'1','same-menu activation preserves submitted search');
+    assert.equal(await input.inputValue(),'대한민국');
+    assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),searchRefreshCounts,'search never starts source refreshes');
+    assert.deepEqual(await currentOrder(page),order);assert.ok(await identities());
     await input.fill('');
     await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),true);
-    await page.getByRole('button',{name:'교직문화',exact:true}).click();
-    await page.locator('.beagu-topic-panel').waitFor({state:'visible'});
-    assert.equal(await page.locator(gridSelector).isVisible(),false);
-    await page.getByRole('button',{name:'추천',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
+    assert.equal(await page.locator('.beagu-feed-topics').isVisible(),false,'a second topic menu is absent');
+    assert.equal(await page.locator('.beagu-topic-panel').isVisible(),false,'single-menu home has no separate topic panel');
+    assert.deepEqual(await page.locator('#beaguUnifiedToolbar button').allTextContents(),['발견','학교','지역']);
+    assert.equal(await page.locator(gridSelector).isVisible(),true,'editorial discovery content remains in the main feed');
+    const refreshBefore=await page.evaluate(()=>({...window.fixtureRefreshCounts})),historyBefore=await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read()));
+    await page.locator('#beaguUnifiedToolbar').getByRole('button',{name:'발견',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false'&&document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
+    assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),{school:refreshBefore.school+1,region:refreshBefore.region+1},'selected discovery refreshes both source providers once');
+    assert.equal(await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read())),historyBefore,'reselecting the menu is not a history visit');
     assert.ok(await identities());assert.deepEqual(await currentOrder(page),order);
     await page.evaluate(()=>{BeaguRecentViews.setPaused(true);});
     assert.equal(await page.evaluate(()=>BeaguRecentViews.record('school','7001002')),false);
@@ -237,7 +255,7 @@ async function run(){
     assert.deepEqual(await currentOrder(page),order);assert.equal(await page.locator(editorial).count(),4);
     assert.ok(await identities());
     assert.equal(directoryReads,1,'history and suggestions share a single directory load');
-    console.log('HOME INTEGRATION PASS: same-DOM shared card + history + mixed feed; filters, search, topic, privacy, record deletion and one directory read');
+    console.log('HOME INTEGRATION PASS: same-DOM shared card + history + mixed feed; single menu, search, editorial cards, privacy, record deletion and one directory read');
    }
    assert.deepEqual(errors,[],'uncaught browser errors');
    assert.deepEqual(unexpected,[],'no unintended data or external JS requests');

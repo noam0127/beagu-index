@@ -5,6 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { checkPocketMenu } = require('./helpers/pocket-court-contract.cjs');
 const origin = 'http://recent-views.invalid';
+const captureDir = process.env.BEAGU_RECENT_CAPTURE_DIR;
 const directory = {
   schema_version: 2, source: 'public.schools', generated_at: '2026-12-13T00:00:00Z', count: 2,
   rows: [['A123456', '검증초등학교', '강원', '강릉교육지원청', '공립'],
@@ -31,7 +32,10 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
       try {
         const home = await fs.readFile('index.html', 'utf8');
         const section = home.match(/<section id="beaguRecentViews"[^]*?<\/section>/)[0];
-        const homeFixture = '<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles/beagu-recent-views-v1.css"></head><body>' + section + '<script src="js/personal-discovery-v1.js"></script><script src="js/beagu-recent-views-v1.js"></script><script src="js/beagu-recent-views-ui-v1.js"></script></body></html>';
+        const historyLinks = home.match(/<a\b[^>]*\bid="beaguHomeHistoryLink"[^>]*>[\s\S]*?<\/a>/g) || [];
+        assert.equal(historyLinks.length, 1, 'one persistent history entry from the real home markup');
+        assert.match(section, /최근 본 학교·지역/, 'home history title includes both schools and regions');
+        const homeFixture = '<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles/beagu-recent-views-v1.css"></head><body>' + historyLinks[0] + section + '<script src="js/personal-discovery-v1.js"></script><script src="js/beagu-recent-views-v1.js"></script><script src="js/beagu-recent-views-ui-v1.js"></script></body></html>';
         const unexpected = [];
         let directoryFails = false;
         await context.route('**/*', async route => {
@@ -69,6 +73,15 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         }
         await other.goto(origin + '/home-fixture.html');
         assert.equal(await other.locator('#beaguRecentViews').isVisible(), false);
+        const historyLink = other.locator('#beaguHomeHistoryLink');
+        assert.equal(await historyLink.getAttribute('href'), 'recent-schools.html');
+        assert.equal(await historyLink.isVisible(), true, 'history management remains reachable with an empty strip');
+        await historyLink.focus();
+        await historyLink.press('Enter');
+        await other.waitForURL(origin + '/recent-schools.html');
+        await other.locator('[data-recent-empty-title]').getByText('아직 본 학교와 지역이 없습니다.').waitFor();
+        await other.goBack();
+        await other.locator('#beaguHomeHistoryLink').waitFor({ state: 'visible' });
         await page.bringToFront();
         await page.evaluate(() => {
           BeaguRecentViews.record('school', 'A123456');
@@ -84,6 +97,19 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         assert.equal(await page.locator('.recent-row a').filter({ hasText: '대한민국' }).getAttribute('href'), 'search.html#region-detail=national');
         const columns = await page.locator('[data-recent-list]').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
         assert.equal(columns, width <= 768 ? 1 : 2);
+        if (captureDir) {
+          await fs.mkdir(captureDir, { recursive: true });
+          await page.evaluate(() => {
+            const badge = document.createElement('div');
+            badge.id = 'history-preview-fixture-label';
+            badge.textContent = '개발 미리보기 · 검증용 예시 데이터';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9999;padding:7px 10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#334155;font:12px/1.4 system-ui;box-shadow:0 2px 8px #172b4d18';
+            document.body.append(badge);
+          });
+          await page.screenshot({ path: path.join(captureDir, '03-history-' + (width <= 768 ? 'mobile' : 'desktop') + '.png'), fullPage: true });
+          await page.locator('#history-preview-fixture-label').evaluate(element => element.remove());
+        }
         await page.locator('#recentQuery').fill('검증');
         await page.waitForFunction(() => document.querySelectorAll('.recent-row').length === 1);
         await page.getByRole('button', { name: '검증초등학교 기록 삭제' }).click();

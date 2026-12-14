@@ -35,7 +35,15 @@ function candidatesFromDirectory(directory,q,mode='all'){
  const r=[...regions.values()].filter(x=>normalize(x.needle).includes(term)).sort(sort),s=[...schools.values()].map(row=>({...row,ambiguous:(nameCounts.get(row.label)||0)>1})).sort(sort);
  return [...r.slice(0,6),...s.slice(0,6)].slice(0,8);
 }
-if(typeof module==='object'&&module.exports)module.exports={lane,policy,exactRegion,candidatesFromDirectory};
+// Keep the recommendation ranking within each group. A manual refresh moves
+// the previous cards behind new candidates without discarding a small pool.
+function preferUnseen(rows,seen){
+ if(!seen?.size)return rows;
+ const fresh=[],previous=[];
+ for(const row of rows)(seen.has(row.id)?previous:fresh).push(row);
+ return fresh.concat(previous);
+}
+if(typeof module==='object'&&module.exports)module.exports={lane,policy,exactRegion,candidatesFromDirectory,preferUnseen};
 if(!root?.document)return;
 const doc=root.document,html=doc.documentElement,form=doc.querySelector('.beagu-home-school-search'),input=doc.getElementById('homeSchoolSearch'),grid=doc.getElementById('beaguUnifiedCards'),toolbar=doc.getElementById('beaguUnifiedToolbar'),suggest=doc.getElementById('beaguUnifiedSuggestions'),heading=doc.getElementById('beaguUnifiedHeading'),settings=doc.getElementById('beaguUnifiedSettings'),subfilters=doc.getElementById('beaguUnifiedSubfilters'),protectedSlot=doc.getElementById('beaguUnifiedProtected'),regionQuery=doc.querySelector('#beaguRegionPersonalFeed [data-region-query]');
 if(!form||!input||!grid||!toolbar||!suggest||!heading||!settings||!subfilters||!protectedSlot||!regionQuery)return;
@@ -59,14 +67,56 @@ function directory(){
  return directoryPromise;
 }
 // The decile calculator must validate the original public rows, not the normalized map.
-root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory,publicSchoolDirectory:()=>directory().then(()=>publicSnapshot)});
-html.dataset.unifiedReady='1';
-let mode='all',submitted='',lastState='';
+const refreshStatus=doc.getElementById('beaguUnifiedRefreshStatus');
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
+const refreshers=new Map(),previousCards=new Map();
+let refreshRound=0,refreshBusy=false,mode='all',submitted='',lastState='';
+const refreshSources=()=>mode==='all'?['school','region']:[mode];
+const recommendationSeed=seed=>refreshRound?seed+'|refresh:'+refreshRound:seed;
+const orderRecommendations=(source,rows)=>preferUnseen(rows,previousCards.get(source));
+function syncRefresh(){
+ const browsing=!submitted&&!input.value.trim();
+ const unavailable=refreshSources().some(source=>!refreshers.has(source));
+ for(const b of tabs){
+  const active=b.dataset.discoveryMode===mode;
+  b.setAttribute('aria-disabled',String(active&&browsing&&(refreshBusy||unavailable)));
+  b.setAttribute('aria-busy',String(active&&browsing&&refreshBusy));
+  b.title=active&&browsing?'한 번 더 누르면 새로운 '+(mode==='school'?'학교':mode==='region'?'지역':'학교·지역')+'를 추천해요.':b.textContent.trim();
+ }
+}
+function refreshMessage(message,error=false){
+ if(!refreshStatus)return;
+ refreshStatus.textContent=message;refreshStatus.classList.toggle('has-error',error);
+}
+async function refreshRecommendations(){
+ if(refreshBusy||submitted||input.value.trim()||doc.hidden)return;
+ const sources=refreshSources();if(sources.some(source=>!refreshers.has(source)))return;
+ // Snapshot both sources before either producer clears its own cards.
+ for(const source of sources){const ids=refreshers.get(source).snapshot();if(ids.length)previousCards.set(source,new Set(ids));}
+ refreshRound++;refreshBusy=true;syncRefresh();refreshMessage('새로운 추천을 준비하고 있어요.');
+ const startedMode=mode;let deadline;
+ try{
+  const result=await Promise.race([
+   Promise.allSettled(sources.map(source=>Promise.resolve().then(()=>refreshers.get(source).refresh()))),
+   new Promise(resolve=>{deadline=root.setTimeout(()=>resolve(null),21000);})
+  ]);
+  if(mode===startedMode&&!submitted&&!input.value.trim()&&!doc.hidden){
+   const complete=result?.every(r=>r.status==='fulfilled'&&r.value===true);
+   refreshMessage(complete?'추천을 새로 바꿨어요.':'일부 추천을 불러오지 못했어요. 선택한 메뉴를 다시 눌러 주세요.',!complete);
+  }else refreshMessage('');
+ }finally{root.clearTimeout(deadline);refreshBusy=false;syncRefresh();}
+}
+root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory,publicSchoolDirectory:()=>directory().then(()=>publicSnapshot),recommendationSeed,orderRecommendations,
+ registerRefresh(source,provider){if(!['school','region'].includes(source)||typeof provider?.snapshot!=='function'||typeof provider?.refresh!=='function')return;refreshers.set(source,provider);syncRefresh();}
+});
+html.dataset.unifiedReady='1';
+// The three feed choices are the only home navigation layer.
+subfilters.hidden=true;
 function paint(){
  const p=policy(mode,submitted),key=JSON.stringify([mode,p]);
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
  heading.textContent=p.query?'검색 결과':'다른 학교 살펴보기';
+ syncRefresh();if(p.query||input.value.trim())refreshMessage('');
  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.discoveryMode===mode));
  root.BeaguDetailRails?.sync(toolbar);
  if(key!==lastState){lastState=key;root.dispatchEvent(new CustomEvent('beagu:unified-state',{detail:p}));}
@@ -87,7 +137,10 @@ function candidates(){
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
-for(const b of tabs)b.addEventListener('click',()=>setMode(b.dataset.discoveryMode));
+for(const b of tabs)b.addEventListener('click',()=>{
+ if(b.dataset.discoveryMode===mode){void refreshRecommendations();return;}
+ setMode(b.dataset.discoveryMode);
+});
 function submit(q){submitted=String(q||'').trim();queryRegion(submitted);close();return paint();}
 form.addEventListener('submit',e=>{const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
 root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));

@@ -2,7 +2,11 @@
 const assert=require('node:assert/strict');
 const core=require('../js/personal-discovery-v1.js');
 const regional=require('../js/region-personal-feed-v1.js');
-const {schoolTopics,regionTopics}=require('../js/beagu-home-topic-rows-v1.js');
+const {schoolTopics,regionTopics,topicSources}=require('../js/beagu-home-topic-rows-v1.js');
+assert.deepEqual(topicSources('all'),['school','region'],'discovery contains both entity sources');
+assert.deepEqual(topicSources('school'),['school'],'school mode excludes all region row sources');
+assert.deepEqual(topicSources('region'),['region'],'region mode excludes all school row sources');
+for(const invalid of ['',undefined,'search','office'])assert.deepEqual(topicSources(invalid),[],'unknown modes cannot publish recommendation rows');
 const now=Date.now(),seed='deterministic-topic-validation';
 const records=Array.from({length:64},(_,i)=>[String(7100000+i),'검증초등학교 '+i,i<32?'부산':'강원',(i<32?'부산광역시':'강원특별자치도')+'검증'+Math.floor(i/8)+'교육지원청','공립']);
 const directory=core.directoryIndex({schema_version:2,source:'public.schools',generated_at:'2026-12-14T00:00:00Z',count:records.length,rows:records});
@@ -55,4 +59,4 @@ assert.equal(protectedCalled,false,'unverified rows never invoke historical simi
 assert.match(byId(unverified,'region-similar').description,/Lv\.1/);
 const regionPaused=regionTopics({...model,history:{...history,paused:true},level:1,seed},core,()=>{throw Error('paused must not use similarity');});
 assert.doesNotMatch(byId(regionPaused,'region-interest').description,/최근 살펴본/,'paused region row ignores previous history');
-console.log('DESKTOP TOPIC MODEL PASS: genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start and paused/locked personalization');
+console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start and paused/locked personalization');
