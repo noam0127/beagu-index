@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {PUBLIC_ARTIFACTS,readPublicJson} from '../preview/beagu-v3/public-json.mjs';
+let count=0;
+const run=async(name,test)=>{await test();count++;console.log('PASS '+name);};
+const json=(body,headers={})=>new Response(body,{headers:{'content-type':'application/json',...headers}});
+const encode=s=>new TextEncoder().encode(s);
+const read=(response,kind='research',signal)=>readPublicJson(kind,async()=>response,signal);
+await run('fixed artifact paths and credential omission',async()=>{
+ for(const kind of Object.keys(PUBLIC_ARTIFACTS))assert.deepEqual(await readPublicJson(kind,async(url,opts)=>{
+  assert.equal(url,PUBLIC_ARTIFACTS[kind].url);assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');assert.equal(opts.cache,'no-cache');return json('{"ok":true}');
+ }),{ok:true});
+});
+await run('unknown artifact never fetched',async()=>{await assert.rejects(readPublicJson('constructor',()=>assert.fail('fetch')));});
+await run('HTTP failure',async()=>{await assert.rejects(read(new Response('secret',{status:403})),/^Error: HTTP$/);});
+await run('invalid content type',async()=>{await assert.rejects(read(new Response('{}')));});
+await run('JSON charset supported',async()=>{assert.deepEqual(await read(json('{}',{'content-type':'application/json; charset=utf-8'})),{});});
+await run('oversized declared length',async()=>{await assert.rejects(read(json('{}',{'content-length':'262145'})));});
+await run('invalid declared length',async()=>{await assert.rejects(read(json('{}',{'content-length':'x'})));});
+await run('missing body',async()=>{await assert.rejects(read(json(null)));});
+await run('invalid JSON',async()=>{await assert.rejects(read(json('{')));});
+await run('invalid UTF-8',async()=>{await assert.rejects(read(json(new Uint8Array([255]))));});
+await run('split Korean UTF-8 bytes',async()=>{const bytes=encode('{"name":"교직문화"}');const stream=new ReadableStream({start(c){for(const b of bytes)c.enqueue(Uint8Array.of(b));c.close();}});assert.deepEqual(await read(json(stream)),{name:'교직문화'});});
+await run('exact research cap accepted',async()=>{const n=PUBLIC_ARTIFACTS.research.maxBytes;assert.equal((await read(json('"'+ 'a'.repeat(n-2)+'"'))).length,n-2);});
+await run('research stream overflow cancels producer',async()=>{let cancelled=false;const stream=new ReadableStream({start(c){c.enqueue(new Uint8Array(262145));},cancel(){cancelled=true;}});await assert.rejects(read(json(stream)));assert.equal(cancelled,true);});
+await run('directory sized payload accepted',async()=>{const s='가'.repeat(200000);assert.equal(await read(json(JSON.stringify(s)),'directory'),s);});
+await run('directory overflow without content length',async()=>{await assert.rejects(read(json(new Uint8Array(2097153)),'directory'));});
+await run('already cancelled never fetched',async()=>{const c=new AbortController();c.abort();await assert.rejects(readPublicJson('research',()=>assert.fail('fetch'),c.signal));});
+await run('abort during stalled body',async()=>{const c=new AbortController();let cancelled=false;const stream=new ReadableStream({cancel(){cancelled=true;}});const pending=read(json(stream),'research',c.signal);await Promise.resolve();c.abort();await assert.rejects(pending,/cancelled/);assert.equal(cancelled,true);});
+await run('failed read followed by fresh independent request',async()=>{await assert.rejects(read(json('{')));assert.deepEqual(await read(json('[1,2]')),[1,2]);});
+console.log(`${count} bounded public JSON cases passed`);

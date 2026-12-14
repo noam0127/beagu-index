@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {createResearchService} from '../preview/beagu-v3/research-service.mjs';
+const origin='https://example.test',token='a'.repeat(64),secret='fixture-private-identity';
+const body=JSON.stringify({action:'publicResearch',year:2026});
+const req=(opts={})=>new Request(origin+'/research',{method:'POST',body,...opts,headers:{origin,'content-type':'application/json',...opts.headers}});
+const authenticated=(opts={})=>req({...opts,headers:{'x-beagu-session':token,...opts.headers}});
+const card=(id,kind='탐색 분석')=>({id,title:'합성 자료',kicker:'검증용',summary:'실제 조사 결과 아님',stat:{label:'합성 표본',value:'10',unit:'건'},teacherQuestion:'검증용 질문',evidence:{kind,source:'synthetic fixture',analysisId:id,period:'2023~2026',sample:'synthetic n=10',method:'synthetic',limitations:['실제 조사 결과 아님']}});
+const snapshot={schema:1,asOf:'2026-11-01',scope:'public_teacher_research_stories_v1',intro:'합성',crossSection:{label:'그때, 우리 학교의 모습',description:'합성',years:[2023,2024,2025,2026].map(year=>({year,intro:'합성',scopeNote:'합성 표본',cards:[card('fixture-'+year)]}))},longitudinal:{label:'시간이 들려주는 변화',description:'합성',scopeNote:'합성',cards:[card('fixture-change','학교 단위 잠정 비교')]}};
+const expires_at=new Date(Date.now()+120000).toISOString();
+const row={access_level:2,expires_at,identity_visitor_id:secret,identity_campaign:null};
+let checks=0,reads=0,reservations=[],payloads=[],count=0;
+const make=(overrides={})=>createResearchService({origins:[origin],checkSession:async t=>{checks++;return t===token?row:null},readPublic:async()=>{reads++;return structuredClone(snapshot)},reserveQuota:async p=>{reservations.push(p);return true},selectDouble:async p=>{payloads.push(p);return {ids:p.ids}},...overrides});
+async function expect(service,request,status,code){const r=await service(request);assert.equal(r.status,status);assert.equal(r.headers.get('cache-control'),'private, no-store, max-age=0');const j=await r.json();if(code)assert.deepEqual(j,{ok:false,code});count++;return j;}
+const svc=make();
+const anon=await expect(svc,req(),200);assert.equal(checks,0);assert.equal(anon.cards[0].evidence.sample,'synthetic n=10');assert.equal(reservations[0].subject,'anonymous_public');
+const auth=await expect(svc,authenticated(),200);assert.equal(checks,3);assert.deepEqual(auth,anon);assert.match(reservations[1].subject,/^session_[a-f0-9]{64}$/);assert.equal(reservations[1].units,1);assert.ok(!JSON.stringify(reservations).includes(token));
+assert.deepEqual(Object.keys(payloads[1]).sort(),['action','ids','year']);assert.ok(!JSON.stringify(payloads).includes(secret));assert.ok(!JSON.stringify(auth).includes(secret));
+await expect(svc,req({headers:{'x-beagu-session':'b'.repeat(64)}}),401,'unauthorized');assert.equal(reservations.length,2);
+await expect(svc,req({body:JSON.stringify({action:'publicResearch',year:2026,level:2})}),400,'unsupported');assert.equal(reservations.length,2);
+await expect(svc,req({headers:{origin:'https://evil.test'}}),403,'origin_denied');assert.equal(reservations.length,2);
+const defaultSelector=make({selectDouble:undefined});assert.equal((await expect(defaultSelector,req(),200)).cards.length,1);
+const before=reads;
+await expect(make({reserveQuota:async()=>false}),req(),429,'rate_limited');
+await expect(make({reserveQuota:async()=>undefined}),req(),503,'unavailable');
+await expect(make({reserveQuota:async()=>{throw Error(secret)}}),req(),503,'unavailable');assert.equal(reads,before);
+let remaining=1;const shared=async()=>remaining>0?(remaining--,true):false;
+const both=await Promise.all([make({reserveQuota:shared})(authenticated()),make({reserveQuota:shared})(authenticated())]);assert.deepEqual(both.map(r=>r.status).sort(),[200,429]);count+=2;
+for(const revokeAt of [2,3]){let c=0;const revoked=make({checkSession:async()=>++c>=revokeAt?null:row});await expect(revoked,authenticated(),403,'authorization_changed');}
+await expect(make({selectDouble:async()=>({ids:['invented']})}),req(),502,'invalid_selection');
+await expect(make({readPublic:async()=>{const bad=structuredClone(snapshot);bad.crossSection.years[3].cards[0].rawResponse=secret;return bad}}),req(),503,'unavailable');
+const ctl=new AbortController();let started,release;const entered=new Promise(r=>started=r),hold=new Promise(r=>release=r);let sawAbort=false;
+const slow=make({maxConcurrent:1,maxIngress:1,deadlineMs:500,selectDouble:async(p,s)=>{started();await hold;sawAbort=s.aborted;return {ids:p.ids}}});
+const first=slow(authenticated({signal:ctl.signal}));await entered;await expect(slow,req(),503,'busy');ctl.abort();assert.equal((await first).status,408);count++;
+await expect(slow,req(),503,'busy');release();await new Promise(r=>setTimeout(r,0));assert.equal(sawAbort,true);await expect(slow,req(),200);
+const bodyCtl=new AbortController();const ingress=make({maxIngress:1,bodyDeadlineMs:500});const stalled=ingress(req({body:new ReadableStream({start(){}}),duplex:'half',signal:bodyCtl.signal}));await expect(ingress,req(),503,'busy');bodyCtl.abort();assert.equal((await stalled).status,408);count++;await expect(ingress,req(),200);
+assert.throws(()=>createResearchService({origins:[origin],checkSession:async()=>row,readPublic:async()=>snapshot}));
+assert.throws(()=>make({maxIngress:0}));
+console.log('PASS '+count+' HTTP integration cases plus assertions (synthetic public data, real Fetch/crypto, injected auth/quota/selector)');

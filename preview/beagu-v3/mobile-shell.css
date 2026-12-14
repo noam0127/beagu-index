@@ -1,0 +1,36 @@
+/* DEV-0713: preview-only composer and independently scrolling mobile panels. */
+#chatComposer .composer-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+#chatComposer .composer-actions .minor{margin:0;min-height:44px;padding:6px 10px}
+#chatComposer #cancelLookup{color:#9a3412}
+#chatComposer #question{font-size:16px;min-height:44px}
+#chatScroll:focus-visible{outline:3px solid #93c5fd;outline-offset:-3px}
+#chatTitle:focus,#browseTitle:focus{outline:none}
+.research-card{min-width:0;overflow-wrap:anywhere;border-top:1px solid var(--line);padding:12px 0}
+.research-card h3{font-size:16px;margin:0 0 8px}
+.research-card summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-width:767px){
+ .tabs{position:static;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ main{width:100%;min-width:0;padding:14px 16px}
+ header{padding:10px 16px;min-height:44px}
+ #chatComposer{padding:8px 0}
+ #chatComposer .composer-actions{gap:4px}
+ #chatComposer .composer-actions .minor{font-size:12px}
+ #chatComposer #question{resize:none;max-height:5.5em;padding:10px 12px;line-height:1.4}
+ #chatComposer #send{min-width:60px;padding:8px 10px}
+ #chatScroll .suggestions{gap:6px;margin:12px 0}
+ #chatScroll .suggestions button{font-size:13px;padding:8px 10px}
+ #chatScroll .message{max-width:100%}
+ #chatScroll .message.user{max-width:90%}
+ #chatScroll .message a{min-height:44px}
+ #browse fieldset{min-width:0}
+}
+@media(max-width:767px) and (min-height:300px){
+ html:not([data-v3-flow]){overflow:hidden}
+ html:not([data-v3-flow]) body{height:100vh;height:100dvh;height:var(--v3-visual-height,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html:not([data-v3-flow]) header,html:not([data-v3-flow]) .tabs{flex:none}
+ html:not([data-v3-flow]) main{flex:1 1 0;min-height:0;margin:0 auto;padding:0;display:flex;overflow:hidden}
+ html:not([data-v3-flow]) #chat{width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html:not([data-v3-flow]) #chatScroll{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior-y:contain;padding:14px 16px 4px;scroll-padding-block:12px}
+ html:not([data-v3-flow]) #chatComposer{flex:none;padding:8px 12px;background:#fff;border-top:1px solid var(--line)}
+ html:not([data-v3-flow]) #browse{width:100%;min-width:0;min-height:0;overflow:auto;overscroll-behavior-y:contain;padding:14px 16px}
+}

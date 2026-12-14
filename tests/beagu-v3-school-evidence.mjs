@@ -1,0 +1,60 @@
+import {createIntelligenceReader} from '../preview/beagu-v3/intelligence-reader.mjs';
+import {createLevelAuthorizer} from '../preview/beagu-v3/level-authorizer.mjs';
+import {schoolApiRequest,validSchoolApiRequest,projectSchoolEvidence} from '../preview/beagu-v3/school-evidence.mjs';
+import {projectOfficialProfiles2026} from '../supabase/functions/_shared/official-school-profile-2026.mjs';
+async function runChecks(){
+ let n=0;const check=(ok,label)=>{if(!ok)throw Error(label);n++};
+ const id='A123456',other='B123456',token='a'.repeat(64),digest='b'.repeat(64);
+ const basic={source:'schoolBasicStats',schoolId:id},extended={source:'schoolExtended',schoolId:id};
+ const profiles=projectOfficialProfiles2026([{school_id:id,source_year:2026,disclosure_code:'S123456789',teacher_total:20,profile:{school_name:'합성초',closed:'N',suspended:'N',teacher_total:20,male_teachers:5,female_teachers:15,second_grade_teachers:4,student_count:300,student_reference_year:2026,ratio_basis:'ELEMENTARY_TEACHER_CERTIFIED',school_phone:'010-1234-5678',address_detail:'PRIVATE'}}],[id],1);
+ const payload={official2026_status:'OK',official2026:profiles,values:{[id]:99},schoolQuestionResults2026:[{questionId:'Q31',values:['PRIVATE']}],septemberParticipationStatus:'OK',septemberParticipationRate2023:{[id]:42},housingPrices:{[id]:1000},secret:'PRIVATE'};
+ check(validSchoolApiRequest(schoolApiRequest(basic)),'basic request');
+ check(validSchoolApiRequest(schoolApiRequest(extended)),'extended request');
+ check(!validSchoolApiRequest({...schoolApiRequest(basic),viewLevel:2}),'no escalation');
+ check(!validSchoolApiRequest({...schoolApiRequest(extended),housingSchoolIds:[id]}),'no broader read');
+ check(!validSchoolApiRequest({...schoolApiRequest(basic),schoolIds:[id,other]}),'one school only');
+ let projected=projectSchoolEvidence(basic,payload);
+ check(projected.metrics.map(x=>x.value).join(',')==='300,20,25,20','existing projection parity');
+ check(projected.metrics.every(x=>x.year===2026&&x.sample&&x.status==='verified_projection'),'official provenance');
+ check(!/PRIVATE|010-1234|Q31|disclosure_code|"percentile"|"values"/.test(JSON.stringify(projected)),'no extra fields');
+ check(projectSchoolEvidence(extended,payload).metrics[0].value===42,'extended projection');
+ check(projectSchoolEvidence(extended,payload).metrics[0].year===2023,'september source year');
+ check(projectSchoolEvidence(extended,payload).metrics[0].sample.includes('추정 금지'),'denominator withheld');
+ const p=profiles[id];
+ check(projectSchoolEvidence(basic,{...payload,official2026:{[id]:{...p,male_teacher_ratio:99}}}).metrics[2].value===null,'ratio mismatch');
+ check(projectSchoolEvidence(basic,{...payload,official2026:{[id]:{...p,ratio_basis:null}}}).metrics.slice(1).every(x=>x.value===null),'uncertified denominator');
+ check(projectSchoolEvidence(basic,{...payload,official2026:{}}).metrics.every(x=>x.value===null),'missing school not zero');
+ check(projectSchoolEvidence(extended,{...payload,septemberParticipationRate2023:{}}).metrics[0].value===null,'missing rate');
+ for(const bad of [{...payload,official2026_status:'UNAVAILABLE'},{...payload,official2026:{[other]:p}},{...payload,official2026:{[id]:{...p,source_year:2025}}},{...payload,error:'AUTH_REQUIRED'}]){
+  let threw=false;try{projectSchoolEvidence(basic,bad)}catch{threw=true}check(threw,'bad upstream response denied');
+ }
+ let level=1,session=true,changed=false,callCount=0,charge=true,cancelRead=null;
+ const clock=()=>1000,expires_at=new Date(100000).toISOString();
+ const a=createLevelAuthorizer({clock,digestToken:async()=>digest,checkSession:async(t)=>session&&t===token?{access_level:level,expires_at,identity_visitor_id:changed?'other':'fixture',identity_campaign:'2026'}:null,
+  callSchoolApi:async(t,b)=>{check(t===token&&validSchoolApiRequest(b),'bound token and request');callCount++;if(cancelRead)cancelRead();return payload}});
+ const ctx=a.open(token),anonymous=a.open(null),wrong=a.open('c'.repeat(64));
+ const reader=createIntelligenceReader({clock,authorize:a.authorize,readLevelApi:a.readLevelApi,readPublic:async()=>{throw Error('unexpected public read')},reserveQuota:async()=>charge,deadlineMs:500});
+ const ask=(mode,q,context=ctx)=>reader({mode,queries:[q]},context);
+ check((await ask(0,basic,anonymous)).code==='source_locked','lv0 denied');
+ check((await ask(1,basic,wrong)).code==='unauthorized','wrong token denied');
+ check(callCount===0,'no upstream on rejection');
+ check((await ask(1,extended)).code==='source_locked','lv1 extended denied');
+ check((await ask(1,{...basic,session:token})).code==='unsupported','no request credential');
+ check((await ask(1,{source:'schoolBasicStats'})).code==='unsupported','missing school');
+ check((await ask(1,basic)).ok,'lv1 protected read');
+ check((await ask(2,basic)).code==='level_locked','mode elevation denied');
+ level=2;
+ check((await ask(2,extended)).ok,'lv2 extended');
+ check((await ask(1,basic)).ok,'lv2 lower mode');
+ check((await ask(3,extended)).code==='level_locked','lv3 separate grant required');
+ const before=callCount;charge=false;check((await ask(2,extended)).code==='rate_limited'&&callCount===before,'quota before read');charge=true;
+ cancelRead=()=>{session=false};check(!(await ask(2,extended)).ok,'revoked in flight');session=true;
+ cancelRead=()=>{changed=true};check(!(await ask(2,extended)).ok,'identity changed');changed=false;
+ cancelRead=()=>{level=1};check(!(await ask(2,extended)).ok,'downgraded');cancelRead=null;
+ check((await ask(1,basic)).ok,'fresh permitted read');
+ const bare=createIntelligenceReader({clock,authorize:a.authorize,readPublic:async()=>null,reserveQuota:async()=>true});
+ check((await bare({mode:1,queries:[basic]},ctx)).code==='source_unavailable','unmounted adapter unavailable');
+ let invalid=false;try{await a.readLevelApi({},schoolApiRequest(basic))}catch{invalid=true}check(invalid,'forged context denied');
+ return n;
+}
+console.log('PASS '+await runChecks()+' school evidence checks');

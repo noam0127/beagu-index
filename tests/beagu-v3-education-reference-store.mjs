@@ -1,0 +1,43 @@
+import {createReferenceStore} from '../preview/beagu-v3/education-reference-store.mjs';
+import {VERIFIED_LINKS} from '../preview/beagu-v3/education-reference-seed.mjs';
+import {createIntelligenceReader} from '../preview/beagu-v3/intelligence-reader.mjs';
+async function runChecks(){
+ let n=0;const check=(v,label)=>{if(!v)throw Error(label);n++};
+ const clone=x=>JSON.parse(JSON.stringify(x)),initial=()=>({revision:0,history:clone(VERIFIED_LINKS)});
+ let data=initial(),allow=true,casCount=0,readCount=0,beforeApprove=null,writeMode='normal';
+ const ctx={},row={...VERIFIED_LINKS[4],observedOn:'2026-12-13',sourceUpdatedOn:'2026-12-12'};
+ const options={readSnapshot:async()=>{readCount++;return clone(data)},authorizeChange:async(c,v)=>{if(beforeApprove){const f=beforeApprove;beforeApprove=null;f()}return c===ctx&&allow&&v.approval==='fixture-approved'&&v.row.url===row.url},compareAndSwap:async v=>{casCount++;if(writeMode==='throw')throw Error('ambiguous');if(writeMode==='invalid')return 'yes';if(v.expectedRevision!==data.revision)return false;data={revision:v.nextRevision,history:clone(v.history)};return true}};
+ const s=createReferenceStore(options);
+ const apply=(r=row,rev=0,context=ctx,signal)=>s.append({expectedRevision:rev,row:r,approval:'fixture-approved'},context,signal);
+ const status=async(p,expected)=>check((await p).status===expected,expected);
+ let snap=await s.readReferences();check(snap.history.length===5&&snap.revision===0,'seed');
+ snap.history.length=0;check((await s.readReferences()).history.length===5,'isolated snapshot');
+ allow=false;await status(apply(),'approval_required');check(casCount===0,'no unapproved CAS');allow=true;
+ await status(apply(row,9),'conflict');await status(apply({...row,body:'private'}),'invalid_change');await status(apply({...row,sourceUpdatedOn:'2025-01-01'}),'review_required');
+ await status(apply({...row,observedOn:'2026-12-12'}),'review_required');
+ await status(apply(row,0,{}),'approval_required');await status(apply(row,0,ctx,{aborted:true}),'cancelled');
+ check(casCount===0,'all rejects before write');
+ beforeApprove=()=>{data={...data,revision:1}};await status(apply(),'conflict');check(casCount===0,'recheck after approval');
+ data=initial();await status(apply(),'committed');check(data.revision===1&&data.history.length===6&&casCount===1,'append');
+ await status(apply(),'conflict');check(casCount===1,'no stale write');
+ const withdrawn={...row,observedOn:'2026-12-14',status:'withdrawn',review:null};
+ await status(apply(withdrawn,1),'committed');check(data.revision===2,'withdrawal');
+ await status(apply({...row,observedOn:'2026-12-15'},2),'review_required');
+ const reader=createIntelligenceReader({authorize:async()=>({subject:'anonymous_public',level:0,revision:0,expiresAt:Date.now()+60000}),readPublic:async()=>{throw Error('unexpected')},reserveQuota:async()=>true,readReferences:s.readReferences});
+ // Stable authorization expiry is required across every live recheck.
+ const expires=Date.now()+60000;
+ const auth=async()=>({subject:'anonymous_public',level:0,revision:0,expiresAt:expires});
+ const make=readReferences=>createIntelligenceReader({authorize:auth,readPublic:async()=>{throw Error('unexpected')},reserveQuota:async()=>true,readReferences});
+ const ask=r=>r({mode:0,queries:[{source:'educationReferences',topic:'school-data'}]},ctx);
+ let r=await ask(make(s.readReferences));check(r.ok&&r.results[0].total===2&&!r.results[0].items.some(x=>x.url===row.url),'withdrawn not returned');
+ data=initial();r=await ask(make(s.readReferences));check(r.ok&&r.results[0].total===3,'live read');
+ let k=0;const race=async()=>{const a=await s.readReferences();if(++k===1)data={revision:1,history:[...data.history,withdrawn]};return a};
+ r=await ask(make(race));check(!r.ok&&r.code==='reference_changed'&&!r.results,'withdrawal during request');
+ k=0;data=initial();const malformed=async()=>{if(++k===2)throw Error('store unavailable');return s.readReferences()};
+ r=await ask(make(malformed));check(r.code==='unavailable'&&!r.results,'no static fallback');
+ data=initial();writeMode='throw';const old=casCount;await status(apply(),'outcome_unknown');check(casCount===old+1,'ambiguous no retry');writeMode='invalid';await status(apply(),'outcome_unknown');
+ writeMode='normal';data=initial();const races=await Promise.all([apply(),apply()]);check(races.filter(x=>x.status==='committed').length===1&&races.filter(x=>x.status==='conflict').length===1,'atomic CAS race');
+ const bad=createReferenceStore({...options,readSnapshot:async()=>({revision:-1,history:[]})});await status(bad.append({expectedRevision:0,row,approval:'x'},ctx),'unavailable');
+ return n;
+}
+console.log('PASS '+await runChecks()+' reference persistence checks');

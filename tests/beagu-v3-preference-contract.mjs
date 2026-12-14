@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {createPreferenceContract,transitionPreference} from '../preview/beagu-v3/preference-contract.mjs';
+const a='a'.repeat(64),b='b'.repeat(64),other='c'.repeat(64);
+const identity='visitor-fixture-a',otherIdentity='visitor-fixture-b';
+const expires_at=new Date(Date.now()+60000).toISOString();
+const row={access_level:2,identity_campaign:'2026',identity_visitor_id:identity,expires_at};
+let rows=new Map([[a,row],[b,row],[other,{...row,identity_visitor_id:otherIdentity}]]),checks=0,calls=0;
+const store=new Map(),seen=[];
+// Synthetic transaction double: per-principal state transition/CAS is synchronous in one isolate.
+// It is not a DB or multi-process transaction test.
+const execute=async request=>{calls++;seen.push(structuredClone(request));const result=transitionPreference(store.get(request.principal)??null,request.command);if(result.ok&&request.command.action!=='get')store.set(request.principal,result.state);return result;};
+const make=(overrides={})=>createPreferenceContract({checkSession:async t=>{checks++;return rows.get(t)??null},executeAuthorized:execute,secret:new Uint8Array(32).fill(7),...overrides});
+const run=make(), get={action:'get'}, cmd=(action,expectedRevision)=>({action,expectedRevision}), select=(expectedRevision,selected)=>({action:'setTopics',expectedRevision,selected});
+let count=0;
+async function check(p,expected){assert.deepEqual(await p,expected);count++}
+const ok=(enabled,revision,selected=[])=>({ok:true,state:{enabled,revision,selected}}),bad=code=>({ok:false,code});
+await check(run(get,a),ok(false,0));assert.equal(checks,2);
+await check(run(select(0,['school']),a),bad('consent_required'));
+await check(run(cmd('enable',0),a),ok(true,1));
+await check(run(select(1,['culture','compare']),a),ok(true,2,['culture','compare']));
+await check(run(get,b),ok(true,2,['culture','compare'])); // same stable visitor, new session
+await check(run(get,other),ok(false,0));
+assert.equal(seen[0].principal,seen[4].principal);assert.notEqual(seen[4].sessionDigest,seen[0].sessionDigest);assert.notEqual(seen[5].principal,seen[0].principal);
+assert.ok(!JSON.stringify(seen).includes(identity));assert.ok(!JSON.stringify(seen).includes(a));
+await check(run(cmd('reset',2),a),ok(true,3));
+await check(run(select(3,['game']),b),ok(true,4,['game']));
+await check(run(cmd('withdraw',4),a),ok(false,5));
+await check(run(select(4,['culture']),b),bad('conflict'));
+await check(run(select(5,['culture']),b),bad('consent_required'));
+await check(run(get,b),ok(false,5));
+await check(run(cmd('enable',5),b),ok(true,6));
+await check(run(select(4,['culture']),a),bad('conflict'));
+const pair=await Promise.all([run(select(6,['school']),a),run(select(6,['guide']),b)]);assert.equal(pair.filter(x=>x.ok).length,1);assert.equal(pair.filter(x=>x.code==='conflict').length,1);count+=2;
+const oldCalls=calls;
+for(const q of [{action:'get',subject:'forged'},select(7,['secret school']),select(7,['school','school']),select(7,['__proto__']),{action:'enable',expectedRevision:7,selected:['school']},cmd('withdraw',-1),{action:'setTopics',expectedRevision:7,selected:'school'},{action:'saveChat',text:'private'}])await check(run(q,a),bad('unsupported'));
+for(const t of [null,'bad','d'.repeat(64)])await check(run(get,t),bad('unauthorized'));
+for(const patch of [{access_level:1},{access_level:0},{identity_visitor_id:null},{identity_campaign:'2025'},{expires_at:'2020-01-01'}])await check(make({checkSession:async()=>({...row,...patch})})(get,a),bad('unauthorized'));
+assert.equal(calls,oldCalls);
+let n=0;await check(make({checkSession:async()=>++n===1?row:null})(get,a),bad('authorization_changed'));
+n=0;await check(make({checkSession:async()=>++n===1?row:{...row,identity_visitor_id:otherIdentity}})(get,a),bad('authorization_changed'));
+await check(make({executeAuthorized:async()=>({ok:true,state:{enabled:true,revision:8,selected:['school'],raw:'private'}})})(get,a),bad('unavailable'));
+await check(make({executeAuthorized:async()=>ok(true,8,['culture'])})(cmd('withdraw',7),a),bad('unavailable'));
+await check(make({executeAuthorized:async()=>{throw Error(identity)}})(get,a),bad('unavailable'));
+const ctl=new AbortController();ctl.abort();await check(run(get,a,ctl.signal),bad('cancelled'));
+let unblock;const hold=new Promise(r=>unblock=r);const ctl2=new AbortController();let started;const ready=new Promise(r=>started=r);
+const pending=make({executeAuthorized:async()=>{started();await hold;return ok(false,0)}})(get,a,ctl2.signal);await ready;ctl2.abort();unblock();await check(pending,bad('cancelled'));
+assert.throws(()=>createPreferenceContract({checkSession:async()=>row,executeAuthorized:execute,secret:new Uint8Array(16)}));
+assert.deepEqual(transitionPreference({enabled:false,revision:2,selected:['school']},get),bad('unavailable'));
+assert.deepEqual(transitionPreference({enabled:true,revision:Number.MAX_SAFE_INTEGER,selected:[]},cmd('withdraw',Number.MAX_SAFE_INTEGER)),bad('unavailable'));
+assert.equal(transitionPreference(null,get).state.enabled,false);
+console.log('PASS '+count+' contract cases plus assertions (real Node crypto; synthetic auth/CAS store)');
