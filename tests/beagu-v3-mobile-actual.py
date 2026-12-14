@@ -391,7 +391,7 @@ with sync_playwright() as w:
         bodies={}
         for path,sha in scripts.items():
             body=(approved/path.lstrip('/')).read_bytes()
-            assert hashlib.sha1(('blob '+str(len(body))+'\\0').encode()+body).hexdigest()==sha
+            assert hashlib.sha1(('blob '+str(len(body))).encode()+bytes([0])+body).hexdigest()==sha
             bodies[path]=body
         # Synthetic public directory only: no survey rows, real user history or credentials.
         fixture={'schema_version':2,'source':'public.schools','count':3,'generated_at':'2026-12-14T00:00:00Z','rows':[
