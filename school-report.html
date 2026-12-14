@@ -482,6 +482,14 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script>if(location.protocol==='http:' && /^(www\.)?baeguindex\.com$/.test(location.hostname)){location.replace('https:'+location.href.slice(5))}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
+<script>
+  // This is a classic parser-time dependency of the following inline scripts.
+  // A successful HTTP response can have an empty body. Retry one fixed same-origin URL only.
+  if (typeof SUPABASE_URL === 'undefined' && typeof supabaseClient === 'undefined' &&
+      document.readyState === 'loading') {
+    document.write('<script src="js/supabase-config.js?v=12312-r9"><\/script>');
+  }
+</script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/visit-stats.js?v=visitref20261208"></script>
@@ -2363,7 +2371,16 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   let registeredMbtiDetail;
   function refreshRegisteredMbti(){
     if(document.hidden){registeredMbtiDetail?.clear();return;}
-    if(!window.BeaguRegisteredMBTI?.detailController)return;
+    // A partially delivered optional MBTI widget must not block the school record.
+    if(!window.BeaguRegisteredMBTI?.detailController ||
+       !window.BeaguMBTIDetailFooterCandidate?.create ||
+       !window.BeaguMBTIEditedAdapterCandidate?.create ||
+       !window.BeaguMBTIChipCandidate?.state ||
+       !window.BeaguMBTICatalogCandidate?.validSchool ||
+       !window.BeaguMBTICatalogCandidate?.validType){
+      registeredMbtiDetail?.clear();
+      return;
+    }
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(2)});
     void registeredMbtiDetail.refresh();
   }

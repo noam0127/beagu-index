@@ -4,6 +4,10 @@
  */
 (() => {
   "use strict";
+ if (typeof supabaseClient === 'undefined' || !supabaseClient?.auth || typeof SUPABASE_URL !== 'string' || typeof SUPABASE_PUBLISHABLE_KEY !== 'string') return;
+ const bootNotice = document.getElementById("adminNotice");
+ if (bootNotice?.dataset?.authStarted) return;
+ if (bootNotice?.dataset) bootNotice.dataset.authStarted = "1";
   const api = SUPABASE_URL + "/functions/v1/beagu-admin-access";
   const auth = supabaseClient.auth;
   const $ = (id) => document.getElementById(id);

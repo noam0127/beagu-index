@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.16",
-  "name": "네 개의 명예 상자",
-  "summary": "네 개의 명예 상자 · 명예의 전당에 학교·시도교육청·교육지원청·전국 훈장과 실시간 검색 추가 · 홈과 명예의 전당에서 동명이교를 학교 ID로 구분 · 학교 트로피와 지역 참여 훈장 유지",
-  "branch": "release/central-four-honor-v20016",
+  "version": "v2.00.16.2",
+  "name": "다시 열리는 관리 화면",
+  "summary": "다시 열리는 관리 화면 · 학교 검색과 상세 조회 복구 · 공통 설정 또는 관리자 시작 파일이 비어 있을 때 한 번만 다시 읽고 인증 절차 유지",
+  "branch": "release/repair-config-v2001602",
   "baseline": {
-    "version": "v2.00.15",
-    "sha": "7f16abf45bbfed06275f229aa79e28bc486fdc62"
+    "version": "v2.00.16",
+    "sha": "cc1c83bda830c5e782bc47da54b43c54349da63b"
   },
-  "scope_type": "honor-explorer",
+  "scope_type": "school-search-recovery",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

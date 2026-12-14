@@ -2,6 +2,7 @@
 const el=id=>document.getElementById(id),section=el("adminInflowSection");if(!section)return;
 const period=el("inflowPeriod"),reload=el("inflowReload"),status=el("inflowStatus"),summary=el("inflowTotals"),groups=el("inflowGroups"),details=el("inflowRows");
 let mounted=false,seq=0,busy=false,controller=null;
+if(typeof SUPABASE_URL!=="string")return;
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-link-inflow-v1";
 const codePattern=/^d(?:00[1-9]|0[1-5][0-9]|06[0-9])$/;
 const labels={"game-volley":"선생님배구","game-run":"험난한 교직생활 (웹)","game-other":"기타 내부 게임","ext-run09":"험난한 교직생활 0.9 원작","ext-run10":"험난한 교직생활 1.0 원작","ext-game":"기타 외부 게임","other":"기타 / 출처 미지정"};

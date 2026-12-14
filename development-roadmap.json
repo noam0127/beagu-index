@@ -5793,6 +5793,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 259,
+      "version": "v2.00.16.2",
+      "name": "다시 열리는 관리 화면",
+      "scope": "다시 열리는 관리 화면 · 학교 검색과 상세 조회 복구 · 공통 설정 또는 관리자 시작 파일이 비어 있을 때 한 번만 다시 읽고 인증 절차 유지",
+      "scope_type": "school-search-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/repair-config-v2001602",
+      "baseline_sha": "cc1c83bda830c5e782bc47da54b43c54349da63b",
+      "dependencies": [
+        "v2.00.16"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

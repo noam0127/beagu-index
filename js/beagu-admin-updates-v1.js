@@ -3,6 +3,10 @@
  */
 (() => {
  "use strict";
+ if (typeof supabaseClient === 'undefined' || !supabaseClient?.auth || typeof SUPABASE_URL !== 'string' || typeof SUPABASE_PUBLISHABLE_KEY !== 'string') return;
+ const bootNotice = document.getElementById("releaseStatus");
+ if (bootNotice?.dataset?.authStarted) return;
+ if (bootNotice?.dataset) bootNotice.dataset.authStarted = "1";
  const el=id=>document.getElementById(id);
  const auth=supabaseClient.auth;
  const api=SUPABASE_URL+"/functions/v1/beagu-release-manager-v1";
