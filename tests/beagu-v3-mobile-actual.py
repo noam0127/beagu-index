@@ -1,6 +1,6 @@
 """Actual checkout ESM modules, offline intercepted Chromium regression."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 import json
 import subprocess
 import tempfile
@@ -282,6 +282,49 @@ with sync_playwright() as w:
     submit(p,'유천초 찾아줘')
     expect(p.locator('#conversation a[href="../../index.html"]')).to_have_count(1)
     expect(p.locator('#conversation a[href^="../../index.html?q="]')).to_have_count(1)
+    finish(p,e,b)
+    # Real clicks into intercepted destination routes: never access live pages.
+    rows=json.loads((ROOT/'data/public-compare-school-directory-v1.json').read_text(encoding='utf-8'))['rows']
+    gangwon=next(r[0] for r in rows if r[1]=='유천초등학교' and r[2]=='강원')
+    gangneung=next(r[0] for r in rows if r[1]=='강릉초등학교')
+    p,e,b=setup(browser,390,844,0)
+    submit(p,'유천초와 강릉초 비교해줘')
+    c=p.get_by_role('button',name='선택한 학교 비교')
+    expect(c).to_be_disabled()
+    expect(p.locator('#conversation a[href*="compare="]')).to_have_count(0)
+    choices=p.locator('[data-compare-choice="0"]')
+    expect(choices).to_have_count(3)
+    choices.filter(has_text='강원').click()
+    expect(c).to_be_enabled()
+    c.click()
+    expect(p.locator('#conversation a[href*="compare="]')).to_have_count(4)
+    expect(p.locator('#conversation')).to_contain_text('출처:')
+    expect(p.locator('#conversation a[href*="school_id="]')).to_have_count(2)
+    assert p.evaluate('document.documentElement.scrollWidth<=390')
+    p.route('**/statistics.html?*',lambda route:route.fulfill(status=200,body='comparison destination',content_type='text/plain'))
+    p.get_by_role('link',name='2025년 학교 비교 열기').click()
+    assert urlsplit(p.url).path=='/statistics.html'
+    assert parse_qs(urlsplit(p.url).query)=={'compare':[gangwon+':2025,'+gangneung+':2025']}
+    finish(p,e,b)
+    p,e,b=setup(browser,390,844,0)
+    submit(p,'강원 유천초와 강릉초 비교해줘')
+    p.route('**/school-report.html?*',lambda route:route.fulfill(status=200,body='detail destination',content_type='text/plain'))
+    p.locator('#conversation a[href*="school_id="]').first.click()
+    assert urlsplit(p.url).path=='/school-report.html'
+    assert parse_qs(urlsplit(p.url).query)=={'school_id':[gangwon]}
+    finish(p,e,b)
+    p,e,b=setup(browser,390,844,0)
+    submit(p,'유천초와 유천초 비교해줘')
+    p.locator('[data-compare-choice="0"]').first.click()
+    p.locator('[data-compare-choice="1"]').first.click()
+    expect(p.get_by_role('button',name='선택한 학교 비교')).to_be_disabled()
+    expect(p.locator('#conversation')).to_contain_text('서로 다른 학교')
+    p.locator('[data-compare-choice="1"]').nth(1).click()
+    expect(p.get_by_role('button',name='선택한 학교 비교')).to_be_enabled()
+    p.evaluate('Date.now=()=>Date.parse('+json.dumps(stamp)+')+8*86400000')
+    p.get_by_role('button',name='선택한 학교 비교').click()
+    expect(p.locator('#conversation')).to_contain_text('공개 명부가 오래되어')
+    expect(p.locator('#conversation a[href*="compare="]')).to_have_count(0)
     finish(p,e,b)
     p,e,b=setup(browser,1024,768,0)
     assert p.evaluate('document.documentElement.scrollWidth<=1024')
