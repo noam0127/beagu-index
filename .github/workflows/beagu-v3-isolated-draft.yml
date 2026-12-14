@@ -45,6 +45,22 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 'cc1c83bda830c5e782bc47da54b43c54349da63b'
+          path: reviewed-v3-live-home
+          sparse-checkout: index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify exact published home source and build isolated candidate
+        run: |
+          set -euo pipefail
+          test "$(git -C reviewed-v3-live-home rev-parse HEAD)" = 'cc1c83bda830c5e782bc47da54b43c54349da63b'
+          node tests/beagu-v3-home-integration.mjs reviewed-v3-live-home/index.html "$RUNNER_TEMP/v3-reviewed-home.html"
+          echo "V3_REVIEWED_HOME_CANDIDATE=$RUNNER_TEMP/v3-reviewed-home.html" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
