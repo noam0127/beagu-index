@@ -30,7 +30,7 @@ def setup(browser,width,height,days,*,frontend=HOST,api=None):
     if api is None:
         page.add_init_script('Date.now=()=>Date.parse('+json.dumps(stamp)+')+'+str(days*86400000+1)+';')
     page.goto(frontend+PREFIX+'index.html')
-    expect(page.locator('#existingNav a')).to_have_count(20)
+    expect(page.locator('#existingNav a')).to_have_count(19)
     return page,errors,blocked
 def submit(p,q):
     p.locator('#question').fill(q);p.locator('#send').click()
@@ -184,12 +184,16 @@ with sync_playwright() as w:
     assert fits(p,'#chatComposer') and fits(p,'.tabs')
     assert p.locator('#question').evaluate('e=>getComputedStyle(e).fontSize')=='16px'
     assert p.locator('#clearChat').bounding_box()['height']>=44
-    # Published v2.00.16 scope handoffs: check DOM without navigating to production.
-    for q,scope in [('지역 명예의 전당 보여줘','province'),('교육지원청 명예의 전당','office'),('대한민국 명예의 전당','national')]:
+    # Restored v2.00.15 supports only province/office; national must fail closed.
+    for q,scope in [('지역 명예의 전당 보여줘','province'),('교육지원청 명예의 전당','office')]:
         href='https://baeguindex.com/region-honor-hall.html?scope='+scope
         expect(p.locator('#existingNav a[href="'+href+'"]')).to_have_count(1)
         submit(p,q)
         expect(p.locator('#conversation a[href="'+href+'"]')).to_be_visible()
+    assert p.locator('#existingNav a[href*="scope=national"]').count()==0
+    submit(p,'대한민국 명예의 전당')
+    expect(p.locator('#conversation')).to_contain_text('현재 연결하지 않아요')
+    expect(p.locator('#conversation a[href*="scope=national"]')).to_have_count(0)
     p.locator('#clearChat').click()
     expect(p.locator('#conversation .message')).to_have_count(0)
     submit(p,'강원 유천초 찾아줘')
@@ -246,8 +250,9 @@ with sync_playwright() as w:
     assert options==[{'value':'0','disabled':False},{'value':'1','disabled':True},{'value':'2','disabled':True}], options
     p.locator('#interestSettings').click()
     expect(p.locator('#browse')).to_be_visible()
-    for scope in ['province','office','national']:
+    for scope in ['province','office']:
         expect(p.locator('#feed a[href="https://baeguindex.com/region-honor-hall.html?scope='+scope+'"]')).to_have_count(1)
+    expect(p.locator('#feed a[href*="scope=national"]')).to_have_count(0)
     assert p.locator('#accountHistory').is_hidden() and p.locator('#accountPreferences').is_hidden()
     assert p.locator('#topics button:enabled').count()==0
     p.locator('#interestConsent').check()
@@ -375,7 +380,7 @@ with sync_playwright() as w:
             assert not urlsplit(p.url).query
             assert p.evaluate('document.referrer')==''
             expect(p.locator('#chatTitle')).to_be_visible()
-            expect(p.locator('#existingNav a')).to_have_count(20)
+            expect(p.locator('#existingNav a')).to_have_count(19)
             finish(p,e,b)
         print('PASS exact reviewed 2.0 HTML entry 390/1280px (production scripts disabled)')
     # Execute the reviewed 2.0 discovery controller and its actual directory/history core.
@@ -386,7 +391,7 @@ with sync_playwright() as w:
         approved=Path(reviewed)
         scripts={
             '/js/personal-discovery-v1.js':'35c0e89030d0a0bb8a1ded6c6e9648acdfcbde57',
-            '/js/unified-discovery-v1.js':'7e1e5cb03a1e5809c1ef72dcdcfdcca93826f2c5',
+            '/js/unified-discovery-v1.js':'a0a64efdb8944d7d2d2a8e908e3330177ba02859',
         }
         styles={'/styles/unified-discovery-v1.css':'46aec81e43510eea6d012e7a7b6c263c44502b1b'}
         bodies={}
@@ -430,8 +435,9 @@ with sync_playwright() as w:
             search.click()
             search.fill('시험가')
             suggestions=p.locator('#beaguUnifiedSuggestions button[data-kind=school]')
-            expect(suggestions).to_have_count(2)
-            expect(suggestions.first.locator('.unified-suggestion-context')).to_be_visible()
+            # Restored v2.00.15 deduplicates suggestions by name; identity is chosen from actual search cards.
+            expect(suggestions).to_have_count(1)
+            expect(suggestions.first.locator('.unified-suggestion-name')).to_have_text('시험가초등학교')
             # The real controller closes suggestions on pointerdown outside the form.
             # Use its explicit Escape interaction first, avoiding layout shift in the isolated shell.
             search.press('Escape')
@@ -456,22 +462,8 @@ with sync_playwright() as w:
             expect(p.locator('#chatTitle')).to_be_visible()
             assert not urlsplit(p.url).query and p.evaluate('document.referrer')==''
             assert not errors,errors
-            # Actual ambiguous-school suggestion must hand off the selected public ID, not guess by name.
-            p.goto(HOST+'/index.html')
-            expect(p.locator('html')).to_have_attribute('data-unified-ready','1')
-            search=p.locator('#homeSchoolSearch')
-            search.click()
-            search.fill('시험가')
-            choices=p.locator('#beaguUnifiedSuggestions button[data-kind=school]')
-            expect(choices).to_have_count(2)
-            gangwon=choices.filter(has_text='강원')
-            expect(gangwon).to_have_count(1)
-            gangwon.click()
-            assert urlsplit(p.url).path=='/school-report.html'
-            assert parse_qs(urlsplit(p.url).query)=={'school_id':['S000001']}
-            assert not errors,errors
             p.close()
-        print('PASS reviewed 2.0 discovery controller + directory core + exact discovery CSS + 3.0 entry and ambiguous school handoff 390/1280px (synthetic public directory; other production scripts blocked)')
+        print('PASS reviewed 2.0 discovery controller + directory core + exact discovery CSS + 3.0 entry (v2.00.15 name suggestions) 390/1280px (synthetic public directory; other production scripts blocked)')
 
         # Real public search and school feed renderers; other APIs remain blocked.
         renderers={
@@ -524,7 +516,9 @@ with sync_playwright() as w:
             search=p.locator('#homeSchoolSearch')
             search.fill('시험가')
             search.press('Escape')
-            p.locator('.beagu-home-school-search button[type=submit]').click()
+            search.press('Enter')
+            expect(p.locator('html')).to_have_attribute('data-unified-school-search','1')
+            expect(p.locator('#homeSchoolResultCount')).to_contain_text('검색 결과 2개')
             results=lane.locator('[data-unified-source=search].school-card')
             expect(results).to_have_count(2)
             expect(feed).to_have_count(0)
@@ -538,6 +532,17 @@ with sync_playwright() as w:
             expect(results).to_have_count(0)
             expect(feed).to_have_count(3)
             assert len(set(feed.evaluate_all('cards=>cards.map(c=>c.dataset.schoolId)')))==3
+            # The restored controller never chooses an identity from the name-only suggestion.
+            # Verify actual result-card selection, not a mock navigation call.
+            search.fill('시험가')
+            search.press('Escape')
+            search.press('Enter')
+            expect(results).to_have_count(2)
+            lane.locator('[data-unified-source=search].school-card[data-school-id="S000001"] .school-name-link').click()
+            assert urlsplit(p.url).path=='/school-report.html'
+            assert parse_qs(urlsplit(p.url).query)=={'school_id':['S000001']}
+            p.goto(HOST+'/index.html')
+            expect(feed).to_have_count(3)
             assert not protected_attempts,protected_attempts
             assert not errors,errors
             p.locator('#beaguV3Entry a').click()
