@@ -54,6 +54,11 @@ jobs:
             index.html
             js/personal-discovery-v1.js
             js/unified-discovery-v1.js
+            js/master-percentiles-v1.2.js
+            js/school-search-card-v1.js
+            js/public-school-basics-2026-v1.js
+            js/beagu-home-school-search-v1.js
+            js/personal-discovery-ui-v1.js
             styles/unified-discovery-v1.css
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
