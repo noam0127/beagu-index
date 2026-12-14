@@ -6,6 +6,12 @@ const failures=[];let current='startup';let visited=0;
 function record(e){const message=current+': '+(e?.message||String(e));failures.push(message);console.error('FAIL '+message);}
 const assert=Object.fromEntries(['equal','deepEqual','ok'].map(k=>[k,(...args)=>{try{strictAssert[k](...args)}catch(e){record(e)}}]));
 const root=path.resolve(__dirname,'..');
+// Keep the normal public payload validators and cardinalities while adding the
+// report fixture school to the checked-in directory/basics used for recommendations.
+const detailDirectory=JSON.parse(fs.readFileSync(path.join(root,'data/public-compare-school-directory-v1.json'),'utf8'));
+const detailBasics=JSON.parse(fs.readFileSync(path.join(root,'data/public-school-basics-2026-v1.json'),'utf8'));
+detailDirectory.rows[0]=['7003900','검증초등학교','부산','동래교육지원청','공립'];
+detailBasics.rows[0]=['7003900',350,25,12,2];
 const mergedDiscovery=fs.readFileSync(path.join(root,'index.html'),'utf8').includes('id="beaguUnifiedDiscovery"');
 // An off-axis fourth year is intentionally not rendered by the rotary picker.
 // Move through the existing public controls, never force-click a hidden tab.
@@ -448,6 +454,8 @@ const server=http.createServer((req,res)=>{
     // Use the same offline directory-client fixture as the authenticated cases below.
     // Only this request is intercepted; no live database, session or protected data.
     await page.route(url=>url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('supabase-js'),route=>route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"}),{times:1});
+    await page.route('**/data/public-compare-school-directory-v1.json*',route=>route.request().headers().referer?.includes('/school-report.html')?route.fulfill({json:detailDirectory}):route.fallback());
+    await page.route('**/data/public-school-basics-2026-v1.json*',route=>route.request().headers().referer?.includes('/school-report.html')?route.fulfill({json:detailBasics}):route.fallback());
     await page.addInitScript(()=>{if(location.pathname==='/school-report.html'){window.__fixtureSchoolCopy='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__fixtureSchoolCopy=String(text);}}});}});
     await page.goto(origin+'/school-report.html?school_id=7003900',{waitUntil:'domcontentloaded'});
     await page.locator('#mainContent').waitFor({state:'visible'});
@@ -493,7 +501,7 @@ const server=http.createServer((req,res)=>{
     if(width<=768)strictAssert.equal(geometry.position,expanded?'static':'sticky');
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
-   const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(flowing&&await page.locator('#reportSimilarSchools').count()&&!await page.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedJumps.push('#reportSimilarSchools');
+   const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
    strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
    const lockedHistory=jumps.locator('a[href="#reportHistory"]');
    strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
@@ -508,46 +516,42 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#tierSelector.beagu-rotary-track').count(),0);
     strictAssert.ok(await page.locator('#tierPanel').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.beagu-report-sticky-group'))&Node.DOCUMENT_POSITION_FOLLOWING)),'participation strip is separate and precedes school navigation');
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
-    strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'recommendations are exclusive to fourth panel');
+    const recommendations=page.locator('#reportSimilarSchools');
+    await recommendations.locator('.school-card').first().waitFor({state:'visible'});
+    strictAssert.ok(await recommendations.evaluate(el=>el.parentElement.id==='mainContent'&&el.parentElement.lastElementChild===el),'recommendations follow every detail panel');
+    strictAssert.equal(await jumps.locator('a[href="#reportSimilarSchools"]').count(),0,'recommendations have no separate navigation tab');
+    strictAssert.equal(await recommendations.locator('.discovery-tabs,.discovery-link').count(),0,'old recommendation filters and compact list are gone');
+    strictAssert.ok(await recommendations.locator('.school-card').evaluateAll(cards=>cards.every(card=>card.dataset.schoolId&&card.dataset.schoolId!=='7003900')),'recommendations use school identity and exclude the selected school');
+    strictAssert.equal(await recommendations.locator('.school-card [data-year="2026"] [role="progressbar"]').count(),0,'Lv0 recommendations contain no protected current-year values');
     strictAssert.equal(await jumps.evaluate(el=>getComputedStyle(el).overflowX),'auto');
     strictAssert.ok(await jumps.evaluate(el=>{const css=getComputedStyle(el),links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return css.display==='flex'&&css.flexWrap==='nowrap'&&links.every(a=>getComputedStyle(a).whiteSpace==='nowrap')&&Math.max(...tops)-Math.min(...tops)<2;}),'navigation stays on one row, with horizontal overflow only');
-    if(expectedJumps.includes('#reportSimilarSchools')){
-     await jumps.locator('a[href="#reportSchoolBasics"]').click();
-     if(width<=768){
-      await page.waitForFunction(()=>document.querySelector('#reportDetailJumps')?.dataset.detailRotary==='true');
-      strictAssert.equal(await jumps.locator('a[aria-expanded="true"]').getAttribute('data-detail-position'),'center');
-      const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
-      await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='similar');
-      await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
-      await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
-     }
-     await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
-     await jumps.hover();await page.mouse.wheel(0,120);
-     await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
-     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'scroll skips locked history instead of opening auth');
-     await jumps.locator('a[href="#reportSimilarSchools"]').click();
-     strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'similar');
-     strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),true);
-     strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),false);
-     const filters=page.locator('#reportSimilarSchools .discovery-tabs');
-     strictAssert.equal(await filters.evaluate(el=>getComputedStyle(el).overflowX),'auto');
-     await filters.locator('button').first().click();await filters.hover();await page.mouse.wheel(0,120);
-     await page.waitForFunction(()=>document.querySelectorAll('#reportSimilarSchools .discovery-tabs button')[1]?.getAttribute('aria-pressed')==='true');
-     strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-list li').count(),0,'wheel cannot disclose locked recommendations');
-     strictAssert.equal(await page.locator('#reportSimilarSchools .discovery-upgrade').isVisible(),true);
-     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'filter scroll does not open authentication');
-     await jumps.locator('a[href="#reportSchoolBasics"]').click();
-     strictAssert.equal(await page.locator('#reportSimilarSchools').isVisible(),false,'return to basics hides recommendations');
-     if(width>768){
-      const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width}));
-      strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=440.5);
-      await jumps.hover();await page.waitForTimeout(220);
-      const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
-      await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
-      await page.mouse.wheel(0,-120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
-      const after=await jumps.boundingBox();strictAssert.ok(x>=after.x&&x<=after.x+after.width&&y>=after.y&&y<=after.y+after.height,'stationary cursor stays on menu');
-      strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0);
-     }
+    await jumps.locator('a[href="#reportSchoolBasics"]').click();
+    if(width<=768){
+     await page.waitForFunction(()=>document.querySelector('#reportDetailJumps')?.dataset.detailRotary==='true');
+     strictAssert.equal(await jumps.locator('a[aria-expanded="true"]').getAttribute('data-detail-position'),'center');
+     const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
+     await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
+     strictAssert.equal(await recommendations.isVisible(),true,'mobile AI panel retains bottom recommendations');
+     await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
+     await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
+    }
+    await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
+    await jumps.hover();await page.mouse.wheel(0,120);
+    await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
+    strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'scroll skips locked history instead of opening auth');
+    strictAssert.equal(await recommendations.isVisible(),true,'AI panel retains bottom recommendations');
+    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),false);
+    await jumps.locator('a[href="#reportSchoolBasics"]').click();
+    strictAssert.equal(await recommendations.isVisible(),true,'return to basics retains bottom recommendations');
+    if(width>768){
+     const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width}));
+     strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,'8px');strictAssert.ok(rail.width<=440.5);
+     await jumps.hover();await page.waitForTimeout(220);
+     const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
+     await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
+     await page.mouse.wheel(0,-120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
+     const after=await jumps.boundingBox();strictAssert.ok(x>=after.x&&x<=after.x+after.width&&y>=after.y&&y<=after.y+after.height,'stationary cursor stays on menu');
+     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0);
     }
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
@@ -632,6 +636,8 @@ const server=http.createServer((req,res)=>{
      await fixture.addInitScript(({origin})=>{if(location.origin===origin)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
      await fixture.route('**/*',async route=>{
       const u=new URL(route.request().url());
+      if(u.origin===origin&&u.pathname==='/data/public-compare-school-directory-v1.json')return route.fulfill({json:detailDirectory});
+      if(u.origin===origin&&u.pathname==='/data/public-school-basics-2026-v1.json')return route.fulfill({json:detailBasics});
       if(u.origin===origin)return route.continue();
       if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({from:(table)=>{const p={then:(a,b)=>Promise.resolve({data:table==='schools'?{school_id:'7003900',school_name:'검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',address:'부산',establishment:'공립'}:table==='beagu_2025_empirical_percentiles'?{national_percentile:40}:table==='beagu_school_report_yearly'?[{survey_year:2023,percentile:20},{survey_year:2024,percentile:60}]:[],count:0,error:null}).then(a,b)};for(const m of ['select','eq','in','limit','range','order','ilike','or','maybeSingle','single','gte','lte','not'])p[m]=()=>p;return p},rpc:async()=>({data:[],error:null})})};"});
       if(u.hostname.endsWith('.supabase.co')){
@@ -669,9 +675,9 @@ const server=http.createServer((req,res)=>{
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
-     const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];if(authFlow&&!await p.locator('#reportSimilarSchools').evaluate(el=>el.hidden))expectedAuthJumps.push('#reportSimilarSchools');
+     const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
      strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
-     if(authFlow){strictAssert.ok(await authJumps.evaluate(el=>{const links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return getComputedStyle(el).display==='flex'&&getComputedStyle(el).flexWrap==='nowrap'&&Math.max(...tops)-Math.min(...tops)<2;}),'authenticated navigation stays in one row');strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),false);strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
+     if(authFlow){strictAssert.ok(await authJumps.evaluate(el=>{const links=[...el.querySelectorAll('a:not([hidden])')],tops=links.map(a=>a.getBoundingClientRect().top);return getComputedStyle(el).display==='flex'&&getComputedStyle(el).flexWrap==='nowrap'&&Math.max(...tops)-Math.min(...tops)<2;}),'authenticated navigation stays in one row');strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'authenticated basics retain bottom recommendations');strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
      await p.locator('#reportBasicCard .glory-score').filter({hasText:'40.0%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
      strictAssert.equal(await p.locator('#reportBasicCard .report-overview-title').innerText(),'배구지수');
@@ -738,6 +744,8 @@ const server=http.createServer((req,res)=>{
      await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
      strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
+     strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'Lv'+tier+' history retains bottom recommendations');
+     strictAssert.equal(await p.locator('.beagu-section-rail').count(),0,'yearly detail has no right contents guide');
      if(await p.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded'){
       strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),tier===2,'new graph retains the Lv2 gate');
       strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),false,'expanded overview stays out of history');

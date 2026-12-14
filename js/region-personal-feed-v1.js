@@ -200,6 +200,7 @@ if(workspace&&workspace.contains(pager)){workspace.before(host,header);workspace
 else{panel.before(host,header);pager.after(aggregate,tail);}}
 const PAGE=12,positionKey='beagu-region-feed-position-v2:'+root.location.pathname,seen=new Set();
 let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
+let detailFeedCleanup=null;
 function common(){
  if(!commonPromise)commonPromise=Promise.all([(home&&root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(d=>({...d,asOf:day(d.asOf)})):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(d=>({directory:C.directoryIndex(d),asOf:day(d.generated_at)}))),Promise.resolve().then(()=>root.BeaguPublicSchoolBasics2026.index())]).then(([d,basics])=>({...d,basics})).catch(e=>{commonPromise=null;throw e;});return commonPromise;
 }
@@ -214,6 +215,7 @@ function route(){return home?null:new URLSearchParams(root.location.hash.slice(1
 function routeTo(id,replace=false){const u=new URL(root.location.href);u.hash=id?'region-detail='+encodeURIComponent(id):'';root.history[replace?'replaceState':'pushState'](null,'',u);}
 function setView(kind){
  if(home){host.hidden=!visible();return;}
+ if(!visible()||!['detail','aggregate'].includes(kind))stopDetailFeed();
  if(!visible()){delete doc.documentElement.dataset.regionFeedView;delete doc.documentElement.dataset.regionDetailTab;host.hidden=header.hidden=tail.hidden=aggregate.hidden=true;if(schoolRank)schoolRank.hidden=!panel.hidden;return;}
  doc.documentElement.dataset.regionFeedView=kind;host.hidden=kind!=='browse'&&kind!=='legacy';header.hidden=!['detail','aggregate','loading'].includes(kind);tail.hidden=kind!=='detail'&&kind!=='aggregate';aggregate.hidden=kind!=='aggregate';if(schoolRank)schoolRank.hidden=true;
  legacy.textContent=kind==='legacy'?'지역 카드 둘러보기':'기타 지역 · 재외한국학교';
@@ -221,11 +223,12 @@ function setView(kind){
  root.BeaguRegionExplore?.syncMotto?.();
 }
 function stop(){io?.unobserve(sentinel);if(frame!==null){root.cancelAnimationFrame(frame);frame=null;}}
+function stopDetailFeed(){detailFeedCleanup?.();detailFeedCleanup=null;}
 function arm(){stop();if(!io||more.hidden||busy||!input||host.hidden||legacyMode||route())return;const n=seq;frame=root.requestAnimationFrame(()=>{frame=null;if(n===seq&&!more.hidden&&!host.hidden&&!route()&&!legacyMode)io.observe(sentinel);});}
 function clearState(){
  // Hide the external school list synchronously when a detail session is invalidated.
  if(route()&&visible())setView('loading');
- seq++;engagementPending.clear();engagementQueued.clear();controller?.abort();controller=null;stop();busy=false;level=0;activeToken='';input=null;data=null;rows=[];view=[];cursor=0;seen.clear();grid.replaceChildren();if(home)root.BeaguHomeTopicRows?.invalidate('region');filters.replaceChildren();closeSuggestions();more.hidden=true;header.replaceChildren();tail.replaceChildren();aggregate.replaceChildren();
+ seq++;engagementPending.clear();engagementQueued.clear();controller?.abort();controller=null;stop();stopDetailFeed();busy=false;level=0;activeToken='';input=null;data=null;rows=[];view=[];cursor=0;seen.clear();grid.replaceChildren();if(home)root.BeaguHomeTopicRows?.invalidate('region');filters.replaceChildren();closeSuggestions();more.hidden=true;header.replaceChildren();tail.replaceChildren();aggregate.replaceChildren();
 }
 function remember(){
  if(!host.hidden&&!legacyMode&&cursor>0){const p={scope,count:Math.min(cursor,250),y:Math.max(0,Math.round(root.scrollY||0))};try{root.sessionStorage.setItem(positionKey,JSON.stringify(p));}catch{}return p;}return null;
@@ -490,18 +493,7 @@ function renderAggregate(r){
  const nav=node('div','region-detail-page'),before=btn('','이전',()=>{schoolPage--;renderAggregate(r);}),after=btn('','다음',()=>{schoolPage++;renderAggregate(r);});before.disabled=schoolPage===0;after.disabled=schoolPage>=pages-1;nav.append(before,node('span','',(schoolPage+1)+' / '+pages),after);
  aggregate.replaceChildren(node('p','region-detail-note','공개 학교명부 '+list.length+'개교 · 학교명을 누르면 기존 학교 상세로 이동합니다.'),items,nav);
 }
-function renderTail(r){
- if(detailTab==='schools'){tail.replaceChildren();return;}
- if(detailTab==='similar'){
- const sim=node('section','region-detail-similar-content');sim.setAttribute('aria-label','닮은 지역');
- if(level<1)lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');
- else if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}
- else{
-  const peers=similar(data.profiles,r,level);
-  if(!peers.length)sim.append(node('p','region-detail-note',r.kind==='national'?'대한민국은 전국의 비교 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));
-  else{const list=node('div','region-detail-similar-grid');for(const p of peers){const wrap=node('div','region-detail-peer');wrap.append(card(p.region));list.append(wrap);}sim.append(list);}
- }
- tail.replaceChildren(sim);return;}
+function renderAnalysis(r){
  const analysis=section('지역분석',2);
  if(level!==2||!activeToken||activeToken!==session())lock(analysis,'Lv.2부터 지역분석을 열람할 수 있어요.');
  else{
@@ -521,9 +513,44 @@ function renderTail(r){
   }
   analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2025 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
  }
- tail.replaceChildren(analysis);
+ return analysis;
 }
-const detailTabs=[['schools','소속학교'],['similar','닮은 지역'],['analysis','지역분석']];
+function renderSimilarFeed(r,sim){
+ if(level<1){lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');return;}
+ if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}
+ const peers=similar(data.profiles,r,level,data.profiles.size);
+ if(!peers.length){sim.append(node('p','region-detail-note',r.kind==='national'?'대한민국은 전국의 비교 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));return;}
+ const list=node('div','region-feed-grid region-detail-similar-grid'),state=node('p','region-feed-status'),sentinel=node('div','region-detail-similar-sentinel');
+ list.setAttribute('aria-label','닮은 지역 기본카드');state.setAttribute('role','status');sentinel.setAttribute('aria-hidden','true');
+ const more=btn('region-feed-more','더 많은 지역 둘러보기',()=>appendPeers());
+ sim.append(list,state,more,sentinel);
+ const generation=seq,snapshot=data,signed=activeToken,ids=new Set([r.id]);
+ let offset=0,observer=null,pending=null,stopped=false;
+ const current=()=>!stopped&&generation===seq&&snapshot===data&&!!input&&visible()&&!tail.hidden&&sim.isConnected&&route()===r.id&&data.profiles.get(r.id)===r&&level>=1&&signed===activeToken&&signed===session();
+ function disarm(){observer?.unobserve(sentinel);if(pending!==null){root.cancelAnimationFrame(pending);pending=null;}}
+ function arm(){
+  disarm();if(!observer||more.hidden||!current())return;
+  pending=root.requestAnimationFrame(()=>{pending=null;if(current()&&!more.hidden)observer.observe(sentinel);});
+ }
+ function appendPeers(){
+  if(!current()){if(!stopped&&generation===seq&&signed!==session()){clearState();queue();}return;}
+  disarm();let added=0;
+  while(offset<peers.length&&added<PAGE){const p=peers[offset++];if(ids.has(p.region.id))continue;ids.add(p.region.id);list.append(card(p.region));added++;}
+  more.hidden=offset>=peers.length;sentinel.hidden=more.hidden;
+  state.textContent=more.hidden?'닮은 지역 '+list.childElementCount+'곳을 모두 살펴봤어요.':list.childElementCount+'곳을 표시했어요. 아래로 내리면 다음 지역이 이어집니다.';
+  arm();
+ }
+ if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting))appendPeers();},{rootMargin:'240px'});
+ detailFeedCleanup=()=>{stopped=true;disarm();observer?.disconnect();};
+ appendPeers();
+}
+function renderTail(r){
+ stopDetailFeed();
+ const sim=section('닮은 지역 더 살펴보기',1);sim.classList.add('region-detail-similar-content');sim.setAttribute('aria-label','닮은 지역');
+ tail.replaceChildren(...(detailTab==='analysis'?[renderAnalysis(r),sim]:[sim]));
+ renderSimilarFeed(r,sim);
+}
+const detailTabs=[['schools','소속학교'],['analysis','지역분석']];
 function detailRail(r,schools){
  const rail=node('div','region-detail-tabs');rail.setAttribute('role','tablist');rail.setAttribute('aria-label','지역 상세 항목');
  function activate(k){
@@ -535,13 +562,13 @@ function detailRail(r,schools){
   rail.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});
  }
  for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.setAttribute('aria-controls',key==='schools'?(r.kind==='national'||r.office==='창원교육지원청'?aggregate.id:results.id):tail.id);b.tabIndex=key===detailTab?0:-1;
- b.addEventListener('keydown',e=>{const i=detailTabs.findIndex(x=>x[0]===key);let k;if(e.key==='ArrowRight')k=(i+1)%3;else if(e.key==='ArrowLeft')k=(i+2)%3;else if(e.key==='Home')k=0;else if(e.key==='End')k=2;else return;e.preventDefault();activate(detailTabs[k][0]);});rail.append(b);}
+ b.addEventListener('keydown',e=>{const i=detailTabs.findIndex(x=>x[0]===key),length=detailTabs.length;let k;if(e.key==='ArrowRight')k=(i+1)%length;else if(e.key==='ArrowLeft')k=(i+length-1)%length;else if(e.key==='Home')k=0;else if(e.key==='End')k=length-1;else return;e.preventDefault();activate(detailTabs[k][0]);});rail.append(b);}
  return rail;
 }
 function renderDetailContent(r,schools){
  const aggregateMode=r.kind==='national'||r.office==='창원교육지원청';
  doc.documentElement.dataset.regionDetailTab=detailTab;
- schools.hidden=detailTab!=='schools';tail.hidden=detailTab==='schools';aggregate.hidden=!aggregateMode||detailTab!=='schools';
+ schools.hidden=detailTab!=='schools';tail.hidden=false;aggregate.hidden=!aggregateMode||detailTab!=='schools';
  if(detailTab==='schools'){if(aggregateMode)renderAggregate(r);else selectRegion(r);}
  else aggregate.replaceChildren();
  renderTail(r);

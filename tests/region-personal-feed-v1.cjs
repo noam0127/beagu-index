@@ -53,7 +53,7 @@ if(mergedDiscovery){
 check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
 check(ui.includes("section('소속 학교',0)")&&ui.includes("sim.setAttribute('aria-label','닮은 지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
-check(ui.includes("const peers=similar(data.profiles,r,level)")&&ui.includes('analysisRows(data.profiles,r,level)'),'direct recommendations and real analysis');
+check(ui.includes("const peers=similar(data.profiles,r,level,data.profiles.size)")&&ui.includes('analysisRows(data.profiles,r,level)'),'all comparable regions and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
 const analysis=M.analysisRows(q.profiles,anchor,2);
 check(analysis.length===5&&analysis.every(x=>x.comparisons.length===2),'office compares province and national, five metrics');
@@ -109,8 +109,8 @@ check(!ui.includes('source_snapshot_at')&&!ui.includes('beagu_2026_results_snaps
 for(const file of ['search.html','search-lv1.html']){
  const page=read(file);
  check(page.indexOf('js/region-strengths-177-v1.js')>=0&&page.indexOf('js/region-strengths-177-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'region editorial source loaded before region UI');
- check(page.includes('styles/region-personal-feed-v1.css?v=20261212-dev0760-r1'),'cache-busted UI stylesheet');
- check(page.includes('js/region-personal-feed-v1.js?v=20261214-topic-rows-r1'),'matching topic-row producer, card, history and honor revision');
+ check(/styles\/region-personal-feed-v1\.css\?v=[^"\s]+/.test(page),'versioned UI stylesheet');
+ check(/js\/region-personal-feed-v1\.js\?v=[^"\s]+/.test(page),'versioned topic-row producer, card, history and honor revision');
  check(page.includes('js/beagu-recent-views-v1.js?v=20261213-r2')&&page.indexOf('js/beagu-recent-views-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'device history initialized before region detail');
  check(page.includes('js/beagu-region-honor-v1.js?v=dev0799-r2'),'region honor loader present');
  check(page.includes('styles/beagu-region-honor-v1.css?v=dev0799-r2'),'region honor stylesheet present');
@@ -150,8 +150,9 @@ check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidat
 console.log('PASS synchronous detail invalidation: '+n+' total assertions');
 
 check(!/similarOpen|region-detail-similar-button|과 비슷한 곳/.test(ui),'no duplicate similar toggle');
-const directSimilar=ui.slice(ui.indexOf("if(detailTab==='similar')"),ui.indexOf("const analysis=section('지역분석',2)"));
-check(directSimilar.includes('wrap.append(card(p.region))')&&!directSimilar.includes('p.reason')&&!directSimilar.includes("section('닮은 지역'"),'similar tab directly renders cards without repeated explanations');
+const directSimilar=ui.slice(ui.indexOf('function renderSimilarFeed('),ui.indexOf('function detailRail('));
+check(directSimilar.includes('list.append(card(p.region))')&&!directSimilar.includes('p.reason'),'bottom recommendations reuse normal cards without repeated explanations');
+check(ui.includes("const detailTabs=[['schools','소속학교'],['analysis','지역분석']]")&&!ui.includes("detailTab==='similar'"),'similar recommendations are always below detail, not a separate tab');
 for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
 check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
 console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');

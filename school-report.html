@@ -388,13 +388,13 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=20261212-dev0775-r4">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
-<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261211-rotary1">
+<link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261211-rotary1"></script>
-<link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0644-v13440">
+<link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261214-detail-bottom-r1">
 <link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-unified2">
-<link rel="stylesheet" href="styles/beagu-section-rail-v1.css?v=20261210-text4">
+<link rel="stylesheet" href="styles/school-glory-v1.css?v=11210-open-court">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
-<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3">
+<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261214-detail-bottom-r1">
 <link rel="stylesheet" href="styles/beagu-report-action-dock-v1.css?v=20261212-dev0775-r7">
 </head>
 <body class="beagu-ui-page beagu-page-report">
@@ -418,14 +418,13 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       </div>
       </div><!-- /beagu-report-desktop-overview -->
     <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 학교 누적 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">Lv.1+</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피받기</a></span></div></div><p id="schoolAddress" class="address">—</p></section>
-    <nav class="beagu-detail-jumps" id="reportDetailJumps" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a><a href="#reportSimilarSchools" hidden>닮은 학교</a></nav>
+    <nav class="beagu-detail-jumps" id="reportDetailJumps" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="연도별 기록 · Lv.1 잠금">🔒 연도별 기록</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <div id="reportAuthFeedback" class="tier-code-panel" hidden>
       <p id="reportAuthStatus" role="status"></p>
       <button id="retryReportAuth" type="button" hidden>인증 다시 확인</button>
     </div>
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
-    <section id="reportSimilarSchools" class="approved-summary" aria-label="전국 비슷한 학교 추천" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
       <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
@@ -476,6 +475,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     </section>
     </section><!-- /reportHistory -->
     <div id="reportDataFlag" class="school-report-footer"></div>
+    <section id="reportSimilarSchools" aria-label="닮은 학교 이어서 둘러보기" hidden></section>
   </div>
   <section class="welcome" id="welcome"><div class="welcome-icon">🏫</div><h2>어떤 학교가 궁금하신가요?</h2><p>학교명을 검색해 실제 학교 자료를 확인하세요.</p></section>
 
@@ -1453,8 +1453,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=20261212-dev0775-r5"></script>
 <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
-<link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261209-tier">
-<script src="js/school-discovery-v1.js?v=20261210-flow2"></script>
+<link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261214-detail-bottom-r1">
+<script src="js/school-discovery-v1.js?v=20261214-detail-bottom-r1"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2172,7 +2172,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
   function selectReportPanel(link){
     const jumps=$('reportDetailJumps');
-    const keys={'#reportSchoolBasics':'basics','#schoolAiTools':'ai','#reportHistory':'history','#reportSimilarSchools':'similar'};
+    const keys={'#reportSchoolBasics':'basics','#schoolAiTools':'ai','#reportHistory':'history'};
     if(!link||link.hidden||!keys[link.hash]||(link.hash==='#reportHistory'&&state.tier===0))return;
     $('mainContent').dataset.reportPanel=keys[link.hash];
     if(link.hash==='#reportHistory')void fetchHistoricalGeography(state.selected);
@@ -2585,8 +2585,6 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const historyJump=jumps.querySelector('a[href="#reportHistory"]');historyJump.hidden=false;
     historyJump.dataset.locked=String(anonymous);historyJump.textContent=anonymous?'🔒 연도별 기록':'연도별 기록';
     historyJump.setAttribute('aria-label',anonymous?'연도별 기록 · Lv.1 잠금':'연도별 기록');
-    const similarJump=jumps.querySelector('a[href="#reportSimilarSchools"]');
-    similarJump.hidden=$('reportSimilarSchools').hidden;
     const activePanel=jumps.querySelector('a[aria-expanded="true"]');
     if(!activePanel||activePanel.hidden||(anonymous&&activePanel===historyJump))selectReportPanel(jumps.querySelector('a[href="#reportSchoolBasics"]'));
     window.BeaguDetailRails?.sync(jumps);
@@ -3183,6 +3181,5 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-2026-civic-v1.js?v=11119-court"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
-<script defer src="js/beagu-section-rail-v1.js?v=20261210-hide-basic3"></script>
 </body>
 </html>

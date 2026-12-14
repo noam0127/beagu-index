@@ -118,7 +118,7 @@ module.exports=async function regionFeedBrowser(browser){
    const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-feed-motto').count(),0);
-   await nationalTabs.nth(2).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
+   await nationalTabs.nth(1).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
    if(tier===2){assert.equal(await page.locator('.region-analysis-metric').count(),5);assert.equal(await page.locator('.region-analysis-reference').count(),0,'national analysis has no self-comparison');}
    await nationalTabs.first().click();assert.equal(await page.locator('.region-detail-school-list').isVisible(),true);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
@@ -156,13 +156,13 @@ module.exports=async function regionFeedBrowser(browser){
    const tabs=page.locator('.region-detail-tabs [role="tab"]');
    await page.evaluate(()=>{window.fixtureDetailCard=document.querySelector('.region-detail-header .region-feed-card');window.fixtureDetailRail=document.querySelector('.region-detail-tabs');window.fixtureDetailMotto=document.querySelector('.region-detail-header .region-feed-motto');});
    const stableDetail=()=>page.evaluate(()=>window.fixtureDetailCard===document.querySelector('.region-detail-header .region-feed-card')&&window.fixtureDetailRail===document.querySelector('.region-detail-tabs')&&window.fixtureDetailMotto===document.querySelector('.region-detail-header .region-feed-motto'));
-   assert.deepEqual(await tabs.allTextContents(),['소속학교','닮은 지역','지역분석']);
+   assert.deepEqual(await tabs.allTextContents(),['소속학교','지역분석']);
    assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
-   assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
+   assert.equal(await page.locator('.region-detail-tail').isVisible(),true,'recommendations follow the school list');
    assert.equal(await page.locator('#results').isVisible(),true);
    assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
-   await tabs.nth(2).click();assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(2).getAttribute('aria-selected'),'true');
+   await tabs.nth(1).click();assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
    assert.ok(await stableDetail(),'analysis switch leaves card, rail and motto mounted');
    const analysis=page.locator('.region-analysis-grid');
    assert.equal(await analysis.count(),tier===2?1:0);
@@ -174,14 +174,18 @@ module.exports=async function regionFeedBrowser(browser){
     assert.ok((await analysis.locator('.region-analysis-value').allTextContents()).includes('40%'),'analysis shows the fixture historical percentile');
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
    }
-   await tabs.nth(2).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),false);
+   assert.ok(await page.locator('.region-detail-tail').evaluate(el=>el.lastElementChild.classList.contains('region-detail-similar-content')),'recommendation cards follow analysis');
+   await tabs.nth(1).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),true);
    assert.ok(await stableDetail(),'school tab restore leaves card mounted');
-   await tabs.nth(1).click();assert.ok(await stableDetail(),'similar switch leaves card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),0);
+   assert.ok(await stableDetail(),'bottom recommendations leave card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),0);
    if(tier){
-    assert.equal(await page.locator('.region-detail-similar-content .region-detail-section-title').count(),0);
-    assert.equal(await page.locator('.region-detail-similar-grid .region-detail-peer > small').count(),0);
-    assert.equal(await page.locator('.region-detail-similar-content > .region-detail-note').count(),0);
-    assert.equal(await page.locator('.region-detail-similar-grid .region-feed-card').count(),4);
+    assert.equal(await page.locator('.region-detail-similar-content .region-detail-section-title').count(),1);
+    assert.equal(await page.locator('.region-detail-similar-grid .region-detail-peer').count(),0,'same direct basic-card layout as browse');
+    assert.equal(await page.locator('.region-detail-similar-grid > .region-feed-card').count(),5,'all comparable peers, not only the previous four');
+    assert.equal(await page.locator('.region-detail-similar-content .region-feed-more').isVisible(),false,'finite peers stop cleanly');
+    assert.ok(await page.locator('.region-detail-similar-grid').evaluate(el=>{
+     const ids=[...el.children].map(c=>c.dataset.regionId);return new Set(ids).size===ids.length&&!ids.includes(new URLSearchParams(location.hash.slice(1)).get('region-detail'));
+    }),'no duplicate or self region in the feed');
     await page.evaluate(key=>BeaguRecentViews.remove('region',key),detailKey);
     const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.getElementById('results').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
     assert.equal(immediateDetail.view,'loading','detail invalidation sets loading before async refresh');
@@ -213,4 +217,5 @@ module.exports=async function regionFeedBrowser(browser){
    console.log('PASS region replacement UI '+sourceName+' '+width+'px Lv.'+tier);
   }finally{await page.close();}
  }
+ await require('./region-detail-feed-browser-v1.cjs')(browser);
 };

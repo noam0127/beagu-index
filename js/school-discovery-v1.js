@@ -9,67 +9,171 @@ function minLevel(mode){return mode==='size'?0:mode==='history'?1:mode==='curren
 function modeAllowed(mode,level){return [0,1,2].includes(level)&&level>=minLevel(mode);}
 function historicalScore(index,id,year){const p=index.get(id)?.percentiles;if(!Array.isArray(p))return null;const entries=[2023,2024,2025].filter(y=>(year==='mean'||Number(year)===y)&&validNumber(p[y-2023],0,100));if(!entries.length)return null;return {value:entries.reduce((s,y)=>s+p[y-2023],0)/entries.length,years:entries};}
 function recommendHistorical(id,directory,index,year='mean',limit=5){const target=historicalScore(index,id,year);if(!target)return {target:null,rows:[]};const rows=[];for(const school of directory.values()){if(school.id===id)continue;const score=historicalScore(index,school.id,year);if(score)rows.push({...school,...score,difference:Math.abs(score.value-target.value)});}rows.sort((a,b)=>a.difference-b.difference||b.years.length-a.years.length||a.id.localeCompare(b.id));return {target,rows:rows.slice(0,limit)};}
-const API=Object.freeze({recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical});
+// One finite, stable stream. Keep every eligible school once, with a truthful reason.
+function recommendationRows(id,directory,basics,index,level=0,protectedRows={}){
+ const seen=new Set([id]),rows=[];
+ const add=(row,kind,reason)=>{if(!row||seen.has(row.id)||!directory.has(row.id))return;seen.add(row.id);rows.push({...directory.get(row.id),...row,kind,reason});};
+ if(level===2){
+  for(const row of protectedRows.current||[])add(row,'current','2026 배구지수가 비슷한 학교');
+  for(const row of protectedRows.mbti||[])add(row,'mbti','학교문화 유형이 같은 학교');
+ }
+ const size=recommendSize(id,directory,basics,directory.size).rows;
+ const history=level>=1?recommendHistorical(id,directory,index,'mean',directory.size).rows:[];
+ for(let i=0;i<Math.max(size.length,history.length);i++){
+  add(size[i],'size','학교 규모가 비슷한 학교');
+  add(history[i],'history','역대 배구지수가 비슷한 학교');
+ }
+ for(const row of directory.values())add(row,'explore','다른 학교도 둘러보기');
+ return rows;
+}
+const API=Object.freeze({recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical,recommendationRows});
 if(typeof module==='object'&&module.exports){module.exports=API;return;}
-const root=window,host=document.getElementById('reportSimilarSchools');
+const root=window,doc=document,host=doc.getElementById('reportSimilarSchools');
 if(!host)return;
-const idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
+const PAGE=12,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 const typeOk=t=>typeof t==='string'&&/^[EI][SN][TF][JP]$/.test(t);
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const modes=[['size','규모'],['history','역대지수'],['current','현재지수'],['mbti','유형']];
-let ctx=null,mode='size',school='',serial=0,key='',pendingDirectory=null,sourceContext,historyYear='mean',invalidated=false;
-const tabs=el('div','discovery-tabs'),description=el('p','discovery-description'),list=el('ul','discovery-list'),status=el('p','discovery-status');status.setAttribute('role','status');list.setAttribute('aria-label','전국 추천 학교');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','닮은 학교 비교 기준');tabs.setAttribute('data-detail-rail','filter');
-const buttons=modes.map(([value,label])=>{const b=el('button','',label);b.type='button';b.addEventListener('click',()=>{mode=value;key='';refresh();});tabs.append(b);return b;});
-const historyChoice=el('label','discovery-year'),yearSelect=el('select','');historyChoice.append(el('span','','비교 연도'));yearSelect.setAttribute('aria-label','역대지수 비교 연도');for(const [v,label] of [['mean','2023~2025 평균'],['2023','2023년'],['2024','2024년'],['2025','2025년']]){const option=el('option','',label);option.value=v;yearSelect.append(option);}yearSelect.addEventListener('change',()=>{historyYear=yearSelect.value;key='';refresh();});historyChoice.append(yearSelect);historyChoice.hidden=true;
-const upgrade=el('button','discovery-upgrade','');upgrade.type='button';upgrade.hidden=true;
-upgrade.addEventListener('click',()=>{const needed=minLevel(mode);if(!modeAllowed(mode,verifiedLevel(contextNow()))&&[1,2].includes(needed))document.getElementById('tier'+needed)?.click();});
-host.append(el('h3','','닮은 학교 찾아보기'),tabs,historyChoice,description,list,status,upgrade);
-root.BeaguDetailRails?.mount(tabs);
-function directoryAsset(){if(!pendingDirectory)pendingDirectory=fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(directoryIndex).catch(e=>{pendingDirectory=null;throw e;});return pendingDirectory;}
-function assets(kind){return Promise.all([directoryAsset(),kind==='size'?root.BeaguPublicSchoolBasics2026.index():Promise.resolve(null)]);}
-function fmt(v){return v.toLocaleString('ko-KR',{maximumFractionDigits:2});}
-function paint(rows,kind){list.replaceChildren();for(const row of rows){const li=el('li','');const a=el('a','discovery-link');a.href='school-report.html?school_id='+encodeURIComponent(row.id);const detail=el('span','discovery-identity');detail.append(el('strong','',row.name),el('small','',[row.region,row.office].filter(Boolean).join(' · ')));const val=kind==='size'?fmt(row.value)+'명 · '+fmt(row.difference)+'명 차이':(kind==='history'||kind==='current')?fmt(row.value)+'백분위 · '+fmt(row.difference)+'p 차이'+(kind==='history'&&historyYear==='mean'?' · '+row.years.join('/'):''):row.type;a.append(detail,el('span','discovery-value',val),el('span','discovery-arrow','›'));li.append(a);list.append(li);}status.textContent=rows.length?'':'확인된 추천 학교가 없습니다.';}
-function verifiedLevel(c){try{return !invalidated&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token)&&localStorage.getItem('beagu-level-session-v1')===c.token&&!document.hidden?c.level:0;}catch{return 0;}}
-function contextNow(){return typeof sourceContext==='function'?sourceContext():ctx;}
-function suspend(){serial++;key='';upgrade.hidden=true;buttons.forEach((b,i)=>{b.textContent=modes[i][1]+(minLevel(modes[i][0])>0?' 🔒':'');});if(mode!=='size'){list.replaceChildren();description.textContent='인증 상태를 다시 확인해 주세요.';status.textContent='';historyChoice.hidden=true;}}
-function invalidate(){invalidated=true;suspend();}
+const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const description=el('p','discovery-description'),grid=el('div','discovery-card-grid'),status=el('p','discovery-status'),more=el('button','discovery-more','더 많은 학교 보기'),sentinel=el('div','discovery-sentinel');
+status.setAttribute('role','status');status.setAttribute('aria-live','polite');more.type='button';more.hidden=true;sentinel.setAttribute('aria-hidden','true');grid.setAttribute('aria-label','추천 학교 기본카드');
+host.append(el('h3','','닮은 학교 이어서 둘러보기'),description,grid,status,more,sentinel);
+let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;
+const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||'';}catch{return '';}};
+const contextNow=()=>typeof sourceContext==='function'?sourceContext():ctx;
+function verifiedLevel(c){return !invalidated&&!doc.hidden&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token||'')&&token()===c.token?c.level:0;}
+function stopObserving(){io?.disconnect();if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
+function clear(){serial++;key='';controller?.abort();controller=null;stopObserving();input=null;rows=[];cursor=0;busy=false;activeEdition=null;grid.replaceChildren();grid.setAttribute('aria-busy','false');description.textContent='';status.textContent='';more.hidden=true;more.disabled=false;}
+function invalidate(){invalidated=true;clear();}
+function publicFallback(){invalidate();void refresh();}
+function suspend(){clear();}
+function current(seq,snapshot){const now=contextNow();return seq===serial&&!doc.hidden&&controller&&!controller.signal.aborted&&now?.id===snapshot.id&&!now.demo&&verifiedLevel(now)===snapshot.level&&(snapshot.level===0||now.token===snapshot.token&&now.generation===snapshot.generation);}
+function armObserver(){stopObserving();if(!io||more.hidden||busy||!input||doc.hidden)return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&!busy&&!doc.hidden)io.observe(sentinel);});}
+function directoryAsset(signal){if(!pendingDirectory){const request=fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default',signal}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(directoryIndex).catch(e=>{if(pendingDirectory===request)pendingDirectory=null;throw e;});pendingDirectory=request;}return pendingDirectory;}
+async function optionalBasics(){let timer;try{return await Promise.race([root.BeaguPublicSchoolBasics2026.index(),new Promise(resolve=>{timer=setTimeout(()=>resolve(new Map()),8000);})]);}catch{return new Map();}finally{clearTimeout(timer);}}
+async function post(endpoint,body,snapshot,signal){
+ try{const r=await fetch(SUPABASE_URL+'/functions/v1/'+endpoint,{method:'POST',cache:'no-store',signal,headers:{'Content-Type':'application/json','X-Beagu-Session':snapshot.token},body:JSON.stringify(body)});if(r.status===401||r.status===403)return {denied:true};if(!r.ok)return {failed:true};return {data:await r.json()};}catch{return {failed:true};}
+}
+async function verify(snapshot){
+ if(!snapshot.level)return 0;
+ try{if(typeof root.BeaguVerifyLevelSession!=='function')return 0;const r=await root.BeaguVerifyLevelSession(snapshot.token);if(!r.ok||snapshot.token!==token())return 0;const v=await r.json();return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}
+}
+async function protectedRecommendations(snapshot,directory,seq,signal){
+ const result={current:[],mbti:[]};
+ if(snapshot.level!==2)return result;
+ for(const kind of ['current','mbti']){
+  const response=await post('beagu-school-culture-v1',{action:kind==='current'?'similar-current':'similar',schoolId:snapshot.id},snapshot,signal);
+  if(!current(seq,snapshot))return null;if(response.denied){publicFallback();return null;}
+  const d=response.data;
+  if(d?.status!=='ready'||d.level!==2||d.schoolId!==snapshot.id||!Array.isArray(d.matches))continue;
+  if(kind==='current'&&(d.year!==2026||!validNumber(d.target,0,100)))continue;
+  if(kind==='mbti'&&(!typeOk(d.type)||!/^2026:[1-9]\d*:[1-9]\d*$/.test(d.edition||'')))continue;
+  if(kind==='mbti')activeEdition=d.edition;
+  const seen=new Set([snapshot.id]);
+  for(const row of d.matches.slice(0,5)){
+   if(!idOk(row?.schoolId)||seen.has(row.schoolId)||!directory.has(row.schoolId)||(kind==='current'?!validNumber(row.value,0,100):row.type!==d.type))continue;
+   seen.add(row.schoolId);result[kind].push({...directory.get(row.schoolId),...(kind==='current'?{value:row.value,difference:Math.abs(row.value-d.target)}:{type:row.type})});
+  }
+  if(kind==='current')result.current.sort((a,b)=>a.difference-b.difference||a.id.localeCompare(b.id));
+ }
+ if(!current(seq,snapshot))return null;
+ if(await verify(snapshot)!==snapshot.level){if(current(seq,snapshot))publicFallback();return null;}
+ return result;
+}
+function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y]?.has(id));}
+function panel(row,snapshot,value=null,state=snapshot.level?'loading':'locked'){
+ const entry=input.index.get(row.id);
+ return root.BeaguSchoolSearchCard.percentiles({publicValues:entry?.percentiles||[],statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),viewerTier:snapshot.level,locked:snapshot.level===0,value2026:value,status2026:state});
+}
+function paintHistory(card,id){root.BeaguSchoolSearchCard.updateRecordedYears?.(card,yearsFor(id));root.BeaguHonorUI?.historicalCard(card);}
+function card(row,snapshot){
+ const factory=root.BeaguSchoolSearchCard,school={school_id:row.id,school_name:row.name,sido:row.region,sido_standard:row.region,support_office:row.office,establishment:row.establishment};
+ const percentile=panel(row,snapshot),built=factory.createCard(school,{level:snapshot.level,percentile,directDetail:true,compactFacts:true});
+ const node=built.card;node.dataset.feedCard='school';node.dataset.recommendationKind=row.kind;node.classList.add('discovery-basic-card');
+ percentile.before(el('p','discovery-reason',row.reason));
+ const old=node.querySelector('.glory-facts');
+ if(old){const factsHost=el('section','public-official-basics');old.replaceWith(factsHost);root.BeaguPublicSchoolBasics2026.render(factsHost,input.basics.get(row.id)||null,false,false,row.id);
+  if(snapshot.level>=1){const facts=factsHost.querySelector('.glory-facts');factory.prependSchoolContext(facts,{},snapshot.level);
+   if(snapshot.level===2){const price=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(price)price.textContent='확인 중';
+    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(el('strong','glory-fact-value glory-context-value','확인 중'));}}
+   }
+  }
+ }
+ built.open.addEventListener('click',event=>{const activation=factory.activationEvent(built.open,event);if(!activation?.isTrusted)return;if(root.BeaguSearchTelemetry)root.BeaguSearchTelemetry.selected(row.id,0,'search',activation);else root.BeaguPersonalFeedHistory?.recordSchool(row.id);});
+ if(publicHistory)paintHistory(node,row.id);
+ return node;
+}
+function publicBatch(cards,still){
+ const scope={querySelectorAll:s=>cards.flatMap(x=>Array.from(x.card.querySelectorAll(s))),contains:n=>cards.some(x=>x.card.contains(n)&&grid.contains(x.card))};
+ for(const reader of [root.BeaguSchoolLikes,root.BeaguSchoolViewCounts,root.BeaguSchoolGamePoints])if(reader?.refreshCards)void Promise.resolve().then(()=>{if(still())return reader.refreshCards(scope);}).catch(()=>{});
+ if(!publicHistory&&root.BeaguHonorUI?.readPublicHistory&&!historyRead)historyRead=Promise.resolve().then(()=>root.BeaguHonorUI.readPublicHistory(false)).then(data=>{publicHistory=Object.fromEntries(['2023','2024','2025'].map(y=>[y,new Set(Array.isArray(data?.schoolIdsByYear?.[y])?data.schoolIdsByYear[y]:[])]));}).catch(()=>{}).finally(()=>{if(!publicHistory)historyRead=null;});
+ if(historyRead)void historyRead.then(()=>{if(still()&&publicHistory)for(const x of cards)if(grid.contains(x.card))paintHistory(x.card,x.id);});
+}
+function paintFacts(card,id,result){
+ const record=v=>v&&typeof v==='object'&&!Array.isArray(v),own=v=>record(v)&&Object.hasOwn(v,id);
+ const amount=own(result?.housingPrices)?result.housingPrices[id]:null,rate=own(result?.septemberParticipationRate2023)?result.septemberParticipationRate2023[id]:null,designation=own(result?.remoteSchoolDesignations2026)?result.remoteSchoolDesignations2026[id]:null;
+ const kinds={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+ const housing=result?.housingPricesStatus!=='OK'||!record(result?.housingPrices)?'조회 실패':typeof amount==='number'&&Number.isFinite(amount)&&amount>0?root.BeaguSchoolSearchCard.formatHousingPrice(amount):own(result.housingPrices)?'자료 없음':'자료 미확인';
+ const promotion=!record(result?.remoteSchoolDesignations2026)?'조회 실패':typeof designation==='string'&&Object.hasOwn(kinds,designation)?kinds[designation]:'자료 미확인';
+ const participation=result?.septemberParticipationStatus!=='OK'||!record(result?.septemberParticipationRate2023)?'조회 실패':validNumber(rate,0,100)?rate.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':own(result.septemberParticipationRate2023)?'자료 없음':'자료 미확인';
+ for(const [selector,text] of [['[data-fact-key="housing_price_won"] .glory-fact-value',housing],['.beagu-promotion-meta .glory-context-value',promotion],['[data-beagu-september-participation] .glory-context-value',participation]]){const field=card.querySelector(selector);if(field)field.textContent=text;}
+}
+async function hydrate(cards,snapshot,still,signal){
+ if(!snapshot.level)return;
+ const ids=cards.map(x=>x.id),lv=snapshot.level;
+ const p=await post('beagu-level-api',{action:'percentiles',schoolIds:ids,viewLevel:lv,...(lv===2?{housingSchoolIds:ids,includeSeptemberParticipation2023:true}:{})},snapshot,signal);
+ if(!still())return;if(p.denied){publicFallback();return;}
+ let mbti=null;
+ if(lv===2){const m=await post('beagu-school-culture-v1',{action:'batch',schoolIds:ids},snapshot,signal);if(!still())return;if(m.denied){publicFallback();return;}
+  if(!m.failed)mbti=root.BeaguRegisteredMBTI?.parse?.(m.data,ids);
+  if(activeEdition&&(!mbti?.edition||mbti.level!==2||activeEdition!==mbti.edition)){publicFallback();return;}
+ }
+ const fresh=await verify(snapshot);if(!still())return;if(fresh!==lv){publicFallback();return;}
+ if(mbti?.level===2&&mbti.edition)activeEdition=mbti.edition;
+ const values=p.data?.values,validMap=values&&typeof values==='object'&&!Array.isArray(values);
+ for(const x of cards){if(!still()||!grid.contains(x.card))return;const value=validMap&&Object.hasOwn(values,x.id)&&validNumber(values[x.id],0,100)?values[x.id]:null;
+  x.card.querySelector('.percentile-panel')?.replaceWith(panel(x.row,snapshot,value,p.failed||!validMap?'error':value===null?'unpublished':'published'));paintHistory(x.card,x.id);
+  if(lv===2){paintFacts(x.card,x.id,p.failed||!validMap?null:p.data);const slot=x.card.querySelector('.glory-mbti-slot');if(slot){if(mbti?.level===2&&root.BeaguMBTIChipCandidate)root.BeaguMBTIChipCandidate.mount(slot,{level:2,result:mbti.values[x.id]||null});else slot.replaceChildren(el('span','beagu-mbti-text','학교 MBTI · 불러오기 실패'));}}
+ }
+}
+async function append(){
+ if(busy||!input||doc.hidden||cursor>=rows.length)return;
+ const seq=serial,snapshot=input.snapshot,still=()=>current(seq,snapshot);
+ if(!still()){invalidate();return;}
+ stopObserving();busy=true;more.disabled=true;grid.setAttribute('aria-busy','true');
+ const cards=[];
+ try{
+  for(const row of rows.slice(cursor,cursor+PAGE))cards.push({id:row.id,row,card:card(row,snapshot)});
+  grid.append(...cards.map(x=>x.card));cursor+=cards.length;
+  publicBatch(cards,still);more.hidden=cursor>=rows.length;status.textContent=more.hidden?'확인 가능한 학교를 모두 둘러봤어요.':'';
+  const ctl=new AbortController(),stop=()=>ctl.abort(),deadline=setTimeout(stop,18000),outer=controller.signal;outer.addEventListener('abort',stop,{once:true});
+  try{await hydrate(cards,snapshot,still,ctl.signal);}finally{clearTimeout(deadline);outer.removeEventListener('abort',stop);}
+ }catch{if(still()){status.textContent='학교 카드를 불러오지 못했습니다. 다시 시도해 주세요.';}}
+ finally{if(still()){busy=false;more.disabled=false;grid.setAttribute('aria-busy','false');armObserver();}}
+}
 async function refresh(){
  const c=contextNow();ctx=c;if(!c||c.demo||!idOk(c.id)){invalidate();host.hidden=true;return;}
- if(school!==c.id){school=c.id;mode='size';historyYear='mean';yearSelect.value=historyYear;key='';serial++;}
- const level=verifiedLevel(c);
- host.hidden=false;buttons.forEach((b,i)=>{const v=modes[i][0];b.textContent=modes[i][1]+(!modeAllowed(v,level)?' 🔒':'');b.setAttribute('aria-pressed',String(v===mode));});
- historyChoice.hidden=mode!=='history'||!modeAllowed(mode,level);
- root.BeaguDetailRails?.sync(tabs);
- const selectedMode=mode,selectedYear=historyYear;
- const stamp=JSON.stringify([c.id,mode,level,mode==='history'?selectedYear:null,mode==='history'?c.index?.size:null,mode!=='size'?c.token:null,mode!=='size'?c.generation:null]);
- if(stamp===key)return;key=stamp;const seq=++serial;upgrade.hidden=true;
- list.replaceChildren();description.textContent='';status.textContent='학교를 찾는 중…';
- if(!modeAllowed(mode,level)){description.textContent='🔒 Lv.'+minLevel(mode)+' 전용';upgrade.textContent=minLevel(mode)===1?'Lv.1 인증':'Lv.2 참여';upgrade.hidden=false;status.textContent='';return;}
- const current=()=>{const now=contextNow();return seq===serial&&mode===selectedMode&&historyYear===selectedYear&&now?.id===c.id&&!now.demo&&modeAllowed(selectedMode,verifiedLevel(now))&&(selectedMode==='size'||(now.token===c.token&&now.generation===c.generation));};
+ if(doc.hidden)return;
+ const level=verifiedLevel(c),stamp=JSON.stringify([c.id,level,level?c.token:null,level?c.generation:null,c.index?.size||0]);
+ if(stamp===key)return;clear();key=stamp;host.hidden=false;const seq=serial,snapshot={id:c.id,level,token:level?c.token:'',generation:c.generation};controller=new AbortController();const signal=controller.signal;
+ status.textContent='닮은 학교를 찾는 중…';
+ const deadline=setTimeout(()=>{if(current(seq,snapshot)){controller.abort();pendingDirectory=null;key='';status.textContent='추천 조회 시간이 길어졌어요. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}},18000);
  try{
-  const [directory,basics]=await assets(selectedMode);if(!current())return;
-  if(selectedMode==='size'){const result=recommendSize(c.id,directory.map,basics);description.textContent=result.target===null?'2026 학교알리미 학생 수 자료가 없습니다.':'학교알리미 2026 · '+fmt(result.target)+'명 · 명부 '+directory.asOf;paint(result.rows,'size');return;}
-  if(selectedMode==='history'){const result=recommendHistorical(c.id,directory.map,c.index instanceof Map?c.index:new Map(),selectedYear);description.textContent=result.target===null?'선택한 기간의 공개 백분위가 없습니다.':(selectedYear==='mean'?'2023~2025 평균 ('+result.target.years.join('/')+'년) · 학교별 포함 연도 다름':selectedYear+'년 · 동일 연도 비교')+' · '+fmt(result.target.value)+'백분위 기준';paint(result.rows,'history');return;}
-  if(selectedMode==='current'){
-   const response=await fetch(SUPABASE_URL+'/functions/v1/beagu-school-culture-v1',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':c.token},body:JSON.stringify({action:'similar-current',schoolId:c.id})});
-   if(!response.ok)throw Error('CURRENT');const value=await response.json();if(!current())return;
-   if(value?.status!=='ready'||value.level!==2||value.schoolId!==c.id||value.year!==2026||!validNumber(value.target,0,100)||!Array.isArray(value.matches)){description.textContent='현재 공개된 2026년 배구지수를 확인하지 못했습니다.';status.textContent='';return;}
-   const seen=new Set([c.id]),rows=[];for(const row of value.matches.slice(0,5)){if(!idOk(row?.schoolId)||seen.has(row.schoolId)||!validNumber(row.value,0,100)||!directory.map.has(row.schoolId))continue;seen.add(row.schoolId);rows.push({...directory.map.get(row.schoolId),value:row.value,difference:Math.abs(row.value-value.target)});}
-   rows.sort((a,b)=>a.difference-b.difference||a.id.localeCompare(b.id));description.textContent='2026년 '+fmt(value.target)+'백분위 기준 · 동일 연도 비교';paint(rows,'current');return;
-  }
-  const response=await fetch(SUPABASE_URL+'/functions/v1/beagu-school-culture-v1',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':c.token},body:JSON.stringify({action:'similar',schoolId:c.id})});
-  if(!response.ok)throw Error('MBTI');const value=await response.json();if(!current())return;
-  if(value?.status!=='ready'||value.level!==2||value.schoolId!==c.id||!typeOk(value.type)||!/^2026:[1-9]\d*:[1-9]\d*$/.test(value.edition)||!Array.isArray(value.matches)){description.textContent='현재 공개된 유형을 확인하지 못했습니다.';status.textContent='';return;}
-  const seen=new Set([c.id]),rows=[];for(const row of value.matches.slice(0,5)){if(!idOk(row?.schoolId)||seen.has(row.schoolId)||row.type!==value.type||!directory.map.has(row.schoolId))continue;seen.add(row.schoolId);rows.push({...directory.map.get(row.schoolId),type:value.type});}
-  description.textContent='2026 학교문화 유형 '+value.type+' · 같은 유형의 확인된 학교 (참고용)';paint(rows,'mbti');
- }catch(_){if(current()){list.replaceChildren();status.textContent='추천 자료를 확인하지 못했습니다. 다시 탭을 선택해 주세요.';key='';}}
+  const [directory,basics]=await Promise.all([directoryAsset(signal),optionalBasics()]);if(!current(seq,snapshot))return;
+  const index=c.index instanceof Map?c.index:new Map();
+  const protectedRows=await protectedRecommendations(snapshot,directory.map,seq,signal);
+  if(!protectedRows||!current(seq,snapshot))return;
+  input={directory:directory.map,basics,index,snapshot};rows=recommendationRows(c.id,directory.map,basics,index,level,protectedRows);cursor=0;
+  description.textContent=level===0?'학교 규모가 가까운 곳부터 이어서 둘러보세요.':'규모와 배구지수가 가까운 학교를 함께 둘러보세요.';
+  more.textContent='더 많은 학교 보기';more.hidden=!rows.length;status.textContent=rows.length?'':'확인 가능한 추천 학교가 없습니다.';
+  void append();
+ }catch{if(seq===serial&&!doc.hidden){key='';input=null;status.textContent='추천 자료를 확인하지 못했습니다. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}}finally{clearTimeout(deadline);}
 }
+more.addEventListener('click',()=>input?void append():void refresh());
+if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting))void append();},{rootMargin:'240px'});
 root.BeaguSchoolDiscovery=Object.freeze({update(readContext){sourceContext=readContext;invalidated=false;void refresh();},invalidate});
-for(const event of ['beagu:participation-logged-out','beagu:level-state-change'])root.addEventListener(event,invalidate);
+for(const event of ['beagu:participation-logged-out','beagu:level-state-change'])root.addEventListener(event,()=>{invalidate();void refresh();});
 root.addEventListener('pagehide',suspend);
-root.addEventListener('beagu:level-state-updated',e=>{const c=contextNow(),level=Number(e.detail?.level);if(e.detail?.status==='error'||level===0||([1,2].includes(level)&&level<(c?.level||0)))invalidate();});
-root.addEventListener('storage',e=>{if(e.key==='beagu-level-session-v1'||e.key===null){invalidate();if(sourceContext)void refresh();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(sourceContext)void refresh();});
+root.addEventListener('beagu:level-state-updated',e=>{const c=contextNow(),level=Number(e.detail?.level);if(e.detail?.status==='error'||level===0||([1,2].includes(level)&&level<(c?.level||0))){invalidate();void refresh();}});
+root.addEventListener('storage',e=>{if(e.key==='beagu-level-session-v1'||e.key===null){invalidate();void refresh();}});
+doc.addEventListener('visibilitychange',()=>{if(doc.hidden)suspend();else if(sourceContext)void refresh();});
 root.addEventListener('pageshow',()=>{if(sourceContext)void refresh();});
-
 })();
