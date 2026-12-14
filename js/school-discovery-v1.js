@@ -47,7 +47,12 @@ function publicFallback(){invalidate();void refresh();}
 function suspend(){clear();}
 function current(seq,snapshot){const now=contextNow();return seq===serial&&!doc.hidden&&controller&&!controller.signal.aborted&&now?.id===snapshot.id&&!now.demo&&verifiedLevel(now)===snapshot.level&&(snapshot.level===0||now.token===snapshot.token&&now.generation===snapshot.generation);}
 function armObserver(){stopObserving();if(!io||more.hidden||busy||!input||doc.hidden)return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&!busy&&!doc.hidden)io.observe(sentinel);});}
-function directoryAsset(signal){if(!pendingDirectory){const request=fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default',signal}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(directoryIndex).catch(e=>{if(pendingDirectory===request)pendingDirectory=null;throw e;});pendingDirectory=request;}return pendingDirectory;}
+function directoryAsset(){if(!pendingDirectory){
+ // This immutable public read is shared across school changes. Its own deadline
+ // prevents a stalled request without canceling the next school's reader.
+ const ctl=new AbortController(),deadline=setTimeout(()=>ctl.abort(),18000);
+ const request=fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default',signal:ctl.signal}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(directoryIndex).catch(e=>{if(pendingDirectory===request)pendingDirectory=null;throw e;}).finally(()=>clearTimeout(deadline));pendingDirectory=request;
+}return pendingDirectory;}
 async function optionalBasics(){let timer;try{return await Promise.race([root.BeaguPublicSchoolBasics2026.index(),new Promise(resolve=>{timer=setTimeout(()=>resolve(new Map()),8000);})]);}catch{return new Map();}finally{clearTimeout(timer);}}
 async function post(endpoint,body,snapshot,signal){
  try{const r=await fetch(SUPABASE_URL+'/functions/v1/'+endpoint,{method:'POST',cache:'no-store',signal,headers:{'Content-Type':'application/json','X-Beagu-Session':snapshot.token},body:JSON.stringify(body)});if(r.status===401||r.status===403)return {denied:true};if(!r.ok)return {failed:true};return {data:await r.json()};}catch{return {failed:true};}
@@ -157,7 +162,7 @@ async function refresh(){
  status.textContent='닮은 학교를 찾는 중…';
  const deadline=setTimeout(()=>{if(current(seq,snapshot)){controller.abort();pendingDirectory=null;key='';status.textContent='추천 조회 시간이 길어졌어요. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}},18000);
  try{
-  const [directory,basics]=await Promise.all([directoryAsset(signal),optionalBasics()]);if(!current(seq,snapshot))return;
+  const [directory,basics]=await Promise.all([directoryAsset(),optionalBasics()]);if(!current(seq,snapshot))return;
   const index=c.index instanceof Map?c.index:new Map();
   const protectedRows=await protectedRecommendations(snapshot,directory.map,seq,signal);
   if(!protectedRows||!current(seq,snapshot))return;

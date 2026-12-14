@@ -13,6 +13,12 @@ const selector = '#reportSimilarSchools .discovery-card-grid > .school-card';
 
 async function ready(page, count = 12) {
   await page.waitForFunction(({ selector, count }) => document.querySelectorAll(selector).length === count && document.querySelector('#reportSimilarSchools .discovery-card-grid')?.getAttribute('aria-busy') === 'false', { selector, count });
+  // Production cards use content-visibility:auto. WebKit correctly skips the
+  // offscreen subtree until the reader scrolls to it; inspect rendered text
+  // only after the first actual card has entered the viewport and painted.
+  await page.locator(selector).first().scrollIntoViewIfNeeded();
+  await settle(page);
+  await page.waitForFunction(selector => !!document.querySelector(selector)?.innerText.trim(), selector);
 }
 const identities = page => page.locator(selector).evaluateAll(cards => cards.map(card => card.dataset.schoolId));
 const settle = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -38,6 +44,9 @@ async function fixture(browser, options = {}) {
     window.SUPABASE_URL = 'https://fixture.invalid';
     window.calls = [];
     window.pending = [];
+    window.directoryReads = 0;
+    window.directoryAborts = 0;
+    window.pendingDirectoryResponses = [];
     window.ctx = {
       id: ids[0], demo: false, level: 0, token: '', generation: 1,
       // Historical neighbors differ from the monotonic school-size order:
@@ -76,7 +85,26 @@ async function fixture(browser, options = {}) {
       return response({ ...common, type: 'ENFJ', edition: options.invalidSimilarity ? '2026:0:12' : '2026:1:12', matches: [{ schoolId: ids[99], type: 'ENFJ' }, { schoolId: ids[101], type: 'ENFJ' }, { schoolId: ids[102], type: 'INTJ' }] });
     }
     window.fetch = async (url, request) => {
-      if (url.startsWith('data/')) return response(data);
+      if (url.startsWith('data/')) {
+        directoryReads++;
+        if (!options.deferDirectory) return response(data);
+        return new Promise((resolve, reject) => {
+          const signal = request?.signal;
+          let settled = false;
+          const cleanup = () => signal?.removeEventListener('abort', abort);
+          const abort = () => {
+            if (settled) return;
+            settled = true; directoryAborts++; cleanup();
+            reject(new DOMException('Directory request aborted', 'AbortError'));
+          };
+          pendingDirectoryResponses.push(() => {
+            if (settled) return;
+            settled = true; cleanup(); resolve(response(data));
+          });
+          if (signal?.aborted) abort();
+          else signal?.addEventListener('abort', abort, { once: true });
+        });
+      }
       if (url.includes('feed=today')) {
         calls.push({ action: 'feed' });
         return response({ status: 'ready', asOf: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), window: 'previous7', rows: [{ school_id: ids[1], school_name: '피드학교', region: '지역', visitors: 999, visitor_digest: 'must-not-render' }] });
@@ -92,6 +120,7 @@ async function fixture(browser, options = {}) {
       return reply(body);
     };
     window.releasePending = () => pending.splice(0).forEach(item => item.release());
+    window.releaseDirectory = () => pendingDirectoryResponses.splice(0).forEach(release => release());
     window.setLevel = level => {
       ctx.level = level; ctx.token = level ? 'a'.repeat(64) : ''; ctx.generation++;
       if (level) localStorage.setItem('beagu-level-session-v1', ctx.token);
@@ -152,6 +181,23 @@ for (const engine of [chromium, webkit]) {
     assert.doesNotMatch(await home.innerText(), /999|must-not-render/, 'shared home stylesheet preserves aggregate-only privacy');
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow')));
     assert.equal(await page.evaluate(() => calls.filter(call => call.action === 'feed').length), 1, 'home feed stays single-flight');
+    assert.deepEqual(f.errors, []);
+    await f.close();
+
+    // The immutable directory request is shared across view changes. Its own
+    // lifetime must survive cancellation of the school that requested it first.
+    f = await fixture(browser, { deferDirectory: true }); page = f.page;
+    await page.waitForFunction(() => directoryReads === 1 && pendingDirectoryResponses.length === 1);
+    await page.evaluate(() => { ctx.id = '1000020'; ctx.generation++; BeaguSchoolDiscovery.update(() => ctx); });
+    await settle(page);
+    assert.equal(await page.locator(selector).count(), 0, 'new school waits for the existing directory response');
+    assert.deepEqual(await page.evaluate(() => ({ reads: directoryReads, aborts: directoryAborts })), { reads: 1, aborts: 0 }, 'changing school preserves one live shared directory request');
+    await page.evaluate(() => releaseDirectory());
+    await ready(page);
+    const directorySwitchIds = await identities(page);
+    assert.ok(!directorySwitchIds.includes('1000020'), 'the newly selected school is excluded after the shared read completes');
+    assert.deepEqual(directorySwitchIds.slice(0, 2), ['1000019', '1000021'], 'recommendations use the new school anchor');
+    assert.equal(await page.evaluate(() => directoryReads), 1, 'shared directory resolution needs no retry fetch');
     assert.deepEqual(f.errors, []);
     await f.close();
 
