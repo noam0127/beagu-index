@@ -1,16 +1,17 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261211-dev0706-r1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">';
-const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html'];
-const LABELS=['홈','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지'];
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261213-recent2"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">';
+const ROUTES=['index.html','recent-schools.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html'];
+const LABELS=['홈','최근 본 학교','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지'];
 // Undo ONLY the exact two reviewed presentation assets for pre-existing historical contracts.
 function stripPocketAssets(html){
  // DEV-0728: reverse exact new layout-only asset links for historical contracts.
- for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r2\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
+ for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r2\"></script>", "<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261214-feed-first-r3\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261214-feed-first-r1\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
  // DEV-0721: reverse only the exact new presentation stylesheet for historical HTML contracts.
- const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v=20261211-dev0721-edge1\">";
- if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
+ const edgeKey=html.includes('styles/beagu-card-edge-v1.css?v=20261212-dev0775-r3"')?'20261212-dev0775-r3':'20261211-dev0721-edge1';
+ const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v="+edgeKey+"\">";
+ if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split('styles/beagu-card-edge-v1.css?').length,2,'one card edge reference');assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
  if(!html.includes('beagu-pocket-court-v2'))return html;
  assert.equal(html.split(SCRIPT).length,2,'one exact reviewed pocket JS asset');
  assert.equal(html.split(STYLE).length,2,'one exact reviewed pocket CSS asset');
@@ -19,7 +20,7 @@ function stripPocketAssets(html){
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
- assert.deepEqual([...js.matchAll(/\['(home|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
+ assert.deepEqual([...js.matchAll(/\['(home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
  return html.replace('\n'+SCRIPT,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){
@@ -63,7 +64,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  assert.deepEqual(await drawer.locator('nav a').allTextContents(),LABELS);
  assert.ok(await drawer.locator('[aria-current="page"]').count()<=1);
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
- assert.equal(await drawer.locator('nav a svg').count(),7);
+ assert.equal(await drawer.locator('nav a svg').count(),ROUTES.length);
  await page.waitForFunction(x=>document.querySelector('main')?.getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
  await position('opened',before);
  assert.ok(await page.evaluate(()=>document.querySelector('#beaguPocketDrawer').matches(':modal')));

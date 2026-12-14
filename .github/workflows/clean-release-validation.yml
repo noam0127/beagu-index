@@ -48,6 +48,11 @@ jobs:
           node tests/communication-contract.cjs
           node tests/beagu-notice-pages-v1.mjs
           node tests/personal-discovery-v1.cjs
+          node --check js/beagu-recent-views-ui-v1.js
+          node tests/recent-views-v1.cjs
+          node tests/card-design-system-v1.test.cjs
+          node tests/mixed-home-feed-v1.test.cjs
+          node tests/desktop-topic-rows-model.cjs
           node tests/personal-discovery-ui-v1.cjs
           node tests/personal-discovery-pattern-v1.mjs
           node tests/notice-audience-server.mjs
@@ -84,6 +89,9 @@ jobs:
           fi
       - name: Verify playground in Chromium (offline intercepted requests)
         run: |
+          node tests/home-feed-integration-browser.cjs --integrated
+          node tests/desktop-topic-rows-browser.cjs
+          node tests/recent-views-browser.cjs
           node tests/playground-browser.cjs
           node tests/v1111-light-touch-browser.cjs
           node tests/playback-browser.cjs
@@ -108,6 +116,13 @@ jobs:
         with:
           name: v1112-chromium-fixture-evidence
           path: artifacts/v1112/
+          if-no-files-found: ignore
+      - name: Retain desktop home topic row screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-home-topic-rows
+          path: artifacts/topic-rows/
           if-no-files-found: ignore
       - name: Verify selected artifact metadata
         run: |
@@ -395,6 +410,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check archive publisher compatibility offline
+        run: |
+          /usr/bin/python3 -I -c 'import yaml' || sudo apt-get install -y python3-yaml
+          /usr/bin/python3 -I -B tests/test_archive_controller_workflow.py
+          node tests/archive-controller-evidence.cjs
       - name: Check consolidated administrator and release policy
         run: |
           node tests/v121-ci-policy.cjs

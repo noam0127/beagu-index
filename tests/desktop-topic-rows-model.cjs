@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict');
+const core=require('../js/personal-discovery-v1.js');
+const regional=require('../js/region-personal-feed-v1.js');
+const {schoolTopics,regionTopics}=require('../js/beagu-home-topic-rows-v1.js');
+const now=Date.now(),seed='deterministic-topic-validation';
+const records=Array.from({length:64},(_,i)=>[String(7100000+i),'검증초등학교 '+i,i<32?'부산':'강원',(i<32?'부산광역시':'강원특별자치도')+'검증'+Math.floor(i/8)+'교육지원청','공립']);
+const directory=core.directoryIndex({schema_version:2,source:'public.schools',generated_at:'2026-12-14T00:00:00Z',count:records.length,rows:records});
+const basics=new Map(records.map((r,i)=>[r[0],{student_count:i===0?500:80+(i*73)%1600,teacher_total:10+i%20,male_teacher_ratio:0,second_grade_teacher_ratio:20}]));
+const historyIndex=new Map(records.map((r,i)=>[r[0],{percentiles:[i===0?50:(i*19)%101,i===0?50:(i*19)%101]}]));
+basics.delete(records.at(-1)[0]);historyIndex.set(records.at(-1)[0],{percentiles:[null,null,null]});
+const history={schema:1,paused:false,schools:[{id:records[0][0],at:now}],regions:[{id:core.regionKey(records[0][2],records[0][3]),at:now}]};
+function schools(level=1,h=history){
+ const args={directory,basics,historyIndex,history:h,level,seed};
+ return schoolTopics({...args,rows:core.rankSchools(args)},core);
+}
+const normal=schools(),byId=(rows,id)=>rows.find(r=>r.id===id);
+assert.equal(new Set(normal.map(r=>r.id)).size,normal.length,'each subject has a stable unique identity');
+const size=byId(normal,'school-size'),culture=byId(normal,'school-culture');
+assert.match(size.title,/규모가 비슷/);assert.match(culture.title,/배구지수가 비슷/);
+assert.ok(size.entries.length>8&&culture.entries.length>8,'subjects contain enough real data for subsequent pages');
+assert.notDeepEqual(size.entries.slice(0,8).map(r=>r.id),culture.entries.slice(0,8).map(r=>r.id),'size and culture are distinct orderings');
+const sizeDistances=size.entries.map(r=>1-core.sizeSimilarity(500,r.students));
+const cultureDistances=culture.entries.map(r=>Math.abs(50-core.historicalMean(historyIndex,r.id)));
+assert.ok(sizeDistances.every((v,i)=>!i||v>=sizeDistances[i-1]-1e-10),'size sorting is numerically meaningful');
+assert.ok(cultureDistances.every((v,i)=>!i||v>=cultureDistances[i-1]-1e-10),'culture sorting is numerically meaningful');
+for(const subject of normal){
+ assert.equal(new Set(subject.entries.map(r=>r.id)).size,subject.entries.length,'unique entries within '+subject.id);
+ assert.ok(subject.entries.every(r=>r.id!==records[0][0]),'visited school excluded from '+subject.id);
+}
+assert.ok(!size.entries.some(r=>r.id===records.at(-1)[0]),'missing size does not become zero');
+assert.ok(!culture.entries.some(r=>r.id===records.at(-1)[0]),'missing history excluded from a verified similarity row');
+const low=schools(0);
+assert.doesNotMatch(byId(low,'school-culture').title,/비슷/,'unverified title makes no similarity claim');
+assert.match(byId(low,'school-culture').description,/Lv\.1/,'unverified culture row explains required access');
+const paused=schools(1,{...history,paused:true});
+assert.doesNotMatch(byId(paused,'school-size').title,/비슷/,'paused personalization ignores old size seeds');
+assert.doesNotMatch(byId(paused,'school-culture').title,/비슷/,'paused personalization ignores old culture seeds');
+const cold=schools(1,{schema:1,paused:false,schools:[],regions:[]});
+assert.doesNotMatch(byId(cold,'school-size').description,/최근 살펴본/,'cold start does not invent a visit');
+assert.doesNotMatch(byId(cold,'school-culture').description,/최근 살펴본/,'cold start does not invent a culture preference');
+assert.ok(byId(normal,'school-small').entries.every(r=>r.students<200));
+assert.ok(byId(normal,'school-medium').entries.every(r=>r.students>=200&&r.students<600));
+assert.ok(byId(normal,'school-large').entries.every(r=>r.students>=600));
+const model=regional.model({directory,basics,historyIndex,history,level:1,seed});
+const topics=regionTopics({...model,history,level:1,seed},core,regional.similar);
+const peers=byId(topics,'region-similar').entries;
+assert.ok(peers.length>0&&peers.every(r=>r.kind==='office'),'regional similarity compares the same administrative unit');
+const anchor=model.profiles.get(history.regions[0].id);
+assert.deepEqual(peers.map(r=>r.id),regional.similar(model.profiles,anchor,1,model.profiles.size).map(r=>r.region.id),'regional row preserves verified similarity ordering');
+assert.ok(peers.every(r=>r.id!==anchor.id),'regional similarity excludes its anchor');
+let protectedCalled=false;
+const unverified=regionTopics({...model,history,level:0,seed},core,()=>{protectedCalled=true;return [];});
+assert.equal(protectedCalled,false,'unverified rows never invoke historical similarity');
+assert.match(byId(unverified,'region-similar').description,/Lv\.1/);
+const regionPaused=regionTopics({...model,history:{...history,paused:true},level:1,seed},core,()=>{throw Error('paused must not use similarity');});
+assert.doesNotMatch(byId(regionPaused,'region-interest').description,/최근 살펴본/,'paused region row ignores previous history');
+console.log('DESKTOP TOPIC MODEL PASS: genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start and paused/locked personalization');

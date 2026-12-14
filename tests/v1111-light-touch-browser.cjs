@@ -228,7 +228,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
      assert.equal(await card.locator('[data-fact-key="housing_price_won"] .glory-fact-value').textContent(),'1억 2천만 원');
      assert.equal(await card.locator('.beagu-promotion-meta .glory-context-value').textContent(),'벽지지역');
      const order=await card.locator('.glory-facts').evaluate(el=>Array.from(el.children).sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order)).map(n=>n.classList.contains('glory-mbti-slot')?'mbti':n.classList.contains('glory-context')?'context':n.dataset.factKey));
-     assert.deepEqual(order,['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio','housing_price_won','mbti','context']);
+     assert.deepEqual(order,['student_count','teacher_total','second_grade_teacher_ratio','male_teacher_ratio','housing_price_won','mbti','context']);
     }
     assert.deepEqual(await page.locator('#beaguUnifiedToolbar button').allTextContents(),['전체','학교','지역']);
     await page.locator('#beaguUnifiedToolbar [data-discovery-mode=region]').click();

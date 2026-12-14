@@ -1,18 +1,102 @@
-/* DEV-0728: quiet desktop landing; the actual feed and existing controls stay available below. */
+/* Desktop feed-first home: replace the old full-height quiet landing.
+   Existing wordmark, search, toolbar and navigation nodes stay canonical. */
+@media(max-width:768px){
+ /* Allow the two wordmark halves to wrap only when text zoom needs the space. */
+ body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name{min-width:0;white-space:normal;text-align:center}
+ body.beagu-minimal-home #beaguLandingTitle .beagu-unified-name-accent{display:inline-block}
+}
 @media(min-width:769px){
- html:not([data-unified-query="1"]) body.beagu-minimal-home main#main-content.container > .beagu-landing-hero{
-  box-sizing:border-box;
-  min-height:max(320px,calc(100vh - var(--beagu-quiet-home-top,0px)))!important;
-  min-height:max(320px,calc(100svh - var(--beagu-quiet-home-top,0px)))!important;
-  display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;
-  padding:0 0 clamp(20px,6vh,72px)!important;margin:0!important;
+ /* Leave focused cards clear of both sticky rows, including reverse tabbing. */
+ html[data-home-feed-first="1"]{
+  --home-filter-height:52px;
+  scroll-padding-top:calc(var(--beagu-home-topbar-height,60px) + var(--home-filter-height) + 8px);
  }
- html[data-unified-query="1"] body.beagu-minimal-home main#main-content.container > .beagu-landing-hero{
-  min-height:0!important;
+ /* Compact fallback even before script initialization or without JS. */
+ body.beagu-page-home.beagu-minimal-home main#main-content.container{
+  box-sizing:border-box;gap:8px!important;padding:0 0 24px!important;
  }
- body.beagu-minimal-home #beaguUnifiedDiscovery > #beaguUnifiedToolbar{
-  margin:6px 0 12px!important;
+ html body.beagu-page-home.beagu-minimal-home main#main-content.container > .beagu-landing-hero{
+  box-sizing:border-box;min-height:0!important;height:auto!important;
+  display:flex!important;flex-direction:column;align-items:center;
+  justify-content:flex-start!important;padding:8px 0!important;margin:0!important;
  }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home main#main-content.container > .beagu-landing-hero{display:none!important}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home > .beagu-unified-header{
+  position:sticky!important;top:0;z-index:35;overflow:visible!important;
+  background:var(--beagu-paper,#fff)!important;border-bottom:1px solid #e0e8f3!important;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home > .beagu-unified-header .beagu-unified-inner{
+  box-sizing:border-box;min-width:0;max-width:none!important;width:calc(100% - 32px)!important;
+  min-height:60px!important;padding:6px 0!important;overflow:visible!important;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content{
+  grid-column:1;grid-row:1;display:grid;grid-template-columns:max-content minmax(0,1fr);
+  align-items:center;gap:clamp(12px,2vw,24px);min-width:0;width:100%;text-align:start;
+  --landing-ink:#173552;--landing-muted:#425b75;--landing-surface:#fff;--landing-line:#d7e3f0;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content #beaguLandingTitle{
+  grid-column:1;font-size:22px!important;line-height:1.35!important;min-width:0;
+  font-weight:850;letter-spacing:-.02em;margin:0!important;padding:0!important;
+  color:var(--landing-ink);width:max-content;max-width:100%;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-wordmark{
+  min-height:44px;display:inline-flex!important;align-items:center;color:var(--landing-ink)!important;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-school-search{
+  grid-column:2;justify-self:center;width:100%!important;min-width:0;max-width:620px!important;
+  margin:0!important;gap:0!important;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row{
+  min-width:0;gap:0;border-radius:999px!important;padding:0 3px!important;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row :is(input,button){
+  min-height:44px!important;font-size:16px!important;box-sizing:border-box;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row input{padding:8px 12px!important;min-width:0}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row button{padding:8px 16px!important;white-space:nowrap}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedDiscovery > #beaguUnifiedToolbar{
+  position:sticky;top:var(--beagu-home-topbar-height,60px);z-index:20;
+  /* Keep the sticky backing full width but group the rotary controls. */
+  box-sizing:border-box;width:100%!important;max-width:100%;margin:0 0 4px!important;
+  min-height:var(--home-filter-height);padding:4px max(0px,calc((100% - 480px)/2))!important;
+  gap:8px;background:#f4f6fa;justify-content:center!important;
+ }
+ html[data-home-feed-first="1"] #beaguUnifiedToolbar button[aria-pressed=true]{
+  font-weight:800;text-decoration:underline;text-underline-offset:4px;
+ }
+ html[data-home-feed-first="1"] #beaguUnifiedToolbar button[aria-pressed=true]:focus-visible{
+  outline:2px solid #fff;outline-offset:-5px;
+ }
+ html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row:focus-within{
+  outline:3px solid #3155c7;outline-offset:2px;
+ }
+ html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row input:focus-visible{
+  outline:none;
+ }
+ html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row button:focus-visible{
+  outline:2px solid #fff;outline-offset:-5px;
+ }
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .unified-discovery-head{margin:4px 0 8px!important}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home #beaguRecentViews[data-mode=home]{margin:4px 0 8px!important;padding:8px 10px}
+ html[data-home-feed-first="1"] #beaguRecentViews[data-mode=home] .recent-row{flex-basis:clamp(168px,22vw,280px)}
+ html[data-home-feed-first="1"] #beaguRecentViews[data-mode=home] .recent-link{padding:8px 12px}
+ html[data-home-feed-first="1"] #beaguUnifiedDiscovery .beagu-feed-topics{margin-bottom:8px}
+}
+@media(min-width:1100px){
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content{
+  /* Center the field on the viewport, independent of the level badge. */
+  gap:24px;grid-template-columns:minmax(max-content,calc(50vw - 16px - 24px - 310px)) minmax(0,620px);
+ }
+}
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home > .beagu-unified-header{background:#172334!important;border-color:#46586d!important}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content{--landing-ink:#edf4ff;--landing-muted:#c5d5e8;--landing-surface:#172334;--landing-line:#46586d}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedDiscovery > #beaguUnifiedToolbar{background:#172334}
+}
+@media(min-width:769px) and (forced-colors:active){
+ html[data-home-feed-first="1"] #beaguUnifiedToolbar button[aria-pressed=true]{border:2px solid Highlight}
+ html[data-home-feed-first="1"] #beaguUnifiedToolbar button:focus-visible,
+ html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row:focus-within{outline-color:Highlight}
 }
 a.light-touch-opinion.light-touch-youtube{
  display:grid;place-items:center;box-sizing:border-box;

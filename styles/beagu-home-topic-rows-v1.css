@@ -1,0 +1,91 @@
+/* Desktop shelves use the existing cards, with at most four visible columns.
+   Each rail owns its horizontal overflow; the document scrolls only vertically. */
+@media(min-width:769px){
+ html[data-home-topic-rows="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards{
+  display:block!important;min-width:0;width:100%;max-width:100%;margin:0!important;
+ }
+ html[data-home-topic-rows="1"] #beaguUnifiedDiscovery > :is(.unified-discovery-head,.unified-discovery-note,#beaguUnifiedSubfilters,.beagu-feed-topics,.beagu-topic-panel,#beaguPersonalFeed,#beaguRegionPersonalFeed){display:none!important}
+ html[data-home-topic-rows="1"] #beaguUnifiedCards > .home-topic-row{
+  box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;
+  margin:8px 0 28px;padding:0;text-align:start;color:#172b4d;
+  scroll-margin-top:calc(var(--beagu-home-topbar-height,60px) + var(--home-filter-height,52px) + 8px);
+ }
+ html[data-home-topic-rows="1"] #beaguUnifiedCards > .home-topic-row:first-child{margin-top:4px}
+ .home-topic-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 0 10px}
+ .home-topic-copy{min-width:0;flex:1}
+ .home-topic-title{font-size:20px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px;overflow-wrap:anywhere;word-break:keep-all}
+ .home-topic-description{font-size:13px;line-height:1.5;color:#52657a;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+ .home-topic-navigation{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+ body.beagu-page-home .home-topic-arrow{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#24354b;
+  font:700 28px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none;
+ }
+ body.beagu-page-home .home-topic-arrow:disabled{opacity:.35;cursor:default}
+ .home-topic-track{
+  --topic-columns:3;
+  box-sizing:border-box;display:grid;grid-auto-flow:column;
+  grid-template-columns:none!important;grid-auto-columns:calc((100% - (var(--topic-columns) - 1)*12px)/var(--topic-columns));
+  grid-template-rows:auto;align-items:stretch;gap:12px;
+  min-width:0;width:100%;max-width:100%;margin:0;padding:0 0 6px;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#a5b4c7 transparent;
+ }
+ .home-topic-track[hidden]{display:none!important}
+ html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card{
+  box-sizing:border-box;display:flex!important;flex-direction:column;align-self:stretch;
+  grid-column:auto!important;min-width:0;width:100%;max-width:100%;margin:0!important;
+  padding:16px!important;gap:4px!important;border:1px solid var(--beagu-card-edge,#6798df)!important;
+  border-left:6px solid var(--beagu-card-edge,#6798df)!important;border-radius:12px;
+  background:#fff!important;color:#172b4d!important;overflow-wrap:anywhere;text-align:start;
+  scroll-snap-align:start;content-visibility:visible;box-shadow:none!important;color-scheme:light;
+  --beagu-ink:#172b4d;--beagu-muted:#475569;
+ }
+ .home-topic-track > [data-unified-source=school]{--beagu-card-edge:#6798df}
+ .home-topic-track > [data-region-scope=office]{--beagu-card-edge:#43a477}
+ .home-topic-track > [data-region-scope=province]{--beagu-card-edge:#d26469}
+ .home-topic-track > [data-region-scope=national]{--beagu-card-edge:#9364d7}
+ html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track .school-name{
+  display:flex!important;align-items:center!important;flex-wrap:wrap;gap:4px 8px!important;min-width:0;margin:0 0 4px!important;
+ }
+ html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track .school-meta{
+  font-size:13px!important;line-height:1.45!important;color:#475569!important;margin:0 0 4px!important;
+ }
+ .home-topic-track .glory-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;min-width:0}
+ .home-topic-track .glory-fact{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0;padding:6px!important;overflow-wrap:anywhere}
+ .home-topic-track .glory-fact-label{font-size:12px!important;line-height:1.4!important;color:#475569!important}
+ .home-topic-track .glory-fact-value{font-size:16px!important;line-height:1.4!important;color:#172b4d!important;white-space:normal!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ .home-topic-track .glory-year-value{white-space:normal!important;overflow-wrap:anywhere}
+ .home-topic-track .glory-actions:empty{display:none!important}
+ .home-topic-track > [data-compact-facts="1"] :is(.glory-price-locked,[data-fact-key="housing_price_won"]){grid-column:auto!important;order:5!important}
+ .home-topic-track > [data-compact-facts="1"] .glory-mbti-slot{grid-column:auto!important;order:6!important;min-width:0;width:auto!important}
+ .home-topic-track > [data-compact-facts="1"] .glory-context{order:999!important}
+ .home-topic-track .glory-mbti-slot :is(.beagu-mbti-badge,.bi-mbti-inline){display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;width:100%!important;padding:0!important;border:0!important;background:transparent!important}
+ .home-topic-track .glory-mbti-slot :is(.beagu-mbti-label,.bi-mbti-inline__label){font-size:12px!important;line-height:1.4!important;color:#475569!important}
+ .home-topic-track .glory-mbti-slot :is(.beagu-mbti-text,.bi-mbti-inline__chip){font-size:16px!important;line-height:1.4!important;color:#172b4d!important;background:transparent!important;border:0!important;padding:0!important;min-height:0!important;width:auto!important;white-space:normal!important;overflow-wrap:anywhere}
+ .home-topic-track > .school-card > :is(.glory-points,.beagu-survey-limit,.region-feed-note,.personal-reason,.region-feed-reason),
+ .home-topic-track > .school-card > details:has(.beagu-survey-limit),
+ .home-topic-track .region-feed-motto-source,.home-topic-track .glory-facts .region-feed-fact-n{display:none!important}
+ .home-topic-track .region-feed-score{padding:0!important;border:0!important;background:transparent!important}
+ .home-topic-track .region-feed-score-value{font-size:27px!important;line-height:1.35!important;color:#18845b!important}
+ .home-topic-track .region-feed-scores{gap:6px!important}
+ .home-topic-track :is(.region-feed-motto,.region-feed-strength){margin:4px 0 0!important;padding:8px!important}
+ .home-topic-track :is(.glory-context[hidden],.glory-context-row[hidden],.school-detail[hidden]){display:none!important}
+ .home-topic-status{font-size:12px;line-height:1.45;color:#52657a;margin:6px 0 0;min-width:0;overflow-wrap:anywhere}
+ .home-topic-status:empty{display:none}
+ .home-topics-tail{text-align:center;box-sizing:border-box;min-width:0;padding:8px 0 24px}
+ body.beagu-page-home :is(.home-topics-more,.home-topic-retry){width:auto;max-width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 18px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.4;color:#24354b;background:#fff;cursor:pointer}
+ .home-topics-more[hidden]{display:none!important}
+ .home-topics-end{font-size:13px;line-height:1.5;color:#52657a;margin:8px 0;overflow-wrap:anywhere}
+ .home-topics-end:empty{display:none}
+ .home-topics-sentinel{width:100%;height:1px;pointer-events:none}
+ .home-topic-track:focus-visible,.home-topic-row :is(button,a,summary):focus-visible,.home-topics-more:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
+ html[data-home-topic-rows="1"] #beaguUnifiedCards > #beaguRecentViews{margin:0 0 28px!important;padding:12px!important}
+}
+@media(min-width:1024px){.home-topic-track{--topic-columns:4}}
+@media(min-width:769px) and (prefers-color-scheme:dark){
+ html[data-home-topic-rows="1"] #beaguUnifiedCards > .home-topic-row{color:#edf4ff}
+ .home-topic-description,.home-topic-status,.home-topics-end{color:#c5d5e8}
+ body.beagu-page-home :is(.home-topic-arrow,.home-topics-more,.home-topic-retry){background:#172334;color:#edf4ff;border-color:#52657a}
+}
+@media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}}

@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process'),{setTimeout:sleep}=require('node:timers/promises');
 const {WORKFLOWS,REPO,evaluate}=require('./ci-v121-policy.cjs');
 const {plan}=require('./ci-v121-scope.cjs');
+const {verifyArchiveController}=require('./archive-controller-evidence.cjs');
 const {run}=require('./generate-candidate-metadata.cjs');
 const {fetchLive,validateLive}=require('./read-live-production.cjs');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024}).trim();
@@ -50,15 +51,16 @@ async function main(){
    }
    // The trusted default-branch publisher still executes its own archive checks.
    // A candidate must never be registered if that publisher cannot build the retired archive.
-   const controllerUrl='https://api.github.com/repos/'+REPO+'/contents/.github/workflows/beagu-release-controller.yml?ref=main';
-   const current=await read(controllerUrl);
-   const activeController=Buffer.from(String(current.content||''),'base64').toString('utf8');
-   if(!activeController.includes('Version-aware archive contract.')||!activeController.includes('retired public path:')){
-    write({schema:1,version:record.version,sha,baseline,scope,ci,status:'BLOCKED_CONTROLLER_MIGRATION',releaseEligible:false,note:'Default-branch publisher is unchanged; separate owner authorization required.'});
-    throw Error('trusted publisher still requires retired class diary source');
+   let controller;
+   try {
+    controller=await verifyArchiveController(read);
+    console.log('PASS default-branch archive contract', controller.kind, controller.head);
+   } catch (error) {
+    write({schema:1,version:record.version,sha,baseline,scope,ci,status:'BLOCKED_CONTROLLER_MIGRATION',releaseEligible:false,note:'Default-branch archive validation is unverified; review publisher compatibility before release.'});
+    throw error;
    }
    const final=evaluate(await read(url),sha,{selfId:runId});assert.ok(final.upstreamReady,'CI attempt changed');
-   write({schema:1,version:record.version,sha,baseline,scope,ci:final,status:'AWAIT_OFFICIAL_SUCCESS',releaseEligible:false,note:'The official workflow must itself finish successfully; admin MFA and explicit approval are still required.'});
+   write({schema:1,version:record.version,sha,baseline,scope,ci:final,controller,status:'AWAIT_OFFICIAL_SUCCESS',releaseEligible:false,note:'The official workflow must itself finish successfully; admin MFA and explicit approval are still required.'});
    console.log('PASS five upstream CI, exact SHA and attempt, scope evidence, live ancestry. Await official workflow completion.');return;
   }
   if(Date.now()>=deadline)throw Error('upstream CI not complete');

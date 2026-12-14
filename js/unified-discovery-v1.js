@@ -8,11 +8,11 @@ const fullProvinceNames={서울:'서울특별시',부산:'부산광역시',대�
 function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국','대한민국평균',...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청',fullProvinceNames[p],fullProvinceNames[p]+'교육청'])].map(normalize).includes(s);}
 function policy(mode,q){const query=!!String(q||'').trim();return {query,schoolFeed:!query&&mode!=='region',region:mode!=='school',schoolSearch:query&&mode!=='region'&&!(mode==='all'&&exactRegion(q))};}
 function lane(grid,source){
- const owned=()=>Array.from(grid.children).filter(c=>c.dataset.unifiedSource===source);
+ const owned=()=>Array.from(grid.querySelectorAll('[data-unified-source]')).filter(c=>c.dataset.unifiedSource===source);
  const priority=(c)=>Number(c.dataset.unifiedPosition);
  const offset=source==='region'?1:0;
  return Object.freeze({
-  append(card){if(!card||!card.dataset||grid.contains(card))return;card.dataset.unifiedSource=source;card.dataset.unifiedPosition=String(owned().length*2+offset);const before=Array.from(grid.children).find(c=>priority(c)>priority(card));grid.insertBefore(card,before||null);},
+  append(card,target=grid){if(!card||!card.dataset||grid.contains(card)||target!==grid&&!grid.contains(target))return;card.dataset.unifiedSource=source;card.dataset.unifiedPosition=String(owned().length*2+offset);if(target!==grid){target.append(card);return;}const before=Array.from(grid.children).find(c=>priority(c)>priority(card));grid.insertBefore(card,before||null);},
   replaceChildren(){for(const c of owned())c.remove();},
   contains(n){return owned().some(c=>c===n||c.contains(n));},
   querySelectorAll(s){return owned().flatMap(c=>[...(c.matches(s)?[c]:[]),...c.querySelectorAll(s)]);}
@@ -41,10 +41,25 @@ const doc=root.document,html=doc.documentElement,form=doc.querySelector('.beagu-
 if(!form||!input||!grid||!toolbar||!suggest||!heading||!settings||!subfilters||!protectedSlot||!regionQuery)return;
 // Anchor the existing suggestions to the search form, not the feed layout.
 form.append(suggest);
+input.setAttribute('role','combobox');
+input.setAttribute('aria-autocomplete','list');
+input.setAttribute('aria-controls',suggest.id);
+input.setAttribute('aria-expanded','false');
+suggest.setAttribute('role','listbox');
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
-let directoryPromise=null,publicDirectory=null;
-function directory(){if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(raw=>{const d=root.BeaguPersonalFeedCore.directoryIndex(raw);publicDirectory=d;return {directory:d,asOf:raw.generated_at};}).catch(e=>{directoryPromise=null;throw e;});return directoryPromise;}
-root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory});
+let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
+function directory(){
+ if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'})
+  .then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();})
+  .then(raw=>{
+   publicDirectory=root.BeaguPersonalFeedCore.directoryIndex(raw);
+   publicSnapshot=raw;
+   return {directory:publicDirectory,asOf:raw.generated_at};
+  }).catch(e=>{directoryPromise=null;throw e;});
+ return directoryPromise;
+}
+// The decile calculator must validate the original public rows, not the normalized map.
+root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory,publicSchoolDirectory:()=>directory().then(()=>publicSnapshot)});
 html.dataset.unifiedReady='1';
 let mode='all',submitted='',lastState='';
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
@@ -58,12 +73,17 @@ function paint(){
  return p;
 }
 function queryRegion(q){if(regionQuery.value!==q){regionQuery.value=q;regionQuery.dispatchEvent(new Event('input',{bubbles:true}));}}
-function close(){suggest.hidden=true;suggest.replaceChildren();input.setAttribute('aria-expanded','false');}
+let suggestionRevision=0;
+function close(){suggestionRevision++;suggest.hidden=true;suggest.replaceChildren();input.setAttribute('aria-expanded','false');}
 function candidates(){
  close();const q=input.value.trim();if(!q||doc.activeElement!==input)return;
- if(!publicDirectory){void directory().then(()=>{if(input.value.trim()===q)candidates();}).catch(()=>{});return;}
+ if(!publicDirectory){
+  const revision=suggestionRevision;
+  void directory().then(()=>{if(revision===suggestionRevision&&input.value.trim()===q)candidates();}).catch(()=>{});
+  return;
+ }
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);root.BeaguRegionHonor?.mountPreview(b,row,publicDirectory);b.append(type);b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);root.BeaguRegionHonor?.mountPreview(b,row,publicDirectory);b.append(type);b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
@@ -73,7 +93,7 @@ form.addEventListener('submit',e=>{const p=submit(input.value);if(!p.schoolSearc
 root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
 input.addEventListener('input',()=>{submitted='';queryRegion('');paint();candidates();});
 input.addEventListener('focus',candidates);
-input.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
+input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
 suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'||e.key==='ArrowUp'&&i<=0){input.focus();close();}else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
 doc.addEventListener('pointerdown',e=>{if(!form.contains(e.target))close();});
 form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))close();});
@@ -90,4 +110,26 @@ doc.addEventListener('DOMContentLoaded',()=>{
  const count=doc.getElementById('homeSchoolResultCount');if(count)protectedSlot.prepend(count);
 });
 paint();void directory().catch(()=>{});
+// Only coordinate the first mixed paint. Never delay searches, filters, later
+// pages or a slow/failed producer beyond the brief initial layout window.
+if(root.MutationObserver){
+ let timer;
+ const finish=()=>{
+  observer.disconnect();
+  root.clearTimeout(timer);
+  root.removeEventListener('beagu:unified-state',finish);
+  delete grid.dataset.awaitingPair;
+ };
+ const observer=new root.MutationObserver(()=>{
+  const school=grid.querySelector('[data-unified-source=school]');
+  const region=grid.querySelector('[data-unified-source=region]');
+  if(school&&region)return finish();
+  if((school||region)&&!timer){
+   grid.dataset.awaitingPair='1';
+   timer=root.setTimeout(finish,120);
+  }
+ });
+ observer.observe(grid,{childList:true});
+ root.addEventListener('beagu:unified-state',finish);
+}
 })(typeof window!=='undefined'?window:null);
