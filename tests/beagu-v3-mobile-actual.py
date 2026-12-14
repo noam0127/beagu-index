@@ -5,6 +5,7 @@ import json
 import subprocess
 import tempfile
 import select
+import os
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 HOST='https://v3-fixture.invalid'
@@ -355,5 +356,27 @@ with sync_playwright() as w:
     assert p.locator('.tabs').evaluate('e=>getComputedStyle(e).position')=='fixed'
     finish(p,e,b)
     browser_http(browser)
+    candidate_path=os.environ.get('V3_REVIEWED_HOME_CANDIDATE')
+    if candidate_path:
+        candidate=Path(candidate_path).read_bytes()
+        for width in (390,1280):
+            p,e,b=setup(browser,width,844,0)
+            # Exact approved home HTML; production scripts and network access disabled.
+            p.route('**/index.html?*',lambda route: route.fulfill(status=200,body=candidate,content_type='text/html',headers={'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"}))
+            p.goto(HOST+'/index.html?q=synthetic-search')
+            for marker in ('#homeSchoolSearch','#beaguUnifiedToolbar','#beaguUnifiedDiscovery','#beagu-primary-nav','#beaguLevelState'):
+                expect(p.locator(marker)).to_have_count(1)
+            link=p.locator('#beaguV3Entry a')
+            expect(link).to_be_visible()
+            assert link.get_attribute('referrerpolicy')=='no-referrer'
+            assert link.evaluate('e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.height>=44}')
+            link.click()
+            assert urlsplit(p.url).path==PREFIX+'index.html'
+            assert not urlsplit(p.url).query
+            assert p.evaluate('document.referrer')==''
+            expect(p.locator('#chatTitle')).to_be_visible()
+            expect(p.locator('#existingNav a')).to_have_count(20)
+            finish(p,e,b)
+        print('PASS exact reviewed 2.0 HTML entry 390/1280px (production scripts disabled)')
     browser.close()
 print('PASS actual-module 390/320/1024px, research, search, consent, stale directory; emulation only')
