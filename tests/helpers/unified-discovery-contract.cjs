@@ -25,6 +25,12 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ const recovery="<script defer src=\"js/public-search-recovery-v1.js?v=2001601\"></script>\n";
+ if(h.includes('js/public-search-recovery-v1.js')){
+  assert.equal(h.split(recovery).length,2,'one public recovery loader');
+  assert.ok(h.includes(recovery+'</body>'),'recovery loader follows the primary search');
+  h=h.replace(recovery,'');
+ }
  h=require('./pocket-court-contract.cjs').stripPocketAssets(h);
  if(!h.includes('id="beaguUnifiedDiscovery"'))return h;
  // DEV-0799 exact cache-only inverse, before the DEV-0777 contract.

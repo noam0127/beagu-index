@@ -368,7 +368,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   };
 
   let publicParticipationByYear={};
-  function loadPublicParticipation(){return window.BeaguHonorUI.readPublicHistory()
+  function loadPublicParticipation(){if(!window.BeaguHonorUI?.readPublicHistory)return Promise.resolve();return window.BeaguHonorUI.readPublicHistory()
     .then(data=>{
       const index=data?.schoolIdsByYear;
       if(!index||!['2023','2024','2025'].every(y=>Array.isArray(index[y])&&
@@ -467,6 +467,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     prevPage.disabled=page===0;
     nextPage.disabled=page+1>=pages;
     if (!schools.length) {
+      if(!window.BeaguRegionExplore){results.textContent='검색 결과가 없습니다.';return;}
       window.BeaguRegionExplore.empty(results,mode,()=>{officeSelect.value='';void loadSchools(true);});
       return;
     }
@@ -505,12 +506,12 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     const office=mode==='region' ? officeSelect.value : '';
     const token=++searchSerial;
     visibleSchools=[];
-    window.BeaguRegionExplore.sync();
+    window.BeaguRegionExplore?.sync();
     if ((mode==='school' && !keyword) || (mode==='region' && !region)) {
       results.replaceChildren();resultCount.textContent='';pager.hidden=true;return;
     }
     resultCount.textContent='검색 중...';pager.hidden=true;
-    window.BeaguRegionExplore.loading(results);
+    window.BeaguRegionExplore?.loading(results);
     const loadingTask=window.BeaguLoading?.start('학교 검색 결과를 불러오는 중…');
     const perfStarted=performance.now();let perfSucceeded=false;
     const historyReady=retryPublicHistory?loadPublicParticipation():participationReady;
@@ -574,7 +575,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       if (token!==searchSerial) return;
       console.error('학교 검색 오류:',error);
       resultCount.textContent='';pager.hidden=true;
-      window.BeaguRegionExplore.error(results,()=>void loadSchools(false));
+      if(window.BeaguRegionExplore)window.BeaguRegionExplore.error(results,()=>void loadSchools(false));
+      else results.textContent='학교 자료를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.';
     } finally {
       if(token===searchSerial)
         window.BeaguPerf?.record('school_search',performance.now()-perfStarted,perfSucceeded);
@@ -606,7 +608,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   });
   syncSortDirection();
   document.getElementById('beaguRegionReset').addEventListener('click',()=>{clearTimeout(searchTimer);regionSelect.value='';populateOffices('');publicSort.value='address';sortDirection='asc';syncSortDirection();void loadSchools(true);regionSelect.focus();});
-  window.BeaguRegionExplore.sync();
+  window.BeaguRegionExplore?.sync();
   searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadSchools(true),250);});
   searchInput.addEventListener('keydown',event=>{
     if(event.key!=='Enter'||event.isComposing||!searchInput.value.trim())return;
@@ -634,6 +636,10 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     // Reuse the exact existing Lv.1 server login and the same-tab session key.
     // Never expose access codes in links, logs, analytics, or stored credentials.
     const key='beagu-level-session-v1';
+    if(typeof SUPABASE_URL==='undefined'){
+      document.getElementById('lv1QuickAuth').hidden=true;
+      return;
+    }
     const endpoint=SUPABASE_URL+'/functions/v1/beagu-level-api';
     const form=document.getElementById('lv1QuickForm');
     const input=document.getElementById('lv1QuickCode');
@@ -724,6 +730,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script defer src="js/region-strengths-177-v1.js?v=0648-strengths1"></script>
 <script defer src="js/beagu-region-honor-v1.js?v=dev0799-r2"></script>
 <script defer src="js/region-personal-feed-v1.js?v=dev0799-r2"></script>
+<script defer src="js/public-search-recovery-v1.js?v=2001601"></script>
 </body>
 </html>
 
