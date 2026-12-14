@@ -50,7 +50,10 @@ jobs:
           persist-credentials: false
           ref: 'cc1c83bda830c5e782bc47da54b43c54349da63b'
           path: reviewed-v3-live-home
-          sparse-checkout: index.html
+          sparse-checkout: |
+            index.html
+            js/personal-discovery-v1.js
+            js/unified-discovery-v1.js
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -61,6 +64,7 @@ jobs:
           test "$(git -C reviewed-v3-live-home rev-parse HEAD)" = 'cc1c83bda830c5e782bc47da54b43c54349da63b'
           node tests/beagu-v3-home-integration.mjs reviewed-v3-live-home/index.html "$RUNNER_TEMP/v3-reviewed-home.html"
           echo "V3_REVIEWED_HOME_CANDIDATE=$RUNNER_TEMP/v3-reviewed-home.html" >> "$GITHUB_ENV"
+          echo "V3_REVIEWED_HOME_SOURCE=$GITHUB_WORKSPACE/reviewed-v3-live-home" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
