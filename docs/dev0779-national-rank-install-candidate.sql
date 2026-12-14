@@ -1,4 +1,4 @@
--- Development candidate only. Do not install as part of frontend development or a Pages build.
+-- Install explicitly as a service-only backend migration; never run from a Pages build.
 -- Reuses #793's national ranking policy; this revision supports pages only, not summaries.
 -- One domestic operating-school universe, one service-only query per requested page.
 BEGIN;

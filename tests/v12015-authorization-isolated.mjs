@@ -122,6 +122,7 @@ if(group==='participation'){
   assert.deepEqual(await revoked.json(),{error:'ACCESS_DENIED'});
   assert.equal(reads,4,'one existing approved-reader call per authorized request');
  }
+ await import('./national-school-sort-backend-20261215.mjs');
 }
 if(group==='board'){
  const calls=[];const db={from(table){calls.push(table);const chain={select(){return chain},eq(){return chain},order(){return chain},range(){return chain},then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};return chain}};

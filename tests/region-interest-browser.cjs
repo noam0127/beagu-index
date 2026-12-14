@@ -17,4 +17,6 @@ await p.evaluate(()=>document.getElementById('regionPanel').hidden=true);await p
 console.log('PASS dropdown pair only, programmatic event ignored, short region labels and mode-specific ranking');
 require('./region-personal-feed-v1.cjs');
 await require('./region-feed-browser-v1.cjs')(b);
+require('./national-affiliated-sort-v1.cjs');
+await require('./national-affiliated-sort-browser-v1.cjs')(b);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

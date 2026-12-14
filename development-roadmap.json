@@ -5862,6 +5862,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 262,
+      "version": "v2.00.20",
+      "name": "전국을 살피는 코트",
+      "scope": "전국을 살피는 코트 · 대한민국 상세 소속학교 13개 기준 정렬 · 전국 학교 전체 정렬 후 20개씩 탐색 · 오름차순·내림차순 및 결측값 마지막 배치 · 서버 검증된 레벨별 정렬·인증 철회 보호 · 기존 학교·지역 상세와 하단 추천 유지",
+      "scope_type": "national-affiliated-school-sort",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/national-affiliated-school-sort-20261215",
+      "baseline_sha": "3209906e3bf13e985bb9df001d8db80cb828339e",
+      "dependencies": [
+        "v2.00.19"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
