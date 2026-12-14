@@ -156,6 +156,7 @@ function stripHonorGame(h,p,v){h=stripFreeCourt(h,p,v);return hasFeature('school
 // Remove only the reviewed game-entry markup before the historical whole-file comparison.
 function priorGameLayout(html, file, version) {
  if (compare(version, 'v1.32.12') < 0 || !html.includes('data-court-layout="arcade"')) return html;
+ html = require('./pocket-court-contract.cjs').restoreRecentMenuRevision(html);
  const root = path.resolve(__dirname, '../..');
  const reference = require('node:child_process').execFileSync('git', ['show', '425dff532fe09adf293f4c9695e8de4ca9ef65aa:'+file], {cwd: root, encoding: 'utf8', maxBuffer: 4*1024*1024});
  const header = /<header class="beagu-unified-header">[\s\S]*?<\/header>/;

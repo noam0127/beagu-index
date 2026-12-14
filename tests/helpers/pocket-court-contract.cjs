@@ -1,11 +1,22 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261213-recent2"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">';
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261214-recent-ui1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">';
 const ROUTES=['index.html','recent-schools.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html'];
 const LABELS=['홈','최근 본 학교','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지'];
+// Undo only the reviewed navigation cache revision before historical HTML checks.
+// The home used a distinct revision; all other root pages used 13115-light.
+function restoreRecentMenuRevision(html){
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261214-recent-ui1"';
+ if(!html.includes(current))return html;
+ assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
+ assert.equal(html.split(current).length,2,'one exact recent menu cache revision');
+ const prior=html.includes('id="beaguUnifiedDiscovery"')?'20261210-compact-feed1':'13115-light';
+ return html.replace(current,asset+'?v='+prior+'"');
+}
 // Undo ONLY the exact two reviewed presentation assets for pre-existing historical contracts.
 function stripPocketAssets(html){
+ html=restoreRecentMenuRevision(html);
  // DEV-0728: reverse exact new layout-only asset links for historical contracts.
  for(const tag of ["<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261211-dev0728-r2\"></script>", "<link rel=\"stylesheet\" href=\"styles/beagu-quiet-home-v1.css?v=20261214-feed-first-r3\">","<script defer src=\"js/beagu-quiet-home-v1.js?v=20261214-feed-first-r1\"></script>"]){if(html.includes(tag)){assert.equal(html.split(tag).length,2,'one quiet home asset');html=html.replace(tag+'\n','');}}
  // DEV-0721: reverse only the exact new presentation stylesheet for historical HTML contracts.
@@ -88,4 +99,4 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  }
  return true;
 }
-module.exports={stripPocketAssets,checkPocketMenu,ROUTES,LABELS};
+module.exports={stripPocketAssets,restoreRecentMenuRevision,checkPocketMenu,ROUTES,LABELS};

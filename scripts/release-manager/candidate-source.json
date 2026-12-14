@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.18",
-  "name": "끝없이 이어지는 코트",
-  "summary": "끝없이 이어지는 코트 · 학교·지역 상세의 닮은 목록을 하단 기본카드 피드로 이동 · 세로 스크롤 추가 로딩 및 중복 없는 끝 상태 · 상세 연도별·통계 화면 우측 목차 삭제 · 기존 검색·카드·열람 권한 유지",
-  "branch": "feat/detail-bottom-recommendations-20261214",
+  "version": "v2.00.19",
+  "name": "다시 만나는 코트",
+  "summary": "다시 만나는 코트 · 최근 본 학교 공통 화면·검색·기록 관리 UI 통일 · 모바일 기록 아이콘 정돈 및 데스크톱 메뉴 연결 · 반응형 날짜별 목록·빈 기록·검색 결과 안내 개선 · 기존 기록 보관·인증·공개 범위 유지",
+  "branch": "fix/recent-schools-ui-20261214",
   "baseline": {
-    "version": "v2.00.17",
-    "sha": "bae890ff3a2a798773c90079d6f8418c5b85c6b2"
+    "version": "v2.00.18",
+    "sha": "e102305caacd963bef35ee0e1d28a7c3585fc0fe"
   },
-  "scope_type": "detail-recommendation-feed",
+  "scope_type": "recent-history-presentation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

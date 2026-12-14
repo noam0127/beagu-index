@@ -33,7 +33,7 @@ links.forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.in
 [home,compare,play,challenge,community].filter(Boolean).reverse().forEach(function(a){nav.prepend(a);});
 inner.classList.add('beagu-human-nav');
 /* v1.29.07.02: one menu contract across desktop and mobile. Original secondary links remain crawlable. */
-var mobileRoutes=[['index.html','검색'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계']];
+var mobileRoutes=[['index.html','검색'],['recent-schools.html','최근 본 학교'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['survey.html','참여•통계']];
 function mobileMenu(){
  inner.dataset.v120Mobile=String(compact());
  if(inner.dataset.beaguMenuUnified==='true')return;
@@ -43,7 +43,14 @@ function mobileMenu(){
  mobileRoutes.forEach(function(route){
   var a=originalLinks.find(function(link){return link.getAttribute('href')===route[0];});
   if(!a){a=document.createElement('a');a.setAttribute('href',route[0]);if(location.pathname.endsWith('/'+route[0]))a.setAttribute('aria-current','page');}
-  a.textContent=route[1];a.setAttribute('aria-label',route[1]);a.classList.remove('beagu-human-nav-extra');a.dataset.v120Menu='card';nav.appendChild(a);
+  a.textContent=route[1];a.setAttribute('aria-label',route[1]);a.classList.remove('beagu-human-nav-extra');a.dataset.v120Menu='card';
+  if(route[0]==='recent-schools.html'){
+   // The same outline history icon as the mobile drawer; independent of emoji fonts.
+   a.style.setProperty('--app-icon','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>')+'")');
+   a.style.setProperty('--app-icon-color','currentColor');
+   if(location.pathname.endsWith('/recent-schools.html'))a.setAttribute('aria-current','page');
+  }
+  nav.appendChild(a);
  });
  if(community){community.classList.remove('beagu-human-nav-extra');community.dataset.v120Menu='community';nav.appendChild(community);}
 }

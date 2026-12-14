@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 module.exports = async function checkNonSchoolLayout(browser, origin) {
   const games = ['teacher-volleyball.html', 'teacher-volleyball-duel.html', 'teacher-run.html', 'teacher-run-4-preview.html'];
   const gameMenuDestinations = [
-    'index.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html',
+    'index.html', 'recent-schools.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html',
     'https://www.youtube.com/@CaribeManatee/community'
   ];
   const reading = ['about.html', 'ai-guide.html', 'culture-reports.html', 'democratic-culture.html', 'faq.html', 'methodology.html', 'release-policy.html', 'research.html', 'school-culture.html', 'teacher-transfer.html', 'work-environment.html'];

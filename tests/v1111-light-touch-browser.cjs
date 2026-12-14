@@ -9,9 +9,9 @@ const unifiedMenu=releaseContract.compare(require('../release-info.json').versio
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('index.html','utf8').includes('id="beaguUnifiedDiscovery"');
-const mobileVisible=['index.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
+const mobileVisible=['index.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['검색']:['학교검색','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
+const menuNames=[...(mergedDiscovery?['검색','최근 본 학교']:['학교검색','최근 본 학교','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
  if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(menu.page(),width,{active:home?'home':undefined}))return;
  const mobile=mobileIntegrated&&width<=768;
