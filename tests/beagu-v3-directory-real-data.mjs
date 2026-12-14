@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {publicDirectory,lookupSchools} from '../preview/beagu-v3/core.mjs';
 import {parseNatural,exactSchoolCandidates} from '../preview/beagu-v3/query.mjs';
-import {lookupHandoff} from '../preview/beagu-v3/directory-handoff.mjs';
+import {lookupHandoff,regionStoryHandoff} from '../preview/beagu-v3/directory-handoff.mjs';
 import {researchCards} from '../preview/beagu-v3/research.mjs';
 const directory=JSON.parse(readFileSync(new URL('../data/public-compare-school-directory-v1.json',import.meta.url),'utf8'));
 const research=JSON.parse(readFileSync(new URL('../data/research-stories-v1.json',import.meta.url),'utf8'));
@@ -43,6 +43,10 @@ try{
  const snapshot={rows,generatedAt:directory.generated_at};
  eq(lookupHandoff({kind:'lookup',field:'school',query:'유천초'},snapshot).href,'../../index.html','ambiguous public name not prefilled');
  eq(lookupHandoff({kind:'lookup',field:'school',query:'강릉초'},snapshot).href,'../../index.html?q='+encodeURIComponent('강릉초등학교'),'unique verified canonical name handoff');
+ for(const q of ['부산','부산 동래','부산광역시동래교육지원청'])eq(regionStoryHandoff({kind:'lookup',field:'region',query:q},snapshot)?.href,'../../survey.html?region='+encodeURIComponent('부산')+'#tc-region-stories','verified province story handoff');
+ eq(regionStoryHandoff({kind:'lookup',field:'region',query:'부산 동래구'},snapshot),null,'no administrative district inference');
+ Date.now=()=>stamp+8*86400000;
+ eq(regionStoryHandoff({kind:'lookup',field:'region',query:'부산'},snapshot),null,'expired story handoff');
 }finally{Date.now=realNow}
 for(const year of [2023,2024,2025,2026,'change']){
  const result=researchCards(research,year);
