@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.20",
-  "name": "전국을 살피는 코트",
-  "summary": "전국을 살피는 코트 · 대한민국 상세 소속학교 13개 기준 정렬 · 전국 학교 전체 정렬 후 20개씩 탐색 · 오름차순·내림차순 및 결측값 마지막 배치 · 서버 검증된 레벨별 정렬·인증 철회 보호 · 기존 학교·지역 상세와 하단 추천 유지",
-  "branch": "feat/national-affiliated-school-sort-20261215",
+  "version": "v2.00.21",
+  "name": "시작을 기리는 코트",
+  "summary": "시작을 기리는 코트 · 2023~2026 첫 참여학교 네 곳 특별훈장 · 피드·검색·상세의 금속빛 황금 바탕과 3·1·1·2중 테두리 · 모바일·데스크톱 경량 반짝임 및 접근성 안내 · 명예의 전당 기록·인증샷 포함 · 하단 대한민국 중복 상자 정리",
+  "branch": "feat/first-participation-honors-20261215",
   "baseline": {
-    "version": "v2.00.19",
-    "sha": "3209906e3bf13e985bb9df001d8db80cb828339e"
+    "version": "v2.00.20",
+    "sha": "6cd2f8f0fe80da413b7b2a16b27b4d286b18babe"
   },
-  "scope_type": "national-affiliated-school-sort",
+  "scope_type": "first-participation-honors-presentation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

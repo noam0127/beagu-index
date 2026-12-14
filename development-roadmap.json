@@ -5885,6 +5885,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 263,
+      "version": "v2.00.21",
+      "name": "시작을 기리는 코트",
+      "scope": "시작을 기리는 코트 · 2023~2026 첫 참여학교 네 곳 특별훈장 · 피드·검색·상세의 금속빛 황금 바탕과 3·1·1·2중 테두리 · 모바일·데스크톱 경량 반짝임 및 접근성 안내 · 명예의 전당 기록·인증샷 포함 · 하단 대한민국 중복 상자 정리",
+      "scope_type": "first-participation-honors-presentation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/first-participation-honors-20261215",
+      "baseline_sha": "6cd2f8f0fe80da413b7b2a16b27b4d286b18babe",
+      "dependencies": [
+        "v2.00.20"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

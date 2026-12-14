@@ -396,6 +396,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261214-detail-bottom-r1">
 <link rel="stylesheet" href="styles/beagu-report-action-dock-v1.css?v=20261212-dev0775-r7">
+<link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-first1">
 </head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -521,11 +522,12 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/beagu-honor-core-v12310.js?v=12603-r3"></script>
 <script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=20261210-sprout"></script>
+<script src="js/beagu-honor-ui-v12311.js?v=20261215-first1"></script>
 <script src="js/beagu-game-medal-placement-v12304.js?v=12605-r4-trophy-cta2"></script>
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/school-search-card-v1.js?v=20261212-dev0775-r3"></script>
+<script src="js/beagu-first-participation-v1.js?v=20261215-first1"></script>
+<script src="js/school-search-card-v1.js?v=20261215-first1"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=20261212-dev0775-r4b"></script>
@@ -2402,6 +2404,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const s=state.school;if(!s)return;
     const level=state.authToken&&state.authToken===remembered()&&!state.demo?Math.min(state.tier,state.authLevel||0):0;
     window.BeaguHonorUI?.authorizedDetail($('reportSchoolBasics'),state.demo?'':String(s.school_id),level,state.publicParticipationByYear,null);
+    window.BeaguFirstParticipation?.decorate($('reportSchoolBasics'),state.demo?'':String(s.school_id),{detail:true});
   }
   async function refreshHonorOnly(id){
     if(String(state.school?.school_id)===id)renderHonorMembership();
