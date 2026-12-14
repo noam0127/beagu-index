@@ -328,3 +328,6 @@ export function projectRemoteSchoolDesignations2026(ids,tier){
   if(tier!==2||!Array.isArray(ids))return {};
   return {remoteSchoolDesignations2026:Object.fromEntries(ids.filter(id=>typeof id==='string'&&Object.hasOwn(designationMap,id)).map(id=>[id,designationMap[id]]))};
 }
+
+// For the service-only nationwide rank query; never include this list in a client response.
+export function approvedRemoteSchoolIds2026(tier){return tier===2?Object.keys(designationMap):[];}

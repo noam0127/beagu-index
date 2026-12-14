@@ -25,6 +25,15 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // This feature only changes the exact revision of the shared region assets.
+ if(h.includes('20261215-national-sort1')){
+  for(const asset of ['styles/region-personal-feed-v1.css','js/region-personal-feed-v1.js']){
+   const key=asset+'?v=20261215-national-sort1"';
+   assert.equal(h.split(asset+'?').length,2,'one national-sort shared region loader: '+asset);
+   assert.equal(h.split(key).length,2,'exact national-sort region revision: '+asset);
+   h=h.replace(key,asset+'?v=20261214-detail-bottom-r1"');
+  }
+ }
  // The detail-bottom change only revises these two shared region loaders on
  // the home page. Reverse their exact reviewed keys before the earlier full
  // HTML preservation comparison; duplicates and unknown revisions still fail.

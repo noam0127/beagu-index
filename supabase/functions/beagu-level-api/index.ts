@@ -10,7 +10,7 @@ import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice
 import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
-import {projectRemoteSchoolDesignations2026} from '../_shared/remote-school-designations-2026.mjs';
+import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
@@ -106,7 +106,25 @@ Deno.serve(async(req:Request)=>{
    if(data?.error)return send({error:data.error},data.error==='INVALID_SCHOOL'?400:403,origin);
    return send(data,200,origin);
   }
+  // National detail uses an explicit scope, not an empty ordinary school search.
+  // Rank the whole domestic directory in one service-only read, then return one bounded page.
+  const nationalRank=async(tier:number)=>{
+   const sort=body.sort,direction=sort==='promotion_designation'?'desc':body.direction,page=body.page;
+   const allowedSorts=['address','like_count',...(tier>=1?['view_count','game_points']:[]),...(tier===2?['beagu_percentile_2026','housing_price_won','september_participation_rate','promotion_designation']:[])];
+   if(![0,1,2].includes(tier)||Object.keys(body).some(k=>!['action','scope','sort','direction','page','summary'].includes(k))||typeof sort!=='string'||!allowedSorts.includes(sort)||typeof body.direction!=='string'||!['asc','desc'].includes(body.direction)||typeof page!=='number'||!Number.isSafeInteger(page)||page<0||page>749||(body.summary!==undefined&&body.summary!==false))return send({error:'INVALID_NATIONAL_FILTER'},400,origin);
+   const {data,error}=await admin.rpc('beagu_national_rank_v1',{p_sort:sort,p_direction:direction,p_page:page,p_level:tier,p_designated:tier===2&&sort==='promotion_designation'?approvedRemoteSchoolIds2026(tier):[],p_summary:false});
+   if(error||!data||data.scope!=='national'||data.sort!==sort||data.direction!==direction||!Number.isSafeInteger(data.total)||data.total<0||data.total>15000||data.page!==page||!Number.isSafeInteger(data.valid)||data.valid<0||data.valid>data.total||!Array.isArray(data.schools)||data.schools.length!==Math.max(0,Math.min(20,data.total-page*20)))return send({error:'NATIONAL_RANK_UNAVAILABLE'},503,origin);
+   if(tier>0){const current=await check(req);if(!current||Number(current.access_level)!==tier)return send({error:'ACCESS_DENIED'},403,origin);}
+   const maximum=sort==='promotion_designation'?1:['beagu_percentile_2026','september_participation_rate'].includes(sort)?100:1e15;
+   const countSort=['view_count','like_count','game_points'].includes(sort),ids=new Set<string>(),schools=[];
+   for(const row of data.schools){
+    if(!row||typeof row.id!=='string'||!(/^[A-Z0-9]{7}$/).test(row.id)||ids.has(row.id)||typeof row.name!=='string'||!row.name.trim()||typeof row.region!=='string'||!geographyRegions2026.includes(row.region)||typeof row.office!=='string'||!(row.value===null||(sort==='address'?typeof row.value==='string'&&row.value.length<=500:typeof row.value==='number'&&Number.isFinite(row.value)&&row.value>=0&&row.value<=maximum&&(!countSort||Number.isSafeInteger(row.value))&&(sort!=='promotion_designation'||row.value===1))))return send({error:'NATIONAL_RANK_UNAVAILABLE'},503,origin);
+    ids.add(row.id);schools.push({id:row.id,name:row.name,region:row.region,office:row.office,value:row.value});
+   }
+   return send({scope:'national',sort,direction,total:data.total,valid:data.valid,page,schools},200,origin);
+  };
   if(body.action==='public_school_like_search'){
+   if(body.scope==='national')return await nationalRank(0);
    // Public aggregate ranking uses the shared bounded read budget; no session required.
    const q=typeof body.searchText==='string'?body.searchText.trim():'',region=typeof body.region==='string'?body.region.trim():'',office=typeof body.office==='string'?body.office.trim():'',direction=body.direction,page=body.page;
    if(q.length>80||region.length>24||office.length>100||/[\x00-\x1f]/.test(q+region+office)||(!q&&!region)||(!region&&office)||!['asc','desc'].includes(String(direction))||typeof page!=='number'||!Number.isInteger(page)||page<0||page>500)return send({error:'INVALID_SEARCH_FILTER'},400,origin);
@@ -379,6 +397,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(body.action==='ranked_schools'){
    if(Number(session.access_level)<1)return send({error:'ACCESS_DENIED'},403,origin);
+   if(body.scope==='national')return await nationalRank(Number(session.access_level));
    const searchText=typeof body.searchText==='string'?body.searchText.trim():'';
    const region=typeof body.region==='string'?body.region.trim():'';
    const office=typeof body.office==='string'?body.office.trim():'';

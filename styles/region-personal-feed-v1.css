@@ -181,3 +181,15 @@ body.beagu-ui-page .region-feed-card .school-name>.region-engagement{position:re
 body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-height:44px;min-width:44px}
 .region-engagement .region-like-feedback{position:absolute;right:0;top:100%;z-index:5;white-space:normal;width:max-content;max-width:min(220px,75vw);padding:7px 10px;border-radius:7px;background:#253548;color:#fff;font-size:12px;line-height:1.4;box-shadow:0 2px 9px #0002}
 .region-engagement .region-like-feedback[hidden]{display:none!important}
+
+/* National affiliated schools: full-list sorting, with the existing page size. */
+.region-aggregate-sort{display:grid;gap:8px;min-width:0}
+.region-aggregate-sort-title{font-size:.85rem;font-weight:750;color:#334155}
+.region-aggregate-sort-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.region-aggregate-sort-select{box-sizing:border-box;flex:1 1 220px;width:100%;max-width:420px;min-width:0;min-height:44px;border:1px solid #b4c2d3;border-radius:8px;padding:8px 10px;background:#fff;color:#18253a;font:inherit;font-size:16px}
+.region-aggregate-direction{flex:0 0 auto;min-height:44px;max-width:100%;border:1px solid #b4c2d3;border-radius:8px;padding:8px 12px;background:#f1f5f9;color:#24354b;font:inherit;font-size:.85rem;cursor:pointer}
+.region-aggregate-direction:disabled{cursor:default;color:#52657a}
+.region-aggregate-results{display:grid;gap:10px;min-width:0}
+.region-aggregate-rank-value{font-size:.9rem;color:#244c82;font-variant-numeric:tabular-nums}
+.region-detail-aggregate :is(button,select,a,[tabindex]):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+@media(max-width:390px){.region-aggregate-sort-select{flex-basis:100%;max-width:none}.region-aggregate-direction{justify-self:start}}

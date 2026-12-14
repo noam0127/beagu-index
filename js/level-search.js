@@ -643,6 +643,17 @@
     geographyComparisons.set(cacheKey,promise);
     return promise;
   }
+  // National ordering is a bounded read through the existing verified session.
+  // Never allow a late response to survive a route or authentication change.
+  const NATIONAL_SORT_LEVELS={address:0,like_count:0,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2,promotion_designation:2};
+  window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page)=>{
+    const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
+    if(!onNational()||!session||session!==localStorage.getItem(key)||!Object.hasOwn(NATIONAL_SORT_LEVELS,sort)||viewerTier<NATIONAL_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>749)throw Error('ACCESS_DENIED');
+    const generation=authGeneration,token=session,tier=viewerTier;
+    const result=await api('ranked_schools',{scope:'national',sort,direction,page,summary:false});
+    if(generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier||!onNational())throw Error('STALE_NATIONAL');
+    return result;
+  }});
   function verifiedOptions(year,questionId){
     const authoritative=window.BeaguHistoricalQuestionnaire?.[String(year)]?.[questionId];
     if(Array.isArray(authoritative)&&authoritative.length)return {values:authoritative,source:'verified'};
