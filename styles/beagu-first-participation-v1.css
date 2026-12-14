@@ -1,0 +1,130 @@
+/* Extra inset rings preserve the school's existing blue category edge and size. */
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-participation],
+html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card[data-beagu-first-participation],
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,#reportSimilarSchools,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card[data-beagu-first-participation],
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero[data-beagu-first-participation],
+[data-beagu-first-participation][data-beagu-first-school] {
+  --beagu-first-line:#9b7d42;
+  --beagu-first-gap:#f6f2e8;
+  position:relative;isolation:isolate;
+  box-shadow:inset 0 0 0 1px var(--beagu-first-line)!important;
+}
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-rings="2"],
+html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card[data-beagu-first-rings="2"],
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,#reportSimilarSchools,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card[data-beagu-first-rings="2"],
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero[data-beagu-first-rings="2"],
+[data-beagu-first-participation][data-beagu-first-rings="2"] {
+  box-shadow:inset 0 0 0 1px var(--beagu-first-line),inset 0 0 0 3px var(--beagu-first-gap),inset 0 0 0 4px var(--beagu-first-line)!important;
+}
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-rings="3"],
+html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card[data-beagu-first-rings="3"],
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,#reportSimilarSchools,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card[data-beagu-first-rings="3"],
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero[data-beagu-first-rings="3"],
+[data-beagu-first-participation][data-beagu-first-rings="3"] {
+  box-shadow:inset 0 0 0 1px var(--beagu-first-line),inset 0 0 0 3px var(--beagu-first-gap),inset 0 0 0 4px var(--beagu-first-line),inset 0 0 0 6px var(--beagu-first-gap),inset 0 0 0 7px var(--beagu-first-line)!important;
+}
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-tone="gold"],
+html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card[data-beagu-first-tone="gold"],
+body.beagu-ui-page :is(#beaguUnifiedCards,#results,#homeSchoolCards,#beaguPersonalFeed,#reportSimilarSchools,.region-detail-header,.region-detail-peer,.region-feed-grid) .school-card.school-glory-card[data-beagu-first-tone="gold"],
+body.beagu-page-report #mainContent #reportSchoolBasics.school-hero[data-beagu-first-tone="gold"],
+[data-beagu-first-participation][data-beagu-first-tone="gold"] {
+  background:linear-gradient(115deg,#f6f2e8 0%,#e2d6b8 22%,#fffef9 40%,#cbb57d 56%,#f6f0df 74%,#fffef9 100%)!important;
+}
+/* A clipped child leaves existing card pseudo-elements and all controls intact. */
+[data-beagu-first-participation] > .beagu-first-participation-sheen {
+  position:absolute;inset:8px;z-index:-1;display:block;overflow:hidden;
+  border-radius:inherit;pointer-events:none;opacity:0;
+}
+[data-beagu-first-participation] > .beagu-first-participation-sheen > .beagu-first-participation-glint {
+  position:absolute;top:-60%;bottom:-60%;left:0;width:42%;display:block;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,#fffef950 35%,#fffef9c2 50%,#fffef950 65%,transparent 100%);
+  transform:translateX(-200%) skewX(-18deg);opacity:0;
+  animation:beagu-first-metal-sheen 12s ease-in-out infinite;animation-play-state:paused;
+}
+[data-beagu-first-visible="1"] > .beagu-first-participation-sheen {opacity:1;}
+[data-beagu-first-visible="1"] > .beagu-first-participation-sheen > .beagu-first-participation-glint {animation-play-state:running;}
+html[data-beagu-first-motion="paused"] .beagu-first-participation-sheen {opacity:0;}
+html[data-beagu-first-motion="paused"] .beagu-first-participation-glint {animation-play-state:paused!important;}
+@keyframes beagu-first-metal-sheen {
+  0%,8% {transform:translateX(-200%) skewX(-18deg);opacity:0;}
+  12% {opacity:.28;}
+  28% {transform:translateX(420%) skewX(-18deg);opacity:.48;}
+  34%,100% {transform:translateX(420%) skewX(-18deg);opacity:0;}
+}
+/* A separate real button supports touch and keyboard without opening the school. */
+body .beagu-first-participation-badge {
+  appearance:none;display:inline-flex!important;align-items:center;justify-content:center;
+  flex:0 1 auto;gap:5px;box-sizing:border-box;min-width:0;max-width:100%;min-height:32px;
+  width:max-content!important;justify-self:start;align-self:center;
+  margin:2px 0;padding:4px 8px;border:1px solid #a88e58;border-radius:999px;
+  background:#f6f2e8;color:#704d13;font:inherit;font-size:11px;line-height:1.15;
+  vertical-align:middle;text-decoration:none;white-space:normal;cursor:pointer;
+  touch-action:manipulation;box-shadow:none;
+}
+body .beagu-first-participation-badge > svg {width:18px;height:22px;flex:none;display:block;}
+body .beagu-first-participation-badge-words {display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;}
+body .beagu-first-participation-badge-year {font-size:11px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+body .beagu-first-participation-badge-label {font-size:10px;font-weight:700;line-height:1.1;word-break:keep-all;}
+body .beagu-first-participation-badge:hover,
+body .beagu-first-participation-badge[aria-expanded="true"] {background:#e8ddc3;border-color:#8b7039;color:#61400d;}
+body .beagu-first-participation-badge:focus-visible {outline:2px solid #3155c7!important;outline-offset:3px;}
+/* The compact home header nests the school name and may also contain trophies. */
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-participation] .beagu-feed-title-row {
+  flex-wrap:wrap!important;
+}
+html body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards .school-card.beagu-feed-card[data-feed-compact="1"][data-beagu-first-participation] .beagu-feed-title-row > .beagu-feed-name {
+  flex-basis:max-content!important;max-width:100%!important;
+}
+@media(min-width:769px) {
+  /* Reserve the school's natural name width before wrapping the extra badge. */
+  html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card[data-beagu-first-participation] > .school-name > .school-name-text {
+    flex-basis:max-content!important;
+  }
+}
+body .beagu-first-participation-tooltip {
+  position:fixed;z-index:2147483000;box-sizing:border-box;
+  width:min(320px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);overflow:auto;
+  padding:13px 15px;border:1px solid #b8954b;border-radius:12px;
+  background:#fffdf5;color:#332a19;box-shadow:0 7px 24px #33230d26;
+  font-family:inherit;font-size:13px;line-height:1.6;text-align:left;
+  overflow-wrap:anywhere;word-break:keep-all;white-space:normal;pointer-events:auto;
+}
+body .beagu-first-participation-tooltip[hidden] {display:none!important;}
+body .beagu-first-participation-tooltip-title {display:block;margin:0 0 2px;font-size:14px;line-height:1.45;font-weight:800;color:#704d13;}
+body .beagu-first-participation-tooltip-school {display:block;font-size:11px;line-height:1.45;color:#71624b;}
+body .beagu-first-participation-tooltip-copy {margin:7px 0 0;font-size:13px;line-height:1.65;color:#403723;}
+/* The four public first-participation records do not depend on ranking APIs. */
+body .beagu-first-participation-hall-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 0;padding:0;list-style:none;}
+body .beagu-first-participation-hall-item {min-width:0;margin:0;padding:0;}
+body .beagu-first-participation-hall-card.honor-school-panel {
+  display:flex;flex-direction:column;box-sizing:border-box;min-width:0;max-width:100%;height:100%;
+  padding:17px;border:1px solid #cbd9eb;border-left:6px solid #6798df;border-radius:15px;
+  background:#fff;color:#172b4d;text-align:left;overflow-wrap:anywhere;word-break:keep-all;
+}
+body .beagu-first-participation-hall-context {margin:0 0 8px;font-size:12px;font-weight:650;line-height:1.5;color:#655333;}
+body .beagu-first-participation-hall-card .school-name {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:0;border:0;min-width:0;}
+body .beagu-first-participation-hall-card .school-name-text {display:inline-flex;align-items:center;min-height:44px;min-width:0;max-width:100%;font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.025em;color:#173d71;text-decoration:none;overflow-wrap:anywhere;word-break:keep-all;}
+body .beagu-first-participation-hall-card .school-name-text:hover {text-decoration:underline;text-underline-offset:3px;}
+body .beagu-first-participation-hall-card .school-name-text:focus-visible {outline:2px solid #3155c7;outline-offset:3px;border-radius:3px;}
+body .beagu-first-participation-hall-title {margin:0 0 6px;font-size:13px;font-weight:800;line-height:1.5;color:#704d13;}
+body .beagu-first-participation-hall-description {margin:0 0 14px;font-size:13px;line-height:1.7;color:#403d34;}
+body .beagu-first-participation-hall-actions {margin-top:auto;min-width:0;}
+body .beagu-first-participation-hall-actions .honor-photo-action {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;min-height:44px;padding:9px 7px;border:1px solid #a8bfe3;border-radius:9px;background:#edf4ff;color:#234d83;font:inherit;font-size:13px;font-weight:750;line-height:1.45;cursor:pointer;}
+body .beagu-first-participation-hall-actions .honor-photo-action small {display:block;font-size:10px;font-weight:500;line-height:1.4;}
+body .beagu-first-participation-hall-actions .honor-photo-action:focus-visible {outline:2px solid #3155c7;outline-offset:3px;}
+@media(max-width:1100px) {body .beagu-first-participation-hall-list {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px) {body .beagu-first-participation-hall-list {grid-template-columns:minmax(0,1fr);gap:12px;}}
+@media(pointer:coarse) {
+  body .beagu-first-participation-badge {min-height:44px;min-width:44px;padding:6px 9px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  body .beagu-first-participation-badge,body .beagu-first-participation-tooltip {animation:none!important;transition:none!important;}
+  body .beagu-first-participation-sheen {display:none!important;}
+  body .beagu-first-participation-glint {animation:none!important;}
+}
+@media(forced-colors:active) {
+  body .beagu-first-participation-sheen {display:none!important;}
+  body .beagu-first-participation-badge,body .beagu-first-participation-tooltip {border-color:ButtonText;background:Canvas;color:CanvasText;}
+  body .beagu-first-participation-tooltip-title,body .beagu-first-participation-tooltip-school,body .beagu-first-participation-tooltip-copy {color:CanvasText;}
+}

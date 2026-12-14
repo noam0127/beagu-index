@@ -48,7 +48,7 @@ function restoreUnifiedHome(h){
   for(const [asset,tag] of [
    ['styles/beagu-home-feed-card-v1.css','<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261215-compact-feed-r3">'],
    ['js/home-feed-percentile-mean-v1.js','<script defer src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>'],
-   ['js/beagu-home-feed-card-v1.js','<script defer src="js/beagu-home-feed-card-v1.js?v=20261215-compact-feed-r2"></script>']
+   ['js/beagu-home-feed-card-v1.js','<script defer src="js/beagu-home-feed-card-v1.js?v=20261215-compact-feed-r3"></script>']
   ]){
    assert.equal(h.split(asset+'?').length,2,'one compact home feed loader: '+asset);
    assert.equal(h.split('\n'+tag).length,2,'exact compact home feed loader: '+asset);
@@ -93,6 +93,19 @@ function restoreUnifiedHome(h){
    h=h.replace(next,prior);
   }
   assert.doesNotMatch(h,/beaguUnifiedRefresh|unified-discovery-title|20261214-recommendation-refresh-r1/,'no unreviewed refresh control or revision');
+ }
+ // First-participation honors add only these two home assets and one shared-card
+ // cache revision. Undo the exact reviewed tags; reject duplicates and other keys.
+ if(h.includes('beagu-first-participation-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-first2">\n','<script src="js/beagu-first-participation-v1.js?v=20261215-first1"></script>\n']){
+   assert.equal(h.split(tag).length,2,'one exact first-participation home asset');
+   h=h.replace(tag,'');
+  }
+  assert.ok(!h.includes('beagu-first-participation-v1'),'no unreviewed first-participation home asset');
+  const asset='js/school-search-card-v1.js',key=asset+'?v=20261215-first1"';
+  assert.equal(h.split(asset+'?').length,2,'one shared school-card reference');
+  assert.equal(h.split(key).length,2,'exact first-participation school-card revision');
+  h=h.replace(key,asset+'?v=20261212-dev0775-r3"');
  }
  // The detail-bottom change only revises these two shared region loaders on
  // the home page. Reverse their exact reviewed keys before the earlier full

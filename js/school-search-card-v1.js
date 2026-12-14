@@ -332,6 +332,7 @@
   if(detail)card.append(detail);
   card.append(el('p','beagu-survey-limit',"본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다."));
   window.BeaguGameRankUI?.card(card);
+  window.BeaguFirstParticipation?.decorate(card,String(school.school_id));
   return {card,open,detail,experience};
  }
  window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});

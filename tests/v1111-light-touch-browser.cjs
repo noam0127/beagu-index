@@ -67,6 +67,8 @@ const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
 try{require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
 require('./dev0797-honor-explorer.test.cjs');await require('./dev0799-honor-hall-browser.cjs')(browser);
+await require('./first-participation-honors-browser.cjs')(browser);
+await require('./first-participation-photo-browser.cjs')(browser);
 const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(await fs.readFile('release-info.json','utf8')).version);
 // The retired homepage's historical behavior remains fully exercised in a local-only fixture.
 // Its original markup comes from the verified predecessor, not from a weakened imitation.

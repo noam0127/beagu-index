@@ -107,7 +107,7 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,summary,details,[role="button"]')||root.getSelection?.()?.toString())return;
   activations.set(open,event);try{open.click();}finally{activations.delete(open);}
  });
- if(school){root.BeaguHonorUI?.historicalCard(card);root.BeaguHonorUI?.publicListTrophies(trophies,id);}
+ if(school){root.BeaguHonorUI?.historicalCard(card);root.BeaguHonorUI?.publicListTrophies(trophies,id);root.BeaguFirstParticipation?.decorate(card,String(id));}
  return {card,open,heading};
 }
 async function hydrate(cards,kind,still=()=>true){

@@ -78,6 +78,11 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ // First-participation honors: reverse only the reviewed honor UI cache revision.
+ // Keep the existing exact-byte gameplay comparison and duplicate rejection.
+ if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-first1"'))h=reverseExact(h,[
+  ['js/beagu-honor-ui-v12311.js?v=20261215-first1"','js/beagu-honor-ui-v12311.js?v=20261210-sprout"']
+ ]);
  // #683: reverse only the exact reviewed cache-key edits for the existing honor UI and CSS.
  // Retain duplicate rejection and every subsequent historical exact-byte check.
  if(h.includes('js/beagu-honor-ui-v12311.js?v=20261210-sprout"'))h=reverseExact(h,[
