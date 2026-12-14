@@ -73,12 +73,22 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
       assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);
       const feed=page.locator('#beaguPersonalFeed'),grid=page.locator(unified?'#beaguUnifiedCards':'#beaguPersonalFeed [data-feed-grid]'),cards=grid.locator('[data-feed-card="school"]');
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
-      const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
-      const gridWidth=await grid.evaluate(e=>e.clientWidth);
-      const expected=unified
-       ? width<=768?1:width<1024?Math.max(1,Math.floor((gridWidth+10)/230)):width<1280?4:width<1536?5:6
-       : width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254));
-      assert.equal(columns,expected,'responsive card columns by available width');
+      const topicRows=await page.locator('html').getAttribute('data-home-topic-rows')==='1';
+      if(topicRows){
+       const rail=page.locator('[data-row-topic="school-size"] [data-topic-viewport]');
+       await rail.evaluate(e=>{e.scrollLeft=0;});
+       const layout=await rail.evaluate(e=>{const b=e.getBoundingClientRect(),cards=[...e.querySelectorAll('[data-feed-card="school"]')];return {full:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1;}).length,visible:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left<b.right-1&&r.right>b.left+1;}).length,overflow:document.documentElement.scrollWidth-innerWidth,scrollable:e.scrollWidth>e.clientWidth+2};});
+       assert.equal(layout.full,width>=1024?4:3,'responsive cards per themed row');
+       assert.ok(layout.visible<=4&&layout.overflow<=2&&layout.scrollable,'bounded native horizontal shelf '+JSON.stringify(layout));
+       assert.deepEqual((await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic))).slice(0,4),['school-size','school-culture','region-interest','region-similar']);
+      }else{
+       const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+       const gridWidth=await grid.evaluate(e=>e.clientWidth);
+       const expected=unified
+        ? width<=768?1:width<1024?Math.max(1,Math.floor((gridWidth+10)/230)):4
+        : width<=640?1:Math.max(1,Math.floor((gridWidth+14)/254));
+       assert.equal(columns,expected,'responsive card columns by available width');
+      }
       if(unified){
        const toolbar=page.locator('#beaguUnifiedToolbar');
        await page.evaluate(()=>scrollTo(0,0));
@@ -106,11 +116,21 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
         assert.ok(Math.abs((visual[1].left+visual[1].right)/2-(bounds.x+bounds.width/2))<=4,'selected filter is centered');
        }
        assert.equal(await page.locator('#beaguUnifiedHeading').innerText(),'다른 학교 살펴보기');
-       assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),true);
+       assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),!topicRows);
+       if(topicRows)assert.equal(await page.locator('[data-row-topic="school-size"] .home-topic-title').isVisible(),true,'the row title labels the first recommendation subject');
        assert.equal(await page.locator('.unified-discovery-note').isVisible(),false);
        assert.equal(await page.locator('#beaguUnifiedSettings').isVisible(),false);
        assert.equal(await cards.first().locator('.glory-points').isVisible(),false);
        assert.equal(await cards.first().locator('.beagu-survey-limit').isVisible(),false);
+       if(topicRows){
+        // Province and national subjects are deliberately lazy below the first
+        // four rows. Reveal them using the real continuation control before
+        // checking the same regional card/color contracts.
+        for(let attempt=0;attempt<8&&await grid.locator('[data-region-scope=national]').count()===0;attempt++){
+         await page.locator('[data-topic-load-more]').evaluate(e=>e.click());
+         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        }
+       }
        assert.equal(await grid.locator('[data-region-scope=province] .region-feed-motto-source').first().isVisible(),false);
        assert.equal(await grid.locator('[data-region-scope=office] .region-feed-note').first().isVisible(),false);
        assert.ok(await cards.first().evaluate(e=>getComputedStyle(e).borderTopColor==='rgb(103, 152, 223)'),'school cards are blue');
@@ -139,16 +159,17 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
        const before=await cards.count();
        // The observer may append while scrolling; clicking a moving "more" button
        // races the append in WebKit. Test the actual sentinel scroll, not that race.
-       await page.waitForFunction(({n,unified})=>{
+       await page.waitForFunction(({n,unified,topicRows})=>{
         const host=document.getElementById('beaguPersonalFeed');
         const grid=unified?document.getElementById('beaguUnifiedCards'):host;
         const count=grid.querySelectorAll('[data-feed-card="school"]').length;
         if(count>n)return true;
-        host.querySelector('[data-feed-sentinel]').scrollIntoView({block:'center'});
+        if(topicRows){const rail=grid.querySelector('[data-row-topic="school-size"] [data-topic-viewport]');rail.scrollLeft=rail.scrollWidth-rail.clientWidth;}
+        else host.querySelector('[data-feed-sentinel]').scrollIntoView({block:'center'});
         return false;
-       },{n:before,unified},{polling:250,timeout:20000});
+       },{n:before,unified,topicRows},{polling:250,timeout:20000});
        const after=await cards.count();
-       assert(after>before&&(after-before)%12===0,'append complete 12-card batches');
+       assert(after>before&&(after-before)%(topicRows?4:12)===0,'append complete bounded card batches');
        const expanded=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.schoolId));
        assert.equal(new Set(expanded).size,expanded.length,'no duplicate after scroll');
        await page.evaluate(()=>window.scrollTo(0,0));
@@ -224,7 +245,8 @@ const originText='초등학교에서는 근무 중 직장 스포츠 활동으로
     if(unified){
      await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),cta.click()]);
      assert.equal(new URL(page.url()).pathname,'/index.html');
-     const office=page.locator('#beaguUnifiedCards > [data-region-scope=office] .region-feed-card-title').first();
+     const themed=await page.locator('html').getAttribute('data-home-topic-rows')==='1';
+     const office=page.locator(themed?'#beaguUnifiedCards [data-row-topic="region-interest"] [data-region-scope=office] .region-feed-card-title':'#beaguUnifiedCards > [data-region-scope=office] .region-feed-card-title').first();
      await office.waitFor({state:'attached'});
      await Promise.all([page.waitForURL(u=>u.pathname==='/search.html'&&u.searchParams.get('from')==='unified'&&u.hash.startsWith('#region-detail=')),office.click()]);
      // The pre-existing region URL must remain independently usable.

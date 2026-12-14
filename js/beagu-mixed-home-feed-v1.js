@@ -75,12 +75,14 @@ function currentState(){
  return {ready:d.unifiedReady,mode:d.unifiedMode,query:d.unifiedQuery,input:input.value};
 }
 function syncView(){
+ const shelves=html.dataset.homeTopicRows==='1';
+ if(shelves)selected='recommend';
  const view=topicView(currentState(),selected);selected=view.topic;
- const key=String(view.active)+'|'+view.topic;
+ const key=String(view.active)+'|'+view.topic+'|'+shelves;
  if(key===lastView)return view;
  lastView=key;
- rail.hidden=!view.active;
- panel.hidden=!view.active||view.topic==='recommend';
+ rail.hidden=!view.active||shelves;
+ panel.hidden=!view.active||view.topic==='recommend'||shelves;
  host.dataset.mixedTopicView=view.active?view.topic:'';
  host.dataset.mixedTopicEntities=view.entities?'1':'0';
  for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(id===view.topic));
@@ -91,7 +93,7 @@ function syncView(){
 function sync(){
  pending=false;
  const view=syncView();
- reconcile(grid,nodes,view.inline,doc.activeElement);
+ reconcile(grid,nodes,view.inline&&html.dataset.homeTopicRows!=='1',doc.activeElement);
 }
 function schedule(){if(pending)return;pending=true;root.requestAnimationFrame(sync);}
 const observer=new root.MutationObserver(schedule);
@@ -99,6 +101,7 @@ observer.observe(grid,{childList:true});
 observer.observe(html,{attributes:true,attributeFilter:['data-unified-ready','data-unified-mode','data-unified-query']});
 function refresh(){syncView();schedule();}
 root.addEventListener('beagu:unified-state',refresh);
+root.addEventListener('beagu:home-topic-mode',refresh);
 root.addEventListener('pageshow',refresh);
 input.addEventListener('input',refresh);
 grid.addEventListener('focusout',schedule);

@@ -26,7 +26,7 @@ const widths=[320,375,390,430,768,769,1023,1024,1279,1280,1440,1535,1536,1656,19
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const mainHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
  .replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
-const columns=w=>w<=768?1:w<1024?null:w<1280?4:w<1536?5:6;
+const columns=w=>w<=768?1:w<1024?null:4;
 const gridSelector='#beaguUnifiedCards';
 const editorial=gridSelector+' > [data-editorial-id]';
 const currentOrder=page=>page.locator(gridSelector).evaluate(el=>[...el.children].filter(x=>['school','region'].includes(x.dataset.unifiedSource)).map(x=>x.dataset.fixtureIdentity));
@@ -141,7 +141,7 @@ async function run(){
     assert.ok(dims.visible,'visible grid at '+width);
     if(columns(width)!==null)assert.equal(dims.cols,columns(width),'home columns at '+width);
     else assert.ok(dims.cols>=2&&dims.cols<=4,'narrow desktop remains adaptive at '+width);
-    assert.ok(dims.cols<=6,'never seven columns at '+width);
+    assert.ok(dims.cols<=4,'never five or more columns at '+width);
     assert.ok(dims.overflow<=2&&dims.gridOverflow<=2,'horizontal overflow at '+width+': '+JSON.stringify(dims));
     assert.deepEqual(await currentOrder(page),order,'resizing must preserve card order');
    }

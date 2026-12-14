@@ -8,11 +8,11 @@ const fullProvinceNames={서울:'서울특별시',부산:'부산광역시',대�
 function exactRegion(q){const s=normalize(q);return ['전국','전국평균','대한민국','대한민국평균',...PROVINCES.flatMap(p=>[p,p+'전체',p+'교육청',fullProvinceNames[p],fullProvinceNames[p]+'교육청'])].map(normalize).includes(s);}
 function policy(mode,q){const query=!!String(q||'').trim();return {query,schoolFeed:!query&&mode!=='region',region:mode!=='school',schoolSearch:query&&mode!=='region'&&!(mode==='all'&&exactRegion(q))};}
 function lane(grid,source){
- const owned=()=>Array.from(grid.children).filter(c=>c.dataset.unifiedSource===source);
+ const owned=()=>Array.from(grid.querySelectorAll('[data-unified-source]')).filter(c=>c.dataset.unifiedSource===source);
  const priority=(c)=>Number(c.dataset.unifiedPosition);
  const offset=source==='region'?1:0;
  return Object.freeze({
-  append(card){if(!card||!card.dataset||grid.contains(card))return;card.dataset.unifiedSource=source;card.dataset.unifiedPosition=String(owned().length*2+offset);const before=Array.from(grid.children).find(c=>priority(c)>priority(card));grid.insertBefore(card,before||null);},
+  append(card,target=grid){if(!card||!card.dataset||grid.contains(card)||target!==grid&&!grid.contains(target))return;card.dataset.unifiedSource=source;card.dataset.unifiedPosition=String(owned().length*2+offset);if(target!==grid){target.append(card);return;}const before=Array.from(grid.children).find(c=>priority(c)>priority(card));grid.insertBefore(card,before||null);},
   replaceChildren(){for(const c of owned())c.remove();},
   contains(n){return owned().some(c=>c===n||c.contains(n));},
   querySelectorAll(s){return owned().flatMap(c=>[...(c.matches(s)?[c]:[]),...c.querySelectorAll(s)]);}

@@ -5798,13 +5798,13 @@
       "order": 259,
       "version": "v2.00.17",
       "name": "피드로 만나는 코트",
-      "scope": "피드로 만나는 코트 · 첫 화면의 학교·지역 혼합 홈 피드와 고정 검색·필터 · 공통 카드와 리포트 동작 정리 · 이 기기에서 최근 본 학교·지역 다시 보기",
+      "scope": "피드로 만나는 코트 · 데스크톱 고정 검색창 바로 아래 주제별 가로 홈피드 · 화면당 최대 4열과 가로·세로 점진적 탐색 · 공통 카드·학교와 지역 검색·최근 본 기록 유지",
       "scope_type": "integrated-home-feed",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "release/central-home-feed-v20017",
-      "baseline_sha": "2c7fa9104fd6a85c45db3c7d5555a89a87093a3a",
+      "baseline_sha": "7f16abf45bbfed06275f229aa79e28bc486fdc62",
       "dependencies": [
-        "v2.00.16"
+        "v2.00.15"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",

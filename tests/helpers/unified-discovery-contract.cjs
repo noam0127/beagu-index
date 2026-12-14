@@ -25,6 +25,27 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // Undo only the exact desktop topic assets/cache revisions before checking
+ // all existing integrated HTML and permission-preservation contracts.
+ if(h.includes('beagu-home-topic-rows-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-home-topic-rows-v1.css?v=20261214-topic-rows-r1">','<script defer src="js/beagu-home-topic-rows-v1.js?v=20261214-topic-rows-r1"></script>']){
+   assert.equal(h.split('\n'+tag).length,2,'one exact desktop topic asset');
+   h=h.replace('\n'+tag,'');
+  }
+  assert.ok(!h.includes('beagu-home-topic-rows-v1'),'no unreviewed desktop topic asset');
+  for(const [asset,prior] of [
+   ['styles/unified-discovery-v1.css','20261214-home-grid-r2'],
+   ['styles/beagu-quiet-home-v1.css','20261214-feed-first-r3'],
+   ['js/unified-discovery-v1.js','20261214-home-integration-r1'],
+   ['js/beagu-mixed-home-feed-v1.js','20261213-r2'],
+   ['js/personal-discovery-ui-v1.js','20261211-dev0731-r1'],
+   ['js/region-personal-feed-v1.js','20261214-home-integration-r1']
+  ]){
+   const key=asset+'?v=20261214-topic-rows-r1"';
+   assert.equal(h.split(key).length,2,'exact desktop topic revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  // Mixed home feed: undo only the exact two reviewed presentation references.
  // Missing, duplicated or changed asset keys must still fail the preservation contract.
  if(h.includes('beagu-mixed-home-feed-v1')){

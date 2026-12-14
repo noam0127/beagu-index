@@ -271,20 +271,10 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-mbt
 body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-context{order:999!important}
 
 /* Home-only desktop density: preserve mobile, content, source order and access.
-   A wider screen must never create a seventh column. */
+   A wider screen must never create a fifth column. */
 @media (min-width:1024px) {
  body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
    grid-template-columns:repeat(4,minmax(0,1fr))!important;
    gap:12px!important;
- }
-}
-@media (min-width:1280px) {
- body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
-   grid-template-columns:repeat(5,minmax(0,1fr))!important;
- }
-}
-@media (min-width:1536px) {
- body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards {
-   grid-template-columns:repeat(6,minmax(0,1fr))!important;
  }
 }

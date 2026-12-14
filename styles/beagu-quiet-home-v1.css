@@ -8,7 +8,7 @@
 @media(min-width:769px){
  /* Leave focused cards clear of both sticky rows, including reverse tabbing. */
  html[data-home-feed-first="1"]{
-  --home-filter-height:60px;
+  --home-filter-height:52px;
   scroll-padding-top:calc(var(--beagu-home-topbar-height,60px) + var(--home-filter-height) + 8px);
  }
  /* Compact fallback even before script initialization or without JS. */
@@ -58,7 +58,7 @@
   position:sticky;top:var(--beagu-home-topbar-height,60px);z-index:20;
   /* Keep the sticky backing full width but group the rotary controls. */
   box-sizing:border-box;width:100%!important;max-width:100%;margin:0 0 4px!important;
-  min-height:var(--home-filter-height);padding:8px max(0px,calc((100% - 480px)/2))!important;
+  min-height:var(--home-filter-height);padding:4px max(0px,calc((100% - 480px)/2))!important;
   gap:8px;background:#f4f6fa;justify-content:center!important;
  }
  html[data-home-feed-first="1"] #beaguUnifiedToolbar button[aria-pressed=true]{
@@ -76,7 +76,7 @@
  html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row button:focus-visible{
   outline:2px solid #fff;outline-offset:-5px;
  }
- html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .unified-discovery-head{margin:4px 0 12px!important}
+ html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .unified-discovery-head{margin:4px 0 8px!important}
  html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home #beaguRecentViews[data-mode=home]{margin:4px 0 8px!important;padding:8px 10px}
  html[data-home-feed-first="1"] #beaguRecentViews[data-mode=home] .recent-row{flex-basis:clamp(168px,22vw,280px)}
  html[data-home-feed-first="1"] #beaguRecentViews[data-mode=home] .recent-link{padding:8px 12px}
