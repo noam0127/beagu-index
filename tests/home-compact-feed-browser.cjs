@@ -93,8 +93,13 @@ async function checkSurface(page){
   assert.equal(metric.aria,metricLabels[metric.key]+' '+full+' · 설명 보기','complete value and precision remain in the accessible label');assert.ok(metric.explanation.includes(full),'the explanation retains the complete value and unit');
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no page overflow');
- const longName=await page.locator('[data-feed-kind="school"] .beagu-feed-name').first().evaluate(name=>{const original=name.textContent;name.textContent='예시아주긴학교이름이이어지는학교이름초등학교';const range=document.createRange();range.selectNodeContents(name);const style=getComputedStyle(name),r=name.getBoundingClientRect(),result={nowrap:style.whiteSpace,height:r.height,contentHeight:range.getBoundingClientRect().height,line:parseFloat(style.lineHeight),padding:parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),ellipsis:name.scrollWidth>name.clientWidth,inside:r.right<=name.closest('article').getBoundingClientRect().right};name.textContent=original;return result;});
- assert.equal(longName.nowrap,'nowrap');assert.ok(longName.contentHeight<=longName.line+1&&longName.ellipsis&&longName.inside,'long school names stay one line with ellipsis: '+JSON.stringify(longName));
+ const longName=await page.locator('[data-feed-kind="school"] .beagu-feed-name').first().evaluate(name=>{
+  const original=name.textContent;
+  // Force actual overflow even when CI uses narrow fallback Korean glyphs.
+  name.textContent='예시'+('아주긴학교이름이계속이어지는').repeat(24)+'초등학교';
+  try{const range=document.createRange();range.selectNodeContents(name);const style=getComputedStyle(name),r=name.getBoundingClientRect(),content=range.getBoundingClientRect();return {nowrap:style.whiteSpace,textOverflow:style.textOverflow,overflowX:style.overflowX,height:r.height,contentHeight:content.height,textWidth:content.width,availableWidth:name.clientWidth,fontFamily:style.fontFamily,line:parseFloat(style.lineHeight),padding:parseFloat(style.paddingTop)+parseFloat(style.paddingBottom),ellipsis:name.scrollWidth>name.clientWidth,inside:r.right<=name.closest('article').getBoundingClientRect().right};}finally{name.textContent=original;}
+ });
+ assert.equal(longName.nowrap,'nowrap');assert.equal(longName.textOverflow,'ellipsis');assert.equal(longName.overflowX,'hidden');assert.ok(longName.contentHeight<=longName.line+1&&longName.ellipsis&&longName.inside,'long school names stay one line with ellipsis: '+JSON.stringify(longName));
 }
 async function run(){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
