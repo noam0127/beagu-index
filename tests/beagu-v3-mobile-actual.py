@@ -472,5 +472,78 @@ with sync_playwright() as w:
             assert not errors,errors
             p.close()
         print('PASS reviewed 2.0 discovery controller + directory core + exact discovery CSS + 3.0 entry and ambiguous school handoff 390/1280px (synthetic public directory; other production scripts blocked)')
+
+        # Real public search and school feed renderers; other APIs remain blocked.
+        renderers={
+            '/js/master-percentiles-v1.2.js':'c45a64276b1fd884bfae4c4641f3dc32e3d6c270',
+            '/js/school-search-card-v1.js':'082fade500e444a7759d0bd702c5bf1762cf94b5',
+            '/js/public-school-basics-2026-v1.js':'8b649a8b0a6dc81ac194f2885a60a1aa1ed27efd',
+            '/js/beagu-home-school-search-v1.js':'5722b0e5fab736fadfb00096ba6eeed15b2de782',
+            '/js/personal-discovery-ui-v1.js':'a69a072ec86d314b52f797eac3842608ab758888',
+        }
+        for path,sha in renderers.items():
+            body=(approved/path.lstrip('/')).read_bytes()
+            assert hashlib.sha1(('blob '+str(len(body))).encode()+bytes([0])+body).hexdigest()==sha
+            bodies[path]=body
+        # Parser requires 6,277 valid rows; all synthetic, filler IDs never in directory.
+        basics={'version':'schoolinfo-2026-certified-v1','source_year':2026,'rows':[
+            ['S000001',111,10,2,1],['S000002',222,20,4,2],['S000003',333,30,6,3]
+        ]+[[f'T{i:06d}',0,1,0,0] for i in range(6274)]}
+        public_pct={'data_version':'public-lv0-20261120-all-regions-verified-percentiles-v1.4',
+            'publication_status':'LV0_EXISTING_PUBLIC_SCOPE','rows':[
+                {'school_id':r[0],'percentiles':[None,None,None],
+                 'statuses':['NO_PUBLISHED_VALUE']*3} for r in fixture['rows']]}
+        for width in (390,1280):
+            p=browser.new_page(viewport={'width':width,'height':844},service_workers='block')
+            errors=[];served=set();protected_attempts=[]
+            p.on('pageerror',lambda error:errors.append(str(error)))
+            p.add_init_script("""window.BeaguHonorUI=Object.freeze({
+                readPublicHistory:async()=>({schoolIdsByYear:{'2023':[],'2024':[],'2025':[]}}),
+                historicalCard:()=>{}
+            });""")
+            def public_render_route(route):
+                u=urlsplit(route.request.url)
+                if u.scheme=='https' and u.netloc==urlsplit(HOST).netloc and route.request.method=='GET':
+                    data={'/data/public-school-basics-2026-v1.json':basics,
+                          '/data/public-lv0-percentiles-v1.2.json':public_pct}.get(u.path)
+                    if data is not None:
+                        served.add(u.path)
+                        route.fulfill(status=200,body=json.dumps(data),content_type='application/json');return
+                if '/functions/v1/' in u.path or u.path=='/search-lv1.html':
+                    protected_attempts.append(u.path)
+                reviewed_route(route)
+            p.route('**/*',public_render_route)
+            p.goto(HOST+'/index.html')
+            expect(p.locator('html')).to_have_attribute('data-unified-ready','1')
+            lane=p.locator('#beaguUnifiedCards')
+            feed=lane.locator('[data-unified-source=school][data-feed-card=school]')
+            expect(feed).to_have_count(3)
+            expect(feed.locator('[data-fact-key=student_count]').first).to_contain_text('명')
+            assert feed.evaluate_all("cards=>cards.every(c=>c.dataset.accessLevel==='0'&&c.querySelector('.beagu-mbti-text')?.textContent.includes('Lv.2'))")
+            assert set(renderers).issubset(served),served
+            search=p.locator('#homeSchoolSearch')
+            search.fill('시험가')
+            search.press('Escape')
+            p.locator('.beagu-home-school-search button[type=submit]').click()
+            results=lane.locator('[data-unified-source=search].school-card')
+            expect(results).to_have_count(2)
+            expect(feed).to_have_count(0)
+            for school_id,students in [('S000001','111명'),('S000002','222명')]:
+                card=lane.locator('[data-unified-source=search].school-card[data-school-id="'+school_id+'"]')
+                expect(card).to_have_count(1)
+                expect(card).to_have_attribute('data-access-level','0')
+                expect(card.locator('[data-fact-key=student_count]')).to_contain_text(students)
+                expect(card.locator('.school-name-link')).to_have_attribute('href','school-report.html?school_id='+school_id)
+            search.fill('')
+            expect(results).to_have_count(0)
+            expect(feed).to_have_count(3)
+            assert len(set(feed.evaluate_all('cards=>cards.map(c=>c.dataset.schoolId)')))==3
+            assert not protected_attempts,protected_attempts
+            assert not errors,errors
+            p.locator('#beaguV3Entry a').click()
+            expect(p.locator('#chatTitle')).to_be_visible()
+            assert not urlsplit(p.url).query and p.evaluate('document.referrer')==''
+            p.close()
+        print('PASS actual Lv.0 2.0 search-card + school-feed renderers, public basics, clear/restore and 3.0 entry 390/1280px (synthetic data, honor adapter, protected API blocked)')
     browser.close()
 print('PASS actual-module 390/320/1024px, research, search, consent, stale directory; emulation only')
