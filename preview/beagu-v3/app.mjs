@@ -134,21 +134,60 @@ function appendHandoff(node,intent,snapshot){
 function appendSchool(node,row){
  const a=el("a",row.name);a.href=schoolLink(row.id);a.append(el("small",[row.region,row.district].filter(Boolean).join(" · ")));node.append(a)
 }
-function appendCompare(node,intent,rows){
- const groups=intent.names.map(name=>exactSchoolCandidates(rows,name));
- if(groups.some(g=>g.length!==1)){
-   node.replaceChildren(el("p","학교명이 없거나 같은 이름의 학교가 여러 곳 있어요. 임의로 선택하지 않을게요. 같은 이름이면 시도를 붙여 질문해 보세요. 예: 강원 유천초와 강릉초 비교해줘"));
-   groups.forEach((g,i)=>{node.append(el("small",intent.names[i]+": "+g.length+"개 일치"));g.slice(0,12).forEach(row=>appendSchool(node,row))});
-   node.append(routeLink("compare"));return;
- }
- const pair=groups.map(g=>g[0]);
- if(pair[0].id===pair[1].id){node.replaceChildren(el("p","같은 학교가 선택됐어요. 다른 학교명을 함께 입력해 주세요."));node.append(routeLink("compare"));return}
+function renderComparison(node,intent,pair){
  node.replaceChildren(el("p",pair.map(r=>r.name+" ("+r.region+" "+r.district+")").join(" · ")));
+ pair.forEach(row=>appendSchool(node,row));
  node.append(el("p",intent.year?intent.year+"년 비교표를 열 수 있어요.":"비교할 연도를 선택해 주세요."));
  for(const year of intent.year?[intent.year]:[2026,2025,2024,2023]){
    const a=el("a",year+"년 학교 비교 열기");a.href=comparisonLink(pair.map(r=>r.id),year);node.append(a)
  }
  node.append(el("small","기존 비교 화면에서 자료 보유 여부와 현재 인증 권한을 확인합니다. 이 대화에서는 조사 수치를 읽거나 계산하지 않아요."));
+}
+function appendCompare(node,intent,snapshot){
+ const groups=intent.names.map(name=>exactSchoolCandidates(snapshot.rows,name));
+ if(groups.some(g=>!g.length||g.length>12)){
+   node.replaceChildren(el("p","학교를 확인하지 못했거나 후보가 너무 많아요. 임의로 선택하지 않을게요. 시도를 붙여 질문하거나 기존 비교 화면을 이용하세요."));
+   groups.forEach((g,i)=>{node.append(el("small",intent.names[i]+": "+g.length+"개 일치"));g.slice(0,12).forEach(row=>appendSchool(node,row))});
+   node.append(routeLink("compare"));return;
+ }
+ if(groups.every(g=>g.length===1)){
+   const pair=groups.map(g=>g[0]);
+   if(pair[0].id===pair[1].id){node.replaceChildren(el("p","같은 학교가 선택됐어요. 다른 학교명을 함께 입력해 주세요."));node.append(routeLink("compare"));return}
+   renderComparison(node,intent,pair);return;
+ }
+ node.replaceChildren(el("p","같은 이름의 학교가 있어요. 비교할 학교를 직접 선택해 주세요."));
+ const selected=groups.map(g=>g.length===1?g[0]:null);
+ const controls=el("div"),status=el("small");status.setAttribute("role","status");
+ const confirm=el("button","선택한 학교 비교");confirm.type="button";
+ function refresh(){
+   confirm.disabled=!selected.every(Boolean)||selected[0].id===selected[1].id;
+   status.textContent=selected.every(Boolean)&&selected[0].id===selected[1].id?"서로 다른 학교를 선택해 주세요.":"";
+ }
+ groups.forEach((group,i)=>{
+   const choices=el("div",undefined,"intelligence-school-choices");
+   choices.setAttribute("role","group");choices.setAttribute("aria-label",(i+1)+"번째 비교 학교");
+   choices.append(el("small",(i+1)+"번째 학교"));
+   const buttons=group.map(row=>{
+     const b=el("button",[row.name,row.region,row.district].filter(Boolean).join(" · "));
+     b.type="button";b.setAttribute("aria-pressed",String(selected[i]?.id===row.id));b.dataset.compareChoice=String(i);
+     b.addEventListener("click",()=>{
+       selected[i]=row;
+       buttons.forEach((button,j)=>button.setAttribute("aria-pressed",String(group[j].id===row.id)));
+       refresh();
+     });
+     choices.append(b);return b;
+   });
+   controls.append(choices);
+ });
+ confirm.addEventListener("click",()=>{
+   if(!selected.every(Boolean)||selected[0].id===selected[1].id)return;
+   try{assertDirectoryFreshness(snapshot.generatedAt)}catch{
+     node.replaceChildren(el("p","공개 명부가 오래되어 선택한 학교를 전달하지 않아요. 다시 검색해 주세요."),routeLink("compare"));return;
+   }
+   controls.replaceChildren();
+   renderComparison(controls,intent,selected);
+ });
+ refresh();controls.append(status,confirm);node.append(controls);
 }
 function researchMenu(node){
  node.append(el("p","연도별 조사 결과와 잠정적인 학교 단위 비교를 구분해서 살펴보세요. 4개년 동등성이 확정되었다는 뜻은 아니에요."));
@@ -190,7 +229,7 @@ async function ask(raw){
   try{
     const snapshot=await directory(ticket);
     if(!chatScope.isCurrent(ticket))return;
-    if(intent.kind==="compareSchools")appendCompare(node,intent,snapshot.rows);
+    if(intent.kind==="compareSchools")appendCompare(node,intent,snapshot);
     else{
       const found=lookupSchools(snapshot.rows,intent.query,intent.field);
       node.replaceChildren(el("p",found.total?"공개 명부에서 "+found.total+"개 학교를 찾았어요. 최대 12개를 표시해요.":"일치하는 학교를 찾지 못했어요. 검색어를 바꿔 보세요."));
