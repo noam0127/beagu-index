@@ -172,7 +172,7 @@ function priorGameLayout(html, file, version) {
  if(html.includes('data-beagu-theme="light"'))html=reverseExact(html,[
   [' data-beagu-theme="light" data-beagu-theme-preference="light"',''],
   ['<meta name="color-scheme" content="only light">',''],
-  ['styles/beagu-wordmark-v11509.css?v=20261215-season-r1"','styles/beagu-wordmark-v11509.css?v=11509"']
+  ['styles/beagu-wordmark-v11509.css?v=20261216-together-r5"','styles/beagu-wordmark-v11509.css?v=11509"']
  ]);
  html = require('./pocket-court-contract.cjs').restoreRecentMenuRevision(html);
  const root = path.resolve(__dirname, '../..');

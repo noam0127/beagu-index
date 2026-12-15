@@ -14,7 +14,7 @@ const css=['styles/school-search-card-v1.css','styles/school-view-counts-v1.css'
    const school={school_id:'1234567',school_name:'아주긴이름의검증초등학교',sido_standard:'부산',support_office:'동래교육지원청',student_count:624,male_teacher_ratio:21.5,junior_teacher_ratio:12.3,housing_price_won:987654321};
    const host=document.getElementById('results'),api=window.BeaguSchoolSearchCard;
    for(let i=0;i<3;i++){
-    const id=String(1234567+i),p=api.percentiles({publicValues:[15,null,40],value2026:i===0?42.8:i===1?0:100});
+    const id=String(1234567+i),p=api.percentiles({viewerTier:tier,publicValues:[15,null,40],value2026:i===0?42.8:i===1?0:100});
     const {card,open,detail}=api.createCard({...school,school_id:id},{level:tier,percentile:p});
     api.updateRecordedYears(card,['2023','2024']);host.append(card);
     if(detail){open.addEventListener('click',()=>{detail.hidden=!detail.hidden;if(!detail.hidden)detail.textContent='격리 환경 상세 기록';open.setAttribute('aria-expanded',String(!detail.hidden))});}
@@ -24,12 +24,13 @@ const css=['styles/school-search-card-v1.css','styles/school-view-counts-v1.css'
    await window.BeaguSchoolViewCounts.refreshCards(host);
   },tier);
   const card=page.locator('.school-glory-card').first();
-  assert.equal(await card.locator('.glory-score').textContent(),'42.8%');
-  assert.equal(await card.locator('[role="progressbar"]').getAttribute('aria-valuenow'),'42.8');
-  assert.ok(Math.abs(await card.locator('.glory-track').evaluate(n=>n.firstElementChild.getBoundingClientRect().width/n.getBoundingClientRect().width)-.428)<.02);
-  assert.equal(await page.locator('.glory-score').nth(1).textContent(),'0.0%');
-  assert.equal(await page.locator('.glory-score').nth(2).textContent(),'100.0%');
-  assert.equal(await card.locator('.glory-record-years').textContent(),'조사기록 2023 · 2024 · 2025 · 2026');
+  const score=tier?'.glory-year-row[data-year="2026"] .glory-year-value':'.glory-score';
+  assert.deepEqual(await page.locator(score).allTextContents(),tier?['42.8%','0.0%','100.0%']:['40.0%','40.0%','40.0%']);
+  const expected=tier===2?42.8:tier===1?32.6:40;
+  const track=card.locator('[role="progressbar"]').first();
+  assert.equal(Number(await track.getAttribute('aria-valuenow')),expected);
+  assert.ok(Math.abs(await track.evaluate(n=>n.firstElementChild.getBoundingClientRect().width/n.getBoundingClientRect().width)-expected/100)<.02);
+  assert.equal(await card.locator('.beagu-record-text').textContent(),'조사기록 2023 · 2024 · 2025 · 2026'+(tier?'':' · Lv.1 잠금'));
   assert.equal(await card.locator('.school-view-number').textContent(),'3,218');
   assert.equal(await card.locator('.glory-points-value').textContent(),'128,450 P');
   assert.equal(await card.locator('.court-school-experience').getAttribute('href'),(tier?'teacher-run.html':'teacher-volleyball.html')+'?school_id=1234567');
@@ -60,7 +61,7 @@ const css=['styles/school-search-card-v1.css','styles/school-view-counts-v1.css'
   api.updateRecordedYears(card,['2023']);document.body.append(card);
   return {score:card.querySelector('.glory-score').textContent,years:card.querySelector('.glory-record-years').textContent,track:!!card.querySelector('.glory-track'),fact:card.querySelector('.glory-fact-value').textContent};
  });
- assert.deepEqual(failClosed,{score:'🔒 Lv.1+ 승인 시',years:'조사기록 2023',track:false,fact:'Lv.1+'});
+ assert.deepEqual(failClosed,{score:'42.0%',years:'조사기록 2023 · 2026 · Lv.1 잠금',track:true,fact:'Lv.1+'});
  await page.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

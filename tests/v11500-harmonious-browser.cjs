@@ -420,9 +420,9 @@ const server=http.createServer((req,res)=>{
      assert.ok(geometry.header.height>=44&&geometry.header.height<=(unifiedLauncher&&width>768?84:66),file+' compact header '+JSON.stringify(geometry));
      assert.ok(Math.abs(geometry.brand.center-geometry.toggle.center)<=2,file+' brand/menu on one row');
      assert.ok(geometry.toggle.width>=44&&geometry.toggle.height>=44,file+' 44px menu tap target');
-     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.brand.right<=geometry.toggle.left,file+' controls within viewport');
+     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.toggle.right<=geometry.brand.left,file+' controls within viewport');
      assert.equal(geometry.icon,'""',file+' menu icon');
-     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.brand.right<=geometry.toggle.left&&geometry.toggle.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
+     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.toggle.right<=geometry.brand.left&&geometry.brand.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
      // Actual interaction on every page with the shared navigation.
      // The header may be under the automatic challenge-entry modal: close that first.
      const overlay=page.locator('#beaguParticipationOverlay');
