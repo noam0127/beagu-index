@@ -69,7 +69,7 @@
     // A Lv.1 session upgraded through verified referrals may retain its earned card.
     let upgradedFromLv1=false;
     try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');upgradedFromLv1=saved?.token===activeToken&&saved.level===1;}catch(_){}
-    const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);
+    const loginCard=(verifiedLoginLevel===1&&!upgraded)||(verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1));
     identityPanel.hidden=loginCard;
     const loginPanel=get('challengeLoginCodePanel');if(loginPanel)loginPanel.hidden=!loginCard;
     const benefits=get('togetherBenefitsTitle'),list=get('togetherBenefitsList');

@@ -11,13 +11,44 @@
   let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false, earnedVerified=false;
   const verifiedTier=()=>Number(byId("challengeAccessPanel")?.getAttribute("data-challenge-verified-level")||0);
   const requiresPersonal=()=>verifiedTier()===2;
+  // A private Lv.1 code is read from the verified server session only.
+  // It is held in page memory, never written into browser storage.
+  let lv1MemberCode='',lv1MemberStatus='idle',lv1MemberSerial=0,lv1ClaimRetried=false;
+  function clearLv1MemberCode(){lv1MemberSerial++;lv1MemberCode='';lv1MemberStatus='idle';lv1ClaimRetried=false;}
+  async function refreshLv1MemberCode(){
+    if(!accessGranted||verifiedTier()!==1||!activeSession||activeSession!==currentSession()||document.hidden)return;
+    if(lv1MemberStatus==='loading'||lv1MemberStatus==='ready'||lv1MemberStatus==='unavailable')return;
+    const serial=++lv1MemberSerial,token=activeSession;
+    lv1MemberStatus='loading';paintLoginCode();
+    const valid=()=>serial===lv1MemberSerial&&accessGranted&&!document.hidden&&verifiedTier()===1&&activeSession===token&&currentSession()===token;
+    try{
+      // Existing referral device secret is a cryptographic proof, not a UUID
+      // alone. Do not generate or change it here.
+      let proof={};try{const secret=localStorage.getItem('beagu-referral-device-secret-v1'),visitor=window.beaguVisitor;if(/^[a-f0-9]{64}$/.test(secret||'')&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(visitor||''))proof={visitor,deviceSecret:secret};}catch(_){}
+      const response=await deadline(fetch(SUPABASE_URL+'/functions/v1/beagu-level-api',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':token},body:JSON.stringify({action:'lv1_personal_member_code',...proof})}),10000,'MEMBER_CODE_TIMEOUT');
+      if(!valid())return;
+      if(!response.ok)throw Error('MEMBER_CODE_UNAVAILABLE');
+      const result=await response.json();
+      if(!valid())return;
+      if(result.available===true&&typeof result.code==='string'&&/^[A-Za-z0-9-]{8,120}$/.test(result.code)){lv1MemberCode=result.code;lv1MemberStatus='ready';}
+      else{lv1MemberCode='';lv1MemberStatus='unavailable';}
+    }catch(_){if(valid()){lv1MemberCode='';lv1MemberStatus='error';}}
+    if(valid()){paintLoginCode();syncMemberCard();if(lv1MemberStatus==='unavailable'&&lv1ClaimRetried==='pending'){lv1ClaimRetried=true;lv1MemberStatus='idle';void refreshLv1MemberCode();}}
+  }
   function loggedCode(){const p=byId('challengeAccessPanel');
+    if(accessGranted&&activeSession&&currentSession()===activeSession&&verifiedTier()===1&&!document.hidden)return lv1MemberCode;
     if(!accessGranted||!activeSession||currentSession()!==activeSession||p?.getAttribute('data-challenge-verified-level')!=='2'||p.dataset.accountLevel==='3'||p.dataset.provisional==='true')return '';
     try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');return saved?.token===activeSession&&saved.level===2&&typeof saved.code==='string'&&/^[A-Za-z0-9-]{8,120}$/.test(saved.code)?saved.code:'';}catch(_){return '';}
   }
   function paintLoginCode(){const target=byId('challengeLoginCode');if(!target)return;
     const code=loggedCode();target.textContent=code;
-    const unavailable=byId('challengeLoginCodeUnavailable');if(unavailable)unavailable.hidden=!!code;
+    const unavailable=byId('challengeLoginCodeUnavailable'),panel=byId('challengeLoginCodePanel'),tier=verifiedTier();
+    panel?.classList.toggle('is-lv2',tier===2);
+    byId('challengeLoginCodeTitle').textContent=tier===1?'나의 Lv.1 참여코드':'나의 Lv.2 참여코드';
+    const label=panel?.querySelector('.challenge-identity-tag');if(label)label.textContent='✓ Lv.'+(tier===1?1:2)+' 인증 완료';
+    if(unavailable){unavailable.hidden=!!code;unavailable.textContent=tier===1
+      ?lv1MemberStatus==='loading'?'개인 참여코드를 확인하고 있습니다.':lv1MemberStatus==='error'?'개인 참여코드 확인에 실패했습니다. 새로고침하여 다시 시도해 주세요.':'현재 인증 또는 기존 기기의 인증정보에서 개인 참여코드를 확인할 수 없습니다. 공통 참여코드는 표시하지 않습니다. 기존 개인 참여코드가 있다면 해당 코드로 인증해 주세요.'
+      :'이전에 입력한 코드는 확인할 수 없습니다. 필요할 때 로그아웃 후 참여코드로 인증하면 표시됩니다.';}
   }
   const currentSession=()=>{try{return localStorage.getItem(levelSessionKey)||"";}catch(_){return "";}};
   function renderMilestone(n){
@@ -30,7 +61,7 @@
     byId("certificate")?.classList.toggle("has-milestone",medals.some(m=>m.kind==="special"));
   }
   function invalidateImage(){certificateRevision++;capture.disabled=true;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;imageBlob=null;}
-  function resetIdentity(){participant=null;personalCode=null;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();syncMemberCard();}
+  function resetIdentity(){clearLv1MemberCode();participant=null;personalCode=null;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();syncMemberCard();}
   const deadline = (promise, ms, message) => {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => {
@@ -191,7 +222,7 @@
   }
   function syncMemberCard(){
     if(!saveMember||!copyLogin)return;
-    const card=member(),code=card?.code||'';
+    paintLoginCode();const card=member(),code=card?.code||'';
     if(card?.login)identityCode.textContent='';
     else identityCode.textContent = code;
     copyIdentityCode.disabled=!code||card.login;
@@ -293,6 +324,10 @@
     }
     void prepare();
   });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearLv1MemberCode();paintLoginCode();syncMemberCard();}
+    else void refreshLv1MemberCode();
+  });
   // 뒤로가기로 복원되는 페이지에서는 이미지 URL을 유지합니다.
   window.addEventListener('pagehide', event => {
     if (!event.persisted && imageUrl) URL.revokeObjectURL(imageUrl);
@@ -309,10 +344,16 @@
       void prepare();
     }
   }
-  window.addEventListener('beagu:challenge-verified-level-changed',()=>{paintLoginCode();if(byId('challengeAccessPanel')?.dataset?.accountLevel==='3'&&personalCode){identityCode.textContent=personalCode.slice(0,2)+'*'.repeat(personalCode.length-2);copyIdentityCode.disabled=true;}refreshBoundIdentity();});
+  window.addEventListener('beagu:challenge-verified-level-changed',()=>{clearLv1MemberCode();paintLoginCode();void refreshLv1MemberCode();if(byId('challengeAccessPanel')?.dataset?.accountLevel==='3'&&personalCode){identityCode.textContent=personalCode.slice(0,2)+'*'.repeat(personalCode.length-2);copyIdentityCode.disabled=true;}refreshBoundIdentity();});
   window.addEventListener('beagu:referral-status-changed', event => {
     if(!accessGranted||currentSession()!==activeSession)return;
     if(typeof event.detail?.verified==='boolean')earnedVerified=event.detail.verified&&event.detail.level===2;
+    // Successful referral setup may have just registered the existing device
+    // proof. Recheck at most once; neither a failed nor unverified event can authorize.
+    if(verifiedTier()===1&&event.detail?.verified===true&&!lv1ClaimRetried){
+      if(lv1MemberStatus==='loading')lv1ClaimRetried='pending';
+      else if(lv1MemberStatus==='unavailable'){lv1ClaimRetried=true;lv1MemberStatus='idle';void refreshLv1MemberCode();}
+    }
     if(event.detail?.verified===true)referralVerified=event.detail.bound===true&&boundIdentity;
     else if(event.detail?.verified===false)referralVerified=false;
     invalidateImage();
@@ -324,7 +365,7 @@
     if(!token)return;
     if(token!==activeSession){epoch++;busy=false;certificateRefreshPending=false;activeSession=token;resetIdentity();}
     else if(accessGranted&&participant!==null&&((requiresPersonal()&&!boundIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'))){refreshBoundIdentity();return;}
-    accessGranted=true;paintLoginCode();
+    accessGranted=true;paintLoginCode();void refreshLv1MemberCode();
     if(busy){certificateRefreshPending=true;return;}
     const grantEpoch=epoch;
     // Let verified access UI settle before requesting optional certificate data.

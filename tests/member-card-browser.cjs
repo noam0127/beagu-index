@@ -13,10 +13,10 @@ module.exports=async function checkMemberCard(browser){
   let leaks=0,errors=0;
   page.setDefaultTimeout(10000);
   page.on('pageerror',()=>errors++);
-  page.on('console',m=>{if(/K7M9Q2X4T8|MEMBERTEST|data:image/.test(m.text()))leaks++;});
+  page.on('console',m=>{if(/K7M9Q2X4T8|MEMBERTEST|PERSONAL1TEST|data:image/.test(m.text()))leaks++;});
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url()),file=url.pathname.slice(1);
-   if(/K7M9Q2X4T8|MEMBERTEST|data:image/.test(req.url()+(req.postData()||'')))leaks++;
+   if(/K7M9Q2X4T8|MEMBERTEST|PERSONAL1TEST|data:image/.test(req.url()+(req.postData()||'')))leaks++;
    if(url.origin===origin&&file==='challenge.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
    if(url.origin===origin&&/^styles\/[\w.-]+\.css$/.test(file)&&fs.existsSync(file))return route.fulfill({contentType:'text/css',body:read(file)});
    return route.abort();
@@ -28,15 +28,16 @@ module.exports=async function checkMemberCard(browser){
     window.SUPABASE_URL=location.origin;
     window.beaguVisitor='11111111-1111-4111-8111-111111111111';
     window.calls=0;window.publicSafe=true;
-    window.fetch=async url=>{
+    window.fetch=async (url,init={})=>{
      calls++;
      const bound=window.tier===2;
+     if(init.body&&JSON.parse(init.body).action==='lv1_personal_member_code')return Response.json(window.personalLv1?{available:true,code:'PERSONAL1TEST'}:{available:false});
      return Response.json(url.includes('identity')?
       {participantNo:777,identityCode:'K7M9Q2X4T8',visitorId:beaguVisitor,lv2Access:bound}:
       {link:'https://baeguindex.com/survey.html?ref='+'a'.repeat(64),shortLink:'https://baeguindex.com/r/#Sample12',validReferrals:window.earned?1:0,level:window.earned?2:1,provisional:window.earned});
     };
     window.html2canvas=async root=>{
-     publicSafe=publicSafe&&root.id==='certificate'&&!/MEMBERTEST|K7M9Q2X4T8/.test(root.textContent);
+     publicSafe=publicSafe&&root.id==='certificate'&&!/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(root.textContent);
      return document.createElement('canvas');
     };
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{
@@ -50,11 +51,11 @@ module.exports=async function checkMemberCard(browser){
     };
    });
    for(const file of ['challenge-clean-court-v12303','challenge','challenge-referral-v1'])await page.addScriptTag({content:read('js/'+file+'.js')});
-   for(const kind of ['pending','earned','login','missing','provisional','masked']){
+   for(const kind of ['pending','personalLv1','earned','login','missing','provisional','masked']){
     await page.evaluate(kind=>{
      const access=document.querySelector('#challengeAccessPanel');
-     window.tier=['pending','earned'].includes(kind)?1:2;
-     window.earned=kind!=='pending';window.privateFields=[];window.denyCopy=false;window.copied='';
+     window.tier=['pending','personalLv1','earned'].includes(kind)?1:2;window.personalLv1=kind==='personalLv1';
+     window.earned=!['pending','personalLv1'].includes(kind);window.privateFields=[];window.denyCopy=false;window.copied='';
      const token='b'.repeat(64);
      localStorage.setItem('beagu-level-session-v1',token);
      sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({level:tier,token:kind==='missing'?'stale':token,code:'MEMBERTEST'}));
@@ -64,7 +65,8 @@ module.exports=async function checkMemberCard(browser){
     },kind);
     if(kind!=='provisional')await page.waitForFunction(()=>/건/.test(document.getElementById('challengeReferralCount').textContent));
     else await page.waitForFunction(()=>!document.getElementById('retry').hidden);
-    const holder=['earned','login'].includes(kind);
+    const holder=['earned','login','personalLv1'].includes(kind);
+    if(kind==='personalLv1')await page.waitForFunction(()=>document.getElementById('challengeLoginCode').textContent==='PERSONAL1TEST');
     const member=page.locator('#togetherIdentityDetails'),copy=member.getByRole('button',{name:'참여코드 복사하기'});
     assert.ok(await member.isVisible());
     assert.equal(await member.locator('summary').count(),0);
@@ -75,23 +77,23 @@ module.exports=async function checkMemberCard(browser){
     const calls=await page.evaluate(()=>window.calls);
     if(holder){
      await copy.click();
-     assert.ok(await page.evaluate(kind=>copied===(kind==='earned'?'K7M9Q2X4T8':'MEMBERTEST'),kind));
+     assert.ok(await page.evaluate(kind=>copied===(kind==='earned'?'K7M9Q2X4T8':kind==='personalLv1'?'PERSONAL1TEST':'MEMBERTEST'),kind));
      assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사했습니다/);
      await page.evaluate(()=>{window.denyCopy=true;});await copy.click();
      assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사하지 못했습니다/);
-    }else assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8/.test(el.textContent))));
+    }else assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(el.textContent))));
     const pending=page.waitForEvent('download');
     await page.locator('#saveMemberCard').click();
     const download=await pending;
-    assert.ok(!/MEMBERTEST|K7M9Q2X4T8/.test(download.suggestedFilename()));
+    assert.ok(!/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(download.suggestedFilename()));
     const bytes=fs.readFileSync(await download.path());
     assert.ok(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)===1200&&bytes.length>4000);
     await download.delete();
     assert.ok(await page.evaluate(kind=>{
-     const code=kind==='earned'?'K7M9Q2X4T8':kind==='login'?'MEMBERTEST':'참여코드 없음';
-     return publicSafe&&privateFields.includes('배구지수 회원증')&&privateFields.includes(kind==='pending'?'Lv.1':'Lv.2')&&
+     const code=kind==='earned'?'K7M9Q2X4T8':kind==='login'?'MEMBERTEST':kind==='personalLv1'?'PERSONAL1TEST':'참여코드 없음';
+     return publicSafe&&privateFields.includes('배구지수 회원증')&&privateFields.includes(['pending','personalLv1'].includes(kind)?'Lv.1':'Lv.2')&&
       privateFields.includes(code)&&(kind==='provisional'||privateFields.includes('행운의 별'))&&
-      !privateFields.some(text=>text!==code&&/MEMBERTEST|K7M9Q2X4T8/.test(text))&&!/MEMBERTEST|K7M9Q2X4T8/.test(location.href);
+      !privateFields.some(text=>text!==code&&/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(text))&&!/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(location.href);
     },kind));
     if(kind==='login'&&width===390){
      await page.evaluate(()=>{
@@ -116,10 +118,10 @@ module.exports=async function checkMemberCard(browser){
      dispatchEvent(new Event('beagu:challenge-access-revoked'));
     });
     assert.equal(await page.locator('#saveMemberCard').isDisabled(),true);
-    assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8/.test(el.textContent))));
+    assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8|PERSONAL1TEST/.test(el.textContent))));
    }
    assert.equal(leaks,0);assert.equal(errors,0);
-   console.log('PASS member card',width,'private PNG, honors, copy/denial, six session states and logout');
+   console.log('PASS member card',width,'private PNG, honors, copy/denial, seven session states and logout');
   }finally{await page.close();}
  }
 };

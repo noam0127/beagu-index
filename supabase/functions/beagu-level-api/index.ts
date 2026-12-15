@@ -260,6 +260,22 @@ Deno.serve(async(req:Request)=>{
    // 2026 survey results are Lv2-only. Public ranking must not expose them.
    return send({day:null,rows:[]},200,origin);
   }
+  if(body.action==='lv1_personal_member_code'){
+   if(Object.keys(body).some(k=>!['action','visitor','deviceSecret'].includes(k)))return send({error:'INVALID_BODY'},400,origin);
+   const hasProof=body.visitor!==undefined||body.deviceSecret!==undefined;
+   if(hasProof&&(typeof body.visitor!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(body.visitor)||typeof body.deviceSecret!=='string'||!/^[a-f0-9]{64}$/.test(body.deviceSecret)))return send({error:'INVALID_BODY'},400,origin);
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+   if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);
+   const digest=await hash(raw);
+   releaseToken=tokenOccupancy.acquire(digest);
+   if(!releaseToken)return send({error:'READ_BUSY',retryAfterSeconds:2},503,origin);
+   const session=await check(req);
+   if(!session||Number(session.access_level)!==1)return send({error:'AUTH_REQUIRED'},401,origin);
+   const {data:code,error}=await admin.rpc('beagu_lv1_personal_member_code_v1',{p_digest:digest,p_visitor:hasProof?body.visitor:null,p_device_hash:hasProof?await hash(String(body.deviceSecret)):null});
+   if(error)return send({error:'MEMBER_CODE_UNAVAILABLE'},503,origin);
+   if(typeof code!=='string'||!/^[A-Za-z0-9-]{8,120}$/.test(code))return send({available:false},200,origin);
+   return send({available:true,code},200,origin);
+  }
   if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='honor_hall'&&body.action!=='similar-pattern')return send({error:'UNKNOWN_ACTION'},400,origin);
   if(body.action==='logout'){
    // Delete only the presented opaque token, even if its credit or expiry is no longer valid.
