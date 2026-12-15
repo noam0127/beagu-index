@@ -22,6 +22,7 @@
     const data=await response.json();if(!response.ok||data.error)throw Error(data.error||'UNAVAILABLE');return data;
   }
   function paint(data){
+    if(data.shortCode!==undefined)data={...data,code:data.shortCode};
     clear();panel.hidden=data.existing===true;
     if(data.available===true){
       if(data.level!==0||!/^(?:M0-[A-F0-9]{32}|[A-HJ-NP-Z2-9]{10})$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');

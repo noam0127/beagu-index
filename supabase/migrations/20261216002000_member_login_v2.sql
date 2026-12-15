@@ -208,7 +208,9 @@ begin
   if exists(select 1 from beagu_private.member_short_codes_v2 where member_id=(result->>'memberId')::uuid and (disabled or account_level<>0)) then
    return jsonb_build_object('error','AUTH_REQUIRED');
   end if;
-  result:=jsonb_set(result,'{code}',to_jsonb(code))||jsonb_build_object('loginCompatible',true);
+  -- Old stage-1 pages still accept only the original M0 code. Preserve that
+  -- response field until they reload; the new client selects the short alias.
+  result:=result||jsonb_build_object('shortCode',code,'loginCompatible',true);
  end if;
  return result;
 end $$;
