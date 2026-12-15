@@ -721,6 +721,15 @@ html body .beagu-common-footer:not([hidden]){
  padding:0 0 max(16px,env(safe-area-inset-bottom,0px))!important;gap:12px;border:0!important;
  background:transparent!important;box-shadow:none!important;color:#243d5e!important
 }
+/* Footers outside main need the same gutters as the adjacent reading or
+   history column. Nested footers already receive these from their parent. */
+html body > .beagu-common-footer:not([hidden]){
+ max-width:1200px;margin-inline:auto!important;padding-inline:16px!important
+}
+html[data-court-layout="reading"] body > .beagu-common-footer:not([hidden]){
+ max-width:760px;padding-inline:var(--page-gutter,16px)!important
+}
+html body .beagu-common-footer #beagu-common-notice-title{scroll-margin-block-start:84px}
 html body .beagu-common-footer .beagu-home-notice[data-notice-state]:not([hidden]){
  display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:baseline;
  gap:6px 14px!important;box-sizing:border-box;width:100%!important;max-width:none;min-width:0;
