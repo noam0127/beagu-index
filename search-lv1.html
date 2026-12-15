@@ -460,9 +460,11 @@ body.beagu-page-lv1 .school-card .school-participation{
 <script defer src="js/region-strengths-177-v1.js?v=0648-strengths1"></script>
 <script defer src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
 <script defer src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
-<script defer src="js/school-discovery-v1.js?v=detail-v20028"></script>
+<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=cards-v20029">
+<script defer src="js/beagu-home-feed-card-v1.js?v=cards-v20029"></script>
+<script defer src="js/school-discovery-v1.js?v=cards-v20029"></script>
 <script defer src="js/beagu-card-report-analysis-v1.js?v=20261216-together-r1"></script>
-<script defer src="js/region-personal-feed-v1.js?v=detail-v20028"></script>
+<script defer src="js/region-personal-feed-v1.js?v=cards-v20029"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=20261216-together-r2"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>
 <script>(()=>{if(document.documentElement.dataset.homeSearchEmbed!=='1')return;const main=document.querySelector('main');const base=document.createElement('base');base.target='_top';document.head.append(base);let last=0;const send=()=>{const h=Math.ceil(main.getBoundingClientRect().bottom+8);if(h!==last&&h>0){last=h;parent.postMessage({type:'beagu-home-search-size',height:h},location.origin);}};new ResizeObserver(send).observe(main);new MutationObserver(send).observe(main,{childList:true,subtree:true,attributes:true});window.addEventListener('load',send);send();})();</script>

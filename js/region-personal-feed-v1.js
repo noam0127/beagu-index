@@ -323,16 +323,18 @@ function loadPeriod(target,ids,paint){
   if(current())paint(values,'자료 없음');
  });
 }
-function score(r){
+function score(r,compact){
  const item=node('section','region-feed-score'),number=node('strong','region-feed-score-value',level<1?'Lv.1부터':'확인 중');
  const count=node('small','region-feed-fact-n');
  item.dataset.cardScoreState='status';
  item.append(node('span','region-feed-score-label',PERIOD_LABEL),number,count);
+ if(compact)root.BeaguHomeFeedCard.setScopedMean(compact,number.textContent,false,PERIOD_LABEL+' · '+number.textContent);
  if(level>=1)loadPeriod(item,[r.id],(means,empty)=>{
   const result=periodValue(r,means);
   item.dataset.cardScoreState=result?'value':'status';
   number.textContent=result?result.value.toFixed(1)+'%':empty;
   count.textContent=result?'유효 '+result.n+'개교':'';
+  if(compact)root.BeaguHomeFeedCard.setScopedMean(compact,number.textContent,!!result,PERIOD_LABEL+' · '+(result?count.textContent+' · 학교별 유효 연도 평균을 같은 비중으로 반영합니다.':empty));
  });
  if(r.kind!=='national'&&level>=1){
   item.append(node('small','region-feed-rank','2023~2025 전국 순위 '+rankText(r.historicRank?.national)));
@@ -443,7 +445,7 @@ function recordRegionDetail(r){
  void engagementCall('region_engagement_view',{regionId:r.id,visitor},[r.id]);
 }
 function paintParticipation(host,total){
- const rate=host.querySelector('.glory-fact-value'),basis=host.querySelector('.region-feed-fact-n');
+ const rate=host.querySelector('.glory-fact-value'),basis=host.querySelector('.region-feed-fact-n')||host.closest('.beagu-feed-card').querySelector('[data-coverage-basis]');
  const value=data?.coverage?.get(host.dataset.regionCoverageId);
  if(value&&value.total===total){
   rate.textContent=value.rate.toFixed(1)+'%';
@@ -471,16 +473,13 @@ function loadCoverage(current,n,ctl){
   current.coverageStatus=current.coverage?'ready':'missing';paint();
  }).catch(()=>{if(active()){current.coverageStatus='error';paint();}});
 }
-function card(r,interactive=true){
- if(interactive&&home&&root.BeaguHomeFeedCard&&!query.value.trim()&&!doc.getElementById('homeSchoolSearch')?.value.trim()){
-  const facts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.value]));
-  const counts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.n]));
-  const compact=root.BeaguHomeFeedCard.create({id:r.id,name:r.kind==='office'?r.office:r.kind==='province'?r.region+'교육청':r.name,kind:r.kind,region:r.region,office:r.office,facts,counts,level,onOpen:()=>open(r),likes:regionEngagement(r)});
-  root.BeaguRegionHonor?.mountBadge(compact.heading,r,data?.directory);return compact.card;
- }
- const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);a.dataset.regionId=r.id;
- const content=cardContent(r.kind),lower=[];
- const supplemental=block=>{if(interactive)lower.push(block);else a.append(block);};
+function appendRegionNotes(a,r,interactive){
+ const content=cardContent(r.kind);
+ const supplemental=block=>{
+  if(interactive)a.append(block);
+  else if(block.classList.contains('region-feed-motto'))a.prepend(block);
+  else a.querySelector('.region-feed-scores').before(block);
+ };
  // Only a province has an official education-office slogan or vision.
  // Reuse the existing vetted motto registry; do not duplicate or invent wording.
  if(content.slogan){
@@ -491,12 +490,6 @@ function card(r,interactive=true){
    const source=node('a','region-feed-motto-source','출처');source.href=motto.source;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label',motto.office+' '+motto.kind+' 출처 (새 탭)');block.append(source);supplemental(block);
   }
  }
- const heading=node('div','school-name');
- if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
- else heading.append(node('h2','region-feed-detail-name',r.name));
- root.BeaguRegionHonor?.mountBadge(heading,r,data?.directory);
- heading.append(regionEngagement(r));
- a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
  // Public, reviewed descriptive observations only. The existing Lv.2 numeric
  // analysis in renderTail remains independently gated and unchanged.
  if(content.analysis){
@@ -520,6 +513,35 @@ function card(r,interactive=true){
    }
   }
  }
+ a.append(node('p','region-feed-note','공시 2026 · 명부 '+input.asOf+(level>=1?' · 학교별 유효 연도 평균을 학교마다 같은 비중으로 반영합니다. 유효 학교가 5개교 이상일 때 표시합니다.':'')));
+ if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','순위는 2023~2025년 자료로 같은 단위의 지역끼리 비교합니다. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
+}
+function card(r,interactive=true){
+ if(interactive&&root.BeaguHomeFeedCard&&(!home||!query.value.trim()&&!doc.getElementById('homeSchoolSearch')?.value.trim())){
+  const facts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.value]));
+  const counts=Object.fromEntries(Object.entries(r.facts||{}).map(([key,fact])=>[key,fact.n]));
+  const compact=root.BeaguHomeFeedCard.create({id:r.id,name:r.kind==='office'?r.office:r.kind==='province'?r.region+'교육청':r.name,kind:r.kind,region:r.region,office:r.office,facts,counts,level,onOpen:()=>open(r),likes:regionEngagement(r)});
+  root.BeaguRegionHonor?.mountBadge(compact.heading,r,data?.directory);
+  if(!home){
+   const details=root.BeaguHomeFeedCard.addDetails(compact.card,r.name);
+   const participation=node('div','feed-game-points');
+   participation.dataset.regionCoverageId=r.id;
+   participation.append(node('span','','누적 참여율'),node('strong','glory-fact-value'));
+   const basis=node('small','region-feed-fact-n');basis.dataset.coverageBasis='';
+   compact.card.querySelector('.beagu-feed-footer').append(participation);
+   details.append(node('strong','',r.name+' · 관할 '+r.count.toLocaleString('ko-KR')+'개교'),basis,score(r,compact.card));
+   paintParticipation(participation,r.count);
+   appendRegionNotes(details,r,true);
+  }
+  return compact.card;
+ }
+ const a=node('article','school-card school-glory-card region-feed-card');a.dataset.regionFeedCard='1';a.dataset.regionScope=group(r);a.dataset.regionId=r.id;
+ const heading=node('div','school-name');
+ if(interactive){const title=btn('region-feed-card-title',r.name,()=>open(r));title.setAttribute('aria-label',r.name+' 지역 상세 보기');heading.append(title);}
+ else heading.append(node('h2','region-feed-detail-name',r.name));
+ root.BeaguRegionHonor?.mountBadge(heading,r,data?.directory);
+ heading.append(regionEngagement(r));
+ a.append(heading,node('div','school-meta',r.kind==='office'?r.office:r.kind==='province'?'시도교육청 · 전체 학교':'국내 전체 학교'));
  const scores=node('div','region-feed-scores');
  scores.append(score(r));
  const coverage=node('div','region-feed-coverage');coverage.append(metric('관할 학교 수',r.count,'개교',null));
@@ -530,9 +552,7 @@ function card(r,interactive=true){
  const facts=node('div','glory-facts');
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
- a.append(facts);for(const block of lower)a.append(block);
- a.append(node('p','region-feed-note','공시 2026 · 명부 '+input.asOf+(level>=1?' · 학교별 유효 연도 평균을 학교마다 같은 비중으로 반영합니다. 유효 학교가 5개교 이상일 때 표시합니다.':'')));
- if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','순위는 2023~2025년 자료로 같은 단위의 지역끼리 비교합니다. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
+ a.append(facts);appendRegionNotes(a,r,interactive);
  if(interactive)a.addEventListener('click',e=>{if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.target.closest('a,button,summary,select,input')||root.getSelection?.()?.toString())return;open(r);});
  return a;
 }
@@ -569,7 +589,7 @@ function append(count=PAGE){
  if(busy||!visible()||!input||host.hidden||legacyMode||route())return;
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
  const drawn=[];let added=0;while(cursor<view.length&&added<count){const r=view[cursor++];if(seen.has(r.id))continue;seen.add(r.id);const entry=card(r);grid.append(entry);drawn.push(entry);added++;}
- const generation=seq;root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&visible());
+ const generation=seq;if(home)root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&visible());
  more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':'';arm();
 }
 function publishTopicRows(){

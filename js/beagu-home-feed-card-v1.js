@@ -1,5 +1,4 @@
-/* Compact home recommendations only. Search/detail cards keep their renderer.
- * All percentile means come from the same sessionless projection at every level. */
+/* Shared feed layout. Regional pages retain their verified score sources. */
 (function(root){
 'use strict';
 if(!root?.document)return;
@@ -114,6 +113,23 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  if(school){root.BeaguHonorUI?.historicalCard(card);root.BeaguHonorUI?.publicListTrophies(trophies,id);root.BeaguFirstParticipation?.decorate(card,String(id));}
  return {card,open,heading};
 }
+// Keep additional regional and level-specific information reachable without
+// changing the shared card's resting height or requesting another score.
+function addDetails(card,label){
+ const details=element('details','beagu-feed-details');
+ const toggle=element('summary','','더 보기');
+ toggle.setAttribute('aria-label',label+' 추가 정보');
+ details.append(toggle);card.append(details);
+ return details;
+}
+function setScopedMean(card,text,ready,explanation){
+ const mean=card.querySelector('[data-feed-mean]');
+ mean.dataset.meanState=ready?'ready':'status';
+ mean.querySelector('.beagu-feed-mean-value').textContent=text;
+ mean.dataset.feedExplanation=explanation;
+ mean.setAttribute('aria-label','역대 평균 · '+text+' · 설명 보기');
+ if(currentTip===mean){tooltip.textContent=explanation;positionTip();}
+}
 async function hydrate(cards,kind,still=()=>true){
  const nodes=cards.map(item=>item.card||item).filter(card=>card?.dataset.feedCompact==='1');if(!nodes.length)return;
  const job={};for(const card of nodes)paintJobs.set(card,job);
@@ -125,5 +141,5 @@ async function hydrate(cards,kind,still=()=>true){
   for(const card of nodes)if(still()&&card.isConnected&&paintJobs.get(card)===job)updateMean(card,values.get(idOf(card))||{status:'error'});
  }catch{for(const card of nodes)if(still()&&card.isConnected&&paintJobs.get(card)===job)updateMean(card,{status:'error'});}
 }
-root.BeaguHomeFeedCard=Object.freeze({create,hydrate,updateMean,closeTip,activationEvent:(node,event)=>activations.get(node)||event});
+root.BeaguHomeFeedCard=Object.freeze({create,hydrate,updateMean,addDetails,setScopedMean,closeTip,activationEvent:(node,event)=>activations.get(node)||event});
 })(typeof window!=='undefined'?window:null);
