@@ -151,7 +151,9 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
    if(body.action==='percentiles'){
     if(holdPercentiles&&!didHold){didHold=true;await held;}
     if(denyPercentiles)return route.fulfill({status:403,json:{error:'denied'}});
-    return route.fulfill({json:{values:Object.fromEntries(body.schoolIds.map((id,i)=>[id,i===0?0:i===1?null:97.3]))}});
+    // As on the signed endpoint, omit schools without a published value.
+    // An explicitly supplied null or a nonnumeric field is a malformed response.
+    return route.fulfill({json:{values:Object.fromEntries(body.schoolIds.flatMap((id,i)=>i===1?[]:[[id,i===0?0:97.3]]))}});
    }
    if(body.action==='region_engagement_state')return route.fulfill({json:{status:'ready',regions:[]}});
    unexpected.push(p+':'+body.action);return route.fulfill({status:500,json:{error:'unexpected fixture action'}});
