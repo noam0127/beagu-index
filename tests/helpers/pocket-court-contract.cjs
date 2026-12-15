@@ -1,13 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r1">';
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r2">';
 const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
 const LABELS=['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r1"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
@@ -49,7 +49,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','survey.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1,'original navigation remains available: '+href);
  assert.equal(await drawer.isVisible(),false);
  const geometry=await toggle.boundingBox();assert.ok(geometry&&geometry.x>=0&&geometry.x<32&&geometry.width>=44&&geometry.height>=44,'left menu touch target');
- const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,focus:document.activeElement?.id||document.activeElement?.tagName,translated:[...document.body.children].filter(e=>getComputedStyle(e).translate!=='none'&&getComputedStyle(e).translate!=='0px').map(e=>({tag:e.tagName,id:e.id,translate:getComputedStyle(e).translate,right:e.getBoundingClientRect().right}))};});
+ const surface=()=>page.evaluate(()=>{const main=document.querySelector('main');return {mainWidth:main?.getBoundingClientRect().width,x:main?.getBoundingClientRect().x??0,y:scrollY,width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,focus:document.activeElement?.id||document.activeElement?.tagName,translated:[...document.body.children].filter(e=>getComputedStyle(e).translate!=='none'&&getComputedStyle(e).translate!=='0px').map(e=>({tag:e.tagName,id:e.id,translate:getComputedStyle(e).translate,right:e.getBoundingClientRect().right}))};});
  await toggle.scrollIntoViewIfNeeded();
  const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const position=async(label,expected)=>{
@@ -81,7 +81,11 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  assert.ok(await drawer.locator('[aria-current="page"]').count()<=1);
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
  assert.equal(await drawer.locator('nav a svg').count(),ROUTES.length);
- await page.waitForFunction(x=>document.querySelector('main')?.getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
+ await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  assert.ok(await page.evaluate(({x,mainWidth})=>{
+   const current=document.querySelector('main').getBoundingClientRect();
+   return Math.abs(current.x-x)<=1&&Math.abs(current.width-mainWidth)<=1&&document.documentElement.scrollWidth<=innerWidth+1;
+  },before),'the drawer overlays a stationary page without horizontal overflow');
  await position('opened',before);
  assert.ok(await page.evaluate(()=>document.querySelector('#beaguPocketDrawer').matches(':modal')));
  await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});

@@ -53,15 +53,13 @@ if(typeof module==='object'&&module.exports)module.exports=planners;
 if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
 if(!grid||!host||!input||!doc.body.classList.contains('beagu-minimal-home'))return;
-const wide=root.matchMedia('(min-width:769px)'),providers=new Map(),items=new Map();
+const mobile=root.BeaguMobileLayout||root.matchMedia('(max-width:768px)'),providers=new Map(),items=new Map();
 const initial=[['school-size','school',10,'학교 규모 둘러보기'],['school-culture','school',20,'배구지수로 살펴볼 학교'],['region-interest','region',30,'눈여겨볼 지역'],['region-similar','region',40,'닮은 지역 둘러보기']];
 const element=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const tail=element('div','home-topics-tail'),more=element('button','home-topics-more','다음 주제 더 보기'),sentinel=element('div','home-topics-sentinel'),end=element('p','home-topics-end');
 more.type='button';more.dataset.topicLoadMore='';sentinel.dataset.topicSentinel='';sentinel.setAttribute('aria-hidden','true');tail.append(more,end,sentinel);
-const recent=doc.getElementById('beaguRecentViews'),recentMarker=recent?doc.createComment('recent views home position'):null;
-if(recentMarker)recent.before(recentMarker);
 let active=false,activeMode='',limit=4,observer=null,rendering=false;
-function desiredMode(){const mode=html.dataset.unifiedMode;return wide.matches&&html.dataset.feedReadiness==='ready'&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
+function desiredMode(){const mode=html.dataset.unifiedMode;return !mobile.matches&&html.dataset.feedReadiness==='ready'&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
 function sourceDescriptors(source){const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));}
 function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
 function belongs(item){return active&&topicSources(activeMode).includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}
@@ -107,11 +105,6 @@ function makeRow(d){
  if(!d.provider){status.textContent='';track.hidden=true;prev.disabled=next.disabled=true;}
  return item;
 }
-function placeRecent(){
- if(!recent)return;
- if(active){const fourth=descriptors().slice(0,Math.min(4,limit)).map(t=>items.get(t.id)?.section).filter(Boolean).at(-1);if(fourth)fourth.after(recent);}
- else if(recentMarker?.isConnected)recentMarker.after(recent);
-}
 function render(){
  if(!active||rendering)return;rendering=true;
  try{
@@ -122,7 +115,7 @@ function render(){
   }
   // DOM order is also the reading/focus order; existing sections retain nodes.
   let previous=null;for(const d of wanted){const section=items.get(d.id).section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
-  grid.append(tail);placeRecent();
+  grid.append(tail);
   more.hidden=limit>=all.length;end.textContent=more.hidden&&topicSources(activeMode).every(source=>providers.has(source))?'현재 준비된 주제를 모두 둘러봤어요. 각 행에서 가로로 더 살펴보세요.':'';
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
  }finally{rendering=false;}
@@ -149,7 +142,6 @@ function update(){
  // A source switch starts a fresh generation of rows and bounded page pools,
  // even when both the old and new modes use desktop shelves.
  activeMode=nextMode;active=!!activeMode;limit=4;observer?.disconnect();
- if(recentMarker?.isConnected)recentMarker.after(recent);
  for(const item of items.values())item.section.remove();items.clear();providers.clear();tail.remove();
  if(active){html.dataset.homeTopicRows='1';host.dataset.homeTopicRows='1';}
  else{delete html.dataset.homeTopicRows;delete host.dataset.homeTopicRows;}
@@ -161,7 +153,7 @@ function expand(){if(!active)return;limit+=2;render();}
 more.addEventListener('click',expand);
 if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden)expand();},{rootMargin:'240px'});
 root.addEventListener('beagu:unified-state',update);input.addEventListener('input',update);
-if(wide.addEventListener)wide.addEventListener('change',update);else wide.addListener?.(update);
+if(mobile.addEventListener)mobile.addEventListener('change',update);else mobile.addListener?.(update);
 root.addEventListener('beagu:home-topic-capacity',()=>{for(const item of items.values())if(item.pending&&belongs(item))load(item,item.pending);});
 root.addEventListener('resize',()=>{if(active)for(const item of items.values())controls(item);});
 doc.addEventListener('visibilitychange',update);root.addEventListener('pageshow',update);

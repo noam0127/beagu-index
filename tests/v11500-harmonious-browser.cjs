@@ -78,7 +78,7 @@ async function checkHomeServiceMenu(page,width){
  strictAssert.equal(await page.locator('#homeSchoolSearch').count(),1,'single home search input');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('aria-label'),'기록 보기');
- const before=await page.evaluate(()=>({x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
+ const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
  if(mobile){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
@@ -87,7 +87,11 @@ async function checkHomeServiceMenu(page,width){
   strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록보기');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);
-  await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
+  await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  strictAssert.ok(await page.evaluate(({x,mainWidth})=>{
+   const current=document.querySelector('main').getBoundingClientRect();
+   return Math.abs(current.x-x)<=1&&Math.abs(current.width-mainWidth)<=1&&document.documentElement.scrollWidth<=innerWidth+1;
+  },before),'the drawer overlays a stationary page without horizontal overflow');
   strictAssert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'drawer preserves scroll');
   await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'false');strictAssert.equal(await toggle.evaluate(e=>e===document.activeElement),true,'Escape restores menu focus');

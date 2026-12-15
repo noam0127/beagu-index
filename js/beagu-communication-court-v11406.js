@@ -3,7 +3,9 @@
 'use strict';
 var header=document.querySelector('.beagu-unified-header'),nav=header&&header.querySelector('#beagu-primary-nav');
 if(!nav||document.getElementById('beagu-nav-toggle')||typeof window.matchMedia!=='function')return;
-var inner=header.querySelector('.beagu-unified-inner'),narrow=window.matchMedia('(max-width: 768px)');
+var inner=header.querySelector('.beagu-unified-inner'),narrow=window.matchMedia('(max-width: 768px), (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) and (max-height: 540px)');
+// Keep the same menu on phones rotated past the tablet breakpoint.
+window.BeaguMobileLayout=narrow;
 if(!inner)return;
 // Human presentation only; retain every original static crawlable link.
 var primary=['index.html','statistics.html','games.html','challenge.html'];
@@ -120,6 +122,7 @@ const desktopToggle=elem('button','beagu-home-sidebar-toggle');desktopToggle.id=
 
 let userSized=false,collapsed=!roomy.matches;
 function sidebar(){
+ if(narrow.matches){delete html.dataset.homeSidebarCollapsed;return;}
  html.dataset.homeSidebarCollapsed=collapsed?'1':'0';
  desktopToggle.setAttribute('aria-expanded',String(!collapsed));
  desktopToggle.setAttribute('aria-label',collapsed?'서비스 메뉴 펼치기':'서비스 메뉴 접기');
@@ -166,6 +169,9 @@ function onChange(media,handler){
  if(media.addEventListener)media.addEventListener('change',handler);else media.addListener(handler);
 }
 onChange(narrow,placeServices);
+window.addEventListener('pageshow',()=>{
+ if(narrow.matches===html.hasAttribute('data-service-sidebar'))placeServices();
+});
 onChange(roomy,()=>{if(!userSized){collapsed=!roomy.matches;sidebar();}});
 if(window.ResizeObserver)new ResizeObserver(measure).observe(header);
 else window.addEventListener('resize',measure);

@@ -2,7 +2,6 @@
 (function(root){
 'use strict';
 const CONTENT=Object.freeze([
- Object.freeze({id:'report',after:5,kind:'교직문화 읽기',title:'교직문화 리포트',body:'배구지수의 교직문화 이야기와 관련 연구를 읽어보세요.',href:'culture-reports.html',cta:'리포트 읽기'}),
  Object.freeze({id:'compare',after:11,kind:'학교 탐색',title:'관심 있는 학교를 비교해 볼까요?',body:'같은 기준으로 제공되는 학교 지표를 비교해 보세요.',href:'statistics.html',cta:'학교 비교하기'}),
  Object.freeze({id:'method',after:17,kind:'자료 해석',title:'배구지수는 어떻게 읽을까요?',body:'조사 방법, 백분위와 자료의 해석 범위를 알아보세요.',href:'methodology.html',cta:'조사 방법 읽기'}),
  Object.freeze({id:'play',after:23,kind:'함께하기',title:'배구지수 플레이',body:'학교 탐색과 함께 기존 플레이 콘텐츠도 둘러보세요.',href:'games.html',cta:'플레이 둘러보기'})
@@ -13,7 +12,7 @@ const CHALLENGE=Object.freeze({id:'challenge',kind:'함께하기',title:'참여 
 const TOPICS=Object.freeze([
  Object.freeze({id:'recommend',label:'새로운 발견',items:Object.freeze([]),entities:true}),
  Object.freeze({id:'choose',label:'학교 선택',items:Object.freeze(['compare','method']),entities:true}),
- Object.freeze({id:'culture',label:'교직문화',items:Object.freeze(['report','method']),entities:false}),
+ Object.freeze({id:'culture',label:'교직문화',items:Object.freeze(['method']),entities:false}),
  Object.freeze({id:'play',label:'함께하기',items:Object.freeze(['play','challenge']),entities:false})
 ]);
 const CATALOG=Object.freeze(Object.fromEntries([...CONTENT,CHALLENGE].map(c=>[c.id,c])));

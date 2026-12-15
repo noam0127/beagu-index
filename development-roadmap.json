@@ -6023,6 +6023,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 269,
+      "version": "v2.00.27",
+      "name": "가볍게 여는 코트",
+      "scope": "가볍게 여는 코트 · 학교 메뉴를 3열 하단 시트로 정리하고 모바일 좌측 메뉴의 본문 밀림을 수정했습니다. 홈은 검색과 발견·학교·지역 선택에 이어 피드를 표시하며, 기록보기와 교직문화 리포트 페이지는 유지합니다.",
+      "scope_type": "mobile-school-menu-home-feed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/mobile-home-court",
+      "baseline_sha": "bed8c02d2a4213567b510f8850f399c23a583d7d",
+      "dependencies": [
+        "v2.00.26"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

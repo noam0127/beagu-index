@@ -33,6 +33,9 @@ function fixtureApi(school){
   if(!url.hostname.endsWith('.supabase.co'))return original.call(window,input,options);
   if(url.pathname.endsWith('/beagu-level-api')&&options?.method==='POST'){
    const args=JSON.parse(options.body);
+   if(args.action==='school_like_state'){
+    return Response.json({canLike:false,schools:args.schoolIds.map(school_id=>({school_id,likes:27,liked:false}))});
+   }
    if(args.action==='public_home_feed_means'){
     const rows=(ids,schoolCount)=>ids.map((id,i)=>({id,mean:40+i%45,years:[2024,2025],schoolCount,status:'ready'}));
     return Response.json({schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:rows(args.schoolIds,1),regions:rows(args.regionIds,5)});
