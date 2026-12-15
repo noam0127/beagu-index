@@ -25,6 +25,25 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // Each uniform-card asset is linked once. Preserve the prior versioned
+ // markup checks, including attribute order, script type and placement.
+ if(h.includes('js/school-search-card-v1.js?v=20261215-uniform-r1"')){
+  for(const [asset,previous] of [
+   ['styles/beagu-region-honor-v1.css','dev0799-r2'],
+   ['styles/beagu-first-participation-v1.css','20261215-first2'],
+   ['js/beagu-first-participation-v1.js','20261215-first1'],
+   ['js/school-search-card-v1.js','20261215-first1'],
+   ['js/unified-discovery-v1.js','20261215-discovery-r5'],
+   ['js/beagu-home-feed-card-v1.js','20261215-compact-feed-r3'],
+   ['js/personal-discovery-ui-v1.js','20261215-discovery-r5'],
+   ['js/beagu-region-honor-v1.js','dev0799-r2'],
+   ['js/region-personal-feed-v1.js','20261215-discovery-r5']
+  ]){
+   const ref=asset+'?v=20261215-uniform-r1"';
+   assert.equal(h.split(ref).length,2,'single versioned asset '+asset);
+   h=h.replace(ref,asset+'?v='+previous+'"');
+  }
+ }
  h=require('./home-navigation-contract.cjs')(h);
  // Retain the national-sort stylesheet revision in the combined home candidate.
  const nationalStyle='styles/region-personal-feed-v1.css?v=20261215-national-sort1"';

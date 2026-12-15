@@ -158,6 +158,8 @@ async function honorsBrowser(browser) {
             assert.equal(await card.getAttribute('data-beagu-first-rings'), String(target.rings));
             assert.equal(await card.getAttribute('data-beagu-first-tone'), target.tone);
             assert.equal(await card.locator(badgeSelector).count(), 1, kind + ': one badge per school');
+            assert.equal(await card.locator(badgeSelector).textContent(), '', 'icon only, no visible year or first participation text');
+            assert.equal(await card.locator(badgeSelector+' svg').getAttribute('data-first-kind'),target.year===2023?'first-ever':'first-year');
             assert.equal(await card.locator('.school-name ' + badgeSelector).count(), 1, 'badge joins the actual card identity row');
             assert.equal(await card.locator(':scope > ' + sheenSelector).count(), 1, 'one direct decorative sheen layer');
             assert.equal(await card.locator(sheenSelector).getAttribute('aria-hidden'), 'true', 'decorative sheen stays out of accessibility text');

@@ -14,6 +14,8 @@ function mount({doc,readContext,selectPanel,likes}){
  let preparedId='',closedPage=false;
  const current=()=>model(readContext(),preparedId);
  const closeMore=()=>{if(more.open)more.close();};
+ const mobile=root.matchMedia?.('(max-width:768px)');
+ mobile?.addEventListener?.('change',()=>sync());
  const usable=()=>!closedPage&&current().visible&&!dock.hidden;
  const goto=(host,focus)=>{host?.scrollIntoView?.({block:'start',behavior:'auto'});focus?.focus?.({preventScroll:true});};
  const panel=hash=>{
@@ -32,7 +34,7 @@ function mount({doc,readContext,selectPanel,likes}){
   // school id. Its paint routine updates all nodes carrying that id.
  }
  function sync(){
-  const view=current(),visible=view.visible&&!closedPage;
+  const view=current(),visible=view.visible&&!closedPage&&!mobile?.matches;
   dock.hidden=!visible;doc.body.classList.toggle('beagu-report-dock-active',visible);
   if(!visible){closeMore();return;}
   const ai=$('reportDockAI');ai.dataset.locked=String(view.aiLocked);

@@ -63,9 +63,9 @@ function meanExplanation(value,region){
 function updateMean(card,value){
  const trigger=card.querySelector('[data-feed-mean]'),number=trigger?.querySelector('.beagu-feed-mean-value');if(!trigger||!number)return;
  const state=value?.status==='ready'&&valid(value.mean)?'ready':value?.status==='missing'?'missing':value?.status==='error'?'error':'loading';
- trigger.dataset.meanState=state;number.textContent=state==='ready'?value.mean.toFixed(1)+'%':state==='loading'?'확인 중':state==='error'?'미확인':'자료 없음';
+ trigger.dataset.meanState=state;number.textContent=state==='ready'?value.mean.toFixed(1)+'%':state==='loading'?'확인 중':state==='error'?'조회 실패':'자료 없음';
  trigger.dataset.feedExplanation=meanExplanation(state==='ready'||state==='missing'?value:state==='error'?{status:'error'}:null,card.dataset.feedKind!=='school');
- trigger.setAttribute('aria-label','배구지수 백분위 역대 평균 · '+number.textContent+' · 설명 보기');
+ trigger.setAttribute('aria-label','배구지수 백분위 역대 평균 (2023~2026) · '+number.textContent+' · 설명 보기');
  trigger.dataset.meanYears=state==='ready'?value.years.join(','):'';
  if(currentTip===trigger){tooltip.textContent=trigger.dataset.feedExplanation;positionTip();}
 }
@@ -92,6 +92,7 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  }
  card.append(metrics);
  const footer=element('footer','beagu-feed-footer'),mean=element('button','beagu-feed-mean'),meanLabel=element('span','beagu-feed-mean-label','역대 평균');
+ meanLabel.append(element('span','beagu-feed-mean-period','2023~2026'));
  mean.type='button';mean.dataset.feedMean='';
  mean.append(meanLabel,element('strong','beagu-feed-mean-value','확인 중'));explain(mean,meanExplanation(null,!school));
  footer.append(mean);

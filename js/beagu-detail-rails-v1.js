@@ -41,7 +41,7 @@
   const active=list=>Math.max(0,list.findIndex(el=>el.getAttribute(kind==='navigation'?'aria-expanded':'aria-pressed')==='true'));
   const desktopSchoolTags=kind==='feed'&&group.dataset.feedFilters!==undefined;
   const media=(kind==='navigation'||desktopSchoolTags)&&typeof window!=='undefined'?window.matchMedia?.('(max-width:768px)'):null;
-  const rotary=()=>kind==='feed'&&!desktopSchoolTags||!!media?.matches;
+  const rotary=()=>group.id!=='reportDetailJumps'&&(kind==='feed'&&!desktopSchoolTags||!!media?.matches);
   let lastStep=-Infinity,amount=0,lastWheel=-Infinity,lastDirection=0,drag=null,suppressUntil=0,rotaryKey='';
   const next=(direction,circular=false)=>{
    const list=items();const i=adjacent(list,active(list),direction,item=>isAutoAllowed(kind,item),circular);

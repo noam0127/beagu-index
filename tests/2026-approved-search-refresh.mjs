@@ -470,7 +470,7 @@ for(const historicalCount of [0,1,2,3]){
 }
 for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
  const source=read(page);
- const key='20261215-first1';
+ const key=['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html'].includes(page)?'20261215-uniform-r1':'20261215-first1';
  assert.equal(source.split('js/beagu-honor-ui-v12311.js?v='+key+'"').length,2,page+' has exactly one recovered UI asset');
  releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js',key);
 }

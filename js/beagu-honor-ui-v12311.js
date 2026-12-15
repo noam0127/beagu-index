@@ -103,11 +103,21 @@ function schoolHallHeading(section,id,name){
 }
 function hallShareActions(section,id){
  if(core.idOK(id))section.dataset.schoolId=id;
+ // Keep the public distinction inside the same cabinet as the participation
+ // medal and trophies. It carries no score, award rank or extra photo action.
  const first=root.BeaguFirstParticipation?.get(id);
- if(first)root.BeaguFirstParticipation.decorate(section,id);
+ const glyph=first&&root.BeaguFirstParticipation.icon?.(first.kind);
+ const participation=section.querySelector(".honor-selected-awards > .beagu-honor-public-hall-slot");
+ if(glyph&&participation){
+  const award=el("div","honor-award-item honor-first-award"),art=el("div","honor-award-art");
+  award.dataset.firstKind=first.kind;
+  award.title=first.title+" · "+first.description;
+  award.setAttribute("role","img");award.setAttribute("aria-label",first.label+" · "+award.title);
+  art.append(glyph);award.append(art,el("strong","honor-award-name",first.label));participation.after(award);
+ }
  const actions=el("div","honor-share-actions");
  const photo=el("button","honor-share-action honor-photo-action");photo.type="button";
- photo.append(el("span","honor-share-icon","📷"),el("strong","","인증샷"),el("small","",first?"특별훈장 · 학교명 포함":"학교명 자동 모자이크"));
+ photo.append(el("span","honor-share-icon","📷"),el("strong","","인증샷"),el("small","","학교명 자동 모자이크"));
  const boast=el("a","honor-share-action honor-boast-action");
  boast.href="https://indischool.com/tweets/channels/lounge";boast.target="_blank";boast.rel="noopener noreferrer";
  boast.append(el("span","honor-share-icon","🏆"),el("strong","","자랑하기"),el("small","","인디스쿨 라운지 ↗"));
