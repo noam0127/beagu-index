@@ -30,7 +30,7 @@ const card={window:{}};vm.runInNewContext(read('js/school-search-card-v1.js'),ca
 const fmt=card.window.BeaguSchoolSearchCard.formatHousingPrice;
 for(const [input,expected] of [[127000000,'1.27억'],[85000000,'0.85억'],[350000000,'3.5억'],[200000000,'2억'],[0,'자료 없음'],['','자료 없음'],[undefined,'자료 없음'],[NaN,'자료 없음'],[326123000,'3.26억'],[580712000,'5.81억'],[99999999,'1억'],[83000000,'0.83억'],['326,123,000원','3.26억'],[null,'자료 없음']])assert.equal(fmt(input),expected);
 const html=read('search-lv1.html'),client=read('js/level-search.js'),server=read('supabase/functions/beagu-level-api/index.ts'),compare=read('js/statistics-compare.js');
-assert.match(html,/value="game_points">포인트순/);
+assert.match(html,/value="game_points">게임포인트/);
 assert.match(html,/value="housing_price_won"[^>]* disabled>/);
 if(client.includes('const SORT_GROUPS=')){
  // Verify the new grouped menu behavior, not just the former single-option syntax.
@@ -61,5 +61,5 @@ assert.match(server,/\['district_housing_price_mean','september_participation_ra
 assert.match(compare,/key==='district_housing_price_mean' && \(!state\.sessionToken \|\| state\.authLevel<2\)/);
 const cardSource=read('js/school-search-card-v1.js');
 assert.match(cardSource,/card\.append\(percentile,el\('div','glory-record-years'\)\);\s*addFacts\(card,school,level\)/);
-assert.match(cardSource,/points\.append\(el\('span','glory-points-label','🏆 학교 누적 게임포인트'\),amount,experience\);\s*card\.append\(points\);\s*updateRecordedYears\(card,\[\]\)/);
+assert.match(cardSource,/points\.append\(el\('span','glory-points-label','🏆 게임포인트'\),amount,experience\);\s*card\.append\(points\);\s*updateRecordedYears\(card,\[\]\)/);
 console.log('PASS offline point batch, zero/missing/failure, sort, rounding and tier contracts');

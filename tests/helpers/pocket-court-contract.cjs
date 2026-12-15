@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261214-recent-ui1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">';
-const ROUTES=['index.html','recent-schools.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html'];
-const LABELS=['홈','최근 본 학교','비교','참여통계','명예의 전당','학교MBTI','플레이','챌린지'];
+const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
+const LABELS=['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
@@ -75,7 +75,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  };
  const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
- assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['탐색','함께하기']);
+ assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지']);
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),ROUTES);
  assert.deepEqual(await drawer.locator('nav a').allTextContents(),LABELS);
  assert.ok(await drawer.locator('[aria-current="page"]').count()<=1);

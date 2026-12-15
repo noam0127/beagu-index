@@ -52,6 +52,7 @@
   function clearUnverifiedGratitude(){
     if(!countKnown)return;
     countKnown=false;lastSnapshot="";
+    if(get("missionCount"))get("missionCount").textContent="";
     referralCount.textContent="확인 중";renderMeter(lastReferrals,false);
     renderCertificateGratitude(Number(certificate?.dataset.level),lastReferrals);
     window.dispatchEvent(new CustomEvent("beagu:referral-status-changed",{detail:{verified:false}}));
@@ -69,12 +70,22 @@
     // A Lv.1 session upgraded through verified referrals may retain its earned card.
     let upgradedFromLv1=false;
     try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');upgradedFromLv1=saved?.token===activeToken&&saved.level===1;}catch(_){}
+    const limit=get('inviteLimit'),steps=get('courtLevels');
+    const current=account3?3:verifiedLoginLevel>=2||upgraded?2:verifiedLoginLevel===1?1:0;
+    if(limit)limit.textContent=['없음','3회','15회','30회'][current];
+    if(steps){
+      Array.from(steps.children).forEach((step,i)=>{
+        step.dataset.state=i<current?'달성':i===current?'현재':'잠금';
+        step.querySelector('span').textContent=step.dataset.state;
+      });
+      get('missionCount').textContent=countKnown&&Number.isInteger(count)?'('+count+'명 / 목표 1명)':'';
+    }
     const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);
     identityPanel.hidden=loginCard;
     const loginPanel=get('challengeLoginCodePanel');if(loginPanel)loginPanel.hidden=!loginCard;
     const benefits=get('togetherBenefitsTitle'),list=get('togetherBenefitsList');
     if(benefits&&list){benefits.textContent='Lv.2 전용 혜택';
-      const items=['확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람','좋아요 누르기'];
+      const items=['확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람'];
       list.replaceChildren(...items.map(item=>{const li=document.createElement('li');li.textContent=item;return li;}));}
     identityPanel.classList.toggle('is-lv2', upgraded);
     identityPanel.dataset.referralState = upgraded ? 'earned' : 'pending';

@@ -5977,6 +5977,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 267,
+      "version": "v2.00.25",
+      "name": "더 가까워지는 코트",
+      "scope": "더 가까워지는 코트 · 공통 메뉴와 나의 페이지 정리 · 학교 상세 하단 메뉴와 연도별 역대자료 동시 열람 · 게임포인트 및 학교 트로피 공개 표시 · 챌린지 참여 기록과 회원증 세로 배치 · 초대 및 인증수준 안내 · 학교 MBTI 잠금 문구 간소화",
+      "scope_type": "school-history-dock-navigation-game-points-challenge",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/closer-court-20261216",
+      "baseline_sha": "ed7ef07fa1a14ce20720aa1dcc975cd9a7f4cc0b",
+      "dependencies": [
+        "v2.00.24"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

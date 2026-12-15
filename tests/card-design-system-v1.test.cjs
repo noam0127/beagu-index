@@ -82,11 +82,11 @@ check(hero.indexOf('id="schoolName"')<hero.indexOf('id="reportBasicCard"'),'iden
 check(hero.indexOf('id="reportBasicCard"')<hero.indexOf('id="reportPublicBasics2026"'),'score before basics');
 check(hero.indexOf('id="reportPublicBasics2026"')<hero.indexOf('id="reportReferenceFacts"'),'public before reference facts');
 check(/id="reportReferenceFacts"[^>]* hidden/.test(hero),'reference initial hidden gate');
-check(hero.indexOf('id="reportReferenceFacts"')<hero.indexOf('id="schoolAddress"'),'address after facts');
-check(styles.includes('data-card-layout="expanded"')&&styles.includes('not([data-report-panel="basics"])'),'existing selected panel preserved');
+check(hero.indexOf('id="reportReferenceFacts"')>hero.indexOf('id="schoolAddress"'),'address before facts');
+check(styles.includes('data-card-layout="expanded"')&&styles.includes('[data-report-panel="ai"]'),'existing selected panel preserved');
 check(styles.includes('display:contents!important; position:static!important'),'tall wrapper not sticky');
 const mobileDock=read('styles/beagu-report-action-dock-v1.css');
-check(mobileDock.includes('position:fixed!important;inset:auto 0 0!important')&&mobileDock.includes('grid-template-columns:repeat(3,minmax(0,1fr))'),'mobile bottom navigation with three links');
+check(mobileDock.includes('position:fixed')&&mobileDock.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'mobile bottom navigation with four actions');
 check(report.includes('if(!stillCurrent())return;')&&report.includes('reportReferenceEpoch++'),'existing protected response/clear guards');
 check(report.includes('beagu:participation-logged-out\',clearReportReferenceFacts)'),'reference clears on logout');
 // Phase 3: actual DOM reading order, adjacent change and permission boundaries.
@@ -242,7 +242,8 @@ check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'s
   focus(){}scrollIntoView(){}
  }
  const get=id=>{if(!nodes.has(id))nodes.set(id,new E(id));return nodes.get(id)};
- const doc={getElementById:get,body:new E('body'),createElement:()=>new E('label')};
+ get('reportDockMoreDialog').matches={'.report-dock-more-list':{contains:()=>false}};
+ const doc={querySelector:()=>null,getElementById:get,body:new E('body'),createElement:()=>new E('label')};
  const aiLink=new E('aiLink'),basicsLink=new E('basicsLink'),metric=new E('metric'),lock=new E('lock'),flag=new E('flag');
  get('reportDetailJumps').matches={'a[href="#schoolAiTools"]':aiLink,'a[href="#reportSchoolBasics"]':basicsLink};
  get('reportPublicBasics2026').matches={'button.beagu-metric-link':metric};get('reportDockAI').matches={'.report-dock-lock':lock};
@@ -258,11 +259,11 @@ check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'s
  get('reportDockAI').click();check(events.includes('panel:aiLink'),'AI delegates existing panel');
  get('reportDockShare').click();check(events.includes('schoolRecordShareButton'),'share delegates original copy handler');
  get('reportDockMore').click();check(get('reportDockMoreDialog').open,'more modal opens');
- get('reportDockMoreQr').click();check(!get('reportDockMoreDialog').open&&events.includes('schoolRecordQrButton'),'QR delegates original action');
+ get('reportDockMoreQr').click();check(!get('reportDockMoreDialog').open&&get('reportDevelopment').open&&!events.includes('schoolRecordQrButton'),'QR remains inactive');
  get('reportDockMore').click();get('reportDockMoreFlag').click();check(events.includes('flag')&&!get('reportDockMoreDialog').open,'report flag delegates original action');
  current={...current,pending:true};dock.sync();check(get('reportActionDock').hidden,'pending selection hides dock');
  const before=events.filter(x=>x==='schoolRecordShareButton').length;get('reportDockShare').click();check(events.filter(x=>x==='schoolRecordShareButton').length===before,'hidden stale action blocked');
- current={...ctx,shareId:'',aiAllowed:true};dock.sync();check(get('reportDockShare').disabled&&get('reportDockMoreQr').hidden,'share unavailable disables QR and copy');
+ current={...ctx,shareId:'',aiAllowed:true};dock.sync();check(get('reportDockShare').disabled&&!get('reportDockMoreQr').hidden,'inactive QR entry stays available');
  check(get('reportDockAI').dataset.locked==='false'&&lock.hidden,'authorized AI indicator');
  dock.suspend();check(get('reportActionDock').hidden,'pagehide hides dock');dock.resume();check(!get('reportActionDock').hidden,'resume only matching school');
  dock.prepareLike('A000002',false);dock.sync();check(get('reportActionDock').hidden,'prepared and selected school mismatch');

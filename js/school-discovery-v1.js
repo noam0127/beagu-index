@@ -49,14 +49,15 @@ function recommendationRows(id,directory,basics,index,level=0,protectedRows={},h
 }
 const API=Object.freeze({recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical,recommendationRows});
 if(typeof module==='object'&&module.exports){module.exports=API;return;}
-const root=window,doc=document,host=doc.getElementById('reportSimilarSchools');
+const root=window,doc=document,reportHost=doc.getElementById('reportSimilarSchools');
+const host=reportHost|| (doc.getElementById('beaguRegionPersonalFeed')?doc.createElement('section'):null);
 if(!host)return;
 const PAGE=12,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 const typeOk=t=>typeof t==='string'&&/^[EI][SN][TF][JP]$/.test(t);
 const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const description=el('p','discovery-description'),grid=el('div','discovery-card-grid'),status=el('p','discovery-status'),more=el('button','discovery-more','더 많은 학교 보기'),sentinel=el('div','discovery-sentinel');
 status.setAttribute('role','status');status.setAttribute('aria-live','polite');more.type='button';more.hidden=true;sentinel.setAttribute('aria-hidden','true');grid.setAttribute('aria-label','추천 학교 기본카드');
-host.append(el('h3','','닮은 학교 이어서 둘러보기'),description,grid,status,more,sentinel);
+host.append(el('h3','','연관 학교'),description,grid,status,more,sentinel);
 let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;
 const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||'';}catch{return '';}};
 const contextNow=()=>typeof sourceContext==='function'?sourceContext():ctx;
@@ -177,13 +178,21 @@ async function append(){
  finally{if(still()){busy=false;more.disabled=false;grid.setAttribute('aria-busy','false');armObserver();}}
 }
 async function refresh(){
- const c=contextNow();ctx=c;if(!c||c.demo||!idOk(c.id)){invalidate();host.hidden=true;return;}
+ const c=contextNow();ctx=c;if(!c||c.demo||(!c.regionFeed&&!idOk(c.id))){invalidate();host.hidden=true;return;}
  if(doc.hidden)return;
  const level=verifiedLevel(c),stamp=JSON.stringify([c.id,level,level?c.token:null,level?c.generation:null,c.index?.size||0]);
  if(stamp===key)return;clear();key=stamp;host.hidden=false;const seq=serial,snapshot={id:c.id,level,token:level?c.token:'',generation:c.generation};controller=new AbortController();const signal=controller.signal;
  status.textContent='닮은 학교를 찾는 중…';
  const deadline=setTimeout(()=>{if(current(seq,snapshot)){controller.abort();pendingDirectory=null;key='';status.textContent='추천 조회 시간이 길어졌어요. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}},18000);
  try{
+  if(c.regionFeed){
+   const index=c.index.size?c.index:await c.readPublicIndex();
+   if(!current(seq,snapshot))return;
+   input={directory:c.directory,basics:c.basics,index,snapshot};
+   rows=root.BeaguPersonalFeedCore.rankSchools({...input,historyIndex:index,level,history:c.history,seed:c.seed}).slice(0,4);
+   if(!rows.length){host.hidden=true;return;}
+   await append();return;
+  }
   const [directory,basics]=await Promise.all([directoryAsset(),optionalBasics()]);if(!current(seq,snapshot))return;
   const index=c.index instanceof Map?c.index:new Map();
   const [protectedRows,honors]=await Promise.all([
@@ -200,6 +209,13 @@ async function refresh(){
 }
 more.addEventListener('click',()=>input?void append():void refresh());
 if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting))void append();},{rootMargin:'240px'});
+if(!reportHost){
+ host.className='region-related-schools';
+ root.BeaguRegionSchools=Object.freeze({
+  mount(parent,read){parent.prepend(host);sourceContext=read;invalidated=false;void refresh();},
+  clear(){sourceContext=null;ctx=null;invalidate();host.remove();}
+ });
+}
 root.BeaguSchoolDiscovery=Object.freeze({update(readContext){sourceContext=readContext;invalidated=false;void refresh();},invalidate});
 for(const event of ['beagu:participation-logged-out','beagu:level-state-change'])root.addEventListener(event,()=>{invalidate();void refresh();});
 root.addEventListener('pagehide',suspend);

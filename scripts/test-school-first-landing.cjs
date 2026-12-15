@@ -18,10 +18,10 @@ async function checkSingleMenuDrawer(page,width){
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['index.html','recent-schools.html','statistics.html','survey.html','culture-reports.html','honor-hall.html','school-mbti.html','games.html','challenge.html']);
- assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록 보기');
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
+ assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록보기');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
- assert.equal(await drawer.locator('nav a svg').count(),9);
+ assert.equal(await drawer.locator('nav a svg').count(),8);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
  await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'drawer preserves scroll');
@@ -189,7 +189,8 @@ async function checkSingleMenuDrawer(page,width){
       if(singleMenu&&width>=769){
        const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
        assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
-      }else for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
+      }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
+      if(singleMenu)assert.equal(await page.locator('.beagu-home-report-link[href="culture-reports.html"]').count(),1);
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){
        const before=await cards.count();

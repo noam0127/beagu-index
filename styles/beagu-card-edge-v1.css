@@ -208,7 +208,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="e
   margin:0; padding:var(--bc-space-3) 0 0;
   border-top:1px solid #e2e8f0;
 }
-html body.beagu-page-report #mainContent[data-report-panel]:not([data-report-panel="basics"]) #reportSchoolBasics[data-card-layout="expanded"] > .beagu-report-desktop-overview,
+html body.beagu-page-report #mainContent[data-report-panel="ai"] #reportSchoolBasics[data-card-layout="expanded"] > .beagu-report-desktop-overview,
 html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="expanded"] :is(#reportBasicCard,#reportSchoolFacts,#reportPublicBasics2026,#reportReferenceFacts)[hidden] {
   display:none!important;
 }
@@ -347,3 +347,5 @@ html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout="e
   overflow-wrap:anywhere; text-align:start; font-size:var(--bc-value);
   color:var(--bc-ink); background:transparent; border:1px solid #94b5e5;
 }
+html body.beagu-ui-page :is(.school-count-pair,.beagu-feed-likes) :is(.school-like-count,.school-view-number){font-size:12px!important;font-weight:700!important;line-height:1.25!important;font-variant-numeric:tabular-nums;color:#233c5a}
+html body.beagu-ui-page .school-count-pair{display:inline-flex!important;align-items:center!important;gap:7px!important;flex-flow:row nowrap!important}

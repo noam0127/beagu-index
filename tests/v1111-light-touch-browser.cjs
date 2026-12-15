@@ -23,11 +23,11 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['탐색','함께하기']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),['index.html','recent-schools.html','statistics.html','survey.html','culture-reports.html','honor-hall.html','school-mbti.html','games.html','challenge.html']);
-   assert.deepEqual(await drawer.locator('nav a').allTextContents(),['홈','기록 보기','비교','참여통계','교직문화 리포트','명예의 전당','학교MBTI','플레이','챌린지']);
+   assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html']);
+   assert.deepEqual(await drawer.locator('nav a').allTextContents(),['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
-   assert.equal(await drawer.locator('nav a svg').count(),9);
+   assert.equal(await drawer.locator('nav a svg').count(),8);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
    await launcher.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'closed home drawer has no horizontal overflow');
@@ -237,11 +237,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   // Arm the observer before opening: an already selected historical year may
   // load immediately when the panel becomes visible.
   const historyResponse=page.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().postDataJSON()?.action==='survey_comparisons'&&response.request().postDataJSON()?.year===2025);
-  await page.locator('#reportDetailJumps a[href="#reportHistory"]').click();
-  const targetYear=page.locator('#yearGrid [data-year="2025"]');
-  for(let attempt=0;attempt<4&&!await targetYear.isVisible();attempt++)
-   await page.locator('#yearGrid [aria-selected="true"]').press('ArrowRight');
-  await targetYear.click();
+  await page.locator('#reportDockHistory').click();
+  await page.locator('#historyYears [data-year="2025"] > summary').click();
   await historyResponse;
   assert.equal(comparisonRequested,true,'choosing a historical year still loads its comparisons');
   assert.equal(await page.locator('#mainContent').isVisible(),true);

@@ -79,7 +79,7 @@
    const side=r.tail==='low'?'하위':'상위',share=(r.count*100/r.n).toLocaleString('ko-KR',{maximumFractionDigits:1});
    note.textContent=r.region+' '+side+' 10% 기준 · 동률 포함 '+share+'%';
    note.title='2026 초등 정교사 자격 구성 비교 ('+r.count+'/'+r.n+'개교). 실제 근무 경력이나 전보 선호를 측정한 값이 아닙니다.';
-   item.append(note);
+   mark.title=note.textContent+' · '+note.title;mark.tabIndex=0;mark.setAttribute('aria-label',mark.textContent+' · '+mark.title);
   }).catch(()=>{}); // Preserve the original public value on every unavailable/mismatched snapshot.
  }
  async function load(ids){

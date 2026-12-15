@@ -273,9 +273,9 @@ assert.match(panelSource,/historyJump\.hidden=false/);
 assert.match(panelSource,/if\(link\.hash==='#reportHistory'&&state\.tier===0\)\{\s*event\.preventDefault\(\);\s*historyUnlockPending=true;\s*void chooseTier\(1\)/);
 assert.match(panelSource,/overview\.hidden=anonymous;latest\.hidden=anonymous;body\.hidden=anonymous/);
 const panelClicks=panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf(panelSource.includes("for(const level of [0,1,2])$('tier'")?"for(const level of [0,1,2])$('tier'":"for(const level of [0,1])"));
-const mobileReset=/if\(window\.matchMedia\('\(max-width:768px\)'\)\.matches\)\{\s*(?:\/\/[^\n]*\s*)?const top=\$\('reportSchoolBasics'\);\s*if\(top\.getBoundingClientRect\(\)\.top<0\)top\.scrollIntoView\(\{block:'start',behavior:'instant'\}\);\s*\}/;
-assert.match(panelClicks,mobileReset,'the mobile bottom navigation may return to the top of a scrolled panel');
-assert.doesNotMatch(panelClicks.replace(mobileReset,''),/scrollIntoView|history\.replaceState/);
+assert.ok(panelClicks.includes("if(link.hash==='#reportSchoolBasics')window.scrollTo({top:0,behavior:'instant'})"));
+assert.ok(panelClicks.includes("else target.scrollIntoView({block:'start',behavior:'instant'})"));
+assert.doesNotMatch(panelClicks,/history\.replaceState/);
 
 
  // Lv3 preview is informational only. Existing verified tiers and their rotary picker remain unchanged.

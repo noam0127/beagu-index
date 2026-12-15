@@ -101,8 +101,11 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
   const view=element('span','school-view-count');view.dataset.schoolViewCount='';view.dataset.schoolId=id;
   view.title='검색 및 상세조회 합계 · 유형별 하루 중복 제외';view.setAttribute('aria-label','검색 및 상세조회 합계 확인 중');
   const eye=element('span','school-view-eye');eye.setAttribute('aria-hidden','true');view.append(eye,element('strong','school-view-number','—'));
-  engagement.append(view);footer.append(engagement);
- }else if(likes){likes.classList.add('beagu-feed-likes');footer.append(likes);}
+  engagement.append(view);heading.append(engagement);
+  const points=element('span','feed-game-points','게임포인트');
+  const total=element('strong','','—');total.dataset.schoolGamePoints=id;
+  points.append(total);footer.append(points);
+ }else if(likes){likes.classList.add('beagu-feed-likes');heading.append(likes);}
  card.append(footer);updateMean(card,null);
  card.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,summary,details,[role="button"]')||root.getSelection?.()?.toString())return;

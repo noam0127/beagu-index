@@ -6,7 +6,7 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
  if(!target)return 0;
  let group=target.querySelector(":scope > .beagu-honor-trophy-slot");
  if(group)group.remove();
- if(demo||![1,2].includes(level)||!idOK(schoolId)||!root.BeaguHonorUI||!root.BeaguGameMedals?.select(snapshot,schoolId).length)return 0;
+ if(demo||![0,1,2].includes(level)||!idOK(schoolId)||!root.BeaguHonorUI||!root.BeaguGameMedals?.select(snapshot,schoolId).length)return 0;
  group=doc.createElement("span");group.className="beagu-honor-trophy-slot";group.dataset.beaguHonorProtected="1";
  const host=doc.createElement("span");host.dataset.medalContext=detail?"detail":"card";
  const count=root.BeaguHonorUI.wireTrophies(host,schoolId,snapshot,level);if(!count)return 0;
@@ -27,7 +27,7 @@ function detail(node,options={}){
  if(!node)return 0;rename(node.querySelector("#reportExperienceLink"));
  const foot=node.querySelector(".hero-foot"),row=foot?.querySelector(":scope > #reportGameRow");
  if(row)foot.querySelector(":scope > .beagu-honor-trophy-slot")?.remove();
- return render(node.querySelector(".beagu-report-name-row")||row||foot,{...options,detail:true});
+ return render(row||node.querySelector(".beagu-report-name-row")||foot,{...options,detail:true});
 }
 root.BeaguGameMedalPlacement=Object.freeze({card,detail});
 })(window,document);

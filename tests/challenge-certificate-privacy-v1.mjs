@@ -7,7 +7,7 @@ assert.doesNotThrow(()=>new Script(capture));
 assert.doesNotThrow(()=>new Script(ref));
 const shot=read('js/beagu-challenge-shot-v1.js'),shotCss=read('styles/beagu-challenge-shot-v1.css');
 assert.doesNotThrow(()=>new Script(shot),'single-click download and clipboard helper is valid JavaScript');
-assert.match(html,/id="capture"[^>]*>.*인증샷.*PNG 저장 · 이미지 복사.*<\/button>/,'mobile and desktop label both actions');
+assert.match(html,/id="capture"[^>]*>.*인증샷<\/strong><\/button>/,'short visible capture label');
 assert.match(html,/beagu-challenge-shot-v1\.js/,'the original authorized PNG is passed to the one-click helper');
 assert.match(capture,/imageBlob=blob/,'authorized PNG blob remains available to the clipboard helper');
 assert.match(capture,/BeaguChallengeShot\?\.saveAndCopy\(\{url:imageUrl,blob:imageBlob\}\)/,'no preview: the original PNG downloads and copies on click');
@@ -101,7 +101,7 @@ assert.match(capture,/login\?loggedCode\(\):earned\?personalCode/);
 assert.match(capture,/activeSession!==currentSession\(\)/);
 assert.doesNotMatch(html,/<details id="togetherIdentityDetails"/);
 assert.ok(publicCertificate.includes('id="certificateThanks"'));
-const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','class="together-benefits"','id="togetherIdentityDetails"','id="challengeIdentityPanel"','beagu-common-notice-title'];
+const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','id="inviteLimit"','id="togetherIdentityDetails"','id="challengeIdentityPanel"','id="courtLevels"','class="together-benefits"','beagu-common-notice-title'];
 let previous=-1;for(const key of order){const i=html.indexOf(key);assert.ok(i>previous,'Challenge layout order violated: '+key);previous=i;}
 assert.match(capture,/html2canvas\(root,\s*\{/);
 assert.match(capture,/root\.querySelector\('#identityCode,#challengeReferralLink/);

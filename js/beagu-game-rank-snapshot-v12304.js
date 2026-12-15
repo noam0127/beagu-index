@@ -2,7 +2,7 @@
 (function install(root){
 "use strict";
 const categories=Object.freeze([
- Object.freeze({key:"total",label:"누적포인트",color:"navy",unit:"P"}),
+ Object.freeze({key:"total",label:"게임포인트",color:"navy",unit:"P"}),
  Object.freeze({key:"volleyFastest",label:"배구 최단시간",color:"slate",unit:"tenths"}),
  Object.freeze({key:"volleyScore",label:"배구 최고포인트",color:"gold",unit:"P"}),
  Object.freeze({key:"runScore",label:"교직생활 최고포인트",color:"green",unit:"P"})

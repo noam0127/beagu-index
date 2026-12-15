@@ -1,7 +1,7 @@
 /* v1.23.10/11 isolated honor core: consumes authorized snapshots only. */
 (function(root){'use strict';root.BeaguHonorCore=(function makeHonorCore(){
  const categories=["total","volleyFastest","volleyScore","runScore"];
- const labels={total:"누적포인트 TOP10",volleyFastest:"배구 최단시간",volleyScore:"배구 최고포인트",runScore:"교직생활 최고포인트"};
+ const labels={total:"게임포인트 TOP10",volleyFastest:"배구 최단시간",volleyScore:"배구 최고포인트",runScore:"교직생활 최고포인트"};
  const idOK=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
  const rankOK=n=>Number.isSafeInteger(n)&&n>=1&&n<=10;
  const weight=n=>n===1?9:n===2?8:n===3?7:rankOK(n)?3:0;

@@ -13,7 +13,8 @@ const html=read('challenge.html'),capture=read('js/challenge.js'),referral=read(
 assert.doesNotMatch(html,/id="level3Upgrade"|id="level3-account"|challenge-level3-v1\.js/);
 assert.ok(html.includes('id="challengeLoginCode"'));
 assert.ok(referral.includes("const visualTier=premiumVisual?2:1;")); // Lv.3 display deferred; preserve Lv.2 tier
-assert.ok(referral.includes("'확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람','좋아요 누르기'"));
+assert.ok(!referral.includes("좋아요 누르기"));
+assert.ok(referral.includes("'확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람'"));
 assert.ok(referral.includes('const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);'));
 assert.ok(referral.includes('identityPanel.hidden=loginCard'));
 assert.ok(access.includes('next.accountLevel,next.provisional===true'));

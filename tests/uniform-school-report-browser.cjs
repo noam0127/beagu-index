@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),origin='https://preview.invalid';
-const allow=new Set(['beagu-honor-core-v12310','beagu-honor-ui-v12311','beagu-first-participation-v1','beagu-region-honor-v1','school-search-card-v1',
+const allow=new Set(['beagu-game-rank-ui-v12304','beagu-game-rank-snapshot-v12304','beagu-game-medal-placement-v12304','beagu-game-medals-v12304','beagu-honor-core-v12310','beagu-honor-ui-v12311','beagu-first-participation-v1','beagu-region-honor-v1','school-search-card-v1',
  'master-percentiles-v1.2','beagu-card-report-analysis-v1','beagu-report-action-dock-v1','beagu-detail-rails-v1','beagu-rotary-picker-v1',
  '2026-approved-question-results','2026-questionnaire-options-v1.2','public-school-basics-2026-v1','beagu-survey-fold-v1']);
 const out=process.env.BEAGU_REPORT_CAPTURES;
@@ -32,7 +32,10 @@ async function run(browser,width,level=2,score=86,participation='public'){
   }};
   window.BeaguSchoolLikes={create(){const b=document.createElement('button');b.innerHTML='<span class="school-like-glyph">♡</span><span class="school-like-count">0</span>';b.className='school-like-button';return b;},refreshCards(){}};
   window.BeaguSchoolViewCounts={refreshOne(b){b.querySelector('strong').textContent='6';}};
-  window.BeaguSchoolGamePoints={refreshCards(){},refreshOne(){}};
+  window.BeaguOfficialSchoolRankReader=async()=>({scope:'verified_complete',categories:{
+   total:[{schoolId:school.school_id,schoolName:school.school_name,rank:1,value:520}],volleyFastest:[],volleyScore:[],runScore:[]
+  }});
+  window.BeaguSchoolGamePoints={readTotals:async()=>new Map([[school.school_id,520]]),refreshCards(){},refreshOne(){}};
  },{school,level,axis});
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),p=url.pathname.slice(1);
@@ -76,32 +79,44 @@ async function run(browser,width,level=2,score=86,participation='public'){
   const check=async selected=>{
    assert.equal(await nav.locator('a[aria-expanded="true"]').count(),1);
    assert.equal(await nav.locator('a[aria-expanded="true"]').getAttribute('href'),selected);
-   const b=await nav.boundingBox();
-   const pos=await nav.locator('a').evaluateAll(as=>as.map(a=>a.getBoundingClientRect().x));
-   assert.equal(pos.length,3);assert.ok(pos[0]<pos[1]&&pos[1]<pos[2]);
-   assert.equal(await page.locator('#reportActionDock').isVisible(),!mobile);
-   if(mobile){assert.ok(Math.abs(b.y+b.height-page.viewportSize().height)<2,JSON.stringify(b));assert.equal(await nav.getAttribute('data-detail-rotary'),null);}
+   const dock=page.locator('#reportActionDock');
+   assert.equal(await nav.isVisible(),false);
+   assert.equal(await dock.isVisible(),true);
+   const b=await dock.boundingBox();
+   assert.ok(Math.abs(b.y+b.height-page.viewportSize().height)<2,JSON.stringify(b));
+   const pos=await dock.locator('.report-dock-inner > *').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().x));
+   assert.equal(pos.length,mobile?4:8);
+   assert.ok(pos.every((x,i)=>!i||x>pos[i-1]));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   };
   await check('#reportSchoolBasics');
   if(save)await capture(page,'detail-basics-'+width);
   if(level){
-   await nav.locator('a[href="#reportHistory"]').click();
+   await page.locator('#reportDockHistory').click();
    await check('#reportHistory');
    assert.ok(await page.locator('#reportHistory').isVisible());
    if(score===null){
     const label=participation==='absent'?'미참여':'조사 기록 있음 · 지수 없음';
     await page.waitForFunction(text=>document.querySelector('#reportBasicCard [data-year="2026"] .glory-year-value')?.textContent===text,label);
-    assert.ok((await page.locator('#yearGrid [data-year="2026"]').textContent()).includes(label));
+    assert.ok((await page.locator('#historyYears [data-year="2026"]>summary').textContent()).includes(label));
    }
+   assert.equal(await page.locator('#reportBasicCard').isVisible(),true);
+   assert.equal(await page.locator('#historyYears .report-body').count(),0);
+   for(const year of [2026,2025])await page.locator('#historyYears [data-year="'+year+'"]>summary').click();
+   await page.waitForFunction(()=>document.querySelectorAll('#historyYears details[open]>.report-body').length===2);
+   await page.locator('#questionSearch-2025').fill('교사');
+   await page.locator('#questionSearch-2025').blur();
+   assert.equal(await page.locator('#questionSearch-2026').inputValue(),'');
    if(save)await capture(page,'detail-history-'+width);
-   await nav.locator('a[href="#schoolAiTools"]').click();
+   await page.locator('#reportDockAI').click();
    await check('#schoolAiTools');assert.equal(await page.locator('#schoolAiEnabled').isVisible(),level===2);
    if(save)await capture(page,'detail-ai-'+width);
-   await nav.locator('a[href="#reportSchoolBasics"]').click();
+   await page.locator('#reportDockBasic').click();
    await check('#reportSchoolBasics');
   }else{
-   await nav.locator('a[href="#reportHistory"]').click();
+   await page.locator('#reportGameRow .beagu-game-medal').first().waitFor();
+   assert.equal(await page.locator('#reportGamePoints').textContent(),'520 P');
+   await page.locator('#reportDockHistory').click();
    await check('#reportSchoolBasics');
    assert.equal(await page.locator('#reportHistory').isVisible(),false);
   }

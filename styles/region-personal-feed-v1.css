@@ -213,3 +213,7 @@ body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-
   grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))
  }
 }
+.region-related-schools,.region-related-schools .discovery-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.region-related-schools[hidden],.region-related-schools :is(p:empty,button[hidden],.discovery-sentinel){display:none!important}
+.region-related-schools .discovery-reason{font-size:13px;color:#334f73}
+.region-related-schools .school-card{min-width:0;max-width:100%;box-sizing:border-box}

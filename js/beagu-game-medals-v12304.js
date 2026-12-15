@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 const kinds=[
- {key:"total",label:"누적포인트 TOP10",description:"학교별 게임 누적포인트 상위 10개교에 주어지는 게임기록훈장입니다.",color:"navy",path:"M5 6l3 3 4-5 4 5 3-3-2 9H7z M8 19h8"},
+ {key:"total",label:"게임포인트 TOP10",description:"학교별 게임포인트 상위 10개교에 주어지는 게임기록훈장입니다.",color:"navy",path:"M5 6l3 3 4-5 4 5 3-3-2 9H7z M8 19h8"},
  {key:"volleyFastest",label:"배구 최단시간",description:"선생님배구 승리 최단시간 순위입니다.",color:"slate",path:"M9 3h6 M12 3v3 M12 10v4l3 2 M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"},
  {key:"volleyScore",label:"배구 최고포인트",description:"선생님배구 최고포인트 순위입니다.",color:"gold",path:"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 3c-4 5-4 9 0 13 M4 8c5 0 9 3 12 9 M20 7c-4 0-8 2-11 6"},
  {key:"runScore",label:"교직생활 최고포인트",description:"험난한 교직생활 최고포인트 순위입니다.",color:"green",path:"M9 6V4a3 3 0 0 1 6 0v2 M7 6h10a3 3 0 0 1 3 3v11H4V9a3 3 0 0 1 3-3z M8 14h8v3H8z"}

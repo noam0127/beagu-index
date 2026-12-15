@@ -16,29 +16,26 @@ const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta 
   try{
    await page.route('**/*',route=>route.abort());await page.setContent(fixture);
    if(width<=768){
-    const legacy=page.locator('#reportActionDock'),tabs=page.locator('#reportDetailJumps');
-    check(await legacy.isHidden()&&await legacy.locator('button:visible,a:visible').count()===0,at('no mobile action dock'));
-    check(await tabs.locator('a:visible').count()===3,at('three mobile panels'));
-    check(await tabs.evaluate(el=>getComputedStyle(el).position==='fixed'&&el.scrollWidth<=el.clientWidth+1&&
-     [...el.querySelectorAll('a')].every(a=>a.getBoundingClientRect().height>=44&&a.getBoundingClientRect().width>=44)),at('fixed and accessible'));
-    await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
-    check(await tabs.evaluate(el=>document.querySelector('#end').getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1),at('last content clear'));
-    await page.locator('#schoolInput').focus();check(await tabs.isHidden(),at('input hides tabs'));
-    await page.locator('#schoolInput').blur();await page.evaluate(()=>document.documentElement.dataset.pocketOpen='1');
-    check(await tabs.isHidden(),at('drawer hides tabs'));
-    await page.evaluate(()=>delete document.documentElement.dataset.pocketOpen);
+    const dock=page.locator('#reportActionDock');
+    check(await dock.locator('a:visible,button:visible').count()===4,at('four mobile actions'));
+    check(await dock.evaluate(el=>getComputedStyle(el).position==='fixed'&&el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(a=>a.offsetHeight>=44&&a.offsetWidth>=44)),at('fixed and accessible'));
+    await page.click('#reportDockMore');
+    check(await page.locator('#reportDockMoreDialog .report-dock-more-list').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length===3),at('three columns'));
+    await page.click('#reportDockMoreQr');
+    check(await page.locator('#reportDevelopment').isVisible(),at('development notice'));
+    await page.click('#reportDevelopment button');
+    await page.locator('#schoolInput').focus();check(await dock.isHidden(),at('input hides dock'));
+    await page.locator('#schoolInput').blur();
     await page.setViewportSize({width,height:400});
-    check(await tabs.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),at('short viewport tabs stay at bottom'));
+    check(await dock.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),at('short viewport'));
     await page.setViewportSize({width:1024,height:900});
-    await legacy.waitFor({state:'visible'});
+    await dock.locator('#reportDockCompare').waitFor({state:'visible'});
     await page.setViewportSize({width,height:844});
-    await legacy.waitFor({state:'hidden'});
-    check(await tabs.isVisible(),at('returns to mobile'));
-    console.log('PASS isolated mobile detail tabs '+width+'px');
+    await dock.locator('#reportDockCompare').waitFor({state:'detached'});
     continue;
    }
    const s=await page.evaluate(()=>{const dock=document.querySelector('#reportActionDock'),r=dock.getBoundingClientRect(),buttons=[...dock.querySelectorAll('a,button')];return {document:document.documentElement.scrollWidth,position:getComputedStyle(dock).position,left:r.left,right:r.right,minWidth:Math.min(...buttons.map(b=>b.getBoundingClientRect().width)),minHeight:Math.min(...buttons.map(b=>b.getBoundingClientRect().height)),labels:buttons.every(b=>{const l=b.querySelector('.report-dock-label');return !l||l.getBoundingClientRect().width<=b.clientWidth}),count:buttons.length}});
-   check(s.count===6,at('six actions'));check(s.document<=width+1,at('document overflow'));check(s.left>=-1&&s.right<=width+1,at('viewport bounds'));check(s.minWidth>=44&&s.minHeight>=44,at('44px targets'));check(s.labels,at('labels fit'));check(await page.locator('#reportDockLike .school-like-count').evaluate(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1&&getComputedStyle(n).textOverflow!=='ellipsis'),at('full count visible'));check(s.position==='fixed',at('fixed dock'));
+   check(s.count===8,at('eight actions'));check(s.document<=width+1,at('document overflow'));check(s.left>=-1&&s.right<=width+1,at('viewport bounds'));check(s.minWidth>=44&&s.minHeight>=44,at('44px targets'));check(s.labels,at('labels fit'));check(await page.locator('#reportDockLike .school-like-count').evaluate(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1&&getComputedStyle(n).textOverflow!=='ellipsis'),at('full count visible'));check(s.position==='fixed',at('fixed dock'));
    await page.locator('#reportDockCompare').click();check(await page.evaluate(()=>log.includes('metric')&&log.includes('#reportSchoolBasics')),at('compare delegation'));
    await page.locator('#reportDockAI').click();check(await page.evaluate(()=>log.includes('#schoolAiTools')),at('AI delegation'));
    await page.locator('#reportDockShare').click();check(await page.evaluate(()=>log.includes('schoolRecordShareButton')),at('share delegation'));
@@ -49,7 +46,7 @@ const fixture='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta 
    await page.evaluate(()=>{ctx.pending=false;ctx.shareId='';dock.sync()});check(await page.locator('#reportDockShare').isDisabled(),at('expired share'));
    await page.evaluate(()=>{ctx.shareId=ctx.schoolId;ctx.aiAllowed=true;dock.sync();scrollTo(0,0)});check(await page.locator('#reportDockAI').getAttribute('data-locked')==='false',at('AI lock sync'));
    if(process.env.BEAGU_DOCK_SCREENSHOTS){fs.mkdirSync(process.env.BEAGU_DOCK_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.BEAGU_DOCK_SCREENSHOTS,'dock-'+width+'.png')});}
-   await page.setViewportSize({width,height:400});check(await page.locator('#reportActionDock').evaluate(n=>getComputedStyle(n).position)==='static',at('short viewport static'));
+   await page.setViewportSize({width,height:400});check(await page.locator('#reportActionDock').evaluate(n=>getComputedStyle(n).position)==='fixed',at('short viewport fixed'));
    console.log('PASS isolated dock '+width+'px');
   }finally{await page.close();}
  }console.log('PASS '+assertions+' isolated Chromium assertions across 8 widths');}finally{await browser.close();}

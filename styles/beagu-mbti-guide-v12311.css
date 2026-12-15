@@ -77,4 +77,5 @@ body.beagu-page-mbti>.beagu-unified-header .beagu-unified-inner>.beagu-unified-n
 
 /* Registered MBTI statistics: distinguish access lock from unavailable values. */
 .mbti-evidence.is-level-locked .mbti-kpis dd{color:#475569;min-height:1.4em}
-.mbti-stat-lock{display:inline-block;font-size:19px;line-height:1.4;letter-spacing:0}
+.mbti-evidence .mbti-note[hidden],#mbtiEvidenceControls[hidden]{display:none!important}
+.mbti-stat-lock{display:inline-block;font-size:14px;white-space:nowrap;color:#324866;line-height:1.4;letter-spacing:0}

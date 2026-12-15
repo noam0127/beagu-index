@@ -124,7 +124,7 @@ function publicCardBatch(cards,still){
  // of previously rendered pages is required.
  const scope={querySelectorAll:s=>cards.flatMap(x=>Array.from(x.card.querySelectorAll(s))),contains:n=>cards.some(x=>x.card.contains(n)&&grid.contains(x.card))};
  loadPublicHistory(cards,still);
- const readers=cards.every(x=>x.card.dataset.feedCompact==='1')?[root.BeaguSchoolLikes,root.BeaguSchoolViewCounts]:[root.BeaguSchoolLikes,root.BeaguSchoolViewCounts,root.BeaguSchoolGamePoints];
+ const readers=[root.BeaguSchoolLikes,root.BeaguSchoolViewCounts,root.BeaguSchoolGamePoints];
  for(const reader of readers){
   if(reader?.refreshCards)void Promise.resolve().then(()=>{if(still())return reader.refreshCards(scope);}).catch(()=>{});
  }

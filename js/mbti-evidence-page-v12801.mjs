@@ -29,15 +29,15 @@ function mount(){
     n.removeAttribute('title');
     n.textContent='—';
     if(locked){
-     const lock=node('span','🔒');lock.className='mbti-stat-lock';lock.setAttribute('role','img');lock.setAttribute('aria-label','Lv.2 전용 잠금');
+     const lock=node('span','🔒 Lv.2');lock.className='mbti-stat-lock';lock.setAttribute('role','img');lock.setAttribute('aria-label','Lv.2 전용 잠금');
      n.replaceChildren(lock);
     }
    });
    const note=evidence.querySelector('.mbti-note');
-   if(note)note.textContent=locked?'레벨 2부터 열람할 수 있습니다.':'Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';
+   if(note){note.hidden=locked;note.textContent=locked?'':'Lv.2 등록 통계 · 미제공 수치는 0이 아닙니다.';}
   }
-  status.parentElement.hidden=false;
-  status.textContent=locked?'레벨 2부터 열람할 수 있습니다.':'등록 통계 확인 중 또는 일시적으로 미제공 상태입니다.';
+  status.parentElement.hidden=locked;
+  status.textContent=locked?'':'등록 통계 확인 중 또는 일시적으로 미제공 상태입니다.';
  }
  function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
  function paint(view){
