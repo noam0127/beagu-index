@@ -7,7 +7,23 @@ if(!grid||!status||!intro||!more||!filters||!sentinel||!pause||!clear)return;
 const PAGE=12;
 const discovery=root.BeaguUnifiedDiscovery;
 const recommendationSeed=()=>discovery?.recommendationSeed?.(history.seed())||history.seed();
-const recommendationOrder=rows=>discovery?.orderRecommendations?.('school',rows)||rows;
+// Within a relevance tie, use the verified counts already read for those
+// cards. Keep exploration and unseen-first order, without a directory scan.
+function recommendationOrder(rows){
+ const count=root.BeaguSchoolLikes?.count;
+ if(!count)return discovery?.orderRecommendations?.('school',rows)||rows;
+ const groups=new Map(),out=rows.slice();
+ rows.forEach((row,i)=>{
+  const likes=count(row.id);if(!Number.isSafeInteger(likes)||!(row.score>0))return;
+  if(!groups.has(row.score))groups.set(row.score,[]);
+  groups.get(row.score).push({row,i,likes});
+ });
+ for(const group of groups.values()){
+  const ranked=group.slice().sort((a,b)=>b.likes-a.likes);
+  group.forEach(({i},j)=>out[i]=ranked[j].row);
+ }
+ return discovery?.orderRecommendations?.('school',out)||out;
+}
 const finite=(n,max=100)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
 const node=(tag,cls,value)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n;};
 const fmt=(n,max=100000)=>finite(n,max)?n.toLocaleString('ko-KR',{maximumFractionDigits:1}):'자료 없음';

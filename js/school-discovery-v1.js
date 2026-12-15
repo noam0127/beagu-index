@@ -33,7 +33,8 @@ function recommendationRows(id,directory,basics,index,level=0,protectedRows={},h
   const nearby=anchor.region&&anchor.region===row.region?0.25:0;
   const sameType=anchor.schoolType&&anchor.schoolType===row.schoolType?0.1:0;
   return {row,overlap,priority:overlap+nearby+sameType+1/(1+position/30)};
- }).filter(x=>x.overlap>0).sort((a,b)=>b.priority-a.priority);
+ }).filter(x=>x.overlap>0).sort((a,b)=>b.priority-a.priority||
+  ((globalThis.BeaguSchoolLikes?.count?.(b.row.id)??0)-(globalThis.BeaguSchoolLikes?.count?.(a.row.id)??0)));
  if(!matches.length)return rows;
  const selected=new Set(),mixed=[];let normal=0,next=0;
  while(mixed.length<rows.length){

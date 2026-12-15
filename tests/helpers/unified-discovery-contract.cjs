@@ -42,6 +42,7 @@ function restoreUnifiedHome(h){
    ['styles/beagu-transfer-court-v11405.css','11405'],
    ['styles/beagu-communication-court-v11406.css','11406'],
    ['styles/school-likes-v1.css','13100-theme-r1'],
+   ['js/school-likes-v1.js','13100-theme-r1'],
    ['styles/beagu-intuitive-court-v11509.css','11509'],
    ['styles/beagu-wordmark-v11509.css','11509'],
    ['styles/beagu-polished-court-v11513.css','11513'],
