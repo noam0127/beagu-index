@@ -84,11 +84,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const row=(id,schoolCount)=>({id,mean:72.5,years:[2023,2024,2025,2026],schoolCount,status:'ready'});
   return route.fulfill({status:200,headers:cors,body:JSON.stringify({schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:b.schoolIds.map(id=>row(id,1)),regions:b.regionIds.map(id=>row(id,fixture.length))})});
  }
- if(['region_engagement_state','region_engagement_like','region_engagement_view'].includes(a)){
-  const b=route.request().postDataJSON(),ids=a==='region_engagement_state'?b.regionIds:[b.regionId],canLike=tier===2&&!!token;
+ if(['region_engagement_state','region_heart_set','region_engagement_view'].includes(a)){
+  const b=route.request().postDataJSON(),ids=a==='region_engagement_state'?b.regionIds:[b.regionId],canLike=tier>=1&&!!token;
   assert.ok(ids.length>=1&&ids.length<=6);
-  if(a==='region_engagement_like'&&!canLike)return route.fulfill({status:403,headers:cors,body:'{"error":"LV2_INDIVIDUAL_CODE_REQUIRED"}'});
-  return route.fulfill({status:200,headers:cors,body:JSON.stringify({canLike,regions:ids.map(region_id=>({region_id,likes:a==='region_engagement_like'?1:0,views:a==='region_engagement_view'?1:0,liked:a==='region_engagement_like'}))})});
+  if(a==='region_heart_set'&&!canLike)return route.fulfill({status:403,headers:cors,body:'{"error":"LV1_REQUIRED"}'});
+  return route.fulfill({status:200,headers:cors,body:JSON.stringify({day:'2026-12-15',canLike,regions:ids.map(region_id=>({region_id,likes:a==='region_heart_set'&&b.liked?1:0,views:a==='region_engagement_view'?1:0,liked:a==='region_heart_set'&&b.liked}))})});
  }
  if(a==='home_ranking_2026'){
   assert.deepEqual(route.request().postDataJSON(),{action:'home_ranking_2026'});
@@ -304,9 +304,22 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     const nationalEngagement=page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-engagement');
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement .school-like-count')?.textContent==='0');
     assert.equal(await nationalEngagement.locator('.school-view-number').textContent(),'0');
-    assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier===2));
-    if(tier===2){await nationalEngagement.locator('button').click();await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement button')?.getAttribute('aria-pressed')==='true');assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),'1');}
-    else{await nationalEngagement.locator('button').click();assert.match(await nationalEngagement.locator('.region-like-feedback').textContent(),/레벨 2/);}
+    assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier>=1));
+    if(tier>=1){
+     for(const liked of [true,false,true]){
+      await nationalEngagement.locator('button').click();
+      await page.waitForFunction(liked=>{
+       const b=document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement button');
+       return b&&!b.disabled&&b.getAttribute('aria-pressed')===String(liked);
+      },liked);
+      assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),String(Number(liked)));
+     }
+    }else{
+     await nationalEngagement.locator('button').click();
+     const guide=page.locator('#beaguSchoolLikeGuide');
+     assert.match(await guide.innerText(),/레벨 1/);assert.equal(await guide.locator('a').getAttribute('href'),'/go/survey/');
+     await guide.locator('button').click();
+    }
     await page.locator('#homeSchoolSearch').fill('강원');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=province]'));
