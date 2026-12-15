@@ -583,7 +583,7 @@ const server=http.createServer((req,res)=>{
     }
      if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.34.11.01')>=0){
       const trophy=page.locator('#reportExperienceLink');await trophy.waitFor({state:'visible'});
-      strictAssert.equal(await trophy.textContent(),'트로피받기');
+      strictAssert.equal(await trophy.textContent(),'게임기록훈장 받기');
       strictAssert.equal(await trophy.getAttribute('href'),'teacher-volleyball.html?school_id=7003900');
       const key=await trophy.evaluate(n=>{const s=getComputedStyle(n),r=document.createRange();r.selectNodeContents(n);return {background:s.backgroundImage,bottom:s.borderBottomWidth,color:s.color,cursor:s.cursor,whiteSpace:s.whiteSpace,lines:r.getClientRects().length};});
       strictAssert.match(key.background,/linear-gradient/);strictAssert.equal(key.bottom,'3px');strictAssert.equal(key.color,'rgb(20, 88, 59)');strictAssert.equal(key.cursor,'pointer');strictAssert.equal(key.whiteSpace,'nowrap');strictAssert.equal(key.lines,1);
@@ -620,7 +620,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
     const recommendations=page.locator('#reportSimilarSchools');
     await recommendations.locator('.school-card').first().waitFor({state:'visible'});
-    strictAssert.ok(await recommendations.evaluate(el=>el.parentElement.id==='mainContent'&&el.parentElement.lastElementChild===el),'recommendations follow every detail panel');
+    strictAssert.ok(await recommendations.evaluate(el=>el.previousElementSibling.id==='mainContent'&&el.parentElement.lastElementChild===el),'recommendations follow every detail panel');
     strictAssert.equal(await jumps.locator('a[href="#reportSimilarSchools"]').count(),0,'recommendations have no separate navigation tab');
     strictAssert.equal(await recommendations.locator('.discovery-tabs,.discovery-link').count(),0,'old recommendation filters and compact list are gone');
     strictAssert.ok(await recommendations.locator('.school-card').evaluateAll(cards=>cards.every(card=>card.dataset.schoolId&&card.dataset.schoolId!=='7003900')),'recommendations use school identity and exclude the selected school');
@@ -679,7 +679,7 @@ const server=http.createServer((req,res)=>{
    }),'desktop identity and historical average equal columns, unified protected facts, address last');
    if(width<=768){
     const scroll=await page.evaluate(async()=>{
-     const nav=document.getElementById('reportDetailJumps'),parent=document.getElementById('mainContent');
+     const nav=document.getElementById('reportDetailJumps'),parent=document.querySelector('.school-detail-layout');
      // Scrolling to the sentinel can append another page of recommendations.
      // Check the last card of the batch visible before that append.
      const old=scrollY,card=[...parent.querySelectorAll('#reportSimilarSchools .school-card')].at(-1);

@@ -26,6 +26,7 @@ function schoolTopics(args,core){
   {id:'school-medium',order:90,title:'학생 200~599명의 학교',description:'공시된 학생 수가 200명 이상, 600명 미만인 학교예요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=200&&r.students<600)},
   {id:'school-large',order:110,title:'학생 600명 이상의 학교',description:'공시된 학생 수가 600명 이상인 학교를 둘러보세요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=600)}
  ];
+ if(args.honors&&root.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
  return topics.filter(t=>t.order<=40||t.entries.length);
 }
@@ -60,7 +61,7 @@ more.type='button';more.dataset.topicLoadMore='';sentinel.dataset.topicSentinel=
 const recent=doc.getElementById('beaguRecentViews'),recentMarker=recent?doc.createComment('recent views home position'):null;
 if(recentMarker)recent.before(recentMarker);
 let active=false,activeMode='',limit=4,observer=null,rendering=false;
-function desiredMode(){const mode=html.dataset.unifiedMode;return wide.matches&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
+function desiredMode(){const mode=html.dataset.unifiedMode;return wide.matches&&html.dataset.feedReadiness==='ready'&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
 function sourceDescriptors(source){const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));}
 function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
 function belongs(item){return active&&topicSources(activeMode).includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}

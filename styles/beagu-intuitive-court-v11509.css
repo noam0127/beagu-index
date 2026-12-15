@@ -40,6 +40,3 @@ body.beagu-page-home main.container>.beagu-common-footer{margin-top:0}
  body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .school-name>.school-count-pair{gap:3px}
  body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1) .school-card .school-name>.school-count-pair :is(.school-like-count,.school-view-number){font-size:11px}
 }
-@media(prefers-color-scheme:dark){
- body.beagu-page-home main.container>.beagu-home-rising{--rising-ink:#edf4ff;--rising-muted:#c5d5e8;--rising-line:#46586d;--rising-surface:#213149;--rising-focus:#a9c9ff}
-}

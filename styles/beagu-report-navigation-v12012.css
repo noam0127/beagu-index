@@ -17,7 +17,3 @@ body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{
 }
 body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a:is(:hover,:focus-visible){background:#e0eaff;border-color:#648cc8;outline-offset:2px}
 @media(max-width:768px){body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-color-scheme:dark){
- body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a{background:#22374f;color:#e1edff;border-color:#526a8a}
- body.beagu-page-report #schoolAiQuestions .beagu-ai-shortcuts a:is(:hover,:focus-visible){background:#354c6a;border-color:#9ab7ea}
-}

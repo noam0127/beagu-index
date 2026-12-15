@@ -245,7 +245,11 @@ header.hidden=tail.hidden=aggregate.hidden=true;
 // The current desktop search places filters/results inside a grid workspace.
 // Put full-width browsing and detail surfaces outside that grid, preserving legacy filters.
 if(!home){const workspace=panel.closest('.beagu-region-desktop-workspace');
-if(workspace&&workspace.contains(pager)){workspace.before(host,header);workspace.after(aggregate,tail);}
+if(workspace&&workspace.contains(pager)){
+ const layout=node('div','region-detail-layout');
+ workspace.before(host,layout);
+ layout.append(header,workspace,aggregate,tail);
+}
 else{panel.before(host,header);pager.after(aggregate,tail);}}
 const PAGE=12,positionKey='beagu-region-feed-position-v2:'+root.location.pathname,seen=new Set();
 let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
@@ -337,25 +341,23 @@ function score(r){
  return item;
 }
 // Counts are confirmed by the server; do not infer totals from constituent schools.
-const engagementPending=new Map(),engagementViews=new Set(),engagementQueued=new Set();
+const engagementVersion=new Map(),engagementDirty=new Set(),engagementPending=new Map(),engagementViews=new Set(),engagementQueued=new Set();
 let engagementScheduled=false;
 function engagementNodes(id){return [...doc.querySelectorAll('[data-region-engagement-id]')].filter(n=>n.dataset.regionEngagementId===id);}
-function paintEngagement(rows){
+function paintEngagement(rows,day){
  for(const row of rows)for(const n of engagementNodes(row.id)){
-  const b=n.querySelector('button'),like=n.querySelector('.school-like-count'),eye=n.querySelector('.school-view-number');
-  if(!b||!like)continue;
-  const likes=Math.max(Number(n.dataset.confirmedLikes)||0,row.likes),views=Math.max(Number(n.dataset.confirmedViews)||0,row.views);
-  n.dataset.confirmedLikes=String(likes);n.dataset.confirmedViews=String(views);
-  like.textContent=likes.toLocaleString('ko-KR');if(eye)eye.textContent=views.toLocaleString('ko-KR');
-  const allowed=level===2&&row.canLike,liked=allowed&&(row.liked||b.getAttribute('aria-pressed')==='true');
-  b.dataset.canLike=String(allowed);b.dataset.likeLocked=String(!allowed);b.setAttribute('aria-pressed',String(liked));b.disabled=liked||engagementPending.has(row.id);
-  b.querySelector('.school-like-glyph').textContent=liked?'♥':'♡';
-  b.title=liked?'이미 좋아요를 누른 지역':allowed?'지역 좋아요 · 한 번만 가능':'레벨 2부터 좋아요를 누를 수 있어요.';
-  b.setAttribute('aria-label',b.title+' · '+likes+'개');
+  const b=n.querySelector('button'),eye=n.querySelector('.school-view-number');
+  if(!b)continue;
+  const views=Math.max(Number(n.dataset.confirmedViews)||0,row.views);
+  n.dataset.confirmedViews=String(views);if(eye)eye.textContent=views.toLocaleString('ko-KR');
+  const allowed=!!session()&&row.canLike&&/^\d{4}-\d\d-\d\d$/.test(day);
+  b.dataset.likeDay=allowed?day:'';
+  root.BeaguSchoolLikes?.paintButton?.(b,row.likes,allowed&&row.liked,allowed,engagementPending.has(row.id),'지역');
  }
 }
 async function engagementCall(action,args,ids){
  const generation=seq,t=session(),ctl=new AbortController();
+ const versions=new Map(ids.map(id=>[id,engagementVersion.get(id)||0]));
  const deadline=root.setTimeout(()=>ctl.abort(),8000);
  try{
   if(typeof SUPABASE_URL!=='string')return false;
@@ -363,7 +365,10 @@ async function engagementCall(action,args,ids){
   if(!response.ok)return false;
   const result=await response.json();
   if(generation!==seq||t!==session()||!visible()||ctl.signal.aborted)return false;
-  const rows=engagementRows(result,ids);paintEngagement(rows);return rows.length>0;
+  const rows=engagementRows(result,ids).filter(r=>versions.get(r.id)===(engagementVersion.get(r.id)||0)&&
+   (action==='region_heart_set'||!engagementPending.has(r.id)));
+  paintEngagement(rows,result.day);
+  return rows.length===ids.length&&(action!=='region_heart_set'||(result.day===args.day&&result.canLike&&rows[0].liked===args.liked));
  }catch{return false;}finally{root.clearTimeout(deadline);}
 }
 function queueEngagement(id){
@@ -382,11 +387,19 @@ function queueEngagement(id){
   }finally{engagementScheduled=false;}
  });
 }
+root.addEventListener('beagu:region-heart-refresh',event=>{
+ const ids=event.detail?[event.detail]:new Set([...doc.querySelectorAll('[data-region-engagement-id]')].map(n=>n.dataset.regionEngagementId));
+ for(const id of ids){
+  if(!engagementId(id)||!engagementNodes(id).length)continue;
+  if(engagementPending.has(id)){engagementDirty.add(id);continue;}
+  engagementVersion.set(id,(engagementVersion.get(id)||0)+1);queueEngagement(id);
+ }
+});
 function regionEngagement(r){
  const wrap=node('div','glory-header-meta school-count-pair region-engagement');
  wrap.dataset.regionEngagementId=r.id;
  const heart=node('button','school-like-button');heart.type='button';heart.dataset.likeLocked='true';heart.dataset.canLike='false';heart.setAttribute('aria-pressed','false');
- heart.title='레벨 2부터 좋아요를 누를 수 있어요.';heart.setAttribute('aria-label',r.name+' 좋아요 확인 중');
+ heart.title='하트는 레벨 1부터 이용할 수 있습니다.';heart.setAttribute('aria-label',r.name+' 좋아요 확인 중');
  const glyph=node('span','school-like-glyph','♡');glyph.setAttribute('aria-hidden','true');
  heart.append(glyph,node('strong','school-like-count','—'));
  const view=node('span','school-view-count');view.title='지역 상세조회 · 방문자당 하루 1회';
@@ -396,13 +409,29 @@ function regionEngagement(r){
  heart.addEventListener('click',async e=>{
   e.preventDefault();e.stopPropagation();
   if(heart.disabled||engagementPending.has(r.id))return;
-  if(level!==2||heart.dataset.canLike!=='true'){message.textContent=level===2?'좋아요 권한을 확인해 주세요.':'레벨 2부터 좋아요를 누를 수 있어요.';message.hidden=false;return;}
-  const marker={token:session(),seq};engagementPending.set(r.id,marker);heart.disabled=true;message.hidden=true;
-  const ok=await engagementCall('region_engagement_like',{regionId:r.id},[r.id]);
+  if(!session()||heart.dataset.canLike!=='true'){
+   const text=session()?'하트 권한을 확인해 주세요. 기존 회원은 다시 로그인해 주세요.':'하트는 레벨 1부터 이용할 수 있습니다.';
+   if(root.BeaguSchoolLikes?.showGuide)root.BeaguSchoolLikes.showGuide(text,!session());
+   else{message.textContent=text;message.hidden=false;}
+   if(session())queueEngagement(r.id);
+   return;
+  }
+  const marker={token:session(),seq};engagementPending.set(r.id,marker);message.hidden=true;
+  engagementVersion.set(r.id,(engagementVersion.get(r.id)||0)+1);
+  for(const n of engagementNodes(r.id))n.querySelector('button').disabled=true;
+  const args={regionId:r.id,liked:heart.getAttribute('aria-pressed')!=='true',day:heart.dataset.likeDay};
+  const ok=await engagementCall('region_heart_set',args,[r.id]);
   if(engagementPending.get(r.id)===marker)engagementPending.delete(r.id);
   if(marker.seq!==seq||marker.token!==session())return;
-  for(const n of engagementNodes(r.id)){const b=n.querySelector('button');if(b)b.disabled=b.getAttribute('aria-pressed')==='true';}
-  if(!ok){message.textContent='좋아요 조회 실패 · 다시 확인해 주세요.';message.hidden=false;}
+  const again=engagementDirty.delete(r.id);
+  if(!ok||again){
+   const recovered=await engagementCall('region_engagement_state',{regionIds:[r.id]},[r.id]);
+   if(marker.seq!==seq||marker.token!==session())return;
+   if(!recovered)for(const n of engagementNodes(r.id))root.BeaguSchoolLikes?.paintButton?.(n.querySelector('button'),null,false,false,false,'지역');
+   if(!ok){message.textContent=recovered?'서버에서 현재 하트 상태를 다시 확인했습니다.':'하트를 확인할 수 없습니다. 다시 눌러 주세요.';message.hidden=false;}
+  }
+  for(const n of engagementNodes(r.id)){const b=n.querySelector('button');b.disabled=false;b.setAttribute('aria-disabled','false');}
+  root.BeaguSchoolLikes?.notify?.('region',r.id);
  });
  wrap.append(heart,view,message);queueEngagement(r.id);return wrap;
 }
@@ -649,7 +678,7 @@ async function renderNationalSchools(r){
   const a=node('a','region-detail-school',school.name);a.href='school-report.html?school_id='+encodeURIComponent(school.id);
   const entry=node('div','');entry.dataset.schoolId=school.id;entry.append(a,node('small','',school.region+(school.office?' · '+school.office:'')));
   if(def[0]==='address')entry.append(node('small','',value??'주소 미확인'));
-  else if(def[4]!==null)entry.append(node('strong','region-aggregate-rank-value',value===null?'자료 없음':def[0]==='promotion_designation'?'가산점 확인':fmt(value,def[4])+def[3]));
+  else if(def[4]!==null)entry.append(node('strong','region-aggregate-rank-value',value===null?'자료 없음':def[0]==='promotion_designation'?'가산점 확인':def[0]==='housing_price_won'?root.BeaguSchoolSearchCard.formatHousingPrice(value):fmt(value,def[4])+def[3]));
   items.append(entry);
  }
  const nav=node('nav','region-detail-page');nav.setAttribute('aria-label','대한민국 소속학교 페이지');
@@ -658,15 +687,23 @@ async function renderNationalSchools(r){
  nav.append(before,node('span','',(schoolPage+1)+' / '+pages),after);
  const note=node('p','region-detail-note',def[0]==='beagu_percentile_mean'?'2023~2025년의 공개 백분위 평균으로 정렬합니다. 자료가 없는 학교는 마지막에 표시합니다.':def[4]!==null||def[0]==='address'?'자료가 없는 학교는 마지막에 표시합니다.':'학교명을 누르면 학교 상세로 이동합니다.');
  content.replaceChildren(note,...(total?[items]:[node('p','region-detail-note','표시할 소속학교가 없습니다.')]),nav);content.setAttribute('aria-busy','false');
+ if(def[0]==='like_count')items.dataset.likeOrder=requestedDirection;
+ addSchoolHearts(items);
  if(focusWasInResults)content.focus({preventScroll:true});
+}
+function addSchoolHearts(items){
+ const hearts=root.BeaguSchoolLikes;if(!hearts?.create)return;
+ for(const entry of items.children)entry.append(hearts.create(entry.dataset.schoolId));
+ void hearts.refreshCards?.(items);
 }
 function renderAggregate(r){
  if(r.kind==='national'){void renderNationalSchools(r);return;}
  const list=[...data.directory.values()].filter(x=>r.kind==='national'||x.region===r.region&&x.office===r.office).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.id.localeCompare(b.id));
  const pages=Math.max(1,Math.ceil(list.length/20));schoolPage=Math.min(schoolPage,pages-1);const items=node('div','region-detail-school-list');
- for(const school of list.slice(schoolPage*20,schoolPage*20+20)){const a=node('a','region-detail-school',school.name);a.href='school-report.html?school_id='+encodeURIComponent(school.id);const entry=node('div','');entry.append(a,node('small','',school.region+' · '+school.office));items.append(entry);}
+ for(const school of list.slice(schoolPage*20,schoolPage*20+20)){const a=node('a','region-detail-school',school.name);a.href='school-report.html?school_id='+encodeURIComponent(school.id);const entry=node('div','');entry.dataset.schoolId=school.id;entry.append(a,node('small','',school.region+' · '+school.office));items.append(entry);}
  const nav=node('div','region-detail-page'),before=btn('','이전',()=>{schoolPage--;renderAggregate(r);}),after=btn('','다음',()=>{schoolPage++;renderAggregate(r);});before.disabled=schoolPage===0;after.disabled=schoolPage>=pages-1;nav.append(before,node('span','',(schoolPage+1)+' / '+pages),after);
  aggregate.replaceChildren(node('p','region-detail-note','공개 학교명부 '+list.length+'개교 · 학교명을 누르면 기존 학교 상세로 이동합니다.'),items,nav);
+ addSchoolHearts(items);
 }
 function renderAnalysis(r){
  const analysis=section('지역분석',2);

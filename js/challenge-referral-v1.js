@@ -96,7 +96,7 @@
     identityReward.textContent = upgraded
       ? '🏅 공식 Lv.2 참여코드가 활성화되었습니다. 함께해 주셔서 감사합니다.'
       : '';
-    copyIdentityCode.textContent = upgraded ? '코드 복사' : '번호 복사';
+    copyIdentityCode.textContent = '참여코드 복사하기';
 
     // Invitation links must remain visible and copyable after promotion.
     title.textContent = '나의 전용 조사 링크';

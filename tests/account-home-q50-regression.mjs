@@ -7,7 +7,7 @@ const counts=[237,133,119,95,50,48,48,39,10,3,3];
 assert.equal(counts.reduce((a,b)=>a+b,0),785);
 const ctx={window:{}};vm.runInNewContext(read('js/school-search-card-v1.js'),ctx);
 const format=ctx.window.BeaguSchoolSearchCard.formatHousingPrice;
-for(const [v,expected] of [[135000000,'1억 3천 5백만 원'],[272000000,'2억 7천 2백만 원'],[100000000,'1억 원'],[30000000,'3천만 원'],[35000000,'3천 5백만 원'],[null,'자료 없음']])assert.equal(format(v),expected);
+for(const [v,expected] of [[135000000,'1.35억'],[272000000,'2.72억'],[100000000,'1억'],[30000000,'0.3억'],[35000000,'0.35억'],[null,'자료 없음']])assert.equal(format(v),expected);
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage();

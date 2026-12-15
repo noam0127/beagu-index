@@ -46,8 +46,8 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
   if(p==='functions/v1/beagu-level-api'&&(url.origin===origin||url.origin==='https://snvzwrexuqavnfvzgxqj.supabase.co')){
    const body=req.postDataJSON();requests.push({body,headers:req.headers()});
    if(body.action==='public_home_feed_means')return meanFailure?route.fulfill({status:503,json:{error:'HOME_FEED_MEANS_UNAVAILABLE'}}):route.fulfill({json:{schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:body.schoolIds.map(id=>meanRow(id,true)),regions:body.regionIds.map(id=>meanRow(id,false))}});
-   if(body.action==='school_like_state'||body.action==='school_like_add'){if(body.action==='school_like_add')likedSchools.add(body.schoolId);const ids=body.schoolIds||[body.schoolId];return route.fulfill({json:{canLike:tier===2,schools:ids.map(id=>({school_id:id,likes:12+numberOf(id)%87+(likedSchools.has(id)?1:0),liked:likedSchools.has(id)}))}});}
-   if(body.action==='region_engagement_state'||body.action==='region_engagement_like'){if(body.action==='region_engagement_like')likedRegions.add(body.regionId);const ids=body.regionIds||[body.regionId];return route.fulfill({json:{canLike:tier===2,regions:ids.map(id=>({region_id:id,likes:8+numberOf(id)%80+(likedRegions.has(id)?1:0),views:100+numberOf(id),liked:likedRegions.has(id)}))}});}
+   if(body.action==='school_like_state'||body.action==='school_like_set'){if(body.action==='school_like_set')likedSchools[body.liked?'add':'delete'](body.schoolId);const ids=body.schoolIds||[body.schoolId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,schools:ids.map(id=>({school_id:id,likes:12+numberOf(id)%87+(likedSchools.has(id)?1:0),liked:likedSchools.has(id)}))}});}
+   if(body.action==='region_engagement_state'||body.action==='region_heart_set'){if(body.action==='region_heart_set')likedRegions[body.liked?'add':'delete'](body.regionId);const ids=body.regionIds||[body.regionId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,regions:ids.map(id=>({region_id:id,likes:8+numberOf(id)%80+(likedRegions.has(id)?1:0),views:100+numberOf(id),liked:likedRegions.has(id)}))}});}
    if(body.action==='similar-pattern')return route.fulfill({json:{status:'ready',level:2,year:2026,schoolId:body.schoolId,scope:'bounded_shortlist',matches:[]}});
    unexpected.push(body.action);return route.fulfill({status:500,json:{error:'unexpected'}});
   }
@@ -111,6 +111,19 @@ async function run(){
     await checkSurface(page);levelResults.push(await means(page));
     const calls=f.requests.filter(r=>r.body?.action==='public_home_feed_means');assert.ok(calls.length);
     for(const r of calls){assert.equal(r.headers['x-beagu-session'],undefined,'common mean is sessionless at Lv.'+tier);assert.ok(r.body.schoolIds.length<=20&&r.body.regionIds.length<=6);}
+    if(tier>=1){
+     for(const selector of ['[data-feed-kind="school"] [data-school-like-id]','[data-feed-kind="office"] .school-like-button']){
+      const heart=page.locator(selector).first(),counter=heart.locator('.school-like-count');
+      const n=Number(await counter.textContent());
+      for(const pressed of [true,false,true]){
+       await heart.click();
+       await page.waitForFunction(([selector,pressed,n])=>{
+        const button=document.querySelector(selector);
+        return !button.disabled&&button.getAttribute('aria-pressed')===String(pressed)&&Number(button.querySelector('.school-like-count').textContent)===n+Number(pressed);
+       },[selector,pressed,n],{timeout:6500});
+      }
+     }
+    }
     if(tier===1){
      await page.evaluate(()=>{scrollTo(0,0);document.activeElement?.blur();});await capture(page,'02-compact-desktop.png');
      const metric=page.locator('[data-row-topic="school-size"] [data-feed-metric="second_grade_teacher_ratio"]').first(),tip=page.locator('#beaguHomeFeedTooltip'),url=page.url();
@@ -146,7 +159,6 @@ async function run(){
       assert.ok(html.indexOf(mean)<html.indexOf('js/region-personal-feed-v1.js'),file+' initializes the reader before rendering regions');
      }
     }
-    if(tier===2){const schoolLike=page.locator('[data-feed-kind="school"] [data-school-like-id]').first();await schoolLike.click();await page.waitForFunction(()=>document.querySelector('[data-feed-kind="school"] [data-school-like-id][aria-pressed="true"]'));const regionLike=page.locator('[data-feed-kind="office"] .school-like-button').first();await regionLike.click();await page.waitForFunction(()=>document.querySelector('[data-feed-kind="office"] .school-like-button[aria-pressed="true"]'));}
     assert.equal(f.requests.filter(r=>r.asset==='directory').length,1);assert.deepEqual(f.errors,[]);assert.deepEqual(f.unexpected,[]);
    }catch(e){await capture(page,'compact-failure-lv'+tier+'.png');throw e;}finally{await f.context.close();}
   }

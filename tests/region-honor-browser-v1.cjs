@@ -23,6 +23,7 @@ module.exports=async function regionHonorBrowser(browser){
      window.fetch=async()=>({ok:true,json:async()=>({})});
      if(cards){document.getElementById('region-honor-live').remove();document.querySelector('main').insertAdjacentHTML('beforeend','<div id="card1"></div><div id="card2"></div><div id="card3"></div>');}
     },{fail,cards});
+    await page.addScriptTag({content:read('js/beagu-honor-core-v12310.js')});
     await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});
    }
    await boot('?scope=office');await page.locator('.region-honor-row').first().waitFor();

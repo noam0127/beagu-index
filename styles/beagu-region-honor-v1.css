@@ -51,3 +51,13 @@ body.beagu-page-report #suggestions button>small{max-width:32%}
  .region-honor-preview{max-width:34%}
  .region-honor-preview .honor-preview-trophies{gap:2px}
 }
+
+body .region-honor-preview{align-items:center;gap:4px;min-width:0}
+body :is(.recent-link,.hex-school) .region-honor-preview{display:inline-flex;flex-wrap:wrap;align-self:flex-start;max-width:100%;justify-content:flex-start}
+body .region-honor-preview :is(.honor-preview-first,.honor-preview-participation,.honor-preview-trophy){align-items:center;justify-content:center;min-height:26px}
+body .region-honor-preview :is(.honor-preview-first,.honor-preview-participation,.honor-preview-trophy) svg{width:22px;height:24px;vertical-align:middle}
+
+/* Give multi-award previews their own line when the name needs the space. */
+body :is(#beaguUnifiedSuggestions,#suggestions,.region-query-suggestions) button:has(.honor-preview-first):has(.honor-preview-trophy){flex-wrap:wrap}
+body :is(#beaguUnifiedSuggestions,#suggestions,.region-query-suggestions) .region-honor-preview:has(.honor-preview-first):has(.honor-preview-trophy){max-width:100%;margin-inline-start:auto}
+body .region-honor-preview:has(.honor-preview-first) .honor-preview-participation:has(svg){width:24px}

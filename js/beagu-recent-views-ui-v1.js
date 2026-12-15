@@ -115,6 +115,9 @@
         const link = node('a', undefined, 'recent-link');
         link.href = record.href;
         link.append(node('strong', record.name), node('small', record.sub));
+        if (record.kind === 'school') {
+          window.BeaguRegionHonor?.mountPreview(link, { schoolId: record.id }, index);
+        }
         if (full) {
           const time = node('time', timeFormat.format(record.at), 'recent-time');
           time.dateTime = new Date(record.at).toISOString();

@@ -10,13 +10,13 @@ if(fs.readFileSync(path.join(root,'styles/beagu-transfer-court-v11405.css'),'utf
    await page.goto(origin+'/'+name,{waitUntil:'load'});
    assert.equal(await page.locator('html[data-beagu-reading-page]').count(),1);
    assert.equal(await page.locator('main article').count(),1);
-   assert.equal(await page.locator('link[href="styles/beagu-transfer-court-v11405.css?v=reading-comfort-20261207"]').count(),1);
+   assert.equal(await page.locator('link[href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1"]').count(),1);
    for(const mode of ['light','dark']){
     await page.emulateMedia({colorScheme:mode});
     const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize),ink:getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),lead:document.querySelector('article')?.textContent.trim().length}));
     assert.ok(result.scroll<=result.width+2,name+' mobile overflow '+JSON.stringify(result));
     assert.ok(result.font>=16&&result.lead>50,name+' reading text retained');
-    assert.equal(result.ink,mode==='dark'?'#edf4ff':'#19334e');
+    assert.equal(result.ink,'#19334e',name+' fixed palette before scripts, OS '+mode);
    }
   }
   await page.emulateMedia({forcedColors:'active'});

@@ -5,13 +5,16 @@ import releaseContract from './helpers/release-contract.cjs';
 const read=p=>readFileSync(p,'utf8'),src=read('js/school-likes-v1.js'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/school-likes-v1.sql');
 new Script(src);
 assert.match(sql,/primary key\(school_id,visitor_id\)/);
-assert.match(sql,/on conflict\(school_id,visitor_id\) do nothing/);
-assert.match(sql,/s\.access_level=2 and s\.identity_campaign='2026'/);
+assert.match(sql,/on conflict\(school_id,visitor_id,like_day\) do nothing/);
+assert.match(sql,/s\.access_level in \(1,2,3\)/);
+assert.match(sql,/visitor_id=actor and like_day=today/);
+assert.match(sql,/created_at at time zone 'Asia\/Seoul'/);
+assert.match(api,/admin\.rpc\('beagu_school_like_set_v1'/);
 assert.match(sql,/beagu_has_earned_challenge_visitor\(s\.identity_visitor_id\) is true/);
 assert.match(api,/p_digest:digest/);
 assert.match(src,/g!==epoch\|\|t!==token\(\)/);
 for(const p of ['search.html','search-lv1.html','school-report.html'])assert.match(read(p),/js\/school-likes-v1.js/);
-// Public sorting and aggregate counts are available at every tier; adding likes remains Lv2 only.
+// Public sorting and aggregate counts are available at every tier; daily changes require verified Lv1 or above.
 for(const p of ['search.html','search-lv1.html']){
  const html=read(p),menu=html.match(/<select id="(?:publicSort|regionSort)"[^>]*>([\s\S]*?)<\/select>/)[1];
  const entries=[...menu.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)];
@@ -57,14 +60,28 @@ console.log('PASS school-like contract');
 // Simulate touch/click on locked cards, independent of hover media detection.
 {
  const {runInNewContext}=await import('node:vm');
- let notice,level='0',writes=0,reads=0,buttons=[];
- function element(tag){return {tag,dataset:{},attrs:{},children:[],hidden:false,disabled:false,title:'',setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},append(...a){this.children.push(...a)},querySelector(sel){return this.children.find(x=>'.'+x.className===sel)},addEventListener(k,fn){this[k]=fn}}}
- const doc={addEventListener(){},createElement:element,body:{append(n){notice=n}},getElementById(id){return id==='beaguLevelState'?{dataset:{level}}:notice},querySelectorAll(){return buttons}};
+ let notice,level=0,writes=0,liked=false,buttons=[];
+ function element(tag){return {tag,dataset:{},attrs:{},children:[],hidden:false,disabled:false,title:'',setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},closest(){return null},replaceChildren(...a){this.children=a},append(...a){this.children.push(...a)},querySelector(sel){return this.children.find(x=>'.'+x.className===sel)},addEventListener(k,fn){this[k]=fn}}}
+ const doc={addEventListener(){},createElement:element,createTextNode:s=>({textContent:s}),body:{append(n){notice=n}},getElementById(id){return id==='beaguLevelState'?{dataset:{level}}:notice},querySelectorAll(){return buttons}};
  const win={addEventListener(){},matchMedia(){return {matches:false}}};
- runInNewContext(src,{document:doc,window:win,localStorage:{getItem(){return 'test'}},fetch:async(_u,o)=>{const x=JSON.parse(o.body);if(x.action==='school_like_add')writes++;else reads++;return {ok:true,json:async()=>({canLike:level==='2',schools:[{school_id:'1234567',likes:writes,liked:writes>0}]})}},setTimeout:()=>1,clearTimeout:()=>{}});
+ runInNewContext(src,{document:doc,window:win,AbortController,localStorage:{getItem(){return level?'a'.repeat(64):''}},fetch:async(_u,o)=>{
+  const x=JSON.parse(o.body);
+  if(x.action==='school_like_set'){
+   assert.ok(level>0);assert.equal(x.day,'2026-12-15');assert.equal(typeof x.liked,'boolean');
+   writes++;liked=x.liked;
+  }
+  return {ok:true,json:async()=>({day:'2026-12-15',canLike:level>0,schools:[{school_id:'1234567',likes:liked?1:0,liked}]})};
+ },setTimeout:()=>1,clearTimeout:()=>{}});
  const click=b=>b.click({preventDefault(){},stopPropagation(){}});
  const b=win.BeaguSchoolLikes.create('1234567');buttons=[b];
- for(level of ['0','1']){await win.BeaguSchoolLikes.refreshCards(doc);assert.equal(b.disabled,false);assert.equal(b.getAttribute('aria-disabled'),'false');await click(b);assert.equal(notice.textContent,'레벨 2부터 좋아요를 누를 수 있어요.');assert.equal(notice.hidden,false);assert.equal(writes,0);}
- level='2';await win.BeaguSchoolLikes.refreshCards(doc);await click(b);assert.equal(writes,1);assert.equal(b.getAttribute('aria-pressed'),'true');await click(b);assert.equal(writes,1);
- console.log('PASS locked touch guidance and server-gated Lv2 likes');
+ await win.BeaguSchoolLikes.refreshCards(doc);await click(b);
+ assert.equal(notice.children[0].textContent,'하트는 레벨 1부터 이용할 수 있습니다.');
+ assert.equal(notice.children[1].href,'/go/survey/');assert.equal(writes,0);
+ for(level of [1,2,3]){
+  await win.BeaguSchoolLikes.refreshCards(doc);
+  await Promise.all([click(b),click(b)]);assert.equal(b.getAttribute('aria-pressed'),'true');assert.equal(b.disabled,false);
+  await click(b);assert.equal(b.getAttribute('aria-pressed'),'false');
+ }
+ assert.equal(writes,6);
+ console.log('PASS locked touch guidance and server-gated daily hearts for Lv1, Lv2 and Lv3');
 }

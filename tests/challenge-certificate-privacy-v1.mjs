@@ -96,7 +96,10 @@ assert.doesNotMatch(ref, /account3\?3:premiumVisual/);
 assert.doesNotMatch(html, /id="level3-account"|id="level3Upgrade"|challenge-level3-v1\.js/);
 assert.match(ref, /copyIdentityCode\.hidden = account3\|\|!upgraded/);
 assert.match(html, /id="copyIdentityCode"[^>]*disabled hidden/);
-assert.match(capture, /dataset\.referralState !== 'earned'/);
+assert.match(capture,/dataset\.referralState==='earned'/);
+assert.match(capture,/login\?loggedCode\(\):earned\?personalCode/);
+assert.match(capture,/activeSession!==currentSession\(\)/);
+assert.doesNotMatch(html,/<details id="togetherIdentityDetails"/);
 assert.ok(publicCertificate.includes('id="certificateThanks"'));
 const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','class="together-benefits"','id="togetherIdentityDetails"','id="challengeIdentityPanel"','beagu-common-notice-title'];
 let previous=-1;for(const key of order){const i=html.indexOf(key);assert.ok(i>previous,'Challenge layout order violated: '+key);previous=i;}

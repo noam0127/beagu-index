@@ -17,3 +17,8 @@ insert into public.beagu_level_sessions values
 (repeat('d',64),1,'2026','11111111-1111-4111-8111-111111111111',now()+interval '1 hour'),
 (repeat('e',64),2,'2026',null,now()+interval '1 hour'),
 (repeat('f',64),2,'2026','11111111-1111-4111-8111-111111111111',now()-interval '1 hour');
+
+-- Simulate the pre-upgrade table. The existing vote is exactly before KST midnight.
+create table public.beagu_school_likes_v1(school_id text references public.schools(school_id),visitor_id uuid not null,created_at timestamptz not null default now(), primary key(school_id,visitor_id));
+insert into public.beagu_school_likes_v1 values ('0000025','11111111-1111-4111-8111-111111111111',
+ ((now() at time zone 'Asia/Seoul')::date::timestamp at time zone 'Asia/Seoul')-interval '1 microsecond');

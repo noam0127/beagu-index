@@ -154,7 +154,7 @@ async function search(page,level){
   await waitText(page,'#challengeReferralCount','0건');
   assert.equal(await page.locator('#certificate').getAttribute('data-level'),'1');
   assert.equal(await page.locator('#certificateMilestone').isVisible(),true);
-  assert.equal(await page.locator('#togetherIdentityDetails').evaluate(el=>el.open),false);
+  assert.equal(await page.locator('#togetherIdentityDetails summary,details#togetherIdentityDetails').count(),0);
   assert.equal(await page.locator('#identityCode').isVisible(),false);
   assert.equal(await page.locator('#loungeLink').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
   assert.equal(await page.locator('#loungeLink').getAttribute('target'),'_blank');
@@ -177,7 +177,7 @@ async function search(page,level){
   assert.equal(await page.locator('#beaguLevelState').getAttribute('data-level'),'2','Server-confirmed session promotion must be visible');
   const lv2=await png(page,path.join(out,cfg.name+'-lv2.png'));
   assert.ok(!lv1.equals(lv2),'PNG must change when certificate tier changes');
-  await page.locator('#togetherIdentityDetails summary').click();
+  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
   assert.equal(await page.locator('#identityCode').innerText(),code);
   tracker.count=3;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await waitText(page,'#challengeReferralCount','3건');
@@ -213,14 +213,14 @@ async function search(page,level){
   tracker.count=1; // Personal Lv2 must have an earned referral on the server.
   await login(page,code,2);
   await waitText(page,'#challengeReferralCount','1건');
-  await page.locator('#togetherIdentityDetails summary').click();
+  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
   await waitText(page,'#challengeLoginCode',code);
   assert.equal(await page.locator('#challengeLoginCodePanel').isVisible(),true);
   assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
   assert.ok(await page.locator('#challengeLoginCodePanel').evaluate(el=>el.classList.contains('is-lv2')));
   assert.ok(!(await page.locator('#certificate').innerText()).includes(code));
   await page.reload();await waitText(page,'#challengeLoginCode',code);
-  await page.locator('#togetherIdentityDetails summary').click();
+  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
   assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
   await waitText(page,'#challengeReferralCount','1건');
   await waitText(page,'#togetherReferralState','Lv.2 인증 완료');
@@ -237,7 +237,7 @@ async function search(page,level){
     await login(second,code,2);
     await waitText(second,'#participantNo','777번째');await waitText(second,'#challengeReferralCount','3건');
     assert.equal(await second.locator('#challengeReferralLink').inputValue(),publicLink);
-    await second.locator('#togetherIdentityDetails summary').click();
+    assert.equal(await second.locator('#togetherIdentityDetails').isVisible(),true);
     assert.equal(await second.locator('#challengeLoginCode').innerText(),code);
     assert.equal(await second.locator('#challengeIdentityPanel').isHidden(),true);
     assert.equal(await second.locator('#challengeLoginCodePanel').isVisible(),true);

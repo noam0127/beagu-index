@@ -293,7 +293,7 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#beaguParticipationForm').isHidden(),true);
    await page.screenshot({path:'artifacts/participation-auth/'+cfg.name+'-lv2.png',fullPage:false});
    await page.keyboard.press('Escape');
-   await page.locator('#togetherIdentityDetails summary').click();
+   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
    // Current approved member card displays the entered code only in the
    // authenticated details panel. Lv.3 is deferred in the production baseline.
    assert.equal(await page.locator('#challengeLoginCode').innerText(),LV2);
@@ -336,7 +336,7 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#certificateColleagues').isHidden(),true);
    assert.equal(await page.locator('#certificateThanks').isHidden(),true);
    assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
-   await page.locator('#togetherIdentityDetails summary').click();
+   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
    await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,LV2);
    await open(page);
    await page.locator('#beaguParticipationLogout').click();

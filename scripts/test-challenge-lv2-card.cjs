@@ -8,7 +8,7 @@ assert.match(html,/id="challengeIdentityPanel"[^>]*data-referral-state="pending"
 assert.match(html,/id="challengeIdentityTag"/);
 assert.match(html,/id="challengeIdentityReward"/);
 assert.match(html,/data-html2canvas-ignore="true"/);
-assert.match(identity,/confirmedLv2/);
+assert.match(identity,/const earned=earnedVerified&&!login&&byId\('challengeIdentityPanel'\)\.dataset\.referralState==='earned'/);
 assert.doesNotMatch(source,/localStorage\.setItem\([^\n]*upgrade/i);
 function fakeNode(){
   const classes=new Set();
@@ -62,7 +62,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(nodes.challengeIdentityPanel.classList.contains('is-lv2'),true);
   assert.equal(nodes.challengeIdentityPanel.dataset.referralState,'earned');
   assert.equal(nodes.challengeReferralCount.textContent,'1건');
-  assert.equal(nodes.copyIdentityCode.textContent,'코드 복사');
+  assert.equal(nodes.copyIdentityCode.textContent,'참여코드 복사하기');
   assert.equal(nodes.challengeIdentityReward.hidden,false);
   assert.equal(nodes.challengeReferralLink.value,payload.shortLink,'referral link preserved');
   assert.equal(nodes.challengeReferralTitle.textContent,'나의 전용 조사 링크');

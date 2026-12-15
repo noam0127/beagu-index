@@ -1,5 +1,5 @@
 /* Shared reading pages: scoped to the seven opt-in documents. */
-:root:where([data-beagu-reading-page]){color-scheme:light dark;--bg:#f7f8fa;--paper:#fff;--ink:#19334e;--muted:#465c73;--line:#dbe4ef;--accent:#174ca1;font:106.25%/1.8 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+:root:where([data-beagu-reading-page]){color-scheme:only light;--bg:#f7f8fa;--paper:#fff;--ink:#19334e;--muted:#465c73;--line:#dbe4ef;--accent:#174ca1;font:106.25%/1.8 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
 :where(html[data-beagu-reading-page]) *{box-sizing:border-box}
 :where(html[data-beagu-reading-page]) body{margin:0;background:var(--bg);color:var(--ink)}
 :where(html[data-beagu-reading-page]) :is(main,header,footer){max-width:760px;margin:auto;padding:20px}
@@ -13,7 +13,6 @@
 :where(html[data-beagu-reading-page]) li{margin:.35em 0}
 :where(html[data-beagu-reading-page]) .cta{display:inline-block;padding:10px 15px;border:1px solid var(--accent);border-radius:10px;font-weight:700}
 :where(html[data-beagu-reading-page]) .note{color:var(--muted);font-size:.9rem}
-@media(prefers-color-scheme:dark){:root:where([data-beagu-reading-page]){--bg:#101b29;--paper:#172334;--ink:#edf4ff;--muted:#becfe4;--line:#46586d;--accent:#b4d1ff}}
 :where(html[data-beagu-reading-page]) .beagu-reading-lead{font-size:1.06rem;line-height:1.85;color:var(--muted)}
 :where(html[data-beagu-reading-page]) article section h3{font-size:1.08rem;line-height:1.55;margin:1.35em 0 .5em;overflow-wrap:anywhere}
 :where(html[data-beagu-reading-page]) article section p{line-height:1.8}

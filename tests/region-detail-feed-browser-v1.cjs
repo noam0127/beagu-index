@@ -49,7 +49,15 @@ module.exports=async function regionDetailFeedBrowser(browser){
    assert.equal(await cards.count(),12,'initial DOM is bounded to one batch');
    assert.equal(await cards.first().locator('.region-feed-score-value').textContent(),'42.0%','verified cumulative score is present before revocation');
    assert.deepEqual(await page.locator('.region-detail-tabs [role=tab]').allTextContents(),['소속학교','지역분석']);
-   assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===390?1:width===1440?4:3);
+   assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'single responsive list');
+   const geometry=()=>page.evaluate(()=>{
+    const left=document.querySelector('.region-detail-header').getBoundingClientRect(),right=document.querySelector('.region-detail-similar-content').getBoundingClientRect();
+    return document.querySelectorAll('.region-detail-similar-content').length===1&&(innerWidth>=1024?right.left>=left.right&&Math.abs(right.top-Math.max(84,left.top))<24:right.top>=left.bottom);
+   });
+   assert.ok(await geometry());
+   await page.setViewportSize({width:width===390?1280:390,height:844});assert.ok(await geometry());
+   await page.setViewportSize({width,height:844});assert.ok(await geometry());
+   assert.equal(await cards.count(),12);
    for(const count of [24,29]){
     if(automatic)await sentinel.scrollIntoViewIfNeeded();else{await more.focus();await more.press('Enter');}
     await page.waitForFunction(expected=>document.querySelectorAll('.region-detail-similar-grid > .region-feed-card').length===expected,count);

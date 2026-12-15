@@ -55,7 +55,7 @@ async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.w
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
-try{require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
+try{require('./season-honors.cjs');require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
 require('./dev0797-honor-explorer.test.cjs');await require('./dev0799-honor-hall-browser.cjs')(browser);
 await require('./first-participation-honors-browser.cjs')(browser);
 await require('./first-participation-photo-browser.cjs')(browser);
@@ -84,11 +84,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const row=(id,schoolCount)=>({id,mean:72.5,years:[2023,2024,2025,2026],schoolCount,status:'ready'});
   return route.fulfill({status:200,headers:cors,body:JSON.stringify({schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:b.schoolIds.map(id=>row(id,1)),regions:b.regionIds.map(id=>row(id,fixture.length))})});
  }
- if(['region_engagement_state','region_engagement_like','region_engagement_view'].includes(a)){
-  const b=route.request().postDataJSON(),ids=a==='region_engagement_state'?b.regionIds:[b.regionId],canLike=tier===2&&!!token;
+ if(['region_engagement_state','region_heart_set','region_engagement_view'].includes(a)){
+  const b=route.request().postDataJSON(),ids=a==='region_engagement_state'?b.regionIds:[b.regionId],canLike=tier>=1&&!!token;
   assert.ok(ids.length>=1&&ids.length<=6);
-  if(a==='region_engagement_like'&&!canLike)return route.fulfill({status:403,headers:cors,body:'{"error":"LV2_INDIVIDUAL_CODE_REQUIRED"}'});
-  return route.fulfill({status:200,headers:cors,body:JSON.stringify({canLike,regions:ids.map(region_id=>({region_id,likes:a==='region_engagement_like'?1:0,views:a==='region_engagement_view'?1:0,liked:a==='region_engagement_like'}))})});
+  if(a==='region_heart_set'&&!canLike)return route.fulfill({status:403,headers:cors,body:'{"error":"LV1_REQUIRED"}'});
+  return route.fulfill({status:200,headers:cors,body:JSON.stringify({day:'2026-12-15',canLike,regions:ids.map(region_id=>({region_id,likes:a==='region_heart_set'&&b.liked?1:0,views:a==='region_engagement_view'?1:0,liked:a==='region_heart_set'&&b.liked}))})});
  }
  if(a==='home_ranking_2026'){
   assert.deepEqual(route.request().postDataJSON(),{action:'home_ranking_2026'});
@@ -119,6 +119,13 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    assert.equal(tier,2);assert.ok(token);assert.deepEqual(b.housingSchoolIds,b.schoolIds);assert.ok(b.schoolIds.length<=(homeEmbed?20:12));assert.equal(b.includeSeptemberParticipation2023,true);
    data={...data,housingPricesStatus:'OK',housingPrices:Object.fromEntries(b.schoolIds.map(id=>[id,120000000])),remoteSchoolDesignations2026:Object.fromEntries(b.schoolIds.map(id=>[id,'벽지'])),septemberParticipationStatus:'OK',septemberParticipationRate2023:Object.fromEntries(b.schoolIds.map(id=>[id,0]))};
   }
+ }
+ else if(a==='similar-pattern'){
+  const {schoolId,candidateIds}=route.request().postDataJSON();
+  assert.equal(tier,2);assert.ok(token);
+  assert.ok(Array.isArray(candidateIds)&&candidateIds.length>0&&candidateIds.length<=19);
+  assert.equal(new Set(candidateIds).size,candidateIds.length);assert.ok(!candidateIds.includes(schoolId));
+  data={status:'ready',level:2,year:2026,schoolId,scope:'bounded_shortlist',matches:[]};
  }
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  else if(a==='logout')data={ok:true};
@@ -258,6 +265,14 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     // The original Lv.2 housing/promotion/participation assertions move to the
     // actual protected search iframe below, whose full-card renderer is retained.
     const compact=page.locator('#beaguUnifiedCards [data-feed-card="school"][data-feed-compact="1"]').first();
+    if(await page.locator('#beaguFeedStart').isVisible()){
+       assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+       assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
+       await page.evaluate(()=>{
+        if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
+        BeaguPersonalFeedHistory.recordRegion('부산');
+       });
+      }
     await compact.waitFor({state:'visible'});
     assert.deepEqual(await compact.locator('[data-feed-metric]').evaluateAll(a=>a.map(e=>e.dataset.feedMetric)),['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio']);
     await compact.locator('[data-feed-mean][data-mean-state="ready"]').waitFor();
@@ -289,9 +304,22 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     const nationalEngagement=page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-engagement');
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement .school-like-count')?.textContent==='0');
     assert.equal(await nationalEngagement.locator('.school-view-number').textContent(),'0');
-    assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier===2));
-    if(tier===2){await nationalEngagement.locator('button').click();await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement button')?.getAttribute('aria-pressed')==='true');assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),'1');}
-    else{await nationalEngagement.locator('button').click();assert.match(await nationalEngagement.locator('.region-like-feedback').textContent(),/레벨 2/);}
+    assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier>=1));
+    if(tier>=1){
+     for(const liked of [true,false,true]){
+      await nationalEngagement.locator('button').click();
+      await page.waitForFunction(liked=>{
+       const b=document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement button');
+       return b&&!b.disabled&&b.getAttribute('aria-pressed')===String(liked);
+      },liked);
+      assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),String(Number(liked)));
+     }
+    }else{
+     await nationalEngagement.locator('button').click();
+     const guide=page.locator('#beaguSchoolLikeGuide');
+     assert.match(await guide.innerText(),/레벨 1/);assert.equal(await guide.locator('a').getAttribute('href'),'/go/survey/');
+     await guide.locator('button').click();
+    }
     await page.locator('#homeSchoolSearch').fill('강원');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=province]'));
@@ -515,7 +543,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#regionSort option[value="housing_price_won"]').isDisabled(),tier<2);
  assert.equal(await page.locator('#regionSort option[value="game_points"]').isDisabled(),false);
  assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"]').count(),tier===2?7:0);
- if(tier===2)assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"] .glory-fact-value').first().innerText(),'1억 2천 3백만 원');
+ if(tier===2)assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"] .glory-fact-value').first().innerText(),'1.23억');
  await page.locator('#officeSelect').selectOption('동래교육지원청');await page.waitForTimeout(350);assert.equal(await page.locator('#searchPanel').isVisible(),true);
  if(tier===2){await page.locator('#regionSort').selectOption('housing_price_won');await page.waitForTimeout(600);assert.equal(sorted,true);assert.equal(await page.locator('#results [data-sort-key="housing_price_won"]').count(),0);}
  }
@@ -533,7 +561,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   // This fixture supplies no approved MBTI edition: the existing full-search
   // renderer must keep its slot empty rather than retain an unverified type.
   await searchCard.locator('.glory-actions > .glory-mbti-slot:empty').waitFor({state:'attached'});
-  assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"] .glory-fact-value').textContent(),'1억 2천만 원');
+  assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"] .glory-fact-value').textContent(),'1.2억');
   assert.equal(await searchCard.locator('.beagu-promotion-meta [data-beagu-remote-designation]').textContent(),'벽지지역');
   const order=await searchCard.locator('.glory-facts').evaluate(el=>Array.from(el.children).sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order)).map(n=>n.classList.contains('glory-mbti-slot')?'mbti':n.classList.contains('glory-context')?'context':n.dataset.factKey==='junior_teacher_ratio'?'second_grade_teacher_ratio':n.dataset.factKey));
   assert.deepEqual(order,['student_count','teacher_total','second_grade_teacher_ratio','male_teacher_ratio','housing_price_won','context']);

@@ -5,4 +5,3 @@ body > .beagu-unified-header .beagu-wordmark .beagu-unified-name-accent{color:#2
 body > .beagu-unified-header .beagu-wordmark:hover .beagu-unified-name-accent{color:#1d4ed8}
 @media(max-width:768px){body > .beagu-unified-header .beagu-unified-inner.beagu-nav-compact > .beagu-unified-brand.beagu-wordmark{gap:0!important;width:max-content;max-width:100%!important}
 body > .beagu-unified-header .beagu-wordmark .beagu-unified-name{font-size:clamp(17px,4.8vw,20px)!important;letter-spacing:-.055em}}
-@media(prefers-color-scheme:dark){body > .beagu-unified-header .beagu-wordmark .beagu-unified-name-accent{color:#a9c9ff}body > .beagu-unified-header .beagu-wordmark:hover .beagu-unified-name-accent{color:#c7ddff}}

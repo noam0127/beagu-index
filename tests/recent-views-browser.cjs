@@ -13,6 +13,18 @@ const directory = {
 };
 const assets = new Set([
   'recent-schools.html', 'js/personal-discovery-v1.js', 'js/beagu-recent-views-v1.js',
+  'js/supabase-config.js',
+  'js/beagu-game-rank-reader-v12304.js',
+  'js/beagu-game-rank-snapshot-v12304.js',
+  'js/beagu-honor-core-v12310.js',
+  'js/beagu-game-medals-v12304.js',
+  'js/beagu-honor-ui-v12311.js',
+  'js/beagu-first-participation-v1.js',
+  'js/beagu-region-honor-v1.js',
+  'styles/beagu-game-medals-v12304.css',
+  'styles/beagu-honor-v12311.css',
+  'styles/beagu-region-honor-v1.css',
+  'styles/beagu-first-participation-v1.css',
   'js/beagu-recent-views-ui-v1.js', 'styles/beagu-recent-views-v1.css',
   'styles/beagu-design-system-v1.css', 'styles/beagu-site-header-v1.css',
   'styles/beagu-level-state-v1.css', 'styles/beagu-harmonious-court-v11500.css',
@@ -42,6 +54,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
           const url = new URL(route.request().url()), file = url.pathname.slice(1);
           // The existing shared header imports its optional font. Keep this test offline.
           if (url.hostname === 'fonts.googleapis.com') return route.fulfill({ contentType: 'text/css', body: '' });
+          if (url.pathname.endsWith('/beagu_home_cumulative_stats')) return route.fulfill({ json: [{participation2026:{scope:'public_valid_school_participation_v1',year:2026,status:'complete',revision:'a'.repeat(32),schoolIds:['7441058']}}] });
+          if (url.searchParams.get('school_rank_snapshot')==='1') return route.fulfill({json:{scope:'verified_complete',basis:'retained_official_records',categories:{total:[],volleyFastest:[],volleyScore:[],runScore:[]}}});
+          if (file==='data/public-2023-2025-school-records-v2.json') return route.fulfill({ json: { schoolIdsByYear: {2023:['7441058'],2024:[],2025:[]} } });
           if (url.origin !== origin) { unexpected.push(url.href); return route.abort(); }
           if (file === 'home-fixture.html') return route.fulfill({ contentType: 'text/html', body: homeFixture });
           if (file === 'data/public-compare-school-directory-v1.json') {

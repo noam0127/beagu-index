@@ -115,3 +115,5 @@ body .beagu-first-participation-tooltip-copy {margin:7px 0 0;font-size:13px;line
 .honor-first-award:focus-visible {outline:2px solid #3155c7;outline-offset:2px}
 /* Both distinctions follow the gold medal on their own row in the two-column guide. */
 .honor-catalog-item:has(.honor-gold):has(+ .honor-catalog-item [data-first-kind]) {grid-column:1/-1}
+
+body .beagu-first-participation-badge[data-honor-family] > svg{width:22px;height:26px}

@@ -16,7 +16,6 @@
 #beagu-site-drawer nav a:hover,#beagu-site-drawer nav a[aria-current="page"]{background:#eaf2ff!important;color:#174ca1!important}
 #beagu-site-drawer .beagu-drawer-section{margin:10px 12px 3px;padding-top:10px;border-top:1px solid #dbe4ef;color:#52647d;font-size:12px;font-weight:750}
 .beagu-drawer-toggle:focus-visible,.beagu-drawer-close:focus-visible,#beagu-site-drawer a:focus-visible{outline:3px solid #2563eb!important;outline-offset:2px}
-@media(prefers-color-scheme:dark){#beagu-site-drawer{background:#172334;color:#edf4ff;border-color:#46586d}#beagu-site-drawer nav a{color:#edf4ff!important}#beagu-site-drawer nav a:hover,#beagu-site-drawer nav a[aria-current="page"]{background:#243c5d!important;color:#c5dbff!important}#beagu-site-drawer .beagu-drawer-section{color:#becfe4;border-color:#46586d}}
 .beagu-board-list{display:grid;gap:12px;margin:22px 0}
 .beagu-board-item{padding:16px 18px;border:1px solid var(--line,#dbe4ef);background:var(--paper,#fff);border-radius:12px}
 .beagu-board-item summary{cursor:pointer;font-weight:750;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}

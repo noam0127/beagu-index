@@ -17,14 +17,8 @@ body.beagu-ui-page main > section[data-aligned-hero] h1{font-size:1.75rem!import
 body.beagu-ui-page main > section[data-aligned-hero] .beagu-hero-lead{font-size:.875rem!important;line-height:1.5!important}
 body.beagu-ui-page main > section[data-aligned-hero] > svg{width:44px!important;height:44px!important}
 }
-@media(prefers-color-scheme:dark){
-body.beagu-ui-page main > section:is(.beagu-search-hero,.intro,.playground-intro)[data-aligned-hero]{background:linear-gradient(115deg,#182333,#10232c)!important;border-color:#415569!important;color:#c5dfff!important}
-body.beagu-ui-page main > section[data-aligned-hero] .beagu-hero-lead{color:#b1c2d6!important}
-body.beagu-ui-page main > section[data-aligned-hero] > svg{color:#6693c4!important}
-}
 @media(max-width:320px){body.beagu-ui-page main > section:is(.beagu-search-hero,.intro,.playground-intro)[data-aligned-hero]{padding-inline:12px!important;gap:6px!important;grid-template-columns:minmax(0,1fr) 36px!important}body.beagu-ui-page main > section[data-aligned-hero] > svg{width:36px!important;height:36px!important}}
 @media(forced-colors:active){
  body.beagu-ui-page main > section:is(.beagu-search-hero,.intro,.playground-intro)[data-aligned-hero]{background:Canvas!important;border-color:CanvasText!important;color:CanvasText!important}
  body.beagu-ui-page main > section[data-aligned-hero] :is(.beagu-hero-lead,svg){color:CanvasText!important}
 }
-

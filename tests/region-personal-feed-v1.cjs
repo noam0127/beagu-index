@@ -114,8 +114,8 @@ for(const file of ['search.html','search-lv1.html']){
  check(/styles\/region-personal-feed-v1\.css\?v=[^"\s]+/.test(page),'versioned UI stylesheet');
  check(/js\/region-personal-feed-v1\.js\?v=[^"\s]+/.test(page),'versioned topic-row producer, card, history and honor revision');
  check(page.includes('js/beagu-recent-views-v1.js?v=20261213-r2')&&page.indexOf('js/beagu-recent-views-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'device history initialized before region detail');
- check(page.includes('js/beagu-region-honor-v1.js?v=20261215-uniform-r1'),'region honor loader present');
- check(page.includes('styles/beagu-region-honor-v1.css?v=20261215-uniform-r1'),'region honor stylesheet present');
+ check(page.includes('js/beagu-region-honor-v1.js?v=20261215-season-r1'),'region honor loader present');
+ check(page.includes('styles/beagu-region-honor-v1.css?v=20261215-season-r1'),'region honor stylesheet present');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');

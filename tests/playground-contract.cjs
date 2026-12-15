@@ -30,14 +30,14 @@ if(require("./helpers/release-contract.cjs").compare(JSON.parse(read("release-in
  const note={childNodes:[],hidden:true,replaceChildren(){this.childNodes=[];},append(node){this.childNodes.push(node);}};
  show(note,'A123456');
  assert.equal(note.hidden,false);
- assert.equal(note.childNodes[0].text,'획득한 게임 트로피 없음');
- assert.equal(note.childNodes[1].text,'🏆 트로피 받으러 가기');
+ assert.equal(note.childNodes[0].text,'획득한 게임기록훈장 없음');
+ assert.equal(note.childNodes[1].text,'🏆 게임기록훈장 받으러 가기');
  assert.equal(note.childNodes[1].tag,'a');
  assert.equal(note.childNodes[1].href,'teacher-volleyball.html?school_id=A123456');
- assert.match(note.childNodes[1].attrs['aria-label'],/트로피 받으러 가기/);
+ assert.match(note.childNodes[1].attrs['aria-label'],/게임기록훈장 받으러 가기/);
  note.replaceChildren();show(note,'../hack');assert.equal(note.childNodes.length,0,'unsafe school ID never produces a game link');
  assert.match(read('js/arcade-school-picker-v1.js'),/new URLSearchParams\(window.location\?\.search\|\|""\)\.get\("school_id"\)/,'game already preselects school ID');
- const hall=read('honor-hall.html'),honorUI='js/beagu-honor-ui-v12311.js',key='20261215-uniform-r1';
+ const hall=read('honor-hall.html'),honorUI='js/beagu-honor-ui-v12311.js',key='20261215-season-r1';
  assert.equal(hall.split(honorUI+'?v='+key+'"').length,2,'exactly one current honor UI asset');
  require('./helpers/release-contract.cjs').normalizeScriptCacheKey(hall,honorUI,key);
  assert.match(read('styles/beagu-honor-v12311.css'),/honor-empty-trophy-cta:hover/,'visible hover behavior');

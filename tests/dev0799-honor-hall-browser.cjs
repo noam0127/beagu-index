@@ -34,8 +34,8 @@ module.exports=async function honorHallBrowser(browser){
    const school=page.locator('#honor-explorer'),schoolCards=school.locator('.hex-card');
    check(await page.locator('#honor-first-participation,[data-beagu-first-hall]').count()===0,'no separate special award section');
    const catalog=page.locator('#honor-item-guide .honor-guide-group').first();
-   check(await catalog.locator('summary').innerText()==='학교 조사 참여 훈장','school award guide');
-   check((await catalog.locator('.honor-catalog-copy strong').allTextContents()).join('|')==='새싹|상장|동메달|은메달|금메달|역대 최초|연도별 최초','two special medals after gold');
+   check(await catalog.locator('summary').innerText()==='첫참여훈장','school award guide');
+   check((await catalog.locator('.honor-catalog-copy strong').allTextContents()).join('|')==='역대 최초|연도별 최초','first awards lead the guide');
    const medals=catalog.locator('.honor-catalog-item').filter({hasText:/역대 최초|연도별 최초/});
    for(const [i,condition] of ['배구지수 첫 조사에 가장 먼저 참여한 학교에 수여합니다.','매년 배구지수 조사에 가장 먼저 참여한 학교에 수여합니다.'].entries()){
     const medal=medals.nth(i);
@@ -45,13 +45,15 @@ module.exports=async function honorHallBrowser(browser){
     check(await medal.locator('a,button').count()===0,'static medal guide');
     check(await medal.evaluate(n=>n.scrollWidth<=n.clientWidth&&n.getBoundingClientRect().right<=innerWidth),'medal fits viewport');
    }
-   const gold=await catalog.locator('.honor-catalog-item').filter({hasText:'금메달'}).boundingBox();
-   check((await medals.first().boundingBox()).y>=gold.y+gold.height,'distinctions below gold');
+   const participation=page.locator('#honor-item-guide .honor-guide-group').nth(1);
+   check((await participation.locator('.honor-catalog-copy strong').allTextContents()).join('|')==='금메달|은메달|동메달|상장|새싹','highest grades first');
+   const gold=await participation.locator('.honor-catalog-item').filter({hasText:'금메달'}).boundingBox();
+   check((await medals.first().boundingBox()).y<gold.y,'distinctions above gold');
    check(await page.locator('.region-honor-tabs [data-region-honor-tab="national"]').count()===1,'national tab preserved');
    await school.locator('.hex-scope-summary .region-honor-row').waitFor();
    check((await school.locator('.hex-scope-summary').innerText()).includes('대한민국'),'national summary preserved at top');
    check(await school.locator('.hex-scope-summary .region-honor-stack > *').count()===3,'top national summary artwork');
-   await schoolCards.first().locator('strong').filter({hasText:'14개교'}).waitFor();
+   await schoolCards.nth(4).locator('strong').filter({hasText:'14개교'}).waitFor();
    check(await schoolCards.count()===9,'five school medals and four trophy categories');
    check(await schoolCards.nth(0).locator('.beagu-honor-medal').count()===1,'school uses real glyph');
    check(await schoolCards.nth(5).locator('.beagu-game-medal').count()===1,'official trophy art');
@@ -102,7 +104,7 @@ module.exports=async function honorHallBrowser(browser){
     check(await first.count()===(kind?1:0),'only awarded schools get special medal');
     if(kind){
      check(await first.getAttribute('data-first-kind')===kind&&await first.locator('svg').isVisible(),'appropriate medal in selected school');
-     check((await first.innerText()).trim()===(kind==='first-ever'?'역대 최초':'연도별 최초')&&await first.getAttribute('title'),'only medal name visible, description on hover');
+     check((await first.innerText()).trim()==='첫참여훈장 · '+(kind==='first-ever'?'역대 최초':'연도별 최초')&&await first.getAttribute('title'),'only medal name visible, description on hover');
     }
    }
    await boot('?hall_scope=office&hall_region=부산&hall_office=동래교육지원청');

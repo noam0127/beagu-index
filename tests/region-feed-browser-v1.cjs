@@ -45,7 +45,7 @@ module.exports=async function regionFeedBrowser(browser){
    await page.addScriptTag({content:read('js/home-feed-percentile-mean-v1.js')});
    await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});
    await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
-   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/beagu-recent-views-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
+   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/beagu-recent-views-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/beagu-honor-core-v12310.js')});await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
    assert.deepEqual(await chips.locator('span').allTextContents(),['교육지원청','교육청','대한민국']);
@@ -77,7 +77,7 @@ module.exports=async function regionFeedBrowser(browser){
    const beforeLikeRoute=await page.evaluate(()=>location.hash);
    await grid.locator('.region-engagement button.school-like-button').first().click();
    assert.equal(await page.evaluate(()=>location.hash),beforeLikeRoute,'like does not open regional detail');
-   assert.match(await grid.locator('.region-like-feedback').first().textContent(),tier===2?/좋아요 권한/:/레벨 2/);
+   assert.match(await grid.locator('.region-like-feedback').first().textContent(),tier>=1?/하트 권한/:/레벨 1/);
    assert.doesNotMatch(await grid.innerText(),/교육감|교육장|닮은 지역|지역분석/);
    assert.equal(await grid.locator('.region-feed-strength-text').count(),6,'six reviewed office stories');
    assert.ok(await grid.locator('.region-feed-strength-text').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2)),'strength text wraps without clipping');

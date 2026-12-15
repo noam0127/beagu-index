@@ -51,7 +51,41 @@ if(group==='civic'){
  await expect(h,request({}, {},'OPTIONS'),204);
 }
 if(group==='participation'){
- const db={from(name){assert.ok(['beagu_level_sessions','beagu_level_codes'].includes(name));const q={select(){return q},eq(){return q},gt(){return q},async maybeSingle(){return {data:null,error:null}}};return q},rpc:async name=>{assert.ok(['beagu_consume_login_budget','beagu_earned_challenge_visitor','beagu_issued_challenge_code_level_v1'].includes(name));return {data:name==='beagu_consume_login_budget'?true:null,error:null}}};
+ // Actual handler, isolated RPCs. The client cannot supply an identity or a counter.
+ {
+  const day='2026-12-15',headers={'X-Beagu-Session':token};
+  const actor='10000000-0000-4000-8000-000000000001';
+  const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex');
+  let saved, calls=0;
+  const h=load('beagu-level-api',{db:{
+   from(name){return {select(){return this},eq(){return this},async maybeSingle(){return {data:null}},async insert(value){assert.equal(name,'beagu_level_sessions');saved=value;return {error:null}}}},
+   async rpc(name,args){
+    if(name==='beagu_consume_login_budget')return {data:true};
+    if(name==='beagu_earned_challenge_visitor')return {data:null};
+    if(name==='beagu_school_like_issued_actor_v1')return {data:actor};
+    assert.ok(['beagu_school_like_set_v1','beagu_region_heart_set_v1'].includes(name));calls++;
+    assert.deepEqual(Object.keys(args).sort(),['p_day','p_digest',name.includes('region')?'p_id':'p_liked',name.includes('region')?'p_liked':'p_school_id']);
+    if(!args.p_digest)return {data:{error:'LV1_REQUIRED'}};
+    assert.equal(args.p_digest,hash);
+    if(args.p_day!==day)return {data:{error:'REFRESH_DAY'}};
+    return {data:{day,canLike:true}};
+   }
+  }});
+  const auth=await expect(h,request({action:'login',code:'FixtureOnly1234'}),200);
+  assert.equal(saved.access_level,1);assert.equal(saved.like_actor_id,actor);
+  assert.equal(saved.identity_visitor_id,undefined);assert.ok(!(await auth.text()).includes(actor));
+  for(const input of [{action:'school_like_set',schoolId:school},{action:'region_heart_set',regionId:'national'}]){
+   const change={...input,day,liked:true,level:3,visitorId:actor,likes:1000};
+   await expect(h,request(change),403);
+   await expect(h,request({...change,liked:1},headers),400);
+   await expect(h,request({...change,day:'2026-12-14'},headers),409);
+   await expect(h,request(change,headers),200);
+   await expect(h,request({...change,liked:false},headers),200);
+  }
+  assert.equal(calls,8);
+ }
+
+ const db={from(name){assert.ok(['beagu_level_sessions','beagu_level_codes'].includes(name));const q={select(){return q},eq(){return q},gt(){return q},async maybeSingle(){return {data:null,error:null}}};return q},rpc:async name=>{assert.ok(['beagu_consume_login_budget','beagu_earned_challenge_visitor','beagu_school_like_issued_actor_v1'].includes(name));return {data:name==='beagu_consume_login_budget'?true:null,error:null}}};
  const level=load('beagu-level-api',{db});
  const headers={'X-Beagu-Session':token,'X-Beagu-Level-Session':token};
  const negative=await expect(level,request({action:'login',code:'BG26-0000-0000-0000-0000-0000'}),401);

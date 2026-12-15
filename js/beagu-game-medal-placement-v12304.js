@@ -11,22 +11,23 @@ function render(target,{schoolId,level,snapshot,demo=false,points=null,detail=fa
  const host=doc.createElement("span");host.dataset.medalContext=detail?"detail":"card";
  const count=root.BeaguHonorUI.wireTrophies(host,schoolId,snapshot,level);if(!count)return 0;
  group.append(host);const before=detail?target.querySelector(':scope > .beagu-report-game-value-play'):null;
- if(before)target.insertBefore(group,before);else target.append(group);return count;
+ if(before)target.insertBefore(group,before);else target.append(group);
+ root.BeaguHonorUI.alignHeading?.(target);return count;
 }
 function rename(button){
  if(!button)return;
- if(["학교체험","플레이","PLAY","트로피 획득하기"].includes(button.textContent.trim()))button.textContent="트로피받기";
- const label=button.getAttribute("aria-label");if(label&&/(학교체험|플레이|\bPLAY\b|트로피 획득하기)/.test(label))button.setAttribute("aria-label",label.replace(/학교체험|플레이|\bPLAY\b|트로피 획득하기/g,"트로피받기"));
+ if(["학교체험","플레이","PLAY","트로피 획득하기"].includes(button.textContent.trim()))button.textContent="게임기록훈장 받기";
+ const label=button.getAttribute("aria-label");if(label&&/(학교체험|플레이|\bPLAY\b|트로피 획득하기)/.test(label))button.setAttribute("aria-label",label.replace(/학교체험|플레이|\bPLAY\b|트로피 획득하기/g,"게임기록훈장 받기"));
 }
 function card(node,snapshot){
  if(!node)return 0;rename(node.querySelector(".court-school-experience"));
- return render(node.querySelector(".glory-points"),{schoolId:node.dataset.schoolId,level:Number(node.dataset.accessLevel),snapshot});
+ return render(node.querySelector(".school-name")||node.querySelector(".glory-points"),{schoolId:node.dataset.schoolId,level:Number(node.dataset.accessLevel),snapshot});
 }
 function detail(node,options={}){
  if(!node)return 0;rename(node.querySelector("#reportExperienceLink"));
  const foot=node.querySelector(".hero-foot"),row=foot?.querySelector(":scope > #reportGameRow");
  if(row)foot.querySelector(":scope > .beagu-honor-trophy-slot")?.remove();
- return render(row||foot,{...options,detail:true});
+ return render(node.querySelector(".beagu-report-name-row")||row||foot,{...options,detail:true});
 }
 root.BeaguGameMedalPlacement=Object.freeze({card,detail});
 })(window,document);

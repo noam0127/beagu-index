@@ -33,8 +33,8 @@ const css=['styles/school-search-card-v1.css','styles/school-view-counts-v1.css'
   assert.equal(await card.locator('.school-view-number').textContent(),'3,218');
   assert.equal(await card.locator('.glory-points-value').textContent(),'128,450 P');
   assert.equal(await card.locator('.court-school-experience').getAttribute('href'),(tier?'teacher-run.html':'teacher-volleyball.html')+'?school_id=1234567');
-  assert.equal(await card.locator('.court-school-experience').textContent(),'트로피받기');
-  assert.match(await card.locator('.court-school-experience').getAttribute('aria-label'),/트로피받기/);
+  assert.equal(await card.locator('.court-school-experience').textContent(),'게임기록훈장 받기');
+  assert.match(await card.locator('.court-school-experience').getAttribute('aria-label'),/게임기록훈장 받기/);
   assert.equal(await card.locator('.court-school-experience').evaluate(n=>getComputedStyle(n).whiteSpace),'nowrap');
   const trophyKey=await card.locator('.court-school-experience').evaluate(n=>{const s=getComputedStyle(n);return {background:s.backgroundImage,bottom:s.borderBottomWidth,color:s.color,cursor:s.cursor};});
   assert.match(trophyKey.background,/linear-gradient/);assert.equal(trophyKey.bottom,'3px');assert.equal(trophyKey.color,'rgb(20, 88, 59)');assert.equal(trophyKey.cursor,'pointer');

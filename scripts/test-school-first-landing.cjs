@@ -94,6 +94,14 @@ async function checkSingleMenuDrawer(page,width){
     if(compact){for(const m of metrics.slice(1))assert(m.height>=44&&m.size>=14,JSON.stringify(m));if(rising){assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);await page.locator('#beaguInterest li').nth(9).waitFor({state:'visible'});await page.locator('#beaguInterest').evaluate(async el=>{await Promise.all(el.querySelector('ol').getAnimations({subtree:true}).filter(a=>a.animationName==='beaguRankArrival').map(a=>a.finished.catch(()=>{})));});const ranks=await page.locator('#beaguInterest').evaluate(el=>{const list=el.querySelector('ol'),items=[...list.children];return {columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,rows:items.map(e=>{const r=e.getBoundingClientRect(),a=e.querySelector('a');return {top:r.top,left:r.left,right:r.right,height:a.getBoundingClientRect().height,scroll:a.scrollWidth,client:a.clientWidth,rank:e.querySelector('.beagu-interest-rank').textContent,href:a.getAttribute('href')}}),privateCounts:el.querySelectorAll('.beagu-interest-number').length};});assert.equal(ranks.columns,width<=768?2:5);assert.equal(ranks.rows.length,10);assert.equal(ranks.privateCounts,0);for(const [i,r] of ranks.rows.entries()){assert.equal(r.rank,String(i+1));assert.match(r.href,/^school-report\.html\?school_id=/);assert(r.left>=0&&r.right<=width+1&&r.height>=44&&r.scroll<=r.client+2,JSON.stringify(r));const columns=width<=768?2:5;if(i%columns)assert(Math.abs(r.top-ranks.rows[i-1].top)<=1,'ranks per row');else if(i)assert(r.top>ranks.rows[i-1].top,'next row');}if(require('../tests/helpers/release-contract.cjs').hasFeature('nationwideRankingSnapshot',require('../release-info.json').version)){assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),0);assert.doesNotMatch(await page.locator('#beaguInterest').innerText(),/갱신/);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.new').count(),1);assert.equal(await page.locator('#beaguInterest .beagu-interest-change.up,#beaguInterest .beagu-interest-change.down').count(),0);}else assert.equal(await page.locator('#beaguInterest [data-interest-updated]').count(),1);assert.equal(await page.locator('#beaguInterest').count(),1);assert.equal(new Set(ranks.rows.map(r=>r.href)).size,10);await page.evaluate(()=>{window.dispatchEvent(new Event('beagu:level-state-updated'));window.dispatchEvent(new Event('beagu:level-state-updated'));});assert.equal(await page.locator('#beaguInterest li').count(),10);assert.equal(await page.locator('#beaguInterest [data-interest-list]').count(),1);}else if(personalSchoolFeed){
       assert.equal(await hero.locator('.beagu-home-quicklinks a').count(),0);
       const feed=page.locator('#beaguPersonalFeed'),grid=page.locator(unified?'#beaguUnifiedCards':'#beaguPersonalFeed [data-feed-grid]'),cards=grid.locator('[data-feed-card="school"]');
+      if(await page.locator('#beaguFeedStart').isVisible()){
+       assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+       assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
+       await page.evaluate(()=>{
+        if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
+        BeaguPersonalFeedHistory.recordRegion('부산','부산광역시동래교육지원청');
+       });
+      }
       await cards.nth(11).waitFor({state:'attached',timeout:30000});
       const topicRows=await page.locator('html').getAttribute('data-home-topic-rows')==='1';
       if(topicRows){
@@ -282,6 +290,11 @@ async function checkSingleMenuDrawer(page,width){
     if(unified){
      await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),cta.click()]);
      assert.equal(new URL(page.url()).pathname,'/index.html');
+     await page.waitForFunction(()=>window.BeaguPersonalFeedHistory);
+     await page.evaluate(()=>{
+      if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
+      BeaguPersonalFeedHistory.recordRegion('부산','부산광역시동래교육지원청');
+     });
      const themed=await page.locator('html').getAttribute('data-home-topic-rows')==='1';
      const office=page.locator(themed?'#beaguUnifiedCards [data-row-topic="region-interest"] [data-region-scope=office] :is(.beagu-feed-name,.region-feed-card-title)':'#beaguUnifiedCards > [data-region-scope=office] :is(.beagu-feed-name,.region-feed-card-title)').first();
      await office.waitFor({state:'attached'});

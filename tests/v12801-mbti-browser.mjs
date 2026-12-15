@@ -68,6 +68,8 @@ for(const engine of [chromium,webkit]){
    await page.waitForFunction(()=>document.getElementById('ISFP').open);
    await page.waitForFunction(()=>document.querySelector('#ISFP .mbti-kpis dd')?.textContent==='15개교');
    assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['15개교','50.0%','4.00 / 5','—']);
+   assert.equal(await page.locator('.mbti-stat-lock').count(),0);
+   assert.match(await page.locator('#ISTJ .mbti-evidence .mbti-note').first().textContent(),/자료 부족/);
    assert.match(await page.locator('#ISFP [data-mbti-live]').last().innerText(),/가상 문항/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    // Fresh data is shared across all 16 cards without another read.
@@ -87,8 +89,15 @@ for(const engine of [chromium,webkit]){
    await page.waitForFunction(()=>document.querySelector('#ISFP .mbti-kpis dd')?.textContent==='15개교');
    assert.equal(await page.evaluate(()=>window.fixtureCalls),freshCalls+1);
    await page.evaluate(()=>{window.fixtureLevel=1;document.getElementById('beaguLevelState').dataset.level='1';window.dispatchEvent(new CustomEvent('beagu:level-state-updated',{detail:{level:1}}));});
-   assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['—','—','—','—']);
+   assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['🔒','🔒','🔒','🔒']);
+   assert.equal(await page.locator('.mbti-stat-lock[aria-label="Lv.2 전용 잠금"]').count(),64);
+   assert.equal(await page.locator('.is-level-locked').getByText('레벨 2부터 열람할 수 있습니다.',{exact:true}).count(),16);
    assert.equal(await page.locator('[data-mbti-live]').count(),0);
+   await page.evaluate(()=>{window.fixtureLevel=0;document.getElementById('beaguLevelState').dataset.level='0';window.dispatchEvent(new CustomEvent('beagu:level-state-updated',{detail:{level:0}}));});
+   assert.deepEqual(await page.locator('#ISFP .mbti-kpis dd').allTextContents(),['🔒','🔒','🔒','🔒']);
+   assert.equal(await page.locator('[data-mbti-live]').count(),0);
+   assert.equal(await page.locator('.is-level-locked').getByText('레벨 2부터 열람할 수 있습니다.',{exact:true}).count(),16);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    const before=await page.evaluate(()=>window.fixtureCalls);
    await page.locator('#mbtiBrowseAll').click();
    assert.equal(await page.locator('.mbti-grid details[open]').count(),0);

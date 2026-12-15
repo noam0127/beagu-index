@@ -38,7 +38,7 @@ for(const engine of [chromium,webkit]){
    const source=read(file);
    const match=source.match(/<section[^>]*\bdata-aligned-hero\b[^>]*>[\s\S]*?<\/section>/);
    assert.ok(match,file+' existing semantic hero');
-   assert.match(source,/beagu-aligned-heroes-v1290900\.css\?v=13109-adaptive-heroes/);
+   assert.match(source,/beagu-aligned-heroes-v1290900\.css\?v=20261215-season-r1/);
    return match[0];
   });
   for(const width of [320,390,1280]){
@@ -115,7 +115,7 @@ for(const engine of [chromium,webkit]){
    await page.emulateMedia({colorScheme});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    const bg=await page.locator('[data-beagu-explore-state="error"]').evaluate(e=>getComputedStyle(e).backgroundColor);
-   assert.equal(bg,colorScheme==='dark'?'rgb(57, 43, 34)':'rgb(255, 247, 237)');
+   assert.equal(bg,'rgb(255, 247, 237)','consistent error palette under '+colorScheme);
   }
   await page.evaluate(()=>BeaguRegionExplore.loading(document.querySelector('#fixture')));
   assert.equal(await page.locator('[data-beagu-explore-state="error"]').count(),0);
