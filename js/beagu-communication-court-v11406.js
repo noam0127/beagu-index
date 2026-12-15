@@ -75,6 +75,49 @@ nav.addEventListener('click',function(e){if(!e.target.closest('a[href]'))return;
 setTimeout(function(){close(nav.contains(document.activeElement));},0);});
 if(narrow.addEventListener)narrow.addEventListener('change',sync);else if(narrow.addListener)narrow.addListener(sync);
 sync();
+
+// Desktop service list. Keep the original mobile controls and event handlers.
+{
+ const style=document.createElement('style');
+ style.textContent=`
+ #beagu-primary-nav#beagu-primary-nav > a.desktop-service{display:none!important}
+ @media(min-width:769px){
+ html body #beagu-primary-nav#beagu-primary-nav :is(.beagu-home-service-more,#beaguUnifiedSettings){display:none!important}
+ html body #beagu-nav-toggle.desktop-menu-button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;background:transparent!important;color:#425976!important;border:0!important;box-shadow:none!important}
+ #beagu-nav-toggle.desktop-menu-button::before,#beagu-nav-toggle.desktop-menu-button::after{display:none!important}
+ html body #beagu-primary-nav#beagu-primary-nav.desktop-services{display:none!important}
+ html body #beagu-primary-nav#beagu-primary-nav.desktop-services:not(.beagu-nav-collapsed){
+ position:fixed!important;inset:var(--menu-top,64px) auto 0 0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;box-sizing:border-box;width:208px!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:14px 10px 24px!important;border:0!important;border-right:1px solid #e8edf3!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;overflow:auto!important;z-index:100!important;transform:none!important;opacity:1!important;visibility:visible!important}
+ html body #beagu-primary-nav#beagu-primary-nav.desktop-services>:not(.desktop-service),#beagu-primary-nav#beagu-primary-nav.desktop-services a.desktop-service::before,#beagu-primary-nav#beagu-primary-nav.desktop-services a.desktop-service::after{display:none!important}
+ html body #beagu-primary-nav#beagu-primary-nav.desktop-services a.desktop-service{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;box-sizing:border-box;min-height:44px!important;flex:0 0 auto!important;width:100%!important;max-width:none!important;padding:10px 12px!important;margin:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#4c6078!important;text-decoration:none!important;font-family:inherit!important; font-size:13px!important;font-weight:550!important;line-height:1.5!important;white-space:nowrap!important;box-shadow:none!important}
+ html body #beagu-primary-nav#beagu-primary-nav.desktop-services a.desktop-service:is(:hover,:focus-visible,[aria-current]){background:#eaf2ff!important;color:#245ba8!important}
+ }`;
+ document.head.append(style);
+ if(!minimalHome){
+ const doc=document;
+ const paths={settings:'M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6M16 14v6M4 12h10m4 0h2M14 9v6',menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',history:'M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2',compare:'M3 4h7v16H3zM14 4h7v16h-7z',chart:'M3 21h18M6 17V9m6 8V3m6 14v-6',report:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',trophy:'M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4',type:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',play:'M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01',check:'M4 4h16v16H4zM8 12l3 3 5-6',info:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',search:'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m6 14 4 4',video:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m5 4 6 3-6 3z'};
+ function icon(name){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v]of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const p=doc.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[name]||paths.info);svg.append(p);return svg;}
+ const routes=[['index.html','홈','home'],['recent-schools.html','기록 보기','history'],['statistics.html','학교 비교','compare'],['survey.html','참여 통계','chart'],['culture-reports.html','교직문화 리포트','report'],['honor-hall.html','명예의 전당','trophy'],['school-mbti.html','학교 MBTI','type'],['games.html','플레이','play'],['challenge.html','챌린지','check']];
+ nav.classList.add('desktop-services');
+ toggle.classList.add('desktop-menu-button');
+ function glyph(key){const svg=icon(key);svg.setAttribute('width','20');svg.setAttribute('height','20');return svg;}
+ for(const [href,label,key] of routes){
+   const link=doc.createElement('a');
+   link.href=href;link.className='desktop-service';link.title=label;
+   if(location.pathname.endsWith('/'+href))link.setAttribute('aria-current','page');
+   link.append(glyph(key),label);nav.append(link);
+ }
+ function menuSize(){
+   nav.style.setProperty('--menu-top',Math.max(0,header.getBoundingClientRect().bottom)+'px');
+ }
+ function menuButton(){toggle.replaceChildren(narrow.matches?'메뉴':glyph('menu'));menuSize();}
+ menuButton();
+ toggle.addEventListener('click',menuSize);
+ if(narrow.addEventListener)narrow.addEventListener('change',menuButton);else narrow.addListener(menuButton);
+ if(window.ResizeObserver)new ResizeObserver(menuSize).observe(header);
+ }
+}
+
 if(!inner.querySelector(':scope > .beagu-level-state-container')){var badgeContainer=document.querySelector('.beagu-level-state-container');if(badgeContainer){inner.insertBefore(badgeContainer,nav);sync();}}
 })();
 (function(){
