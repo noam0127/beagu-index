@@ -174,7 +174,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await page.locator('#regionSelect').inputValue(),'강원');
     assert.equal(await page.locator('#officeSelect').inputValue(),officeNames[1]);
     const detailKey='강원'+String.fromCharCode(31)+officeNames[1];
-    const recentIds=await page.evaluate(()=>BeaguRecentViews.read().rows.map(x=>x.id));assert.equal(recentIds.length,2);assert.ok(recentIds.includes(detailKey),'actual education office detail recorded');
+    const recentIds=await page.evaluate(()=>BeaguRecentViews.read().rows.map(x=>x.id));assert.equal(recentIds.length,3);assert.ok(recentIds.includes('강원'+String.fromCharCode(31)));assert.ok(recentIds.includes(detailKey),'actual education office detail recorded');
    const tabs=page.locator('.region-detail-tabs [role="tab"]');
    await page.evaluate(()=>{window.fixtureDetailCard=document.querySelector('.region-detail-header .region-feed-card');window.fixtureDetailRail=document.querySelector('.region-detail-tabs');window.fixtureDetailMotto=document.querySelector('.region-detail-header .region-feed-motto');});
    const stableDetail=()=>page.evaluate(()=>window.fixtureDetailCard===document.querySelector('.region-detail-header .region-feed-card')&&window.fixtureDetailRail===document.querySelector('.region-detail-tabs')&&window.fixtureDetailMotto===document.querySelector('.region-detail-header .region-feed-motto'));
