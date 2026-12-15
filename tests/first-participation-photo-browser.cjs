@@ -59,6 +59,9 @@ async function photoBrowser(browser) {
     await context.route('**/*', async route => {
       const url = new URL(route.request().url()), file = url.pathname.slice(1);
       if (url.origin !== origin) { unexpected.push(url.origin + url.pathname); return route.abort(); }
+      // WebKit routes the generated same-origin blob URL through Playwright too.
+      if (url.protocol === 'blob:' && url.pathname.startsWith(origin + '/') &&
+          /^[a-f0-9-]{36}$/.test(url.pathname.slice(origin.length + 1))) return route.continue();
       if (file === 'fixture.html') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
       if (scripts.includes(file)) return route.fulfill({ contentType: 'application/javascript; charset=utf-8', body: read(file) });
       if (styles.includes(file)) return route.fulfill({ contentType: 'text/css; charset=utf-8', body: read(file) });

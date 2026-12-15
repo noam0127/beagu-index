@@ -125,7 +125,7 @@ nav.addEventListener('keydown',e=>{
  }
 });
 function measure(){
- if(!narrow.matches)html.style.setProperty('--beagu-home-topbar-height',Math.ceil(header.getBoundingClientRect().height)+'px');
+ if(minimalHome||!narrow.matches)html.style.setProperty('--beagu-home-topbar-height',Math.ceil(header.getBoundingClientRect().height)+'px');
 }
 function placeServices(){
  const active=doc.activeElement,wasDesktop=active===desktopToggle||nav.contains(active);
