@@ -177,12 +177,47 @@ for(const engine of [chromium,webkit]){
   assert.deepEqual(await comparison.evaluate(()=>window.metricRequests),[]);
   assert.equal(await comparison.evaluate(()=>BeaguPublicMetricCompare.linkValue(document.getElementById('metric-fixture'),'7832070','student_count',2026,901)),true);
   await comparison.getByRole('button',{name:'학생 수 901명 · 지역 및 학교별 비교'}).click();
-  await comparison.getByText('선택 학교 · 현재 표시 범위 밖 (정렬 순서 유지)',{exact:true}).waitFor();
+  await comparison.getByRole('heading',{name:'유천초등학교 비교',exact:true}).waitFor();
   const dialog=comparison.locator('dialog[open]');
-  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명.*37.*37/);
+  const sources=dialog.locator('details.metric-sources');
+  const sourceToggle=sources.getByText('집계 기준 및 자료 출처',{exact:true});
+  assert.equal(await sources.evaluate(e=>e.open),false);
+  assert.equal(await dialog.locator('input').count(),0);
+  assert.doesNotMatch(await dialog.innerText(),/한눈에 비교하기|유효 학교 수|공시 기준일/);
+  assert.deepEqual(await dialog.locator('.metric-overview-label').allTextContents(),['우리 학교','교육지원청 평균','시도교육청 평균','대한민국 평균']);
+  assert.deepEqual(await dialog.locator('.metric-overview-value').allTextContents(),['901명','204.16명','164.6명','353.26명']);
+  const checkLayout=async width=>{
+   await comparison.setViewportSize({width,height:844});
+   const layout=await dialog.evaluate(d=>{
+    const nodes=selector=>Array.from(d.querySelectorAll(selector));
+    const rects=selector=>nodes(selector).map(e=>e.getBoundingClientRect());
+    const cards=rects('.metric-overview-item');
+    const values=rects('.metric-overview-value');
+    return [d.scrollWidth<=d.clientWidth+2,new Set(rects('.metric-overview-selectors select').map(r=>r.top)).size,
+     new Set(cards.map(r=>r.left)).size,new Set(cards.map(r=>Math.round(r.height))).size,
+     new Set(values.map((r,k)=>Math.round(r.top-cards[k].top))).size,
+     new Set(nodes('.metric-overview-item').map(n=>getComputedStyle(n).borderLeftColor)).size];
+   });
+   assert.deepEqual(layout,[true,1,width>768?4:2,1,1,4],'aligned '+width+'px comparison');
+  };
+  for(const width of [320,390,1280])await checkLayout(width);
+  await sourceToggle.click();
+  assert.match(await dialog.locator('.metric-summary').textContent(),/204\.16명.*37.*37/);
+  assert.match(await sources.innerText(),/6,277 \/ 6,335교/);
   assert.match(await dialog.locator('[data-metric-definition="school"]').innerText(),/학교별 재학생 수/);
   assert.match(await dialog.locator('[data-metric-definition="aggregate"]').innerText(),/유효 학교 수 \(37교\)/);
-  assert.match(await dialog.innerText(),/자료 없음 0교.*공시 기준일 미확인/);
+  assert.match(await sources.innerText(),/결측 0교[\s\S]*공시 기준일 미확인/);
+  await sourceToggle.click();
+  for(const key of ['teacher_total','male_teacher_ratio','second_grade_teacher_ratio','student_count']){
+   await dialog.getByLabel('비교 지표').selectOption(key);
+   assert.equal(await dialog.locator('.metric-overview-item').count(),4);
+   assert.ok((await dialog.locator('.metric-overview-value').first().innerText()).endsWith(key.endsWith('_ratio')?'%':'명'));
+   await checkLayout(320);
+  }
+  await comparison.setViewportSize({width:390,height:844});
+  await dialog.getByLabel('정렬').selectOption('desc');
+  assert.equal(await dialog.locator('li').first().locator('a').getAttribute('aria-current'),'true');
+  await dialog.getByLabel('정렬').selectOption('name');
   assert.equal(await dialog.locator('[aria-label="선택 학교"] [aria-current="true"]').count(),1);
   assert.equal(await dialog.getByRole('button',{name:'행정구역',exact:true}).count(),1);
   assert.deepEqual((await comparison.evaluate(()=>window.metricRequests)).sort(),baseFiles.slice().sort());
@@ -195,26 +230,31 @@ for(const engine of [chromium,webkit]){
   assert.equal(await dialog.locator('.metric-list').count(),0);
   await dialog.getByLabel('자료 연도').selectOption('2026');
   await dialog.getByRole('button',{name:'전국',exact:true}).click();
-  assert.match(await dialog.innerText(),/결측 [0-9]+교/);
+  assert.match(await sources.textContent(),/결측 [0-9]+교/);
   await dialog.getByRole('button',{name:'강원',exact:true}).click();
   await dialog.getByRole('button',{name:'강원특별자치도강릉교육지원청',exact:true}).click();
-  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  assert.match(await dialog.locator('.metric-summary').textContent(),/204\.16명/);
   // Address requests are deferred, failure is recoverable, and cached data stays in its own hierarchy.
   await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
   await dialog.getByText(/주소 자료를 불러오거나 검증하지 못했습니다/).waitFor();
   await dialog.getByRole('button',{name:'교육행정으로 돌아가기',exact:true}).click();
-  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  assert.match(await dialog.locator('.metric-summary').textContent(),/204\.16명/);
   await comparison.evaluate(()=>{window.failAddress=false;});
   await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
-  await dialog.getByText(/주소 기반 시범 자료 · 전국 집계 아님/).waitFor();
-  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
-  assert.match(await dialog.innerText(),/6330교 연결, 39교/);
+  await dialog.getByText('주소 확인 평균',{exact:true}).first().waitFor();
+  assert.deepEqual(await dialog.locator('.metric-overview-value').allTextContents(),['901명','204.16명','164.6명','353.31명']);
+  assert.doesNotMatch(await dialog.innerText(),/대한민국 평균|시범 자료만 포함/);
+  assert.equal(await sources.evaluate(e=>e.open),false);
+  await sourceToggle.click();
+  assert.match(await dialog.locator('.metric-summary').textContent(),/204\.16명/);
+  assert.match(await sources.innerText(),/6,330교 연결, 39교/);
+  await sourceToggle.click();
   await dialog.getByRole('button',{name:'전국 행정구역',exact:true}).click();
   await dialog.getByRole('button',{name:'강원특별자치도',exact:true}).click();
   assert.equal(await dialog.getByRole('button',{name:'속초시',exact:true}).count(),1);
   assert.equal(await dialog.getByRole('button',{name:'양양군',exact:true}).count(),1);
   await dialog.getByRole('button',{name:'강릉시',exact:true}).click();
-  assert.match(await dialog.locator('.metric-summary').innerText(),/204\.16명/);
+  assert.match(await dialog.locator('.metric-summary').textContent(),/204\.16명/);
   await dialog.getByRole('button',{name:'교육행정',exact:true}).click();
   await dialog.getByRole('button',{name:'행정구역',exact:true}).click();
   assert.equal((await comparison.evaluate(()=>window.metricRequests)).filter(p=>p===addressFile).length,2);
@@ -222,14 +262,15 @@ for(const engine of [chromium,webkit]){
   assert.match(await dialog.innerText(),/현재값으로 대체하지 않습니다/);
   assert.equal(await dialog.locator('.metric-list').count(),0);
   await dialog.getByLabel('자료 연도').selectOption('2026');
-  for(const width of [390,1280]){
-   await comparison.setViewportSize({width,height:844});
-   assert.ok(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'address dialog fits '+width+'px');
-  }
+  for(const width of [320,390,1280])await checkLayout(width);
   await dialog.getByRole('button',{name:'닫기',exact:true}).click();
   await comparison.locator('dialog[open]').waitFor({state:'hidden'});
   await comparison.waitForFunction(()=>document.activeElement===document.querySelector('#metric-fixture button'));
 
+  // Dock fallback when the public record has no clickable values.
+  await comparison.evaluate(()=>BeaguPublicMetricCompare.open('7006149','student_count',2026));
+  assert.equal(await dialog.locator('.metric-overview-value').first().innerText(),'자료 없음');
+  await dialog.getByRole('button',{name:'닫기',exact:true}).click();
   assert.deepEqual((await comparison.evaluate(()=>window.metricRequests)).sort(),[...publicFiles,addressFile].sort());
   assert.deepEqual(await comparison.evaluate(()=>window.unexpectedRequests),[]);
   console.log('PASS #596 address-only comparison browser '+engine.name());

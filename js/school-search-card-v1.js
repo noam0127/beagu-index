@@ -14,26 +14,55 @@
  }
  function createReportFlag(school){
   const name=school.school_name||'학교명 없음';
-  const flag=el('button','school-data-report','🚩 자료신고');flag.type='button';flag.title='2026 자료 신고';flag.setAttribute('aria-label',name+' 자료 신고');flag.style.cssText='border:0;background:transparent;padding:6px;cursor:pointer;font-size:12px;line-height:1.4;color:inherit';
-  flag.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();
-   const detail=window.prompt('자료 신고 사유 (12~500자, 개인정보·실명 제외)');
-   if(detail===null)return;const reason=detail.trim();if(reason.length<12||reason.length>500){window.alert('신고 사유를 12~500자로 입력해 주세요.');return;}
-   flag.disabled=true;
-   try{let nonce;try{nonce=sessionStorage.getItem('beagu-civic-device-v1');if(!nonce){nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('beagu-civic-device-v1',nonce);}}catch{nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
+  const flag=el('button','school-data-report','자료 오류 신고');
+  flag.type='button';flag.setAttribute('aria-label',name+' 자료 오류 신고');flag.setAttribute('aria-haspopup','dialog');
+  flag.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   window.BeaguCivicReport.open(flag,name,async reason=>{
+    let nonce;try{nonce=sessionStorage.getItem('beagu-civic-device-v1');if(!nonce){nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('beagu-civic-device-v1',nonce);}}catch{nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
     const res=await fetch('https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-2026-civic',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-beagu-client':nonce},body:JSON.stringify({action:'simple_report',school_id:String(school.school_id),detail:reason})});
-    if(!res.ok)throw Error('report');window.alert('신고가 접수되었습니다.');
-   }catch{window.alert('신고 접수 실패. 잠시 후 다시 시도해 주세요.');}finally{flag.disabled=false;}
+    if(!res.ok)throw Error('report');
+   });
   });
   return flag;
  }
- function addHeader(card,school,showAddress=true){
+ // Shared by the search result and detail header. This placeholder does not
+ // read the viewer tier, navigate away, or persist a school preference.
+ let subscriptionTimer;
+ function createSubscription(school){
+  const button=el('button','school-subscribe','+ 구독');
+  button.type='button';
+  button.setAttribute('aria-label',String(school.school_name||'학교')+' 구독');
+  button.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   let notice=document.getElementById('schoolSubscriptionNotice');
+   if(!notice){
+    notice=el('div');notice.id='schoolSubscriptionNotice';
+    notice.setAttribute('role','status');notice.setAttribute('aria-atomic','true');
+    document.body.append(notice);
+   }
+   notice.hidden=false;
+   notice.textContent='구독 기능은 개발 중입니다.';
+   // The authenticated home search iframe grows to its full content height.
+   // Its viewport bottom can be several screens away from the active card.
+   if(document.documentElement.dataset.homeSearchEmbed==='1'){
+    const rect=button.getBoundingClientRect(),half=notice.offsetWidth/2;
+    notice.style.top=rect.top+'px';notice.style.bottom='auto';
+    notice.style.left=Math.max(half+8,rect.right-half)+'px';
+   }
+   clearTimeout(subscriptionTimer);
+   subscriptionTimer=setTimeout(()=>{notice.hidden=true;notice.textContent='';},3000);
+  });
+  return button;
+ }
+ function addHeader(card,school,showAddress=true,feed=false){
   const name=school.school_name||'학교명 없음';
   const meta=el('div','school-meta');
   const region=String(school.sido_standard||school.sido||'').trim();
   const office=String(school.support_office||'교육지원청 정보 없음');
   meta.append(document.createTextNode(region&&!office.includes(region)?region+' · '+office:office));
   if(showAddress&&school.address){
-   meta.append(document.createElement('br'),document.createTextNode(String(school.address)));
+   meta.append(el('span','school-card-address',school.address));
   }
   const nameHeading=el('div','school-name');
   const views=el('span','school-view-count');
@@ -47,8 +76,15 @@
   const right=el('div','glory-header-meta school-count-pair');
   const heart=window.BeaguSchoolLikes?.create(String(school.school_id));
   if(heart)right.append(heart);right.append(views);
-  nameHeading.append(el('span','school-name-text',name),right);
-  card.append(nameHeading,meta);
+  nameHeading.append(el('span','school-name-text',name));
+  if(feed){
+   nameHeading.append(right);card.append(nameHeading,meta);
+  }else{
+   const heading=el('div','school-card-heading'),actions=el('div','school-card-controls');
+   actions.append(createSubscription(school),right);
+   heading.append(nameHeading,meta,actions);
+   card.append(heading);
+  }
   return card;
  }
  // Explicit display states must not imply a review process when none is recorded.
@@ -318,16 +354,16 @@
   primary.dataset.sortKey=key;
   primary.append(el('span','school-sort-primary-label',label),
                  el('strong','school-sort-primary-value',value));
-  card.querySelector('.school-meta').after(primary);
+  card.querySelector('.school-card-heading,.school-meta').after(primary);
  }
- function createCard(school,{level=0,percentile,sortBy='school_name',directDetail=false,compactFacts=false}={}){
+ function createCard(school,{level=0,percentile,sortBy='school_name',directDetail=false,compactFacts=false,feed=false}={}){
   if(!Number.isInteger(level)||level<0||level>2)throw Error('INVALID_CARD_LEVEL');
   if(!school||!/^[A-Z0-9]{7}$/.test(String(school.school_id)))throw Error('INVALID_SCHOOL_ID');
   const card=el('article','school-card school-glory-card');
   card.dataset.schoolId=String(school.school_id);
   card.dataset.accessLevel=String(level);if(compactFacts)card.dataset.compactFacts='1';
   const sortKey=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
-  addHeader(card,school,sortKey!=='address');
+  addHeader(card,school,sortKey!=='address',feed);
   addSortPrimary(card,school,sortBy,level);
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile,el('div','glory-record-years'));
@@ -390,5 +426,5 @@
   window.BeaguFirstParticipation?.decorate(card,String(school.school_id));
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,currentResult,currentState,currentLabel,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createSubscription,createReportFlag,percentiles,historicalMean,currentResult,currentState,currentLabel,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
 })();

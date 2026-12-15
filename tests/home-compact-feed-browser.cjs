@@ -78,6 +78,7 @@ async function checkMetricWidths(page,label){
  assert.equal(failures.length,0,'metric values fit their own cell at '+label+'; diagnostics: '+JSON.stringify(failures.slice(0,12)));
 }
 async function checkSurface(page){
+ assert.equal(await page.locator('#beaguUnifiedCards .school-subscribe').count(),0,'no subscription in feed cards');
  const state=await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.map(c=>({kind:c.dataset.feedKind,height:c.getBoundingClientRect().height,accent:getComputedStyle(c).borderLeftColor,metrics:[...c.querySelectorAll('[data-feed-metric]')].map(n=>n.dataset.feedMetric),mean:c.querySelector('[data-feed-mean]')?.dataset.meanState,likes:c.querySelector('.school-like-count')?.textContent,extra:!!c.querySelector('.percentile-panel,.glory-facts,.personal-reason,.region-feed-score,.glory-mbti-slot')})));
  assert.ok(state.some(c=>c.kind==='school')&&state.some(c=>c.kind==='office'));
  for(const card of state){assert.deepEqual(card.metrics,['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio']);assert.equal(card.extra,false,'old search/detail fields are absent from home compact cards');assert.ok(card.height>=190&&card.height<=240,'compact height: '+JSON.stringify(card));assert.equal(card.mean,'ready');const colors={school:'rgb(71, 124, 231)',office:'rgb(61, 155, 118)',province:'rgb(208, 100, 118)',national:'rgb(142, 106, 199)'};assert.equal(card.accent,colors[card.kind],'kind-specific compact card edge');}

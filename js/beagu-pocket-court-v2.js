@@ -14,7 +14,13 @@ const abort=new AbortController(),on=(target,event,handler,options={})=>target.a
 const dialog=elem('dialog');dialog.id='beaguPocketDrawer';dialog.setAttribute('aria-labelledby','beaguPocketTitle');
 const panel=elem('div','beagu-pocket-panel'),title=elem('h2','','배구지수');title.id='beaguPocketTitle';panel.append(title);
 const nav=elem('nav');nav.setAttribute('aria-label','배구지수 메뉴');
-for(const [label,items] of groups){const g=elem('section');if(label)g.append(elem('h3','',label));for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);}panel.append(nav);
+for(const [label,items] of groups){
+ const g=elem('section');
+ if(label){
+  if(window.BeaguSubscriptionSection)nav.append(window.BeaguSubscriptionSection());
+  g.append(elem('h3','',label));
+ }
+ for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);}panel.append(nav);
 const dismiss=elem('button','beagu-pocket-dismiss');dismiss.type='button';dismiss.setAttribute('aria-label','메뉴 닫기');dialog.append(panel,dismiss);d.body.append(dialog);
 const toggle=t.cloneNode(false);toggle.id='beagu-pocket-toggle';toggle.textContent='메뉴';toggle.removeAttribute('hidden');toggle.setAttribute('aria-controls',dialog.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');t.after(toggle);h.dataset.pocketShell='1';if(d.activeElement===t)toggle.focus({preventScroll:true});
 let lastFocus=null,lastPosition=null,epoch=0;

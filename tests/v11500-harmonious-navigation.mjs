@@ -15,8 +15,8 @@ for(const page of pages){
  const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
  assert.equal(nav.length,1,page+' single primary nav');
  assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html']:expected,page+' static menu order');
- assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261215-season-r1(?=")/);
- assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261215-season-r1(?=")/);
+ assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261216-together-r1(?=")/);
+ assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261216-together-r1(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
 }
 const js=read('js/beagu-communication-court-v11406.js');
@@ -271,7 +271,7 @@ assert.match(panelSource,/if\(!link\|\|link\.hidden\|\|!keys\[link\.hash\]\|\|\(
 assert.match(panelSource,/if\(!activePanel\|\|activePanel\.hidden\|\|\(anonymous&&activePanel===historyJump\)\)selectReportPanel/);
 assert.match(panelSource,/historyJump\.hidden=false/);
 assert.match(panelSource,/if\(link\.hash==='#reportHistory'&&state\.tier===0\)\{\s*event\.preventDefault\(\);\s*historyUnlockPending=true;\s*void chooseTier\(1\)/);
-assert.match(panelSource,/overview\.hidden=anonymous;latest\.hidden=anonymous;body\.hidden=anonymous/);
+assert.match(panelSource,/overview\.hidden=anonymous;body\.hidden=anonymous/);
 const panelClicks=panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf(panelSource.includes("for(const level of [0,1,2])$('tier'")?"for(const level of [0,1,2])$('tier'":"for(const level of [0,1])"));
 assert.ok(panelClicks.includes("if(link.hash==='#reportSchoolBasics')window.scrollTo({top:0,behavior:'instant'})"));
 assert.ok(panelClicks.includes("else target.scrollIntoView({block:'start',behavior:'instant'})"));

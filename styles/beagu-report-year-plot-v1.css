@@ -1,7 +1,6 @@
 /* School-detail year tabs: one selectable chart on desktop; a restrained
    touch cylinder on mobile. No changes to shared pickers or data/permissions. */
-body.beagu-page-report #reportHistory .report-year-plot,
-body.beagu-page-report #reportHistory .report-year-plot-note{display:none}
+body.beagu-page-report #reportHistory .report-year-plot{display:none}
 body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell{
   box-sizing:border-box;min-width:0;max-width:100%;
 }
@@ -63,9 +62,6 @@ body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rota
   }
   body.beagu-page-report #reportHistory #yearGrid [data-year-plot-state="zero"][aria-selected="true"] .report-year-plot::after{background:#3155c7}
   body.beagu-page-report #reportHistory #yearGrid .report-year-empty{color:#79869a;font-size:14px;font-weight:600}
-  body.beagu-page-report #reportHistory .report-year-plot-note{
-    display:block;margin:7px 1px 0;color:#56657a;font-size:11px;line-height:1.5;
-  }
 }
 @media (max-width:768px), (hover:none), (pointer:coarse){
   body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rotary-shell{
@@ -90,19 +86,43 @@ body.beagu-page-report #reportHistory .beagu-report-history-controls>.beagu-rota
 }
 
 /* DEV-0775: report-only approved analysis cards. Existing year selection is unchanged. */
-html body.beagu-page-report #reportHistory #beaguYearGraph:not([hidden]){display:block!important;width:100%;max-width:none!important;margin:16px 0;min-width:0}
+html body.beagu-page-report #reportHistory .beagu-report-history-controls{padding:0;border:0;background:none}
+body.beagu-page-report #reportHistory .section-top{align-items:center;flex-wrap:wrap;gap:6px}
+body.beagu-page-report #reportHistory #comparisonHelp{color:#194585;min-height:40px}
+/* Cloned year bodies have suffixed IDs. Keep each open report readable at the full content width. */
+body.beagu-page-report #reportHistory #historyYears{grid-template-columns:minmax(0,1fr);margin:8px 0 0}
+#reportHistory #historyYears>details>summary{padding:10px 12px;min-height:44px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#historyYears>details>summary:focus-visible{outline:2px solid #194585;outline-offset:-3px}
+#reportHistory #historyYears .report-body{margin:0;border:0;box-shadow:none}
+#historyYears .report-title{flex-wrap:wrap;align-items:center;gap:8px}
+#historyYears .data-status{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#historyYears .metric-row{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+#historyYears .metric-row>.approved-empty{grid-column:1/-1}
+#historyYears .category-nav{flex-wrap:wrap;gap:5px;overflow:visible;margin:8px 0}
+#historyYears .category-nav button{min-height:44px;padding:6px 9px;white-space:normal;max-width:100%;overflow-wrap:anywhere;color:#193b66}
+#historyYears .category-nav button.active{background:#dfecff;border-color:#4780ca;color:#103e91}
+#historyYears :is(.approved-empty,.question-visual-directions,.outline-btn,.school-survey-snapshot__empty,.beagu-analysis-note,.empty-questions){color:#234361}
+#historyYears .group-title span{flex:none}
+html body.beagu-page-report #reportHistory #beaguYearGraph:not([hidden]){display:block!important;width:100%;max-width:none!important;margin:0;min-width:0;container-type:inline-size}
 html body.beagu-page-report #reportHistory :is(#beaguYearGraph,#reportOutcomes)[hidden]{display:none!important}
-body.beagu-page-report :is(.beagu-card-history-chart,.beagu-report-domain-chart){min-width:0;padding:12px 0}
-body.beagu-page-report .beagu-card-history-chart svg{display:block;width:100%;max-width:680px;height:auto;margin:12px auto}
+body.beagu-page-report .beagu-report-domain-chart{min-width:0;padding:12px 0}
+body.beagu-page-report .beagu-card-history-chart{display:grid;align-items:center;min-width:0;grid-template-columns:minmax(0,1fr)}
+body.beagu-page-report .beagu-card-history-chart svg{display:block;width:100%;max-width:410px;height:auto;margin:0 auto;font-variant-numeric:tabular-nums}
+body.beagu-page-report .beagu-card-history-chart .beagu-chart-changes{margin:8px 0 0;text-align:center}
+body.beagu-page-report .beagu-chart-changes small{display:block;font-size:12px;font-weight:500;color:#234361}
+@container (min-width:600px){
+ body.beagu-page-report .beagu-card-history-chart{grid-template-columns:minmax(0,2fr) minmax(180px,1fr);column-gap:20px}
+ body.beagu-page-report .beagu-card-history-chart h4{grid-column:1/-1}
+ body.beagu-page-report .beagu-card-history-chart .beagu-chart-changes{grid-template-columns:minmax(0,1fr);margin:0}
+}
 body.beagu-page-report :is(.beagu-card-history-chart h4,.beagu-report-domain-chart h5,#reportOutcomes h4){font-size:18px;line-height:1.4;margin:0 0 8px;color:#172b4d}
 body.beagu-page-report .beagu-analysis-note{font-size:12px;line-height:1.6;color:#475569;margin:8px 0;overflow-wrap:anywhere}
-body.beagu-page-report :is(.beagu-chart-year-states,.beagu-chart-changes,.beagu-report-outcomes-grid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0}
-body.beagu-page-report :is(.beagu-chart-year-states,.beagu-chart-changes,.beagu-report-outcomes-grid)>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid #e2e8f0;overflow-wrap:anywhere}
-body.beagu-page-report :is(.beagu-chart-year-states dt,.beagu-chart-changes dt,.beagu-report-outcomes-grid span){font-size:13px;color:#475569}
-body.beagu-page-report :is(.beagu-chart-year-states dd,.beagu-chart-changes dd,.beagu-report-outcomes-grid strong){font-size:16px;line-height:1.4;font-weight:750;color:#172b4d;font-variant-numeric:tabular-nums;margin:0}
+body.beagu-page-report :is(.beagu-chart-changes,.beagu-report-outcomes-grid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0}
+body.beagu-page-report :is(.beagu-chart-changes,.beagu-report-outcomes-grid)>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid #e2e8f0;overflow-wrap:anywhere}
+body.beagu-page-report :is(.beagu-chart-changes dt,.beagu-report-outcomes-grid span){font-size:13px;color:#234361}
+body.beagu-page-report :is(.beagu-chart-changes dd,.beagu-report-outcomes-grid strong){font-size:16px;line-height:1.4;font-weight:750;color:#172b4d;font-variant-numeric:tabular-nums;margin:0}
 body.beagu-page-report .beagu-domain-bar{margin:12px 0;min-width:0}
 body.beagu-page-report .beagu-domain-bar>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;font-size:14px;color:#172b4d}
 body.beagu-page-report .beagu-domain-bar strong{font-size:16px;font-variant-numeric:tabular-nums}
 body.beagu-page-report .beagu-domain-track{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;margin-top:4px}
 body.beagu-page-report .beagu-domain-track>span{display:block;height:100%;background:#3155c7}
-@media(min-width:768px){body.beagu-page-report .beagu-chart-year-states{grid-template-columns:repeat(4,minmax(0,1fr))}}

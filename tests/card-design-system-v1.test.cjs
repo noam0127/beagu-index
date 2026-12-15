@@ -152,8 +152,10 @@ const hm=A.historyModel(years4),chart=A.historyMarkup(years4);
 check(hm.records[0].value===0,'actual zero preserved');
 check(hm.records[1].value===null&&hm.records[1].status==='미참여','nonparticipation not zero');
 check(hm.segments.length===1&&hm.segments[0].join('-')==='2025-2026','only adjacent valid years connected');
-check(chart.includes('data-year-connection="2025-2026"')&&!chart.includes('data-year-connection="2023-2025"'),'no line across missing year');
-check(chart.includes('data-year-value="2023"')&&!chart.includes('data-year-value="2024"'),'only valid points');
+check(!chart.includes('data-year-connection=')&&chart.includes('미참여'),'bar labels replace line connections');
+check(chart.includes('<line data-year-value="2023"')&&!chart.includes('data-year-value="2024"'),'only a verified zero has a baseline');
+check(chart.includes('<rect data-year-value="2025"')&&chart.includes('height="80"'),'bar height matches percentile');
+check(A.historyMarkup([{year:2023,value:80,status:'미공개'},years4[1]]).includes('미공개')&&!A.historyMarkup([{year:2023,value:80,status:'미공개'},years4[1]]).includes('data-year-value='),'unpublished year has no bar or baseline');
 check(hm.firstChange.from===2023&&hm.firstChange.value===40.2,'first valid comparison');
 check(hm.previousChange.value===-39.8,'latest adjacent comparison');
 check(A.historyModel(years4.slice(0,3)).previousChange===null,'no fallback previous value');
@@ -218,17 +220,14 @@ const truncated={...ix,list:args=>{const data=ix.list(args);return args.level===
 check(compare.comparisonOverview(truncated,ids[0],'student_count',2026)===null,'incomplete domestic province roster fail closed');
 const wrong={...ix,list:args=>({...ix.list(args),metric_source_year:2025})};
 check(compare.comparisonOverview(wrong,ids[0],'student_count',2026)===null,'source-year mismatch fail closed');
-check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'shared comparison renderer linked');
+check(report.includes('js/public-metric-compare-v1.js?v=20261216-together-r1'),'shared comparison renderer linked');
 }
 // Phase 6: real action-controller policy and delegated handlers, no network.
 {
  const m={exports:{}};new Function('module',read('js/beagu-report-action-dock-v1.js'))(m);const D=m.exports;
- const ctx={schoolId:'A000001',demo:false,pending:false,mainVisible:true,documentHidden:false,aiAllowed:false,shareId:'A000001'};
+ const ctx={schoolId:'A000001',demo:false,pending:false,mainVisible:true,documentHidden:false,aiAllowed:false,schoolName:'봄초등학교',year:2024};
  check(D.model(ctx,'A000001').visible&&D.model(ctx,'A000001').aiLocked,'public dock but AI locked');
  check(!D.model({...ctx,aiAllowed:true},'A000001').aiLocked,'existing AI authorization mirrored');
- check(D.model(ctx,'A000001').share,'matching existing survey share id');
- check(!D.model({...ctx,shareId:''},'A000001').share,'closed survey share disabled');
- check(!D.model({...ctx,shareId:'A000002'},'A000001').share,'other school share blocked');
  for(const v of [{demo:true},{pending:true},{mainVisible:false},{documentHidden:true},{schoolId:'INVALID'},{schoolId:'A000002'}])check(!D.model({...ctx,...v},'A000001').visible,'dock fail closed '+JSON.stringify(v));
  const nodes=new Map(),events=[];
  class E{
@@ -247,23 +246,26 @@ check(report.includes('js/public-metric-compare-v1.js?v=20261212-dev0775-r5'),'s
  const aiLink=new E('aiLink'),basicsLink=new E('basicsLink'),metric=new E('metric'),lock=new E('lock'),flag=new E('flag');
  get('reportDetailJumps').matches={'a[href="#schoolAiTools"]':aiLink,'a[href="#reportSchoolBasics"]':basicsLink};
  get('reportPublicBasics2026').matches={'button.beagu-metric-link':metric};get('reportDockAI').matches={'.report-dock-lock':lock};
- get('reportDataFlag').matches={'button.school-data-report':flag};get('reportParticipationCta').attrs.href='/go/survey/';
+ get('reportDataFlag').matches={'button.school-data-report':flag};get('reportParticipationCta').attrs.href='/go/survey/';get('reportDockMoreParticipation').matches={span:new E('participationLabel')};
  get('reportExperienceLink').attrs.href='teacher-volleyball.html?school_id=A000001';
  let current={...ctx},created=0;
- const dock=D.mount({doc,readContext:()=>current,selectPanel:link=>events.push('panel:'+link.id),likes:{create:id=>{created++;return new E('like:'+id)}}});
+ const dock=D.mount({doc,sharing:{open:()=>events.push('share'),openQr:()=>events.push('qr')},readContext:()=>current,selectPanel:link=>events.push('panel:'+link.id),likes:{create:id=>{created++;return new E('like:'+id)}}});
  dock.prepareLike('A000001',false);dock.sync();
  check(created===1&&get('reportDockLike').children.length===1,'one shared like controller button');
  check(!get('reportActionDock').hidden,'selected school dock visible');
  check(get('reportDockAI').dataset.locked==='true'&&!lock.hidden,'locked AI indicator');
  check(get('reportDockCompare').click().prevented&&events.includes('metric')&&events.includes('panel:basicsLink'),'comparison delegates existing metric');
  get('reportDockAI').click();check(events.includes('panel:aiLink'),'AI delegates existing panel');
- get('reportDockShare').click();check(events.includes('schoolRecordShareButton'),'share delegates original copy handler');
+ get('reportDockShare').click();check(events.includes('share'),'opens public sharing choices');
  get('reportDockMore').click();check(get('reportDockMoreDialog').open,'more modal opens');
- get('reportDockMoreQr').click();check(!get('reportDockMoreDialog').open&&get('reportDevelopment').open&&!events.includes('schoolRecordQrButton'),'QR remains inactive');
+ get('reportDockMoreQr').click();check(!get('reportDockMoreDialog').open&&events.includes('qr'),'QR delegates school dialog');
  get('reportDockMore').click();get('reportDockMoreFlag').click();check(events.includes('flag')&&!get('reportDockMoreDialog').open,'report flag delegates original action');
  current={...current,pending:true};dock.sync();check(get('reportActionDock').hidden,'pending selection hides dock');
- const before=events.filter(x=>x==='schoolRecordShareButton').length;get('reportDockShare').click();check(events.filter(x=>x==='schoolRecordShareButton').length===before,'hidden stale action blocked');
- current={...ctx,shareId:'',aiAllowed:true};dock.sync();check(get('reportDockShare').disabled&&!get('reportDockMoreQr').hidden,'inactive QR entry stays available');
+ const before=events.filter(x=>x==='share').length;get('reportDockShare').click();check(events.filter(x=>x==='share').length===before,'hidden stale action blocked');
+ current={...ctx,aiAllowed:true};dock.sync();
+ check(get('reportDockMoreTitle').textContent===ctx.schoolName,'current school title');
+ check(get('reportDockMoreCompare').attrs.href==='statistics.html?compare=A000001%3A2024','comparison URL carries only school and year');
+ check(get('reportDockMoreParticipation').querySelector('span').textContent==='조사 참여','public participation');
  check(get('reportDockAI').dataset.locked==='false'&&lock.hidden,'authorized AI indicator');
  dock.suspend();check(get('reportActionDock').hidden,'pagehide hides dock');dock.resume();check(!get('reportActionDock').hidden,'resume only matching school');
  dock.prepareLike('A000002',false);dock.sync();check(get('reportActionDock').hidden,'prepared and selected school mismatch');

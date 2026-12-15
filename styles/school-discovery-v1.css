@@ -19,17 +19,21 @@
 .discovery-year{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;color:#526477}.discovery-year[hidden]{display:none!important}.discovery-year select{min-height:40px;flex:1;min-width:0;border:1px solid #d7e2ed;border-radius:8px;padding:5px 8px;background:#fff;color:inherit;font:inherit}
 @media(min-width:680px){.discovery-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* Continue the selected detail into ordinary cards using the page's own scroll. */
+/* One list below the report on mobile, alongside it on desktop. */
 .school-detail-layout {display:contents}
 #mainContent[hidden]+#reportSimilarSchools{display:none!important}
 body.beagu-page-report .school-detail-layout>#reportSimilarSchools{grid-column:1/-1;order:11;min-width:0;width:100%;box-sizing:border-box;margin:24px 0 0;padding:20px 0 0;border:0;border-top:1px solid #dce5ee;border-radius:0;background:transparent}
 .discovery-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin-top:16px}
-.discovery-card-grid>.school-card{display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%;box-sizing:border-box;content-visibility:auto;contain-intrinsic-size:auto 520px}
-.discovery-card-grid .school-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.discovery-card-grid .school-name-text{min-width:0;flex:1;overflow-wrap:anywhere;white-space:normal}
+.discovery-card-grid>.school-card:not([data-feed-compact]){display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%;box-sizing:border-box;content-visibility:auto;contain-intrinsic-size:auto 520px}
+.discovery-card-grid .discovery-basic-card .school-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.discovery-card-grid .discovery-basic-card .school-name-text{min-width:0;flex:1;overflow-wrap:anywhere;white-space:normal}
 .discovery-card-grid .glory-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .discovery-card-grid .glory-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
 .discovery-card-grid .discovery-reason{margin:0 0 8px;font-size:12px;line-height:1.5;font-weight:700;color:#315d91}
+/* Retain the height of offscreen batches without rendering their descendants. */
+body.beagu-page-report #reportSimilarSchools .discovery-card-grid>.school-card.beagu-feed-card[data-feed-compact]{
+ content-visibility:auto!important;contain-intrinsic-block-size:auto 186px
+}
 #reportSimilarSchools .discovery-more{display:block;width:auto;min-height:44px;margin:16px auto;padding:10px 18px;border:1px solid #c5d4e9;border-radius:10px;background:#f1f5f9;color:#244477;font:inherit;font-weight:700;cursor:pointer}
 #reportSimilarSchools .discovery-more:disabled{cursor:wait;opacity:.65}
 .discovery-sentinel{height:1px;pointer-events:none}
@@ -44,7 +48,7 @@ body.beagu-page-report .school-detail-layout>#reportSimilarSchools{grid-column:1
   gap:20px;align-items:start
  }
  body.beagu-page-report .school-detail-layout>#reportSimilarSchools{
-  grid-column:2;grid-row:1;position:sticky;top:84px;max-height:calc(100dvh - 106px);
+  grid-column:2;grid-row:1;position:sticky;top:84px;max-height:calc(100dvh - 172px - env(safe-area-inset-bottom,0px));
   overflow:auto;scrollbar-width:thin;margin:0;border:0;padding:0 6px 12px 0
  }
  #reportSimilarSchools .discovery-card-grid{grid-template-columns:minmax(0,1fr);gap:12px}

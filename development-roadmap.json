@@ -6000,6 +6000,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 268,
+      "version": "v2.00.26",
+      "name": "함께 이어가는 코트",
+      "scope": "함께 이어가는 코트 · 학교 구독 안내와 상세 메뉴, 역대자료 그래프와 연관학교 피드, 지역 평균 비교, 학교 정보 공유와 조사 QR코드, 지표 해석 가이드와 자료 오류 신고 및 Q&A",
+      "scope_type": "school-detail-feed-comparison-survey-sharing",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/together-on-court",
+      "baseline_sha": "a44dd131c08f56206cf5fba698cd52dea3e3afd0",
+      "dependencies": [
+        "v2.00.25"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

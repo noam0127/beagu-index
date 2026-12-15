@@ -6,9 +6,9 @@ const idOK=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 function model(context,preparedId){
  const visible=idOK(context?.schoolId)&&context.schoolId===preparedId&&context.demo===false&&
   context.pending===false&&context.mainVisible===true&&context.documentHidden===false;
- return {visible,aiLocked:!visible||context.aiAllowed!==true,share:visible&&context.shareId===context.schoolId};
+ return {visible,aiLocked:!visible||context.aiAllowed!==true};
 }
-function mount({doc,readContext,selectPanel,likes}){
+function mount({doc,readContext,selectPanel,likes,sharing=root.BeaguSchoolShare}){
  const $=id=>doc.getElementById(id),dock=$('reportActionDock'),slot=$('reportDockLike'),more=$('reportDockMoreDialog');
  if(!dock||!slot||!more||typeof readContext!=='function'||typeof selectPanel!=='function')return null;
  let preparedId='',closedPage=false;
@@ -40,9 +40,12 @@ function mount({doc,readContext,selectPanel,likes}){
   const ai=$('reportDockAI');ai.dataset.locked=String(view.aiLocked);
   ai.setAttribute('aria-label',view.aiLocked?'AI 상담 · Lv.2 잠금':'AI 상담');
   const lock=ai.querySelector('.report-dock-lock');if(lock)lock.hidden=!view.aiLocked;
-  $('reportDockShare').disabled=!view.share;
-  $('reportDockShare').setAttribute('aria-label',view.share?'학교별 조사 참여 링크 복사':'학교별 조사 링크 공유 기간 종료 또는 미확인');
-  $('reportDockMoreQr').hidden=false;
+  const {schoolName,year}=readContext();
+  $('reportDockMoreTitle').textContent=schoolName||preparedId;
+  const selected=[2023,2024,2025,2026].includes(Number(year))?Number(year):2026;
+  const compare='statistics.html?compare='+encodeURIComponent(preparedId+':'+selected);
+  $('reportDockCompare').setAttribute('href',compare);
+  $('reportDockMoreCompare').setAttribute('href',compare);
   const history=$('reportDockHistory'),locked=doc.querySelector('#reportDetailJumps [href="#reportHistory"]')?.dataset.locked==='true';
   history.dataset.locked=String(locked);
   history.setAttribute('aria-label',locked?'역대자료 · Lv.1 잠금':'역대자료');
@@ -55,7 +58,7 @@ function mount({doc,readContext,selectPanel,likes}){
   const original=$('reportParticipationCta'),link=$('reportDockMoreParticipation');
   const href=original?.getAttribute('href');
   link.hidden=!['challenge.html','/go/survey/'].includes(href);
-  if(!link.hidden){link.setAttribute('href',href);link.textContent=href==='challenge.html'?'추천 챌린지':'설문 참여';if(href==='/go/survey/')link.target='_blank';else link.removeAttribute('target');}
+  if(!link.hidden){link.setAttribute('href',href);link.querySelector('span').textContent=href==='challenge.html'?'조사 추천 챌린지':'조사 참여';if(href==='/go/survey/')link.target='_blank';else link.removeAttribute('target');}
   const flag=$('reportDataFlag')?.querySelector('button.school-data-report');$('reportDockMoreFlag').hidden=!flag||$('reportDataFlag').hidden;
   const game=$('reportExperienceLink'),gameLink=$('reportDockMoreGame');
   const gameHref=game?.getAttribute('href');
@@ -72,18 +75,16 @@ function mount({doc,readContext,selectPanel,likes}){
   if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.defaultPrevented)return;
   const metric=$('reportPublicBasics2026')?.querySelector('button.beagu-metric-link');
   if(metric&&!metric.disabled&&panel('#reportSchoolBasics')){event.preventDefault();metric.click();}
+  else if(root.BeaguPublicMetricCompare?.open){
+   event.preventDefault();
+   root.BeaguPublicMetricCompare.open(preparedId,'student_count',2026,$('reportDockCompare'));
+  }
  });
  $('reportDockAI').addEventListener('click',()=>{
   if(!usable()||!panel('#schoolAiTools'))return;
   goto($('schoolAiTools'),$('schoolAiQuestions')?.querySelector('summary'));
  });
- function record(action){
-  if(!usable()||!current().share)return;
-  const host=$('schoolRecordShare'),target=$(action);
-  if(!host||host.hidden||!target||target.disabled)return;
-  goto(host,target);target.click();
- }
- $('reportDockShare').addEventListener('click',()=>record('schoolRecordShareButton'));
+ $('reportDockShare').addEventListener('click',()=>{if(usable())sharing.open();});
  $('reportDockMore').addEventListener('click',()=>{
   if(!usable()||typeof more.showModal!=='function')return;sync();if(!more.open){more.showModal();$('reportDockMore').setAttribute('aria-expanded','true');}
  });
@@ -91,10 +92,10 @@ function mount({doc,readContext,selectPanel,likes}){
  more.addEventListener('close',()=>$('reportDockMore').setAttribute('aria-expanded','false'));
  $('reportDockMoreClose').addEventListener('click',closeMore);
  $('reportDockMoreSearch').addEventListener('click',()=>{if(!usable())return;closeMore();goto($('schoolInput'),$('schoolInput'));});
- $('reportDockMoreFlag').addEventListener('click',()=>{if(!usable())return;closeMore();const host=$('reportDataFlag');const b=host?.querySelector('button.school-data-report');if(host&&!host.hidden&&b&&!b.disabled){goto(host,b);b.click();}});
- $('reportDockMoreQr').addEventListener('click',()=>{if(!usable())return;closeMore();$('reportDevelopment').showModal();});
+ $('reportDockMoreFlag').addEventListener('click',()=>{if(!usable())return;closeMore();const host=$('reportDataFlag');const b=host?.querySelector('button.school-data-report');if(host&&!host.hidden&&b&&!b.disabled){b.click();}});
+ $('reportDockMoreQr').addEventListener('click',()=>{if(!usable())return;closeMore();sharing.openQr();});
  $('reportDockMoreHelp').addEventListener('click',()=>{if(!usable())return;closeMore();$('comparisonHelp')?.click();});
- for(const id of ['reportDockMoreParticipation','reportDockMoreGame'])$(id).addEventListener('click',event=>{if(!usable()||$(id).hidden)event.preventDefault();else closeMore();});
+ for(const id of ['reportDockMoreCompare','reportDockMoreParticipation','reportDockMoreGame'])$(id).addEventListener('click',event=>{if(!usable()||$(id).hidden)event.preventDefault();else closeMore();});
  function suspend(){closedPage=true;sync();}
  function resume(){closedPage=false;sync();}
  return Object.freeze({prepareLike,sync,suspend,resume});

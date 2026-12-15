@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.25",
-  "name": "더 가까워지는 코트",
-  "summary": "더 가까워지는 코트 · 공통 메뉴와 나의 페이지 정리 · 학교 상세 하단 메뉴와 연도별 역대자료 동시 열람 · 게임포인트 및 학교 트로피 공개 표시 · 챌린지 참여 기록과 회원증 세로 배치 · 초대 및 인증수준 안내 · 학교 MBTI 잠금 문구 간소화",
-  "branch": "release/closer-court-20261216",
+  "version": "v2.00.26",
+  "name": "함께 이어가는 코트",
+  "summary": "함께 이어가는 코트 · 학교 구독 안내와 상세 메뉴, 역대자료 그래프와 연관학교 피드, 지역 평균 비교, 학교 정보 공유와 조사 QR코드, 지표 해석 가이드와 자료 오류 신고 및 Q&A",
+  "branch": "dev/together-on-court",
   "baseline": {
-    "version": "v2.00.24",
-    "sha": "ed7ef07fa1a14ce20720aa1dcc975cd9a7f4cc0b"
+    "version": "v2.00.25",
+    "sha": "a44dd131c08f56206cf5fba698cd52dea3e3afd0"
   },
-  "scope_type": "school-history-dock-navigation-game-points-challenge",
+  "scope_type": "school-detail-feed-comparison-survey-sharing",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

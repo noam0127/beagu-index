@@ -27,8 +27,11 @@ for(const guard of [
  /claims\.aal!=="aal2"/,/beagu_admin_active_mfa_session/
 ])assert.match(api,guard);
 assert.doesNotMatch(api,/from\("survey_answers"\)|update\(\{.*answer_value/);
-assert.match(publicUI,/의심 데이터 신고/);
-assert.match(publicUI,/action:"simple_report"/);
+assert.match(publicUI,/자료 오류 신고/);
+const card=rd('js/school-search-card-v1.js');
+assert.match(card,/action:'simple_report'/);
+assert.match(card,/BeaguCivicReport.open/);
+assert.doesNotMatch(card+publicUI,/window\.(prompt|alert)\(/);
 assert.doesNotMatch(publicUI,/civicCorrect|civicForm|action:"status"/);
 assert.match(adminUI,/window\.BeaguCivicAdmin/);
 assert.match(adminUI,/textContent=text/);

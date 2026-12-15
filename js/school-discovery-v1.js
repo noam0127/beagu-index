@@ -52,18 +52,18 @@ if(typeof module==='object'&&module.exports){module.exports=API;return;}
 const root=window,doc=document,reportHost=doc.getElementById('reportSimilarSchools');
 const host=reportHost|| (doc.getElementById('beaguRegionPersonalFeed')?doc.createElement('section'):null);
 if(!host)return;
-const PAGE=12,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
+const PAGE=reportHost?6:12,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 const typeOk=t=>typeof t==='string'&&/^[EI][SN][TF][JP]$/.test(t);
 const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const description=el('p','discovery-description'),grid=el('div','discovery-card-grid'),status=el('p','discovery-status'),more=el('button','discovery-more','더 많은 학교 보기'),sentinel=el('div','discovery-sentinel');
-status.setAttribute('role','status');status.setAttribute('aria-live','polite');more.type='button';more.hidden=true;sentinel.setAttribute('aria-hidden','true');grid.setAttribute('aria-label','추천 학교 기본카드');
-host.append(el('h3','','연관 학교'),description,grid,status,more,sentinel);
+const grid=el('div','discovery-card-grid'),status=el('p','discovery-status'),more=el('button','discovery-more','더 많은 학교 보기'),sentinel=el('div','discovery-sentinel');
+status.setAttribute('role','status');status.setAttribute('aria-live','polite');more.type='button';more.hidden=true;sentinel.setAttribute('aria-hidden','true');grid.setAttribute('aria-label',reportHost?'연관 학교 추천 피드':'추천 학교 기본카드');
+host.append(el('h3','','연관 학교'),grid,status,more,sentinel);
 let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;
 const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||'';}catch{return '';}};
 const contextNow=()=>typeof sourceContext==='function'?sourceContext():ctx;
 function verifiedLevel(c){return !invalidated&&!doc.hidden&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token||'')&&token()===c.token?c.level:0;}
 function stopObserving(){io?.disconnect();if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
-function clear(){serial++;key='';controller?.abort();controller=null;stopObserving();input=null;rows=[];cursor=0;busy=false;activeEdition=null;grid.replaceChildren();grid.setAttribute('aria-busy','false');description.textContent='';status.textContent='';more.hidden=true;more.disabled=false;}
+function clear(){serial++;key='';controller?.abort();controller=null;stopObserving();input=null;rows=[];cursor=0;busy=false;activeEdition=null;grid.replaceChildren();grid.setAttribute('aria-busy','false');status.textContent='';more.hidden=true;more.disabled=false;}
 function invalidate(){invalidated=true;clear();}
 function publicFallback(){invalidate();void refresh();}
 function suspend(){clear();}
@@ -111,10 +111,22 @@ function panel(row,snapshot,value=null,state=snapshot.level?'loading':'locked'){
  return root.BeaguSchoolSearchCard.percentiles({schoolId:row.id,publicValues:entry?.percentiles||[],statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),viewerTier:snapshot.level,locked:snapshot.level===0,value2026:value,status2026:state});
 }
 function paintHistory(card,id){root.BeaguSchoolSearchCard.updateRecordedYears?.(card,yearsFor(id));root.BeaguHonorUI?.historicalCard(card);}
+// Ranking can use verified similarities. Render just the same public fields
+// and awards as the home feed, never the raw matching scores or types.
 function card(row,snapshot){
+ const factory=reportHost?root.BeaguHomeFeedCard:root.BeaguSchoolSearchCard;
+ const built=reportHost?factory.create({
+  id:row.id,name:row.name,kind:'school',region:row.region,office:row.office,
+  facts:input.basics.get(row.id)||{},level:snapshot.level,likes:root.BeaguSchoolLikes?.create(row.id)
+ }):regionSchoolCard(row,snapshot);
+ built.card.dataset.recommendationKind=row.kind;
+ built.open.addEventListener('click',event=>{const activation=factory.activationEvent(built.open,event);if(!activation?.isTrusted)return;if(root.BeaguSearchTelemetry)root.BeaguSearchTelemetry.selected(row.id,0,'search',activation);else root.BeaguPersonalFeedHistory?.recordSchool(row.id);});
+ return built.card;
+}
+function regionSchoolCard(row,snapshot){
  const factory=root.BeaguSchoolSearchCard,school={school_id:row.id,school_name:row.name,sido:row.region,sido_standard:row.region,support_office:row.office,establishment:row.establishment};
- const percentile=panel(row,snapshot),built=factory.createCard(school,{level:snapshot.level,percentile,directDetail:true,compactFacts:true});
- const node=built.card;node.dataset.feedCard='school';node.dataset.recommendationKind=row.kind;node.classList.add('discovery-basic-card');
+ const percentile=panel(row,snapshot),built=factory.createCard(school,{level:snapshot.level,percentile,directDetail:true,compactFacts:true,feed:true});
+ const node=built.card;node.dataset.feedCard='school';node.classList.add('discovery-basic-card');
  percentile.before(el('p','discovery-reason',row.reason));
  const old=node.querySelector('.glory-facts');
  if(old){const factsHost=el('section','public-official-basics');old.replaceWith(factsHost);root.BeaguPublicSchoolBasics2026.render(factsHost,input.basics.get(row.id)||null,false,false,row.id);
@@ -124,13 +136,13 @@ function card(row,snapshot){
    }
   }
  }
- built.open.addEventListener('click',event=>{const activation=factory.activationEvent(built.open,event);if(!activation?.isTrusted)return;if(root.BeaguSearchTelemetry)root.BeaguSearchTelemetry.selected(row.id,0,'search',activation);else root.BeaguPersonalFeedHistory?.recordSchool(row.id);});
  if(publicHistory)paintHistory(node,row.id);
- return node;
+ return built;
 }
 function publicBatch(cards,still){
  const scope={querySelectorAll:s=>cards.flatMap(x=>Array.from(x.card.querySelectorAll(s))),contains:n=>cards.some(x=>x.card.contains(n)&&grid.contains(x.card))};
  for(const reader of [root.BeaguSchoolLikes,root.BeaguSchoolViewCounts,root.BeaguSchoolGamePoints])if(reader?.refreshCards)void Promise.resolve().then(()=>{if(still())return reader.refreshCards(scope);}).catch(()=>{});
+ if(reportHost)return; // The compact renderer owns public badge hydration.
  if(!publicHistory&&root.BeaguHonorUI?.readPublicHistory&&!historyRead)historyRead=Promise.resolve().then(()=>root.BeaguHonorUI.readPublicHistory(false)).then(data=>{publicHistory=Object.fromEntries(['2023','2024','2025'].map(y=>[y,new Set(Array.isArray(data?.schoolIdsByYear?.[y])?data.schoolIdsByYear[y]:[])]));}).catch(()=>{}).finally(()=>{if(!publicHistory)historyRead=null;});
  if(historyRead)void historyRead.then(()=>{if(still()&&publicHistory)for(const x of cards)if(grid.contains(x.card))paintHistory(x.card,x.id);});
 }
@@ -168,14 +180,23 @@ async function append(){
  if(!still()){invalidate();return;}
  stopObserving();busy=true;more.disabled=true;grid.setAttribute('aria-busy','true');
  const cards=[];
+ let failed=false;
  try{
+  // Lv.2 already verified the first batch immediately after both lookups.
+  // Recheck all later pages and Lv.1 before applying that tier's ordering.
+  if(reportHost&&snapshot.level&&(cursor>0||snapshot.level===1)){
+   const level=await verify(snapshot);
+   if(!still())return;
+   if(level!==snapshot.level){publicFallback();return;}
+  }
   for(const row of rows.slice(cursor,cursor+PAGE))cards.push({id:row.id,row,card:card(row,snapshot)});
   grid.append(...cards.map(x=>x.card));cursor+=cards.length;
   publicBatch(cards,still);more.hidden=cursor>=rows.length;status.textContent=more.hidden?'확인 가능한 학교를 모두 둘러봤어요.':'';
+  if(reportHost){await root.BeaguHomeFeedCard.hydrate(cards,'school',still);return;}
   const ctl=new AbortController(),stop=()=>ctl.abort(),deadline=setTimeout(stop,18000),outer=controller.signal;outer.addEventListener('abort',stop,{once:true});
   try{await hydrate(cards,snapshot,still,ctl.signal);}finally{clearTimeout(deadline);outer.removeEventListener('abort',stop);}
- }catch{if(still()){status.textContent='학교 카드를 불러오지 못했습니다. 다시 시도해 주세요.';}}
- finally{if(still()){busy=false;more.disabled=false;grid.setAttribute('aria-busy','false');armObserver();}}
+ }catch{if(still()){failed=true;more.hidden=false;status.textContent='학교 카드를 불러오지 못했습니다. 다시 시도해 주세요.';}}
+ finally{if(still()){busy=false;more.disabled=false;grid.setAttribute('aria-busy','false');if(!failed)armObserver();}}
 }
 async function refresh(){
  const c=contextNow();ctx=c;if(!c||c.demo||(!c.regionFeed&&!idOk(c.id))){invalidate();host.hidden=true;return;}
@@ -201,8 +222,6 @@ async function refresh(){
   ]);
   if(!protectedRows||!current(seq,snapshot))return;
   input={directory:directory.map,basics,index,snapshot};rows=recommendationRows(c.id,directory.map,basics,index,level,protectedRows,honors);cursor=0;
-  description.textContent=level===0?'학교 규모가 가까운 곳부터 이어서 둘러보세요.':'규모와 배구지수가 가까운 학교를 함께 둘러보세요.';
-  if(honors?.byId.has(c.id)&&rows.some(r=>r.kind==='honor'))description.textContent+=' 훈장 구성과 참여 이력도 함께 살펴봅니다.';
   more.textContent='더 많은 학교 보기';more.hidden=!rows.length;status.textContent=rows.length?'':'확인 가능한 추천 학교가 없습니다.';
   void append();
  }catch{if(seq===serial&&!doc.hidden){key='';input=null;status.textContent='추천 자료를 확인하지 못했습니다. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}}finally{clearTimeout(deadline);}

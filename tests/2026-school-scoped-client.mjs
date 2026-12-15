@@ -168,7 +168,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
     reportActionDock:{sync(){},prepareLike(schoolId){dockSchools.push(schoolId);}},
     yearPanels:new Map(),$:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null,createElement:node},
-    window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load(ids){const p=deferred();profiles.push({id:ids[0],...p});return p.promise;}}},
+    window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){},createSubscription:school=>school.school_id},BeaguPublicSchoolBasics2026:{render(){},load(ids){const p=deferred();profiles.push({id:ids[0],...p});return p.promise;}}},
     clearHonorMembership(){},resetHistory(){},tierUI(){},render(){ctx.renderSchoolFacilities();},remembered:()=>'',publicYearDB(){},num:x=>x==null?null:Number(x),
     buildYears:()=>Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{}}])),
     client:()=>({from:()=>({select(){return this;},eq(){return this;},maybeSingle:()=>held.promise})})});
@@ -180,6 +180,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   ctx.showSchool({school_id:'7761039',school_name:'new'},ctx.buildYears());
   held.resolve({data:{school_id:id,school_name:'old'},error:null});await oldLookup;
   assert.equal(state.school.school_id,'7761039','direct search selection invalidates an older URL lookup');
+  assert.deepEqual(nodes.get('reportSubscription').children,['7761039'],'subscription stays on selected school');
   assert.deepEqual(dockSchools,['7761039'],'stale lookups cannot rebind dock actions to the old school');
   ctx.location.search='?school_id='+id+'&year=2024';
   ctx.showSchool({school_id:id,school_name:'explicit year'},ctx.buildYears());

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const create=require('../js/public-metric-drilldown-v1.js');
-const {initial,child,rowsFor,valid,comparisonPage}=require('../js/public-metric-compare-v1.js');
+const {initial,child,rowsFor,valid,comparisonPage,comparisonOverview,addressOverview}=require('../js/public-metric-compare-v1.js');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const i=create(read('data/public-compare-school-directory-v1.json'),read('data/public-school-basics-2026-v1.json'),read('data/public-lv0-percentiles-v1.2.json'));
 const id='7832070',school=i.school(id),scope=initial(school),data=rowsFor(i,'student_count',2026,scope,'desc');
@@ -10,8 +10,8 @@ assert.equal(rowsFor(i,'student_count',2026,scope,'name','유천').rows.length,1
 assert.equal(rowsFor(i,'student_count',2025,scope),null);assert.throws(()=>rowsFor(i,'private_answers',2026,scope));
 assert.equal(valid('student_count',0),true);assert.equal(valid('male_teacher_ratio',101),false);
 assert.equal(child({level:'province'},null),null);assert.deepEqual(child({level:'province'},school.province),{level:'office',province:school.province});assert.deepEqual(child({level:'office',province:school.province},school.office),scope);
-for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=20261212-dev0775-r5"/);
-assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=20261212-dev0775-r5"/);
+for(const p of ['search.html','search-lv1.html'])assert.match(fs.readFileSync(p,'utf8'),/public-metric-compare-v1\.js\?v=20261216-together-r1"/);
+assert.match(fs.readFileSync('school-report.html','utf8'),/public-metric-compare-v1\.js\?v=20261216-together-r1"/);
 console.log('PASS: #596 public basics drilldown, school scope, year/metric fail-closed, route wiring');
 
 assert.equal(rowsFor(i,'student_count',2026,{kind:'admin',level:'province'}),null);
@@ -29,6 +29,18 @@ assert.equal(gangneung.rows.find(r=>r.key===id).mean,901);
 const all=rowsFor(ai,'student_count',2026,{kind:'admin',level:'province'});
 assert.equal(all.address_mapped,6330);assert.equal(all.address_excluded,39);assert.equal(all.valid,6276);assert.equal(all.address_scope,'PILOT_PARTIAL');
 assert.equal(rowsFor(ai,'student_count',2025,admin),null);
+assert.equal(addressOverview(i,id,'student_count',2026),null);
+assert.equal(addressOverview(ai,id,'student_count',2025),null);
+assert.equal(addressOverview(ai,id,'private_answers',2026),null);
+assert.equal(addressOverview(ai,'9900003','student_count',2026),null);
+assert.equal(addressOverview(ai,'9300025','student_count',2026).rows[1].mean,null,'Sejong has no district');
+assert.equal(comparisonOverview(ai,'7003849','student_count',2026).rows[1].mean,null,'no local education office');
+const adminOverview=addressOverview(ai,id,'student_count',2026);
+assert.deepEqual(adminOverview.rows.map(r=>r.scope),['school','office','province','national']);
+assert.equal(adminOverview.rows[1].mean,gangneung.mean);
+assert.equal(adminOverview.rows[3].mean,all.mean);
+assert.notEqual(adminOverview.rows[3].mean,comparisonOverview(ai,id,'student_count',2026).rows[3].mean);
+assert.equal(adminOverview.rows[3].total,all.address_mapped);
 assert.throws(()=>rowsFor(ai,'private_answers',2026,admin));
 assert.throws(()=>create(read('data/public-compare-school-directory-v1.json'),read('data/public-school-basics-2026-v1.json'),read('data/public-lv0-percentiles-v1.2.json'),{...address,directory_generated_at:'mismatch'}));
 assert.equal(rowsFor(ai,'student_count',2026,{kind:'admin',level:'school',province:'강원특별자치도',district:'속초시'}).total,12);

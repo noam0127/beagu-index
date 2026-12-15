@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
-(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:900}});try{
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.BEAGU_CHROMIUM_PATH||undefined,args:['--no-sandbox']});try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:900}});try{
 await page.route('**/*',r=>r.abort());
 await page.setContent(fs.readFileSync('admin.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,''));
 await page.evaluate(()=>{const box=document.querySelector('#admin2026Box');document.body.replaceChildren(box);window.supabaseClient={auth:{getSession:async()=>({data:{session:{access_token:'fixture'}}})}};window.__calls=[];window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);window.__calls.push(b);return {ok:true,json:async()=>b.action==='auto_status'?{total:572,structural_pass:572,auto_ready:510,scope_pending:0,review_required:62,source_versions:['fixture-auto-version'],reports:[{id:'fixture',school_id:'1000001',school_name:'신고초등학교',detail:'신고 사유 예시',source_version:'fixture-auto-version',updated_at:'2026-11-25T00:00:00Z'}],suspects:[{school_id:'1000002',school_name:'의심초등학교',reasons:['STRUCTURE'],source_version:'fixture-auto-version',updated_at:'2026-11-25T00:00:00Z'}]}:{ok:true}}};});
@@ -13,9 +13,23 @@ assert.match(await page.locator('#adminAuto2026').innerText(),/Lv.1 2026 설문 
 await page.getByRole('button',{name:'공개중단'}).first().click();await page.waitForFunction(()=>window.__calls.some(x=>x.action==='auto_action'&&x.decision==='HOLD'));
 await page.getByRole('button',{name:'재집계 요청'}).first().click();await page.waitForFunction(()=>window.__calls.some(x=>x.action==='auto_action'&&x.decision==='REAGGREGATE'));
 await page.evaluate(()=>window.Beagu2026ReviewAdmin.reset());assert.equal(await page.locator('#adminAuto2026 article').count(),0);
-await page.setContent('<div id="host"></div>');await page.evaluate(()=>{window.__calls=[];window.fetch=async(url,opts)=>{window.__calls.push(JSON.parse(opts.body));return {ok:true}}});
+await page.setContent('<div id="host"></div>');await page.evaluate(()=>{window.__calls=[];window.fetch=async(url,opts)=>{window.__calls.push(JSON.parse(opts.body));return {ok:window.__calls.length>1}}});
+await page.addScriptTag({content:fs.readFileSync('js/beagu-2026-civic-v1.js','utf8')});
+await page.addStyleTag({content:fs.readFileSync('styles/beagu-2026-civic-v1.css','utf8')});
 await page.addScriptTag({content:fs.readFileSync('js/school-search-card-v1.js','utf8')});await page.evaluate(()=>{const school={school_id:'1000001',school_name:'신고학교'};const built=BeaguSchoolSearchCard.createCard(school,{percentile:BeaguSchoolSearchCard.percentiles()});document.querySelector('#host').append(built.card);const footer=document.createElement('div');footer.className='school-report-footer';footer.append(BeaguSchoolSearchCard.createReportFlag(school));document.querySelector('#host').append(footer)});
-assert.equal(await page.locator('.school-card .school-data-report').count(),0);assert.equal(await page.locator('.school-report-footer button').innerText(),'🚩 자료신고');await page.getByRole('button',{name:'신고학교 자료 신고'}).click();await page.waitForFunction(()=>window.__calls.some(x=>x.action==='simple_report'));
+assert.equal(await page.locator('.school-card .school-data-report').count(),0);assert.equal(await page.locator('.school-report-footer button').innerText(),'자료 오류 신고');await page.getByRole('button',{name:'신고학교 자료 오류 신고'}).click();const dialog=page.getByRole('dialog');
+assert.match(await dialog.innerText(),/개인정보와 실명은 입력하지 마세요/);
+const submit=dialog.getByRole('button',{name:'신고 접수'});
+await submit.click();assert.match(await dialog.innerText(),/신고 대상을 선택/);
+await dialog.locator('select').selectOption({label:'학교 시설'});
+await dialog.locator('textarea').fill('짧은 사유');await submit.click();
+assert.match(await dialog.innerText(),/사유를 12/);
+assert.equal(await page.evaluate(()=>window.__calls.length),0);
+await dialog.locator('textarea').fill('학교 시설의 조사 연도를 확인해 주세요.');
+await submit.click();await dialog.getByText(/접수하지 못했습니다/).waitFor();
+await submit.click();await dialog.getByText('신고가 접수되었습니다.').waitFor();
+assert.equal(await page.evaluate(()=>window.__calls.length),2);
+await dialog.getByRole('button',{name:'닫기'}).click();
 const payload=await page.evaluate(()=>window.__calls.find(x=>x.action==='simple_report'));assert.deepEqual(Object.keys(payload).sort(),['action','detail','school_id']);assert.equal(payload.school_id,'1000001');
-console.log('PASS auto admin and one-field report',width);
+assert.equal(payload.detail,'[학교 시설] 학교 시설의 조사 연도를 확인해 주세요.');console.log('PASS auto admin and school report dialog',width);
 }finally{await page.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

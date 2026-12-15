@@ -77,7 +77,7 @@ function card(row){
  // Public 2023–25 display remains unchanged at Lv.0. Recommendation gating
  // is independent of the card's existing publication policy.
  const panel=percentilePanel(row,level,null,level===0?'locked':'loading');
- const {card,open}=canonical.createCard(school,{level,percentile:panel,sortBy:'school_name',directDetail:true,compactFacts:true});
+ const {card,open}=canonical.createCard(school,{level,percentile:panel,sortBy:'school_name',directDetail:true,compactFacts:true,feed:true});
  card.dataset.feedCard='school';card.classList.add('personal-feed-card');
  const reason=node('p','personal-reason',row.reason);panel.before(reason);
  const old=card.querySelector('.glory-facts');

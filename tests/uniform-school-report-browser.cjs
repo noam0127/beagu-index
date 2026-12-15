@@ -91,6 +91,17 @@ async function run(browser,width,level=2,score=86,participation='public'){
   };
   await check('#reportSchoolBasics');
   if(save)await capture(page,'detail-basics-'+width);
+  await page.locator('#reportDockMore').click();
+  await page.locator('#reportDockMoreHelp').click();
+  const guide=page.getByRole('dialog',{name:'지표 해석 가이드'});
+  assert.ok(await guide.isVisible());
+  assert.equal(await guide.locator('[data-guide-year]').count(),4);
+  const older=guide.locator('[data-guide-year="2023"]');
+  await older.locator('summary').click();
+  assert.match(await older.innerText(),/2,807개교/);
+  assert.ok(await guide.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().bottom<=innerHeight));
+  await page.keyboard.press('Escape');
+  assert.ok(await guide.isHidden());
   if(level){
    await page.locator('#reportDockHistory').click();
    await check('#reportHistory');
@@ -102,8 +113,24 @@ async function run(browser,width,level=2,score=86,participation='public'){
    }
    assert.equal(await page.locator('#reportBasicCard').isVisible(),true);
    assert.equal(await page.locator('#historyYears .report-body').count(),0);
+   assert.deepEqual(await page.locator('#historyYears>details').evaluateAll(rows=>rows.map(r=>r.dataset.year)),['2026','2025','2024','2023']);
+   assert.equal(await page.locator('#latestYearMessage,#reportYearPlotNote').count(),0);
+   const chart=page.locator('#beaguYearGraph');
+   assert.equal(await chart.isVisible(),level===2);
+   if(level===2){
+    assert.equal(await chart.evaluate(g=>g.getBoundingClientRect().bottom<=document.querySelector('#historyYears').getBoundingClientRect().top),true);
+    assert.deepEqual(await chart.locator('[data-plot-year]').evaluateAll(rows=>rows.map(r=>r.dataset.plotYear)),['2023','2024','2025','2026']);
+    assert.deepEqual(await chart.locator('rect[data-year-value]').evaluateAll(bars=>bars.map(r=>Number(r.getAttribute('height')))),score===86?[...axis,score]:axis);
+    assert.equal(await chart.locator('line[data-year-value="2026"]').count(),score===0?1:0);
+    if(score===null)assert.match(await chart.locator('svg').getAttribute('aria-label'),participation==='absent'?/2026년 미참여/:/2026년 조사 기록 있음/);
+    if(score===102)assert.match(await chart.locator('svg').getAttribute('aria-label'),/2026년 조회 실패/);
+    if(save||width===320)await capture(page,'detail-chart-'+width);
+   }else assert.equal(await chart.locator('svg').count(),0);
    for(const year of [2026,2025])await page.locator('#historyYears [data-year="'+year+'"]>summary').click();
    await page.waitForFunction(()=>document.querySelectorAll('#historyYears details[open]>.report-body').length===2);
+   assert.ok(await page.locator('#historyYears').evaluate(years=>[...years.querySelectorAll('details[open]')].every(d=>
+    d.offsetWidth>=years.clientWidth-2&&[...d.querySelectorAll('.report-body,.category-nav,.category-nav button,.question-visual,.data-status')].every(el=>el.scrollWidth<=el.clientWidth+2)
+   )),'open year reports use the full width without clipping labels or questions');
    await page.locator('#questionSearch-2025').fill('교사');
    await page.locator('#questionSearch-2025').blur();
    assert.equal(await page.locator('#questionSearch-2026').inputValue(),'');
@@ -113,6 +140,7 @@ async function run(browser,width,level=2,score=86,participation='public'){
    if(save)await capture(page,'detail-ai-'+width);
    await page.locator('#reportDockBasic').click();
    await check('#reportSchoolBasics');
+   assert.equal(await chart.isVisible(),level===2,'open history retains the authorized chart alongside basic information');
   }else{
    await page.locator('#reportGameRow .beagu-game-medal').first().waitFor();
    assert.equal(await page.locator('#reportGamePoints').textContent(),'520 P');
@@ -120,6 +148,13 @@ async function run(browser,width,level=2,score=86,participation='public'){
    await check('#reportSchoolBasics');
    assert.equal(await page.locator('#reportHistory').isVisible(),false);
   }
+  const subscribe=page.locator('#reportSchoolBasics .school-subscribe');
+  assert.equal(await subscribe.textContent(),'+ 구독');
+  const before=await page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
+  if(mobile)await subscribe.tap();else await subscribe.click();
+  assert.equal(await page.locator('#schoolSubscriptionNotice:visible').innerText(),'구독 기능은 개발 중입니다.');
+  assert.deepEqual(await page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]),before);
+  await check('#reportSchoolBasics');
   assert.deepEqual(errors,[]);
  }catch(e){
   console.log('report error',width,level,errors,await page.locator('#reportBasicCard').innerText().catch(()=>'-'),await page.locator('#searchHelp').innerText().catch(()=>'-'));

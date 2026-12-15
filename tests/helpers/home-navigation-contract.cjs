@@ -46,7 +46,7 @@ const deltas=[
     "styles/beagu-home-topic-rows-v1.css?v=20261214-recommendation-refresh-r1\""
   ],
   [
-    "styles/beagu-home-feed-card-v1.css?v=20261215-discovery-r5\"",
+    "styles/beagu-home-feed-card-v1.css?v=20261216-together-r1\"",
     "styles/beagu-home-feed-card-v1.css?v=20261215-compact-feed-r3\""
   ]
 ];
