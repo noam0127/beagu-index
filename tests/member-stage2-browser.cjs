@@ -26,6 +26,9 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    const code=await pages[0].locator('#lv0MemberCode').innerText();assert.match(code,/^[A-HJ-NP-Z2-9]{10}$/);
    await pages[0].waitForFunction(()=>document.getElementById('beaguLevelState').textContent==='Lv.0');
    assert.equal(await pages[0].evaluate(()=>localStorage.getItem('beagu-level-session-v1')),null);
+   await pages[0].reload();await pages[0].locator('#lv0MemberCard').waitFor({state:'visible'});
+   assert.equal(await pages[0].locator('#lv0MemberCode').innerText(),code,'initial creation capability survives reload without issuing again');
+   assert.equal(await count(),before+1);
    await login(pages[1],code,0);await pages[1].locator('#lv0MemberCard').waitFor({state:'visible'});
    assert.equal(await pages[1].locator('#lv0MemberCode').innerText(),code);assert.equal(await count(),before+1);
    for(const p of pages.slice(0,2)){assert.ok(await p.locator('#challengeProtected').isHidden());assert.ok(await p.locator('#createMemberCode').isHidden());}

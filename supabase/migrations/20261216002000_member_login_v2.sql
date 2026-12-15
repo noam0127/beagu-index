@@ -188,17 +188,18 @@ revoke all on function beagu_private.member_stage1_v1(text,text,text,uuid,text,t
 create or replace function public.beagu_member_v1(p_action text,p_credential_hash text default null,
  p_digest text default null,p_visitor uuid default null,p_device_hash text default null,p_challenge_hash text default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare result jsonb; session beagu_private.member_login_sessions_v2%rowtype; code text;
+declare result jsonb; member uuid; code text;
 begin
  if p_digest is not null then
-  select * into session from beagu_private.member_login_sessions_v2 where token_hash=p_digest;
-  if found then
+  if exists(select 1 from beagu_private.member_login_sessions_v2 where token_hash=p_digest)
+   or exists(select 1 from beagu_private.members_v1 where credential_hash=p_digest) then
    result:=public.beagu_participation_auth_v2('verify',p_digest);
    if result ? 'error' then return result; end if;
    if p_action='logout' then return public.beagu_participation_auth_v2('logout',p_digest); end if;
    if p_action not in ('status','create') then return jsonb_build_object('error','INVALID_REQUEST'); end if;
-   code:=beagu_private.member_short_code_v2(session.member_id);
-   return jsonb_build_object('available',true,'memberId',session.member_id,'code',code,'level',0,'expiresAt',session.expires_at);
+   member:=(result->>'memberId')::uuid;
+   code:=beagu_private.member_short_code_v2(member);
+   return jsonb_build_object('available',true,'memberId',member,'code',code,'level',0,'expiresAt',result->>'expires_at');
   end if;
  end if;
  result:=beagu_private.member_stage1_v1(p_action,p_credential_hash,p_digest,p_visitor,p_device_hash,p_challenge_hash);

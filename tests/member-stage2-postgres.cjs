@@ -17,6 +17,8 @@ const {initialize,migration,hash,shared,shared2,adapter,snapshot,owners}=require
   assert.deepEqual(await snapshot(db),legacy,'migration/rerun never modify legacy codes or accumulated records');
   assert.deepEqual((await db.query('select to_jsonb(m) data from beagu_private.members_v1 m')).rows,oldMembers,'original long code and fixed identifier survive');
   const current=await member('status',hash('old-card-capability'));assert.match(current.code,/^[A-HJ-NP-Z2-9]{10}$/);assert.equal(current.memberId,old.memberId);
+  assert.equal((await member('status',null,hash('old-card-capability'))).code,current.code,'initial card capability also restores through the shared session header');
+  assert.equal((await member('create',null,hash('old-card-capability'))).memberId,old.memberId,'initial session never creates a duplicate after reload');
   const {createParticipationAuth}=await import('../supabase/functions/_shared/participation-auth-v2.mjs');
   const auth=createParticipationAuth({admin:adapter(db)});
   const login=async code=>{const r=await auth({action:'login',code});assert.equal(r.status,200,JSON.stringify(r.body));return r.body;};

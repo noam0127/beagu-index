@@ -11,7 +11,7 @@ const sources=new Map([
   ],
   [
     "supabase/migrations/20261216002000_member_login_v2.sql",
-    "ac59fd7186e23eaad5bce650862ef2191b27fbcf98d8fe31f1d9f09b6eb1f3d6"
+    "f78ab0803882a2907babe3e94d20c89a55d5a0de009843cf306fae6c6f34e985"
   ]
 ]);
 function approved(read){
