@@ -6046,6 +6046,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 270,
+      "version": "v2.00.28",
+      "name": "이어 읽는 코트",
+      "scope": "이어 읽는 코트 · 학교와 지역 상세에서 본문과 추천을 함께 스크롤하고 모바일에서는 본문 아래에서 추천을 이어 봅니다. 학교 역대자료와 교육지원청·교육청·대한민국 지역분석에서 요약, 연도별 배구지수 그래프, 2026년 자료 순으로 표시합니다. 공개 연도별 지수가 없는 경우 수치를 표시하지 않습니다.",
+      "scope_type": "detail-scroll-and-history",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/detail-flow-v20028",
+      "baseline_sha": "72158dd9f3b2e771487f160a742dc859d1b05515",
+      "dependencies": [
+        "v2.00.27"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

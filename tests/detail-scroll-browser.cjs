@@ -95,7 +95,7 @@ async function check(browser,width){
   assert.equal(await notice.count(),1);
   assert.ok(await rail.evaluate(el=>{
    const css=getComputedStyle(el),main=document.querySelector('#mainContent').getBoundingClientRect(),box=el.getBoundingClientRect(),notice=document.querySelector('.beagu-home-notice').getBoundingClientRect();
-   return css.position==='static'&&css.overflowY==='visible'&&Math.abs(notice.width-main.width)<2&&
+   return !['sticky','fixed'].includes(getComputedStyle(document.querySelector('.school-report-column')).position)&&css.position==='static'&&css.overflowY==='visible'&&Math.abs(notice.width-main.width)<2&&
     (innerWidth>=1024?box.left>=main.right&&Math.abs(box.top-main.top)<2:box.top>=notice.bottom-1&&Math.abs(box.width-main.width)<2);
   }),'notice stays with main and list uses document scrolling');
   assert.equal(await rail.locator('.school-card').count(),6);
