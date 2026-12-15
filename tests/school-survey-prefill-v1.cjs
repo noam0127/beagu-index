@@ -1,7 +1,13 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('../js/beagu-school-survey-prefill-v1.js');
 const directory=require('../data/public-compare-school-directory-v1.json');
-const config=require('../data/school-survey-prefill-2026-v1.json');
+// This static asset contains only the official form's option labels and entry IDs.
+// Compare with the verified PR #843 mapping before validating all school URLs.
+const mapping=require.resolve('../assets/school-survey-prefill-2026-v1.json');
+const bytes=require('node:fs').readFileSync(mapping);
+assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
+ '8e1bb440123e571d4a16d9659316abb9924c1214bb8dc570897e7ed8a63fa36f');
+const config=JSON.parse(bytes);
 const now=Date.parse('2026-12-15T12:00:00+09:00');
 const targets=new Set();
 let n=0;

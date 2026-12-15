@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const base='https://baeguindex.com';
 const directory=require('../data/public-compare-school-directory-v1.json');
-const config=require('../data/school-survey-prefill-2026-v1.json');
+const config=require('../assets/school-survey-prefill-2026-v1.json');
 const {resolve}=require('../js/beagu-school-survey-prefill-v1.js');
 const qr=require('../js/beagu-school-survey-qr-v13508.js');
 const read=p=>fs.readFileSync(p,'utf8'),out=process.env.BEAGU_SHARE_CAPTURES;

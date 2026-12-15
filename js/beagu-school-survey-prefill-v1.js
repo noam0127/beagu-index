@@ -39,7 +39,7 @@ function cachedJson(path){
  })().catch(error=>{pending=null;throw error;});
 }
 const directory=cachedJson('data/public-compare-school-directory-v1.json?v=20261122-directory1');
-const config=cachedJson('data/school-survey-prefill-2026-v1.json?v=20261216-together-r1');
+const config=cachedJson('assets/school-survey-prefill-2026-v1.json?v=20261216-together-r1');
 async function publicSchool(id){return identify(id,await directory());}
 async function get(id){
  if(!idOK(id)||!isOpen())return null;
