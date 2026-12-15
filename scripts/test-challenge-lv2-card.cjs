@@ -8,7 +8,7 @@ assert.match(html,/id="challengeIdentityPanel"[^>]*data-referral-state="pending"
 assert.match(html,/id="challengeIdentityTag"/);
 assert.match(html,/id="challengeIdentityReward"/);
 assert.match(html,/data-html2canvas-ignore="true"/);
-assert.match(identity,/const earned=!login&&byId\('challengeIdentityPanel'\)\.dataset\.referralState==='earned'/);
+assert.match(identity,/const earned=earnedVerified&&!login&&byId\('challengeIdentityPanel'\)\.dataset\.referralState==='earned'/);
 assert.doesNotMatch(source,/localStorage\.setItem\([^\n]*upgrade/i);
 function fakeNode(){
   const classes=new Set();

@@ -55,7 +55,7 @@ async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.w
 const origin='http://light-touch.invalid',mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 const fixture=Array.from({length:7},(_,i)=>({school_id:String(7003915+i),school_name:'검증초등학교 '+i,sido_standard:'부산',region:'부산',support_office:'동래교육지원청',address:'부산',visitors:12+i,growth:i,housing_price_won:123000000,student_count:200}));
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
-try{require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
+try{require('./season-honors.cjs');require('./region-honor-v1.test.cjs');await require('./region-honor-browser-v1.cjs')(browser);
 require('./dev0797-honor-explorer.test.cjs');await require('./dev0799-honor-hall-browser.cjs')(browser);
 await require('./first-participation-honors-browser.cjs')(browser);
 await require('./first-participation-photo-browser.cjs')(browser);
