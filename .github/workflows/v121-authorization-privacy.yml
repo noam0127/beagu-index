@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/member-stage1-api.mjs
+      - run: node --test tests/member-stage1-api.mjs tests/member-stage2-api.mjs
       - run: node tests/v121-retired-features.cjs
       - run: node tests/v122-retired-test-dependencies.cjs
       - run: node tests/v121-ci-policy.cjs

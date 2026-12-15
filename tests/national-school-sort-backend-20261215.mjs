@@ -1,3 +1,4 @@
+import {createParticipationAuth} from '../supabase/functions/_shared/participation-auth-v2.mjs';
 // Execute the actual Edge handler with a fixture database. Network access is forbidden.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -44,7 +45,7 @@ const client={
 };
 let handler;
 runInNewContext(stripTypeScriptTypes(source,{mode:'strip'}),{
- createClient:()=>client,createHonorRpcReader,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,
+ createClient:()=>client,createParticipationAuth,createHonorRpcReader,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,
  createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,
  geographyRegions2026,projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026,
  Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{handler=fn;}},

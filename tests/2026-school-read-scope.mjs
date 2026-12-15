@@ -1,3 +1,4 @@
+import {createParticipationAuth} from '../supabase/functions/_shared/participation-auth-v2.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
@@ -69,7 +70,7 @@ function fixture(options={}){
    return {data:state.edited,error:null};
  }};
  runInNewContext(source,{
-   createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
+   createParticipationAuth,createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
    createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,
    createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,
    createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,

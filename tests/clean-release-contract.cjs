@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const root=path.resolve(__dirname,'..'),read=p=>require('./helpers/member-stage2-contract.cjs').beforeAuthCache(p,fs.readFileSync(path.join(root,p),'utf8'));
 for(const p of ['index.html','search.html','search-lv1.html','statistics.html','challenge.html']){
  const html=read(p);assert.equal((html.match(/js\/beagu-release-info-v1\.js/g)||[]).length,1);
  assert.match(html,/<a href="games.html">플레이<\/a>/);assert.match(html,/<a href="statistics.html"[^>]*>(?:학교비교|비교)<\/a>/);

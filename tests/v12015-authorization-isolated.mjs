@@ -1,3 +1,4 @@
+import {createParticipationAuth} from '../supabase/functions/_shared/participation-auth-v2.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
@@ -26,7 +27,7 @@ function load(slug,{db={}}={}){
  // Inject the real imported helpers for the level API; all other unexpected dependencies remain blocked.
  const source=readFileSync(path,'utf8').replace(/^import[^\n]*;\s*$/gm,'');
  const js=stripTypeScriptTypes(source,{mode:'strip'});
- runInNewContext(js,{...(slug==='beagu-level-api'?{createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
+ runInNewContext(js,{...(slug==='beagu-level-api'?{createParticipationAuth,createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
  assert.equal(typeof serve,'function');
  return async req=>{const r=await serve(req);assert.deepEqual(unexpected,[]);return r};
 }
@@ -60,6 +61,10 @@ if(group==='participation'){
   const h=load('beagu-level-api',{db:{
    from(name){return {select(){return this},eq(){return this},async maybeSingle(){return {data:null}},async insert(value){assert.equal(name,'beagu_level_sessions');saved=value;return {error:null}}}},
    async rpc(name,args){
+    if(name==='beagu_participation_auth_v2'){
+     assert.equal(args.p_action,'login');assert.equal(args.p_allow_level3,false);assert.match(args.p_code_hash,/^[a-f0-9]{64}$/);
+     saved={access_level:1,like_actor_id:actor};return {data:{level:1,accountLevel:1,authKind:'personal',memberId:'20000000-0000-4000-8000-000000000001',provisional:false}};
+    }
     if(name==='beagu_consume_login_budget')return {data:true};
     if(name==='beagu_earned_challenge_visitor')return {data:null};
     if(name==='beagu_school_like_issued_actor_v1')return {data:actor};
@@ -85,7 +90,7 @@ if(group==='participation'){
   assert.equal(calls,8);
  }
 
- const db={from(name){assert.ok(['beagu_level_sessions','beagu_level_codes'].includes(name));const q={select(){return q},eq(){return q},gt(){return q},async maybeSingle(){return {data:null,error:null}}};return q},rpc:async name=>{assert.ok(['beagu_consume_login_budget','beagu_earned_challenge_visitor','beagu_school_like_issued_actor_v1'].includes(name));return {data:name==='beagu_consume_login_budget'?true:null,error:null}}};
+ const db={from(name){assert.ok(['beagu_level_sessions','beagu_level_codes'].includes(name));const q={select(){return q},eq(){return q},gt(){return q},async maybeSingle(){return {data:null,error:null}}};return q},rpc:async (name,args)=>{if(name==='beagu_participation_auth_v2')return {data:{error:args.p_action==='login'?'INVALID_CODE':'AUTH_REQUIRED'}};assert.ok(['beagu_consume_login_budget','beagu_earned_challenge_visitor','beagu_school_like_issued_actor_v1'].includes(name));return {data:name==='beagu_consume_login_budget'?true:null,error:null}}};
  const level=load('beagu-level-api',{db});
  const headers={'X-Beagu-Session':token,'X-Beagu-Level-Session':token};
  const negative=await expect(level,request({action:'login',code:'BG26-0000-0000-0000-0000-0000'}),401);

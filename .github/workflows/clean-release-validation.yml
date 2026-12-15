@@ -175,6 +175,10 @@ jobs:
           BEAGU_MEMBER_TEST_DATABASE_URL="postgres://postgres:fixture-only@127.0.0.1:${member_port}/beagu_member_fixture" node tests/member-stage1-postgres.cjs
           docker exec "$container" createdb -U postgres beagu_member_browser_fixture
           BEAGU_MEMBER_TEST_DATABASE_URL="postgres://postgres:fixture-only@127.0.0.1:${member_port}/beagu_member_browser_fixture" node tests/member-stage1-browser.cjs
+          docker exec "$container" createdb -U postgres beagu_member_login_fixture
+          BEAGU_MEMBER_LOGIN_DATABASE_URL="postgres://postgres:fixture-only@127.0.0.1:${member_port}/beagu_member_login_fixture" node tests/member-stage2-postgres.cjs
+          docker exec "$container" createdb -U postgres beagu_member_login_browser_fixture
+          BEAGU_MEMBER_LOGIN_DATABASE_URL="postgres://postgres:fixture-only@127.0.0.1:${member_port}/beagu_member_login_browser_fixture" node tests/member-stage2-browser.cjs
           psql_local < supabase/migrations/20261121_site_release_manager.sql
           psql_local < supabase/migrations/20261121_site_release_directory_overlay.sql
           psql_local < supabase/release-transition-v2.sql

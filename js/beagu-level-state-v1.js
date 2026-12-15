@@ -11,7 +11,7 @@
   if(badgeContainer&&headerInner&&badgeContainer.parentElement!==headerInner)
     headerInner.appendChild(badgeContainer);
   indicator.setAttribute('href','levels.html');
-  const KEY='beagu-level-session-v1';
+  const KEY='beagu-level-session-v1',MEMBER_KEY='beagu-member-login-session-v2';
   const VERIFY_URL='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
   // Share only concurrent server verification; never cache a completed result.
   // Each consumer gets its own response body; tokens never cross request groups.
@@ -55,7 +55,7 @@
   let lastValidatedToken='';
   let lastVerifiedAt=-Infinity;
   const getToken=()=>{
-    try { return localStorage.getItem(KEY)||''; } catch (_) { return ''; }
+    try { return localStorage.getItem(KEY)||localStorage.getItem(MEMBER_KEY)||''; } catch (_) { return ''; }
   };
   let observedToken=getToken();
   let reloading=false;
@@ -94,15 +94,16 @@
 
     }
   };
-  const setState=(level,label,aria,provisional=false,accountLevel=0)=>{
+  const setState=(level,label,aria,provisional=false,accountLevel=0,authKind='guest',memberId=null)=>{
     indicator.dataset.accountLevel=String(accountLevel===3?3:Number(level)||0);
+    indicator.dataset.authKind=authKind;
     indicator.dataset.provisional=provisional?'true':'false';
     indicator.dataset.level=level;
     indicator.textContent=label;
     indicator.setAttribute('aria-label',aria);
     indicator.title=aria;
     syncLevelCards(level,provisional);
-    window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,accountLevel:accountLevel===3?3:Number(level)||0}}));
+    window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,authKind,memberId,accountLevel:accountLevel===3?3:Number(level)||0}}));
   };
   async function refresh(){
     if(reloading)return;
@@ -112,7 +113,7 @@
     if(!token){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
       lastValidatedToken='';
-      setState('0','Lv.0','현재 Lv.0 · 레벨 안내 보기');
+      setState('0','비회원','비회원 · 참여코드 입력');
       if(previous)window.dispatchEvent(new Event('beagu:participation-logged-out'));
       return;
     }
@@ -124,12 +125,12 @@
       if(seq!==generation||getToken()!==token)return;
       if(response.status===401||response.status===403){
         lastValidatedToken='';
-        try{if(getToken()===token)localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+        try{if(getToken()===token){localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);}sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
         observedToken='';
         const reason=response.status===403?'열람 권한 없음':'인증 만료 또는 해제';
         const action=indicator.getAttribute('role')==='button'?'참여코드 입력':'레벨 안내 보기';
-        const aria='현재 Lv.0 · '+reason+' · '+action;
-        setState('0','Lv.0',aria);
+        const aria='비회원 · '+reason+' · '+action;
+        setState('0','비회원',aria);
         const remaining=getToken();
         if(remaining&&remaining!==token)return;
         window.dispatchEvent(remaining?new Event('beagu:participation-logged-out'):
@@ -146,14 +147,14 @@
       if(seq!==generation||getToken()!==token)return;
       // A malformed success response is not proof of expiry or revocation.
       // Preserve the stored credential, but never grant protected access from it.
-      if(![1,2].includes(result?.level))throw Error('INVALID_LEVEL');
+      if(![0,1,2].includes(result?.level)||(result.level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');
       lastValidatedToken=token;
       lastVerifiedAt=Date.now();
       const tier=result.level;
       const provisional=tier===2&&result.provisional===true;
-      const accountLevel=tier===2&&result.accountLevel===3?3:tier;
-      const label='Lv.'+tier;
-      setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel);
+      const accountLevel=result.accountLevel===3?3:tier;
+      const label='Lv.'+accountLevel;
+      setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel,result.authKind||'legacy',result.memberId||null);
     }catch(_){
       if(seq!==generation||getToken()!==token)return;
       lastValidatedToken='';
@@ -179,11 +180,11 @@
   };
   window.addEventListener('beagu:level-state-change',refreshNow);
   window.addEventListener('storage',event=>{
-    if(event.storageArea===localStorage&&(event.key===KEY||event.key===null)){
+    if(event.storageArea===localStorage&&([KEY,MEMBER_KEY].includes(event.key)||event.key===null)){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
       // A focus verification can observe the new token before the storage event.
       // The event's old/new values still identify the identity boundary.
-      if((event.key===KEY&&event.oldValue!==event.newValue)||getToken()!==observedToken||
+      if(([KEY,MEMBER_KEY].includes(event.key)&&event.oldValue!==event.newValue)||getToken()!==observedToken||
          (event.key===null&&(observedToken||lastValidatedToken)))lockAndReload();
     }
   });

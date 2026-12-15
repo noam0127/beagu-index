@@ -13,10 +13,11 @@ assert.doesNotMatch(page,/레벨2 이용안내|2025 설문 참여|홈으로 돌�
 assert.doesNotMatch(page,/정식 계정 준비중|정식 계정 생성|Lv\.2\(임시\)|Lv\.2\(진\)/);
 assert.doesNotMatch(css,/pointer-events:none|cursor:not-allowed/,'Lv2 challenge link must remain enabled');
 assert.match(css,/@media\(max-width:700px\)/);
-// Only an exact numeric Lv1/Lv2 returned by the server may update the badge.
+// Only numeric levels returned by the server may update the badge; Lv0 additionally requires personal membership proof.
 assert.match(shell,/const response=await window\.BeaguVerifyLevelSession\(token\);/,'Use the stored session to verify on the server');
 assert.match(shell,/const result=await response\.json\(\);\s*if\(seq!==generation\|\|getToken\(\)!==token\)return;/,'Ignore verification from an obsolete identity');
-assert.match(shell,/if\(!\[1,2\]\.includes\(result\?\.level\)\)throw Error\('INVALID_LEVEL'\);[\s\S]*?const tier=result\.level;/,'Reject malformed or unearned server levels before assigning the verified tier');
+assert.ok(shell.includes("if(![0,1,2].includes(result?.level)||(result.level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');"),'Lv0 needs server-confirmed personal identity; malformed levels never grant a tier');
+assert.ok(shell.includes('const tier=result.level;'));
 assert.doesNotMatch(shell,/result\.level\s*>=\s*2\s*\?\s*2\s*:\s*1/,'Never coerce unverified levels to an authenticated tier');
 assert.match(shell,/beagu:level-state-updated/);
 assert.match(guide,/beagu:level-state-updated/);
@@ -32,7 +33,7 @@ for(const path of pages){
  assert.match(html,/styles\/beagu-participation-auth-v2\.css/,'Shared responsive styles on '+path);
 }
 // Cache-bust both auth scripts together; old and new consumers must not be mixed.
-const cacheRev='auth20261211stability';
+const cacheRev='member20261216login';
 for(const path of [...pages,'games.html','honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
  const html=read(path);
  const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);

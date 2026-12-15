@@ -3,7 +3,7 @@
   const byId=id=>document.getElementById(id),panel=byId('memberEnrollment');
   if(!panel)return;
   const create=byId('createMemberCode'),feedback=byId('memberEnrollmentFeedback'),card=byId('lv0MemberCard');
-  const key='beagu-member-card-credential-v1',levelKey='beagu-level-session-v1';
+  const key='beagu-member-card-credential-v1',levelKey='beagu-level-session-v1',memberKey='beagu-member-login-session-v2';
   const endpoint=SUPABASE_URL+'/functions/v1/beagu-member-v1';
   let state=null,config=null,busy=false,generation=0,widget=null,scriptLoad=null;
   const get=name=>{try{return localStorage.getItem(name)||'';}catch{return '';}};
@@ -14,7 +14,7 @@
     RATE_LIMITED:'현재 발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.',STORAGE_UNAVAILABLE:'회원증을 다시 확인하려면 브라우저 저장 공간을 허용해 주세요.',
     CHALLENGE_FAILED:'자동 발급 방지 확인을 완료한 뒤 다시 시도해 주세요.'}[error]||'지금은 회원증을 확인하거나 발급할 수 없습니다. 잠시 후 다시 시도해 주세요.');
   async function request(action,extra={}){
-    const credential=get(key),session=get(levelKey),visitor=window.beaguVisitor,device=get('beagu-referral-device-secret-v1');
+    const session=get(levelKey)||get(memberKey),credential=session?'':get(key),visitor=window.beaguVisitor,device=get('beagu-referral-device-secret-v1');
     const proof=/^[a-f0-9-]{36}$/i.test(visitor||'')&&/^[a-f0-9]{64}$/.test(device)?{visitor,deviceSecret:device}:{};
     const response=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000),
       headers:{'Content-Type':'application/json',...(credential?{'X-Beagu-Member':credential}:{}),...(session?{'X-Beagu-Session':session}:{})},
@@ -24,8 +24,11 @@
   function paint(data){
     clear();panel.hidden=data.existing===true;
     if(data.available===true){
-      if(data.level!==0||!/^M0-[A-F0-9]{32}$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');
-      state={...data,credential:get(key)};card.hidden=false;byId('lv0MemberCode').textContent=data.code;
+      if(data.level!==0||!/^(?:M0-[A-F0-9]{32}|[A-HJ-NP-Z2-9]{10})$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');
+      if(data.loginCompatible&&!get(levelKey)&&!get(memberKey)&&get(key)){
+        try{localStorage.setItem(memberKey,get(key));window.dispatchEvent(new Event('beagu:level-state-change'));}catch{}
+      }
+      state={...data,credential:get(levelKey)||get(memberKey)||get(key)};card.hidden=false;byId('lv0MemberCode').textContent=data.code;
     }
     byId('memberGuestNotice').hidden=!!state;create.hidden=!!state||data.existing===true;
     create.disabled=busy||!config?.creationReady||!navigator.locks;
@@ -71,7 +74,7 @@
     }catch(error){if(mine===generation)feedback.textContent=message(error.message);}
     finally{busy=false;if(widget!==null){window.turnstile?.remove(widget);widget=null;}create.disabled=!config?.creationReady||!navigator.locks;if(mine!==generation)void refresh();}
   });
-  const valid=s=>s&&s===state&&s.credential===get(key)&&Date.parse(s.expiresAt)>Date.now();
+  const valid=s=>s&&s===state&&s.credential===(get(levelKey)||get(memberKey)||get(key))&&Date.parse(s.expiresAt)>Date.now();
   byId('copyLv0MemberCode').addEventListener('click',async()=>{
     const current=state;if(!valid(current)){clear();return;}
     try{await navigator.clipboard.writeText(current.code);if(valid(current))feedback.textContent='참여코드를 복사했습니다. 개인적으로 보관해 주세요.';}
@@ -93,7 +96,7 @@
     // Keep the revoked capability as a tombstone: logout must not silently issue another member.
     if(get(key))void request('logout').catch(()=>{feedback.textContent='로그아웃을 다시 시도해 주세요.';}).finally(refresh);else void refresh();
   });
-  window.addEventListener('storage',event=>{if([key,levelKey].includes(event.key)){generation++;clear();void refresh();}});
+  window.addEventListener('storage',event=>{if([key,levelKey,memberKey].includes(event.key)){generation++;clear();void refresh();}});
   window.addEventListener('pagehide',()=>{generation++;clear();});
   window.addEventListener('pageshow',refresh);
   void refresh();

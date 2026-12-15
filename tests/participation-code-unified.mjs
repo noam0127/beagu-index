@@ -16,7 +16,7 @@ for(const page of pages){
 }
 const ui=read('js/beagu-participation-auth-v2.js');
 assert.doesNotThrow(()=>new Script(ui),'Shared auth module parses');
-for(const phrase of ['참여코드 입력','Lv.1 인증',
+for(const phrase of ['참여코드 입력','로그인',
  '참여코드를 입력하세요','Lv.2 참여코드 받기',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성']){
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
@@ -27,7 +27,7 @@ assert.match(ui,/const headerReady=/,'Header badge opens the only shared form');
 assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
-assert.match(ui,/localStorage\.setItem\(KEY,result\.token\)/);
+assert.match(ui,/localStorage\.setItem\(level===0\?MEMBER_KEY:KEY,result\.token\)/);
 assert.match(ui,/const checked=await request\('verify',\{\},result\.token\)/);
 assert.match(ui,/localStorage\.removeItem\(KEY\)/);
 assert.doesNotMatch(ui,/Lv3 활성화|Lv3 승급|회원가입 유도/,'No Lv3 prompts or account registration UI');
@@ -40,7 +40,7 @@ assert.match(css,/#beaguParticipationToggle\s*\{[^}]*width:58px!important/s);
 assert.match(css,/#beaguParticipationCode\s*\{[^}]*padding-right:78px/s);
 
 assert.match(ui,/form\.hidden=level>=2/,'Lv1 keeps the upgrade code field visible');
-assert.match(ui,/minimum===1&&level<2/,'Lv1 preserved on unearned code');
+assert.match(ui,/targetLevel===2&&\(level!==2\|\|checked\.provisional!==false\)/,'Explicit upgrade preserves the current session on unearned codes');
 assert.match(css,/\.beagu-participation-host \.beagu-participation-legacy/);
 assert.ok(!css.includes('display:contents'));
 assert.ok(css.includes('#tierCodeForm.beagu-participation-legacy'), 'School report legacy form hidden behind the shared dialog');
@@ -55,14 +55,15 @@ for(const file of ['js/level-search.js','js/statistics-compare.js','js/challenge
  assert.ok(read(file).includes('beagu:participation-authenticated'),'Page state sync '+file);
 
 const server=read('supabase/functions/beagu-level-api/index.ts');
-assert.ok(server.includes('Date.now()+30*24*60*60*1000'),'Participation login expires after 30 fixed days');
+const unifiedSQL=read('supabase/migrations/20261216002000_member_login_v2.sql');
+assert.ok(unifiedSQL.includes("expiry:=now()+interval '30 days'"),'Participation login preserves the 30-day session lifetime');
 const referral=read('supabase/functions/beagu-referral-link-v1/index.ts');
 const migration=read('supabase/migrations/20261121_earned_challenge_participation_auth.sql');
-assert.ok(server.includes("admin.rpc('beagu_earned_challenge_visitor'"),
+assert.ok(unifiedSQL.includes('public.beagu_earned_challenge_visitor(c.identity_code)'),
  'Lv2 identity must be earned');
 assert.ok(!server.includes("admin.rpc('beagu_check_class_diary_guest_code'"),
  'Preissued unearned challenge code must not unlock Lv2');
-assert.ok(server.includes("record.identity_campaign='2026'")&&server.includes("record.identity_visitor_id=visitorId"));
+assert.ok(unifiedSQL.includes("case when tier=2 then '2026' end,case when tier=2 then owner end"));
 assert.ok(server.includes("admin.rpc('beagu_has_earned_challenge_visitor'"),
  'Every protected request must confirm current credit');
 assert.ok(referral.includes("identity_campaign: '2026', identity_visitor_id: visitor"),
@@ -133,14 +134,14 @@ async function exercise(level){
    const action=JSON.parse(opts.body).action;
    calls.push(action);
    if(action==='login')return {ok:true,json:async()=>({token:issuedToken,level:issuedLevel})};
-   if(action==='verify')return {ok:true,json:async()=>({level:issuedLevel,expires_at:'2026-11-21T11:00:00+09:00'})};
+   if(action==='verify')return {ok:true,json:async()=>({level:issuedLevel,provisional:false,expires_at:'2026-11-21T11:00:00+09:00'})};
    if(action==='logout')return {ok:true,json:async()=>({ok:true})};
    throw Error('unknown action');
   }
  });
  new Script(ui).runInContext(context);
  assert.equal(appended,modal);
- assert.equal(badge.textContent,'Lv.0');
+ assert.equal(badge.textContent,'비회원');
  assert.equal(nodes.get('#beaguParticipationChallengeLink').hidden,true);
  assert.equal(nodes.get('#beaguParticipationGetLv1').hidden,false);
  assert.equal(nodes.get('#beaguParticipationGetLv2').hidden,false);
@@ -157,13 +158,15 @@ async function exercise(level){
  assert.equal(nodes.get('#beaguParticipationForm').hidden,level===2);
  assert.ok(events.includes('beagu:participation-authenticated'));
  if(level===1){
-  assert.equal(nodes.get('#beaguParticipationCodeLabel').textContent,'Lv.2 참여코드');
-  assert.equal(nodes.get('#beaguParticipationSubmit').textContent,'Lv.2 인증하기');
+  assert.equal(nodes.get('#beaguParticipationCodeLabel').textContent,'참여코드');
+  win.handlers['beagu:participation-open'][0]({detail:{targetLevel:2}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(nodes.get('#beaguParticipationSubmit').textContent,'로그인');
   issuedToken='c'.repeat(64);issuedLevel=1;
   nodes.get('#beaguParticipationCode').value='NOTUPGRADED12';
   await nodes.get('#beaguParticipationForm').dispatch('submit',{preventDefault(){}});
   assert.equal(storage.get('beagu-level-session-v1'),token,'Unqualified code must not replace Lv1');
-  assert.match(nodes.get('#beaguParticipationMessage').textContent,/기존 Lv.1 인증은 유지/);
+  assert.match(nodes.get('#beaguParticipationMessage').textContent,/기존 인증은 유지/);
  assert.equal(calls.at(-1),'logout','Rejected newly issued token is revoked');
   issuedToken='d'.repeat(64);issuedLevel=2;
   nodes.get('#beaguParticipationCode').value='EARNEDLV2CODE';
@@ -175,7 +178,7 @@ async function exercise(level){
  await nodes.get('#beaguParticipationLogout').dispatch('click');
  assert.equal(storage.size,0);
  assert.ok(events.includes('beagu:participation-logged-out'));
- assert.deepEqual(calls,level===1?['login','verify','login','verify','logout','login','verify','logout','logout']:['login','verify','logout']);
+ assert.deepEqual(calls,level===1?['login','verify','verify','login','verify','logout','login','verify','logout','logout']:['login','verify','logout']);
 }
 await exercise(1);await exercise(2);
 

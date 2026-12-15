@@ -2,6 +2,7 @@ import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import {createParticipationAuth} from '../_shared/participation-auth-v2.mjs';
 import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy} from '../_shared/read-admission-v12602.mjs';
 import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
@@ -17,6 +18,8 @@ const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+// Lv3 personal codes are exercised only by isolated tests, never enabled here.
+const participationAuth=createParticipationAuth({admin,allowLevel3:false});
 // Limited rollout: keep the hall disabled regardless of pre-existing environment settings.
 const readHonorHall=createHonorRpcReader({admin,enabled:()=>false});
 const allowed=new Set(['https://baeguindex.com','https://www.baeguindex.com','https://noam0127.github.io','http://localhost:8000','http://127.0.0.1:8000']);
@@ -200,43 +203,7 @@ Deno.serve(async(req:Request)=>{
    return send({token:v,level:2,accountLevel:3,expires_at:expiry},200,origin);
   }
   if(body.action==='login'){
-   // Database-backed global limiter cannot be evaded with forged IP headers.
-   const {data:permitted,error:limitError}=await admin.rpc('beagu_consume_login_budget');
-   if(limitError)return send({error:'AUTH_UNAVAILABLE'},503,origin);
-   if(!permitted)return send({error:'RATE_LIMITED'},429,origin);
-   const code=typeof body.code==='string'?body.code.trim():'';
-   if(!/^[A-Za-z0-9-]{8,120}$/.test(code))return send({error:'INVALID_CODE'},401,origin);
-   const {data:acc,error}=await admin.from('beagu_level_codes').select('access_level,id').eq('code_sha256',await hash(code)).eq('active',true).maybeSingle();
-   if(error)return send({error:'AUTH_UNAVAILABLE'},503,origin);
-   // A challenge identity code is a temporary, server-verified Lv.2 credential.
-   // It must never become a full account or a Post-it author identity.
-   let level=Number(acc?.access_level)||0;
-   let visitorId:string|null=null;
-   let likeActor:string|null=acc?.id||null;
-   if(!acc){
-     // A merely issued challenge identity code is NOT sufficient.
-     const {data:earnedVisitor,error:identityError}=await admin.rpc('beagu_earned_challenge_visitor',{p_code:code});
-     if(identityError)return send({error:'AUTH_UNAVAILABLE'},503,origin);
-     if(typeof earnedVisitor==='string'&&/^[a-f0-9-]{36}$/i.test(earnedVisitor)){
-       visitorId=earnedVisitor;level=2;
-     }else{
-       // Issued but not yet promoted personal challenge codes grant Lv.1 only.
-       const {data:issuedActor,error:issuedError}=await admin.rpc('beagu_school_like_issued_actor_v1',{p_code:code});
-       if(issuedError)return send({error:'AUTH_UNAVAILABLE'},503,origin);
-       if(typeof issuedActor==='string'&&/^[a-f0-9-]{36}$/i.test(issuedActor)){level=1;likeActor=issuedActor;}
-     }
-   }
-   if(level<1)return send({error:'INVALID_CODE'},401,origin);
-   // Legacy level codes remain unchanged; earned challenge codes bind one
-   // stable pseudonymous visitor for Post-it quotas without account creation.
-   const provisional=level>=2&&!visitorId;
-   const v=token(),expiry=new Date(Date.now()+30*24*60*60*1000).toISOString();
-   const record:Record<string,unknown>={token_sha256:await hash(v),access_level:level,expires_at:expiry};
-   if(visitorId){record.identity_campaign='2026';record.identity_visitor_id=visitorId;}
-   else if(likeActor)record.like_actor_id=likeActor;
-   const {error:writeError}=await admin.from('beagu_level_sessions').insert(record);
-   if(writeError)return send({error:'SESSION_UNAVAILABLE'},503,origin);
-   return send({token:v,level,provisional,expires_at:expiry},200,origin);
+   const result=await participationAuth(body);return send(result.body,result.status,origin);
   }
   // Optional celebration claim runs only after the client has verified and stored its session.
   // No claim during ordinary verify/restore, legacy login, or protected school reads.
@@ -261,16 +228,12 @@ Deno.serve(async(req:Request)=>{
    return send({day:null,rows:[]},200,origin);
   }
   if(body.action!=='verify'&&body.action!=='school'&&body.action!=='logout'&&body.action!=='percentiles'&&body.action!=='offices'&&body.action!=='ranked_schools'&&body.action!=='survey_comparisons'&&body.action!=='honor_hall'&&body.action!=='similar-pattern')return send({error:'UNKNOWN_ACTION'},400,origin);
-  if(body.action==='logout'){
-   // Delete only the presented opaque token, even if its credit or expiry is no longer valid.
-   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
-   if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);
-   const {error}=await admin.from('beagu_level_sessions').delete().eq('token_sha256',await hash(raw));
-   return send(error?{error:'LOGOUT_UNAVAILABLE'}:{ok:true},error?503:200,origin);
+  if(body.action==='logout'||body.action==='verify'){
+   const result=await participationAuth(body,(req.headers.get('X-Beagu-Session')||'').trim());
+   return send(result.body,result.status,origin);
   }
   const session=await check(req);
   if(!session)return send({error:'AUTH_REQUIRED'},401,origin);
-  if(body.action==='verify')return send({level:session.access_level,accountLevel:lv3Enabled()&&session.level3_account_id?3:session.access_level,provisional:Number(session.access_level)>=2&&!session.identity_visitor_id,expires_at:session.expires_at},200,origin);
   if(body.action==='honor_hall'){
    if(Number(session.access_level)!==2||!session.identity_visitor_id||session.identity_campaign!=='2026')return send({error:'ACCESS_DENIED'},403,origin);
    if(Object.keys(body).some(k=>!['action','schoolId'].includes(k))||(body.schoolId!==null&&body.schoolId!==undefined&&(typeof body.schoolId!=='string'||!/^[A-Z0-9]{7}$/.test(body.schoolId))))return send({error:'INVALID_BODY'},400,origin);
