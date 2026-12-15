@@ -228,3 +228,15 @@ body :is(.school-name,.beagu-report-name-row) [data-honor-family] :is(.beagu-hon
 body :is(.school-name,.beagu-report-name-row)>[data-honor-family][hidden],
 body .school-name .beagu-feed-trophies:not(:has(.beagu-game-medal)){display:none!important}
 body .school-name:has(>.beagu-honor-trophy-slot),body .beagu-report-name-row:has(>.beagu-honor-trophy-slot){flex-wrap:wrap!important;align-items:center!important}
+
+/* Older school grids reserve a single medal column. A second award would
+   otherwise land below the first and push both counters down with it. */
+body.beagu-ui-page :is(#results,#homeSchoolCards,#beaguPersonalFeed,#beaguUnifiedCards,#reportSimilarSchools,.region-feed-grid) .school-card.school-glory-card .school-name:has(>[data-honor-family]:not([hidden])){
+ display:flex!important;align-items:center!important;flex-wrap:wrap;justify-content:flex-start;gap:4px!important
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name:has(>[data-honor-family]:not([hidden]))>.school-name-text{
+ flex:0 1 auto;max-width:100%;min-width:0
+}
+body.beagu-ui-page .school-card.school-glory-card .school-name:has(>[data-honor-family]:not([hidden]))>.school-count-pair{
+ margin-inline-start:auto;align-self:center
+}

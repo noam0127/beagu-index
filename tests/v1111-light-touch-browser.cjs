@@ -120,6 +120,13 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    data={...data,housingPricesStatus:'OK',housingPrices:Object.fromEntries(b.schoolIds.map(id=>[id,120000000])),remoteSchoolDesignations2026:Object.fromEntries(b.schoolIds.map(id=>[id,'벽지'])),septemberParticipationStatus:'OK',septemberParticipationRate2023:Object.fromEntries(b.schoolIds.map(id=>[id,0]))};
   }
  }
+ else if(a==='similar-pattern'){
+  const {schoolId,candidateIds}=route.request().postDataJSON();
+  assert.equal(tier,2);assert.ok(token);
+  assert.ok(Array.isArray(candidateIds)&&candidateIds.length>0&&candidateIds.length<=19);
+  assert.equal(new Set(candidateIds).size,candidateIds.length);assert.ok(!candidateIds.includes(schoolId));
+  data={status:'ready',level:2,year:2026,schoolId,scope:'bounded_shortlist',matches:[]};
+ }
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}

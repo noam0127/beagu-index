@@ -127,15 +127,21 @@ nav.addEventListener('keydown',e=>{
 function measure(){
  if(minimalHome||!narrow.matches)html.style.setProperty('--beagu-home-topbar-height',Math.ceil(header.getBoundingClientRect().height)+'px');
 }
+// The media query can hide the focused button before its change event.
+let restoreMobileFocus=false;
+desktopToggle.addEventListener('blur',event=>{
+ restoreMobileFocus=narrow.matches&&html.dataset.serviceSidebar==='1'&&!event.relatedTarget;
+});
 function placeServices(){
- const active=doc.activeElement,wasDesktop=active===desktopToggle||nav.contains(active);
+ const active=doc.activeElement,wasDesktop=active===desktopToggle||nav.contains(active)||(restoreMobileFocus&&active===doc.body);
+ restoreMobileFocus=false;
  if(narrow.matches){
   delete html.dataset.serviceSidebar;
   nav.className=mobileClass;
   nav.setAttribute('aria-label',mobileLabel);
   nav.replaceChildren(...mobileNodes);
   sync();
-  if(wasDesktop)toggle.focus({preventScroll:true});
+  if(wasDesktop)(doc.getElementById('beagu-pocket-toggle')||toggle).focus({preventScroll:true});
  }else{
   inner.classList.remove('beagu-nav-compact');inner.dataset.v120Mobile='false';
   setOpen(false);
