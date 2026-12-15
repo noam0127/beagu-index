@@ -21,13 +21,13 @@ for(const path of ['js/beagu-level-state-v1.js','js/beagu-participation-auth-v2.
  assert.doesNotThrow(()=>new Script(read(path),{filename:path}));
 for(const s of [
  '참여코드 입력',
- '참여코드를 입력하세요','Lv.1 인증',
+ '참여코드를 입력하세요','로그인',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성',
  'Lv.1 참여코드 받기','Lv.2 참여코드 받기'
 ])assert.ok(unified.includes(s),'Shared UI copy: '+s);
 assert.ok(unified.includes("request('login',{code:value})"),'Login is verified server-side');
 assert.ok(unified.includes("request('verify',{},result.token)"),'Login session independently verified');
-assert.ok(unified.includes("localStorage.setItem(KEY,result.token)")&&unified.includes("const KEY='beagu-level-session-v1'"),'Same key in persistent storage');
+assert.ok(unified.includes("localStorage.setItem(level===0?MEMBER_KEY:KEY,result.token)")&&unified.includes("const KEY='beagu-level-session-v1'"),'Same key in persistent storage');
 assert.ok(!unified.includes('sessionStorage.setItem(KEY,'),'Session token is not duplicated in tab storage');
 assert.ok(unified.includes("request('logout',{},token)"),'Session revocation supported');
 assert.ok(unified.includes("e.preventDefault();open()"),'Click level badge opens shared modal');

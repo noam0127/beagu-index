@@ -83,7 +83,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/참여코드 입력|Lv\.2에 도전하세요!|참여 인증 정보/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^참여코드(?: 인증 정보)?$/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
@@ -92,7 +92,7 @@ async function open(page){
 async function headerState(page,level){
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
  // Observe both properties in the same DOM snapshot, not across an async recheck.
- await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText==='Lv.'+n;},level);
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n);},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }

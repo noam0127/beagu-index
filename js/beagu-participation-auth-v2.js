@@ -1,16 +1,16 @@
-/* One reusable Lv1/Lv2 participation-code control on every public page.
+/* One reusable participation-code control on every public page.
  * Server is authoritative: client-side levels never authorize protected data.
- * No account, social provider login, or higher-tier control is introduced here. */
+ * Lv0 uses its own storage key and never enters protected level-session consumers. */
 (() => {
  'use strict';
  try { if(window.self !== window.top) return; } catch (_) { return; }
- const KEY='beagu-level-session-v1';
+ const KEY='beagu-level-session-v1',MEMBER_KEY='beagu-member-login-session-v2';
  const ENDPOINT='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
  const survey='/go/survey/';
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
  let requestedLevel=0,rebindRequested=false,busy=false,lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
- let authRevision=0,clearingRejectedSession=false;
+ let authRevision=0,clearingRejectedSession=false,verifiedKind='guest';
  const el=(tag,cls,text)=>{
   const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;
  };
@@ -23,7 +23,7 @@
    aria-labelledby="beaguParticipationTitle">
   <button class="beagu-participation-close" type="button" data-beagu-close aria-label="닫기">×</button>
   <div class="beagu-participation-eyebrow">BAEGU INDEX · PARTICIPATION</div>
-  <h2 id="beaguParticipationTitle">참여코드 입력</h2>
+  <h2 id="beaguParticipationTitle">참여코드</h2>
   <p id="beaguParticipationDescription" hidden></p>
   <div id="beaguParticipationDetail" class="beagu-participation-detail" hidden>
    <div class="beagu-participation-detail-row">
@@ -40,7 +40,7 @@
        spellcheck="false" required>
     <button type="button" id="beaguParticipationToggle" aria-pressed="false">표시</button>
    </div>
-   <button type="submit" id="beaguParticipationSubmit">Lv.1 인증</button>
+   <button type="submit" id="beaguParticipationSubmit">로그인</button>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
   <button id="beaguParticipationRetry" type="button" hidden>인증 다시 확인</button>
@@ -76,42 +76,43 @@
  }
  const gameForms=[...document.querySelectorAll('[data-game-lv1-form],#tierCodeForm')];
  const labelFor=n=>n>=2?'♛ Lv.2 · 챌린지 달성':n>=1?'✓ Lv.1 · 설문 참여 완료':'참여코드 입력';
- function stored(){try{return localStorage.getItem(KEY)||''}catch(_){return ''}}
+ function stored(){try{return localStorage.getItem(KEY)||localStorage.getItem(MEMBER_KEY)||''}catch(_){return ''}}
  function paint(level){
   retry.hidden=true;
   lastLevel=level;
-  const text=labelFor(level);
+  const personal=verifiedKind==='personal'&&verifiedToken===stored()&&!!stored();
+  const text=personal?'Lv.'+verifiedAccount+' · 개인 회원':verifiedKind==='shared'?'Lv.'+level+' · 공통 참여코드':labelFor(level);
   const accountLevel=level===2&&verifiedAccount===3?3:level;
   const canRebind=level===2&&((rebindRequested&&verifiedProvisional===true)||(requestedLevel===2&&verifiedProvisional!==false))&&accountLevel!==3&&verifiedToken===stored();
-  badge.dataset.level=String(level);badge.textContent='Lv.'+level;
+  badge.dataset.level=String(level);badge.textContent=personal?'Lv.'+verifiedAccount:level?'Lv.'+level:'비회원';
   badge.setAttribute('aria-label',level===1?'Lv.1 인증 완료 · Lv.2 참여코드 입력':level?'인증 정보 및 해제 · '+text:'참여코드 입력');
   badge.title=level===1?'Lv.2 참여코드 입력 또는 인증 해제':level?'인증 정보 확인 및 인증 해제':'참여코드 입력';
   badge.classList.toggle('beagu-participation-earned',level>=2);
   for(const host of hosts)host.dataset.beaguParticipationLevel=String(level);
   for(const item of document.querySelectorAll('[data-beagu-participation-game-trigger]'))
    item.hidden=level>=1;
-  detail.hidden=level<1;
+  detail.hidden=level<1&&!personal;
   modal.querySelector('#beaguParticipationChallengeLink').hidden=level<2;
   modal.querySelector('#beaguParticipationGetLv1').hidden=level>=1;
   modal.querySelector('#beaguParticipationGetLv2').hidden=level>=2;
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
-  heading.textContent=level===1?'Lv.2에 도전하세요!':level>=2?'참여 인증 정보':'참여코드 입력';
+  heading.textContent=level>=2?'참여코드 인증 정보':'참여코드';
   description.hidden=level<2;
   description.textContent=canRebind?'개인 Lv.2 참여코드로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다.':'';
   modal.querySelector('[role="dialog"]').dataset.level=String(level);
-  label.textContent=canRebind?'개인 Lv.2 참여코드':level===1?'Lv.2 참여코드':'참여코드';
-  code.placeholder=canRebind?'개인 Lv.2 참여코드를 입력하세요':level===1?'Lv.2 참여코드를 입력하세요':'참여코드를 입력하세요';
-  submit.textContent=canRebind?'개인 코드 재인증':level===1?'Lv.2 인증하기':'Lv.1 인증';
+  label.textContent='참여코드';
+  code.placeholder='참여코드를 입력하세요';
+  submit.textContent='로그인';
   if(requestedLevel>0&&!form.hidden){
-   heading.textContent='Lv.'+requestedLevel+' 레벨업';
+   heading.textContent='참여코드';
    description.hidden=false;
    description.textContent=requestedLevel===2?'챌린지 달성 후 받은 Lv.2 참여코드를 입력하세요.':'설문 참여 후 받은 Lv.1 참여코드를 입력하세요.';
-   label.textContent='Lv.'+requestedLevel+' 참여코드';
+   label.textContent='참여코드';
    code.placeholder=label.textContent+'를 입력하세요';
-   submit.textContent='Lv.'+requestedLevel+' 인증하기';
+   submit.textContent='로그인';
   }
-  if(level>=1){
+  if(level>=1||personal){
    tierText.textContent=text;
   }
  }
@@ -138,7 +139,7 @@
   requestedLevel=[1,2].includes(event?.detail?.targetLevel)?event.detail.targetLevel:0;
   lastFocus=document.activeElement;
   const token=stored();
-  const known=token&&verifiedToken===token&&[1,2].includes(verifiedLevel);
+  const known=token&&verifiedToken===token&&([1,2].includes(verifiedLevel)||(verifiedLevel===0&&verifiedKind==='personal'));
   if(!token)paint(0);
   else if(known)paint(verifiedLevel);
   else paintVerificationProblem(true);
@@ -204,8 +205,8 @@
    const result=await request('verify',{},token);
    if(stored()!==token||revision!==authRevision)return 'changed';
    const level=result?.level;
-   if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
-   verifiedToken=token;verifiedLevel=level;verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3&&verifiedLevel===2?3:verifiedLevel;
+   if(!Number.isInteger(level)||level<0||level>2||(level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');
+   verifiedKind=result.authKind||'legacy';verifiedToken=token;verifiedLevel=level;verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3?3:verifiedLevel;
    // The level-state module also rechecks on every route/focus.
    if(!modal.hidden){message.textContent='';paint(level);}
    return 'verified';
@@ -218,8 +219,8 @@
     return 'changed';
    }
    if(e.status===401||e.status===403){
-    try{localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
-    verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;
+    try{localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
+    verifiedKind='guest';verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;
     clearingRejectedSession=true;
     try{window.dispatchEvent(new Event('beagu:level-state-change'));}
     finally{clearingRejectedSession=false;}
@@ -360,7 +361,7 @@
    issuedToken=result.token;
    const checked=await request('verify',{},result.token);
    const level=checked?.level;
-   if(!Number.isInteger(level)||level<1||level>2)throw Error('INVALID_LEVEL');
+   if(!Number.isInteger(level)||level<0||level>2||(level===0&&(checked.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(checked.memberId||''))))throw Error('INVALID_LEVEL');
    if(stored()!==startToken)return;
    if(revision!==authRevision)return;
    if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
@@ -370,11 +371,11 @@
     message.textContent='Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
     return;
    }
-   try{localStorage.setItem(KEY,result.token)}catch(_){throw Error('STORAGE_UNAVAILABLE')}
+   try{localStorage.setItem(level===0?MEMBER_KEY:KEY,result.token);localStorage.removeItem(level===0?KEY:MEMBER_KEY);}catch(_){throw Error('STORAGE_UNAVAILABLE')}
    if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
    accepted=true;
-   try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2),...(level===2&&checked.accountLevel!==3?{code:value}:{})}))}catch(_){}
-   verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3&&level===2?3:level;
+   try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2)}))}catch(_){}
+   verifiedKind=checked.authKind||'legacy';verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3?3:level;
    message.textContent='';paint(level);
    if(!modal.hidden)close();
    // Commit the server-verified identity to every page before optional cleanup or celebration.
@@ -393,7 +394,7 @@
     }catch(_){/* Optional celebration never prevents successful authentication. */}
    }
    if(stored()!==result.token)return;
-   if(document.body.classList.contains('beagu-page-search')){
+   if(level>=1&&document.body.classList.contains('beagu-page-search')){
     const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);
    }
   }catch(err){
@@ -409,8 +410,8 @@
  form.addEventListener('submit',e=>{e.preventDefault();return authenticate(code,submit,message);});
  logout.addEventListener('click',async()=>{
   const token=stored();
-  try{localStorage.removeItem(KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
-  verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;paint(0);close();
+  try{localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}
+  verifiedKind='guest';verifiedToken='';verifiedLevel=0;verifiedProvisional=null;verifiedAccount=0;paint(0);close();
   window.dispatchEvent(new Event('beagu:participation-logged-out'));
   window.dispatchEvent(new Event('beagu:level-state-change'));
   if(token)try{await request('logout',{},token)}catch(_){
@@ -430,7 +431,7 @@
  }
  window.addEventListener('beagu:level-state-updated',event=>{
   const n=event.detail?.level;
-  if(Number.isInteger(n)&&n>=0&&n<=2){verifiedToken=stored();verifiedLevel=n;verifiedProvisional=typeof event.detail?.provisional==='boolean'?event.detail.provisional:null;verifiedAccount=n===2&&event.detail?.accountLevel===3?3:n;paint(n);handleChallengeEntry(n);}
+  if(Number.isInteger(n)&&n>=0&&n<=2){verifiedKind=event.detail?.authKind||'legacy';verifiedToken=stored();verifiedLevel=n;verifiedProvisional=typeof event.detail?.provisional==='boolean'?event.detail.provisional:null;verifiedAccount=event.detail?.accountLevel===3?3:n;paint(n);handleChallengeEntry(n);}
   else {
    if(verifiedToken!==stored()||event.detail?.status==='error'){verifiedLevel=null;verifiedToken='';verifiedProvisional=null;verifiedAccount=0;lastLevel=0;}
    badge.textContent=event.detail?.status==='checking'?'확인 중':'확인 불가';
@@ -442,7 +443,7 @@
   if(!clearingRejectedSession&&event.detail?.status!==401&&event.detail?.status!==403)++authRevision;
  });
  window.addEventListener('storage',event=>{
-  if(event.storageArea===localStorage&&(event.key===KEY||event.key===null))++authRevision;
+  if(event.storageArea===localStorage&&([KEY,MEMBER_KEY].includes(event.key)||event.key===null))++authRevision;
  });
  const level=Number(badge.dataset.level);
  if(Number.isInteger(level)&&level>=0&&level<=2){verifiedToken=stored();verifiedLevel=level;verifiedProvisional=badge.dataset.provisional==='true'?true:badge.dataset.provisional==='false'?false:null;verifiedAccount=level===2&&badge.dataset.accountLevel==='3'?3:level;paint(level);handleChallengeEntry(level);}

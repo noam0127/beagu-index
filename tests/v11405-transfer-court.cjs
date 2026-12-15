@@ -6,7 +6,7 @@ const cmsServerFiles=cmsContract.verify();
 const {createHash}=require('node:crypto');
 
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
-const read=p=>fs.readFileSync(p,'utf8');
+const read=p=>require('./helpers/member-stage2-contract.cjs').beforeAuthCache(p,fs.readFileSync(p,'utf8'));
 const home=read('index.html'),minimal=home.includes('beagu-minimal-home'),title=minimal?'BAEGU':'나에게 맞는 학교를 찾으세요.';
 const main=home.slice(home.indexOf('<main'));
 if(minimal){assert.match(main,/<h1 id="beaguLandingTitle"><a class="beagu-unified-brand beagu-wordmark"/);assert.doesNotMatch(main,/beagu-common-footer|data-cumulative=|data-beagu-xp|id="beaguTodaySchools"|id="beagu2026Ranking"|survey-access-link/);assert.ok(main.includes('id="homeSchoolSearch"'));}else assert.ok(main.includes('<h1 id="beaguLandingTitle">'+title+'</h1>'));
@@ -26,6 +26,7 @@ assert.match(read('js/beagu-survey-fold-v1.js'),/자료 해석 시 유의사항/
 assert.match(read('js/beagu-home-notice-public-v1.js'),/X-Beagu-Session/);
 assert.match(read('js/school-search-card-v1.js'),/해당 학교 전체의 교직문화를 대표하지 않습니다/);
 const version=JSON.parse(read('release-info.json')).version;
+const memberStage2Files=require('./helpers/member-stage2-contract.cjs').approved(read);
 const memberStage1Files=require('./helpers/member-stage1-contract.cjs')(read);
 assert.ok(releaseContract.hasFeature('transferHome',version));
 assert.equal(JSON.parse(read('release-candidate.json')).version,version);
@@ -112,7 +113,7 @@ assert.ok(cultureSql.includes('create or replace function public.beagu_culture_a
 assert.ok(cultureEdge.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert.ok(cultureEdge.includes("crypto.subtle.digest('SHA-256'"));
 assert.ok(cultureEdge.includes("allowedKey(data.key)"));
-assert.ok(backend.every(p=>memberStage1Files.has(p)||p===dailyHearts.sql||reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+assert.ok(backend.every(p=>memberStage2Files.has(p)||memberStage1Files.has(p)||p===dailyHearts.sql||reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
