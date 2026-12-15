@@ -320,7 +320,9 @@ function checkSources(){
   assert.equal(refs[0][1],'20261216-together-r3','exact card stylesheet revision on '+page);
  }
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
- assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);for\(const block of lower\)a\.append\(block\)/);assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
+ assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);appendRegionNotes\(a,r,interactive\)/);
+ assert.match(regionJs,/details\.append\(.*score\(r,compact\.card\)\);\s*paintParticipation\(participation,r\.count\);\s*appendRegionNotes\(details,r,true\)/);
+ assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
  assert.match(feed,/lv===2\?\{housingSchoolIds:ids,includeSeptemberParticipation2023:true\}:\{\}/);assert.match(feed,/function paintReferenceFacts/);assert.match(css,/\.glory-mbti-slot\{order:6!important\}/);
  assert.deepEqual(r.cardContent('province'),{slogan:true,analysis:true});
  assert.deepEqual(r.cardContent('office'),{slogan:false,analysis:true});
