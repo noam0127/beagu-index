@@ -24,7 +24,7 @@ for(const {grade:count,art:name} of core.ordered(core.levels).filter(g=>g.grade)
 }
 if(ui.previewSprout)item(school,ui.previewSprout(),"새싹","역대 공개 조사 참여 0개년","명예의 전당으로 연결되는 표시 · 획득 훈장이나 명예포인트가 아닙니다.");
 const game=group(core.families.game.label,"공식 학교별 순위 TOP10 기준. 분야별 가산점: "+[1,2,3,4].map((r,i)=>(i===3?"4~10위":r+"위")+" "+core.weight(r)/4+" P").join(" · ")+". 네 분야 최대 9 P.",true);
-for(const g of games.guideItems())item(game,g.icon,g.key==="total"?"게임 누적포인트 TOP10":g.label,"해당 분야 전국 TOP10",g.description);
+for(const g of games.guideItems())item(game,g.icon,g.key==="total"?"게임포인트 TOP10":g.label,"해당 분야 전국 TOP10",g.description);
 const ordinal=group("개인 참여 순번 훈장","최초 참여 순번으로 산정합니다. 아래 숫자는 도감 예시이며 실제 개인 기록이 아닙니다. 일반 훈장과 특별 훈장은 함께 표시될 수 있습니다.");
 for(const [n,condition] of [[10,"1~10번째"],[100,"11~100번째"],[500,"101~500번째"],[1000,"501~1,000번째"]]){
  const m=model.medals(n).find(x=>x.kind==="general");if(m)item(ordinal,model.renderOrdinal(doc,n,m),m.label,condition,"일반 참여 훈장");

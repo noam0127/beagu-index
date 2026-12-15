@@ -97,7 +97,7 @@ function detail(hero,record,policy,context){
 function wireTrophies(host,schoolId,snapshot,level){
  if(!host)return 0;
  const api=root.BeaguGameMedals;
- const medals=[1,2].includes(level)&&core.gameIndex(snapshot)&&core.idOK(schoolId)&&api?api.select(snapshot,schoolId):[];
+ const medals=[0,1,2].includes(level)&&core.gameIndex(snapshot)&&core.idOK(schoolId)&&api?api.select(snapshot,schoolId):[];
  // Rebuild only this dedicated trophy host. The original card, points and play link are untouched.
  host.replaceChildren();host.hidden=!medals.length;host.dataset.beaguHonorProtected="1";host.classList.add("beagu-game-medals");
  if(!medals.length)return 0;
@@ -355,7 +355,7 @@ function historicalList(item,id,level){
 }
 let accessEpoch=0;
 function listTrophies(item,id,level,currentLevel){
- if(!item||![1,2].includes(level)||typeof currentLevel!=="function"||!root.BeaguGameRankUI?.loader)return;
+ if(!item||![0,1,2].includes(level)||typeof currentLevel!=="function"||!root.BeaguGameRankUI?.loader)return;
  const epoch=accessEpoch;
  const host=el("span","beagu-honor-list-slot beagu-game-medals");host.hidden=true;host.dataset.beaguHonorProtected="1";item.append(host);
  root.BeaguGameRankUI.loader.load().then(snapshot=>{
@@ -459,7 +459,7 @@ function selectedGameRecords(section,row,ticket){
  const current=()=>ticket===accessEpoch&&compactDisplayed&&section.isConnected;
  const records=el("div","honor-game-records");
  const total=el("strong","honor-record-value","조회 중");
- const totalLine=el("div","honor-record-line");totalLine.append(el("span","","게임 누적포인트"),total);records.append(totalLine);
+ const totalLine=el("div","honor-record-line");totalLine.append(el("span","","게임포인트"),total);records.append(totalLine);
  const totalAPI=root.BeaguSchoolGamePoints;
  if(totalAPI?.readTotals){
   void totalAPI.readTotals([row.schoolId]).then(totals=>{
@@ -486,7 +486,7 @@ function selectedGameRecords(section,row,ticket){
   }).catch(()=>{if(current())for(const {value} of values.values())value.textContent="조회 실패";});
   else for(const {value} of values.values())value.textContent="조회 불가";
  }
- const note=el("p","honor-status","최고기록은 공식 학교별 TOP10에서 확인된 기록만 표시합니다. 게임 누적포인트와 명예포인트는 별도입니다.");
+ const note=el("p","honor-status","최고기록은 공식 학교별 TOP10에서 확인된 기록만 표시합니다. 게임포인트와 명예포인트는 별도입니다.");
  const link=el("a","honor-action","학교별 게임 기록 보기");link.href="arcade-history.html?rank=total";
  section.append(el("h3","","학교별 게임 기록"),records,note,link);
 }

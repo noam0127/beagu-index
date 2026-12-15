@@ -22,7 +22,7 @@ function fixture(tier=1){
   const context=vm.createContext({state,console:{warn(){}},Object,Array,Number,String,Error,Promise,
     window:{Beagu2026ApprovedResults:{filterResults:rows=>rows,summary:rows=>Object.fromEntries(rows.map(x=>[x.questionId,x.display]))},BeaguHistoricalClosedChoice:(_y,_q,v)=>v},
     geographyComparisonCache:{},canonicalRegion:x=>x,remembered:()=>token,saveToken:t=>{token=t;},
-    clearHonorMembership(){},clearTierItems(){for(const year of Object.values(state.years))year.items={};},tierUI(){},
+    clearHonorMembership(){},resetHistory(){},clearTierItems(){for(const year of Object.values(state.years))year.items={};},tierUI(){},
     render(){renders.push({latest:state.years['2026'].percentile,history:state.historyStatus});},
     $(key){if(!nodes.has(key))nodes.set(key,{querySelector:()=>null});return nodes.get(key);},
     buildYears:()=>Object.fromEntries([2023,2024,2025].map(y=>[y,{items:{}}])),
@@ -167,9 +167,9 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const dockSchools=[];
   const ctx=vm.createContext({state,console,Number,String,Object,Array,encodeURIComponent,URLSearchParams,location:{search:''},
     reportActionDock:{sync(){},prepareLike(schoolId){dockSchools.push(schoolId);}},
-    $:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null,createElement:node},
+    yearPanels:new Map(),$:key=>{if(!nodes.has(key))nodes.set(key,node());return nodes.get(key);},document:{getElementById:()=>null,createElement:node},
     window:{BeaguLoading:{start:()=>null,finish(){}},BeaguSchoolLikes:{create(){},refreshCards(){}},BeaguSchoolSearchCard:{createReportFlag(){}},BeaguPublicSchoolBasics2026:{render(){},load(ids){const p=deferred();profiles.push({id:ids[0],...p});return p.promise;}}},
-    clearHonorMembership(){},tierUI(){},render(){ctx.renderSchoolFacilities();},remembered:()=>'',publicYearDB(){},num:x=>x==null?null:Number(x),
+    clearHonorMembership(){},resetHistory(){},tierUI(){},render(){ctx.renderSchoolFacilities();},remembered:()=>'',publicYearDB(){},num:x=>x==null?null:Number(x),
     buildYears:()=>Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{}}])),
     client:()=>({from:()=>({select(){return this;},eq(){return this;},maybeSingle:()=>held.promise})})});
   vm.runInContext(readFileSync(new URL('../js/school-facilities-v11126.js',import.meta.url),'utf8'),ctx);

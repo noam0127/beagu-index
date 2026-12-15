@@ -20,7 +20,7 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","포인트순",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","게임포인트",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
@@ -1240,7 +1240,7 @@
     const jumps=make('nav','beagu-detail-jumps beagu-inline-detail-jumps');jumps.setAttribute('aria-label','학교 상세정보 바로가기');
     const basics=host.closest('.school-card')?.querySelector('.official-school-basics-2026,.glory-facts');
     if(basics){basics.id=prefix+'-basics';basics.tabIndex=-1;}
-    for(const [label,target] of [['기본정보',basics],['연도별 기록',historySection],['조사 결과',section]]){if(!target)continue;const link=make('a','',label);link.href='#'+target.id;link.addEventListener('click',event=>{event.preventDefault();target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});});jumps.append(link);}
+    for(const [label,target] of [['기본정보',basics],['역대자료',historySection],['조사 결과',section]]){if(!target)continue;const link=make('a','',label);link.href='#'+target.id;link.addEventListener('click',event=>{event.preventDefault();target.scrollIntoView({block:'start',behavior:'auto'});target.focus({preventScroll:true});});jumps.append(link);}
     host.prepend(jumps);
     section.append(make('h3','school-history-heading','연도별 상세자료'));
     const tabs=make('div','year-tabs');

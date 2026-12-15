@@ -11,12 +11,15 @@ const elem=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cl
 const desktopToggle=doc.getElementById('beaguHomeSidebarToggle'),icon=root.BeaguHomeServiceIcon;
 if(!desktopToggle||!icon)return;
 const bar=elem('div','beagu-home-topbar-content'),actions=elem('div','beagu-home-header-actions');inner.append(actions);
+const reports=elem('a','beagu-home-report-link','교직문화 리포트');
+reports.href='culture-reports.html';reports.style.cssText='display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#244674;font-weight:700';
+discovery.querySelector('.unified-discovery-head')?.after(reports);
 const history=doc.getElementById('beaguHomeHistoryLink');if(history){history.setAttribute('aria-label','기록 보기');history.title='기록 보기';history.replaceChildren(icon('history'),elem('span','beagu-home-visually-hidden','기록 보기'));actions.append(history);}
 // Keep the original controls and listeners while the mobile drawer is recreated.
 const settings=doc.getElementById('beaguUnifiedSettings');
 if(settings){settings.classList.add('beagu-home-personal-settings');const label=settings.querySelector('summary');if(label){label.setAttribute('aria-label','추천 설정');label.title='추천 설정';label.replaceChildren(icon('settings'),elem('span','beagu-home-service-label','추천 설정'));}}
 const settingsHost=settings?.parentElement;
-function updatePocket(){const drawer=doc.getElementById('beaguPocketDrawer');if(!drawer)return;const recent=drawer.querySelector('[data-pocket-route="recent"]');if(recent&&recent.textContent!=='기록 보기'){recent.replaceChildren(icon('history'),doc.createTextNode('기록 보기'));recent.setAttribute('aria-label','기록 보기');}const group=drawer.querySelector('nav section');if(group&&!drawer.querySelector('[data-pocket-route="report"]')){const a=elem('a');a.href='culture-reports.html';a.dataset.pocketRoute='report';a.append(icon('report'),doc.createTextNode('교직문화 리포트'));group.append(a);}}
+
 function place(){
  const active=doc.activeElement,focused=title.contains(active)||form.contains(active)||toolbar.contains(active)||nav.contains(active)||settings?.contains(active);
  // The legacy launcher stays mobile-only on this page; desktop owns a sidebar.
@@ -29,7 +32,7 @@ function place(){
  if(!bar.isConnected)desktopToggle.after(bar);
  if(title.parentElement!==bar)bar.append(title);
  if(wide.matches){if(form.parentElement!==bar)bar.append(form);if(discovery.firstElementChild!==toolbar)discovery.prepend(toolbar);html.dataset.homeFeedFirst='1';}
- else{if(form.parentElement!==hero)hero.prepend(form);if(toolbar.parentElement!==hero)hero.append(toolbar);delete html.dataset.homeFeedFirst;updatePocket();}
+ else{if(form.parentElement!==hero)hero.prepend(form);if(toolbar.parentElement!==hero)hero.append(toolbar);delete html.dataset.homeFeedFirst;}
  if(settings){const target=wide.matches?settingsHost:(doc.querySelector('#beaguPocketDrawer .beagu-pocket-panel')||nav);if(wide.matches)settings.open=false;if(settings.parentElement!==target)target.append(settings);}
  if(wide.matches&&active?.id==='beagu-nav-toggle')desktopToggle.focus({preventScroll:true});else if(!wide.matches&&active===desktopToggle)(doc.getElementById('beagu-pocket-toggle')||doc.getElementById('beagu-nav-toggle'))?.focus({preventScroll:true});else if(focused&&active.isConnected&&doc.activeElement!==active)active.focus({preventScroll:true});
 }

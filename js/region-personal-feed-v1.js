@@ -192,7 +192,7 @@ const AGGREGATE_SORTS=[
 const NATIONAL_REMOTE_SORTS=[
  ['address','주소',0,'',null],['like_count','좋아요 수',0,'개',Number.MAX_SAFE_INTEGER],
  ['beagu_percentile_2026','2026 배구지수',2,'%',100],
- ['view_count','조회수',1,'회',Number.MAX_SAFE_INTEGER],['game_points','포인트순',1,'점',Number.MAX_SAFE_INTEGER],
+ ['view_count','조회수',1,'회',Number.MAX_SAFE_INTEGER],['game_points','게임포인트',1,'점',Number.MAX_SAFE_INTEGER],
  ['housing_price_won','공동주택 평균 공시가격',2,'원',1e15],
  ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',2,'',1]
 ];
@@ -280,6 +280,7 @@ function stop(){io?.unobserve(sentinel);if(frame!==null){root.cancelAnimationFra
 function stopDetailFeed(){detailFeedCleanup?.();detailFeedCleanup=null;}
 function arm(){stop();if(!io||more.hidden||busy||!input||host.hidden||legacyMode||route())return;const n=seq;frame=root.requestAnimationFrame(()=>{frame=null;if(n===seq&&!more.hidden&&!host.hidden&&!route()&&!legacyMode)io.observe(sentinel);});}
 function clearState(){
+ root.BeaguRegionSchools?.clear();
  aggregateRequest++;
  // Hide the external school list synchronously when a detail session is invalidated.
  if(route()&&visible())setView('loading');
@@ -769,6 +770,15 @@ function renderTail(r){
  stopDetailFeed();
  const sim=section('닮은 지역 더 살펴보기',1);sim.classList.add('region-detail-similar-content');sim.setAttribute('aria-label','닮은 지역');
  tail.replaceChildren(...(detailTab==='analysis'?[renderAnalysis(r),sim]:[sim]));
+ const generation=seq;
+ let directory;
+ root.BeaguRegionSchools?.mount(sim,()=>{
+  if(generation!==seq||route()!==r.id||!input||!sim.isConnected)return null;
+  directory??=r.kind==='national'?data.directory:new Map([...data.directory].filter(([,s])=>s.region===r.region&&(!r.office||s.office===r.office)));
+  return {id:r.id,regionFeed:true,directory,basics:input.basics,index:input.historyIndex,
+   level,token:activeToken,generation,history:h.read(),seed:h.seed()+'|'+r.id,
+   readPublicIndex:async()=>{try{return (await historical()).index;}catch{return new Map();}}};
+ });
  renderSimilarFeed(r,sim);
 }
 const detailTabs=[['schools','소속학교'],['analysis','지역분석']];

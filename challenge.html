@@ -249,6 +249,33 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <link rel="stylesheet" href="styles/beagu-challenge-shot-v1.css?v=20261210-dev0663">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
+<style>
+html body.beagu-page-challenge{background-color:#e9f4ff!important;background-image:linear-gradient(90deg,transparent 49.85%,#ffffffab 49.85% 50.15%,transparent 50.15%),linear-gradient(#ffffffb3 2px,transparent 2px),linear-gradient(90deg,#ffffffb3 2px,transparent 2px)!important;background-size:100% 100%,100% 270px,33.333% 100%!important;color:#162f52}
+html body.beagu-page-challenge main#main-content{display:block!important;max-width:860px!important;margin-inline:auto;box-sizing:border-box}
+html body.beagu-page-challenge #main-content #challengeProtected:not([hidden]){display:flex!important;flex-direction:column;gap:16px;align-items:stretch;width:100%;margin:16px auto}
+html body.beagu-page-challenge #main-content #challengeProtected>:is(section,details):not([hidden]){order:0!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;min-width:0}
+html body.beagu-page-challenge #main-content #challengeProtected #certificate{padding:clamp(22px,4vw,46px) 16px!important;border-radius:24px;box-shadow:0 12px 30px #17467815}
+#certificate .record-title{color:#214874;font-size:17px;font-weight:800;margin:8px auto}
+html body.beagu-page-challenge #challengeProtected #certificate>h2{font-size:clamp(22px,4vw,34px);line-height:1.3}
+html body.beagu-page-challenge #challengeProtected #certificate #participantNo{font-size:clamp(28px,5vw,48px);line-height:1.25}
+#challengeProtected .court-box{background:white;border:1px solid #bfcee6;border-radius:18px;padding:8px 20px;color:#203955;line-height:1.65}
+.court-box summary{cursor:pointer;min-height:48px;line-height:48px;font-size:18px;font-weight:800;color:#163960}
+.court-box[open]{padding-bottom:20px!important}
+.court-box .together-benefits{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box}
+.invite-controls,.invite-controls label{display:flex;align-items:center;gap:12px}
+.invite-controls label,.invite-controls input{flex:1;min-width:0}
+.invite-controls :disabled{opacity:1;min-height:44px;border:1px solid #bdcce0;background:#ecf2fa;color:#3c516b;-webkit-text-fill-color:#3c516b;border-radius:10px;padding:0 14px}
+#courtLevels{list-style:none;padding:0 0 0 10px;margin:15px 0}
+#courtLevels li{font-weight:800;position:relative;padding-left:28px;border-left:2px solid #c5d7f0}
+#courtLevels li:last-child{border-color:transparent}
+#courtLevels li:before{content:'';position:absolute;left:-9px;top:4px;width:12px;height:12px;border-radius:50%;background:white;border:2px solid #49627d}
+#courtLevels li[data-state="달성"]:before,#courtLevels li[data-state="현재"]:before{background:#18499b;border-color:#18499b}
+#courtLevels li[data-state="현재"]:before{box-shadow:0 0 0 5px #d4e6ff}
+#courtLevels span{margin-left:12px;font-size:13px;color:#174988}
+#courtLevels p{margin:0;padding:8px 0 22px;font-weight:500;color:#384f68}
+body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px}
+@media(max-width:768px){html body.beagu-page-challenge #main-content #challengeProtected>details.desktop-mission{display:none!important}}
+</style>
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -289,7 +316,7 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
   <!-- #certificate 내부만 인증 이미지로 저장. 개인 정보는 밖에 둡니다. -->
   <section class="certificate" id="certificate" data-level="1" aria-label="2026 배구지수 참여 인증서">
     <div id="certificateLevelBanner" class="certificate-level-banner" role="status" aria-live="polite">Lv.1 챌린지 달성</div>
-    <div class="trophy" aria-hidden="true">🏆</div>
+    <p class="record-title">나의 참여 기록</p><div class="trophy" aria-hidden="true">🏆</div>
     <div id="certificateMedal" class="certificate-medal" hidden><span aria-hidden="true">🏅</span><strong>LV.2 CHALLENGE HONOR</strong></div>
     <h2>2026 배구지수 챌린지</h2>
     <div class="rank clean-certificate-columns">
@@ -312,7 +339,7 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
       
     </section></div><aside id="certificateThanks" class="certificate-gratitude" role="status" aria-live="polite" hidden></aside></section>
   <section class="together-save" aria-label="인증 이미지 저장">
-      <button class="action beagu-challenge-shot-action" id="capture" type="button" disabled aria-label="인증샷 PNG 저장 및 클립보드 이미지 복사"><span class="beagu-challenge-shot-icon" aria-hidden="true">📷</span><strong>인증샷</strong><small>PNG 저장 · 이미지 복사</small></button>
+      <button class="action beagu-challenge-shot-action" id="capture" type="button" disabled aria-label="인증샷 PNG 저장 및 클립보드 이미지 복사"><span class="beagu-challenge-shot-icon" aria-hidden="true">📷</span><strong>인증샷</strong></button>
       <p id="status" role="status" aria-live="polite">참여 순번을 확인하고 있습니다.</p>
       <button class="action secondary" id="retry" type="button" hidden>다시 시도하기</button>
   </section>
@@ -348,11 +375,14 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
       </aside>
     </div>
   </section>
-  <section class="together-benefits" aria-labelledby="togetherBenefitsTitle">
-    <h2 id="togetherBenefitsTitle">Lv.2 전용 혜택</h2>
-    <ul id="togetherBenefitsList"><li>확장 학교 상세자료 열람</li><li>최신 조사자료 열람</li><li>행정동 공동주택 평균 공시가격 열람</li><li>좋아요 누르기</li></ul>
-    <a class="together-level-guide" href="levels.html">레벨별 안내 →</a>
-  </section>
+  <details class="court-box desktop-mission" data-html2canvas-ignore="true">
+    <summary>나의 전용 초대 링크</summary>
+    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다.</p>
+    <div class="invite-controls"><label>초대 링크 <input disabled value="발급 전"></label><button type="button" disabled>초대권 복사</button></div>
+    <p>사용 횟수 — · 초대 한도 <strong id="inviteLimit">확인 중</strong></p>
+    <p>Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
+    <strong>3.0 업데이트 이후 활성화됩니다.</strong>
+  </details>
   <section id="togetherIdentityDetails" class="challenge-account-details" data-html2canvas-ignore="true" data-referral-secret aria-labelledby="beaguMemberCardTitle">
     <header class="beagu-member-card-heading"><h2 id="beaguMemberCardTitle">회원증</h2><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></header>
     
@@ -396,6 +426,25 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
       <p id="memberCodeNotice">회원증 및 참여코드 발급·전환 절차는 추후 안내됩니다.</p>
     </div>
   </section>
+  <details class="court-box desktop-mission">
+    <summary>인증수준</summary>
+    <ol id="courtLevels">
+      <li>Lv.0 둘러보기<span></span><p>↓ 교직문화 조사 참여 및 인증</p></li>
+      <li>Lv.1 깊이 보기<span></span><p>↓ 유효 추천 조사 참여 1명 <strong id="missionCount"></strong></p></li>
+      <li>Lv.2 함께 넓히기<span></span><p>↓ Lv.2로 2회 이상 방문, 관심 정보 확인 및 동의</p></li>
+      <li>Lv.3 내게 맞는 배구지수 (개발 예정)<span></span></li>
+    </ol>
+  </details>
+  <details class="court-box">
+    <summary>레벨별 혜택</summary>
+    <p>Lv.0 · 공개 학교 정보, 게임포인트와 트로피 열람</p>
+    <p>Lv.1 · 역대자료 열람, 학교와 지역에 하트 보내기</p>
+  <section class="together-benefits" aria-labelledby="togetherBenefitsTitle">
+    <h2 id="togetherBenefitsTitle">Lv.2 전용 혜택</h2>
+    <ul id="togetherBenefitsList"><li>확장 학교 상세자료 열람</li><li>최신 조사자료 열람</li><li>행정동 공동주택 평균 공시가격 열람</li></ul>
+    <a class="together-level-guide" href="levels.html">레벨별 안내 →</a>
+  </section>
+  </details>
   </div>
 
 <a class="light-touch-opinion light-touch-youtube" href="https://www.youtube.com/@CaribeManatee" target="_blank" rel="noopener noreferrer" aria-label="카리브해매너티 YouTube 채널 (새 탭)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></a>

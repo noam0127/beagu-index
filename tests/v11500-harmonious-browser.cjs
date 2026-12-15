@@ -84,7 +84,7 @@ async function checkHomeServiceMenu(page,width){
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'true');strictAssert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
   strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
-  strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록 보기');
+  strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록보기');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);
   await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
@@ -604,15 +604,15 @@ const server=http.createServer((req,res)=>{
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
    const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
-   strictAssert.deepEqual(await jumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
+   strictAssert.deepEqual(await jumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
    const lockedHistory=jumps.locator('a[href="#reportHistory"]');
    strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
-   strictAssert.match(await lockedHistory.innerText(),/🔒 연도별 기록/);
+   strictAssert.match(await lockedHistory.innerText(),/🔒 역대자료/);
    await page.evaluate(()=>{window.__historyUpgrade=0;window.addEventListener('beagu:participation-open',e=>{window.__historyUpgrade=e.detail.targetLevel;},{once:true});});
-   await lockedHistory.click();strictAssert.equal(await page.evaluate(()=>window.__historyUpgrade),1);
+   await page.locator('#reportDockHistory').click();strictAssert.equal(await page.evaluate(()=>window.__historyUpgrade),1);
    strictAssert.equal(await page.locator('#reportHistory').isVisible(),false,'Lv0 detail remains protected');
    await page.locator('#beaguParticipationOverlay [data-beagu-close]').click();
-   const layout=await jumps.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,heights:[...el.querySelectorAll('a:not([hidden]):not([href="#reportBasicCard"])')].map(a=>a.getBoundingClientRect().height)}));strictAssert.ok((flowing?layout.width>0:layout.scroll<=layout.width+2)&&layout.heights.every(h=>h>=44),'detail navigation geometry');
+   strictAssert.ok(await page.locator('#reportActionDock').evaluate(el=>el.clientWidth>0&&el.scrollWidth<=el.clientWidth+2&&[...el.querySelectorAll('a,button')].every(n=>n.offsetHeight>=44)),'detail navigation geometry');
    if(flowing){
     strictAssert.equal(await page.locator('#tierSelector').getAttribute('data-detail-access'),'compact');
     strictAssert.equal(await page.locator('#tierSelector.beagu-rotary-track').count(),0);
@@ -625,35 +625,13 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await recommendations.locator('.discovery-tabs,.discovery-link').count(),0,'old recommendation filters and compact list are gone');
     strictAssert.ok(await recommendations.locator('.school-card').evaluateAll(cards=>cards.every(card=>card.dataset.schoolId&&card.dataset.schoolId!=='7003900')),'recommendations use school identity and exclude the selected school');
     strictAssert.equal(await recommendations.locator('.school-card [data-year="2026"] [role="progressbar"]').count(),0,'Lv0 recommendations contain no protected current-year values');
-    await checkReportTabs(jumps,width);
-    await jumps.locator('a[href="#reportSchoolBasics"]').click();
-    if(width<=768){
-     const drag=async dx=>jumps.evaluate((el,delta)=>{const send=(type,x)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:73,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:100}));send('pointerdown',150);send('pointermove',150+delta);send('pointerup',150+delta);},dx);
-     await drag(-85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
-     await checkReportTabs(jumps,width);
-     strictAssert.equal(await recommendations.isVisible(),true,'mobile AI panel retains bottom recommendations');
-     await drag(85);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
-     await checkReportTabs(jumps,width);
-     await page.locator('.beagu-section-rail').waitFor({state:'hidden'});
-    }
-    await page.evaluate(()=>{window.__railAuthOpens=0;window.addEventListener('beagu:participation-open',()=>window.__railAuthOpens++);});
-    await jumps.hover();await page.mouse.wheel(0,120);
-    await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
-    strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0,'scroll skips locked history instead of opening auth');
-    strictAssert.equal(await recommendations.isVisible(),true,'AI panel retains bottom recommendations');
-    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),false);
-    await jumps.locator('a[href="#reportSchoolBasics"]').click();
-    strictAssert.equal(await recommendations.isVisible(),true,'return to basics retains bottom recommendations');
-    if(width>768){
-     const rail=await jumps.evaluate(e=>({position:getComputedStyle(e).position,top:getComputedStyle(e).top,width:e.getBoundingClientRect().width,header:document.documentElement.dataset.serviceSidebar?Math.ceil(document.querySelector('.beagu-unified-header').getBoundingClientRect().height):0}));
-     strictAssert.equal(rail.position,'sticky');strictAssert.equal(rail.top,(rail.header+8)+'px');strictAssert.ok(rail.width<=440.5);
-     await jumps.hover();await page.waitForTimeout(220);
-     const fixed=await jumps.boundingBox(),x=fixed.x+fixed.width/2,y=fixed.y+fixed.height/2;
-     await page.mouse.wheel(0,120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='ai');
-     await page.mouse.wheel(0,-120);await page.waitForFunction(()=>document.getElementById('mainContent').dataset.reportPanel==='basics');
-     const after=await jumps.boundingBox();strictAssert.ok(x>=after.x&&x<=after.x+after.width&&y>=after.y&&y<=after.y+after.height,'stationary cursor stays on menu');
-     strictAssert.equal(await page.evaluate(()=>window.__railAuthOpens),0);
-    }
+    const dock=page.locator('#reportActionDock');
+    strictAssert.equal(await jumps.isVisible(),false);
+    strictAssert.equal(await dock.locator('button:visible,a:visible').count(),width>768?8:4);
+    await page.locator('#reportDockAI').click();
+    strictAssert.equal(await recommendations.isVisible(),true);
+    await page.locator('#reportDockBasic').click();
+    strictAssert.equal(await page.locator('#reportDockBasic').getAttribute('aria-pressed'),'true');
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
    strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
@@ -665,7 +643,7 @@ const server=http.createServer((req,res)=>{
     const h=hero.getBoundingClientRect(),a=basic.getBoundingClientRect(),u=united.getBoundingClientRect();
     const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
     const shared=united.classList.contains('beagu-report-facts-card')&&reference.parentElement===united;
-    const addressAtBottom=address.parentElement===hero&&hero.lastElementChild===address;
+    const addressAtBottom=!!address.closest('.hero-top');
     // Both viewports now render one visual wrapper around the independent fact hosts.
     const mobileOrder=getComputedStyle(united).display==='block'&&u.width>0&&u.height>0&&u.top<=f.top+1&&u.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
     if(hero.dataset.cardLayout==='expanded'){
@@ -676,10 +654,10 @@ const server=http.createServer((req,res)=>{
     return shared&&addressAtBottom&&(innerWidth>=1100
      ?Math.abs(h.width-a.width)<=2&&h.right<=a.left+2&&Math.abs(h.top-a.top)<=2&&u.width>0&&u.top>=Math.max(h.bottom,a.bottom)-2
      :mobileOrder);
-   }),'desktop identity and historical average equal columns, unified protected facts, address last');
+   }),'desktop identity and historical average equal columns, unified protected facts, address beside name');
    if(width<=768){
     const scroll=await page.evaluate(async()=>{
-     const nav=document.getElementById('reportDetailJumps'),parent=document.querySelector('.school-detail-layout');
+     const nav=document.getElementById('reportActionDock'),parent=document.querySelector('.school-detail-layout');
      // Scrolling to the sentinel can append another page of recommendations.
      // Check the last card of the batch visible before that append.
      const old=scrollY,card=[...parent.querySelectorAll('#reportSimilarSchools .school-card')].at(-1);
@@ -693,8 +671,8 @@ const server=http.createServer((req,res)=>{
     strictAssert.ok(scroll.scroll>0&&Math.abs(scroll.bottom)<=1&&scroll.last<=scroll.top+1&&scroll.clearance>=0,'mobile bottom menu leaves last recommendation visible '+JSON.stringify(scroll));
    }
    const counselorLocked=await page.locator('#schoolAiUnlock').count()>0;
-   await (counselorLocked?jumps.locator('a[href="#schoolAiTools"]'):jumps.getByRole('link',{name:guided?'AI 상담':'AI 활용',exact:true})).click();strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'ai');
-   strictAssert.equal(await page.locator('#yearGrid [role="tab"]').count(),0,'Lv0 historical tab data absent');
+   await page.locator('#reportDockAI').click();strictAssert.equal(await page.locator('#mainContent').getAttribute('data-report-panel'),'ai');
+   strictAssert.equal(await page.locator('#historyYears details').count(),0,'Lv0 historical tab data absent');
    strictAssert.equal(await page.locator('#reportSurvey').isVisible(),false);
    strictAssert.equal(await page.locator('#schoolAiQuestions').getAttribute('open'),'','Lv0 AI panel stays expanded');strictAssert.equal(await page.locator('#copyCurrentSchool').isVisible(),!counselorLocked,'Lv0 copy button obeys access policy');
    const aiPanel=page.locator('#schoolAiQuestions');
@@ -778,15 +756,15 @@ const server=http.createServer((req,res)=>{
      // Compact detail hides the duplicate badge; verify the visible selected access control and the original approved state.
      await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').waitFor({state:'visible',timeout:15000});
      await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({state:'attached',timeout:15000});
-     await p.locator('#yearGrid [data-year="2025"]').waitFor({state:'attached'});
+     strictAssert.equal(await p.locator('#historyYears .report-body').count(),0);
      strictAssert.equal(await p.locator('#schoolAddress').isVisible(),true,'authenticated school address is visible');
      strictAssert.equal(await p.locator('#schoolAddress').innerText(),'부산');
      // Await the approved-data transaction rather than testing while rendering is in flight.
-     await p.waitForFunction(()=>!document.querySelector('.beagu-loading-screen:not([hidden])')&&document.querySelectorAll('#yearGrid button[role="tab"]').length===4,null,{timeout:15000});
+     await p.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden'});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
      const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
-     strictAssert.deepEqual(await authJumps.locator('a:visible').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
-     if(authFlow){await checkReportTabs(authJumps,width);strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'authenticated basics retain bottom recommendations');strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
+     strictAssert.deepEqual(await authJumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
+     if(authFlow){strictAssert.equal(await authJumps.isVisible(),false);strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'authenticated basics retain bottom recommendations');strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
      // 20, 60, 40 and the signed 42.5 are all included.
      await p.locator('#reportBasicCard [data-card-score-kind="average"]').filter({hasText:'40.6%'}).waitFor({state:'visible'});
      strictAssert.equal(await p.locator('#reportPublicBasics2026').isVisible(),true);
@@ -841,7 +819,7 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(summary.tracks.length,tier===1?1:5,'mean and authorized yearly bars are present');
      strictAssert.ok(summary.tracks.every(track=>track.height>=7&&track.width>0&&Math.abs(track.fill/track.width*100-track.value)<1),'authorized percentile bars match their numeric values');
      if(counselorLocked){
-      await p.locator('#reportDetailJumps a[href="#schoolAiTools"]').click();
+      await p.locator('#reportDockAI').click();
       strictAssert.equal(await p.locator('#schoolAiTools').getAttribute('data-locked'),String(tier!==2));
       strictAssert.equal(await p.locator('#schoolAiLocked').isVisible(),tier===1);
       strictAssert.equal(await p.locator('#schoolAiEnabled').isVisible(),tier===2);
@@ -851,23 +829,19 @@ const server=http.createServer((req,res)=>{
      // Fragment navigation must not re-run school selection or clear verified access.
      let navigationRequests=0;
      p.on('request',request=>{if(request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.action==='school')navigationRequests++;});
-     await p.locator('#reportDetailJumps').getByRole('link',{name:'연도별 기록'}).click();
-     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');await p.locator('#yearGrid [aria-selected="true"]').waitFor({state:'visible',timeout:5000});
+     await p.locator('#reportDockHistory').click();
+     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
      strictAssert.equal(await p.locator('#reportHistory').isVisible(),true,'Lv'+tier+' history expands');
      strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'Lv'+tier+' history retains bottom recommendations');
      strictAssert.equal(await p.locator('.beagu-section-rail').count(),0,'yearly detail has no right contents guide');
      if(await p.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded'){
       strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),tier===2,'new graph retains the Lv2 gate');
-      strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),false,'expanded overview stays out of history');
+      strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),true,'overview remains visible');
       const dock=p.locator('#reportActionDock');
-      strictAssert.equal(await dock.isVisible(),width>768,'legacy report actions only on desktop');
-      strictAssert.equal(await dock.locator('a:visible,button:visible').count(),width>768?6:0);
-      if(width>768)strictAssert.ok(await dock.locator('a,button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44)),'full report dock target size');
-      else await checkReportTabs(authJumps,width);
+      strictAssert.equal(await dock.locator('a:visible,button:visible').count(),width>768?8:4);
+      strictAssert.ok(await dock.locator('a:visible,button:visible').evaluateAll(es=>es.every(e=>e.offsetWidth>=44&&e.offsetHeight>=44)));
      }
-     strictAssert.equal(await facilities.isVisible(),false,'facilities only belong to basics');
-     const selectedYear=await p.locator('#yearGrid [aria-selected="true"]').getAttribute('data-year');
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'selected survey inside history obeys level');
+     strictAssert.equal(await facilities.isVisible(),true);
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').textContent(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      strictAssert.equal(await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').isVisible(),true,'Lv'+tier+' visible verified level after navigation');
@@ -875,53 +849,27 @@ const server=http.createServer((req,res)=>{
       strictAssert.equal(await p.locator('#tier'+tier).getAttribute('data-rotary-pos'),'center','server-authorized view is centered');
       strictAssert.equal(await p.locator('#tierSelector button').count(),3,'locked and authorized access buttons retained');
      }
-     const tabs=p.locator('#yearGrid button[role="tab"]');strictAssert.deepEqual(await p.locator('#yearGrid').evaluate(grid=>Array.from(grid.querySelectorAll('button[role="tab"]'),b=>b.dataset.year)),['2023','2024','2025','2026'],'Lv'+tier+' four year cards');strictAssert.equal(await p.locator('#yearGrid [aria-selected="true"]').count(),1,'Lv'+tier+' exactly one selected year');
-     if(await p.locator('#reportYearPlotNote').count()){
-      const chart=await p.locator('#yearGrid').evaluate(grid=>{
-       const wide=matchMedia('(min-width:769px) and (hover:hover) and (pointer:fine)').matches;
-       const parent=grid.closest('#reportHistory').getBoundingClientRect();
-       const buttons=[...grid.querySelectorAll('.year-card')].map(b=>{
-        const rect=b.getBoundingClientRect(),style=getComputedStyle(b),plot=b.querySelector('.report-year-plot'),fill=plot?.querySelector('.report-year-fill');
-        const plotHeight=plot?.clientHeight||0,fillHeight=fill?.getBoundingClientRect().height||0;
-        return {year:b.dataset.year,state:b.dataset.yearPlotState,visible:style.display!=='none',transform:style.transform,within:rect.left>=parent.left-2&&rect.right<=parent.right+2,plotVisible:plot&&getComputedStyle(plot).display!=='none',plotHeight,fillHeight,value:fill?parseFloat(fill.style.height):null};
-       });
-       return {wide,buttons,arrowVisible:[...grid.parentNode.querySelectorAll(':scope > .beagu-rotary-arrow')].some(b=>getComputedStyle(b).display!=='none'),noteVisible:getComputedStyle(document.getElementById('reportYearPlotNote')).display!=='none'};
-      });
-      const visible=chart.buttons.filter(b=>b.visible);
-      strictAssert.equal(visible.length,chart.wide?4:3,'desktop shows all four years; touch keeps three rotary slots');
-      strictAssert.equal(chart.noteVisible,chart.wide,'chart interpretation note only on desktop');
-      strictAssert.ok(visible.every(b=>b.within),'year buttons stay within report panel');
-      if(chart.wide){
-       strictAssert.equal(chart.arrowVisible,false,'desktop graph itself is the selector');
-       strictAssert.ok(visible.every(b=>b.transform==='none'&&b.plotVisible&&b.plotHeight>0),'flat desktop bars on equal axes');
-       strictAssert.equal(new Set(visible.map(b=>b.plotHeight)).size,1);
-       strictAssert.ok(visible.some(b=>b.value!==null),'actual approved percentile bars');
-       for(const b of visible){
-        if(b.state==='unavailable')strictAssert.equal(b.value,null,'missing values have no bar');
-        else strictAssert.ok(b.value>=0&&b.value<=100&&Math.abs(b.fillHeight/b.plotHeight*100-b.value)<2,'bar height reflects exact gated percentile '+b.year);
-       }
-      }else strictAssert.ok(visible.every(b=>!b.plotVisible),'touch retains compact year cards without duplicate graph');
+     const years=p.locator('#historyYears > details');
+     strictAssert.deepEqual(await years.evaluateAll(nodes=>nodes.map(n=>n.dataset.year)),['2026','2025','2024','2023']);
+     for(const y of [2025,2026]){
+       const row=p.locator('#historyYears > details[data-year="'+y+'"]');
+       if(!await row.evaluate(el=>el.open))await row.locator('summary').first().click();
+       await row.locator('.report-body').waitFor({state:'visible'});
+       strictAssert.match(await row.locator('.eyebrow').first().innerText(),new RegExp(String(y)));
      }
-     await chooseYearControl(p.locator('#yearGrid'),tabs.first());await p.keyboard.press('ArrowRight');strictAssert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Lv'+tier+' keyboard selection');strictAssert.equal(await tabs.nth(1).evaluate(el=>el===document.activeElement),true,'Lv'+tier+' keyboard focus');
-     await chooseYearControl(p.locator('#yearGrid'),tabs.nth(2));
-     strictAssert.equal(await p.locator('#mainContent').getAttribute('data-report-panel'),'history');
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),true,'survey expands inside history');strictAssert.equal(await p.locator('#reportHistory').isVisible(),true);
-     strictAssert.match(await p.locator('#reportSubtitle').innerText(),/2025/);
-     strictAssert.ok(!(await p.locator('#approvedSummary').textContent()).includes('교감 수'),'vice principal duplicate removed from year view');
-     strictAssert.equal(new URL(p.url()).searchParams.get('year'),'2025','chart selection uses existing URL routing');
-     await chooseYearControl(p.locator('#yearGrid'),tabs.nth(3));
-     strictAssert.equal(await p.locator('#reportSurvey').isVisible(),tier>=1,'2026 verified tier gate');
-     strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false,'2026 lock notice');
-     strictAssert.equal(await tabs.count(),4,'year cards persist after survey jump');
+     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),2);
+     strictAssert.ok(!(await p.locator('#approvedSummary-2025').textContent()).includes('교감 수'));
+     for(let i=0;i<2;i++)await years.first().locator('summary').first().click();
+     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),2);
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
      if(tier===1)strictAssert.equal(referenceRequests,0,'Lv1 must never request protected reference values');
      if(tier===2){
-       await p.locator('#reportDetailJumps a[href="#reportSchoolBasics"]').click();
+       await p.locator('#reportDockBasic').click();
        await p.locator('#tier0').click();
        strictAssert.equal(await facilities.locator('[data-facility-year], [data-facility-key="vice"]').count(),0,'downgrade removes protected icon and vice data');
        strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'downgrade clears protected values');
-       strictAssert.equal(await p.locator('#yearGrid [data-year="2026"] .report-year-fill').count(),0,'downgrade clears protected 2026 year plot data from DOM');
+       strictAssert.equal(await p.locator('#historyYears .report-body').count(),0,'downgrade clears protected 2026 year plot data from DOM');
        holdReference=true;
        const requested=p.waitForRequest(request=>request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.includeSeptemberParticipation2023===true);
        await p.locator('#tier2').click();await requested;

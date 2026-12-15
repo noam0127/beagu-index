@@ -10,11 +10,11 @@ const loader=api.createLoader(()=>{
 const requests=new WeakMap();
 let accessEpoch=0;
 const detailTotals=new WeakMap();
-function revoke(){accessEpoch++;loader.clear();const node=document.getElementById('reportSchoolBasics');if(node){detailTotals.delete(node);const value=node.querySelector('#reportGamePoints');if(value)value.textContent='Lv.1+';placement.detail(node,{level:0,snapshot:null});}}
+function revoke(){accessEpoch++;loader.clear();const node=document.getElementById('reportSchoolBasics');if(node){detailTotals.delete(node);const value=node.querySelector('#reportGamePoints');if(value)value.textContent='—';placement.detail(node,{level:0,snapshot:null});}}
 root.addEventListener('beagu:participation-logged-out',revoke);
 root.addEventListener('beagu:level-state-change',revoke);
 root.addEventListener('pagehide',revoke);
-const allowed=level=>level===1||level===2;
+const allowed=level=>level===0||level===1||level===2;
 const validId=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
 function card(node){
  if(!node)return;
@@ -35,7 +35,7 @@ function detail(node,options={}){
  let total=detailTotals.get(node);
  if(!permitted){
   detailTotals.delete(node);
-  if(value)value.textContent="Lv.1+";
+  if(value)value.textContent="—";
  }else{
   if(!total||total.key!==key||total.epoch!==accessEpoch){
    total={key,epoch:accessEpoch,expires:0,pending:null,text:"조회 중"};
