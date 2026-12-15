@@ -154,7 +154,7 @@ async function run(){
      const full=await page.evaluate(()=>{const S=BeaguSchoolSearchCard,p=S.percentiles({publicValues:[20,40,60],value2026:70,viewerTier:1,locked:false});const {card}=S.createCard({school_id:'7100001',school_name:'예시학교초등학교',sido_standard:'부산',support_office:'예시교육지원청'},{level:1,percentile:p,directDetail:true,compactFacts:true});return {compact:card.dataset.feedCompact||'',panel:!!card.querySelector('.percentile-panel'),facts:!!card.querySelector('.glory-facts')};});assert.deepEqual(full,{compact:'',panel:true,facts:true});
      for(const file of ['search.html','search-lv1.html']){
       const html=read(file);
-      assert.doesNotMatch(html,/beagu-home-feed-card-v1/,file+' keeps the full card renderer');
+      assert.ok(html.includes('js/school-search-card-v1.js')&&html.indexOf('js/beagu-home-feed-card-v1.js')>0&&html.indexOf('js/beagu-home-feed-card-v1.js')<html.indexOf('js/school-discovery-v1.js'),file+' loads shared feed cards alongside full search cards');
       const mean='js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1';
       assert.equal(html.split(mean).length,2,file+' loads the shared cumulative mean once');
       assert.ok(html.indexOf(mean)<html.indexOf('js/region-personal-feed-v1.js'),file+' initializes the reader before rendering regions');

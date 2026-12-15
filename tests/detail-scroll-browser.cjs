@@ -39,6 +39,8 @@ async function check(browser,width){
    };
   });
   for(const [name,key] of Object.entries(targets)){
+   // Start each direct visit at the top, independent of the last hash route.
+   await page.goto('about:blank');
    await page.goto(origin+'/search.html?from=unified#region-detail='+encodeURIComponent(key));
    const national=name==='national',select=national?'#beaguAggregateSort':'#publicSort';
    const sort=national?'.region-aggregate-sort':'#regionPanel .beagu-search-sort',list=national?'.region-detail-school-list':'#results';
@@ -59,6 +61,9 @@ async function check(browser,width){
    },{sort,list});
    assert.deepEqual(layout,{scrollers:[],sort:true,aligned:true,placement:true},width+' '+name+' '+JSON.stringify(layout));
    assert.equal(await page.locator('.discovery-reason').count(),0);
+   assert.equal(await cards.first().getAttribute('data-feed-kind'),'school');
+   assert.equal(await cards.first().locator('.beagu-feed-metric').count(),4);
+   assert.equal(await cards.first().locator('.beagu-feed-mean-value').textContent(),'Lv.1부터');
    const game=cards.first().locator('.court-school-experience');
    assert.equal(await game.textContent(),'트로피 받기');
    assert.match(await game.getAttribute('aria-label'),/트로피 받기/);
@@ -75,9 +80,10 @@ async function check(browser,width){
    await snap('related');
    await page.evaluate(()=>window.originalCard=document.querySelector('.region-related-schools .school-card'));
    for(const count of [12,18]){
-    await page.locator('.region-related-schools .discovery-sentinel').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-innerHeight-80,behavior:'instant'}));
+    // The shorter cards can trigger the second batch while sorting on desktop.
+    if(await cards.count()<count)await page.locator('.region-related-schools .discovery-sentinel').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-innerHeight-80,behavior:'instant'}));
     await batch(count);await settle(page);
-    assert.ok(await page.locator(sort).evaluate(e=>e.getBoundingClientRect().bottom<0));
+    if(count===18)assert.ok(await page.locator(sort).evaluate(e=>e.getBoundingClientRect().bottom<0));
    }
    await page.locator('[data-region-tab=analysis]').click();await page.locator('[data-region-tab=schools]').click();
    await batch(18);assert.ok(await page.evaluate(()=>window.originalCard===document.querySelector('.region-related-schools .school-card')));

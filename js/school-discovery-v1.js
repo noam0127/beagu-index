@@ -131,7 +131,7 @@ function paintHistory(card,id){root.BeaguSchoolSearchCard.updateRecordedYears?.(
 // Ranking can use verified similarities. Render just the same public fields
 // and awards as the home feed, never the raw matching scores or types.
 function card(row,snapshot){
- const factory=reportHost?root.BeaguHomeFeedCard:root.BeaguSchoolSearchCard;
+ const factory=root.BeaguHomeFeedCard||root.BeaguSchoolSearchCard;
  const built=reportHost?factory.create({
   id:row.id,name:row.name,kind:'school',region:row.region,office:row.office,
   facts:input.basics.get(row.id)||{},level:snapshot.level,likes:root.BeaguSchoolLikes?.create(row.id)
@@ -152,8 +152,28 @@ function regionSchoolCard(row,snapshot){
    }
   }
  }
- if(publicHistory)paintHistory(node,row.id);
- return built;
+ const shared=root.BeaguHomeFeedCard;
+ if(!shared)return built;
+ const compact=shared.create({id:row.id,name:row.name,region:row.region,office:row.office,
+  level:snapshot.level,facts:input.basics.get(row.id)||{},likes:node.querySelector('.school-like-button')});
+ const details=shared.addDetails(compact.card,row.name);
+ // Retain the original controls, yearly breakdown, supplemental fields and
+ // disclosure. Their level verification and asynchronous updates stay intact.
+ for(const extra of node.querySelectorAll('.percentile-panel,.glory-record-years,.glory-price-locked,[data-fact-key="housing_price_won"],.glory-context,.glory-actions,.beagu-survey-limit'))details.append(extra);
+ const points=compact.card.querySelector('.feed-game-points');
+ built.experience.classList.add('feed-trophy-link');
+ points.firstChild.replaceWith(built.experience);
+ if(publicHistory)paintHistory(compact.card,row.id);
+ syncMean(compact.card);
+ return compact;
+}
+function syncMean(card){
+ const shared=root.BeaguHomeFeedCard;
+ if(!shared)return;
+ const score=card.querySelector('[data-card-score-kind="average"]');
+ const text=score?.textContent||'Lv.1부터';
+ shared.setScopedMean(card,text,score?.dataset.cardScoreState==='value',
+  '2023~2026년 · '+(score?'백분위가 있는 연도만 평균하며 0%도 포함합니다.':'Lv.1부터 확인할 수 있습니다.'));
 }
 function publicBatch(cards,still){
  const scope={querySelectorAll:s=>cards.flatMap(x=>Array.from(x.card.querySelectorAll(s))),contains:n=>cards.some(x=>x.card.contains(n)&&grid.contains(x.card))};
@@ -186,7 +206,7 @@ async function hydrate(cards,snapshot,still,signal){
  const values=p.data?.values,validMap=values&&typeof values==='object'&&!Array.isArray(values);
  for(const x of cards){if(!still()||!grid.contains(x.card))return;
   const current=root.BeaguSchoolSearchCard.currentResult(p.failed?null:p.data,x.id,lv);
-  x.card.querySelector('.percentile-panel')?.replaceWith(panel(x.row,snapshot,current.value??null,current.status));paintHistory(x.card,x.id);
+  x.card.querySelector('.percentile-panel')?.replaceWith(panel(x.row,snapshot,current.value??null,current.status));paintHistory(x.card,x.id);syncMean(x.card);
   if(lv===2){paintFacts(x.card,x.id,p.failed||!validMap?null:p.data);const slot=x.card.querySelector('.glory-mbti-slot');if(slot){if(mbti?.level===2&&root.BeaguMBTIChipCandidate)root.BeaguMBTIChipCandidate.mount(slot,{level:2,result:mbti.values[x.id]||null});else slot.replaceChildren(el('span','beagu-mbti-text','학교 MBTI · 불러오기 실패'));}}
  }
 }
