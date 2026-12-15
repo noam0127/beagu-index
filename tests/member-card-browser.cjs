@@ -31,8 +31,9 @@ module.exports=async function checkMemberCard(browser){
     window.fetch=async url=>{
      calls++;
      const bound=window.tier===2;
+     if(url.includes('identity')&&window.kind==='shared')return Response.json({error:'PERSONAL_PROOF_REQUIRED'},{status:403});
      return Response.json(url.includes('identity')?
-      {participantNo:777,identityCode:'K7M9Q2X4T8',visitorId:beaguVisitor,lv2Access:bound}:
+      {participantNo:777,identityCode:'K7M9Q2X4T8',visitorId:beaguVisitor,lv2Access:bound,personalCode:true}:
       {link:'https://baeguindex.com/survey.html?ref='+'a'.repeat(64),shortLink:'https://baeguindex.com/r/#Sample12',validReferrals:window.earned?1:0,level:window.earned?2:1,provisional:window.earned});
     };
     window.html2canvas=async root=>{
@@ -50,10 +51,10 @@ module.exports=async function checkMemberCard(browser){
     };
    });
    for(const file of ['challenge-clean-court-v12303','challenge','challenge-referral-v1'])await page.addScriptTag({content:read('js/'+file+'.js')});
-   for(const kind of ['pending','earned','login','missing','provisional','masked']){
+   for(const kind of ['pending','earned','login','missing','provisional','masked','shared']){
     await page.evaluate(kind=>{
      const access=document.querySelector('#challengeAccessPanel');
-     window.tier=['pending','earned'].includes(kind)?1:2;
+     window.kind=kind;window.tier=['pending','earned','shared'].includes(kind)?1:2;
      window.earned=kind!=='pending';window.privateFields=[];window.denyCopy=false;window.copied='';
      const token='b'.repeat(64);
      localStorage.setItem('beagu-level-session-v1',token);
@@ -62,20 +63,20 @@ module.exports=async function checkMemberCard(browser){
      document.querySelector('#challengeProtected').hidden=false;
      dispatchEvent(new Event('beagu:challenge-access-granted'));
     },kind);
-    if(kind!=='provisional')await page.waitForFunction(()=>/건/.test(document.getElementById('challengeReferralCount').textContent));
+    if(!['provisional','shared'].includes(kind))await page.waitForFunction(()=>/건/.test(document.getElementById('challengeReferralCount').textContent));
     else await page.waitForFunction(()=>!document.getElementById('retry').hidden);
-    const holder=['earned','login'].includes(kind);
+    const holder=['pending','earned','login','missing'].includes(kind);
     const member=page.locator('#togetherIdentityDetails'),copy=member.getByRole('button',{name:'참여코드 복사하기'});
     assert.ok(await member.isVisible());
     assert.equal(await member.locator('summary').count(),0);
     assert.equal(await page.locator('#memberCodeNotice').isVisible(),!holder);
-    assert.equal(await member.locator('button:enabled:visible').count(),holder?2:1);
+    assert.equal(await member.locator('button:enabled:visible').count(),holder?2:1,'buttons '+kind+' at '+width);
     assert.equal(await member.locator('.member-transition').getByText('2027년, 배구지수가 새롭게 시작됩니다.',{exact:true}).count(),1);
     assert.ok(await member.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth+1));
     const calls=await page.evaluate(()=>window.calls);
     if(holder){
      await copy.click();
-     assert.ok(await page.evaluate(kind=>copied===(kind==='earned'?'K7M9Q2X4T8':'MEMBERTEST'),kind));
+     assert.ok(await page.evaluate(kind=>copied==='K7M9Q2X4T8',kind));
      assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사했습니다/);
      await page.evaluate(()=>{window.denyCopy=true;});await copy.click();
      assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사하지 못했습니다/);
@@ -88,9 +89,9 @@ module.exports=async function checkMemberCard(browser){
     assert.ok(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)===1200&&bytes.length>4000);
     await download.delete();
     assert.ok(await page.evaluate(kind=>{
-     const code=kind==='earned'?'K7M9Q2X4T8':kind==='login'?'MEMBERTEST':'참여코드 없음';
-     return publicSafe&&privateFields.includes('배구지수 회원증')&&privateFields.includes(kind==='pending'?'Lv.1':'Lv.2')&&
-      privateFields.includes(code)&&(kind==='provisional'||privateFields.includes('행운의 별'))&&
+     const code=['pending','earned','login','missing'].includes(kind)?'K7M9Q2X4T8':'참여코드 없음';
+     return publicSafe&&privateFields.includes('배구지수 회원증')&&privateFields.includes(['pending','shared'].includes(kind)?'Lv.1':'Lv.2')&&
+      privateFields.includes(code)&&(['provisional','shared'].includes(kind)||privateFields.includes('행운의 별'))&&
       !privateFields.some(text=>text!==code&&/MEMBERTEST|K7M9Q2X4T8/.test(text))&&!/MEMBERTEST|K7M9Q2X4T8/.test(location.href);
     },kind));
     if(kind==='login'&&width===390){
@@ -119,7 +120,7 @@ module.exports=async function checkMemberCard(browser){
     assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8/.test(el.textContent))));
    }
    assert.equal(leaks,0);assert.equal(errors,0);
-   console.log('PASS member card',width,'private PNG, honors, copy/denial, six session states and logout');
+   console.log('PASS member card',width,'private PNG, honors, copy/denial, seven session states including shared-password denial and logout');
   }finally{await page.close();}
  }
 };

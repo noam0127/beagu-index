@@ -1,0 +1,11 @@
+#memberEnrollment{margin:18px auto;padding:20px;box-sizing:border-box;max-width:100%;min-width:0}
+#memberEnrollment[hidden],#memberEnrollment [hidden]{display:none!important}
+#memberEnrollment h2{margin-top:0}
+#memberEnrollment p{line-height:1.65;overflow-wrap:anywhere}
+#lv0MemberCode{display:block;font-size:clamp(18px,3vw,26px);overflow-wrap:anywhere;user-select:all;margin:14px 0}
+.member-stage1-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.member-stage1-actions button{flex:1 1 180px;min-height:44px}
+#memberBotCheck{margin-top:12px;max-width:100%;overflow:hidden}
+#memberEnrollmentFeedback{font-size:14px}
+#togetherIdentityDetails #challengeIdentityPanel[data-personal-owned="true"] .challenge-identity-row{display:flex!important}
+@media(max-width:480px){#memberEnrollment{padding:14px}#memberEnrollment .challenge-identity{padding:14px}}

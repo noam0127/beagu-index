@@ -25,8 +25,10 @@ x=await fixture({identity_visitor_id:a,identity_campaign:'2026',access_level:1},
 assert.equal(x.out.status,403);assert.equal(x.calls.length,0);
 x=await fixture({identity_visitor_id:null,access_level:1},a,profile);
 assert.equal(x.out.unbound,true);assert.equal(x.calls.length,0);
-assert.match(identity,/const visitor = boundVisitor \|\| (?:input\.visitor|String\(input\.visitor\))\.toLowerCase\(\)/);
-assert.match(identity,/p_visitor: visitor/);assert.match(identity,/visitorId: visitor/);
+assert.match(identity,/admin\.rpc\('beagu_member_legacy_v1'/,'legacy endpoint requires server ownership resolution');
+assert.doesNotMatch(identity,/admin\.rpc\('beagu_issue_challenge_identity'/,'visits cannot issue or retrieve by UUID');
+assert.match(identity,/p_device_hash:hasProof\?await sha256/);
+assert.match(identity,/const visitor=data\.visitorId/);assert.match(identity,/visitorId: visitor/);
 assert.match(client,/const visitor = data\.visitorId/);
 assert.match(client,/boundIdentity=data\.lv2Access===true/);
 assert.match(client,/detail: \{ visitor, code: personalCode, bound: boundIdentity \}/);

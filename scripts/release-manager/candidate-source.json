@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.29",
-  "name": "한눈에 보는 코트",
-  "summary": "한눈에 보는 코트 · 학교피드카드를 교육지원청·교육청·대한민국 피드와 지역 상세의 연관 학교·지역 목록에 공통 적용했습니다. 상세페이지와 같은 훈장을 표시하고, 지역 참여율과 학교 트로피 링크를 유지합니다. 더 보기에서 추가 정보를 확인할 수 있습니다. 앞선 단일 스크롤과 역대자료 배치를 유지합니다.",
-  "branch": "dev/shared-cards-v20029",
+  "version": "v2.00.30",
+  "name": "회원 만들기",
+  "summary": "회원 만들기 · 버튼으로 Lv.0 개인 참여코드와 회원 식별자를 생성하고 회원증에서 확인·복사·저장합니다. 기존 개인코드 조회에는 소유증명을 요구하며 기존 코드·권한·누적기록을 보존합니다. 운영 DB·서버 적용과 발행은 별도 중앙 승인 후 진행합니다.",
+  "branch": "dev/member-stage1-20261215",
   "baseline": {
-    "version": "v2.00.28",
-    "sha": "be551d4802e540be54a02614eca3f8180a4e3cf6"
+    "version": "v2.00.29",
+    "sha": "f615ef9b223b17a26094c8d198c650c60b6cfc6d"
   },
-  "scope_type": "shared-region-and-school-feed-cards",
+  "scope_type": "membership-stage1",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

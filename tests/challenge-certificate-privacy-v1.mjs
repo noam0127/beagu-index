@@ -97,7 +97,8 @@ assert.doesNotMatch(html, /id="level3-account"|id="level3Upgrade"|challenge-leve
 assert.match(ref, /copyIdentityCode\.hidden = account3\|\|!upgraded/);
 assert.match(html, /id="copyIdentityCode"[^>]*disabled hidden/);
 assert.match(capture,/dataset\.referralState==='earned'/);
-assert.match(capture,/login\?loggedCode\(\):earned\?personalCode/);
+assert.match(capture,/login\?loggedCode\(\):personalVerified\?personalCode/,'personal Lv1 and Lv2 codes require server ownership proof');
+assert.doesNotMatch(capture,/sessionStorage\.getItem\('beagu-login-code-mask-v1'/,'shared login input is never a member code');
 assert.match(capture,/activeSession!==currentSession\(\)/);
 assert.doesNotMatch(html,/<details id="togetherIdentityDetails"/);
 assert.ok(publicCertificate.includes('id="certificateThanks"'));
