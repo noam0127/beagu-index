@@ -73,11 +73,6 @@ const main=reportHost?.parentElement?.querySelector(':scope > #mainContent');
 const column=main&&footer?el('div','school-report-column'):null;
 if(column){
  main.before(column);column.append(main);
- // The bottom of a long detail must remain reachable above the action dock.
- // No scroll listener, fixed height or inner scroll area is required.
- if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
-  column.style.setProperty('--school-column-height',column.offsetHeight+'px');
- }).observe(column);
 }
 
 let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;

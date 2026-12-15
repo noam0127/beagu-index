@@ -261,7 +261,7 @@ body.beagu-page-report #tierPanel .tier-error:empty{display:none}
 body.beagu-page-report #tierPanel .tier-error{margin:4px 0 0;min-height:0}
 body.beagu-page-report .year-overview{padding:14px 16px;margin-bottom:12px;border-radius:14px}
 body.beagu-page-report .year-overview .section-top{margin-bottom:8px}
-body.beagu-page-report #beaguYearGraph{max-width:420px!important}
+
 body.beagu-page-report .year-card{min-height:88px;padding:9px}
 body.beagu-page-report .year-card[aria-selected=true]{padding:8px}
 body.beagu-page-report .year-card .metric-text{margin-top:6px;font-size:18px}
@@ -394,7 +394,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 }
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
-<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=20261216-together-r1">
+<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=detail-v20028">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
 <link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
@@ -472,6 +472,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         <h3>역대자료</h3>
         <button class="outline-btn" id="comparisonHelp" type="button" aria-haspopup="dialog">지표 해석 가이드 <span aria-hidden="true">ⓘ</span></button>
       </div>
+      <p id="reportHistorySummary" class="beagu-analysis-note" hidden></p>
       <div id="beaguYearGraph" hidden aria-hidden="true"></div>
       <div class="year-grid" id="historyYears" role="group" aria-label="연도별 자료"></div>
     </div><!-- /beagu-report-history-controls -->
@@ -1520,11 +1521,11 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=20261216-together-r1"></script>
 <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
-<link rel="stylesheet" href="styles/school-discovery-v1.css?v=20261216-together-r3">
+<link rel="stylesheet" href="styles/school-discovery-v1.css?v=detail-v20028">
 <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261216-together-r1">
 <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
 <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
-<script src="js/school-discovery-v1.js?v=20261216-together-r3"></script>
+<script src="js/school-discovery-v1.js?v=detail-v20028"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2770,12 +2771,16 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   }
   function clearReportEnhancements(){
     for(const panel of yearPanels.values())panel.nodes.get('reportOutcomes')?.replaceChildren();
+    $('reportHistorySummary').hidden=true;
+    $('reportHistorySummary').textContent='';
     for(const id of ['beaguYearGraph','reportOutcomes']){
       const host=$(id);if(host){host.replaceChildren();host.hidden=true;if(id==='beaguYearGraph')host.setAttribute('aria-hidden','true');}
     }
     $('approvedSummary')?.querySelector('.beagu-report-domain-chart')?.remove();
   }
   function renderReportHistoryChart(){
+    const summary=$('reportHistorySummary');
+    summary.hidden=true;summary.textContent='';
     const graph=$('beaguYearGraph'),analysis=window.BeaguCardReportAnalysis;
     if(!graph)return;
     graph.replaceChildren();graph.hidden=true;graph.setAttribute('aria-hidden','true');
@@ -2791,6 +2796,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
       const complete=state.publicParticipationByYear[String(year)] instanceof Set;
       return {year,value:null,status:history.includes(year)?'조사 기록 있음 · 지수 없음':failed?'조회 실패':complete?'미참여':'자료 없음'};
     });
+    summary.textContent='2023~2026년 · 배구지수 확인 가능 '+entries.filter(e=>e.status==='value').length+'개 연도';
+    summary.hidden=false;
     const markup=analysis.historyMarkup(entries);
     if(markup){graph.innerHTML=markup;graph.hidden=false;graph.removeAttribute('aria-hidden');}
   }

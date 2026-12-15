@@ -22,7 +22,7 @@
 /* One list below the report on mobile, alongside it on desktop. */
 .school-detail-layout,.school-report-column{display:contents}
 .school-detail-layout:has(#mainContent[hidden])>#reportSimilarSchools{display:none!important}
-body.beagu-page-report .school-detail-layout>#reportSimilarSchools{grid-column:1/-1;order:11;min-width:0;width:100%;box-sizing:border-box;margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent}
+body.beagu-page-report .school-detail-layout>#reportSimilarSchools{grid-column:1/-1;position:static;height:auto;max-height:none;overflow:visible;order:11;min-width:0;width:100%;box-sizing:border-box;margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent}
 .discovery-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;margin-top:0}
 .discovery-card-grid>.school-card:not([data-feed-compact]){display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%;box-sizing:border-box;content-visibility:auto;contain-intrinsic-size:auto 520px}
 .discovery-card-grid .discovery-basic-card .school-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -50,8 +50,7 @@ body.beagu-page-report #reportSimilarSchools .discovery-card-grid>.school-card.b
   grid-column:2;grid-row:1;margin:0;padding:0
  }
  body.beagu-page-report .school-detail-layout:has(>#reportSimilarSchools:not([hidden]))>.school-report-column{
-  display:flow-root;grid-column:1;grid-row:1;min-width:0;position:sticky;
-  top:min(80px,calc(100dvh - 104px - var(--school-column-height,100dvh)))
+  display:flow-root;grid-column:1;grid-row:1;min-width:0
  }
  #reportSimilarSchools .discovery-card-grid{grid-template-columns:minmax(0,1fr)}
 }

@@ -232,7 +232,9 @@ html[data-region-feed-view=detail] #regionPanel>.beagu-search-sort{order:1}
 .region-detail-layout .region-detail-aggregate{margin:0}
 .region-detail-layout .region-detail-header{margin-bottom:12px}
 .region-detail-layout #resultCount{margin:0;padding:10px 0;font-size:14px;color:#344c67}
-.region-detail-layout .region-detail-similar-content{align-content:start;gap:8px}
+.region-detail-layout .region-detail-similar-content{align-content:start;gap:8px;position:static;height:auto;max-height:none;overflow:visible}
+.region-analysis-grid>:is(h3,.region-history-plot,.region-history-summary){grid-column:1/-1;margin:0}
+.region-history-plot{min-width:0;container-type:inline-size}
 .region-detail-similar-content>.region-detail-note{font-size:13px;color:#344c67}
 .region-detail-similar-content>.region-detail-upgrade{font-size:13px;font-weight:650}
 .region-related-schools,.region-related-schools .discovery-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}

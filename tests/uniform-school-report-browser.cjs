@@ -118,6 +118,11 @@ async function run(browser,width,level=2,score=86,participation='public'){
    const chart=page.locator('#beaguYearGraph');
    assert.equal(await chart.isVisible(),level===2);
    if(level===2){
+    assert.equal(await chart.count(),1);
+    assert.ok(await chart.evaluate(g=>{
+     const summary=document.querySelector('#reportHistorySummary').getBoundingClientRect(),box=g.getBoundingClientRect();
+     return summary.height>0&&summary.bottom<=box.top&&Math.abs(box.width-document.querySelector('#historyYears').getBoundingClientRect().width)<2;
+    }));
     assert.equal(await chart.evaluate(g=>g.getBoundingClientRect().bottom<=document.querySelector('#historyYears').getBoundingClientRect().top),true);
     assert.deepEqual(await chart.locator('[data-plot-year]').evaluateAll(rows=>rows.map(r=>r.dataset.plotYear)),['2023','2024','2025','2026']);
     assert.deepEqual(await chart.locator('rect[data-year-value]').evaluateAll(bars=>bars.map(r=>Number(r.getAttribute('height')))),score===86?[...axis,score]:axis);

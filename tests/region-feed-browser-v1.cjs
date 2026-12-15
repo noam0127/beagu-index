@@ -42,6 +42,16 @@ module.exports=async function regionFeedBrowser(browser){
       document.getElementById('resultCount').textContent='학교 목록';window.fixtureRegionEvents.push({phase:'selected',region:region.value,target,office:office.value});e.detail?.onSelected?.();},20);
     });
    },{rows,tier,stories:JSON.parse(read('data/regional-culture-stories-v1.json'))});
+   await page.addStyleTag({content:read('styles/beagu-report-year-plot-v1.css')});
+   await page.addScriptTag({content:read('js/beagu-card-report-analysis-v1.js')});
+   async function checkHistory(){
+    const chart=page.locator('.region-history-plot');
+    assert.equal(await chart.count(),tier===2?1:0);
+    if(tier!==2)return;
+    assert.deepEqual(await chart.locator('[data-year-value]').evaluateAll(bars=>bars.map(b=>Number(b.getAttribute('height')))),[20,40,60]);
+    assert.match(await chart.locator('svg').getAttribute('aria-label'),/2026년 자료 없음/);
+    assert.ok(await chart.evaluate(e=>e.previousElementSibling.getBoundingClientRect().bottom<=e.getBoundingClientRect().top&&e.getBoundingClientRect().bottom<=e.nextElementSibling.getBoundingClientRect().top&&e.nextElementSibling.textContent==='2026년 자료'));
+   }
    await page.addScriptTag({content:read('js/home-feed-percentile-mean-v1.js')});
    await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});
    await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
@@ -126,6 +136,7 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-feed-motto').count(),0);
    await nationalTabs.nth(1).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
+   await checkHistory();
    if(tier===2){assert.equal(await page.locator('.region-analysis-metric').count(),5);assert.equal(await page.locator('.region-analysis-reference').count(),0,'national analysis has no self-comparison');}
    await nationalTabs.first().click();assert.equal(await page.locator('.region-detail-school-list').isVisible(),true);
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await chips.nth(2).getAttribute('aria-pressed'),'true');
@@ -138,6 +149,10 @@ module.exports=async function regionFeedBrowser(browser){
    assert.match(await provinceSuggestion.locator('.region-honor-preview').getAttribute('title'),/동메달.*50\.0%/);
    await query.press('ArrowDown');await query.press('Enter');assert.equal(await query.inputValue(),'강원');assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await query.fill('강원');assert.equal(await chips.nth(1).getAttribute('aria-pressed'),'true');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 전체']);
+   await grid.locator('.region-feed-card-title').click();
+   await page.locator('[data-region-tab="analysis"]').click();
+   await checkHistory();
+   await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
    await query.fill('부산');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['부산 전체']);
    await query.fill('강릉');assert.equal(await grid.locator('.region-feed-card').count(),1);
    await query.press('Escape');assert.equal(await query.inputValue(),'강릉','Escape only dismisses suggestions');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 · 강릉']);
@@ -159,7 +174,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await page.locator('#regionSelect').inputValue(),'강원');
     assert.equal(await page.locator('#officeSelect').inputValue(),officeNames[1]);
     const detailKey='강원'+String.fromCharCode(31)+officeNames[1];
-    const recentIds=await page.evaluate(()=>BeaguRecentViews.read().rows.map(x=>x.id));assert.equal(recentIds.length,2);assert.ok(recentIds.includes(detailKey),'actual education office detail recorded');
+    const recentIds=await page.evaluate(()=>BeaguRecentViews.read().rows.map(x=>x.id));assert.equal(recentIds.length,3);assert.ok(recentIds.includes('강원'+String.fromCharCode(31)));assert.ok(recentIds.includes(detailKey),'actual education office detail recorded');
    const tabs=page.locator('.region-detail-tabs [role="tab"]');
    await page.evaluate(()=>{window.fixtureDetailCard=document.querySelector('.region-detail-header .region-feed-card');window.fixtureDetailRail=document.querySelector('.region-detail-tabs');window.fixtureDetailMotto=document.querySelector('.region-detail-header .region-feed-motto');});
    const stableDetail=()=>page.evaluate(()=>window.fixtureDetailCard===document.querySelector('.region-detail-header .region-feed-card')&&window.fixtureDetailRail===document.querySelector('.region-detail-tabs')&&window.fixtureDetailMotto===document.querySelector('.region-detail-header .region-feed-motto'));
@@ -171,6 +186,7 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
    await tabs.nth(1).click();assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
    assert.ok(await stableDetail(),'analysis switch leaves card, rail and motto mounted');
+   await checkHistory();
    const analysis=page.locator('.region-analysis-grid');
    assert.equal(await analysis.count(),tier===2?1:0);
    if(tier===2){

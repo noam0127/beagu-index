@@ -725,14 +725,36 @@ function renderAnalysis(r){
    }
    return box;
   }
-  for(const item of rows){
-   const history=item.key==='history',box=metricBox(item,history?'확인 중':'자료 없음');
-   grid.append(box);
-   if(history)loadPeriod(box,[r.id,...item.comparisons.map(c=>c.id)],(means,empty)=>{
+  const item=rows.find(entry=>entry.key==='history');
+  if(item){
+   const box=metricBox(item,'확인 중');
+   box.classList.add('region-history-summary');
+   grid.append(node('h3','','역대자료'),box);
+   loadPeriod(box,[r.id,...item.comparisons.map(c=>c.id)],(means,empty)=>{
     const row=analysisRows(data.profiles,r,level,means).find(entry=>entry.key==='history');
-    if(row)box.replaceWith(metricBox(row,empty));
+    if(row){
+     const updated=metricBox(row,empty);
+     updated.classList.add('region-history-summary');
+     box.replaceWith(updated);
+    }
    });
+   // Annual school means are separate from the multi-year mean above.
+   // Keep unpublished years empty, even when the period includes 2026.
+   const entries=[2023,2024,2025,2026].map((year,i)=>{
+    const point=r.years?.[i];
+    return point?.n>=5&&finite(point.value)
+     ?{year,value:point.value,status:'value'}
+     :{year,value:null,status:'자료 없음'};
+   });
+   const markup=root.BeaguCardReportAnalysis?.historyMarkup(entries);
+   if(markup){
+    const plot=node('div','region-history-plot');
+    plot.innerHTML=markup;
+    grid.append(plot);
+   }
   }
+  grid.append(node('h3','','2026년 자료'));
+  for(const metric of rows)if(metric.key!=='history')grid.append(metricBox(metric,'자료 없음'));
   analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
  }
  return analysis;
