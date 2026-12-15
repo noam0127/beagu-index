@@ -24,6 +24,33 @@ function offlineClient(school){
   rpc:async()=>({data:[],error:null})
  })};
 }
+// Resolve mock API reads locally. WebKit cancels queued cross-origin batches
+// when a reload starts, even after the current page reaches network idle.
+function fixtureApi(school){
+ const original=window.fetch;
+ window.fetch=async function(input,options){
+  const url=new URL(input instanceof Request?input.url:input,location.href);
+  if(!url.hostname.endsWith('.supabase.co'))return original.call(window,input,options);
+  if(url.pathname.endsWith('/beagu-level-api')&&options?.method==='POST'){
+   const args=JSON.parse(options.body);
+   if(args.action==='public_home_feed_means'){
+    const rows=(ids,schoolCount)=>ids.map((id,i)=>({id,mean:40+i%45,years:[2024,2025],schoolCount,status:'ready'}));
+    return Response.json({schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:rows(args.schoolIds,1),regions:rows(args.regionIds,5)});
+   }
+  }
+  if(url.pathname.endsWith('/beagu-notice-audience-v1'))return Response.json({level:0,notices:[]});
+  if(url.searchParams.get('school_rank_snapshot')==='1'){
+   const categories=Object.fromEntries(['total','volleyFastest','volleyScore','runScore'].map(key=>[key,[
+    {rank:1,schoolId:school.school_id,schoolName:school.school_name,value:15}
+   ]]));
+   return Response.json({scope:'verified_complete',basis:'retained_official_records',categories});
+  }
+  if(url.pathname.endsWith('/beagu_home_cumulative_stats'))return Response.json([{participation2026:{
+   year:2026,scope:'public_valid_school_participation_v1',status:'complete',revision:'0'.repeat(32),schoolIds:[school.school_id]
+  }}]);
+  return Response.json([]);
+ };
+}
 async function intercept(route){
  const req=route.request(),url=new URL(req.url());
  if(url.hostname==='fonts.googleapis.com')return route.fulfill({contentType:'text/css',body:''});
@@ -34,26 +61,6 @@ async function intercept(route){
  }
  if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:'('+offlineClient.toString()+')('+JSON.stringify(school)+')'});
  if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('html2canvas'))return route.fulfill({path:require.resolve('html2canvas/dist/html2canvas.min.js')});
- if(url.hostname.endsWith('.supabase.co')){
-  const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
-  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
-  if(url.pathname.endsWith('/beagu-notice-audience-v1'))return route.fulfill({headers,json:{level:0,notices:[]}});
-  if(url.searchParams.get('school_rank_snapshot')==='1'){
-   const categories=Object.fromEntries(['total','volleyFastest','volleyScore','runScore'].map(key=>[key,[
-    {rank:1,schoolId:school.school_id,schoolName:school.school_name,value:15}
-   ]]));
-   return route.fulfill({headers,json:{scope:'verified_complete',basis:'retained_official_records',categories}});
-  }
-  if(url.pathname.endsWith('/beagu_home_cumulative_stats'))return route.fulfill({headers,json:[{participation2026:{year:2026,scope:'public_valid_school_participation_v1',status:'complete',revision:'0'.repeat(32),schoolIds:[school.school_id]}}]});
-  if(url.pathname.endsWith('/beagu-level-api')&&req.method()==='POST'){
-   const input=req.postDataJSON();
-   if(input.action==='public_home_feed_means'){
-    const rows=(ids,schoolCount)=>ids.map((id,i)=>({id,mean:40+i%45,years:[2024,2025],schoolCount,status:'ready'}));
-    return route.fulfill({headers,json:{schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:rows(input.schoolIds,1),regions:rows(input.regionIds,5)}});
-   }
-  }
-  return route.fulfill({headers,json:[]});
- }
  return route.abort();
 }
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -146,6 +153,7 @@ async function run(browser){
  const context=await browser.newContext({viewport:{width:1440,height:960},serviceWorkers:'block',reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  await context.route('**/*',intercept);
+ await context.addInitScript(fixtureApi,school);
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status());});
@@ -157,7 +165,8 @@ async function run(browser){
    if(!paths.includes(file)||file===paths[0])await page.goto(origin+'/'+file);
    assert.equal(page.url(),new URL(file,origin).href);
    await ready(page,file);
-   await page.waitForLoadState('networkidle');
+   // Allow asynchronous search/detail reads to finish before refreshing.
+   if(!paths.includes(file)||file===paths[0])await page.waitForLoadState('networkidle');
    await page.reload();
    await ready(page,file);
    for(const width of widths){
@@ -183,6 +192,12 @@ async function run(browser){
     const next=paths[(paths.indexOf(file)+1)%paths.length];
     const link=page.locator(nav+' a[href="'+next+'"]:visible');
     await Promise.all([page.waitForURL(origin+'/'+next),link.click()]);
+    if(next===paths[0]){
+     // The last navigation mounts home. Let its dynamic feed finish before
+     // replacing the document with the independent search scenario.
+     await ready(page,next);
+     await page.waitForLoadState('networkidle');
+    }
    }
   }
   assert.equal(count,pages.length*widths.length);

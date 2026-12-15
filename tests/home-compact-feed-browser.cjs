@@ -83,7 +83,7 @@ async function checkSurface(page){
  for(const card of state){assert.deepEqual(card.metrics,['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio']);assert.equal(card.extra,false,'old search/detail fields are absent from home compact cards');assert.ok(card.height>=190&&card.height<=240,'compact height: '+JSON.stringify(card));assert.equal(card.mean,'ready');const colors={school:'rgb(71, 124, 231)',office:'rgb(61, 155, 118)',province:'rgb(208, 100, 118)',national:'rgb(142, 106, 199)'};assert.equal(card.accent,colors[card.kind],'kind-specific compact card edge');}
  await page.waitForFunction(()=>[...document.querySelectorAll('#beaguUnifiedCards [data-feed-compact="1"] .school-like-count')].every(n=>/^\d/.test(n.textContent)));
  await page.waitForFunction(()=>[...document.querySelectorAll('#beaguUnifiedCards [data-feed-compact="1"]')].every(c=>/^\d/.test(c.querySelector('.school-view-number')?.textContent||'')));
- assert.ok(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.every(c=>{const a=c.querySelector('.school-like-button').getBoundingClientRect(),b=c.querySelector('.school-view-count').getBoundingClientRect();return b.top>=a.bottom-1&&Math.abs(b.right-a.right)<=5&&c.querySelector('.beagu-feed-mean-label').textContent==='역대 평균';})));
+ assert.ok(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.every(c=>{const a=c.querySelector('.school-like-button').getBoundingClientRect(),b=c.querySelector('.school-view-count').getBoundingClientRect();return b.top>=a.bottom-1&&Math.abs(b.right-a.right)<=5&&c.querySelector('.beagu-feed-mean-label').firstChild.textContent==='역대 평균'&&c.querySelector('.beagu-feed-mean-period').textContent==='2023~2026';})));
  assert.ok(await page.locator('[data-feed-kind="school"] .beagu-honor-medal').count());assert.ok(await page.locator('[data-feed-kind="school"] .beagu-game-medal').count());assert.ok(await page.locator('[data-feed-kind="office"] .region-honor-badge').count());
  const metricLabels={student_count:'학생 수',teacher_total:'교원 수',male_teacher_ratio:'남교사 비율',second_grade_teacher_ratio:'2급 정교사 비율'};
  for(const metric of await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.map(n=>({key:n.dataset.feedMetric,value:n.querySelector('strong').textContent,aria:n.getAttribute('aria-label'),explanation:n.dataset.feedExplanation})))){
@@ -138,7 +138,13 @@ async function run(){
      assert.equal(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').count(),0,'home search results retain full cards');assert.ok(await page.locator('#beaguUnifiedCards .region-feed-score').count());
      assert.equal(await page.locator('#beaguUnifiedRefresh').count(),0,'no separate refresh control');
      const full=await page.evaluate(()=>{const S=BeaguSchoolSearchCard,p=S.percentiles({publicValues:[20,40,60],value2026:70,viewerTier:1,locked:false});const {card}=S.createCard({school_id:'7100001',school_name:'예시학교초등학교',sido_standard:'부산',support_office:'예시교육지원청'},{level:1,percentile:p,directDetail:true,compactFacts:true});return {compact:card.dataset.feedCompact||'',panel:!!card.querySelector('.percentile-panel'),facts:!!card.querySelector('.glory-facts')};});assert.deepEqual(full,{compact:'',panel:true,facts:true});
-     assert.doesNotMatch(read('search.html'),/beagu-home-feed-card-v1|home-feed-percentile-mean-v1/,'search page does not load home compact modules');
+     for(const file of ['search.html','search-lv1.html']){
+      const html=read(file);
+      assert.doesNotMatch(html,/beagu-home-feed-card-v1/,file+' keeps the full card renderer');
+      const mean='js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1';
+      assert.equal(html.split(mean).length,2,file+' loads the shared cumulative mean once');
+      assert.ok(html.indexOf(mean)<html.indexOf('js/region-personal-feed-v1.js'),file+' initializes the reader before rendering regions');
+     }
     }
     if(tier===2){const schoolLike=page.locator('[data-feed-kind="school"] [data-school-like-id]').first();await schoolLike.click();await page.waitForFunction(()=>document.querySelector('[data-feed-kind="school"] [data-school-like-id][aria-pressed="true"]'));const regionLike=page.locator('[data-feed-kind="office"] .school-like-button').first();await regionLike.click();await page.waitForFunction(()=>document.querySelector('[data-feed-kind="office"] .school-like-button[aria-pressed="true"]'));}
     assert.equal(f.requests.filter(r=>r.asset==='directory').length,1);assert.deepEqual(f.errors,[]);assert.deepEqual(f.unexpected,[]);
@@ -162,7 +168,7 @@ async function run(){
     const tabs=await toolbar.locator('button').evaluateAll(nodes=>nodes.map(b=>b.getBoundingClientRect().width));assert.ok(Math.max(...tabs)-Math.min(...tabs)<1.1);
    }
    assert.deepEqual(mobile.errors,[]);assert.deepEqual(mobile.unexpected,[]);}finally{await mobile.context.close();}
-  const failed=await fixture(browser,{tier:0,meanFailure:true});try{assert.ok(await failed.page.locator('[data-mean-state="error"]').count());assert.equal(await failed.page.locator('[data-mean-state="ready"]').count(),0,'unavailable 2023–26 endpoint is not replaced by old public mean');assert.match(await failed.page.locator('.beagu-feed-mean-value').first().innerText(),/미확인/);await failed.page.evaluate(()=>{for(const source of ['school','region'])BeaguUnifiedDiscovery.registerRefresh(source,{snapshot:()=>[],refresh:async()=>false});});
+  const failed=await fixture(browser,{tier:0,meanFailure:true});try{assert.ok(await failed.page.locator('[data-mean-state="error"]').count());assert.equal(await failed.page.locator('[data-mean-state="ready"]').count(),0,'unavailable 2023–26 endpoint is not replaced by old public mean');assert.match(await failed.page.locator('.beagu-feed-mean-value').first().innerText(),/^조회 실패$/);await failed.page.evaluate(()=>{for(const source of ['school','region'])BeaguUnifiedDiscovery.registerRefresh(source,{snapshot:()=>[],refresh:async()=>false});});
    await failed.page.locator('#beaguUnifiedToolbar [aria-pressed="true"]').click();
    await failed.page.waitForFunction(()=>document.querySelector('#beaguUnifiedRefreshStatus').classList.contains('has-error'));
    assert.ok(await failed.page.locator('#beaguUnifiedRefreshStatus').evaluate(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return r.width>200&&r.height>12&&s.clipPath==='none'&&s.display!=='none';}),'refresh failure guidance is visible and not permanently screen-reader-only');
