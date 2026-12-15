@@ -624,7 +624,14 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
     const recommendations=page.locator('#reportSimilarSchools');
     await recommendations.locator('.school-card').first().waitFor({state:'visible'});
-    strictAssert.ok(await recommendations.evaluate(el=>el.previousElementSibling.id==='mainContent'&&el.parentElement.lastElementChild===el),'recommendations follow every detail panel');
+    strictAssert.ok(await recommendations.evaluate(el=>{
+     const column=el.previousElementSibling,notice=column.querySelector(':scope > .beagu-common-footer');
+     if(!column.matches('.school-report-column')||column.firstElementChild.id!=='mainContent'||!notice||column.lastElementChild!==notice||el.parentElement.lastElementChild!==el)return false;
+     const list=el.getBoundingClientRect(),detail=column.firstElementChild.getBoundingClientRect();
+     return getComputedStyle(el).overflowY==='visible'&&(innerWidth>=1024
+      ?list.left>=detail.right-1
+      :list.top>=notice.getBoundingClientRect().bottom-1&&Math.abs(list.width-detail.width)<2);
+    }),'recommendations follow the detail and notice in reading order, beside them on desktop and below on mobile');
     strictAssert.equal(await jumps.locator('a[href="#reportSimilarSchools"]').count(),0,'recommendations have no separate navigation tab');
     strictAssert.equal(await recommendations.locator('.discovery-tabs,.discovery-link').count(),0,'old recommendation filters and compact list are gone');
     strictAssert.ok(await recommendations.locator('.school-card').evaluateAll(cards=>cards.every(card=>card.dataset.schoolId&&card.dataset.schoolId!=='7003900')),'recommendations use school identity and exclude the selected school');
