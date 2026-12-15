@@ -51,3 +51,8 @@ body.beagu-page-report #suggestions button>small{max-width:32%}
  .region-honor-preview{max-width:34%}
  .region-honor-preview .honor-preview-trophies{gap:2px}
 }
+
+body .region-honor-preview{align-items:center;gap:4px;min-width:0}
+body :is(.recent-link,.hex-school) .region-honor-preview{display:inline-flex;flex-wrap:wrap;align-self:flex-start;max-width:100%;justify-content:flex-start}
+body .region-honor-preview :is(.honor-preview-first,.honor-preview-participation,.honor-preview-trophy){align-items:center;justify-content:center;min-height:26px}
+body .region-honor-preview :is(.honor-preview-first,.honor-preview-participation,.honor-preview-trophy) svg{width:22px;height:24px;vertical-align:middle}

@@ -5,10 +5,10 @@ let generation=0,dialog=null,previewURL=null;
 function el(tag,cls,value){const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;}
 function closePhoto(){generation++;if(dialog){const d=dialog;dialog=null;if(d.open)d.close();d.remove();}if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}}
 for(const ev of ["beagu:participation-logged-out","beagu:level-state-change","pagehide"])root.addEventListener(ev,closePhoto);
-// One participation medal, one optional distinction, and up to four trophies.
+// Consume the cabinet in its shared first, participation and game order.
 // Only artwork and visible award labels enter the PNG, never hover copy.
 function records(panel){
- return [...panel.querySelectorAll(".honor-selected-awards :is(.beagu-honor-medal,.honor-award-item)")].filter(n=>n.getClientRects().length&&!n.closest("[hidden]")).slice(0,6).map(n=>{
+ return [...panel.querySelectorAll(".honor-selected-awards :is(.beagu-honor-medal,.honor-award-item)")].filter(n=>!n.classList.contains("honor-sprout")&&n.getClientRects().length&&!n.closest("[hidden]")).slice(0,6).map(n=>{
   const glyph=n.querySelector(".honor-award-art svg"),icon=glyph?.closest(".beagu-game-medal")||glyph?.parentElement;
   if(!glyph||!icon)return null;
   const style=getComputedStyle(icon),copy=glyph.cloneNode(true);

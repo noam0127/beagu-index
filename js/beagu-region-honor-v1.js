@@ -3,7 +3,8 @@
 'use strict';
 const years=Object.freeze([2023,2024,2025,2026]);
 const provinces=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
-const medals=Object.freeze([['sprout','🌱','새싹',0],['certificate','📜','상장',20],['bronze','🥉','동메달',40],['silver','🥈','은메달',60],['gold','🥇','금메달',80]].map(([key,icon,label,min])=>Object.freeze({key,icon,label,min})));
+const registry=root.BeaguHonorCore;
+const medals=Object.freeze(registry.levels.map(({key,icon,label,grade})=>Object.freeze({key,icon,label,min:grade*20,grade})));
 const officeName=o=>['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(o)?'창원교육지원청':o;
 const key=(province,office='')=>province+'\u001f'+office;
 function grade(p,t){
@@ -85,7 +86,7 @@ function mountHall(){
   const heading=el('h2','region-honor-heading',r.name);heading.append(art(r.medal,r.kind));
   panel.append(heading,el('p','honor-status',r.medal.label+' · 역대 누적 참여율'),el('strong','region-honor-big',pct(r)),el('p','',count(r.participating)+' / '+count(r.total)+'개교 참여'));
   const bar=el('progress','region-honor-progress');bar.max=r.total;bar.value=r.participating;bar.setAttribute('aria-label','역대 참여 학교 비율');panel.append(bar);
-  panel.append(el('p','',r.next?r.next.icon+' '+r.next.label+'까지 '+count(r.remaining)+'개교 더 참여하면 됩니다.':'최고 단계 금메달을 달성했습니다.'));
+  panel.append(el('p','',r.next?r.next.icon+' '+r.next.label+'까지 '+count(r.remaining)+'개교 더 참여하면 됩니다.':'최고 단계 역대참여율훈장(금메달)을 달성했습니다.'));
   const annual=el('div','region-honor-annual');
   for(const y of years){const cell=el('div','');cell.append(el('strong','',y+'년'),el('span','',count(r.annual[y])+'개교'));annual.append(cell);}
   panel.append(el('h3','','연도별 참여학교 수'),annual,el('p','honor-status','현재 공개 학교명부 기준 · 여러 해 참여한 학교는 누적 참여율에서 한 번만 계산합니다.'));
@@ -103,7 +104,7 @@ function mountHall(){
    for(const r of found){const a=link('region-honor-row','',hallHref(kind,r.id));a.append(art(r.medal,r.kind),el('strong','',r.name),el('span','region-honor-rate',pct(r)));a.setAttribute('aria-label',r.name+' '+r.medal.label+' '+pct(r)+' 명예의 전당');list.append(a);}
   }
   const all=el('button','','전체');all.type='button';all.dataset.grade='all';all.addEventListener('click',()=>filter(null));buttons.append(all);
-  for(const m of medals){const b=el('button','');b.append(art(m,kind),el('span','',m.label+' '+m.min+'%~'));b.type='button';b.dataset.grade=m.key;b.addEventListener('click',()=>filter(active===m.key?null:m.key));buttons.append(b);}
+  for(const m of registry.ordered(medals)){const b=el('button','');b.append(art(m,kind),el('span','',m.label+' '+m.min+'%~'));b.type='button';b.dataset.grade=m.key;b.addEventListener('click',()=>filter(active===m.key?null:m.key));buttons.append(b);}
   panel.append(buttons,list);filter(null);return panel;
  }
  host.replaceChildren(el('p','honor-status','공개 참여자료 확인 중…'));
@@ -165,15 +166,18 @@ function mountPreview(host,row,directory){
  slot.append(pslot);
  const firstAwards=root.BeaguFirstParticipation,first=school&&firstAwards?.get(row.schoolId);
  const firstIcon=first&&firstAwards.icon?.(first.kind);
- const firstLabel=firstIcon&&[first.title,first.description].filter(Boolean).join(' · ');
+ const firstLabel=firstIcon&&['첫참여훈장',first.title,first.description].filter(Boolean).join(' · ');
  if(firstIcon){
   const mark=el('span','honor-preview-first');
   mark.dataset.firstKind=first.kind;mark.title=firstLabel;
-  mark.append(firstIcon);slot.append(mark);firstAwards.explain?.(host,mark,first);
+  mark.append(firstIcon);slot.prepend(mark);firstAwards.explain?.(host,mark,first);
  }
- if(school)slot.append(tslot);
+ if(school){
+  slot.append(tslot);
+  root.BeaguHonorUI?.placeHonors?.(slot,{first:slot.querySelector('.honor-preview-first'),participation:pslot,game:tslot});
+ }
  function describe(){
-  const labels=[pslot.title,firstLabel,...Array.from(tslot.children,n=>n.title)].filter(Boolean);
+  const labels=[firstLabel,pslot.title,...Array.from(tslot.children,n=>n.title)].filter(Boolean);
   slot.title=labels.join(' · ');slot.setAttribute('aria-label',slot.title);
  }
  function paint(state,label,node){
@@ -193,7 +197,7 @@ function mountPreview(host,row,directory){
     const p=H.publicParticipation(row.schoolId);
     if(p?.complete!==true||!Number.isInteger(p.count)||p.count<0||p.count>4)throw Error('INCOMPLETE_PUBLIC_HISTORY');
     const m=medals[p.count];
-    paint('ready',m.label+' · '+p.count+'개년 참여',singleArt(m));
+    paint('ready',(root.BeaguHonorCore?.levels?.[p.count].label||m.label)+' · '+p.count+'개년 참여',singleArt(m));
    }else{
     const rows=await load(directory,retry);
     if(!current())return;
@@ -221,7 +225,7 @@ function mountPreview(host,row,directory){
    const icons=[];
    for(const award of awards){
     const icon=guide.find(g=>g.key===award.key)?.icon;if(!icon)continue;
-    const mark=el('span','honor-preview-trophy');mark.title=award.label+' '+award.rank+'위';mark.setAttribute('aria-label',mark.title);mark.append(icon,el('small','',String(award.rank)));icons.push(mark);
+    const mark=el('span','honor-preview-trophy');mark.title=root.BeaguHonorCore.gameTitle(award);mark.dataset.honorRank=String(award.rank);mark.setAttribute('aria-label',mark.title);mark.append(icon,el('small','',String(award.rank)));icons.push(mark);
    }
    tslot.replaceChildren(...icons);describe();
   }catch{
@@ -281,7 +285,7 @@ function mountOverview(host,kind,directory){
   if(!host.isConnected)return;rows=[...model.values()].filter(r=>r.kind===kind);if(!rows.length)throw Error('EMPTY_SCOPE');
   status.textContent=kind==='national'?count(rows[0].participating)+' / '+count(rows[0].total)+'개교 참여 · '+pct(rows[0]):count(rows.length)+'곳 · 공개 관할 명부 기준';
   pick=kind==='national'?medals.findIndex(m=>m.key===rows[0].medal.key):0;
-  for(const [i,m] of medals.entries()){const b=el('button','region-honor-overview-card');b.type='button';b.append(art(m,kind),el('span','',m.label),el('strong','','확인 중'));b.addEventListener('click',()=>{pick=i;all=false;page=0;sampled=randomTen(rows.filter(r=>r.medal.key===m.key));draw();});controls.push(b);grid.append(b);}
+  for(const m of registry.ordered(medals)){const i=m.grade,b=el('button','region-honor-overview-card');b.type='button';b.append(art(m,kind),el('span','',m.label),el('strong','','확인 중'));b.addEventListener('click',()=>{pick=i;all=false;page=0;sampled=randomTen(rows.filter(r=>r.medal.key===m.key));draw();});controls[i]=b;grid.append(b);}
   sampled=randomTen(rows.filter(r=>r.medal.key===medals[pick].key));draw();
  }).catch(()=>{if(host.isConnected){status.textContent='완전한 공개 참여 기록 미확인 · 미확인을 새싹이나 0곳으로 표시하지 않습니다.';const b=el('button','honor-action','다시 확인');b.type='button';b.addEventListener('click',()=>mountOverview(host,kind,directory));detail.append(b);}});
 }

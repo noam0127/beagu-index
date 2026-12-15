@@ -25,6 +25,41 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // Restore only this release's reviewed, versioned home asset URLs.
+ if(h.includes('js/unified-discovery-v1.js?v=20261215-season-r1"')){
+  for(const [asset,prior] of [
+   ['js/beagu-first-participation-v1.js','20261215-uniform-r1'],
+   ['js/beagu-game-medal-placement-v12304.js','12312-r6-trophy-cta2'],
+   ['js/beagu-game-medals-v12304.js','12311-prep2'],
+   ['js/beagu-honor-core-v12310.js','12603-r3'],
+   ['js/beagu-honor-ui-v12311.js','20261215-uniform-r1'],
+   ['js/beagu-recent-views-ui-v1.js','20261214-ui1'],
+   ['js/beagu-region-honor-v1.js','20261215-uniform-r1'],
+   ['styles/beagu-first-participation-v1.css','20261215-uniform-r1'],
+   ['styles/beagu-region-honor-v1.css','20261215-uniform-r1'],
+   ['styles/beagu-home-topic-rows-v1.css','20261215-discovery-r5'],
+   ['styles/beagu-quiet-home-v1.css','20261214-topic-rows-r1'],
+   ['styles/beagu-transfer-court-v11405.css','11405'],
+   ['styles/beagu-communication-court-v11406.css','11406'],
+   ['styles/school-likes-v1.css','13100-theme-r1'],
+   ['styles/beagu-intuitive-court-v11509.css','11509'],
+   ['styles/beagu-wordmark-v11509.css','11509'],
+   ['styles/beagu-polished-court-v11513.css','11513'],
+   ['styles/beagu-honor-v12311.css','20261210-sprout'],
+   ['styles/school-glory-v1.css','11210-open-court'],
+   ['js/beagu-home-topic-rows-v1.js','20261215-discovery-r5'],
+   ['js/personal-discovery-ui-v1.js','20261215-uniform-r1'],
+   ['js/region-personal-feed-v1.js','20261215-uniform-r1'],
+   ['js/school-search-card-v1.js','20261215-uniform-r1'],
+   ['js/unified-discovery-v1.js','20261215-uniform-r1'],
+   ['styles/region-personal-feed-v1.css','20261215-national-sort1'],
+   ['styles/unified-discovery-v1.css','20261214-recommendation-refresh-r1']
+  ]){
+   const current=asset+'?v=20261215-season-r1"';
+   assert.equal(h.split(current).length,2,'single new season reference '+asset);
+   h=h.replace(current,asset+'?v='+prior+'"');
+  }
+ }
  // Each uniform-card asset is linked once. Preserve the prior versioned
  // markup checks, including attribute order, script type and placement.
  if(h.includes('js/school-search-card-v1.js?v=20261215-uniform-r1"')){

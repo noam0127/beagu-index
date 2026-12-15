@@ -126,7 +126,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(el.certificateLevelBanner.textContent,'Lv.2 챌린지 달성');
   assert.equal(el.certificate.dataset.level,'2');
   assert.equal(el.challengeIdentityTag.textContent,'✓ Lv.2 인증 완료');
-  assert.equal(el.copyIdentityCode.textContent,'코드 복사');
+  assert.equal(el.copyIdentityCode.textContent,'참여코드 복사하기');
   assert.equal(el.challengeIdentityReward.hidden,false);
   assert.ok(el.challengeIdentityPanel.classes.has('is-lv2'));
   assert.equal(el.challengeIdentityPanel.dataset.referralState,'earned');

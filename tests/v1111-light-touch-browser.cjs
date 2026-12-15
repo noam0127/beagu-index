@@ -258,6 +258,14 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     // The original Lv.2 housing/promotion/participation assertions move to the
     // actual protected search iframe below, whose full-card renderer is retained.
     const compact=page.locator('#beaguUnifiedCards [data-feed-card="school"][data-feed-compact="1"]').first();
+    if(await page.locator('#beaguFeedStart').isVisible()){
+       assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+       assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
+       await page.evaluate(()=>{
+        if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
+        BeaguPersonalFeedHistory.recordRegion('부산');
+       });
+      }
     await compact.waitFor({state:'visible'});
     assert.deepEqual(await compact.locator('[data-feed-metric]').evaluateAll(a=>a.map(e=>e.dataset.feedMetric)),['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio']);
     await compact.locator('[data-feed-mean][data-mean-state="ready"]').waitFor();
@@ -515,7 +523,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  assert.equal(await page.locator('#regionSort option[value="housing_price_won"]').isDisabled(),tier<2);
  assert.equal(await page.locator('#regionSort option[value="game_points"]').isDisabled(),false);
  assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"]').count(),tier===2?7:0);
- if(tier===2)assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"] .glory-fact-value').first().innerText(),'1억 2천 3백만 원');
+ if(tier===2)assert.equal(await page.locator('#results .glory-fact[data-fact-key="housing_price_won"] .glory-fact-value').first().innerText(),'1.23억');
  await page.locator('#officeSelect').selectOption('동래교육지원청');await page.waitForTimeout(350);assert.equal(await page.locator('#searchPanel').isVisible(),true);
  if(tier===2){await page.locator('#regionSort').selectOption('housing_price_won');await page.waitForTimeout(600);assert.equal(sorted,true);assert.equal(await page.locator('#results [data-sort-key="housing_price_won"]').count(),0);}
  }
@@ -533,7 +541,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   // This fixture supplies no approved MBTI edition: the existing full-search
   // renderer must keep its slot empty rather than retain an unverified type.
   await searchCard.locator('.glory-actions > .glory-mbti-slot:empty').waitFor({state:'attached'});
-  assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"] .glory-fact-value').textContent(),'1억 2천만 원');
+  assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"] .glory-fact-value').textContent(),'1.2억');
   assert.equal(await searchCard.locator('.beagu-promotion-meta [data-beagu-remote-designation]').textContent(),'벽지지역');
   const order=await searchCard.locator('.glory-facts').evaluate(el=>Array.from(el.children).sort((a,b)=>Number(getComputedStyle(a).order)-Number(getComputedStyle(b).order)).map(n=>n.classList.contains('glory-mbti-slot')?'mbti':n.classList.contains('glory-context')?'context':n.dataset.factKey==='junior_teacher_ratio'?'second_grade_teacher_ratio':n.dataset.factKey));
   assert.deepEqual(order,['student_count','teacher_total','second_grade_teacher_ratio','male_teacher_ratio','housing_price_won','context']);

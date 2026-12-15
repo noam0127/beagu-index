@@ -92,6 +92,12 @@ async function run(){
    assert.equal(await search.getAttribute('aria-expanded'),'false');
    await search.fill('');
    assert.equal(directoryReads,1);
+   assert.equal(await page.locator('#beaguFeedStart strong').innerText(),'검색을 시작하세요');
+   await page.evaluate(()=>{
+    localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
+    BeaguPersonalFeedHistory.recordRegion('부산');
+   });
+   await page.locator('#beaguFeedStart').waitFor({state:'hidden'});
    // A single producer must still become visible if the other one fails.
    await page.evaluate(()=>{
     const node=document.createElement('article');node.textContent='검증 지역';

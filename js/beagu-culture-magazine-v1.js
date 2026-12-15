@@ -20,8 +20,8 @@ const publicDate=s=>{if(/^\d{4}$/.test(s||''))return s+'년';if(/^\d{4}-\d\d$/.t
 const reportUrl=id=>canonical+'?article='+encodeURIComponent(id);
 const sourceUrl=id=>canonical+'?source='+encodeURIComponent(id);
 const postUrl=item=>item.kind==='cms'?canonical+'?issue='+encodeURIComponent(item.issue):item.kind==='report'?reportUrl(item.id):sourceUrl(item.id);
-const localPostUrl=item=>'culture-reports.html?'+(item.kind==='report'?'article=':'source=')+encodeURIComponent(item.id);
-const countText=(item,key)=>{const v=state.counts[item.id]?.[key];return state.available&&Number.isSafeInteger(v)?new Intl.NumberFormat('ko-KR').format(v):'—';};
+const localPostUrl=item=>item.kind==='cms'?'culture-reports.html?issue='+item.issue:'culture-reports.html?'+(item.kind==='report'?'article=':'source=')+encodeURIComponent(item.id);
+const countText=(item,key)=>{const v=state.counts[item.id]?.[key];return Number.isSafeInteger(v)?new Intl.NumberFormat('ko-KR').format(v):'—';};
 function browserVisitor(){
  try{let v=localStorage.getItem('beagu_culture_reader_v1');if(!/^[0-9a-f-]{36}$/i.test(v||'')){v=crypto.randomUUID();localStorage.setItem('beagu_culture_reader_v1',v);}return v;}
  catch{try{let v=sessionStorage.getItem('beagu_culture_reader_v1');if(!v){v=crypto.randomUUID();sessionStorage.setItem('beagu_culture_reader_v1',v);}return v;}catch{return '';}}
@@ -43,17 +43,17 @@ async function metrics(method,params,cms=false){
  return response.json();
 }
 async function refreshMetrics(){
- const keys=[...state.report,...state.study].map(i=>i.id).filter(safeId);
+ const keys=[...state.report,...state.study].filter(i=>i.kind!=='cms').map(i=>i.id).filter(safeId);
  if(!keys.length)return;
  try{
   const data=await metrics('GET',{keys});
   if(!data||typeof data.counts!=='object'||!data.counts)throw Error('format');
-  state.counts=data.counts;state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
+  Object.assign(state.counts,data.counts);state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
  }catch{state.available=false;safeStatus('조회수와 하트 집계가 연결되지 않았습니다. 원문은 정상적으로 읽을 수 있습니다.');}
  render();
 }
 async function act(item,action){
- if(!state.available||!state.visitor){safeStatus('하트 기록을 이용할 수 없습니다.');return;}
+ if(!(item.listed?state.cmsAvailable:state.available)||!state.visitor){safeStatus('하트 기록을 이용할 수 없습니다.');return;}
  const cms=item.kind==='cms';if(cms&&state.cmsBusy)return;
  if(cms){state.cmsBusy=true;updateDetailMetrics(item);}
  try{
@@ -64,7 +64,7 @@ async function act(item,action){
   if(detail&&!detail.hidden)updateDetailMetrics(item);
   else render();
  }catch{safeStatus('지금은 공감을 반영하지 못했습니다. 다시 시도해 주세요.');}
- finally{if(cms){state.cmsBusy=false;updateDetailMetrics(item);}}
+ finally{if(cms){state.cmsBusy=false;if(item.listed)render();else updateDetailMetrics(item);}}
 }
 async function shareItem(item){
  const url=postUrl(item),title=item.title;
@@ -77,10 +77,11 @@ function button(text,klass,handler){const n=el('button',text,klass);n.type='butt
 function likeButton(item){
  const c=state.counts[item.id]||{};
  const b=button((c.liked?'♥ ':'♡ ')+'하트 '+countText(item,'hearts'),'culture-action culture-like',()=>act(item,c.liked?'unheart':'heart'));
- b.disabled=!state.available||!state.visitor||(item.kind==='cms'&&state.cmsBusy);
+ const ready=item.listed?state.cmsAvailable:state.available;
+ b.disabled=!ready||!state.visitor||(item.kind==='cms'&&state.cmsBusy);
  b.setAttribute('aria-pressed',c.liked?'true':'false');
  b.setAttribute('aria-label',item.title+' 하트 '+(c.liked?'취소':'누르기'));
- b.title=state.available?'이 브라우저에서 한 번씩 공감할 수 있어요':'하트 집계 연결 후 사용할 수 있어요';
+ b.title=ready?'이 브라우저에서 한 번씩 공감할 수 있어요':'하트 집계 연결 후 사용할 수 있어요';
  return b;
 }
 function shareButton(item){return button('공유','culture-action',()=>shareItem(item));}
@@ -88,10 +89,10 @@ function loungeButton(){const a=link('인디라운지',lounge,'culture-action');
 function renderItem(item){
  const node=el('article',undefined,'culture-item'),meta=el('div',undefined,'culture-meta');
  const type=el('span',item.kind==='report'?'배구지수 발행':item.type,'culture-type');
- append(meta,type,el('span',item.kind==='report'?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
- if(item.kind!=='report')meta.append(el('span',item.publisher));
+ append(meta,type,el('span',(item.kind==='report'||item.category==='report')?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
+ if(item.publisher)meta.append(el('span',item.publisher));
  const head=link(item.title,localPostUrl(item),'culture-item-title');
- const summary=el('p',item.teaser,'culture-summary');
+ const summary=item.teaser?el('p',item.teaser,'culture-summary'):document.createDocumentFragment();
  const foot=el('div',undefined,'culture-item-foot'),views=el('div',undefined,'culture-engagement');
  append(views,el('span','조회 '+countText(item,'views')));
  const actions=el('div',undefined,'culture-actions');
@@ -288,7 +289,28 @@ async function fetchJson(url){
  const r=await fetch(url,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(9000)});
  if(!r.ok)throw Error('load_failed');return r.json();
 }
-// Unlisted CMS routes. Same published data as the existing agent collection.
+// Only explicitly categorized public CMS entries join the two editorial lists.
+function cmsCategory(row){
+ if(row.title.startsWith('[외부 연구] '))return 'study';
+ if(row.title.startsWith('[연구 리포트] '))return 'report';
+ return '';
+}
+function cmsType(row){return cmsCategory(row)==='study'?'외부 연구':'배구지수 자체발행';}
+function cmsSources(section,source){
+ for(const field of source.split(/\r?\n/)){
+  const original=/^원문 (https:\/\/\S+)$/.exec(field);
+  if(original){
+   try{
+    const url=new URL(original[1]);
+    if(url.protocol==='https:'&&!url.username&&!url.password){
+     const a=link('원문에서 살펴보기',url.href,'culture-source-link');
+     a.target='_blank';a.rel='noopener noreferrer';section.append(a);continue;
+    }
+   }catch{}
+  }
+  if(field.trim())section.append(el('p',field));
+ }
+}
 const cmsIssue=v=>typeof v==='string'&&/^[1-9]\d{0,5}$/.test(v)&&Number(v)>=31?Number(v):null;
 const cmsDate=v=>{const t=typeof v==='string'?Date.parse(v):NaN;return Number.isFinite(t)?new Date(t+9*3600000).toISOString().slice(0,10):'';};
 function cmsRoute(params){
@@ -306,14 +328,16 @@ function cmsNormalize(r,issue,full){
  return {issue:r.issue,title:r.title,posted_at:cmsDate(r.published_at),...(full?{body:r.body,source:r.source,limitations:r.limitations}:{})};
 }
 const cmsKey=issue=>'r'+String(issue).padStart(3,'0');
-async function cmsMetrics(rows){
+async function cmsMetrics(rows,listed=false){
  const keys=rows.map(row=>cmsKey(row.issue));
  if(!keys.length)return;
  try{
   const data=await metrics('GET',{keys},true);
   if(!data?.counts||keys.some(key=>!Number.isSafeInteger(data.counts[key]?.views)||data.counts[key].views<0||!Number.isSafeInteger(data.counts[key]?.hearts)||data.counts[key].hearts<0))throw Error('format');
-  state.counts=data.counts;state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
- }catch{state.available=false;safeStatus('집계 연결을 확인할 수 없습니다. 공개 원문은 계속 읽을 수 있습니다.');}
+  Object.assign(state.counts,data.counts);
+  if(listed){state.cmsAvailable=true;return;}
+  state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
+ }catch{if(!listed){state.available=false;safeStatus('집계 연결을 확인할 수 없습니다. 공개 원문은 계속 읽을 수 있습니다.');}}
 }
 function cmsSetCanonical(query){
  const tag=document.querySelector('link[rel="canonical"]');if(tag)tag.href=canonical+query;
@@ -336,10 +360,12 @@ async function cmsRender(route){
  if(route.kind==='detail'){
   const data=await cmsRead('report',{issue:route.issue});
   const doc=cmsNormalize(data?.item,route.issue,true),a=cmsShell(doc.title);
-  const back=link('← 발행 기록으로 돌아가기','culture-reports.html?archive=1','culture-back');a.prepend(back);
-  const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+doc.issue+'편'),el('span','발행 '+publicDate(doc.posted_at)));
+  const back=cmsCategory(doc)?link('← 목록으로 돌아가기','culture-reports.html','culture-back'):link('← 발행 기록으로 돌아가기','culture-reports.html?archive=1','culture-back');a.prepend(back);
+  const meta=el('div',undefined,'culture-meta');append(meta,el('span',cmsType(doc),'culture-type'),el('span','제 '+doc.issue+'편'),el('span','발행 '+publicDate(doc.posted_at)));
   const body=el('div',undefined,'culture-article-body');markdown(body,doc.body);
-  const sources=el('section',undefined,'culture-source');append(sources,el('h2','자료와 해석의 한계'),el('p','자료: '+doc.source),el('p','해석 안내: '+doc.limitations));
+  const sources=el('section',undefined,'culture-source');sources.append(el('h2','자료와 해석의 한계'));
+  cmsSources(sources,doc.source);
+  sources.append(el('p','해석 안내: '+doc.limitations));
   append(a,meta,body,sources);
   const statNotes=statisticsNotes([body,sources.lastElementChild],doc.body);if(statNotes)a.append(statNotes);
   cmsSetCanonical('?issue='+doc.issue);
@@ -368,7 +394,7 @@ async function cmsRender(route){
   list.replaceChildren();
   for(const row of filtered){
    const item={id:cmsKey(row.issue)},card=el('article',undefined,'culture-archive-item');
-   const meta=el('div',undefined,'culture-meta');append(meta,el('span','배구지수 자체발행','culture-type'),el('span','제 '+row.issue+'편'),el('span',publicDate(row.posted_at)));
+   const meta=el('div',undefined,'culture-meta');append(meta,el('span',cmsType(row),'culture-type'),el('span','제 '+row.issue+'편'),el('span',publicDate(row.posted_at)));
    const title=el('h2');title.append(link(row.title,'culture-reports.html?issue='+row.issue,'culture-item-title'));
    const foot=el('div',undefined,'culture-archive-foot'),counts=el('div',undefined,'culture-engagement');append(counts,el('span','조회 '+countText(item,'views')),el('span','♡ '+countText(item,'hearts')));
    append(foot,counts,link('리포트 읽기 →','culture-reports.html?issue='+row.issue,'culture-read-link'));
@@ -393,6 +419,22 @@ function cmsError(error){
  if(missing){let tag=document.querySelector('meta[name="robots"]');if(!tag){tag=document.createElement('meta');tag.name='robots';document.head.append(tag);}tag.content='noindex';}
 }
 
+async function addCmsHeadlines(){
+ // A single public batch supplies titles. Fetch bodies only on the detail route.
+ try{
+  const data=await cmsRead('reports',{page:0});
+  if(!Array.isArray(data?.items)||data.items.length>30)throw Error('invalid_public_report');
+  const rows=data.items.filter(r=>r?.issue>=31).map(r=>cmsNormalize(r,null,false)).filter(cmsCategory);
+  if(!rows.length)return;
+  for(const row of rows){
+   const category=cmsCategory(row);
+   state[category].push({...row,id:cmsKey(row.issue),kind:'cms',type:cmsType(row),category,listed:true});
+  }
+  render();
+  await cmsMetrics(rows,true);render();
+ }catch{safeStatus('최근 발행 목록을 불러오지 못했습니다. 기존 글은 계속 읽을 수 있습니다.');}
+}
+
 async function init(){
  const route=cmsRoute(new URLSearchParams(location.search));
  if(route){try{await cmsRender(route);}catch(error){cmsError(error);}return;}
@@ -403,8 +445,9 @@ async function init(){
   state.report=index.items.filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at}));
   state.study=catalog.studies.filter(i=>safeId(i.id)&&/^https:\/\//.test(i.source_url)).map(i=>({...i,kind:'study'}));
   render();
-  await refreshMetrics();
   const params=new URLSearchParams(location.search),article=params.get('article'),source=params.get('source');
+  if(article===null&&source===null)void addCmsHeadlines();
+  await refreshMetrics();
   if(article!==null||source!==null){
    try{if(article!==null&&/^r\d{3}$/.test(article))await ownDetail(article);
        else if(source!==null&&safeId(source))await studyDetail(source);

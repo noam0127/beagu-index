@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
    await page.evaluate(s=>{
     window.SUPABASE_URL='https://fixture.invalid';window.beaguVisitor='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
     localStorage.setItem('beagu-level-session-v1','b'.repeat(64));localStorage.setItem('beagu-referral-device-secret-v1','c'.repeat(64));
-    document.querySelector('#challengeAccessPanel').setAttribute('data-auth-level',String(s.level));document.querySelector('#challengeProtected').hidden=false;
+    if(s.level===1)document.querySelector('#challengeAccessPanel').dataset.challengeVerifiedLevel='1';document.querySelector('#challengeAccessPanel').setAttribute('data-auth-level',String(s.level));document.querySelector('#challengeProtected').hidden=false;
     window._captures=[];window._shares=[];window._count=s.count;window._promoted=s.promoted;
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async data=>{window._shares.push(data)}}});
     window.fetch=async(url)=>({ok:true,status:200,json:async()=>String(url).includes('identity')?{participantNo:s.ordinal,identityCode:'ABCDEFGHJK',visitorId:window.beaguVisitor}:{link:'https://baeguindex.com/survey.html?ref='+'a'.repeat(64),level:window._promoted?2:1,validReferrals:window._count,provisional:window._promoted}});
@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
    await page.addScriptTag({content:model});await page.addScriptTag({content:js});await page.addScriptTag({content:ref});await page.evaluate(()=>window.dispatchEvent(new Event('beagu:challenge-access-granted')));
    const expected=scenario.promoted||scenario.level===2?'2':'1';
    await page.waitForFunction(({expected,count})=>document.querySelector('#certificate').dataset.level===expected&&document.querySelector('#challengeReferralCount').textContent===count.toLocaleString('ko-KR')+'건'&&!document.querySelector('#capture').disabled&&window._captures.length>0,{expected,count:scenario.count});
-   assert.equal(await page.locator('#certificateMilestone').isVisible(),true);assert.equal(await page.locator('#certificateMilestoneTitle .clean-ordinal-medal').count(),scenario.ordinal===777?2:1);assert.equal(await page.locator('#certificateColleagues').isVisible(),expected==='2'&&scenario.count>0);assert.equal(await page.locator('#certificateThanks').isVisible(),expected==='2'&&scenario.count>0);if(scenario.count>0){assert.equal(await page.locator('#certificateColleagueTitle').innerText(),'감사의 별');assert.ok(await page.locator('#certificateColleagueIconPath').getAttribute('d'));}assert.equal(await page.locator('#copyIdentityCode').isVisible(),false);await page.locator('#togetherIdentityDetails summary').click();assert.equal(await page.locator('#copyIdentityCode').isVisible(),scenario.promoted);
+   assert.equal(await page.locator('#certificateMilestone').isVisible(),true);assert.equal(await page.locator('#certificateMilestoneTitle .clean-ordinal-medal').count(),scenario.ordinal===777?2:1);assert.equal(await page.locator('#certificateColleagues').isVisible(),expected==='2'&&scenario.count>0);assert.equal(await page.locator('#certificateThanks').isVisible(),expected==='2'&&scenario.count>0);if(scenario.count>0){assert.equal(await page.locator('#certificateColleagueTitle').innerText(),'감사의 별');assert.ok(await page.locator('#certificateColleagueIconPath').getAttribute('d'));}assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);assert.equal(await page.locator('#togetherIdentityDetails summary').count(),0);assert.equal(await page.locator('#copyIdentityCode').isVisible(),scenario.promoted);
    const captures=await page.evaluate(()=>window._captures);assert.equal(captures.at(-1).level,expected);assert(captures.every(x=>!x.private&&!x.text.includes('ABCDEFGHJK')&&!x.text.includes('?ref=')));
    if(expected==='2')assert.equal(await page.locator('#certificateLevelBanner').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(109, 54, 179)');
    await page.locator('#shareChallengeReferral').click();const shares=await page.evaluate(()=>window._shares);assert.equal(shares.length,1);assert(shares[0].includes('https://baeguindex.com/survey.html?ref='));assert(!JSON.stringify(shares[0]).includes('ABCDEFGHJK'));
@@ -32,4 +32,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
    console.log('PASS milestone viewport='+width+' ordinal='+scenario.ordinal+' level='+scenario.level+' promoted='+scenario.promoted);
   }finally{await page.close()}
  }
+ await require("./member-card-browser.cjs")(browser);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

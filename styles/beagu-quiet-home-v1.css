@@ -88,11 +88,6 @@
   gap:24px;grid-template-columns:minmax(max-content,calc(50vw - 16px - 24px - 310px)) minmax(0,620px);
  }
 }
-@media(min-width:769px) and (prefers-color-scheme:dark){
- html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home > .beagu-unified-header{background:#172334!important;border-color:#46586d!important}
- html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content{--landing-ink:#edf4ff;--landing-muted:#c5d5e8;--landing-surface:#172334;--landing-line:#46586d}
- html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedDiscovery > #beaguUnifiedToolbar{background:#172334}
-}
 @media(min-width:769px) and (forced-colors:active){
  html[data-home-feed-first="1"] #beaguUnifiedToolbar button[aria-pressed=true]{border:2px solid Highlight}
  html[data-home-feed-first="1"] #beaguUnifiedToolbar button:focus-visible,

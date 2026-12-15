@@ -8,11 +8,11 @@
   const identityEndpoint = SUPABASE_URL + '/functions/v1/beagu-challenge-identity';
   const levelSessionKey = 'beagu-level-session-v1';
   let imageUrl = null, imageBlob = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
-  let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false;
+  let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false, earnedVerified=false;
   const verifiedTier=()=>Number(byId("challengeAccessPanel")?.getAttribute("data-challenge-verified-level")||0);
   const requiresPersonal=()=>verifiedTier()===2;
   function loggedCode(){const p=byId('challengeAccessPanel');
-    if(!accessGranted||!activeSession||currentSession()!==activeSession||p?.getAttribute('data-challenge-verified-level')!=='2'||p.dataset.accountLevel==='3')return '';
+    if(!accessGranted||!activeSession||currentSession()!==activeSession||p?.getAttribute('data-challenge-verified-level')!=='2'||p.dataset.accountLevel==='3'||p.dataset.provisional==='true')return '';
     try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');return saved?.token===activeSession&&saved.level===2&&typeof saved.code==='string'&&/^[A-Za-z0-9-]{8,120}$/.test(saved.code)?saved.code:'';}catch(_){return '';}
   }
   function paintLoginCode(){const target=byId('challengeLoginCode');if(!target)return;
@@ -30,7 +30,7 @@
     byId("certificate")?.classList.toggle("has-milestone",medals.some(m=>m.kind==="special"));
   }
   function invalidateImage(){certificateRevision++;capture.disabled=true;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;imageBlob=null;}
-  function resetIdentity(){if(byId("togetherIdentityDetails"))byId("togetherIdentityDetails").open=false;participant=null;personalCode=null;boundIdentity=false;referralVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();}
+  function resetIdentity(){participant=null;personalCode=null;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();syncMemberCard();}
   const deadline = (promise, ms, message) => {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => {
@@ -80,10 +80,7 @@
         boundIdentity=data.lv2Access===true;paintLoginCode();
         participantNo.textContent = n.toLocaleString('ko-KR') + '번째';
         renderMilestone(n);
-        if(byId('challengeAccessPanel')?.dataset?.accountLevel==='3')identityCode.textContent=code.slice(0,2)+'*'.repeat(code.length-2);
-        else identityCode.textContent = code;
-        copyIdentityCode.disabled = byId('challengeIdentityPanel')?.dataset.referralState !== 'earned';
-        identityCopyFeedback.textContent = '';
+        syncMemberCard();
         // Referral display is separate from the certificate PNG and requires a validated session.
         window.dispatchEvent(new CustomEvent('beagu:identity-ready', {
           detail: { visitor, code: personalCode, bound: boundIdentity }
@@ -122,6 +119,7 @@
         identityCode.textContent = '고유번호 발급 실패';
         copyIdentityCode.disabled = true;
       }
+      syncMemberCard();
       status.textContent = error.message === 'STORAGE_UNAVAILABLE'
         ? '브라우저 저장 공간을 허용한 뒤 페이지를 새로고침해주세요.'
         : error.message || '처리하지 못했습니다. 다시 시도해주세요.';
@@ -177,17 +175,115 @@
     }
   });
 
-  copyIdentityCode.addEventListener('click', async () => {
-    if (byId('challengeAccessPanel')?.dataset?.accountLevel==='3'||!accessGranted || currentSession()!==activeSession || !personalCode || byId('challengeIdentityPanel')?.dataset.referralState !== 'earned') return;
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('UNAVAILABLE');
-      await navigator.clipboard.writeText(personalCode);
-      const confirmedLv2 = byId('challengeIdentityPanel')?.dataset.referralState === 'earned';
-      identityCopyFeedback.textContent = confirmedLv2
-        ? 'Lv2 참여코드를 복사했습니다. 개인적으로 보관해 주세요.'
-        : '고유번호를 복사했습니다. 개인적으로 보관해 주세요.';
-    } catch (_) {
-      identityCopyFeedback.textContent = '복사가 지원되지 않습니다. 번호를 길게 눌러 직접 복사해 주세요.';
+  // Only export the active private card. Never capture the page or read a
+  // placeholder, shared login, referral URL or masked code from its text.
+  const saveMember=byId('saveMemberCard'),copyLogin=byId('copyChallengeLoginCode');
+  function member(){
+    const access=byId('challengeAccessPanel');
+    if(!accessGranted||!activeSession||activeSession!==currentSession()||byId('challengeProtected').hidden||!verifiedTier())return null;
+    const login=!byId('challengeLoginCodePanel').hidden;
+    const earned=earnedVerified&&!login&&byId('challengeIdentityPanel').dataset.referralState==='earned';
+    const code=access.dataset.accountLevel==='3'?'':login?loggedCode():earned?personalCode||'':'';
+    const medals=window.BeaguChallengeClean?.medals(participant).map(m=>m.label)||[];
+    const colleague=byId('certificateColleagueGratitude');
+    if(colleague&&!colleague.hidden&&byId('certificateColleagueTitle').textContent)medals.push(byId('certificateColleagueTitle').textContent);
+    return {level:earned?2:verifiedTier(),code,login,medals};
+  }
+  function syncMemberCard(){
+    if(!saveMember||!copyLogin)return;
+    const card=member(),code=card?.code||'';
+    if(card?.login)identityCode.textContent='';
+    else identityCode.textContent = code;
+    copyIdentityCode.disabled=!code||card.login;
+    copyLogin.disabled=!code||!card.login;
+    saveMember.disabled=!card;
+    byId('memberCodeNotice').hidden=!!code;
+    const honors=byId('memberHonors');
+    honors.replaceChildren(...(card?.medals||[]).map(label=>{
+      const badge=document.createElement('span');badge.textContent='🏅 '+label;return badge;
+    }));
+    honors.hidden=!honors.childElementCount;
+    if(card)byId('togetherCurrentAuth').textContent='Lv.'+card.level;
+    identityCopyFeedback.textContent='';
+  }
+  // Referral and login listeners update the selected panel in the same event.
+  for(const type of ['beagu:challenge-access-granted','beagu:challenge-verified-level-changed','beagu:referral-status-changed','beagu:challenge-identity-reset'])
+    window.addEventListener(type,()=>queueMicrotask(syncMemberCard));
+
+  async function copyMemberCode(event){
+    const card=member(),mine=epoch;
+    if(!card?.code||event.currentTarget.disabled||card.login!==(event.currentTarget===copyLogin))return;
+    const valid=()=>mine===epoch&&member()?.code===card.code;
+    try{
+      await navigator.clipboard.writeText(card.code);
+      if(valid())identityCopyFeedback.textContent='참여코드를 복사했습니다. 개인적으로 보관해 주세요.';
+    }catch{
+      if(valid())identityCopyFeedback.textContent='복사하지 못했습니다. 참여코드를 길게 누르거나 선택해 직접 복사해 주세요.';
+    }
+  }
+  copyIdentityCode.addEventListener('click',copyMemberCode);
+  copyLogin.addEventListener('click',copyMemberCode);
+
+  function memberPng(card){
+    const canvas=document.createElement('canvas'),lines=card.code.match(/.{1,24}/g)||['참여코드 없음'];
+    const height=280+lines.length*38+card.medals.length*42;
+    canvas.width=1200;canvas.height=height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    const premium=card.level===2;
+    const bg=ctx.createLinearGradient(0,0,600,height);
+    bg.addColorStop(0,premium?'#302049':'#153667');bg.addColorStop(1,premium?'#61388c':'#265bbb');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,600,height);
+    const gold='#ffe09a';
+    const label=(value,x,y,size,color='#fff',weight=700,font='system-ui, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif')=>{
+      ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=color;ctx.fillText(value,x,y,510);
+    };
+    label('BAEGU INDEX',40,54,16,gold);
+    label('배구지수 회원증',40,108,34);
+    label('Lv.'+card.level,478,108,30,gold);
+    ctx.fillStyle='#ffffff38';ctx.fillRect(40,137,520,1);
+    label('개인 참여코드',40,178,17,gold);
+    lines.forEach((line,i)=>label(line,40,218+i*38,28,'#fff',700,card.code?'monospace':undefined));
+    card.medals.forEach((title,i)=>{
+      const y=228+lines.length*38+i*42;
+      ctx.fillStyle=gold;ctx.beginPath();ctx.arc(54,y-7,12,0,2*Math.PI);ctx.fill();
+      label('★',46,y-1,16,'#704614');label(title,80,y,20);
+    });
+    label('참여코드는 다른 사람에게 공개하지 마세요.',40,height-34,16,'#fff',500);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')),'image/png'));
+  }
+  saveMember.addEventListener('click',async()=>{
+    const card=member(),mine=epoch;
+    if(!card||saveMember.disabled)return;
+    const valid=()=>mine===epoch&&JSON.stringify(member())===JSON.stringify(card);
+    saveMember.disabled=true;identityCopyFeedback.textContent='회원증을 준비하고 있습니다.';
+    try{
+      if(document.fonts)await deadline(document.fonts.ready,5000,'FONT');
+      if(!valid())return;
+      const blob=await deadline(memberPng(card),10000,'PNG');
+      if(!valid())return;
+      const name='배구지수-회원증.png';
+      if(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){
+        const files=[new File([blob],name,{type:'image/png'})];
+        if(navigator.share&&navigator.canShare?.({files})){
+          try{
+            await navigator.share({files});
+            if(valid())identityCopyFeedback.textContent='회원증 저장 메뉴를 닫았습니다.';
+            return;
+          }catch(error){
+            if(!valid())return;
+            if(error.name==='AbortError'){identityCopyFeedback.textContent='회원증 저장을 취소했습니다.';return;}
+          }
+        }
+      }
+      const link=document.createElement('a'),url=URL.createObjectURL(blob);
+      try{link.href=url;link.download=name;link.hidden=true;document.body.append(link);link.click();}
+      finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+      if(valid())identityCopyFeedback.textContent='회원증 PNG 다운로드를 요청했습니다.';
+    }catch{
+      if(valid())identityCopyFeedback.textContent='회원증을 저장하지 못했습니다. 다시 시도해 주세요.';
+    }finally{
+      if(mine===epoch)saveMember.disabled=!member();
     }
   });
 
@@ -216,6 +312,7 @@
   window.addEventListener('beagu:challenge-verified-level-changed',()=>{paintLoginCode();if(byId('challengeAccessPanel')?.dataset?.accountLevel==='3'&&personalCode){identityCode.textContent=personalCode.slice(0,2)+'*'.repeat(personalCode.length-2);copyIdentityCode.disabled=true;}refreshBoundIdentity();});
   window.addEventListener('beagu:referral-status-changed', event => {
     if(!accessGranted||currentSession()!==activeSession)return;
+    if(typeof event.detail?.verified==='boolean')earnedVerified=event.detail.verified&&event.detail.level===2;
     if(event.detail?.verified===true)referralVerified=event.detail.bound===true&&boundIdentity;
     else if(event.detail?.verified===false)referralVerified=false;
     invalidateImage();

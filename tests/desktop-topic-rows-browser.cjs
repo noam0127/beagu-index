@@ -164,6 +164,10 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.goto(origin+'/index.html');
+  if(!seed){
+   await page.locator('#beaguFeedStart strong').waitFor({state:'visible'});
+   return {context,page,errors,unexpected,requests};
+  }
   await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1'&&document.querySelectorAll('[data-row-topic]').length>=4);
   await cards(page,'school-size').first().waitFor({state:'visible'});
   await cards(page,'region-interest').first().waitFor({state:'visible'});
@@ -175,6 +179,31 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
 async function run(){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
+  const cold=await fixture(browser,{seed:false,tier:0});
+  try{
+   const p=cold.page,empty=async()=>{
+    await p.waitForFunction(()=>document.documentElement.dataset.feedReadiness==='empty');
+    assert.equal(await p.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+    assert.ok((await p.locator('#beaguFeedStart').innerText()).includes('관심 있는 학교와 지역을 찾아보세요.'));
+    assert.equal(await p.locator('#beaguUnifiedCards [data-feed-card]').count(),0);
+   };
+   await empty();
+   assert.deepEqual(cold.requests,[],'cold start skips directory, history and ranking requests');
+   let release;
+   const held=new Promise(resolve=>{release=resolve;});
+   await p.route('**/data/public-compare-school-directory-v1.json*',async r=>{await held;await r.fulfill({status:503});},{times:1});
+   await p.evaluate(id=>BeaguPersonalFeedHistory.recordSchool(id),rows[0][0]);
+   await p.waitForFunction(()=>document.documentElement.dataset.feedReadiness==='loading');
+   release();
+   await p.waitForFunction(()=>document.documentElement.dataset.feedReadiness==='failed');
+   await p.locator('#beaguFeedStart button').click();
+   await cards(p,'school-size').first().waitFor();
+   await p.evaluate(()=>BeaguPersonalFeedHistory.setPaused(true));await empty();
+   await p.evaluate(()=>BeaguPersonalFeedHistory.setPaused(false));
+   await cards(p,'school-size').first().waitFor();
+   await p.evaluate(()=>BeaguPersonalFeedHistory.clear());await settle(p);await empty();
+   assert.deepEqual(cold.errors,[]);assert.deepEqual(cold.unexpected,[]);
+  }finally{await cold.context.close();}
   const f=await fixture(browser),{page}=f;
   try{
    const initial=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));

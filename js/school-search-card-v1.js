@@ -234,10 +234,9 @@
   if(value===null||value===undefined||value==='')return '자료 없음';
   const raw=typeof value==='number'?value:Number(String(value).replace(/[,\s]/g,'').replace(/원$/,''));
   if(!Number.isFinite(raw)||raw<=0)return '자료 없음';
-  const rounded=Math.round(raw/1000000),eok=Math.floor(rounded/100),million=rounded%100;
-  const thousand=Math.floor(million/10),hundred=million%10;
-  const parts=[eok?eok+'억':'',thousand?thousand+'천'+(hundred?'':'만'):'',hundred?hundred+'백만':''].filter(Boolean);
-  return parts.length?parts.join(' ')+' 원':'0원';
+  // Preserve the previous 백만원 display precision. The source stays in won.
+  const millions=Math.round(raw/1e6);
+  return millions ? (millions/100)+'억' : '0.01억 미만';
  }
  function addFacts(card,school,level){
   const facts=el('div','glory-facts');
@@ -358,10 +357,10 @@
    detail.setAttribute('aria-label',String(school.school_name||'학교')+' 상세정보');
    open.setAttribute('aria-controls',detail.id);
   }
-  const experience=el('a','court-school-experience','트로피받기');
+  const experience=el('a','court-school-experience','게임기록훈장 받기');
   const game=level===0?'teacher-volleyball.html':'teacher-run.html';
   experience.href=game+'?school_id='+encodeURIComponent(String(school.school_id));
-  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 트로피받기 · '+(level===0?'선생님배구':'험난한 교직생활'));
+  experience.setAttribute('aria-label',String(school.school_name||'학교')+' 게임기록훈장 받기 · '+(level===0?'선생님배구':'험난한 교직생활'));
   const nameText=card.querySelector('.school-name-text');
   open.classList.add('school-name-text');
   nameText.replaceWith(open);

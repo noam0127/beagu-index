@@ -2,7 +2,7 @@
 (function(root,doc){
 "use strict";
 function modelFactory(){
- const names=["새싹","상장","동메달","은메달","금메달"],keys=["total","volleyFastest","volleyScore","runScore"];
+ const names=root.BeaguHonorCore.levels.map(g=>g.art),keys=root.BeaguHonorCore.categories;
  const valid=id=>typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id);
  const norm=s=>String(s??"").normalize("NFKC").toLowerCase().replace(/[\s·・]/g,"");
  const short=s=>norm(s).replace(/특별자치시|특별자치도|특별시|광역시|교육지원청|교육청/g,"");
@@ -83,13 +83,14 @@ function boot(root,doc,m){
  md.setAttribute("aria-live","polite");td.setAttribute("aria-live","polite");
  form.append(input,results);form.addEventListener("submit",e=>{e.preventDefault();results.querySelector("a")?.click();});
  (doc.getElementById("honor-search-panel")||host).append(form);
- host.append(nav,scopeBadge,heading,status,el("h3","","조사 참여 훈장"),mg,md,el("h3","","게임 트로피"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
+ host.append(nav,scopeBadge,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
  let d,s,rows=[],groups=null,trophies=null,mp=/^medal-[0-4]$/.test(params.get("kind")||"")?Number(params.get("kind").slice(-1)):0,tp=m.keys.includes(params.get("kind"))?params.get("kind"):"total",busy=false,loader,picked=[],all=false,page=0;
  const mb=[],tb=[];
  function list(panel,arr,rank){
   const ul=el("ul","hex-list");for(const r of arr){
    const li=el("li"),a=el("a","hex-school");a.href=m.href({schoolId:r.id},rank?tp:null);
    a.append(el("strong","",rank?r.rank+"위 · "+r.name:r.name),el("small","",([r.region,r.office].filter(Boolean).join(" · ")||"소속 지역 미확인")+(rank?" · "+rankAPI.format(tp,r.value):"")));
+   root.BeaguRegionHonor?.mountPreview(a,{schoolId:r.id},d.byId);
    li.append(a);ul.append(li);
   }panel.append(ul);
  }
@@ -110,14 +111,14 @@ function boot(root,doc,m){
  function trophyRender(){
   tb.forEach((b,i)=>{const k=m.keys[i];b.setAttribute("aria-pressed",String(k===tp));b.querySelector("strong").textContent=trophies?fmt(trophies[k].rows.length):"미확인";});
   td.replaceChildren(el("h4","",core.labels[tp]));
-  if(!trophies){td.append(el("p","honor-status","공식 게임 트로피 자료 미확인"),button("다시 확인",refresh));return;}
+  if(!trophies){td.append(el("p","honor-status","공식 게임기록훈장 자료 미확인"),button("다시 확인",refresh));return;}
   const g=trophies[tp];if(g.unmatched)td.append(el("p","honor-status","일부 전국 순위 학교의 소속 미확인 ("+fmt(g.unmatched)+"). 지역 집계에서 제외했습니다."));
-  if(g.rows.length)list(td,g.rows,true);else td.append(el("p","honor-status",g.unmatched?"소속이 확인된 획득 학교 없음":"해당 범위의 트로피 획득 학교 없음 (0개교)."));
+  if(g.rows.length)list(td,g.rows,true);else td.append(el("p","honor-status",g.unmatched?"소속이 확인된 획득 학교 없음":"해당 범위의 게임기록훈장 획득 학교 없음 (0개교)."));
  }
  function card(grid,icon,label,sub,fn){
   const b=button("",fn);b.classList.add("hex-card");const art=el("span","hex-icon");art.setAttribute("aria-hidden","true");if(typeof icon==="string")art.textContent=icon;else if(icon)art.append(icon);b.append(art,el("span","",label),el("strong","","확인 중"),el("small","",sub));grid.append(b);return b;
  }
- m.names.forEach((n,i)=>mb.push(card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;all=false;page=0;picked=m.sample(groups?.[i]||[]);medalRender();})));
+ core.ordered(core.levels).forEach(({grade:i,art:n})=>{mb[i]=card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;all=false;page=0;picked=m.sample(groups?.[i]||[]);medalRender();});});
  const trophyArt=root.BeaguGameMedals?.guideItems?.()||[];
  m.keys.forEach((k,i)=>tb.push(card(tg,trophyArt.find(g=>g.key===k)?.icon||ti[i],core.labels[k],"전국 TOP10",()=>{tp=k;trophyRender();})));
  function renderSearch(){

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.23",
-  "name": "한눈에 보는 코트",
-  "summary": "한눈에 보는 코트 · 데스크톱 공통 메뉴 9개와 접기·펼치기 · 학교·지역 2023~2026 역대 평균과 조사 상태 구분 · 검색 추천 훈장과 첫 참여 4개교 특별훈장 · 기존 명예의 전당 진열장·인증샷 통합 · 모바일 학교 상세 하단 3개 메뉴",
-  "branch": "release/cards-menu-v20023-20261215",
+  "version": "v2.00.24",
+  "name": "새로운 시즌을 준비하는 코트",
+  "summary": "새로운 시즌을 준비하는 코트 · 데스크톱 학교·지역 상세 우측 연관 카드 · 탐색 기록이 없을 때 검색 안내 · 공시가격 억 단위 통일 · 회원증 상시 표시와 기기 내 PNG 저장 · 개인 참여코드 복사 · 2027년 전환 안내 · 학교 MBTI 열람 잠금 안내 · 교직문화 리포트 목록과 원문 링크 · 첫 화면부터 라이트 테마 유지 · 훈장 분류·순서 통일과 보유 기록 기반 피드·연관학교 추천",
+  "branch": "release/new-season-v20024-20261215",
   "baseline": {
-    "version": "v2.00.22",
-    "sha": "3d2ba28366d4551818adccfbae39178d7a6efd69"
+    "version": "v2.00.23",
+    "sha": "f6747de70c3e75603b1d5855203790cf2b84cbd6"
   },
-  "scope_type": "desktop-navigation-school-region-cards-honors-mobile",
+  "scope_type": "detail-recommendations-home-feed-housing-member-card-mbti-culture-light-honors",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

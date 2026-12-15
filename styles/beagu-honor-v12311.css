@@ -108,20 +108,6 @@ body.beagu-page-honor>.honor-page{width:min(100%,860px);max-width:860px;margin:0
  .beagu-page-honor .honor-catalog-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:340px){.beagu-page-honor .honor-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-color-scheme:dark){
- body.beagu-page-honor{background:#101827;color:#edf4ff}
- body.beagu-page-honor>.honor-page{color:#edf4ff}
- .beagu-page-honor .honor-panel,.beagu-page-honor .honor-catalog-item{background:#172334;border-color:#46586d;color:#edf4ff}
- .beagu-page-honor .honor-status,.beagu-page-honor .honor-rank-breakdown,.beagu-page-honor .honor-rank-number,.beagu-page-honor .honor-page footer{color:#bccbde}
- .beagu-page-honor .honor-rank .honor-rank-name{color:#b9d1ff}
- .beagu-page-honor .honor-school-stats .honor-stat,.beagu-page-honor .honor-year-grid .honor-year,.beagu-page-honor .honor-guide-group summary{background:#24354a;border-color:#52647d;color:#edf4ff}
- .beagu-page-honor .honor-school-stats .honor-stat-total{background:#493b22;border-color:#b2995e;color:#ffe1a0}
- .beagu-page-honor .honor-year-grid .honor-year-present{background:#243c5d;border-color:#7d9bc4;color:#d2e4ff}
- .beagu-page-honor .honor-rank-leading .honor-rank-number{color:#edcd84}
- .beagu-page-honor .honor-guide-group,.beagu-page-honor .honor-rank,.beagu-page-honor .honor-record-line{border-color:#46586d}
- .beagu-page-honor .honor-guide-group summary::after{color:#d4e0ef}
-}
-
 /* HP-20261205-HONOR: selected-school awards only; shared cards untouched. */
 .beagu-page-honor .honor-school-heading{text-align:center}
 .beagu-page-honor .honor-selected-awards,.beagu-page-honor .honor-selected-trophies{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:14px;min-width:0;max-width:100%}
@@ -226,3 +212,19 @@ a.honor-sprout:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .beagu-page-honor .honor-sprout-game-cta:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .beagu-page-honor .honor-school-panel:has(.honor-sprout-game-cta) .honor-empty-trophy-cta{display:none}
 @media(prefers-reduced-motion:reduce){a.honor-sprout:hover{transform:none}}
+
+/* The name and the three ordered, earned groups share a baseline. */
+body :is(.school-name,.beagu-report-name-row,.beagu-feed-title-row) > [data-honor-family]:not([hidden]){
+ align-self:center;vertical-align:middle;align-items:center;gap:4px;margin-block:0
+}
+body :is(.school-name,.beagu-report-name-row)>.beagu-honor-trophy-slot{max-width:100%;min-width:0}
+body :is(.school-name,.beagu-report-name-row)>.beagu-honor-trophy-slot .beagu-game-medals{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:100%}
+body :is(.school-name,.beagu-report-name-row) [data-honor-family] :is(.beagu-honor-medal,.beagu-game-medal){
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-height:32px;margin:0
+}
+body :is(.school-name,.beagu-report-name-row) [data-honor-family] :is(.beagu-honor-medal,.beagu-game-medal)>svg{
+ height:26px;max-width:28px;display:block
+}
+body :is(.school-name,.beagu-report-name-row)>[data-honor-family][hidden],
+body .school-name .beagu-feed-trophies:not(:has(.beagu-game-medal)){display:none!important}
+body .school-name:has(>.beagu-honor-trophy-slot),body .beagu-report-name-row:has(>.beagu-honor-trophy-slot){flex-wrap:wrap!important;align-items:center!important}

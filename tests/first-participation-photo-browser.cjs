@@ -124,8 +124,9 @@ async function photoBrowser(browser) {
         'only the selected recipient receives its correct icon');
       assert.equal(result.crown, honor?.kind === 'first-ever', 'red crown artwork survives PNG export');
       assert.equal(result.star, honor?.kind === 'first-year', 'blue star artwork survives PNG export');
-      assert.ok(texts.includes(honor && honor.year !== 2026 ? '금메달' : '은메달'), 'normal participation medal retained');
-      const distinctionNames = texts.filter(text => ['역대 최초', '연도별 최초'].includes(text));
+      assert.ok(texts.join(' ').includes(honor && honor.year !== 2026 ? '금메달' : '은메달'), 'normal participation medal retained');
+      const distinctionNames = ['역대 최초','연도별 최초'].filter(label=>texts.join(' ').includes(label));
+      if(honor)assert.equal(glyphs[0].award,honor.kind,'first-participation glyph leads the PNG');
       assert.deepEqual(distinctionNames, honor ? [honor.kind === 'first-ever' ? '역대 최초' : '연도별 최초'] : []);
       assert.equal(glyphs.filter(item => item.height === 39).length, honor ? honor.trophies : 4, 'all trophies retained');
       assert.ok(!texts.some(text => [ordinaryName, ...expected.map(s => s.name)].some(name => text.includes(name))));
@@ -173,7 +174,10 @@ async function photoBrowser(browser) {
       const selected = await selectSchool(honor.id, honor.name, honor.trophies, honor.ranks);
       const distinction = selected.locator('.honor-selected-awards .honor-first-award');
       assert.equal(await distinction.count(), 1);
-      assert.equal((await distinction.innerText()).trim(), honor.kind === 'first-ever' ? '역대 최초' : '연도별 최초',
+      assert.ok(await distinction.evaluate(e=>e.parentNode.firstElementChild===e),'first honor in cabinet');
+      const ranks=await selected.locator('.beagu-game-medal').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.honorRank)));
+      assert.deepEqual(ranks,[...ranks].sort((a,b)=>a-b));
+      assert.equal((await distinction.innerText()).trim(), '첫참여훈장 · '+(honor.kind === 'first-ever' ? '역대 최초' : '연도별 최초'),
         'only a brief cabinet nameplate, no visible description');
       assert.match(await distinction.getAttribute('title'), /가장 먼저/, 'hover explanation retained');
       assert.equal(await distinction.locator('svg').getAttribute('data-first-kind'), honor.kind);

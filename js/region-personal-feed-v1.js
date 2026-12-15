@@ -245,7 +245,11 @@ header.hidden=tail.hidden=aggregate.hidden=true;
 // The current desktop search places filters/results inside a grid workspace.
 // Put full-width browsing and detail surfaces outside that grid, preserving legacy filters.
 if(!home){const workspace=panel.closest('.beagu-region-desktop-workspace');
-if(workspace&&workspace.contains(pager)){workspace.before(host,header);workspace.after(aggregate,tail);}
+if(workspace&&workspace.contains(pager)){
+ const layout=node('div','region-detail-layout');
+ workspace.before(host,layout);
+ layout.append(header,workspace,aggregate,tail);
+}
 else{panel.before(host,header);pager.after(aggregate,tail);}}
 const PAGE=12,positionKey='beagu-region-feed-position-v2:'+root.location.pathname,seen=new Set();
 let commonPromise,historyPromise,seq=0,controller=null,busy=false,level=0,activeToken='',observedToken='',input=null,data=null,rows=[],view=[],cursor=0,scope='office',io=null,frame=null,lastBadge=null,queued=false,restore=null,selected=null,legacyMode=false,schoolPage=0,knownRoute=null,detailTab='schools',candidates=[],candidateIndex=-1;
@@ -649,7 +653,7 @@ async function renderNationalSchools(r){
   const a=node('a','region-detail-school',school.name);a.href='school-report.html?school_id='+encodeURIComponent(school.id);
   const entry=node('div','');entry.dataset.schoolId=school.id;entry.append(a,node('small','',school.region+(school.office?' · '+school.office:'')));
   if(def[0]==='address')entry.append(node('small','',value??'주소 미확인'));
-  else if(def[4]!==null)entry.append(node('strong','region-aggregate-rank-value',value===null?'자료 없음':def[0]==='promotion_designation'?'가산점 확인':fmt(value,def[4])+def[3]));
+  else if(def[4]!==null)entry.append(node('strong','region-aggregate-rank-value',value===null?'자료 없음':def[0]==='promotion_designation'?'가산점 확인':def[0]==='housing_price_won'?root.BeaguSchoolSearchCard.formatHousingPrice(value):fmt(value,def[4])+def[3]));
   items.append(entry);
  }
  const nav=node('nav','region-detail-page');nav.setAttribute('aria-label','대한민국 소속학교 페이지');

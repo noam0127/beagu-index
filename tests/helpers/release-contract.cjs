@@ -78,6 +78,11 @@ function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.spli
 function reverseClearCourtAssets(h,context,v){
  if(!hasFeature('clearCourtPresentation',v))return h;
  const game=context==='game';
+ if(game&&h.includes('js/beagu-honor-ui-v12311.js?v=20261215-season-r1"'))h=reverseExact(h,[
+  ['js/beagu-honor-ui-v12311.js','20261215-uniform-r1'],['styles/beagu-honor-v12311.css','20261210-sprout'],
+  ['js/beagu-game-medals-v12304.js','12311'],['js/beagu-honor-core-v12310.js','12311-core-r5'],
+  ['js/beagu-game-medal-placement-v12304.js','12312-r6']
+ ].map(([asset,key])=>[asset+'?v=20261215-season-r1"',asset+'?v='+key+'"']));
  // First-participation honors: reverse only the reviewed honor UI cache revision.
  // Keep the existing exact-byte gameplay comparison and duplicate rejection.
  if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-uniform-r1"'))h=reverseExact(h,[
@@ -164,6 +169,11 @@ function stripHonorGame(h,p,v){h=stripFreeCourt(h,p,v);return hasFeature('school
 // Remove only the reviewed game-entry markup before the historical whole-file comparison.
 function priorGameLayout(html, file, version) {
  if (compare(version, 'v1.32.12') < 0 || !html.includes('data-court-layout="arcade"')) return html;
+ if(html.includes('data-beagu-theme="light"'))html=reverseExact(html,[
+  [' data-beagu-theme="light" data-beagu-theme-preference="light"',''],
+  ['<meta name="color-scheme" content="only light">',''],
+  ['styles/beagu-wordmark-v11509.css?v=20261215-season-r1"','styles/beagu-wordmark-v11509.css?v=11509"']
+ ]);
  html = require('./pocket-court-contract.cjs').restoreRecentMenuRevision(html);
  const root = path.resolve(__dirname, '../..');
  const reference = require('node:child_process').execFileSync('git', ['show', '425dff532fe09adf293f4c9695e8de4ca9ef65aa:'+file], {cwd: root, encoding: 'utf8', maxBuffer: 4*1024*1024});

@@ -1,4 +1,5 @@
 'use strict';
+require('../js/beagu-honor-core-v12310.js');
 const assert=require('node:assert/strict'),H=require('../js/beagu-region-honor-v1.js');
 let n=0;const check=(v,msg)=>{assert.ok(v,msg);n++;};
 for(const [p,t,g] of [[0,100,'sprout'],[19,100,'sprout'],[20,100,'certificate'],[39,100,'certificate'],[40,100,'bronze'],[59,100,'bronze'],[60,100,'silver'],[79,100,'silver'],[80,100,'gold'],[100,100,'gold'],[1,3,'certificate'],[799,1000,'silver']])check(H.grade(p,t)?.medal.key===g,'boundary '+p+'/'+t);

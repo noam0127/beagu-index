@@ -85,9 +85,4 @@
  html[data-home-topic-rows="1"] #beaguUnifiedCards > #beaguRecentViews{margin:0 0 28px!important;padding:12px!important}
 }
 @media(min-width:1024px){.home-topic-track{--topic-columns:4}}
-@media(min-width:769px) and (prefers-color-scheme:dark){
- html[data-home-topic-rows="1"] #beaguUnifiedCards > .home-topic-row{color:#edf4ff}
- .home-topic-description,.home-topic-status,.home-topics-end{color:#c5d5e8}
- body.beagu-page-home :is(.home-topic-arrow,.home-topics-more,.home-topic-retry){background:#172334;color:#edf4ff;border-color:#52657a}
-}
 @media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}}

@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const ctx=vm.createContext({URLSearchParams});vm.runInContext(fs.readFileSync("js/beagu-honor-explorer-v1.js","utf8"),ctx);
+const ctx=vm.createContext({URLSearchParams});vm.runInContext(fs.readFileSync("js/beagu-honor-core-v12310.js","utf8"),ctx);vm.runInContext(fs.readFileSync("js/beagu-honor-explorer-v1.js","utf8"),ctx);
 const m=ctx.BeaguHonorExplorerModel,d=m.directory({schema_version:2,count:4,rows:[["A000001","가초등학교","부산","부산광역시동래교육지원청"],["A000002","나초등학교","부산","부산광역시동래교육지원청"],["A000003","가초등학교","강원","강릉교육지원청"],["A000004","국립초등학교","부산","교육부"]]});
 assert.equal(m.scope(d,new URLSearchParams("school_id=A000001")).type,"office");
 assert.equal(m.scope(d,new URLSearchParams("school_id=A000004")).type,"province");

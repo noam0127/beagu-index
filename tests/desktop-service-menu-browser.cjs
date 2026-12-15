@@ -78,7 +78,10 @@ async function ready(page,file){
  if(file.startsWith('search.html?q='))await page.locator('#results .school-card[data-school-id="7331195"]').first().waitFor();
  if(file.startsWith('school-report'))await page.locator('#reportBasicCard').waitFor();
  if(file.endsWith('=national'))await page.locator('.region-detail-tabs').waitFor();
- if(file===paths[0])await page.locator('#beaguUnifiedCards .school-card').first().waitFor();
+ if(file===paths[0]){
+  await page.locator('#beaguFeedStart, #beaguUnifiedCards .school-card').filter({visible:true}).first().waitFor();
+  if(await page.locator('#beaguFeedStart').isVisible())assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
+ }
  await settle(page);
 }
 async function desktop(page,file,reference){
@@ -154,11 +157,38 @@ async function mobile(page,file,save){
  await sheet.waitFor({state:'hidden'});
  assert.equal(await button.getAttribute('aria-expanded'),'false');
 }
+// Sample the first styled frame, intermediate navigation and BFCache restores
+// under an OS dark preference and a stale preference from an old installation.
+function watchLight(){
+ localStorage.setItem('beagu-ui-theme-v1','dark');
+ window.themeFrames={samples:0,failures:[]};
+ function sample(){
+  const html=document.documentElement,body=document.body,header=document.querySelector('.beagu-unified-header');
+  if(!body||!header)return;
+  const frame=window.themeFrames;
+  const dark=[html,body,header].some(node=>{
+   const values=getComputedStyle(node).backgroundColor.match(/[0-9.]+/g)?.map(Number);
+   return values&&values[3]!==0&&Math.max(...values.slice(0,3))<120;
+  });
+  frame.samples++;
+  if(dark||html.dataset.beaguTheme!=='light'||!getComputedStyle(html).colorScheme.includes('light')){
+   if(frame.failures.length<3)frame.failures.push([location.pathname,frame.samples,html.dataset.beaguTheme,dark]);
+  }
+ }
+ function tick(){sample();if(document.readyState!=='complete')requestAnimationFrame(tick);}
+ requestAnimationFrame(tick);
+ for(const e of ['pageshow','popstate','resize','pagehide'])addEventListener(e,sample);
+}
+async function checkLight(page){
+ const frame=await page.evaluate(()=>window.themeFrames);
+ assert.ok(frame.samples>0);assert.deepEqual(frame.failures,[]);
+}
 async function run(browser){
- const context=await browser.newContext({viewport:{width:1440,height:960},serviceWorkers:'block',reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport:{width:1440,height:960},colorScheme:'dark',serviceWorkers:'block',reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  await context.route('**/*',intercept);
  await context.addInitScript(fixtureApi,school);
+ await context.addInitScript(watchLight);
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status());});
@@ -172,6 +202,7 @@ async function run(browser){
    await ready(page,file);
    // Allow asynchronous search/detail reads to finish before refreshing.
    if(!paths.includes(file)||file===paths[0])await page.waitForLoadState('networkidle');
+   await checkLight(page);
    await page.reload();
    await ready(page,file);
    for(const width of widths){
@@ -186,6 +217,22 @@ async function run(browser){
       const save=file===paths[0]&&width===390;
       if(save)await capture(page,'mobile');
       await mobile(page,file,save);
+     }
+     await checkLight(page);
+     if(file.startsWith('school-report')){
+      const rail=page.locator('#reportSimilarSchools');
+      await rail.locator('.school-card').first().waitFor();
+      assert.equal(await rail.count(),1);
+      assert.ok(await rail.evaluate(e=>{
+       const b=e.getBoundingClientRect(),main=document.querySelector('#mainContent').getBoundingClientRect();
+       const ids=[...e.querySelectorAll('.school-card')].map(c=>c.dataset.schoolId);
+       return new Set(ids).size===ids.length&&(innerWidth>=1024?b.left>=main.right-1:b.top>=main.bottom-1);
+      }),'single related list at '+width);
+      if(width===1440){
+       await rail.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+       await rail.locator('.discovery-sentinel').evaluate(e=>e.scrollIntoView({block:'end',behavior:'instant'}));
+       await rail.locator('.school-card').nth(12).waitFor();
+      }
      }
      assert.deepEqual(errors,[]);
     }catch(e){console.error('FAIL',file,width,errors);throw e;}
@@ -203,6 +250,18 @@ async function run(browser){
      await ready(page,next);
      await page.waitForLoadState('networkidle');
     }
+   }
+  }
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:900});
+   await page.goto(origin+'/search.html?q=인천부현');
+   for(let cycle=0;cycle<2;cycle++){
+    const card=page.locator('#results .school-card[data-school-id="7331195"] a.view-button').first();
+    await card.waitFor();await checkLight(page);
+    await Promise.all([page.waitForURL('**/school-report.html*'),card.click()]);
+    await ready(page,'school-report.html');await checkLight(page);
+    await page.reload();await ready(page,'school-report.html');await checkLight(page);
+    await page.goBack();await settle(page);await checkLight(page);
    }
   }
   assert.equal(count,pages.length*widths.length);

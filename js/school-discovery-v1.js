@@ -3,14 +3,14 @@
 function validNumber(n,min,max){return typeof n==="number"&&Number.isFinite(n)&&n>=min&&n<=max;}
 function recommendSize(id,directory,basics,limit=5){const target=basics.get(id)?.student_count;if(!validNumber(target,0,100000))return {target:null,rows:[]};const rows=[];for(const school of directory.values()){if(school.id===id)continue;const n=basics.get(school.id)?.student_count;if(validNumber(n,0,100000))rows.push({...school,value:n,difference:Math.abs(n-target)});}rows.sort((a,b)=>a.difference-b.difference||a.id.localeCompare(b.id));return {target,rows:rows.slice(0,limit)};}
 function recommendPct(id,directory,index,preferred,limit=5){const target=index.get(id)?.percentiles;const years=[2025,2024,2023];if(years.includes(preferred))years.unshift(preferred);const year=years.find(y=>validNumber(target?.[y-2023],0,100));if(!year)return {year:null,target:null,rows:[]};const v=target[year-2023],rows=[];for(const school of directory.values()){if(school.id===id)continue;const n=index.get(school.id)?.percentiles?.[year-2023];if(validNumber(n,0,100))rows.push({...school,value:n,difference:Math.abs(n-v)});}rows.sort((a,b)=>a.difference-b.difference||a.id.localeCompare(b.id));return {year,target:v,rows:rows.slice(0,limit)};}
-function directoryIndex(body){if(body?.schema_version!==2||body.source!=="public.schools"||!Array.isArray(body.rows)||body.count!==body.rows.length||body.count<6000||body.count>15000||!Number.isFinite(Date.parse(body.generated_at)))throw Error("DIRECTORY_INVALID");const map=new Map();for(const row of body.rows){if(!Array.isArray(row)||row.length!==5||!/^[A-Z0-9]{7}$/.test(row[0])||map.has(row[0])||typeof row[1]!=="string"||!row[1].trim())throw Error("DIRECTORY_INVALID");map.set(row[0],{id:row[0],name:row[1],region:typeof row[2]==="string"?row[2]:"",office:typeof row[3]==="string"?row[3]:""});}return {map,asOf:body.generated_at.slice(0,10)};}
+function directoryIndex(body){if(body?.schema_version!==2||body.source!=="public.schools"||!Array.isArray(body.rows)||body.count!==body.rows.length||body.count<6000||body.count>15000||!Number.isFinite(Date.parse(body.generated_at)))throw Error("DIRECTORY_INVALID");const map=new Map();for(const row of body.rows){if(!Array.isArray(row)||row.length!==5||!/^[A-Z0-9]{7}$/.test(row[0])||map.has(row[0])||typeof row[1]!=="string"||!row[1].trim())throw Error("DIRECTORY_INVALID");map.set(row[0],{id:row[0],name:row[1],region:typeof row[2]==="string"?row[2]:"",office:typeof row[3]==="string"?row[3]:"",schoolType:row[4]});}return {map,asOf:body.generated_at.slice(0,10)};}
 
 function minLevel(mode){return mode==='size'?0:mode==='history'?1:mode==='current'||mode==='mbti'?2:Infinity;}
 function modeAllowed(mode,level){return [0,1,2].includes(level)&&level>=minLevel(mode);}
 function historicalScore(index,id,year){const p=index.get(id)?.percentiles;if(!Array.isArray(p))return null;const entries=[2023,2024,2025].filter(y=>(year==='mean'||Number(year)===y)&&validNumber(p[y-2023],0,100));if(!entries.length)return null;return {value:entries.reduce((s,y)=>s+p[y-2023],0)/entries.length,years:entries};}
 function recommendHistorical(id,directory,index,year='mean',limit=5){const target=historicalScore(index,id,year);if(!target)return {target:null,rows:[]};const rows=[];for(const school of directory.values()){if(school.id===id)continue;const score=historicalScore(index,school.id,year);if(score)rows.push({...school,...score,difference:Math.abs(score.value-target.value)});}rows.sort((a,b)=>a.difference-b.difference||b.years.length-a.years.length||a.id.localeCompare(b.id));return {target,rows:rows.slice(0,limit)};}
 // One finite, stable stream. Keep every eligible school once, with a truthful reason.
-function recommendationRows(id,directory,basics,index,level=0,protectedRows={}){
+function recommendationRows(id,directory,basics,index,level=0,protectedRows={},honors=null){
  const seen=new Set([id]),rows=[];
  const add=(row,kind,reason)=>{if(!row||seen.has(row.id)||!directory.has(row.id))return;seen.add(row.id);rows.push({...directory.get(row.id),...row,kind,reason});};
  if(level===2){
@@ -24,7 +24,27 @@ function recommendationRows(id,directory,basics,index,level=0,protectedRows={}){
   add(history[i],'history','역대 배구지수가 비슷한 학교');
  }
  for(const row of directory.values())add(row,'explore','다른 학교도 둘러보기');
- return rows;
+ // Keep the original size, history and authorized lists in order. Mix one
+ // award match into each group of four, without touching any reported index.
+ if(!honors?.byId.has(id))return rows;
+ const anchor=directory.get(id);
+ const matches=rows.map((row,position)=>{
+  const overlap=honors.similarity(id,row.id);
+  const nearby=anchor.region&&anchor.region===row.region?0.25:0;
+  const sameType=anchor.schoolType&&anchor.schoolType===row.schoolType?0.1:0;
+  return {row,overlap,priority:overlap+nearby+sameType+1/(1+position/30)};
+ }).filter(x=>x.overlap>0).sort((a,b)=>b.priority-a.priority);
+ if(!matches.length)return rows;
+ const selected=new Set(),mixed=[];let normal=0,next=0;
+ while(mixed.length<rows.length){
+  while(normal<rows.length&&selected.has(rows[normal].id))normal++;
+  while(next<matches.length&&selected.has(matches[next].row.id))next++;
+  const award=mixed.length%4===2&&next<matches.length;
+  const row=award?matches[next++].row:rows[normal++];
+  selected.add(row.id);
+  mixed.push(award?{...row,kind:'honor',reason:'훈장과 참여 이력이 비슷한 학교'}:row);
+ }
+ return mixed;
 }
 const API=Object.freeze({recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical,recommendationRows});
 if(typeof module==='object'&&module.exports){module.exports=API;return;}
@@ -165,10 +185,14 @@ async function refresh(){
  try{
   const [directory,basics]=await Promise.all([directoryAsset(),optionalBasics()]);if(!current(seq,snapshot))return;
   const index=c.index instanceof Map?c.index:new Map();
-  const protectedRows=await protectedRecommendations(snapshot,directory.map,seq,signal);
+  const [protectedRows,honors]=await Promise.all([
+   protectedRecommendations(snapshot,directory.map,seq,signal),
+   root.BeaguHonorUI?.recommendationIndex?.(directory.map,level>=1).catch(()=>null)
+  ]);
   if(!protectedRows||!current(seq,snapshot))return;
-  input={directory:directory.map,basics,index,snapshot};rows=recommendationRows(c.id,directory.map,basics,index,level,protectedRows);cursor=0;
+  input={directory:directory.map,basics,index,snapshot};rows=recommendationRows(c.id,directory.map,basics,index,level,protectedRows,honors);cursor=0;
   description.textContent=level===0?'학교 규모가 가까운 곳부터 이어서 둘러보세요.':'규모와 배구지수가 가까운 학교를 함께 둘러보세요.';
+  if(honors?.byId.has(c.id)&&rows.some(r=>r.kind==='honor'))description.textContent+=' 훈장 구성과 참여 이력도 함께 살펴봅니다.';
   more.textContent='더 많은 학교 보기';more.hidden=!rows.length;status.textContent=rows.length?'':'확인 가능한 추천 학교가 없습니다.';
   void append();
  }catch{if(seq===serial&&!doc.hidden){key='';input=null;status.textContent='추천 자료를 확인하지 못했습니다. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}}finally{clearTimeout(deadline);}

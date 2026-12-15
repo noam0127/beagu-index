@@ -5954,6 +5954,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 266,
+      "version": "v2.00.24",
+      "name": "새로운 시즌을 준비하는 코트",
+      "scope": "새로운 시즌을 준비하는 코트 · 데스크톱 학교·지역 상세 우측 연관 카드 · 탐색 기록이 없을 때 검색 안내 · 공시가격 억 단위 통일 · 회원증 상시 표시와 기기 내 PNG 저장 · 개인 참여코드 복사 · 2027년 전환 안내 · 학교 MBTI 열람 잠금 안내 · 교직문화 리포트 목록과 원문 링크 · 첫 화면부터 라이트 테마 유지 · 훈장 분류·순서 통일과 보유 기록 기반 피드·연관학교 추천",
+      "scope_type": "detail-recommendations-home-feed-housing-member-card-mbti-culture-light-honors",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/new-season-v20024-20261215",
+      "baseline_sha": "f6747de70c3e75603b1d5855203790cf2b84cbd6",
+      "dependencies": [
+        "v2.00.23"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -7,14 +7,14 @@ const LABELS=['홈','최근 본 학교','비교','참여통계','명예의 전�
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261215-menu-r1"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261215-season-r1"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
  const style='styles/beagu-harmonious-court-v11500.css';
  assert.equal(html.split(style+'?').length,2,'one shared navigation stylesheet');
- assert.equal(html.split(style+'?v=20261215-menu-r1"').length,2,'one exact desktop menu style revision');
- html=html.replace(style+'?v=20261215-menu-r1"',style+'?v=13115-light"');
+ assert.equal(html.split(style+'?v=20261215-season-r1"').length,2,'one exact desktop menu style revision');
+ html=html.replace(style+'?v=20261215-season-r1"',style+'?v=13115-light"');
  const prior=html.includes('id="beaguUnifiedDiscovery"')?'20261210-compact-feed1':'13115-light';
  return html.replace(current,asset+'?v='+prior+'"');
 }

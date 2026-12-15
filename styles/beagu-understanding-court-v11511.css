@@ -65,11 +65,6 @@ body.beagu-page-lv1 .school-detail .beagu-yearly-percentiles,body.beagu-page-lv1
  body.beagu-page-report #reportSurvey .question-line{align-items:flex-start;gap:8px}
  body.beagu-page-report #reportSurvey .question-value{overflow-wrap:anywhere;white-space:normal}
 }
-@media(prefers-color-scheme:dark){
- .beagu-detail-jumps a,body.beagu-page-lv1 .school-detail .beagu-detail-ai-link{background:#25374e;color:#c8ddff;border-color:#627a9a}
-}
-
-
 /* Single overview chart: yearly detail stays text-first; Lv2 reference facts follow official basics. */
 body.beagu-page-report #reportBasicCard .report-overview-title{margin:0 0 12px;font-size:18px;line-height:1.4;font-weight:800;color:#173e70}
 body.beagu-page-report #beaguYearGraph[hidden]{display:none!important}

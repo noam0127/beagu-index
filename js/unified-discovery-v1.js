@@ -57,7 +57,7 @@ suggest.setAttribute('role','listbox');
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
 let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
 function directory(){
- if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'})
+ if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default',signal:root.AbortSignal?.timeout?.(18000)})
   .then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();})
   .then(raw=>{
    publicDirectory=root.BeaguPersonalFeedCore.directoryIndex(raw);
@@ -71,6 +71,42 @@ const refreshStatus=doc.getElementById('beaguUnifiedRefreshStatus');
 const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 const refreshers=new Map(),previousCards=new Map();
 let refreshRound=0,refreshBusy=false,mode='all',submitted='',lastState='';
+// Gate both producers before they compute rankings, hydrate cards or verify a feed session.
+const prompt=doc.createElement('section'),promptTitle=doc.createElement('strong'),promptText=doc.createElement('p'),retry=doc.createElement('button');
+prompt.id='beaguFeedStart';prompt.setAttribute('role','status');prompt.hidden=true;
+retry.type='button';retry.textContent='다시 불러오기';retry.addEventListener('click',syncHistory);
+prompt.append(promptTitle,promptText,retry);grid.before(prompt);
+let readiness='empty',historyRevision=0;
+function showStart(query){
+ prompt.hidden=query||readiness==='ready';
+ if(prompt.hidden)return;
+ retry.hidden=readiness!=='failed';
+ promptTitle.textContent=readiness==='failed'?'추천을 불러오지 못했습니다.':readiness==='loading'?'추천을 준비하고 있어요…':'검색을 시작하세요';
+ promptText.textContent=readiness==='empty'?'관심 있는 학교와 지역을 찾아보세요.':'';
+}
+function setReadiness(value){
+ readiness=value;html.dataset.feedReadiness=value;
+ if(value!=='ready'){previousCards.clear();refreshRound=0;refreshMessage('');}
+ paint();
+}
+function hasAnchor(history,schools){
+ if(history.schools.some(item=>schools.has(item.id)))return true;
+ if(!history.regions.length)return false;
+ const areas=new Set(history.regions.map(item=>item.id)),key=root.BeaguPersonalFeedCore.regionKey;
+ for(const s of schools.values())if(areas.has(key(s.region))||areas.has(key(s.region,s.office)))return true;
+ return false;
+}
+async function syncHistory(){
+ const revision=++historyRevision,history=h?.read();
+ syncSettings();
+ if(!history||history.paused||!history.schools.length&&!history.regions.length){setReadiness('empty');return;}
+ if(!publicDirectory){
+  setReadiness('loading');
+  try{await directory();}catch{if(revision===historyRevision)setReadiness('failed');return;}
+  if(revision!==historyRevision)return;
+ }
+ setReadiness(hasAnchor(history,publicDirectory)?'ready':'empty');
+}
 const refreshSources=()=>mode==='all'?['school','region']:[mode];
 const recommendationSeed=seed=>refreshRound?seed+'|refresh:'+refreshRound:seed;
 const orderRecommendations=(source,rows)=>preferUnseen(rows,previousCards.get(source));
@@ -89,31 +125,35 @@ function refreshMessage(message,error=false){
  refreshStatus.textContent=message;refreshStatus.classList.toggle('has-error',error);
 }
 async function refreshRecommendations(){
- if(refreshBusy||submitted||input.value.trim()||doc.hidden)return;
+ if(refreshBusy||submitted||input.value.trim()||doc.hidden||readiness!=='ready')return;
  const sources=refreshSources();if(sources.some(source=>!refreshers.has(source)))return;
  // Snapshot both sources before either producer clears its own cards.
  for(const source of sources){const ids=refreshers.get(source).snapshot();if(ids.length)previousCards.set(source,new Set(ids));}
  refreshRound++;refreshBusy=true;syncRefresh();refreshMessage('새로운 추천을 준비하고 있어요.');
- const startedMode=mode;let deadline;
+ const startedMode=mode,revision=historyRevision;let deadline;
  try{
   const result=await Promise.race([
    Promise.allSettled(sources.map(source=>Promise.resolve().then(()=>refreshers.get(source).refresh()))),
    new Promise(resolve=>{deadline=root.setTimeout(()=>resolve(null),21000);})
   ]);
-  if(mode===startedMode&&!submitted&&!input.value.trim()&&!doc.hidden){
+  if(revision===historyRevision&&mode===startedMode&&!submitted&&!input.value.trim()&&!doc.hidden){
    const complete=result?.every(r=>r.status==='fulfilled'&&r.value===true);
    refreshMessage(complete?'추천을 새로 바꿨어요.':'일부 추천을 불러오지 못했어요. 선택한 메뉴를 다시 눌러 주세요.',!complete);
   }else refreshMessage('');
  }finally{root.clearTimeout(deadline);refreshBusy=false;syncRefresh();}
 }
 root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory,publicSchoolDirectory:()=>directory().then(()=>publicSnapshot),recommendationSeed,orderRecommendations,
+ noSchoolMatches(){if(!submitted&&mode!=='region')setReadiness('empty');},
  registerRefresh(source,provider){if(!['school','region'].includes(source)||typeof provider?.snapshot!=='function'||typeof provider?.refresh!=='function')return;refreshers.set(source,provider);syncRefresh();}
 });
 html.dataset.unifiedReady='1';
 // The three feed choices are the only home navigation layer.
 subfilters.hidden=true;
 function paint(){
- const p=policy(mode,submitted),key=JSON.stringify([mode,p]);
+ const p=policy(mode,submitted);
+ if(!p.query&&readiness!=='ready'){p.schoolFeed=false;p.region=false;}
+ const key=JSON.stringify([mode,p,readiness]);
+ showStart(p.query);
  html.dataset.unifiedMode=mode;html.dataset.unifiedQuery=p.query?'1':'0';html.dataset.unifiedSchoolFeed=p.schoolFeed?'1':'0';html.dataset.unifiedRegion=p.region?'1':'0';html.dataset.unifiedSchoolSearch=p.schoolSearch?'1':'0';
  heading.textContent=p.query?'검색 결과':'다른 학교 살펴보기';
  syncRefresh();if(p.query||input.value.trim())refreshMessage('');
@@ -165,7 +205,10 @@ const h=root.BeaguPersonalFeedHistory,pause=settings.querySelector('[data-unifie
 function syncSettings(){if(h&&pause)pause.textContent=h.read().paused?'개인화 시작':'개인화 중지';}
 pause?.addEventListener('click',()=>{if(h)h.setPaused(!h.read().paused);});
 clear?.addEventListener('click',()=>{if(h&&root.confirm('이 브라우저의 학교·지역 추천 기록을 삭제할까요?'))h.clear();});
-root.addEventListener('beagu:personal-feed-history',syncSettings);syncSettings();
+root.addEventListener('beagu:personal-feed-history',syncHistory);
+root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||h?.ownsKey(e.key))void syncHistory();});
+root.addEventListener('pageshow',e=>{if(e.persisted)void syncHistory();});
+doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)void syncHistory();});
 // Source modules have captured their controls before DOMContentLoaded.
 // The card grid is already shared; relocate only non-data controls for DOM reading order.
 doc.addEventListener('DOMContentLoaded',()=>{
@@ -173,7 +216,7 @@ doc.addEventListener('DOMContentLoaded',()=>{
  const frame=doc.getElementById('homeSchoolProtected');if(frame)protectedSlot.append(frame);
  const count=doc.getElementById('homeSchoolResultCount');if(count)protectedSlot.prepend(count);
 });
-paint();void directory().catch(()=>{});
+void syncHistory();
 // Only coordinate the first mixed paint. Never delay searches, filters, later
 // pages or a slow/failed producer beyond the brief initial layout window.
 if(root.MutationObserver){

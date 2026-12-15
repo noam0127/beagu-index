@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ko" data-court-layout="browse">
-<head>
+<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="browse">
+<head><meta name="color-scheme" content="only light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f8fa">
@@ -191,14 +191,14 @@
 <script defer src="js/beagu-release-info-v1.js?v=11405"></script>
 <link rel="stylesheet" href="styles/beagu-communication-v1.css?v=160b">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
-<link rel="stylesheet" href="styles/challenge-together-v1.css?v=11123-ui1">
+<link rel="stylesheet" href="styles/challenge-together-v1.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=11208">
-<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=11405">
-<link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=11406">
-<script defer src="js/beagu-communication-court-v11406.js?v=20261215-menu-r1"></script>
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
+<link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
+<script defer src="js/beagu-communication-court-v11406.js?v=20261215-season-r1"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261214-recent-ui1"></script>
-<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261215-menu-r1">
-<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=11509">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261215-season-r1">
+<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/challenge-clean-court-v12303.css?v=12303">
 <style>
 /* v1.25.09: certificate only; never override authorization or hidden state. */
@@ -248,7 +248,7 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261210-dev0644-v13440">
 <link rel="stylesheet" href="styles/beagu-challenge-shot-v1.css?v=20261210-dev0663">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
-<link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261211-dev0728-r1">
+<link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -353,14 +353,16 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
     <ul id="togetherBenefitsList"><li>확장 학교 상세자료 열람</li><li>최신 조사자료 열람</li><li>행정동 공동주택 평균 공시가격 열람</li><li>좋아요 누르기</li></ul>
     <a class="together-level-guide" href="levels.html">레벨별 안내 →</a>
   </section>
-  <details id="togetherIdentityDetails" class="challenge-account-details" data-html2canvas-ignore="true">
-    <summary><span>나의 인증정보 관리</span><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></summary>
+  <section id="togetherIdentityDetails" class="challenge-account-details" data-html2canvas-ignore="true" data-referral-secret aria-labelledby="beaguMemberCardTitle">
+    <header class="beagu-member-card-heading"><h2 id="beaguMemberCardTitle">회원증</h2><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></header>
     
   <section id="challengeLoginCodePanel" class="challenge-identity challenge-code-card is-lv2" hidden data-html2canvas-ignore="true" data-referral-secret aria-labelledby="challengeLoginCodeTitle">
     <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
     <div class="challenge-vip-crown"><div class="challenge-vip-emblem" aria-hidden="true">🏅</div><div class="challenge-vip-wordmark"><span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span><strong>VIP LEVEL 2</strong></div><span class="challenge-vip-star" aria-hidden="true">✦</span></div>
     <div class="challenge-identity-head"><h2 id="challengeLoginCodeTitle">나의 Lv.2 참여코드</h2><span class="challenge-identity-tag">✓ Lv.2 인증 완료</span></div>
-    <div class="challenge-identity-row"><strong class="challenge-identity-value" id="challengeLoginCode" aria-live="polite"></strong></div>
+    <div class="challenge-identity-row"><strong class="challenge-identity-value" id="challengeLoginCode" aria-live="polite"></strong>
+      <button type="button" class="challenge-identity-copy" id="copyChallengeLoginCode" disabled>참여코드 복사하기</button>
+    </div>
     <p id="challengeLoginCodeUnavailable" class="challenge-identity-feedback" hidden>이전에 입력한 코드는 확인할 수 없습니다. 필요할 때 로그아웃 후 참여코드로 인증하면 표시됩니다.</p>
   </section>
   <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
@@ -379,13 +381,21 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
     </div>
     <div class="challenge-identity-row">
       <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
-      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>번호 복사</button>
+      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>참여코드 복사하기</button>
     </div>
-    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
     <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
   </section>
 
-  </details>
+    <div id="memberHonors" class="member-honors" aria-label="나의 훈장" hidden></div>
+    <button type="button" class="action" id="saveMemberCard" disabled>회원증 저장하기</button>
+    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
+    <div class="member-transition">
+      <strong>2027년, 배구지수가 새롭게 시작됩니다.</strong>
+      <p>2027년부터 배구지수는 초대 기반 폐쇄형 사이트로 전환될 예정입니다. 기존 회원의 이용 자격을 이어갈 수 있도록 회원증 또는 참여코드를 저장해 주세요.</p>
+      <p><strong>참여코드는 다른 사람에게 공개하지 마세요.</strong></p>
+      <p id="memberCodeNotice">회원증 및 참여코드 발급·전환 절차는 추후 안내됩니다.</p>
+    </div>
+  </section>
   </div>
 
 <a class="light-touch-opinion light-touch-youtube" href="https://www.youtube.com/@CaribeManatee" target="_blank" rel="noopener noreferrer" aria-label="카리브해매너티 YouTube 채널 (새 탭)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></a>
@@ -402,8 +412,8 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
-<script src="js/challenge.js?v=12603-r7"></script>
-<script src="js/challenge-referral-v1.js?v=12603-r4"></script>
+<script src="js/challenge.js?v=20261215-season-r1"></script>
+<script src="js/challenge-referral-v1.js?v=20261215-season-r1"></script>
 <script src="js/challenge-access-v1.js?v=auth20261208recovery"></script>
 </body>
 </html>

@@ -67,3 +67,20 @@ body.beagu-page-challenge #certificate[data-level="3"] .certificate-level-banner
 body.beagu-page-challenge[data-challenge-tier="3"] :is(.together-benefits,.challenge-account-details,.together-login-code,#level3-account){background:var(--lv3-bg);color:var(--lv3-ink)}
 body.beagu-page-challenge[data-challenge-tier="3"] :is(.together-benefits h2,#challengeReferralCount,.together-auth-level){color:var(--lv3-ink)!important}
 body.beagu-page-challenge[data-challenge-tier="3"] .together-benefits .together-level-guide{background:#78500a;border-color:#bb8b28;color:#fff}
+
+/* The member card is private. It stays outside the public certificate. */
+#togetherIdentityDetails .beagu-member-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#beaguMemberCardTitle{font-size:18px;margin:0}
+#togetherIdentityDetails .challenge-identity-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center}
+#togetherIdentityDetails .challenge-identity-value{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;user-select:text}
+#togetherIdentityDetails #challengeIdentityPanel:not(.is-lv2) .challenge-identity-row,
+#togetherIdentityDetails [hidden],#identityCopyFeedback:empty{display:none!important}
+#togetherIdentityDetails .challenge-identity-copy,#saveMemberCard{min-height:44px;white-space:normal;width:100%;box-sizing:border-box}
+#saveMemberCard{display:block;margin:14px 0 0;border:none;border-radius:12px;background:#294bd1;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#togetherIdentityDetails button:disabled{opacity:.6;cursor:default}
+#togetherIdentityDetails button:focus-visible{outline:3px solid #629afa;outline-offset:2px}
+#identityCopyFeedback{margin:8px 0 0;line-height:1.55;color:inherit}
+.member-honors{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.member-honors span{font-size:13px;font-weight:700;border:1px solid #dfbf6d;border-radius:20px;padding:4px 10px}
+.member-transition{margin-top:16px;padding-top:14px;border-top:1px solid #cbd5e1;font-size:14px;line-height:1.65;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.member-transition p{margin:6px 0 0}

@@ -63,7 +63,7 @@
   const pinned=source==='press'||active?.entry===entry&&active.pinned;
   if(active?.entry!==entry)hide();
   entry.suppressed=false;active={entry,pinned};
-  tipTitle.textContent=entry.record.title;tipSchool.textContent=entry.record.name+' · '+entry.record.year+'년';tipDescription.textContent=entry.record.description;
+  tipTitle.textContent=entry.record.title;tipSchool.textContent='첫참여훈장 · '+entry.record.name+' · '+entry.record.year+'년';tipDescription.textContent=entry.record.description;
   tooltip.dataset.schoolId=entry.record.schoolId;tooltip.hidden=false;
   if(!entry.inline){entry.badge.setAttribute('aria-expanded','true');describe(entry.badge,tooltip.id,true);describe(entry.host,tooltip.id,true);}
   position(entry,point);
@@ -167,9 +167,10 @@
   // A caller may replace a heading or clone a card before decorating it again.
   clearOrphanBadges(host,heading);
   const badge=el('button','beagu-first-participation-badge');badge.type='button';
-  badge.setAttribute('aria-label',record.label+' · '+record.year+'년 첫 참여 훈장 안내');badge.setAttribute('aria-expanded','false');badge.setAttribute('aria-controls',tooltip.id);
+  badge.setAttribute('aria-label',record.label+' · '+record.year+'년 첫참여훈장 안내');badge.setAttribute('aria-expanded','false');badge.setAttribute('aria-controls',tooltip.id);
   badge.append(icon(record.kind));
   const name=heading.querySelector(detail?'#schoolName':'.school-name-text');if(afterHeading)heading.after(badge);else if(name)name.after(badge);else heading.append(badge);
+  root.BeaguHonorUI?.alignHeading?.(heading);
   mark(host,record);
   const sheen=el('span','beagu-first-participation-sheen');sheen.setAttribute('aria-hidden','true');sheen.append(el('span','beagu-first-participation-glint'));host.append(sheen);
   const entry={host,badge,sheen,record,detail:!!detail,hovered:false,suppressed:false,observed:false,listeners:[]};entries.set(host,entry);watch(entry);

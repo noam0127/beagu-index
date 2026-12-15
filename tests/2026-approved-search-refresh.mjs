@@ -397,10 +397,10 @@ for(const protectedMode of [false,true])for(const failed of ['history','manual']
 }
 // Real public hall: a confirmed 2026 absence promotes the next distinct participation medal.
 for(const goal of [
- {count:0,cls:'certificate',label:'📜 상장 받으러 가기'},
- {count:1,cls:'bronze',label:'🥉 우리학교 동메달 만들기'},
- {count:2,cls:'silver',label:'🥈 우리학교 은메달 만들기'},
- {count:3,cls:'gold',label:'🥇 우리학교 금메달 만들기'}
+ {count:0,cls:'certificate',label:'📜 역대참여율훈장 · 상장 받으러 가기'},
+ {count:1,cls:'bronze',label:'🥉 역대참여율훈장 · 동메달 받으러 가기'},
+ {count:2,cls:'silver',label:'🥈 역대참여율훈장 · 은메달 받으러 가기'},
+ {count:3,cls:'gold',label:'🥇 역대참여율훈장 · 금메달 받으러 가기'}
 ]){
  const years={2023:goal.count>=1?['A000001']:[],2024:goal.count>=2?['A000001']:[],2025:goal.count>=3?['A000001']:[]};
  const manual={...publicManualFixture,schoolIds:['B000002']};
@@ -470,7 +470,7 @@ for(const historicalCount of [0,1,2,3]){
 }
 for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','region-honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
  const source=read(page);
- const key='20261215-uniform-r1';
+ const key='20261215-season-r1';
  assert.equal(source.split('js/beagu-honor-ui-v12311.js?v='+key+'"').length,2,page+' has exactly one recovered UI asset');
  releaseContract.normalizeScriptCacheKey(source,'js/beagu-honor-ui-v12311.js',key);
 }

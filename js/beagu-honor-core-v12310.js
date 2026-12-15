@@ -45,5 +45,79 @@
  function href(id,kind="participation"){
   return "honor-hall.html?"+(idOK(id)?"school_id="+id+"&":"")+"kind="+(categories.includes(kind)?kind:"participation");
  }
- return Object.freeze({categories,labels,idOK,gameIndex,participation,schoolResult,ranking,href,weight});
+ // Public school honors. The persisted keys and the official points above stay unchanged.
+ const families=Object.freeze({
+  first:Object.freeze({label:'첫참여훈장',order:0}),
+  participation:Object.freeze({label:'역대참여율훈장',order:1}),
+  game:Object.freeze({label:'게임기록훈장',order:2})
+ });
+ const levels=Object.freeze([
+  ['sprout','새싹','🌱'],['certificate','상장','📜'],['bronze','동메달','🥉'],
+  ['silver','은메달','🥈'],['gold','금메달','🥇']
+ ].map(([key,art,icon],grade)=>Object.freeze({key,art,icon,grade,
+  label:grade?families.participation.label+' · '+art:'새싹'})));
+ const firstGrades=Object.freeze({'first-ever':2,'first-year':1});
+ function compareHonors(a,b){
+  const family=x=>x.family||(categories.includes(x.key)?'game':firstGrades[x.kind]?'first':'participation');
+  const grade=x=>family(x)==='game'?11-(x.rank||11):family(x)==='first'?firstGrades[x.kind]||0:x.grade||x.count||0;
+  return families[family(a)].order-families[family(b)].order||grade(b)-grade(a)||categories.indexOf(a.key)-categories.indexOf(b.key);
+ }
+ const ordered=rows=>Array.from(rows).sort(compareHonors);
+ const gameTitle=g=>families.game.label+' · '+(labels[g.key]||g.label)+' '+g.rank+'위';
+
+ // Only verified public projections enter this index. Missing data is never a grade.
+ function honorIndex(directory,participated,firsts,snapshot){
+  const byId=new Map(),freq=new Map(),games=gameIndex(snapshot);
+  const firstById=new Map(firsts.map(f=>[f.schoolId,f]));
+  for(const id of directory.keys()){
+   const first=firstById.get(id),p=participated(id),awards=games?.get(id)||[];
+   const years=p?.complete&&p.count>0&&levels[p.count]?p.years:[];
+   if(!first&&!years.length&&!awards.length)continue;
+   const keys=[];
+   if(first)keys.push('first','first:'+first.kind);
+   if(years.length)keys.push('participation','grade:'+years.length,...years.map(y=>'year:'+y));
+   if(awards.length){
+    keys.push('game');
+    for(const g of awards)keys.push('game:'+g.key,'rank:'+g.rank);
+   }
+   const traits=new Set(keys);
+   for(const key of traits)freq.set(key,(freq.get(key)||0)+1);
+   byId.set(id,{traits,first,years,games:awards,groups:Number(!!first)+Number(!!years.length)+Number(!!awards.length)});
+  }
+  const weights=new Map();
+  for(const [key,n] of freq)weights.set(key,1+Math.log(directory.size/n));
+  function similarity(left,right){
+   const a=byId.get(left),b=byId.get(right);
+   if(!a||!b||left===right)return 0;
+   let common=0,matches=0;
+   for(const key of a.traits)if(b.traits.has(key)){common+=weights.get(key);matches++;}
+   // Weighted overlap plus a composition match. This never enters a survey score.
+   return common/10+matches/(a.traits.size+b.traits.size-matches);
+  }
+  return {byId,similarity};
+ }
+ const minimumTopic=3;
+ function honorTopics(rows,index,rotation=0){
+  if(!index)return [];
+  const definitions=[
+   ['first','배구지수의 역사를 시작한 학교들','역대 최초와 연도별 최초로 조사에 참여한 학교예요.',p=>p.first],
+   ['seasons','새로운 시즌을 연 학교들','해마다 가장 먼저 조사에 참여해 첫참여훈장을 받은 학교예요.',p=>p.first?.kind==='first-year'],
+   ['history','배구지수와 오랫동안 함께한 학교들','세 해 이상 조사에 참여한 학교예요.',p=>p.years.length>=3],
+   ['gold','네 번의 조사에 모두 참여한 학교들','금메달 형태의 역대참여율훈장을 받은 학교예요.',p=>levels[p.years.length].key==='gold'],
+   ['game','게임에서 활약한 학교들','공식 학교별 순위에서 게임기록훈장을 받은 학교예요.',p=>p.games.length>0],
+   ['variety','다양한 훈장을 보유한 학교들','두 종류 이상의 훈장을 받은 학교예요.',p=>p.groups>=2]
+  ];
+  const plans=[],used=new Set();
+  // Reserve a full opening group per topic, even after excluding viewed schools.
+  for(let i=0;i<definitions.length;++i){
+   const [key,title,description,test]=definitions[(rotation+i)%definitions.length];
+   const entries=rows.filter(r=>!used.has(r.id)&&index.byId.has(r.id)&&test(index.byId.get(r.id)));
+   if(entries.length<minimumTopic)continue;
+   plans.push({id:'honor-'+key,title,description,entries,order:45+plans.length*20});
+   entries.slice(0,4).forEach(r=>used.add(r.id));
+   if(plans.length===3)break;
+  }
+  return plans;
+ }
+ return Object.freeze({families,levels,firstGrades,compareHonors,ordered,gameTitle,honorIndex,honorTopics,minimumTopic,categories,labels,idOK,gameIndex,participation,schoolResult,ranking,href,weight});
 })();})(globalThis);
