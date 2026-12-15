@@ -9,7 +9,7 @@
   const get=name=>{try{return localStorage.getItem(name)||'';}catch{return '';}};
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
   const clear=()=>{state=null;card.hidden=true;byId('lv0MemberCode').textContent='';};
-  const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증이 해제되었거나 만료되었습니다. 저장한 참여코드로 다시 로그인해 주세요.',
+  const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증 기간이 끝났거나 해제되었습니다. 저장한 참여코드로 다시 로그인해 주세요.',
     AUTH_REQUIRED:'기존 참여코드 인증을 다시 확인해 주세요.',OWNERSHIP_CONFLICT:'서로 다른 회원의 인증 정보가 있습니다. 기존 개인 참여코드로 다시 인증해 주세요.',
     RATE_LIMITED:'현재 발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.',STORAGE_UNAVAILABLE:'회원증을 다시 확인하려면 브라우저 저장 공간을 허용해 주세요.',
     CHALLENGE_FAILED:'자동 발급 방지 확인을 완료한 뒤 다시 시도해 주세요.'}[error]||'지금은 회원증을 확인하거나 발급할 수 없습니다. 잠시 후 다시 시도해 주세요.');
