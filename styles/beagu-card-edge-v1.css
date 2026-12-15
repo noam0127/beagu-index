@@ -420,3 +420,47 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportSchoolLikes 
     flex-basis:100%!important; justify-content:space-between;
   }
 }
+
+/* Shared detail surfaces use the feed palette and keep the category stripe.
+   The height of the recommendation column must never stretch the main cards. */
+:is(.region-detail-layout,.school-detail-layout){
+ --detail-columns:minmax(0,1fr) clamp(300px,32%,390px);
+ --bc-name:18px;--bc-meta:13px;--bc-muted:#40566f;--bc-space-4:14px;
+ min-width:0;max-width:100%;align-items:start
+}
+html body.beagu-ui-page :is(.region-detail-layout,.school-detail-layout) :is(#results.results,.region-detail-header,.region-related-schools) .school-card.school-glory-card,
+html body.beagu-ui-page .region-detail-layout :is(.region-detail-school-list>div,.region-analysis-metric),
+html body.beagu-page-report #main-content.layout .search-surface,
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics.school-hero[data-card-layout]{
+ box-sizing:border-box;min-width:0;width:100%;max-width:100%;border:1px solid #d9e2ef!important;border-radius:14px!important;
+ background:#fff!important;color:#172b4d!important;box-shadow:0 2px 7px #1e3a5b06!important;padding:14px!important
+}
+html body.beagu-ui-page .region-detail-layout :is(#results.results,.region-detail-header,.region-related-schools) .school-card.school-glory-card,
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics.school-hero[data-card-layout]{
+ border-inline-start:4px solid var(--beagu-card-edge,#477ce7)!important
+}
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics #schoolName,
+html body.beagu-ui-page .region-detail-layout .school-card.school-glory-card .school-name :is(.school-name-text,.school-name-link,.region-feed-card-title,.region-feed-detail-name){
+ font-size:18px!important;font-weight:800!important;line-height:1.4!important;letter-spacing:-.03em;color:#183153!important
+}
+html body.beagu-page-report #main-content.layout .page-heading{margin:0 0 10px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body.beagu-page-report #main-content.layout .page-heading h1{color:#183153!important;font-size:28px!important;line-height:1.4!important;margin:0!important}
+html body.beagu-page-report #main-content.layout .search-surface{margin:0 0 14px!important}
+html body.beagu-page-report #reportSimilarSchools>h3,
+html body.beagu-ui-page .region-related-schools h3{
+ display:flex;align-items:center;margin:0;min-height:44px;font-size:17px;font-weight:800;line-height:1.4;color:#183153
+}
+html body.beagu-page-report #reportSimilarSchools>h3{margin:0 0 12px}
+@media(min-width:1024px){
+ html body.beagu-page-report #reportSimilarSchools>h3{min-height:60px}
+}
+html body.beagu-ui-page #reportSimilarSchools .beagu-feed-card :is(.beagu-feed-name,.beagu-feed-affiliation){
+ white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;overflow:visible
+}
+html body.beagu-ui-page .region-related-schools .region-detail-upgrade{
+ display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;line-height:1.5;color:#224f92;font-size:13px;font-weight:650
+}
+html body.beagu-ui-page .region-related-schools .region-detail-upgrade[hidden]{display:none!important}
+
+body.beagu-page-report .search-heading label[for=schoolInput]{display:inline-flex;align-items:center;gap:6px;color:#183153}
+html body.beagu-page-report .school-detail-layout .beagu-common-footer:not([hidden]){padding:0!important}

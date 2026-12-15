@@ -78,7 +78,7 @@ async function checkHomeServiceMenu(page,width){
  strictAssert.equal(await page.locator('#homeSchoolSearch').count(),1,'single home search input');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('aria-label'),'기록 보기');
- const before=await page.evaluate(()=>({x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
+ const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
  if(mobile){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
@@ -87,7 +87,11 @@ async function checkHomeServiceMenu(page,width){
   strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록보기');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);
-  await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
+  await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  strictAssert.ok(await page.evaluate(({x,mainWidth})=>{
+   const current=document.querySelector('main').getBoundingClientRect();
+   return Math.abs(current.x-x)<=1&&Math.abs(current.width-mainWidth)<=1&&document.documentElement.scrollWidth<=innerWidth+1;
+  },before),'the drawer overlays a stationary page without horizontal overflow');
   strictAssert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'drawer preserves scroll');
   await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'false');strictAssert.equal(await toggle.evaluate(e=>e===document.activeElement),true,'Escape restores menu focus');
@@ -416,9 +420,9 @@ const server=http.createServer((req,res)=>{
      assert.ok(geometry.header.height>=44&&geometry.header.height<=(unifiedLauncher&&width>768?84:66),file+' compact header '+JSON.stringify(geometry));
      assert.ok(Math.abs(geometry.brand.center-geometry.toggle.center)<=2,file+' brand/menu on one row');
      assert.ok(geometry.toggle.width>=44&&geometry.toggle.height>=44,file+' 44px menu tap target');
-     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.brand.right<=geometry.toggle.left,file+' controls within viewport');
+     assert.ok(geometry.brand.left>=0&&geometry.toggle.right<=width+1&&geometry.toggle.right<=geometry.brand.left,file+' controls within viewport');
      assert.equal(geometry.icon,'""',file+' menu icon');
-     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.brand.right<=geometry.toggle.left&&geometry.toggle.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
+     if(geometry.badge){assert.ok(Math.abs(geometry.badge.center-geometry.toggle.center)<=2&&geometry.badge.height>=44&&geometry.badge.width>=44,file+' level on one row');assert.ok(geometry.toggle.right<=geometry.brand.left&&geometry.brand.right<=geometry.badge.left,file+' no overlapping header controls');assert.ok(geometry.order,file+' menu before level in keyboard order');}
      // Actual interaction on every page with the shared navigation.
      // The header may be under the automatic challenge-entry modal: close that first.
      const overlay=page.locator('#beaguParticipationOverlay');
@@ -583,7 +587,7 @@ const server=http.createServer((req,res)=>{
     }
      if(require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.34.11.01')>=0){
       const trophy=page.locator('#reportExperienceLink');await trophy.waitFor({state:'visible'});
-      strictAssert.equal(await trophy.textContent(),'게임기록훈장 받기');
+      strictAssert.equal(await trophy.textContent(),'트로피 받기');
       strictAssert.equal(await trophy.getAttribute('href'),'teacher-volleyball.html?school_id=7003900');
       const key=await trophy.evaluate(n=>{const s=getComputedStyle(n),r=document.createRange();r.selectNodeContents(n);return {background:s.backgroundImage,bottom:s.borderBottomWidth,color:s.color,cursor:s.cursor,whiteSpace:s.whiteSpace,lines:r.getClientRects().length};});
       strictAssert.match(key.background,/linear-gradient/);strictAssert.equal(key.bottom,'3px');strictAssert.equal(key.color,'rgb(20, 88, 59)');strictAssert.equal(key.cursor,'pointer');strictAssert.equal(key.whiteSpace,'nowrap');strictAssert.equal(key.lines,1);
@@ -620,7 +624,14 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#reportParticipationCta').getAttribute('href'),'/go/survey/');
     const recommendations=page.locator('#reportSimilarSchools');
     await recommendations.locator('.school-card').first().waitFor({state:'visible'});
-    strictAssert.ok(await recommendations.evaluate(el=>el.previousElementSibling.id==='mainContent'&&el.parentElement.lastElementChild===el),'recommendations follow every detail panel');
+    strictAssert.ok(await recommendations.evaluate(el=>{
+     const column=el.previousElementSibling,notice=column.querySelector(':scope > .beagu-common-footer');
+     if(!column.matches('.school-report-column')||column.firstElementChild.id!=='mainContent'||!notice||column.lastElementChild!==notice||el.parentElement.lastElementChild!==el)return false;
+     const list=el.getBoundingClientRect(),detail=column.firstElementChild.getBoundingClientRect();
+     return getComputedStyle(el).overflowY==='visible'&&(innerWidth>=1024
+      ?list.left>=detail.right-1
+      :list.top>=notice.getBoundingClientRect().bottom-1&&Math.abs(list.width-detail.width)<2);
+    }),'recommendations follow the detail and notice in reading order, beside them on desktop and below on mobile');
     strictAssert.equal(await jumps.locator('a[href="#reportSimilarSchools"]').count(),0,'recommendations have no separate navigation tab');
     strictAssert.equal(await recommendations.locator('.discovery-tabs,.discovery-link').count(),0,'old recommendation filters and compact list are gone');
     strictAssert.ok(await recommendations.locator('.school-card').evaluateAll(cards=>cards.every(card=>card.dataset.schoolId&&card.dataset.schoolId!=='7003900')),'recommendations use school identity and exclude the selected school');

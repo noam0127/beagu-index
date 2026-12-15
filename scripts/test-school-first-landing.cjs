@@ -13,7 +13,7 @@ const origin='http://127.0.0.1:8128';
 const originText='초등학교에서는 근무 중 직장 스포츠 활동으로 배구를 즐기고, 지역별 대회도 열리는 독특한 문화가 있습니다. 이러한 초등학교 교직문화의 특징을 상징하는 이름으로 배구지수를 선택했습니다.';
 async function checkSingleMenuDrawer(page,width){
  const toggle=page.locator('#beagu-pocket-toggle'),drawer=page.locator('#beaguPocketDrawer');
- const before=await page.evaluate(()=>({x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
+ const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
  const b=await toggle.boundingBox();assert.ok(b&&b.x>=0&&b.width>=44&&b.height>=44,'accessible mobile menu');
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
@@ -23,7 +23,11 @@ async function checkSingleMenuDrawer(page,width){
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
  assert.equal(await drawer.locator('nav a svg').count(),8);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
- await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
+ await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+ assert.ok(await page.evaluate(({x,mainWidth})=>{
+  const b=document.querySelector('main').getBoundingClientRect();
+  return Math.abs(b.x-x)<=1&&Math.abs(b.width-mainWidth)<=1&&document.documentElement.scrollWidth<=innerWidth+1;
+ },before),'the drawer overlays a stationary page');
  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'drawer preserves scroll');
  await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await toggle.evaluate(e=>e===document.activeElement),true);
@@ -190,7 +194,10 @@ async function checkSingleMenuDrawer(page,width){
        const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
        assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
       }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
-      if(singleMenu)assert.equal(await page.locator('.beagu-home-report-link[href="culture-reports.html"]').count(),1);
+      if(singleMenu){
+       assert.equal(await page.locator('.beagu-home-report-link,main a[href="culture-reports.html"],#beaguRecentViews').count(),0);
+       assert.ok(await page.locator('#beaguHomeHistoryLink').isVisible());
+      }
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){
        const before=await cards.count();

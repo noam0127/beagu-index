@@ -41,17 +41,16 @@ html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUni
 html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedSettings.beagu-home-personal-settings>button,html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedSettings.beagu-home-personal-settings>a{display:flex!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box;width:100%!important;max-width:100%!important;min-height:44px!important;height:auto!important;margin:6px 0!important;padding:9px 10px!important;border:1px solid #dce4ee!important;border-radius:9px!important;background:#f6f8fc!important;color:#38516e!important;text-decoration:none!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:anywhere!important;font:550 12px/1.5 system-ui,sans-serif!important;box-shadow:none!important}
 html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedSettings.beagu-home-personal-settings :is(summary,button,a):focus-visible{outline:2px solid #2563eb!important;outline-offset:1px!important}
 @media(min-width:769px){
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home :is(#beagu-nav-toggle,#beagu-pocket-toggle){display:none!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home main#main-content.container{width:calc(100% - var(--home-sidebar-width) - 48px)!important;max-width:none!important;min-width:0!important;margin:0 24px 0 calc(var(--home-sidebar-width) + 24px)!important;padding:0 0 32px!important;gap:0!important}
+ html[data-home-navigation="1"][data-service-sidebar] body.beagu-page-home.beagu-minimal-home :is(#beagu-nav-toggle,#beagu-pocket-toggle){display:none!important}
+ html[data-home-navigation="1"][data-service-sidebar] body.beagu-page-home.beagu-minimal-home main#main-content.container{width:calc(100% - var(--home-sidebar-width) - 48px)!important;max-width:none!important;min-width:0!important;margin:0 24px 0 calc(var(--home-sidebar-width) + 24px)!important;padding:0 0 32px!important;gap:0!important}
  /* A breakpoint can flush layout before matchMedia moves the focused form.
     Hide its old container only after place() has finished that DOM move. */
- html[data-home-navigation="1"][data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home main#main-content>.beagu-landing-hero{display:none!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedSettings.beagu-home-personal-settings{display:none!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedDiscovery>#beaguUnifiedToolbar[data-home-filter-rail="mode"]{grid-template-columns:repeat(3,minmax(0,110px))!important;justify-content:start!important;padding:8px 0 12px!important;margin:0!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-header-actions #beaguHomeHistoryLink{display:none!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home>footer{box-sizing:border-box;width:calc(100% - var(--home-sidebar-width));min-width:0;margin-left:var(--home-sidebar-width)}
+ html[data-home-navigation="1"][data-service-sidebar][data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home main#main-content>.beagu-landing-hero{display:none!important}
+ html[data-home-navigation="1"][data-service-sidebar] body.beagu-page-home.beagu-minimal-home #beaguUnifiedSettings.beagu-home-personal-settings{display:none!important}
+ html[data-home-navigation="1"][data-service-sidebar] body.beagu-page-home.beagu-minimal-home #beaguUnifiedDiscovery>#beaguUnifiedToolbar[data-home-filter-rail="mode"]{grid-template-columns:repeat(3,minmax(0,110px))!important;justify-content:start!important;padding:8px 0 12px!important;margin:0!important}
+ html[data-home-navigation="1"][data-service-sidebar] body.beagu-page-home.beagu-minimal-home>footer{box-sizing:border-box;width:calc(100% - var(--home-sidebar-width));min-width:0;margin-left:var(--home-sidebar-width)}
 }
-@media(max-width:768px){
+@media(max-width:768px), (pointer:coarse) and (orientation:landscape) and (max-width:1024px) and (max-height:540px){
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home>.beagu-unified-header .beagu-unified-inner.beagu-human-nav{grid-template-columns:44px minmax(0,1fr) max-content!important;gap:3px!important;width:calc(100% - 16px)!important;min-height:58px!important;padding:5px 0!important}
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content{display:block!important;grid-column:2!important;gap:0!important}
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguLandingTitle{font-size:clamp(14px,4.6vw,21px)!important;letter-spacing:-.045em!important;text-align:start!important}
@@ -71,6 +70,5 @@ html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUni
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedToolbar[data-home-filter-rail="mode"]{position:static!important;padding:10px 0 12px!important;gap:7px!important}
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedToolbar[data-home-filter-rail="mode"]>button{padding:9px 8px!important;gap:6px!important;font-size:14px!important}
  html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedCards{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
- html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguRecentViews[data-mode="home"]{margin:2px 0 14px!important}
 }
 @media(forced-colors:active){html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beaguUnifiedToolbar button[aria-pressed="true"]{border:2px solid Highlight!important}html[data-home-navigation="1"] body.beagu-page-home.beagu-minimal-home #beagu-primary-nav a[aria-current="page"]{outline:1px solid Highlight}}

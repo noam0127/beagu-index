@@ -9,7 +9,7 @@ module.exports=async function regionDetailFeedBrowser(browser){
  const rows=offices.flatMap((office,i)=>Array.from({length:6},(_,j)=>[String(7100000+i*6+j),'확인학교 '+i+'-'+j,'강원',office,'공립']));
  const target='강원'+String.fromCharCode(31)+offices[0];
  const html=read('search-lv1.html'),markup=html.match(/<section id="beaguRegionPersonalFeed"[\s\S]*?<\/section>/)[0];
- for(const [width,automatic] of [[390,true],[1280,true],[1440,false]]){
+ for(const [width,automatic,mixed] of [[390,true],[1280,true],[1440,false],[375,true,true]]){
   const page=await browser.newPage({viewport:{width,height:844}}),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   try{
@@ -43,7 +43,57 @@ module.exports=async function regionDetailFeedBrowser(browser){
      document.getElementById('results').textContent='소속 학교 목록';
     });
    },{rows,automatic});
-   for(const script of ['js/personal-discovery-v1.js','js/region-personal-feed-v1.js'])await page.addScriptTag({content:read(script)});
+   await page.addScriptTag({content:read('js/personal-discovery-v1.js')});
+   if(mixed){
+    await page.evaluate(()=>{
+     window.SUPABASE_URL='https://region-detail-feed.invalid';
+     window.schoolBatches=[];
+     const read=window.fetch;
+     window.fetch=async(url,opts)=>{
+      if(!String(url).endsWith('/beagu-level-api'))return read(url,opts);
+      const query=JSON.parse(opts.body);
+      if(query.action!=='percentiles')throw Error('Unexpected action');
+      schoolBatches.push(query.schoolIds);
+      return Response.json({values:{}});
+     };
+     window.BeaguSchoolSearchCard={
+      percentiles(){const section=document.createElement('section');section.className='percentile-panel';return section;},
+      createCard(school,{percentile}){
+       const card=document.createElement('article'),open=document.createElement('button');card.className='school-card';
+       card.dataset.schoolId=school.school_id;open.textContent=school.school_name;card.append(open,percentile);
+       return {card,open};
+      },
+      currentResult(){return {status:'missing'};}
+     };
+    });
+    await page.addScriptTag({content:read('js/school-discovery-v1.js')});
+   }
+   await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
+   if(mixed){
+    const grid=page.locator('.region-related-schools .discovery-card-grid'),sentinel=page.locator('.region-related-schools .discovery-sentinel');
+    for(const total of [6,12,18,24,30,35]){
+     if(total>6)await sentinel.evaluate(el=>scrollTo(0,scrollY+el.getBoundingClientRect().top-innerHeight-100));
+     await page.waitForFunction(count=>{
+      const list=document.querySelector('.region-related-schools .discovery-card-grid');
+      return list?.childElementCount===count&&list.getAttribute('aria-busy')==='false';
+     },total);
+     assert.equal(await grid.locator(':scope > .region-feed-card').count(),total-Math.min(total/2,6));
+    }
+    const ids=await grid.evaluate(el=>[...el.children].map(c=>c.dataset.schoolId||c.dataset.regionId));
+    assert.equal(new Set(ids).size,35);assert.ok(!ids.includes(target));
+    assert.deepEqual(await page.evaluate(()=>schoolBatches.map(a=>a.length)),[3,3]);
+    assert.equal(await sentinel.isVisible(),false);
+    assert.equal(await page.locator('.region-related-schools .discovery-more').isVisible(),false);
+    await page.evaluate(()=>{
+     localStorage.removeItem('beagu-level-session-v1');window.fixtureTier=0;
+     window.dispatchEvent(new Event('beagu:participation-logged-out'));
+    });
+    await page.locator('.region-related-schools .region-detail-upgrade').waitFor();
+    assert.equal(await grid.locator('.region-feed-card').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS 375px combined feed: 6 schools + 29 peers, partial final batch, no duplicate reads, logout');
+    continue;
+   }
    const grid=page.locator('.region-detail-similar-grid'),cards=grid.locator('> .region-feed-card'),more=page.locator('.region-detail-similar-content .region-feed-more'),sentinel=page.locator('.region-detail-similar-sentinel');
    await cards.first().waitFor({state:'visible'});
    assert.equal(await cards.count(),12,'initial DOM is bounded to one batch');
@@ -52,7 +102,7 @@ module.exports=async function regionDetailFeedBrowser(browser){
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'single responsive list');
    const geometry=()=>page.evaluate(()=>{
     const left=document.querySelector('.region-detail-header').getBoundingClientRect(),right=document.querySelector('.region-detail-similar-content').getBoundingClientRect();
-    return document.querySelectorAll('.region-detail-similar-content').length===1&&(innerWidth>=1024?right.left>=left.right&&Math.abs(right.top-Math.max(84,left.top))<24:right.top>=left.bottom);
+    return document.querySelectorAll('.region-detail-similar-content').length===1&&(innerWidth>=1024?right.left>=left.right&&Math.abs(right.top-left.top)<2&&getComputedStyle(document.querySelector('.region-detail-similar-content')).position==='static':right.top>=left.bottom);
    });
    assert.ok(await geometry());
    await page.setViewportSize({width:width===390?1280:390,height:844});assert.ok(await geometry());

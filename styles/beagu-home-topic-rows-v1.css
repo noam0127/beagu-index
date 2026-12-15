@@ -82,7 +82,6 @@
  .home-topics-end:empty{display:none}
  .home-topics-sentinel{width:100%;height:1px;pointer-events:none}
  .home-topic-track:focus-visible,.home-topic-row :is(button,a,summary):focus-visible,.home-topics-more:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
- html[data-home-topic-rows="1"] #beaguUnifiedCards > #beaguRecentViews{margin:0 0 28px!important;padding:12px!important}
 }
 @media(min-width:1024px){.home-topic-track{--topic-columns:4}}
 @media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}}

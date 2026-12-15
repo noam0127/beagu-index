@@ -7,8 +7,8 @@ const state={ready:'1',mode:'all',query:'0',input:''};
 check('only ready, all, no query',()=>assert.equal(enabled(state),true));
 for(const [key,value] of [['ready','0'],['mode','school'],['mode','region'],['query','1'],['input','강릉'],['ready',undefined]])check('hide '+key+'='+value,()=>assert.equal(enabled({...state,[key]:value}),false));
 check('whitespace is not a search',()=>assert.equal(enabled({...state,input:'  '}),true));
-for(const [n,ids] of [[0,[]],[4,[]],[5,['report']],[10,['report']],[11,['report','compare']],[17,['report','compare','method']],[23,['report','compare','method','play']],[1000,['report','compare','method','play']],[-1,[]],[5.5,[]]])check('plan '+n,()=>assert.deepEqual(plan(n).map(x=>x.id),ids));
-check('all content routes are existing internal pages',()=>assert.deepEqual(CONTENT.map(x=>x.href),['culture-reports.html','statistics.html','methodology.html','games.html']));
+for(const [n,ids] of [[0,[]],[4,[]],[5,[]],[10,[]],[11,['compare']],[17,['compare','method']],[23,['compare','method','play']],[1000,['compare','method','play']],[-1,[]],[5.5,[]]])check('plan '+n,()=>assert.deepEqual(plan(n).map(x=>x.id),ids));
+check('all content routes are existing internal pages',()=>assert.deepEqual(CONTENT.map(x=>x.href),['statistics.html','methodology.html','games.html']));
 check('exclude protected search/hidden/unknown cards',()=>{assert.equal(isEntity({dataset:{unifiedSource:'search'}}),false);assert.equal(isEntity({dataset:{unifiedSource:'school'},hidden:true}),false);assert.equal(isEntity({dataset:{}}),false);assert.equal(isEntity({dataset:{unifiedSource:'region'}}),true);});
 function fixture(count){
  const grid={children:[],writes:0,insertBefore(n,b){if(n===b)throw Error('self insert');if(n.parentNode)n.remove();const at=b===null?this.children.length:this.children.indexOf(b);if(at<0)throw Error('missing anchor');this.children.splice(at,0,n);n.parentNode=this;this.writes++;}};
@@ -21,15 +21,15 @@ function fixture(count){
 check('editorials interleave without reordering or cloning entity nodes',()=>{const {grid,entities,nodes}=fixture(23);reconcile(grid,nodes,true);assert.deepEqual(grid.children.filter(isEntity),entities);for(const c of CONTENT)assert.equal(entities[c.after-1].nextElementSibling,nodes.get(c.id));});
 check('observer rerun is idempotent',()=>{const {grid,nodes}=fixture(23);reconcile(grid,nodes,true);const writes=grid.writes;reconcile(grid,nodes,true);assert.equal(grid.writes,writes);});
 check('search removes only editorial nodes and restores exact order',()=>{const {grid,entities,nodes}=fixture(23);reconcile(grid,nodes,true);reconcile(grid,nodes,false);assert.deepEqual(grid.children,entities);});
-check('lazy-load changes restore slots with same node identity',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const n=node('new','school');grid.insertBefore(n,entities[0]);reconcile(grid,nodes,true);assert.equal(grid.children.filter(isEntity)[4].nextElementSibling,nodes.get('report'));assert.equal(grid.children.filter(isEntity)[10].nextElementSibling,nodes.get('compare'));assert.equal(grid.children.filter(x=>x===nodes.get('report')).length,1);});
-check('focused editorial is not moved by lazy load',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const card=nodes.get('report');card.focus={};const prev=entities[4];grid.insertBefore(node('new','school'),entities[0]);reconcile(grid,nodes,true,card.focus);assert.equal(prev.nextElementSibling,card);reconcile(grid,nodes,true,null);assert.equal(grid.children.filter(isEntity)[4].nextElementSibling,card);});
+check('lazy-load changes restore slots with same node identity',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const n=node('new','school');grid.insertBefore(n,entities[0]);reconcile(grid,nodes,true);assert.equal(grid.children.filter(isEntity)[4].nextElementSibling,grid.children.filter(isEntity)[5]);assert.equal(grid.children.filter(isEntity)[10].nextElementSibling,nodes.get('compare'));assert.equal(grid.children.filter(x=>x===nodes.get('compare')).length,1);});
+check('focused editorial is not moved by lazy load',()=>{const {grid,entities,nodes,node}=fixture(11);reconcile(grid,nodes,true);const card=nodes.get('compare');card.focus={};const prev=entities[10];grid.insertBefore(node('new','school'),entities[0]);reconcile(grid,nodes,true,card.focus);assert.equal(prev.nextElementSibling,card);reconcile(grid,nodes,true,null);assert.equal(grid.children.filter(isEntity)[10].nextElementSibling,card);});
 check('unrelated and search nodes preserved',()=>{const {grid,nodes,node}=fixture(5);const x=node('search','search');grid.insertBefore(x,null);reconcile(grid,nodes,true);reconcile(grid,nodes,false);assert.equal(x.parentNode,grid);});
-check('shrinking entity set removes excess cards',()=>{const {grid,entities,nodes}=fixture(11);reconcile(grid,nodes,true);for(let i=5;i<11;i++)entities[i].remove();reconcile(grid,nodes,true);assert.equal(nodes.get('compare').parentNode,null);assert.equal(nodes.get('report').parentNode,grid);});
+check('shrinking entity set removes excess cards',()=>{const {grid,entities,nodes}=fixture(11);reconcile(grid,nodes,true);for(let i=5;i<11;i++)entities[i].remove();reconcile(grid,nodes,true);assert.equal(nodes.get('compare').parentNode,null);assert.equal(grid.children.length,5);});
 check('four explicit topic options',()=>assert.deepEqual(TOPICS.map(t=>t.label),['새로운 발견','학교 선택','교직문화','함께하기']));
 check('default retains full mixed feed',()=>assert.deepEqual(topicView(state,'recommend'),{active:true,topic:'recommend',inline:true,entities:true,items:[]}));
 for(const [id,entities,links] of [
  ['choose',true,['statistics.html','methodology.html']],
- ['culture',false,['culture-reports.html','methodology.html']],
+ ['culture',false,['methodology.html']],
  ['play',false,['games.html','challenge.html']]
 ])check('topic '+id+' has distinct routes and visibility',()=>{
  const v=topicView(state,id);assert.equal(v.active,true);assert.equal(v.topic,id);assert.equal(v.inline,false);assert.equal(v.entities,entities);assert.deepEqual(v.items.map(c=>c.href),links);

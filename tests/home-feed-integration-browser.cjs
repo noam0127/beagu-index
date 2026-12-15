@@ -12,9 +12,9 @@ const mode=process.argv[2]||'--integrated';
 assert.ok(['--layout','--integrated','--ci'].includes(mode),'explicit test mode');
 const html=read('index.html');
 const shared=['js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js'];
-const additions=['js/beagu-recent-views-v1.js','js/beagu-recent-views-ui-v1.js','js/beagu-mixed-home-feed-v1.js'];
-const featureFiles=[...additions,'styles/beagu-recent-views-v1.css','styles/beagu-mixed-home-feed-v1.css','tests/card-design-system-v1.test.cjs'];
-const integrated=featureFiles.every(exists)&&html.includes('id="beaguRecentViews"')&&additions.every(p=>html.includes(p))&&read('js/school-search-card-v1.js').includes('yearChange');
+const additions=['js/beagu-recent-views-v1.js','js/beagu-mixed-home-feed-v1.js'];
+const featureFiles=[...additions,'styles/beagu-mixed-home-feed-v1.css','tests/card-design-system-v1.test.cjs'];
+const integrated=featureFiles.every(exists)&&html.includes('id="beaguHomeHistoryLink"')&&!html.includes('id="beaguRecentViews"')&&additions.every(p=>html.includes(p))&&read('js/school-search-card-v1.js').includes('yearChange');
 if(mode==='--integrated')assert.ok(integrated,'NOT INTEGRATED: #776 + #804 + #807 must all be present and wired');
 const strict=mode!=='--layout'&&integrated;
 if(mode==='--ci'&&!strict)console.log('INTEGRATED GATE PENDING: #776/#804/#807 not all wired; only independent home layout is being tested. Do not claim integration PASS.');
@@ -206,13 +206,13 @@ async function run(){
    await page.locator('#homeSchoolSearch').fill('대한민국');await page.locator('#homeSchoolSearch').press('Enter');await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1'&&scrollY<=2);await page.locator('#homeSchoolSearch').fill('');await settle(page);
    console.log('HOME LAYOUT PASS: '+widths.length+' widths (320–2560), above-fold cards, sticky search/filters, source order and overflow');
    if(strict){
-    for(const p of [...additions,'styles/beagu-recent-views-v1.css','styles/beagu-mixed-home-feed-v1.css']){
+    for(const p of [...additions,'styles/beagu-mixed-home-feed-v1.css']){
      assert.equal(html.split(p).length,2,'exactly one reference: '+p);
     }
-    assert.equal(await page.locator('#beaguRecentViews').count(),1);
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
-    assert.deepEqual(await page.locator(editorial).evaluateAll(es=>es.map(e=>[e.dataset.editorialId,e.querySelector('a').getAttribute('href')])),[['report','culture-reports.html'],['compare','statistics.html'],['method','methodology.html'],['play','games.html']]);
-    assert.deepEqual(await page.locator(gridSelector).evaluate(el=>{let n=0;return [...el.children].flatMap(x=>x.dataset.editorialId?[n]:(n++,[]));}),[5,11,17,23]);
+    assert.equal(await page.locator('#beaguRecentViews,.beagu-home-report-link,main a[href="culture-reports.html"]').count(),0);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
+    assert.deepEqual(await page.locator(editorial).evaluateAll(es=>es.map(e=>[e.dataset.editorialId,e.querySelector('a').getAttribute('href')])),[['compare','statistics.html'],['method','methodology.html'],['play','games.html']]);
+    assert.deepEqual(await page.locator(gridSelector).evaluate(el=>{let n=0;return [...el.children].flatMap(x=>x.dataset.editorialId?[n]:(n++,[]));}),[11,17,23]);
     const identities=()=>page.evaluate(()=>window.fixtureEntityNodes.every(n=>n.parentNode===document.getElementById('beaguUnifiedCards')));
     assert.ok(await identities(),'editorial insertion must not replace shared cards');
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),false,'empty history hidden');
@@ -231,16 +231,18 @@ async function run(){
     await page.bringToFront();
     assert.equal(await page.evaluate(()=>BeaguRecentViews.record('school','7001000')),true);
     assert.equal(await page.evaluate(()=>BeaguRecentViews.record('region','national')),true);
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguRecentViews .recent-row').length===2);
-    assert.equal(await page.locator('#beaguRecentViews').isVisible(),true);
-    assert.equal(await page.locator('#beaguRecentViews a[href="school-report.html?school_id=7001000"]').count(),1);
-    assert.equal(await page.locator('#beaguRecentViews a[href="search.html#region-detail=national"]').count(),1);
-    for(const width of [390,1280,1656,2560]){
+    await settle(page);
+    assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),2);
+    assert.equal(await page.locator('#beaguRecentViews,.recent-row,main a[href="culture-reports.html"]').count(),0);
+    assert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
+    for(const width of [320,375,390,430,1280,1656,2560]){
      await page.setViewportSize({width,height:900});
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
      assert.deepEqual(await currentOrder(page),order);
-     assert.equal(await page.locator(editorial).count(),4);
-     if(width>=769)assert.ok(await page.locator(gridSelector).evaluate(e=>e.getBoundingClientRect().top<=380),'history and topic rail must not push first cards below fold');
+     assert.equal(await page.locator(editorial).count(),3);
+     await page.evaluate(()=>scrollTo(0,0));await settle(page);
+     const gap=await page.evaluate(()=>document.querySelector('#beaguUnifiedCards').getBoundingClientRect().top-document.querySelector('#beaguUnifiedToolbar').getBoundingClientRect().bottom);
+     assert.ok(gap>=-1&&gap<=16,'feed follows mode toolbar at '+width+'px, gap '+gap);
     }
     for(const type of ['school','region']){
      await page.locator('[data-discovery-mode="'+type+'"]').click();
@@ -251,7 +253,7 @@ async function run(){
      assert.ok(await identities());
     }
     await page.locator('[data-discovery-mode="all"]').click();
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
     const input=page.locator('#homeSchoolSearch');
     await input.fill('대한민국');
     await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===0);
@@ -266,23 +268,23 @@ async function run(){
     assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),searchRefreshCounts,'search never starts source refreshes');
     assert.deepEqual(await currentOrder(page),order);assert.ok(await identities());
     await input.fill('');
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
-    assert.equal(await page.locator('#beaguRecentViews').isVisible(),true);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
+    assert.equal(await page.locator('#beaguRecentViews').count(),0);
     assert.equal(await page.locator('.beagu-feed-topics').isVisible(),false,'a second topic menu is absent');
     assert.equal(await page.locator('.beagu-topic-panel').isVisible(),false,'single-menu home has no separate topic panel');
     assert.deepEqual(await page.locator('#beaguUnifiedToolbar button').allTextContents(),['발견','학교','지역']);
     assert.equal(await page.locator(gridSelector).isVisible(),true,'editorial discovery content remains in the main feed');
     const refreshBefore=await page.evaluate(()=>({...window.fixtureRefreshCounts})),historyBefore=await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read()));
     await page.locator('#beaguUnifiedToolbar').getByRole('button',{name:'발견',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false'&&document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===4);
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false'&&document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
     assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),{school:refreshBefore.school+1,region:refreshBefore.region+1},'selected discovery refreshes both source providers once');
     assert.equal(await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read())),historyBefore,'reselecting the menu is not a history visit');
     assert.ok(await identities());assert.deepEqual(await currentOrder(page),order);
     await page.evaluate(()=>{BeaguRecentViews.setPaused(true);});
     assert.equal(await page.evaluate(()=>BeaguRecentViews.record('school','7001002')),false);
     await page.evaluate(()=>BeaguRecentViews.clear());
-    await page.locator('#beaguRecentViews').waitFor({state:'hidden'});
-    assert.deepEqual(await currentOrder(page),order);assert.equal(await page.locator(editorial).count(),4);
+    assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),0);
+    assert.deepEqual(await currentOrder(page),order);assert.equal(await page.locator(editorial).count(),3);
     assert.ok(await identities());
     assert.equal(directoryReads,1,'history and suggestions share a single directory load');
     console.log('HOME INTEGRATION PASS: same-DOM shared card + history + mixed feed; single menu, search, editorial cards, privacy, record deletion and one directory read');

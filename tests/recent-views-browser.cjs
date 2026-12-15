@@ -1,4 +1,4 @@
-/* Actual history page and home strip, isolated network and synthetic local history. */
+/* Actual history page and persistent home link, isolated network and synthetic local history. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -43,11 +43,10 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'dark' });
       try {
         const home = await fs.readFile('index.html', 'utf8');
-        const section = home.match(/<section id="beaguRecentViews"[^]*?<\/section>/)[0];
+        assert.doesNotMatch(home, /beaguRecentViews|최근 본 학교·지역|기록 전체 보기/);
         const historyLinks = home.match(/<a\b[^>]*\bid="beaguHomeHistoryLink"[^>]*>[\s\S]*?<\/a>/g) || [];
         assert.equal(historyLinks.length, 1, 'one persistent history entry from the real home markup');
-        assert.match(section, /최근 본 학교·지역/, 'home history title includes both schools and regions');
-        const homeFixture = '<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles/beagu-recent-views-v1.css"></head><body>' + historyLinks[0] + section + '<script src="js/personal-discovery-v1.js"></script><script src="js/beagu-recent-views-v1.js"></script><script src="js/beagu-recent-views-ui-v1.js"></script></body></html>';
+        const homeFixture = '<!doctype html><html lang="ko"><body>' + historyLinks[0] + '</body></html>';
         const unexpected = [];
         let directoryFails = false;
         await context.route('**/*', async route => {
@@ -85,13 +84,15 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         assert.equal(await other.locator('#beaguRecentViews').isVisible(), false);
         const historyLink = other.locator('#beaguHomeHistoryLink');
         assert.equal(await historyLink.getAttribute('href'), 'recent-schools.html');
-        assert.equal(await historyLink.isVisible(), true, 'history management remains reachable with an empty strip');
+        assert.equal(await historyLink.isVisible(), true, 'history management remains reachable on the simplified home');
         await historyLink.focus();
         await historyLink.press('Enter');
         await other.waitForURL(origin + '/recent-schools.html');
         await other.locator('[data-recent-empty-title]').getByText('아직 본 학교와 지역이 없습니다.').waitFor();
         await other.goBack();
         await other.locator('#beaguHomeHistoryLink').waitFor({ state: 'visible' });
+        await historyLink.click();
+        await other.locator('[data-recent-empty-title]').waitFor();
         await page.bringToFront();
         await page.evaluate(() => {
           BeaguRecentViews.record('school', 'A123456');
@@ -142,7 +143,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', { name: '전체 삭제' }).click();
         await page.getByRole('heading', { name: '아직 본 학교와 지역이 없습니다.' }).waitFor();
-        await other.locator('#beaguRecentViews').waitFor({ state: 'hidden' });
+        await other.locator('[data-recent-empty]').waitFor({ state: 'visible' });
         directoryFails = true;
         await page.reload();
         await page.evaluate(() => BeaguRecentViews.record('school', 'A123456'));

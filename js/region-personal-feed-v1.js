@@ -277,10 +277,9 @@ function setView(kind){
  root.BeaguRegionExplore?.syncMotto?.();
 }
 function stop(){io?.unobserve(sentinel);if(frame!==null){root.cancelAnimationFrame(frame);frame=null;}}
-function stopDetailFeed(){detailFeedCleanup?.();detailFeedCleanup=null;}
+function stopDetailFeed(){detailFeedCleanup?.();detailFeedCleanup=null;root.BeaguRegionSchools?.clear();}
 function arm(){stop();if(!io||more.hidden||busy||!input||host.hidden||legacyMode||route())return;const n=seq;frame=root.requestAnimationFrame(()=>{frame=null;if(n===seq&&!more.hidden&&!host.hidden&&!route()&&!legacyMode)io.observe(sentinel);});}
 function clearState(){
- root.BeaguRegionSchools?.clear();
  aggregateRequest++;
  // Hide the external school list synchronously when a detail session is invalidated.
  if(route()&&visible())setView('loading');
@@ -292,7 +291,7 @@ function remember(){
 function getPosition(){try{const p=JSON.parse(root.sessionStorage.getItem(positionKey)||'null');root.sessionStorage.removeItem(positionKey);if(p&&SCOPES.includes(p.scope)&&Number.isInteger(p.count)&&p.count>0&&p.count<=250&&finite(p.y,10000000))return p;}catch{}return null;}
 let recentEntry=null;
 function resetDetailState(id){if(knownRoute!==id){aggregateRequest++;aggregate.replaceChildren();aggregateSort='school_name';aggregateDirection='asc';knownRoute=id;recentEntry=null;schoolPage=0;selected=null;detailTab='schools';}}
-function showBrowse(){resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();renderSuggestions();}}
+function showBrowse(){tail.replaceChildren();resetDetailState(null);if(restore)scope=restore.scope;setView(legacyMode?'legacy':'browse');if(input&&!legacyMode){setFilters();resetCards();renderSuggestions();}}
 function goBack(){if(new URLSearchParams(root.location.search).get('from')==='unified'){root.location.assign('index.html');return;}routeTo(null,true);restore=getPosition();legacyMode=false;if(input)showBrowse();else queue();}
 function selectRegion(r){
  if(!Array.from(region.options).some(o=>o.value===r.region))return;
@@ -708,6 +707,7 @@ function renderAggregate(r){
 }
 function renderAnalysis(r){
  const analysis=section('지역분석',2);
+ analysis.classList.add('region-detail-analysis');
  if(level!==2||!activeToken||activeToken!==session())lock(analysis,'Lv.2부터 지역분석을 열람할 수 있어요.');
  else{
   const rows=analysisRows(data.profiles,r,level),grid=node('div','region-analysis-grid');
@@ -738,10 +738,23 @@ function renderAnalysis(r){
  return analysis;
 }
 function renderSimilarFeed(r,sim){
- if(level<1){lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');return;}
- if(!data||!input||level<1||!activeToken||activeToken!==session()){clearState();queue();return;}
+ if(!data||!input||(level>=1&&(!activeToken||activeToken!==session()))){clearState();queue();return;}
  const peers=similar(data.profiles,r,level,data.profiles.size);
- if(!peers.length){sim.append(node('p','region-detail-note',r.kind==='national'?'대한민국은 전국의 비교 기준입니다. 교육지원청이나 교육청을 선택해 닮은 지역을 살펴보세요.':'같은 단위에서 비교 가능한 자료가 아직 충분하지 않습니다.'));return;}
+
+ if(root.BeaguRegionSchools){
+  const generation=seq;
+  const directory=r.kind==='national'?data.directory:new Map([...data.directory].filter(([,s])=>s.region===r.region&&(!r.office||s.office===r.office)));
+  root.BeaguRegionSchools.mount(sim,()=>{
+   if(generation!==seq||route()!==r.id||!input||!sim.isConnected||tail.hidden)return null;
+   return {id:r.id,regionFeed:true,directory,basics:input.basics,index:input.historyIndex,
+    level,token:activeToken,generation,history:h.read(),seed:h.seed()+'|'+r.id,peers,peerCard:card,
+    readPublicIndex:async()=>{try{return (await historical()).index;}catch{return new Map();}}};
+  });
+  return;
+ }
+ // Region-only rendering also works when the school renderer is unavailable.
+ if(level<1){lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');return;}
+ if(!peers.length){sim.append(btn('region-feed-return','지역 둘러보기',goBack));return;}
  const list=node('div','region-feed-grid region-detail-similar-grid'),state=node('p','region-feed-status'),sentinel=node('div','region-detail-similar-sentinel');
  list.setAttribute('aria-label','닮은 지역 기본카드');state.setAttribute('role','status');sentinel.setAttribute('aria-hidden','true');
  const more=btn('region-feed-more','더 많은 지역 둘러보기',()=>appendPeers());
@@ -759,7 +772,7 @@ function renderSimilarFeed(r,sim){
   disarm();let added=0;
   while(offset<peers.length&&added<PAGE){const p=peers[offset++];if(ids.has(p.region.id))continue;ids.add(p.region.id);list.append(card(p.region));added++;}
   more.hidden=offset>=peers.length;sentinel.hidden=more.hidden;
-  state.textContent=more.hidden?'닮은 지역 '+list.childElementCount+'곳을 모두 살펴봤어요.':list.childElementCount+'곳을 표시했어요. 아래로 내리면 다음 지역이 이어집니다.';
+  state.textContent=more.hidden?'닮은 지역 '+list.childElementCount+'곳을 모두 살펴봤어요.':'';
   arm();
  }
  if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting))appendPeers();},{rootMargin:'240px'});
@@ -767,18 +780,21 @@ function renderSimilarFeed(r,sim){
  appendPeers();
 }
 function renderTail(r){
+ // A tab change replaces only the analysis. Keep the observer, loaded cards
+ // and their verified ranking until the route or authentication changes.
+ let sim=tail.querySelector('.region-detail-similar-content');
+ if(sim?.dataset.anchor===r.id){
+  tail.querySelector(':scope > .region-detail-section')?.remove();
+  if(detailTab==='analysis')tail.prepend(renderAnalysis(r));
+  return;
+ }
  stopDetailFeed();
- const sim=section('닮은 지역 더 살펴보기',1);sim.classList.add('region-detail-similar-content');sim.setAttribute('aria-label','닮은 지역');
+ sim=node('section','region-detail-similar-content');
+ sim.dataset.anchor=r.id;sim.setAttribute('aria-label','연관 학교·지역');
+ if(!root.BeaguRegionSchools&&level>=1){
+  const heading=node('div','region-detail-section-title');heading.append(node('h2','','연관 지역'));sim.append(heading);
+ }
  tail.replaceChildren(...(detailTab==='analysis'?[renderAnalysis(r),sim]:[sim]));
- const generation=seq;
- let directory;
- root.BeaguRegionSchools?.mount(sim,()=>{
-  if(generation!==seq||route()!==r.id||!input||!sim.isConnected)return null;
-  directory??=r.kind==='national'?data.directory:new Map([...data.directory].filter(([,s])=>s.region===r.region&&(!r.office||s.office===r.office)));
-  return {id:r.id,regionFeed:true,directory,basics:input.basics,index:input.historyIndex,
-   level,token:activeToken,generation,history:h.read(),seed:h.seed()+'|'+r.id,
-   readPublicIndex:async()=>{try{return (await historical()).index;}catch{return new Map();}}};
- });
  renderSimilarFeed(r,sim);
 }
 const detailTabs=[['schools','소속학교'],['analysis','지역분석']];
@@ -809,8 +825,7 @@ function renderDetail(r){
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
  const aggregateMode=r.kind==='national'||r.office==='창원교육지원청';
  stop();setView(aggregateMode?'aggregate':'detail');
- const back=btn('region-feed-return','‹ 학교·지역찾기로 돌아가기',goBack),basic=card(r,false),schools=section('소속 학교',0);
- schools.append(node('p','region-detail-note',r.name+'의 학교를 살펴보세요.'));
+ const back=btn('region-feed-return','‹ 학교·지역찾기로 돌아가기',goBack),basic=card(r,false),schools=node('h2','region-detail-schools-label','소속 학교');
  basic.append(detailRail(r,schools));header.replaceChildren(back,basic,schools);
  // Same-route refresh and cross-tab deletion must not create a new visit.
  if(recentEntry!==r.id){recentEntry=r.id;root.BeaguRecentViews?.record('region',r.id);}
