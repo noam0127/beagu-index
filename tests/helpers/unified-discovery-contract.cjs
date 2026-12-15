@@ -55,7 +55,7 @@ function restoreUnifiedHome(h){
    ['styles/region-personal-feed-v1.css','20261215-national-sort1'],
    ['styles/unified-discovery-v1.css','20261214-recommendation-refresh-r1']
   ]){
-   const current=asset+'?v='+(asset.includes('region-personal-feed-v1')?'20261216-together-r3':asset.includes('beagu-home-topic-rows-v1')?'20261216-together-r2':['js/school-search-card-v1.js','js/personal-discovery-ui-v1.js'].includes(asset)?'20261216-together-r1':'20261215-season-r1')+'"';
+   const current=asset+'?v='+(asset.includes('region-personal-feed-v1')?'20261216-together-r3':asset.includes('beagu-home-topic-rows-v1')?'20261216-together-r2':['js/school-search-card-v1.js','js/beagu-game-medal-placement-v12304.js'].includes(asset)?'20261216-together-r4':asset==='js/personal-discovery-ui-v1.js'?'20261216-together-r1':'20261215-season-r1')+'"';
    assert.equal(h.split(current).length,2,'single new season reference '+asset);
    h=h.replace(current,asset+'?v='+prior+'"');
   }

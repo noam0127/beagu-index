@@ -152,7 +152,7 @@ function stripFreeCourt(h,p,v){
   ['js/beagu-honor-ui-v12311.js','20261215-uniform-r1'],['styles/beagu-honor-v12311.css','20261210-sprout'],
   ['js/beagu-game-medals-v12304.js','12311'],['js/beagu-honor-core-v12310.js','12311-core-r5'],
   ['js/beagu-game-medal-placement-v12304.js','12312-r6']
- ].map(([asset,key])=>[asset+'?v=20261215-season-r1"',asset+'?v='+key+'"']));
+ ].map(([asset,key])=>[asset+'?v='+(asset==='js/beagu-game-medal-placement-v12304.js'?'20261216-together-r4':'20261215-season-r1')+'"',asset+'?v='+key+'"']));
  if(p!=='teacher-volleyball.html'||compare(v,'v1.25.01')<0)return h;
  // v1.33.02 only restores the reviewed spike HUD presentation to its published baseline.
  if(compare(v,'v1.33.02')>=0)h=reverseExact(h,require('./volley-mobile-spike-reviewed-delta-v13302.json'));

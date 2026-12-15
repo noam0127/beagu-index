@@ -59,6 +59,10 @@ async function check(browser,width){
    },{sort,list});
    assert.deepEqual(layout,{scrollers:[],sort:true,aligned:true,placement:true},width+' '+name+' '+JSON.stringify(layout));
    assert.equal(await page.locator('.discovery-reason').count(),0);
+   const game=cards.first().locator('.court-school-experience');
+   assert.equal(await game.textContent(),'트로피 받기');
+   assert.match(await game.getAttribute('aria-label'),/트로피 받기/);
+   assert.equal(await game.getAttribute('href'),'teacher-volleyball.html?school_id='+await cards.first().getAttribute('data-school-id'));
    assert.equal(await page.locator(select+' option').count(),13);
    assert.equal(await page.locator(select+' option:disabled').count(),10);
    await page.locator(sort).evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-90,behavior:'instant'}));
@@ -84,6 +88,9 @@ async function check(browser,width){
   const rail=page.locator('#reportSimilarSchools');
   await rail.locator('.school-card').nth(5).waitFor();
   await page.waitForFunction(()=>document.querySelector('.beagu-home-notice')?.dataset.noticeState==='empty');
+  const trophy=page.locator('#reportExperienceLink');
+  assert.equal(await trophy.textContent(),'트로피 받기');
+  assert.equal(await trophy.getAttribute('href'),'teacher-volleyball.html?school_id='+sample.school_id);
   const notice=page.locator('.beagu-home-notice');
   assert.equal(await notice.count(),1);
   assert.ok(await rail.evaluate(el=>{
