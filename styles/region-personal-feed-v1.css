@@ -189,6 +189,7 @@ body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-
 .region-aggregate-sort-select{box-sizing:border-box;flex:1 1 220px;width:100%;max-width:420px;min-width:0;min-height:44px;border:1px solid #b4c2d3;border-radius:8px;padding:8px 10px;background:#fff;color:#18253a;font:inherit;font-size:16px}
 .region-aggregate-direction{flex:0 0 auto;min-height:44px;max-width:100%;border:1px solid #b4c2d3;border-radius:8px;padding:8px 12px;background:#f1f5f9;color:#24354b;font:inherit;font-size:.85rem;cursor:pointer}
 .region-aggregate-direction:disabled{cursor:default;color:#52657a}
+.region-aggregate-count{grid-column:1/-1}
 .region-aggregate-results{display:grid;gap:10px;min-width:0}
 .region-aggregate-rank-value{font-size:.9rem;color:#244c82;font-variant-numeric:tabular-nums}
 .region-detail-aggregate :is(button,select,a,[tabindex]):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
@@ -197,23 +198,85 @@ body.beagu-ui-page .region-feed-card .region-engagement>.school-like-button{min-
 .region-detail-layout{display:contents}
 @media(min-width:1024px){
  html:is([data-region-feed-view=detail],[data-region-feed-view=aggregate]) .region-detail-layout{
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27%,380px);
-  grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start
+  display:grid;grid-template-columns:var(--detail-columns,minmax(0,1fr) clamp(300px,32%,390px));
+  grid-template-rows:auto auto 1fr;column-gap:16px;align-items:start
  }
  .region-detail-layout > :is(.region-detail-header,.region-detail-aggregate,.beagu-region-desktop-workspace),
  .region-detail-layout .region-detail-tail > .region-detail-section{grid-column:1;min-width:0}
  .region-detail-layout > .region-detail-tail:not([hidden]){display:contents}
  .region-detail-layout .region-detail-tail > .region-detail-similar-content{
-  grid-column:2;grid-row:1/-1;position:sticky;top:84px;max-height:calc(100dvh - 106px);
-  overflow:auto;scrollbar-width:thin;margin:14px 0 0;border:0;padding:0 6px 12px 0;box-sizing:border-box
+  grid-column:2;grid-row:1/-1;margin:14px 0 0;box-sizing:border-box
  }
  .region-detail-layout .region-detail-similar-grid{grid-template-columns:minmax(0,1fr)}
- html[data-region-feed-view=detail] body .region-detail-layout .beagu-region-desktop-workspace{display:block}
  html[data-region-feed-view=detail] body .region-detail-layout .beagu-region-desktop-workspace > #results{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))
  }
 }
+
+/* The page owns scrolling in both layouts. Sort controls stay immediately
+   before the affiliated schools, including when the desktop workspace loads. */
+html[data-region-feed-view=detail] body .region-detail-layout .beagu-region-desktop-workspace{
+ display:block;margin:0;min-width:0
+}
+html[data-region-feed-view=detail] body .region-detail-layout .beagu-region-desktop-workspace>#regionPanel:not([hidden]){
+ display:flex;flex-direction:column;gap:12px;align-items:stretch;position:static;max-height:none;
+ min-width:0;overflow:visible;overscroll-behavior:auto;padding:0;margin:0;border:0;box-shadow:none;background:transparent
+}
+html[data-region-feed-view=detail] #regionPanel>.beagu-search-sort{order:1}
+.region-detail-layout .region-detail-header>.region-feed-card{max-width:none;width:100%}
+.region-detail-header .region-feed-return{justify-self:start;padding:4px 0;border:0;background:none;color:#244b80;font:inherit;font-size:14px;font-weight:700}
+.region-detail-schools-label,.region-detail-analysis>.region-detail-section-title{
+ position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;white-space:nowrap
+}
+.region-detail-layout .region-detail-section{padding:0;border:0}
+.region-detail-layout .region-detail-aggregate{margin:0}
+.region-detail-layout .region-detail-header{margin-bottom:12px}
+.region-detail-layout #resultCount{margin:0;padding:10px 0;font-size:14px;color:#344c67}
+.region-detail-layout .region-detail-similar-content{align-content:start;gap:8px}
+.region-detail-similar-content>.region-detail-note{font-size:13px;color:#344c67}
+.region-detail-similar-content>.region-detail-upgrade{font-size:13px;font-weight:650}
 .region-related-schools,.region-related-schools .discovery-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
-.region-related-schools[hidden],.region-related-schools :is(p:empty,button[hidden],.discovery-sentinel){display:none!important}
-.region-related-schools .discovery-reason{font-size:13px;color:#334f73}
-.region-related-schools .school-card{min-width:0;max-width:100%;box-sizing:border-box}
+.region-related-schools[hidden],.region-related-schools :is(p:empty,[hidden]),.region-detail-similar-content>.region-feed-status:empty{display:none!important}
+.region-related-schools .discovery-sentinel{height:1px;pointer-events:none}
+.region-related-schools .discovery-status{margin:0;text-align:center;color:#344c67;font-size:13px}
+.region-related-schools .school-card{min-width:0;max-width:100%;box-sizing:border-box;content-visibility:auto;contain-intrinsic-block-size:auto 690px}
+.region-related-schools .school-card .school-name{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.region-related-schools .school-name-text{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.region-related-schools .discovery-more,.region-detail-layout .region-detail-page button{
+ min-height:44px;padding:8px 14px;border:1px solid #c7d5e7;border-radius:10px;background:#fff;color:#244b80;font:inherit;font-size:14px;font-weight:700;cursor:pointer
+}
+.region-related-schools .discovery-more{justify-self:center}
+.region-detail-layout button:disabled{cursor:default;opacity:.65}
+.region-detail-layout .region-detail-page,.region-detail-layout #pager:not([hidden]){justify-content:center;gap:10px;margin:8px 0 0;flex-wrap:wrap}
+.region-detail-layout .region-detail-school-list{gap:12px}
+.region-detail-layout .region-detail-school-list>div{align-content:start}
+.region-detail-layout .region-detail-school-list small{font-size:12px;color:#40566f}
+.region-detail-layout .region-detail-school{color:#183153;font-size:16px;line-height:1.45}
+.region-detail-layout .region-aggregate-sort,html[data-region-feed-view=detail] body .region-detail-layout #regionPanel>.beagu-search-sort{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;box-sizing:border-box;width:100%;margin:0;padding:12px 14px;
+ border:1px solid #d9e2ef;border-radius:14px;background:#fff;box-shadow:none;min-width:0
+}
+.region-detail-layout .region-aggregate-sort-title,html[data-region-feed-view=detail] body .region-detail-layout #regionPanel>.beagu-search-sort label{
+ color:#243d5e;font-size:14px;font-weight:750;margin:0
+}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-sort-controls,.region-detail-layout .region-aggregate-sort-line{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-width:0
+}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-sort-controls select,.region-detail-layout .region-aggregate-sort-select{
+ box-sizing:border-box;min-width:0;max-width:none;width:100%;min-height:44px;padding:7px 10px;font:inherit;font-size:16px;
+ color:#183153;border:1px solid #bdcce1;border-radius:9px;background-color:#fff;text-overflow:ellipsis
+}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-sort-direction,.region-detail-layout .region-aggregate-direction{
+ box-sizing:border-box;min-width:44px;min-height:44px;border-radius:9px;background:#eef4fd;color:#204f9d;border:1px solid #c7d6ec;font-weight:700
+}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-sort-level-prompt{grid-column:1/-1;margin:0;border:0;background:none;padding:0;color:#40566f;font-size:13px}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-region-quick-averages{margin:0;border:1px solid #d9e2ef;border-radius:14px;padding:12px 14px;background:#fff}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-region-quick-grid{gap:8px}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-region-quick-item{padding:4px 0;border:0}
+html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-region-quick-item span,html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beagu-region-quick-note{color:#40566f;font-size:12px}
+@media(max-width:599px){
+ .region-detail-layout .region-aggregate-sort,html[data-region-feed-view=detail] body .region-detail-layout #regionPanel>.beagu-search-sort{grid-template-columns:minmax(0,1fr);padding:12px}
+ .region-detail-layout .region-aggregate-sort-line{display:flex}
+ .region-detail-layout .region-aggregate-sort-select{flex:1 1 100%}
+ .region-detail-layout .region-aggregate-direction{justify-self:start}
+}

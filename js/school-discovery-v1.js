@@ -52,22 +52,44 @@ if(typeof module==='object'&&module.exports){module.exports=API;return;}
 const root=window,doc=document,reportHost=doc.getElementById('reportSimilarSchools');
 const host=reportHost|| (doc.getElementById('beaguRegionPersonalFeed')?doc.createElement('section'):null);
 if(!host)return;
-const PAGE=reportHost?6:12,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
+const PAGE=6,idOk=id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id);
 const typeOk=t=>typeof t==='string'&&/^[EI][SN][TF][JP]$/.test(t);
 const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const grid=el('div','discovery-card-grid'),status=el('p','discovery-status'),more=el('button','discovery-more','더 많은 학교 보기'),sentinel=el('div','discovery-sentinel');
 status.setAttribute('role','status');status.setAttribute('aria-live','polite');more.type='button';more.hidden=true;sentinel.setAttribute('aria-hidden','true');grid.setAttribute('aria-label',reportHost?'연관 학교 추천 피드':'추천 학교 기본카드');
-host.append(el('h3','','연관 학교'),grid,status,more,sentinel);
+const title=el('h3','','연관 학교');
+const help=el('a','region-detail-upgrade','Lv.1 연관 지역 안내 ›');
+help.href='levels.html';help.hidden=true;
+if(reportHost)host.append(title);
+else{
+ const heading=el('div','region-detail-section-title');
+ heading.append(title,help);host.append(heading);
+}
+host.append(grid,status,more,sentinel);
+// Keep notices reachable ahead of the long recommendation list in reading
+// and keyboard order. Retain the same live notice node and session handlers.
+const footer=reportHost?.closest('main')?.querySelector(':scope > .beagu-common-footer');
+const main=reportHost?.parentElement?.querySelector(':scope > #mainContent');
+const column=main&&footer?el('div','school-report-column'):null;
+if(column){
+ main.before(column);column.append(main);
+ // The bottom of a long detail must remain reachable above the action dock.
+ // No scroll listener, fixed height or inner scroll area is required.
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+  column.style.setProperty('--school-column-height',column.offsetHeight+'px');
+ }).observe(column);
+}
+
 let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;
 const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||'';}catch{return '';}};
 const contextNow=()=>typeof sourceContext==='function'?sourceContext():ctx;
 function verifiedLevel(c){return !invalidated&&!doc.hidden&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token||'')&&token()===c.token?c.level:0;}
-function stopObserving(){io?.disconnect();if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
-function clear(){serial++;key='';controller?.abort();controller=null;stopObserving();input=null;rows=[];cursor=0;busy=false;activeEdition=null;grid.replaceChildren();grid.setAttribute('aria-busy','false');status.textContent='';more.hidden=true;more.disabled=false;}
+function stopObserving(){io?.disconnect();io?.takeRecords?.();if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
+function clear(){serial++;key='';controller?.abort();controller=null;stopObserving();input=null;rows=[];cursor=0;busy=false;activeEdition=null;grid.replaceChildren();grid.setAttribute('aria-busy','false');status.textContent='';more.hidden=true;more.disabled=false;sentinel.hidden=false;}
 function invalidate(){invalidated=true;clear();}
 function publicFallback(){invalidate();void refresh();}
 function suspend(){clear();}
-function current(seq,snapshot){const now=contextNow();return seq===serial&&!doc.hidden&&controller&&!controller.signal.aborted&&now?.id===snapshot.id&&!now.demo&&verifiedLevel(now)===snapshot.level&&(snapshot.level===0||now.token===snapshot.token&&now.generation===snapshot.generation);}
+function current(seq,snapshot){const now=contextNow();return host.isConnected&&seq===serial&&!doc.hidden&&controller&&!controller.signal.aborted&&now?.id===snapshot.id&&!now.demo&&verifiedLevel(now)===snapshot.level&&(snapshot.level===0||now.token===snapshot.token&&now.generation===snapshot.generation);}
 function armObserver(){stopObserving();if(!io||more.hidden||busy||!input||doc.hidden)return;const seq=serial;observeFrame=root.requestAnimationFrame(()=>{observeFrame=null;if(seq===serial&&!more.hidden&&!busy&&!doc.hidden)io.observe(sentinel);});}
 function directoryAsset(){if(!pendingDirectory){
  // This immutable public read is shared across school changes. Its own deadline
@@ -127,7 +149,6 @@ function regionSchoolCard(row,snapshot){
  const factory=root.BeaguSchoolSearchCard,school={school_id:row.id,school_name:row.name,sido:row.region,sido_standard:row.region,support_office:row.office,establishment:row.establishment};
  const percentile=panel(row,snapshot),built=factory.createCard(school,{level:snapshot.level,percentile,directDetail:true,compactFacts:true,feed:true});
  const node=built.card;node.dataset.feedCard='school';node.classList.add('discovery-basic-card');
- percentile.before(el('p','discovery-reason',row.reason));
  const old=node.querySelector('.glory-facts');
  if(old){const factsHost=el('section','public-official-basics');old.replaceWith(factsHost);root.BeaguPublicSchoolBasics2026.render(factsHost,input.basics.get(row.id)||null,false,false,row.id);
   if(snapshot.level>=1){const facts=factsHost.querySelector('.glory-facts');factory.prependSchoolContext(facts,{},snapshot.level);
@@ -184,14 +205,22 @@ async function append(){
  try{
   // Lv.2 already verified the first batch immediately after both lookups.
   // Recheck all later pages and Lv.1 before applying that tier's ordering.
-  if(reportHost&&snapshot.level&&(cursor>0||snapshot.level===1)){
+  if(snapshot.level&&(cursor>0||snapshot.level===1||!reportHost)){
    const level=await verify(snapshot);
    if(!still())return;
    if(level!==snapshot.level){publicFallback();return;}
   }
-  for(const row of rows.slice(cursor,cursor+PAGE))cards.push({id:row.id,row,card:card(row,snapshot)});
-  grid.append(...cards.map(x=>x.card));cursor+=cards.length;
-  publicBatch(cards,still);more.hidden=cursor>=rows.length;status.textContent=more.hidden?'확인 가능한 학교를 모두 둘러봤어요.':'';
+  const nodes=[];
+  for(const row of rows.slice(cursor,cursor+PAGE)){
+   if(row.peer){nodes.push(input.peerCard(row.peer));continue;}
+   const item={id:row.id,row,card:card(row,snapshot)};
+   cards.push(item);nodes.push(item.card);
+  }
+  grid.append(...nodes);cursor+=nodes.length;
+  more.hidden=sentinel.hidden=cursor>=rows.length;
+  status.textContent=more.hidden?'모든 추천을 확인했어요.':'';
+  if(!cards.length)return;
+  publicBatch(cards,still);
   if(reportHost){await root.BeaguHomeFeedCard.hydrate(cards,'school',still);return;}
   const ctl=new AbortController(),stop=()=>ctl.abort(),deadline=setTimeout(stop,18000),outer=controller.signal;outer.addEventListener('abort',stop,{once:true});
   try{await hydrate(cards,snapshot,still,ctl.signal);}finally{clearTimeout(deadline);outer.removeEventListener('abort',stop);}
@@ -199,20 +228,38 @@ async function append(){
  finally{if(still()){busy=false;more.disabled=false;grid.setAttribute('aria-busy','false');if(!failed)armObserver();}}
 }
 async function refresh(){
- const c=contextNow();ctx=c;if(!c||c.demo||(!c.regionFeed&&!idOk(c.id))){invalidate();host.hidden=true;return;}
+ const c=contextNow();ctx=c;if(!c||c.demo||(!c.regionFeed&&!idOk(c.id))){
+  invalidate();host.hidden=true;
+  if(footer)reportHost.closest('main').append(footer);
+  return;
+ }
+ if(column&&footer.parentElement!==column)column.append(footer);
  if(doc.hidden)return;
  const level=verifiedLevel(c),stamp=JSON.stringify([c.id,level,level?c.token:null,level?c.generation:null,c.index?.size||0]);
  if(stamp===key)return;clear();key=stamp;host.hidden=false;const seq=serial,snapshot={id:c.id,level,token:level?c.token:'',generation:c.generation};controller=new AbortController();const signal=controller.signal;
- status.textContent='닮은 학교를 찾는 중…';
+ status.textContent='추천을 불러오는 중…';
  const deadline=setTimeout(()=>{if(current(seq,snapshot)){controller.abort();pendingDirectory=null;key='';status.textContent='추천 조회 시간이 길어졌어요. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}},18000);
  try{
   if(c.regionFeed){
    const index=c.index.size?c.index:await c.readPublicIndex();
    if(!current(seq,snapshot))return;
-   input={directory:c.directory,basics:c.basics,index,snapshot};
-   rows=root.BeaguPersonalFeedCore.rankSchools({...input,historyIndex:index,level,history:c.history,seed:c.seed}).slice(0,4);
+   input={directory:c.directory,basics:c.basics,index,snapshot,peerCard:c.peerCard};
+   // Merge the two existing rankings in order. One cursor and one viewport
+   // observer prevent an endless school list from pushing all regions below it.
+   const schools=root.BeaguPersonalFeedCore.rankSchools({...input,historyIndex:index,level,history:c.history,seed:c.seed});
+   const peers=level>=1?c.peers:[];
+   const used=new Set([snapshot.id]);
+   for(let i=0;i<Math.max(schools.length,peers.length);i++){
+    const school=schools[i],peer=peers[i]?.region;
+    if(school&&!used.has(school.id)){used.add(school.id);rows.push(school);}
+    if(peer&&!used.has(peer.id)){used.add(peer.id);rows.push({peer});}
+   }
+   title.textContent=peers.length?(schools.length?'연관 학교·지역':'연관 지역'):'연관 학교';
+   help.hidden=level>=1||c.id==='national';
+   grid.setAttribute('aria-label',title.textContent);
+   more.textContent='추천 더 보기';status.textContent='';
    if(!rows.length){host.hidden=true;return;}
-   await append();return;
+   clearTimeout(deadline);await append();return;
   }
   const [directory,basics]=await Promise.all([directoryAsset(),optionalBasics()]);if(!current(seq,snapshot))return;
   const index=c.index instanceof Map?c.index:new Map();
@@ -227,11 +274,14 @@ async function refresh(){
  }catch{if(seq===serial&&!doc.hidden){key='';input=null;status.textContent='추천 자료를 확인하지 못했습니다. 다시 불러와 주세요.';more.textContent='다시 불러오기';more.hidden=false;}}finally{clearTimeout(deadline);}
 }
 more.addEventListener('click',()=>input?void append():void refresh());
-if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting))void append();},{rootMargin:'240px'});
+if(typeof IntersectionObserver==='function')io=new IntersectionObserver(entries=>{
+ if(!busy&&!more.hidden&&!sentinel.hidden&&observeFrame===null&&entries.some(e=>e.target===sentinel&&e.isIntersecting))void append();
+},{rootMargin:'240px 0px'});
 if(!reportHost){
  host.className='region-related-schools';
+ grid.classList.add('region-feed-grid','region-detail-similar-grid');
  root.BeaguRegionSchools=Object.freeze({
-  mount(parent,read){parent.prepend(host);sourceContext=read;invalidated=false;void refresh();},
+  mount(parent,read){clear();parent.append(host);sourceContext=read;invalidated=false;void refresh();},
   clear(){sourceContext=null;ctx=null;invalidate();host.remove();}
  });
 }

@@ -52,7 +52,7 @@ if(mergedDiscovery){
 }else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
-check(ui.includes("section('소속 학교',0)")&&ui.includes("sim.setAttribute('aria-label','닮은 지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
+check(ui.includes("node('h2','region-detail-schools-label','소속 학교')")&&ui.includes("sim.setAttribute('aria-label','연관 학교·지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("const peers=similar(data.profiles,r,level,data.profiles.size)")&&ui.includes('analysisRows(data.profiles,r,level)'),'all comparable regions and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
 check(M.analysisRows(q.profiles,anchor,2).find(x=>x.key==='history').selected===null,'a ranking value cannot substitute for the cumulative score');
@@ -80,7 +80,7 @@ check(ui.includes("queryForm?.addEventListener('submit'")&&css.includes('.region
 check(css.includes('#regionPanel #beaguEducationMotto{display:none!important}'),'lower duplicate motto suppressed');
 check(ui.includes(mergedDiscovery?"if(!host||!h||(!home&&(!panel||!region||!office))||doc.documentElement.dataset.homeSearchEmbed==='1')return;":"if(!host||!h||!panel||!region||!office||doc.documentElement.dataset.homeSearchEmbed==='1')return;"),'school embed untouched');
 check(ui.includes('if(input)showBrowse();else queue();'),'back during loading retries');
-check(ui.includes('level<1||!activeToken||activeToken!==session()'),'similar cards recheck current session');
+check(ui.includes('level>=1&&(!activeToken||activeToken!==session())'),'similar cards recheck current session');
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
 check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(0,1fr))')&&css.includes('@media(max-width:768px)'),'responsive layout');
 for(const p of ['search.html','search-lv1.html']){
