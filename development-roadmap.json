@@ -6092,6 +6092,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 272,
+      "version": "v2.00.30",
+      "name": "회원 만들기",
+      "scope": "회원 만들기 · 버튼으로 Lv.0 개인 참여코드와 회원 식별자를 생성하고 회원증에서 확인·복사·저장합니다. 기존 개인코드 조회에는 소유증명을 요구하며 기존 코드·권한·누적기록을 보존합니다. 운영 DB·서버 적용과 발행은 별도 중앙 승인 후 진행합니다.",
+      "scope_type": "membership-stage1",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/member-stage1-20261215",
+      "baseline_sha": "f615ef9b223b17a26094c8d198c650c60b6cfc6d",
+      "dependencies": [
+        "v2.00.29"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

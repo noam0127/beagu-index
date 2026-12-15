@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
-// Dedicated challenge issuer. This code only uses the already verified Lv.1+
-// website session; the future Lv.2 identity is NOT an access credential.
+// Legacy contract, now read-only: existing personal session or registered device
+// proof is required. Visits must never issue a code or establish ownership.
 const url = Deno.env.get('SUPABASE_URL')!;
 const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
     try { body = JSON.parse(raw); } catch { return respond({ error: 'INVALID_JSON' }, 400, origin); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return respond({ error: 'INVALID_BODY' }, 400, origin);
     const input = body as Record<string, unknown>;
-    if (input.action !== 'issue') {
+    if (input.action !== 'issue' || Object.keys(input).some(k => !['action','visitor','deviceSecret'].includes(k))) {
       return respond({ error: 'INVALID_REQUEST' }, 400, origin);
     }
     // An authenticated personal session identifies the participant, never the device.
@@ -65,16 +65,22 @@ Deno.serve(async (req: Request) => {
       if (Number(session.access_level) !== 2 || earned !== true)
         return respond({ error: 'AUTH_REQUIRED' }, 401, origin);
     }
-    if (!boundVisitor && (typeof input.visitor !== 'string' || !uuid.test(input.visitor)))
+    const hasProof=input.visitor!==undefined||input.deviceSecret!==undefined;
+    if (hasProof && (typeof input.visitor !== 'string' || !uuid.test(input.visitor) ||
+      typeof input.deviceSecret !== 'string' || !/^[a-f0-9]{64}$/.test(input.deviceSecret)))
       return respond({ error: 'INVALID_REQUEST' }, 400, origin);
-    const visitor = boundVisitor || String(input.visitor).toLowerCase();
-    const { data, error } = await admin.rpc('beagu_issue_challenge_identity', { p_visitor: visitor });
+    const { data, error } = await admin.rpc('beagu_member_legacy_v1', {
+      p_digest:sessionDigest,p_visitor:hasProof?String(input.visitor).toLowerCase():null,
+      p_device_hash:hasProof?await sha256(String(input.deviceSecret)):null
+    });
     if (error) {
       console.error('challenge code issuance error', error.code || 'UNKNOWN');
       return respond({ error: 'ISSUE_UNAVAILABLE' }, 503, origin);
     }
-    const number = Number(data?.participant_no);
-    const code = data?.identity_code;
+    if(data?.error || data?.available!==true)return respond({error:'PERSONAL_PROOF_REQUIRED'},403,origin);
+    const visitor=data.visitorId;
+    const number = Number(data?.participantNo);
+    const code = data?.identityCode;
     if (!Number.isSafeInteger(number) || number < 1 ||
       typeof code !== 'string' || !/^(?:BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|[A-HJ-NP-Z2-9]{10})$/.test(code)) {
       return respond({ error: 'INVALID_ISSUED_DATA' }, 503, origin);
@@ -83,7 +89,8 @@ Deno.serve(async (req: Request) => {
       const { data: owner, error: ownerError } = await admin.rpc('beagu_earned_challenge_visitor', { p_code: code });
       if (ownerError || owner !== boundVisitor) return respond({ error: 'OWNERSHIP_VERIFICATION_FAILED' }, 403, origin);
     }
-    return respond({ participantNo: number, identityCode: code, visitorId: visitor, lv1Code: false, lv2Access: Boolean(boundVisitor) }, 200, origin);
+    return respond({ participantNo: number, identityCode: code, visitorId: visitor, lv1Code: data.level===1,
+      personalCode:true, level:data.level, lv2Access: Boolean(boundVisitor) }, 200, origin);
   } catch (error) {
     console.error('challenge identity unexpected error', error instanceof Error ? error.name : 'Error');
     return respond({ error: 'INTERNAL_ERROR' }, 500, origin);

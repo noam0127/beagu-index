@@ -9,11 +9,12 @@
   const levelSessionKey = 'beagu-level-session-v1';
   let imageUrl = null, imageBlob = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
   let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false, earnedVerified=false;
+  let personalVerified=false;
   const verifiedTier=()=>Number(byId("challengeAccessPanel")?.getAttribute("data-challenge-verified-level")||0);
   const requiresPersonal=()=>verifiedTier()===2;
   function loggedCode(){const p=byId('challengeAccessPanel');
     if(!accessGranted||!activeSession||currentSession()!==activeSession||p?.getAttribute('data-challenge-verified-level')!=='2'||p.dataset.accountLevel==='3'||p.dataset.provisional==='true')return '';
-    try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');return saved?.token===activeSession&&saved.level===2&&typeof saved.code==='string'&&/^[A-Za-z0-9-]{8,120}$/.test(saved.code)?saved.code:'';}catch(_){return '';}
+    return personalVerified?personalCode||'':'';
   }
   function paintLoginCode(){const target=byId('challengeLoginCode');if(!target)return;
     const code=loggedCode();target.textContent=code;
@@ -30,7 +31,7 @@
     byId("certificate")?.classList.toggle("has-milestone",medals.some(m=>m.kind==="special"));
   }
   function invalidateImage(){certificateRevision++;capture.disabled=true;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;imageBlob=null;}
-  function resetIdentity(){participant=null;personalCode=null;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();syncMemberCard();}
+  function resetIdentity(){participant=null;personalCode=null;personalVerified=false;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();participantNo.textContent="순번 확인 중";identityCode.textContent="고유번호 확인 중";copyIdentityCode.disabled=true;identityCopyFeedback.textContent="";renderMilestone(null);invalidateImage();syncMemberCard();}
   const deadline = (promise, ms, message) => {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => {
@@ -59,10 +60,12 @@
         const response = await deadline(fetch(identityEndpoint, {
           method: 'POST', cache: 'no-store',
           headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': sessionToken },
-          body: JSON.stringify({ action: 'issue', ...(!personal&&window.beaguVisitor ? {visitor: window.beaguVisitor} : {}) })
+          body: JSON.stringify({ action: 'issue', ...(!personal&&window.beaguVisitor&&/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-referral-device-secret-v1')||'') ?
+            {visitor: window.beaguVisitor,deviceSecret:localStorage.getItem('beagu-referral-device-secret-v1')} : {}) })
         }), 15000, '연결이 지연되고 있습니다. 다시 시도해주세요.');
         if (!valid()) return;
-        if (response.status === 401 || response.status === 403) throw new Error('레벨1 인증이 만료되었습니다. 다시 인증해 주세요.');
+        if (response.status === 403) throw new Error('기존 개인 참여코드로 인증하면 회원증을 확인할 수 있습니다.');
+        if (response.status === 401) throw new Error('레벨1 인증이 만료되었습니다. 다시 인증해 주세요.');
         if (!response.ok) throw new Error('고유번호 발급에 실패했습니다. 다시 시도해주세요.');
         const data = await response.json();
         if (!valid()) return;
@@ -77,6 +80,7 @@
         }
         participant = n;
         personalCode = code;
+        personalVerified=data.personalCode===true;
         boundIdentity=data.lv2Access===true;paintLoginCode();
         participantNo.textContent = n.toLocaleString('ko-KR') + '번째';
         renderMilestone(n);
@@ -183,7 +187,7 @@
     if(!accessGranted||!activeSession||activeSession!==currentSession()||byId('challengeProtected').hidden||!verifiedTier())return null;
     const login=!byId('challengeLoginCodePanel').hidden;
     const earned=earnedVerified&&!login&&byId('challengeIdentityPanel').dataset.referralState==='earned';
-    const code=access.dataset.accountLevel==='3'?'':login?loggedCode():earned?personalCode||'':'';
+    const code=access.dataset.accountLevel==='3'?'':login?loggedCode():personalVerified?personalCode||'':'';
     const medals=window.BeaguChallengeClean?.medals(participant).map(m=>m.label)||[];
     const colleague=byId('certificateColleagueGratitude');
     if(colleague&&!colleague.hidden&&byId('certificateColleagueTitle').textContent)medals.push(byId('certificateColleagueTitle').textContent);
@@ -192,9 +196,12 @@
   function syncMemberCard(){
     if(!saveMember||!copyLogin)return;
     const card=member(),code=card?.code||'';
+    byId('challengeIdentityPanel').dataset.personalOwned=String(Boolean(code&&!card.login));
     if(card?.login)identityCode.textContent='';
     else identityCode.textContent = code;
     copyIdentityCode.disabled=!code||card.login;
+    if(code&&!card.login)copyIdentityCode.hidden=false;
+    if(code&&!card.login){byId('challengeIdentityTitle').textContent='나의 Lv.'+card.level+' 참여코드';byId('challengeIdentityTag').textContent='개인 참여코드';}
     copyLogin.disabled=!code||!card.login;
     saveMember.disabled=!card;
     byId('memberCodeNotice').hidden=!!code;
@@ -252,6 +259,8 @@
     label('참여코드는 다른 사람에게 공개하지 마세요.',40,height-34,16,'#fff',500);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')),'image/png'));
   }
+  // Reuse the existing private-card renderer for Lv0, outside the public certificate.
+  window.BeaguMemberCardImage=memberPng;
   saveMember.addEventListener('click',async()=>{
     const card=member(),mine=epoch;
     if(!card||saveMember.disabled)return;

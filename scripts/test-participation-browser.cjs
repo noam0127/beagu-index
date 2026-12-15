@@ -61,7 +61,7 @@ async function fixture(page,tracker){
   const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
   const personal=tracker.level===2&&req.headers()['x-beagu-session']===TOKEN2;
   if(personal)assert.equal(Object.hasOwn(req.postDataJSON(),'visitor'),false,'Personal identity must come from server session');
-  return fulfill(route,200,{participantNo:17,identityCode:'K7M9Q2X4T8',visitorId:'01234567-89ab-cdef-0123-456789abcdef',lv2Access:personal});
+  return fulfill(route,200,{participantNo:17,identityCode:'K7M9Q2X4T8',visitorId:'01234567-89ab-cdef-0123-456789abcdef',lv2Access:personal,personalCode:true});
  });
  await page.route(base+'beagu-referral-link-v1',route=>{
   const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
@@ -294,9 +294,9 @@ async function referralRecovery(page){
    await page.screenshot({path:'artifacts/participation-auth/'+cfg.name+'-lv2.png',fullPage:false});
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   // Current approved member card displays the entered code only in the
-   // authenticated details panel. Lv.3 is deferred in the production baseline.
-   assert.equal(await page.locator('#challengeLoginCode').innerText(),LV2);
+   // The private card uses the server-proven canonical code, never cached login input.
+   // Deliberately different synthetic input and response detect a cache fallback.
+   assert.equal(await page.locator('#challengeLoginCode').innerText(),'K7M9Q2X4T8');
    await page.getByText('레벨별 혜택',{exact:true}).click();
    assert.doesNotMatch(await page.locator('#togetherBenefitsList').innerText(),/좋아요 누르기/);
    assert.equal(await page.locator('#level3-account').count(),0);
@@ -338,7 +338,7 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#certificateThanks').isHidden(),true);
    assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
    assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,LV2);
+   await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,'K7M9Q2X4T8');
    await open(page);
    await page.locator('#beaguParticipationLogout').click();
    await headerState(page,0);await hiddenCards(page);
@@ -371,6 +371,6 @@ async function referralRecovery(page){
    assert.deepEqual(authErrors,[],'No shared UI exceptions');
    await ctx.close();
   }
-  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, no retired Lv3 entry, authenticated entered-code card, private PNG, always-visible notice, persistence, revoke and visible referral retry with mocked signed handoff');
+  console.log('PASS: desktop/mobile Lv0 rejection, Lv1/Lv2 auth, no retired Lv3 entry, server-proven personal-code card, private PNG, always-visible notice, persistence, revoke and visible referral retry with mocked signed handoff');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+
+// Stage 1 is an explicit server change. Keep the historical unrelated-server
+// prohibition and permit only these exact, isolation-tested candidate sources.
+const sources=new Map([
+ ['supabase/migrations/20261215100730_member_stage1_v1.sql','d5bafd94061d852d76443e50ba5aef5c117489e17cf980af50a617ba4240e939'],
+ ['supabase/functions/_shared/member-stage1-handler.mjs','61924453b7b51dda6a3192680040f437452f4f2a588b78665bec77059f8cfa05'],
+ ['supabase/functions/beagu-member-v1/index.ts','9dbabc90d81014eb336db3d9771e2c0a66bb6de8ce9aacc6b75e9c149b091bbe'],
+ ['supabase/functions/beagu-challenge-identity/index.ts','39b378eb68c8f0ceb7d1b9805706c8e6929a3e01e97e01cdd501f09e7f89bcf4']
+]);
+module.exports=function memberStage1Sources(read){
+ for(const [path,hash] of sources){
+  assert.equal(createHash('sha256').update(read(path).replace(/\r\n/g,'\n')).digest('hex'),hash,path+' exact stage-1 candidate source');
+ }
+ const sql=read('supabase/migrations/20261215100730_member_stage1_v1.sql');
+ assert.doesNotMatch(sql,/\b(?:insert\s+into|update|delete\s+from)\s+(?:public\.)?beagu_level_|\b(?:insert\s+into|update|delete\s+from)\s+beagu_private\.challenge_/i);
+ for(const table of ['members_v1','member_creation_receipts_v1'])assert.ok(sql.includes('alter table beagu_private.'+table+' enable row level security;'));
+ for(const signature of ['beagu_member_legacy_v1(text,uuid,text)','beagu_member_v1(text,text,text,uuid,text,text)']){
+  assert.ok(sql.includes('revoke all on function public.'+signature+' from public,anon,authenticated;'));
+  assert.ok(sql.includes('grant execute on function public.'+signature+' to service_role;'));
+ }
+ const approved=new Set(sources.keys());
+ assert.equal(approved.has('supabase/functions/beagu-level-api/index.ts'),false);
+ assert.equal(approved.has('supabase/functions/unrelated/index.ts'),false);
+ return approved;
+};
