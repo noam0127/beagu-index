@@ -125,6 +125,17 @@ function paint(){
 function queryRegion(q){if(regionQuery.value!==q){regionQuery.value=q;regionQuery.dispatchEvent(new Event('input',{bubbles:true}));}}
 let suggestionRevision=0;
 function close(){suggestionRevision++;suggest.hidden=true;suggest.replaceChildren();input.setAttribute('aria-expanded','false');}
+function preview(button,row){
+ const attach=()=>root.BeaguRegionHonor?.mountPreview(button,row,publicDirectory);
+ if(root.BeaguRegionHonor){attach();return;}
+ // A visitor can type while the later deferred honor script is still loading.
+ const pending=doc.createElement('span');pending.className='region-honor-preview';pending.dataset.state='unavailable';
+ pending.textContent='미확인';pending.title='공개 참여자료 미확인';
+ button.append(pending);
+ if(doc.readyState!=='complete')doc.addEventListener('DOMContentLoaded',()=>{
+  if(pending.isConnected)attach();
+ },{once:true});
+}
 function candidates(){
  close();const q=input.value.trim();if(!q||doc.activeElement!==input)return;
  if(!publicDirectory){
@@ -133,7 +144,7 @@ function candidates(){
   return;
  }
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);root.BeaguRegionHonor?.mountPreview(b,row,publicDirectory);b.append(type);b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);preview(b,row);b.append(type);b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();input.focus({preventScroll:true});close();});suggest.append(b);}
  suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}

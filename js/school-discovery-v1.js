@@ -86,7 +86,7 @@ async function protectedRecommendations(snapshot,directory,seq,signal){
 function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y]?.has(id));}
 function panel(row,snapshot,value=null,state=snapshot.level?'loading':'locked'){
  const entry=input.index.get(row.id);
- return root.BeaguSchoolSearchCard.percentiles({publicValues:entry?.percentiles||[],statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),viewerTier:snapshot.level,locked:snapshot.level===0,value2026:value,status2026:state});
+ return root.BeaguSchoolSearchCard.percentiles({schoolId:row.id,publicValues:entry?.percentiles||[],statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),viewerTier:snapshot.level,locked:snapshot.level===0,value2026:value,status2026:state});
 }
 function paintHistory(card,id){root.BeaguSchoolSearchCard.updateRecordedYears?.(card,yearsFor(id));root.BeaguHonorUI?.historicalCard(card);}
 function card(row,snapshot){
@@ -98,7 +98,7 @@ function card(row,snapshot){
  if(old){const factsHost=el('section','public-official-basics');old.replaceWith(factsHost);root.BeaguPublicSchoolBasics2026.render(factsHost,input.basics.get(row.id)||null,false,false,row.id);
   if(snapshot.level>=1){const facts=factsHost.querySelector('.glory-facts');factory.prependSchoolContext(facts,{},snapshot.level);
    if(snapshot.level===2){const price=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(price)price.textContent='확인 중';
-    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(el('strong','glory-fact-value glory-context-value','확인 중'));}}
+    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note,.glory-context-value').forEach(n=>n.remove());row.append(el('strong','glory-fact-value glory-context-value','확인 중'));}}
    }
   }
  }
@@ -134,8 +134,9 @@ async function hydrate(cards,snapshot,still,signal){
  const fresh=await verify(snapshot);if(!still())return;if(fresh!==lv){publicFallback();return;}
  if(mbti?.level===2&&mbti.edition)activeEdition=mbti.edition;
  const values=p.data?.values,validMap=values&&typeof values==='object'&&!Array.isArray(values);
- for(const x of cards){if(!still()||!grid.contains(x.card))return;const value=validMap&&Object.hasOwn(values,x.id)&&validNumber(values[x.id],0,100)?values[x.id]:null;
-  x.card.querySelector('.percentile-panel')?.replaceWith(panel(x.row,snapshot,value,p.failed||!validMap?'error':value===null?'unpublished':'published'));paintHistory(x.card,x.id);
+ for(const x of cards){if(!still()||!grid.contains(x.card))return;
+  const current=root.BeaguSchoolSearchCard.currentResult(p.failed?null:p.data,x.id,lv);
+  x.card.querySelector('.percentile-panel')?.replaceWith(panel(x.row,snapshot,current.value??null,current.status));paintHistory(x.card,x.id);
   if(lv===2){paintFacts(x.card,x.id,p.failed||!validMap?null:p.data);const slot=x.card.querySelector('.glory-mbti-slot');if(slot){if(mbti?.level===2&&root.BeaguMBTIChipCandidate)root.BeaguMBTIChipCandidate.mount(slot,{level:2,result:mbti.values[x.id]||null});else slot.replaceChildren(el('span','beagu-mbti-text','학교 MBTI · 불러오기 실패'));}}
  }
 }

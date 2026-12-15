@@ -140,8 +140,8 @@ const createProtectedSearch=new Function('state','searchCard','historyNode',`
     BeaguPerf:{record(){}}
   };
   const BeaguSchoolMBTI=window.BeaguSchoolMBTI;
-  const BeaguSchoolSearchCard={updateRecordedYears(card,years){if(years)card.recorded=years;}};
-  const rank2026State=n=>typeof n==='number'?{status:'published',value:n}:{status:'unpublished'};
+  ${read('js/school-search-card-v1.js')}
+  const BeaguSchoolSearchCard={...window.BeaguSchoolSearchCard,updateRecordedYears(card,years){if(years)card.recorded=years;}};
   const percentilePanel=school=>({...current2026.get(school.school_id),status:current2026.get(school.school_id)?.status||'loading',publicValues:publicIndex.get(school.school_id)?.percentiles});
   const yearlyPercentileHistory=()=>historyNode(),sync2026SortPrimary=()=>{},updateRank2026Notice=()=>{};
   const searchHousingIds=()=>[],paintSearchHousing=()=>{};

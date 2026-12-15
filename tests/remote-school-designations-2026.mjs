@@ -17,6 +17,6 @@ const sql=read('supabase/migrations/20261206230600_remote_school_designations_20
 assert.match(sql,/enable row level security/i);assert.match(sql,/revoke all on [^;]+ from public,anon,authenticated/i);assert.match(sql,/grant select on [^;]+ to service_role/i);
 const api=read('supabase/functions/beagu-level-api/index.ts');
 assert.match(api,/projectRemoteSchoolDesignations2026\(ids,tier\)/);
-const browser=read('js/level-search.js');assert.match(browser,/viewerTier!==2\|\|card.dataset.accessLevel!=='2'/);assert.match(browser,/if\(!batchCurrent\(\)\)return;/);assert.match(browser,/viewerTier===2\?result.remoteSchoolDesignations2026/);assert.match(browser,/paintRemoteSchoolDesignation\(card,undefined\)/);
+const browser=read('js/level-search.js');assert.match(browser,/viewerTier!==2\|\|card.dataset.accessLevel!=='2'/);assert.match(browser,/if\(!batchCurrent\(\)\)return;/);assert.match(browser,/viewerTier===2\?result.remoteSchoolDesignations2026/);assert.match(browser,/paintRemoteSchoolDesignation\(card,undefined,true\)/);
 const archive=execFileSync('git',['archive','--format=tar','HEAD'],{maxBuffer:128*1024*1024});const names=execFileSync('tar',['-tf','-'],{input:archive,encoding:'utf8',maxBuffer:16*1024*1024});assert.doesNotMatch(names,/remote-school-designations-2026\.mjs|20261206230600_remote_school_designations_2026\.sql|dev\/remote-schools-2026\//);
 console.log('PASS exact 323 mappings, Lv0/Lv1 denial, RLS, guarded UI and private snapshot archive exclusion');

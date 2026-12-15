@@ -22,6 +22,7 @@ async function checkSingleMenuDrawer(page,width){
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'기록 보기');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
  assert.equal(await drawer.locator('nav a svg').count(),9);
+ assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
  await page.waitForFunction(x=>document.querySelector('main').getBoundingClientRect().x>=x+Math.min(innerWidth*.82,320)-2,before.x);
  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'drawer preserves scroll');
  await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
@@ -141,7 +142,7 @@ async function checkSingleMenuDrawer(page,width){
        else assert.equal(await page.locator('#beaguUnifiedHeading').isVisible(),!topicRows);
        if(topicRows)assert.equal(await page.locator('[data-row-topic="school-size"] .home-topic-title').isVisible(),true,'the row title labels the first recommendation subject');
        assert.equal(await page.locator('.unified-discovery-note').isVisible(),false);
-       assert.equal(await page.locator('#beaguUnifiedSettings').isVisible(),singleMenu&&width>=769);
+       assert.equal(await page.locator('#beaguUnifiedSettings').isVisible(),false,'settings stay outside desktop navigation');
        assert.equal(await cards.first().locator('.glory-points').isVisible(),false);
        assert.equal(await cards.first().locator('.beagu-survey-limit').isVisible(),false);
        if(topicRows){
@@ -176,7 +177,11 @@ async function checkSingleMenuDrawer(page,width){
       const detailLinks=await cards.locator('.school-name-link').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
       assert.equal(detailLinks.length,ids.length);
       assert(detailLinks.every(x=>/^school-report\.html\?school_id=[A-Z0-9]{7}$/.test(x)),'direct school detail links');
-      const nav=page.locator('#beagu-primary-nav');for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
+      const nav=page.locator('#beagu-primary-nav');
+      if(singleMenu&&width>=769){
+       const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
+       assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
+      }else for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){
        const before=await cards.count();

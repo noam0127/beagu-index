@@ -166,7 +166,7 @@ if(manual){
  assert.ok(search.includes("const includeSeptember=viewerTier===2&&(includeHousing||"));
  assert.ok(search.includes("dataset.beaguSeptemberState!=='resolved'"));
  assert.ok(search.includes("if(!batchCurrent())return;"));
- assert.ok(search.includes("if(viewerTier!==2||card.dataset.accessLevel!=='2')return;"));
+ assert.match(search,/function paintSeptemberParticipation\(card,result\)\{\s*if\(viewerTier!==2\|\|card\.dataset\.accessLevel!=='2'\|\|document\.hidden\)return;/);
  const begin=api.indexOf('  const verifiedLevel=Number(session.access_level);'),end=api.indexOf('  const readHistory=async()=>{',begin);
  assert.ok(begin>0&&end>begin);
  const geography=releaseContract.hasFeature('editionBoundGeography',JSON.parse(read('release-candidate.json')).version);

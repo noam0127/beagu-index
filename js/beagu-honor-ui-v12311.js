@@ -101,13 +101,30 @@ function schoolHallHeading(section,id,name){
   if(title.isConnected&&new URLSearchParams(root.location.search).get("school_id")===id)title.textContent=schoolName||"학교명 확인 불가";
  });
 }
+const hallTrophyReads=new WeakMap();
 function hallShareActions(section,id){
  if(core.idOK(id))section.dataset.schoolId=id;
+ // Keep the public distinction inside the same cabinet as the participation
+ // medal and trophies. It carries no score, award rank or extra photo action.
  const first=root.BeaguFirstParticipation?.get(id);
- if(first)root.BeaguFirstParticipation.decorate(section,id);
+ const glyph=first&&root.BeaguFirstParticipation.icon?.(first.kind);
+ const participation=section.querySelector(".honor-selected-awards > .beagu-honor-public-hall-slot");
+ if(glyph&&participation){
+  const award=el("div","honor-award-item honor-first-award"),art=el("div","honor-award-art");
+  award.dataset.firstKind=first.kind;
+  award.tabIndex=0;root.BeaguFirstParticipation.explain?.(award,award,first);
+  award.title=first.title+" · "+first.description;
+  award.setAttribute("role","img");award.setAttribute("aria-label",first.label+" · "+award.title);
+  art.append(glyph);award.append(art,el("strong","honor-award-name",first.label));participation.after(award);
+ }
  const actions=el("div","honor-share-actions");
  const photo=el("button","honor-share-action honor-photo-action");photo.type="button";
- photo.append(el("span","honor-share-icon","📷"),el("strong","","인증샷"),el("small","",first?"특별훈장 · 학교명 포함":"학교명 자동 모자이크"));
+ photo.append(el("span","honor-share-icon","📷"),el("strong","","인증샷"),el("small","","학교명 자동 모자이크"));
+ // The public panel mounts before either network response. Wait until
+ // both readers settle so a quick tap cannot save just the static glyph.
+ photo.disabled=true;
+ Promise.resolve().then(()=>Promise.allSettled([publicHistoryPending,hallTrophyReads.get(section)]))
+  .then(()=>{photo.disabled=false;});
  const boast=el("a","honor-share-action honor-boast-action");
  boast.href="https://indischool.com/tweets/channels/lounge";boast.target="_blank";boast.rel="noopener noreferrer";
  boast.append(el("span","honor-share-icon","🏆"),el("strong","","자랑하기"),el("small","","인디스쿨 라운지 ↗"));
@@ -361,7 +378,7 @@ function mountPublicHallTrophies(awards,note,id,ticket){
  if(!api?.createLoader||typeof reader!=="function"||!medals?.select||!medals?.linkAward){note.textContent="공개 게임 순위 자료 확인 불가";return;}
  if(!publicHallRankLoader)publicHallRankLoader=api.createLoader(reader);
  note.textContent="학교별 게임 트로피 확인 중";
- void publicHallRankLoader.load().then(snapshot=>{
+ const read=publicHallRankLoader.load().then(snapshot=>{
   if(!current())return;
   const found=medals.select(snapshot,id),g=el("span","beagu-game-medals honor-selected-trophies");
   for(const award of found){
@@ -373,6 +390,7 @@ function mountPublicHallTrophies(awards,note,id,ticket){
   if(g.childNodes.length){note.replaceChildren();note.hidden=true;}
   else showEmptyTrophyCTA(note,id);
  }).catch(()=>{if(current()){note.hidden=false;note.textContent="공개 게임 순위 자료 확인 불가";}});
+ hallTrophyReads.set(awards.parentNode,read);
 }
 function setHallStatus(state,refresh=true){
  const host=doc.getElementById("honor-live");if(!host)return;

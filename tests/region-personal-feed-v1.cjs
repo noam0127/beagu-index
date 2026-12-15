@@ -55,7 +55,9 @@ if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','nati
 check(ui.includes("section('소속 학교',0)")&&ui.includes("sim.setAttribute('aria-label','닮은 지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("const peers=similar(data.profiles,r,level,data.profiles.size)")&&ui.includes('analysisRows(data.profiles,r,level)'),'all comparable regions and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
-const analysis=M.analysisRows(q.profiles,anchor,2);
+check(M.analysisRows(q.profiles,anchor,2).find(x=>x.key==='history').selected===null,'a ranking value cannot substitute for the cumulative score');
+const means=new Map([[anchor.id,{status:'ready',mean:42,years:[2023,2024,2025,2026],schoolCount:6}]]);
+const analysis=M.analysisRows(q.profiles,anchor,2,means);
 check(analysis.length===5&&analysis.every(x=>x.comparisons.length===2),'office compares province and national, five metrics');
 check(analysis.find(x=>x.key==='history').selected.n===6,'verified history denominator');
 check(analysis.find(x=>x.key==='male_teacher_ratio').selected.value===0,'analysis preserves real zero');
@@ -66,7 +68,7 @@ const tiny=new Map(q.profiles),suppressed={...anchor,mean:null,meanN:null};tiny.
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').selected===null,'missing historic score remains missing');
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').comparisons.every(x=>x.difference===null),'no subtraction from withheld value');
 check(!ui.includes('2026 평균 배구지수 백분위')&&!ui.includes('집계 준비 중'),'2026 regional scores and placeholders excluded from this release');
-check(ui.includes("score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null"),'existing authorized historical score and ranks preserved');
+check(ui.includes('역대 평균 배구지수 백분위 (2023~2026)')&&ui.includes('if(level>=1)loadPeriod(item,[r.id]')&&ui.includes('2023~2025 전국 순위 ')&&ui.includes('2023~2025 지역 순위 '),'cumulative score is gated and ranking period is explicit');
 check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minmax(0,1fr)'),'one historical score spans full card');
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');
@@ -112,8 +114,8 @@ for(const file of ['search.html','search-lv1.html']){
  check(/styles\/region-personal-feed-v1\.css\?v=[^"\s]+/.test(page),'versioned UI stylesheet');
  check(/js\/region-personal-feed-v1\.js\?v=[^"\s]+/.test(page),'versioned topic-row producer, card, history and honor revision');
  check(page.includes('js/beagu-recent-views-v1.js?v=20261213-r2')&&page.indexOf('js/beagu-recent-views-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'device history initialized before region detail');
- check(page.includes('js/beagu-region-honor-v1.js?v=dev0799-r2'),'region honor loader present');
- check(page.includes('styles/beagu-region-honor-v1.css?v=dev0799-r2'),'region honor stylesheet present');
+ check(page.includes('js/beagu-region-honor-v1.js?v=20261215-uniform-r1'),'region honor loader present');
+ check(page.includes('styles/beagu-region-honor-v1.css?v=20261215-uniform-r1'),'region honor stylesheet present');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -143,7 +145,7 @@ check(!railSource.includes('renderDetail(r)')&&!railSource.includes('replaceChil
 check(ui.includes('regionFeedDetail:true')&&!ui.includes('onSelected:()=>root.requestAnimationFrame'),'detail office loading cannot schedule a late header scroll');
 check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scrollIntoView"),'legacy public ranking scroll retained, detail scroll suppressed');
 check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
-check(read('search-lv1.html').includes('js/level-search.js?v=20261215-national-sort1'),'authenticated national-sort script cache updated');
+check(read('search-lv1.html').includes('js/level-search.js?v=20261215-uniform-r1'),'authenticated national-sort script cache updated');
 console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');
 
 check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');

@@ -7,10 +7,14 @@ const LABELS=['홈','최근 본 학교','비교','참여통계','명예의 전�
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261214-recent-ui1"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261215-menu-r1"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
- assert.equal(html.split(current).length,2,'one exact recent menu cache revision');
+ assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
+ const style='styles/beagu-harmonious-court-v11500.css';
+ assert.equal(html.split(style+'?').length,2,'one shared navigation stylesheet');
+ assert.equal(html.split(style+'?v=20261215-menu-r1"').length,2,'one exact desktop menu style revision');
+ html=html.replace(style+'?v=20261215-menu-r1"',style+'?v=13115-light"');
  const prior=html.includes('id="beaguUnifiedDiscovery"')?'20261210-compact-feed1':'13115-light';
  return html.replace(current,asset+'?v='+prior+'"');
 }
@@ -93,8 +97,8 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  if(resize){
   await pressToggle();
   const oldViewport=page.viewportSize();await page.setViewportSize({width:1280,height:oldViewport.height});
-  await drawer.waitFor({state:'detached'});assert.equal(await toggle.count(),0);await legacy.waitFor({state:'visible'});
-  await legacy.click();await nav.waitFor({state:'visible'});await page.keyboard.press('Escape');await nav.waitFor({state:'hidden'});
+  await drawer.waitFor({state:'detached'});assert.equal(await toggle.count(),0);
+  await require('./desktop-menu-contract.cjs').checkDesktopMenu(page);
   await page.setViewportSize(oldViewport);await toggle.waitFor({state:'visible'});assert.equal(await drawer.isVisible(),false);
  }
  return true;

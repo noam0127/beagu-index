@@ -13,11 +13,10 @@ const mobileVisible=['index.html','recent-schools.html',...(mergedDiscovery?[]:[
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
 const menuNames=[...(mergedDiscovery?['검색','최근 본 학교']:['학교검색','최근 본 학교','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
- // The single-menu home has its own sidebar and an extended mobile drawer.
- // Keep the predecessor and every other page on the original menu contract.
+ // Only the home page uses the extended mobile drawer.
  const page=menu.page();
+ if(width>768)return require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
  if(home&&await page.locator('html[data-home-navigation="1"]').count()){
-  if(width<=768){
    const launcher=page.locator('#beagu-pocket-toggle'),drawer=page.locator('#beaguPocketDrawer');
    assert.equal(await toggle.isVisible(),false);assert.equal(await menu.isVisible(),false);
    const target=await launcher.boundingBox();assert.ok(target&&target.x>=0&&target.x<32&&target.width>=44&&target.height>=44,'home menu touch target');
@@ -32,15 +31,6 @@ async function checkMenu(menu,toggle,width,home=false){
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
    await launcher.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'closed home drawer has no horizontal overflow');
-  }else{
-   const launcher=page.locator('#beaguHomeSidebarToggle');assert.equal(await toggle.isVisible(),false);assert.equal(await menu.isVisible(),true);
-   const target=await launcher.boundingBox();assert.ok(target&&target.width>=44&&target.height>=44,'home sidebar target');
-   assert.deepEqual(await menu.locator(':scope > a[data-home-service]').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),['index.html','recent-schools.html','statistics.html','survey.html','culture-reports.html','honor-hall.html','school-mbti.html','games.html','challenge.html']);
-   assert.deepEqual(await menu.locator(':scope > a[data-home-service]').evaluateAll(a=>a.map(e=>e.getAttribute('aria-label'))),['홈','기록 보기','학교 비교','참여 통계','교직문화 리포트','명예의 전당','학교 MBTI','플레이','챌린지']);
-   const before=await launcher.getAttribute('aria-expanded');await launcher.click();assert.equal(await launcher.getAttribute('aria-expanded'),String(before!=='true'));assert.equal(await menu.isVisible(),true);
-   if(await launcher.getAttribute('aria-expanded')==='false')await launcher.click();
-   await menu.locator('[data-home-service="home"]').focus();await page.keyboard.press('Escape');assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
-  }
   return;
  }
  if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(menu.page(),width,{active:home?'home':undefined}))return;
@@ -430,8 +420,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
  await checkMenu(menu,toggle,width);
  }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
+ if(width>768)assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').count(),0);
+ else{
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
+ }
  assert.equal(await page.locator('.beagu-common-footer .light-touch-visit').count(),1);
  const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {actions:box('.beagu-home-actions').bottom,schools:box('#beaguTodaySchools').top,visits:box('.light-touch-visit').top,notice:box('.beagu-home-notice').bottom,columns:getComputedStyle(document.querySelector('.light-touch-visit>dl')).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,width:innerWidth};});
  assert.ok(layout.actions<=layout.schools+1&&layout.notice<=layout.visits+1,JSON.stringify(layout));assert.equal(layout.columns,3);assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
@@ -495,8 +488,11 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
  await checkMenu(menu,toggle,width);
  }else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}
+ if(width>768)assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').count(),0);
+ else{
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
+ }
  assert.equal(await page.locator('#beaguTodaySchools').count(),0);
  assert.equal(await page.getByText('2026 자료 공개 기준',{exact:true}).count(),0);
  if(!tier){assert.equal(await page.locator('.beagu-interest-number').count(),0);if(!personalSchoolFeed)assert.match(await page.locator('#beaguInterest li a').first().getAttribute('href'),/^school-report\.html\?school_id=/);}

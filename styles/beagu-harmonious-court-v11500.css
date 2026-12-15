@@ -390,13 +390,13 @@ body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary
 body > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > #beagu-primary-nav:not(.beagu-nav-collapsed) > a[href="games.html"]{display:flex!important;--app-icon-color:#7c3aed;--app-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 7h12c2 0 3 2 4 7l1 3c0 3-3 4-5 2l-3-3H9l-3 3c-2 2-5 1-5-2l1-3c1-5 2-7 4-7Z' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M6 10v6m-3-3h6m7-1h.1m3 3h.1' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 @media(min-width:769px){
  body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-unified-inner.beagu-human-nav:not(.beagu-nav-compact){grid-template-columns:max-content minmax(0,1fr) max-content!important;grid-template-rows:auto!important;align-items:center;gap:clamp(6px,1vw,18px)!important}
- body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav{grid-column:2!important;grid-row:1!important;justify-content:flex-end;flex-wrap:wrap;gap:clamp(3px,.7vw,12px)}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav{grid-column:2!important;grid-row:1!important;justify-content:flex-end;flex-wrap:wrap;gap:clamp(3px,.7vw,12px)}
  body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > .beagu-level-state-container{grid-column:3!important;grid-row:1!important;align-self:center}
- body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a{padding:8px clamp(5px,.8vw,15px);min-height:44px;border-radius:12px}
- body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a[aria-current="page"]{background:#eaf2ff;color:#1d4ed8!important;border-color:#d4e3ff}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a{padding:8px clamp(5px,.8vw,15px);min-height:44px;border-radius:12px}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a[aria-current="page"]{background:#eaf2ff;color:#1d4ed8!important;border-color:#d4e3ff}
 }
 @media(min-width:769px) and (prefers-color-scheme:dark){
- body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav > a[aria-current="page"]{background:#2458d3;color:#fff!important;border-color:#a1baff}
+ body:not(.beagu-minimal-home) > .beagu-unified-header .beagu-human-nav:not(.beagu-nav-compact) > #beagu-primary-nav.beagu-core-nav > a[aria-current="page"]{background:#2458d3;color:#fff!important;border-color:#a1baff}
 }
 
 /* v1.20.02 hotfix: selected home palette and launcher motion; audited public shells only. */
@@ -463,7 +463,7 @@ body[data-beagu-home-theme="v1"] > main [data-beagu-ui-role="primary-action"]:fo
 }
 
 /* Hotfix: apply home palette to explicitly visible navigation, with no content gate changes. */
-body[data-beagu-home-theme="v1"] > .beagu-unified-header #beagu-primary-nav a:not([aria-current="page"]){color:var(--beagu-home-ink)}
+body[data-beagu-home-theme="v1"] > .beagu-unified-header #beagu-primary-nav.beagu-core-nav a:not([aria-current="page"]){color:var(--beagu-home-ink)}
 body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-human-nav.beagu-nav-compact > .beagu-nav-toggle:active{transform:scale(.96)!important}
 @media(prefers-reduced-motion:reduce){body[data-beagu-motion="v1"] > .beagu-unified-header .beagu-nav-toggle:active{transform:none!important}}
 
@@ -705,3 +705,80 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
  body :is(a[href],button,summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[inert]):is(:hover,:focus-visible){outline-color:Highlight!important}
 }
 /* END beagu-click-affordance-v1 */
+
+/* The desktop rail uses the home service menu on every top-level page.
+   Its links replace the mobile fallback in-place while the rail is active. */
+#beaguHomeSidebarToggle{display:none}
+@media(min-width:769px){
+ html[data-service-sidebar]{--home-sidebar-width:208px;scroll-padding-top:var(--beagu-home-topbar-height,64px)}
+ html[data-service-sidebar][data-home-sidebar-collapsed="1"]{--home-sidebar-width:72px}
+ html[data-service-sidebar] body:not(.beagu-minimal-home){
+  margin-left:var(--home-sidebar-width);width:auto;min-width:0;
+ }
+ html[data-service-sidebar] body:not(.beagu-minimal-home)>.beagu-unified-header{
+  position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e4e9f0;box-shadow:none;
+  margin-left:calc(-1 * var(--home-sidebar-width))!important;width:calc(100% + var(--home-sidebar-width))!important;
+ }
+ html[data-service-sidebar] body>.beagu-unified-header .beagu-unified-inner.beagu-human-nav{
+  grid-template-columns:44px minmax(0,1fr) max-content!important;grid-template-rows:auto!important;
+  align-items:center;gap:12px!important;min-height:64px;width:calc(100% - 32px);max-width:none;
+  margin:0 auto;padding:8px 0;overflow:visible;
+ }
+ html[data-service-sidebar] .beagu-unified-inner.beagu-human-nav>.beagu-unified-brand{
+  grid-column:2!important;grid-row:1;justify-self:start;min-height:44px;
+ }
+ html[data-service-sidebar] .beagu-unified-inner.beagu-human-nav>.beagu-level-state-container{
+  grid-column:3!important;grid-row:1;justify-self:end;
+ }
+ html[data-service-sidebar] #beagu-nav-toggle{display:none!important}
+ html[data-service-sidebar] #beaguHomeSidebarToggle{
+  display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1;
+  box-sizing:border-box;cursor:pointer;width:44px;height:44px;padding:0;margin:0;
+  background:transparent;color:#38516e;border:0;border-radius:12px;box-shadow:none;
+ }
+ #beaguHomeSidebarToggle svg{width:22px;height:22px;flex:0 0 22px}
+ html[data-service-sidebar] #beaguHomeSidebarToggle:hover{background:#edf2f8}
+ #beagu-primary-nav.beagu-home-service-nav{
+  position:fixed;inset:var(--beagu-home-topbar-height,64px) auto 0 0;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:3px;box-sizing:border-box;width:var(--home-sidebar-width);margin:0;
+  padding:14px 10px 24px;border:0;border-right:1px solid #e8edf3;background:#fff;
+  color:#4c6078;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  font:550 13px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  letter-spacing:normal;text-align:left;z-index:30;
+ }
+ #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link{
+  position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:13px;
+  box-sizing:border-box;min-height:44px;flex:0 0 auto;width:100%;padding:10px 12px;margin:0;
+  border:0;border-radius:10px;background:transparent;color:#4c6078;text-decoration:none;
+  font:inherit;letter-spacing:normal;white-space:nowrap;box-shadow:none;
+ }
+ #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link::before,
+ #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link::after{display:none;content:none!important}
+ #beagu-primary-nav.beagu-home-service-nav a:hover{background:#f1f5fa;color:#183153}
+ #beagu-primary-nav.beagu-home-service-nav a[aria-current="page"]{background:#eaf1ff;color:#285cb5;font-weight:750}
+ #beagu-primary-nav.beagu-home-service-nav svg{width:21px;height:21px;flex:0 0 21px}
+ html[data-home-sidebar-collapsed="1"] #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-label{
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+ }
+ html[data-home-sidebar-collapsed="1"] #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link{
+  justify-content:center;gap:0;padding:10px;
+ }
+ html[data-service-sidebar] body.beagu-page-report #reportActionDock:not([hidden]){
+  left:calc(50% + var(--home-sidebar-width) / 2);max-width:calc(100% - var(--home-sidebar-width));
+ }
+}
+/* School-name search hides the region panel. Return its empty column to the
+   results instead of reserving both the filter and service menu gutters. */
+@media(min-width:1100px){
+ html[data-service-sidebar] .beagu-region-desktop-workspace:has(> #regionPanel[hidden]){
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"count" "results" "pages";
+ }
+}
+/* Keep the original eight-pixel clearance below the sticky site header. */
+@media(min-width:769px) and (min-height:481px){
+ html[data-service-sidebar] body.beagu-page-report #mainContent>.beagu-report-sticky-group>#reportSchoolBasics+#reportDetailJumps[data-detail-rail="navigation"]{
+  top:calc(var(--beagu-home-topbar-height,64px) + 8px)!important;
+ }
+}

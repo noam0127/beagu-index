@@ -30,6 +30,7 @@ module.exports=async function regionDetailFeedBrowser(browser){
     }else window.IntersectionObserver=undefined;
     window.BeaguVerifyLevelSession=async()=>({ok:true,json:async()=>({level:window.fixtureTier,provisional:false,expires_at:'2099-01-01T00:00:00Z'})});
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:20,second_grade_teacher_ratio:10}]))};
+    window.BeaguHomeFeedMeans={loadRegions:async ids=>new Map(ids.map(id=>[id,{status:'ready',mean:42,schoolCount:6,years:[2023,2024,2025,2026]}]))};
     window.BeaguPublic={buildIndex:data=>new Map(data.rows.map(r=>[r.school_id,r]))};
     window.fetch=async url=>{
      if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-14',count:rows.length,rows})};
@@ -46,7 +47,7 @@ module.exports=async function regionDetailFeedBrowser(browser){
    const grid=page.locator('.region-detail-similar-grid'),cards=grid.locator('> .region-feed-card'),more=page.locator('.region-detail-similar-content .region-feed-more'),sentinel=page.locator('.region-detail-similar-sentinel');
    await cards.first().waitFor({state:'visible'});
    assert.equal(await cards.count(),12,'initial DOM is bounded to one batch');
-   assert.equal(await cards.first().locator('.region-feed-score-value').textContent(),'40.0%','verified historic score is present before revocation');
+   assert.equal(await cards.first().locator('.region-feed-score-value').textContent(),'42.0%','verified cumulative score is present before revocation');
    assert.deepEqual(await page.locator('.region-detail-tabs [role=tab]').allTextContents(),['소속학교','지역분석']);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===390?1:width===1440?4:3);
    for(const count of [24,29]){
@@ -65,7 +66,7 @@ module.exports=async function regionDetailFeedBrowser(browser){
     if(previous)previous.callback([{target:sentinel,isIntersecting:true}]);
     return {count:document.querySelectorAll('.region-detail-similar-grid .region-feed-card').length,tail:document.querySelector('.region-detail-tail').textContent};
    });
-   assert.equal(afterLogout.count,0);assert.doesNotMatch(afterLogout.tail,/40(?:\.0)?%/);
+   assert.equal(afterLogout.count,0);assert.doesNotMatch(afterLogout.tail,/(?:40|42)(?:\.0)?%/);
    await page.locator('.region-detail-similar-content').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
    assert.equal(await cards.count(),0,'logout retains the public detail but clears protected recommendations');
    assert.deepEqual(errors,[]);

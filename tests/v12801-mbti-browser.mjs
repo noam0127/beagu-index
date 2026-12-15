@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium,webkit} from 'playwright';
+import desktopMenu from './helpers/desktop-menu-contract.cjs';
 // Existing browser CI toolchain only. All requests are intercepted; no live data.
 const read=p=>fs.readFileSync(p,'utf8');
 const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
@@ -49,13 +50,16 @@ for(const engine of [chromium,webkit]){
    const sprite=await page.evaluate(async()=>{const img=new Image();img.src='assets/baegu-mbti-teachers-v1290602.webp';await img.decode();return [img.naturalWidth,img.naturalHeight]});
    assert.deepEqual(sprite,[1024,704]);
    assert.deepEqual(await page.locator('.mbti-grid details').evaluateAll(cards=>cards.map(c=>c.id)),["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"]);
-   await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('#beaguThemeMode,.beagu-theme-setting').count(),0);
    assert.equal(await page.locator('html').getAttribute('data-beagu-theme'),'light');
    assert.equal(await page.locator('html').getAttribute('data-beagu-theme-preference'),'light');
+   if(width>768)await desktopMenu.checkDesktopMenu(page);
+   else{
+   await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
    assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['index.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community']);
    assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['검색','최근 본 학교']:['학교검색','최근 본 학교','지역검색']),'비교','게임','챌린지','참여•통계']);
    await page.locator('#beagu-nav-toggle').click();
+   }
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);
    assert.equal(await page.locator('.mbti-grid details[id] summary strong').count(),16);
    assert.deepEqual(errors,[]);

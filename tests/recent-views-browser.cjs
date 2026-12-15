@@ -64,12 +64,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         if (width <= 768) {
           assert.equal(await checkPocketMenu(page, width, { active: 'recent', resize: true }), true);
         } else {
-          await page.locator('#beagu-nav-toggle').click();
-          const recent = page.locator('#beagu-primary-nav a[href="recent-schools.html"]');
-          await recent.waitFor({ state: 'visible' });
-          assert.equal(await recent.getAttribute('aria-current'), 'page');
-          assert.ok(await recent.evaluate(element => getComputedStyle(element).getPropertyValue('--app-icon').includes('svg')));
-          await page.keyboard.press('Escape');
+          await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
         }
         await other.goto(origin + '/home-fixture.html');
         assert.equal(await other.locator('#beaguRecentViews').isVisible(), false);

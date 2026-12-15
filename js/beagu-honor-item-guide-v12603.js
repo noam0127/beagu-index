@@ -7,11 +7,20 @@ function el(tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;
 function svg(tag,attrs){const n=doc.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 function group(title,desc,open=false){const d=el("details","honor-guide-group");d.open=open;d.append(el("summary","",title),el("p","honor-status",desc));const list=el("div","honor-catalog-list");d.append(list);host.append(d);return list;}
 function item(list,icon,name,condition,detail){const row=el("article","honor-catalog-item"),art=el("div","honor-catalog-art"),body=el("div","honor-catalog-copy");art.append(icon);body.append(el("strong","",name),el("p","",condition));if(detail)body.append(el("p","honor-status",detail));row.append(art,body);list.append(row);}
-const school=group("학교 조사 참여 훈장","2023~2026년 유효 참여 연도 수 기준. 같은 연도는 한 번만 계산합니다.",true);
+const school=group("학교 조사 참여 훈장","새싹부터 금메달까지는 2023~2026년 유효 참여 연도 수가 기준입니다. 같은 연도는 한 번만 계산합니다.",true);
 if(ui.previewSprout)item(school,ui.previewSprout(),"새싹","역대 공개 조사 참여 0개년","명예의 전당으로 연결되는 표시 · 획득 훈장이나 명예포인트가 아닙니다.");
 for(const [i,name] of ["상장","동메달","은메달","금메달"].entries()){
  const count=i+1,years=[2023,2024,2025,2026],p=core.participation({schoolId:"A000001",level:2,scope:"verified_complete_visible_years",years:years.slice(0,count)},{level:2,completedOrActiveYears:years,visibleYears:years});
  if(p)item(school,ui.previewMedal(count),name,count+"개년 참여",p.points+" P · 조사 명예포인트");
+}
+for(const [kind,name,condition] of [
+ ["first-ever","역대 최초","배구지수 첫 조사에 가장 먼저 참여한 학교에 수여합니다."],
+ ["first-year","연도별 최초","매년 배구지수 조사에 가장 먼저 참여한 학교에 수여합니다."]
+]){
+ const art=root.BeaguFirstParticipation?.icon?.(kind);
+ if(!art)continue;
+ art.setAttribute("width","40");art.setAttribute("height","48");
+ item(school,art,name,condition);
 }
 const game=group("학교 게임 트로피","공식 학교별 순위 TOP10 기준. 분야별 가산점: "+[1,2,3,4].map((r,i)=>(i===3?"4~10위":r+"위")+" "+core.weight(r)/4+" P").join(" · ")+". 네 분야 최대 9 P.",true);
 for(const g of games.guideItems())item(game,g.icon,g.key==="total"?"게임 누적포인트 TOP10":g.label,"해당 분야 전국 TOP10",g.description);

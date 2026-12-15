@@ -80,6 +80,9 @@ function reverseClearCourtAssets(h,context,v){
  const game=context==='game';
  // First-participation honors: reverse only the reviewed honor UI cache revision.
  // Keep the existing exact-byte gameplay comparison and duplicate rejection.
+ if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-uniform-r1"'))h=reverseExact(h,[
+  ['js/beagu-honor-ui-v12311.js?v=20261215-uniform-r1"','js/beagu-honor-ui-v12311.js?v=20261215-first1"']
+ ]);
  if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-first1"'))h=reverseExact(h,[
   ['js/beagu-honor-ui-v12311.js?v=20261215-first1"','js/beagu-honor-ui-v12311.js?v=20261210-sprout"']
  ]);

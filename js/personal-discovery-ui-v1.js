@@ -65,7 +65,7 @@ function card(row){
   if(level>=1){const facts=host.querySelector('.glory-facts');canonical.prependSchoolContext(facts,{},level);
    // The signed batch below fills these placeholders only after final Lv.2 verification.
    if(level===2){const value=facts.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');if(value)value.textContent='확인 중';
-    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note').forEach(n=>n.remove());row.append(node('strong','glory-fact-value glory-context-value','확인 중'));}}}
+    const context=facts.querySelector('.glory-context');if(context){context.hidden=false;for(const row of context.querySelectorAll('.glory-context-row')){row.hidden=false;row.querySelectorAll('.glory-context-tags,.glory-context-note,.glory-context-value').forEach(n=>n.remove());row.append(node('strong','glory-fact-value glory-context-value','확인 중'));}}}
    const price=facts.querySelector('[data-fact-key="housing_price_won"],.glory-price-locked'),slot=facts.querySelector('.glory-mbti-slot');if(price&&slot)price.after(slot);
   }
  }
@@ -81,7 +81,7 @@ function card(row){
 function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y] instanceof Set&&publicHistory[y].has(id));}
 function percentilePanel(row,lv,value,status){
  const entry=currentInput.historyIndex.get(row.id);
- return root.BeaguSchoolSearchCard.percentiles({publicValues:root.BeaguPublic.values(entry),statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),value2026:value,locked:lv===0,viewerTier:lv,status2026:status});
+ return root.BeaguSchoolSearchCard.percentiles({schoolId:row.id,publicValues:root.BeaguPublic.values(entry),statuses:entry?.statuses||[],recordedYears:yearsFor(row.id),value2026:value,locked:lv===0,viewerTier:lv,status2026:status});
 }
 function paintHistory(card,id){
  root.BeaguSchoolSearchCard.updateRecordedYears?.(card,yearsFor(id));
@@ -174,8 +174,8 @@ async function hydrate(cards,ctx){
  const values=p.data?.values,validMap=values&&typeof values==='object'&&!Array.isArray(values);
  for(const x of cards){
   if(!still()||!grid.contains(x.card))continue;
-  const v=validMap&&Object.hasOwn(values,x.id)&&finite(values[x.id])?values[x.id]:null;
-  const panel=percentilePanel(x.row,lv,v,p.failed||!validMap?'error':v===null?'unpublished':'published');
+  const current=root.BeaguSchoolSearchCard.currentResult(p.failed?null:p.data,x.id,lv);
+  const panel=percentilePanel(x.row,lv,current.value??null,current.status);
   x.card.querySelector('.percentile-panel')?.replaceWith(panel);
   paintHistory(x.card,x.id);
   if(lv===2){paintReferenceFacts(x,p.failed||!validMap?null:p.data);paintMbti(x,mbti?.values[x.id],mbtiError);}

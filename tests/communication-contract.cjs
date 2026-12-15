@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');const read=p=>fs.readFileSync(p,'utf8');
 
-const quietHome=read('index.html').includes('js/beagu-home-navigation-v1.js?v=20261215-discovery-r5')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('index.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
+const quietHome=read('index.html').includes('js/beagu-home-navigation-v1.js?v=20261215-menu-r1')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('index.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
 function checkHelp(h,p){
  if(quietHome&&['search.html','search-lv1.html','statistics.html','challenge.html'].includes(p)){
   const links=[...h.matchAll(/<a class="light-touch-opinion light-touch-youtube"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);

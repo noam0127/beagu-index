@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.22",
-  "name": "시작을 기리는 코트",
-  "summary": "시작을 기리는 코트 · 최신 홈 개편을 유지한 2023~2026 첫 참여학교 네 곳 특별훈장 · 피드·검색·상세의 금속빛 황금 바탕과 3·1·1·2중 테두리 · 모바일·데스크톱 경량 반짝임 및 접근성 안내 · 명예의 전당 기록·인증샷 포함 · 하단 대한민국 중복 상자 정리",
-  "branch": "release/first-participation-v20022-20261215",
+  "version": "v2.00.23",
+  "name": "한눈에 보는 코트",
+  "summary": "한눈에 보는 코트 · 데스크톱 공통 메뉴 9개와 접기·펼치기 · 학교·지역 2023~2026 역대 평균과 조사 상태 구분 · 검색 추천 훈장과 첫 참여 4개교 특별훈장 · 기존 명예의 전당 진열장·인증샷 통합 · 모바일 학교 상세 하단 3개 메뉴",
+  "branch": "release/cards-menu-v20023-20261215",
   "baseline": {
-    "version": "v2.00.21",
-    "sha": "7fba4d291239e24b735d5e9189584579c6595d05"
+    "version": "v2.00.22",
+    "sha": "3d2ba28366d4551818adccfbae39178d7a6efd69"
   },
-  "scope_type": "first-participation-honors-presentation",
+  "scope_type": "desktop-navigation-school-region-cards-honors-mobile",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

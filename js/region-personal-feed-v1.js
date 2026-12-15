@@ -122,9 +122,16 @@ function similar(profiles,anchor,lv,limit=4){
  }
  return out.sort((a,b)=>a.distance-b.distance||a.region.id.localeCompare(b.region.id,'ko')).slice(0,limit);
 }
-// Level-2 analysis only reuses the already gated, same-edition regional profiles.
-// It does not fetch school scores or infer missing/suppressed aggregate values.
-function analysisRows(profiles,anchor,lv){
+// Keep legacy full-population ranks separate. A page of visible regions cannot
+// establish a nationwide rank or stand in for the complete 2023–2026 projection.
+const PERIOD_LABEL='역대 평균 배구지수 백분위 (2023~2026)';
+function periodValue(r,means){
+ const row=means?.get(r.id);
+ if(row?.status!=='ready'||!finite(row.mean)||!Number.isInteger(row.schoolCount)||
+    row.schoolCount<5||!Number.isInteger(r.count)||row.schoolCount>r.count)return null;
+ return {value:row.mean,n:row.schoolCount};
+}
+function analysisRows(profiles,anchor,lv,means){
  if(lv!==2||!(profiles instanceof Map)||!anchor||!profiles.has(anchor.id))return [];
  const own=profiles.get(anchor.id),national=profiles.get(NATIONAL);
  const province=own.kind==='office'?profiles.get(C.regionKey(own.region)):null;
@@ -134,11 +141,12 @@ function analysisRows(profiles,anchor,lv){
  ['teacher_total','학교당 평균 교원 수','명',10000,false],
  ['male_teacher_ratio','평균 남교사 비율','%',100,false],
  ['second_grade_teacher_ratio','평균 2급 정교사 비율','%',100,false],
- ['history','역대 평균 배구지수 백분위','%',100,true]
+ ['history',PERIOD_LABEL,'%',100,true]
  ];
  function value(r,key,max,history){
-  const f=history?{value:r.mean,n:r.meanN}:r.facts?.[key];
-  return f&&finite(f.value,max)&&Number.isInteger(f.n)&&f.n>=(history?5:1)&&Number.isInteger(r.count)&&f.n<=r.count?{value:f.value,n:f.n}:null;
+  if(history)return periodValue(r,means);
+  const f=r.facts?.[key];
+  return f&&finite(f.value,max)&&Number.isInteger(f.n)&&f.n>0&&Number.isInteger(r.count)&&f.n<=r.count?{value:f.value,n:f.n}:null;
  }
  return defs.map(([key,label,unit,max,history])=>{
   const selected=value(own,key,max,history);
@@ -176,7 +184,7 @@ function engagementRows(data,ids){
 // Public static facts are sorted over the complete domestic directory before paging.
 const AGGREGATE_SORTS=[
  ['school_name','학교명',0,'',null],
- ['beagu_percentile_mean','평균 배구지수(2023~2025)',1,'%',100],
+ ['beagu_percentile_mean','2023~2025 평균 배구지수',1,'%',100],
  ['student_count','학생 수',1,'명',100000],
  ['junior_teacher_ratio','2급 정교사 비율',1,'%',100],
  ['male_teacher_ratio','남교사 비율',1,'%',100]
@@ -297,10 +305,35 @@ function open(r){
 }
 function metric(label,value,unit,n,max=100000){const item=node('div','glory-fact');item.append(node('span','glory-fact-label',label),node('strong','glory-fact-value',finite(value,max)?fmt(value,max)+unit:'자료 없음'));if(n!==null&&n!==undefined)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));return item;}
 function rankText(rank){return rank?rank.place+'위 / '+rank.total+'곳':'—';}
-function score(label,v,n,rank,kind,waiting){
- const item=node('section','region-feed-score');item.dataset.cardScoreState=finite(v)?'value':'status';item.append(node('span','region-feed-score-label',label),node('strong','region-feed-score-value',finite(v)?v.toFixed(1)+'%':waiting));
- if(finite(v)&&n!==null)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));
- if(kind!=='national'){item.append(node('small','region-feed-rank','전국 순위 '+rankText(rank?.national)));if(kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(rank?.local)));}
+// Only request rendered regions. The shared public reader coalesces calls
+// made in one paint, limits batches to six IDs and never sends a session.
+function loadPeriod(target,ids,paint){
+ const generation=seq,snapshot=data,tier=level,signed=activeToken;
+ const current=()=>generation===seq&&data===snapshot&&target.isConnected&&visible()&&
+   tier>=1&&tier===level&&signed&&signed===activeToken&&signed===session();
+ queueMicrotask(async()=>{
+  if(!current())return;
+  let values;
+  try{values=await root.BeaguHomeFeedMeans.loadRegions(ids,{signal:controller?.signal});}
+  catch{if(current())paint(null,'조회 실패');return;}
+  if(current())paint(values,'자료 없음');
+ });
+}
+function score(r){
+ const item=node('section','region-feed-score'),number=node('strong','region-feed-score-value',level<1?'Lv.1부터':'확인 중');
+ const count=node('small','region-feed-fact-n');
+ item.dataset.cardScoreState='status';
+ item.append(node('span','region-feed-score-label',PERIOD_LABEL),number,count);
+ if(level>=1)loadPeriod(item,[r.id],(means,empty)=>{
+  const result=periodValue(r,means);
+  item.dataset.cardScoreState=result?'value':'status';
+  number.textContent=result?result.value.toFixed(1)+'%':empty;
+  count.textContent=result?'유효 '+result.n+'개교':'';
+ });
+ if(r.kind!=='national'&&level>=1){
+  item.append(node('small','region-feed-rank','2023~2025 전국 순위 '+rankText(r.historicRank?.national)));
+  if(r.kind==='office')item.append(node('small','region-feed-rank','2023~2025 지역 순위 '+rankText(r.historicRank?.local)));
+ }
  return item;
 }
 // Counts are confirmed by the server; do not infer totals from constituent schools.
@@ -459,7 +492,7 @@ function card(r,interactive=true){
   }
  }
  const scores=node('div','region-feed-scores');
- scores.append(score('역대 평균 배구지수 백분위',level>=1?r.mean:null,r.meanN,level>=1?r.historicRank:null,r.kind,level<1?'Lv.1부터':'자료 없음'));
+ scores.append(score(r));
  const coverage=node('div','region-feed-coverage');coverage.append(metric('관할 학교 수',r.count,'개교',null));
  const participation=node('div','glory-fact region-feed-participation');
  participation.dataset.regionCoverageId=r.id;
@@ -469,8 +502,8 @@ function card(r,interactive=true){
  for(const [label,k,unit,max] of [['평균 학생 수','student_count','명',100000],['평균 교원 수','teacher_total','명',10000],['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);for(const block of lower)a.append(block);
- a.append(node('p','region-feed-note','학교 동일 가중 · 결측 제외 · 공시 2026 · 명부 '+input.asOf+(level>=1?' · 역대 2023~2025 ('+input.historyAsOf+')':'')));
- if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','역대 순위: 유효 학교가 있는 동일 단위 지역의 공동 순위. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
+ a.append(node('p','region-feed-note','공시 2026 · 명부 '+input.asOf+(level>=1?' · 학교별 유효 연도 평균을 학교마다 같은 비중으로 반영합니다. 유효 학교가 5개교 이상일 때 표시합니다.':'')));
+ if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','순위는 2023~2025년 자료로 같은 단위의 지역끼리 비교합니다. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
  if(interactive)a.addEventListener('click',e=>{if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.target.closest('a,button,summary,select,input')||root.getSelection?.()?.toString())return;open(r);});
  return a;
 }
@@ -623,7 +656,7 @@ async function renderNationalSchools(r){
  const move=delta=>{schoolPage+=delta;void renderNationalSchools(r);};
  const before=btn('','이전',()=>move(-1)),after=btn('','다음',()=>move(1));before.disabled=schoolPage===0;after.disabled=schoolPage>=pages-1;
  nav.append(before,node('span','',(schoolPage+1)+' / '+pages),after);
- const note=node('p','region-detail-note',def[0]==='beagu_percentile_mean'?'2023~2025 공개 백분위의 학교별 평균입니다. 자료가 없는 학교는 마지막에 표시합니다.':def[4]!==null||def[0]==='address'?'자료가 없는 학교는 마지막에 표시합니다.':'학교명을 누르면 학교 상세로 이동합니다.');
+ const note=node('p','region-detail-note',def[0]==='beagu_percentile_mean'?'2023~2025년의 공개 백분위 평균으로 정렬합니다. 자료가 없는 학교는 마지막에 표시합니다.':def[4]!==null||def[0]==='address'?'자료가 없는 학교는 마지막에 표시합니다.':'학교명을 누르면 학교 상세로 이동합니다.');
  content.replaceChildren(note,...(total?[items]:[node('p','region-detail-note','표시할 소속학교가 없습니다.')]),nav);content.setAttribute('aria-busy','false');
  if(focusWasInResults)content.focus({preventScroll:true});
 }
@@ -640,20 +673,29 @@ function renderAnalysis(r){
  if(level!==2||!activeToken||activeToken!==session())lock(analysis,'Lv.2부터 지역분석을 열람할 수 있어요.');
  else{
   const rows=analysisRows(data.profiles,r,level),grid=node('div','region-analysis-grid');
-  for(const item of rows){
+  function metricBox(item,empty){
    const box=node('article','region-analysis-metric'),own=item.selected;
-   box.append(node('h3','',item.label),node('strong','region-analysis-value',own?fmt(own.value,item.unit==='명'?100000:100)+item.unit:'자료 없음'));
+   const display=entry=>(item.key==='history'?entry.value.toFixed(1):fmt(entry.value,item.unit==='명'?100000:100))+item.unit;
+   box.append(node('h3','',item.label),node('strong','region-analysis-value',own?display(own):empty));
    if(own)box.append(node('small','region-detail-note','유효 '+own.n+'개교'));
    for(const comparison of item.comparisons){
     const ref=comparison.reference,delta=comparison.difference;
     const line=node('div','region-analysis-reference');
-    line.append(node('span','',comparison.name),node('span','',ref?fmt(ref.value,item.unit==='명'?100000:100)+item.unit+' · '+ref.n+'개교':'자료 없음'));
+    line.append(node('span','',comparison.name),node('span','',ref?display(ref)+' · '+ref.n+'개교':empty));
     if(delta!==null)line.append(node('small','region-analysis-delta','차이 '+(delta>0?'+':'')+delta.toLocaleString('ko-KR',{maximumFractionDigits:1})+(item.unit==='%'?'%p':'명')));
     box.append(line);
    }
-   grid.append(box);
+   return box;
   }
-  analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2025 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
+  for(const item of rows){
+   const history=item.key==='history',box=metricBox(item,history?'확인 중':'자료 없음');
+   grid.append(box);
+   if(history)loadPeriod(box,[r.id,...item.comparisons.map(c=>c.id)],(means,empty)=>{
+    const row=analysisRows(data.profiles,r,level,means).find(entry=>entry.key==='history');
+    if(row)box.replaceWith(metricBox(row,empty));
+   });
+  }
+  analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
  }
  return analysis;
 }

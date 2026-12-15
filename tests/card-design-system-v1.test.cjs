@@ -40,7 +40,19 @@ const find=(n,c)=>walk(n).find(v=>v.className.split(/\s+/).includes(c));
 const row=(n,y)=>walk(n).find(v=>v.dataset.year===String(y));
 const base={publicValues:[20,40,60],value2026:91.37,viewerTier:2,status2026:'published'};
 const p=S.percentiles(base);
-check(find(p,'glory-score').textContent==='40.0%','historical mean unchanged');
+check(find(p,'glory-score').textContent==='52.8%','all four available years');
+for(const viewerTier of [1,2]){
+ const average=(value2026,status2026)=>find(S.percentiles({...base,viewerTier,value2026,status2026,meanOverride:4}),'glory-score').textContent;
+ check(average(91.37,'published')==='52.8%','ignore prior ranking aggregate');
+ check(average(null,'unpublished')==='40.0%','absent year does not lower average');
+ check(average(null,'recorded')==='40.0%','participation is not a numeric score');
+ check(average(0,'published')==='30.0%','a numeric zero counts');
+ check(average(90,'loading')==='확인 중','stale value withheld while checking');
+ check(average(90,'error')==='조회 실패','failed check never falls back to a shorter period');
+}
+check(S.historicalMean([null,null,null],91)===91,'only 2026');
+check(S.historicalMean([null,null,null],null)===null,'no year available');
+check(find(p,'percentile-heading').textContent.includes('2023~2026'),'fixed interval');
 check(find(p,'glory-score').dataset.cardScoreKind==='average','average design hook');
 check(row(p,2026).dataset.cardScoreState==='value','verified score hook');
 check(find(row(p,2026),'glory-year-value').textContent==='91.4%','current decimal');
@@ -73,7 +85,8 @@ check(/id="reportReferenceFacts"[^>]* hidden/.test(hero),'reference initial hidd
 check(hero.indexOf('id="reportReferenceFacts"')<hero.indexOf('id="schoolAddress"'),'address after facts');
 check(styles.includes('data-card-layout="expanded"')&&styles.includes('not([data-report-panel="basics"])'),'existing selected panel preserved');
 check(styles.includes('display:contents!important; position:static!important'),'tall wrapper not sticky');
-check(styles.includes('position:sticky!important; top:env(safe-area-inset-top,0px)!important'),'mobile rail sticky');
+const mobileDock=read('styles/beagu-report-action-dock-v1.css');
+check(mobileDock.includes('position:fixed!important;inset:auto 0 0!important')&&mobileDock.includes('grid-template-columns:repeat(3,minmax(0,1fr))'),'mobile bottom navigation with three links');
 check(report.includes('if(!stillCurrent())return;')&&report.includes('reportReferenceEpoch++'),'existing protected response/clear guards');
 check(report.includes('beagu:participation-logged-out\',clearReportReferenceFacts)'),'reference clears on logout');
 // Phase 3: actual DOM reading order, adjacent change and permission boundaries.
@@ -110,7 +123,7 @@ document.createTextNode=value=>{const node=new Node();node.textContent=String(va
 function recordFixture(tier,explicit){
  const footer=new Node(),panel=new Node(),card={dataset:{accessLevel:tier},querySelector:q=>q==='.glory-record-years'?footer:panel};
  footer.querySelector=()=>null;footer.replaceChildren=(...nodes)=>{footer.children=nodes;};
- panel.dataset.publishedYears='2023,2025,2026';
+ panel.querySelector=()=>null;panel.dataset.publishedYears='2023,2025,2026';
  if(explicit===undefined)S.updateRecordedYears(card,[2023,2026]);else S.updateRecordedYears(card,[2023,2026],explicit);
  return footer;
 }

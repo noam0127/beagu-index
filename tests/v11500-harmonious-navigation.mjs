@@ -14,8 +14,8 @@ for(const page of pages){
  const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
  assert.equal(nav.length,1,page+' single primary nav');
  assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html']:expected,page+' static menu order');
- assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=(?:11500-phase1|11800-ui1|12011|13100-theme-r1|13115-light)(?=")/);
- assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=(?:11500-phase1|11800-ui1|13100-theme-r1|13115-light|20261210-dev0694|20261210-compact-feed1|20261214-recent-ui1)(?=")/);
+ assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261215-menu-r1(?=")/);
+ assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261215-menu-r1(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
 }
 const js=read('js/beagu-communication-court-v11406.js');
@@ -267,7 +267,10 @@ assert.match(panelSource,/if\(!activePanel\|\|activePanel\.hidden\|\|\(anonymous
 assert.match(panelSource,/historyJump\.hidden=false/);
 assert.match(panelSource,/if\(link\.hash==='#reportHistory'&&state\.tier===0\)\{\s*event\.preventDefault\(\);\s*historyUnlockPending=true;\s*void chooseTier\(1\)/);
 assert.match(panelSource,/overview\.hidden=anonymous;latest\.hidden=anonymous;body\.hidden=anonymous/);
-assert.doesNotMatch(panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf(panelSource.includes("for(const level of [0,1,2])$('tier'")?"for(const level of [0,1,2])$('tier'":"for(const level of [0,1])")),/scrollIntoView|history\.replaceState/);
+const panelClicks=panelSource.slice(panelSource.indexOf("$('reportDetailJumps').addEventListener"),panelSource.indexOf(panelSource.includes("for(const level of [0,1,2])$('tier'")?"for(const level of [0,1,2])$('tier'":"for(const level of [0,1])"));
+const mobileReset=/if\(window\.matchMedia\('\(max-width:768px\)'\)\.matches\)\{\s*(?:\/\/[^\n]*\s*)?const top=\$\('reportSchoolBasics'\);\s*if\(top\.getBoundingClientRect\(\)\.top<0\)top\.scrollIntoView\(\{block:'start',behavior:'instant'\}\);\s*\}/;
+assert.match(panelClicks,mobileReset,'the mobile bottom navigation may return to the top of a scrolled panel');
+assert.doesNotMatch(panelClicks.replace(mobileReset,''),/scrollIntoView|history\.replaceState/);
 
 
  // Lv3 preview is informational only. Existing verified tiers and their rotary picker remain unchanged.

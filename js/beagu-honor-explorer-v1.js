@@ -67,8 +67,6 @@ function modelFactory(){
 }
 function boot(root,doc,m){
  const host=doc.getElementById("honor-explorer");if(!host)return;
- const firstParticipationHost=doc.getElementById("honor-first-participation-list");
- if(firstParticipationHost)root.BeaguFirstParticipation?.mountHall?.(firstParticipationHost);
  const ui=root.BeaguHonorUI,rankAPI=root.BeaguGameRankSnapshot,core=root.BeaguHonorCore;
  if(!ui||!rankAPI||!core){host.append(doc.createTextNode("공개 기록을 확인할 수 없습니다."));return;}
  const el=(tag,cls,label)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=String(label);return n;};
@@ -148,7 +146,7 @@ function boot(root,doc,m){
      if(d.offices.has(m.pair(s.school.region,s.school.office)))nav.append(link(s.school.office,{type:"office",region:s.school.region,office:s.school.office,schoolId:s.school.id}));
     }else if(s.type==="office")nav.append(link(s.region+" 전체",{type:"province",region:s.region}));
     renderSearch();
-    for(const kind of ["province","office"])root.BeaguRegionHonor?.mountOverview(doc.getElementById("honor-collective-"+kind),kind,d.byId);
+    for(const kind of ["province","office","national"])root.BeaguRegionHonor?.mountOverview(doc.getElementById("honor-collective-"+kind),kind,d.byId);
    }
    if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
    rows=d.schools.filter(r=>m.inScope(r,s));

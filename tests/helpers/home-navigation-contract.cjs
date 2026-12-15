@@ -14,11 +14,11 @@ const deltas=[
     "<div id=\"beaguUnifiedSubfilters\">"
   ],
   [
-    "<script defer src=\"js/beagu-home-navigation-v1.js?v=20261215-discovery-r5\"></script>",
+    "<script defer src=\"js/beagu-home-navigation-v1.js?v=20261215-menu-r1\"></script>",
     "<script defer src=\"js/beagu-quiet-home-v1.js?v=20261214-feed-first-r1\"></script>"
   ],
   [
-    "\n<link rel=\"stylesheet\" href=\"styles/beagu-home-navigation-v1.css?v=20261215-discovery-r5\">",
+    "\n<link rel=\"stylesheet\" href=\"styles/beagu-home-navigation-v1.css?v=20261215-menu-r1\">",
     ""
   ],
   [

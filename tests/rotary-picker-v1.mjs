@@ -197,7 +197,9 @@ function yearPlotChecks(report,assert){
  const start=report.indexOf('  function renderYearGrid(){');
  const end=report.indexOf('  // A published percentile',start);
  assert.ok(start>=0&&end>start);
- const source=report.slice(start,end);
+ const stateHelpers=report.slice(report.indexOf('  function reportCurrentStatus('),report.indexOf('  function recordedReportYears('));
+ const renderer=fs.readFileSync(new URL('../js/school-search-card-v1.js',import.meta.url),'utf8');
+ const source=renderer+'\n'+stateHelpers+report.slice(start,end);
  function draw(values,tier,extra={}){
   const host={children:[],replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
   const document={createElement(tag){return {tag,children:[],dataset:{},style:{},attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},append(el){this.children.push(el)},addEventListener(){}}}};
@@ -222,9 +224,9 @@ function yearPlotChecks(report,assert){
  const loading=draw({2026:null},1,{latestLoading:true});
  assert.equal(bar(loading[3]),undefined);assert.match(loading[3].innerHTML,/확인 중/);
  const failed=draw({2026:null},1,{yearLookupError:true});
- assert.equal(bar(failed[3]),undefined);assert.match(failed[3].innerHTML,/조회 확인 필요/);
+ assert.equal(bar(failed[3]),undefined);assert.match(failed[3].innerHTML,/조회 실패/);
  const approved=draw({2026:null},2,{approved2026:true});
- assert.equal(bar(approved[3]),undefined);assert.match(approved[3].innerHTML,/문항별 자료 있음/);
+ assert.equal(bar(approved[3]),undefined);assert.match(approved[3].innerHTML,/조사 기록 있음 · 지수 없음/);
  assert.equal(approved[3].children[0].attrs['aria-hidden'],'true');
  return 'PASS report year plot: exact 0/28.9/100, invalid/missing, locked, loading, error, approved without percentile';
 }

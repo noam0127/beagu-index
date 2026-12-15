@@ -26,7 +26,13 @@ module.exports=async function regionFeedBrowser(browser){
     window.BeaguPublicSchoolBasics2026={index:async()=>new Map(rows.map((r,i)=>[r[0],{student_count:100+i,teacher_total:10,male_teacher_ratio:0,second_grade_teacher_ratio:20}]))};
     window.BeaguPublic={buildIndex:d=>new Map(d.rows.map(r=>[r.school_id,r]))};
     window.fixtureHonorReads=0;window.BeaguHonorUI={readPublicHistory:async()=>{window.fixtureHonorReads++;},publicParticipation:id=>{const years=(Number(id)-7001000)%6<3?[2023,2026]:[];return {complete:true,years,count:years.length};}};
-    window.fetch=async url=>{window.fixtureCalls.push(String(url));if(stories&&String(url).includes('regional-culture-stories-v1.json'))return {ok:true,json:async()=>stories};if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
+    window.fetch=async (url,options)=>{window.fixtureCalls.push(String(url));
+     if(String(url).includes('functions/v1/beagu-level-api')){
+      const body=JSON.parse(options.body);
+      if(!tier||body.action!=='public_home_feed_means'||body.schoolIds.length||body.regionIds.length>6||options.credentials!=='omit')throw Error('unexpected period request');
+      return {ok:true,json:async()=>({schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:[],regions:body.regionIds.map(id=>({id,status:'ready',mean:42,schoolCount:6,years:[2023,2024,2025,2026]}))})};
+     }
+     if(stories&&String(url).includes('regional-culture-stories-v1.json'))return {ok:true,json:async()=>stories};if(String(url).includes('public-compare-school-directory'))return {ok:true,json:async()=>({schema_version:2,source:'public.schools',generated_at:'2026-12-10',count:rows.length,rows})};if(String(url).includes('public-lv0-percentiles'))return {ok:true,json:async()=>({updated:'2026-12-10',rows:rows.map(r=>({school_id:r[0],percentiles:[20,40,60]}))})};throw Error('unexpected fetch '+url);};
     const region=document.getElementById('regionSelect'),office=document.getElementById('officeSelect');
     region.addEventListener('change',e=>{
      const target=e.detail?.rankingOffice||'',current=region.value;window.fixtureRegionEvents.push({phase:'change',region:current,target});
@@ -36,6 +42,7 @@ module.exports=async function regionFeedBrowser(browser){
       document.getElementById('resultCount').textContent='학교 목록';window.fixtureRegionEvents.push({phase:'selected',region:region.value,target,office:office.value});e.detail?.onSelected?.();},20);
     });
    },{rows,tier,stories:JSON.parse(read('data/regional-culture-stories-v1.json'))});
+   await page.addScriptTag({content:read('js/home-feed-percentile-mean-v1.js')});
    await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});
    await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/beagu-recent-views-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
@@ -57,7 +64,7 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await feed.locator('[data-region-search-form] button[type="submit"]').innerText(),'검색');
    assert.equal(await grid.locator('.region-feed-motto').count(),0);assert.ok(await grid.locator('.region-feed-card').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopColor==='rgb(67, 164, 119)')),'office cards green');
    assert.equal(await grid.locator('.region-feed-score').count(),6,'one historical score per card');
-   assert.ok((await grid.locator('.region-feed-score-label').allTextContents()).every(x=>x==='역대 평균 배구지수 백분위'));
+   assert.ok((await grid.locator('.region-feed-score-label').allTextContents()).every(x=>x==='역대 평균 배구지수 백분위 (2023~2026)'));
    assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width===390?1:3);
    assert.ok(await chips.evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5&&e.firstElementChild.getBoundingClientRect().height<=25)));
@@ -77,8 +84,8 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.locator('#regionPanel').isVisible(),false);
    assert.equal(await page.locator('.beagu-region-desktop-workspace').isVisible(),false,'existing workspace hidden while browsing');
    assert.equal(await feed.evaluate(el=>!!el.closest('.beagu-region-desktop-workspace')),false,'feed uses full-width row outside legacy workspace');
-   if(!tier){assert.equal(await page.evaluate(()=>fixtureCalls.some(x=>x.includes('public-lv0-percentiles'))),false);assert.match(await grid.innerText(),/Lv\.1부터/);}
-   else assert.equal(await grid.locator('.region-feed-score-value').first().innerText(),'40.0%');
+   if(!tier){assert.equal(await page.evaluate(()=>fixtureCalls.some(x=>x.includes('public-lv0-percentiles')||x.includes('functions/v1/beagu-level-api'))),false);assert.match(await grid.innerText(),/Lv\.1부터/);}
+   else assert.equal(await grid.locator('.region-feed-score-value').first().innerText(),'42.0%');
    await chips.nth(1).click();assert.equal(await grid.locator('.region-feed-card').count(),4);assert.equal(await grid.locator('.region-feed-score').count(),4);assert.doesNotMatch(await grid.innerText(),/2026 평균 배구지수|집계 준비 중/);assert.ok((await grid.locator('.region-feed-card-title').allTextContents()).every(x=>x.endsWith(' 전체')));
    if(mergedDiscovery){
     assert.equal(await grid.locator('.region-feed-motto').count(),4,'each province has a sourced official motto');
@@ -171,7 +178,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.equal(await analysis.locator('.region-analysis-reference').count(),10);
     assert.match(await analysis.innerText(),/대한민국/);
     assert.match(await analysis.innerText(),/강원 전체/);
-    assert.ok((await analysis.locator('.region-analysis-value').allTextContents()).includes('40%'),'analysis shows the fixture historical percentile');
+    assert.ok((await analysis.locator('.region-analysis-value').allTextContents()).includes('42.0%'),'analysis shows the fixture cumulative percentile');
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
    }
    assert.ok(await page.locator('.region-detail-tail').evaluate(el=>el.lastElementChild.classList.contains('region-detail-similar-content')),'recommendation cards follow analysis');
@@ -190,7 +197,7 @@ module.exports=async function regionFeedBrowser(browser){
     const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.getElementById('results').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
     assert.equal(immediateDetail.view,'loading','detail invalidation sets loading before async refresh');
     assert.equal(immediateDetail.schoolsVisible,false,'old external school list hidden immediately');
-    assert.doesNotMatch(immediateDetail.header+immediateDetail.tail,/40(?:\.0)?%/,'old protected score removed immediately');
+    assert.doesNotMatch(immediateDetail.header+immediateDetail.tail,/(?:40|42)(?:\.0)?%/,'old protected score removed immediately');
     await page.locator('.region-detail-tail').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
     assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.equal(await page.locator('.region-analysis-grid').count(),0,'analysis removed after logout');assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);
     assert.equal(await page.evaluate(key=>BeaguRecentViews.read().rows.some(x=>x.id===key),detailKey),false,'auth refresh does not resurrect deleted visit');
@@ -199,18 +206,18 @@ module.exports=async function regionFeedBrowser(browser){
    if(tier){
     const before=await page.evaluate(()=>window.fixtureVerifyCalls);
      const immediate=await page.evaluate(()=>{localStorage.setItem('beagu-level-session-v1','b'.repeat(64));window.fixtureTier=2;window.fixtureExpiry='2000-01-01T00:00:00Z';window.dispatchEvent(new Event('beagu:level-state-change'));return document.querySelector('[data-region-feed-grid]').textContent;});
-     assert.doesNotMatch(immediate,/40(?:\.0)?%/,'no stale protected score immediately after session change');
+     assert.doesNotMatch(immediate,/(?:40|42)(?:\.0)?%/,'no stale protected score immediately after session change');
      // Require the rendered lock, not an intermediate textContent snapshot.
      const locked=await page.waitForFunction(n=>{
       const el=document.querySelector('[data-region-feed-grid]'),card=el?.querySelector('.region-feed-card'),value=card?.querySelector('.region-feed-score-value');
       if(window.fixtureVerifyCalls<=n||!value||!value.getClientRects().length||document.documentElement.dataset.regionFeedView!=='browse')return false;
       const rendered=value.innerText,all=el.textContent;
-      if(!rendered.includes('Lv.1부터')||/40(?:\.0)?%/.test(all))return false;
+      if(!rendered.includes('Lv.1부터')||/(?:40|42)(?:\.0)?%/.test(all))return false;
       return {rendered,all};
      },before);
      const snapshot=await locked.jsonValue();
      assert.match(snapshot.rendered,/Lv\.1부터/,'expired signed response stays locked');
-     assert.doesNotMatch(snapshot.all,/40(?:\.0)?%/,'expired session cannot show protected historical score');
+     assert.doesNotMatch(snapshot.all,/(?:40|42)(?:\.0)?%/,'expired session cannot show protected historical score');
    }
    await feed.locator('.region-feed-settings summary').click();await feed.locator('[data-region-legacy]').click();assert.equal(await page.locator('#regionPanel').isVisible(),true);
    assert.deepEqual(errors,[]);

@@ -51,7 +51,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
      assert.equal(await page.locator('article[data-game="diary"]').count(),0);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
-     if(await checkPocketMenu(page,width,{active:'play',resize:width===390&&tier===0})){/* new mobile navigation exercised by the shared contract */}
+     if(width>768)await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
+     else if(await checkPocketMenu(page,width,{active:'play',resize:width===390&&tier===0})){/* new mobile navigation exercised by the shared contract */}
      else if(await page.locator('#beagu-primary-nav').count()){
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
        const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
@@ -63,8 +64,11 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});if(mobile){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobileVisible);assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(e=>e.textContent.trim())),menuNames);for(const href of hiddenLinks)assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);}if(uiHotfix){assert.equal(await menu.locator('a[href="games.html"]').isVisible(),true);assert.equal(await menu.locator('a[href="games.html"]').innerText(),'게임');}await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
        else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),(desktopCommunity?mobileVisible:mobileVisible.slice(0,-1)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?[...menuNames,'커뮤니티카리브해매너티 · YouTube']:menuNames));}}
      }else{if(await page.locator('.beagu-drawer-toggle').count()){assert.equal(await page.locator('.beagu-core-nav a:visible').count(),0);await page.locator('.beagu-drawer-toggle').click();const menu=page.locator('#beagu-site-drawer');await menu.waitFor({state:'visible'});for(const href of ['index.html','search.html','statistics.html','games.html','challenge.html','culture-reports.html','faq.html'])assert.equal(await menu.locator('a[href="'+href+'"]').count(),1);assert.equal(await menu.locator('a[href="https://www.youtube.com/@CaribeManatee/community"]').getAttribute('target'),'_blank');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}else{assert.equal(await page.locator('.beagu-core-nav a:visible').count(),6);}}
+ if(width>768)assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').count(),0);
+ else{
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('href'),'https://www.youtube.com/@CaribeManatee/community');
  assert.equal(await page.locator('.beagu-core-nav .beagu-community-link').getAttribute('target'),'_blank');
+ }
      const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,columns:getComputedStyle(document.querySelector('.playground-grid')).gridTemplateColumns.split(' ').length}));
      assert.ok(dims.scroll<=dims.width+1,'horizontal overflow '+JSON.stringify(dims));assert.equal(dims.columns,width<=600?1:2);
      await page.locator('#beaguLevelState').click();

@@ -44,6 +44,10 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
           if (games.includes(file)) {
             const dialog = page.locator('dialog:modal');
             if (await dialog.count()) await page.keyboard.press('Escape');
+            if (width > 768) {
+              await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
+              continue;
+            }
             const menu = page.locator('#beagu-nav-toggle');
             await menu.click();
             assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);

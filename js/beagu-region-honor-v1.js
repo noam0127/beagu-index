@@ -37,13 +37,13 @@ const api={years,medals,grade,build,key,hallHref,detailHref};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document;let pending=null;
-function load(directory){
+function load(directory,retry=true){
  if(!pending){
   const task=Promise.resolve().then(async()=>{
    const H=root.BeaguHonorUI,C=root.BeaguPersonalFeedCore;
    if(!H?.readPublicHistory||!H?.publicParticipation||!C?.directoryIndex)throw Error('REGION_HONOR_SOURCE');
    const d=directory instanceof Map?directory:await root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default'}).then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();}).then(C.directoryIndex);
-   await H.readPublicHistory();const result=build(d,id=>H.publicParticipation(id));
+   await H.readPublicHistory(retry);const result=build(d,id=>H.publicParticipation(id));
    if(!result)throw Error('INCOMPLETE_PUBLIC_HISTORY');return result;
   });
   pending=task;task.catch(()=>{if(pending===task)pending=null;});
@@ -122,34 +122,124 @@ function loadTrophies(){
  const shared=root.BeaguGameRankUI?.loader;if(shared?.load)return shared.load();
  rankLoader??=root.BeaguGameRankSnapshot.createLoader(root.BeaguOfficialSchoolRankReader);return rankLoader.load();
 }
+// The shared public reader caches successes and coalesces concurrent requests.
+// Retry once for visible suggestions, never once per keystroke or per school.
+const previewRetries=new Set();
+let previewTimer=null,retryAfter=0,previewId=0;
+function retryPreview(task){
+ previewRetries.add(task);
+ if(previewTimer!==null)return;
+ previewTimer=root.setTimeout(()=>{
+  previewTimer=null;
+  const tasks=[...previewRetries];previewRetries.clear();
+  for(const retry of tasks)if(retry())retryAfter=Date.now()+5000;
+ },Math.max(250,retryAfter-Date.now()));
+}
+// The game reader drops its pending request on a session change or pagehide.
+// Refresh only connected options, retaining keyboard focus and the public badge.
+const refreshers=new WeakMap();
+function refreshVisible(){
+ if(doc.hidden)return;
+ for(const slot of doc.querySelectorAll('.region-honor-preview')){
+  if(!slot.closest('[hidden]'))refreshers.get(slot)?.();
+ }
+}
+for(const event of ['beagu:level-state-change','beagu:participation-authenticated','beagu:participation-logged-out'])
+ root.addEventListener(event,refreshVisible);
+root.addEventListener('pageshow',event=>{if(event.persisted)refreshVisible();});
+root.addEventListener('storage',event=>{if(!event.key||event.key==='beagu-level-session-v1')refreshVisible();});
+doc.addEventListener('visibilitychange',refreshVisible);
 function mountPreview(host,row,directory){
  if(!host||!row)return;
- const slot=el('span','region-honor-preview');host.append(slot);
+ const school=typeof row.schoolId==='string',kind=row.scope||row.kind||row.type;
+ const prior=host.querySelector(':scope > .region-honor-preview');
+ const slot=el('span','region-honor-preview');
+ slot.id=prior?.id||'beagu-honor-preview-'+(++previewId);
+ slot.setAttribute('role','img');
+ if(prior)prior.replaceWith(slot);else host.append(slot);
+ // The option may already have a name for distinguishing schools of the same name.
+ const described=new Set((host.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));
+ described.add(slot.id);host.setAttribute('aria-describedby',[...described].join(' '));
  const current=()=>slot.isConnected&&slot.parentNode===host;
- if(row.schoolId){
-  const H=root.BeaguHonorUI,G=root.BeaguGameMedals;
-  if(!/^[A-Z0-9]{7}$/.test(row.schoolId))return;
-  const pslot=el('span','honor-preview-participation'),tslot=el('span','honor-preview-trophies');slot.append(pslot,tslot);
-  void Promise.resolve().then(()=>H.readPublicHistory()).then(()=>{
-   if(!current())return;const p=H.publicParticipation(row.schoolId);
-   if(!p||!Number.isInteger(p.count)||p.count<0||p.count>4||p.count===0&&!p.complete)return;
-   pslot.replaceChildren(singleArt(medals[p.count]));pslot.title=medals[p.count].label+(p.complete?'':' · 2026 미확인');pslot.setAttribute('aria-label',pslot.title);
-  }).catch(()=>{});
-  void Promise.resolve().then(loadTrophies).then(snapshot=>{
-   if(!current()||!G?.select||!G?.guideItems||!root.BeaguHonorCore?.gameIndex(snapshot))return;
-   const guide=G.guideItems();for(const award of G.select(snapshot,row.schoolId)){
-    const icon=guide.find(g=>g.key===award.key)?.icon;if(!icon)continue;
-    const mark=el('span','honor-preview-trophy');mark.title=award.label+' '+award.rank+'위';mark.setAttribute('aria-label',mark.title);mark.append(icon,el('small','',String(award.rank)));tslot.append(mark);
-   }
-  }).catch(()=>{});
- }else{
-  const kind=row.scope||row.kind||row.type;if(!['province','office','national'].includes(kind))return;
-  const id=kind==='national'?'national':key(row.region,kind==='office'?officeName(row.office):'');
-  void load(directory).then(rows=>{
-   if(!current())return;const r=rows.get(id);if(!r||r.kind!==kind)return;
-   slot.replaceChildren(art(r.medal,r.kind));slot.title=r.medal.label+' · 역대 누적 참여율 '+pct(r);slot.setAttribute('aria-label',slot.title);
-  }).catch(()=>{});
+ const pslot=el('span','honor-preview-participation'),tslot=el('span','honor-preview-trophies');
+ slot.append(pslot);
+ const firstAwards=root.BeaguFirstParticipation,first=school&&firstAwards?.get(row.schoolId);
+ const firstIcon=first&&firstAwards.icon?.(first.kind);
+ const firstLabel=firstIcon&&[first.title,first.description].filter(Boolean).join(' · ');
+ if(firstIcon){
+  const mark=el('span','honor-preview-first');
+  mark.dataset.firstKind=first.kind;mark.title=firstLabel;
+  mark.append(firstIcon);slot.append(mark);firstAwards.explain?.(host,mark,first);
  }
+ if(school)slot.append(tslot);
+ function describe(){
+  const labels=[pslot.title,firstLabel,...Array.from(tslot.children,n=>n.title)].filter(Boolean);
+  slot.title=labels.join(' · ');slot.setAttribute('aria-label',slot.title);
+ }
+ function paint(state,label,node){
+  slot.dataset.state=state;pslot.title=label;
+  pslot.replaceChildren(node);describe();
+ }
+ paint('checking','훈장 확인 중','확인 중');
+ const id=kind==='national'?'national':key(row.region,kind==='office'?officeName(row.office):'');
+ async function readPreview(retry){
+  if(!current())return;
+  try{
+   if(school){
+    if(!/^[A-Z0-9]{7}$/.test(row.schoolId))throw Error('INVALID_SCHOOL');
+    const H=root.BeaguHonorUI;
+    await H.readPublicHistory(retry);
+    if(!current())return;
+    const p=H.publicParticipation(row.schoolId);
+    if(p?.complete!==true||!Number.isInteger(p.count)||p.count<0||p.count>4)throw Error('INCOMPLETE_PUBLIC_HISTORY');
+    const m=medals[p.count];
+    paint('ready',m.label+' · '+p.count+'개년 참여',singleArt(m));
+   }else{
+    const rows=await load(directory,retry);
+    if(!current())return;
+    const r=rows.get(id);
+    if(!r||r.kind!==kind)throw Error('REGION_HONOR_MISMATCH');
+    paint('ready',r.medal.label+' · 역대 누적 참여율 '+pct(r),art(r.medal,r.kind));
+   }
+  }catch{
+   if(!current())return;
+   if(retry){paint('unavailable','공개 참여자료 미확인','미확인');return;}
+   retryPreview(()=>{
+    if(!current()||host.closest('[hidden]'))return false;
+    void readPreview(true);return true;
+   });
+  }
+ }
+ let revision=0;
+ async function readTrophies(ticket,retry){
+  if(!current()||ticket!==revision)return;
+  try{
+   const snapshot=await loadTrophies(),G=root.BeaguGameMedals;
+   if(!current()||ticket!==revision)return;
+   if(!G?.select||!G?.guideItems||!root.BeaguHonorCore?.gameIndex(snapshot))throw Error('UNVERIFIED_TROPHIES');
+   const awards=G.select(snapshot,row.schoolId),guide=awards.length?G.guideItems():[];
+   const icons=[];
+   for(const award of awards){
+    const icon=guide.find(g=>g.key===award.key)?.icon;if(!icon)continue;
+    const mark=el('span','honor-preview-trophy');mark.title=award.label+' '+award.rank+'위';mark.setAttribute('aria-label',mark.title);mark.append(icon,el('small','',String(award.rank)));icons.push(mark);
+   }
+   tslot.replaceChildren(...icons);describe();
+  }catch{
+   if(!current()||ticket!==revision||retry)return;
+   retryPreview(()=>{
+    if(!current()||ticket!==revision||host.closest('[hidden]'))return false;
+    void readTrophies(ticket,true);return true;
+   });
+  }
+ }
+ function refresh(){
+  if(!current())return;
+  if(slot.dataset.state!=='ready')void readPreview(false);
+  if(school)void readTrophies(++revision,false);
+ }
+ refreshers.set(slot,refresh);
+ // Callers assemble disconnected rows synchronously before inserting the list.
+ void Promise.resolve().then(refresh);
 }
 function mountScopeSummary(host,kind,id,directory){
  if(!host)return;

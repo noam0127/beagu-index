@@ -327,7 +327,7 @@ async function run(){
    await cards(page,'school-size').first().waitFor({state:'visible'});
    await page.waitForFunction(()=>[...document.querySelectorAll('[data-row-topic="school-size"] [data-year="2026"] .glory-year-value')].some(e=>e.textContent==='97.3%'));
    assert.ok((await row(page,'school-size').locator('[data-year="2026"] .glory-year-value').allTextContents()).includes('0.0%'),'a confirmed zero remains a numeric value');
-   assert.ok((await row(page,'school-size').locator('[data-year="2026"] .glory-year-value').allTextContents()).some(s=>/미공개|자료 없음|백분위 없음/.test(s)),'missing authorized values are not manufactured as zero');
+   assert.ok((await row(page,'school-size').locator('[data-year="2026"] .glory-year-value').allTextContents()).some(s=>s==='미참여'),'missing authorized values are not manufactured as zero');
    const immediate=await page.evaluate(()=>{
     fixtureTier=0;localStorage.removeItem('beagu-level-session-v1');dispatchEvent(new StorageEvent('storage',{key:'beagu-level-session-v1'}));
     return document.querySelectorAll('[data-access-level="1"],[data-access-level="2"]').length;

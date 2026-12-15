@@ -202,7 +202,8 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const state={school:{school_id:id},tier:1,demo:false,selected:2026,selectedExplicit:false,
     publicParticipationByYear:{2024:new Set([id])},participationYears:[],approvedSummary:{},
     years:Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{},percentile:null,approved:false}]))};
-  const ctx=vm.createContext({state,Set,Number,String,Object,Array,num:v=>v==null?null:Number(v)});
+  const ctx=vm.createContext({state,window:{},Set,Number,String,Object,Array,num:v=>v==null?null:Number(v)});
+  vm.runInContext(readFileSync(new URL('../js/school-search-card-v1.js',import.meta.url),'utf8'),ctx);
   vm.runInContext(yearSelectionSource,ctx);
   ctx.selectDefaultReportYear();assert.equal(state.selected,2024,'2024-only record is selected without a percentile');
   state.publicParticipationByYear[2025]=new Set([id]);

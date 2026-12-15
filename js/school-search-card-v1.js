@@ -53,8 +53,8 @@
  }
  // Explicit display states must not imply a review process when none is recorded.
  const STATES=Object.freeze({
-  PUBLISHED:'published',MISSING:'missing',REVIEW:'review',
-  UNPUBLISHED:'unpublished',ERROR:'error',LOCKED:'locked',LOADING:'loading'
+  PUBLISHED:'published',RECORDED:'recorded',MISSING:'missing',REVIEW:'review',
+  ABSENT:'absent',UNPUBLISHED:'unpublished',ERROR:'error',LOCKED:'locked',LOADING:'loading'
  });
  function publicState(status,failed){
   if(status==='REVIEW_PENDING')return STATES.REVIEW;
@@ -67,24 +67,63 @@
   return ({
    [STATES.MISSING]:'자료 없음',
    [STATES.REVIEW]:'검수 중',
-   [STATES.UNPUBLISHED]:'미공개',
-   [STATES.ERROR]:'불러오기 실패',
+   [STATES.ABSENT]:'미참여',
+   [STATES.UNPUBLISHED]:'참여 미확인',
+   [STATES.RECORDED]:'조사 기록 있음 · 지수 없음',
+   [STATES.ERROR]:'조회 실패',
    [STATES.LOCKED]:'🔒 Lv.1+ 승인 시',
    [STATES.LOADING]:'확인 중'
   })[state]||'자료 없음';
  }
- function historicalMean(publicValues=[],common2026=null){
-  const values=publicValues.slice(0,3).filter(valid);
-  return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+ // Participation is evidence of a survey, never a numeric percentile.
+ function currentState(status,id){
+  if(status!==STATES.UNPUBLISHED||!id)return status;
+  const certificate=window.BeaguHonorUI?.publicParticipation?.(String(id));
+  // Only the complete public projection can establish nonparticipation.
+  // A missing score or a negative protected-edition flag alone cannot.
+  if(certificate?.complete!==true||!Array.isArray(certificate.years))return status;
+  return certificate.years.includes(2026)?STATES.RECORDED:STATES.ABSENT;
  }
- function meanPanel(section,publicValues,common2026,publicError,meanOverride,hasRecords=false,host=section){
-  const value=meanOverride===undefined?historicalMean(publicValues):valid(meanOverride)?meanOverride:null,row=el('div','glory-score-row');
-  section.dataset.displayYear='average';section.setAttribute('aria-label','역대 배구지수 평균');
-  host.append(el('h3','percentile-heading','평균 배구지수(2023~2025)'));
-  const score=el('strong','glory-score',value===null?(publicError?'불러오기 실패':hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%');
+ function currentLabel(status,id){return labelFor(currentState(status,id),true);}
+ function currentResult(result,id,tier){
+  if(![1,2].includes(tier))return {status:STATES.LOCKED};
+  const values=result?.values;
+  if(!values||typeof values!=='object'||Array.isArray(values))return {status:STATES.ERROR};
+  if(Object.hasOwn(values,id)){
+   const value=values[id];
+   return valid(value)?{status:STATES.PUBLISHED,value}:{status:STATES.ERROR};
+  }
+  const edition=result.honorParticipation2026;
+  if(tier===2&&edition?.level===2&&edition.year===2026&&edition.status==='complete_batch'&&
+     edition.scope==='approved_registered_edition_membership_v1'&&edition.basis==='current_approved_visible_edition'&&
+     Array.isArray(edition.schools)&&edition.schools.some(s=>s?.schoolId===String(id)&&s.participated===true)){
+   return {status:STATES.RECORDED};
+  }
+  return {status:STATES.UNPUBLISHED};
+ }
+ function historicalMean(publicValues=[],value2026=null){
+  const values=[...publicValues.slice(0,3),value2026].filter(valid);
+  // The published percentiles are decimal numbers. Sum decimal units before
+  // division to avoid an extra binary rounding step at the display boundary.
+  return values.length?values.reduce((a,b)=>a+Math.round(b*1e8),0)/(values.length*1e8):null;
+ }
+ function meanPanel(section,publicValues,current,state,hasRecords,host=section){
+  const blocked=[STATES.ERROR,STATES.LOADING,STATES.LOCKED].includes(state);
+  const value=blocked?null:historicalMean(publicValues,current),row=el('div','glory-score-row');
+  const title='역대 평균 배구지수 (2023~2026)';
+  if(host===section){section.dataset.displayYear='average';section.setAttribute('aria-label',title);}
+  const heading=el('h3','percentile-heading',title);
+  heading.title='2023~2026년 중 백분위가 있는 연도만 평균합니다. 0%도 포함합니다.';
+  host.append(heading);
+  const score=el('strong','glory-score',value===null?(blocked?labelFor(state):hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%');
   score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='average';row.append(score);
-  if(value!==null){const track=el('div','glory-track'),fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label','역대 배구지수 평균');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';track.append(fill);row.append(track);}
-  host.append(row);
+  const track=el('div','glory-track');
+  if(value!==null){
+   const fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label',title);
+   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
+   fill.style.width=value+'%';track.append(fill);
+  }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
+  row.append(track);host.append(row);
   return section;
  }
  // Only adjacent published percentiles already visible at Lv.2 can produce a delta.
@@ -101,55 +140,59 @@
   row.title='2026년과 2025년의 상대적 백분위 차이입니다. 연도별 비교집단이 달라 실제 교직문화의 개선·악화와 동일하지 않습니다.';
   return row;
  }
- function percentiles({publicValues=[],statuses=[],publicError=false,value2026=null,common2026=null,
-   status2026='unpublished',locked=false,viewerTier=null,meanOverride,recordedYears=[],meanOnly=false}={}){
+ function percentiles({schoolId='',publicValues=[],statuses=[],publicError=false,publicLoading=false,value2026=null,
+   status2026='unpublished',locked=false,viewerTier=null,recordedYears=[],meanOnly=false}={}){
   const section=el('section','percentile-panel glory-percentile');
-  // Participation is a public presence flag, never a substitute score or bar.
   const recorded=new Set((Array.isArray(recordedYears)?recordedYears:[]).map(String).filter(y=>/^(2023|2024|2025)$/.test(y)));
-  const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
-  if(meanOnly){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&viewerTier>=1&&valid(value2026)?[2026]:[]).join(',');return meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0);}
-  // Identical representative mean for authenticated tiers; Lv2 retains the four-year breakdown.
-  if(viewerTier===1){section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(!locked&&valid(value2026)?[2026]:[]).join(',');const row=el('div','glory-year-row');row.dataset.year='2026';row.dataset.cardScoreState=!locked&&valid(value2026)?'value':'status';row.append(el('span','glory-year-label','2026 배구지수'),el('strong','glory-year-value',!locked&&valid(value2026)?value2026.toFixed(1)+'%':labelFor(locked?STATES.LOCKED:status2026,true)));const group=el('div','glory-four-year');group.append(row);meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0,group);section.append(group);return section;}
-  if(viewerTier===2){
-   const current=!locked&&valid(value2026)?value2026:null;
+  const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):publicLoading?labelFor(STATES.LOADING):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
+  const authorized=!locked&&[1,2].includes(viewerTier);
+  const state=!authorized?STATES.LOCKED:[STATES.ERROR,STATES.LOADING,STATES.LOCKED].includes(status2026)?status2026:
+   valid(value2026)?STATES.PUBLISHED:value2026!==null||status2026===STATES.PUBLISHED?STATES.ERROR:currentState(status2026,schoolId);
+  const current=state===STATES.PUBLISHED?value2026:null;
+  const meanState=publicError?STATES.ERROR:publicLoading&&state!==STATES.ERROR?STATES.LOADING:state;
+  const hasRecords=recorded.size>0||state===STATES.RECORDED;
+  section.dataset.currentState=state;
+  section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
+  if(meanOnly)return meanPanel(section,publicValues,current,meanState,hasRecords);
+  if(viewerTier===1||viewerTier===2){
+   const years=viewerTier===2?[2026,2025,2024,2023]:[2026];
    const values=[current,...[2,1,0].map(i=>valid(publicValues[i])?publicValues[i]:null)];
-   const years=[2026,2025,2024,2023];
-   const first=values.findIndex(v=>v!==null),latest=first<0?0:first;
-   section.dataset.displayYear=String(years[latest]);
-   section.dataset.publishedYears=years.filter((_,i)=>values[i]!==null).slice().reverse().join(',');
-   section.setAttribute('aria-label','2026~2023 배구지수 백분위');
+   section.dataset.displayYear=String(years.find((y,i)=>values[i]!==null)??2026);
+   section.setAttribute('aria-label','배구지수 백분위와 역대 평균 (2023~2026)');
    const group=el('div','glory-four-year');
    years.forEach((year,i)=>{
     const value=values[i],row=el('div','glory-year-row');
     row.dataset.year=String(year);row.dataset.cardScoreState=value===null?'status':'value';
     row.append(el('span','glory-year-label',year===2026?'2026 배구지수':year));
-    const track=el('div','glory-track');
-    if(value!==null){
-     const fill=el('span','glory-fill');
-     fill.style.width=value+'%';
-     track.setAttribute('role','progressbar');
-     track.setAttribute('aria-label',year+'년 배구지수 백분위');
-     track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
-     track.append(fill);
-    }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
-    row.append(track,el('strong','glory-year-value',value===null?(i===0?labelFor(locked?STATES.LOCKED:status2026,true):historicalLabel(year,3-i)):value.toFixed(1)+'%'));
+    if(viewerTier===2){
+     const track=el('div','glory-track');
+     if(value!==null){
+      const fill=el('span','glory-fill');
+      fill.style.width=value+'%';
+      track.setAttribute('role','progressbar');
+      track.setAttribute('aria-label',year+'년 배구지수 백분위');
+      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
+      track.append(fill);
+     }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
+     row.append(track);
+    }
+    row.append(el('strong','glory-year-value',value===null?(i===0?labelFor(state,true):historicalLabel(year,3-i)):value.toFixed(1)+'%'));
     group.append(row);
-    if(i===0){meanPanel(section,publicValues,null,publicError,meanOverride,recorded.size>0,group);group.append(changeRow(current,publicValues[2]));}
+    if(i===0){
+     meanPanel(section,publicValues,current,meanState,hasRecords,group);
+     if(viewerTier===2)group.append(changeRow(current,publicValues[2]));
+    }
    });
    section.append(group);
    return section;
   }
-  const current=!locked&&viewerTier!==0&&viewerTier!==1&&valid(value2026)?value2026:null;
-  const historical=viewerTier===0||viewerTier===1;
-  const fallback=historical?[2,1,0].find(i=>valid(publicValues[i])||recorded.has(String(2023+i)))??2:2;
-  const year=historical?2023+(fallback??2):2026;
-  const value=historical?(valid(publicValues[fallback])?publicValues[fallback]:null):current;
+  const fallback=[2,1,0].find(i=>valid(publicValues[i])||recorded.has(String(2023+i)))??2;
+  const year=2023+fallback,value=valid(publicValues[fallback])?publicValues[fallback]:null;
   section.dataset.displayYear=String(year);
   section.setAttribute('aria-label',year+' 배구지수 백분위');
-  section.dataset.publishedYears=[2023,2024,2025].filter((y,i)=>valid(publicValues[i])).concat(current!==null?[2026]:[]).join(',');
   section.append(el('h3','percentile-heading',year+' 배구지수'));
   const row=el('div','glory-score-row');
-  const score=el('strong','glory-score',value===null?(historical?historicalLabel(year,fallback):labelFor(locked?STATES.LOCKED:status2026,true)):value.toFixed(1)+'%');
+  const score=el('strong','glory-score',value===null?historicalLabel(year,fallback):value.toFixed(1)+'%');
   score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='current';row.append(score);
   if(value!==null){
    const track=el('div','glory-track'),fill=el('span','glory-fill');
@@ -159,15 +202,27 @@
    track.append(fill);row.append(track);
   }
   section.append(row);
-  if(viewerTier===2&&historical)section.append(el('p','glory-fallback-note','2026 배구지수 · '+labelFor(status2026,true)));
   return section;
  }
  function updateRecordedYears(card,years,level=card.dataset.accessLevel){
   const footer=card.querySelector('.glory-record-years');
   if(!footer)return;
   if(Array.isArray(years))footer.dataset.knownYears=years.join(',');
-  const merged=[...new Set(((footer.dataset.knownYears||'')+','+(card.querySelector('.percentile-panel')?.dataset.publishedYears||'')).split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)))].sort();
   const mayShow2026=[1,2,'1','2'].includes(level);
+  const panel=card.querySelector('.percentile-panel');
+  const known=new Set(((footer.dataset.knownYears||'')+','+(panel?.dataset.publishedYears||'')).split(',').filter(y=>/^(2023|2024|2025|2026)$/.test(y)));
+  // The public participation index and the signed score may finish in either order.
+  if(mayShow2026&&panel){
+   const status=currentState(panel.dataset.currentState,card.dataset.schoolId);
+   if(status===STATES.RECORDED)known.add('2026');
+   if(status===STATES.RECORDED||status===STATES.ABSENT){
+    const label=panel.querySelector('[data-year="2026"] .glory-year-value');
+    if(label)label.textContent=labelFor(status,true);
+   }
+  }
+  const mean=panel?.querySelector('[data-card-score-kind="average"]');
+  if(mean&&mean.dataset.cardScoreState==='status'&&['백분위 없음','자료 없음'].includes(mean.textContent))mean.textContent=known.size?'백분위 없음':'자료 없음';
+  const merged=[...known].sort();
   const visible=merged.filter(year=>year!=='2026'||mayShow2026);
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
@@ -215,9 +270,10 @@
    participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
   }else{
    const tags=el('div','glory-context-tags');
-   promotion.append(tags,el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
-   promotion.hidden=true;participation.hidden=true;section.hidden=true;
+   promotion.append(tags);
+   for(const row of [participation,promotion])row.append(el('strong','glory-fact-value glory-context-value','확인 중'));
   }
+  if(level===2)promotion.append(el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
   section.append(participation,promotion);return section;
  }
  // Canonical card tree. Lv.0 opens the public report; authenticated tiers
@@ -243,8 +299,8 @@
     value=numeric(school.student_count,'명');break;
    case 'beagu_percentile_2025':
     label='2025 배구지수';value=numeric(school.beagu_percentile_2025,'%',{maximumFractionDigits:2});break;
-   case 'beagu_percentile_mean':
-    label='평균 배구지수(2023~2025)'+(Number.isInteger(school.mean_year_count)&&school.mean_year_count>=1&&school.mean_year_count<=3?' · '+school.mean_year_count+'개년':'');value=valid(school.beagu_percentile_mean)?school.beagu_percentile_mean.toFixed(1)+'%':'자료 없음';break;
+   // This legacy sort key belongs to the 2023–25 ranking only.
+   case 'beagu_percentile_mean':return;
    case 'beagu_percentile_2026':
     label='2026 배구지수';value=valid(school.beagu_percentile_2026)?school.beagu_percentile_2026.toFixed(1)+'%':'자료 없음';break;
    case 'like_count':
@@ -335,5 +391,5 @@
   window.BeaguFirstParticipation?.decorate(card,String(school.school_id));
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createReportFlag,percentiles,historicalMean,currentResult,currentState,currentLabel,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
 })();

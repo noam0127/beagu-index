@@ -5931,6 +5931,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 265,
+      "version": "v2.00.23",
+      "name": "한눈에 보는 코트",
+      "scope": "한눈에 보는 코트 · 데스크톱 공통 메뉴 9개와 접기·펼치기 · 학교·지역 2023~2026 역대 평균과 조사 상태 구분 · 검색 추천 훈장과 첫 참여 4개교 특별훈장 · 기존 명예의 전당 진열장·인증샷 통합 · 모바일 학교 상세 하단 3개 메뉴",
+      "scope_type": "desktop-navigation-school-region-cards-honors-mobile",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/cards-menu-v20023-20261215",
+      "baseline_sha": "3d2ba28366d4551818adccfbae39178d7a6efd69",
+      "dependencies": [
+        "v2.00.22"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
