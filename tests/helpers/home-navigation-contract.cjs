@@ -14,7 +14,7 @@ const deltas=[
     "<div id=\"beaguUnifiedSubfilters\">"
   ],
   [
-    "<script defer src=\"js/beagu-home-navigation-v1.js?v=20261215-menu-r1\"></script>",
+    "<script defer src=\"js/beagu-home-navigation-v1.js?v=20261215-menu-r2\"></script>",
     "<script defer src=\"js/beagu-quiet-home-v1.js?v=20261214-feed-first-r1\"></script>"
   ],
   [

@@ -138,6 +138,11 @@ async function mobile(page,file,save){
  assert.equal(await page.locator(nav+':visible,'+toggle+':visible,#beagu-nav-toggle:visible').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow on mobile');
  const button=page.locator(pocket),sheet=page.locator(drawer);
+ if(file===paths[0]){
+  const icon=button.locator('svg:visible');
+  assert.equal(await icon.count(),1,'mobile home hamburger remains visible after resizing');
+  assert.equal(await icon.locator('path').getAttribute('d'),'M4 6h16M4 12h16M4 18h16');
+ }
  await button.click();
  await sheet.waitFor();
  assert.equal(await button.getAttribute('aria-expanded'),'true');
