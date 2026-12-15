@@ -52,6 +52,7 @@
   function clearUnverifiedGratitude(){
     if(!countKnown)return;
     countKnown=false;lastSnapshot="";
+    if(get("missionCount"))get("missionCount").textContent="";
     referralCount.textContent="확인 중";renderMeter(lastReferrals,false);
     renderCertificateGratitude(Number(certificate?.dataset.level),lastReferrals);
     window.dispatchEvent(new CustomEvent("beagu:referral-status-changed",{detail:{verified:false}}));
@@ -77,7 +78,7 @@
         step.dataset.state=i<current?'달성':i===current?'현재':'잠금';
         step.querySelector('span').textContent=step.dataset.state;
       });
-      get('missionCount').textContent=currentLink&&Number.isInteger(count)?'('+count+'명 / 목표 1명)':'';
+      get('missionCount').textContent=countKnown&&Number.isInteger(count)?'('+count+'명 / 목표 1명)':'';
     }
     const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);
     identityPanel.hidden=loginCard;

@@ -91,3 +91,6 @@ html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout=ex
 html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout=expanded] .hero-foot{flex-wrap:nowrap!important}
 html body.beagu-page-report #mainContent #reportSchoolBasics[data-card-layout=expanded] .hero-foot .bi-mbti-detail-footer{width:auto!important;flex:0 1 auto;min-width:0}
 html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .beagu-report-game-value-play{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .beagu-report-game-value-play{margin-inline-start:0}
+html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .beagu-report-game-label{font-size:13px!important;color:#274568}
+html body.beagu-page-report #mainContent #reportSchoolBasics #schoolAddress{border-top:0;padding-top:4px}

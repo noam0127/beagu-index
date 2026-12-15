@@ -189,7 +189,8 @@ async function checkSingleMenuDrawer(page,width){
       if(singleMenu&&width>=769){
        const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
        assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
-      }else for(const href of ['search.html','statistics.html','culture-reports.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
+      }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
+      if(singleMenu)assert.equal(await page.locator('.beagu-home-report-link[href="culture-reports.html"]').count(),1);
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){
        const before=await cards.count();

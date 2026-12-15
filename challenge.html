@@ -250,8 +250,8 @@ body.beagu-page-challenge main>.light-touch-opinion{position:relative;right:auto
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261211-dev0706-r1">
 <link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
 <style>
-html body.beagu-page-challenge{background-color:#e9f4ff!important;background-image:linear-gradient(90deg,transparent 49.85%,#ffffffab 49.85% 50.15%,transparent 50.15%),linear-gradient(#ffffffb3 2px,transparent 2px),linear-gradient(90deg,#ffffffb3 2px,transparent 2px)!important;background-size:100% 100%,100% 270px,33.333% 100%!important;color:#162f52}
-html body.beagu-page-challenge main#main-content{display:block!important;max-width:860px!important;margin-inline:auto;box-sizing:border-box}
+html:root body.beagu-ui-page.beagu-page-challenge:has(#challengeProtected){background-color:#deefff!important;background-image:linear-gradient(90deg,transparent 49.80%,#ffffffab 49.85% 50.15%,transparent 50.15%),linear-gradient(#ffffffb3 2px,transparent 2px),linear-gradient(90deg,#ffffffb3 2px,transparent 2px)!important;background-size:100% 100%,100% 270px,33.333% 100%!important;color:#162f52}
+html body.beagu-page-challenge main#main-content{display:block!important;background:transparent!important;max-width:860px!important;margin-inline:auto;box-sizing:border-box}
 html body.beagu-page-challenge #main-content #challengeProtected:not([hidden]){display:flex!important;flex-direction:column;gap:16px;align-items:stretch;width:100%;margin:16px auto}
 html body.beagu-page-challenge #main-content #challengeProtected>:is(section,details):not([hidden]){order:0!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;min-width:0}
 html body.beagu-page-challenge #main-content #challengeProtected #certificate{padding:clamp(22px,4vw,46px) 16px!important;border-radius:24px;box-shadow:0 12px 30px #17467815}
@@ -273,6 +273,9 @@ html body.beagu-page-challenge #challengeProtected #certificate #participantNo{f
 #courtLevels li[data-state="현재"]:before{box-shadow:0 0 0 5px #d4e6ff}
 #courtLevels span{margin-left:12px;font-size:13px;color:#174988}
 #courtLevels p{margin:0;padding:8px 0 22px;font-weight:500;color:#384f68}
+html body.beagu-page-challenge #main-content #challengeProtected .together-save{background:white;border:1px solid #c7daee;border-radius:16px;padding:14px}
+html body.beagu-page-challenge #challengeProtected #capture{color:#173a6a!important;opacity:1!important;background:#e2efff!important}
+html body.beagu-page-challenge #challengeProtected #capture:enabled{color:white!important;background:#18499b!important}
 body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px}
 @media(max-width:768px){html body.beagu-page-challenge #main-content #challengeProtected>details.desktop-mission{display:none!important}}
 </style>

@@ -879,7 +879,7 @@ const server=http.createServer((req,res)=>{
        await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].every(el=>el.textContent==='🔒 Lv.2'));
        strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 Lv.2','🔒 Lv.2','🔒 Lv.2'],'late signed response cannot restore downgraded facts');
      }
-     console.log('PASS detail navigation, keyboard year selection and authenticated scope Lv.'+tier+' '+width+'px');
+     console.log('PASS detail navigation, multi-year disclosure and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{if(releaseReference)releaseReference();await fixture.close()}
    }
    console.log('PASS detail navigation, AI entry and verified public-school access '+width+'px');

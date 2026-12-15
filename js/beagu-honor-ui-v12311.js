@@ -425,11 +425,15 @@ function setHallStatus(state,refresh=true){
  if(!core.idOK(id))return;
  const school=el("section","honor-panel honor-school-panel");schoolHallHeading(school,id);
  const awards=el("div","honor-selected-awards"),badge=el("span","beagu-honor-public-hall-slot");awards.append(badge);school.append(awards);
- const messages={checking:"공개 참여 기록 확인 중",loading:"학교별 게임기록훈장 확인 중",locked:"게임기록훈장는 기존 열람 권한으로 확인할 수 있습니다.",error:"학교별 게임기록훈장 확인 불가",limited:"학교별 게임기록훈장 조회 제한",invalid:"학교별 게임기록훈장 자료 미확인"};
+ const messages={checking:"공개 참여 기록 확인 중",loading:"학교별 게임기록훈장 확인 중",locked:"공개 게임기록훈장을 확인하고 있습니다.",error:"학교별 게임기록훈장 확인 불가",limited:"학교별 게임기록훈장 조회 제한",invalid:"학교별 게임기록훈장 자료 미확인"};
  const note=el("p","honor-status honor-selected-status",messages[state]||"현재 확인된 학교별 종합 집계가 없습니다.");school.append(note);
  hallShareActions(school,id);const link=el("a","honor-action","학교 상세정보 보기");link.href="school-report.html?school_id="+id;school.append(link);host.append(school);
  showPublicParticipation(badge,id);
  mountPublicHallTrophies(awards,note,id,ticket);
+ if(state==='locked'||state==='error'){
+  const records=el('div','honor-game-records');school.append(records);
+  appendPublicTotal(records,id,()=>ticket===accessEpoch&&records.isConnected);
+ }
  if(refresh)void loadHistorical().then(ok=>{if(ok&&ticket===accessEpoch&&badge.isConnected)showPublicParticipation(badge,id,false);});
 }
 function bootHall(){
@@ -455,18 +459,21 @@ root.addEventListener("pageshow",e=>{if(e.persisted)bootHall();});
 // Compact records are server-authorized. Do not derive cumulative game scores
 // from honor points or from the limited TOP10 board.
 let hallRankLoader=null;
-function selectedGameRecords(section,row,ticket){
- const current=()=>ticket===accessEpoch&&compactDisplayed&&section.isConnected;
- const records=el("div","honor-game-records");
+function appendPublicTotal(records,schoolId,current){
  const total=el("strong","honor-record-value","조회 중");
  const totalLine=el("div","honor-record-line");totalLine.append(el("span","","게임포인트"),total);records.append(totalLine);
  const totalAPI=root.BeaguSchoolGamePoints;
  if(totalAPI?.readTotals){
-  void totalAPI.readTotals([row.schoolId]).then(totals=>{
-   if(!current())return;const value=totals.get(row.schoolId);
+  void totalAPI.readTotals([schoolId]).then(totals=>{
+   if(!current())return;const value=totals.get(schoolId);
    total.textContent=Number.isSafeInteger(value)&&value>=0?value.toLocaleString("ko-KR")+" P":"미집계";
   }).catch(()=>{if(current())total.textContent="조회 실패";});
  }else total.textContent="조회 불가";
+}
+function selectedGameRecords(section,row,ticket){
+ const current=()=>ticket===accessEpoch&&compactDisplayed&&section.isConnected;
+ const records=el("div","honor-game-records");
+ appendPublicTotal(records,row.schoolId,current);
  const api=root.BeaguGameRankSnapshot;
  const values=new Map();
  for(const key of ["volleyFastest","volleyScore","runScore"]){
