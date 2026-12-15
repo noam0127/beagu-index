@@ -23,7 +23,8 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지']);
+   assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'개발 중입니다.');
+   assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['구독','나의 페이지']);
    assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html']);
    assert.deepEqual(await drawer.locator('nav a').allTextContents(),['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
@@ -228,7 +229,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.waitForFunction(n=>document.getElementById('accessTag')?.textContent.startsWith('Lv.'+n+' '),tier);
   for(let i=0;i<100&&!detailRequested;i++)await page.waitForTimeout(50);
   assert.equal(detailRequested,true);assert.ok(detailRequests.slice(before).some(x=>x.body.schoolId===fixture[0].school_id&&x.body.viewLevel===tier&&x.token));
-  await page.waitForFunction(()=>document.getElementById('latestYearMessage')?.textContent==='2026년 등록 자료를 확인할 수 있습니다. 아래 2026년 카드를 선택하세요.');
+  await page.waitForFunction(()=>document.querySelector('#reportBasicCard [data-year="2026"] .glory-year-value')?.textContent==='72.5%');
+  assert.equal(await page.locator('#latestYearMessage').count(),0);
   assert.match(await page.locator('#reportBasicCard').innerText(),/72\.5%/,'registered latest value is rendered');
   const reads=detailRequests.slice(before);
   assert.ok(reads.some(x=>x.body.scope==='latest'),'initial result uses latest scope');
@@ -551,6 +553,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  // surface. Compact home recommendations deliberately omit these fields.
  const searchCard=embedded.locator('#results .school-card').first();
  assert.equal(await searchCard.getAttribute('data-feed-compact'),null,'search retains its full-card renderer');
+ const subscribe=searchCard.locator('.school-subscribe');
+ await subscribe.click();
+ const notice=embedded.locator('#schoolSubscriptionNotice:visible');
+ assert.equal(await notice.innerText(),'구독 기능은 개발 중입니다.');
+ assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
+ assert.equal(new URL(page.url()).pathname,'/index.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.
  assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').count(),1);
  if(tier===2){

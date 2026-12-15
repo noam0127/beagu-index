@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
-const states=new Set(['미참여','조사 기록 있음 · 지수 없음','자료 없음','미공개','조회 실패','확인 중']);
+const states=new Set(['미참여','조사 기록 있음 · 지수 없음','자료 없음','미공개','조회 실패','확인 중','참여 미확인']);
 const DOMAIN_GROUP='2025년 조사 영역별 점수 · 응답 표본 참고';
 const DOMAIN_LABELS=Object.freeze(['학생·학부모 문화','교직원 문화','조직운영','업무부하','교직관행','체험학습 관행','복무관행','학교환경']);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,25 +29,31 @@ function historyModel(entries){
  return {records,segments,firstChange:points.length>=2?{from:first.year,to:last.year,value:diff(last.value,first.value)}:null,
   previousChange:current.value!==null&&prior.value!==null&&current.year===prior.year+1?{from:prior.year,to:current.year,value:diff(current.value,prior.value)}:null};
 }
-const changeText=c=>c?(c.value>0?'+':'')+c.value.toFixed(1)+'%p · '+c.from+'→'+c.to+'년':'비교 자료 없음';
 function historyMarkup(entries){
  const model=historyModel(entries);if(!model)return '';
- const {records,segments}=model,span=Math.max(320,records.length*68+32),x=i=>42+i*(span-68)/(records.length-1),y=v=>144-v*1.12;
- const position=new Map(records.map((r,i)=>[r.year,{x:x(i),y:r.value===null?null:y(r.value)}]));
+ const {records}=model,slot=64,span=32+records.length*slot,y=value=>122-value;
  const desc=records.map(r=>r.year+'년 '+(r.value===null?r.status:r.value.toFixed(1)+'백분위')).join('; ');
- let svg='<svg viewBox="0 0 '+span+' 176" role="img" aria-label="'+esc(desc)+'"><title>연도별 상대 백분위</title><desc>유효한 인접 연도만 점선으로 연결합니다. 연도별 조사 문항과 비교집단이 달라 절대 점수 추세가 아닙니다.</desc>';
- for(const tick of [0,50,100])svg+='<line x1="34" x2="'+(span-12)+'" y1="'+y(tick)+'" y2="'+y(tick)+'" stroke="#dce4ef" stroke-dasharray="3 4"/><text x="4" y="'+(y(tick)+4)+'" font-size="11" fill="#475569">'+tick+'</text>';
- for(const [a,b] of segments){const p=position.get(a),q=position.get(b);svg+='<line data-year-connection="'+a+'-'+b+'" x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#3155c7" stroke-width="2" stroke-dasharray="5 4"/>';}
+ let svg='<svg viewBox="0 0 '+span+' 150" role="img" aria-label="'+esc(desc)+'"><title>연도별 상대 백분위</title>';
+ for(const tick of [0,50,100])svg+='<line x1="29" x2="'+(span-2)+'" y1="'+y(tick)+'" y2="'+y(tick)+'" stroke="#cddbec" stroke-dasharray="3 4"/><text x="24" y="'+(y(tick)+4)+'" text-anchor="end" font-size="12" fill="#234361">'+tick+'</text>';
  records.forEach((r,i)=>{
-  const px=x(i);
-  if(r.value!==null)svg+='<circle data-year-value="'+r.year+'" cx="'+px+'" cy="'+y(r.value)+'" r="4.5" fill="#1e40af"/><text x="'+px+'" y="'+(y(r.value)-10)+'" text-anchor="middle" font-weight="700" font-size="12" fill="#172b4d">'+r.value.toFixed(1)+'%</text>';
-  else svg+='<text x="'+px+'" y="96" text-anchor="middle" font-size="13" fill="#475569">—</text>';
-  svg+='<text x="'+px+'" y="166" text-anchor="middle" font-size="11" fill="#475569">'+r.year+'</text>';
+  const x=32+(i+.5)*slot;
+  svg+='<g data-plot-year="'+r.year+'" text-anchor="middle" fill="#152f54" font-weight="700">';
+  if(r.value!==null){
+   // A verified zero has only a baseline marker. A missing value has neither a bar nor a marker.
+   svg+=r.value===0
+    ? '<line data-year-value="'+r.year+'" x1="'+(x-16)+'" x2="'+(x+16)+'" y1="122" y2="122" stroke="#3155c7" stroke-width="2"/>'
+    : '<rect data-year-value="'+r.year+'" x="'+(x-16)+'" y="'+y(r.value)+'" width="32" height="'+r.value+'" rx="3" fill="#3155c7"/>';
+   svg+='<text x="'+x+'" y="'+(y(r.value)-7)+'" font-size="14">'+r.value.toFixed(1)+'%</text>';
+  }else{
+   const label=r.status==='조사 기록 있음 · 지수 없음'?'지수 없음':r.status;
+   svg+='<text x="'+x+'" y="77" font-size="12">'+esc(label)+'</text>';
+  }
+  svg+='<text x="'+x+'" y="144" font-size="13">'+r.year+'</text></g>';
  });
  svg+='</svg>';
- return '<section class="beagu-card-history-chart" aria-label="연도별 배구지수 변화"><h4>연도별 배구지수 · 상대 백분위</h4><p class="beagu-analysis-note">0~100 백분위 · 문항·산식·비교집단이 해마다 달라 점선은 상대위치의 연결이며 교직문화의 절대 변화가 아닙니다. 결측 연도는 연결하지 않습니다.</p>'+svg+
-  '<dl class="beagu-chart-year-states">'+records.map(r=>'<div><dt>'+r.year+'년</dt><dd>'+esc(r.value===null?r.status:r.value.toFixed(1)+'%')+'</dd></div>').join('')+'</dl>'+
-  '<dl class="beagu-chart-changes"><div><dt>최초 유효 조사 대비</dt><dd>'+esc(changeText(model.firstChange))+'</dd></div><div><dt>최근 전년 대비</dt><dd>'+esc(changeText(model.previousChange))+'</dd></div></dl></section>';
+ const change=(title,c)=>'<div><dt>'+title+'</dt><dd>'+(c?(c.value>0?'+':'')+c.value.toFixed(1)+'%p<small>'+c.from+' → '+c.to+'년</small>':'비교 자료 없음')+'</dd></div>';
+ return '<section class="beagu-card-history-chart" aria-label="역대 배구지수"><h4>배구지수 백분위</h4>'+svg+
+  '<dl class="beagu-chart-changes">'+change('최초 유효 조사 대비',model.firstChange)+change('최근 전년 대비',model.previousChange)+'</dl></section>';
 }
 function domainNumber(value){
  if(typeof value!=='string'||!/^(?:100(?:\.0)?|[1-9]?\d(?:\.\d)?|0(?:\.0)?)점$/.test(value))return null;

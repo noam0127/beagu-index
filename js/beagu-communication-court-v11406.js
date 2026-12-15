@@ -99,6 +99,13 @@ const services=routes.map(([href,label,key])=>{
  link.append(icon(key),elem('span','beagu-home-service-label',label));
  return link;
 });
+// The mobile drawer uses the same non-interactive section as the desktop sidebar.
+function subscriptionSection(){
+ const section=elem('section','beagu-subscription-section');
+ section.append(elem('h3','','구독'),elem('p','','개발 중입니다.'));
+ return section;
+}
+window.BeaguSubscriptionSection=subscriptionSection;
 const mobileClass=nav.className,mobileLabel=nav.getAttribute('aria-label');
 let mobileNodes=Array.from(nav.children);
 if(minimalHome){
@@ -148,8 +155,7 @@ function placeServices(){
   nav.className='beagu-home-service-nav';
   nav.setAttribute('aria-label','배구지수 서비스 메뉴');
   const heading=elem('h3','beagu-home-service-label','나의 페이지');
-  heading.style.cssText='border-top:1px solid #ccd9eb;padding:16px 10px 4px;margin:12px 0 0;color:#344d70;font-size:14px';
-  nav.replaceChildren(...services.slice(0,6),heading,...services.slice(6));
+  nav.replaceChildren(...services.slice(0,6),subscriptionSection(),heading,...services.slice(6));
   html.dataset.serviceSidebar='1';
   if(active===toggle||active.id==='beagu-pocket-toggle'||active.closest?.('#beaguPocketDrawer'))desktopToggle.focus({preventScroll:true});
  }

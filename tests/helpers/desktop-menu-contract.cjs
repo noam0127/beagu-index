@@ -45,6 +45,8 @@ async function checkDesktopMenu(page) {
   await checkState(initial !== 'true');
   if (initial === 'true') await toggle.click();
   await checkState(true);
+  assert.deepEqual(await nav.locator('h3').allTextContents(),['구독','나의 페이지']);
+  assert.equal(await nav.locator('.beagu-subscription-section p').innerText(),'개발 중입니다.');
   await links.first().focus();
   await page.keyboard.press('Escape');
   await checkState(false);

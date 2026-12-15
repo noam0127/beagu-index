@@ -1,8 +1,8 @@
 /* Fixed version 3-L, byte mode, mask 0. Only the public school survey URL is supported. No network or dependency. */
 (function(root){'use strict';
-function schoolURL(id){return typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id)?"https://baeguindex.com/survey.html?school="+id:null}
-function matrix(id){
- const url=schoolURL(id);if(!url)return null;
+function schoolURL(id,direct=false){return typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id)?"https://baeguindex.com/survey.html?school="+id+(direct?"&qr":""):null}
+function matrix(id,direct=false){
+ const url=schoolURL(id,direct);if(!url||url.length>53)return null;
  const bits=[];const append=(n,k)=>{for(let i=k-1;i>=0;i--)bits.push((n>>>i)&1)};
  append(4,4);append(url.length,8);for(const ch of url)append(ch.charCodeAt(0),8);
  const capacity=55*8;append(0,Math.min(4,capacity-bits.length));while(bits.length%8)bits.push(0);

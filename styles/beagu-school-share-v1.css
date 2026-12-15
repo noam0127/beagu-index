@@ -1,0 +1,26 @@
+dialog.school-share-sheet{
+ box-sizing:border-box;width:min(444px,calc(100vw - 24px));max-width:none;max-height:88vh;
+ max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,4vw,22px);
+ border:1px solid #ccdaee;border-radius:20px;background:#fff;color:#142c53;
+ box-shadow:0 18px 60px #12326933;
+}
+dialog.school-share-sheet::backdrop{background:#11244273}
+dialog.school-share-sheet header{position:static;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;background:none;border:0;padding:0}
+dialog.school-share-sheet h2{margin:0;font-size:20px;color:#142c53}
+dialog.school-share-sheet button,dialog.school-share-sheet .school-share-actions a{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;
+ background:#f4f8ff;border:1px solid #ccdff9;border-radius:12px;color:#143f89;cursor:pointer;
+ padding:10px 12px;font:inherit;font-size:15px;font-weight:750;line-height:1.4;text-decoration:none;
+}
+dialog.school-share-sheet header button{background:#fff;font-size:14px}
+dialog.school-share-sheet :is(button,a):hover{border-color:#5279bf;background:#e8f1ff}
+dialog.school-share-sheet :is(button,a):focus-visible{outline:3px solid #3463be;outline-offset:2px}
+dialog.school-share-sheet button:disabled,dialog.school-share-sheet a:not([href]){cursor:default;opacity:.65}
+dialog.school-share-sheet .school-share-actions{display:grid;gap:8px}
+dialog.school-share-sheet [role=status]{margin:12px 0 0;color:#1b447e;font-weight:600;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+dialog.school-share-sheet [role=status]:empty{display:none}
+dialog.school-share-sheet input{width:100%;min-width:0;margin-top:8px;box-sizing:border-box;color:#142c53}
+#schoolSurveyQrDialog .school-share-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#schoolSurveyQrDialog .school-share-actions>*{padding-inline:4px;font-size:14px}
+#schoolSurveyQrDialog .survey-qr-poster{display:block;max-width:340px;max-width:clamp(224px,42dvh,340px);margin:0 auto 14px;border-radius:14px}
+#schoolSurveyQrDialog canvas{display:block;box-sizing:border-box;width:100%;height:auto;border:1px solid #c8d9ee;border-radius:14px}

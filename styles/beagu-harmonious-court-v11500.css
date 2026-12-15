@@ -666,6 +666,13 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
   border:0;border-radius:10px;background:transparent;color:#4c6078;text-decoration:none;
   font:inherit;letter-spacing:normal;white-space:nowrap;box-shadow:none;
  }
+ #beagu-primary-nav.beagu-home-service-nav h3{
+  border-top:1px solid #ccd9eb;padding:12px 10px 4px;margin:8px 0 0;color:#274568;font-size:14px;
+ }
+ #beagu-primary-nav.beagu-home-service-nav .beagu-subscription-section p{
+  color:#284b73;font-size:13px;margin:0 10px 4px;
+ }
+ html[data-home-sidebar-collapsed="1"] #beagu-primary-nav.beagu-home-service-nav :is(.beagu-subscription-section,h3.beagu-home-service-label){display:none}
  #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link::before,
  #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link::after{display:none;content:none!important}
  #beagu-primary-nav.beagu-home-service-nav a:hover{background:#f1f5fa;color:#183153}

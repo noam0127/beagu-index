@@ -81,13 +81,18 @@ assert.match(publicSearch,/locked:true,viewerTier:0/);
 assert.doesNotMatch(publicSearch,/\.select\('school_id,percentile'\).*\.eq\('survey_year',2026\)/);
 assert.match(report,/state\.years\['2026'\]\.approved=false/);
 assert.match(report,/state\.years\['2026'\]\.items=\{\}/);
+// The annual status banner is retired. Check the guards on the rendered years and actual answers.
+assert.doesNotMatch(report,/id="latestYearMessage"/);
+assert.match(report,/function renderYearGrid\(\)\{\s*const host=\$\('historyYears'\);\s*if\(!state\.school\|\|state\.tier<1\)return;/);
+assert.match(report,/const isFreeText=state\.selected===2026&&\['Q31','Q50','Q51'\]\.includes\(item\.id\)/);
+assert.match(report,/const itemApproved=!isFreeText && \(state\.demo \|\| \(!locked&&\(state\.selected===2026\?state\.tier>=1&&data\?\.serverApproved===true/);
+assert.match(report,/const displayed=itemApproved&&data&&typeof data\.display==='string'/);
 if(manual){
- assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
  assert.match(report,/if\(!\[1,2\]\.includes\(tier\)\)return \{status:'locked',percentile:null,questions:\[\],items:\{\}\}/);
  assert.match(report,/if\(response\.edited2026!==true\)throw Error\('EDITION_UNAVAILABLE'\)/);
  assert.match(report,/const questions=filter\.filterResults\(response\.schoolQuestionResults2026\)/);
  assert.match(report,/const releasedQuestions=projection\.items/);
-}else assert.match(report,/state\.tier>=1&&Object\.values\(current\.items/);
+}
 assert.match(compare,/state\.public2026\.delete\(id\)/);
 assert.match(compare,/void loadApprovedSchool\(id,true\)/);
 console.log('PASS: legacy Lv2 redirects; visible unified search refreshes 2026 approved-only releases every minute');

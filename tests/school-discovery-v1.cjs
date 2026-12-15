@@ -56,8 +56,8 @@ async function testDiscovery(source) {
     ok(rows.every(row => row.id !== a && directory.has(row.id)), 'only known non-anchor schools at level ' + level);
     ok(new Set(rows.map(row => row.id)).size === rows.length, 'unique school identities at level ' + level);
     ok(rows.some(row => row.id === ids[11]) && rows.some(row => row.id === ids[12]), 'same-name schools remain separate at level ' + level);
-    const pages = Array.from({ length: Math.ceil(rows.length / 12) }, (_, page) => rows.slice(page * 12, page * 12 + 12));
-    ok(pages[0].length === 12 && pages.at(-1).length === 11 && pages.flat().length === rows.length, 'twelve-card batches have a finite final partial page at level ' + level);
+    const pages = Array.from({ length: Math.ceil(rows.length / 6) }, (_, page) => rows.slice(page * 6, page * 6 + 6));
+    ok(pages[0].length === 6 && pages.at(-1).length === 5 && pages.flat().length === rows.length, 'six-card batches have a finite final partial page at level ' + level);
   }
 
   ok(JSON.stringify(anonymous) === JSON.stringify(rank(0, {})), 'Lv0 ignores protected ranking input completely');

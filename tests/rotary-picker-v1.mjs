@@ -224,7 +224,8 @@ function yearPlotChecks(report,assert){
 const reportPlotHtml=fs.readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
 const reportPlotCss=fs.readFileSync(new URL('../styles/beagu-report-year-plot-v1.css',import.meta.url),'utf8');
 assert.match(reportPlotHtml,/beagu-report-year-plot-v1\.css\?v=/);
-assert.match(reportPlotHtml,/연도별 문항·산식·비교집단이 달라/);
+assert.doesNotMatch(reportPlotHtml,/id="reportYearPlotNote"|2026년 최신 조사|2026년 조사 미참여/);
+assert.match(reportPlotHtml,/id="beaguYearGraph"[^>]*hidden[^>]*><\/div>\s*<div class="year-grid" id="historyYears"/);
 assert.match(reportPlotCss,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
 assert.match(reportPlotCss,/grid-column:auto!important;grid-row:auto!important/);
 assert.match(reportPlotCss,/transform:none!important;opacity:1!important/);

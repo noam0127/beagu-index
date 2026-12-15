@@ -305,7 +305,20 @@ async function checkSingleMenuDrawer(page,width){
     }else await Promise.all([page.waitForURL(origin+'/search.html',{waitUntil:'domcontentloaded'}),cta.click()]);
     assert.equal(new URL(page.url()).pathname,'/search.html');
     if(compact&&(width===390||(schoolSearch&&width<=768))){if(await page.locator('#beaguRegionPersonalFeed').count()){const feed=page.locator('#beaguRegionPersonalFeed');await feed.waitFor({state:'visible'});await feed.locator('.region-feed-card').first().waitFor({state:'visible'});assert.equal(await page.locator('#regionPanel').isVisible(),false);assert.equal(await feed.locator('.region-scope-chip[aria-pressed="true"] span').textContent(),'교육지원청');assert.ok(await feed.locator('.region-feed-grid').evaluate(el=>el.scrollWidth<=el.clientWidth+2));await feed.locator('.region-feed-settings summary').click();await feed.locator('[data-region-legacy]').click();}assert.equal(await page.locator('#regionPanel').isVisible(),true);assert.equal(await page.locator('#schoolPanel').isVisible(),false);await page.goto(origin+'/index.html');const input=page.locator('#homeSchoolSearch');await input.fill('서울개원초등학교');await input.press('Enter');await page.locator(schoolResultSelector).first().waitFor({state:'visible'});assert.equal(new URL(page.url()).pathname,'/index.html');assert.match(await page.locator('#homeSchoolResultCount').innerText(),/검색 결과/);assert.match(await page.locator(schoolResultSelector+' .view-button').first().getAttribute('href'),/^school-report\.html\?school_id=/);if(schoolSearch){await input.press('Enter');await page.locator(schoolResultSelector).first().waitFor({state:'visible'});const ids=await page.locator(schoolResultSelector).evaluateAll(cards=>cards.map(c=>c.dataset.schoolId));assert.equal(new Set(ids).size,ids.length);assert.equal(await page.locator('#homeSchoolResults').count(),1);}
-      if(schoolSearch){const geometry=await page.locator(schoolResultSelector).first().evaluate(card=>{const head=card.querySelector('.school-name'),name=head.querySelector('.school-name-text'),pair=head.querySelector('.school-count-pair'),heart=pair.querySelector('.school-like-button'),eye=pair.querySelector('.school-view-count');if(!heart||!eye)throw Error('missing existing metrics');const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,width:r.width,center:r.top+r.height/2}};return {name:rect(name),pair:rect(pair),heart:rect(heart),eye:rect(eye),head:rect(head)};});assert(geometry.name.right<=geometry.pair.left+1&&geometry.pair.right<=geometry.head.right+1&&Math.abs(geometry.heart.center-geometry.eye.center)<=1&&geometry.heart.width>=44-0.0001&&geometry.heart.height>=44-0.0001,JSON.stringify(geometry));}
+      if(schoolSearch){
+        const geometry=await page.locator(schoolResultSelector).first().evaluate(card=>{
+          const head=card.querySelector('.school-card-heading');
+          const rect=selector=>{
+            const r=(selector?head.querySelector(selector):head).getBoundingClientRect();
+            return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,width:r.width,center:r.top+r.height/2};
+          };
+          return {head:rect(),name:rect('.school-name-text'),subscribe:rect('.school-subscribe'),
+            pair:rect('.school-count-pair'),heart:rect('.school-like-button'),eye:rect('.school-view-count')};
+        });
+        const {head,name,subscribe,pair,heart,eye}=geometry;
+        assert(name.right<=Math.min(pair.left,subscribe.left)+1&&Math.max(subscribe.right,pair.right)<=head.right+1&&
+          subscribe.bottom<=pair.top+1&&Math.abs(heart.center-eye.center)<=1&&heart.width>=44-0.0001&&heart.height>=44-0.0001,JSON.stringify(geometry));
+      }
     }
     await ctx.close();console.log('PASS',width,colorScheme,JSON.stringify(metrics));
   }

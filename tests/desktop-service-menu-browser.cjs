@@ -121,8 +121,11 @@ async function desktop(page,file,reference){
    rows:nodes.map(n=>{const b=n.getBoundingClientRect();return [b.height,b.left,b.width,n.querySelector('svg')?.getBoundingClientRect().width,n.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),b.top-n.closest("nav").getBoundingClientRect().top];})
   };
  });
- assert.ok(style.marks.every(Boolean)&&new Set(style.marks).size===9);
- assert.ok(style.rows.every((r,i)=>r[0]===44&&r[3]===21&&r[4]&&r[5]===14+47*i),JSON.stringify(style.rows));
+ assert.ok(style.marks.every(Boolean)&&new Set(style.marks).size===paths.length);
+ assert.deepEqual(await page.locator(nav+' h3').allTextContents(),['구독','나의 페이지']);
+ assert.equal(await page.locator(nav+' .beagu-subscription-section p').innerText(),'개발 중입니다.');
+ const userStart=await page.locator(nav+' .beagu-subscription-section + h3').evaluate(n=>n.getBoundingClientRect().bottom-n.closest('nav').getBoundingClientRect().top+3);
+ assert.ok(style.rows.every((r,i)=>r[0]===44&&r[3]===21&&r[4]&&Math.abs(r[5]-(i<6?14+47*i:userStart+47*(i-6)))<1),JSON.stringify(style.rows));
  assert.notEqual(style.plain[1],style.active[1]);
  const hover=page.locator(nav+' a:not([aria-current]):visible').first();
  await hover.hover();
@@ -151,7 +154,9 @@ async function mobile(page,file,save){
  await sheet.waitFor();
  assert.equal(await button.getAttribute('aria-expanded'),'true');
  assert.ok(await sheet.evaluate(n=>n.matches(':modal')));
- const routes=file===paths[0]?paths:paths.filter(p=>p!=='culture-reports.html');
+ assert.deepEqual(await sheet.locator('nav h3').allTextContents(),['구독','나의 페이지']);
+ assert.equal(await sheet.locator('nav .beagu-subscription-section p').innerText(),'개발 중입니다.');
+ const routes=paths;
  assert.deepEqual(await sheet.locator('nav a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),routes);
  if(save)await capture(page,'mobile-drawer');
  await page.keyboard.press('Escape');
@@ -206,6 +211,14 @@ async function checkHonors(browser){
     }));
     assert.deepEqual(marks.map(m=>m.kind),['first','participation']);
     const [a,b]=marks;
+    const metrics=await page.locator('.school-subscribe').first().evaluate(button=>{
+     const host=button.closest('.school-card-heading,.hero-top'),rect=selector=>host.querySelector(selector).getBoundingClientRect();
+     const sub=button.getBoundingClientRect(),heart=rect('.school-like-button'),eye=rect('.school-view-count'),title=rect('.school-name-text,#schoolName');
+     return {above:sub.bottom<=Math.min(heart.top,eye.top),right:sub.left>=title.right-1&&Math.abs(sub.top-title.top)<12,
+      aligned:heart.right<=eye.left+1&&Math.abs(heart.top+heart.height/2-eye.top-eye.height/2)<2,
+      sameSize:getComputedStyle(host.querySelector('.school-like-count')).fontSize===getComputedStyle(host.querySelector('.school-view-number')).fontSize};
+    });
+    assert.ok(Object.values(metrics).every(Boolean),JSON.stringify({file,width,metrics}));
     assert.ok(b.x>=a.end&&b.x-a.end<=8&&Math.abs(a.cy-b.cy)<=1&&b.end<=width,JSON.stringify({file,width,marks}));
    }
   }
@@ -253,6 +266,10 @@ async function run(browser){
       const rail=page.locator('#reportSimilarSchools');
       await rail.locator('.school-card').first().waitFor();
       assert.equal(await rail.count(),1);
+      assert.equal(await rail.locator('.school-card:not(.beagu-feed-card[data-feed-compact="1"])').count(),0);
+      assert.equal(await rail.locator('.beagu-feed-card').first().locator('.beagu-feed-metric').count(),4);
+      assert.doesNotMatch(await rail.innerText(),/구독/);
+      if(width===1920)assert.equal(await rail.locator('.school-card').count(),6,'six recommendations before scrolling');
       assert.ok(await rail.evaluate(e=>{
        const b=e.getBoundingClientRect(),main=document.querySelector('#mainContent').getBoundingClientRect();
        const ids=[...e.querySelectorAll('.school-card')].map(c=>c.dataset.schoolId);
@@ -261,7 +278,8 @@ async function run(browser){
       if(width===1440){
        await rail.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
        await rail.locator('.discovery-sentinel').evaluate(e=>e.scrollIntoView({block:'end',behavior:'instant'}));
-       await rail.locator('.school-card').nth(12).waitFor();
+       await rail.locator('.school-card').nth(6).waitFor();
+       assert.equal(await rail.locator('.school-card').count(),12,'one six-card page appended after scrolling the right panel');
       }
      }
      assert.deepEqual(errors,[]);
@@ -296,10 +314,11 @@ async function run(browser){
   }
   assert.equal(count,pages.length*widths.length);
   assert.deepEqual(errors,[]);
-  console.log('PASS',count,'service menu checks, nine native link navigations, reload and viewport changes');
+  console.log('PASS',count,'service menu checks,',paths.length,'native link navigations, reload and viewport changes');
  }finally{await context.close();}
 }
 module.exports=run;
+module.exports.fixture={school,origin,serveFixture,fixtureApi,settle};
 if(require.main===module)(async()=>{
  const webkit=process.argv.includes('--webkit');
  const engine=webkit?require('playwright').webkit:require('playwright').chromium;

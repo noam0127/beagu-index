@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
-const civic=read('js/beagu-2026-civic-v1.js');assert.match(civic,/의심 데이터 신고/);assert.doesNotMatch(civic,/civicCorrect|civicStatus|civicForm/);
+const civic=read('js/beagu-2026-civic-v1.js');assert.match(civic,/자료 오류 신고/);assert.doesNotMatch(civic,/civicCorrect|civicStatus|civicForm/);
 for(const p of ['search.html','search-lv1.html']){const h=read(p);if(releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version)){assert.doesNotMatch(h,/id="beaguInterest"|data-interest-top-ten="true"|src="js\/beagu-school-interest-v1\.js/);if(assertRegionFeedPage(h,p)){assert.doesNotMatch(h,/id="beaguRegionInterest"|data-region-interest-list/);}else{assert.match(h,/id="beaguRegionInterest"/);assert.match(h,/data-region-interest-list/);}}else assert.match(h,/data-interest-top-ten="true"/);assert.doesNotMatch(h,/상위 5개 (학교|지역)/);}
 assert.match(read('js/beagu-school-interest-v1.js'),/slice\(0,10\)/);
 assert.match(read('js/beagu-region-interest-v1.js'),/top5_v1/);assert.match(read('js/beagu-region-interest-v1.js'),/top10_v1/);assert.match(read('js/beagu-region-interest-v1.js'),/slice\(0,limit\)/);assert.doesNotMatch(read('js/beagu-region-interest-v1.js'),/String\(i\+1\)\+'위'/);
