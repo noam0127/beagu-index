@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const origin='http://127.0.0.1:8124';
 const publicLink='https://baeguindex.com/r/#AbCd1234';
 const fullLink='https://baeguindex.com/survey.html?ref='+'c'.repeat(64);
-const ownerVisitor='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', otherVisitor='bbbbbbbb-cccc-dddd-eeee-ffffffffffff';
+const ownerVisitor='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', otherVisitor='bbbbbbbb-cccc-4ddd-8eee-ffffffffffff';
 const code='K7M9Q2X4T8', common='FIXTURE01', token1='a'.repeat(64),token2='b'.repeat(64);
 const school={school_id:'1234567',school_name:'검증초등학교',sido:'부산',sido_standard:'부산',support_office:'동래',address:'검증 주소',establishment:'공립',status:'운영',housing_price_won:123456789,student_count:123};
 const renderer=require.resolve('html2canvas/dist/html2canvas.min.js');
@@ -27,6 +27,11 @@ function fixtureClient(school){
 }
 async function routes(page,tracker){
  await page.addInitScript(fixtureClient,{...school,housing_price_won:undefined});
+ // Model an existing registered device; shared login plus UUID alone is insufficient.
+ await page.addInitScript(visitor=>{
+  localStorage.setItem('beagu-visitor-v1',visitor);
+  localStorage.setItem('beagu-referral-device-secret-v1','e'.repeat(64));
+ },tracker.crossDevice?otherVisitor:ownerVisitor);
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
   if(u.origin===origin){
@@ -58,9 +63,11 @@ async function routes(page,tracker){
   if(name==='beagu-challenge-identity'){
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
    tracker.identityRequests++;
-   if(tier===2){assert.equal(Object.hasOwn(body,'visitor'),false,'Bound identity is determined by session');return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:true});}
-   if(tracker.crossDevice&&token===token1)return respond(200,{participantNo:888,identityCode:'B2C3D4E5F6',visitorId:otherVisitor,lv2Access:false});
-   return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:false});
+   if(tier===2){assert.equal(Object.hasOwn(body,'visitor'),false,'Bound identity is determined by session');return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:true,personalCode:true});}
+   assert.equal(body.visitor,tracker.crossDevice?otherVisitor:ownerVisitor);
+   assert.equal(body.deviceSecret,'e'.repeat(64),'registered device proof accompanies the locator');
+   if(tracker.crossDevice&&token===token1)return respond(200,{participantNo:888,identityCode:'B2C3D4E5F6',visitorId:otherVisitor,lv2Access:false,personalCode:true});
+   return respond(200,{participantNo:777,identityCode:code,visitorId:ownerVisitor,lv2Access:false,personalCode:true});
   }
   if(name==='beagu-referral-link-v1'){
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
@@ -155,7 +162,8 @@ async function search(page,level){
   assert.equal(await page.locator('#certificate').getAttribute('data-level'),'1');
   assert.equal(await page.locator('#certificateMilestone').isVisible(),true);
   assert.equal(await page.locator('#togetherIdentityDetails summary,details#togetherIdentityDetails').count(),0);
-  assert.equal(await page.locator('#identityCode').isVisible(),false);
+  assert.equal(await page.locator('#identityCode').isVisible(),true,'proven existing Lv1 owners can see their personal code');
+  assert.equal(await page.locator('#identityCode').innerText(),code);
   assert.equal(await page.locator('#loungeLink').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
   assert.equal(await page.locator('#loungeLink').getAttribute('target'),'_blank');
   const lv1=await png(page,path.join(out,cfg.name+'-lv1.png'));
