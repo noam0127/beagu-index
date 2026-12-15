@@ -94,3 +94,6 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .bea
 html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .beagu-report-game-value-play{margin-inline-start:0}
 html body.beagu-page-report #mainContent #reportSchoolBasics #reportGameRow .beagu-report-game-label{font-size:13px!important;color:#274568}
 html body.beagu-page-report #mainContent #reportSchoolBasics #schoolAddress{border-top:0;padding-top:4px}
+html body.beagu-page-report #mainContent #tierSelector .tier-button[data-locked=true] :is(strong,.tier-lock-icon),
+html body.beagu-page-report #mainContent .school-survey-snapshot__bounds span,
+html body.beagu-page-report #mainContent #historyYears :is(.metric-box dt,.group-title span,.question-code,.question-choices h5,.question-value.missing,.data-status:not(.ready)){color:#415574!important}

@@ -27,7 +27,7 @@ function detail(node,options={}){
  if(!node)return 0;rename(node.querySelector("#reportExperienceLink"));
  const foot=node.querySelector(".hero-foot"),row=foot?.querySelector(":scope > #reportGameRow");
  if(row)foot.querySelector(":scope > .beagu-honor-trophy-slot")?.remove();
- return render(node.querySelector(".beagu-report-name-row")||row||foot,{...options,detail:true});
+ return render(row||node.querySelector(".beagu-report-name-row")||foot,{...options,detail:true});
 }
 root.BeaguGameMedalPlacement=Object.freeze({card,detail});
 })(window,document);
