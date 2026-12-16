@@ -26,6 +26,11 @@ const DELTAS=Object.freeze([
 ]);
 function restoreUnifiedHome(h){
  // Restore only this release's reviewed, versioned home asset URLs.
+ // v2.00.33 home-fixes cache revisions reverse to the prior reviewed keys first.
+ for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261215-season-r1'],['js/beagu-school-subscription-v1.js','subscriptions-20261216-r1'],['js/unified-discovery-v1.js','20261215-season-r1'],['js/beagu-home-topic-rows-v1.js','20261216-together-r2']]){
+  const key=asset+'?v=20261216-home-fixes-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single home-fixes reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  if(h.includes('js/unified-discovery-v1.js?v=20261215-season-r1"')){
   for(const [asset,prior] of [
    ['js/beagu-first-participation-v1.js','20261215-uniform-r1'],
