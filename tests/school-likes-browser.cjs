@@ -41,7 +41,7 @@ async function open(t,mobile=false,existing){
  const browserState=()=>p.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
  const before=await browserState(),requestCount=requests.length;
  if(mobile)await subscriptions.first().tap();else await subscriptions.first().press('Enter');
- assert.equal(await p.locator('#schoolSubscriptionNotice:visible').innerText(),'구독 기능은 개발 중입니다.');
+ assert.equal(await p.locator('#schoolSubscriptionNotice:visible').innerText(),'구독 기능을 불러오지 못했습니다. 새로고침해 주세요.');
  assert.deepEqual(await browserState(),before,'subscription never navigates or persists a record');
  assert.equal(requests.length,requestCount,'subscription does not use the heart transport');
  assert.deepEqual(await p.locator('.school-card-heading .school-count-pair').first().evaluate(n=>[...n.children].map(x=>x.className)),['school-like-button','school-view-count']);

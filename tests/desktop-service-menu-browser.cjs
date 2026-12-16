@@ -126,7 +126,7 @@ async function desktop(page,file,reference){
  });
  assert.ok(style.marks.every(Boolean)&&new Set(style.marks).size===paths.length);
  assert.deepEqual(await page.locator(nav+' h3').allTextContents(),['구독','나의 페이지']);
- assert.equal(await page.locator(nav+' .beagu-subscription-section p').innerText(),'개발 중입니다.');
+ assert.equal(await page.locator(nav+' .beagu-subscription-section p').innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
  const userStart=await page.locator(nav+' .beagu-subscription-section + h3').evaluate(n=>n.getBoundingClientRect().bottom-n.closest('nav').getBoundingClientRect().top+3);
  assert.ok(style.rows.every((r,i)=>r[0]===44&&r[3]===21&&r[4]&&Math.abs(r[5]-(i<6?14+47*i:userStart+47*(i-6)))<1),JSON.stringify(style.rows));
  assert.notEqual(style.plain[1],style.active[1]);
@@ -158,7 +158,7 @@ async function mobile(page,file,save){
  assert.equal(await button.getAttribute('aria-expanded'),'true');
  assert.ok(await sheet.evaluate(n=>n.matches(':modal')));
  assert.deepEqual(await sheet.locator('nav h3').allTextContents(),['구독','나의 페이지']);
- assert.equal(await sheet.locator('nav .beagu-subscription-section p').innerText(),'개발 중입니다.');
+ assert.equal(await sheet.locator('nav .beagu-subscription-section p').innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
  const routes=paths;
  assert.deepEqual(await sheet.locator('nav a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),routes);
  if(save)await capture(page,'mobile-drawer');

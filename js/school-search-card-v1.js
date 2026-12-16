@@ -33,8 +33,12 @@
   const button=el('button','school-subscribe','+ 구독');
   button.type='button';
   button.setAttribute('aria-label',String(school.school_name||'학교')+' 구독');
-  button.addEventListener('click',event=>{
+  const id=String(school.school_id),name=String(school.school_name||'학교');
+  window.BeaguSchoolSubscription?.bind(button,id,name);
+  button.addEventListener('click',async event=>{
    event.preventDefault();event.stopPropagation();
+   const message=window.BeaguSchoolSubscription?await window.BeaguSchoolSubscription.toggle(id):'구독 기능을 불러오지 못했습니다. 새로고침해 주세요.';
+   if(!message||!button.isConnected)return;
    let notice=document.getElementById('schoolSubscriptionNotice');
    if(!notice){
     notice=el('div');notice.id='schoolSubscriptionNotice';
@@ -42,7 +46,7 @@
     document.body.append(notice);
    }
    notice.hidden=false;
-   notice.textContent='구독 기능은 개발 중입니다.';
+   notice.textContent=message;
    // The authenticated home search iframe grows to its full content height.
    // Its viewport bottom can be several screens away from the active card.
    if(document.documentElement.dataset.homeSearchEmbed==='1'){

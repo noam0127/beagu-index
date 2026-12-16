@@ -4,6 +4,21 @@ const assert = require('node:assert/strict');
 const routes = ['index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html'];
 const labels = ['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지'];
 
+// Non-card pages must defer private reads until the signed-in visitor requests the list.
+async function checkSubscriptionMenu(page, section) {
+  const deferred = await page.evaluate(() => !window.BeaguSchoolSubscription &&
+    /^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1') || ''));
+  assert.equal(await section.count(), 1);
+  if (deferred) {
+    const button = section.getByRole('button', { name: '내 구독 보기', exact: true });
+    assert.equal(await button.count(), 1);
+    assert.ok(await button.isVisible());
+    assert.equal(await section.locator('p,a').count(), 0);
+  } else {
+    assert.equal(await section.locator('p').innerText(), 'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
+    assert.equal(await section.locator('button,a').count(), 0);
+  }
+}
 async function checkDesktopMenu(page) {
   const file = new URL(page.url()).pathname.split('/').pop() || 'index.html';
   const nav = page.locator('#beagu-primary-nav'), toggle = page.locator('#beaguHomeSidebarToggle');
@@ -46,7 +61,7 @@ async function checkDesktopMenu(page) {
   if (initial === 'true') await toggle.click();
   await checkState(true);
   assert.deepEqual(await nav.locator('h3').allTextContents(),['구독','나의 페이지']);
-  assert.equal(await nav.locator('.beagu-subscription-section p').innerText(),'개발 중입니다.');
+  await checkSubscriptionMenu(page, nav.locator('.beagu-subscription-section'));
   await links.first().focus();
   await page.keyboard.press('Escape');
   await checkState(false);
@@ -54,4 +69,4 @@ async function checkDesktopMenu(page) {
   if (initial === 'true') await toggle.click();
   await checkState(initial === 'true');
 }
-module.exports = { checkDesktopMenu, routes, labels };
+module.exports = { checkDesktopMenu, checkSubscriptionMenu, routes, labels };

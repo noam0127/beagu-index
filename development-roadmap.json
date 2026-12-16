@@ -6138,6 +6138,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 274,
+      "version": "v2.00.32",
+      "name": "내 학교 구독",
+      "scope": "내 학교 구독 · 개인 참여코드로 로그인한 Lv.1·2 회원은 학교 기본카드와 상세 화면에서 학교를 구독하거나 해제할 수 있습니다. 같은 계정으로 다시 로그인하면 PC와 모바일 메뉴에서 내 구독 목록을 확인할 수 있습니다.",
+      "scope_type": "school-subscriptions",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/school-subscriptions-855",
+      "baseline_sha": "754efdd4bb24f88456897884bc96cdaf48d6a914",
+      "dependencies": [
+        "v2.00.31"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
