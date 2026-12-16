@@ -8,6 +8,13 @@
  let token='',schools=[],status='idle',generation=0,pending=null,busy=false;
  const sections=new Set(),bound=new Map();
  const current=id=>schools.some(item=>item.id===id);
+ // Recommendation signal for this page only: ids are exposed in memory and
+ // via a same-page event, never persisted to localStorage. Only a verified
+ // personal Lv.1·2 list (status 'ok') yields ids; common-password, Lv.0,
+ // signed-out and error states all yield an empty list.
+ const ids=()=>status==='ok'?schools.map(item=>item.id):[];
+ let lastEmitted='';
+ const emit=()=>{const list=ids(),sig=list.join(',');if(sig===lastEmitted)return;lastEmitted=sig;window.dispatchEvent(new CustomEvent('beagu:school-subscription',{detail:{ids:list}}));};
  function render(){
   for(const [button,{id,name}] of bound){
    if(!button.isConnected){bound.delete(button);continue;}
@@ -35,7 +42,7 @@
   }
  }
  function reset(){
-  token=getToken();generation++;pending=null;busy=false;schools=[];status=token?'idle':'locked';render();
+  token=getToken();generation++;pending=null;busy=false;schools=[];status=token?'idle':'locked';render();emit();
  }
  async function request(action,t,id){
   const res=await fetch(endpoint,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':t},
@@ -54,8 +61,8 @@
   pending=request('list',t).then(result=>{
    if(stamp!==generation||t!==getToken())return;
    status=result.status===200?'ok':[401,403].includes(result.status)?'locked':'error';
-   schools=result.schools||[];render();
-  }).catch(()=>{if(stamp===generation&&t===getToken()){schools=[];status='error';render();}}).finally(()=>{if(stamp===generation)pending=null;});
+   schools=result.schools||[];render();emit();
+  }).catch(()=>{if(stamp===generation&&t===getToken()){schools=[];status='error';render();emit();}}).finally(()=>{if(stamp===generation)pending=null;});
   return pending;
  }
  async function toggle(id){
@@ -71,11 +78,11 @@
    const result=await request(active?'remove':'add',t,id);
    if(stamp!==generation||t!==getToken())return '';
    if(result.status===200){
-    schools=result.schools;status='ok';
+    schools=result.schools;status='ok';emit();
     try{localStorage.setItem('beagu-school-subscription-change',String(Date.now()));}catch{}
     return active?'구독을 해제했어요.':'학교를 구독했어요.';
    }
-   if([401,403].includes(result.status)){schools=[];status='locked';return '구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.'}
+   if([401,403].includes(result.status)){schools=[];status='locked';emit();return '구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.'}
    if(result.error==='SUBSCRIPTION_LIMIT')return '최대 100개 학교를 구독할 수 있어요.';
   }catch{}
   finally{if(stamp===generation){busy=false;render();}}
@@ -92,7 +99,10 @@
  window.addEventListener('beagu:participation-logged-out',()=>{reset()});
  window.addEventListener('pageshow',e=>{onAuth();if(e.persisted){reset();}visibleLoad();});
  document.addEventListener('visibilitychange',refresh);
- window.BeaguSchoolSubscription={toggle,
+ // My-records page entry point: load() fetches only the signed-in personal
+ // account's own list into memory; state() exposes no ids. Locked states
+ // (common password, Lv.0, signed out) keep ids() empty.
+ window.BeaguSchoolSubscription={toggle,ids,load:force=>load(force===true),state:()=>status,
   bind:(button,id,name)=>{if(/^[A-Z0-9]{7}$/.test(id))register(button,bound,{id,name});},
   mount:target=>register(target,sections)
  };

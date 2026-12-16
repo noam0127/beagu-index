@@ -1,0 +1,73 @@
+/* Discovery plus shelves and the confirmed-search menu/article group.
+   Card language follows the home feed card: white, soft border, left accent. */
+body.beagu-page-home .discovery-plus,
+body.beagu-page-home .discovery-plus-search{
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:8px 0 28px;
+ text-align:start;color:#172b4d;
+}
+body.beagu-page-home .discovery-plus[hidden],
+body.beagu-page-home .discovery-plus-search[hidden],
+body.beagu-page-home .discovery-plus-row[hidden]{display:none!important}
+.discovery-plus-head{margin:0 0 6px}
+.discovery-plus-heading{font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px}
+.discovery-plus-note{font-size:13px;line-height:1.5;color:#52657a;margin:0}
+.discovery-plus-row{margin:18px 0 0;min-width:0}
+.discovery-plus-header{margin:0 0 10px;min-width:0}
+.discovery-plus-row-title{font-size:20px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px;overflow-wrap:anywhere;word-break:keep-all}
+.discovery-plus-row-desc{font-size:13px;line-height:1.5;color:#52657a;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+.discovery-plus-track{
+ --discovery-columns:3;
+ box-sizing:border-box;display:grid;grid-auto-flow:column;
+ grid-auto-columns:calc((100% - (var(--discovery-columns) - 1)*12px)/var(--discovery-columns));
+ align-items:stretch;gap:12px;min-width:0;width:100%;max-width:100%;
+ margin:0;padding:0 0 6px;overflow-x:auto;overflow-y:hidden;
+ overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+ scrollbar-width:thin;scrollbar-color:#a5b4c7 transparent;
+}
+@media(min-width:1024px){.discovery-plus-track{--discovery-columns:4}}
+@media(min-width:1280px){
+ .discovery-plus-row[data-discovery-plus-row="reports"] .discovery-plus-track{--discovery-columns:5}
+}
+@media(max-width:768px){
+ .discovery-plus-track{grid-auto-columns:minmax(220px,78%)}
+ .discovery-plus-heading{font-size:20px}
+ .discovery-plus-row-title{font-size:18px}
+}
+body.beagu-page-home .discovery-plus-card{
+ box-sizing:border-box;display:flex;flex-direction:column;gap:4px;
+ min-width:0;width:100%;height:100%;min-height:118px;margin:0;padding:13px 14px 11px;
+ border:1px solid #d9e2ef;border-left:4px solid #477ce7;border-radius:14px;
+ background:#fff;color:#172b4d;box-shadow:0 2px 7px #1e3a5b06;
+ text-decoration:none;overflow-wrap:anywhere;word-break:keep-all;scroll-snap-align:start;
+}
+body.beagu-page-home .discovery-plus-card:hover{border-color:#adc0dc;box-shadow:0 4px 14px #203d6710}
+.discovery-plus-kind{font-size:11px;line-height:1.3;font-weight:700;color:#345276;letter-spacing:.02em}
+.discovery-plus-title{font-size:16px;line-height:1.45;font-weight:800;letter-spacing:-.02em;color:#183153}
+.discovery-plus-desc{font-size:13px;line-height:1.55;color:#52657a}
+.discovery-plus-meta{margin-top:auto;padding-top:6px;font-size:12px;line-height:1.4;color:#345276}
+.discovery-plus-game{display:flex;flex-direction:column;min-width:0;scroll-snap-align:start}
+.discovery-plus-game .discovery-plus-card{flex:1}
+body.beagu-page-home .discovery-plus-record{
+ display:inline-flex;align-items:center;min-height:44px;padding:0 4px;
+ font-size:13px;font-weight:700;color:#2458bf;text-decoration:none;
+}
+body.beagu-page-home .discovery-plus-record:hover{text-decoration:underline}
+/* Confirmed-search group: tinted panel so menu/article hits never read as
+   school basic cards. */
+body.beagu-page-home .discovery-plus-search{
+ padding:14px;border:1px solid #c7d7f2;border-radius:14px;background:#f4f8ff;
+}
+.discovery-plus-search-title{
+ display:inline-block;font-size:15px;line-height:1.4;font-weight:800;letter-spacing:-.02em;
+ margin:0 0 10px;padding:3px 10px;border-radius:999px;background:#1d4ed8;color:#fff;
+}
+.discovery-plus-search-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+@media(min-width:769px){.discovery-plus-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1280px){.discovery-plus-search-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+body.beagu-page-home .discovery-plus-search .discovery-plus-card{min-height:0}
+.discovery-plus-track:focus-visible,
+body.beagu-page-home .discovery-plus :is(a,button):focus-visible,
+body.beagu-page-home .discovery-plus-search :is(a,button):focus-visible{
+ outline:3px solid #2563eb;outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){.discovery-plus-track{scroll-behavior:auto;scroll-snap-type:none}}

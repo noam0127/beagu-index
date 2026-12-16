@@ -113,7 +113,7 @@ async function run(){
     const calls=f.requests.filter(r=>r.body?.action==='public_home_feed_means');assert.ok(calls.length);
     for(const r of calls){assert.equal(r.headers['x-beagu-session'],undefined,'common mean is sessionless at Lv.'+tier);assert.ok(r.body.schoolIds.length<=20&&r.body.regionIds.length<=6);}
     if(tier>=1){
-     for(const selector of ['[data-feed-kind="school"] [data-school-like-id]','[data-feed-kind="office"] .school-like-button']){
+     for(const selector of ['[data-feed-kind="office"] .school-like-button','[data-feed-kind="school"] [data-school-like-id]']){
       const heart=page.locator(selector).first(),counter=heart.locator('.school-like-count');
       const n=Number(await counter.textContent());
       for(const pressed of [true,false,true]){
@@ -124,6 +124,7 @@ async function run(){
        },[selector,pressed,n],{timeout:6500});
       }
      }
+     await page.locator('[data-row-topic="school-heart-similar"]').waitFor({timeout:10000});await ready(page);await settle(page);
     }
     if(tier===1){
      await page.evaluate(()=>{scrollTo(0,0);document.activeElement?.blur();});await capture(page,'02-compact-desktop.png');
@@ -132,6 +133,7 @@ async function run(){
      await page.keyboard.press('Escape');assert.equal(await tip.isVisible(),false);
      await page.keyboard.press('Tab');await metric.focus();await tip.waitFor({state:'visible'});assert.equal(await metric.getAttribute('aria-describedby'),'beaguHomeFeedTooltip');
      await metric.press('Enter');assert.equal(await metric.getAttribute('aria-expanded'),'true');await metric.press('Tab');assert.equal(await metric.getAttribute('aria-expanded'),'false','Tab away closes the Enter-pinned explanation on its old control');assert.equal(await metric.getAttribute('aria-describedby'),null);await page.locator('#beagu-primary-nav a[data-home-service="history"]').focus();assert.equal(await tip.isVisible(),false,'focusing a non-metric closes the tooltip');await metric.click();assert.equal(page.url(),url,'metric does not navigate to school detail');await page.keyboard.press('Escape');
+     if(!await page.locator('[data-row-topic="region-interest"]').count()){await page.locator('.home-topics-more').click();await page.locator('[data-row-topic="region-interest"]').waitFor({timeout:10000});await ready(page);await settle(page);}
      const pre=await identities(page),records=await page.evaluate(()=>JSON.stringify({...localStorage}));await page.locator('#beaguUnifiedToolbar [aria-pressed="true"]').click();await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false');await ready(page);const post=await identities(page);
      const primary=await page.evaluate(()=>Object.fromEntries(['school','region'].map(source=>[source,[...document.querySelectorAll('[data-row-topic="school-size"] [data-unified-source="'+source+'"],[data-row-topic="school-culture"] [data-unified-source="'+source+'"],[data-row-topic="region-interest"] [data-unified-source="'+source+'"],[data-row-topic="region-similar"] [data-unified-source="'+source+'"]')].map(c=>source==='school'?c.dataset.schoolId:c.dataset.regionId)])));
      for(const source of ['school','region']){assert.notDeepEqual(post[source],pre[source]);assert.equal(new Set(post[source]).size,post[source].length);assert.ok(primary[source].every(id=>!pre[source].includes(id)),'primary rows prefer unseen '+source+' when their fixture pools suffice');}
@@ -142,7 +144,7 @@ async function run(){
       if(width===1024){
        const text=await page.locator('.beagu-feed-metric-value').allTextContents();
        for(const [name,font]of [['dejavu','"DejaVu Sans", sans-serif'],['noto','"Noto Sans CJK KR", sans-serif'],['arial','Arial, sans-serif']]){
-        await page.locator('.beagu-feed-metric').evaluateAll((nodes,font)=>nodes.forEach(n=>n.style.setProperty('font-family',font,'important')),font);await page.evaluate(()=>document.fonts.ready);await settle(page);await checkMetricWidths(page,width+'px '+font);assert.deepEqual(await page.locator('.beagu-feed-metric-value').allTextContents(),text,'font changes do not shorten values or decimal precision');
+        await page.locator('.beagu-feed-metric').evaluateAll((nodes,font)=>nodes.forEach(n=>n.style.setProperty('font-family',font,'important')),font);await page.evaluate(()=>document.fonts.ready);await settle(page);await checkMetricWidths(page,width+'px '+font);assert.deepEqual((await page.locator('.beagu-feed-metric-value').allTextContents()).slice(0,text.length),text,'font changes do not shorten values or decimal precision');
         if(name==='dejavu'){await capture(page,'compact-metrics-dejavu-1024.png');await page.locator('[data-row-topic="region-interest"]').screenshot({path:path.join(output,'compact-region-metrics-dejavu-1024.png')});}
        }
        await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty('font-family')));await settle(page);await capture(page,'compact-metrics-default-1024.png');
@@ -190,5 +192,5 @@ async function run(){
   console.log('COMPACT HOME PASS: all-level sessionless means, real producer/like integration, 190–240px cards, 4-column desktop and 1-column mobile, hover/focus/tap explanations, unseen refresh and unchanged full search cards');
  }finally{await browser.close();}
 }
-if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
+if(require.main===module)run().catch(e=>{console.error(e);console.log('::error title=home-compact-feed-browser::'+String(e?.stack||e).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));process.exitCode=1;});
 module.exports={fixture,checkSurface,capture,notice,rows,meanRow};

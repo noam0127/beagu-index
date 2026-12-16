@@ -80,6 +80,9 @@ async function assertFreshRecommendations(page,before,sources,label){
   const previous=new Set(before[source]),drawn=new Set();
   const topics=state.rows.filter(row=>row.source===source);
   for(const current of topics.length?topics:[{topic:null,ids:after[source]}]){
+   // Ranked and signal shelves are deterministic by design: refreshing keeps
+   // their top schools instead of rotating to unseen candidates.
+   if(/^(school-beagu-|school-male-|school-second-|school-likes$|school-views$|school-sprout$|school-heart-similar$|school-subscription-similar$)/.test(current.topic||'')){current.ids.forEach(id=>drawn.add(id));continue;}
    const pool=eligibleIds(source,current.topic),wanted=Math.min(pool.filter(id=>!previous.has(id)&&!drawn.has(id)).length,current.ids.length);
    assert.ok(current.ids.every(id=>pool.includes(id)),label+': only eligible candidates in '+current.topic);
    assert.equal(current.ids.filter(id=>!previous.has(id)).length,wanted,label+': all available unseen candidates are used in '+current.topic);
@@ -89,11 +92,12 @@ async function assertFreshRecommendations(page,before,sources,label){
  }
  return after;
 }
-async function captureFailure(page,label,error){
+async function captureFailure(page,label,error,extra){
  try{
   fs.mkdirSync(captureDir,{recursive:true});
-  const state=await page.evaluate(()=>({width:innerWidth,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,flags:{...document.documentElement.dataset},rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({topic:row.dataset.rowTopic,text:row.innerText.slice(0,600),cards:row.querySelectorAll('[data-unified-source]').length})),body:document.body.innerText.slice(0,2000)}));
+  const state=await page.evaluate(()=>({width:innerWidth,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,flags:{...document.documentElement.dataset},rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({topic:row.dataset.rowTopic,text:row.innerText.slice(0,600),cards:row.querySelectorAll('[data-unified-source]').length})),statuses:[...document.querySelectorAll('[data-feed-status],.unified-refresh-status')].map(n=>n.textContent),body:document.body.innerText.slice(0,2000)}));
   fs.writeFileSync(path.join(captureDir,label+'.json'),JSON.stringify({message:String(error),stack:error.stack,url:page.url(),state},null,2));
+  console.log('::error title='+label+'::'+JSON.stringify({flags:state.flags,rows:state.rows.map(r=>({topic:r.topic,cards:r.cards})),statuses:state.statuses,extra}).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
   await page.screenshot({path:path.join(captureDir,label+'.png')});
  }catch(captureError){console.error('Capture unavailable:',String(captureError));}
 }
@@ -161,7 +165,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
   if(['script','fetch','xhr'].includes(request.resourceType()))unexpected.push(p);
   return route.abort();
  });
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('personal discovery refresh failed'))errors.push(m.text());});
  try{
   await page.goto(origin+'/index.html');
   if(!seed){
@@ -207,7 +211,7 @@ async function run(){
   const f=await fixture(browser),{page}=f;
   try{
    const initial=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
-   assert.deepEqual(initial.slice(0,4),['school-size','school-culture','region-interest','region-similar'],'first rows follow the requested subject order');
+   assert.deepEqual(initial.slice(0,4),['school-size','school-culture','school-beagu-high','region-interest'],'first rows follow the requested subject order');
    assert.equal(new Set(initial).size,initial.length,'no duplicate row topics');
    const orderedIds=async topic=>cards(page,topic).evaluateAll(es=>es.map(e=>e.dataset.schoolId));
    const sizes=await orderedIds('school-size'),cultures=await orderedIds('school-culture');
@@ -291,6 +295,7 @@ async function run(){
    const expanded=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
    assert.equal(new Set(expanded).size,expanded.length,'vertical progression adds unique subjects');
    assert.ok(expanded.length>initial.length,'vertical scroll discovers more rows');
+   assert.deepEqual(expanded.slice(0,6),['school-size','school-culture','school-beagu-high','region-interest','school-beagu-low','region-similar'],'expanded rows keep the subject order');
    const sticky=await page.locator('.beagu-unified-header').boundingBox();assert.ok(Math.abs(sticky.y)<=2,'search remains fixed at top while reading later rows');
    assert.equal(await page.locator('#homeSchoolSearch').count(),1,'one original search input');
    assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length;}),true,'no duplicate DOM IDs');
@@ -372,7 +377,7 @@ async function run(){
    assert.equal(f.requests.filter(x=>x.kind==='directory').length,1,'shared school directory stays a single request');
    assert.deepEqual(f.errors,[],'no uncaught browser errors');assert.deepEqual(f.unexpected,[],'no unintended network actions');
    console.log('DESKTOP TOPIC ROWS PASS: real school/region refresh, unchanged history, double activation and keyboard guards, distinct similarity, 6 widths, both scrolling axes, sticky search, search/mobile fallback and immediate logout cleanup');
-  }catch(error){await captureFailure(page,'desktop-topic-failure',error);throw error;}finally{await f.context.close();}
+  }catch(error){await captureFailure(page,'desktop-topic-failure',error,{errors:f.errors,unexpected:f.unexpected,requests:f.requests.slice(-8)});throw error;}finally{await f.context.close();}
   const delayed=await fixture(browser,{holdPercentiles:true});
   try{
    await delayed.page.waitForFunction(()=>document.querySelector('[data-access-level="1"]'));
@@ -405,4 +410,4 @@ async function run(){
   }catch(error){await captureFailure(denied.page,'denied-topic-failure',error);throw error;}finally{await denied.context.close();}
  }finally{await browser.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().catch(e=>{console.error(e);console.log('::error title=desktop-topic-rows-browser::'+String(e?.stack||e).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));process.exitCode=1;});

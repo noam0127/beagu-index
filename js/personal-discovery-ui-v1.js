@@ -320,7 +320,7 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();return true;
- }catch(e){if(seq===serial&&!ctl.signal.aborted){busy=false;status.textContent='추천을 불러오지 못했습니다.';more.hidden=false;more.textContent='다시 불러오기';root.BeaguHomeTopicRows?.fail('school',status.textContent,()=>void refresh());}}finally{clearTimeout(deadline);}
+ }catch(e){console.error('personal discovery refresh failed',e);if(seq===serial&&!ctl.signal.aborted){busy=false;status.textContent='추천을 불러오지 못했습니다.';more.hidden=false;more.textContent='다시 불러오기';root.BeaguHomeTopicRows?.fail('school',status.textContent,()=>void refresh());}}finally{clearTimeout(deadline);}
 }
 more.addEventListener('click',()=>currentInput?append():void refresh());
 pause.addEventListener('click',()=>history.setPaused(!history.read().paused));

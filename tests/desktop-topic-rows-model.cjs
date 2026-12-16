@@ -59,4 +59,76 @@ assert.equal(protectedCalled,false,'unverified rows never invoke historical simi
 assert.match(byId(unverified,'region-similar').description,/Lv\.1/);
 const regionPaused=regionTopics({...model,history:{...history,paused:true},level:1,seed},core,()=>{throw Error('paused must not use similarity');});
 assert.doesNotMatch(byId(regionPaused,'region-interest').description,/최근 살펴본/,'paused region row ignores previous history');
-console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start and paused/locked personalization');
+// v2.00.34 ranked, engagement, sprout and heart shelves.
+const basics2=new Map(records.map((r,i)=>[r[0],{student_count:300,teacher_total:20,
+ male_teacher_ratio:i%5===4?null:(i*7)%90,second_grade_teacher_ratio:i%7===6?undefined:(i*11)%80}]));
+const history2=new Map(records.map((r,i)=>[r[0],{percentiles:[(i*13)%101,(i*13)%101,null]}]));
+history2.set(records.at(-1)[0],{percentiles:[null,null,null]});
+const likesKnown=new Map([[records[3][0],9],[records[5][0],30],[records[7][0],0]]);
+const viewsKnown=new Map([[records[4][0],120],[records[6][0],45]]);
+const honors={byId:new Map([
+ [records[8][0],{count:0,complete:true}],[records[9][0],{count:0,complete:false}],
+ [records[10][0],{count:2,complete:true}],[records[11][0],{count:0,complete:true}]])};
+function topics34(level=1,h=history,extra={}){
+ const args={directory,basics:basics2,historyIndex:history2,history:h,level,seed,
+  likeCount:id=>likesKnown.get(id),viewCount:id=>viewsKnown.get(id),honors,...extra};
+ return schoolTopics({...args,rows:core.rankSchools(args)},core);
+}
+const t34=topics34(),topic=id=>byId(t34,id);
+assert.ok(!t34.some(t=>t.id.includes('first')),'first-participation recommendation stays excluded');
+const meanOf=id=>core.historicalMean(history2,id);
+for(const [id,dir]of[['school-beagu-high',1],['school-beagu-low',-1]]){
+ const entries=topic(id).entries,values=entries.map(r=>meanOf(r.id));
+ assert.ok(values.every((v,i)=>!i||dir*(values[i-1]-v)>=-1e-10),id+' ordered by historical mean');
+ assert.ok(!entries.some(r=>r.id===records.at(-1)[0]),id+' excludes missing history, never zero');
+ assert.match(topic(id).description,/2023~2025/);assert.match(topic(id).description,/비교 대상/);
+ assert.match(topic(id).description,/분모는 각 학교의 유효 연도 수/);
+}
+assert.ok(!topics34(0).some(t=>t.id.startsWith('school-beagu-')),'beagu ranking values require Lv.1');
+for(const [id,key,dir]of[['school-male-high','male_teacher_ratio',1],['school-male-low','male_teacher_ratio',-1],
+ ['school-second-high','second_grade_teacher_ratio',1],['school-second-low','second_grade_teacher_ratio',-1]]){
+ const entries=topic(id).entries,values=entries.map(r=>basics2.get(r.id)[key]);
+ assert.ok(values.every(v=>typeof v==='number'),id+' excludes missing ratios');
+ assert.ok(values.every((v,i)=>!i||dir*(values[i-1]-v)>=0),id+' ordered by 2026 ratio');
+ assert.match(topic(id).description,/2026년 학교알리미 공시/);
+}
+assert.match(topic('school-male-high').description,/분모는 전체 교원 수/);
+assert.match(topic('school-male-high').description,/구성을 확인/);
+assert.match(topic('school-second-high').description,/기피학교 분류가 아니며/);
+assert.match(topic('school-second-high').description,/전보 선호를 측정한 값이 아니/);
+assert.deepEqual(topic('school-likes').entries.map(r=>r.id),
+ [records[5][0],records[3][0],records[7][0]],'likes shelf keeps only known counts, descending');
+assert.deepEqual(topic('school-views').entries.map(r=>r.id),
+ [records[4][0],records[6][0]],'views shelf keeps only known counts, descending');
+assert.deepEqual(topic('school-sprout').entries.map(r=>r.id).sort(),
+ [records[8][0],records[11][0]].sort(),'sprout shelf requires count 0 and a complete record');
+const hearted=topics34(1,history,{likedIds:[records[1][0]]});
+const heart=byId(hearted,'school-heart-similar');
+assert.ok(heart,'heart shelf appears from liked ids');
+assert.ok(!heart.entries.some(r=>r.id===records[1][0]),'hearted school itself excluded');
+assert.equal(heart.entries[0].office,directory.get(records[1][0]).office,'same office ranks first');
+assert.match(heart.description,/이 브라우저에만 저장/);
+assert.ok(!topics34(1,{...history,paused:true},{likedIds:[records[1][0]]})
+ .some(t=>t.id==='school-heart-similar'),'paused personalization disables the heart shelf');
+assert.ok(byId(topics34(0,history,{likedIds:[records[1][0]]}),'school-heart-similar'),
+ 'heart shelf works without beagu values at Lv.0');
+// Subscription signal: subscribed schools are strong anchors like hearts.
+const subscribed=topics34(1,history,{likedIds:[],subscribedIds:[records[1][0]]});
+const subShelf=byId(subscribed,'school-heart-similar');
+assert.ok(subShelf,'subscription shelf appears from subscribed ids alone');
+assert.match(subShelf.title,/구독한 학교와 닮은 발견/);
+assert.ok(!subShelf.entries.some(r=>r.id===records[1][0]),'subscribed school itself excluded');
+assert.equal(subShelf.entries[0].office,directory.get(records[1][0]).office,'same office expands first from subscription anchor');
+assert.ok(subShelf.entries.some(r=>r.region===directory.get(records[1][0]).region&&r.office!==directory.get(records[1][0]).office),
+ 'same province expands beyond the office');
+assert.match(subShelf.description,/개인 계정에서만 불러오며 이 기기에 저장하지 않아요/);
+assert.ok(!topics34(1,history,{likedIds:[],subscribedIds:[]})
+ .some(t=>t.id==='school-heart-similar'),'empty subscription list yields no anchor shelf');
+assert.ok(!topics34(1,{...history,paused:true},{likedIds:[],subscribedIds:[records[1][0]]})
+ .some(t=>t.id==='school-heart-similar'),'paused personalization disables the subscription shelf');
+const both=byId(topics34(1,history,{likedIds:[records[9][0]],subscribedIds:[records[1][0]]}),'school-heart-similar');
+assert.match(both.title,/하트·구독한 학교와 닮은 발견/);
+assert.ok(!both.entries.some(r=>r.id===records[1][0]||r.id===records[9][0]),'both anchor kinds excluded');
+assert.equal(both.entries[0].office,directory.get(records[1][0]).office,
+ 'subscribed anchor outweighs heart anchor at the same office tier');
+console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start, paused/locked personalization, ranked/engagement/sprout shelves, heart and subscription discovery');

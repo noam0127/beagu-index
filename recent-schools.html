@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>최근 본 학교 · 배구지수</title>
+  <title>나의 기록 · 배구지수</title>
   <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
   <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=11210-open-court">
   <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
@@ -13,7 +13,9 @@
   <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
   <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
   <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r2">
-  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261214-ui1">
+  <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
+  <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=cards-v20029">
+  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261216-my-records-r1">
   <script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
   <script defer src="js/beagu-communication-court-v11406.js?v=20261216-together-r2"></script>
   <script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>
@@ -29,7 +31,7 @@
       <a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a>
       <nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴">
         <a href="index.html">홈</a>
-        <a href="recent-schools.html" aria-current="page">최근 본 학교</a>
+        <a href="recent-schools.html" aria-current="page">나의 기록</a>
         <a href="search.html">지역검색</a>
         <a href="statistics.html">학교비교</a>
         <a href="survey.html">참여통계</a>
@@ -47,10 +49,10 @@
     </div>
   </header>
   <main class="recent-shell" id="main-content">
-    <section id="beaguRecentViews" class="recent-views" data-mode="full" aria-labelledby="recentTitle">
+    <section id="beaguRecentViews" class="recent-views my-records" data-mode="full" aria-labelledby="myRecordsTitle">
       <header class="recent-heading">
-        <h1 id="recentTitle">최근 본 학교</h1>
-        <p class="recent-intro">둘러본 학교와 지역을 다시 찾아보세요.</p>
+        <h1 id="myRecordsTitle">나의 기록</h1>
+        <p class="recent-intro">최근 본 학교, 좋아요 학교, 구독 학교를 한곳에서 다시 찾아보세요.</p>
       </header>
       <div class="recent-toolbar">
         <div class="recent-search">
@@ -60,27 +62,61 @@
             <input id="recentQuery" data-recent-query type="search" maxlength="80" autocomplete="off" placeholder="학교 또는 지역명" aria-describedby="recentStorageNote">
           </div>
         </div>
-        <div class="recent-controls" aria-label="열람 기록 관리">
+        <div class="recent-controls" aria-label="최근 본 기록 관리">
           <button type="button" data-recent-pause aria-pressed="false">기록 중지</button>
           <button type="button" data-recent-clear>전체 삭제</button>
         </div>
       </div>
       <div class="recent-storage-info">
-        <p id="recentStorageNote" class="recent-note">최근 30일 · 최대 100곳 · 이 브라우저에만 저장</p>
+        <p id="recentStorageNote" class="recent-note">기록 중지와 전체 삭제는 최근 본 기록에만 적용됩니다.</p>
         <details class="recent-help">
           <summary>기록 관리 안내</summary>
-          <p>학교·교육지원청·교육청·대한민국 상세 열람 기록을 표시합니다. 공용 기기에서는 기록 중지와 삭제를 이용하세요. 추천 기록 설정과 별개입니다.</p>
+          <p>최근 본 기록은 최근 30일 동안 이 브라우저에만 저장됩니다. 좋아요 학교는 이 기기에서 하트한 학교부터 표시하며, 구독 학교는 개인 계정에서만 불러와 이 기기에 저장하지 않습니다. 공용 기기에서는 기록 중지와 삭제를 이용하세요. 추천 기록 설정과 별개입니다.</p>
         </details>
       </div>
       <p data-recent-status role="status" aria-live="polite"></p>
-      <div data-recent-empty class="recent-empty" hidden>
-        <svg class="recent-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"></path></svg>
-        <h2 data-recent-empty-title>아직 본 학교와 지역이 없습니다.</h2>
-        <p data-recent-empty-message>관심 있는 학교나 지역을 둘러보면 여기에 모아 볼 수 있어요.</p>
-        <a class="recent-explore" data-recent-empty-link href="index.html">홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div data-recent-list></div>
-      <noscript><p class="recent-noscript">최근 본 기록을 확인하려면 JavaScript를 허용해 주세요. <a href="index.html">학교·지역 둘러보기</a></p></noscript>
+
+      <section class="my-records-section" data-my-section="recent" aria-labelledby="myRecordsRecentTitle">
+        <header class="my-records-section-head">
+          <h2 id="myRecordsRecentTitle">최근 본 학교</h2>
+          <p class="my-records-note">최근 30일 · 최대 100곳 · 이 브라우저에만 저장 · 학교와 지역을 함께 표시합니다.</p>
+        </header>
+        <div data-recent-empty class="recent-empty" hidden>
+          <svg class="recent-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"></path></svg>
+          <h3 data-recent-empty-title>아직 본 학교와 지역이 없습니다.</h3>
+          <p data-recent-empty-message>관심 있는 학교나 지역을 둘러보면 여기에 모아 볼 수 있어요.</p>
+          <a class="recent-explore" data-recent-empty-link href="index.html">홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div data-recent-list class="my-records-grid"></div>
+      </section>
+
+      <section class="my-records-section" data-my-section="liked" aria-labelledby="myRecordsLikedTitle">
+        <header class="my-records-section-head">
+          <h2 id="myRecordsLikedTitle">좋아요 학교</h2>
+          <p class="my-records-note">이 기기에서 하트한 학교부터 표시해요. 이 기기 저장은 이번 업데이트부터 시작돼서, 그 전에 하트한 학교는 오늘 하트 상태가 다시 확인되는 경우에만 함께 표시될 수 있어요.</p>
+        </header>
+        <div data-liked-empty class="recent-empty" hidden>
+          <h3 data-liked-empty-title>아직 좋아요한 학교가 없습니다.</h3>
+          <p data-liked-empty-message>학교 카드의 하트를 누르면 이 기기에 저장돼 여기에 표시돼요. 하트는 Lv.1부터 이용할 수 있어요.</p>
+          <a class="recent-explore" data-liked-empty-link href="index.html">홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div data-liked-list class="my-records-grid"></div>
+      </section>
+
+      <section class="my-records-section" data-my-section="subscribed" aria-labelledby="myRecordsSubscribedTitle">
+        <header class="my-records-section-head">
+          <h2 id="myRecordsSubscribedTitle">구독 학교</h2>
+          <p class="my-records-note">개인 Lv.1·2 계정의 구독 목록만 표시하며, 이 기기에 저장하지 않아요.</p>
+        </header>
+        <div data-subscribed-empty class="recent-empty" hidden>
+          <h3 data-subscribed-empty-title>구독 학교를 확인하고 있어요.</h3>
+          <p data-subscribed-empty-message>구독 확인 중…</p>
+          <button type="button" class="recent-explore" data-subscribed-retry hidden>다시 불러오기</button>
+        </div>
+        <div data-subscribed-list class="my-records-grid"></div>
+      </section>
+
+      <noscript><p class="recent-noscript">나의 기록을 확인하려면 JavaScript를 허용해 주세요. <a href="index.html">학교·지역 둘러보기</a></p></noscript>
     </section>
   </main>
   <script src="js/personal-discovery-v1.js?v=20261210-feed5"></script>
@@ -93,6 +129,13 @@
   <script defer src="js/beagu-honor-ui-v12311.js?v=20261215-season-r1"></script>
   <script defer src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
   <script defer src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
-  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261215-season-r1"></script>
+  <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
+  <script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>
+  <script src="js/school-likes-v1.js?v=20261216-discovery-plus-r1"></script>
+  <script src="js/school-view-counts-v1.js?v=20261216-discovery-plus-r1"></script>
+  <script src="js/school-game-points-v1.js?v=111181-court1"></script>
+  <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
+  <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
+  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261216-my-records-r1"></script>
 </body>
 </html>

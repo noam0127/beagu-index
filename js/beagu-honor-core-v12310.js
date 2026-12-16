@@ -72,7 +72,10 @@
   for(const id of directory.keys()){
    const first=firstById.get(id),p=participated(id),awards=games?.get(id)||[];
    const years=p?.complete&&p.count>0&&levels[p.count]?p.years:[];
-   if(!first&&!years.length&&!awards.length)continue;
+   // A verified sprout (complete record, zero participation years) stays in the
+   // index so discovery can find it; missing/incomplete data never qualifies.
+   const sprout=p?.count===0&&p?.complete===true;
+   if(!first&&!years.length&&!awards.length&&!sprout)continue;
    const keys=[];
    if(first)keys.push('first','first:'+first.kind);
    if(years.length)keys.push('participation','grade:'+years.length,...years.map(y=>'year:'+y));
@@ -82,7 +85,7 @@
    }
    const traits=new Set(keys);
    for(const key of traits)freq.set(key,(freq.get(key)||0)+1);
-   byId.set(id,{traits,first,years,games:awards,groups:Number(!!first)+Number(!!years.length)+Number(!!awards.length)});
+   byId.set(id,{traits,first,years,games:awards,count:Number.isInteger(p?.count)?p.count:null,complete:p?.complete===true,groups:Number(!!first)+Number(!!years.length)+Number(!!awards.length)});
   }
   const weights=new Map();
   for(const [key,n] of freq)weights.set(key,1+Math.log(directory.size/n));
@@ -92,7 +95,7 @@
    let common=0,matches=0;
    for(const key of a.traits)if(b.traits.has(key)){common+=weights.get(key);matches++;}
    // Weighted overlap plus a composition match. This never enters a survey score.
-   return common/10+matches/(a.traits.size+b.traits.size-matches);
+   const union=a.traits.size+b.traits.size-matches;return common/10+(union?matches/union:0);
   }
   return {byId,similarity};
  }

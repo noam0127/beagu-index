@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r2">';
 const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
-const LABELS=['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지'];
+const LABELS=['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
