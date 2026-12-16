@@ -295,4 +295,4 @@ async function run(){
   }finally{await ctx.close();}
  }finally{await browser.close();}
 }
-run().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1;});
+run().catch(e=>{console.error(e);process.exitCode=1;});

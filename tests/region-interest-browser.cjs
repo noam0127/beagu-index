@@ -19,4 +19,4 @@ require('./region-personal-feed-v1.cjs');
 await require('./region-feed-browser-v1.cjs')(b);
 require('./national-affiliated-sort-v1.cjs');
 await require('./national-affiliated-sort-browser-v1.cjs')(b);
-}finally{await b.close()}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1});
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

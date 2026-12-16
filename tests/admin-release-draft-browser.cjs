@@ -41,4 +41,4 @@ assert.equal(await quickApply.isDisabled(),true);assert.equal(await apply.isDisa
 assert.equal(await p.evaluate(()=>calls.filter(x=>x.action==='prod_direct_apply'||x.action==='prod_rollback').length),0);
 console.log('PASS v1.19 exact official link, foreign URL rejection, and fail-closed status refresh (offline Chromium)');
 console.log('PASS actual Chromium: poll/blur/manual refresh preserve all draft fields, failed registration preserves edits, success/reset restore authoritative values, no deployment');
-}finally{await b.close();}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1;});
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
