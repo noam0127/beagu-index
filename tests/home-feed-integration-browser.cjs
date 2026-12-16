@@ -256,7 +256,7 @@ async function run(){
     await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
     const input=page.locator('#homeSchoolSearch');
     await input.fill('대한민국');
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===0);
+    assert.equal(await page.locator('#beaguUnifiedDiscovery').isVisible(),false,'clean search hides the feed while typing');
     await input.press('Enter');
     await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1');
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),false,'hide history during submitted search');
