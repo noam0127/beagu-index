@@ -10,4 +10,4 @@ await page.evaluate(()=>{window._job.status='running';window._job.started_at=new
 await page.evaluate(()=>{window._job.status='deployed';window._job.finished_at=new Date().toISOString();window._state.production_sha=window._next;window._state.production_version='v1.7.0';});await page.locator('#releaseRefresh').click();await page.waitForFunction(()=>document.querySelector('#releaseLiveProof').textContent.includes('불일치'));assert.equal(await page.locator('[data-phase="verified"]').getAttribute('data-done'),'false');
 await page.evaluate(()=>window._live=window._next);await page.locator('#releaseRefresh').click();await page.waitForFunction(()=>document.querySelector('[data-phase="verified"]').dataset.done==='true');assert.equal(await page.locator('#releaseProdApply').isDisabled(),true);
 console.log('PASS control tower viewport='+width);
-}finally{await page.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}finally{await page.close()}}}finally{await browser.close()}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1});

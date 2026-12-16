@@ -231,4 +231,4 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
     }
     console.log('my records Chromium 390/1440: 나의 기록 sections, feed cards, liked device storage, subscription privacy, search, tab sync, pause, delete/cancel, error preservation');
   } finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch(error => { console.log('::error::'+String(error&&error.stack||error).replace(/\n/g,' | ').slice(0,900)); console.error(error); process.exitCode = 1; });

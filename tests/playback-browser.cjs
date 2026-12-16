@@ -69,4 +69,4 @@ for(const compact of [false,true]){
  }finally{await p.close();}
 }
 await require('./volley-diamond-browser.cjs')(browser);
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}finally{await browser.close()}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1});

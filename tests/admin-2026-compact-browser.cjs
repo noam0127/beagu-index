@@ -23,4 +23,4 @@ await page.evaluate(()=>window.BeaguCivicAdmin.reset());assert.equal(await page.
 await box.locator(':scope > summary').click();assert.equal(await host.isVisible(),false);
 console.log('PASS admin compact viewport',width);
 }finally{await page.close();}}
-}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+}finally{await browser.close();}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1;});

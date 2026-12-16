@@ -33,4 +33,4 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chrom
   }finally{await page.close()}
  }
  await require("./member-card-browser.cjs")(browser);
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}finally{await browser.close()}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1});
