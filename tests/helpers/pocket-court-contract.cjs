@@ -74,7 +74,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  };
  const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
- assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
+ await require('./desktop-menu-contract.cjs').checkSubscriptionMenu(page,drawer.locator('nav .beagu-subscription-section'));
  assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['구독','나의 페이지']);
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),ROUTES);
  assert.deepEqual(await drawer.locator('nav a').allTextContents(),LABELS);
