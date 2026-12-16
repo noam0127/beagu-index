@@ -14,15 +14,42 @@ const sources=new Map([
     "f2209049248165a52a19cbbaaaf81279bc76a8e61a268945a181928bc384e1cc"
   ]
 ]);
+// Check the new server files independently, then prove the entire #855 API still matches.
+const subscriptionFiles=new Map([
+  [
+    "supabase/functions/beagu-level-api/index.ts",
+    "7b46932895d43e821f196e3f313e1e402db26c67b5715c91197e05366b2711a2"
+  ],
+  [
+    "supabase/functions/_shared/school-subscription-v1.mjs",
+    "73088842fc8ceb5681b00c812f61d96c9c121f361d2a07d25420ad6698c65e3a"
+  ],
+  [
+    "supabase/migrations/20261216010000_school_subscriptions_v1.sql",
+    "aaf9ce47ff9b1a9e4f811c3c5163c4317bbc8fa4c3f370e803746715393bcac4"
+  ]
+]);
+function beforeSubscriptions(s){
+ for(const added of [
+  "import {createSchoolSubscription,isSchoolSubscriptionAction} from '../_shared/school-subscription-v1.mjs';\n",
+  "const subscriptions=createSchoolSubscription({admin,hash});\n",
+  "  if(isSchoolSubscriptionAction(body.action)){\n   const result=await subscriptions(body,(req.headers.get('X-Beagu-Session')||'').trim());\n   return send(result.body,result.status,origin);\n  }\n"
+]){
+  assert.equal(s.split(added).length,2,'unique reviewed subscription route');
+  s=s.replace(added,'');
+ }
+ return s;
+}
 function approved(read){
- for(const [p,h] of sources)assert.equal(createHash('sha256').update(read(p).replace(/\r\n/g,'\n')).digest('hex'),h,p+' exact reviewed stage-2 source');
- return new Set(sources.keys());
+ for(const [p,h] of subscriptionFiles)assert.equal(createHash('sha256').update(read(p).replace(/\r\n/g,'\n')).digest('hex'),h,p+' reviewed subscription source');
+ for(const [p,h] of sources)assert.equal(createHash('sha256').update((p==='supabase/functions/beagu-level-api/index.ts'?beforeSubscriptions(read(p)):read(p)).replace(/\r\n/g,'\n')).digest('hex'),h,p+' exact reviewed stage-2 source');
+ return new Set([...sources.keys(),...subscriptionFiles.keys()]);
 }
 function beforeUnified(read){
  approved(read);
  const entry='supabase/functions/beagu-level-api/index.ts';
  const before=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+entry],{encoding:'utf8',maxBuffer:4*1024*1024});
- let current=read(entry).replace(/\r\n/g,'\n');
+ let current=beforeSubscriptions(read(entry)).replace(/\r\n/g,'\n');
  for(const added of ["import {createParticipationAuth} from '../_shared/participation-auth-v2.mjs';\n",'// Lv3 personal codes are exercised only by isolated tests, never enabled here.\nconst participationAuth=createParticipationAuth({admin,allowLevel3:false});\n']){
   assert.equal(current.split(added).length,2);current=current.replace(added,'');
  }
@@ -32,6 +59,17 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ if(['index.html','search.html','search-lv1.html','school-report.html'].includes(path)){
+  const tag='<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n';
+  assert.equal(html.split(tag).length,2,path+' reviewed subscription loader');
+  assert.ok(html.includes(tag+'<script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>'));
+  html=html.replace(tag,'');
+  for(const [asset,rev] of [['beagu-communication-court-v11406','r2'],['school-search-card-v1','r4']]){
+   const key='js/'+asset+'.js?v=subscriptions-20261216-r1"';
+   assert.equal(html.split(key).length,2,path+' subscription cache revision');
+   html=html.replace(key,'js/'+asset+'.js?v=20261216-together-'+rev+'"');
+  }
+ }
  if(!path.endsWith('.html')||!html.includes('member20261216login'))return html;
  const baseline=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+path],{encoding:'utf8',maxBuffer:4*1024*1024});
  const tags=/<script(?: defer)? src="(js\/(?:beagu-level-state-v1|beagu-participation-auth-v2|beagu-member-stage1-v1|challenge-access-v1)\.js)\?v=member20261216login"><\/script>/g;

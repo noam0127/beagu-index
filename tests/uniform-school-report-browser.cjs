@@ -53,6 +53,7 @@ async function run(browser,width,level=2,score=86,participation='public'){
   if(Object.hasOwn(data,p))return json(data[p]);
   if(p.startsWith('functions/v1/')){
    const body=req.postDataJSON();
+   if(body.action==='school_subscription_list')return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},json:{error:'PERSONAL_LEVEL_REQUIRED'}});
    if(body.action==='verify')return json({level,provisional:false,expires_at:'2099-01-01T00:00:00Z'});
    if(body.action==='school')return json({scope:body.scope,school_id,level:body.viewLevel??level,edited2026:true,editedPercentile:score,schoolQuestionResults2026:[],schoolQuestionModes:[],historyStatus:'OK',rows:[],participationYears:[2025]});
    if(body.action==='percentiles')return json({honorParticipation2026:{
@@ -157,7 +158,7 @@ async function run(browser,width,level=2,score=86,participation='public'){
   assert.equal(await subscribe.textContent(),'+ 구독');
   const before=await page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
   if(mobile)await subscribe.tap();else await subscribe.click();
-  assert.equal(await page.locator('#schoolSubscriptionNotice:visible').innerText(),'구독 기능은 개발 중입니다.');
+  assert.equal(await page.locator('#schoolSubscriptionNotice:visible').innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
   assert.deepEqual(await page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]),before);
   await check('#reportSchoolBasics');
   assert.deepEqual(errors,[]);

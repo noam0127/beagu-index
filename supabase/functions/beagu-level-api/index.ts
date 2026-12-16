@@ -1,3 +1,4 @@
+import {createSchoolSubscription,isSchoolSubscriptionAction} from '../_shared/school-subscription-v1.mjs';
 import {createHonorRpcReader} from '../_shared/honor-rpc-reader-v12311.mjs';
 import {approvedHonorMembership} from '../_shared/honor-approved-membership-v12311.mjs';
 import {regions as geographyRegions2026,safeGeography2026} from '../_shared/edited-geography-2026-v1.mjs';
@@ -26,6 +27,7 @@ const allowed=new Set(['https://baeguindex.com','https://www.baeguindex.com','ht
 const bytes=new TextEncoder();
 const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).join('');
 const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode(s))));
+const subscriptions=createSchoolSubscription({admin,hash});
 const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const cors=(origin:string)=>({'Access-Control-Allow-Origin':allowed.has(origin)?origin:'https://baeguindex.com','Access-Control-Allow-Headers':'content-type, x-beagu-session, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'86400','Vary':'Origin'});
 const send=(body:unknown,status:number,origin:string)=>{
@@ -74,6 +76,10 @@ Deno.serve(async(req:Request)=>{
  let releaseToken:(()=>void)|null=null;
  let presentedDigest:string|undefined;
  try{
+  if(isSchoolSubscriptionAction(body.action)){
+   const result=await subscriptions(body,(req.headers.get('X-Beagu-Session')||'').trim());
+   return send(result.body,result.status,origin);
+  }
   if(isProtectedLevelReadAction(body.action)){
    const raw=(req.headers.get('X-Beagu-Session')||'').trim();
    if(!/^[a-f0-9]{64}$/.test(raw))return send({error:'AUTH_REQUIRED'},401,origin);

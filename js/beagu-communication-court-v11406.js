@@ -101,10 +101,24 @@ const services=routes.map(([href,label,key])=>{
  link.append(icon(key),elem('span','beagu-home-service-label',label));
  return link;
 });
-// The mobile drawer uses the same non-interactive section as the desktop sidebar.
+// The mobile drawer and desktop sidebar show the same private subscription list.
 function subscriptionSection(){
  const section=elem('section','beagu-subscription-section');
- section.append(elem('h3','','구독'),elem('p','','개발 중입니다.'));
+ const content=elem('div');section.append(elem('h3','','구독'),content);
+ if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
+ else{
+  const open=elem('button','','내 구독 보기');open.type='button';
+  open.onclick=()=>{
+   if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);return;}
+   open.disabled=true;
+   const script=document.createElement('script');
+   script.src='js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1';
+   script.onload=()=>window.BeaguSchoolSubscription.mount(content);
+   script.onerror=()=>{open.disabled=false;open.textContent='다시 불러오기';};
+   document.head.append(script);
+  };
+  content.append(open);
+ }
  return section;
 }
 window.BeaguSubscriptionSection=subscriptionSection;

@@ -23,7 +23,7 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'개발 중입니다.');
+   assert.equal(await drawer.locator('nav .beagu-subscription-section div').innerText(),await page.evaluate(()=>window.BeaguSchoolSubscription?'Lv.1 이상 개인 참여코드로 로그인해 주세요.':'내 구독 보기'));
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['구독','나의 페이지']);
    assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html']);
    assert.deepEqual(await drawer.locator('nav a').allTextContents(),['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','기록보기','챌린지']);
@@ -97,6 +97,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const day='2026-11-25';
   return route.fulfill({status:200,headers:cors,body:JSON.stringify({day,rows:fixture.slice(0,2).map((v,i)=>({school_id:v.school_id,school_name:v.school_name,region:v.region,rank:i+1,percentile:99-i}))})});
  }
+ if(a==='school_subscription_list')return route.fulfill({status:403,headers:cors,body:JSON.stringify({error:'PERSONAL_LEVEL_REQUIRED'})});
  if(a==='school_like_state')return route.fulfill({status:200,headers:cors,body:JSON.stringify({canLike:false,schools:route.request().postDataJSON().schoolIds.map(school_id=>({school_id,likes:0,liked:false}))})});
  if(a==='public_school_basics_2026')return route.fulfill({status:200,headers:cors,body:JSON.stringify({official2026:{}})});
  if(a==='login')return route.fulfill({status:200,headers:cors,body:JSON.stringify({level:tier,token:'b'.repeat(64)})});
@@ -556,7 +557,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const subscribe=searchCard.locator('.school-subscribe');
  await subscribe.click();
  const notice=embedded.locator('#schoolSubscriptionNotice:visible');
- assert.equal(await notice.innerText(),'구독 기능은 개발 중입니다.');
+ assert.equal(await notice.innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
  assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
  assert.equal(new URL(page.url()).pathname,'/index.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.
