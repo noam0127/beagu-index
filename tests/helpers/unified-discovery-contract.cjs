@@ -25,6 +25,29 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.34 subscription-signal: reverse only its two cache revisions.
+ for(const [asset,prior] of [['js/beagu-school-subscription-v1.js','20261216-home-fixes-r1'],
+  ['js/beagu-home-topic-rows-v1.js','20261216-discovery-plus-r1']]){
+  const key=asset+'?v=20261216-subscription-signal-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single subscription-signal reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
+ // v2.00.34 discovery-plus: remove only its two new home assets and reverse
+ // the cache revisions of the four modules it touched.
+ if(h.includes('beagu-home-discovery-plus-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-home-discovery-plus-v1.css?v=20261216-discovery-plus-r1">',
+   '<script defer src="js/beagu-home-discovery-plus-v1.js?v=20261216-discovery-plus-r1"></script>']){
+   assert.equal(h.split('\n'+tag).length,2,'one exact discovery-plus home asset');
+   h=h.replace('\n'+tag,'');
+  }
+  assert.ok(!h.includes('beagu-home-discovery-plus-v1'),'no unreviewed discovery-plus home asset');
+  for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261216-home-fixes-r1'],
+   ['js/school-likes-v1.js','20261215-season-r1'],['js/school-view-counts-v1.js','11117-combined1'],
+   ['js/beagu-home-topic-rows-v1.js','20261216-home-fixes-r1']]){
+   const key=asset+'?v=20261216-discovery-plus-r1"';
+   assert.equal(h.split(key).length,2,'exact discovery-plus revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  // Restore only this release's reviewed, versioned home asset URLs.
  // v2.00.33 home-fixes cache revisions reverse to the prior reviewed keys first.
  for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261215-season-r1'],['js/beagu-school-subscription-v1.js','subscriptions-20261216-r1'],['js/unified-discovery-v1.js','20261215-season-r1'],['js/beagu-home-topic-rows-v1.js','20261216-together-r2']]){
@@ -121,7 +144,7 @@ function restoreUnifiedHome(h){
    h=h.replace(key,asset+'?v=20261214-recommendation-refresh-r1"');
   }
   for(const [next,prior] of [
-   ['<a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html">기록 보기</a>','']
+   ['<a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html">나의 기록</a>','']
   ]){
    assert.equal(h.split(next).length,2,'exact compact home history integration');
    h=h.replace(next,prior);
@@ -209,7 +232,7 @@ function restoreUnifiedHome(h){
  }
  // Keep the storage module and settings link. The visible history list lives on its own page.
  assert.doesNotMatch(h,/beaguRecentViews|기록 전체 보기|beagu-recent-views-ui-v1|beagu-recent-views-v1\.css/);
- for(const tag of ['<a href="recent-schools.html">최근 본 학교 기록 관리</a>','<script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>\n']){
+ for(const tag of ['<a href="recent-schools.html">나의 기록 관리</a>','<script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>\n']){
   assert.equal(h.split(tag).length,2,'single history integration');
   h=h.replace(tag,'');
  }

@@ -53,5 +53,5 @@
     }catch(_){/* No locally invented counts on server failures. */}
   }
   // Only server-confirmed totals can update the public counter display.
-  window.BeaguSchoolViewCounts=Object.freeze({refreshCards,refreshOne,record,applyConfirmedCount:paint});
+  window.BeaguSchoolViewCounts=Object.freeze({refreshCards,refreshOne,record,applyConfirmedCount:paint,count:id=>cache.get(id)});
 })();

@@ -4,6 +4,14 @@
 'use strict';
 const SCHOOL_PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
 const valid=(v,max=100000)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
+const LIKED_KEY='beagu-liked-schools-v1';
+// Personal heart ids live only in this browser; they are never sent to a
+// server or linked to a survey response through this module.
+function storedLikedIds(){
+ try{const list=JSON.parse(root?.localStorage?.getItem(LIKED_KEY)||'[]');
+  return Array.isArray(list)?list.filter(id=>typeof id==='string'&&/^[A-Z0-9]{7}$/.test(id)):[];
+ }catch{return[];}
+}
 function stable(rows,core,seed){return [...rows].sort((a,b)=>core.hash(seed+'|'+a.id)-core.hash(seed+'|'+b.id)||a.id.localeCompare(b.id));}
 function schoolTopics(args,core){
  const {rows,directory,basics,historyIndex,level=0}=args,h=core.normalizeHistory(args.history),seed=(h.paused||(!h.schools.length&&!h.regions.length))?'public':(args.seed||'');
@@ -26,7 +34,65 @@ function schoolTopics(args,core){
   {id:'school-medium',order:90,title:'학생 200~599명의 학교',description:'공시된 학생 수가 200명 이상, 600명 미만인 학교예요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=200&&r.students<600)},
   {id:'school-large',order:110,title:'학생 600명 이상의 학교',description:'공시된 학생 수가 600명 이상인 학교를 둘러보세요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=600)}
  ];
- if(args.honors&&root.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
+ // Strong preference signal: schools resembling the ones hearted on this
+ // device or subscribed under the signed-in personal account. Subscribed
+ // ids come from memory only (never localStorage) and weigh slightly more
+ // than hearts. Anchor schools themselves are excluded; paused
+ // personalization opts out.
+ const likedIds=[...new Set((Array.isArray(args.likedIds)?args.likedIds:storedLikedIds())
+  .filter(id=>typeof id==='string'&&directory.has(id)))];
+ const subscribedIds=[...new Set((Array.isArray(args.subscribedIds)?args.subscribedIds:(root?.BeaguSchoolSubscription?.ids?.()||[]))
+  .filter(id=>typeof id==='string'&&directory.has(id)))];
+ const anchorIds=[...new Set([...likedIds,...subscribedIds])];
+ if(!h.paused&&anchorIds.length){
+  const anchorSet=new Set(anchorIds),subscribedSet=new Set(subscribedIds);
+  const seeds=anchorIds.map(id=>({...directory.get(id),subscribed:subscribedSet.has(id)}));
+  const seedMeans=level>=1?anchorIds.map(id=>core.historicalMean(historyIndex,id)).filter(n=>valid(n,100)):[];
+  const scored=ordered.filter(r=>!anchorSet.has(r.id)).map(r=>{
+   let score=0;
+   for(const x of seeds){
+    const base=x.office&&r.office===x.office&&r.region===x.region?3:x.region&&r.region===x.region?2:0;
+    if(base)score=Math.max(score,base+(x.subscribed?0.5:0));
+   }
+   if(seedMeans.length){const mean=core.historicalMean(historyIndex,r.id);
+    if(valid(mean,100))score+=Math.max(0,1-Math.min(...seedMeans.map(n=>Math.abs(n-mean)))/50);}
+   return {r,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const signal=likedIds.length&&subscribedIds.length?'하트·구독한 학교':subscribedIds.length?'구독한 학교':'하트한 학교';
+  const basis=level>=1?'같은 지원청·같은 시도이거나 역대 배구지수 평균이 가까운 학교예요.':'같은 지원청·같은 시도의 학교예요.';
+  const notes=[likedIds.length?'하트 기록은 이 브라우저에만 저장돼요.':'',
+   subscribedIds.length?'구독 목록은 개인 계정에서만 불러오며 이 기기에 저장하지 않아요.':''].filter(Boolean).join(' ');
+  if(scored.length)topics.push({id:'school-heart-similar',order:15,title:signal+'와 닮은 발견',
+   description:signal+'와 '+basis+' '+signal+' 자체는 제외했어요. '+notes,
+   entries:scored.map(x=>x.r)});
+ }
+ // Ranked shelves. Missing values are excluded, never treated as zero or low.
+ const ranked=(valueOf,direction)=>ordered.map(r=>({r,v:valueOf(r)}))
+  .filter(x=>valid(x.v,100)).sort((a,b)=>direction*(b.v-a.v)).map(x=>x.r);
+ const addRanked=(id,order,title,description,entries)=>{if(entries.length)topics.push({id,order,title,description,entries});};
+ if(level>=1){
+  const meanOf=r=>core.historicalMean(historyIndex,r.id);
+  const basis='비교 대상은 같은 기간에 유효 연도가 있는 학교이고, 분모는 각 학교의 유효 연도 수예요. 학교의 우열을 뜻하지 않아요.';
+  addRanked('school-beagu-high',25,'배구지수 상위 학교','2023~2025년 중 유효한 연도의 배구지수 백분위 평균이 높은 학교예요. '+basis,ranked(meanOf,1));
+  addRanked('school-beagu-low',35,'배구지수 하위 학교','2023~2025년 중 유효한 연도의 배구지수 백분위 평균이 낮은 학교예요. '+basis,ranked(meanOf,-1));
+ }
+ const ratioOf=key=>r=>basics?.get?.(r.id)?.[key];
+ addRanked('school-male-high',52,'남교사 비율 상위 학교','2026년 학교알리미 공시 기준 남교사 비율이 높은 학교예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
+ addRanked('school-male-low',54,'남교사 비율 하위 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 학교예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
+ addRanked('school-second-high',56,'2급 정교사 비율 상위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
+ addRanked('school-second-low',58,'2급 정교사 비율 하위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
+ const countOf=fn=>typeof fn==='function'?id=>fn(id):null;
+ const byCount=fn=>fn?ordered.map(r=>({r,v:fn(r.id)}))
+  .filter(x=>Number.isSafeInteger(x.v)&&x.v>=0).sort((a,b)=>b.v-a.v).map(x=>x.r):[];
+ addRanked('school-likes',60,'좋아요 많은 학교','좋아요 수가 확인된 학교 중 많은 순서예요. 아직 확인되지 않은 학교는 제외했어요.',
+  byCount(countOf(typeof args.likeCount==='function'?args.likeCount:root?.BeaguSchoolLikes?.count)));
+ addRanked('school-views',62,'조회수 많은 학교','조회수가 확인된 학교 중 많은 순서예요. 아직 확인되지 않은 학교는 제외했어요.',
+  byCount(countOf(typeof args.viewCount==='function'?args.viewCount:root?.BeaguSchoolViewCounts?.count)));
+ if(args.honors?.byId instanceof Map){
+  const sprouts=ordered.filter(r=>{const p=args.honors.byId.get(r.id);return p?.count===0&&p?.complete===true;});
+  addRanked('school-sprout',64,'새싹 학교','공개 확인된 조사 참여 기록이 아직 없는 새싹 학교예요. 우리 학교의 이야기를 시작해 보세요.',sprouts);
+ }
+ if(args.honors&&root?.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
  return topics.filter(t=>t.order<=40||t.entries.length);
 }
@@ -48,7 +114,7 @@ function regionTopics(args,core,similar){
  ];
 }
 function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
-const planners={schoolTopics,regionTopics,topicSources};
+const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds};
 if(typeof module==='object'&&module.exports)module.exports=planners;
 if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
@@ -153,6 +219,30 @@ function expand(){if(!active)return;limit+=2;render();}
 more.addEventListener('click',expand);
 if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden)expand();},{rootMargin:'240px'});
 root.addEventListener('beagu:unified-state',update);input.addEventListener('input',update);
+// Persist confirmed heart changes on this device only, then refresh the
+// desktop shelves once so the heart-similar row can appear or update.
+let heartTimer=0;
+function syncLiked(id,liked){
+ try{const set=new Set(storedLikedIds());
+  if(liked)set.add(id);else set.delete(id);
+  root.localStorage.setItem(LIKED_KEY,JSON.stringify([...set].slice(-200)));
+ }catch{}
+}
+for(const id of root.BeaguSchoolLikes?.mineIds||[])syncLiked(id,true);
+function refreshSoon(){
+ if(!active)return;
+ clearTimeout(heartTimer);
+ heartTimer=setTimeout(()=>root.dispatchEvent(new Event('beagu:personal-feed-history')),800);
+}
+root.addEventListener('beagu:school-heart',e=>{
+ const id=e.detail?.id,liked=e.detail?.liked;
+ if(!/^[A-Z0-9]{7}$/.test(id||'')||typeof liked!=='boolean')return;
+ syncLiked(id,liked);
+ refreshSoon();
+});
+// Subscription list loaded/changed/reset: recompute anchors from
+// BeaguSchoolSubscription.ids(); the ids in the event are not stored here.
+root.addEventListener('beagu:school-subscription',refreshSoon);
 if(mobile.addEventListener)mobile.addEventListener('change',update);else mobile.addListener?.(update);
 root.addEventListener('beagu:home-topic-capacity',()=>{for(const item of items.values())if(item.pending&&belongs(item))load(item,item.pending);});
 root.addEventListener('resize',()=>{if(active)for(const item of items.values())controls(item);});
