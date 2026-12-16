@@ -303,3 +303,12 @@ body.beagu-minimal-home #beaguUnifiedCards > [data-compact-facts="1"] .glory-con
 #beaguFeedStart p{font-size:16px;line-height:1.6;margin:0;color:inherit;opacity:.8}
 #beaguFeedStart button{min-height:44px;border-radius:10px;padding:8px 18px;background:#294bd1;color:white;border:0;cursor:pointer;font:inherit}
 #beaguFeedStart [hidden],#beaguFeedStart[hidden],#beaguFeedStart p:empty{display:none!important}
+
+/* v2.00.36 clean search: suggestions must never sit behind the mode toolbar
+   (sticky, z-index 25) — a one-row suggestion list was fully covered. */
+body.beagu-minimal-home .beagu-home-school-search:has(#beaguUnifiedSuggestions:not([hidden])){z-index:30}
+body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{z-index:31}
+/* Focusing search clears everything below the search box (YouTube-style). */
+html[data-beagu-search-focus="1"] #beaguUnifiedToolbar,
+html[data-beagu-search-focus="1"] #beaguUnifiedDiscovery{display:none!important}
+.beagu-home-search-row:has(.beagu-search-cancel:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto}

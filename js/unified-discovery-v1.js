@@ -54,6 +54,14 @@ input.setAttribute('aria-autocomplete','list');
 input.setAttribute('aria-controls',suggest.id);
 input.setAttribute('aria-expanded','false');
 suggest.setAttribute('role','listbox');
+// Clean search mode (YouTube-style): focusing the search box clears the feed
+// below so suggestions are never covered by the mode toolbar or cards.
+const searchRow=form.querySelector('.beagu-home-search-row');
+const cancelBtn=doc.createElement('button');cancelBtn.type='button';cancelBtn.className='beagu-search-cancel';cancelBtn.textContent='취소';cancelBtn.hidden=true;
+searchRow?.append(cancelBtn);
+function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}if(!on)requestAnimationFrame(()=>root.dispatchEvent(new Event('resize')));}
+function exitSearch(){setSearchFocus(false);close();input.blur();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}close();}
+cancelBtn.addEventListener('click',exitSearch);
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
 let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
 function directory(){
@@ -193,12 +201,13 @@ for(const b of tabs)b.addEventListener('click',()=>{
  setMode(b.dataset.discoveryMode);
 });
 function submit(q){submitted=String(q||'').trim();queryRegion(submitted);close();return paint();}
-form.addEventListener('submit',e=>{if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
+form.addEventListener('submit',e=>{setSearchFocus(false);if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
 root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
-input.addEventListener('input',()=>{submitted='';queryRegion('');paint();candidates();});
-input.addEventListener('focus',candidates);
-input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){close();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
-suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'||e.key==='ArrowUp'&&i<=0){input.focus();close();}else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
+input.addEventListener('input',()=>{submitted='';queryRegion('');paint();if(!input.value.trim())setSearchFocus(false);else setSearchFocus(true);candidates();});
+input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
+form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});
+input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
+suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'){exitSearch();}else if(e.key==='ArrowUp'&&i<=0){input.focus();close();}else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
 doc.addEventListener('pointerdown',e=>{if(!form.contains(e.target))close();});
 form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))close();});
 const h=root.BeaguPersonalFeedHistory,pause=settings.querySelector('[data-unified-pause]'),clear=settings.querySelector('[data-unified-clear]');

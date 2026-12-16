@@ -92,7 +92,8 @@ async function run(){
    assert.equal(await search.getAttribute('aria-expanded'),'false');
    await search.fill('');
    assert.equal(directoryReads,1);
-   assert.equal(await page.locator('#beaguFeedStart strong').innerText(),'검색을 시작하세요');
+   assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+   await search.blur();await settle(page);
    await page.evaluate(()=>{
     localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
     BeaguPersonalFeedHistory.recordRegion('부산');
@@ -155,10 +156,9 @@ async function run(){
    const transitionChecks=await page.evaluate(()=>window.homeSearchTransitionChecks);
    assert.ok(transitionChecks.length>=2,'exercise layout reads before both desktop reparentings');
    assert.ok(transitionChecks.every(check=>check.display!=='none'&&check.visible),'focused search container remains rendered until reparenting completes');
-   await search.fill('');
+   await search.fill('');await search.blur();await settle(page);
    for(const width of widths){
     await page.setViewportSize({width,height:900});await settle(page);
-    assert.ok(await search.evaluate(n=>n===document.activeElement),'search focus at '+width);
     assert.equal(await page.locator('h1#beaguLandingTitle').count(),1);assert.equal(await page.locator('#homeSchoolSearch').count(),1);assert.equal(await page.locator('#beaguUnifiedToolbar').count(),1);
     assert.ok(await page.evaluate(()=>window.originalHomeNodes.every(n=>document.getElementById(n.id)===n)),'resize must preserve control node identity');
     if(width>=769){
@@ -235,12 +235,13 @@ async function run(){
     assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),2);
     assert.equal(await page.locator('#beaguRecentViews,.recent-row,main a[href="culture-reports.html"]').count(),0);
     assert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
+    await page.locator('#homeSchoolSearch').blur();await settle(page);
     for(const width of [320,375,390,430,1280,1656,2560]){
      await page.setViewportSize({width,height:900});
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
      assert.deepEqual(await currentOrder(page),order);
      assert.equal(await page.locator(editorial).count(),3);
-     await page.evaluate(()=>scrollTo(0,0));await settle(page);
+     await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.evaluate(()=>scrollTo(0,0));await settle(page);
      const gap=await page.evaluate(()=>document.querySelector('#beaguUnifiedCards').getBoundingClientRect().top-document.querySelector('#beaguUnifiedToolbar').getBoundingClientRect().bottom);
      assert.ok(gap>=-1&&gap<=16,'feed follows mode toolbar at '+width+'px, gap '+gap);
     }
@@ -256,7 +257,7 @@ async function run(){
     await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
     const input=page.locator('#homeSchoolSearch');
     await input.fill('대한민국');
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===0);
+    assert.equal(await page.locator('#beaguUnifiedDiscovery').isVisible(),false,'clean search hides the feed while typing');
     await input.press('Enter');
     await page.waitForFunction(()=>document.documentElement.dataset.unifiedQuery==='1');
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),false,'hide history during submitted search');

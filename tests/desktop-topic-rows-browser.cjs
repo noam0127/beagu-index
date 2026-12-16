@@ -325,9 +325,9 @@ async function run(){
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
    await page.locator('#homeSchoolSearch').fill('대한민국');
-   assert.equal(await refresh.isVisible(),true,'the single menu stays visible while typing');
+   assert.equal(await refresh.isVisible(),false,'clean search hides the menu while typing');
    const typingIds=await recommendationIds(page),typingSeed=await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard'));
-   await refresh.click();await settle(page);
+   await refresh.evaluate(el=>el.click());await settle(page);
    assert.deepEqual(await recommendationIds(page),typingIds,'reselecting a menu cannot replace an unsubmitted search');
    assert.equal(await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard')),typingSeed,'typing blocks a recommendation refresh generation');
    await page.locator('#homeSchoolSearch').press('Enter');
@@ -343,6 +343,7 @@ async function run(){
    await page.locator('#homeSchoolSearch').fill('');
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
+   await page.locator('#homeSchoolSearch').blur();await settle(page);
    await page.setViewportSize({width:390,height:844});
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows!=='1');
    await page.locator('#beaguUnifiedCards > [data-unified-source="school"]').first().waitFor({state:'visible'});

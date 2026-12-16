@@ -25,6 +25,11 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.36 search-clean: reverse only its two cache revisions.
+ for(const [asset,prior] of [['styles/unified-discovery-v1.css','20261215-season-r1'],['js/unified-discovery-v1.js','20261216-home-fixes-r1']]){
+  const key=asset+'?v=20261217-search-clean-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single search-clean reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.35 feed-mix: reverse only its two cache revisions.
  for(const asset of ['styles/beagu-home-discovery-plus-v1.css','js/beagu-home-discovery-plus-v1.js']){
   const key=asset+'?v=20261216-feed-mix-r1"';
@@ -343,6 +348,7 @@ function checkSources(){
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(region),'regional detail '+kind+' border');
  }
  const suggestJs=read('js/unified-discovery-v1.js');assert.match(suggestJs,/form\.append\(suggest\)/);assert.match(suggestJs,/unified-suggestion-name/);assert.match(suggestJs,/unified-suggestion-type/);assert.match(css,/#beaguUnifiedSuggestions\{\s*position:absolute;top:calc\(100% \+ 6px\);left:0;right:0/);
+ assert.match(css,/beagu-home-school-search:has\(#beaguUnifiedSuggestions:not\(\[hidden\]\)\)\{z-index:30\}/,'suggestions above mode toolbar');assert.match(css,/data-beagu-search-focus="1"[^}]*#beaguUnifiedToolbar/,'clean search hides toolbar');assert.match(suggestJs,/setSearchFocus\(true\)/);assert.doesNotMatch(suggestJs,/SpeechRecognition/,'no voice search in this candidate');
  const edge=read('styles/beagu-card-edge-v1.css');
  assert.match(edge,/border-left:6px solid var\(--beagu-card-edge,#6798df\)!important/);
  for(const [scope,color] of [['office','#43a477'],['province','#d26469'],['national','#9364d7']])assert.ok(new RegExp('data-region-scope='+scope+'[^}]*--beagu-card-edge:'+color).test(edge),'edge color '+scope);
