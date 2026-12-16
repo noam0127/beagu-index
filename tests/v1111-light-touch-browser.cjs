@@ -763,4 +763,4 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }
  console.log('PASS fixture search width='+width+' tier='+tier);
  }finally{await context.close()}
- }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+ }}finally{await browser.close()}})().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1});
