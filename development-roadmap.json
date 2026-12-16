@@ -6161,6 +6161,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 275,
+      "version": "v2.00.33",
+      "name": "홈 다듬는 코트",
+      "scope": "홈 다듬는 코트 · 모바일 검색 확정 후 키보드가 결과 위에 남지 않게 하고, 첫 참여 학교 추천 주제를 피드에서 제외하며(첫참여훈장·황금 카드 유지), 탐색 기록이 없을 때 상단 추천 순서를 고정하고, 구독 안내 문구를 분명히 했습니다.",
+      "scope_type": "home-fixes",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/home-fixes-v20033-20261216",
+      "baseline_sha": "feb2633176ed210158cf4a8859dd32dccbf3e520",
+      "dependencies": [
+        "v2.00.32"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
