@@ -288,11 +288,12 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     await suggestions.locator('button[data-scope=national]').waitFor({state:'visible'});
     const formRect=await page.locator('.beagu-home-school-search').boundingBox(),menuRect=await suggestions.boundingBox(),toolbarAfter=await page.locator('#beaguUnifiedToolbar').evaluate(el=>el.getBoundingClientRect().top+scrollY);
     assert.ok(Math.abs(formRect.x-menuRect.x)<=2&&Math.abs(formRect.width-menuRect.width)<=2,'search suggestions match search width');
-    assert.ok(Math.abs(toolbarBefore-toolbarAfter)<=2,'suggestions do not shift the feed toolbar');
+    assert.equal(await page.locator('#beaguUnifiedToolbar').isVisible(),false,'clean search hides the feed toolbar');
     assert.equal(await suggestions.locator('.unified-suggestion-name').first().textContent(),'대한민국');
     assert.equal(await suggestions.locator('.unified-suggestion-type').first().textContent(),'전국');
     await searchInput.press('ArrowDown');assert.equal(await suggestions.locator('button:focus').count(),1);
     await suggestions.locator('button:focus').press('Escape');assert.equal(await suggestions.isVisible(),false);
+    await searchInput.fill('대한민국');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
     assert.equal(await page.locator('html').getAttribute('data-unified-school-search'),'0');
     if(await page.evaluate(()=>innerWidth>768))await page.waitForFunction(()=>document.querySelector('.beagu-landing-hero').getBoundingClientRect().height<innerHeight&&document.getElementById('beaguUnifiedHeading').getBoundingClientRect().top<innerHeight);
