@@ -6184,6 +6184,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 276,
+      "version": "v2.00.34",
+      "name": "발견을 넓히는 코트",
+      "scope": "발견을 넓히는 코트 · 홈 피드에 배구지수·남교사·2급 정교사 비율 상하위, 좋아요·조회수, 새싹 학교와 하트한 학교와 닮은 발견 주제를 더하고, 피드 위에 메뉴·교직문화 리포트·게임 추천 행을 놓았으며, 검색을 확정했을 때만 메뉴·글 결과를 학교 카드와 구분해 보여줍니다. 결측값은 제외하고 하트 기록은 이 브라우저에만 저장합니다.",
+      "scope_type": "home-search",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/home-search-v20034-20261216",
+      "baseline_sha": "5de12c748fe527ba42a70ba0ea9f7b2806e8e716",
+      "dependencies": [
+        "v2.00.33"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

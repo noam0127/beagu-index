@@ -25,6 +25,23 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.34 discovery-plus: remove only its two new home assets and reverse
+ // the cache revisions of the four modules it touched.
+ if(h.includes('beagu-home-discovery-plus-v1')){
+  for(const tag of ['<link rel="stylesheet" href="styles/beagu-home-discovery-plus-v1.css?v=20261216-discovery-plus-r1">',
+   '<script defer src="js/beagu-home-discovery-plus-v1.js?v=20261216-discovery-plus-r1"></script>']){
+   assert.equal(h.split('\n'+tag).length,2,'one exact discovery-plus home asset');
+   h=h.replace('\n'+tag,'');
+  }
+  assert.ok(!h.includes('beagu-home-discovery-plus-v1'),'no unreviewed discovery-plus home asset');
+  for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261216-home-fixes-r1'],
+   ['js/school-likes-v1.js','20261215-season-r1'],['js/school-view-counts-v1.js','11117-combined1'],
+   ['js/beagu-home-topic-rows-v1.js','20261216-home-fixes-r1']]){
+   const key=asset+'?v=20261216-discovery-plus-r1"';
+   assert.equal(h.split(key).length,2,'exact discovery-plus revision: '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  // Restore only this release's reviewed, versioned home asset URLs.
  // v2.00.33 home-fixes cache revisions reverse to the prior reviewed keys first.
  for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261215-season-r1'],['js/beagu-school-subscription-v1.js','subscriptions-20261216-r1'],['js/unified-discovery-v1.js','20261215-season-r1'],['js/beagu-home-topic-rows-v1.js','20261216-together-r2']]){

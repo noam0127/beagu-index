@@ -77,8 +77,12 @@
    if(versions&&(versions.get(id)!==readVersion.get(id)||pending.has(id)))continue;
    counts.set(id,r.likes);
    if(allowed)days.set(id,data.day);else days.delete(id);
+   const wasMine=mine.has(id);
    if(allowed&&r.liked)mine.add(id);else mine.delete(id);
    update(id);
+   // Device-local consumers (home heart discovery) hear only server-confirmed
+   // membership changes; the id never leaves this browser through this event.
+   if(allowed&&mine.has(id)!==wasMine)window.dispatchEvent(new CustomEvent('beagu:school-heart',{detail:{id,liked:mine.has(id)}}));
   }
   return rows.size===ids.length;
  }
@@ -180,5 +184,6 @@
  window.addEventListener('pageshow',e=>{if(e.persisted){day=kst();refreshAll();schedule();}});
  window.addEventListener('beagu:level-state-change',reset);window.addEventListener('beagu:participation-logged-out',reset);
  window.BeaguSchoolLikes=Object.freeze({create,refreshCards,showGuide,paintButton,notify,
-  count:id=>counts.get(id),search:args=>call('public_school_like_search',args,'')});
+  count:id=>counts.get(id),get mineIds(){return [...mine];},
+  search:args=>call('public_school_like_search',args,'')});
 })();
