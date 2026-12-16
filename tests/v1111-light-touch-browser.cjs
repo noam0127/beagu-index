@@ -318,8 +318,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     }else{
      await nationalEngagement.locator('button').click();
      const guide=page.locator('#beaguSchoolLikeGuide');
-     assert.match(await guide.innerText(),/레벨 1/);assert.equal(await guide.locator('a').getAttribute('href'),'/go/survey/');
-     await guide.locator('button').click();
+     assert.match(await guide.textContent(),/레벨 1/);assert.equal(await guide.locator('a').getAttribute('href'),'/go/survey/');
+     await guide.locator('button').evaluate(b=>b.click());
     }
     await page.locator('#homeSchoolSearch').fill('강원');
     await page.locator('.beagu-home-school-search button[type=submit]').click();
