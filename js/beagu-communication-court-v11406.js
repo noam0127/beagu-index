@@ -108,7 +108,7 @@ function subscriptionSection(){
  if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
  else{
   // Pages without school cards load the private list only on explicit request.
-  const hint=elem('p','','Lv.1 이상 개인 참여코드로 로그인해 주세요.');
+  const hint=elem('p','','구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.');
   content.append(hint);
   let signedIn=false;
   try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||'');}catch{}
@@ -119,7 +119,7 @@ function subscriptionSection(){
     if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);return;}
     open.disabled=true;
     const script=document.createElement('script');
-    script.src='js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1';
+    script.src='js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1';
     script.onload=()=>window.BeaguSchoolSubscription.mount(content);
     script.onerror=()=>{open.disabled=false;open.textContent='다시 불러오기';};
     document.head.append(script);

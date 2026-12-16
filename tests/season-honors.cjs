@@ -26,13 +26,14 @@ assert.equal(index.byId.has(ids[39]),false);
 assert.ok(index.similarity(ids[0],ids[1])>index.similarity(ids[0],ids[4]),'matching game category boosts comparable participation');
 assert.equal(index.similarity(id,id),0);
 const plans=new Map();
-for(let seed=0;seed<6;seed++)for(const p of honors.honorTopics([...directory.values()],index,seed)){
+for(let seed=0;seed<4;seed++)for(const p of honors.honorTopics([...directory.values()],index,seed)){
  assert.ok(p.entries.length>=3);plans.set(p.id,p.entries);
 }
-assert.equal(plans.size,6);
+assert.equal(plans.size,4);
+assert.equal(plans.has('honor-first'),false,'first-participation topic removed from feed');
+assert.equal(plans.has('honor-seasons'),false,'first-season topic removed from feed');
 assert.ok(plans.get('honor-gold').every(r=>index.byId.get(r.id).years.length===4));
 assert.ok(plans.get('honor-variety').every(r=>index.byId.get(r.id).groups>=2));
-assert.ok(plans.get('honor-first').some(row=>row.id===id));
 assert.equal(honors.honorTopics([...directory.values()].slice(0,2),index).length,0);
 const rec=recommendationRows(id,directory,new Map(),new Map(),0,{},index);
 assert.equal(rec.length,directory.size-1);
@@ -40,4 +41,4 @@ assert.ok(!rec.some(r=>r.id===id));
 assert.equal(new Set(rec.map(r=>r.id)).size,rec.length);
 assert.ok(rec.some(r=>r.kind==='honor'));
 assert.ok(!rec.some(r=>Object.hasOwn(r,'score')));
-console.log('PASS school honor ordering, public history, six rotating topics, missing values and related schools');
+console.log('PASS school honor ordering, public history, four rotating topics without first-participation feed topics, missing values and related schools');
