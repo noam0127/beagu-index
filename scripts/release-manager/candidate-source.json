@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "version": "v2.00.36",
+  "name": "깨끗한 검색 코트",
+  "summary": "깨끗한 검색 코트 · 모바일·데스크톱에서 두 글자 자동완성이 발견·학교·지역 버튼 뒤에 가려지던 문제를 고치고, 검색창을 누르면 아래 피드를 비워 자동완성만 보이게 하며 취소·삭제 시 원래 홈으로 돌아옵니다. 음성 인식을 지원하는 브라우저에서는 마이크 음성검색을 제공합니다.",
+  "branch": "dev/search-clean-v20036-20261217",
+  "baseline": {
+    "version": "v2.00.35",
+    "sha": "bce6fc40d4a72b4e54bfc7860aa5f060e5a9e8d1"
+  },
+  "scope_type": "home-search",
+  "tests": [
+    "clean-release-validation.yml",
+    "v121-authorization-privacy.yml",
+    "v121-school-data.yml",
+    "v121-browser-ui.yml",
+    "v121-ai-mcp-publication.yml",
+    "v121-games-challenge.yml"
+  ]
+}
