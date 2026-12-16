@@ -62,22 +62,6 @@ searchRow?.append(cancelBtn);
 function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}if(!on)requestAnimationFrame(()=>root.dispatchEvent(new Event('resize')));}
 function exitSearch(){setSearchFocus(false);close();input.blur();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}close();}
 cancelBtn.addEventListener('click',exitSearch);
-// Voice search: only when the browser supports speech recognition.
-const SpeechRec=root.SpeechRecognition||root.webkitSpeechRecognition;
-if(SpeechRec&&searchRow){
- const micBtn=doc.createElement('button');micBtn.type='button';micBtn.className='beagu-search-mic';micBtn.setAttribute('aria-label','음성으로 검색');micBtn.textContent='음성';micBtn.hidden=true;input.addEventListener('focus',()=>{micBtn.hidden=false;});form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget))micBtn.hidden=true;});
- searchRow.insertBefore(micBtn,searchRow.querySelector('button[type=submit]'));
- micBtn.addEventListener('click',()=>{
-  try{
-   const rec=new SpeechRec();rec.lang='ko-KR';rec.interimResults=false;rec.maxAlternatives=1;
-   micBtn.dataset.listening='1';
-   rec.addEventListener('result',e=>{const text=e.results?.[0]?.[0]?.transcript?.trim();if(text){input.value=text;input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));}});
-   rec.addEventListener('end',()=>{delete micBtn.dataset.listening;});
-   rec.addEventListener('error',()=>{delete micBtn.dataset.listening;});
-   rec.start();
-  }catch{delete micBtn.dataset.listening;}
- });
-}
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
 let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
 function directory(){

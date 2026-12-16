@@ -348,7 +348,7 @@ function checkSources(){
   assert.ok(new RegExp('\\[data-region-scope='+kind+'\\][^\\n]*border[^\\n]*'+color).test(region),'regional detail '+kind+' border');
  }
  const suggestJs=read('js/unified-discovery-v1.js');assert.match(suggestJs,/form\.append\(suggest\)/);assert.match(suggestJs,/unified-suggestion-name/);assert.match(suggestJs,/unified-suggestion-type/);assert.match(css,/#beaguUnifiedSuggestions\{\s*position:absolute;top:calc\(100% \+ 6px\);left:0;right:0/);
- assert.match(css,/beagu-home-school-search:has\(#beaguUnifiedSuggestions:not\(\[hidden\]\)\)\{z-index:30\}/,'suggestions above mode toolbar');assert.match(css,/data-beagu-search-focus="1"[^}]*#beaguUnifiedToolbar/,'clean search hides toolbar');assert.match(suggestJs,/setSearchFocus\(true\)/);assert.match(suggestJs,/SpeechRecognition/,'voice search when supported');
+ assert.match(css,/beagu-home-school-search:has\(#beaguUnifiedSuggestions:not\(\[hidden\]\)\)\{z-index:30\}/,'suggestions above mode toolbar');assert.match(css,/data-beagu-search-focus="1"[^}]*#beaguUnifiedToolbar/,'clean search hides toolbar');assert.match(suggestJs,/setSearchFocus\(true\)/);assert.doesNotMatch(suggestJs,/SpeechRecognition/,'no voice search in this candidate');
  const edge=read('styles/beagu-card-edge-v1.css');
  assert.match(edge,/border-left:6px solid var\(--beagu-card-edge,#6798df\)!important/);
  for(const [scope,color] of [['office','#43a477'],['province','#d26469'],['national','#9364d7']])assert.ok(new RegExp('data-region-scope='+scope+'[^}]*--beagu-card-edge:'+color).test(edge),'edge color '+scope);
