@@ -93,6 +93,7 @@ async function run(){
    await search.fill('');
    assert.equal(directoryReads,1);
    assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
+   await search.blur();await settle(page);
    await page.evaluate(()=>{
     localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
     BeaguPersonalFeedHistory.recordRegion('부산');
