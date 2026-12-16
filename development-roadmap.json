@@ -6207,6 +6207,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 277,
+      "version": "v2.00.35",
+      "name": "피드에 섞이는 코트",
+      "scope": "피드에 섞이는 코트 · 메뉴·게임 추천을 상단 고정 행에서 떼어, 모바일에서는 학교·지역 카드 사이 무작위 자리에 학교탐색 양식(작은 분류 문구·질문형 제목·설명·밑줄 링크)으로, 데스크톱에서는 주제 행 사이 무작위 자리의 가로 행으로 보여줍니다. 교직문화 리포트 행과 검색 확정 시 메뉴·글 그룹은 그대로 유지합니다.",
+      "scope_type": "home-search",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/home-random-v20035-20261216",
+      "baseline_sha": "8c7d71e603b37512981304f5cfd80b8939def86f",
+      "dependencies": [
+        "v2.00.34"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

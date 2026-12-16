@@ -1,7 +1,10 @@
-/* Home discovery plus: menu, report and game shelves above the school feed,
- * plus a distinct menu/article group for confirmed searches only.
- * Reports come solely from the public publications/human/index.json list;
- * nothing here reads protected data or personal records. */
+/* Home discovery plus: the report shelf stays above the school feed, while
+ * menu and game recommendations are mixed into the feed itself at a random
+ * slot -- one exploration-form card each on mobile, one horizontal row among
+ * the desktop topic rows. A distinct menu/article group still serves
+ * confirmed searches only. Reports come solely from the public
+ * publications/human/index.json list; nothing here reads protected data or
+ * personal records. */
 (function(root){
 'use strict';
 const MENU_NOTES={
@@ -65,7 +68,62 @@ function searchMatches(query,menus,reports){
    a.item.title.localeCompare(b.item.title,'ko'))
   .slice(0,12).map(x=>x.item);
 }
-const api={normalize,publicHref,reportItems,menuItems,searchMatches,games:GAMES};
+// Menu/game recommendations use the school-exploration editorial form
+// (small category, question title, description, underlined CTA), never the
+// school/office/province/national feed-card form.
+const MENU_GUIDES={
+ 'index.html':['학교 탐색','학교와 지역을 찾아볼까요?','학교와 지역 검색하기'],
+ 'search.html':['지역 탐색','교육지원청·교육청 단위로 살펴볼까요?','지역 살펴보기'],
+ 'statistics.html':['학교 탐색','관심 있는 학교를 비교해 볼까요?','학교 비교하기'],
+ 'culture-reports.html':['교직문화','교직문화 이야기를 읽어 볼까요?','리포트 읽어보기'],
+ 'faq.html':['안내','궁금한 점이 있으신가요?','Q&A 보기'],
+ 'challenge.html':['함께하기','오늘의 도전 과제를 확인해 볼까요?','챌린지 보기'],
+ 'games.html':['함께하기','잠깐 쉬며 놀아 볼까요?','플레이 둘러보기'],
+ 'about.html':['안내','배구지수가 궁금하신가요?','안내 보기'],
+ 'ai-guide.html':['자료 활용','AI로 배구지수 자료를 활용해 볼까요?','AI 활용 방법 보기'],
+ 'survey.html':['함께하기','2026년 조사에 참여해 볼까요?','조사 참여하기'],
+ 'methodology.html':['자료 해석','배구지수는 어떻게 읽을까요?','자료 해석 읽기'],
+ 'release-policy.html':['안내','자료 공개 기준이 궁금하신가요?','공개 정책 보기']
+};
+const GAME_GUIDES={
+ '선생님배구 1.0':['선생님배구 한 판 어떠세요?','선생님배구 시작하기'],
+ '험난한 교직생활':['정년까지 달려 볼까요?','험난한 교직생활 시작하기']
+};
+function explorationItems(menus){
+ const menu=menus.filter(m=>!m.current).map(m=>{
+  const file=m.href.split(/[?#]/)[0].split('/').pop();
+  const guide=MENU_GUIDES[file];
+  return {id:'menu-'+(file||m.title),group:'menu',
+   kind:'배구지수 · '+(guide?guide[0]:'메뉴 탐색'),
+   title:guide?guide[1]:m.title+' 메뉴를 둘러볼까요?',
+   description:m.description,href:m.href,cta:guide?guide[2]:m.title+' 바로가기'};
+ });
+ const games=GAMES.map(g=>{
+  const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
+  return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임 탐색',
+   title:guide[0],description:g.description+' '+g.meta,href:g.href,cta:guide[1],
+   recordHref:g.recordHref,recordLabel:g.recordLabel};
+ });
+ return [...menu,...games];
+}
+function shuffled(items,random=Math.random){
+ const list=[...items];
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.min(i,Math.max(0,Math.floor(random()*(i+1))));
+  [list[i],list[j]]=[list[j],list[i]];
+ }
+ return list;
+}
+// Random feed slots, never the very top: mobile cards sit after the
+// 3rd-7th and then a further 4-8 feed cards; the desktop row sits after
+// the 1st-3rd topic row.
+function placementSlots(random=Math.random){
+ const menuAfter=3+Math.floor(random()*5);
+ return {menuAfter,gameAfter:menuAfter+4+Math.floor(random()*5),
+  rowAfter:1+Math.floor(random()*3)};
+}
+const api={normalize,publicHref,reportItems,menuItems,searchMatches,games:GAMES,
+ explorationItems,shuffled,placementSlots};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,html=doc.documentElement;
@@ -103,23 +161,102 @@ section.setAttribute('aria-labelledby','beaguDiscoveryPlusTitle');
 const head=element('div','discovery-plus-head');
 const heading=element('h2','discovery-plus-heading','새로운 학교 발견');
 heading.id='beaguDiscoveryPlusTitle';
-head.append(heading,element('p','discovery-plus-note','메뉴와 글, 게임으로 배구지수를 더 둘러보세요.'));
+head.append(heading,element('p','discovery-plus-note','공개된 교직문화 리포트를 모아 봤어요. 메뉴와 게임은 피드 속에서 만나요.'));
 section.append(head);
-const menuRow=row('menu','메뉴 추천','자주 찾는 메뉴를 카드로 모았어요.',menus.filter(m=>!m.current));
 const reportRow=row('reports','교직문화 리포트','공개된 리포트 중 최근 글을 모았어요.',[]);
 reportRow.hidden=true;
-const gameRow=row('games','게임 추천','학교를 대표해 겨루고, 정년까지 달려 보세요.',
- GAMES.map(g=>({...g,description:g.description})));
-for(const track of gameRow.querySelectorAll('.discovery-plus-track > a')){
- const game=GAMES.find(g=>g.title===track.querySelector('.discovery-plus-title')?.textContent);
- if(!game)continue;
- const record=element('a','discovery-plus-record',game.recordLabel);
- record.href=game.recordHref;
- const wrap=element('div','discovery-plus-game');
- track.replaceWith(wrap);wrap.append(track,record);
-}
-section.append(menuRow,reportRow,gameRow);
+section.append(reportRow);
 grid.before(section);
+// Menu/game recommendations mixed into the feed at a random slot, in the
+// school-exploration editorial form. Mobile gets one menu card and one game
+// card between feed cards; desktop keeps one horizontal row, placed after a
+// random early topic row instead of fixed at the top.
+const recommendations=shuffled(explorationItems(menus));
+const slots=placementSlots();
+function explorationCard(item){
+ const article=element('article','beagu-editorial-card discovery-plus-editorial');
+ article.dataset.discoveryPlusRec=item.group;
+ const kind=element('p','beagu-editorial-kind',item.kind);
+ const title=element('h3','beagu-editorial-title',item.title);
+ const body=element('p','beagu-editorial-body',item.description);
+ const link=element('a','beagu-editorial-link',item.cta);
+ link.href=item.href;
+ if(/^https?:\/\//.test(item.href)){link.target='_blank';link.rel='noopener noreferrer';}
+ article.append(kind,title,body,link);
+ if(item.recordHref){
+  const record=element('a','discovery-plus-record',item.recordLabel);
+  record.href=item.recordHref;
+  article.append(record);
+ }
+ return article;
+}
+const mobileCards=[
+ {item:recommendations.find(i=>i.group==='menu'),after:slots.menuAfter},
+ {item:recommendations.find(i=>i.group==='game'),after:slots.gameAfter}
+].filter(x=>x.item).map(x=>({node:explorationCard(x.item),after:x.after}));
+const desktopRow=element('section','discovery-plus-row discovery-plus-mixed-row');
+desktopRow.dataset.discoveryPlusRow='menu-games';
+const desktopHeader=element('header','discovery-plus-header');
+desktopHeader.append(element('h3','discovery-plus-row-title','메뉴·게임 추천'),
+ element('p','discovery-plus-row-desc','피드 속에서 만나는 배구지수 메뉴와 게임이에요.'));
+const desktopTrack=element('div','discovery-plus-track');
+desktopTrack.tabIndex=0;desktopTrack.setAttribute('role','group');
+desktopTrack.setAttribute('aria-label','메뉴·게임 추천 가로 목록');
+for(const item of recommendations)desktopTrack.append(explorationCard(item));
+desktopRow.append(desktopHeader,desktopTrack);
+const mobileQuery=root.matchMedia('(max-width:768px)');
+let placing=false,placeQueued=false;
+function placeAfter(node,anchor){
+ if(!anchor){if(node.parentNode===grid)node.remove();return;}
+ if(anchor.nextElementSibling===node)return;
+ // A feed update must not move a recommendation link being used.
+ if(node.parentNode===grid&&doc.activeElement&&node.contains(doc.activeElement))return;
+ grid.insertBefore(node,anchor.nextElementSibling);
+}
+function placeRecommendations(){
+ if(placing){placeQueued=true;return;}
+ placing=true;
+ try{
+  const hidden=!!confirmedQ||html.dataset.unifiedQuery==='1';
+  if(hidden||mobileQuery.matches){
+   if(desktopRow.parentNode===grid)desktopRow.remove();
+  }
+  if(hidden||!mobileQuery.matches){
+   for(const {node}of mobileCards)if(node.parentNode===grid)node.remove();
+  }
+  if(hidden)return;
+  if(mobileQuery.matches){
+   const entities=[...grid.children].filter(n=>!n.hidden&&
+    ['school','region'].includes(n.dataset?.unifiedSource));
+   for(const {node,after}of mobileCards)placeAfter(node,entities[after-1]);
+  }else{
+   const rows=[...grid.children].filter(n=>n.classList?.contains('home-topic-row'));
+   if(rows.length)placeAfter(desktopRow,rows[Math.min(slots.rowAfter,rows.length)-1]);
+   else{
+    // Topic rows not ready yet: keep the row in the card feed, not on top.
+    const entities=[...grid.children].filter(n=>!n.hidden&&
+     ['school','region'].includes(n.dataset?.unifiedSource));
+    placeAfter(desktopRow,entities[Math.min(8,entities.length)-1]);
+   }
+  }
+ }finally{
+  placing=false;
+  if(placeQueued){placeQueued=false;placeRecommendations();}
+ }
+}
+let placeFrame=0;
+function schedulePlacement(){
+ if(placeFrame)return;
+ placeFrame=root.requestAnimationFrame(()=>{placeFrame=0;placeRecommendations();});
+}
+if(typeof root.MutationObserver==='function'){
+ new root.MutationObserver(schedulePlacement).observe(grid,{childList:true});
+ new root.MutationObserver(schedulePlacement).observe(html,
+  {attributes:true,attributeFilter:['data-unified-query','data-unified-mode','data-home-topic-rows']});
+}
+if(mobileQuery.addEventListener)mobileQuery.addEventListener('change',schedulePlacement);
+else mobileQuery.addListener?.(schedulePlacement);
+root.addEventListener('beagu:home-topic-mode',schedulePlacement);
 // Distinct confirmed-search group, separate from school basic cards.
 const group=element('section','discovery-plus-search');
 group.id='beaguDiscoverySearchGroup';
@@ -154,12 +291,14 @@ function renderGroup(q){
 function clearGroup(){confirmedQ='';group.hidden=true;group.replaceChildren();}
 function syncVisibility(){
  section.hidden=!!confirmedQ||html.dataset.unifiedQuery==='1';
+ schedulePlacement();
 }
 function confirm(q,push){
  confirmedQ=q;
  syncVisibility();
  renderGroup(q);
  void loadReports();
+schedulePlacement();
  if(push&&!restoring){
   const url=new URL(root.location.href);
   url.searchParams.set('q',q);url.hash='';

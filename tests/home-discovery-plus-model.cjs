@@ -35,4 +35,21 @@ assert.ok(plus.searchMatches('선생님배구',menus,reports).some(m=>m.title===
 assert.ok(plus.searchMatches('험난한',menus,reports).some(m=>m.title==='험난한 교직생활'));
 assert.deepEqual(plus.searchMatches('없는검색어',menus,reports),[]);
 assert.deepEqual(plus.searchMatches('  ',menus,reports),[]);
-console.log('HOME DISCOVERY PLUS MODEL PASS: public reports only, menu notes, confirmed-search title matching');
+// Menu/game recommendations: school-exploration editorial form, shuffled,
+// with random feed slots that are never the very top.
+const exploration=plus.explorationItems(menus);
+assert.ok(exploration.some(i=>i.group==='menu'&&i.href==='culture-reports.html'));
+assert.equal(exploration.filter(i=>i.group==='game').length,2);
+assert.ok(exploration.every(i=>i.kind.startsWith('배구지수 · ')&&i.title.endsWith('?')&&i.cta&&i.description));
+const compare=plus.explorationItems([{title:'학교비교',href:'statistics.html',description:'학교를 나란히 놓고 비교해 보세요.'}])[0];
+assert.deepEqual([compare.kind,compare.title,compare.cta],
+ ['배구지수 · 학교 탐색','관심 있는 학교를 비교해 볼까요?','학교 비교하기']);
+assert.deepEqual(plus.shuffled([1,2,3,4],()=>0),[2,3,4,1],'deterministic shuffle');
+assert.deepEqual([...plus.shuffled([1,2,3,4])].sort(),[1,2,3,4],'shuffle keeps every item');
+for(const random of [()=>0,()=>0.999999]){
+ const slots=plus.placementSlots(random);
+ assert.ok(slots.menuAfter>=3&&slots.menuAfter<=7,JSON.stringify(slots));
+ assert.ok(slots.gameAfter>slots.menuAfter&&slots.gameAfter<=15,JSON.stringify(slots));
+ assert.ok(slots.rowAfter>=1&&slots.rowAfter<=3,JSON.stringify(slots));
+}
+console.log('HOME DISCOVERY PLUS MODEL PASS: public reports only, menu notes, confirmed-search title matching, exploration-form menu/game recommendations with random feed slots');

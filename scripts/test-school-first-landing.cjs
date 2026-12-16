@@ -132,7 +132,26 @@ async function checkSingleMenuDrawer(page,width){
         assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');
         assert.ok(fold.feed>=fold.search&&fold.title<=bar.y&&fold.search<=bar.y,JSON.stringify(fold));
         const plus=await page.locator('#beaguDiscoveryPlus').boundingBox();
-        assert.deepEqual(await page.locator('[data-discovery-plus-row]').evaluateAll(es=>es.map(e=>e.dataset.discoveryPlusRow)),['menu','reports','games'],'discovery shelves above the school grid');
+        assert.deepEqual(await page.locator('#beaguDiscoveryPlus [data-discovery-plus-row]').evaluateAll(es=>es.map(e=>e.dataset.discoveryPlusRow)),['reports'],'only the report shelf stays above the school grid; menu/game recommendations mix into the feed');
+        await page.locator('#beaguUnifiedCards .discovery-plus-editorial').first().waitFor({state:'attached',timeout:10000});
+        const mixed=await page.evaluate(()=>{
+         const grid=document.getElementById('beaguUnifiedCards');
+         const recs=[...grid.querySelectorAll('.discovery-plus-editorial')];
+         const first=recs[0];
+         const kind=first?.querySelector('.beagu-editorial-kind')?.textContent||'';
+         const cta=first?.querySelector('.beagu-editorial-link');
+         const row=grid.querySelector('.discovery-plus-mixed-row');
+         const topicRows=[...grid.children].filter(n=>n.classList.contains('home-topic-row'));
+         return {count:recs.length,kind,cta:cta?.textContent||'',
+          underlined:cta?getComputedStyle(cta).textDecorationLine:'',
+          directIndex:[...grid.children].findIndex(n=>n.classList.contains('discovery-plus-editorial')),
+          rowAfterTopicRows:row?topicRows.filter(n=>n.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING).length:-1,
+          rowIsFirst:row?grid.firstElementChild===row:false};
+        });
+        assert.ok(mixed.count>=1&&mixed.kind.startsWith('배구지수 · ')&&mixed.cta&&mixed.underlined.includes('underline'),'exploration-form menu/game recommendation in the feed '+JSON.stringify(mixed));
+        if(topicRows)assert.ok(mixed.rowAfterTopicRows>=1&&!mixed.rowIsFirst,'desktop menu/game row sits among topic rows, not fixed on top '+JSON.stringify(mixed));
+        else if(width<=768)assert.ok(mixed.directIndex>=3,'mobile menu/game card sits mid-feed, not on top '+JSON.stringify(mixed));
+        else assert.ok(!mixed.rowIsFirst&&mixed.rowAfterTopicRows>=0,'desktop menu/game row is in the feed, not fixed on top '+JSON.stringify(mixed));
         assert.ok(first.y>=bar.y+bar.height-1&&first.y>=plus.y+plus.height-1,'first school below filters and discovery shelves '+JSON.stringify({first,bar,plus}));
        }else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),[singleMenu?'발견':'전체','학교','지역']);

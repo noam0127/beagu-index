@@ -71,3 +71,21 @@ body.beagu-page-home .discovery-plus-search :is(a,button):focus-visible{
  outline:3px solid #2563eb;outline-offset:2px;
 }
 @media(prefers-reduced-motion:reduce){.discovery-plus-track{scroll-behavior:auto;scroll-snap-type:none}}
+/* Menu/game recommendations mixed into the feed: school-exploration
+   editorial form (category, question, description, underlined CTA), never
+   a school/office/province/national feed card. */
+#beaguUnifiedCards > .discovery-plus-mixed-row{
+ box-sizing:border-box;grid-column:1/-1;width:100%;max-width:100%;min-width:0;
+ margin:8px 0 28px;text-align:start;color:#172b4d;
+}
+.discovery-plus-track > .discovery-plus-editorial{
+ box-sizing:border-box;display:flex;flex-direction:column;gap:8px;
+ min-width:0;height:100%;min-height:150px;padding:16px;
+ border:1px solid var(--landing-line,#cbd5e1);border-radius:16px;
+ background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);
+ text-align:start;overflow-wrap:anywhere;word-break:keep-all;scroll-snap-align:start;
+}
+.discovery-plus-editorial .discovery-plus-record{align-self:flex-start}
+/* Recommendations also appear in school/region modes; confirmed search
+   still hides them (the query rule in the mixed-feed sheet wins). */
+html:not([data-unified-mode="all"]) #beaguUnifiedCards > .discovery-plus-editorial{display:flex!important}
