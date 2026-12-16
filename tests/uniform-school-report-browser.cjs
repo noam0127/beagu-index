@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),origin='https://preview.invalid';
-const allow=new Set(['beagu-game-rank-ui-v12304','beagu-game-rank-snapshot-v12304','beagu-game-medal-placement-v12304','beagu-game-medals-v12304','beagu-honor-core-v12310','beagu-honor-ui-v12311','beagu-first-participation-v1','beagu-region-honor-v1','school-search-card-v1',
+const allow=new Set(['beagu-school-subscription-v1','beagu-game-rank-ui-v12304','beagu-game-rank-snapshot-v12304','beagu-game-medal-placement-v12304','beagu-game-medals-v12304','beagu-honor-core-v12310','beagu-honor-ui-v12311','beagu-first-participation-v1','beagu-region-honor-v1','school-search-card-v1',
  'master-percentiles-v1.2','beagu-card-report-analysis-v1','beagu-report-action-dock-v1','beagu-detail-rails-v1','beagu-rotary-picker-v1',
  '2026-approved-question-results','2026-questionnaire-options-v1.2','public-school-basics-2026-v1','beagu-survey-fold-v1']);
 const out=process.env.BEAGU_REPORT_CAPTURES;
@@ -53,7 +53,6 @@ async function run(browser,width,level=2,score=86,participation='public'){
   if(Object.hasOwn(data,p))return json(data[p]);
   if(p.startsWith('functions/v1/')){
    const body=req.postDataJSON();
-   if(body.action==='school_subscription_list')return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},json:{error:'PERSONAL_LEVEL_REQUIRED'}});
    if(body.action==='verify')return json({level,provisional:false,expires_at:'2099-01-01T00:00:00Z'});
    if(body.action==='school')return json({scope:body.scope,school_id,level:body.viewLevel??level,edited2026:true,editedPercentile:score,schoolQuestionResults2026:[],schoolQuestionModes:[],historyStatus:'OK',rows:[],participationYears:[2025]});
    if(body.action==='percentiles')return json({honorParticipation2026:{

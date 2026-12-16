@@ -107,17 +107,16 @@ function subscriptionSection(){
  const content=elem('div');section.append(elem('h3','','구독'),content);
  if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
  else{
-  const open=elem('button','','내 구독 보기');open.type='button';
-  open.onclick=()=>{
-   if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);return;}
-   open.disabled=true;
-   const script=document.createElement('script');
+  content.append(elem('p','','Lv.1 이상 개인 참여코드로 로그인해 주세요.'));
+  const mount=()=>window.BeaguSchoolSubscription?.mount(content);
+  let script=document.getElementById('beaguSubscriptionLoader');
+  if(!script){
+   script=document.createElement('script');
+   script.id='beaguSubscriptionLoader';
    script.src='js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1';
-   script.onload=()=>window.BeaguSchoolSubscription.mount(content);
-   script.onerror=()=>{open.disabled=false;open.textContent='다시 불러오기';};
+   script.addEventListener('load',mount,{once:true});
    document.head.append(script);
-  };
-  content.append(open);
+  }else script.addEventListener('load',mount,{once:true});
  }
  return section;
 }

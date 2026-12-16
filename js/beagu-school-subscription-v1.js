@@ -3,7 +3,7 @@
  if(window.BeaguSchoolSubscription)return;
  const key='beagu-level-session-v1',memberKey='beagu-member-login-session-v2';
  const endpoint='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
- const getToken=()=>{try{return localStorage.getItem(key)||localStorage.getItem(memberKey)||''}catch{return ''}};
+ const getToken=()=>{try{const value=localStorage.getItem(key)||localStorage.getItem(memberKey)||'';return /^[a-f0-9]{64}$/.test(value)?value:''}catch{return ''}};
  const element=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
  let token='',schools=[],status='idle',generation=0,pending=null,busy=false;
  const sections=new Set(),bound=new Map();

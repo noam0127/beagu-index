@@ -1,3 +1,4 @@
+import {createSchoolSubscription,isSchoolSubscriptionAction} from '../supabase/functions/_shared/school-subscription-v1.mjs';
 import {createParticipationAuth} from '../supabase/functions/_shared/participation-auth-v2.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -70,7 +71,7 @@ function fixture(options={}){
    return {data:state.edited,error:null};
  }};
  runInNewContext(source,{
-   createParticipationAuth,createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
+   createSchoolSubscription,isSchoolSubscriptionAction,createParticipationAuth,createHonorRpcReader,approvedHonorMembership,geographyRegions2026,safeGeography2026,
    createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,
    createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,
    createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,

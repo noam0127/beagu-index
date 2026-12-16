@@ -46,7 +46,7 @@ async function checkDesktopMenu(page) {
   if (initial === 'true') await toggle.click();
   await checkState(true);
   assert.deepEqual(await nav.locator('h3').allTextContents(),['구독','나의 페이지']);
-  assert.equal(await nav.locator('.beagu-subscription-section div').innerText(),await page.evaluate(()=>window.BeaguSchoolSubscription?'Lv.1 이상 개인 참여코드로 로그인해 주세요.':'내 구독 보기'));
+  assert.equal(await nav.locator('.beagu-subscription-section p').innerText(),'Lv.1 이상 개인 참여코드로 로그인해 주세요.');
   await links.first().focus();
   await page.keyboard.press('Escape');
   await checkState(false);

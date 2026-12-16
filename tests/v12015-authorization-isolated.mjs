@@ -1,3 +1,4 @@
+import {createSchoolSubscription,isSchoolSubscriptionAction} from '../supabase/functions/_shared/school-subscription-v1.mjs';
 import {createParticipationAuth} from '../supabase/functions/_shared/participation-auth-v2.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ function load(slug,{db={}}={}){
  // Inject the real imported helpers for the level API; all other unexpected dependencies remain blocked.
  const source=readFileSync(path,'utf8').replace(/^import[^\n]*;\s*$/gm,'');
  const js=stripTypeScriptTypes(source,{mode:'strip'});
- runInNewContext(js,{...(slug==='beagu-level-api'?{createParticipationAuth,createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
+ runInNewContext(js,{...(slug==='beagu-level-api'?{createSchoolSubscription,isSchoolSubscriptionAction,createParticipationAuth,createHonorRpcReader,approvedHonorMembership,createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,createReferenceInflight,createOfficeDirectoryInflight,createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,selectSearchHousingIds,readSearchHousingPrices,validPatternScope,patternMatches}:{}),Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{serve=fn}},createClient:()=>client,fetch:()=>block('network'),Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto,atob,btoa,console},{filename:path});
  assert.equal(typeof serve,'function');
  return async req=>{const r=await serve(req);assert.deepEqual(unexpected,[]);return r};
 }
