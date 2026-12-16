@@ -409,4 +409,4 @@ async function run(){
   }catch(error){await captureFailure(denied.page,'denied-topic-failure',error);throw error;}finally{await denied.context.close();}
  }finally{await browser.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+run().catch(e=>{console.error(e);console.log('::error title=desktop-topic-rows-browser::'+String(e?.stack||e).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));process.exitCode=1;});

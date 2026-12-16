@@ -192,5 +192,5 @@ async function run(){
   console.log('COMPACT HOME PASS: all-level sessionless means, real producer/like integration, 190–240px cards, 4-column desktop and 1-column mobile, hover/focus/tap explanations, unseen refresh and unchanged full search cards');
  }finally{await browser.close();}
 }
-if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
+if(require.main===module)run().catch(e=>{console.error(e);console.log('::error title=home-compact-feed-browser::'+String(e?.stack||e).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));process.exitCode=1;});
 module.exports={fixture,checkSurface,capture,notice,rows,meanRow};
