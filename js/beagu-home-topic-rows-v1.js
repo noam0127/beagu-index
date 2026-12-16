@@ -6,7 +6,7 @@ const SCHOOL_PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 
 const valid=(v,max=100000)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
 function stable(rows,core,seed){return [...rows].sort((a,b)=>core.hash(seed+'|'+a.id)-core.hash(seed+'|'+b.id)||a.id.localeCompare(b.id));}
 function schoolTopics(args,core){
- const {rows,directory,basics,historyIndex,level=0,seed=''}=args,h=core.normalizeHistory(args.history);
+ const {rows,directory,basics,historyIndex,level=0}=args,h=core.normalizeHistory(args.history),seed=(h.paused||(!h.schools.length&&!h.regions.length))?'public':(args.seed||'');
  const anchors=h.paused?[]:h.schools.slice(0,6).map(x=>directory.get(x.id)).filter(Boolean);
  const ordered=stable(rows,core,seed+'|topics');
  const sizeSeeds=anchors.map(s=>basics.get(s.id)?.student_count).filter(n=>valid(n));
@@ -31,7 +31,7 @@ function schoolTopics(args,core){
  return topics.filter(t=>t.order<=40||t.entries.length);
 }
 function regionTopics(args,core,similar){
- const {profiles,directory,level=0,seed=''}=args,h=core.normalizeHistory(args.history);
+ const {profiles,directory,level=0}=args,h=core.normalizeHistory(args.history),seed=(h.paused||(!h.schools.length&&!h.regions.length))?'public':(args.seed||'');
  const raw=h.paused?[]:h.regions.map(x=>profiles.get(x.id)).filter(r=>r&&r.kind!=='national');
  if(!h.paused)for(const x of h.schools){const s=directory.get(x.id);if(!s)continue;const r=profiles.get(core.regionKey(s.region,s.office))||profiles.get(core.regionKey(s.region));if(r)raw.push(r);}
  const anchor=raw[0]||null,kind=anchor?.kind||'office';

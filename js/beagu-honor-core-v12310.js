@@ -100,8 +100,6 @@
  function honorTopics(rows,index,rotation=0){
   if(!index)return [];
   const definitions=[
-   ['first','배구지수의 역사를 시작한 학교들','역대 최초와 연도별 최초로 조사에 참여한 학교예요.',p=>p.first],
-   ['seasons','새로운 시즌을 연 학교들','해마다 가장 먼저 조사에 참여해 첫참여훈장을 받은 학교예요.',p=>p.first?.kind==='first-year'],
    ['history','배구지수와 오랫동안 함께한 학교들','세 해 이상 조사에 참여한 학교예요.',p=>p.years.length>=3],
    ['gold','네 번의 조사에 모두 참여한 학교들','금메달 형태의 역대참여율훈장을 받은 학교예요.',p=>levels[p.years.length].key==='gold'],
    ['game','게임에서 활약한 학교들','공식 학교별 순위에서 게임기록훈장을 받은 학교예요.',p=>p.games.length>0],
