@@ -13,7 +13,8 @@
  // personal Lv.1·2 list (status 'ok') yields ids; common-password, Lv.0,
  // signed-out and error states all yield an empty list.
  const ids=()=>status==='ok'?schools.map(item=>item.id):[];
- const emit=()=>window.dispatchEvent(new CustomEvent('beagu:school-subscription',{detail:{ids:ids()}}));
+ let lastEmitted='';
+ const emit=()=>{const list=ids(),sig=list.join(',');if(sig===lastEmitted)return;lastEmitted=sig;window.dispatchEvent(new CustomEvent('beagu:school-subscription',{detail:{ids:list}}));};
  function render(){
   for(const [button,{id,name}] of bound){
    if(!button.isConnected){bound.delete(button);continue;}

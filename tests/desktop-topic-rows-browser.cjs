@@ -207,7 +207,7 @@ async function run(){
   const f=await fixture(browser),{page}=f;
   try{
    const initial=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
-   assert.deepEqual(initial.slice(0,4),['school-size','school-culture','region-interest','region-similar'],'first rows follow the requested subject order');
+   assert.deepEqual(initial.slice(0,4),['school-size','school-culture','school-beagu-high','region-interest'],'first rows follow the requested subject order');
    assert.equal(new Set(initial).size,initial.length,'no duplicate row topics');
    const orderedIds=async topic=>cards(page,topic).evaluateAll(es=>es.map(e=>e.dataset.schoolId));
    const sizes=await orderedIds('school-size'),cultures=await orderedIds('school-culture');
@@ -291,6 +291,7 @@ async function run(){
    const expanded=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
    assert.equal(new Set(expanded).size,expanded.length,'vertical progression adds unique subjects');
    assert.ok(expanded.length>initial.length,'vertical scroll discovers more rows');
+   assert.deepEqual(expanded.slice(0,6),['school-size','school-culture','school-beagu-high','region-interest','school-beagu-low','region-similar'],'expanded rows keep the subject order');
    const sticky=await page.locator('.beagu-unified-header').boundingBox();assert.ok(Math.abs(sticky.y)<=2,'search remains fixed at top while reading later rows');
    assert.equal(await page.locator('#homeSchoolSearch').count(),1,'one original search input');
    assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length;}),true,'no duplicate DOM IDs');

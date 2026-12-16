@@ -242,7 +242,8 @@ root.addEventListener('beagu:school-heart',e=>{
 });
 // Subscription list loaded/changed/reset: recompute anchors from
 // BeaguSchoolSubscription.ids(); the ids in the event are not stored here.
-root.addEventListener('beagu:school-subscription',refreshSoon);
+let lastSubscriptionSig='';
+root.addEventListener('beagu:school-subscription',e=>{const sig=(e.detail?.ids||[]).join(',');if(sig===lastSubscriptionSig)return;lastSubscriptionSig=sig;refreshSoon();});
 if(mobile.addEventListener)mobile.addEventListener('change',update);else mobile.addListener?.(update);
 root.addEventListener('beagu:home-topic-capacity',()=>{for(const item of items.values())if(item.pending&&belongs(item))load(item,item.pending);});
 root.addEventListener('resize',()=>{if(active)for(const item of items.values())controls(item);});
