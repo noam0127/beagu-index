@@ -327,7 +327,7 @@ async function run(){
    await page.locator('#homeSchoolSearch').fill('대한민국');
    assert.equal(await refresh.isVisible(),false,'clean search hides the menu while typing');
    const typingIds=await recommendationIds(page),typingSeed=await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard'));
-   await refresh.click();await settle(page);
+   await refresh.evaluate(el=>el.click());await settle(page);
    assert.deepEqual(await recommendationIds(page),typingIds,'reselecting a menu cannot replace an unsubmitted search');
    assert.equal(await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard')),typingSeed,'typing blocks a recommendation refresh generation');
    await page.locator('#homeSchoolSearch').press('Enter');
