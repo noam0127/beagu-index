@@ -65,7 +65,7 @@ cancelBtn.addEventListener('click',exitSearch);
 // Voice search: only when the browser supports speech recognition.
 const SpeechRec=root.SpeechRecognition||root.webkitSpeechRecognition;
 if(SpeechRec&&searchRow){
- const micBtn=doc.createElement('button');micBtn.type='button';micBtn.className='beagu-search-mic';micBtn.setAttribute('aria-label','음성으로 검색');micBtn.textContent='🎤';micBtn.hidden=true;input.addEventListener('focus',()=>{micBtn.hidden=false;});form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget))micBtn.hidden=true;});
+ const micBtn=doc.createElement('button');micBtn.type='button';micBtn.className='beagu-search-mic';micBtn.setAttribute('aria-label','음성으로 검색');micBtn.textContent='음성';micBtn.hidden=true;input.addEventListener('focus',()=>{micBtn.hidden=false;});form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget))micBtn.hidden=true;});
  searchRow.insertBefore(micBtn,searchRow.querySelector('button[type=submit]'));
  micBtn.addEventListener('click',()=>{
   try{
