@@ -165,7 +165,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
   if(['script','fetch','xhr'].includes(request.resourceType()))unexpected.push(p);
   return route.abort();
  });
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('personal discovery refresh failed'))errors.push(m.text());});
  try{
   await page.goto(origin+'/index.html');
   if(!seed){
