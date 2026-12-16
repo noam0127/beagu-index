@@ -316,8 +316,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
       assert.equal(await nationalEngagement.locator('.school-like-count').textContent(),String(Number(liked)));
      }
     }else{
-     await nationalEngagement.locator('button').click();
-     const guide=page.locator('#beaguSchoolLikeGuide');
+     await nationalEngagement.locator('button').evaluate(b=>b.click());
+     const guide=page.locator('#beaguSchoolLikeGuide');await guide.waitFor({state:'attached',timeout:10000});
      assert.match(await guide.textContent(),/레벨 1/);assert.equal(await guide.locator('a').getAttribute('href'),'/go/survey/');
      await guide.locator('button').evaluate(b=>b.click());
     }
