@@ -113,7 +113,7 @@ async function run(){
     const calls=f.requests.filter(r=>r.body?.action==='public_home_feed_means');assert.ok(calls.length);
     for(const r of calls){assert.equal(r.headers['x-beagu-session'],undefined,'common mean is sessionless at Lv.'+tier);assert.ok(r.body.schoolIds.length<=20&&r.body.regionIds.length<=6);}
     if(tier>=1){
-     for(const selector of ['[data-feed-kind="school"] [data-school-like-id]','[data-feed-kind="office"] .school-like-button']){
+     for(const selector of ['[data-feed-kind="office"] .school-like-button','[data-feed-kind="school"] [data-school-like-id]']){
       const heart=page.locator(selector).first(),counter=heart.locator('.school-like-count');
       const n=Number(await counter.textContent());
       for(const pressed of [true,false,true]){
@@ -124,6 +124,7 @@ async function run(){
        },[selector,pressed,n],{timeout:6500});
       }
      }
+     await page.locator('[data-row-topic="school-heart-similar"]').waitFor({timeout:10000});await ready(page);await settle(page);
     }
     if(tier===1){
      await page.evaluate(()=>{scrollTo(0,0);document.activeElement?.blur();});await capture(page,'02-compact-desktop.png');

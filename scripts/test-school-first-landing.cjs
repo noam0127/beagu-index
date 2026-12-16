@@ -131,7 +131,9 @@ async function checkSingleMenuDrawer(page,width){
         const first=await cards.first().boundingBox(),bar=await toolbar.boundingBox();
         assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');
         assert.ok(fold.feed>=fold.search&&fold.title<=bar.y&&fold.search<=bar.y,JSON.stringify(fold));
-        assert.ok(first.y>=bar.y+bar.height-1&&first.y<=300&&first.y<fold.viewport,'visible first school below filters '+JSON.stringify({first,bar}));
+        const plus=await page.locator('#beaguDiscoveryPlus').boundingBox();
+        assert.deepEqual(await page.locator('[data-discovery-plus-row]').evaluateAll(es=>es.map(e=>e.dataset.discoveryPlusRow)),['menu','reports','games'],'discovery shelves above the school grid');
+        assert.ok(first.y>=bar.y+bar.height-1&&first.y>=plus.y+plus.height-1,'first school below filters and discovery shelves '+JSON.stringify({first,bar,plus}));
        }else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),[singleMenu?'발견':'전체','학교','지역']);
        if(singleMenu){assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).display),'grid');assert.equal(await toolbar.getAttribute('data-detail-rail'),null);}
@@ -161,7 +163,7 @@ async function checkSingleMenuDrawer(page,width){
         // Province and national subjects are deliberately lazy below the first
         // four rows. Reveal them using the real continuation control before
         // checking the same regional card/color contracts.
-        for(let attempt=0;attempt<8&&await grid.locator('[data-region-scope=national]').count()===0;attempt++){
+        for(let attempt=0;attempt<16&&await grid.locator('[data-region-scope=national]').count()===0;attempt++){
          await page.locator('[data-topic-load-more]').evaluate(e=>e.click());
          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
         }
