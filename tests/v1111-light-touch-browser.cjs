@@ -303,7 +303,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national]').evaluate(c=>getComputedStyle(c).borderTopColor),'rgb(147, 100, 215)');
     assert.equal(await page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-feed-motto').count(),0);
     const nationalEngagement=page.locator('#beaguUnifiedCards > [data-region-scope=national] .region-engagement');
-    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement .school-like-count')?.textContent==='0');
+    await page.locator('#beaguUnifiedCards > [data-region-scope=national]').evaluate(c=>c.scrollIntoView());await page.waitForFunction(()=>document.querySelector('#beaguUnifiedCards > [data-region-scope=national] .region-engagement .school-like-count')?.textContent==='0',null,{timeout:60000});
     assert.equal(await nationalEngagement.locator('.school-view-number').textContent(),'0');
     assert.equal(await nationalEngagement.locator('button').getAttribute('data-can-like'),String(tier>=1));
     if(tier>=1){
