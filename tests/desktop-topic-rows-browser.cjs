@@ -97,6 +97,7 @@ async function captureFailure(page,label,error){
   fs.mkdirSync(captureDir,{recursive:true});
   const state=await page.evaluate(()=>({width:innerWidth,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,flags:{...document.documentElement.dataset},rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({topic:row.dataset.rowTopic,text:row.innerText.slice(0,600),cards:row.querySelectorAll('[data-unified-source]').length})),body:document.body.innerText.slice(0,2000)}));
   fs.writeFileSync(path.join(captureDir,label+'.json'),JSON.stringify({message:String(error),stack:error.stack,url:page.url(),state},null,2));
+  console.log('::error title='+label+'::'+JSON.stringify(state).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
   await page.screenshot({path:path.join(captureDir,label+'.png')});
  }catch(captureError){console.error('Capture unavailable:',String(captureError));}
 }
