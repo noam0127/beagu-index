@@ -60,12 +60,12 @@ const searchRow=form.querySelector('.beagu-home-search-row');
 const cancelBtn=doc.createElement('button');cancelBtn.type='button';cancelBtn.className='beagu-search-cancel';cancelBtn.textContent='취소';cancelBtn.hidden=true;
 searchRow?.append(cancelBtn);
 function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;}
-function exitSearch(){setSearchFocus(false);close();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}input.blur();}
+function exitSearch(){setSearchFocus(false);close();input.blur();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}close();}
 cancelBtn.addEventListener('click',exitSearch);
 // Voice search: only when the browser supports speech recognition.
 const SpeechRec=root.SpeechRecognition||root.webkitSpeechRecognition;
 if(SpeechRec&&searchRow){
- const micBtn=doc.createElement('button');micBtn.type='button';micBtn.className='beagu-search-mic';micBtn.setAttribute('aria-label','음성으로 검색');micBtn.textContent='🎤';
+ const micBtn=doc.createElement('button');micBtn.type='button';micBtn.className='beagu-search-mic';micBtn.setAttribute('aria-label','음성으로 검색');micBtn.textContent='🎤';micBtn.hidden=true;input.addEventListener('focus',()=>{micBtn.hidden=false;});form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget))micBtn.hidden=true;});
  searchRow.insertBefore(micBtn,searchRow.querySelector('button[type=submit]'));
  micBtn.addEventListener('click',()=>{
   try{
