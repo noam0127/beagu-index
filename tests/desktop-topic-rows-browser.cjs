@@ -343,6 +343,7 @@ async function run(){
    await page.locator('#homeSchoolSearch').fill('');
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
+   await page.locator('#homeSchoolSearch').blur();await settle(page);
    await page.setViewportSize({width:390,height:844});
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows!=='1');
    await page.locator('#beaguUnifiedCards > [data-unified-source="school"]').first().waitFor({state:'visible'});
