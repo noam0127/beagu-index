@@ -11,7 +11,7 @@ const elem=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cl
 const desktopToggle=doc.getElementById('beaguHomeSidebarToggle'),icon=root.BeaguHomeServiceIcon;
 if(!desktopToggle||!icon)return;
 const bar=elem('div','beagu-home-topbar-content'),actions=elem('div','beagu-home-header-actions');inner.append(actions);
-const history=doc.getElementById('beaguHomeHistoryLink');if(history){history.setAttribute('aria-label','기록 보기');history.title='기록 보기';history.replaceChildren(icon('history'),elem('span','beagu-home-visually-hidden','기록 보기'));actions.append(history);}
+const history=doc.getElementById('beaguHomeHistoryLink');if(history){history.setAttribute('aria-label','나의 기록');history.title='나의 기록';history.replaceChildren(icon('history'),elem('span','beagu-home-visually-hidden','나의 기록'));actions.append(history);}
 // Keep the original controls and listeners while the mobile drawer is recreated.
 const settings=doc.getElementById('beaguUnifiedSettings');
 if(settings){settings.classList.add('beagu-home-personal-settings');const label=settings.querySelector('summary');if(label){label.setAttribute('aria-label','추천 설정');label.title='추천 설정';label.replaceChildren(icon('settings'),elem('span','beagu-home-service-label','추천 설정'));}}

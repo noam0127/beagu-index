@@ -34,23 +34,36 @@ function schoolTopics(args,core){
   {id:'school-medium',order:90,title:'학생 200~599명의 학교',description:'공시된 학생 수가 200명 이상, 600명 미만인 학교예요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=200&&r.students<600)},
   {id:'school-large',order:110,title:'학생 600명 이상의 학교',description:'공시된 학생 수가 600명 이상인 학교를 둘러보세요.',entries:ordered.filter(r=>valid(r.students)&&r.students>=600)}
  ];
- // Heart signal: schools resembling the ones hearted on this device. The
- // hearted schools themselves are excluded; paused personalization opts out.
+ // Strong preference signal: schools resembling the ones hearted on this
+ // device or subscribed under the signed-in personal account. Subscribed
+ // ids come from memory only (never localStorage) and weigh slightly more
+ // than hearts. Anchor schools themselves are excluded; paused
+ // personalization opts out.
  const likedIds=[...new Set((Array.isArray(args.likedIds)?args.likedIds:storedLikedIds())
   .filter(id=>typeof id==='string'&&directory.has(id)))];
- if(!h.paused&&likedIds.length){
-  const likedSet=new Set(likedIds),seeds=likedIds.map(id=>directory.get(id));
-  const seedMeans=level>=1?likedIds.map(id=>core.historicalMean(historyIndex,id)).filter(n=>valid(n,100)):[];
-  const scored=ordered.filter(r=>!likedSet.has(r.id)).map(r=>{
+ const subscribedIds=[...new Set((Array.isArray(args.subscribedIds)?args.subscribedIds:(root?.BeaguSchoolSubscription?.ids?.()||[]))
+  .filter(id=>typeof id==='string'&&directory.has(id)))];
+ const anchorIds=[...new Set([...likedIds,...subscribedIds])];
+ if(!h.paused&&anchorIds.length){
+  const anchorSet=new Set(anchorIds),subscribedSet=new Set(subscribedIds);
+  const seeds=anchorIds.map(id=>({...directory.get(id),subscribed:subscribedSet.has(id)}));
+  const seedMeans=level>=1?anchorIds.map(id=>core.historicalMean(historyIndex,id)).filter(n=>valid(n,100)):[];
+  const scored=ordered.filter(r=>!anchorSet.has(r.id)).map(r=>{
    let score=0;
-   if(seeds.some(x=>x.office&&r.office===x.office&&r.region===x.region))score+=3;
-   else if(seeds.some(x=>x.region&&r.region===x.region))score+=2;
+   for(const x of seeds){
+    const base=x.office&&r.office===x.office&&r.region===x.region?3:x.region&&r.region===x.region?2:0;
+    if(base)score=Math.max(score,base+(x.subscribed?0.5:0));
+   }
    if(seedMeans.length){const mean=core.historicalMean(historyIndex,r.id);
     if(valid(mean,100))score+=Math.max(0,1-Math.min(...seedMeans.map(n=>Math.abs(n-mean)))/50);}
    return {r,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  if(scored.length)topics.push({id:'school-heart-similar',order:15,title:'하트한 학교와 닮은 발견',
-   description:level>=1?'이 기기에서 하트한 학교와 같은 지원청·같은 시도이거나 역대 배구지수 평균이 가까운 학교예요. 하트한 학교 자체는 제외했고, 기록은 이 브라우저에만 저장돼요.':'이 기기에서 하트한 학교와 같은 지원청·같은 시도의 학교예요. 하트한 학교 자체는 제외했고, 기록은 이 브라우저에만 저장돼요.',
+  const signal=likedIds.length&&subscribedIds.length?'하트·구독한 학교':subscribedIds.length?'구독한 학교':'하트한 학교';
+  const basis=level>=1?'같은 지원청·같은 시도이거나 역대 배구지수 평균이 가까운 학교예요.':'같은 지원청·같은 시도의 학교예요.';
+  const notes=[likedIds.length?'하트 기록은 이 브라우저에만 저장돼요.':'',
+   subscribedIds.length?'구독 목록은 개인 계정에서만 불러오며 이 기기에 저장하지 않아요.':''].filter(Boolean).join(' ');
+  if(scored.length)topics.push({id:'school-heart-similar',order:15,title:signal+'와 닮은 발견',
+   description:signal+'와 '+basis+' '+signal+' 자체는 제외했어요. '+notes,
    entries:scored.map(x=>x.r)});
  }
  // Ranked shelves. Missing values are excluded, never treated as zero or low.
@@ -216,14 +229,20 @@ function syncLiked(id,liked){
  }catch{}
 }
 for(const id of root.BeaguSchoolLikes?.mineIds||[])syncLiked(id,true);
+function refreshSoon(){
+ if(!active)return;
+ clearTimeout(heartTimer);
+ heartTimer=setTimeout(()=>root.dispatchEvent(new Event('beagu:personal-feed-history')),800);
+}
 root.addEventListener('beagu:school-heart',e=>{
  const id=e.detail?.id,liked=e.detail?.liked;
  if(!/^[A-Z0-9]{7}$/.test(id||'')||typeof liked!=='boolean')return;
  syncLiked(id,liked);
- if(!active)return;
- clearTimeout(heartTimer);
- heartTimer=setTimeout(()=>root.dispatchEvent(new Event('beagu:personal-feed-history')),800);
+ refreshSoon();
 });
+// Subscription list loaded/changed/reset: recompute anchors from
+// BeaguSchoolSubscription.ids(); the ids in the event are not stored here.
+root.addEventListener('beagu:school-subscription',refreshSoon);
 if(mobile.addEventListener)mobile.addEventListener('change',update);else mobile.addListener?.(update);
 root.addEventListener('beagu:home-topic-capacity',()=>{for(const item of items.values())if(item.pending&&belongs(item))load(item,item.pending);});
 root.addEventListener('resize',()=>{if(active)for(const item of items.values())controls(item);});

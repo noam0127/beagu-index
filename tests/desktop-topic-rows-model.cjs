@@ -112,4 +112,23 @@ assert.ok(!topics34(1,{...history,paused:true},{likedIds:[records[1][0]]})
  .some(t=>t.id==='school-heart-similar'),'paused personalization disables the heart shelf');
 assert.ok(byId(topics34(0,history,{likedIds:[records[1][0]]}),'school-heart-similar'),
  'heart shelf works without beagu values at Lv.0');
-console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start, paused/locked personalization, ranked/engagement/sprout shelves and heart discovery');
+// Subscription signal: subscribed schools are strong anchors like hearts.
+const subscribed=topics34(1,history,{likedIds:[],subscribedIds:[records[1][0]]});
+const subShelf=byId(subscribed,'school-heart-similar');
+assert.ok(subShelf,'subscription shelf appears from subscribed ids alone');
+assert.match(subShelf.title,/구독한 학교와 닮은 발견/);
+assert.ok(!subShelf.entries.some(r=>r.id===records[1][0]),'subscribed school itself excluded');
+assert.equal(subShelf.entries[0].office,directory.get(records[1][0]).office,'same office expands first from subscription anchor');
+assert.ok(subShelf.entries.some(r=>r.region===directory.get(records[1][0]).region&&r.office!==directory.get(records[1][0]).office),
+ 'same province expands beyond the office');
+assert.match(subShelf.description,/개인 계정에서만 불러오며 이 기기에 저장하지 않아요/);
+assert.ok(!topics34(1,history,{likedIds:[],subscribedIds:[]})
+ .some(t=>t.id==='school-heart-similar'),'empty subscription list yields no anchor shelf');
+assert.ok(!topics34(1,{...history,paused:true},{likedIds:[],subscribedIds:[records[1][0]]})
+ .some(t=>t.id==='school-heart-similar'),'paused personalization disables the subscription shelf');
+const both=byId(topics34(1,history,{likedIds:[records[9][0]],subscribedIds:[records[1][0]]}),'school-heart-similar');
+assert.match(both.title,/하트·구독한 학교와 닮은 발견/);
+assert.ok(!both.entries.some(r=>r.id===records[1][0]||r.id===records[9][0]),'both anchor kinds excluded');
+assert.equal(both.entries[0].office,directory.get(records[1][0]).office,
+ 'subscribed anchor outweighs heart anchor at the same office tier');
+console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start, paused/locked personalization, ranked/engagement/sprout shelves, heart and subscription discovery');

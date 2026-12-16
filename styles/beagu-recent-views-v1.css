@@ -320,3 +320,44 @@ body.recent-page > main.recent-shell {
   .recent-page .recent-views .recent-remove:hover { color: #a43c3c; background: #fff3f3; }
   .recent-page .recent-explore:hover { background: #1e49b4; }
 }
+
+/* 나의 기록: 최근 본 학교 · 좋아요 학교 · 구독 학교 feed-card sections. */
+.recent-page .my-records-section { margin-top: 34px; }
+.recent-page .my-records-section-head { display: block; margin-bottom: 14px; }
+.recent-page .my-records-section-head h2 {
+  color: #172b4d; font-size: 20px; font-weight: 800; letter-spacing: -.03em; line-height: 1.4;
+}
+.recent-page .my-records-note { margin: 5px 0 0; color: #61718a; font-size: 13px; line-height: 1.6; }
+.recent-page .my-records-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start;
+}
+.recent-page .my-records-grid:empty { display: none; }
+.recent-page .my-records-item { display: grid; gap: 6px; min-width: 0; }
+.recent-page .my-records-item.recent-row {
+  border: 0; border-radius: 0; background: transparent; margin: 0;
+}
+.recent-page .my-records-grid .beagu-feed-card { cursor: pointer; }
+.recent-page .my-records-fallback {
+  display: grid; gap: 4px; padding: 16px; border: 1px solid #d7e1ed;
+  border-radius: 12px; background: #fff;
+}
+.recent-page .my-records-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px;
+}
+.recent-page .my-records-meta-text { color: #718096; font-size: 12px; font-variant-numeric: tabular-nums; }
+.recent-page .my-records-meta .recent-remove { margin-inline-end: 0; min-height: 36px; }
+.recent-page .my-records-subscribe {
+  min-height: 36px; margin-inline-start: auto; padding: 6px 14px;
+  border: 1px solid #c8d7f2; border-radius: 999px; background: #edf3ff;
+  color: #204e9e; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+.recent-page .my-records-subscribe[aria-pressed="false"] { background: #fff; color: #334155; border-color: #c6d2e2; }
+.recent-page .my-records-subscribe:disabled { opacity: .55; cursor: wait; }
+.recent-page .my-records-section .recent-empty h3 {
+  margin: 0; color: #334155; font-size: 17px; font-weight: 750; line-height: 1.5;
+}
+.recent-page .my-records-section .recent-empty .recent-explore { border: 0; cursor: pointer; font: inherit; }
+@media (max-width: 768px) {
+  .recent-page .my-records-grid { grid-template-columns: minmax(0, 1fr); }
+  .recent-page .my-records-section { margin-top: 28px; }
+}
