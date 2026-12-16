@@ -42,6 +42,18 @@
 #reading-guide details{border-top:1px solid #dce4ef;padding:12px 0}
 #reading-guide summary{cursor:pointer;font-weight:bold;padding:8px 0}
 @media(max-width:360px){#reading-guide .figures{grid-template-columns:1fr 1fr;gap:12px}}
+#reading-guide .school-glance-example{background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:14px;margin:16px 0}
+#reading-guide .school-glance-example h3{margin:0 0 14px}
+#reading-guide .glance-group{background:#f5f7fa;border:1px solid #dce4ef;border-radius:10px;padding:10px;margin-top:10px}
+#reading-guide .glance-group h4{margin:0 0 10px;font-size:1rem;line-height:1.45}
+#reading-guide .glance-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#reading-guide .glance-items.glance-size{grid-template-columns:repeat(2,minmax(0,1fr))}
+#reading-guide .glance-item{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:clamp(12px,2.8vw,15px);line-height:1.5;gap:5px;overflow-wrap:anywhere}
+#reading-guide .glance-icon{font-size:clamp(19px,5vw,28px)}
+#reading-guide .glance-yes-mark{color:#327050}
+#reading-guide .glance-no{color:#657184}
+#reading-guide .glance-no .glance-icon{filter:grayscale(1);opacity:.65}
+#reading-guide .glance-no-mark{color:#657184}
 </style></head><body><header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header><main><article id="reading-guide">
 <h1>배구지수 읽는 법</h1>
 <p class="beagu-reading-lead">선생님께서는 다음 근무지를 알아보실 때 어떤 숫자를 먼저 보시나요? 저는 학교 카드의 맨 오른쪽에 있는 ‘2급’부터 봅니다.</p>
@@ -83,21 +95,34 @@
 <p>0점으로 읽지 마세요. 아직 자료를 확인하지 못했다는 표시입니다. 연구학교 운영 예정에 O가 있어도 가산점 인정 여부는 해당 교육청의 인사 기준에서 따로 확인하세요.</p></section>
 <section><h2>숫자가 눈에 걸렸다면, 이제 O와 X를 보세요</h2>
 <p>‘한눈에 보는 학교’에서 같은 해의 조사 항목을 펼쳐 보세요. O는 해당한다는 표시이고 X는 해당하지 않는다는 표시입니다. ‘교사 휴게실’과 ‘퇴근 후·휴일 업무연락’에 똑같이 O가 붙어도 선생님이 반길 만한지는 다르겠지요.</p>
+<p>아래는 학교 상세조회에 있는 ‘한눈에 보는 학교’의 일부 항목을 옮긴 예시입니다.</p>
+<div class="school-glance-example"><h3>한눈에 보는 학교</h3>
+<div class="glance-group"><h4>학교 규모</h4><div class="glance-items glance-size"><div class="glance-item"><span class="glance-icon" aria-hidden="true">🏫</span><span>대형학교</span></div><div class="glance-item"><span class="glance-icon" aria-hidden="true">👥</span><span>2인 이상 교감</span></div></div></div>
+<div class="glance-group"><h4>시설·비품 <small>· 2026년 조사</small></h4><div class="glance-items "><div class="glance-item glance-no"><span class="glance-icon" aria-hidden="true">🛋️</span><span>교사 휴게실</span><b class="glance-no-mark">X</b></div><div class="glance-item"><span class="glance-icon" aria-hidden="true">📚</span><span>학년 연구실</span><b class="glance-yes-mark">O</b></div><div class="glance-item glance-no"><span class="glance-icon" aria-hidden="true">☎️</span><span>녹음 가능한 업무용 전화</span><b class="glance-no-mark">X</b></div></div></div>
+<div class="glance-group"><h4>업무·복무 <small>· 2026년 조사</small></h4><div class="glance-items "><div class="glance-item"><span class="glance-icon" aria-hidden="true">📞</span><span>퇴근 후·휴일 업무연락</span><b class="glance-yes-mark">O</b></div><div class="glance-item"><span class="glance-icon" aria-hidden="true">📝</span><span>주간학습안내 정기 작성</span><b class="glance-yes-mark">O</b></div><div class="glance-item glance-no"><span class="glance-icon" aria-hidden="true">🗓️</span><span>학교가 정한 토요일 근무가 있다</span><b class="glance-no-mark">X</b></div></div></div>
+<div class="glance-group"><h4>학교 조직·지원 <small>· 2026년 조사</small></h4><div class="glance-items "><div class="glance-item glance-no"><span class="glance-icon" aria-hidden="true">🛡️</span><span>관리자·별도팀 민원 최초 대응</span><b class="glance-no-mark">X</b></div><div class="glance-item"><span class="glance-icon" aria-hidden="true">💬</span><span>학부모 민원 1차 대응팀</span><b class="glance-yes-mark">O</b></div><div class="glance-item"><span class="glance-icon" aria-hidden="true">📋</span><span>업무전담팀</span><b class="glance-yes-mark">O</b></div></div></div></div>
 <h3>민원이 들어오면 누가 먼저 받나요?</h3>
 <p>‘학교 조직·지원’에서 <strong>학부모 민원 1차 대응팀 O</strong>와 <strong>관리자·별도팀 민원 최초 대응 X</strong>가 함께 보일 수 있습니다. 팀이 있어도 담임이 먼저 전화를 받은 뒤에야 도움을 청하는 경우가 있을 수 있거든요.</p>
 <blockquote>“수업 중에 학부모가 전화하면 누가 먼저 이야기를 듣고, 담임에게는 언제 전달하나요?”</blockquote>
 <h3>퇴근 뒤에 온 연락은 언제 답하나요?</h3>
 <p>‘업무·복무’에서 <strong>퇴근 후·휴일 업무연락</strong>을 보세요. O만으로는 한 학기에 한 번인지, 매주 있는 일인지 알기 어렵습니다. 다음 날 출근해서 답해도 되는지에 따라 저녁 시간도 달라집니다.</p>
+<h3>토요일에도 학교에 나가야 하나요?</h3>
+<p>‘업무·복무’의 <strong>학교가 정한 토요일 근무가 있다</strong>를 확인해 보세요. O라면 학교에서 토요일에 근무하는 날을 정해 두었다는 응답입니다. 토요일에 얼마나 자주 출근하는지, 어떤 업무를 맡는지, 모든 교사가 참여하는지도 함께 알아보세요.</p>
 <h3>주간학습안내는 어디까지 해야 하나요?</h3>
 <p><strong>정기 작성 O, 관리자 결재 X</strong>라면 안내장을 꾸준히 쓰되 관리자 결재는 받지 않는다는 응답입니다. 학년에서 한 번 만들어 함께 쓰는지, 학급마다 따로 쓰는지도 물어보세요. 매주 들이는 시간이 달라지니까요.</p>
 <h3>내년에 달라지는 일도 있나요?</h3>
 <p>전보를 앞두셨다면 마지막에 <strong>2027학년도 예정 변경</strong>을 확인하세요. 학급 수 변경에 O가 있어도 몇 학급이 늘거나 줄지는 알 수 없습니다. 연구학교 운영이나 교장 변경도 조사 당시의 예상이니, 확정된 내용은 학교나 교육청 공지에서 확인하세요.</p></section>
-<section><h2>하트와 눈 모양 옆의 숫자는요?</h2><p>하트는 좋아요 수, 눈 모양은 조회 수입니다. 같은 학교를 여러 번 찾아볼 수도 있으니 조회 수를 전보 희망자 수로 읽으면 곤란합니다. 훈장과 게임포인트도 교직문화 점수에 더해지는 가산점이 아닙니다.</p></section>
+<section><h2>♡ 하트와 👁️ 눈 모양 옆의 숫자는요?</h2><p>♡는 좋아요 수, 👁️는 조회 수입니다. 같은 학교를 여러 번 찾아볼 수도 있으니 조회 수를 전보 희망자 수로 읽으면 곤란합니다. 훈장과 게임포인트도 교직문화 점수에 더해지는 가산점이 아닙니다.</p></section>
 <section><h2>학교를 두 곳으로 좁혔다면</h2>
 <p>작년에 근무하면서 가장 아쉬웠던 일 하나를 떠올려 보세요. 민원 전화를 혼자 받느라 수업을 자주 멈췄다면, 두 학교의 같은 해 ‘민원 최초 대응’을 먼저 보세요. 두 곳 모두 O라면 한 걸음 더 들어가 볼 차례입니다.</p>
 <blockquote>“최근에 비슷한 일이 있었을 때, 담임이 수업을 계속할 수 있었나요?”</blockquote>
 <p>배구지수에는 자발적으로 참여한 분들의 경험이 담깁니다. 응답자의 교원 신분과 소속 학교가 확인되지 않은 경우도 있습니다. 한 분의 경험이 학교 전체의 사정을 다 보여 주지는 못합니다.</p>
-<a class="cta" href="search.html">학교 찾아보기</a></section>
+</section>
+<section><h2>궁금한 점은 AI 상담으로</h2>
+<p>학교 자료를 살펴보다 보면 어떤 항목을 함께 봐야 할지 고민되기도 합니다. 배구지수에는 이런 때 이용할 수 있는 맞춤형 AI 상담 기능도 있습니다.</p>
+<ul><li><strong>학교 상세조회</strong>에서 ‘AI 상담’을 선택하면 해당 학교의 특징과 연도별 변화, 자신의 근무 선호에 맞는지를 물어볼 수 있습니다.</li><li><strong>학교비교</strong>에서는 비교하고 싶은 학교와 연도를 선택하고 ‘AI 학교 비교하기’를 이용해 보세요.</li></ul>
+<p>AI 상담은 Lv.2부터 이용할 수 있습니다. AI의 설명도 실제 조사 결과와 선생님 자신의 상황을 함께 살펴보는 참고 자료로 활용하세요.</p>
+<a class="cta" href="search.html">학교 찾아보기</a> <a class="cta" href="statistics.html">학교비교</a></section>
 <details><summary>연도별 백분위 계산 방법</summary>
 <p>2023·2024년은 당시 검증해 공개한 백분위를 씁니다. 2025년에는 1,458개교의 8개 영역 평균을 낮은 순서로 놓았습니다. 부담이 클수록 백분위가 높습니다.</p>
 <p>2026년에는 교직존중 13문항(Q01~Q13)의 평균을 산출할 수 있는 학교만 비교합니다. 반올림 전 평균이 높은 학교부터 순서를 매겨 수직성 백분위를 구하고 소수점 첫째 자리까지 표시합니다.</p>
