@@ -235,12 +235,13 @@ async function run(){
     assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),2);
     assert.equal(await page.locator('#beaguRecentViews,.recent-row,main a[href="culture-reports.html"]').count(),0);
     assert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
+    await page.locator('#homeSchoolSearch').blur();await settle(page);
     for(const width of [320,375,390,430,1280,1656,2560]){
      await page.setViewportSize({width,height:900});
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
      assert.deepEqual(await currentOrder(page),order);
      assert.equal(await page.locator(editorial).count(),3);
-     await page.evaluate(()=>scrollTo(0,0));await settle(page);
+     await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.evaluate(()=>scrollTo(0,0));await settle(page);
      const gap=await page.evaluate(()=>document.querySelector('#beaguUnifiedCards').getBoundingClientRect().top-document.querySelector('#beaguUnifiedToolbar').getBoundingClientRect().bottom);
      assert.ok(gap>=-1&&gap<=16,'feed follows mode toolbar at '+width+'px, gap '+gap);
     }
@@ -294,4 +295,4 @@ async function run(){
   }finally{await ctx.close();}
  }finally{await browser.close();}
 }
-run().catch(e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));console.error(e);process.exitCode=1;});
+run().catch(e=>{console.error(e);process.exitCode=1;});
