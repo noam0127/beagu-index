@@ -59,7 +59,7 @@ suggest.setAttribute('role','listbox');
 const searchRow=form.querySelector('.beagu-home-search-row');
 const cancelBtn=doc.createElement('button');cancelBtn.type='button';cancelBtn.className='beagu-search-cancel';cancelBtn.textContent='취소';cancelBtn.hidden=true;
 searchRow?.append(cancelBtn);
-function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}}
+function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}if(!on)requestAnimationFrame(()=>root.dispatchEvent(new Event('resize')));}
 function exitSearch(){setSearchFocus(false);close();input.blur();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}close();}
 cancelBtn.addEventListener('click',exitSearch);
 // Voice search: only when the browser supports speech recognition.
