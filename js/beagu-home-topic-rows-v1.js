@@ -124,7 +124,7 @@ const initial=[['school-size','school',10,'학교 규모 둘러보기'],['school
 const element=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const tail=element('div','home-topics-tail'),more=element('button','home-topics-more','다음 주제 더 보기'),sentinel=element('div','home-topics-sentinel'),end=element('p','home-topics-end');
 more.type='button';more.dataset.topicLoadMore='';sentinel.dataset.topicSentinel='';sentinel.setAttribute('aria-hidden','true');tail.append(more,end,sentinel);
-let active=false,activeMode='',limit=4,observer=null,rendering=false;
+let active=false,activeMode='',limit=4,observer=null,rendering=false,renderAgain=false;
 function desiredMode(){const mode=html.dataset.unifiedMode;return !mobile.matches&&html.dataset.feedReadiness==='ready'&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
 function sourceDescriptors(source){const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));}
 function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
@@ -172,7 +172,7 @@ function makeRow(d){
  return item;
 }
 function render(){
- if(!active||rendering)return;rendering=true;
+ if(!active)return;if(rendering){renderAgain=true;return;}rendering=true;
  try{
   const all=descriptors(),wanted=all.slice(0,limit),ids=new Set(wanted.map(d=>d.id));
   for(const [id,item]of items)if(!ids.has(id)){item.section.remove();items.delete(id);}
@@ -180,11 +180,11 @@ function render(){
    if(!item){item=makeRow(d);items.set(d.id,item);grid.append(item.section);if(d.provider)load(item,8);}
   }
   // DOM order is also the reading/focus order; existing sections retain nodes.
-  let previous=null;for(const d of wanted){const section=items.get(d.id).section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
+  let previous=null;for(const d of wanted){const item=items.get(d.id);if(!item){renderAgain=true;continue;}const section=item.section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
   grid.append(tail);
   more.hidden=limit>=all.length;end.textContent=more.hidden&&topicSources(activeMode).every(source=>providers.has(source))?'현재 준비된 주제를 모두 둘러봤어요. 각 행에서 가로로 더 살펴보세요.':'';
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
- }finally{rendering=false;}
+ }finally{rendering=false;if(renderAgain){renderAgain=false;render();}}
 }
 function publish(source,provider){
  if(!active||!topicSources(activeMode).includes(source)||!provider||!Array.isArray(provider.topics)||typeof provider.draw!=='function')return;
