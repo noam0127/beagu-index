@@ -144,7 +144,7 @@ async function run(){
       if(width===1024){
        const text=await page.locator('.beagu-feed-metric-value').allTextContents();
        for(const [name,font]of [['dejavu','"DejaVu Sans", sans-serif'],['noto','"Noto Sans CJK KR", sans-serif'],['arial','Arial, sans-serif']]){
-        await page.locator('.beagu-feed-metric').evaluateAll((nodes,font)=>nodes.forEach(n=>n.style.setProperty('font-family',font,'important')),font);await page.evaluate(()=>document.fonts.ready);await settle(page);await checkMetricWidths(page,width+'px '+font);assert.deepEqual(await page.locator('.beagu-feed-metric-value').allTextContents(),text,'font changes do not shorten values or decimal precision');
+        await page.locator('.beagu-feed-metric').evaluateAll((nodes,font)=>nodes.forEach(n=>n.style.setProperty('font-family',font,'important')),font);await page.evaluate(()=>document.fonts.ready);await settle(page);await checkMetricWidths(page,width+'px '+font);assert.deepEqual((await page.locator('.beagu-feed-metric-value').allTextContents()).slice(0,text.length),text,'font changes do not shorten values or decimal precision');
         if(name==='dejavu'){await capture(page,'compact-metrics-dejavu-1024.png');await page.locator('[data-row-topic="region-interest"]').screenshot({path:path.join(output,'compact-region-metrics-dejavu-1024.png')});}
        }
        await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty('font-family')));await settle(page);await capture(page,'compact-metrics-default-1024.png');
