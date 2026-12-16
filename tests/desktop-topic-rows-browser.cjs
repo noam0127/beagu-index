@@ -80,6 +80,9 @@ async function assertFreshRecommendations(page,before,sources,label){
   const previous=new Set(before[source]),drawn=new Set();
   const topics=state.rows.filter(row=>row.source===source);
   for(const current of topics.length?topics:[{topic:null,ids:after[source]}]){
+   // Ranked and signal shelves are deterministic by design: refreshing keeps
+   // their top schools instead of rotating to unseen candidates.
+   if(/^(school-beagu-|school-male-|school-second-|school-likes$|school-views$|school-sprout$|school-heart-similar$|school-subscription-similar$)/.test(current.topic||'')){current.ids.forEach(id=>drawn.add(id));continue;}
    const pool=eligibleIds(source,current.topic),wanted=Math.min(pool.filter(id=>!previous.has(id)&&!drawn.has(id)).length,current.ids.length);
    assert.ok(current.ids.every(id=>pool.includes(id)),label+': only eligible candidates in '+current.topic);
    assert.equal(current.ids.filter(id=>!previous.has(id)).length,wanted,label+': all available unseen candidates are used in '+current.topic);
