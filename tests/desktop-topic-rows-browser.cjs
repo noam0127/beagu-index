@@ -92,12 +92,12 @@ async function assertFreshRecommendations(page,before,sources,label){
  }
  return after;
 }
-async function captureFailure(page,label,error){
+async function captureFailure(page,label,error,extra){
  try{
   fs.mkdirSync(captureDir,{recursive:true});
-  const state=await page.evaluate(()=>({width:innerWidth,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,flags:{...document.documentElement.dataset},rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({topic:row.dataset.rowTopic,text:row.innerText.slice(0,600),cards:row.querySelectorAll('[data-unified-source]').length})),body:document.body.innerText.slice(0,2000)}));
+  const state=await page.evaluate(()=>({width:innerWidth,scrollX,scrollY,documentWidth:document.documentElement.scrollWidth,flags:{...document.documentElement.dataset},rows:[...document.querySelectorAll('[data-row-topic]')].map(row=>({topic:row.dataset.rowTopic,text:row.innerText.slice(0,600),cards:row.querySelectorAll('[data-unified-source]').length})),statuses:[...document.querySelectorAll('[data-feed-status],.unified-refresh-status')].map(n=>n.textContent),body:document.body.innerText.slice(0,2000)}));
   fs.writeFileSync(path.join(captureDir,label+'.json'),JSON.stringify({message:String(error),stack:error.stack,url:page.url(),state},null,2));
-  console.log('::error title='+label+'::'+JSON.stringify(state).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
+  console.log('::error title='+label+'::'+JSON.stringify({state,extra}).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
   await page.screenshot({path:path.join(captureDir,label+'.png')});
  }catch(captureError){console.error('Capture unavailable:',String(captureError));}
 }
@@ -165,7 +165,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
   if(['script','fetch','xhr'].includes(request.resourceType()))unexpected.push(p);
   return route.abort();
  });
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  try{
   await page.goto(origin+'/index.html');
   if(!seed){
@@ -377,7 +377,7 @@ async function run(){
    assert.equal(f.requests.filter(x=>x.kind==='directory').length,1,'shared school directory stays a single request');
    assert.deepEqual(f.errors,[],'no uncaught browser errors');assert.deepEqual(f.unexpected,[],'no unintended network actions');
    console.log('DESKTOP TOPIC ROWS PASS: real school/region refresh, unchanged history, double activation and keyboard guards, distinct similarity, 6 widths, both scrolling axes, sticky search, search/mobile fallback and immediate logout cleanup');
-  }catch(error){await captureFailure(page,'desktop-topic-failure',error);throw error;}finally{await f.context.close();}
+  }catch(error){await captureFailure(page,'desktop-topic-failure',error,{errors:f.errors,unexpected:f.unexpected,requests:f.requests.slice(-8)});throw error;}finally{await f.context.close();}
   const delayed=await fixture(browser,{holdPercentiles:true});
   try{
    await delayed.page.waitForFunction(()=>document.querySelector('[data-access-level="1"]'));
