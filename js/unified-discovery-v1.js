@@ -219,7 +219,7 @@ for(const b of tabs)b.addEventListener('click',()=>{
 function submit(q){submitted=String(q||'').trim();queryRegion(submitted);close();return paint();}
 form.addEventListener('submit',e=>{setSearchFocus(false);if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
 root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
-input.addEventListener('input',()=>{submitted='';queryRegion('');paint();candidates();});
+input.addEventListener('input',()=>{submitted='';queryRegion('');paint();if(!input.value.trim()&&html.dataset.beaguSearchFocus==='1'&&input.dataset.hadQuery==='1'){setSearchFocus(false);delete input.dataset.hadQuery;}if(input.value.trim())input.dataset.hadQuery='1';candidates();});
 input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
 form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});
 input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
