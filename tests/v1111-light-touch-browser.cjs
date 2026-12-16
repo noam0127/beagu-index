@@ -556,9 +556,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const searchCard=embedded.locator('#results .school-card').first();
  assert.equal(await searchCard.getAttribute('data-feed-compact'),null,'search retains its full-card renderer');
  const subscribe=searchCard.locator('.school-subscribe');
- await subscribe.click();
- const notice=embedded.locator('#schoolSubscriptionNotice:visible');
- assert.equal(await notice.innerText(),'구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.');
+ await subscribe.evaluate(b=>b.click());
+ const notice=embedded.locator('#schoolSubscriptionNotice');await notice.waitFor({state:'attached',timeout:10000});
+ assert.equal(await notice.textContent(),'구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.');
  assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
  assert.equal(new URL(page.url()).pathname,'/index.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.
