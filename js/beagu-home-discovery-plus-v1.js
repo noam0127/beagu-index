@@ -3,9 +3,9 @@
  * each (menu, game, report) between feed cards on mobile, horizontal rows
  * among the desktop topic rows. Nothing is fixed at the top. A distinct
  * menu/article
- * group still serves
- * confirmed searches only. Reports come solely from the public
- * publications/human/index.json list; nothing here reads protected data or
+ * group still serves confirmed searches only. Report cards come solely
+ * from the polished guide index (data/guide-index-v1.json); unpolished
+ * reports are not exposed, and nothing here reads protected data or
  * personal records. */
 (function(root){
 'use strict';
@@ -45,23 +45,22 @@ function publicHref(url,base){
   return (u.pathname.replace(/^\//,'')||'index.html')+u.search+u.hash;
  }catch{return null;}
 }
-// Card title/link come from the public index (the same title and canonical
-// URL as the article itself); the description is the article's own teaser
-// from the magazine data, and ordering follows the report list: newest
-// first, featured reports ahead of the rest on the same date.
-function reportItems(payload,base,magazine){
+// Only the polished guide articles are exposed as report cards: title,
+// description and link all come from data/guide-index-v1.json, the same
+// index the report board's guide shelf renders. Unpolished reports
+// (publications/human r-articles, studies, CMS posts) never surface here.
+function reportItems(payload,base){
  const items=Array.isArray(payload?.items)?payload.items:[];
- const teasers=(magazine&&typeof magazine.teasers==='object'&&magazine.teasers)||{};
- const featured=Array.isArray(magazine?.featured)?magazine.featured:[];
- const rank=slug=>{const n=featured.indexOf(slug);return n<0?999:n;};
- return items.filter(i=>i&&i.category==='report'&&typeof i.title==='string'&&i.title.trim())
-  .map(i=>({kind:'교직문화 리포트',slug:typeof i.slug==='string'?i.slug:'',
-   title:i.title.trim(),href:publicHref(i.url,base),
-   description:typeof teasers[i.slug]==='string'?teasers[i.slug].trim():'',
-   meta:typeof i.published_at==='string'?i.published_at.slice(0,10):''}))
+ return items.filter(i=>i&&typeof i.title==='string'&&i.title.trim()&&
+   /^guide-[a-z-]+\.html$/.test(i.url||''))
+  .map(i=>({kind:typeof i.kind==='string'&&i.kind?i.kind:'배구지수 · 가이드',
+   slug:typeof i.slug==='string'?i.slug:'',title:i.title.trim(),
+   href:publicHref(i.url,base),
+   description:typeof i.description==='string'?i.description.trim():'',
+   cta:typeof i.cta==='string'&&i.cta?i.cta:'읽어보기',
+   order:Number.isFinite(i.order)?i.order:999,meta:''}))
   .filter(i=>i.href)
-  .sort((a,b)=>b.meta.localeCompare(a.meta)||rank(a.slug)-rank(b.slug)||
-   b.slug.localeCompare(a.slug,'en'));
+  .sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug,'en'));
 }
 function menuItems(links){
  return links.filter(l=>l&&typeof l.title==='string'&&l.title.trim()&&typeof l.href==='string'&&l.href)
@@ -181,10 +180,10 @@ const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
 // A안: 허브 guide.html 카드 1장만 데스크톱 피드 후보에도 남긴다(개별 가이드는 허브·03 보드에서만 노출).
 if(!menus.some(m=>m.href==='guide.html'))menus.push({kind:'메뉴',title:'가이드',href:'guide.html',current:false,description:MENU_NOTES['guide.html']});
-const reportRow=row('reports','교직문화 리포트','공개된 리포트 중 최근 글을 모았어요.',[]);
+const reportRow=row('reports','실전 가이드','선생님을 위해 다듬은 실전 가이드만 모았어요.',[]);
 reportRow.classList.add('discovery-plus-mixed-row');
 reportRow.id='beaguDiscoveryPlus';
-reportRow.setAttribute('aria-label','교직문화 리포트');
+reportRow.setAttribute('aria-label','실전 가이드');
 reportRow.hidden=true;
 // Menu/game recommendations mixed into the feed at a random slot, in the
 // school-exploration editorial form. Mobile gets one menu card and one game
@@ -302,24 +301,18 @@ group.hidden=true;
 grid.before(group);
 let reports=[],reportsPromise=null,confirmedQ='',restoring=false;
 function loadReports(){
- if(!reportsPromise)reportsPromise=Promise.allSettled([
-   root.fetch('publications/human/index.json',{cache:'default'})
-    .then(r=>{if(!r.ok)throw Error('PUBLIC_INDEX_UNAVAILABLE');return r.json();}),
-   root.fetch('data/culture-magazine-v1.json',{cache:'default'})
-    .then(r=>{if(!r.ok)throw Error('MAGAZINE_UNAVAILABLE');return r.json();})
-  ]).then(([indexResult,magazineResult])=>{
-   if(indexResult.status!=='fulfilled')throw Error('PUBLIC_INDEX_UNAVAILABLE');
-   reports=reportItems(indexResult.value,root.location.href,
-    magazineResult.status==='fulfilled'?magazineResult.value:null);
+ if(!reportsPromise)reportsPromise=root.fetch('data/guide-index-v1.json',{cache:'default'})
+  .then(r=>{if(!r.ok)throw Error('GUIDE_INDEX_UNAVAILABLE');return r.json();})
+  .then(payload=>{
+   reports=reportItems(payload,root.location.href);
    const track=reportRow.querySelector('.discovery-plus-track');
-   track.replaceChildren(...reports.slice(0,10).map(r=>card(r)));
+   track.replaceChildren(...reports.map(r=>card(r)));
    reportRow.hidden=reports.length===0;
    if(reports.length&&!mobileReportCard){
-    const pick=shuffled(reports.slice(0,10))[0];
+    const pick=shuffled(reports)[0];
     mobileReportCard=explorationCard({group:'report',
-     kind:'배구지수 · 교직문화 리포트',title:pick.title,
-     description:pick.description||(pick.meta?pick.meta+' 발행':''),
-     href:pick.href,cta:'리포트 읽어보기'});
+     kind:pick.kind,title:pick.title,description:pick.description,
+     href:pick.href,cta:pick.cta});
    }
    schedulePlacement();
    if(confirmedQ)renderGroup(confirmedQ);
