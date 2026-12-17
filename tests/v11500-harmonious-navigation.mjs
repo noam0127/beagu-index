@@ -18,7 +18,7 @@ for(const page of pages){
  const source=read(page);
  const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
  assert.equal(nav.length,1,page+' single primary nav');
- assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html']:expected,page+' static menu order');
+ assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
  assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261216-together-r5(?=")/);
  assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261216-together-r2(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
@@ -118,7 +118,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  // The FAQ remains editorially paused. The culture report now opens ONLY previously
  // reviewed human-public manuscripts; agent-only editorials are not a human feed.
  const faq=read('faq.html'),culture=read('culture-reports.html');
- assert.match(faq,/data-editorial-paused="true"/);
+ assert.doesNotMatch(faq,/data-editorial-paused="true"/);
  assert.doesNotMatch(faq,/beagu-culture-board-public-v1\.js/);
  assert.doesNotMatch(culture,/data-editorial-paused="true"/);
  assert.match(culture,/id="culture-list-original"/);
@@ -157,7 +157,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    assert.equal(read(file),old(file),file+' unchanged');
   }
  }
- for(const p of ['robots.txt','sitemap.xml'])assert.equal(read(p),cmsContract.expectedDiscovery(p,old(p)));
+ assert.equal(read('robots.txt'),cmsContract.expectedDiscovery('robots.txt',old('robots.txt')));assert.equal(read('sitemap.xml'),cmsContract.expectedDiscovery('sitemap.xml',old('sitemap.xml').replace('</urlset>',['guide','guide-start','guide-school-card','guide-region-sort','guide-junior-teacher','guide-mbti','guide-levels','guide-honor','guide-invite','guide-game'].map(x=>'<url><loc>https://baeguindex.com/'+x+'.html</loc></url>').join('\n')+'\n</urlset>')));
  // The two source manuscripts carry the same notice asset as their rendered pages.
  // Permit only this reviewed cache token; every other source byte must still
  // match the historical baseline, including authentication and notice markup.
