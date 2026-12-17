@@ -61,3 +61,8 @@ body .region-honor-preview :is(.honor-preview-first,.honor-preview-participation
 body :is(#beaguUnifiedSuggestions,#suggestions,.region-query-suggestions) button:has(.honor-preview-first):has(.honor-preview-trophy){flex-wrap:wrap}
 body :is(#beaguUnifiedSuggestions,#suggestions,.region-query-suggestions) .region-honor-preview:has(.honor-preview-first):has(.honor-preview-trophy){max-width:100%;margin-inline-start:auto}
 body .region-honor-preview:has(.honor-preview-first) .honor-preview-participation:has(svg){width:24px}
+
+/* Ten-place overview lists start folded. */
+.region-honor-fold{display:grid;gap:8px;min-width:0}
+.region-honor-fold-summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;overflow-wrap:anywhere;word-break:keep-all}
+.region-honor-fold-summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px}

@@ -1,12 +1,15 @@
-/* Home discovery plus: menu, game and report recommendations are all
- * mixed into the feed itself at a random slot -- one exploration-form card
- * each (menu, game, report) between feed cards on mobile, horizontal rows
- * among the desktop topic rows. Nothing is fixed at the top. A distinct
- * menu/article
- * group still serves confirmed searches only. Report cards come solely
- * from the polished guide index (data/guide-index-v1.json); unpolished
- * reports are not exposed, and nothing here reads protected data or
- * personal records. */
+/* Home discovery plus: menu, game, report and survey-response
+ * recommendations are all mixed into the feed itself at a random slot --
+ * one exploration-form card each (menu, game, report, response) between
+ * feed cards on mobile, horizontal rows among the desktop topic rows.
+ * Nothing is fixed at the top. A distinct menu/article group still serves
+ * confirmed searches only. Report cards come solely from the polished
+ * guide index (data/guide-index-v1.json); response cards come solely from
+ * the reviewed public regional aggregate
+ * (data/regional-culture-stories-v1.json survey stories, never the
+ * school-profile stories) plus the one reviewed Daegu volleyball
+ * aggregate. Unpolished reports, personal responses and small samples are
+ * never exposed, and nothing here reads protected data. */
 (function(root){
 'use strict';
 const MENU_NOTES={
@@ -30,7 +33,7 @@ const MENU_NOTES={
 const GAMES=[
  {kind:'게임',title:'선생님배구 1.0',description:'컴퓨터와도, 전국 선생님과도 25점 선취 대결을 해요.',
   href:'teacher-volleyball-duel.html',meta:'스포츠 · Lv.0 이상 · 다른 사람과 대결 가능',
-  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의전당',recordSuffix:'(게임)'},
+  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의 전당'},
  {kind:'게임',title:'험난한 교직생활',description:'24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요.',
   href:'teacher-run.html',meta:'액션 · Lv.1 이상 · 인증 필요',
   recordHref:'arcade-history.html?game=teacher_run_retirement',recordLabel:'기록 보기'}
@@ -61,6 +64,52 @@ function reportItems(payload,base){
    order:Number.isFinite(i.order)?i.order:999,meta:''}))
   .filter(i=>i.href)
   .sort((a,b)=>a.order-b.order||a.slug.localeCompare(b.slug,'en'));
+}
+// Survey-response regional features: only the reviewed public aggregate.
+// A region without a listed feature is missing evidence, never a low
+// score, so every card carries that note beside its year, comparison and
+// valid-school evidence.
+const RESPONSE_REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+const RESPONSE_KINDS=['recurring','new_2026','current_2026','historical_snapshot'];
+const RESPONSE_MISSING_NOTE='여기에 없는 지역이 낮다는 뜻은 아니다. 특징으로 뽑히지 않았을 뿐이에요.';
+// Reviewed past aggregate from js/beagu-regional-stories-v2.js (대구 교직원
+// 배구, 2023). Only this one historical item joins the feed pool.
+const DAEGU_VOLLEYBALL={id:'historical_workload_volleyball_2023_daegu',
+ kind:'historical_workload',title:'교직원 배구를 하지 않는다는 응답이 많았어요',
+ text:'2023년 ‘안하는 게 당연하다·안한다’를 선택한 응답의 학교별 비율 평균이 다른 지역보다 높았어요. 당시 교직원 배구 활동 빈도에 관한 기록이며, 현재의 스포츠 활동이나 강제성을 직접 측정한 결과는 아니에요.',
+ evidence:'2023 대구 90.2% · 다른 지역 71.6% · 유효 학교: 대구 128개교 · 다른 지역 2,599개교 · 출처: 2026-11-18 승인 학교별 선택형 분포, 2026-12-10 재집계',
+ years:[2023]};
+function responseCard(region,story){
+ return {id:'response-'+region+'-'+story.id,group:'response',region,
+  kind:'배구지수 · 응답으로 본 '+region,title:story.title.trim(),
+  description:story.text.trim(),evidence:story.evidence.trim(),
+  years:[...story.years],note:RESPONSE_MISSING_NOTE,
+  href:'survey.html?region='+encodeURIComponent(region)+'#tc-region-stories',
+  cta:region+' 지역 특징 보기'};
+}
+function validResponseStory(s){
+ return s&&typeof s.id==='string'&&s.id&&RESPONSE_KINDS.includes(s.kind)&&
+  typeof s.title==='string'&&s.title.trim()&&s.title.length<=100&&
+  typeof s.text==='string'&&s.text.trim()&&s.text.length<=600&&
+  typeof s.evidence==='string'&&s.evidence.length<=800&&
+  s.evidence.includes('다른 지역')&&s.evidence.includes('유효')&&
+  s.evidence.includes('개교')&&Array.isArray(s.years)&&s.years.length>=1&&
+  s.years.length<=4&&s.years.every(y=>Number.isInteger(y)&&y>=2023&&y<=2026);
+}
+function responseItems(payload){
+ if(!payload||payload.schema!==2||payload.scope!=='regional_public_stories_v2'||
+  !Array.isArray(payload.regions)||payload.regions.length!==17)return [];
+ const seen=new Set(),items=[];
+ for(const r of payload.regions){
+  if(!r||!RESPONSE_REGIONS.includes(r.region)||seen.has(r.region)||
+   !Array.isArray(r.stories))return [];
+  seen.add(r.region);
+  for(const s of r.stories)if(validResponseStory(s))items.push(responseCard(r.region,s));
+ }
+ if(seen.size!==17)return [];
+ if(!items.some(i=>i.id==='response-대구-'+DAEGU_VOLLEYBALL.id))
+  items.push(responseCard('대구',DAEGU_VOLLEYBALL));
+ return items;
 }
 function menuItems(links){
  return links.filter(l=>l&&typeof l.title==='string'&&l.title.trim()&&typeof l.href==='string'&&l.href)
@@ -122,7 +171,7 @@ function explorationItems(menus){
   const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
   return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임 탐색',
    title:guide[0],description:g.description+' '+g.meta,href:g.href,cta:guide[1],
-   recordHref:g.recordHref,recordLabel:g.recordLabel,recordSuffix:g.recordSuffix};
+   recordHref:g.recordHref,recordLabel:g.recordLabel};
  });
  return [...menu,...games];
 }
@@ -135,17 +184,22 @@ function shuffled(items,random=Math.random){
  return list;
 }
 // Random feed slots, never the very top: mobile menu/game cards sit after
-// the 3rd-7th and then a further 4-8 feed cards, the report row a further
-// 4-8 cards on; the desktop menu/game row sits after the 1st-3rd topic row
-// and the report row 1-3 topic rows after that.
+// the 3rd-7th and then a further 4-8 feed cards, the report and response
+// cards each a further 4-8 cards on; the desktop menu/game row sits after
+// the 1st-3rd topic row and the report and response rows each 1-3 topic
+// rows after the previous one.
 function placementSlots(random=Math.random){
  const menuAfter=3+Math.floor(random()*5);
  const gameAfter=menuAfter+4+Math.floor(random()*5);
+ const reportAfter=gameAfter+4+Math.floor(random()*5);
  const rowAfter=1+Math.floor(random()*3);
- return {menuAfter,gameAfter,reportAfter:gameAfter+4+Math.floor(random()*5),
-  rowAfter,reportRowAfter:rowAfter+1+Math.floor(random()*3)};
+ const reportRowAfter=rowAfter+1+Math.floor(random()*3);
+ return {menuAfter,gameAfter,reportAfter,
+  responseAfter:reportAfter+4+Math.floor(random()*5),
+  rowAfter,reportRowAfter,
+  responseRowAfter:reportRowAfter+1+Math.floor(random()*3)};
 }
-const api={normalize,publicHref,reportItems,menuItems,searchMatches,games:GAMES,
+const api={normalize,publicHref,reportItems,responseItems,responseMissingNote:RESPONSE_MISSING_NOTE,menuItems,searchMatches,games:GAMES,
  explorationItems,shuffled,placementSlots};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
@@ -185,6 +239,11 @@ reportRow.classList.add('discovery-plus-mixed-row');
 reportRow.id='beaguDiscoveryPlus';
 reportRow.setAttribute('aria-label','실전 가이드');
 reportRow.hidden=true;
+const responseRow=row('responses','응답으로 본 지역 특징',
+ '설문 응답 집계에서 뽑은 지역 특징이에요. '+RESPONSE_MISSING_NOTE,[]);
+responseRow.classList.add('discovery-plus-mixed-row');
+responseRow.setAttribute('aria-label','응답으로 본 지역 특징');
+responseRow.hidden=true;
 // Menu/game recommendations mixed into the feed at a random slot, in the
 // school-exploration editorial form. Mobile gets one menu card and one game
 // card between feed cards; desktop keeps one horizontal row, placed after a
@@ -198,13 +257,15 @@ function explorationCard(item){
  const title=element('h3','beagu-editorial-title',item.title);
  const body=element('p','beagu-editorial-body',item.description);
  const link=element('a','beagu-editorial-link',item.cta);
+ if(item.region)article.dataset.discoveryPlusRegion=item.region;
  link.href=item.href;
  if(/^https?:\/\//.test(item.href)){link.target='_blank';link.rel='noopener noreferrer';}
- article.append(kind,title,body,link);
+ article.append(kind,title,body);
+ if(item.evidence)article.append(element('p','discovery-plus-evidence',item.evidence));
+ if(item.note)article.append(element('p','discovery-plus-note',item.note));
+ article.append(link);
  if(item.recordHref){
   const record=element('a','discovery-plus-record',item.recordLabel);
-  if(item.recordSuffix){const suffix=element('small','',item.recordSuffix);
-   suffix.style.fontSize='.75em';record.append(suffix);}
   record.href=item.recordHref;
   article.append(record);
  }
@@ -218,6 +279,9 @@ const mobileCards=[
 // (article title, its own teaser, underlined CTA) between feed cards.
 // It is built once the public report list arrives.
 let mobileReportCard=null;
+// Mobile response placement mirrors menu/game/report: one exploration-form
+// card with its evidence and missing-region note between feed cards.
+let mobileResponseCard=null;
 const desktopRow=element('section','discovery-plus-row discovery-plus-mixed-row');
 desktopRow.dataset.discoveryPlusRow='menu-games';
 const desktopHeader=element('header','discovery-plus-header');
@@ -251,21 +315,28 @@ function placeRecommendations(){
   if(hidden){
    if(reportRow.parentNode===grid)reportRow.remove();
    if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
+   if(responseRow.parentNode===grid)responseRow.remove();
+   if(mobileResponseCard&&mobileResponseCard.parentNode===grid)mobileResponseCard.remove();
    return;
   }
   if(mobileQuery.matches){
    if(reportRow.parentNode===grid)reportRow.remove();
+   if(responseRow.parentNode===grid)responseRow.remove();
    const entities=[...grid.children].filter(n=>!n.hidden&&
     ['school','region'].includes(n.dataset?.unifiedSource));
    for(const {node,after}of mobileCards)placeAfter(node,entities[after-1]);
    if(mobileReportCard)placeAfter(mobileReportCard,entities[slots.reportAfter-1]);
+   if(mobileResponseCard)placeAfter(mobileResponseCard,entities[slots.responseAfter-1]);
   }else{
    if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
+   if(mobileResponseCard&&mobileResponseCard.parentNode===grid)mobileResponseCard.remove();
    const rows=[...grid.children].filter(n=>n.classList?.contains('home-topic-row'));
    if(rows.length){
     placeAfter(desktopRow,rows[Math.min(slots.rowAfter,rows.length)-1]);
     if(!reportRow.hidden)
      placeAfter(reportRow,rows[Math.min(slots.reportRowAfter,rows.length)-1]);
+    if(!responseRow.hidden)
+     placeAfter(responseRow,rows[Math.min(slots.responseRowAfter,rows.length)-1]);
    }else{
     // Topic rows not ready yet: keep the rows in the card feed, not on top.
     const entities=[...grid.children].filter(n=>!n.hidden&&
@@ -273,6 +344,8 @@ function placeRecommendations(){
     placeAfter(desktopRow,entities[Math.min(8,entities.length)-1]);
     if(!reportRow.hidden)
      placeAfter(reportRow,entities[Math.min(16,entities.length)-1]);
+    if(!responseRow.hidden)
+     placeAfter(responseRow,entities[Math.min(24,entities.length)-1]);
    }
   }
  }finally{
@@ -319,6 +392,23 @@ function loadReports(){
    return reports;
   }).catch(()=>{reportsPromise=null;return reports;});
  return reportsPromise;
+}
+let responses=[],responsesPromise=null;
+function loadResponses(){
+ if(!responsesPromise)responsesPromise=root.fetch('data/regional-culture-stories-v1.json?v=regional-stories-v2',{cache:'default'})
+  .then(r=>{if(!r.ok)throw Error('REGIONAL_STORIES_UNAVAILABLE');return r.json();})
+  .then(payload=>{
+   responses=responseItems(payload);
+   const picks=shuffled(responses);
+   const track=responseRow.querySelector('.discovery-plus-track');
+   track.replaceChildren(...picks.slice(0,12).map(i=>explorationCard(i)));
+   responseRow.hidden=responses.length===0;
+   if(responses.length&&!mobileResponseCard)
+    mobileResponseCard=explorationCard(picks[0]);
+   schedulePlacement();
+   return responses;
+  }).catch(()=>{responsesPromise=null;return responses;});
+ return responsesPromise;
 }
 function renderGroup(q){
  const matches=searchMatches(q,menus,reports);
@@ -374,8 +464,9 @@ root.addEventListener('popstate',e=>{
  }
 });
 void loadReports();
+void loadResponses();
 const initial=(new URLSearchParams(root.location.search).get('q')||'').trim().slice(0,80);
 if(initial)confirm(initial,false);
 syncVisibility();
-root.BeaguHomeDiscoveryPlus=Object.freeze({...api,refreshReports:loadReports});
+root.BeaguHomeDiscoveryPlus=Object.freeze({...api,refreshReports:loadReports,refreshResponses:loadResponses});
 })(typeof window!=='undefined'?window:null);

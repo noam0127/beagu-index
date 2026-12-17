@@ -84,7 +84,7 @@ function boot(root,doc,m){
  form.append(input,results);form.addEventListener("submit",e=>{e.preventDefault();results.querySelector("a")?.click();});
  (doc.getElementById("honor-search-panel")||host).append(form);
  host.append(nav,scopeBadge,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
- let d,s,rows=[],groups=null,trophies=null,mp=/^medal-[0-4]$/.test(params.get("kind")||"")?Number(params.get("kind").slice(-1)):0,tp=m.keys.includes(params.get("kind"))?params.get("kind"):"total",busy=false,loader,picked=[],all=false,page=0;
+ let d,s,rows=[],groups=null,trophies=null,mp=/^medal-[0-4]$/.test(params.get("kind")||"")?Number(params.get("kind").slice(-1)):0,tp=m.keys.includes(params.get("kind"))?params.get("kind"):"total",busy=false,loader,picked=[],all=false,page=0,medalOpen=false,trophyOpen=false;
  const mb=[],tb=[];
  function list(panel,arr,rank){
   const ul=el("ul","hex-list");for(const r of arr){
@@ -94,33 +94,43 @@ function boot(root,doc,m){
    li.append(a);ul.append(li);
   }panel.append(ul);
  }
+ // Ten-school lists start folded; the summary expands them in place and
+ // the open state survives reshuffle/full-list re-renders.
+ function fold(label,open,onToggle){
+  const details=el("details","hex-fold"),summary=el("summary","hex-fold-summary");
+  const paint=()=>{summary.textContent=label+(details.open?" 접기":" 펼쳐보기");};
+  details.open=open;details.addEventListener("toggle",()=>{onToggle(details.open);paint();});
+  details.append(summary);paint();return details;
+ }
  function medalRender(){
   mb.forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===mp));b.querySelector("strong").textContent=groups?fmt(groups[i].length):"미확인";});
   md.replaceChildren(el("h4","",mi[mp]+" "+m.names[mp]+" · "+(all?"전체 학교":"랜덤 대표학교 10개교")));
   if(!groups){md.append(el("p","honor-status","2023~2026년 전체 공개 기록 미확인. 미확인을 0개년으로 계산하지 않습니다."),button("다시 확인",refresh));return;}
   const g=groups[mp];if(!g.length){md.append(el("p","honor-status","해당 훈장의 학교가 없습니다 (0개교)."));return;}
-  const controls=el("div","hex-nav");controls.append(button("다시 뽑기",()=>{all=false;page=0;picked=m.sample(g);medalRender();}),button(all?"랜덤 대표학교":"전체 학교 보기",()=>{all=!all;page=0;medalRender();}));md.append(controls);
+  const body=fold(all?"전체 학교 명단":"랜덤 대표학교 "+picked.length+"개교 명단",medalOpen,v=>{medalOpen=v;});md.append(body);
+  const controls=el("div","hex-nav");controls.append(button("다시 뽑기",()=>{all=false;page=0;picked=m.sample(g);medalRender();}),button(all?"랜덤 대표학교":"전체 학교 보기",()=>{all=!all;page=0;medalRender();}));body.append(controls);
   if(all){
    const sorted=g.slice().sort((a,b)=>a.name.localeCompare(b.name,"ko")||a.id.localeCompare(b.id)),pages=Math.ceil(g.length/30);
-   list(md,sorted.slice(page*30,(page+1)*30),false);
+   list(body,sorted.slice(page*30,(page+1)*30),false);
    const p=el("div","hex-nav"),prev=button("이전",()=>{page--;medalRender();}),next=button("다음",()=>{page++;medalRender();});
-   prev.disabled=page===0;next.disabled=page+1>=pages;p.append(prev,el("span","",(page+1)+" / "+pages),next);md.append(p);
-  }else list(md,picked,false);
-  md.append(el("p","honor-status","무작위 추출은 순위나 학교 평가가 아닙니다."));
+   prev.disabled=page===0;next.disabled=page+1>=pages;p.append(prev,el("span","",(page+1)+" / "+pages),next);body.append(p);
+  }else list(body,picked,false);
+  body.append(el("p","honor-status","무작위 추출은 순위나 학교 평가가 아닙니다."));
  }
  function trophyRender(){
   tb.forEach((b,i)=>{const k=m.keys[i];b.setAttribute("aria-pressed",String(k===tp));b.querySelector("strong").textContent=trophies?fmt(trophies[k].rows.length):"미확인";});
   td.replaceChildren(el("h4","",core.labels[tp]));
   if(!trophies){td.append(el("p","honor-status","공식 게임기록훈장 자료 미확인"),button("다시 확인",refresh));return;}
   const g=trophies[tp];if(g.unmatched)td.append(el("p","honor-status","일부 전국 순위 학교의 소속 미확인 ("+fmt(g.unmatched)+"). 지역 집계에서 제외했습니다."));
-  if(g.rows.length)list(td,g.rows,true);else td.append(el("p","honor-status",g.unmatched?"소속이 확인된 획득 학교 없음":"해당 범위의 게임기록훈장 획득 학교 없음 (0개교)."));
+  if(g.rows.length){const body=fold("게임기록훈장 "+g.rows.length+"개교 명단",trophyOpen,v=>{trophyOpen=v;});td.append(body);list(body,g.rows,true);}
+  else td.append(el("p","honor-status",g.unmatched?"소속이 확인된 획득 학교 없음":"해당 범위의 게임기록훈장 획득 학교 없음 (0개교)."));
  }
  function card(grid,icon,label,sub,fn){
   const b=button("",fn);b.classList.add("hex-card");const art=el("span","hex-icon");art.setAttribute("aria-hidden","true");if(typeof icon==="string")art.textContent=icon;else if(icon)art.append(icon);b.append(art,el("span","",label),el("strong","","확인 중"),el("small","",sub));grid.append(b);return b;
  }
- core.ordered(core.levels).forEach(({grade:i,art:n})=>{mb[i]=card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;all=false;page=0;picked=m.sample(groups?.[i]||[]);medalRender();});});
+ core.ordered(core.levels).forEach(({grade:i,art:n})=>{mb[i]=card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;all=false;page=0;medalOpen=false;picked=m.sample(groups?.[i]||[]);medalRender();});});
  const trophyArt=root.BeaguGameMedals?.guideItems?.()||[];
- m.keys.forEach((k,i)=>tb.push(card(tg,trophyArt.find(g=>g.key===k)?.icon||ti[i],core.labels[k],"전국 TOP10",()=>{tp=k;trophyRender();})));
+ m.keys.forEach((k,i)=>tb.push(card(tg,trophyArt.find(g=>g.key===k)?.icon||ti[i],core.labels[k],"전국 TOP10",()=>{tp=k;trophyOpen=false;trophyRender();})));
  function renderSearch(){
   results.replaceChildren();if(!d||!input.value.trim())return;
   const found=m.search(d,input.value);if(!found.length){results.append(el("p","honor-status","검색 결과가 없습니다."));return;}

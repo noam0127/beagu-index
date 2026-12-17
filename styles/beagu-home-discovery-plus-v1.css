@@ -81,6 +81,8 @@ body.beagu-page-home .discovery-plus-search :is(a,button):focus-visible{
  text-align:start;overflow-wrap:anywhere;word-break:keep-all;scroll-snap-align:start;
 }
 .discovery-plus-editorial .discovery-plus-record{align-self:flex-start}
+.discovery-plus-evidence{margin:0;font-size:12px;line-height:1.6;color:#345276;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
+.discovery-plus-note{margin:0;font-size:12px;line-height:1.6;color:#64748b;overflow-wrap:anywhere;word-break:keep-all}
 /* Recommendations also appear in school/region modes; confirmed search
    still hides them (the query rule in the mixed-feed sheet wins). */
 html:not([data-unified-mode="all"]) #beaguUnifiedCards > .discovery-plus-editorial{display:flex!important}

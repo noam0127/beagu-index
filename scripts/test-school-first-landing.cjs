@@ -154,6 +154,26 @@ async function checkSingleMenuDrawer(page,width){
         assert.ok(first.y>=bar.y+bar.height-1,'first school below filters '+JSON.stringify({first,bar}));
         assert.equal(await page.locator('#beaguUnifiedCards a[href*="culture-reports.html?article="]').count(),0,'unpolished reports stay hidden in the home feed');
         if(width>768)assert.ok(await page.locator('#beaguUnifiedCards [data-discovery-plus-row="reports"] a[href^="guide-"]').count()>=1,'desktop report row shows polished guides only');
+        // Survey-response regional features mixed into the feed: desktop a
+        // 12-card row among topic rows, mobile one exploration card. Every
+        // card shows evidence and the missing-region note.
+        await page.locator('#beaguUnifiedCards [data-discovery-plus-rec="response"]').first().waitFor({state:'attached',timeout:10000});
+        const responseFeed=await page.evaluate(()=>{
+         const grid=document.getElementById('beaguUnifiedCards');
+         const row=grid.querySelector('[data-discovery-plus-row="responses"]');
+         const cards=[...grid.querySelectorAll('[data-discovery-plus-rec="response"]')];
+         const topicRows=[...grid.children].filter(n=>n.classList.contains('home-topic-row'));
+         return {cards:cards.length,rowCards:row?row.querySelectorAll('[data-discovery-plus-rec="response"]').length:0,
+          rowAfterTopicRows:row?topicRows.filter(n=>n.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING).length:-1,
+          rowIsFirst:row?grid.firstElementChild===row:false,
+          evidence:cards.every(c=>/유효/.test(c.querySelector('.discovery-plus-evidence')?.textContent||'')&&
+           /다른 지역/.test(c.querySelector('.discovery-plus-evidence')?.textContent||'')),
+          note:cards.every(c=>(c.querySelector('.discovery-plus-note')?.textContent||'').startsWith('여기에 없는 지역이 낮다는 뜻은 아니다')),
+          links:cards.every(c=>/^survey\.html\?region=.+#tc-region-stories$/.test(c.querySelector('.beagu-editorial-link')?.getAttribute('href')||''))};
+        });
+        assert.ok(responseFeed.evidence&&responseFeed.note&&responseFeed.links,'response cards carry evidence, missing note and region link '+JSON.stringify(responseFeed));
+        if(width>768)assert.ok(responseFeed.rowCards===12&&responseFeed.rowAfterTopicRows>=1&&!responseFeed.rowIsFirst,'desktop response row of 12 among topic rows '+JSON.stringify(responseFeed));
+        else assert.ok(responseFeed.cards===1&&responseFeed.rowCards===0,'one mobile response card between feed cards '+JSON.stringify(responseFeed));
        }else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),[singleMenu?'발견':'전체','학교','지역']);
        if(singleMenu){assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).display),'grid');assert.equal(await toolbar.getAttribute('data-detail-rail'),null);}
